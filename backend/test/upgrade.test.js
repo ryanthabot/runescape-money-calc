@@ -251,6 +251,35 @@ builder.transaction(() => {
   builder.prepare(`INSERT INTO guides_sync (key, value) VALUES (?, ?)`).run('sync_cursor', '0');
 })();
 
+// --- Record the 2.0.0 rows exactly as the fixture database stores them ------
+// This is the data-loss guard (criterion 2 of #9). It runs while the fixture
+// database is still open and before the current database module is loaded, so
+// what gets recorded is the 2.0.0 state and nothing the upgrade could have
+// influenced. Every column is read (SELECT *), so a migration that nulls or
+// rewrites a column nobody spelled out by hand fails here as well.
+//
+// Each table's column list is recorded from the fixture (PRAGMA table_info) and
+// is exactly what the check after the upgrade selects. A later migration that
+// only ADDS columns therefore stays green, while any change to the value of an
+// old column - or the loss of an old column - fails.
+const RECORDED_TABLES = [
+  { table: 'saved_items', orderBy: 'id' },
+  { table: 'frequent_items', orderBy: 'id' },
+  { table: 'collections', orderBy: 'id' },
+  { table: 'collection_items', orderBy: 'id' },
+  { table: 'methods', orderBy: 'id' },
+  { table: 'guides', orderBy: 'id' },
+  { table: 'guides_sync', orderBy: 'key' }
+];
+
+const beforeUpgrade = {};
+for (const { table, orderBy } of RECORDED_TABLES) {
+  beforeUpgrade[table] = {
+    columns: builder.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name),
+    rows: builder.prepare(`SELECT * FROM ${table} ORDER BY ${orderBy}`).all()
+  };
+}
+
 builder.close();
 
 // --- Require the current module fresh and open the upgraded database -------
@@ -260,14 +289,32 @@ const { encodeMethod, decodeMethod } = require('../../shared/methodCodec');
 
 const upgraded = getDatabase();
 
-// Snapshot fixture values for later comparison.
+// Identifiers below come from the fixture's own column list; quote them anyway.
+const quoteIdent = (name) => `"${String(name).replace(/"/g, '""')}"`;
+
+// A real RS3M1 share link for the fixture's custom method (id 4). It was
+// generated ONCE from the 2.0.0 fixture with the encoder as released in 2.0.0
+// (shared/methodCodec.js, unchanged since) and pasted here verbatim, so it is
+// exactly the kind of link a 2.0.0 user published before upgrading.
+//
+// NEVER regenerate this string to make the test pass. It exists to turn red
+// when a codec change breaks decoding of links that are already out there,
+// which a round trip through the current encoder cannot notice. Breaking RS3M1
+// decoding, or changing what a link means, is out of scope and needs the owner
+// (.codeden/vision.md): a failure here is the signal to stop and escalate, not
+// to re-freeze the link.
+const LEGACY_SHARE_LINK =
+  'RS3M1.eyJ2IjoxLCJuIjoiUHJheWVyIHBvdGlvbiBtaXhpbmcgKGN1c3RvbSkiLCJkIjoiQ3VzdG9tIHRlc3QgbWV0aG9kIiwiayI6IkhlcmJsb3JlIiwibSI6MSwidCI6Ik1lZGl1bSIsInIiOlt7InR5cGUiOiJza2lsbCIsImxhYmVsIjoiSGVyYmxvcmUgMzgifV0sImkiOlt7ImlkIjo5OSwibiI6IlJhbmFyciBwb3Rpb24gKHVuZmluaXNoZWQpIiwicSI6MX0seyJpZCI6MjMxLCJuIjoiU25hcGUgZ3Jhc3MiLCJxIjoxfV0sIm8iOlt7ImlkIjoxMzksIm4iOiJQcmF5ZXIgcG90aW9uICgzKSIsInEiOjF9XSwieCI6ODcuNSwiaCI6MjAwMCwidSI6Imh0dHBzOi8vcnVuZXNjYXBlLndpa2kvdy9IZXJibG9yZSJ9';
+
+// Fixture values written out by hand, for the semantic checks that sit on top
+// of the full-row comparison.
 const expectedSaved = [
   { id: 1, item_name: 'Abyssal whip', api_item_id: '4151', quantity: 2, group_name: 'Gear' },
   { id: 2, item_name: 'Coal', api_item_id: '453', quantity: 50, group_name: 'Ores' }
 ];
 const expectedFrequent = [
-  { id: 1, item_name: 'Abyssal whip', api_item_id: '4151', is_pinned: 1, search_count: 3 },
-  { id: 2, item_name: 'Coal', api_item_id: '453', is_pinned: 0, search_count: 1 }
+  { id: 1, item_name: 'Abyssal whip', api_item_id: '4151', last_searched: '2024-01-01 00:00:00', is_pinned: 1, search_count: 3 },
+  { id: 2, item_name: 'Coal', api_item_id: '453', last_searched: '2024-01-02 00:00:00', is_pinned: 0, search_count: 1 }
 ];
 
 describe('upgrade: previous-release database opens without data loss', () => {
@@ -301,7 +348,22 @@ describe('upgrade: previous-release database opens without data loss', () => {
     }
   });
 
-  it('preserves saved_items row-for-row', () => {
+  // The data-loss guard: every 2.0.0 column of every row, compared with
+  // toEqual against the rows recorded from the fixture database above.
+  it.each(RECORDED_TABLES)('preserves every 2.0.0 column of every row of $table', ({ table, orderBy }) => {
+    const { columns, rows } = beforeUpgrade[table];
+    // Only meaningful if the fixture really holds rows in this table.
+    expect(rows.length).toBeGreaterThan(0);
+    const after = upgraded
+      .prepare(`SELECT ${columns.map(quoteIdent).join(', ')} FROM ${table} ORDER BY ${orderBy}`)
+      .all();
+    expect(after).toEqual(rows);
+  });
+
+  // Semantic checks on top of the guard: what the fixture holds, written out
+  // by hand rather than read back.
+
+  it('preserves the saved items with their quantities and groups', () => {
     const rows = upgraded.prepare('SELECT id, item_name, api_item_id, quantity, group_name FROM saved_items ORDER BY id').all();
     expect(rows).toHaveLength(expectedSaved.length);
     for (let i = 0; i < expectedSaved.length; i++) {
@@ -309,15 +371,17 @@ describe('upgrade: previous-release database opens without data loss', () => {
     }
   });
 
-  it('preserves frequent_items row-for-row', () => {
-    const rows = upgraded.prepare('SELECT id, item_name, api_item_id, is_pinned, search_count FROM frequent_items ORDER BY id').all();
+  it('preserves the frequent searches with their pinned state and last_searched', () => {
+    const rows = upgraded
+      .prepare('SELECT id, item_name, api_item_id, last_searched, is_pinned, search_count FROM frequent_items ORDER BY id')
+      .all();
     expect(rows).toHaveLength(expectedFrequent.length);
     for (let i = 0; i < expectedFrequent.length; i++) {
       expect(rows[i]).toEqual(expectedFrequent[i]);
     }
   });
 
-  it('preserves collections and ordered collection_items', () => {
+  it('preserves the collection and its ordered collection_items', () => {
     const collections = upgraded.prepare('SELECT id, collection_name, notes FROM collections ORDER BY id').all();
     expect(collections).toEqual([{ id: 1, collection_name: 'My collection', notes: 'notes here' }]);
 
@@ -331,7 +395,7 @@ describe('upgrade: previous-release database opens without data loss', () => {
     ]);
   });
 
-  it('preserves methods row-for-row (ids and core columns)', () => {
+  it('preserves what the methods are: source per row, custom inputs/outputs JSON', () => {
     const rows = upgraded
       .prepare('SELECT id, slug, name, skill, category, members, source, is_seed_visible FROM methods ORDER BY id')
       .all();
@@ -357,7 +421,7 @@ describe('upgrade: previous-release database opens without data loss', () => {
     expect(custom.intensity).toBe('Medium');
   });
 
-  it('preserves guides row-for-row including modified and copied', () => {
+  it('preserves what the guides are: plain, modified and copied', () => {
     const rows = upgraded
       .prepare('SELECT id, wiki_key, origin, parent_id, name, is_modified, original_snapshot FROM guides ORDER BY id')
       .all();
@@ -390,7 +454,31 @@ describe('upgrade: previous-release database opens without data loss', () => {
     ]);
   });
 
-  it('a share link for a fixture custom method still decodes', () => {
+  // Backward compatibility: the frozen link above must decode to the fixture's
+  // custom method with the codec as it is NOW. The round trip below cannot
+  // stand in for this, because it encodes with the same codec that decodes.
+  it('still decodes a share link published before the upgrade', () => {
+    // `version` is the codec's own label, not part of the method, and is not compared.
+    const { version, ...method } = decodeMethod(LEGACY_SHARE_LINK);
+    expect(method).toEqual({
+      name: 'Prayer potion mixing (custom)',
+      description: 'Custom test method',
+      skill: 'Herblore',
+      members: true,
+      intensity: 'Medium',
+      requirements: [{ type: 'skill', label: 'Herblore 38' }],
+      inputs: [
+        { id: 99, n: 'Ranarr potion (unfinished)', q: 1 },
+        { id: 231, n: 'Snape grass', q: 1 }
+      ],
+      outputs: [{ id: 139, n: 'Prayer potion (3)', q: 1 }],
+      base_xp: 87.5,
+      iterations_per_hour: 2000,
+      wiki_url: 'https://runescape.wiki/w/Herblore'
+    });
+  });
+
+  it('still round-trips a share link built from the upgraded custom method', () => {
     const row = upgraded.prepare('SELECT * FROM methods WHERE id = 4').get();
     const payload = {
       name: row.name,
