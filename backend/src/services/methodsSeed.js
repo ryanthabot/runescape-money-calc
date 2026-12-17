@@ -7,6 +7,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const { getDatabase } = require('../models/database');
 
@@ -29,13 +30,118 @@ const SEED_FIELDS = [
   'intensity'
 ];
 
-// Databases created before the intensity column existed need it added; fresh
-// ones get it from 003_methods.sql directly.
-function ensureIntensityColumn(db) {
-  const columns = db.prepare('PRAGMA table_info(methods)').all();
-  if (!columns.some((column) => column.name === 'intensity')) {
-    db.prepare('ALTER TABLE methods ADD COLUMN intensity TEXT').run();
+// Databases created before the wiki-identity columns existed need them added;
+// fresh ones get `intensity` from 003_methods.sql, the rest from here. SQLite
+// has no ADD COLUMN IF NOT EXISTS, so each column is guarded by a PRAGMA check
+// (idempotent, re-runnable on every start).
+function columnNames(db) {
+  return db.prepare('PRAGMA table_info(methods)').all().map((c) => c.name);
+}
+
+function ensureColumn(db, name, ddl) {
+  if (!columnNames(db).includes(name)) {
+    db.prepare(`ALTER TABLE methods ADD COLUMN ${name} ${ddl}`).run();
   }
+}
+
+function normalizeEntriesJson(raw) {
+  let arr = [];
+  try { arr = JSON.parse(raw); } catch (e) { arr = []; }
+  if (!Array.isArray(arr)) arr = [];
+  return arr
+    .map((e) => ({ id: Number(e && e.id), q: Number(e && e.quantity) }))
+    .filter((e) => Number.isFinite(e.id))
+    .sort((a, b) => a.id - b.id || a.q - b.q);
+}
+
+function identityHash(inputsJson, outputsJson) {
+  const payload = JSON.stringify({ i: normalizeEntriesJson(inputsJson), o: normalizeEntriesJson(outputsJson) });
+  return crypto.createHash('sha256').update(payload).digest('hex').slice(0, 16);
+}
+
+function decodeWikiPageFromUrl(url) {
+  if (!url || typeof url !== 'string') return null;
+  try {
+    const u = new URL(url);
+    const idx = u.pathname.indexOf('/w/');
+    if (idx < 0) return null;
+    return decodeURIComponent(u.pathname.slice(idx + 3));
+  } catch (e) {
+    return null;
+  }
+}
+
+function backfillWikiIdentity(db) {
+  const rows = db
+    .prepare(
+      "SELECT id, source, wiki_url, wiki_page, inputs, outputs, variant_key, version FROM methods " +
+        "WHERE source IN ('wiki-recipe', 'wiki-mmg')"
+    )
+    .all();
+  const update = db.prepare(
+    'UPDATE methods SET wiki_page = COALESCE(wiki_page, @wiki_page), ' +
+      'variant_key = COALESCE(variant_key, @variant_key), version = COALESCE(version, @version), ' +
+      'version_label = COALESCE(version_label, @version_label), variant_label = COALESCE(variant_label, @variant_label) ' +
+      'WHERE id = @id'
+  );
+  for (const r of rows) {
+    const wikiPage = r.wiki_page || decodeWikiPageFromUrl(r.wiki_url);
+    const variantKey = r.variant_key || identityHash(r.inputs, r.outputs);
+    update.run({
+      id: r.id,
+      wiki_page: wikiPage,
+      variant_key: variantKey,
+      version: r.version,
+      version_label: r.version_label,
+      variant_label: r.variant_label
+    });
+  }
+}
+
+function dedupeIdentities(db) {
+  // Guarantee the unique index can be created even on legacy data where two
+  // rows collapsed onto the same (source, wiki_page, variant_key).
+  const rows = db
+    .prepare(
+      "SELECT id, source, wiki_page, variant_key FROM methods " +
+        "WHERE wiki_page IS NOT NULL ORDER BY id"
+    )
+    .all();
+  const seen = new Set();
+  for (const r of rows) {
+    const key = `${r.source}\u0000${r.wiki_page}\u0000${r.variant_key}`;
+    if (seen.has(key)) {
+      db.prepare('UPDATE methods SET variant_key = ? WHERE id = ?').run(`${r.variant_key}-${r.id}`, r.id);
+    } else {
+      seen.add(key);
+    }
+  }
+}
+
+function ensureMethodColumns(db) {
+  ensureColumn(db, 'intensity', 'TEXT');
+  ensureColumn(db, 'stated_profit', 'REAL');
+  ensureColumn(db, 'wiki_page', 'TEXT');
+  ensureColumn(db, 'variant_key', 'TEXT');
+  ensureColumn(db, 'version', 'TEXT');
+  ensureColumn(db, 'version_label', 'TEXT');
+  ensureColumn(db, 'variant_label', 'TEXT');
+
+  backfillWikiIdentity(db);
+  dedupeIdentities(db);
+
+  try {
+    db.prepare(
+      'CREATE UNIQUE INDEX IF NOT EXISTS idx_methods_identity ON methods(source, wiki_page, variant_key)'
+    ).run();
+  } catch (e) {
+    // Ignore if legacy data still collides; uniqueness is enforced on new upserts.
+  }
+}
+
+// Back-compat alias used by older callers/tests.
+function ensureIntensityColumn(db) {
+  ensureMethodColumns(db);
 }
 
 // Seed-file row normalized to the exact shapes stored in the table, so the
@@ -59,7 +165,7 @@ function seedValues(method) {
 
 function seedMethods() {
   const db = getDatabase();
-  ensureIntensityColumn(db);
+  ensureMethodColumns(db);
   const seeds = JSON.parse(fs.readFileSync(SEED_FILE, 'utf8'));
 
   const insert = db.prepare(`
@@ -99,4 +205,4 @@ function seedMethods() {
   return seeds.length;
 }
 
-module.exports = { seedMethods };
+module.exports = { seedMethods, ensureMethodColumns, ensureIntensityColumn };

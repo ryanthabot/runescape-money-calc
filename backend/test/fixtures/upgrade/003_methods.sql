@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS methods (
   iterations_per_hour INTEGER,               -- assumed rate (nullable = unknown)
   wiki_url TEXT,
   intensity TEXT,                            -- wiki guide intensity: Low | Medium | High (free text)
+  stated_profit REAL,                        -- wiki's own cached profit/hr (added at runtime pre-migration)
   source TEXT NOT NULL DEFAULT 'seed',       -- 'seed' | 'custom'
   is_seed_visible INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),

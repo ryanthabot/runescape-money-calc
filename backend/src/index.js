@@ -18,6 +18,16 @@ const { startBackfill } = require('./services/backfill');
 
 // Import database initialization
 const { initializeDatabase, getDbPath } = require('./models/database');
+// Idempotent wiki-identity column step (SQLite has no ADD COLUMN IF NOT
+// EXISTS). Wrap getDatabase so every caller — including routes opened before
+// any harvest/seeding — sees the columns and unique index.
+const { ensureMethodColumns } = require('./services/methodsSeed');
+const __origGetDatabase = require('./models/database').getDatabase;
+require('./models/database').getDatabase = function patchedGetDatabase() {
+  const db = __origGetDatabase();
+  try { ensureMethodColumns(db); } catch (e) { /* best effort */ }
+  return db;
+};
 
 // Serve the built frontend (production/desktop mode) when it exists. In dev
 // the Vite dev server (port 5173) handles the UI instead.
@@ -113,6 +123,7 @@ function startServer(options = {}) {
   const port = options.port ?? PORT;
   const host = options.host || HOST;
   initializeDatabase();
+  try { ensureMethodColumns(require('./models/database').getDatabase()); } catch (e) { /* best effort */ }
   startPoller(); // background market snapshots (hourly, unref'd timers)
   startBackfill(); // bootstrap 90-day history after the first snapshot (unref'd)
   const dbPath = getDbPath();
