@@ -20,7 +20,7 @@ market screener, high-alch table, shop deals, custom methods with share links.
 - `backend/src/index.js` - Express app: CORS allow-list, routes, 404 and error handlers, `startServer()`.
 - `backend/src/routes/` - one router per API area (`search`, `prices`, `savedItems`, `frequentItems`, `collections`, `methods`, `guides`, `shops`, `market`).
 - `backend/src/services/` - upstream clients (`weirdgloop`, `wiki`, `wikiBucket`), market history (`marketStore`, `poller`, `backfill`), seeding and harvests (`methodsSeed`, `wikiHarvest`, `shopHarvest`).
-- `backend/src/schema/` - numbered `.sql` files (`001_core.sql` to `005_wiki_harvest.sql`).
+- `backend/src/schema/` - numbered `.sql` files (`001_core.sql` to `006_wiki_identity.sql`).
 - `backend/src/middleware/validate.js` - input validation helpers for write endpoints.
 - `backend/src/models/database.js` - opens the database, applies the schema, `run`/`getAll`/`getOne`.
 - `backend/src/data/seed-methods.json` - the built-in seed methods.

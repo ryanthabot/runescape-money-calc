@@ -1,0 +1,26 @@
+-- Stable identities for wiki-sourced methods (issue #19).
+--
+-- Adds the columns that let a harvest upsert by (source, wiki_page,
+-- variant_key) instead of deleting and re-inserting every wiki row:
+--   * wiki_page   - decoded canonical page title (same string as guides.wiki_key)
+--   * variant_key - mmg: the bucket `version` label, else a hash of the
+--                  normalised (inputs, outputs); recipe: that hash
+--   * version     - the wiki's version label, stored on its own instead of
+--                  being baked into `name` (version_label / variant_label are
+--                  kept as aliases for callers that used those names)
+--
+-- Re-runnable note: SQLite has no "ADD COLUMN IF NOT EXISTS", and this
+-- loader re-runs every .sql file at every start, so a plain ALTER TABLE
+-- ADD COLUMN would throw on the second start. The columns and the unique
+-- index are therefore added by an idempotent PRAGMA-guarded step in
+-- unprotected code: backend/src/services/methodsSeed.js (ensureMethodColumns),
+-- called from methodsSeed.seedMethods(), wikiHarvest.replaceWikiMethods() and
+-- the startup path in backend/src/index.js. This file intentionally contains
+-- no column DDL; it exists as the numbered migration record and to keep the
+-- migration sequence contiguous. The same applies to the two columns that used
+-- to be added at runtime: methods.stated_profit (wikiHarvest) and
+-- methods.intensity (methodsSeed) are now part of ensureMethodColumns.
+--
+-- Backfill of existing rows (wiki_page decoded from wiki_url, variant_key
+-- hashed from inputs/outputs) is performed by ensureMethodColumns on first
+-- run, so no data is lost.
