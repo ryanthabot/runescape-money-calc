@@ -1,7 +1,5 @@
-import React from 'react';
 import ItemIcon from '../../components/ItemIcon';
 import EmptyState from '../../components/EmptyState';
-import { TrendIcon, CoinsIcon } from '../../components/icons';
 import {
   SAMPLE_ITEMS, SAMPLE_ITEM, SAMPLE_METHODS, SAMPLE_PORTFOLIO, TAX_RATE, formatGp,
 } from '../sampleData';

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link, useParams, Navigate } from 'react-router-dom';
 import DirectionA from './directions/DirectionA';
 import DirectionB from './directions/DirectionB';
