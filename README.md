@@ -94,16 +94,18 @@ npm install        # once, at the repo root
 npm run lint
 
 # Backend (Express + better-sqlite3) — http://127.0.0.1:3003
-cd backend && npm install && npm start
+npm install --prefix backend
+npm run dev --prefix backend       # nodemon; or: npm start --prefix backend
 
 # Frontend (Vite + React 18) — http://127.0.0.1:5173
-cd frontend && npm install && npm run dev
+npm install --prefix frontend
+npm run dev --prefix frontend
 
-# Tests (backend tests: routes, market math, wiki parser, share codec)
-cd backend && npm test
+# Tests (backend: routes, market math, wiki parser, share codec)
+npm test --prefix backend
 
 # Frontend component tests (Vitest + Testing Library, one pass)
-cd frontend && npm test
+npm test --prefix frontend
 
 # End-to-end tests (Playwright drives the real UI against the real backend;
 # it starts both servers itself, on a throwaway database)
@@ -111,7 +113,7 @@ npx playwright install chromium   # once per machine
 npm run test:e2e
 
 # Verify seed methods against the live item catalogue
-cd backend && npm run verify:seeds
+npm run verify:seeds --prefix backend
 
 # Desktop dev (needs backend + vite running)
 npm run dev:desktop
