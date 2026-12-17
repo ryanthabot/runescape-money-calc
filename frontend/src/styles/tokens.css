@@ -1,0 +1,187 @@
+:root {
+  /* Light theme (default tokens; [data-theme] blocks below override) */
+
+  /* Surfaces — warm-neutral paper, not stark white */
+  --bg-primary: #faf9f6;
+  --bg-secondary: #f1efe9;
+  --bg-tertiary: #e7e3d8;
+
+  /* Ink */
+  --text-primary: #26251f;
+  --text-secondary: #5d5c51;
+  --text-muted: #686559;
+
+  --border-color: #d3cebc;
+  --border-strong: #b3ac94;
+
+  /* Brand gold — flat, no bevels. Dark ink on gold for buttons/badges.
+     Deeper on paper than on navy so the same accent carries both themes. */
+  --gold: #b28e35;
+  --gold-hover: #9c7a2c;
+  --gold-text: #6f5714; /* gold tuned for text on paper (4.5:1+) */
+  --gold-soft: rgba(178, 142, 53, 0.18);
+  --gold-rgb: 178, 142, 53;
+  --on-gold: #1f1704;
+  /* The sheen: a static (never animated) gold gradient for wealth totals */
+  --gold-sheen: linear-gradient(
+    100deg,
+    var(--gold-text) 0%,
+    #8f7226 38%,
+    #cfab55 50%,
+    #8f7226 62%,
+    var(--gold-text) 100%
+  );
+
+  /* Interactive blue (links, focus, selection) */
+  --accent-color: #1b66b0;
+  --accent-hover: #16599b;
+  --accent-soft: rgba(29, 111, 191, 0.1);
+
+  --success-color: #2a723e;
+  --error-color: #b83629;
+  --error-hover: #a93226;
+  --warning-color: #855e00;
+
+  --trend-positive: #256b3b;
+  --trend-negative: #b13327;
+  --trend-neutral: #66655b;
+
+  /* Effects — a three-level elevation scale. Level 1 carries the 1px inset
+     top light (edge highlight) so every card gets a lit upper edge for free. */
+  --focus-ring: #7b611d;
+  --edge-highlight: rgba(255, 255, 255, 0.75);
+  --shadow-card:
+    inset 0 1px 0 var(--edge-highlight),
+    0 1px 2px rgba(38, 37, 31, 0.07),
+    0 2px 8px rgba(38, 37, 31, 0.06);
+  --shadow-raised:
+    inset 0 1px 0 var(--edge-highlight),
+    0 2px 4px rgba(38, 37, 31, 0.08),
+    0 10px 24px rgba(38, 37, 31, 0.12);
+  --shadow-pop:
+    inset 0 1px 0 var(--edge-highlight),
+    0 8px 30px rgba(38, 37, 31, 0.22);
+  --shadow-sticky: 0 2px 8px rgba(38, 37, 31, 0.14);
+  --shadow-drawer: -18px 0 44px rgba(38, 37, 31, 0.28);
+  --sorted-col-bg: rgba(var(--gold-rgb), 0.08);
+  --backdrop: rgba(24, 23, 18, 0.45);
+  /* Glassy sticky surfaces: surface tones as raw RGB for rgba() composition */
+  --bg-primary-rgb: 250, 249, 246;
+  --bg-secondary-rgb: 241, 239, 233;
+  --glass-bg: rgba(var(--bg-secondary-rgb), 0.88);
+  /* Ledger light: the faint gold wash behind the work area */
+  --glow-ambient: rgba(189, 152, 64, 0.05);
+  --glow-gold: 0 0 14px rgba(var(--gold-rgb), 0.22);
+  --chart-volume: rgba(93, 107, 154, 0.35);
+
+  /* Motion — one scale for the whole app; transform/opacity only */
+  --motion-fast: 150ms;
+  --motion-med: 220ms;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Type */
+  --font-body: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Ubuntu, sans-serif;
+  --font-display: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  --font-mono: 'Cascadia Mono', Consolas, ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Shape — sharper corners than the old 8px dashboard look */
+  --radius-card: 4px;
+  --radius-chip: 3px;
+
+  /* Type scale � caption to page title (rem, with line heights) */
+  --font-size-xs: 0.75rem;
+  --line-height-xs: 1.3;
+  --font-size-sm: 0.875rem;
+  --line-height-sm: 1.4;
+  --font-size-base: 1rem;
+  --line-height-base: 1.6;
+  --font-size-md: 1.125rem;
+  --line-height-md: 1.5;
+  --font-size-lg: 1.25rem;
+  --line-height-lg: 1.4;
+  --font-size-xl: 1.5rem;
+  --line-height-xl: 1.3;
+  --font-size-2xl: 2rem;
+  --line-height-2xl: 1.2;
+
+  /* Spacing scale � 4px base */
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+}
+
+[data-theme='dark'] {
+  /* Deep navy base — the RS wiki after dark */
+  --bg-primary: #12141f;
+  --bg-secondary: #191d2e;
+  --bg-tertiary: #232841;
+
+  --text-primary: #e9e6da;
+  --text-secondary: #b2b5c7;
+  --text-muted: #8b90ab;
+
+  --border-color: #313860;
+  --border-strong: #4a5387;
+
+  --gold: #c8a24b;
+  --gold-hover: #d9b45c;
+  --gold-text: #dfbe66; /* brightened gold for text on navy */
+  --gold-soft: rgba(200, 162, 75, 0.12);
+  --gold-rgb: 200, 162, 75;
+  --on-gold: #221a06;
+  --gold-sheen: linear-gradient(
+    100deg,
+    var(--gold-text) 0%,
+    #c9a24a 38%,
+    #f2dd9a 50%,
+    #c9a24a 62%,
+    var(--gold-text) 100%
+  );
+
+  --accent-color: #5e97d0;
+  --accent-hover: #7cb1e2;
+  --accent-soft: rgba(94, 151, 208, 0.14);
+
+  --success-color: #45b262;
+  --error-color: #e56b62;
+  --error-hover: #ec7a72;
+  --warning-color: #d9a521;
+
+  --trend-positive: #4cbb6a;
+  --trend-negative: #e56b62;
+  --trend-neutral: #8b8fa5;
+
+  --focus-ring: #d9b45c;
+  --edge-highlight: rgba(233, 230, 218, 0.055);
+  --shadow-card:
+    inset 0 1px 0 var(--edge-highlight),
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-raised:
+    inset 0 1px 0 var(--edge-highlight),
+    0 2px 4px rgba(0, 0, 0, 0.35),
+    0 10px 26px rgba(0, 0, 0, 0.4);
+  --shadow-pop:
+    inset 0 1px 0 var(--edge-highlight),
+    0 10px 34px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(var(--gold-rgb), 0.08);
+  --shadow-sticky: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --shadow-drawer: -18px 0 48px rgba(0, 0, 0, 0.55);
+  --sorted-col-bg: rgba(var(--gold-rgb), 0.045);
+  --backdrop: rgba(6, 7, 14, 0.6);
+  --bg-primary-rgb: 18, 20, 31;
+  --bg-secondary-rgb: 25, 29, 46;
+  --glass-bg: rgba(var(--bg-secondary-rgb), 0.82);
+  --glow-ambient: rgba(200, 162, 75, 0.06);
+  --glow-gold: 0 0 16px rgba(var(--gold-rgb), 0.3);
+  /* Chart series: volume is a quiet desaturated indigo under the gold line */
+  --chart-volume: rgba(139, 144, 171, 0.32);
+}
