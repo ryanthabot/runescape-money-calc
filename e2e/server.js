@@ -7,6 +7,9 @@ const mapping = require('./fixtures/rs-mapping.json');
 const gePrices = require('./fixtures/ge-prices-by-ids.json');
 const geVolumes = require('./fixtures/ge-volumes.json');
 const latestPrices = require('./fixtures/latest-prices.json');
+const liveLatest = require('../backend/test/fixtures/rs-live-latest.json');
+const live5m = require('../backend/test/fixtures/rs-live-5m.json');
+const live1h = require('../backend/test/fixtures/rs-live-1h.json');
 
 const PRICE_MODULE = 'Module:GEPricesByIDs/data.json';
 const VOLUME_MODULE = 'Module:GEVolumes/data.json';
@@ -20,6 +23,20 @@ nock('https://prices.runescape.wiki')
   .persist()
   .get('/api/v2/rs/mapping')
   .reply(200, mapping);
+
+// Real-time reported-trade feed: the three bulk endpoints.
+nock('https://prices.runescape.wiki')
+  .persist()
+  .get('/api/v2/rs/latest')
+  .reply(200, liveLatest);
+nock('https://prices.runescape.wiki')
+  .persist()
+  .get('/api/v2/rs/5m')
+  .reply(200, live5m);
+nock('https://prices.runescape.wiki')
+  .persist()
+  .get('/api/v2/rs/1h')
+  .reply(200, live1h);
 
 // The wiki API serves the GE bulk modules (prices and volumes), the methods
 // harvest's Bucket queries and a guide sync: answer every shape from fixtures.

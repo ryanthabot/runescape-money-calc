@@ -70,7 +70,12 @@ Windows SmartScreen will warn on first launch — choose "Run anyway".
 - [RuneScape Wiki reported-trade feed](https://prices.runescape.wiki/api/v2/rs) — the live
   market: instant-buy and instant-sell prices with the time each side last traded (`/latest`)
   and 5-minute/1-hour averages with per-side volumes (`/5m`, `/1h`). One bulk request per
-  endpoint per 15-minute refresh, served by `GET /api/prices/live` (no page uses it yet).
+  endpoint per 15-minute refresh, on an unref'd 15-minute timer started from
+  `startServer()` (`startLiveRefresh()` / `stopLiveRefresh()` for tests), served by
+  `GET /api/prices/live`. The item detail page renders both sides of this market
+  in the `LivePricesPanel` (instant buy and instant sell with their trade ages,
+  5-minute and 1-hour averages with per-side volumes and block times), above the
+  daily guide-price rows.
 - [WeirdGloop exchange history](https://api.weirdgloop.org/exchange/history/rs) — per-item
   `/latest` prices and `/last90d` history (RS3's daily guide prices; the reported-trade feed
   above is the live bid/ask-like view).

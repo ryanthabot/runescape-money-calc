@@ -1,0 +1,72 @@
+.live-prices-panel {
+  margin-bottom: 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-secondary);
+}
+
+.live-prices-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.live-prices-row:last-of-type {
+  border-bottom: none;
+}
+
+.live-prices-label {
+  color: var(--text-secondary);
+}
+
+.live-prices-value {
+  font-weight: 500;
+}
+
+.live-prices-age {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.live-prices-averages {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.live-prices-average {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.9rem;
+}
+
+.live-prices-average-title {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.live-prices-block {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.live-prices-caption {
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.live-prices-loading {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.live-prices-retry {
+  margin-top: 0.5rem;
+}

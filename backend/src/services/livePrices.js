@@ -94,7 +94,9 @@ function toIso(unixSeconds) {
 // map's contents). Anything else is not the documented shape.
 function entriesFrom(payload) {
   if (!payload || typeof payload !== 'object' || !payload.data || typeof payload.data !== 'object') {
-    throw new Error('Live prices: unexpected response shape');
+    const err = new Error('Live prices: unexpected response shape');
+    err.status = 502;
+    throw err;
   }
   return payload.data;
 }
@@ -211,9 +213,44 @@ async function getAverages(step) {
   return getSnapshot(step);
 }
 
+// ---------------------------------------------------------------------------
+// Scheduled refresh: one bulk request per endpoint per interval, on an unref'd
+// timer so it never keeps the process alive (tests, CLI one-shots). It makes no
+// request before its first tick; a failed tick records failedAt and keeps the
+// last snapshot (stale-on-error), exactly like an on-demand refresh.
+// ---------------------------------------------------------------------------
+let liveTimer = null;
+
+function refreshAll() {
+  return Promise.allSettled([
+    getLatest(),
+    getAverages('5m'),
+    getAverages('1h')
+  ]);
+}
+
+function startLiveRefresh() {
+  if (liveTimer) return; // already running
+  liveTimer = setInterval(() => {
+    // Failures are recorded on the slot by getSnapshot/refresh; never throw
+    // out of the timer callback.
+    refreshAll();
+  }, REFRESH_INTERVAL_MS);
+  if (typeof liveTimer.unref === 'function') liveTimer.unref();
+}
+
+function stopLiveRefresh() {
+  if (liveTimer) {
+    clearInterval(liveTimer);
+    liveTimer = null;
+  }
+}
+
 module.exports = {
   getLatest,
   getAverages,
+  startLiveRefresh,
+  stopLiveRefresh,
   REFRESH_INTERVAL_MS,
   FAILURE_TTL_MS
 };
