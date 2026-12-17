@@ -1,0 +1,13 @@
+
+> runescape-calc-frontend@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/ourde/.codeden/wt/runescape-calc/ab5ce6b9/frontend
+
+
+ Test Files  4 passed (4)
+      Tests  17 passed (17)
+   Start at  06:03:49
+   Duration  6.93s (environment 70%, setup 18%, import 7%, tests 3%, transform 1%, worker 1%)
+
