@@ -87,6 +87,11 @@ my-methods CRUD); packaged portable exe launched: health + SPA + methods API ver
 DB in %APPDATA%; 3-pass screenshot critique + independent visual judge (all pages ≥7/10);
 frontend build clean (99.7 kB gzip JS).
 
+Testing today: Jest + Supertest for the backend, Vitest + Testing Library for the frontend,
+and Playwright end-to-end flows (`npm run test:e2e`) that drive the real Vite UI against the
+real Express backend with upstream traffic mocked from fixtures in `e2e/fixtures/` and a
+throwaway `RS_CALC_DATA_DIR` (never `%APPDATA%`).
+
 See README.md for usage/build instructions.
 
 ---

@@ -37,6 +37,9 @@ Thumbs.db
 
 # Testing
 coverage/
+test-results/
+playwright-report/
+blob-report/
 
 # Desktop packaging (electron-builder output + icon intermediates)
 dist-desktop/
