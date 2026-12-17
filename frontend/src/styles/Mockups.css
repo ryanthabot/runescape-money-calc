@@ -1,0 +1,250 @@
+/* Mockup-only layout CSS (Goal 1). Uses only existing theme tokens. */
+
+.mockups-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.mockups-banner {
+  padding: 0.75rem 1rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.mockups-switchers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+
+.mockups-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.mockups-switcher-label {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-right: 0.25rem;
+}
+
+.mockups-pill {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.mockups-pill.active {
+  background-color: var(--gold);
+  color: var(--on-gold);
+  border-color: var(--gold);
+}
+
+.mockup-page-head { margin-bottom: 0.75rem; }
+.mockup-sub { color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.15rem; }
+
+.mockup-a .a-metrics,
+.mockup-b .b-hero-card { margin-bottom: 0.75rem; }
+
+.a-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+
+.a-metric {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.a-metric-label { font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.a-metric-value { font-size: 1.1rem; font-weight: 600; }
+
+.a-card {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-secondary);
+  padding: 0.9rem 1rem;
+  margin-bottom: 0.75rem;
+  box-shadow: var(--shadow-card);
+}
+
+.a-card-title { font-size: 1rem; margin-bottom: 0.5rem; }
+
+.a-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.a-table th, .a-table td {
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--border-color);
+  text-align: left;
+}
+
+.a-table th.num, .a-table td.num { text-align: right; }
+
+.a-table thead th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.a-item-cell { display: flex; align-items: center; gap: 0.5rem; }
+
+.a-chip {
+  display: inline-block;
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--radius-chip);
+  background-color: var(--gold-soft);
+  color: var(--gold-text);
+  font-size: 0.78rem;
+}
+
+.a-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.a-item-hero, .b-item-hero {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.a-stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.a-stat-grid div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.5rem;
+  background-color: var(--bg-tertiary);
+  border-radius: var(--radius-chip);
+  font-size: 0.85rem;
+}
+
+.a-stat-grid div span { color: var(--text-muted); font-size: 0.78rem; }
+.a-stat-grid div strong { font-weight: 600; }
+
+.a-chart-placeholder {
+  height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-card);
+  color: var(--text-muted);
+  background-color: var(--bg-tertiary);
+  margin-bottom: 0.75rem;
+}
+
+.a-related { list-style: none; display: flex; flex-direction: column; gap: 0.35rem; }
+.a-related li { display: flex; justify-content: space-between; font-size: 0.9rem; }
+
+/* Direction B */
+.b-hero-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-secondary);
+  box-shadow: var(--shadow-card);
+  margin-bottom: 0.75rem;
+}
+
+.b-hero-label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.b-hero-value { font-size: 1.4rem; font-weight: 700; color: var(--gold-text); }
+
+.b-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+
+.b-card {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-secondary);
+  padding: 0.85rem 1rem;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.b-card-head { display: flex; align-items: center; gap: 0.5rem; }
+.b-card-name { font-weight: 600; }
+.b-card-price { font-size: 1.15rem; font-weight: 600; }
+.b-card-trend { font-size: 0.82rem; color: var(--text-muted); }
+.b-card-meta { font-size: 0.82rem; color: var(--text-muted); }
+.b-method-name { font-weight: 600; }
+.b-method-meta { font-size: 0.82rem; color: var(--text-muted); }
+.b-method-profit { font-size: 1.1rem; font-weight: 700; color: var(--gold-text); margin-top: 0.3rem; }
+.b-chart-card { grid-column: 1 / -1; }
+
+/* Direction C */
+.c-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+.c-panel {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-secondary);
+  padding: 0.85rem 1rem;
+  box-shadow: var(--shadow-card);
+}
+
+.c-panel-wide { grid-column: span 2; }
+
+.c-list { list-style: none; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.9rem; }
+.c-list li { display: flex; justify-content: space-between; }
+
+.c-stat {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.9rem;
+}
+
+.c-stat:last-child { border-bottom: none; }
+
+@media (max-width: 720px) {
+  .a-two-col { grid-template-columns: 1fr; }
+  .c-grid { grid-template-columns: 1fr; }
+  .c-panel-wide { grid-column: auto; }
+}
