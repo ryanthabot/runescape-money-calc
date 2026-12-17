@@ -48,7 +48,8 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
 - **Wiki guides** (schema `004_guides.sql`, `services/wiki.js`, `services/guideSync.js`,
   `routes/guides.js`): discovers 590 structured money-making guide pages on runescape.wiki
   via template `embeddedin`, parses wikitext+HTML (requirements/category/members/stated
-  profit) with graceful degradation; background sync (60-page polite cap); modify-with-snapshot,
+  profit) with graceful degradation; background full pass in index order, resumable after
+  interruption; modify-with-snapshot,
   refresh (keeps edits), reset-to-original, duplicate-as-copy.
 - **Startup wiki refresh** (`services/wikiRefresh.js`): after the market poller/backfill,
   every server start re-runs the methods harvest (`services/wikiHarvest.js`) and the guides
