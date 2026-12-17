@@ -71,6 +71,9 @@ cd frontend && npm install && npm run dev
 # Tests (backend tests: routes, market math, wiki parser, share codec)
 cd backend && npm test
 
+# Frontend component tests (Vitest + Testing Library, one pass)
+cd frontend && npm test
+
 # Verify seed methods against the live item dump
 cd backend && npm run verify:seeds
 

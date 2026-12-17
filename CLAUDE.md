@@ -43,7 +43,7 @@ Frontend files use `.js` with JSX; `frontend/vite.config.js` routes them through
 - Desktop dev: `npm run dev:desktop` from the repo root, with the backend and Vite dev servers already running. Builds nothing.
 - Packaging: `npm run build:desktop` from the repo root; output in `dist-desktop/` (NSIS installer and portable exe).
 
-The frontend has no test setup yet: `npm test --prefix frontend` only prints "no frontend tests yet".
+Frontend component tests run with Vitest + Testing Library in jsdom: `npm test --prefix frontend` (config lives in `frontend/vite.config.js`, setup in `frontend/src/test/setup.js`).
 
 ## Conventions
 
