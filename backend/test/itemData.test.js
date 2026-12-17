@@ -53,6 +53,34 @@ describe('parseMapping', () => {
     ]);
   });
 
+  test('members flag: only true is members, explicit false spellings are free-to-play', () => {
+    const membersOf = (members) => parseMapping([{ id: 1, name: 'A', members }])[0].members;
+
+    // Real booleans are what the mapping API sends.
+    expect(membersOf(true)).toBe(true);
+    expect(membersOf(false)).toBe(false);
+    // Regression: "false" used to be coerced to true.
+    expect(membersOf('false')).toBe(false);
+    // Only the boolean is trusted: the string "true" is not a documented flag.
+    expect(membersOf('true')).toBeNull();
+    expect(membersOf(0)).toBe(false);
+    expect(membersOf('0')).toBe(false);
+  });
+
+  test('members flag: anything else is unknown (null), never a guess', () => {
+    const membersOf = (members) => parseMapping([{ id: 1, name: 'A', members }])[0].members;
+
+    expect(membersOf(1)).toBeNull();
+    expect(membersOf(null)).toBeNull();
+    expect(membersOf(undefined)).toBeNull();
+    // A missing field reads as unknown and stays in the legacy shape.
+    expect(parseMapping([{ id: 1, name: 'A' }])[0]).toMatchObject({ members: null });
+    expect(Object.keys(parseMapping([{ id: 1, name: 'A' }])[0])).toContain('members');
+    expect(membersOf('False')).toBeNull();
+    expect(membersOf('yes')).toBeNull();
+    expect(membersOf('')).toBeNull();
+  });
+
   test('accepts an id-keyed object as well as an array', () => {
     expect(parseMapping({ a: { id: 1, name: 'A' } }).map((item) => item.id)).toEqual([1]);
     expect(parseMapping(null)).toEqual([]);

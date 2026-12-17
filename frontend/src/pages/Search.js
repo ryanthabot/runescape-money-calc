@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { searchItems, createSavedItem, getApiErrorMessage } from '../api';
 import ItemIcon from '../components/ItemIcon';
+import WikiLink from '../components/WikiLink';
+import WikiAttribution from '../components/WikiAttribution';
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/SkeletonList';
 import { SearchXIcon, SearchIcon, CoinsIcon } from '../components/icons';
@@ -99,6 +101,7 @@ function Search() {
   return (
     <div className="search-page">
       <h2 className="page-title">Search Items</h2>
+      <WikiAttribution />
 
       <form onSubmit={handleSearch} className="search-form">
         <input
@@ -202,6 +205,8 @@ function Search() {
                 <span className="price-value">{selectedItem.members ? 'Yes' : 'No'}</span>
               </div>
             </div>
+
+            <WikiLink href={selectedItem.wiki_url} />
 
             <div className="quantity-section">
               <label htmlFor="quantity">Quantity:</label>

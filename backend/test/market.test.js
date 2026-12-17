@@ -95,7 +95,8 @@ describe('GET /api/market/screener', () => {
       avg30d: 2000,
       deviation7dPct: 100,
       deviation30dPct: 100,
-      alchSpread: 50 - 3000 - 214
+      alchSpread: 50 - 3000 - 214,
+      wiki_url: 'https://runescape.wiki/w/Alpha%20amulet'
     });
   });
 
@@ -218,7 +219,8 @@ describe('GET /api/market/alch', () => {
       profitPct: 378.6,
       volume: 300,
       limit: 50,
-      members: true
+      members: true,
+      wiki_url: 'https://runescape.wiki/w/Alch%20staff'
     });
     expect(res.body.items[3].profit).toBe(400 - 100 - 214); // 86
     // 205 (volume 10) passes the default min_volume=0

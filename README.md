@@ -49,8 +49,13 @@ Windows SmartScreen will warn on first launch — choose "Run anyway".
   method. Anyone using this app can open that link and save the method. No server involved.
 
 ### Core calculator
-- **Search** — live RS3 item search with icons, alch values, buy limits, price history.
-- **Saved items / Collections** — group items, set quantities, live totals.
+- **Search** - live RS3 item search with icons, alch values, buy limits, price history.
+- **Saved items / Collections** - group items, set quantities, live totals.
+
+### Wiki links & attribution
+- Every item detail view links to its runescape.wiki page, built from the official item
+  mapping's exact name (never a guessed slug), and every view showing wiki-derived data
+  carries the "Data from the RuneScape Wiki" line its CC BY-NC-SA 3.0 licence requires.
 
 ## Data sources
 

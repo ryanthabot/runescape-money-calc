@@ -7,6 +7,7 @@ import { createMethod, getApiErrorMessage } from '../api';
 import '../../../shared/methodCodec.js';
 
 const MethodCodec = typeof self !== 'undefined' ? self.MethodCodec : undefined;
+import WikiLink from '../components/WikiLink';
 import '../styles/ShareImport.css';
 
 // Decoded share methods use compact item keys ({id, n, q}); map them to the
@@ -230,14 +231,7 @@ function ShareImport() {
           )}
 
           {method.wiki_url && (
-            <a
-              href={method.wiki_url}
-              target="_blank"
-              rel="noreferrer"
-              className="preview-wiki-link"
-            >
-              Wiki page ↗
-            </a>
+            <WikiLink href={method.wiki_url} className="preview-wiki-link" />
           )}
 
           {saveState && (

@@ -41,6 +41,7 @@ describe('GET /api/search', () => {
     expect(item.lowAlch).toBe(48000);
     expect(item.buyLimit).toBe(4);
     expect(item.volume).toBe(1234);
+    expect(item.wiki_url).toBe('https://runescape.wiki/w/Abyssal%20whip');
   });
 
   it('is case-insensitive', async () => {

@@ -170,3 +170,12 @@ export const SearchXIcon = (props) => (
     <path d="m8.5 8.5 5 5M13.5 8.5l-5 5" />
   </Svg>
 );
+
+// Outbound link marker: a box with an arrow leaving it.
+export const ExternalLinkIcon = (props) => (
+  <Svg {...props}>
+    <path d="M14 3h7v7" />
+    <path d="M10 14 21 3" />
+    <path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5" />
+  </Svg>
+);

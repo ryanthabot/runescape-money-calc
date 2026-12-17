@@ -9,6 +9,7 @@ import ConfirmModal from '../components/ConfirmModal';
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/SkeletonList';
 import ItemIcon, { itemIconUrl } from '../components/ItemIcon';
+import WikiAttribution from '../components/WikiAttribution';
 import { ChevronUpIcon, ChevronDownIcon, CoinsIcon, ArrowLeftIcon, InboxIcon } from '../components/icons';
 import '../styles/CollectionDetail.css';
 
@@ -298,6 +299,8 @@ function CollectionDetail() {
           Export
         </button>
       </div>
+
+      <WikiAttribution />
 
       {error && <div className="error-message">{error}</div>}
 

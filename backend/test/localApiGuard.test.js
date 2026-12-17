@@ -16,7 +16,10 @@ jest.mock('../src/services/wikiBucket', () => ({
 jest.mock('../src/services/wiki', () => ({
   fetchGuideIndex: jest.fn().mockResolvedValue([]),
   fetchGuidePage: jest.fn(),
-  MAX_CONCURRENT: 3
+  MAX_CONCURRENT: 3,
+  // pageUrl() is a pure string helper (no request): the item-detail route
+  // builds each row's wiki_url with it, so it stays the real function.
+  pageUrl: jest.requireActual('../src/services/wiki').pageUrl
 }));
 
 const request = require('supertest');

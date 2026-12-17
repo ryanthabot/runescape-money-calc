@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { getScreener, getMarketSummary, getItemHistory, getApiErrorMessage } from '../api';
 import ItemIcon from '../components/ItemIcon';
+import WikiLink from '../components/WikiLink';
+import WikiAttribution from '../components/WikiAttribution';
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/SkeletonList';
 import { SearchXIcon } from '../components/icons';
@@ -466,6 +468,7 @@ function Screener() {
   return (
     <div className="screener-page">
       <h2 className="page-title">Market Screener</h2>
+      <WikiAttribution />
       <p className="page-intro">
         Market-wide price, volume and history signals across the full RS3 Grand Exchange.
       </p>
@@ -775,6 +778,7 @@ function Screener() {
                 <dd>{selected.members ? 'Yes' : 'No'}</dd>
               </div>
             </dl>
+            <WikiLink href={selected.wiki_url} />
             <h4 className="drawer-section-title">Price history (last 90 days)</h4>
             <ItemHistoryChart itemId={selected.id} />
           </aside>

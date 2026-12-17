@@ -26,7 +26,7 @@ const { ensureMethodColumns } = require('./services/methodsSeed');
 const __origGetDatabase = require('./models/database').getDatabase;
 require('./models/database').getDatabase = function patchedGetDatabase() {
   const db = __origGetDatabase();
-  try { ensureMethodColumns(db); } catch (e) { /* best effort */ }
+  try { ensureMethodColumns(db); } catch { /* best effort */ }
   return db;
 };
 
@@ -160,7 +160,7 @@ function startServer(options = {}) {
   const port = options.port ?? PORT;
   const host = options.host || HOST;
   initializeDatabase();
-  try { ensureMethodColumns(require('./models/database').getDatabase()); } catch (e) { /* best effort */ }
+  try { ensureMethodColumns(require('./models/database').getDatabase()); } catch { /* best effort */ }
   startPoller(); // background market snapshots (hourly, unref'd timers)
   startBackfill(); // bootstrap 90-day history after the first snapshot (unref'd)
   startWikiRefresh(); // re-harvest / re-sync stale wiki content in the background
