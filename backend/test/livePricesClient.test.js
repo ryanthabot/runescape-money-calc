@@ -394,12 +394,15 @@ describe('shared budget across clients', () => {
 
     const attempts = [];
     let liveAttempts = 0;
+    let signal429;
+    const got429 = new Promise((resolve) => { signal429 = resolve; });
     const track = countdown(3); // 429, live retry, wiki request
     axiosMock.get.mockImplementation(async (url) => {
       const at = Date.now();
       attempts.push({ at, url });
       track.tick();
       if (url === LATEST_URL && liveAttempts++ === 0) {
+        signal429();
         throw Object.assign(new Error('429'), {
           response: { status: 429, headers: { 'retry-after': '2' } }
         });
@@ -408,24 +411,29 @@ describe('shared budget across clients', () => {
       return { data: {} };
     });
 
-    const throttled = livePrices.getLatest().then(() => {
-      // The wiki request only fires once the live call has finished, so its
-      // start time has to respect the penalty the live client set.
-      return wiki.fetchRawPage('Money making guide/Test');
-    });
+    const throttled = livePrices.getLatest();
+    // Wait for the 429 itself, not for the live call to finish: the wiki
+    // request is issued while the live client is still waiting out its
+    // Retry-After. Flushing pending work without moving the clock lets the
+    // client record the penalty before the other request reserves its slot.
+    await got429;
+    await jest.advanceTimersByTimeAsync(0);
+    const other = wiki.fetchRawPage('Money making guide/Test');
+
     for (let i = 0; i < 600; i++) {
       await jest.advanceTimersByTimeAsync(MIN_INTERVAL_MS);
       if (track.done()) break;
     }
-    await throttled;
+    await Promise.all([throttled, other]);
 
     const [firstAttempt, retry, wikiRequest] = attempts;
     expect(firstAttempt.url).toBe(LATEST_URL);
     expect(retry.url).toBe(LATEST_URL);
     // The retrying client itself waits out the Retry-After...
     expect(retry.at - firstAttempt.at).toBeGreaterThanOrEqual(2000);
-    // ...and so does the request from the OTHER client that arrived after
-    // the 429: this is the shared penalty, not a per-client one.
+    // ...and so does the request from the OTHER client, issued while that
+    // wait was still in progress: this is the shared penalty, not a
+    // per-client one.
     expect(wikiRequest.at - firstAttempt.at).toBeGreaterThanOrEqual(2000);
     expectSpacedAtLeastInterval(attempts.map((attempt) => attempt.at));
   });

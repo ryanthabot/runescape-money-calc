@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import Dashboard from '../components/Dashboard';
@@ -61,6 +61,20 @@ describe('Dashboard', () => {
     await userEvent.keyboard('{Escape}');
     expect(screen.getByRole('button', { name: 'Open navigation menu' })).toHaveAttribute('aria-expanded', 'false');
     expect(document.querySelector('.sidebar-backdrop')).not.toBeInTheDocument();
+  });
+
+  it('closes the drawer when the backdrop is pressed', async () => {
+    renderDashboard();
+    await userEvent.click(screen.getByRole('button', { name: 'Open navigation menu' }));
+    expect(screen.getByRole('button', { name: 'Close navigation menu' })).toHaveAttribute('aria-expanded', 'true');
+    const backdrop = document.querySelector('.sidebar-backdrop');
+    expect(backdrop).toBeInTheDocument();
+
+    // The backdrop closes the drawer on mouse down, not on click.
+    fireEvent.mouseDown(backdrop);
+
+    expect(document.querySelector('.sidebar-backdrop')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Open navigation menu' })).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('closes the drawer when a navigation link is clicked', async () => {
