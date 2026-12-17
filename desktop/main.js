@@ -2,6 +2,9 @@ const { app, BrowserWindow, Tray, Menu, Notification, dialog, nativeImage } = re
 const fs = require('fs');
 const net = require('net');
 const path = require('path');
+const { shell } = require('electron');
+
+const { classifyTarget, isAppRoute } = require('./link-policy');
 
 // RS_CALC_DEV=1 loads the Vite dev server instead of the packaged UI.
 // VITE_DEV_URL overrides the default dev URL.
@@ -15,6 +18,7 @@ let tray = null;
 let server = null;
 let quitting = false;
 let shownFirstHideNotice = false;
+let appOrigin = null;
 
 function trayIconImage() {
   const iconPath = path.join(__dirname, 'assets', 'icon.ico');
@@ -86,6 +90,25 @@ function createWindow(port) {
   });
 
   const url = DEV_MODE ? DEV_URL : `http://${HOST}:${port}/`;
+  appOrigin = url;
+
+  // Links to other sites (the wiki, the item dump) open in the system
+  // browser, never in a second app window. Only the app's own page may
+  // open a window; everything else is refused.
+  mainWindow.webContents.setWindowOpenHandler(({ url: target }) => {
+    if (classifyTarget(target, appOrigin) === 'external') {
+      shell.openExternal(target);
+      return { action: 'deny' };
+    }
+    if (isAppRoute(target, appOrigin)) return { action: 'allow' };
+    return { action: 'deny' };
+  });
+
+  // The app window never navigates away from its own origin.
+  mainWindow.webContents.on('will-navigate', (event, target) => {
+    if (classifyTarget(target, appOrigin) !== 'internal') event.preventDefault();
+  });
+
   mainWindow.loadURL(url).catch((err) => {
     dialog.showErrorBox('RuneScape Money Calc', `Failed to load ${url}: ${err.message}`);
   });
