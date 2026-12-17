@@ -163,6 +163,23 @@ function seedValues(method) {
   };
 }
 
+// Lazy-run seeding on first use. A module-level promise keeps concurrent first
+// requests from double-seeding; INSERT OR IGNORE makes that safe anyway. On
+// failure the promise resets so a later request retries. Shared by the methods
+// and search routes so the seed set is the same wherever it is read.
+let seedPromise = null;
+function ensureSeeded() {
+  if (!seedPromise) {
+    seedPromise = Promise.resolve()
+      .then(() => seedMethods())
+      .catch((err) => {
+        seedPromise = null;
+        throw err;
+      });
+  }
+  return seedPromise;
+}
+
 function seedMethods() {
   const db = getDatabase();
   ensureMethodColumns(db);
@@ -205,4 +222,4 @@ function seedMethods() {
   return seeds.length;
 }
 
-module.exports = { seedMethods, ensureMethodColumns, ensureIntensityColumn };
+module.exports = { seedMethods, ensureSeeded, ensureMethodColumns, ensureIntensityColumn };

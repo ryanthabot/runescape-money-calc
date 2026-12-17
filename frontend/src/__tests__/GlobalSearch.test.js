@@ -1,0 +1,161 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, useLocation } from 'react-router-dom';
+import Dashboard from '../components/Dashboard';
+import { ThemeProvider } from '../context/ThemeContext';
+import { searchAll } from '../api';
+
+vi.mock('../api', async (importOriginal) => ({
+  ...(await importOriginal()),
+  searchAll: vi.fn()
+}));
+
+function LocationProbe() {
+  const location = useLocation();
+  return <div data-testid="location">{location.pathname + location.search}</div>;
+}
+
+function renderApp() {
+  return render(
+    <ThemeProvider>
+      <MemoryRouter initialEntries={['/']}>
+        <Dashboard>
+          <LocationProbe />
+        </Dashboard>
+      </MemoryRouter>
+    </ThemeProvider>
+  );
+}
+
+const THREE_GROUPS = {
+  data: {
+    query: 'whip',
+    items: [{ id: 4151, name: 'Abyssal whip' }],
+    methods: [{ id: 7, name: 'Whip method', skill: 'Combat', source: 'seed' }],
+    guides: [{ id: 3, name: 'Whip guide' }]
+  }
+};
+
+describe('GlobalSearch', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    document.documentElement.removeAttribute('data-theme');
+    searchAll.mockResolvedValue(THREE_GROUPS);
+  });
+
+  it('opens on Ctrl+K and closes on Escape', async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    expect(screen.queryByRole('dialog', { name: 'Global search' })).not.toBeInTheDocument();
+
+    await user.keyboard('{Control>}k{/Control}');
+    expect(screen.getByRole('dialog', { name: 'Global search' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox')).toHaveFocus();
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog', { name: 'Global search' })).not.toBeInTheDocument();
+  });
+
+  it('opens from the sidebar button and Escape returns focus to it', async () => {
+    const user = userEvent.setup();
+    renderApp();
+    const trigger = screen.getByRole('button', { name: 'Quick find' });
+    expect(trigger).toHaveTextContent('Ctrl K');
+
+    await user.click(trigger);
+    expect(screen.getByRole('combobox')).toHaveFocus();
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog', { name: 'Global search' })).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+
+  it('debounces the query, groups the results and opens the highlighted one with the keyboard', async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await user.keyboard('{Control>}k{/Control}');
+    const combobox = screen.getByRole('combobox');
+
+    await user.type(combobox, 'whip');
+    // The debounce means nothing goes out on the keystroke itself.
+    expect(searchAll).not.toHaveBeenCalled();
+    await waitFor(() => expect(searchAll).toHaveBeenCalledWith('whip'));
+
+    const options = await screen.findAllByRole('option');
+    expect(options.map((option) => option.textContent)).toEqual([
+      expect.stringContaining('Abyssal whip'),
+      expect.stringContaining('Whip method'),
+      expect.stringContaining('Whip guide')
+    ]);
+    expect(screen.getByRole('group', { name: 'Items' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Methods' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Guides' })).toBeInTheDocument();
+    expect(screen.getByText('Combat · Built-in')).toBeInTheDocument();
+
+    // Combobox semantics: the first option is active and referenced by the input.
+    expect(combobox).toHaveAttribute('aria-expanded', 'true');
+    expect(combobox).toHaveAttribute('aria-controls', 'global-search-listbox');
+    expect(options[0]).toHaveAttribute('aria-selected', 'true');
+    expect(combobox).toHaveAttribute('aria-activedescendant', options[0].id);
+
+    await user.keyboard('{ArrowDown}');
+    expect(options[1]).toHaveAttribute('aria-selected', 'true');
+    expect(combobox).toHaveAttribute('aria-activedescendant', options[1].id);
+
+    await user.keyboard('{Enter}');
+    expect(screen.queryByRole('dialog', { name: 'Global search' })).not.toBeInTheDocument();
+    expect(screen.getByTestId('location')).toHaveTextContent('/methods?method=7');
+  });
+
+  it('navigates to the item and guide deep links too', async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await user.keyboard('{Control>}k{/Control}');
+    await user.type(screen.getByRole('combobox'), 'whip');
+    await screen.findAllByRole('option');
+    await user.keyboard('{Enter}');
+    expect(screen.getByTestId('location')).toHaveTextContent('/search?item=4151');
+
+    searchAll.mockClear();
+    await user.keyboard('{Control>}k{/Control}');
+    await user.type(screen.getByRole('combobox'), 'whip');
+    const options = await screen.findAllByRole('option');
+    await user.keyboard('{ArrowUp}'); // wraps to the last option: the guide
+    expect(options[options.length - 1]).toHaveAttribute('aria-selected', 'true');
+    await user.keyboard('{Enter}');
+    expect(screen.getByTestId('location')).toHaveTextContent('/guides?guide=3');
+  });
+
+  it('ignores a stale response that resolves after a newer one', async () => {
+    const user = userEvent.setup();
+    let resolveFirst;
+    let resolveSecond;
+    searchAll
+      .mockImplementationOnce(() => new Promise((resolve) => { resolveFirst = resolve; }))
+      .mockImplementationOnce(() => new Promise((resolve) => { resolveSecond = resolve; }));
+
+    renderApp();
+    await user.keyboard('{Control>}k{/Control}');
+    const combobox = screen.getByRole('combobox');
+
+    await user.type(combobox, 'a');
+    await waitFor(() => expect(searchAll).toHaveBeenCalledTimes(1));
+    await user.type(combobox, 'b');
+    await waitFor(() => expect(searchAll).toHaveBeenCalledTimes(2));
+
+    resolveSecond({
+      data: { query: 'ab', items: [{ id: 2, name: 'Newer result' }], methods: [], guides: [] }
+    });
+    expect(await screen.findByRole('option', { name: 'Newer result' })).toBeInTheDocument();
+
+    // The older request lands late; it must not replace the newer results.
+    resolveFirst({
+      data: { query: 'a', items: [{ id: 1, name: 'Stale result' }], methods: [], guides: [] }
+    });
+    await waitFor(() => expect(screen.queryByText('Stale result')).not.toBeInTheDocument());
+    expect(screen.getByRole('option', { name: 'Newer result' })).toBeInTheDocument();
+  });
+});

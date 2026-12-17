@@ -1,0 +1,159 @@
+/* Global search (Ctrl+K): a command-palette overlay assembled from the shared
+   tokens. No new colours: the active row is the gold selection wash already
+   used by the sidebar, and errors keep the standard error colour. */
+
+/* Sidebar trigger: a nav-shaped button with the shortcut riding on the right. */
+.global-search-trigger {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.global-search-trigger .nav-shortcut {
+  margin-left: auto;
+}
+
+.nav-shortcut,
+.global-search-key,
+.global-search-footer kbd {
+  padding: 0.18rem 0.4rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-chip);
+  background-color: var(--bg-primary);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* Overlay */
+.global-search-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 12vh var(--space-4) var(--space-4);
+  background-color: var(--backdrop);
+}
+
+.global-search {
+  display: flex;
+  flex-direction: column;
+  width: min(640px, 100%);
+  max-height: 70vh;
+  overflow: hidden;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pop);
+}
+
+/* Input row */
+.global-search-input-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.global-search-input-icon {
+  flex-shrink: 0;
+  color: var(--gold-text);
+}
+
+.global-search-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--font-size-md);
+}
+
+.global-search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.global-search-input:focus-visible {
+  outline: none;
+}
+
+/* Results */
+.global-search-listbox {
+  overflow-y: auto;
+  padding: var(--space-2) 0;
+}
+
+.global-search-group + .global-search-group {
+  margin-top: var(--space-1);
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--border-color);
+}
+
+.global-search-group-label {
+  padding: var(--space-2) var(--space-4) var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.global-search-option {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-left: 2px solid transparent;
+  cursor: pointer;
+}
+
+.global-search-option.active {
+  background-color: var(--gold-soft);
+  border-left-color: var(--gold);
+}
+
+.global-search-option-label {
+  color: var(--text-primary);
+}
+
+.global-search-option-meta {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+/* States and footer */
+.global-search-status {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--text-muted);
+}
+
+.global-search-error {
+  color: var(--error-color);
+}
+
+.global-search-footer {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.global-search-footer kbd {
+  margin-right: 0.25rem;
+}

@@ -2,6 +2,12 @@ const express = require('express');
 const router = express.Router();
 const weirdgloop = require('../services/weirdgloop');
 const { pageUrl } = require('../services/wiki');
+const { getAll } = require('../models/database');
+const { ensureSeeded } = require('../services/methodsSeed');
+
+// Global search (Ctrl+K) returns a short preview of each kind; the pages hold
+// the full lists.
+const GLOBAL_SEARCH_LIMIT = 8;
 
 // RS3 item images from the wiki (synthesized from the item name)
 const RS3_WIKI_ICON_BASE = 'https://runescape.wiki/w/Special:FilePath';
@@ -72,6 +78,60 @@ router.get('/', async (req, res, next) => {
       count: items.length,
       items: items
     });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Global search across items, methods and guides. Declared before /:itemId so
+// "all" is never read as an item id. Reads local data only: the cached item
+// catalogue plus the methods and guides tables. It seeds the shipped methods
+// (local file, no network) but never starts a wiki harvest or a guide sync.
+router.get('/all', async (req, res, next) => {
+  try {
+    const query = typeof req.query.query === 'string' ? req.query.query : '';
+
+    if (query.trim() === '') {
+      return res.status(400).json({
+        error: {
+          message: 'Search query is required',
+          status: 400
+        }
+      });
+    }
+
+    const searchTerm = query.trim();
+    const needle = searchTerm.toLowerCase();
+
+    const [mapping] = await Promise.all([weirdgloop.getItemMapping(), ensureSeeded()]);
+
+    const items = mapping
+      .filter((item) => item.name && item.name.toLowerCase().includes(needle))
+      .slice(0, GLOBAL_SEARCH_LIMIT)
+      .map((item) => ({ id: item.id, name: item.name }));
+
+    // Same rows GET /api/methods lists by default: custom methods plus visible
+    // seeds (wiki-imported rows ship visible) and never hidden ones.
+    const methods = getAll(
+      `SELECT id, name, skill, source
+         FROM methods
+        WHERE (source = 'custom' OR is_seed_visible = 1)
+          AND instr(lower(name), ?) > 0
+        ORDER BY name COLLATE NOCASE
+        LIMIT ?`,
+      [needle, GLOBAL_SEARCH_LIMIT]
+    );
+
+    const guides = getAll(
+      `SELECT id, name
+         FROM guides
+        WHERE instr(lower(name), ?) > 0
+        ORDER BY name COLLATE NOCASE
+        LIMIT ?`,
+      [needle, GLOBAL_SEARCH_LIMIT]
+    );
+
+    res.json({ query: searchTerm, items, methods, guides });
   } catch (error) {
     next(error);
   }

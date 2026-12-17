@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
-  getMethods, duplicateMethod, getMethodsHarvestStatus, getApiErrorMessage
+  getMethods, getMethod, duplicateMethod, getMethodsHarvestStatus, getApiErrorMessage
 } from '../api';
 // The shared codec is a UMD module (CJS + browser global). Vite only converts
 // CJS inside node_modules, so this import is for the side effect of evaluating
@@ -152,10 +152,12 @@ const formatQty = (value) => {
 };
 
 function Methods() {
+  const [searchParams] = useSearchParams();
   const [methods, setMethods] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [deepLinkError, setDeepLinkError] = useState(null);
 
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
@@ -281,7 +283,7 @@ function Methods() {
     setOffset(0);
   };
 
-  const openMethod = (method) => {
+  const openMethod = useCallback((method) => {
     setOpenTabs((prev) => {
       const now = Date.now();
       if (prev.some((tab) => tab.id === method.id)) {
@@ -302,7 +304,31 @@ function Methods() {
       return next;
     });
     setActiveTabId(method.id);
-  };
+  }, []);
+
+  // Deep link: /methods?method=<id> opens that method as the active tab even
+  // when it is not on the current list page. The effect only runs when the
+  // parameter changes, so closing the tab does not reopen it.
+  const methodParam = searchParams.get('method');
+  useEffect(() => {
+    if (!methodParam) return undefined;
+    const id = Number(methodParam);
+    if (!Number.isInteger(id) || id <= 0) {
+      setDeepLinkError('Method not found.');
+      return undefined;
+    }
+    let cancelled = false;
+    getMethod(id)
+      .then((response) => {
+        if (cancelled) return;
+        setDeepLinkError(null);
+        openMethod(response.data.method);
+      })
+      .catch((err) => {
+        if (!cancelled) setDeepLinkError(getApiErrorMessage(err, 'Method not found.'));
+      });
+    return () => { cancelled = true; };
+  }, [methodParam, openMethod]);
 
   const activateTab = useCallback((id) => {
     const now = Date.now();
@@ -670,6 +696,7 @@ function Methods() {
         </div>
       )}
       {error && <div className="error-message">{error}</div>}
+      {deepLinkError && <div className="error-message">{deepLinkError}</div>}
 
       {loading ? (
         <SkeletonList rows={6} label="Loading methods" />

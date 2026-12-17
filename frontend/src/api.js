@@ -20,6 +20,10 @@ export function getApiErrorMessage(err, fallback = 'Request failed. Please try a
 
 // Search & item details
 export const searchItems = (query) => api.get('/api/search', { params: { query } });
+// Global search (Ctrl+K): items, methods and guides in one response.
+export const searchAll = (query) => api.get('/api/search/all', { params: { query } });
+// Read-only item lookup by id (the Search page's deep link).
+export const getSearchItem = (id) => api.get(`/api/search/${id}`);
 // Opening an item is a read plus a view record: the detail request must
 // succeed first, and recording the view is best-effort so a tracking failure
 // never stops the item page from opening.
