@@ -1,0 +1,72 @@
+/* Shop Deals page styles. Imports HighAlch.css for the clickable multi-sort
+   header + sort-chip widgets (which in turn pull the shared market widgets —
+   filters toolbar, results table, infinite-scroll progress, detail drawer and
+   history chart — from Screener.css), so this page is styled standalone in
+   dev too. */
+@import './HighAlch.css';
+
+.shop-deals-page {
+  max-width: 1200px;
+}
+
+.deals-explanation {
+  color: var(--text-secondary);
+  margin-bottom: 1.5rem;
+}
+
+.deals-explanation strong {
+  color: var(--text-primary);
+}
+
+/* Shop price harvest progress — the backend auto-starts the harvest when the
+   shop table is empty; we just report it while it runs */
+.harvest-progress {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  background-color: var(--accent-soft);
+  border-left: 3px solid var(--accent-color);
+  border-radius: var(--radius-chip);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+.harvest-spinner {
+  width: 18px;
+  height: 18px;
+  border-width: 2px;
+  flex-shrink: 0;
+}
+
+.deals-last-harvest {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+
+/* Shop column — wiki link, kept out of the numeric alignment */
+.col-shop {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.col-shop a {
+  white-space: nowrap;
+}
+
+/* Drawer extras under the item name */
+.drawer-shop-name {
+  display: inline-block;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.drawer-note {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+}

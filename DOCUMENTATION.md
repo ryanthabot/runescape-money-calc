@@ -1,0 +1,414 @@
+# RuneScape Calc — Complete App Documentation
+
+> Generated 2026-10-06 by a full-codebase analysis (7 parallel agents: backend, frontend,
+> docs/data inventory, live end-to-end testing, code review, API ecosystem research, UI audit).
+> Every claim carries a `file:line` reference where possible. This is the working reference
+> for the refactor into a money-making calculator.
+
+---
+
+# PART A — v2.0 REBUILD (2026-10-06, same day)
+
+The v1 analysis below drove a full rebuild into **RuneScape Money Calc 2.0** — an RS3
+desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build commits:
+`d266f6f` (foundation+Vite) → `537b14b` (Electron+market engine) → `f1ea3bb`
+(methods+guides+codec) → `ebbe4af` (all UI pages) → final (UI overhaul + exe).
+
+## What changed vs v1 (every critical/important issue from §7 fixed)
+
+| v1 issue | v2 fix |
+|---|---|
+| sql.js whole-file non-atomic persistence in OneDrive (Critical #1) | better-sqlite3, WAL, `PRAGMA foreign_keys=ON`; DB at `%APPDATA%\runescape-calc\data` (out of OneDrive); one-time legacy migration |
+| No input validation (#2) | `backend/src/middleware/validate.js` — 422s everywhere; transactional reorder |
+| Open CORS + 0.0.0.0 (#3) | 127.0.0.1 bind, origin allow-list |
+| Error leaks / wrong upstream codes (#5) | Sanitized 500s, 502/504 classification |
+| Reorder partial-write (#6) | Validate-all-then-transaction |
+| No tests / dirty tree (#7) | **155 jest+supertest tests**, git baseline tagged |
+| N+1 price fan-out (#4) | `GET /api/prices?ids=` batch endpoint; CollectionDetail uses it |
+| Dead api.js / proxy / port drift | Single `frontend/src/api.js` client; CRA→Vite 7 (also fixes the dev-server/Tailscale machine bug) |
+| Frequent-items tracked first match | Tracks the item actually viewed |
+
+## New product (user's locked direction: RS3-only, desktop .exe, tray, skilling-first)
+
+- **Desktop app**: Electron (`desktop/main.js`) — in-process Express backend, ephemeral-port
+  fallback, single-instance, **close-to-tray** (data keeps collecting; balloon hint on first
+  hide), Quit only from tray. Packaging via electron-builder: portable exe + NSIS installer
+  in `dist-desktop/` (~121 MB, better-sqlite3 asar-unpacked, backend prod-deps pruned,
+  gold-coin app icon). Build: `npm run build:desktop`.
+- **Market data engine** (`backend/src/services/marketStore.js` + `poller.js`, schema
+  `002_market.sql`): hourly full-market snapshots of all traded RS3 items (7.3k) in one
+  transaction; per-item 90-day backfill (6h rate-limit); deviation stats. Endpoints under
+  `/api/market`: `screener` (sortable deviation/volume/alch-spread ranking + filters),
+  `alch` (profit = highalch − price − rune cost; nature 562 / fire 554 prices cached),
+  `history/:id`, `summary` (top movers).
+- **Methods engine** (schema `003_methods.sql`, `routes/methods.js`, seeds in
+  `src/data/seed-methods.json` + `services/methodsSeed.js`): 25 skilling methods, every
+  item id verified against the live dump (`npm run verify:seeds`); live profit/iteration,
+  profit/hr, xp/hr; seeds read-only (403), custom CRUD (422-validated), duplication.
+- **Wiki guides** (schema `004_guides.sql`, `services/wiki.js`, `routes/guides.js`):
+  discovers 590 structured money-making guide pages on runescape.wiki via template
+  `embeddedin`, parses wikitext+HTML (requirements/category/members/stated profit) with
+  graceful degradation; background sync (60-page polite cap); modify-with-snapshot,
+  refresh (keeps edits), reset-to-original, duplicate-as-copy.
+- **Share links** (`shared/methodCodec.js`): isomorphic base64url codec; methods encode
+  into `…/share#RS3M1.<payload>` URLs (versioned, validated, utf8-safe) — zero server
+  involvement; `/share` page decodes and saves. 8 codec tests.
+- **UI overhaul** (audit top-10 all fixed): gold-on-navy RuneScape identity (OSRS gold
+  #C8A24B accent, mono tabular numerals for all money, serif titles), hand-rolled SVG
+  icon set (no emoji), hamburger drawer sidebar ≤1024px with aria-labels, shared
+  ConfirmModal (danger-styled) in all 6 delete flows, EmptyState component on 10 pages,
+  SkeletonList loading, ItemIcon with pixelated rendering + letter-tile fallback (16 sites),
+  elevated gold ledger totals on collections, favicon, light-mode contrast retune.
+  Redesign judged 7.5-8/10 vs 5.5/10 baseline.
+
+## Verification summary (all executed 2026-10-06)
+155/155 backend tests; `npm run verify:seeds` clean; live browser E2E of every page
+(methods ranking + share round-trip, guides live wiki sync 60/60, screener/alch math,
+my-methods CRUD); packaged portable exe launched: health + SPA + methods API verified,
+DB in %APPDATA%; 3-pass screenshot critique + independent visual judge (all pages ≥7/10);
+frontend build clean (99.7 kB gzip JS).
+
+See README.md for usage/build instructions.
+
+---
+
+# PART B — v1 ANALYSIS (pre-rebuild reference)
+
+
+## 1. What this app is (executive summary)
+
+A **RuneScape 3 Grand Exchange cost-calculator** web app: search RS3 items, see live guide
+prices, save items into groups, track frequently searched items, and build "collections"
+(item lists with quantities) whose total cost is calculated client-side.
+
+- **Stack**: React 18 (Create React App 5.0.1) + Express 4 + sql.js (SQLite compiled to WASM)
+- **Data source**: community **WeirdGloop** APIs (RS3 only — no OSRS support)
+- **Users/auth**: none; single-user local app
+- **Provenance**: built autonomously by an AI agent (Claude Opus 4.5) in one overnight run,
+  2026-01-08 → 2026-01-09, 20 commits on `master`, ending in a "36 features passing" note.
+- **Current health**: works. All ~40 live endpoint scenarios passed with zero 500s, data
+  persists across restarts, frontend production build compiles clean. But it has one critical
+  data-loss risk (see §7) and zero automated tests.
+
+### Known doc-vs-reality drift (README is wrong in places)
+
+| README says | Reality |
+|---|---|
+| Backend uses better-sqlite3 | Uses **sql.js ^1.8.0** (`backend/package.json`) |
+| API on http://localhost:3001 | Default port is **3003** (`backend/src/index.js:15`); frontend pages hardcode `http://localhost:3003` |
+| `npm test` runs jest | `npm test` **exits 1 — zero test files exist** |
+| Data from "the RuneScape Grand Exchange API" | Actually WeirdGloop community APIs (`backend/src/routes/search.js:7-12`); a mid-build migration OSRS→RS3 happened (commits `28f5914`, `c615122`) |
+
+---
+
+## 2. Repository layout & provenance
+
+```
+Runescape-Calc/
+├── backend/                     # Express API
+│   ├── src/index.js             # Server entry (port 3003, CORS, error MW)      [58 lines]
+│   ├── src/models/database.js   # sql.js init, schema, saveDatabase()          [150 lines]
+│   ├── src/routes/search.js     # Search + item detail (WeirdGloop proxy)      [261 lines]
+│   ├── src/routes/savedItems.js # Saved items CRUD                             [170 lines]
+│   ├── src/routes/frequentItems.js # Frequent items CRUD                       [127 lines]
+│   ├── src/routes/collections.js   # Collections + items CRUD + reorder        [418 lines]
+│   ├── src/middleware/          # EMPTY directory (dead)
+│   └── data/runescape_calc.db   # The SQLite DB file (32 KB, real data exists)
+├── frontend/                    # CRA React app
+│   ├── src/App.js               # Routes                                        [32 lines]
+│   ├── src/api.js               # DEAD — axios instance, zero importers         [13 lines]
+│   ├── src/context/ThemeContext.js # Light/dark theme, localStorage persist     [36 lines]
+│   ├── src/components/Dashboard.js # Sidebar shell + theme toggle               [57 lines]
+│   ├── src/pages/Search.js           # Search + item detail + save             [230 lines]
+│   ├── src/pages/SavedItems.js       # Groups, filter, export, rename, delete  [231 lines]
+│   ├── src/pages/FrequentItems.js    # Pin/unpin, clear                        [150 lines]
+│   ├── src/pages/Collections.js      # Collection CRUD                         [199 lines]
+│   ├── src/pages/CollectionDetail.js # Items, qty, reorder, notes, export      [509 lines]
+│   └── src/styles/*.css         # Per-page CSS + theme variables in index.css
+├── test-api.js, test-search.js  # STALE: probe the OSRS wiki API the app no longer uses; assert nothing
+├── performance_data.json        # NOT game data — AI build-harness telemetry (76 sessions). Ignored by app.
+├── prompts/                     # The AI harness prompts that built the app (historical)
+├── CLAUDE.md                    # Persona prompt for a read-only assistant variant (not dev docs)
+├── app_spec.txt                 # The original 30-40 feature spec
+├── claude-progress.txt          # Dev journal of the AI build
+├── features.db / assistant.db / chat_features.db  # AI-harness feature trackers (not app data)
+├── logs/tool_calls.log          # AI-harness log
+├── init.sh                      # Setup script (exists, works)
+└── .playwright-mcp/             # 103 screenshots + 2 JSON exports from past browser test runs
+```
+
+**Git state**: `master`, 20 commits, last 2026-01-09. **Working tree is DIRTY** — modified:
+`backend/package.json`, `backend/src/models/database.js`, all 3 route files,
+`frontend/src/pages/Collections.js`, `FrequentItems.js`, plus untracked root scripts.
+⚠️ Commit/tag a known-good baseline before any refactor work begins.
+
+---
+
+## 3. Backend architecture
+
+### 3.1 Server (`backend/src/index.js`)
+- Port: `process.env.PORT || 3003` (index.js:15)
+- `cors()` wide open, all origins (index.js:18); binds 0.0.0.0
+- `express.json()`; route mounting: `/api/search` (22), `/api/saved_items` (23),
+  `/api/frequent_items` (24), `/api/collections` (25)
+- `GET /api/health` (28-30)
+- Error middleware returns `err.message` to clients (index.js:33-41) — **leaks internals**
+- Startup: `await initializeDatabase()` before `app.listen`; DB init failure → exit(1)
+
+### 3.2 Database (`backend/src/models/database.js`)
+- **sql.js** = SQLite in WASM, fully in-memory. File: `backend/data/runescape_calc.db`
+- `getDatabase()` loads file once per process (19-38); external file changes never seen
+- **`saveDatabase()` (40-46): `db.export()` → `fs.writeFileSync` of the ENTIRE DB on every
+  mutating request.** Non-atomic (no temp+rename). Called from 14 sites across all routes.
+- No SIGINT/SIGTERM handlers, no lockfile → multi-process = last-writer-wins whole-DB overwrite
+- DB file lives inside an **OneDrive-synced folder** → sync locks can cause EPERM/corruption
+
+**Schema** (all `CREATE TABLE IF NOT EXISTS`, database.js:51-100):
+
+| Table | Columns |
+|---|---|
+| `saved_items` | id PK, item_name, api_item_id, quantity (default 1), group_name NULL, created_at, updated_at |
+| `frequent_items` | id PK, item_name, api_item_id, last_searched, is_pinned (0/1), search_count, created_at |
+| `collections` | id PK, collection_name, notes, created_at, updated_at |
+| `collection_items` | id PK, collection_id FK, item_name, api_item_id, quantity, sort_order, created_at, updated_at |
+
+- FK `ON DELETE CASCADE` declared but **SQLite FK enforcement is OFF** (no `PRAGMA foreign_keys=ON`) —
+  manual child deletes in code do the real work (collections.js:193-194)
+- Indexes: `idx_collection_items_collection_id`, `idx_frequent_items_last_searched`
+
+### 3.3 External APIs (`backend/src/routes/search.js`)
+
+| Purpose | URL | Cache | Notes |
+|---|---|---|---|
+| Item dump (all RS3 items) | `https://chisel.weirdgloop.org/gazproj/gazbot/rs_dump.json` | 1 h in-memory | Fields used: id, name, examine, members, icon, highalch, lowalch, limit, value, price, volume |
+| Latest price | `https://api.weirdgloop.org/exchange/history/rs/latest?id=X` | **none** | Silent fallback to dump price on failure |
+| 90-day history | `https://api.weirdgloop.org/exchange/history/rs/last90d?id=X` | **none** | Trimmed to last 30 points; silent empty catch |
+| Icons | `https://runescape.wiki/w/Special:FilePath/<Item_Name>.png` | n/a | Synthesized from item name — source of the broken images in the UI |
+
+- `User-Agent: RS-Calc/1.0 (contact@example.com)` — **placeholder contact**; WeirdGloop etiquette
+  wants a real contact; risk of being blocked
+- No rate limiting, no retry/backoff, no negative caching (upstream outage → every search hangs 30 s)
+
+### 3.4 Endpoint inventory (all verified live 2026-10-06)
+
+**Search**
+- `GET /api/search?query=` — case-insensitive substring match on item name, **capped at 50 results**
+  (search.js:89), empty→`{count:0}`. **Side effect: every search with results upserts
+  `frequent_items` for `items[0]` ONLY** (first substring match in dump order, NOT the item the
+  user clicked — search.js:123-147) and writes the whole DB to disk. A GET that writes.
+- `GET /api/search/:itemId` — strict id match; 404 on absent/non-numeric. Adds live `/latest`
+  price (fallback dump) + 30-point history. 2 upstream calls per request, uncached.
+
+**Saved items** — `GET /` (group_name NULLS LAST, created_at DESC), `GET /groups`,
+`POST /` (201; requires item_name+api_item_id; **no duplicate guard, no quantity type check**),
+`PUT /:id` (quantity and/or group_name), `DELETE /:id`.
+
+**Frequent items** — `GET /` (is_pinned DESC, last_searched DESC), `PUT /:id/pin` (toggle),
+`DELETE /:id`, `DELETE /` (clears **unpinned** only).
+
+**Collections** — `GET /` (N+1: one COUNT per collection, collections.js:16-26), `GET /:id`
+(items by sort_order), `POST /`, `PUT /:id` (rename/notes; **`.trim()` throws 500 on non-string**,
+collections.js:137), `DELETE /:id` (manual child delete), `POST /:id/items` (sort_order = MAX+1),
+`PUT /:id/items/:itemId`, `DELETE /:id/items/:itemId`, `PUT /:id/reorder` (loop of UPDATEs;
+**throws mid-loop on malformed elements**, collections.js:398-408).
+
+**Backend computes NO price totals** — all money math is client-side.
+
+---
+
+## 4. Frontend architecture
+
+### 4.1 Routing & shell
+- `/` → redirect `/search`; `/search`, `/saved`, `/frequent`, `/collections`,
+  `/collections/:id`, `*` → not-found (App.js:19-25), all inside `Dashboard` shell
+- Dashboard: fixed 240 px sidebar (NavLink + theme toggle), `margin-left: 240px` content.
+  At 768 px/480 px sidebar shrinks to a 60/50 px icon rail with **hidden text labels and no
+  aria-labels** (Dashboard.css:128-179)
+
+### 4.2 Data layer (fragile)
+- `api.js` is **dead code** — zero importers. Each of the 5 pages copy-pastes
+  `const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:3003'` and calls raw
+  axios (no timeout). CRA `"proxy": "http://localhost:3001"` in package.json:37 is dead config
+  pointing at the wrong port.
+- Local `useState` per page; fetch-on-mount `useEffect`; update-after-await (not optimistic)
+- Error handling: `console.error` + generic message; **sticky errors** — mutation failures set
+  `error` that no success path clears (e.g. CollectionDetail.js:133-136)
+
+### 4.3 Cost calculation (client-side only)
+- Search: `total = (current.price || 0) × quantity`, `toLocaleString` formatting (Search.js:68-78).
+  Price source = dump guide price.
+- CollectionDetail: per-item `GET /api/search/:id` fan-out — **one HTTP request per item,
+  re-firing after EVERY mutation** (add/qty/reorder all create new `items` array identity →
+  effect refires, CollectionDetail.js:63-77, 92-96). Grand total = Σ price×qty (252-255).
+- **Price divergence**: Search shows dump price; CollectionDetail shows live `/latest` price —
+  the same item can display two different numbers.
+- Failed price fetch and genuine 0 price are indistinguishable (`---`, contributes 0 to totals)
+- Trend is hardcoded `'neutral'` by the backend (search.js:113) — the UI's ↑/↓ arrows can never fire
+
+### 4.4 Features per page
+- **Search**: submit-to-search (no debouncing/autocomplete), results list w/ icons+price, item
+  detail panel (price, high/low alch, buy limit, members), quantity input (can't be cleared —
+  NaN/<1 silently rejected, Search.js:54-59), save item
+- **SavedItems**: group filter, inline group rename w/ datalist, inline delete confirm,
+  export-to-JSON (Blob download)
+- **FrequentItems**: pin/unpin, delete, clear-unpinned
+- **Collections**: create/delete w/ confirm, item count + notes preview
+- **CollectionDetail**: notes edit, embedded item search + add, click-Qty-span to edit quantity,
+  remove item, up/down reorder (PUTs full order), export collection JSON
+- **Theme**: `localStorage('runescape-calc-theme')`, default dark, `data-theme` attribute on
+  `<html>`, CSS custom properties (index.css:2-40). Set in effect after first paint → brief
+  FOUC for dark users; `prefers-color-scheme` never consulted. Vestigial `app ${theme}` class.
+
+### 4.5 Accessibility gaps
+Clickable `<li>` result rows and Qty spans have no role/tabIndex/keyboard handlers
+(Search.js:137-141; CollectionDetail.js:362-367, 454-463); mobile nav emoji-only links have
+empty accessible names.
+
+---
+
+## 5. Live test results (2026-10-06, full E2E run)
+
+| Area | Result |
+|---|---|
+| `npm install` backend / frontend | ✅ both clean, no native build failures (npm audit: 47 / 105 vulns, mostly transitive) |
+| Backend boot | ✅ on **3003** (README's 3001 is wrong unless `PORT=3001` set) |
+| Search: normal, nonsense, special chars, common word | ✅ all 200; `rune` hits the 50-cap exactly |
+| Search: missing/whitespace query | ✅ 400 |
+| Item detail (valid/absent/non-numeric id) | ✅ 200 / 404 / 404, live price + history |
+| Saved items full CRUD + validation + groups | ✅ correct statuses throughout |
+| Frequent items: tracking, pin toggle, delete, clear-unpinned | ✅ (tracking confirmed: only first result counted) |
+| Collections: full CRUD incl. items, reorder, malformed ids | ✅ correct statuses throughout |
+| **Data persistence across kill+restart** | ✅ PASS — marker row, group, and frequent rows survived; mechanism = saveDatabase() after every write |
+| `node test-api.js` / `test-search.js` | "Pass" but **assert nothing**; they probe the OSRS wiki API the app doesn't use — stale |
+| `npm test` (backend) | ❌ **exits 1 — zero test files** |
+| Frontend `CI=true npm run build` | ✅ compiles clean (74 kB JS gzip) |
+| Frontend `npm start` dev server | ❌ **machine-specific failure**: this PC's Tailscale link-local adapter → react-scripts 5.0.1 allowedHosts validation bug. Production build unaffected. Workarounds: disable Tailscale adapter or `DANGEROUSLY_DISABLE_HOST_CHECK=true` |
+| **Total** | **~40 scenarios, zero 500s, zero wrong status codes** (note: 500 paths ARE reachable via `reorder {item_orders:[null]}` and non-string collection_name — verified by the review agent) |
+
+**Verdict: the app works as intended.** The risks are structural (data-loss window, validation,
+rate limits), not functional breakage.
+
+---
+
+## 6. UI audit (from 19 test screenshots)
+
+**Rating: 5.5/10** — clean, competent, generic admin-dashboard look; nothing says "RuneScape".
+
+- Dark theme = designed navy palette; light theme = correct conversion but same accent blue
+- **Worst defect: broken item images** across Frequent grid and item detail (name-derived wiki
+  FilePath URLs fail); when they load, sprites are blurry (no `image-rendering: pixelated`)
+- No tablet strategy: sidebar keeps ~230 px at 768 px (~30% of viewport)
+- Emoji nav icons; bare text empty states; inline delete confirm with no danger styling;
+  no loading skeletons; grand total not visually emphasized
+- Default quantity shown as 1000 in old screenshots (now defaults 1 in code)
+
+Top UI fixes (ranked): 1) fix item images + pixelated rendering, 2) responsive sidebar,
+3) real icon set, 4) proper delete modal, 5) designed empty states + first-run dashboard,
+6) elevate the grand total, 7) de-clutter rows, 8) tune light palette, 9) loading/toast states,
+10) RuneScape visual identity (gold/osrs-yellow accents).
+
+---
+
+## 7. Issues ranked by severity (pre-refactor review)
+
+### Critical
+1. **Data-loss: whole-file non-atomic persistence in OneDrive** — `db.export()` +
+   `writeFileSync` of the entire DB on every write (database.js:40-46). Crash mid-write
+   truncates the file → sql.js refuses to load → app won't boot until file deleted (all data
+   gone). OneDrive sync locks → EPERM 500s. Also blocks the event loop per write.
+   **Fix: migrate to better-sqlite3 (real file DB, transactions, WAL).**
+
+### Important
+2. **No input validation** — `quantity: "abc"`, `-5`, `2.7` all accepted and persisted
+   (verified live). Fatal for a calculator. Fix: validate integer ≥ 1, cap lengths, 422.
+3. **Open CORS + 0.0.0.0 bind, no auth** — any LAN device or visited website can
+   read/delete all data. Fix: `cors({origin:'http://localhost:3000'})`, bind 127.0.0.1.
+4. **Uncached upstream calls + frontend refetch-all** — 2 WeirdGloop calls per item detail,
+   re-fanned for every collection item after every edit → 429 rate-limit risk. Fix: server-side
+   TTL price cache; fetch only changed items.
+5. **Error middleware leaks internals** (verified: destructuring error string returned to
+   client); upstream network errors → 500 instead of 502.
+6. **Reorder loop partial-write** — mid-loop throw leaves in-memory DB mutated; next successful
+   save bakes partial reorder to disk. Fix: validate first + wrap in transaction.
+7. **Zero tests + dirty git tree** — no safety net for the refactor. Fix: supertest route
+   tests on a scratch DB; commit/tag baseline first.
+
+### Minor
+8. Doc drift (README port/db driver); dead `api.js`; dead CRA proxy; N+1 collection counts;
+   frequent-items tracks first match not clicked item; quantity input can't be cleared;
+   FK pragma off vs CASCADE declared; CRA deprecated (→ Vite); stray harness files in repo;
+   `'---'` conflates failure with 0; trend hardcoded neutral; misc dead code & wrong comments.
+
+---
+
+## 8. The RuneScape API ecosystem (what we could use)
+
+### Tier 1 — foundational price APIs
+
+| API | Base | Key data | Auth/limits | Freshness |
+|---|---|---|---|---|
+| **OSRS Wiki Real-time Prices v2** ⭐ | `prices.runescape.wiki/api/v2/osrs` | `/latest` instant buy+sell, `/5m`+`/1h` avg prices **+ traded volumes**, `/mapping` (incl. highalch, buy limit), `/timeseries` (6h→1y) | Descriptive User-Agent **required** (generic agents blocked); no hard limit, sustained abuse blocked | Real-time (RuneLite partnership — actual trades) |
+| **WeirdGloop Exchange History** (current) | `api.weirdgloop.org/exchange/history/{rs\|osrs}` | `/latest` (≤100 ids!), `/last90d`, `/sample`, `/all`; also GE indices as ids | Descriptive UA | RS3 daily (guide price); OSRS daily |
+| **WeirdGloop bulk dumps** (current) | `chisel.weirdgloop.org/gazproj/gazbot/` | `rs_dump.json`, **`os_dump.json`**, fsw dumps: price/alch/limit/volume per item | Descriptive UA | ~10 min refresh when Jagex updates |
+| Official Jagex itemdb | `services.runescape.com/m=itemdb_rs` (+`_oldschool`) | `catalogue/*`, `detail.json`, `graph/X.json` (180 d) | none, no CORS (we proxy anyway) | daily |
+| **Hiscores** (both games) | `services.runescape.com/m=hiscore_oldschool/index_lite.ws?player=X` (+json) | 24 skills, clue counts, **30+ boss kill counts** | none | live-ish |
+
+### Tier 2 — money-making data
+- **OSRS Wiki money-making guides** (280+ methods, profit/hr auto-computed with tax) —
+  scrapeable via MediaWiki api.php; best as seed list, recompute with live prices
+- **Drop tables**: osrsbox/osrs-reboxed-db `monsters-drops.json` (or wiki `Bucket:Dropsline`)
+  → profit-per-kill when joined to prices
+- **RuneLite LootTracker JSON export** (since 1.5.14) → user's actual GP/kill, GP/hr
+- **RS3 wiki data modules**: `Module:GEPrices/data.json` etc. (alternative to chisel dump)
+
+### Game-mechanics facts that shape the math
+- **OSRS GE tax: 2% per sale, capped at 5M gp, none under 100 gp. RS3 has NO GE tax.**
+- OSRS `high` = instant-buy, `low` = instant-sell → **margin = high − low − tax**.
+  RS3 has a single guide price (no bid/ask) — margins must be heuristic.
+- Buy limits available in both games' mappings.
+
+### Competitor parity (what "good" looks like)
+GE Tracker, flipping.gg, flipsmart (OSRS); rs3.exchange, GE Informer, ZephFlip (RS3):
+margin screeners with volume/limit/ROI filters, watchlists, price alerts, portfolios,
+"profit per buy limit", tax-net math.
+
+---
+
+## 9. Roadmap: path to "best money-making calculator"
+
+**Foundation (do first — unblocks everything):**
+F1. Migrate sql.js → **better-sqlite3** (+ move DB out of OneDrive path, or accept risk) — kills issue #1, #6
+F2. Input validation layer + lock CORS/bind address — issues #2, #3
+F3. Server-side **price cache with TTL** + batch price endpoint; stop frontend refetch-all — issue #4
+F4. Clean error responses; 502/504 classification for upstream — issue #5
+F5. Real test suite (supertest) + git baseline commit — issue #7
+F6. Replace dead api.js/proxy with a single configured client; fix README
+
+**Feature ladder (each maps to data sources in §8):**
+1. **Game switcher RS3/OSRS** with unified item/price service (OSRS real-time API v2 + existing RS3 sources; per-game tax model)
+2. **Flip/margin screener** — ROI = (high−low−tax)/low, volume/limit/price-band filters, profit-per-limit
+3. **High-alch profit calculator** — highalch − GE price − nature rune price, ranked
+4. **Profit-per-kill lookup** — drop tables × live prices × user kill rate
+5. **Personalized methods** — hiscores boss KC → your realistic profit/hr; MMG seed list
+6. **Buy-limit tracker + session portfolio** — positions, 4h timers, unrealized P/L
+7. **Price alerts** — margin/ROI/price thresholds (poll job)
+8. **Processing spreads** — decant/herb-clean/unfinished potions/planks/orbs, tax-aware
+9. **Price history charts** with high/low band + volume bars
+10. **XP + profit hybrid methods**; 11. **RuneLite loot-log import**; 12. **Investing screener**
+    (trend slope + volume stability); 13. **Tax-aware valuation toggle** everywhere;
+14. **Item detail upgrade** (bid/ask, timestamps, volume, 180d chart); 15. **Market indices dashboard**
+
+**UI track (parallel):** fix item images (pixelated rendering + fallbacks), responsive sidebar,
+icon set, delete modal, empty states, elevated totals, RuneScape visual identity.
+
+---
+
+## 10. Open decisions (blocked on user input)
+
+1. **Which game?** RS3-only (current), OSRS-only, or both behind a switcher? — determines the
+   entire data layer. OSRS has strictly better price APIs (bid/ask + volume); RS3 has none.
+2. **What does "money-making calculator" mean first?** Flip screener / high-alch / profit-per-kill /
+   method ranking — sequencing matters.
+3. **Foundation-first or feature-first?** Recommended: foundation first (~items F1-F6).
+4. **Deployment target?** Local personal tool vs hosted public app — affects auth, DB choice,
+   API-key etiquette (real contact in User-Agent), and rate-limit strategy.

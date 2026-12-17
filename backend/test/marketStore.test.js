@@ -1,0 +1,181 @@
+const { useThrowawayDataDir } = require('./setup');
+useThrowawayDataDir();
+jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+
+const weirdgloop = require('../src/services/weirdgloop');
+const { getDatabase } = require('../src/models/database');
+const marketStore = require('../src/services/marketStore');
+
+// UTC YYYY-MM-DD for n days ago (n=0 -> today)
+function dayOffset(n) {
+  return new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+}
+
+function tsDaysAgo(n) {
+  return Date.now() - n * 86400000;
+}
+
+function seedHistory(itemId, prices, volume = 10) {
+  const db = getDatabase();
+  const stmt = db.prepare(
+    'INSERT OR REPLACE INTO price_history (item_id, day, price, volume) VALUES (?, ?, ?, ?)'
+  );
+  prices.forEach((price, i) => {
+    stmt.run(itemId, dayOffset(prices.length - 1 - i), price, volume);
+  });
+}
+
+function storedRows(itemId) {
+  return getDatabase()
+    .prepare('SELECT day, price, volume FROM price_history WHERE item_id = ? ORDER BY day ASC')
+    .all(itemId);
+}
+
+const SNAPSHOT_DUMP = [
+  { id: 100, name: 'Traded sword', members: false, icon: null, highalch: 10, lowalch: 5, limit: 100, value: 20, price: 150, volume: 40 },
+  { id: 200, name: 'Priced only', members: true, icon: null, highalch: 0, lowalch: 0, limit: null, value: 1, price: 5, volume: null },
+  { id: 300, name: 'Volume only', members: false, icon: null, highalch: 0, lowalch: 0, limit: null, value: 1, price: null, volume: 70 },
+  { id: 400, name: 'Fully empty', members: false, icon: null, highalch: 0, lowalch: 0, limit: null, value: 1, price: 0, volume: 0 },
+  { id: 500, name: 'Null price and volume', members: true, icon: null, highalch: 0, lowalch: 0, limit: null, value: 1, price: null, volume: null }
+];
+
+describe('marketStore.snapshotMarket', () => {
+  it('writes a row per item with volume > 0 or price > 0 and skips fully-empty items', async () => {
+    weirdgloop.getItemMapping.mockResolvedValueOnce(SNAPSHOT_DUMP);
+
+    const written = await marketStore.snapshotMarket(getDatabase());
+    expect(written).toBe(3);
+
+    const rows = getDatabase().prepare('SELECT item_id, day, price, volume FROM price_history ORDER BY item_id').all();
+    expect(rows.map((r) => r.item_id)).toEqual([100, 200, 300]);
+    expect(rows.every((r) => r.day === dayOffset(0))).toBe(true);
+    expect(rows[0]).toMatchObject({ price: 150, volume: 40 });
+    expect(rows[1]).toMatchObject({ price: 5, volume: 0 }); // null volume stored as 0
+    expect(rows[2]).toMatchObject({ price: 0, volume: 70 }); // null price stored as 0
+
+    const meta = getDatabase().prepare("SELECT value FROM market_meta WHERE key = 'last_snapshot'").get();
+    expect(meta).toBeDefined();
+    expect(Date.parse(meta.value)).not.toBeNaN();
+  });
+
+  it('replaces rather than duplicates rows when re-snapshotting the same day', async () => {
+    weirdgloop.getItemMapping.mockResolvedValueOnce(SNAPSHOT_DUMP);
+    await marketStore.snapshotMarket(getDatabase());
+
+    const updated = SNAPSHOT_DUMP.map((item) =>
+      item.id === 100 ? { ...item, price: 999, volume: 41 } : item
+    );
+    weirdgloop.getItemMapping.mockResolvedValueOnce(updated);
+    await marketStore.snapshotMarket(getDatabase());
+
+    const rows = storedRows(100);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ day: dayOffset(0), price: 999, volume: 41 });
+  });
+});
+
+describe('marketStore.getHistory', () => {
+  it('returns points ascending, limited to the most recent days', () => {
+    seedHistory(850, [10, 20, 30]);
+
+    const all = marketStore.getHistory(getDatabase(), 850, 90);
+    expect(all.map((p) => p.price)).toEqual([10, 20, 30]);
+    expect(all[2].day).toBe(dayOffset(0));
+
+    const lastTwo = marketStore.getHistory(getDatabase(), 850, 2);
+    expect(lastTwo.map((p) => p.price)).toEqual([20, 30]);
+  });
+});
+
+describe('marketStore.computeStats', () => {
+  it('computes averages, min/max and deviations from stored history', () => {
+    // 8 days: seven at 100, latest at 300
+    seedHistory(800, [100, 100, 100, 100, 100, 100, 100, 300]);
+
+    const stats = marketStore.computeStats(getDatabase(), 800);
+    expect(stats.daysStored).toBe(8);
+    expect(stats.avg7d).toBeCloseTo(900 / 7, 4); // (6x100 + 300) / 7
+    expect(stats.avg30d).toBe(125); // (7x100 + 300) / 8
+    expect(stats.min30d).toBe(100);
+    expect(stats.max30d).toBe(300);
+    expect(stats.deviation7dPct).toBeCloseTo((300 - 900 / 7) / (900 / 7) * 100, 4);
+    expect(stats.deviation30dPct).toBe(140); // (300 - 125) / 125 * 100
+  });
+
+  it('uses the available window when fewer than 7/30 days are stored', () => {
+    seedHistory(801, [10, 20, 30]);
+
+    const stats = marketStore.computeStats(getDatabase(), 801);
+    expect(stats.daysStored).toBe(3);
+    expect(stats.avg7d).toBe(20);
+    expect(stats.avg30d).toBe(20);
+    expect(stats.deviation7dPct).toBeCloseTo(50, 4); // (30 - 20) / 20
+  });
+
+  it('returns nulls for every signal with fewer than 2 days stored', () => {
+    seedHistory(802, [500]);
+
+    const stats = marketStore.computeStats(getDatabase(), 802);
+    expect(stats).toEqual({
+      avg7d: null,
+      avg30d: null,
+      min30d: null,
+      max30d: null,
+      deviation7dPct: null,
+      deviation30dPct: null,
+      daysStored: 1
+    });
+  });
+});
+
+describe('marketStore.backfillItem', () => {
+  it('inserts missing days from upstream history without overwriting stored days', async () => {
+    seedHistory(600, [999, 100]); // days -1 (999) and 0 (100); price 999 must survive
+    weirdgloop.getLast90d.mockResolvedValueOnce([
+      [tsDaysAgo(5), 50, 10],                              // tuple form [ts, price, volume]
+      { timestamp: tsDaysAgo(1), price: 60, volume: 11 },  // collides with a stored day -> ignored
+      [tsDaysAgo(3), 70, 12]                               // tuple, fresh day
+    ]);
+
+    await marketStore.backfillItem(getDatabase(), 600);
+
+    expect(storedRows(600).map((r) => r.price)).toEqual([50, 70, 999, 100]);
+    expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(1);
+  });
+
+  it('accepts second-granularity timestamps', async () => {
+    seedHistory(610, [100]);
+    weirdgloop.getLast90d.mockResolvedValueOnce([
+      [Math.floor(tsDaysAgo(2) / 1000), 80, 13]
+    ]);
+
+    await marketStore.backfillItem(getDatabase(), 610);
+
+    expect(storedRows(610).map((r) => r.price)).toEqual([80, 100]);
+  });
+
+  it('is rate-limited to once per 6 hours per item', async () => {
+    // Item 600 has 4 stored rows (< 5) but was backfilled moments ago
+    const callsBefore = weirdgloop.getLast90d.mock.calls.length;
+    await marketStore.backfillItem(getDatabase(), 600);
+    expect(weirdgloop.getLast90d.mock.calls.length).toBe(callsBefore); // no new fetch
+
+    // Expire the marker: the next call fetches again
+    getDatabase()
+      .prepare("UPDATE market_meta SET value = ? WHERE key = ?")
+      .run(new Date(Date.now() - 7 * 3600 * 1000).toISOString(), 'backfill:600');
+    weirdgloop.getLast90d.mockResolvedValueOnce([]);
+    await marketStore.backfillItem(getDatabase(), 600);
+    expect(weirdgloop.getLast90d.mock.calls.length).toBe(callsBefore + 1);
+  });
+
+  it('skips the upstream fetch when the item already has 5+ stored days', async () => {
+    seedHistory(700, [1, 2, 3, 4, 5]);
+    const callsBefore = weirdgloop.getLast90d.mock.calls.length;
+
+    await marketStore.backfillItem(getDatabase(), 700);
+
+    expect(weirdgloop.getLast90d.mock.calls.length).toBe(callsBefore);
+    expect(storedRows(700)).toHaveLength(5);
+  });
+});

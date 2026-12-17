@@ -1,0 +1,8 @@
+{
+  "setup": ["npm ci --prefix backend", "npm ci --prefix frontend"],
+  "checks": [
+    { "command": "npm test --prefix backend", "timeoutSec": 900 },
+    { "command": "npm run build --prefix frontend", "timeoutSec": 900 }
+  ],
+  "maxConcurrentBuilds": 2
+}

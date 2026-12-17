@@ -1,0 +1,54 @@
+{
+  "name": "runescape-money-calc",
+  "version": "2.0.0",
+  "private": true,
+  "description": "RuneScape money-making calculator desktop app (Electron shell around the Express backend + React UI)",
+  "author": "Getworken",
+  "main": "desktop/main.js",
+  "scripts": {
+    "dev:desktop": "cross-env RS_CALC_DEV=1 electron .",
+    "start:desktop": "electron .",
+    "build:frontend": "cd frontend && npm ci && npm run build",
+    "build:backend": "cd backend && npm ci --omit=dev",
+    "build:desktop": "npm run build:frontend && npm run build:backend && electron-builder --win",
+    "icon": "node desktop/build-icon.js"
+  },
+  "devDependencies": {
+    "cross-env": "^10.1.0",
+    "electron": "^44.5.1",
+    "electron-builder": "^26.15.3",
+    "png-to-ico": "^3.0.2"
+  },
+  "build": {
+    "appId": "com.getworken.runescape-money-calc",
+    "productName": "RuneScape Money Calc",
+    "directories": {
+      "output": "dist-desktop"
+    },
+    "asar": true,
+    "asarUnpack": [
+      "**/node_modules/better-sqlite3/**"
+    ],
+    "files": [
+      "desktop/**",
+      "!desktop/build-icon.js",
+      "backend/src/**",
+      "backend/package.json",
+      "backend/node_modules/**",
+      "!backend/node_modules/.bin/**",
+      "frontend/dist/**"
+    ],
+    "beforePack": "desktop/before-pack.js",
+    "win": {
+      "icon": "desktop/assets/icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false
+    }
+  }
+}

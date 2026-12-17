@@ -1,0 +1,81 @@
+// Structured-data ("Bucket") client for runescape.wiki's WeirdGloop Bucket
+// extension — a SQL-ish query API over the wiki's curated datasets.
+// Docs: https://meta.weirdgloop.org/w/Extension:Bucket/Api
+//
+// This is the "beyond the guide pages" data source: production recipes,
+// the structured money-making-guide dataset, and every shop's stock lines.
+const axios = require('axios');
+
+const API_URL = 'https://runescape.wiki/api.php';
+const PAGE_SIZE = 500;
+const MAX_RETRIES = 4;
+
+const http = axios.create({
+  timeout: 30000,
+  headers: {
+    'User-Agent': `RS3-MoneyCalc/2.0 (${process.env.RS_CALC_CONTACT || 'local-desktop-app'})`
+  }
+});
+
+function buildQuery(bucket, select, options = {}) {
+  let query = `bucket('${bucket}')`;
+  if (select && select.length) {
+    query += `.select(${select.map((c) => `'${c}'`).join(',')})`;
+  }
+  if (options.where) {
+    const { column, value } = options.where;
+    query += `.where('${column}','${String(value).replace(/'/g, "\\'")}')`;
+  }
+  query += `.limit(${options.limit || PAGE_SIZE}).offset(${options.offset || 0})`;
+  return `${query}.run()`;
+}
+
+async function fetchPage(bucket, select, options, offset) {
+  const query = buildQuery(bucket, select, { ...options, offset });
+  let delay = 2000;
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    try {
+      const response = await http.get(API_URL, {
+        params: { action: 'bucket', format: 'json', query }
+      });
+      const data = response.data;
+      if (data && data.error) {
+        throw new Error(`Bucket query error: ${data.error}`);
+      }
+      return Array.isArray(data.bucket) ? data.bucket : [];
+    } catch (error) {
+      const retryable = error.response?.status === 429 || error.code === 'ECONNABORTED' || !error.response;
+      if (!retryable || attempt === MAX_RETRIES) {
+        throw error;
+      }
+      const retryAfter = Number(error.response?.headers?.['retry-after']);
+      const waitMs = Number.isFinite(retryAfter) && retryAfter > 0
+        ? Math.min(retryAfter * 1000, 60000)
+        : delay;
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
+      delay = Math.min(delay * 2, 60000);
+    }
+  }
+  return []; // unreachable
+}
+
+/**
+ * Fetch every row of a bucket in paginated batches. Calls onProgress(done)
+ * after each page. Rows are accumulated and returned whole — buckets used
+ * here are bounded (<= ~20k rows), so this stays comfortably in memory.
+ */
+async function fetchAllRows(bucket, select, options = {}, onProgress = null) {
+  const all = [];
+  let offset = 0;
+  // Iterate until a page comes back short; the API has no total count.
+  for (;;) {
+    const page = await fetchPage(bucket, select, options, offset);
+    all.push(...page);
+    if (onProgress) onProgress(all.length);
+    if (page.length < (options.limit || PAGE_SIZE)) break;
+    offset += page.length;
+  }
+  return all;
+}
+
+module.exports = { fetchAllRows, buildQuery, API_URL };

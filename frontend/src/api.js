@@ -1,0 +1,86 @@
+import axios from 'axios';
+
+// Single HTTP layer for every backend call the app makes.
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || 'http://127.0.0.1:3003',
+  timeout: 30000,
+});
+
+// Normalize axios/network failures into a human-readable message:
+// backend error detail first, then any response message, then the
+// axios/network error, then a friendly fallback.
+export function getApiErrorMessage(err, fallback = 'Request failed. Please try again.') {
+  return (
+    err?.response?.data?.error?.message ||
+    err?.response?.data?.message ||
+    err?.message ||
+    fallback
+  );
+}
+
+// Search & item details
+export const searchItems = (query) => api.get('/api/search', { params: { query } });
+export const getItemDetail = (id) => api.get(`/api/search/${id}`);
+// Batch prices: GET /api/prices?ids=a,b,c (callers chunk to 100 ids per request)
+export const getPrices = (ids) => api.get('/api/prices', { params: { ids: ids.join(',') } });
+
+// Saved items
+export const getSavedItems = () => api.get('/api/saved_items');
+export const getSavedGroups = () => api.get('/api/saved_items/groups');
+export const createSavedItem = (data) => api.post('/api/saved_items', data);
+export const updateSavedItem = (id, data) => api.put(`/api/saved_items/${id}`, data);
+export const deleteSavedItem = (id) => api.delete(`/api/saved_items/${id}`);
+
+// Frequent items
+export const getFrequentItems = () => api.get('/api/frequent_items');
+export const togglePin = (id, isPinned) => api.put(`/api/frequent_items/${id}/pin`, { is_pinned: isPinned });
+export const deleteFrequentItem = (id) => api.delete(`/api/frequent_items/${id}`);
+// DELETE /api/frequent_items clears the unpinned rows only
+export const clearUnpinnedFrequent = () => api.delete('/api/frequent_items');
+
+// Collections
+export const getCollections = () => api.get('/api/collections');
+export const getCollection = (id) => api.get(`/api/collections/${id}`);
+export const createCollection = (data) => api.post('/api/collections', data);
+export const updateCollection = (id, data) => api.put(`/api/collections/${id}`, data);
+export const deleteCollection = (id) => api.delete(`/api/collections/${id}`);
+export const addCollectionItem = (id, data) => api.post(`/api/collections/${id}/items`, data);
+export const updateCollectionItem = (id, itemId, data) => api.put(`/api/collections/${id}/items/${itemId}`, data);
+export const deleteCollectionItem = (id, itemId) => api.delete(`/api/collections/${id}/items/${itemId}`);
+export const reorderCollection = (id, itemOrders) => api.put(`/api/collections/${id}/reorder`, { item_orders: itemOrders });
+
+// Market data (price history, screener, high-alch)
+export const getScreener = (params) => api.get('/api/market/screener', { params });
+export const getAlch = (params) => api.get('/api/market/alch', { params });
+export const getItemHistory = (itemId) => api.get(`/api/market/history/${itemId}`);
+export const getMarketSummary = () => api.get('/api/market/summary');
+
+// Methods (seed + custom + wiki-harvested)
+export const getMethods = (params) => api.get('/api/methods', { params });
+export const getMethod = (id) => api.get(`/api/methods/${id}`);
+export const createMethod = (data) => api.post('/api/methods', data);
+export const updateMethod = (id, data) => api.put(`/api/methods/${id}`, data);
+export const deleteMethod = (id) => api.delete(`/api/methods/${id}`);
+export const duplicateMethod = (id) => api.post(`/api/methods/${id}/duplicate`);
+// Wiki method harvest — the backend auto-starts it when wiki methods are
+// missing; the UI only polls the status to show progress.
+export const harvestMethods = () => api.post('/api/methods/harvest');
+export const getMethodsHarvestStatus = () => api.get('/api/methods/harvest-status');
+
+// Shop deals (wiki-harvested shop stock vs GE prices)
+export const getShopDeals = (params) => api.get('/api/shops/deals', { params });
+export const getShopsHarvestStatus = () => api.get('/api/shops/harvest-status');
+export const harvestShops = () => api.post('/api/shops/harvest');
+
+// Wiki money-making guides
+export const getGuides = (params) => api.get('/api/guides', { params });
+export const getGuide = (id) => api.get(`/api/guides/${id}`);
+export const syncGuides = () => api.post('/api/guides/sync');
+export const getGuidesSyncStatus = () => api.get('/api/guides/sync-status');
+export const updateGuide = (id, data) => api.put(`/api/guides/${id}`, data);
+export const refreshGuide = (id) => api.post(`/api/guides/${id}/refresh`);
+export const duplicateGuide = (id) => api.post(`/api/guides/${id}/duplicate`);
+export const resetGuide = (id) => api.post(`/api/guides/${id}/reset`);
+export const deleteGuide = (id) => api.delete(`/api/guides/${id}`);
+
+export default api;

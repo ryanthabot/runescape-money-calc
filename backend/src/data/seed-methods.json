@@ -1,0 +1,901 @@
+[
+  {
+    "slug": "headless-shafts",
+    "name": "Headless shafts",
+    "skill": "Fletching",
+    "category": "processing",
+    "members": 0,
+    "intensity": "Low",
+    "description": "Attach feathers to arrow shafts to make headless shafts. Assumes make-x batches with no banking downtime; roughly 3000 shafts per hour.",
+    "requirements": [
+      {
+        "type": "skill",
+        "label": "Fletching 1"
+      }
+    ],
+    "inputs": [
+      {
+        "id": 52,
+        "name": "Shaft",
+        "quantity": 1
+      },
+      {
+        "id": 314,
+        "name": "Feather",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": 53,
+        "name": "Headless shaft",
+        "quantity": 1
+      }
+    ],
+    "base_xp": 1,
+    "iterations_per_hour": 3000,
+    "wiki_url": "https://runescape.wiki/w/Money%20making%20guide/Fletching%20headless%20arrows"
+  },
+  {
+    "slug": "iron-arrows",
+    "name": "Iron arrows",
+    "skill": "Fletching",
+    "category": "processing",
+    "members": 0,
+    "intensity": "Low",
+    "description": "Attach iron arrowheads to headless shafts to make iron arrows. Assumes make-x batches; roughly 3000 arrows per hour. Watch the 4-hour GE buy limit on arrows.",
+    "requirements": [
+      {
+        "type": "skill",
+        "label": "Fletching 1"
+      }
+    ],
+    "inputs": [
+      {
+        "id": 53,
+        "name": "Headless shaft",
+        "quantity": 1
+      },
+      {
+        "id": 40,
+        "name": "Iron arrowheads",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": 884,
+        "name": "Iron arrow",
+        "quantity": 1
+      }
+    ],
+    "base_xp": 2,
+    "iterations_per_hour": 3000,
+    "wiki_url": "https://runescape.wiki/w/Fletching"
+  },
+  {
+    "slug": "iron-darts",
+    "name": "Iron darts",
+    "skill": "Fletching",
+    "category": "processing",
+    "members": 0,
+    "intensity": "Medium",
+    "description": "Attach feathers to iron dart tips. Each tip plus feather produces a batch of 10 darts, so one iteration here is a 10-dart batch (~1500 batches, 15,000 darts per hour). XP is 2.5 per dart.",
+    "requirements": [
+      {
+        "type": "skill",
+        "label": "Fletching 22"
+      }
+    ],
+    "inputs": [
+      {
+        "id": 820,
+        "name": "Iron dart tip",
+        "quantity": 1
+      },
+      {
+        "id": 314,
+        "name": "Feather",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": 807,
+        "name": "Iron dart",
+        "quantity": 10
+      }
+    ],
+    "base_xp": 25,
+    "iterations_per_hour": 1500,
+    "wiki_url": "https://runescape.wiki/w/Fletching"
+  },
+  {
+    "slug": "maple-longbow-unstrung",
+    "name": "Cutting maple longbows (u)",
+    "skill": "Fletching",
+    "category": "processing",
+    "members": 0,
+    "intensity": "Low",
+    "description": "Use a knife on maple logs and cut maple longbows (unstrung). Assumes a portable fletching stand or similar for speed; roughly 1700 bows per hour.",
+    "requirements": [
+      {
+        "type": "skill",
+        "label": "Fletching 55"
+      }
+    ],
+    "inputs": [
+      {
+        "id": 1517,
+        "name": "Maple logs",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": 62,
+        "name": "Maple longbow (unstrung)",
+        "quantity": 1
+      }
+    ],
+    "base_xp": 58.3,
+    "iterations_per_hour": 1700,
+    "wiki_url": "https://runescape.wiki/w/Fletching"
+  },
+  {
+    "slug": "stringing-maple-longbows",
+    "name": "Stringing maple longbows",
+    "skill": "Fletching",
+    "category": "processing",
+    "members": 0,
+    "intensity": "Medium",
+    "description": "String maple longbows (unstrung) with bowstrings. Stringing is faster than cutting; roughly 2400 bows per hour with make-x.",
+    "requirements": [
+      {
+        "type": "skill",
+        "label": "Fletching 55"
+      }
+    ],
+    "inputs": [
+      {
+        "id": 62,
+        "name": "Maple longbow (unstrung)",
+        "quantity": 1
+      },
+      {
+        "id": 1777,
+        "name": "Bowstring",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": 851,
+        "name": "Maple longbow",
+        "quantity": 1
+      }
+    ],
+    "base_xp": 58.3,
+    "iterations_per_hour": 2400,
+    "wiki_url": "https://runescape.wiki/w/Money%20making%20guide/Stringing%20maple%20longbows"
+  },
+  {
+    "slug": "guam-potion-unfinished",
+    "name": "Guam potion (unfinished)",
+    "skill": "Herblore",
+    "category": "processing",
+    "members": 1,
+    "intensity": "Medium",
+    "description": "Mix a clean guam into a vial of water to make an unfinished potion. Grants no XP; sold to players training Herblore with well-paid boosts. Assumes ~2500 mixes per hour.",
+    "requirements": [
+      {
+        "type": "skill",
+        "label": "Herblore 3"
+      }
+    ],
+    "inputs": [
+      {
+        "id": 249,
+        "name": "Clean guam",
+        "quantity": 1
+      },
+      {
+        "id": 227,
+        "name": "Vial of water",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": 91,
+        "name": "Guam potion (unfinished)",
+        "quantity": 1
+      }
+    ],
+    "base_xp": 0,
+    "iterations_per_hour": 2500,
+    "wiki_url": "https://runescape.wiki/w/Money%20making%20guide/Making%20guam%20potions"
+  },
+  {
+    "slug": "attack-potion",
+    "name": "Attack potion (3)",
+    "skill": "Herblore",
+    "category": "processing",
+    "members": 1,
+    "intensity": "Medium",
+    "description": "Add an eye of newt to a guam potion (unfinished). Produces a 3-dose potion; decant to 4-dose for better GE liquidity if prices favour it. Assumes ~2500 mixes per hour.",
+    "requirements": [
+      {
+        "type": "skill",
+        "label": "Herblore 3"
+      }
+    ],
+    "inputs": [
+      {
+        "id": 91,
+        "name": "Guam potion (unfinished)",
+        "quantity": 1
+      },
+      {
+        "id": 221,
+        "name": "Eye of newt",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": 121,
+        "name": "Attack potion (3)",
+        "quantity": 1
+      }
+    ],
+    "base_xp": 25,
+    "iterations_per_hour": 2500,
+    "wiki_url": "https://runescape.wiki/w/Herblore"
+  },
+  {
+    "slug": "prayer-potion",
+    "name": "Prayer potion (3)",
+    "skill": "Herblore",
+    "category": "processing",
+    "members": 1,
+    "intensity": "Medium",
+    "description": "Add snape grass to a ranarr potion (unfinished). Produces a 3-dose potion; assumes ~2000 mixes per hour with a portable well.",
+    "requirements": [
+      {
+        "type": "skill",
+        "label": "Herblore 38"
+      }
+    ],
+    "inputs": [
+      {
+        "id": 99,
+        "name": "Ranarr potion (unfinished)",
+        "quantity": 1
+      },
+      {
+        "id": 231,
+        "name": "Snape grass",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": 139,
+        "name": "Prayer potion (3)",
+        "quantity": 1
+      }
+    ],
+    "base_xp": 87.5,
+    "iterations_per_hour": 2000,
+    "wiki_url": "https://runescape.wiki/w/Money%20making%20guide/Making%20prayer%20potions"
+  },
+  {
+    "slug": "super-attack-potion",
+    "name": "Super attack (3)",
+    "skill": "Herblore",
+    "category": "processing",
+    "members": 1,
+    "intensity": "Medium",
+    "description": "Add an eye of newt to an irit potion (unfinished). Produces a 3-dose potion; assumes ~2000 mixes per hour.",
+    "requirements": [
+      {
+        "type": "skill",
+        "label": "Herblore 45"
+      }
+    ],
+    "inputs": [
+      {
+        "id": 101,
+        "name": "Irit potion (unfinished)",
+        "quantity": 1
+      },
+      {
+        "id": 221,
+        "name": "Eye of newt",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": 145,
+        "name": "Super attack (3)",
+        "quantity": 1
+      }
+    ],
+    "base_xp": 112.5,
+    "iterations_per_hour": 2000,
+    "wiki_url": "https://runescape.wiki/w/Money%20making%20guide/Making%20super%20attack%20potions"
+  },
+  {
+    "slug": "green-dhide-bodies",
+    "name": "Green dragonhide bodies",
+    "skill": "Crafting",
+    "category": "processing",
+    "members": 0,
+    "intensity": "Medium",
+    "description": "Craft green dragonhide bodies from tanned green dragon leather (3 per body). Assumes ~1700 bodies per hour with a crafting portable; check whether bodies or alching the leather is better.",
+    "requirements": [
+      {
+        "type": "skill",
+        "label": "Crafting 63"
+      }
+    ],
+    "inputs": [
+      {
+        "id": 1745,
+        "name": "Green dragon leather",
+        "quantity": 3
+      }
+    ],
+    "outputs": [
+      {
+        "id": 1135,
+        "name": "Green dragonhide body",
+        "quantity": 1
+      }
+    ],
+    "base_xp": 186,
+    "iterations_per_hour": 1700,
+    "wiki_url": "https://runescape.wiki/w/Crafting"
+  },
+  {
+    "slug": "air-battlestaves",
+    "name": "Air battlestaves",
+    "skill": "Crafting",
+    "category": "processing",
+    "members": 1,
+    "intensity": "High",
+    "description": "Attach an air orb to a battlestaff to make an air battlestaff. Assumes ~1700 per hour with make-x; battlestaff GE buy limits apply.",
+    "requirements": [
+      {
+        "type": "skill",
+        "label": "Crafting 66"
+      },
+      {
+        "type": "skill",
+        "label": "Magic 66 (for charging orbs)"
+      }
+    ],
+    "inputs": [
+      {
+        "id": 1391,
+        "name": "Battlestaff",
+        "quantity": 1
+      },
+      {
+        "id": 573,
+        "name": "Air orb",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": 1397,
+        "name": "Air battlestaff",
+        "quantity": 1
+      }
+    ],
+    "base_xp": 137.5,
+    "iterations_per_hour": 1700,
+    "wiki_url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20battlestaves"
+  },
+  {
+    "slug": "hard-leather-bodies",
+    "name": "Hard leather bodies",
+    "skill": "Crafting",
+    "category": "processing",
+    "members": 0,
+    "intensity": "Medium",
+    "description": "Craft hard leather bodies from hard leather (snake hide tanned). Free-to-play friendly; assumes ~2400 per hour.",
+    "requirements": [
+      {
+        "type": "skill",
+        "label": "Crafting 28"
+      }
+    ],
+    "inputs": [
+      {
+        "id": 1743,
+        "name": "Hard leather",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": 1131,
+        "name": "Hard leather body",
+        "quantity": 1
+      }
+    ],
+    "base_xp": 35,
+    "iterations_per_hour": 2400,
+    "wiki_url": "https://runescape.wiki/w/Crafting"
+  },
+  {
+    "slug": "spirit-wolf-pouches",
+    "name": "Spirit wolf pouches",
+    "skill": "Summoning",
+    "category": "production",
+    "members": 1,
+    "intensity": "Medium",
+    "description": "Make spirit wolf pouches at an obelisk: 7 spirit shards, a gold charm and wolf bones per pouch. Gold charms are untradeable and not priced here - assume you supply them. Assumes ~1600 pouches per hour.",
+    "requirements": [
+      {
+        "type": "quest",
+        "label": "Wolf Whistle"
+      },
+      {
+        "type": "skill",
+        "label": "Summoning 1"
+      },
+      {
+        "type": "other",
+        "label": "1 gold charm per pouch (untradeable, not priced)"
+      }
+    ],
+    "inputs": [
+      {
+        "id": 12183,
+        "name": "Spirit shards",
+        "quantity": 7
+      },
+      {
+        "id": 2859,
+        "name": "Wolf bones",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": 12047,
+        "name": "Spirit wolf pouch",
+        "quantity": 1
+      }
+    ],
+    "base_xp": 4.8,
+    "iterations_per_hour": 1600,
+    "wiki_url": "https://runescape.wiki/w/Summoning"
+  },
+  {
+    "slug": "granite-crab-pouches",
+    "name": "Granite crab pouches",
+    "skill": "Summoning",
+    "category": "production",
+    "members": 1,
+    "intensity": "Medium",
+    "description": "Make granite crab pouches at an obelisk: 7 spirit shards, a gold charm and an iron ore per pouch. Gold charms are untradeable and not priced here. Assumes ~1600 pouches per hour.",
+    "requirements": [
+      {
+        "type": "skill",
+        "label": "Summoning 16"
+      },
+      {
+        "type": "other",
+        "label": "1 gold charm per pouch (untradeable, not priced)"
+      }
+    ],
+    "inputs": [
+      {
+        "id": 12183,
+        "name": "Spirit shards",
+        "quantity": 7
+      },
+      {
+        "id": 440,
+        "name": "Iron ore",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": 12009,
+        "name": "Granite crab pouch",
+        "quantity": 1
+      }
+    ],
+    "base_xp": 21.6,
+    "iterations_per_hour": 1600,
+    "wiki_url": "https://runescape.wiki/w/Summoning"
+  },
+  {
+    "slug": "thorny-snail-pouches",
+    "name": "Thorny snail pouches",
+    "skill": "Summoning",
+    "category": "production",
+    "members": 1,
+    "intensity": "Medium",
+    "description": "Make thorny snail pouches at an obelisk: 9 spirit shards, a gold charm and a thin snail per pouch. Gold charms are untradeable and not priced here. Assumes ~1600 pouches per hour.",
+    "requirements": [
+      {
+        "type": "skill",
+        "label": "Summoning 13"
+      },
+      {
+        "type": "other",
+        "label": "1 gold charm per pouch (untradeable, not priced)"
+      }
+    ],
+    "inputs": [
+      {
+        "id": 12183,
+        "name": "Spirit shards",
+        "quantity": 9
+      },
+      {
+        "id": 3363,
+        "name": "Thin snail",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": 12019,
+        "name": "Thorny snail pouch",
+        "quantity": 1
+      }
+    ],
+    "base_xp": 12.6,
+    "iterations_per_hour": 1600,
+    "wiki_url": "https://runescape.wiki/w/Summoning"
+  },
+  {
+    "slug": "steel-bars",
+    "name": "Smelting steel bars",
+    "skill": "Smithing",
+    "category": "processing",
+    "members": 0,
+    "intensity": "Low",
+    "description": "Smelt steel bars at a furnace: 1 iron ore and 2 coal per bar. Free-to-play friendly; assumes ~2500 bars per hour at a portable furnace.",
+    "requirements": [
+      {
+        "type": "skill",
+        "label": "Smithing 30"
+      }
+    ],
+    "inputs": [
+      {
+        "id": 440,
+        "name": "Iron ore",
+        "quantity": 1
+      },
+      {
+        "id": 453,
+        "name": "Coal",
+        "quantity": 2
+      }
+    ],
+    "outputs": [
+      {
+        "id": 2353,
+        "name": "Steel bar",
+        "quantity": 1
+      }
+    ],
+    "base_xp": 17.5,
+    "iterations_per_hour": 2500,
+    "wiki_url": "https://runescape.wiki/w/Money%20making%20guide/Smelting%20steel%20bars"
+  },
+  {
+    "slug": "gold-bars",
+    "name": "Smelting gold bars",
+    "skill": "Smithing",
+    "category": "processing",
+    "members": 1,
+    "intensity": "Low",
+    "description": "Smelt gold ore into gold bars wearing goldsmith gauntlets (56.2 XP per bar instead of 22.5). Assumes ~2500 bars per hour at a portable furnace.",
+    "requirements": [
+      {
+        "type": "skill",
+        "label": "Smithing 40"
+      },
+      {
+        "type": "quest",
+        "label": "Family Crest"
+      },
+      {
+        "type": "item",
+        "label": "Goldsmith gauntlets"
+      }
+    ],
+    "inputs": [
+      {
+        "id": 444,
+        "name": "Gold ore",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": 2357,
+        "name": "Gold bar",
+        "quantity": 1
+      }
+    ],
+    "base_xp": 56.2,
+    "iterations_per_hour": 2500,
+    "wiki_url": "https://runescape.wiki/w/Money%20making%20guide/Smelting%20gold%20bars"
+  },
+  {
+    "slug": "air-runes",
+    "name": "Crafting air runes",
+    "skill": "Runecrafting",
+    "category": "processing",
+    "members": 0,
+    "intensity": "High",
+    "description": "Craft air runes from pure essence at the air altar. Assumes level 99 for 10 runes per essence (the multiplier scales from 2 at level 11); ~1500 essence per hour with a demonic skull or challenges.",
+    "requirements": [
+      {
+        "type": "skill",
+        "label": "Runecrafting 1"
+      }
+    ],
+    "inputs": [
+      {
+        "id": 7936,
+        "name": "Pure essence",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": 556,
+        "name": "Air rune",
+        "quantity": 10
+      }
+    ],
+    "base_xp": 5,
+    "iterations_per_hour": 1500,
+    "wiki_url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20air%20runes%20(free-to-play)"
+  },
+  {
+    "slug": "nature-runes",
+    "name": "Crafting nature runes",
+    "skill": "Runecrafting",
+    "category": "processing",
+    "members": 1,
+    "intensity": "High",
+    "description": "Craft nature runes from pure essence at the nature altar via the abyss. Assumes single runes (they double at level 91+); ~1400 essence per hour with an abyssal parasite and demonic skull.",
+    "requirements": [
+      {
+        "type": "skill",
+        "label": "Runecrafting 44"
+      },
+      {
+        "type": "other",
+        "label": "Access to the abyss (Enter the Abyss miniquest)"
+      }
+    ],
+    "inputs": [
+      {
+        "id": 7936,
+        "name": "Pure essence",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": 561,
+        "name": "Nature rune",
+        "quantity": 1
+      }
+    ],
+    "base_xp": 9,
+    "iterations_per_hour": 1400,
+    "wiki_url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20nature%20runes%20through%20the%20Abyss"
+  },
+  {
+    "slug": "cooking-swordfish",
+    "name": "Cooking swordfish",
+    "skill": "Cooking",
+    "category": "processing",
+    "members": 0,
+    "intensity": "Medium",
+    "description": "Cook raw swordfish at a range or fire. Assumes near-100% success at high level (cooking gauntlets help); ~1300 fish per hour.",
+    "requirements": [
+      {
+        "type": "skill",
+        "label": "Cooking 45"
+      }
+    ],
+    "inputs": [
+      {
+        "id": 371,
+        "name": "Raw swordfish",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": 373,
+        "name": "Swordfish",
+        "quantity": 1
+      }
+    ],
+    "base_xp": 140,
+    "iterations_per_hour": 1300,
+    "wiki_url": "https://runescape.wiki/w/Cooking"
+  },
+  {
+    "slug": "cooking-sharks",
+    "name": "Cooking sharks",
+    "skill": "Cooking",
+    "category": "processing",
+    "members": 1,
+    "intensity": "Medium",
+    "description": "Cook raw sharks at a range or fire. Assumes near-100% success above level 94 (never burn); ~1300 fish per hour.",
+    "requirements": [
+      {
+        "type": "skill",
+        "label": "Cooking 80"
+      }
+    ],
+    "inputs": [
+      {
+        "id": 383,
+        "name": "Raw shark",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": 385,
+        "name": "Shark",
+        "quantity": 1
+      }
+    ],
+    "base_xp": 210,
+    "iterations_per_hour": 1300,
+    "wiki_url": "https://runescape.wiki/w/Cooking"
+  },
+  {
+    "slug": "infernal-magic-incense",
+    "name": "Infernal magic incense sticks",
+    "skill": "Firemaking",
+    "category": "production",
+    "members": 1,
+    "intensity": "Medium",
+    "description": "Apply 2 infernal ashes to magic incense sticks. Each stick takes 3 seconds (1.2s with the Quick-cense upgrade) and also grants 125 Prayer XP; assumes ~1200 sticks per hour including banking.",
+    "requirements": [
+      {
+        "type": "skill",
+        "label": "Firemaking 75"
+      },
+      {
+        "type": "skill",
+        "label": "Prayer 1"
+      }
+    ],
+    "inputs": [
+      {
+        "id": 47691,
+        "name": "Magic incense sticks",
+        "quantity": 1
+      },
+      {
+        "id": 20268,
+        "name": "Infernal ashes",
+        "quantity": 2
+      }
+    ],
+    "outputs": [
+      {
+        "id": 47698,
+        "name": "Infernal magic incense sticks",
+        "quantity": 1
+      }
+    ],
+    "base_xp": 121.5,
+    "iterations_per_hour": 1200,
+    "wiki_url": "https://runescape.wiki/w/Money%20making%20guide/Making%20infernal%20magic%20incense%20sticks"
+  },
+  {
+    "slug": "portent-of-restoration-viii",
+    "name": "Portents of restoration VIII",
+    "skill": "Divination",
+    "category": "production",
+    "members": 1,
+    "intensity": "Medium",
+    "description": "Weave 50 lustrous energy and a shark into a Portent of restoration VIII (6 memory shards can replace the shark). Assumes ~1200 portents per hour.",
+    "requirements": [
+      {
+        "type": "skill",
+        "label": "Divination 75"
+      }
+    ],
+    "inputs": [
+      {
+        "id": 29320,
+        "name": "Lustrous energy",
+        "quantity": 50
+      },
+      {
+        "id": 385,
+        "name": "Shark",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": 29253,
+        "name": "Portent of restoration VIII",
+        "quantity": 1
+      }
+    ],
+    "base_xp": 15.5,
+    "iterations_per_hour": 1200,
+    "wiki_url": "https://runescape.wiki/w/Portent_of_restoration_VIII"
+  },
+  {
+    "slug": "chopping-magic-logs",
+    "name": "Chopping magic logs",
+    "skill": "Woodcutting",
+    "category": "gathering",
+    "members": 1,
+    "intensity": "Low",
+    "description": "Chop magic trees for logs to sell. No inputs - pure gathering. Assumes ~120 logs per hour at high level with a crystal or dragon hatchet.",
+    "requirements": [
+      {
+        "type": "skill",
+        "label": "Woodcutting 75"
+      }
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": 1513,
+        "name": "Magic logs",
+        "quantity": 1
+      }
+    ],
+    "base_xp": 250,
+    "iterations_per_hour": 120,
+    "wiki_url": "https://runescape.wiki/w/Woodcutting"
+  },
+  {
+    "slug": "mining-coal",
+    "name": "Mining coal",
+    "skill": "Mining",
+    "category": "gathering",
+    "members": 0,
+    "intensity": "Low",
+    "description": "Mine coal at a concentrated coal rock or standard rocks. No inputs - pure gathering. Free-to-play friendly; assumes ~600 ore per hour with a decent pickaxe.",
+    "requirements": [
+      {
+        "type": "skill",
+        "label": "Mining 30"
+      }
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": 453,
+        "name": "Coal",
+        "quantity": 1
+      }
+    ],
+    "base_xp": 50,
+    "iterations_per_hour": 600,
+    "wiki_url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20concentrated%20coal%20rocks"
+  }
+]

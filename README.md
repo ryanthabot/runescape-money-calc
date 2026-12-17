@@ -1,0 +1,110 @@
+# RuneScape Money Calc
+
+A self-contained **RS3 money-making calculator** for your desktop: live Grand Exchange
+prices, ranked skilling methods, wiki money-making guides, a market screener, a
+high-alch calculator, and your own custom methods with one-click share links.
+
+The app is its own server: open the `.exe`, everything runs locally. Close the window
+and it minimizes to the **system tray**, where it keeps collecting market data hourly.
+Quit from the tray menu when you're done.
+
+## Getting the app
+
+Build it yourself (first time):
+
+```bash
+npm install                # repo root — installs Electron tooling
+npm run build:desktop      # builds frontend + backend, packages the exe
+```
+
+Outputs in `dist-desktop/`:
+
+| File | What it is |
+|---|---|
+| `RuneScape Money Calc 2.0.0.exe` | **Portable** — single exe, run from anywhere |
+| `RuneScape Money Calc Setup 2.0.0.exe` | One-click installer (per-user, no admin) |
+
+Your data (database) lives at `%APPDATA%\runescape-calc\data\`. The exe is unsigned, so
+Windows SmartScreen will warn on first launch — choose "Run anyway".
+
+## Features
+
+### Money making
+- **Methods** — 25 built-in skilling methods (fletching, herblore, crafting, summoning,
+  smithing, runecrafting, cooking, firemaking, divination, gathering) ranked by **live
+  profit per hour**, with full input/output price breakdowns, XP rates, and requirements.
+- **Guides** — money-making guides synced straight from runescape.wiki (60 pages on first
+  sync, refreshable). Modify any guide (the original is snapshotted), reset it back to the
+  wiki version, or duplicate it into an independent copy.
+- **Screener** — every tradeable RS3 item with price, volume, and — as the app keeps
+  running — 7/30-day deviation stats that flag potential deals. Click any item for a
+  90-day price/volume chart.
+- **High Alch** — every alchable item ranked by `high alch value − GE price − rune cost`,
+  with buy limits and volumes.
+- **My Methods + Share links** — build your own methods (any inputs → any outputs),
+  then share them: one click produces a link (`…/share#RS3M1.…`) that encodes the entire
+  method. Anyone using this app can open that link and save the method. No server involved.
+
+### Core calculator
+- **Search** — live RS3 item search with icons, alch values, buy limits, price history.
+- **Saved items / Collections** — group items, set quantities, live totals.
+
+## Data sources
+
+- [WeirdGloop](https://runescape.wiki/w/RuneScape:Grand_Exchange_Market_Watch/Usage_and_APIs)
+  item dump + exchange history (prices, volumes, alch values, buy limits) — RS3's best
+  available price data (daily guide prices; there is no true bid/ask on RS3).
+- [runescape.wiki](https://runescape.wiki) MediaWiki API for the money-making guides.
+- The app stores its own market history: hourly snapshots of every traded item, so trend
+  and deviation analytics improve the longer it runs (leave it in the tray!).
+
+## Development
+
+```bash
+# Backend (Express + better-sqlite3) — http://127.0.0.1:3003
+cd backend && npm install && npm start
+
+# Frontend (Vite + React 18) — http://127.0.0.1:5173
+cd frontend && npm install && npm run dev
+
+# Tests (155 backend tests: routes, market math, wiki parser, share codec)
+cd backend && npm test
+
+# Verify seed methods against the live item dump
+cd backend && npm run verify:seeds
+
+# Desktop dev (needs backend + vite running)
+npm run dev:desktop
+```
+
+Useful env vars: `PORT`, `RS_CALC_HOST`, `RS_CALC_DATA_DIR` (database location),
+`RS_CALC_ALLOWED_ORIGIN`, `RS_CALC_CONTACT` (upstream API contact),
+`VITE_API_URL` (frontend build).
+
+## Project layout
+
+```
+├── desktop/        # Electron main process, tray, packaging, app icon
+├── backend/        # Express API
+│   └── src/
+│       ├── routes/     # search, prices, market, methods, guides, saved, frequent, collections
+│       ├── services/   # weirdgloop client, market store + poller, wiki client, seeds
+│       ├── schema/     # numbered .sql files (modular migrations)
+│       └── middleware/ # input validation (422s)
+├── frontend/       # Vite + React SPA
+│   └── src/pages/  # Search, Saved, Frequent, Collections, Methods, Guides,
+│                    # Screener, HighAlch, MyMethods, ShareImport
+└── shared/         # isomorphic method share codec (used by frontend + tests)
+```
+
+`DOCUMENTATION.md` has the full architecture breakdown and history.
+
+## Attribution & disclaimer
+
+This is an unofficial, fan-made app and is not affiliated with or endorsed by Jagex.
+
+Item and price data come from the RuneScape Wiki (WeirdGloop) APIs. Content derived from the RuneScape Wiki belongs to its editors and is used under the wiki's content licence, [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/) (Creative Commons Attribution-NonCommercial-ShareAlike 3.0).
+
+## License
+
+MIT

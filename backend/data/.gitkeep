@@ -1,0 +1,2 @@
+# This directory contains the SQLite database
+# The .db file is gitignored, but the directory is kept

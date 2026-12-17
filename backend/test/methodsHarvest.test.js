@@ -1,0 +1,521 @@
+const { useThrowawayDataDir } = require('./setup');
+useThrowawayDataDir();
+
+jest.mock('../src/services/weirdgloop', () => {
+  const base = require('./weirdgloopMock');
+  // Wiki-row items beyond the shared fixture (Rune essence joins the Air
+  // rune duplicate-variant; the rest back the mmg rows below).
+  const extras = [
+    { id: 1436, name: 'Rune essence', members: false, price: 30, volume: 1000 },
+    { id: 1737, name: 'Wool', members: false, price: 100, volume: 500 },
+    { id: 1759, name: 'Ball of wool', members: false, price: 200, volume: 800 },
+    { id: 225, name: 'Limpwurt root', members: false, price: 933, volume: 700 },
+    { id: 5300, name: 'Torstol seed', members: true, price: 4500, volume: 300 },
+    { id: 259, name: 'Clean torstol', members: true, price: 8000, volume: 900 }
+  ];
+  return {
+    ...base,
+    getItemMapping: jest.fn().mockResolvedValue([...base.FIXTURE_ITEMS, ...extras])
+  };
+});
+jest.mock('../src/services/wikiBucket', () => ({
+  fetchAllRows: jest.fn(),
+  buildQuery: jest.fn(),
+  API_URL: 'https://example.invalid'
+}));
+
+const request = require('supertest');
+const app = require('../src/index');
+const { fetchAllRows } = require('../src/services/wikiBucket');
+
+const SEED_COUNT = 25;
+
+// production_json / json arrive from the Bucket as JSON STRINGS.
+function recipeRow(pageName, production) {
+  return { page_name: pageName, production_json: JSON.stringify(production) };
+}
+
+function mmgRow(pageName, data, extra = {}) {
+  return { page_name: pageName, json: JSON.stringify(data), ...extra };
+}
+
+const RECIPE_FIXTURES = [
+  recipeRow('Steel bar', {
+    skill: true,
+    facility: 'Anvil',
+    members: 'No',
+    outputs: [{ name: 'Steel bar', quantity: '1', cost_method: 'gemw' }],
+    materials: [
+      { name: 'Iron ore', quantity: '1' },
+      { name: 'Coal', quantity: '2' }
+    ],
+    skills: [{ name: 'Smithing', level: '30', experience: '17.5', boostable: true }],
+    ticks: '4'
+  }),
+  // Same page_name twice with DIFFERENT materials: distinct methods, so the
+  // second import gets a -2 slug suffix.
+  recipeRow('Air rune', {
+    skill: true,
+    facility: 'Air altar',
+    members: 'No',
+    outputs: [{ name: 'Air rune', quantity: '1' }],
+    materials: [{ name: 'Pure essence', quantity: '1' }],
+    skills: [{ name: 'Runecrafting', level: '1', experience: '5' }]
+  }),
+  recipeRow('Air rune', {
+    skill: true,
+    facility: 'Air altar',
+    members: 'No',
+    outputs: [{ name: 'Air rune', quantity: '1' }],
+    materials: [{ name: 'Rune essence', quantity: '1' }],
+    skills: [{ name: 'Runecrafting', level: '1', experience: '5' }]
+  }),
+  // Exact duplicate tuple of the first Air rune row: cache repeat, skipped.
+  recipeRow('Air rune', {
+    skill: true,
+    facility: 'Air altar',
+    members: 'No',
+    outputs: [{ name: 'Air rune', quantity: '1' }],
+    materials: [{ name: 'Pure essence', quantity: '1' }],
+    skills: [{ name: 'Runecrafting', level: '1', experience: '5' }]
+  }),
+  // Untradeable material: cannot be priced, so the whole row is skipped.
+  recipeRow('Silver pot (garlic)', {
+    skill: false,
+    members: 'Yes',
+    outputs: [{ name: 'Silver pot (complete)', quantity: '1' }],
+    materials: [{ name: 'Silver pot (garlic)', quantity: '1' }],
+    skills: []
+  }),
+  // Nothing sellable: skipped.
+  recipeRow('Empty output recipe', {
+    skill: true,
+    members: 'Yes',
+    outputs: [],
+    materials: [{ name: 'Iron ore', quantity: '1' }],
+    skills: []
+  })
+];
+
+const MMG_FIXTURES = [
+  mmgRow('Money making guide/Obsolete method', {
+    activity: 'Old thing',
+    inputs: [{ name: 'Wool', qty: 1, pricetype: 'gemw' }],
+    outputs: [{ name: 'Ball of wool', qty: 1, pricetype: 'gemw' }],
+    members: true,
+    prices: { default_kph: 100 },
+    xp: [],
+    category: 'Processing'
+  }, { obsolete: 'yes' }),
+  mmgRow('Money making guide/Spinning wool', {
+    activity: 'Spinning [[wool]]',
+    inputs: [{ name: 'Wool', value: 938, qty: 28, isph: false, pricetype: 'gemw' }],
+    outputs: [{ name: 'Ball of wool', value: 1912, qty: 28, isph: false, pricetype: 'gemw' }],
+    members: false,
+    prices: { default_kph: 50, default_value: 1363600 },
+    xp: [{ skill: 'Crafting', xp: 70, isph: false }],
+    category: 'Processing',
+    intensity: 'Moderate',
+    skill: '',
+    quest: 'None',
+    isperkill: true
+  }),
+  // Shop-priced input: fixed_cost wins over the dump price (10 vs 14).
+  mmgRow('Money making guide/Buying eye of newts', {
+    activity: 'Buying eyes',
+    inputs: [{ name: 'Eye of newt', value: 10, qty: 28, isph: false, pricetype: 'shop' }],
+    outputs: [{ name: 'Ball of wool', qty: 1, isph: false, pricetype: 'gemw' }],
+    members: false,
+    prices: { default_kph: 120 },
+    xp: [],
+    category: 'Collecting',
+    intensity: 'Low',
+    skill: '',
+    quest: 'None'
+  }),
+  // No default_kph and every quantity already per-hour: one iteration per hour.
+  mmgRow('Money making guide/Collecting limpwurt roots', {
+    activity: 'Collecting [[limpwurt root]]s',
+    inputs: [],
+    outputs: [{ name: 'Limpwurt root', value: 933, qty: 290, isph: true, pricetype: 'gemw' }],
+    members: false,
+    prices: { value: 270570, output: 270570 },
+    xp: [],
+    category: 'Collecting',
+    intensity: 'High',
+    skill: '',
+    quest: 'None'
+  }),
+  // Quest + skill levels parsed out of the wiki HTML requirement blob
+  // (real wiki shape: data-mmg-* attributes, recommended flags).
+  mmgRow('Money making guide/Fighting bloat', {
+    activity: 'Killing things underground',
+    inputs: [{ name: 'Coins', qty: 100, isph: false, pricetype: 'gemw' }],
+    outputs: [{ name: 'Limpwurt root', qty: 2, isph: false, pricetype: 'gemw' }],
+    members: true,
+    prices: { default_kph: 60 },
+    xp: [],
+    category: 'Combat/Mid',
+    intensity: 'High',
+    skill:
+      '* <span class="mmg-req mmg-skill" data-mmg-skill="dungeoneering" data-mmg-level="20" data-mmg-imp=""></span>\n' +
+      '* <span class="mmg-req mmg-skill" data-mmg-skill="combat" data-mmg-level="53" data-mmg-imp="recommended"></span>',
+    quest:
+      '* <span class="mmg-req mmg-quest" data-mmg-quest="Dungeoneering training" data-mmg-imp="">[[Dungeoneering training]]</span>',
+    isperkill: true
+  }, { skill: ['dungeoneering', 'combat'] }),
+  // Multi-version guide page: two rows distinguished by the wiki's version
+  // label — display names must carry the label. Entries priced via `value`
+  // (untradeable juju potions) import through the valued fallback.
+  mmgRow('Money making guide/Farming torstol', {
+    activity: 'Farming [[torstol]]',
+    version: 'with Plant Power T4',
+    inputs: [
+      { name: 'Torstol seed', qty: 80, isph: true, pricetype: 'gemw', value: 2644 },
+      { name: 'Juju farming potion (4)', qty: 0.5, isph: true, value: 25901 },
+      { name: 'Ultracompost', qty: 8, isph: true, value: 12076 }
+    ],
+    outputs: [
+      { name: 'Clean torstol', qty: 366, isph: true, pricetype: 'gemw', value: 3521 },
+      { name: 'Torstol seed', qty: 0.96, isph: true, pricetype: 'gemw', value: 2644 }
+    ],
+    members: true,
+    prices: {},
+    xp: [],
+    category: 'Processing',
+    intensity: 'Moderate',
+    skill: '',
+    quest: 'None'
+  }),
+  mmgRow('Money making guide/Farming torstol', {
+    activity: 'Farming [[torstol]]',
+    version: 'without Plant Power T4',
+    inputs: [
+      { name: 'Torstol seed', qty: 8, isph: true, pricetype: 'gemw', value: 2644 },
+      { name: 'Juju farming potion (4)', qty: 0.25, isph: true, value: 25901 }
+    ],
+    outputs: [
+      { name: 'Clean torstol', qty: 122, isph: true, pricetype: 'gemw', value: 3521 },
+      { name: 'Torstol seed', qty: 0.96, isph: true, pricetype: 'gemw', value: 2644 }
+    ],
+    members: true,
+    prices: {},
+    xp: [],
+    category: 'Processing',
+    intensity: 'Moderate',
+    skill: '',
+    quest: 'None'
+  }),
+  // Mixed isph: per-hour entries STACK on top of per-kill quantities (the
+  // wiki's own model — verified against its stated values); hourly-only
+  // items convert via kph.
+  mmgRow('Money making guide/Crafting test runes', {
+    activity: 'Crafting [[test rune]]s',
+    inputs: [
+      { name: 'Wool', qty: 10, isph: false, pricetype: 'gemw' },
+      { name: 'Wool', qty: 500, isph: true, pricetype: 'gemw' },
+      { name: 'Ball of wool', qty: 50, isph: true, pricetype: 'gemw' }
+    ],
+    outputs: [
+      { name: 'Limpwurt root', qty: 4, isph: false, pricetype: 'gemw' },
+      { name: 'Limpwurt root', qty: 200, isph: true, pricetype: 'gemw' }
+    ],
+    members: true,
+    prices: { default_kph: 50 },
+    xp: [{ skill: 'Runecrafting', xp: 100, isph: false }],
+    category: 'Processing',
+    intensity: 'High',
+    skill: '',
+    quest: 'None'
+  }),
+  // Unresolvable output: skipped.
+  mmgRow('Money making guide/Selling javelins', {
+    activity: 'Selling javelins',
+    inputs: [],
+    outputs: [{ name: 'Silver pot (complete)', qty: 1, isph: false, pricetype: 'gemw' }],
+    members: true,
+    prices: { default_kph: 30 },
+    xp: [],
+    category: 'Combat'
+  })
+];
+
+function setBuckets({ recipes = [], mmg = [] }) {
+  fetchAllRows.mockImplementation((bucket) =>
+    Promise.resolve(bucket === 'recipe' ? recipes : bucket === 'money_making_guide' ? mmg : [])
+  );
+}
+
+async function getStatus() {
+  const res = await request(app).get('/api/methods/harvest-status');
+  expect(res.status).toBe(200);
+  return res.body;
+}
+
+// Starts a harvest via POST and resolves once THIS run finishes (a fresh
+// last_harvest stamp distinguishes it from any earlier completed run).
+async function harvestAndWait() {
+  const before = (await getStatus()).last_harvest;
+  const res = await request(app).post('/api/methods/harvest');
+  expect(res.status).toBe(202);
+  expect(res.body).toEqual({ status: 'running' });
+  const deadline = Date.now() + 5000;
+  for (;;) {
+    const body = await getStatus();
+    if (body.status === 'done' && body.last_harvest !== before) return body;
+    if (Date.now() > deadline) throw new Error(`harvest did not finish: ${JSON.stringify(body)}`);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+}
+
+async function listMethods(query = '') {
+  return request(app).get(`/api/methods${query}`);
+}
+
+async function findBySlug(slug, origin = 'wiki') {
+  const res = await listMethods(`?origin=${origin}&limit=200&sort=name`);
+  return res.body.methods.find((m) => m.slug === slug);
+}
+
+describe('POST /api/methods/harvest (wiki import)', () => {
+  it('reports idle before any harvest has run', async () => {
+    const body = await getStatus();
+    expect(body).toEqual({
+      status: 'idle',
+      stage: 'complete',
+      imported_recipes: 0,
+      imported_mmg: 0,
+      skipped: 0,
+      last_harvest: null
+    });
+  });
+
+  it('imports recipes as live-computed production methods', async () => {
+    setBuckets({ recipes: RECIPE_FIXTURES, mmg: MMG_FIXTURES });
+    const body = await harvestAndWait();
+    expect(body.imported_recipes).toBe(3); // steel + two Air rune variants
+    expect(body.imported_mmg).toBe(7);
+    expect(body.skipped).toBe(5); // exact dup, unresolvable x2, no outputs, obsolete
+    expect(body.stage).toBe('complete');
+
+    const steel = await findBySlug('wr-steel-bar');
+    expect(steel).toBeDefined();
+    expect(steel.name).toBe('Steel bar');
+    expect(steel.skill).toBe('Smithing');
+    expect(steel.category).toBe('production');
+    expect(steel.members).toBe(false);
+    expect(steel.source).toBe('wiki-recipe');
+    expect(steel.requirements).toEqual([{ type: 'skill', label: 'Smithing 30' }]);
+    expect(steel.inputs).toEqual([
+      { id: 440, name: 'Iron ore', quantity: 1, price: 545, total: 545 },
+      { id: 453, name: 'Coal', quantity: 2, price: 167, total: 334 }
+    ]);
+    expect(steel.outputs).toEqual([
+      { id: 2353, name: 'Steel bar', quantity: 1, price: 1324, total: 1324 }
+    ]);
+    expect(steel.base_xp).toBe(17.5);
+    expect(steel.iterations_per_hour).toBeNull();
+    expect(steel.profitPerIteration).toBe(1324 - (545 + 2 * 167));
+    expect(steel.profitPerHour).toBeNull();
+    expect(steel.wiki_url).toBe('https://runescape.wiki/w/Steel%20bar');
+  });
+
+  it('suffixes slugs for repeated page_names and skips exact duplicates', async () => {
+    const pure = await findBySlug('wr-air-rune');
+    const essence = await findBySlug('wr-air-rune-2');
+    expect(pure.inputs[0]).toMatchObject({ id: 7936, name: 'Pure essence' });
+    expect(essence.inputs[0]).toMatchObject({ id: 1436, name: 'Rune essence' });
+    // Variant rows of the same page get distinct display names built from
+    // what differs (material tier) — never two identical names with
+    // different numbers.
+    expect(pure.name).toBe('Air rune (Pure essence)');
+    expect(essence.name).toBe('Air rune (Rune essence)');
+
+    const res = await listMethods('?origin=wiki&limit=200');
+    const airRuneSlugs = res.body.methods.filter((m) => m.slug.startsWith('wr-air-rune'));
+    expect(airRuneSlugs).toHaveLength(2); // the exact tuple dup never inserted
+
+    // No duplicate display names anywhere in the wiki set
+    const names = res.body.methods.map((m) => m.name);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it('labels multi-version guide variants with the wiki version string', async () => {
+    const withPower = await findBySlug('mmg-money-making-guide-farming-torstol');
+    const withoutPower = await findBySlug('mmg-money-making-guide-farming-torstol-2');
+    expect(withPower.name).toBe('Farming torstol (with Plant Power T4)');
+    expect(withoutPower.name).toBe('Farming torstol (without Plant Power T4)');
+    // All-hourly rows with no rate: one iteration == one hour, quantities
+    // as stated; untradeable juju potions priced via the wiki's cached
+    // value (valued fallback), tradeables via the live dump price.
+    expect(withPower.iterations_per_hour).toBe(1);
+    const juju = withPower.inputs.find((i) => i.name === 'Juju farming potion (4)');
+    expect(juju).toMatchObject({ quantity: 0.5, price: 25901 });
+    const seed = withPower.inputs.find((i) => i.name === 'Torstol seed');
+    expect(seed).toMatchObject({ quantity: 80, price: 4500 }); // dump price, not the cached value
+  });
+
+  it('imports money-making guides with rates, fixed costs and requirements', async () => {
+    const wool = await findBySlug('mmg-money-making-guide-spinning-wool');
+    expect(wool).toBeDefined();
+    expect(wool.name).toBe('Spinning wool'); // page-name prefix stripped for display
+    expect(wool.skill).toBe('Crafting');
+    expect(wool.category).toBe('processing');
+    expect(wool.intensity).toBe('Moderate');
+    expect(wool.members).toBe(false);
+    expect(wool.iterations_per_hour).toBe(50);
+    expect(wool.base_xp).toBe(70);
+    expect(wool.description).toBe('Spinning wool (per kill)'); // wiki links stripped + isperkill
+    // gemw entries use the live dump price, never the wiki's cached value
+    expect(wool.inputs[0]).toMatchObject({ name: 'Wool', price: 100 });
+    expect(wool.profitPerIteration).toBe((200 - 100) * 28);
+    expect(wool.profitPerHour).toBe((200 - 100) * 28 * 50);
+    expect(wool.xpPerHour).toBe(70 * 50);
+    expect(wool.source).toBe('wiki-mmg');
+
+    // Shop-priced input: fixed_cost (10) overrides the dump price (14)
+    const newts = await findBySlug('mmg-money-making-guide-buying-eye-of-newts');
+    expect(newts.inputs[0]).toMatchObject({ id: 221, quantity: 28, price: 10, total: 280 });
+    expect(newts.inputs[0].price).not.toBe(14);
+
+    // isph-only row: quantities already per hour -> one iteration per hour
+    const roots = await findBySlug('mmg-money-making-guide-collecting-limpwurt-roots');
+    expect(roots.iterations_per_hour).toBe(1);
+    expect(roots.profitPerHour).toBe(933 * 290);
+    expect(roots.description).toBe('Collecting limpwurt roots');
+
+    // Quest + skill levels parsed from the wiki HTML blob (required first,
+    // recommended last); skill falls back to the bucket's skill column
+    const bloat = await findBySlug('mmg-money-making-guide-fighting-bloat');
+    expect(bloat.skill).toBe('Dungeoneering');
+    expect(bloat.category).toBe('combat');
+    expect(bloat.requirements).toEqual([
+      { type: 'skill', label: 'Dungeoneering 20' },
+      { type: 'quest', label: 'Dungeoneering training' },
+      { type: 'skill', label: 'Combat 53 (recommended)' }
+    ]);
+    expect(bloat.description).toBe('Killing things underground (per kill)');
+
+    // Mixed isph: per-hour entries STACK (wool: 10/kill + 500/hr ÷ 50 = 20
+    // per kill; limpwurt: 4 + 200 ÷ 50 = 8); hourly-only ball of wool
+    // converts via kph (50 ÷ 50 = 1).
+    const runes = await findBySlug('mmg-money-making-guide-crafting-test-runes');
+    expect(runes.iterations_per_hour).toBe(50);
+    expect(runes.inputs).toEqual([
+      { id: 1737, name: 'Wool', quantity: 20, price: 100, total: 2000 },
+      { id: 1759, name: 'Ball of wool', quantity: 1, price: 200, total: 200 }
+    ]);
+    expect(runes.outputs).toEqual([
+      { id: 225, name: 'Limpwurt root', quantity: 8, price: 933, total: 7464 }
+    ]);
+    expect(runes.profitPerIteration).toBe(5264);
+    expect(runes.profitPerHour).toBe(263200);
+    // No stated value on this fixture row
+    expect(runes.stated_profit).toBeNull();
+
+    // The wiki's own stated profit carries through for cross-checking
+    const woolStated = await findBySlug('mmg-money-making-guide-spinning-wool');
+    expect(woolStated.stated_profit).toBe(1363600);
+
+    // obsolete row never imported
+    const obsolete = await findBySlug('mmg-money-making-guide-obsolete-method');
+    expect(obsolete).toBeUndefined();
+  });
+
+  it('filters GET /api/methods by origin', async () => {
+    const seedOnly = await listMethods('?origin=seed');
+    expect(seedOnly.body.total).toBe(SEED_COUNT);
+    expect(seedOnly.body.methods.every((m) => m.source === 'seed')).toBe(true);
+
+    const customOnly = await listMethods('?origin=custom');
+    expect(customOnly.body.total).toBe(0);
+
+    const wikiOnly = await listMethods('?origin=wiki');
+    expect(wikiOnly.body.total).toBe(10); // 3 recipes + 7 guides
+    expect(wikiOnly.body.methods.every((m) => m.source.startsWith('wiki-'))).toBe(true);
+
+    const all = await listMethods();
+    expect(all.body.total).toBe(SEED_COUNT + 10);
+  });
+
+  it('rejects PUT/DELETE on wiki methods but allows duplicating them', async () => {
+    const wool = await findBySlug('mmg-money-making-guide-spinning-wool');
+
+    const put = await request(app).put(`/api/methods/${wool.id}`).send({ name: 'Hacked' });
+    expect(put.status).toBe(403);
+    expect(put.body.error.message).toMatch(/read-only/i);
+
+    const del = await request(app).delete(`/api/methods/${wool.id}`);
+    expect(del.status).toBe(403);
+
+    const dup = await request(app).post(`/api/methods/${wool.id}/duplicate`);
+    expect(dup.status).toBe(201);
+    expect(dup.body.method.source).toBe('custom');
+    expect(dup.body.method.name).toBe('Spinning wool (copy)');
+  });
+
+  it('409s a second concurrent harvest and replaces wiki rows on re-run', async () => {
+    // Hold the recipe fetch open so the first run is still in flight.
+    let releaseRecipes;
+    const gate = new Promise((resolve) => {
+      releaseRecipes = resolve;
+    });
+    fetchAllRows.mockImplementation((bucket) =>
+      bucket === 'recipe' ? gate : Promise.resolve([])
+    );
+
+    const first = await request(app).post('/api/methods/harvest');
+    expect(first.status).toBe(202);
+
+    const second = await request(app).post('/api/methods/harvest');
+    expect(second.status).toBe(409);
+    expect(second.body.error.status).toBe(409);
+
+    const during = await getStatus();
+    expect(during.status).toBe('running');
+    expect(during.stage).toBe('recipes');
+
+    releaseRecipes([RECIPE_FIXTURES[0]]); // one recipe, no mmg
+    const deadline = Date.now() + 5000;
+    let body;
+    for (;;) {
+      body = await getStatus();
+      if (body.status === 'done') break;
+      if (Date.now() > deadline) throw new Error(`harvest did not finish: ${JSON.stringify(body)}`);
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    expect(body.imported_recipes).toBe(1);
+    expect(body.imported_mmg).toBe(0);
+
+    // Full replace semantics: previous wiki rows are gone, seeds and the
+    // custom copy from the duplicate test survive untouched.
+    expect((await listMethods('?origin=wiki&limit=200')).body.total).toBe(1);
+    expect((await listMethods('?origin=seed')).body.total).toBe(SEED_COUNT);
+    expect((await listMethods('?origin=custom')).body.total).toBe(1);
+  });
+
+  it('auto-kicks the harvest when GET /api/methods finds no wiki rows', async () => {
+    // Empty the wiki tables, then make real data available again.
+    setBuckets({ recipes: [], mmg: [] });
+    await harvestAndWait();
+    expect((await listMethods('?origin=wiki&limit=200')).body.total).toBe(0);
+
+    setBuckets({ recipes: RECIPE_FIXTURES, mmg: MMG_FIXTURES });
+    const res = await listMethods('?limit=1'); // the kick itself
+    expect(res.status).toBe(200);
+    expect(res.body.total).toBe(SEED_COUNT + 1); // 1 wiki row left by the replace test
+
+    const deadline = Date.now() + 5000;
+    let body;
+    for (;;) {
+      body = await getStatus();
+      if (body.status === 'done' && body.imported_recipes === 3) break;
+      if (Date.now() > deadline) throw new Error(`auto-kick did not finish: ${JSON.stringify(body)}`);
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    expect(body.imported_mmg).toBe(7);
+
+    const wikiOnly = await listMethods('?origin=wiki&limit=200');
+    expect(wikiOnly.body.total).toBe(10);
+  });
+});

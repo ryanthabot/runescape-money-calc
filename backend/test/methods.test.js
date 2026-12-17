@@ -1,0 +1,474 @@
+const { useThrowawayDataDir } = require('./setup');
+useThrowawayDataDir();
+jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+// The list route auto-kicks the wiki harvest on an empty methods table —
+// keep that offline by feeding the bucket client empty result sets.
+jest.mock('../src/services/wikiBucket', () => ({
+  fetchAllRows: jest.fn().mockResolvedValue([]),
+  buildQuery: jest.fn(),
+  API_URL: 'https://example.invalid'
+}));
+
+const request = require('supertest');
+const app = require('../src/index');
+
+// Mock prices (test/weirdgloopMock.js) make seed economics deterministic:
+// steel bar = 1324 - (iron ore 545 + 2x coal 167) = 445/iteration.
+const SEED_COUNT = 25;
+const STEEL = {
+  inputTotal: 545 + 2 * 167,
+  profitPerIteration: 1324 - (545 + 2 * 167),
+  profitPerHour: (1324 - (545 + 2 * 167)) * 2500,
+  xpPerHour: 17.5 * 2500
+};
+
+async function listMethods(query = '') {
+  return request(app).get(`/api/methods${query}`);
+}
+
+async function findSeedBySlug(slug) {
+  const res = await listMethods('?limit=200');
+  return res.body.methods.find((m) => m.slug === slug);
+}
+
+describe('GET /api/methods (seeding + decoration)', () => {
+  it('seeds methods on the first request', async () => {
+    const res = await listMethods();
+    expect(res.status).toBe(200);
+    expect(res.body.total).toBe(SEED_COUNT);
+    expect(res.body.methods).toHaveLength(SEED_COUNT);
+    expect(res.body.limit).toBe(50);
+    expect(res.body.offset).toBe(0);
+  });
+
+  it('decorates methods with live economics (steel bars math)', async () => {
+    const steel = await findSeedBySlug('steel-bars');
+    expect(steel).toBeDefined();
+    expect(steel.name).toBe('Smelting steel bars');
+    expect(steel.skill).toBe('Smithing');
+    expect(steel.category).toBe('processing');
+    expect(steel.members).toBe(false);
+    expect(steel.source).toBe('seed');
+    expect(steel.inputs).toEqual([
+      { id: 440, name: 'Iron ore', quantity: 1, price: 545, total: 545 },
+      { id: 453, name: 'Coal', quantity: 2, price: 167, total: 334 }
+    ]);
+    expect(steel.outputs).toEqual([
+      { id: 2353, name: 'Steel bar', quantity: 1, price: 1324, total: 1324 }
+    ]);
+    expect(steel.profitPerIteration).toBe(STEEL.profitPerIteration);
+    expect(steel.profitPerHour).toBe(STEEL.profitPerHour);
+    expect(steel.xpPerHour).toBe(STEEL.xpPerHour);
+    expect(steel.base_xp).toBe(17.5);
+    expect(steel.iterations_per_hour).toBe(2500);
+  });
+
+  it('decorates requirement lists', async () => {
+    const gold = await findSeedBySlug('gold-bars');
+    expect(gold.requirements).toEqual(
+      expect.arrayContaining([
+        { type: 'skill', label: 'Smithing 40' },
+        { type: 'quest', label: 'Family Crest' },
+        { type: 'item', label: 'Goldsmith gauntlets' }
+      ])
+    );
+  });
+
+  it('seeds carry intensity and resolved guide wiki_urls', async () => {
+    const steel = await findSeedBySlug('steel-bars');
+    expect(steel.intensity).toBe('Low');
+    expect(steel.wiki_url).toContain('Money%20making%20guide/Smelting%20steel%20bars');
+
+    // Seeds with no honest guide equivalent keep the skill-page fallback
+    const fallback = await findSeedBySlug('iron-arrows');
+    expect(fallback.intensity).toBe('Low');
+    expect(fallback.wiki_url).toBe('https://runescape.wiki/w/Fletching');
+  });
+});
+
+describe('GET /api/methods (filters, sorting, pagination)', () => {
+  it('filters by skill case-insensitively', async () => {
+    const res = await listMethods('?skill=fletching');
+    expect(res.status).toBe(200);
+    expect(res.body.total).toBe(5);
+    expect(res.body.methods.every((m) => m.skill === 'Fletching')).toBe(true);
+  });
+
+  it('filters members=f2p and members=members', async () => {
+    const f2p = await listMethods('?members=f2p');
+    expect(f2p.body.total).toBe(11);
+    expect(f2p.body.methods.every((m) => m.members === false)).toBe(true);
+
+    const mem = await listMethods('?members=members');
+    expect(mem.body.total).toBe(SEED_COUNT - 11);
+    expect(mem.body.methods.every((m) => m.members === true)).toBe(true);
+  });
+
+  it('searches names case-insensitively', async () => {
+    const res = await listMethods('?search=STEEL');
+    expect(res.status).toBe(200);
+    expect(res.body.total).toBe(1);
+    expect(res.body.methods[0].slug).toBe('steel-bars');
+  });
+
+  it('sorts by profit_hr descending by default and keeps nulls last', async () => {
+    // Create a custom method with no rate: its profitPerHour must sort last.
+    await request(app).post('/api/methods').send({
+      name: 'No rate method',
+      inputs: [{ id: 995, quantity: 1 }],
+      outputs: [{ id: 1342, quantity: 1 }],
+      iterations_per_hour: null
+    });
+
+    const res = await listMethods('?limit=200');
+    const profits = res.body.methods.map((m) => m.profitPerHour);
+    const last = profits[profits.length - 1];
+    expect(last).toBeNull();
+    const nonNull = profits.slice(0, -1);
+    for (let i = 1; i < nonNull.length; i++) {
+      expect(nonNull[i - 1]).toBeGreaterThanOrEqual(nonNull[i]);
+    }
+  });
+
+  it('sorts by profit_iter and by name', async () => {
+    const byIter = await listMethods('?sort=profit_iter&limit=200');
+    const iters = byIter.body.methods.map((m) => m.profitPerIteration);
+    for (let i = 1; i < iters.length; i++) {
+      expect(iters[i - 1]).toBeGreaterThanOrEqual(iters[i]);
+    }
+
+    const byName = await listMethods('?sort=name&direction=asc&limit=200');
+    const names = byName.body.methods.map((m) => m.name.toLowerCase());
+    const sorted = [...names].sort((a, b) => a.localeCompare(b));
+    expect(names).toEqual(sorted);
+  });
+
+  it('paginates with limit and offset', async () => {
+    const full = await listMethods('?limit=200');
+    const page1 = await listMethods('?limit=5&offset=0');
+    const page2 = await listMethods('?limit=5&offset=5');
+
+    expect(page1.body.total).toBe(full.body.total);
+    expect(page1.body.methods).toHaveLength(5);
+    expect(page2.body.methods).toHaveLength(5);
+    expect(page1.body.methods[0].id).not.toBe(page2.body.methods[0].id);
+    expect(page1.body.methods.map((m) => m.id)).toEqual(
+      full.body.methods.slice(0, 5).map((m) => m.id)
+    );
+  });
+});
+
+describe('GET /api/methods/:id', () => {
+  it('returns a single decorated method', async () => {
+    const steel = await findSeedBySlug('steel-bars');
+    const res = await request(app).get(`/api/methods/${steel.id}`);
+    expect(res.status).toBe(200);
+    expect(res.body.method.slug).toBe('steel-bars');
+    expect(res.body.method.profitPerIteration).toBe(STEEL.profitPerIteration);
+  });
+
+  it('returns 404 for unknown and non-numeric ids', async () => {
+    expect((await request(app).get('/api/methods/999999')).status).toBe(404);
+    expect((await request(app).get('/api/methods/abc')).status).toBe(404);
+  });
+});
+
+describe('POST /api/methods', () => {
+  const validBody = {
+    name: 'Prayer potion mixing (custom)',
+    skill: 'Herblore',
+    category: 'processing',
+    members: true,
+    description: 'Custom test method',
+    requirements: [{ type: 'skill', label: 'Herblore 38' }],
+    inputs: [{ id: 99, quantity: 1 }, { id: 231, name: 'Snape grass', quantity: 1 }],
+    outputs: [{ id: 139, quantity: 1 }],
+    base_xp: 87.5,
+    iterations_per_hour: 2000,
+    wiki_url: 'https://runescape.wiki/w/Herblore',
+    intensity: 'Medium'
+  };
+
+  it('creates a custom method (201) with dump names filled in', async () => {
+    const res = await request(app).post('/api/methods').send(validBody);
+    expect(res.status).toBe(201);
+    expect(res.body.message).toBe('Method created successfully');
+    expect(res.body.method.source).toBe('custom');
+    expect(res.body.method.name).toBe('Prayer potion mixing (custom)');
+    // Ranarr potion (unfinished) name defaulted from the dump
+    expect(res.body.method.inputs[0].name).toBe('Ranarr potion (unfinished)');
+    // Provided name kept
+    expect(res.body.method.inputs[1].name).toBe('Snape grass');
+    // 2963 - (2133 + 330) = 500 per iteration
+    expect(res.body.method.profitPerIteration).toBe(500);
+    expect(res.body.method.profitPerHour).toBe(1000000);
+    expect(res.body.method.members).toBe(true);
+    expect(res.body.method.intensity).toBe('Medium');
+
+    const list = await listMethods('?limit=200');
+    expect(list.body.total).toBe(SEED_COUNT + 2); // + 'No rate method' from sorting test
+  });
+
+  it('allows a null iterations_per_hour and reports null economics', async () => {
+    const res = await request(app).post('/api/methods').send({
+      name: 'Slow research method',
+      iterations_per_hour: null
+    });
+    expect(res.status).toBe(201);
+    expect(res.body.method.iterations_per_hour).toBeNull();
+    expect(res.body.method.profitPerHour).toBeNull();
+    expect(res.body.method.xpPerHour).toBeNull();
+  });
+
+  it('rejects a bad quantity with 422', async () => {
+    for (const quantity of [0, -1, 1.5, 'abc']) {
+      const res = await request(app).post('/api/methods').send({
+        name: 'Bad quantity',
+        inputs: [{ id: 995, quantity }]
+      });
+      expect(res.status).toBe(422);
+      expect(res.body.error.message).toMatch(/quantity/);
+    }
+  });
+
+  it('rejects an unknown item id with 422', async () => {
+    const res = await request(app).post('/api/methods').send({
+      name: 'Unknown item',
+      inputs: [{ id: 999999, quantity: 1 }]
+    });
+    expect(res.status).toBe(422);
+    expect(res.body.error.message).toMatch(/not a known item/);
+  });
+
+  it('rejects bad name, category, requirements and non-array inputs with 422', async () => {
+    expect((await request(app).post('/api/methods').send({ name: '' })).status).toBe(422);
+    expect((await request(app).post('/api/methods').send({ name: 'x'.repeat(201) })).status).toBe(422);
+    expect(
+      (await request(app).post('/api/methods').send({ name: 'Bad category', category: 'chaos' })).status
+    ).toBe(422);
+    expect(
+      (await request(app).post('/api/methods').send({
+        name: 'Bad requirement',
+        requirements: [{ type: 'nonsense', label: 'x' }]
+      })).status
+    ).toBe(422);
+    expect(
+      (await request(app).post('/api/methods').send({ name: 'Bad inputs', inputs: 'nope' })).status
+    ).toBe(422);
+  });
+});
+
+describe('PUT /api/methods/:id', () => {
+  it('returns 403 for seed methods', async () => {
+    const steel = await findSeedBySlug('steel-bars');
+    const res = await request(app).put(`/api/methods/${steel.id}`).send({ name: 'Hacked' });
+    expect(res.status).toBe(403);
+    expect(res.body.error.message).toMatch(/read-only/i);
+  });
+
+  it('updates only provided fields on custom methods', async () => {
+    const created = await request(app).post('/api/methods').send({
+      name: 'Editable method',
+      skill: 'Cooking',
+      iterations_per_hour: 100
+    });
+    const id = created.body.method.id;
+
+    const res = await request(app).put(`/api/methods/${id}`).send({ iterations_per_hour: 500 });
+    expect(res.status).toBe(200);
+    expect(res.body.method.iterations_per_hour).toBe(500);
+    // Untouched field survives
+    expect(res.body.method.skill).toBe('Cooking');
+    expect(res.body.method.name).toBe('Editable method');
+  });
+
+  it('rejects invalid updates with 422 and unknown ids with 404', async () => {
+    const created = await request(app).post('/api/methods').send({ name: 'Validate me' });
+    const id = created.body.method.id;
+    expect((await request(app).put(`/api/methods/${id}`).send({ base_xp: -5 })).status).toBe(422);
+    expect((await request(app).put('/api/methods/999999').send({ name: 'Nope' })).status).toBe(404);
+  });
+});
+
+describe('POST /api/methods/:id/duplicate', () => {
+  it('duplicates a seed into an editable custom copy (201)', async () => {
+    const steel = await findSeedBySlug('steel-bars');
+    const res = await request(app).post(`/api/methods/${steel.id}/duplicate`);
+    expect(res.status).toBe(201);
+    expect(res.body.method.name).toBe('Smelting steel bars (copy)');
+    expect(res.body.method.source).toBe('custom');
+    expect(res.body.method.profitPerIteration).toBe(STEEL.profitPerIteration);
+    expect(res.body.method.id).not.toBe(steel.id);
+
+    // The copy is editable, unlike its seed parent
+    const put = await request(app).put(`/api/methods/${res.body.method.id}`).send({ iterations_per_hour: 1000 });
+    expect(put.status).toBe(200);
+    expect(put.body.method.iterations_per_hour).toBe(1000);
+  });
+
+  it('returns 404 for unknown and non-numeric ids', async () => {
+    expect((await request(app).post('/api/methods/999999/duplicate')).status).toBe(404);
+    expect((await request(app).post('/api/methods/abc/duplicate')).status).toBe(404);
+  });
+});
+
+describe('DELETE /api/methods/:id', () => {
+  it('returns 403 for seed methods', async () => {
+    const steel = await findSeedBySlug('steel-bars');
+    const res = await request(app).delete(`/api/methods/${steel.id}`);
+    expect(res.status).toBe(403);
+    expect(res.body.error.message).toMatch(/read-only/i);
+  });
+
+  it('deletes custom methods', async () => {
+    const before = await listMethods('?limit=200');
+    const created = await request(app).post('/api/methods').send({ name: 'Delete me' });
+    const id = created.body.method.id;
+
+    const res = await request(app).delete(`/api/methods/${id}`);
+    expect(res.status).toBe(200);
+    expect(res.body.id).toBe(id);
+
+    const after = await listMethods('?limit=200');
+    expect(after.body.total).toBe(before.body.total);
+    expect((await request(app).get(`/api/methods/${id}`)).status).toBe(404);
+  });
+
+  it('returns 404 for unknown ids', async () => {
+    expect((await request(app).delete('/api/methods/999999')).status).toBe(404);
+  });
+});
+
+describe('intensity field (custom methods)', () => {
+  it('creates a custom method with intensity and round-trips it through list/detail', async () => {
+    const created = await request(app).post('/api/methods').send({
+      name: 'Intense method',
+      intensity: 'High'
+    });
+    expect(created.status).toBe(201);
+    expect(created.body.method.intensity).toBe('High');
+
+    const detail = await request(app).get(`/api/methods/${created.body.method.id}`);
+    expect(detail.body.method.intensity).toBe('High');
+
+    const list = await listMethods('?search=Intense method');
+    expect(list.body.methods[0].intensity).toBe('High');
+  });
+
+  it('defaults intensity to null when omitted', async () => {
+    const created = await request(app).post('/api/methods').send({ name: 'Calm method' });
+    expect(created.status).toBe(201);
+    expect(created.body.method.intensity).toBeNull();
+  });
+
+  it('updates and clears intensity via PUT', async () => {
+    const created = await request(app).post('/api/methods').send({
+      name: 'Retunable method',
+      intensity: 'Low'
+    });
+    const id = created.body.method.id;
+
+    const changed = await request(app).put(`/api/methods/${id}`).send({ intensity: 'Medium' });
+    expect(changed.status).toBe(200);
+    expect(changed.body.method.intensity).toBe('Medium');
+
+    const cleared = await request(app).put(`/api/methods/${id}`).send({ intensity: null });
+    expect(cleared.status).toBe(200);
+    expect(cleared.body.method.intensity).toBeNull();
+  });
+
+  it('duplicates carry the seed intensity into the copy', async () => {
+    const steel = await findSeedBySlug('steel-bars');
+    const res = await request(app).post(`/api/methods/${steel.id}/duplicate`);
+    expect(res.status).toBe(201);
+    expect(res.body.method.intensity).toBe('Low');
+  });
+
+  it('rejects non-string and over-long intensity values with 422', async () => {
+    const badNumber = await request(app).post('/api/methods').send({ name: 'Bad intensity A', intensity: 3 });
+    expect(badNumber.status).toBe(422);
+    expect(badNumber.body.error.message).toMatch(/intensity/);
+
+    const badLength = await request(app).post('/api/methods').send({
+      name: 'Bad intensity B',
+      intensity: 'x'.repeat(51)
+    });
+    expect(badLength.status).toBe(422);
+    expect(badLength.body.error.message).toMatch(/at most 50/);
+  });
+});
+
+describe('seed self-update (methodsSeed upsert)', () => {
+  const seedFile = require('../src/data/seed-methods.json');
+  const { seedMethods } = require('../src/services/methodsSeed');
+  const { getDatabase } = require('../src/models/database');
+
+  function seedBySlug(slug) {
+    return seedFile.find((method) => method.slug === slug);
+  }
+
+  it('corrects drifted seed rows (wiki_url, intensity) on re-seed', () => {
+    const db = getDatabase();
+    db.prepare(
+      "UPDATE methods SET wiki_url = 'https://runescape.wiki/w/Oops', intensity = 'Banana', updated_at = '2020-01-01 00:00:00' WHERE slug = 'steel-bars'"
+    ).run();
+
+    seedMethods();
+
+    const row = db
+      .prepare('SELECT wiki_url, intensity, updated_at FROM methods WHERE slug = ?')
+      .get('steel-bars');
+    expect(row.wiki_url).toBe(seedBySlug('steel-bars').wiki_url);
+    expect(row.intensity).toBe(seedBySlug('steel-bars').intensity);
+    expect(row.updated_at).not.toBe('2020-01-01 00:00:00');
+  });
+
+  it('does not churn updated_at when no seed field differs', () => {
+    const db = getDatabase();
+    db.prepare("UPDATE methods SET updated_at = '2020-01-01 00:00:00' WHERE slug = 'steel-bars'").run();
+
+    seedMethods();
+
+    const row = db.prepare('SELECT updated_at FROM methods WHERE slug = ?').get('steel-bars');
+    expect(row.updated_at).toBe('2020-01-01 00:00:00');
+  });
+
+  it('never touches custom rows, even ones squatting a seed slug', () => {
+    const db = getDatabase();
+    // Legacy-database collision: a custom row occupies the seed's slug, so
+    // the seed's INSERT OR IGNORE is a no-op for it too.
+    db.prepare("DELETE FROM methods WHERE slug = 'gold-bars'").run();
+    db.prepare(
+      `INSERT INTO methods (slug, name, skill, category, members, description, requirements,
+         inputs, outputs, base_xp, iterations_per_hour, wiki_url, intensity, source)
+       VALUES ('gold-bars', 'My own gold method', 'Smithing', 'processing', 1, NULL, '[]',
+         '[]', '[]', 0, NULL, 'https://example.com/mine', 'High', 'custom')`
+    ).run();
+
+    seedMethods();
+
+    const squatter = db
+      .prepare('SELECT name, wiki_url, intensity, source FROM methods WHERE slug = ?')
+      .get('gold-bars');
+    expect(squatter.source).toBe('custom');
+    expect(squatter.name).toBe('My own gold method');
+    expect(squatter.wiki_url).toBe('https://example.com/mine');
+    expect(squatter.intensity).toBe('High');
+
+    // Other seeds are still corrected in the same pass
+    const steel = db.prepare('SELECT wiki_url FROM methods WHERE slug = ?').get('steel-bars');
+    expect(steel.wiki_url).toBe(seedBySlug('steel-bars').wiki_url);
+  });
+
+  it('re-adds the intensity column on databases created before it existed', () => {
+    const db = getDatabase();
+    db.prepare('ALTER TABLE methods DROP COLUMN intensity').run();
+
+    seedMethods();
+
+    const columns = db.prepare('PRAGMA table_info(methods)').all().map((c) => c.name);
+    expect(columns).toContain('intensity');
+    const steel = db.prepare('SELECT intensity FROM methods WHERE slug = ?').get('steel-bars');
+    expect(steel.intensity).toBe(seedBySlug('steel-bars').intensity);
+  });
+});

@@ -1,0 +1,273 @@
+.search-page {
+  max-width: 1200px;
+}
+
+.search-form {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.search-input {
+  flex: 1;
+  padding: 0.7rem 1rem;
+  font-size: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-chip);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.search-input:focus {
+  border-color: var(--gold);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--gold-soft);
+}
+
+.search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.search-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.75rem;
+  align-items: start;
+}
+
+.search-results {
+  min-height: 200px;
+}
+
+.results-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.results-meta {
+  margin: 0 0 0.65rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+.result-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast),
+    background-color var(--motion-fast),
+    box-shadow var(--motion-fast),
+    transform var(--motion-fast) var(--ease-out-soft);
+}
+
+.result-item:hover {
+  border-color: var(--gold);
+  background-color: var(--bg-tertiary);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-raised);
+}
+
+.result-item.selected {
+  border-color: var(--gold);
+  background-color: var(--gold-soft);
+  box-shadow: inset 0 1px 0 var(--edge-highlight), var(--glow-gold);
+}
+
+.item-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.item-name {
+  font-weight: 500;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item-price {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.item-trend {
+  font-size: 1.1rem;
+  font-weight: bold;
+  /* Breathe away from the card edge so the glyph reads as an affordance */
+  padding-right: 0.2rem;
+}
+
+.item-trend.trend-neutral {
+  color: var(--text-secondary);
+}
+
+/* Item detail card */
+.item-detail {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-top: 2px solid var(--gold);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 1.5rem;
+  animation: detail-card-in 0.24s var(--ease-out-soft) both;
+}
+
+/* Gold light spilling down from the header hairline */
+.item-detail::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 0;
+  right: 0;
+  height: 16px;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(var(--gold-rgb), 0.12), transparent);
+}
+
+@keyframes detail-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.detail-header {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.detail-name {
+  font-size: 1.3rem;
+  margin-bottom: 0.25rem;
+}
+
+.detail-description {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.detail-prices {
+  margin-bottom: 1.25rem;
+}
+
+.price-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.price-label {
+  color: var(--text-secondary);
+}
+
+.price-value {
+  font-weight: 500;
+}
+
+.quantity-section {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.quantity-section label {
+  color: var(--text-secondary);
+}
+
+.quantity-input {
+  width: 100px;
+  padding: 0.5rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-chip);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.quantity-input:focus {
+  border-color: var(--gold);
+  outline: none;
+}
+
+/* Total — the gold ledger figure: a static gold sheen clipped to the digits.
+   Money never animates; the sheen is a material, not motion. */
+.search-page .total-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.9rem 1.1rem;
+  background-color: var(--gold-soft);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-card);
+  margin-bottom: 1.1rem;
+  box-shadow: inset 0 1px 0 var(--edge-highlight), var(--glow-gold);
+}
+
+.search-page .total-label {
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.search-page .total-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+  background: var(--gold-sheen);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.search-page .total-coin {
+  color: var(--gold-text);
+}
+
+.save-button {
+  width: 100%;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .search-content {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .search-form {
+    flex-direction: column;
+  }
+
+  .search-button {
+    width: 100%;
+  }
+}

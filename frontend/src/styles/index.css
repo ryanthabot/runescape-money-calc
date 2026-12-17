@@ -1,0 +1,736 @@
+/* ============================================================================
+   RuneScape Money Calc — theme tokens & base styles
+
+   Design language: a gold-ledger on deep navy (dark) / paper (light).
+   - OSRS gold #C8A24B is THE brand accent: logo, active nav, primary
+     buttons, grand totals, card hairlines on money figures.
+   - Blue stays the interactive workhorse (links, focus, selection) because
+     gold text on light paper can't carry link contrast alone.
+   - Every gp figure renders in a mono face with tabular numerals — this is
+     a money tool before it is anything else.
+   ========================================================================== */
+
+:root {
+  /* Light theme (default tokens; [data-theme] blocks below override) */
+
+  /* Surfaces — warm-neutral paper, not stark white */
+  --bg-primary: #faf9f6;
+  --bg-secondary: #f1efe9;
+  --bg-tertiary: #e7e3d8;
+
+  /* Ink */
+  --text-primary: #26251f;
+  --text-secondary: #5d5c51;
+  --text-muted: #837f6f;
+
+  --border-color: #d3cebc;
+  --border-strong: #b3ac94;
+
+  /* Brand gold — flat, no bevels. Dark ink on gold for buttons/badges.
+     Deeper on paper than on navy so the same accent carries both themes. */
+  --gold: #b28e35;
+  --gold-hover: #9c7a2c;
+  --gold-text: #6f5714; /* gold tuned for text on paper (4.5:1+) */
+  --gold-soft: rgba(178, 142, 53, 0.18);
+  --gold-rgb: 178, 142, 53;
+  --on-gold: #1f1704;
+  /* The sheen: a static (never animated) gold gradient for wealth totals */
+  --gold-sheen: linear-gradient(
+    100deg,
+    var(--gold-text) 0%,
+    #8f7226 38%,
+    #cfab55 50%,
+    #8f7226 62%,
+    var(--gold-text) 100%
+  );
+
+  /* Interactive blue (links, focus, selection) */
+  --accent-color: #1d6fbf;
+  --accent-hover: #16599b;
+  --accent-soft: rgba(29, 111, 191, 0.1);
+
+  --success-color: #2e7d44;
+  --error-color: #c0392b;
+  --error-hover: #a93226;
+  --warning-color: #9a6c00;
+
+  --trend-positive: #256b3b;
+  --trend-negative: #b13327;
+  --trend-neutral: #6c6b60;
+
+  /* Effects — a three-level elevation scale. Level 1 carries the 1px inset
+     top light (edge highlight) so every card gets a lit upper edge for free. */
+  --focus-ring: #8a6d20;
+  --edge-highlight: rgba(255, 255, 255, 0.75);
+  --shadow-card:
+    inset 0 1px 0 var(--edge-highlight),
+    0 1px 2px rgba(38, 37, 31, 0.07),
+    0 2px 8px rgba(38, 37, 31, 0.06);
+  --shadow-raised:
+    inset 0 1px 0 var(--edge-highlight),
+    0 2px 4px rgba(38, 37, 31, 0.08),
+    0 10px 24px rgba(38, 37, 31, 0.12);
+  --shadow-pop:
+    inset 0 1px 0 var(--edge-highlight),
+    0 8px 30px rgba(38, 37, 31, 0.22);
+  --shadow-sticky: 0 2px 8px rgba(38, 37, 31, 0.14);
+  --shadow-drawer: -18px 0 44px rgba(38, 37, 31, 0.28);
+  --sorted-col-bg: rgba(var(--gold-rgb), 0.08);
+  --backdrop: rgba(24, 23, 18, 0.45);
+  /* Glassy sticky surfaces: surface tones as raw RGB for rgba() composition */
+  --bg-primary-rgb: 250, 249, 246;
+  --bg-secondary-rgb: 241, 239, 233;
+  --glass-bg: rgba(var(--bg-secondary-rgb), 0.88);
+  /* Ledger light: the faint gold wash behind the work area */
+  --glow-ambient: rgba(189, 152, 64, 0.05);
+  --glow-gold: 0 0 14px rgba(var(--gold-rgb), 0.22);
+  --chart-volume: rgba(93, 107, 154, 0.35);
+
+  /* Motion — one scale for the whole app; transform/opacity only */
+  --motion-fast: 150ms;
+  --motion-med: 220ms;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Type */
+  --font-body: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Ubuntu, sans-serif;
+  --font-display: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  --font-mono: 'Cascadia Mono', Consolas, ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Shape — sharper corners than the old 8px dashboard look */
+  --radius-card: 4px;
+  --radius-chip: 3px;
+}
+
+[data-theme='dark'] {
+  /* Deep navy base — the RS wiki after dark */
+  --bg-primary: #12141f;
+  --bg-secondary: #191d2e;
+  --bg-tertiary: #232841;
+
+  --text-primary: #e9e6da;
+  --text-secondary: #b2b5c7;
+  --text-muted: #8b90ab;
+
+  --border-color: #313860;
+  --border-strong: #4a5387;
+
+  --gold: #c8a24b;
+  --gold-hover: #d9b45c;
+  --gold-text: #dfbe66; /* brightened gold for text on navy */
+  --gold-soft: rgba(200, 162, 75, 0.12);
+  --gold-rgb: 200, 162, 75;
+  --on-gold: #221a06;
+  --gold-sheen: linear-gradient(
+    100deg,
+    var(--gold-text) 0%,
+    #c9a24a 38%,
+    #f2dd9a 50%,
+    #c9a24a 62%,
+    var(--gold-text) 100%
+  );
+
+  --accent-color: #5e97d0;
+  --accent-hover: #7cb1e2;
+  --accent-soft: rgba(94, 151, 208, 0.14);
+
+  --success-color: #45b262;
+  --error-color: #e35d54;
+  --error-hover: #ec7a72;
+  --warning-color: #d9a521;
+
+  --trend-positive: #4cbb6a;
+  --trend-negative: #e35d54;
+  --trend-neutral: #8b8fa5;
+
+  --focus-ring: #d9b45c;
+  --edge-highlight: rgba(233, 230, 218, 0.055);
+  --shadow-card:
+    inset 0 1px 0 var(--edge-highlight),
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-raised:
+    inset 0 1px 0 var(--edge-highlight),
+    0 2px 4px rgba(0, 0, 0, 0.35),
+    0 10px 26px rgba(0, 0, 0, 0.4);
+  --shadow-pop:
+    inset 0 1px 0 var(--edge-highlight),
+    0 10px 34px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(var(--gold-rgb), 0.08);
+  --shadow-sticky: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --shadow-drawer: -18px 0 48px rgba(0, 0, 0, 0.55);
+  --sorted-col-bg: rgba(var(--gold-rgb), 0.045);
+  --backdrop: rgba(6, 7, 14, 0.6);
+  --bg-primary-rgb: 18, 20, 31;
+  --bg-secondary-rgb: 25, 29, 46;
+  --glass-bg: rgba(var(--bg-secondary-rgb), 0.82);
+  --glow-ambient: rgba(200, 162, 75, 0.06);
+  --glow-gold: 0 0 16px rgba(var(--gold-rgb), 0.3);
+  /* Chart series: volume is a quiet desaturated indigo under the gold line */
+  --chart-volume: rgba(139, 144, 171, 0.32);
+}
+
+/* ---- Reset & base -------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  font-family: var(--font-body);
+  line-height: 1.6;
+  color: var(--text-primary);
+  background-color: var(--bg-primary);
+  min-height: 100vh;
+  /* A money tool: every digit aligns in columns everywhere by default. */
+  font-variant-numeric: tabular-nums;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+a {
+  color: var(--accent-color);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1.3;
+}
+
+input,
+textarea,
+select {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+::selection {
+  background-color: rgba(var(--gold-rgb), 0.32);
+  color: var(--text-primary);
+}
+
+/* Focus — visible everywhere, gold ring so keyboard nav carries the brand. */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Scrollbars — thin, themed, quiet. Same story in every scroll container. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--gold);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* ---- Money figures ------------------------------------------------------- */
+/* The ledger treatment: gp values in mono. Applied app-wide; page styles
+   refine sizes. */
+.col-num,
+.io-num,
+.price-value,
+.total-value,
+.item-price,
+.item-subtotal,
+.guide-profit,
+.profit-hour,
+.rune-value,
+.metric-sub,
+.math-row span:last-child,
+.drawer-stats dd,
+.pagination-info,
+.picker-result-price,
+.pulse-chip-meta,
+.item-quantity {
+  font-variant-numeric: tabular-nums;
+}
+
+.market-table .col-num,
+.io-table .io-num,
+.price-value,
+.total-value,
+.item-subtotal,
+.guide-profit,
+.profit-hour,
+.rune-value,
+.drawer-stats dd {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+/* ---- Shared buttons ------------------------------------------------------ */
+/* One system for the whole app: gold primary, ghost secondary, danger ghost.
+   Page CSS maps legacy class names onto these looks. */
+
+.btn-gold,
+.search-button,
+.sync-button,
+.create-button,
+.submit-btn,
+.save-button,
+.add-item-button,
+.primary-btn,
+.empty-state-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.5rem 1.1rem;
+  background-color: var(--gold);
+  color: var(--on-gold);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-chip);
+  font-weight: 600;
+  font-size: 0.9rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 1px 2px rgba(var(--gold-rgb), 0.35);
+  transition:
+    background-color var(--motion-fast),
+    border-color var(--motion-fast),
+    box-shadow var(--motion-fast),
+    transform var(--motion-fast) var(--ease-out-soft);
+}
+
+.btn-gold:hover:not(:disabled),
+.search-button:hover:not(:disabled),
+.sync-button:hover:not(:disabled),
+.create-button:hover:not(:disabled),
+.submit-btn:hover:not(:disabled),
+.save-button:hover:not(:disabled),
+.add-item-button:hover:not(:disabled),
+.primary-btn:hover:not(:disabled),
+.empty-state-action:hover {
+  background-color: var(--gold-hover);
+  border-color: var(--gold-hover);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 2px 4px rgba(var(--gold-rgb), 0.35),
+    0 6px 16px rgba(var(--gold-rgb), 0.28);
+}
+
+.btn-gold:active:not(:disabled),
+.search-button:active:not(:disabled),
+.sync-button:active:not(:disabled),
+.create-button:active:not(:disabled),
+.submit-btn:active:not(:disabled),
+.save-button:active:not(:disabled),
+.add-item-button:active:not(:disabled),
+.primary-btn:active:not(:disabled),
+.empty-state-action:active {
+  transform: translateY(0);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 1px 2px rgba(var(--gold-rgb), 0.3);
+}
+
+.btn-gold:disabled,
+.search-button:disabled,
+.sync-button:disabled,
+.submit-btn:disabled,
+.save-button:disabled,
+.primary-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Export is a utility action, not a primary one — quiet ghost button. */
+.export-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 1rem;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-chip);
+  font-weight: 500;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.export-button:hover {
+  border-color: var(--gold);
+  color: var(--gold-text);
+}
+
+/* ---- Item icons ---------------------------------------------------------- */
+
+.item-icon-img {
+  image-rendering: pixelated; /* crisp sprite upscaling — RS icons are tiny */
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+/* Letter tile shown when a sprite is missing or fails to load. */
+.item-icon-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--gold-soft);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-chip);
+  color: var(--gold-text);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.85rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* ---- Loading ------------------------------------------------------------- */
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  gap: 1rem;
+  color: var(--text-secondary);
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--border-color);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Skeleton list */
+.skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.8rem 1rem;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+}
+
+.skeleton-avatar,
+.skeleton-line {
+  background: linear-gradient(
+    100deg,
+    var(--bg-tertiary) 30%,
+    rgba(var(--gold-rgb), 0.14) 48%,
+    var(--border-color) 52%,
+    var(--bg-tertiary) 70%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
+  border-radius: var(--radius-chip);
+}
+
+.skeleton-avatar {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.skeleton-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.skeleton-line {
+  height: 11px;
+  display: block;
+}
+
+.skeleton-line-title {
+  width: 45%;
+}
+
+.skeleton-line-meta {
+  width: 28%;
+}
+
+@keyframes skeleton-pulse {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* ---- Empty states --------------------------------------------------------- */
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 3.25rem 1.5rem;
+  color: var(--text-secondary);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-secondary);
+  position: relative;
+  overflow: hidden;
+}
+
+/* A faint gold horizon inside the empty plate — presence without noise */
+.empty-state::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    420px 140px at 50% 0%,
+    rgba(var(--gold-rgb), 0.07),
+    transparent 70%
+  );
+}
+
+.empty-state-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 1rem;
+  border-radius: 50%;
+  border: 1px dashed var(--gold);
+  color: var(--gold-text);
+  background-color: var(--gold-soft);
+  box-shadow: var(--glow-gold);
+}
+
+.empty-state-title {
+  font-size: 1.2rem;
+  color: var(--text-primary);
+  margin-bottom: 0.35rem;
+}
+
+.empty-state-hint {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  max-width: 40ch;
+  margin-bottom: 0.75rem;
+}
+
+.empty-state-action {
+  margin-top: 0.35rem;
+}
+
+.empty-state p {
+  margin-bottom: 0.5rem;
+}
+
+/* ---- Confirm modal -------------------------------------------------------- */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background-color: var(--backdrop);
+  animation: modal-fade 0.16s ease-out;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.modal-dialog {
+  width: 100%;
+  max-width: 400px;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-strong);
+  border-top: 2px solid var(--error-color);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pop);
+  padding: 1.5rem;
+  text-align: center;
+  animation: modal-pop 0.18s var(--ease-out-soft);
+}
+
+.modal-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 0.85rem;
+  border-radius: 50%;
+  color: var(--error-color);
+  background-color: rgba(192, 57, 43, 0.12);
+}
+
+.modal-title {
+  font-size: 1.2rem;
+  margin-bottom: 0.4rem;
+  color: var(--text-primary);
+}
+
+.modal-message {
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  margin-bottom: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.modal-cancel-btn {
+  padding: 0.55rem 1.25rem;
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-chip);
+  font-weight: 500;
+  font-size: 0.9rem;
+  transition: border-color 0.15s;
+}
+
+.modal-cancel-btn:hover {
+  border-color: var(--border-strong);
+}
+
+.modal-confirm-btn {
+  padding: 0.55rem 1.25rem;
+  background-color: var(--error-color);
+  color: #fff;
+  border: 1px solid var(--error-color);
+  border-radius: var(--radius-chip);
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: background-color 0.15s;
+}
+
+.modal-confirm-btn:hover:not(:disabled) {
+  background-color: var(--error-hover);
+}
+
+.modal-confirm-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@keyframes modal-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes modal-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+}
+
+/* ---- Messages ------------------------------------------------------------- */
+
+.error-message {
+  background-color: rgba(192, 57, 43, 0.1);
+  color: var(--error-color);
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-chip);
+  margin-bottom: 1rem;
+  border-left: 3px solid var(--error-color);
+}
+
+.success-message {
+  background-color: rgba(46, 125, 68, 0.1);
+  color: var(--success-color);
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-chip);
+  margin-bottom: 1rem;
+  border-left: 3px solid var(--success-color);
+}
+
+/* ---- Trend colors --------------------------------------------------------- */
+
+.trend-positive {
+  color: var(--trend-positive);
+}
+
+.trend-negative {
+  color: var(--trend-negative);
+}
+
+.trend-neutral {
+  color: var(--trend-neutral);
+}
+
+/* ---- Reduced motion -------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

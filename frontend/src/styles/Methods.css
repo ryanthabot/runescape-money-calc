@@ -1,0 +1,762 @@
+/* Wider than the old single-column page — the two panes need table room. */
+.methods-page {
+  max-width: 1500px;
+}
+
+/* Scope subtitle shown while an origin filter is active */
+.methods-subtitle {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Wiki harvest progress — the backend auto-starts the harvest; we just report */
+.harvest-progress {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  background-color: var(--accent-soft);
+  border-left: 3px solid var(--accent-color);
+  border-radius: var(--radius-chip);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+.harvest-spinner {
+  width: 18px;
+  height: 18px;
+  border-width: 2px;
+  flex-shrink: 0;
+}
+
+.harvest-refresh {
+  padding: 0.3rem 0.8rem;
+  font-size: 0.8rem;
+}
+
+.methods-last-harvest {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+
+/* ---- Toolbar ---- */
+
+.methods-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.methods-toolbar .toolbar-search {
+  flex: 1;
+  min-width: 200px;
+  padding: 0.55rem 0.8rem;
+  font-size: 0.9rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-chip);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.methods-toolbar .toolbar-search:focus {
+  border-color: var(--gold);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--gold-soft);
+}
+
+.methods-toolbar select {
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-chip);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+.direction-btn {
+  padding: 0.55rem 0.9rem;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-chip);
+  font-size: 0.9rem;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.direction-btn:hover {
+  border-color: var(--gold);
+}
+
+/* ---- Master–detail layout ---- */
+
+.methods-layout {
+  display: grid;
+  /* 360px floor keeps most method names on one line at 1366px+ */
+  grid-template-columns: minmax(360px, 44%) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.methods-list-pane,
+.detail-pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 24rem;
+  max-height: calc(100vh - 11rem);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* The detail pane is the stage: one hairline of gold light along its top */
+.detail-pane {
+  border-top: 2px solid rgba(var(--gold-rgb), 0.55);
+}
+
+/* The list pane scrolls its rows between the pane edge and the pager footer */
+.methods-list-pane {
+  overflow: hidden;
+}
+
+/* The detail pane itself scrolls; the tab bar sticks to its top.
+   It is also a size container so the io tables can stack when narrow. */
+.detail-pane {
+  overflow-y: auto;
+  container-type: inline-size;
+}
+
+/* ---- Left pane: compact method rows ---- */
+
+.methods-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.75rem;
+  margin: 0;
+}
+
+/* Rows arrive in a quick stagger — capped, so long lists settle at once */
+.methods-list li {
+  animation: row-in 0.26s var(--ease-out-soft) both;
+  animation-delay: 0.12s;
+}
+
+.methods-list li:nth-child(1) { animation-delay: 0s; }
+.methods-list li:nth-child(2) { animation-delay: 0.02s; }
+.methods-list li:nth-child(3) { animation-delay: 0.04s; }
+.methods-list li:nth-child(4) { animation-delay: 0.06s; }
+.methods-list li:nth-child(5) { animation-delay: 0.08s; }
+.methods-list li:nth-child(6) { animation-delay: 0.1s; }
+.methods-list li:nth-child(7) { animation-delay: 0.11s; }
+.methods-list li:nth-child(8) { animation-delay: 0.12s; }
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.method-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  padding: 0.55rem 0.7rem;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-left: 3px solid var(--border-color);
+  border-radius: var(--radius-chip);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast),
+    background-color var(--motion-fast),
+    box-shadow var(--motion-fast);
+}
+
+.method-row:hover {
+  border-color: var(--gold);
+  box-shadow: inset 0 1px 0 var(--edge-highlight), var(--glow-gold);
+}
+
+/* Open-in-a-tab marker: gold tick on the leading edge */
+.method-row.open {
+  border-left-color: var(--gold);
+}
+
+/* Active method: highlighted on top of the open marker */
+.method-row.active {
+  border-color: var(--gold);
+  border-left-color: var(--gold);
+  background-color: rgba(var(--gold-rgb), 0.16);
+  box-shadow: inset 0 1px 0 var(--edge-highlight), var(--glow-gold);
+}
+
+.source-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.source-dot-wiki {
+  background-color: var(--accent-color);
+}
+
+.source-dot-seed {
+  background-color: var(--success-color);
+}
+
+.source-dot-custom {
+  background-color: var(--gold);
+}
+
+.method-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.method-row-name {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.method-row-values {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.method-row-profit {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Pager is pinned as the list pane's footer so it never scrolls away */
+.methods-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 0.75rem;
+  border-top: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.pagination-info {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+/* ---- Right pane: tab bar ---- */
+
+/* The tab rail: a recessed, glassy strip. The active tab is an opaque card in
+   the pane's own color with a gold lit top edge — it reads as opened into the
+   panel without fragile pixel-overlap tricks (overflow would clip them). */
+.detail-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  gap: 0.3rem;
+  padding: 0.55rem 0.75rem;
+  background-color: var(--glass-bg);
+  background-image: linear-gradient(
+    180deg,
+    rgba(var(--bg-primary-rgb), 0.32),
+    rgba(var(--bg-primary-rgb), 0.12)
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-color);
+  overflow-x: auto;
+  flex-shrink: 0;
+  scrollbar-width: none;
+}
+
+.detail-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.detail-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 190px;
+  min-width: 0;
+  padding: 0.48rem 0.45rem 0.48rem 0.85rem;
+  background-color: var(--bg-tertiary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-chip) var(--radius-chip) 0 0;
+  cursor: pointer;
+  white-space: nowrap;
+  transform-origin: 50% 100%;
+  animation: tab-in 0.18s var(--ease-out-soft) both;
+  transition:
+    border-color var(--motion-fast),
+    color var(--motion-fast),
+    background-color var(--motion-fast),
+    box-shadow var(--motion-fast);
+}
+
+@keyframes tab-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.detail-tab:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.detail-tab.active {
+  background-color: var(--bg-primary);
+  border-color: var(--gold);
+  border-top: 3px solid var(--gold);
+  color: var(--gold-text);
+  font-weight: 600;
+  box-shadow:
+    inset 0 1px 0 var(--edge-highlight),
+    0 0 0 1px rgba(var(--gold-rgb), 0.18),
+    var(--glow-gold);
+}
+
+.detail-tab-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.detail-tab-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  flex-shrink: 0;
+  padding: 0;
+  background-color: transparent;
+  border: none;
+  border-radius: var(--radius-chip);
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    color var(--motion-fast),
+    background-color var(--motion-fast),
+    opacity var(--motion-fast);
+}
+
+/* Close affordances stay quiet until the tab is addressed */
+@media (hover: hover) {
+  .detail-tab-close {
+    opacity: 0.55;
+  }
+
+  .detail-tab:hover .detail-tab-close,
+  .detail-tab-close:focus-visible,
+  .detail-tab.active .detail-tab-close {
+    opacity: 1;
+  }
+}
+
+.detail-tab-close:hover {
+  color: var(--text-primary);
+  background-color: var(--border-color);
+}
+
+/* ---- Right pane: detail body ---- */
+
+.detail-body {
+  padding: 1.25rem;
+}
+
+.detail-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.detail-title {
+  font-size: 1.35rem;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.detail-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Detail panel empty state (no tabs open yet) */
+.detail-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.detail-empty .empty-state {
+  width: 100%;
+  max-width: 34rem;
+}
+
+/* ---- Badges (detail only — the list stays compact) ---- */
+
+.skill-badge {
+  padding: 0.1rem 0.55rem;
+  background-color: var(--gold-soft);
+  color: var(--gold-text);
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Wiki-style intensity chip (Low / Medium / High), sibling of .skill-badge */
+.intensity-badge {
+  padding: 0.1rem 0.55rem;
+  background-color: var(--accent-soft);
+  color: var(--accent-color);
+  border: 1px solid var(--accent-color);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.access-tag {
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  border: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.access-tag.members {
+  color: var(--warning-color);
+  border-color: var(--warning-color);
+}
+
+.access-tag.f2p {
+  color: var(--success-color);
+  border-color: var(--success-color);
+}
+
+.source-tag {
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  border: 1px dashed var(--border-color);
+  white-space: nowrap;
+}
+
+/* Wiki-harvested provenance ("wiki recipe" / "wiki guide") — outlined accent
+   chip: reads distinctly next to the gold skill chip without shouting */
+.source-tag-wiki {
+  color: var(--accent-color);
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent-color);
+  font-weight: 600;
+}
+
+/* ---- Method detail content ---- */
+
+.method-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  animation: detail-in 0.22s var(--ease-out-soft) both;
+}
+
+@keyframes detail-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.method-description {
+  color: var(--text-secondary);
+  font-size: 0.925rem;
+}
+
+.detail-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+/* Narrow detail panes stack the io tables instead of squeezing them */
+@container (max-width: 700px) {
+  .detail-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Section eyebrows carry a small gold tick — hierarchy without heaviness */
+.io-block h4,
+.detail-section h4 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.io-block h4::before,
+.detail-section h4::before {
+  content: '';
+  width: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--gold), rgba(var(--gold-rgb), 0.2));
+  flex-shrink: 0;
+}
+
+.io-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.io-table th,
+.io-table td {
+  text-align: left;
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.io-table tbody tr {
+  transition: background-color var(--motion-fast);
+}
+
+.io-table tbody tr:hover {
+  background-color: rgba(var(--gold-rgb), 0.05);
+}
+
+.io-table th {
+  color: var(--text-muted);
+  font-weight: 500;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.io-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.io-total-row td {
+  border-bottom: none;
+  font-weight: 600;
+  color: var(--text-primary);
+  border-top: 1px solid var(--border-strong);
+}
+
+.io-empty {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.math-breakdown {
+  background:
+    linear-gradient(180deg, rgba(var(--gold-rgb), 0.05), transparent 70%),
+    var(--bg-tertiary);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius-chip);
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+}
+
+.math-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.math-row span:first-child {
+  color: var(--text-secondary);
+}
+
+.math-row span:last-child {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.requirement-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.requirement-chip {
+  padding: 0.15rem 0.6rem;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: var(--text-primary);
+}
+
+.requirement-type {
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  margin-right: 0.25rem;
+}
+
+/* ---- Actions & share ---- */
+
+.method-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+/* .primary-btn inherits the gold treatment from index.css */
+
+.secondary-btn {
+  padding: 0.5rem 1.1rem;
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-chip);
+  font-weight: 500;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.secondary-btn:hover:not(:disabled) {
+  border-color: var(--gold);
+}
+
+.secondary-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.link-btn {
+  text-decoration: none;
+  display: inline-block;
+}
+
+.link-btn:hover {
+  text-decoration: none;
+}
+
+.share-box {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.share-box input {
+  flex: 1;
+  min-width: 240px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background-color: var(--bg-primary);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-family: monospace;
+}
+
+.copied-flag {
+  color: var(--success-color);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+/* ---- Responsive ---- */
+
+/* Below ~1100px the panes stack: capped list on top, detail underneath */
+@media (max-width: 1100px) {
+  .methods-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .methods-list-pane {
+    max-height: 45vh;
+    min-height: 16rem;
+  }
+
+  .detail-pane {
+    max-height: none;
+    min-height: 28rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .detail-columns {
+    grid-template-columns: 1fr;
+  }
+}

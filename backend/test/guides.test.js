@@ -1,0 +1,647 @@
+const { useThrowawayDataDir } = require('./setup');
+useThrowawayDataDir();
+jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+
+// In-process mock of the wiki service — no live network in tests.
+const mockFetchGuideIndex = jest.fn();
+const mockFetchGuidePage = jest.fn();
+jest.mock('../src/services/wiki', () => ({
+  fetchGuideIndex: mockFetchGuideIndex,
+  fetchGuidePage: mockFetchGuidePage,
+  MAX_CONCURRENT: 3,
+  POLITE_DELAY_MS: 250
+}));
+
+const request = require('supertest');
+const app = require('../src/index');
+
+const PAGES = {
+  'Money making guide/Blessing extra fine sand': {
+    name: 'Turning extra fine sand into blessed sand',
+    category: 'Processing',
+    members: true,
+    profitPerHourStated: 3852800,
+    requirements: [
+      { type: 'skill', label: 'Prayer 20' },
+      { type: 'other', label: 'First age outfit' }
+    ],
+    description: 'Blessed sand is extra fine sand that has been blessed.',
+    wikiUrl: 'https://runescape.wiki/w/Money_making_guide/Blessing_extra_fine_sand',
+    rawWikitext: '{{Mmgtable|Activity=Turning extra fine sand into blessed sand}}'
+  },
+  'Money making guide/Buying feathers': {
+    name: 'Buying feathers',
+    category: 'Collecting',
+    members: null,
+    profitPerHourStated: 4204000,
+    requirements: [{ type: 'skill', label: 'Fishing 68' }],
+    description: 'Feathers are always in demand.',
+    wikiUrl: 'https://runescape.wiki/w/Money_making_guide/Buying_feathers',
+    rawWikitext: '{{Mmgtable recurring|Activity=Buying feathers}}'
+  },
+  'Money making guide/Agility': {
+    // Legacy page with no Mmgtable: parses to name + raw wikitext + nulls.
+    name: 'Agility',
+    category: null,
+    members: null,
+    profitPerHourStated: null,
+    requirements: [],
+    description: null,
+    wikiUrl: 'https://runescape.wiki/w/Money_making_guide/Agility',
+    rawWikitext: 'some legacy wikitext'
+  }
+};
+
+const KEYS = Object.keys(PAGES);
+
+function defaultPageMock() {
+  mockFetchGuidePage.mockImplementation((key) =>
+    Promise.resolve(JSON.parse(JSON.stringify(PAGES[key])))
+  );
+}
+
+async function waitForSyncDone(appToUse = app, timeoutMs = 5000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    const res = await request(appToUse).get('/api/guides/sync-status');
+    if (res.body.status !== 'syncing') return res.body;
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+  throw new Error('sync did not finish in time');
+}
+
+async function syncFixtures() {
+  mockFetchGuideIndex.mockResolvedValue(
+    KEYS.map((key) => ({ key, url: `https://runescape.wiki/w/${key}` }))
+  );
+  defaultPageMock();
+  const res = await request(app).post('/api/guides/sync');
+  expect(res.status).toBe(202);
+  const done = await waitForSyncDone();
+  expect(done.status).toBe('done');
+}
+
+// Stable ids resolved while names are still the original fixture values;
+// later tests rename guides, so name lookups stop being reliable.
+let feathersId;
+let sandId;
+let agilityId;
+
+async function resolveFixtureIds() {
+  const res = await request(app).get('/api/guides');
+  feathersId = res.body.guides.find((g) => g.name === 'Buying feathers').id;
+  sandId = res.body.guides.find((g) => g.name === 'Turning extra fine sand into blessed sand').id;
+  agilityId = res.body.guides.find((g) => g.name === 'Agility').id;
+}
+
+// Extra pages for the full-index/cursor tests below. The main fixture set
+// stays at 3 pages so earlier tests' list totals are unaffected.
+const EXTRA_PAGES = {
+  'Money making guide/Cleaning guam leaves': {
+    name: 'Cleaning guam leaves',
+    category: 'Processing',
+    members: false,
+    profitPerHourStated: 123456,
+    requirements: [],
+    description: 'Clean grimy guam herbs.',
+    wikiUrl: 'https://runescape.wiki/w/Money_making_guide/Cleaning_guam_leaves',
+    rawWikitext: '{{Mmgtable|Activity=Cleaning guam leaves}}'
+  },
+  'Money making guide/Disassembling air orbs': {
+    name: 'Disassembling air orbs',
+    category: 'Combat',
+    members: true,
+    profitPerHourStated: 222333,
+    requirements: [{ type: 'skill', label: 'Invention 1' }],
+    description: 'Disassemble air orbs for components.',
+    wikiUrl: 'https://runescape.wiki/w/Money_making_guide/Disassembling_air_orbs',
+    rawWikitext: '{{Mmgtable|Activity=Disassembling air orbs}}'
+  }
+};
+const ALL_PAGES = { ...PAGES, ...EXTRA_PAGES };
+const FIVE_KEYS = Object.keys(ALL_PAGES).sort();
+const fiveIndex = FIVE_KEYS.map((key) => ({ key, url: `https://runescape.wiki/w/${key}` }));
+
+function mockAllPages() {
+  mockFetchGuideIndex.mockResolvedValue(fiveIndex);
+  mockFetchGuidePage.mockImplementation((key) =>
+    Promise.resolve(JSON.parse(JSON.stringify(ALL_PAGES[key])))
+  );
+}
+
+// Direct reads of the persisted sync state — the same rows a killed process
+// leaves behind and a restarted one resumes from.
+const { getOne: dbGetOne } = require('../src/models/database');
+
+function readSyncKey(key) {
+  const row = dbGetOne('SELECT value FROM guides_sync WHERE key = ?', [key]);
+  return row ? row.value : null;
+}
+
+async function waitForCursor(value, timeoutMs = 5000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    if (readSyncKey('sync_cursor') === String(value)) return;
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  throw new Error(`sync_cursor never reached ${value} (last: ${readSyncKey('sync_cursor')})`);
+}
+
+beforeAll(() => {
+  mockFetchGuideIndex.mockResolvedValue([]);
+  defaultPageMock();
+});
+
+describe('guides sync and listing', () => {
+  it('GET / on an empty DB kicks off a background sync and reports it', async () => {
+    mockFetchGuideIndex.mockClear();
+    const res = await request(app).get('/api/guides');
+    expect(res.status).toBe(200);
+    expect(res.body.guides).toEqual([]);
+    expect(res.body.total).toBe(0);
+    expect(res.body.syncing).toBe(true);
+    expect(mockFetchGuideIndex).toHaveBeenCalled();
+
+    const done = await waitForSyncDone();
+    expect(done.status).toBe('done');
+  });
+
+  it('sync-status is idle before any sync and reports progress after one', async () => {
+    // The previous test already ran a sync; check the shape is complete.
+    const res = await request(app).get('/api/guides/sync-status');
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('done');
+    expect(typeof res.body.synced).toBe('number');
+    expect(typeof res.body.total).toBe('number');
+    expect(res.body.last_sync).toBeTruthy();
+  });
+
+  it('POST /sync populates guides from the wiki service', async () => {
+    await syncFixtures();
+
+    const res = await request(app).get('/api/guides');
+    expect(res.status).toBe(200);
+    expect(res.body.total).toBe(3);
+    expect(res.body.limit).toBe(50);
+    expect(res.body.offset).toBe(0);
+    // Sorted by name by default
+    expect(res.body.guides.map((g) => g.name)).toEqual([
+      'Agility',
+      'Buying feathers',
+      'Turning extra fine sand into blessed sand'
+    ]);
+    // raw wikitext never appears in list responses
+    expect(res.body.guides.every((g) => g.raw_wikitext === undefined)).toBe(true);
+
+    await resolveFixtureIds();
+  });
+
+  it('a page that fails to fetch is skipped and reported, not fatal', async () => {
+    mockFetchGuideIndex.mockResolvedValue(
+      KEYS.map((key) => ({ key, url: `https://runescape.wiki/w/${key}` }))
+    );
+    mockFetchGuidePage.mockImplementation((key) =>
+      key === 'Money making guide/Agility'
+        ? Promise.reject(new Error('Wiki API error: missingtitle'))
+        : Promise.resolve(JSON.parse(JSON.stringify(PAGES[key])))
+    );
+    const start = await request(app).post('/api/guides/sync');
+    expect(start.status).toBe(202);
+    const done = await waitForSyncDone();
+    expect(done.status).toBe('done');
+    // synced is the cursor position (entries processed, stored or errored),
+    // so the pass still reaches the full index length alongside the error.
+    expect(done.synced).toBe(3);
+    expect(done.total).toBe(3);
+    expect(done.errors).toBe(1);
+
+    const list = await request(app).get('/api/guides');
+    expect(list.body.total).toBe(3); // existing rows untouched
+
+    defaultPageMock();
+  });
+
+  it('supports search, category filter, profit sort, and pagination', async () => {
+    const search = await request(app).get('/api/guides?search=feathers');
+    expect(search.body.total).toBe(1);
+    expect(search.body.guides[0].name).toBe('Buying feathers');
+
+    const category = await request(app).get('/api/guides?category=Collecting');
+    expect(category.body.total).toBe(1);
+    expect(category.body.guides[0].name).toBe('Buying feathers');
+
+    const byProfit = await request(app).get('/api/guides?sort=profit_hr_stated');
+    expect(byProfit.body.guides.map((g) => g.name)).toEqual([
+      'Buying feathers',
+      'Turning extra fine sand into blessed sand',
+      'Agility' // null profit sorts last
+    ]);
+
+    const page = await request(app).get('/api/guides?limit=1&offset=1');
+    expect(page.body.total).toBe(3);
+    expect(page.body.limit).toBe(1);
+    expect(page.body.offset).toBe(1);
+    expect(page.body.guides).toHaveLength(1);
+    expect(page.body.guides[0].name).toBe('Buying feathers');
+  });
+
+  it('rejects invalid list params with 422', async () => {
+    expect((await request(app).get('/api/guides?sort=bogus')).status).toBe(422);
+    expect((await request(app).get('/api/guides?limit=0')).status).toBe(422);
+    expect((await request(app).get('/api/guides?limit=9999')).status).toBe(422);
+    expect((await request(app).get('/api/guides?limit=1.5')).status).toBe(422);
+    expect((await request(app).get('/api/guides?offset=-1')).status).toBe(422);
+  });
+});
+
+describe('guide detail', () => {
+  it('returns the full guide without raw wikitext unless ?raw=1', async () => {
+    const id = feathersId;
+    const res = await request(app).get(`/api/guides/${id}`);
+    expect(res.status).toBe(200);
+    expect(res.body.id).toBe(id);
+    expect(res.body.origin).toBe('wiki');
+    expect(res.body.members).toBeNull();
+    expect(res.body.requirements).toEqual([{ type: 'skill', label: 'Fishing 68' }]);
+    expect(res.body.description).toBe('Feathers are always in demand.');
+    expect(res.body.profit_per_hour_stated).toBe(4204000);
+    expect(res.body.wiki_fetched_at).toBeTruthy();
+    expect(res.body.is_modified).toBe(false);
+    expect(res.body.raw_wikitext).toBeUndefined();
+
+    const raw = await request(app).get(`/api/guides/${id}?raw=1`);
+    expect(raw.body.raw_wikitext).toBe('{{Mmgtable recurring|Activity=Buying feathers}}');
+  });
+
+  it('returns 404 for unknown or non-numeric ids', async () => {
+    expect((await request(app).get('/api/guides/999999')).status).toBe(404);
+    expect((await request(app).get('/api/guides/not-an-id')).status).toBe(404);
+  });
+});
+
+describe('guide modification (PUT)', () => {
+  const guideId = () => sandId;
+
+  it('marks a wiki guide modified and snapshots the original before the first edit', async () => {
+    const res = await request(app).put(`/api/guides/${guideId()}`).send({ name: 'My sand method' });
+    expect(res.status).toBe(200);
+    expect(res.body.guide.name).toBe('My sand method');
+    expect(res.body.guide.is_modified).toBe(true);
+  });
+
+  it('does not re-snapshot on later edits (reset restores the true original)', async () => {
+    const second = await request(app)
+      .put(`/api/guides/${guideId()}`)
+      .send({ name: 'My sand method v2', profit_per_hour_stated: 111222 });
+    expect(second.status).toBe(200);
+    expect(second.body.guide.profit_per_hour_stated).toBe(111222);
+
+    // The snapshot must still hold the values from BEFORE the first edit.
+    const reset = await request(app).post(`/api/guides/${guideId()}/reset`);
+    expect(reset.status).toBe(200);
+    expect(reset.body.guide.name).toBe('Turning extra fine sand into blessed sand');
+    expect(reset.body.guide.profit_per_hour_stated).toBe(3852800);
+    expect(reset.body.guide.is_modified).toBe(false);
+  });
+
+  it('updates every editable field', async () => {
+    const res = await request(app).put(`/api/guides/${guideId()}`).send({
+      name: 'Edited name',
+      category: 'Custom',
+      members: false,
+      description: 'My own notes',
+      requirements: [{ type: 'item', label: 'Bucket of sand' }],
+      profit_per_hour_stated: 500
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.guide).toMatchObject({
+      name: 'Edited name',
+      category: 'Custom',
+      members: false,
+      description: 'My own notes',
+      requirements: [{ type: 'item', label: 'Bucket of sand' }],
+      profit_per_hour_stated: 500,
+      is_modified: true
+    });
+  });
+
+  it('clears nullable fields with null', async () => {
+    const res = await request(app)
+      .put(`/api/guides/${guideId()}`)
+      .send({ category: null, profit_per_hour_stated: null, members: null });
+    expect(res.status).toBe(200);
+    expect(res.body.guide.category).toBeNull();
+    expect(res.body.guide.profit_per_hour_stated).toBeNull();
+    expect(res.body.guide.members).toBeNull();
+  });
+
+  it('rejects invalid payloads with 422', async () => {
+    const cases = [
+      { name: '' },
+      { name: 'x'.repeat(201) },
+      { name: 42 },
+      { description: 'x'.repeat(10001) },
+      { members: 'yes' },
+      { profit_per_hour_stated: 'lots' },
+      { requirements: 'nope' },
+      { requirements: [{ type: '', label: 'x' }] },
+      { requirements: [{ type: 'skill' }] },
+      { requirements: [{ type: 'skill', label: '' }] }
+    ];
+    for (const payload of cases) {
+      const res = await request(app).put(`/api/guides/${guideId()}`).send(payload);
+      expect(res.status).toBe(422);
+      expect(res.body.error.status).toBe(422);
+    }
+  });
+
+  it('returns 400 when no editable field is provided and 404 for unknown ids', async () => {
+    expect((await request(app).put(`/api/guides/${guideId()}`).send({})).status).toBe(400);
+    expect(
+      (await request(app).put('/api/guides/999999').send({ name: 'x' })).status
+    ).toBe(404);
+  });
+});
+
+describe('refresh from the wiki', () => {
+  it('replaces all fields on an unmodified wiki guide', async () => {
+    const id = feathersId;
+    mockFetchGuidePage.mockImplementation((key) =>
+      Promise.resolve(
+        key === 'Money making guide/Buying feathers'
+          ? {
+              ...JSON.parse(JSON.stringify(PAGES[key])),
+              name: 'Buying feathers (updated)',
+              profitPerHourStated: 999999,
+              rawWikitext: '{{Mmgtable recurring|Activity=NEW}}'
+            }
+          : JSON.parse(JSON.stringify(PAGES[key]))
+      )
+    );
+
+    const res = await request(app).post(`/api/guides/${id}/refresh`);
+    expect(res.status).toBe(200);
+    expect(res.body.guide.name).toBe('Buying feathers (updated)');
+    expect(res.body.guide.profit_per_hour_stated).toBe(999999);
+    expect(res.body.guide.is_modified).toBe(false);
+
+    const raw = await request(app).get(`/api/guides/${id}?raw=1`);
+    expect(raw.body.raw_wikitext).toBe('{{Mmgtable recurring|Activity=NEW}}');
+    defaultPageMock();
+  });
+
+  it('keeps user edits on a modified guide but refreshes the stored original and wikitext', async () => {
+    const id = agilityId;
+    const edit = await request(app).put(`/api/guides/${id}`).send({ name: 'My agility route' });
+    expect(edit.body.guide.is_modified).toBe(true);
+
+    mockFetchGuidePage.mockImplementation((key) =>
+      Promise.resolve(
+        key === 'Money making guide/Agility'
+          ? {
+              name: 'Agility (2026 rewrite)',
+              category: 'Skilling',
+              members: true,
+              profitPerHourStated: 777,
+              requirements: [{ type: 'skill', label: 'Agility 90' }],
+              description: 'New wiki text',
+              wikiUrl: PAGES[key].wikiUrl,
+              rawWikitext: 'FRESH WIKITEXT'
+            }
+          : JSON.parse(JSON.stringify(PAGES[key]))
+      )
+    );
+
+    const res = await request(app).post(`/api/guides/${id}/refresh`);
+    expect(res.status).toBe(200);
+    // User's edit survives
+    expect(res.body.guide.name).toBe('My agility route');
+    expect(res.body.guide.is_modified).toBe(true);
+    // The wikitext anchor is refreshed
+    const raw = await request(app).get(`/api/guides/${id}?raw=1`);
+    expect(raw.body.raw_wikitext).toBe('FRESH WIKITEXT');
+    // The stored original now holds the fresh wiki values, so reset lands there
+    const reset = await request(app).post(`/api/guides/${id}/reset`);
+    expect(reset.status).toBe(200);
+    expect(reset.body.guide.name).toBe('Agility (2026 rewrite)');
+    expect(reset.body.guide.profit_per_hour_stated).toBe(777);
+    expect(reset.body.guide.requirements).toEqual([{ type: 'skill', label: 'Agility 90' }]);
+    defaultPageMock();
+  });
+
+  it('maps a wiki fetch failure to 502', async () => {
+    const id = feathersId;
+    mockFetchGuidePage.mockRejectedValueOnce(
+      Object.assign(new Error('Wiki API error: timeout'), { status: 502 })
+    );
+    const res = await request(app).post(`/api/guides/${id}/refresh`);
+    expect(res.status).toBe(502);
+    expect(res.body.error.status).toBe(502);
+  });
+
+  it('returns 404 refreshing an unknown guide', async () => {
+    expect((await request(app).post('/api/guides/999999/refresh')).status).toBe(404);
+  });
+});
+
+describe('duplicating and deleting', () => {
+  let copyId;
+
+  it('duplicates a guide into an independent editable copy (201)', async () => {
+    const source = await request(app).get(`/api/guides/${feathersId}`);
+    const res = await request(app).post(`/api/guides/${feathersId}/duplicate`);
+    expect(res.status).toBe(201);
+    expect(res.body.guide.origin).toBe('copy');
+    expect(res.body.guide.parent_id).toBe(feathersId);
+    expect(res.body.guide.wiki_key).toBeNull();
+    expect(res.body.guide.name).toBe(`${source.body.name} (copy)`);
+    expect(res.body.guide.requirements).toEqual(source.body.requirements);
+    copyId = res.body.guide.id;
+  });
+
+  it('edits a copy without snapshotting (is_modified stays false)', async () => {
+    const res = await request(app)
+      .put(`/api/guides/${copyId}`)
+      .send({ name: 'Feathers but better' });
+    expect(res.status).toBe(200);
+    expect(res.body.guide.name).toBe('Feathers but better');
+    expect(res.body.guide.is_modified).toBe(false);
+
+    const detail = await request(app).get(`/api/guides/${copyId}`);
+    expect(detail.body.is_modified).toBe(false);
+  });
+
+  it('refuses to refresh a copy with 403', async () => {
+    const res = await request(app).post(`/api/guides/${copyId}/refresh`);
+    expect(res.status).toBe(403);
+    expect(res.body.error.message).toContain('Copies are independent');
+  });
+
+  it('refuses to reset a copy with 409', async () => {
+    const res = await request(app).post(`/api/guides/${copyId}/reset`);
+    expect(res.status).toBe(409);
+  });
+
+  it('refuses to reset an unmodified wiki guide with 409', async () => {
+    const res = await request(app).post(`/api/guides/${feathersId}/reset`);
+    expect(res.status).toBe(409);
+  });
+
+  it('refuses to delete a wiki guide with 403', async () => {
+    const res = await request(app).delete(`/api/guides/${feathersId}`);
+    expect(res.status).toBe(403);
+    expect(res.body.error.message).toContain('cannot be deleted');
+  });
+
+  it('deletes a copy (200) and it disappears from listings', async () => {
+    const res = await request(app).delete(`/api/guides/${copyId}`);
+    expect(res.status).toBe(200);
+    expect((await request(app).get(`/api/guides/${copyId}`)).status).toBe(404);
+  });
+});
+
+describe('sync concurrency guard', () => {
+  it('returns 409 while a sync is already running', async () => {
+    let release;
+    mockFetchGuideIndex.mockImplementation(
+      () => new Promise((resolve) => { release = () => resolve([]); })
+    );
+
+    const first = await request(app).post('/api/guides/sync');
+    expect(first.status).toBe(202);
+
+    const second = await request(app).post('/api/guides/sync');
+    expect(second.status).toBe(409);
+    expect(second.body.error.message).toContain('already in progress');
+
+    const status = await request(app).get('/api/guides/sync-status');
+    expect(status.body.status).toBe('syncing');
+
+    release();
+    const done = await waitForSyncDone();
+    expect(done.status).toBe('done');
+  });
+});
+
+describe('full-index sync with cursor resumability', () => {
+  const CAP_BUSTER_COUNT = 65; // past the old 60-pages-per-sync politeness cap
+
+  function mockCapBusterPages() {
+    const index = Array.from({ length: CAP_BUSTER_COUNT }, (_, i) => {
+      const key = `Money making guide/Cap buster ${String(i).padStart(3, '0')}`;
+      return { key, url: `https://runescape.wiki/w/${key}` };
+    });
+    mockFetchGuideIndex.mockResolvedValue(index);
+    mockFetchGuidePage.mockImplementation((key) => {
+      const num = key.slice(key.lastIndexOf(' ') + 1);
+      return Promise.resolve({
+        name: `Cap buster ${num}`,
+        category: null,
+        members: null,
+        profitPerHourStated: null,
+        requirements: [],
+        description: null,
+        wikiUrl: `https://runescape.wiki/w/${key}`,
+        rawWikitext: 'x'
+      });
+    });
+  }
+
+  it('processes an index larger than the old 60-page cap in a single pass', async () => {
+    mockCapBusterPages();
+    const start = await request(app).post('/api/guides/sync');
+    expect(start.status).toBe(202);
+    const done = await waitForSyncDone();
+    expect(done.status).toBe('done');
+    expect(done.synced).toBe(CAP_BUSTER_COUNT);
+    expect(done.total).toBe(CAP_BUSTER_COUNT);
+    expect(done.errors).toBe(0);
+
+    const list = await request(app).get('/api/guides').query({ search: 'Cap buster', limit: 200 });
+    expect(list.body.total).toBe(CAP_BUSTER_COUNT);
+  });
+
+  it('syncs every page of the index in one pass and resets the cursor', async () => {
+    mockAllPages();
+    const start = await request(app).post('/api/guides/sync');
+    expect(start.status).toBe(202);
+    const done = await waitForSyncDone();
+    expect(done.status).toBe('done');
+    expect(done.synced).toBe(5);
+    expect(done.total).toBe(5);
+    expect(done.errors).toBe(0);
+    expect(done.last_sync).toBeTruthy();
+    expect(readSyncKey('sync_cursor')).toBe('0');
+
+    const list = await request(app).get('/api/guides').query({ limit: 200 });
+    const storedKeys = list.body.guides.map((g) => g.wiki_key);
+    expect(storedKeys).toEqual(expect.arrayContaining(FIVE_KEYS));
+  });
+
+  it('persists the cursor as pages complete and resets it when the pass finishes', async () => {
+    mockFetchGuideIndex.mockResolvedValue(fiveIndex);
+    let releaseLastPage;
+    mockFetchGuidePage.mockImplementation((key) => {
+      if (key !== FIVE_KEYS[4]) {
+        return Promise.resolve(JSON.parse(JSON.stringify(ALL_PAGES[key])));
+      }
+      return new Promise((resolve) => {
+        releaseLastPage = () => resolve(JSON.parse(JSON.stringify(ALL_PAGES[key])));
+      });
+    });
+
+    const start = await request(app).post('/api/guides/sync');
+    expect(start.status).toBe(202);
+
+    // Pages 0-3 are stored, the fifth is still in flight.
+    await waitForCursor(4);
+    const mid = await request(app).get('/api/guides/sync-status');
+    expect(mid.body.status).toBe('syncing');
+    expect(mid.body.synced).toBe(4);
+    expect(mid.body.total).toBe(5);
+
+    releaseLastPage();
+    const done = await waitForSyncDone();
+    expect(done.status).toBe('done');
+    expect(done.synced).toBe(5);
+    expect(readSyncKey('sync_cursor')).toBe('0');
+  });
+
+  it('resumes from the persisted cursor after an interrupted sync', async () => {
+    // Interrupt after 3 pages: the first three complete, every later fetch
+    // never settles — the persisted state a killed process leaves behind.
+    mockFetchGuideIndex.mockResolvedValue(fiveIndex);
+    mockFetchGuidePage.mockImplementation((key) => {
+      const position = FIVE_KEYS.indexOf(key);
+      return position < 3
+        ? Promise.resolve(JSON.parse(JSON.stringify(ALL_PAGES[key])))
+        : new Promise(() => {});
+    });
+    const start = await request(app).post('/api/guides/sync');
+    expect(start.status).toBe(202);
+    await waitForCursor(3);
+
+    // Simulate a restart: a fresh module registry clears the in-process
+    // syncRunning guard while the database (and its cursor) persist.
+    jest.resetModules();
+    const restarted = require('../src/index');
+    mockFetchGuidePage.mockClear();
+    mockFetchGuidePage.mockImplementation((key) =>
+      Promise.resolve(JSON.parse(JSON.stringify(ALL_PAGES[key])))
+    );
+
+    const resumed = await request(restarted).post('/api/guides/sync');
+    expect(resumed.status).toBe(202);
+    const done = await waitForSyncDone(restarted);
+    expect(done.status).toBe('done');
+    expect(done.synced).toBe(5);
+    expect(done.total).toBe(5);
+    // Pages completed before the interruption are not fetched again.
+    for (let i = 0; i < 3; i++) {
+      expect(mockFetchGuidePage).not.toHaveBeenCalledWith(FIVE_KEYS[i]);
+    }
+    expect(mockFetchGuidePage).toHaveBeenCalledWith(FIVE_KEYS[3]);
+    expect(mockFetchGuidePage).toHaveBeenCalledWith(FIVE_KEYS[4]);
+    expect(readSyncKey('sync_cursor')).toBe('0');
+  });
+});

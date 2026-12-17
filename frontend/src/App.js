@@ -1,0 +1,46 @@
+import React from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import Dashboard from './components/Dashboard';
+import Search from './pages/Search';
+import SavedItems from './pages/SavedItems';
+import FrequentItems from './pages/FrequentItems';
+import Collections from './pages/Collections';
+import CollectionDetail from './pages/CollectionDetail';
+import Methods from './pages/Methods';
+import Guides from './pages/Guides';
+import Screener from './pages/Screener';
+import HighAlch from './pages/HighAlch';
+import ShopDeals from './pages/ShopDeals';
+import MyMethods from './pages/MyMethods';
+import ShareImport from './pages/ShareImport';
+import { useTheme } from './context/ThemeContext';
+import './styles/App.css';
+
+function App() {
+  const { theme } = useTheme();
+
+  return (
+    <div className={`app ${theme}`}>
+      <Dashboard>
+        <Routes>
+          <Route path="/" element={<Navigate to="/search" replace />} />
+          <Route path="/search" element={<Search />} />
+          <Route path="/saved" element={<SavedItems />} />
+          <Route path="/frequent" element={<FrequentItems />} />
+          <Route path="/collections" element={<Collections />} />
+          <Route path="/collections/:id" element={<CollectionDetail />} />
+          <Route path="/methods" element={<Methods />} />
+          <Route path="/guides" element={<Guides />} />
+          <Route path="/screener" element={<Screener />} />
+          <Route path="/alch" element={<HighAlch />} />
+          <Route path="/shops" element={<ShopDeals />} />
+          <Route path="/my-methods" element={<MyMethods />} />
+          <Route path="/share" element={<ShareImport />} />
+          <Route path="*" element={<div className="not-found">Page not found</div>} />
+        </Routes>
+      </Dashboard>
+    </div>
+  );
+}
+
+export default App;

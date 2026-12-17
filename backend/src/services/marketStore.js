@@ -1,0 +1,175 @@
+const weirdgloop = require('./weirdgloop');
+
+// Full-market price history store. The hourly item dump already contains a
+// price + daily volume for EVERY item, so snapshotting it once per day (and
+// refreshing today's row hourly) accumulates market-wide history from a
+// single upstream call.
+
+const BACKFILL_MIN_ROWS = 5;
+const BACKFILL_RATE_LIMIT_MS = 6 * 60 * 60 * 1000; // one upstream pull per item per 6h
+
+function utcDay(date = new Date()) {
+  return date.toISOString().slice(0, 10);
+}
+
+// Write one price_history row per item that actually trades (volume > 0 or
+// price > 0) for today's UTC day, all in a single transaction. INSERT OR
+// REPLACE means the hourly poller refreshes today's row in place instead of
+// duplicating it. Returns the number of rows written.
+async function snapshotMarket(db) {
+  const items = await weirdgloop.getItemMapping();
+  const day = utcDay();
+
+  const rows = [];
+  for (const item of items) {
+    const price = item.price || 0;
+    const volume = item.volume || 0;
+    if (price > 0 || volume > 0) {
+      rows.push([item.id, day, price, volume]);
+    }
+  }
+
+  const insert = db.prepare(
+    'INSERT OR REPLACE INTO price_history (item_id, day, price, volume) VALUES (?, ?, ?, ?)'
+  );
+  const upsertMeta = db.prepare('INSERT OR REPLACE INTO market_meta (key, value) VALUES (?, ?)');
+  db.transaction(() => {
+    for (const row of rows) insert.run(row);
+    upsertMeta.run('last_snapshot', new Date().toISOString());
+  })();
+
+  return rows.length;
+}
+
+// Stored history for one item, ascending by day, newest `limitDays` rows.
+function getHistory(db, itemId, limitDays = 90) {
+  const rows = db
+    .prepare('SELECT day, price, volume FROM price_history WHERE item_id = ? ORDER BY day DESC LIMIT ?')
+    .all(itemId, limitDays);
+  return rows.reverse();
+}
+
+// Normalize one upstream history point to {day, price, volume} or null.
+// The live API sends {id, price, volume, timestamp} objects; tuple arrays
+// [ts, price, volume] are accepted too. Timestamps may be seconds or ms.
+function normalizePoint(point) {
+  let ts;
+  let price;
+  let volume;
+  if (Array.isArray(point)) {
+    [ts, price, volume] = point;
+  } else if (point && typeof point === 'object') {
+    ts = point.timestamp;
+    price = point.price;
+    volume = point.volume;
+  }
+  if (!Number.isFinite(ts) || !Number.isFinite(price)) return null;
+  if (ts < 1e12) ts *= 1000; // seconds -> ms
+  return { day: utcDay(new Date(ts)), price, volume: Number.isFinite(volume) ? volume : 0 };
+}
+
+// If an item has almost no stored history (< 5 rows), pull its 90-day
+// upstream series and insert the missing days (never overwriting our own
+// snapshots). Rate-limited to one pull per item per 6 hours via market_meta.
+async function backfillItem(db, itemId) {
+  const stored = db
+    .prepare('SELECT COUNT(*) AS n FROM price_history WHERE item_id = ?')
+    .get(itemId).n;
+  if (stored >= BACKFILL_MIN_ROWS) return false;
+
+  const metaKey = `backfill:${itemId}`;
+  const last = db.prepare('SELECT value FROM market_meta WHERE key = ?').get(metaKey);
+  if (last && Date.now() - Date.parse(last.value) < BACKFILL_RATE_LIMIT_MS) {
+    return false;
+  }
+  // Mark before fetching so concurrent calls can't hammer the same item.
+  db.prepare('INSERT OR REPLACE INTO market_meta (key, value) VALUES (?, ?)')
+    .run(metaKey, new Date().toISOString());
+
+  const points = await weirdgloop.getLast90d(itemId);
+  if (!Array.isArray(points)) return false;
+
+  const insert = db.prepare(
+    'INSERT OR IGNORE INTO price_history (item_id, day, price, volume) VALUES (?, ?, ?, ?)'
+  );
+  db.transaction(() => {
+    for (const point of points) {
+      const normalized = normalizePoint(point);
+      if (normalized) {
+        insert.run(itemId, normalized.day, normalized.price, normalized.volume);
+      }
+    }
+  })();
+  return true;
+}
+
+// Statistics over an ascending {day, price} series: averages, 30d range and
+// how far the latest price sits from the 7d/30d average (percent). Shared by
+// computeStats and the screener so the math is identical everywhere.
+function statsFromSeries(seriesAsc) {
+  const base = {
+    avg7d: null,
+    avg30d: null,
+    min30d: null,
+    max30d: null,
+    deviation7dPct: null,
+    deviation30dPct: null
+  };
+  if (seriesAsc.length < 2) return base;
+
+  const last7 = seriesAsc.slice(-7);
+  const last30 = seriesAsc.slice(-30);
+  const mean = (rows) => rows.reduce((sum, r) => sum + r.price, 0) / rows.length;
+  const avg7d = mean(last7);
+  const avg30d = mean(last30);
+  const latest = seriesAsc[seriesAsc.length - 1].price;
+
+  return {
+    avg7d,
+    avg30d,
+    min30d: Math.min(...last30.map((r) => r.price)),
+    max30d: Math.max(...last30.map((r) => r.price)),
+    deviation7dPct: avg7d > 0 ? ((latest - avg7d) / avg7d) * 100 : null,
+    deviation30dPct: avg30d > 0 ? ((latest - avg30d) / avg30d) * 100 : null
+  };
+}
+
+function computeStats(db, itemId) {
+  const series = getHistory(db, itemId, 90);
+  return { ...statsFromSeries(series), daysStored: series.length };
+}
+
+// Aggregate stored history for every item over the last 30 days into a
+// Map(itemId -> stats), so the screener can decorate ~7k items without a
+// per-item query. Windows longer than 30 days aren't needed by any caller.
+function buildStatsMap(db) {
+  const cutoff = utcDay(new Date(Date.now() - 30 * 86400000));
+  const rows = db
+    .prepare(
+      'SELECT item_id, day, price FROM price_history WHERE day >= ? ORDER BY item_id, day ASC'
+    )
+    .all(cutoff);
+
+  const statsById = new Map();
+  let currentId = null;
+  let series = [];
+  for (const row of rows) {
+    if (row.item_id !== currentId) {
+      if (currentId !== null) statsById.set(currentId, statsFromSeries(series));
+      currentId = row.item_id;
+      series = [];
+    }
+    series.push(row);
+  }
+  if (currentId !== null) statsById.set(currentId, statsFromSeries(series));
+  return statsById;
+}
+
+module.exports = {
+  snapshotMarket,
+  getHistory,
+  backfillItem,
+  computeStats,
+  statsFromSeries,
+  buildStatsMap
+};

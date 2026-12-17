@@ -1,0 +1,427 @@
+const express = require('express');
+const router = express.Router();
+const weirdgloop = require('../services/weirdgloop');
+const { getDatabase } = require('../models/database');
+const marketStore = require('../services/marketStore');
+const backfill = require('../services/backfill');
+
+// Market-data endpoints on top of the daily price_history snapshots: a
+// full-market screener (deviation/trend signals), a high-alch profit
+// ranking, per-item stored history, and a dashboard summary.
+
+const NATURE_RUNE_ID = 562;
+const FIRE_RUNE_ID = 554;
+const RUNE_PRICE_TTL = 5 * 60 * 1000;
+
+const SCREENER_SORTS = ['deviation_7d', 'deviation_30d', 'volume', 'price', 'alch_spread'];
+const SORT_KEYS = {
+  deviation_7d: 'deviation7dPct',
+  deviation_30d: 'deviation30dPct',
+  volume: 'volume',
+  price: 'price',
+  alch_spread: 'alchSpread'
+};
+const MEMBERS_FILTERS = ['all', 'f2p', 'members'];
+const DEFAULT_LIMIT = 50;
+const MAX_LIMIT = 200;
+
+// RS3 item images from the wiki, synthesized from the item name (same rule
+// as routes/search.js — the RS3 dump has no icon field for most items).
+const RS3_WIKI_ICON_BASE = 'https://runescape.wiki/w/Special:FilePath';
+
+function getIconUrl(iconName, itemName) {
+  if (iconName && iconName.endsWith('.png')) {
+    return `${RS3_WIKI_ICON_BASE}/${iconName.replace(/ /g, '_')}`;
+  }
+  if (itemName) {
+    return `${RS3_WIKI_ICON_BASE}/${itemName.replace(/ /g, '_')}.png`;
+  }
+  return null;
+}
+
+function badRequest(res, message) {
+  return res.status(400).json({ error: { message, status: 400 } });
+}
+
+function round2(value) {
+  return value === null || value === undefined ? null : Math.round(value * 100) / 100;
+}
+
+// Whole-number query param. Returns {ok, value} where value is undefined
+// when the param was absent. Floats and junk strings are rejected.
+function parseIntParam(raw, fieldName, { min, max, allowNegative = false } = {}) {
+  if (raw === undefined) return { ok: true, value: undefined };
+  const str = String(raw).trim();
+  const pattern = allowNegative ? /^-?\d+$/ : /^\d+$/;
+  if (!pattern.test(str)) {
+    return { ok: false, message: `${fieldName} must be a whole number` };
+  }
+  const value = Number(str);
+  if (min !== undefined && value < min) {
+    return { ok: false, message: `${fieldName} must be at least ${min}` };
+  }
+  if (max !== undefined && value > max) {
+    return { ok: false, message: `${fieldName} must be at most ${max}` };
+  }
+  return { ok: true, value };
+}
+
+// limit/offset pair shared by every list endpoint.
+function parsePagination(query, res) {
+  const limit = parseIntParam(query.limit, 'limit', { min: 1, max: MAX_LIMIT });
+  if (!limit.ok) {
+    badRequest(res, limit.message);
+    return null;
+  }
+  const offset = parseIntParam(query.offset, 'offset', { min: 0 });
+  if (!offset.ok) {
+    badRequest(res, offset.message);
+    return null;
+  }
+  return {
+    limit: limit.value === undefined ? DEFAULT_LIMIT : limit.value,
+    offset: offset.value === undefined ? 0 : offset.value
+  };
+}
+
+function parseMembersFilter(query, res) {
+  const value = query.members === undefined ? 'all' : String(query.members);
+  if (!MEMBERS_FILTERS.includes(value)) {
+    badRequest(res, `members must be one of ${MEMBERS_FILTERS.join('|')}`);
+    return null;
+  }
+  return value;
+}
+
+// Rune prices for the alch cost model, resolved from the item dump and
+// cached briefly so list endpoints don't rescan the mapping every call.
+let runePriceCache = { at: 0, nature: null, fire: null };
+
+function resolveRunePrices(mapping) {
+  if (runePriceCache.nature !== null && Date.now() - runePriceCache.at < RUNE_PRICE_TTL) {
+    return runePriceCache;
+  }
+  const byId = new Map(mapping.map((item) => [item.id, item]));
+  const nature = byId.get(NATURE_RUNE_ID);
+  const fire = byId.get(FIRE_RUNE_ID);
+  runePriceCache = {
+    at: Date.now(),
+    nature: nature ? nature.price || 0 : null,
+    fire: fire ? fire.price || 0 : null
+  };
+  return runePriceCache;
+}
+
+const EMPTY_STATS = {
+  avg7d: null,
+  avg30d: null,
+  min30d: null,
+  max30d: null,
+  deviation7dPct: null,
+  deviation30dPct: null
+};
+
+// Uniform view of an item for list responses. `runes` (optional) enables
+// the alchSpread field: highalch minus GE price minus one nature rune —
+// the standard no-fire-rune alch margin.
+function buildItemView(item, stats, runes) {
+  const s = stats || EMPTY_STATS;
+  const price = item.price || 0;
+  const view = {
+    id: item.id,
+    name: item.name,
+    icon: getIconUrl(item.icon, item.name),
+    price,
+    volume: item.volume || 0,
+    highalch: item.highalch || 0,
+    limit: item.limit || null,
+    members: Boolean(item.members),
+    avg7d: round2(s.avg7d),
+    avg30d: round2(s.avg30d),
+    deviation7dPct: round2(s.deviation7dPct),
+    deviation30dPct: round2(s.deviation30dPct)
+  };
+  if (runes && runes.nature !== null) {
+    view.alchSpread =
+      item.highalch > 0 && price > 0 ? item.highalch - price - runes.nature : null;
+  } else {
+    view.alchSpread = null;
+  }
+  return view;
+}
+
+// Sort by a possibly-null numeric key; nulls always sink to the bottom
+// regardless of direction (cold-start items shouldn't top deviation sorts).
+function sortByKey(items, key, direction) {
+  sortByKeys(items, [{ key, direction }]);
+}
+
+// Multi-key sort: keys are tried in priority order; the first non-equal
+// comparison decides. Nulls always sort last regardless of direction.
+function sortByKeys(items, sortDefs) {
+  items.sort((a, b) => {
+    for (const { key, direction } of sortDefs) {
+      const av = a[key];
+      const bv = b[key];
+      const aNull = av === null || av === undefined;
+      const bNull = bv === null || bv === undefined;
+      if (aNull || bNull) {
+        if (aNull && bNull) continue;
+        return aNull ? 1 : -1;
+      }
+      const cmp = av - bv;
+      if (cmp !== 0) return direction === 'asc' ? cmp : -cmp;
+    }
+    return a.id - b.id;
+  });
+}
+
+// GET /api/market/screener — rank the whole market by price deviation,
+// volume, price or alch spread, decorated with stored-history statistics.
+router.get('/screener', async (req, res, next) => {
+  try {
+    const sort = req.query.sort === undefined ? 'deviation_7d' : String(req.query.sort);
+    if (!SCREENER_SORTS.includes(sort)) {
+      return badRequest(res, `sort must be one of ${SCREENER_SORTS.join('|')}`);
+    }
+    const direction = req.query.direction === undefined ? 'desc' : String(req.query.direction);
+    if (direction !== 'asc' && direction !== 'desc') {
+      return badRequest(res, 'direction must be asc or desc');
+    }
+    const membersFilter = parseMembersFilter(req.query, res);
+    if (!membersFilter) return;
+
+    const minVolume = parseIntParam(req.query.min_volume, 'min_volume', { min: 0 });
+    if (!minVolume.ok) return badRequest(res, minVolume.message);
+    const maxPrice = parseIntParam(req.query.max_price, 'max_price', { min: 1 });
+    if (!maxPrice.ok) return badRequest(res, maxPrice.message);
+    const pagination = parsePagination(req.query, res);
+    if (!pagination) return;
+
+    const search =
+      typeof req.query.search === 'string' && req.query.search.trim() !== ''
+        ? req.query.search.trim().toLowerCase()
+        : null;
+
+    const db = getDatabase();
+    const mapping = await weirdgloop.getItemMapping();
+    const statsMap = marketStore.buildStatsMap(db); // one aggregate scan, not per-item queries
+    const runes = resolveRunePrices(mapping);
+
+    const items = [];
+    for (const item of mapping) {
+      if (!item.name) continue;
+      const volume = item.volume || 0;
+      // Default 0 = the whole dump ("every item"), even never-traded ones.
+      if (volume < (minVolume.value === undefined ? 0 : minVolume.value)) continue;
+      const price = item.price || 0;
+      if (maxPrice.value !== undefined && price > maxPrice.value) continue;
+      if (search && !item.name.toLowerCase().includes(search)) continue;
+      if (membersFilter === 'f2p' && item.members) continue;
+      if (membersFilter === 'members' && !item.members) continue;
+      items.push(buildItemView(item, statsMap.get(item.id), runes));
+    }
+
+    sortByKey(items, SORT_KEYS[sort], direction);
+
+    const coverage = db.prepare('SELECT COUNT(DISTINCT day) AS n FROM price_history').get().n;
+    res.json({
+      items: items.slice(pagination.offset, pagination.offset + pagination.limit),
+      total: items.length,
+      limit: pagination.limit,
+      offset: pagination.offset,
+      history_coverage: coverage
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// GET /api/market/alch — high-alch browsing for EVERY item with an alch
+// value. profit = highalch - GE price - runeCost, where runeCost is one
+// nature rune plus `fire_runes` fire runes. fire_runes defaults to 0 because
+// a fire staff supplies the fire rune for standard spellbook alching; set it
+// to 1 when pricing casts made without a staff. Items without a GE price are
+// included (price/profit render as null — you can't buy them, but their alch
+// value still shows); min_profit/min_volume only filter when provided.
+// sort: profit (default) | highalch | price | profit_pct | volume.
+router.get('/alch', async (req, res, next) => {
+  try {
+    const ALCH_SORTS = {
+      profit: 'profit',
+      highalch: 'highalch',
+      price: 'price',
+      profit_pct: 'profitPct',
+      volume: 'volume',
+      limit: 'limit'
+    };
+    // Multi-key sort: `sort=volume,profit` sorts primarily by volume with
+    // profit breaking ties, in click order. A `-` prefix flips that one key
+    // ascending (`sort=volume,-profit`); unsigned keys use `direction`.
+    const rawSort =
+      req.query.sort === undefined || req.query.sort === '' ? 'profit' : String(req.query.sort);
+    const globalDirection = req.query.direction === 'asc' ? 'asc' : 'desc';
+    const sortDefs = [];
+    const sortNames = [];
+    for (const part of rawSort.split(',')) {
+      let name = part.trim();
+      if (!name) continue;
+      let direction = globalDirection;
+      if (name.startsWith('-')) {
+        direction = direction === 'asc' ? 'desc' : 'asc';
+        name = name.slice(1).trim();
+      }
+      if (!name || !(name in ALCH_SORTS)) {
+        return badRequest(
+          res,
+          `sort must be one of ${Object.keys(ALCH_SORTS).join('|')} (comma-separated, '-' prefix = ascending)`
+        );
+      }
+      if (sortNames.includes(name)) continue; // dedupe: first occurrence wins
+      if (sortDefs.length >= 4) break; // cap compound sorts
+      sortDefs.push({ key: ALCH_SORTS[name], direction });
+      sortNames.push(name);
+    }
+    if (sortDefs.length === 0) {
+      sortDefs.push({ key: ALCH_SORTS.profit, direction: 'desc' });
+      sortNames.push('profit');
+    }
+
+    const fireRunes = parseIntParam(req.query.fire_runes, 'fire_runes', { min: 0 });
+    if (!fireRunes.ok) return badRequest(res, fireRunes.message);
+    const minProfit = parseIntParam(req.query.min_profit, 'min_profit', {
+      min: -1000000000,
+      allowNegative: true
+    });
+    if (!minProfit.ok) return badRequest(res, minProfit.message);
+    const minVolume = parseIntParam(req.query.min_volume, 'min_volume', { min: 0 });
+    if (!minVolume.ok) return badRequest(res, minVolume.message);
+    const membersFilter = parseMembersFilter(req.query, res);
+    if (!membersFilter) return;
+    const pagination = parsePagination(req.query, res);
+    if (!pagination) return;
+
+    const search =
+      typeof req.query.search === 'string' && req.query.search.trim() !== ''
+        ? req.query.search.trim().toLowerCase()
+        : null;
+
+    const mapping = await weirdgloop.getItemMapping();
+    const runes = resolveRunePrices(mapping);
+    const fireRuneCount = fireRunes.value === undefined ? 0 : fireRunes.value;
+    const runeCost = (runes.nature || 0) + (runes.fire || 0) * fireRuneCount;
+    // No default profit floor — every alchable item shows unless the caller
+    // explicitly asks for one (null-profit items drop out when a floor is set).
+    const profitFloor = minProfit.value === undefined ? null : minProfit.value;
+    const volumeFloor = minVolume.value === undefined ? 0 : minVolume.value;
+
+    const items = [];
+    for (const item of mapping) {
+      if (!item.name || !(item.highalch > 0)) continue;
+      const price = item.price || 0;
+      const volume = item.volume || 0;
+      if (volume < volumeFloor) continue;
+      if (search && !item.name.toLowerCase().includes(search)) continue;
+      if (membersFilter === 'f2p' && item.members) continue;
+      if (membersFilter === 'members' && !item.members) continue;
+
+      const hasPrice = price > 0;
+      const profit = hasPrice ? item.highalch - price - runeCost : null;
+
+      if (profitFloor !== null && (profit === null || profit < profitFloor)) continue;
+
+      items.push({
+        id: item.id,
+        name: item.name,
+        icon: getIconUrl(item.icon, item.name),
+        price: hasPrice ? price : null,
+        highalch: item.highalch,
+        runeCost,
+        profit,
+        profitPct: hasPrice && price > 0 ? round2((profit / price) * 100) : null,
+        volume,
+        limit: item.limit || null,
+        members: Boolean(item.members)
+      });
+    }
+
+    sortByKeys(items, sortDefs);
+
+    res.json({
+      items: items.slice(pagination.offset, pagination.offset + pagination.limit),
+      natureRunePrice: runes.nature,
+      fireRunePrice: runes.fire,
+      fireRunes: fireRuneCount,
+      sort: sortNames.join(','),
+      direction: globalDirection,
+      total: items.length,
+      limit: pagination.limit,
+      offset: pagination.offset
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// GET /api/market/history/:itemId — stored daily points. Triggers an
+// opportunistic 90d backfill fire-and-forget; the response reflects what is
+// already stored.
+router.get('/history/:itemId', async (req, res, next) => {
+  try {
+    const itemId = parseInt(req.params.itemId, 10);
+    if (!Number.isInteger(itemId) || itemId <= 0) {
+      return res.status(404).json({ error: { message: 'Item not found', status: 404 } });
+    }
+
+    const mapping = await weirdgloop.getItemMapping();
+    const item = mapping.find((i) => i.id === itemId);
+    if (!item) {
+      return res.status(404).json({ error: { message: 'Item not found', status: 404 } });
+    }
+
+    marketStore.backfillItem(getDatabase(), itemId).catch(() => {
+      // Backfill is best-effort; the stored series is served either way.
+    });
+
+    const points = marketStore.getHistory(getDatabase(), itemId, 90);
+    res.json({ itemId: item.id, name: item.name, days: points.length, points });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// GET /api/market/summary — dashboard digest: busiest items, the strongest
+// 30d-average deviations among liquid items, the last snapshot time, and
+// how far the bootstrap history backfill has progressed.
+router.get('/summary', async (req, res, next) => {
+  try {
+    const db = getDatabase();
+    const mapping = await weirdgloop.getItemMapping();
+    const statsMap = marketStore.buildStatsMap(db);
+
+    const decorated = mapping
+      .filter((item) => item.name)
+      .map((item) => buildItemView(item, statsMap.get(item.id)))
+      .sort((a, b) => b.volume - a.volume || a.id - b.id);
+
+    const potentialDeals = decorated
+      .filter((item) => item.volume >= 500 && item.deviation30dPct !== null)
+      .sort((a, b) => b.deviation30dPct - a.deviation30dPct || a.id - b.id)
+      .slice(0, 5);
+
+    const meta = db
+      .prepare("SELECT value FROM market_meta WHERE key = 'last_snapshot'")
+      .get();
+
+    res.json({
+      most_active: decorated.slice(0, 5),
+      potential_deals: potentialDeals,
+      refresh: meta ? meta.value : null,
+      backfill: backfill.getProgress(db)
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+module.exports = router;

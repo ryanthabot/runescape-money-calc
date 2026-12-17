@@ -1,0 +1,169 @@
+const { app, BrowserWindow, Tray, Menu, Notification, dialog, nativeImage } = require('electron');
+const fs = require('fs');
+const net = require('net');
+const path = require('path');
+
+// RS_CALC_DEV=1 loads the Vite dev server instead of the packaged UI.
+// VITE_DEV_URL overrides the default dev URL.
+const DEV_MODE = !!process.env.RS_CALC_DEV;
+const DEV_URL = process.env.VITE_DEV_URL || 'http://127.0.0.1:5173';
+const HOST = '127.0.0.1';
+const DEFAULT_PORT = Number(process.env.RS_CALC_PORT) || 3003;
+
+let mainWindow = null;
+let tray = null;
+let server = null;
+let quitting = false;
+let shownFirstHideNotice = false;
+
+function trayIconImage() {
+  const iconPath = path.join(__dirname, 'assets', 'icon.ico');
+  return fs.existsSync(iconPath) ? nativeImage.createFromPath(iconPath) : nativeImage.createEmpty();
+}
+
+function showMainWindow() {
+  if (!mainWindow) return;
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
+}
+
+// One-time heads-up the first time the window hides, so tray persistence
+// (backend keeps running) is not a surprise.
+function notifyFirstHide() {
+  if (shownFirstHideNotice) return;
+  shownFirstHideNotice = true;
+  const title = 'RuneScape Money Calc';
+  const body = 'Still running in the tray — price data keeps updating.';
+  if (Notification.isSupported()) {
+    new Notification({ title, body }).show();
+  } else if (tray) {
+    tray.displayBalloon({ title, content: body });
+  }
+}
+
+function createTray() {
+  tray = new Tray(trayIconImage());
+  tray.setToolTip('RuneScape Money Calc');
+  tray.setContextMenu(
+    Menu.buildFromTemplate([
+      { label: 'Show RuneScape Money Calc', click: () => showMainWindow() },
+      { type: 'separator' },
+      { label: 'Quit', click: () => { quitting = true; app.quit(); } }
+    ])
+  );
+  tray.on('click', () => showMainWindow());
+}
+
+function createWindow(port) {
+  mainWindow = new BrowserWindow({
+    width: 1280,
+    height: 800,
+    minWidth: 1024,
+    minHeight: 700,
+    autoHideMenuBar: true,
+    backgroundColor: '#0f1420',
+    show: false,
+    icon: path.join(__dirname, 'assets', 'icon.ico'),
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  });
+
+  mainWindow.once('ready-to-show', () => mainWindow.show());
+
+  // Closing hides to the tray; the app (and its in-process backend) keeps
+  // running. Quitting is only possible from the tray menu.
+  mainWindow.on('close', (event) => {
+    if (quitting) return;
+    event.preventDefault();
+    mainWindow.hide();
+    notifyFirstHide();
+  });
+  mainWindow.on('closed', () => {
+    mainWindow = null;
+  });
+
+  const url = DEV_MODE ? DEV_URL : `http://${HOST}:${port}/`;
+  mainWindow.loadURL(url).catch((err) => {
+    dialog.showErrorBox('RuneScape Money Calc', `Failed to load ${url}: ${err.message}`);
+  });
+}
+
+// Probe the OS for a free ephemeral port. startServer() falls back to
+// PORT for falsy options (0 would resolve back to the busy port), so the
+// retry must pass an explicit nonzero port.
+function findFreePort() {
+  return new Promise((resolve, reject) => {
+    const probe = net.createServer();
+    probe.once('error', reject);
+    probe.listen(0, HOST, () => {
+      const port = probe.address().port;
+      probe.close(() => resolve(port));
+    });
+  });
+}
+
+// Start the Express backend in-process. On EADDRINUSE retry on an
+// ephemeral port so the app always comes up (e.g. a dev server already
+// holds 3003).
+async function startBackend() {
+  const { startServer } = require('../backend/src/index.js');
+  try {
+    server = await startServer({ port: DEFAULT_PORT, host: HOST });
+  } catch (err) {
+    if (err && err.code === 'EADDRINUSE') {
+      const fallbackPort = await findFreePort();
+      console.log(`Port ${DEFAULT_PORT} in use, retrying on port ${fallbackPort}.`);
+      server = await startServer({ port: fallbackPort, host: HOST });
+    } else {
+      throw err;
+    }
+  }
+  return server.address().port;
+}
+
+async function launch() {
+  const port = await startBackend();
+  createWindow(port);
+  createTray();
+}
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', () => showMainWindow());
+
+  app.setAppUserModelId('com.getworken.runescape-money-calc');
+
+  app.whenReady().then(launch).catch((err) => {
+    dialog.showErrorBox(
+      'RuneScape Money Calc failed to start',
+      err && err.stack ? err.stack : String(err)
+    );
+    app.exit(1);
+  });
+
+  app.on('before-quit', () => {
+    quitting = true;
+  });
+
+  // Best-effort graceful shutdown of the in-process HTTP server. A lingering
+  // keep-alive socket can stall close(), so force-exit shortly after.
+  app.on('will-quit', (event) => {
+    if (!server) return;
+    event.preventDefault();
+    const forceExit = setTimeout(() => app.exit(0), 1500);
+    if (typeof server.closeIdleConnections === 'function') {
+      server.closeIdleConnections();
+    }
+    server.close(() => {
+      clearTimeout(forceExit);
+      app.exit(0);
+    });
+  });
+
+  // Intentionally no quit here: the app lives in the tray.
+  app.on('window-all-closed', () => {});
+}
