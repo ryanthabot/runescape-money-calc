@@ -48,7 +48,8 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
 - **Wiki guides** (schema `004_guides.sql`, `services/wiki.js`, `services/guideSync.js`,
   `routes/guides.js`): discovers 590 structured money-making guide pages on runescape.wiki
   via template `embeddedin`, parses wikitext+HTML (requirements/category/members/stated
-  profit) with graceful degradation; background sync (60-page polite cap); modify-with-snapshot,
+  profit) with graceful degradation; background full pass in index order, resumable after
+  interruption; modify-with-snapshot,
   refresh (keeps edits), reset-to-original, duplicate-as-copy.
 - **Startup wiki refresh** (`services/wikiRefresh.js`): after the market poller/backfill,
   every server start re-runs the methods harvest (`services/wikiHarvest.js`) and the guides
@@ -60,7 +61,8 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   of restarting.
 - **Share links** (`shared/methodCodec.js`): isomorphic base64url codec; methods encode
   into `…/share#RS3M1.<payload>` URLs (versioned, validated, utf8-safe) — zero server
-  involvement; `/share` page decodes and saves. 8 codec tests.
+  involvement; `/share` page decodes and saves. The codec suite is
+  `backend/test/codec.test.js`, run by `npm test --prefix backend`.
 - **UI overhaul** (audit top-10 all fixed): gold-on-navy RuneScape identity (OSRS gold
   #C8A24B accent, mono tabular numerals for all money, serif titles), hand-rolled SVG
   icon set (no emoji), hamburger drawer sidebar ≤1024px with aria-labels, shared
@@ -84,8 +86,8 @@ from documented RuneScape Wiki sources
 | Field | Source |
 |---|---|
 | id, name, examine, members, icon, highalch, lowalch, buy limit, value | `https://prices.runescape.wiki/api/v2/rs/mapping` (1 h cache) |
-| price | `Module:GEPricesByIDs/data.json`; fallback: cached `/latest` price, then the item's value |
-| volume | `Module:GEVolumes/data.json`; fallback: `/latest` volume, the last `/last90d` point, then `null` |
+| price | per-item `/latest` price (5 min cache), then `Module:GEPricesByIDs/data.json`; `routes/search.js` falls back to the item's value |
+| volume | `/latest` volume, then the last `/last90d` point, then `Module:GEVolumes/data.json` |
 | latest price, 90-day history | `https://api.weirdgloop.org/exchange/history/rs/{latest,last90d}` (5 min / 30 min cache) |
 | live instant-buy/sell prices with trade times, 5m/1h averages with per-side volumes | `https://prices.runescape.wiki/api/v2/rs/{latest,5m,1h}` (`services/livePrices.js`, one bulk request per endpoint per 15 min snapshot; `GET /api/prices/live`, no page uses it yet) |
 | stored market history | hourly `price_history` snapshots written from the merged catalogue |
@@ -94,10 +96,12 @@ All requests carry the descriptive `User-Agent`, are cached, and draw their star
 process-wide politeness budget (`upstreamLimiter.js`): at most 5 requests per second per install
 across all four upstream clients together, and a 429/`Retry-After` in any client delays every
 client. The mapping and the two wiki bulk modules are fetched one after another, never in
-parallel. Each reported-trade endpoint (`/latest`, `/5m`, `/1h`) refreshes at most once per
-15 minutes, one bulk request shared by concurrent callers, and a failed refresh keeps serving
-the previous snapshot with its own `fetchedAt`. `getItemMapping()` keeps its old returned
-shape, so routes, harvests and the market poller are unchanged.
+parallel. `services/itemData.js` does the parsing and merging (`mergeItemData`), and
+`backend/test/itemData.test.js` pins the precedence above, including that live per-item data
+wins over the bulk modules. Each reported-trade endpoint (`/latest`, `/5m`, `/1h`) refreshes at
+most once per 15 minutes, one bulk request shared by concurrent callers, and a failed refresh
+keeps serving the previous snapshot with its own `fetchedAt`. `getItemMapping()` keeps its old
+returned shape, so routes, harvests and the market poller are unchanged.
 
 ## Local API guard
 
@@ -116,10 +120,11 @@ my-methods CRUD); packaged portable exe launched: health + SPA + methods API ver
 DB in %APPDATA%; 3-pass screenshot critique + independent visual judge (all pages ≥7/10);
 frontend build clean (99.7 kB gzip JS).
 
-Testing today: Jest + Supertest for the backend, Vitest + Testing Library for the frontend,
-and Playwright end-to-end flows (`npm run test:e2e`) that drive the real Vite UI against the
-real Express backend with upstream traffic mocked from fixtures in `e2e/fixtures/` and a
-throwaway `RS_CALC_DATA_DIR` (never `%APPDATA%`).
+Testing today: Jest + Supertest for the backend (`npm test --prefix backend`), Vitest +
+Testing Library for the frontend (`npm test --prefix frontend`), ESLint (`npm run lint`), and
+Playwright end-to-end flows (`npm run test:e2e`) that drive the real Vite UI against the real
+Express backend with upstream traffic mocked from fixtures in `e2e/fixtures/` and a throwaway
+`RS_CALC_DATA_DIR` (never `%APPDATA%`).
 
 See README.md for usage/build instructions.
 
@@ -348,7 +353,7 @@ rate limits), not functional breakage.
 
 ---
 
-## 6. UI audit (from 19 test screenshots)
+## 6. UI audit (v1 screenshots)
 
 **Rating: 5.5/10** — clean, competent, generic admin-dashboard look; nothing says "RuneScape".
 

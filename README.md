@@ -34,8 +34,8 @@ Windows SmartScreen will warn on first launch — choose "Run anyway".
   summoning, smithing, runecrafting, cooking, firemaking, divination, gathering) plus
   wiki-harvested money-making guides, ranked by **live profit per hour**, with full
   input/output price breakdowns, XP rates, and requirements.
-- **Guides** — money-making guides synced straight from runescape.wiki (60 pages on first
-  sync, refreshable). Modify any guide (the original is snapshotted), reset it back to the
+- **Guides** — money-making guides synced straight from runescape.wiki (a full pass over the
+  index on first sync, refreshable). Modify any guide (the original is snapshotted), reset it back to the
   wiki version, or duplicate it into an independent copy. Wiki content never goes silently
   stale: on startup the app re-runs the methods harvest and guides sync that are older than
   7 days, and an interrupted sync resumes from where it stopped.
@@ -78,10 +78,13 @@ Windows SmartScreen will warn on first launch — choose "Run anyway".
 - The app stores its own market history: hourly snapshots of every traded item, so trend
   and deviation analytics improve the longer it runs (leave it in the tray!).
 
-`getItemMapping()` merges the sources into one item shape: the mapping supplies everything
-except price and volume; price comes from the bulk price module (falling back to the cached
-`/latest` price, then the item's value) and volume from the bulk volume module (falling back to
-the `/latest` volume, the last `/last90d` point, then `null`).
+`getItemMapping()` merges the sources into one item shape in
+`backend/src/services/itemData.js` (`mergeItemData`): the mapping supplies everything except
+price and volume. Price is the per-item `/latest` price first (cached five minutes, so it only
+wins for items looked up recently) and the wiki's bulk price module second; volume is `/latest`,
+then the last `/last90d` point, then the bulk volume module. The item's `value` is not part of
+that merge: the routes use it as the last resort for a price (`backend/src/routes/search.js`).
+`backend/test/itemData.test.js` pins this precedence.
 
 ## Development
 
@@ -91,16 +94,18 @@ npm install        # once, at the repo root
 npm run lint
 
 # Backend (Express + better-sqlite3) — http://127.0.0.1:3003
-cd backend && npm install && npm start
+npm install --prefix backend
+npm run dev --prefix backend       # nodemon; or: npm start --prefix backend
 
 # Frontend (Vite + React 18) — http://127.0.0.1:5173
-cd frontend && npm install && npm run dev
+npm install --prefix frontend
+npm run dev --prefix frontend
 
-# Tests (backend tests: routes, market math, wiki parser, share codec)
-cd backend && npm test
+# Tests (backend: routes, market math, wiki parser, share codec)
+npm test --prefix backend
 
 # Frontend component tests (Vitest + Testing Library, one pass)
-cd frontend && npm test
+npm test --prefix frontend
 
 # End-to-end tests (Playwright drives the real UI against the real backend;
 # it starts both servers itself, on a throwaway database)
@@ -108,7 +113,7 @@ npx playwright install chromium   # once per machine
 npm run test:e2e
 
 # Verify seed methods against the live item catalogue
-cd backend && npm run verify:seeds
+npm run verify:seeds --prefix backend
 
 # Desktop dev (needs backend + vite running)
 npm run dev:desktop

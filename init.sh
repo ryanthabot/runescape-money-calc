@@ -1,82 +1,78 @@
 #!/bin/bash
 
 # Runescape Calc - Development Environment Setup Script
-# This script initializes and starts the development environment
+# Installs dependencies and prints the commands that start each dev server.
 
 set -e
 
-echo "🎮 Runescape Calc - Development Environment Setup"
+echo "Runescape Calc - Development Environment Setup"
 echo "=================================================="
 echo ""
 
-# Colors for output
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-NC='\033[0m' # No Color
-
 # Check for Node.js
 if ! command -v node &> /dev/null; then
-    echo -e "${RED}Error: Node.js is not installed.${NC}"
+    echo "Error: Node.js is not installed."
     echo "Please install Node.js from https://nodejs.org/"
     exit 1
 fi
 
 NODE_VERSION=$(node -v)
-echo -e "${GREEN}✓ Node.js found: ${NODE_VERSION}${NC}"
+echo "[ok] Node.js found: ${NODE_VERSION}"
 
 # Check for npm
 if ! command -v npm &> /dev/null; then
-    echo -e "${RED}Error: npm is not installed.${NC}"
+    echo "Error: npm is not installed."
     exit 1
 fi
 
 NPM_VERSION=$(npm -v)
-echo -e "${GREEN}✓ npm found: ${NPM_VERSION}${NC}"
+echo "[ok] npm found: ${NPM_VERSION}"
 
 echo ""
 echo "Installing dependencies..."
 echo ""
 
+# Root dependencies: lint, Playwright, Electron tooling
+if [ -f "package.json" ]; then
+    echo "Installing root dependencies..."
+    npm install
+    echo "[ok] Root dependencies installed"
+fi
+
 # Install backend dependencies
 if [ -d "backend" ]; then
-    echo "📦 Installing backend dependencies..."
-    cd backend
-    npm install
-    cd ..
-    echo -e "${GREEN}✓ Backend dependencies installed${NC}"
+    echo "Installing backend dependencies..."
+    npm install --prefix backend
+    echo "[ok] Backend dependencies installed"
 else
-    echo -e "${YELLOW}⚠ Backend directory not found - will be created during setup${NC}"
+    echo "[warn] Backend directory not found"
 fi
 
 # Install frontend dependencies
 if [ -d "frontend" ]; then
-    echo "📦 Installing frontend dependencies..."
-    cd frontend
-    npm install
-    cd ..
-    echo -e "${GREEN}✓ Frontend dependencies installed${NC}"
+    echo "Installing frontend dependencies..."
+    npm install --prefix frontend
+    echo "[ok] Frontend dependencies installed"
 else
-    echo -e "${YELLOW}⚠ Frontend directory not found - will be created during setup${NC}"
+    echo "[warn] Frontend directory not found"
 fi
 
 echo ""
 echo "=================================================="
-echo -e "${GREEN}✓ Setup complete!${NC}"
+echo "[ok] Setup complete!"
 echo ""
-echo "To start the development servers:"
+echo "To start the development servers, use two terminals:"
 echo ""
-echo "  Backend (API Server):"
-echo "    cd backend && npm run dev"
-echo "    Runs on: http://localhost:3001"
+echo "  Backend (API server):"
+echo "    npm run dev --prefix backend"
+echo "    Runs on: http://127.0.0.1:3003"
 echo ""
-echo "  Frontend (React App):"
-echo "    cd frontend && npm start"
-echo "    Runs on: http://localhost:3000"
+echo "  Frontend (React app):"
+echo "    npm run dev --prefix frontend"
+echo "    Runs on: http://127.0.0.1:5173"
 echo ""
-echo "Or run both concurrently (if set up):"
-echo "    npm run dev"
+echo "  Desktop shell (once both servers are running):"
+echo "    npm run dev:desktop"
 echo ""
+echo "See README.md for tests, packaging and more information."
 echo "=================================================="
-echo "📖 See README.md for more information"
-echo ""
