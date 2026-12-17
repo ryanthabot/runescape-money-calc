@@ -1,0 +1,68 @@
+// Starts the real backend for the end-to-end suite with every upstream
+// request intercepted from fixtures: a test run must never reach
+// runescape.wiki, weirdgloop.org or any other host.
+const nock = require('nock');
+
+const mapping = require('./fixtures/rs-mapping.json');
+const gePrices = require('./fixtures/ge-prices-by-ids.json');
+const geVolumes = require('./fixtures/ge-volumes.json');
+const latestPrices = require('./fixtures/latest-prices.json');
+
+const PRICE_MODULE = 'Module:GEPricesByIDs/data.json';
+const VOLUME_MODULE = 'Module:GEVolumes/data.json';
+
+// Any host without an interceptor below fails the request instead of
+// letting it out of the machine.
+nock.disableNetConnect();
+
+// RS3 item catalogue: the mapping API carries the item fields.
+nock('https://prices.runescape.wiki')
+  .persist()
+  .get('/api/v2/rs/mapping')
+  .reply(200, mapping);
+
+// The wiki API serves the GE bulk modules (prices and volumes), the methods
+// harvest's Bucket queries and a guide sync: answer every shape from fixtures.
+nock('https://runescape.wiki')
+  .persist()
+  .get('/api.php')
+  .query(true)
+  .reply((uri) => {
+    const url = new URL(uri, 'https://runescape.wiki');
+    const action = url.searchParams.get('action');
+    const page = url.searchParams.get('page');
+    if (page === PRICE_MODULE) {
+      return [200, { parse: { wikitext: JSON.stringify(gePrices) } }];
+    }
+    if (page === VOLUME_MODULE) {
+      return [200, { parse: { wikitext: JSON.stringify(geVolumes) } }];
+    }
+    if (action === 'bucket') return [200, { bucket: [] }];
+    if (url.searchParams.get('list') === 'embeddedin') {
+      return [200, { query: { embeddedin: [] } }];
+    }
+    if (action === 'parse') return [200, { parse: { wikitext: '', text: '' } }];
+    return [200, {}];
+  });
+
+// WeirdGloop exchange history: latest prices and the 90-day bootstrap series.
+const exchange = nock('https://api.weirdgloop.org').persist();
+exchange
+  .get('/exchange/history/rs/latest')
+  .query(true)
+  .reply(200, (uri) => {
+    const ids = (new URL(uri, 'https://api.weirdgloop.org').searchParams.get('id') || '').split(',');
+    const body = {};
+    for (const id of ids) {
+      if (latestPrices[id] !== undefined) body[id] = { price: latestPrices[id] };
+    }
+    return body;
+  });
+exchange.get('/exchange/history/rs/last90d').query(true).reply(200, {});
+
+const { startServer } = require('../backend/src/index');
+
+startServer().catch((error) => {
+  console.error('E2E backend failed to start:', error);
+  process.exit(1);
+});

@@ -1,0 +1,46 @@
+[
+  {
+    "examine": "A weapon from the abyss.",
+    "id": 4151,
+    "members": true,
+    "lowalch": 48000,
+    "limit": 4,
+    "value": 120001,
+    "highalch": 72000,
+    "icon": "Abyssal whip.png",
+    "name": "Abyssal whip"
+  },
+  {
+    "examine": "A wooden arrow shaft with flights attached.",
+    "id": 53,
+    "members": false,
+    "lowalch": 0,
+    "limit": 25000,
+    "value": 1,
+    "highalch": 0,
+    "icon": null,
+    "name": "Headless shaft"
+  },
+  {
+    "examine": "Could be fired from a bow.",
+    "id": 40,
+    "members": false,
+    "lowalch": 0,
+    "limit": 25000,
+    "value": 1,
+    "highalch": 0,
+    "icon": null,
+    "name": "Iron arrowheads"
+  },
+  {
+    "examine": "Arrows with iron heads.",
+    "id": 884,
+    "members": false,
+    "lowalch": 0,
+    "limit": 25000,
+    "value": 3,
+    "highalch": 1,
+    "icon": null,
+    "name": "Iron arrow"
+  }
+]

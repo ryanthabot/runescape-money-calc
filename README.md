@@ -84,6 +84,11 @@ cd backend && npm test
 # Frontend component tests (Vitest + Testing Library, one pass)
 cd frontend && npm test
 
+# End-to-end tests (Playwright drives the real UI against the real backend;
+# it starts both servers itself, on a throwaway database)
+npx playwright install chromium   # once per machine
+npm run test:e2e
+
 # Verify seed methods against the live item catalogue
 cd backend && npm run verify:seeds
 

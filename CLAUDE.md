@@ -45,6 +45,8 @@ Frontend files use `.js` with JSX; `frontend/vite.config.js` routes them through
 
 Frontend component tests run with Vitest + Testing Library in jsdom: `npm test --prefix frontend` (config lives in `frontend/vite.config.js`, setup in `frontend/src/test/setup.js`).
 
+End-to-end tests run with Playwright: `npm run test:e2e` from the repo root (install the browser once with `npx playwright install chromium`). `playwright.config.js` starts the Vite dev server and the real backend through `e2e/server.js`, which mocks every upstream call from `e2e/fixtures/` with nock and runs against a throwaway `RS_CALC_DATA_DIR`.
+
 ## Conventions
 
 - Validate write-endpoint input with the parsers in `backend/src/middleware/validate.js` and return 422 with `{ error: { message } }`. Errors are passed to `next()` so the shared handler formats them.
