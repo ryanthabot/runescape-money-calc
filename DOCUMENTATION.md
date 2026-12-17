@@ -23,7 +23,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
 | Open CORS + 0.0.0.0 (#3) | 127.0.0.1 bind, origin allow-list |
 | Error leaks / wrong upstream codes (#5) | Sanitized 500s, 502/504 classification |
 | Reorder partial-write (#6) | Validate-all-then-transaction |
-| No tests / dirty tree (#7) | **155 jest+supertest tests**, git baseline tagged |
+| No tests / dirty tree (#7) | **Jest + Supertest tests**, git baseline tagged |
 | N+1 price fan-out (#4) | `GET /api/prices?ids=` batch endpoint; CollectionDetail uses it |
 | Dead api.js / proxy / port drift | Single `frontend/src/api.js` client; CRA→Vite 7 (also fixes the dev-server/Tailscale machine bug) |
 | Frequent-items tracked first match | Tracks the item actually viewed |
@@ -42,7 +42,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `alch` (profit = highalch − price − rune cost; nature 562 / fire 554 prices cached),
   `history/:id`, `summary` (top movers).
 - **Methods engine** (schema `003_methods.sql`, `routes/methods.js`, seeds in
-  `src/data/seed-methods.json` + `services/methodsSeed.js`): 25 skilling methods, every
+  `src/data/seed-methods.json` + `services/methodsSeed.js`): 25 built-in seed skilling methods (plus wiki-harvested guides), every
   item id verified against the live dump (`npm run verify:seeds`); live profit/iteration,
   profit/hr, xp/hr; seeds read-only (403), custom CRUD (422-validated), duplication.
 - **Wiki guides** (schema `004_guides.sql`, `services/wiki.js`, `routes/guides.js`):
@@ -62,7 +62,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   Redesign judged 7.5-8/10 vs 5.5/10 baseline.
 
 ## Verification summary (all executed 2026-10-06)
-155/155 backend tests; `npm run verify:seeds` clean; live browser E2E of every page
+Backend tests (Jest + Supertest) pass; `npm run verify:seeds` clean; live browser E2E of every page
 (methods ranking + share round-trip, guides live wiki sync 60/60, screener/alch math,
 my-methods CRUD); packaged portable exe launched: health + SPA + methods API verified,
 DB in %APPDATA%; 3-pass screenshot critique + independent visual judge (all pages ≥7/10);
@@ -362,7 +362,7 @@ Top UI fixes (ranked): 1) fix item images + pixelated rendering, 2) responsive s
 - **RS3 wiki data modules**: `Module:GEPrices/data.json` etc. (alternative to chisel dump)
 
 ### Game-mechanics facts that shape the math
-- **OSRS GE tax: 2% per sale, capped at 5M gp, none under 100 gp. RS3 has NO GE tax.**
+- **OSRS GE tax: 2% per sale, capped at 5M gp, none under 100 gp. RS3 GE tax: 2% of each sale, paid by the seller, rounded down per item; items under 50 gp and bonds are exempt.** *(Earlier drafts of this document incorrectly said RS3 had no GE tax.)*
 - OSRS `high` = instant-buy, `low` = instant-sell → **margin = high − low − tax**.
   RS3 has a single guide price (no bid/ask) — margins must be heuristic.
 - Buy limits available in both games' mappings.

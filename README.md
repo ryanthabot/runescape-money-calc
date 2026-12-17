@@ -30,9 +30,10 @@ Windows SmartScreen will warn on first launch — choose "Run anyway".
 ## Features
 
 ### Money making
-- **Methods** — 25 built-in skilling methods (fletching, herblore, crafting, summoning,
-  smithing, runecrafting, cooking, firemaking, divination, gathering) ranked by **live
-  profit per hour**, with full input/output price breakdowns, XP rates, and requirements.
+- **Methods** — 25 built-in seed skilling methods (fletching, herblore, crafting,
+  summoning, smithing, runecrafting, cooking, firemaking, divination, gathering) plus
+  wiki-harvested money-making guides, ranked by **live profit per hour**, with full
+  input/output price breakdowns, XP rates, and requirements.
 - **Guides** — money-making guides synced straight from runescape.wiki (60 pages on first
   sync, refreshable). Modify any guide (the original is snapshotted), reset it back to the
   wiki version, or duplicate it into an independent copy.
@@ -67,7 +68,7 @@ cd backend && npm install && npm start
 # Frontend (Vite + React 18) — http://127.0.0.1:5173
 cd frontend && npm install && npm run dev
 
-# Tests (155 backend tests: routes, market math, wiki parser, share codec)
+# Tests (backend tests: routes, market math, wiki parser, share codec)
 cd backend && npm test
 
 # Verify seed methods against the live item dump
