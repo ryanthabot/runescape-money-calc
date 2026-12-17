@@ -1,27 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const weirdgloop = require('../services/weirdgloop');
-const livePrices = require('../services/livePrices');
 
 const MAX_IDS = 100;
-
-// Shared ids validation for GET / and GET /live: required, numeric, at most
-// MAX_IDS per request, deduplicated. Returns { ids } or { error }.
-function parseIds(req) {
-  const raw = typeof req.query.ids === 'string' ? req.query.ids : '';
-  const idList = raw.split(',').map((s) => s.trim()).filter(Boolean);
-
-  if (idList.length === 0) {
-    return { error: { message: 'ids parameter is required (comma-separated item ids)', status: 400 } };
-  }
-  if (idList.length > MAX_IDS) {
-    return { error: { message: `Too many ids; maximum is ${MAX_IDS} per request`, status: 400 } };
-  }
-  if (idList.some((id) => !/^\d+$/.test(id))) {
-    return { error: { message: 'ids must be numeric item ids', status: 400 } };
-  }
-  return { ids: [...new Set(idList)] };
-}
 
 // Batch price lookup: GET /api/prices?ids=4151,1342
 // Returns {prices: {itemId: {price, highalch, lowalch, limit, volume, name, source}}}
@@ -30,9 +11,26 @@ function parseIds(req) {
 // price). Ids not present in the item catalogue are omitted.
 router.get('/', async (req, res, next) => {
   try {
-    const parsed = parseIds(req);
-    if (parsed.error) return res.status(parsed.error.status).json({ error: parsed.error });
-    const ids = parsed.ids;
+    const raw = typeof req.query.ids === 'string' ? req.query.ids : '';
+    const idList = raw.split(',').map((s) => s.trim()).filter(Boolean);
+
+    if (idList.length === 0) {
+      return res.status(400).json({
+        error: { message: 'ids parameter is required (comma-separated item ids)', status: 400 }
+      });
+    }
+    if (idList.length > MAX_IDS) {
+      return res.status(400).json({
+        error: { message: `Too many ids; maximum is ${MAX_IDS} per request`, status: 400 }
+      });
+    }
+    if (idList.some((id) => !/^\d+$/.test(id))) {
+      return res.status(400).json({
+        error: { message: 'ids must be numeric item ids', status: 400 }
+      });
+    }
+
+    const ids = [...new Set(idList)];
 
     const [mapping, latest] = await Promise.all([
       weirdgloop.getItemMapping(),
@@ -60,58 +58,6 @@ router.get('/', async (req, res, next) => {
     }
 
     res.json({ prices });
-  } catch (error) {
-    next(error);
-  }
-});
-
-// Live reported-trade prices: GET /api/prices/live?ids=4151,1342
-// Returns { fetchedAt, prices: {itemId: {buy, buyTime, sell, sellTime, avg5m, avg1h, source}} }
-// from the wiki's reported-trade feed (services/livePrices.js): buy/sell are
-// the instant-buy/instant-sell prices and buyTime/sellTime when each side last
-// traded (ISO 8601); avg5m/avg1h carry that block's two-sided average with
-// per-side volumes and the block start (blockTime). `source` names the kind of
-// every figure here (`reported-trades`); guide prices (GET /api/prices) stay
-// the daily reference. Ids the feed does not know are omitted and parts it has
-// no data for are null — never faked.
-router.get('/live', async (req, res, next) => {
-  try {
-    const parsed = parseIds(req);
-    if (parsed.error) return res.status(parsed.error.status).json({ error: parsed.error });
-    const ids = parsed.ids;
-
-    const [latest, avg5m, avg1h] = await Promise.all([
-      livePrices.getLatest(),
-      livePrices.getAverages('5m'),
-      livePrices.getAverages('1h')
-    ]);
-
-    // The response is as fresh as its stalest snapshot.
-    const fetchedAt = new Date(Math.min(
-      Date.parse(latest.fetchedAt),
-      Date.parse(avg5m.fetchedAt),
-      Date.parse(avg1h.fetchedAt)
-    )).toISOString();
-
-    const prices = {};
-    for (const id of ids) {
-      const latestEntry = latest.items[id];
-      const fiveMin = avg5m.items[id];
-      const oneHour = avg1h.items[id];
-      if (!latestEntry && !fiveMin && !oneHour) continue; // the feed does not know this id
-
-      prices[id] = {
-        buy: latestEntry ? latestEntry.buy : null,
-        buyTime: latestEntry ? latestEntry.buyTime : null,
-        sell: latestEntry ? latestEntry.sell : null,
-        sellTime: latestEntry ? latestEntry.sellTime : null,
-        avg5m: fiveMin ? { ...fiveMin, blockTime: avg5m.blockTime } : null,
-        avg1h: oneHour ? { ...oneHour, blockTime: avg1h.blockTime } : null,
-        source: 'reported-trades'
-      };
-    }
-
-    res.json({ fetchedAt, prices });
   } catch (error) {
     next(error);
   }

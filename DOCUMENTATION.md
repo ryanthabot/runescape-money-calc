@@ -96,19 +96,16 @@ from documented RuneScape Wiki sources
 | price | per-item `/latest` price (5 min cache), then `Module:GEPricesByIDs/data.json`; `routes/search.js` falls back to the item's value |
 | volume | `/latest` volume, then the last `/last90d` point, then `Module:GEVolumes/data.json` |
 | latest price, 90-day history | `https://api.weirdgloop.org/exchange/history/rs/{latest,last90d}` (5 min / 30 min cache) |
-| live instant-buy/sell prices with trade times, 5m/1h averages with per-side volumes | `https://prices.runescape.wiki/api/v2/rs/{latest,5m,1h}` (`services/livePrices.js`, one bulk request per endpoint per 15 min snapshot; `GET /api/prices/live`, no page uses it yet) |
 | stored market history | hourly `price_history` snapshots written from the merged catalogue |
 
 All requests carry the descriptive `User-Agent`, are cached, and draw their starts from one
 process-wide politeness budget (`upstreamLimiter.js`): at most 5 requests per second per install
-across all four upstream clients together, and a 429/`Retry-After` in any client delays every
+across all three upstream clients together, and a 429/`Retry-After` in any client delays every
 client. The mapping and the two wiki bulk modules are fetched one after another, never in
 parallel. `services/itemData.js` does the parsing and merging (`mergeItemData`), and
 `backend/test/itemData.test.js` pins the precedence above, including that live per-item data
-wins over the bulk modules. Each reported-trade endpoint (`/latest`, `/5m`, `/1h`) refreshes at
-most once per 15 minutes, one bulk request shared by concurrent callers, and a failed refresh
-keeps serving the previous snapshot with its own `fetchedAt`. `getItemMapping()` keeps its old
-returned shape, so routes, harvests and the market poller are unchanged.
+wins over the bulk modules. `getItemMapping()` keeps its old returned shape, so routes,
+harvests and the market poller are unchanged.
 
 ## Local API guard
 
