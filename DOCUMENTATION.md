@@ -82,6 +82,16 @@ client. The mapping and the two wiki bulk modules are fetched one after another,
 parallel. `getItemMapping()` keeps its old returned shape, so routes, harvests and the market
 poller are unchanged.
 
+## Local API guard
+
+The backend is single-user and loopback-only, so `backend/src/index.js` checks every request
+before a route runs: the `Host` header must be `127.0.0.1` or `localhost` (any port), and a
+non-GET/HEAD/OPTIONS request that carries an `Origin` must come from the request's own origin
+or an entry of the CORS allow-list (`RS_CALC_ALLOWED_ORIGIN` adds entries). Requests without
+`Origin` (tests, command-line tools) pass. Reads are read-only: `GET /api/search/:itemId`
+changes nothing, and the item view is recorded by `POST /api/frequent_items/:itemId/view`,
+which `getItemDetail` in `frontend/src/api.js` calls after the detail request succeeds.
+
 ## Verification summary (all executed 2026-10-06)
 Backend tests (Jest + Supertest) pass; `npm run verify:seeds` clean; live browser E2E of every page
 (methods ranking + share round-trip, guides live wiki sync 60/60, screener/alch math,

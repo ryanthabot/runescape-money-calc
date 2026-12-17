@@ -2,6 +2,62 @@ const express = require('express');
 const router = express.Router();
 const { run, getAll, getOne } = require('../models/database');
 const { validationMessage, parseBoolean } = require('../middleware/validate');
+const weirdgloop = require('../services/weirdgloop');
+
+// Record the item the user actually opened (upsert by api_item_id; the pin
+// state is never touched here). Called by POST /:itemId/view, never by a GET.
+function trackFrequentItem(item) {
+  const existing = getOne('SELECT id FROM frequent_items WHERE api_item_id = ?', [
+    item.id.toString()
+  ]);
+
+  if (existing) {
+    run(
+      'UPDATE frequent_items SET last_searched = CURRENT_TIMESTAMP, search_count = search_count + 1 WHERE id = ?',
+      [existing.id]
+    );
+  } else {
+    run(
+      'INSERT INTO frequent_items (item_name, api_item_id, last_searched) VALUES (?, ?, CURRENT_TIMESTAMP)',
+      [item.name, item.id.toString()]
+    );
+  }
+}
+
+// Record an item view. The item must exist in the catalogue (same 404 as
+// GET /api/search/:itemId); the response is the updated frequent-items row.
+router.post('/:itemId/view', async (req, res, next) => {
+  try {
+    const { itemId } = req.params;
+
+    const mapping = await weirdgloop.getItemMapping();
+    const item = mapping.find((i) => i.id === parseInt(itemId));
+
+    if (!item) {
+      return res.status(404).json({
+        error: {
+          message: 'Item not found',
+          status: 404
+        }
+      });
+    }
+
+    trackFrequentItem(item);
+
+    const row = getOne(
+      `SELECT id, item_name, api_item_id, last_searched, is_pinned, search_count, created_at
+       FROM frequent_items WHERE api_item_id = ?`,
+      [item.id.toString()]
+    );
+
+    res.json({
+      message: 'Item view recorded',
+      item: { ...row, is_pinned: Boolean(row.is_pinned) }
+    });
+  } catch (error) {
+    next(error);
+  }
+});
 
 // Get all frequent items (pinned first, then by recency)
 router.get('/', (req, res, next) => {
