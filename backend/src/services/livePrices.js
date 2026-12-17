@@ -223,9 +223,9 @@ let liveTimer = null;
 
 function refreshAll() {
   return Promise.allSettled([
-    getLatest(),
-    getAverages('5m'),
-    getAverages('1h')
+    refresh('latest'),
+    refresh('5m'),
+    refresh('1h')
   ]);
 }
 

@@ -191,7 +191,7 @@ describe('getLatest', () => {
   test('rejects on an unexpected response shape instead of serving an empty market', async () => {
     const { service, axiosMock } = setup();
     axiosMock.get.mockImplementationOnce(async () => ({ data: { unexpected: true } }));
-    await expect(service.getLatest()).rejects.toThrow('unexpected response shape');
+    await expect(service.getLatest()).rejects.toMatchObject({ message: expect.stringMatching(/unexpected response shape/i), status: 502 });
 
     const callsAfterFailure = axiosMock.get.mock.calls.length;
     await expect(service.getLatest()).rejects.toThrow('Live prices unavailable');
@@ -428,5 +428,100 @@ describe('shared budget across clients', () => {
     // the 429: this is the shared penalty, not a per-client one.
     expect(wikiRequest.at - firstAttempt.at).toBeGreaterThanOrEqual(2000);
     expectSpacedAtLeastInterval(attempts.map((attempt) => attempt.at));
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Scheduled refresh: startLiveRefresh / stopLiveRefresh on fake timers.
+// ---------------------------------------------------------------------------
+describe('startLiveRefresh', () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  function setupRefresh() {
+    jest.useFakeTimers();
+    jest.clearAllMocks();
+    let service;
+    let axiosMock;
+    jest.isolateModules(() => {
+      axiosMock = require('axios').default;
+      service = require('../src/services/livePrices');
+    });
+    axiosMock.get.mockImplementation(async (url) => {
+      if (url === LATEST_URL) return { data: LATEST };
+      if (url === FIVE_MIN_URL) return { data: FIVE_MIN };
+      if (url === ONE_HOUR_URL) return { data: ONE_HOUR };
+      throw new Error(`unexpected URL ${url}`);
+    });
+    return { service, axiosMock };
+  }
+
+  async function flushTick() {
+    // The interval fires after REFRESH_INTERVAL_MS; the three polite requests
+    // inside it are spaced by the shared budget, so advance a little further.
+    await jest.advanceTimersByTimeAsync(15 * 60 * 1000 + 5 * MIN_INTERVAL_MS);
+  }
+
+  test('makes no request before the first tick', () => {
+    const { service, axiosMock } = setupRefresh();
+    service.startLiveRefresh();
+    expect(axiosMock.get).toHaveBeenCalledTimes(0);
+    service.stopLiveRefresh();
+  });
+
+  test('makes exactly one request per endpoint per tick', async () => {
+    const { service, axiosMock } = setupRefresh();
+    service.startLiveRefresh();
+
+    await flushTick();
+    expect(axiosMock.get).toHaveBeenCalledTimes(3);
+
+    await flushTick();
+    expect(axiosMock.get).toHaveBeenCalledTimes(6);
+
+    await flushTick();
+    expect(axiosMock.get).toHaveBeenCalledTimes(9);
+
+    const urls = axiosMock.get.mock.calls.map((call) => call[0]);
+    expect(urls.filter((u) => u === LATEST_URL)).toHaveLength(3);
+    expect(urls.filter((u) => u === FIVE_MIN_URL)).toHaveLength(3);
+    expect(urls.filter((u) => u === ONE_HOUR_URL)).toHaveLength(3);
+
+    service.stopLiveRefresh();
+  });
+
+  test('a failed tick keeps the last snapshot and the timer keeps running', async () => {
+    const { service, axiosMock } = setupRefresh();
+    // Seed a snapshot first.
+    await service.getLatest();
+    const first = await service.getLatest();
+    expect(first).toBeTruthy();
+
+    // Make the next refresh of /latest fail.
+    axiosMock.get.mockImplementation(async (url) => {
+      if (url === LATEST_URL) throw new Error('upstream down');
+      if (url === FIVE_MIN_URL) return { data: FIVE_MIN };
+      if (url === ONE_HOUR_URL) return { data: ONE_HOUR };
+      throw new Error(`unexpected URL ${url}`);
+    });
+
+    service.startLiveRefresh();
+    await flushTick();
+
+    // The failed tick recorded failedAt and kept serving the previous snapshot.
+    const served = await service.getLatest();
+    expect(served).toBe(first);
+    expect(served.fetchedAt).toBe(first.fetchedAt);
+
+    service.stopLiveRefresh();
+  });
+
+  test('stopLiveRefresh clears the timer', async () => {
+    const { service, axiosMock } = setupRefresh();
+    service.startLiveRefresh();
+    service.stopLiveRefresh();
+    await jest.advanceTimersByTimeAsync(15 * 60 * 1000 * 3);
+    expect(axiosMock.get).toHaveBeenCalledTimes(0);
   });
 });
