@@ -44,6 +44,15 @@ module.exports = [
     },
   },
   {
+    // Frontend tests run under Vitest: vite-node executes every module with
+    // the Node module-scope `__dirname` available even though the sources are
+    // ESM. Declared for tests only — browser code must never reach for it.
+    files: ['frontend/src/__tests__/**/*.js'],
+    languageOptions: {
+      globals: { __dirname: 'readonly' },
+    },
+  },
+  {
     files: ['frontend/src/**/*.js'],
     plugins: {
       react,

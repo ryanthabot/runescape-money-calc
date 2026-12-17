@@ -46,7 +46,7 @@ function ensureColumn(db, name, ddl) {
 
 function normalizeEntriesJson(raw) {
   let arr = [];
-  try { arr = JSON.parse(raw); } catch (e) { arr = []; }
+  try { arr = JSON.parse(raw); } catch { arr = []; }
   if (!Array.isArray(arr)) arr = [];
   return arr
     .map((e) => ({ id: Number(e && e.id), q: Number(e && e.quantity) }))
@@ -66,7 +66,7 @@ function decodeWikiPageFromUrl(url) {
     const idx = u.pathname.indexOf('/w/');
     if (idx < 0) return null;
     return decodeURIComponent(u.pathname.slice(idx + 3));
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -134,7 +134,7 @@ function ensureMethodColumns(db) {
     db.prepare(
       'CREATE UNIQUE INDEX IF NOT EXISTS idx_methods_identity ON methods(source, wiki_page, variant_key)'
     ).run();
-  } catch (e) {
+  } catch {
     // Ignore if legacy data still collides; uniqueness is enforced on new upserts.
   }
 }

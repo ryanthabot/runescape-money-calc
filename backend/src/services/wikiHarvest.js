@@ -21,7 +21,6 @@ const crypto = require('crypto');
 const RECIPE_SELECT = ['page_name', 'production_json'];
 const MMG_SELECT = ['page_name', 'json', 'skill', 'obsolete'];
 
-const INSERT_CHUNK = 500;
 const MAX_REQUIREMENTS = 15;
 const DESCRIPTION_MAX = 5000;
 const INTENSITY_MAX = 50;
