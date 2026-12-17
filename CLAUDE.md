@@ -30,7 +30,7 @@ market screener, high-alch table, shop deals, custom methods with share links.
 - `frontend/src/context/ThemeContext.js` - light/dark theme persisted in `localStorage`.
 - `frontend/src/api.js` - the single axios client and every backend call.
 - `shared/methodCodec.js` - isomorphic `RS3M1` share-link codec, used by the frontend and tests.
-- `desktop/` - Electron main process (`main.js`), tray, single instance, icon, `before-pack.js`.
+- `desktop/` - Electron main process (`main.js`), tray, single instance, icon, `before-pack.js`, and `link-policy.js`, a pure module that classifies a link target as internal, external or blocked (it decides which links open in the system browser; unit-tested from the backend's Jest setup in `backend/test/desktop-link-policy.test.js`).
 
 Frontend files use `.js` with JSX; `frontend/vite.config.js` routes them through the JSX loader.
 
