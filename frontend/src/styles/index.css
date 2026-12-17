@@ -572,6 +572,13 @@ select {
   border-left: 3px solid var(--success-color);
 }
 
+/* Inline validation for MoneyInput: stays under its field, never a banner. */
+.money-input-error {
+  color: var(--error-color);
+  font-size: 0.75rem;
+  max-width: 14rem;
+}
+
 /* ---- Trend colors --------------------------------------------------------- */
 
 .trend-positive {

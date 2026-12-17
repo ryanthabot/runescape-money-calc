@@ -9,6 +9,7 @@ import {
 import '../../../shared/methodCodec.js';
 
 const MethodCodec = typeof self !== 'undefined' ? self.MethodCodec : undefined;
+import { formatGp, formatNumber } from '../money';
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/SkeletonList';
 import WikiLink from '../components/WikiLink';
@@ -126,11 +127,6 @@ async function copyToClipboard(text) {
   }
 }
 
-const formatGp = (value) =>
-  value === null || value === undefined
-    ? '—'
-    : Math.round(value).toLocaleString() + ' gp';
-
 const profitClass = (value) =>
   value === null || value === undefined || value === 0
     ? 'trend-neutral'
@@ -141,15 +137,6 @@ const profitClass = (value) =>
 const lineTotal = (item) => item.total ?? (item.price || 0) * (item.quantity || 0);
 
 const listTotal = (items) => (items || []).reduce((sum, item) => sum + lineTotal(item), 0);
-
-// Wiki rates produce fractional per-kill quantities (e.g. 1 pouch per 240
-// kills) — keep a few significant decimals instead of raw floats.
-const formatQty = (value) => {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
-  if (value >= 100) return value.toLocaleString();
-  if (value >= 1) return String(parseFloat(value.toFixed(2)));
-  return String(parseFloat(value.toFixed(4)));
-};
 
 function Methods() {
   const [searchParams] = useSearchParams();
@@ -453,7 +440,7 @@ function Methods() {
             {items.map((item) => (
               <tr key={item.id}>
                 <td>{item.name}</td>
-                <td className="io-num">{formatQty(item.quantity)}</td>
+                <td className="io-num">{formatNumber(item.quantity)}</td>
                 <td className="io-num">{formatGp(item.price)}</td>
                 <td className="io-num">{formatGp(lineTotal(item))}</td>
               </tr>
@@ -505,8 +492,8 @@ function Methods() {
           <div className="math-row">
             <span>Σ outputs − Σ inputs = profit per iteration:</span>
             <span className={profitClass(perIteration)}>
-              {outputsTotal.toLocaleString()} − {inputsTotal.toLocaleString()} ={' '}
-              {perIteration.toLocaleString()} gp
+              {formatGp(outputsTotal)} − {formatGp(inputsTotal)} ={' '}
+              {formatGp(perIteration)}
             </span>
           </div>
           {method.iterations_per_hour ? (
@@ -525,7 +512,7 @@ function Methods() {
           {method.xpPerHour !== null && method.xpPerHour !== undefined && (
             <div className="math-row">
               <span>XP per hour:</span>
-              <span className="trend-neutral">{method.xpPerHour.toLocaleString()} xp/hr</span>
+              <span className="trend-neutral">{formatNumber(method.xpPerHour)} xp/hr</span>
             </div>
           )}
           {method.stated_profit ? (
@@ -731,14 +718,14 @@ function Methods() {
                       <span className="method-row-main">
                         <span className="method-row-name">{method.name}</span>
                         <span className="method-row-values">
-                          IN {formatGp(listTotal(method.inputs))} → OUT{' '}
-                          {formatGp(listTotal(method.outputs))}
+                          IN {formatGp(listTotal(method.inputs), { compact: true })} → OUT{' '}
+                          {formatGp(listTotal(method.outputs), { compact: true })}
                         </span>
                       </span>
                       <span className={`method-row-profit ${profitClass(method.profitPerHour)}`}>
                         {method.profitPerHour === null || method.profitPerHour === undefined
                           ? '—'
-                          : method.profitPerHour.toLocaleString() + ' gp/hr'}
+                          : `${formatGp(method.profitPerHour, { compact: true })}/hr`}
                       </span>
                     </button>
                   </li>
