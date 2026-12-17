@@ -11,6 +11,7 @@ const {
   NAME_MAX
 } = require('../middleware/validate');
 const { getItemMapping } = require('../services/weirdgloop');
+const { pageUrl } = require('../services/wiki');
 const { ensureSeeded } = require('../services/methodsSeed');
 const wikiHarvest = require('../services/wikiHarvest');
 const wikiTitles = require('../services/wikiTitles');
@@ -65,7 +66,8 @@ function decorateMethod(row, itemsById) {
         name: entry.name,
         quantity: entry.quantity,
         price,
-        total: price != null ? price * entry.quantity : null
+        total: price != null ? price * entry.quantity : null,
+        wiki_url: item && item.name ? pageUrl(item.name) : null
       };
     });
 

@@ -700,7 +700,11 @@ function Guides() {
                     {detail.requirements.map((req, index) => (
                       <li key={index}>
                         <span className="req-type">{req.type}</span>
-                        <span>{req.label}</span>
+                        {req.wiki ? (
+                          <WikiLink href={req.wiki.url} label={req.label} />
+                        ) : (
+                          <span>{req.label}</span>
+                        )}
                       </li>
                     ))}
                   </ul>

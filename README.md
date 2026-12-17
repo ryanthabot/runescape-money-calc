@@ -67,6 +67,9 @@ Windows SmartScreen will warn on first launch — choose "Run anyway".
   items, frequent items and collections get the link from the server, which resolves each
   stored item id against the catalogue. Every view showing wiki-derived data carries the
   "Data from the RuneScape Wiki" line its CC BY-NC-SA 3.0 licence requires.
+- Method and guide detail views: input and output item names are wiki links built from the
+  catalogue's name, and any requirement the API has resolved (`wiki`) links to its canonical
+  page; unresolved requirements stay plain text.
 
 ## Data sources
 

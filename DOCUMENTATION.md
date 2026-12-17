@@ -80,12 +80,14 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   drawer. The URL is built with the wiki client's `pageUrl()` from the official mapping's
   exact item name (the mapping has no page-title field); saved/frequent/collection rows get
   theirs from a shared backend helper that resolves `api_item_id` against the catalogue,
-  answering `null` when the id is unknown or the catalogue is offline. `WikiLink` renders
-  `target="_blank"` and `rel="noopener noreferrer"`, nothing without a URL, and the Guides
-  card uses it too; `WikiAttribution` renders the licence line "Data from the RuneScape Wiki"
-  on every view that shows wiki-derived data. A custom method's Wiki URL field accepts
-  runescape.wiki page addresses only; a share link carrying any other address is dropped on
-  import.
+  answering `null` when the id is unknown or the catalogue is offline. Method detail
+  input/output entries also carry a `wiki_url` built from the catalogue's name (never the
+  stored text), and method and guide requirement chips link when the API carries a resolved
+  `wiki` field. `WikiLink` renders `target="_blank"` and `rel="noopener noreferrer"`,
+  nothing without a URL, and the Guides card uses it too; `WikiAttribution` renders the
+  licence line "Data from the RuneScape Wiki" on every view that shows wiki-derived data.
+  A custom method's Wiki URL field accepts runescape.wiki page addresses only; a share link
+  carrying any other address is dropped on import.
 - **Requirement wiki links** (`services/wikiTitles.js`, schema `007_wiki_titles.sql`): methods
   and guides store requirements as `{type,label}`; a candidate title per type (skill strips
   its level, quest/other = label, item = exact catalogue name) is resolved through the
