@@ -78,10 +78,13 @@ Windows SmartScreen will warn on first launch — choose "Run anyway".
 - The app stores its own market history: hourly snapshots of every traded item, so trend
   and deviation analytics improve the longer it runs (leave it in the tray!).
 
-`getItemMapping()` merges the sources into one item shape: the mapping supplies everything
-except price and volume; price comes from the bulk price module (falling back to the cached
-`/latest` price, then the item's value) and volume from the bulk volume module (falling back to
-the `/latest` volume, the last `/last90d` point, then `null`).
+`getItemMapping()` merges the sources into one item shape in
+`backend/src/services/itemData.js` (`mergeItemData`): the mapping supplies everything except
+price and volume. Price is the per-item `/latest` price first (cached five minutes, so it only
+wins for items looked up recently) and the wiki's bulk price module second; volume is `/latest`,
+then the last `/last90d` point, then the bulk volume module. The item's `value` is not part of
+that merge: the routes use it as the last resort for a price (`backend/src/routes/search.js`).
+`backend/test/itemData.test.js` pins this precedence.
 
 ## Development
 

@@ -19,42 +19,56 @@ market screener, high-alch table, shop deals, custom methods with share links.
 
 - `backend/src/index.js` - Express app: CORS allow-list, routes, 404 and error handlers, `startServer()`.
 - `backend/src/routes/` - one router per API area (`search`, `prices`, `savedItems`, `frequentItems`, `collections`, `methods`, `guides`, `shops`, `market`).
-- `backend/src/services/` - upstream clients (`weirdgloop`, `wiki`, `wikiBucket`), market history (`marketStore`, `poller`, `backfill`), seeding and harvests (`methodsSeed`, `wikiHarvest`, `shopHarvest`).
-- `backend/src/schema/` - numbered `.sql` files (`001_core.sql` to `006_wiki_identity.sql`).
+- `backend/src/services/` - upstream clients (`weirdgloop.js`, `wiki.js`, `wikiBucket.js`, `livePrices.js`) sharing one politeness budget (`upstreamLimiter.js`); catalogue parsing and merging (`itemData.js`); market history (`marketStore.js`, `poller.js`, `backfill.js`); seeding and harvests (`methodsSeed.js`, `wikiHarvest.js`, `guideSync.js`, `wikiRefresh.js`, `shopHarvest.js`).
+- `backend/src/schema/` - numbered, additive `.sql` migrations (`001_core.sql` to `006_wiki_identity.sql`), applied in filename order.
 - `backend/src/middleware/validate.js` - input validation helpers for write endpoints.
 - `backend/src/models/database.js` - opens the database, applies the schema, `run`/`getAll`/`getOne`.
 - `backend/src/data/seed-methods.json` - the built-in seed methods.
-- `backend/test/` - Jest + Supertest tests, `setup.js`, `weirdgloopMock.js`.
-- `frontend/src/pages/` - one component per page, each importing its own stylesheet.
-- `frontend/src/components/` - shell (`Dashboard`), global search palette (`GlobalSearch`), `ConfirmModal`, `EmptyState`, `SkeletonList`, `ItemIcon`, SVG `icons`, `useMultiSort`.
+- `backend/data/` - the fallback database directory; real user data lives in `%APPDATA%\runescape-calc\data` (or `RS_CALC_DATA_DIR`).
+- `backend/scripts/` - `verify-seeds.js` (checks seeds against the live item catalogue) and `resolve-seed-wikis.js` (resolves their wiki pages).
+- `backend/test/` - Jest + Supertest suites, `setup.js` (throwaway `RS_CALC_DATA_DIR`), `weirdgloopMock.js`, `livePricesMock.js`, and `fixtures/` (recorded upstream JSON plus `upgrade/`, the previous schema for the upgrade test).
+- `frontend/src/pages/` - one component per page, each importing its stylesheet from `frontend/src/styles/`.
+- `frontend/src/components/` - shell (`Dashboard`), global search palette (`GlobalSearch`), `ConfirmModal`, `EmptyState`, `SkeletonList`, `ItemIcon`, `WikiLink`, `WikiAttribution`, SVG `icons`, `useMultiSort`.
+- `frontend/src/styles/` - per-page CSS, shared styles in `index.css`, design tokens in `tokens.css`.
 - `frontend/src/context/ThemeContext.js` - light/dark theme persisted in `localStorage`.
 - `frontend/src/api.js` - the single axios client and every backend call.
+- `frontend/src/mockups/` - dev-only design mockups (`Mockups.js`, `directions/`, `sampleData.js`).
+- `frontend/src/__tests__/` - Vitest + Testing Library component tests; their setup is `frontend/src/test/setup.js`.
+- `frontend/vite.config.js` - Vite config (JSX loader for `.js` pages) and the Vitest (jsdom) config; `frontend/.env.example` lists the Vite env vars; `frontend/index.html` and `frontend/public/favicon.svg` are the entry page and favicon.
 - `shared/methodCodec.js` - isomorphic `RS3M1` share-link codec, used by the frontend and tests.
-- `desktop/` - Electron main process (`main.js`), tray, single instance, icon, `before-pack.js`, and `link-policy.js`, a pure module that classifies a link target as internal, external or blocked (it decides which links open in the system browser; unit-tested from the backend's Jest setup in `backend/test/desktop-link-policy.test.js`).
+- `desktop/` - Electron main process (`main.js`), tray, single instance, `link-policy.js` (a pure module that classifies a link target as internal, external or blocked; it decides which links open in the system browser and is unit-tested from the backend's Jest setup in `backend/test/desktop-link-policy.test.js`), `before-pack.js`, `build-icon.js`, `assets/icon.ico`, and its own `README.md`.
+- `e2e/` - Playwright specs, `server.js` (the real backend with upstream mocked), `fixtures/`, `fixtures.js`, `data-dir.js`, `global-setup.js`.
+- `playwright.config.js` - Playwright config; starts the backend and Vite itself on dedicated ports (3103/5199) against a throwaway data directory.
+- `eslint.config.js` - ESLint flat config for `backend/src`, `backend/test`, `frontend/src` and `shared`.
+- `.github/workflows/ci.yml` - CI: backend tests, frontend tests and build, lint, end-to-end, on every pull request and push to `master`.
+- `docs/audits/` - dated audit notes.
 
 Frontend files use `.js` with JSX; `frontend/vite.config.js` routes them through the JSX loader.
 
 ## Commands
 
-- Lint (ESLint flat config at the repo root): `npm run lint` after `npm install` at the root. It covers `backend/src`, `backend/test`, `frontend/src` and `shared`.
-- Backend tests: `npm test --prefix backend` (202 Jest + Supertest tests).
-- Seed verification against the live item dump: `npm run verify:seeds --prefix backend` (network call; exits 1 on any problem).
+- Install (once per checkout): `npm install` at the root, `npm install --prefix backend`, `npm install --prefix frontend`. `init.sh` does all three.
+- Lint (ESLint flat config at the repo root): `npm run lint`. It covers `backend/src`, `backend/test`, `frontend/src` and `shared`.
+- Backend tests: `npm test --prefix backend` (Jest + Supertest; upstream is mocked and the database is a throwaway directory).
+- Frontend component tests: `npm test --prefix frontend` (Vitest + Testing Library in jsdom, one pass).
+- End-to-end tests: `npm run test:e2e` from the repo root (install the browser once with `npx playwright install chromium`). Playwright starts both servers itself.
+- Seed verification against the live item catalogue: `npm run verify:seeds --prefix backend` (network call; exits 1 on any problem). `npm run resolve:wikis --prefix backend` resolves the seed wiki pages (network call).
 - Backend dev / start: `npm run dev --prefix backend` (nodemon), `npm start --prefix backend`. Listens on `http://127.0.0.1:3003` (`PORT`, `RS_CALC_HOST`).
-- Frontend dev / build: `npm run dev --prefix frontend` (Vite on `127.0.0.1:5173`), `npm run build --prefix frontend`.
-- Desktop dev: `npm run dev:desktop` from the repo root, with the backend and Vite dev servers already running. Builds nothing.
-- Packaging: `npm run build:desktop` from the repo root; output in `dist-desktop/` (NSIS installer and portable exe).
+- Frontend dev / build / preview: `npm run dev --prefix frontend` (Vite on `http://127.0.0.1:5173`), `npm run build --prefix frontend`, `npm run preview --prefix frontend`.
+- Desktop dev: `npm run dev:desktop` from the repo root, with the backend and Vite dev servers already running. `npm run start:desktop` runs the Electron shell without the dev flag. Builds nothing.
+- Packaging: `npm run build:desktop` from the repo root (it runs `build:frontend`, `build:backend` and electron-builder); output in `dist-desktop/` (NSIS installer and portable exe). `npm run icon` regenerates `desktop/assets/icon.ico`.
 
-Frontend component tests run with Vitest + Testing Library in jsdom: `npm test --prefix frontend` (config lives in `frontend/vite.config.js`, setup in `frontend/src/test/setup.js`).
-
-End-to-end tests run with Playwright: `npm run test:e2e` from the repo root (install the browser once with `npx playwright install chromium`). `playwright.config.js` starts the Vite dev server and the real backend through `e2e/server.js`, which mocks every upstream call from `e2e/fixtures/` with nock and runs against a throwaway `RS_CALC_DATA_DIR`.
+The end-to-end suite starts the backend through `e2e/server.js`, which mocks every upstream
+call from `e2e/fixtures/` with nock and runs against a throwaway `RS_CALC_DATA_DIR`.
 
 ## Conventions
 
 - Validate write-endpoint input with the parsers in `backend/src/middleware/validate.js` and return 422 with `{ error: { message } }`. Errors are passed to `next()` so the shared handler formats them.
 - Schema changes are new, numbered, additive `.sql` files in `backend/src/schema/`; `database.js` applies every file in filename order. Never edit an applied migration. The vision lists `001`-`005` and `database.js` as protected.
 - Methods with `source` of `seed`, `wiki-recipe` or `wiki-mmg` are read-only: `routes/methods.js` answers 403 on update and delete. Only `custom` methods mutate.
-- Profit is computed live on each request in `routes/methods.js` from the item dump; it is never stored. The wiki's own stated profit is stored separately (`profit_per_hour_stated` on guides, `stated_profit` on methods).
-- The upstream clients (`services/weirdgloop.js`, `services/wikiBucket.js`, `services/wiki.js`) send an identifying `User-Agent` (`RS_CALC_CONTACT` supplies the contact), cache responses, and retry 429s with `Retry-After` or exponential back-off. Keep that behaviour.
+- Profit is computed live on each request in `routes/methods.js` from current catalogue prices (`services/weirdgloop.js` through `services/itemData.js`); it is never stored. The wiki's own stated profit is stored separately (`profit_per_hour_stated` on guides, `stated_profit` on methods).
+- The catalogue merges in `services/itemData.js`: per-item `/latest` data first, then the wiki bulk modules, and the routes apply the item's `value` as the last price resort. `backend/test/itemData.test.js` pins it.
+- Every outbound request goes through `services/upstreamLimiter.js` (at most 5 requests per second per install). The upstream clients (`services/weirdgloop.js`, `services/wikiBucket.js`, `services/wiki.js`) send an identifying `User-Agent` (`RS_CALC_CONTACT` supplies the contact), cache responses, and retry 429s with `Retry-After` or exponential back-off. Keep that behaviour.
 - The server binds `127.0.0.1` by default and uses a CORS origin allow-list (`RS_CALC_ALLOWED_ORIGIN` adds entries). Both are owner decisions.
 - 500 responses return a fixed "Internal server error"; the detail is only logged server-side. Upstream failures map to 502 or 504.
 - The local API guard (`backend/src/index.js`) runs before every route: `Host` must be `127.0.0.1` or `localhost` (any port), and a write carrying an `Origin` must come from the request's own origin or the CORS allow-list. Keep reads read-only: an item view is recorded by `POST /api/frequent_items/:itemId/view`, never by `GET /api/search/:itemId`.
@@ -65,16 +79,13 @@ End-to-end tests run with Playwright: `npm run test:e2e` from the repo root (ins
 - Tests run against throwaway databases: `backend/test/setup.js` sets `RS_CALC_DATA_DIR` to a fresh temp directory and must be called before the app is required. New test files do the same.
 - Never open, modify or delete the user's real database under `%APPDATA%\runescape-calc\data` from a script or tool. To run against a database, set `RS_CALC_DATA_DIR` to a scratch directory.
 - Never commit secrets, personal paths, screenshots, logs, agent artifacts or databases.
-- Every behaviour change comes with tests (backend: Jest + Supertest; frontend: Vitest + Testing Library via `npm test --prefix frontend`; regression test for bug fixes).
+- Every behaviour change comes with tests (backend: Jest + Supertest; frontend: Vitest + Testing Library via `npm test --prefix frontend`; end-to-end: Playwright via `npm run test:e2e`; regression test for bug fixes).
 - One issue, one pull request. Update the docs in the same pull request when behaviour or architecture changes.
 - Protected areas and out-of-scope items are listed in `.codeden/vision.md`; changes to them go to the owner.
 
 ## Docs status
 
-`README.md` and `DOCUMENTATION.md` partly describe older states and are being brought up to date (Goal 1 in the vision). Known stale claims:
+`README.md` describes the current app. In `DOCUMENTATION.md`:
 
-- "155 backend tests" (README, DOCUMENTATION Part A): the suite now has 202.
-- "25 built-in skilling methods" (README, DOCUMENTATION Part A): correct for `seed-methods.json` only; the Methods list also shows wiki-harvested methods, so the visible count is higher and changes with harvests.
-- DOCUMENTATION Part A describes the state at the 2.0 rebuild and may lag later changes.
-- DOCUMENTATION Part B is v1 history (Create React App, sql.js, ports 3000/3001) and does not describe the current code.
-- `init.sh` prints old ports (3000/3001) and a `npm start` for the frontend that does not exist.
+- Part A describes the state at the 2.0 rebuild and may lag later changes.
+- Part B is v1 history (Create React App, sql.js, ports 3000/3001) and does not describe the current code.
