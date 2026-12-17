@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { createMethod, getApiErrorMessage } from '../api';
 // The shared codec is a UMD module (CJS + browser global). Vite only converts
@@ -77,7 +77,6 @@ function ShareImport() {
       }
     }
     // Runs once on mount; the share route always arrives fresh via a link.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleSave = async () => {

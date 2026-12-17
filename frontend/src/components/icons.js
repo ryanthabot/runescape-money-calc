@@ -1,4 +1,3 @@
-import React from 'react';
 
 // Hand-rolled inline SVG icon set (feather-style: 24px viewBox, 2px stroke,
 // currentColor). No icon library — this is an offline-capable desktop app.

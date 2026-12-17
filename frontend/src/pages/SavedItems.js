@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getSavedItems, getSavedGroups, updateSavedItem, deleteSavedItem, getApiErrorMessage } from '../api';
 import ConfirmModal from '../components/ConfirmModal';

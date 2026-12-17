@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { AlertIcon } from './icons';
 
 // Centered destructive-action dialog: dimmed backdrop, ESC or click-outside

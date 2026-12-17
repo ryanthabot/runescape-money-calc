@@ -188,7 +188,7 @@ async function getLatestPrices(ids) {
         const cached = latestCache.get(id);
         if (cached) result[id] = cached.price;
       }
-    } catch (err) {
+    } catch {
       // Latest price is an optimization over catalogue prices; skip on failure.
     }
   }

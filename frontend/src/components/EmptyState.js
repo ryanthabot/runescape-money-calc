@@ -1,4 +1,3 @@
-import React from 'react';
 import { InboxIcon } from './icons';
 
 // Designed empty state: ghost icon in a stamped circle, a title, a hint and

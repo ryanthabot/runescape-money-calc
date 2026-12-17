@@ -72,6 +72,10 @@ the `/latest` volume, the last `/last90d` point, then `null`).
 ## Development
 
 ```bash
+# Lint backend, frontend and shared code (ESLint flat config at the repo root)
+npm install        # once, at the repo root
+npm run lint
+
 # Backend (Express + better-sqlite3) — http://127.0.0.1:3003
 cd backend && npm install && npm start
 

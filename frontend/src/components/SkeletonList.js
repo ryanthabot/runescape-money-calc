@@ -1,4 +1,3 @@
-import React from 'react';
 
 // Pulsing skeleton rows for list-shaped loading states. `rows` skeleton
 // cards; each card has a leading avatar block (where item icons sit) and two

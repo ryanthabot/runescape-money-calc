@@ -124,7 +124,7 @@ router.get('/:itemId', async (req, res, next) => {
       if (latest[itemId] !== undefined && latest[itemId] !== null) {
         latestPrice = latest[itemId] || latestPrice;
       }
-    } catch (e) {
+    } catch {
       // Use the catalogue price if the API fails
     }
 
@@ -134,7 +134,7 @@ router.get('/:itemId', async (req, res, next) => {
       if (Array.isArray(history)) {
         priceHistory = history.slice(-30); // Last 30 data points
       }
-    } catch (e) {
+    } catch {
       // Price history is optional
     }
 
