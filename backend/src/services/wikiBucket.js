@@ -5,6 +5,7 @@
 // This is the "beyond the guide pages" data source: production recipes,
 // the structured money-making-guide dataset, and every shop's stock lines.
 const axios = require('axios');
+const upstreamLimiter = require('./upstreamLimiter');
 
 const API_URL = 'https://runescape.wiki/api.php';
 const PAGE_SIZE = 500;
@@ -35,6 +36,9 @@ async function fetchPage(bucket, select, options, offset) {
   let delay = 2000;
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
     try {
+      // Start slot from the process-wide politeness budget: bucket pages go
+      // out one reserved start at a time, spaced from every other client.
+      await upstreamLimiter.reserve();
       const response = await http.get(API_URL, {
         params: { action: 'bucket', format: 'json', query }
       });
@@ -52,7 +56,16 @@ async function fetchPage(bucket, select, options, offset) {
       const waitMs = Number.isFinite(retryAfter) && retryAfter > 0
         ? Math.min(retryAfter * 1000, 60000)
         : delay;
-      await new Promise((resolve) => setTimeout(resolve, waitMs));
+      if (error.response?.status === 429) {
+        // The server asked us to slow down: slow the shared budget, so every
+        // client backs off with us. The retry below re-enters reserve(),
+        // which waits out the penalty.
+        upstreamLimiter.slowDown(waitMs);
+      } else {
+        // Local network fault: pace only our own retry — not the server
+        // asking everyone to slow down.
+        await new Promise((resolve) => setTimeout(resolve, waitMs));
+      }
       delay = Math.min(delay * 2, 60000);
     }
   }

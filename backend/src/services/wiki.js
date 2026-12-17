@@ -1,4 +1,5 @@
 const axios = require('axios').default;
+const upstreamLimiter = require('./upstreamLimiter');
 
 // MediaWiki API client for RS3 money-making guides on runescape.wiki.
 //
@@ -20,7 +21,6 @@ const USER_AGENT = `RS3-MoneyCalc/2.0 (${process.env.RS_CALC_CONTACT || 'local-d
 
 const REQUEST_TIMEOUT = 15000;
 const MAX_CONCURRENT = 3;
-const POLITE_DELAY_MS = 250; // minimum spacing between request starts
 // A full pass over ~590 pages eventually trips the wiki's rate limiter
 // (HTTP 429). Throttled requests back off and retry instead of turning into
 // sync errors; anything still throttled after the retries is a real error.
@@ -39,8 +39,10 @@ const EXCLUDED_PREFIXES = [
 ];
 
 // ---------------------------------------------------------------------------
-// Politeness: at most MAX_CONCURRENT in-flight requests, spaced at least
-// POLITE_DELAY_MS apart, no matter how the caller loops.
+// Politeness: at most MAX_CONCURRENT of this client's requests in flight,
+// and every request start reserved from the process-wide politeness budget
+// (shared with weirdgloop.js and wikiBucket.js), no matter how the caller
+// loops.
 // ---------------------------------------------------------------------------
 
 function createSlotLimiter(max) {
@@ -64,20 +66,15 @@ function createSlotLimiter(max) {
 }
 
 const limiter = createSlotLimiter(MAX_CONCURRENT);
-let nextRequestAt = 0;
-
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
 
 async function apiRequest(params) {
   const release = await limiter.acquire();
   try {
     let retries = 0;
     for (;;) {
-      const wait = nextRequestAt - Date.now();
-      if (wait > 0) await sleep(wait);
-      nextRequestAt = Date.now() + POLITE_DELAY_MS;
+      // Start slot from the shared budget; the reservation happens
+      // synchronously, so concurrent callers can never share a slot.
+      await upstreamLimiter.reserve();
       try {
         return await axios.get(API_BASE, {
           params,
@@ -88,9 +85,10 @@ async function apiRequest(params) {
         const throttled = err.response && err.response.status === 429;
         if (!throttled || retries >= MAX_RETRIES) throw err;
         retries += 1;
-        // Slow the whole client, not just this request: push the shared
-        // schedule forward and hold the limiter slot while waiting.
-        nextRequestAt = Math.max(nextRequestAt, Date.now() + backoffMs(err.response.headers, retries));
+        // Slow the whole budget, not just this client: every client's next
+        // reservation waits out the back-off, and this retry re-enters
+        // reserve() to do the same. The slot limiter stays held meanwhile.
+        upstreamLimiter.slowDown(backoffMs(err.response.headers, retries));
       }
     }
   } finally {
@@ -410,6 +408,5 @@ module.exports = {
   fetchGuidePage,
   fetchRawPage,
   pageUrl,
-  MAX_CONCURRENT,
-  POLITE_DELAY_MS
+  MAX_CONCURRENT
 };
