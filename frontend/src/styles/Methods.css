@@ -118,7 +118,7 @@
 
 /* The detail pane is the stage: one hairline of gold light along its top */
 .detail-pane {
-  border-top: 2px solid rgba(var(--gold-rgb), 0.55);
+  border-top: 2px solid color-mix(in srgb, var(--gold) 55.00000000000001%, transparent);
 }
 
 /* The list pane scrolls its rows between the pane edge and the pager footer */
@@ -208,7 +208,7 @@
 .method-row.active {
   border-color: var(--gold);
   border-left-color: var(--gold);
-  background-color: rgba(var(--gold-rgb), 0.16);
+  background-color: color-mix(in srgb, var(--gold) 16%, transparent);
   box-shadow: inset 0 1px 0 var(--edge-highlight), var(--glow-gold);
 }
 
@@ -298,8 +298,8 @@
   background-color: var(--glass-bg);
   background-image: linear-gradient(
     180deg,
-    rgba(var(--bg-primary-rgb), 0.32),
-    rgba(var(--bg-primary-rgb), 0.12)
+    color-mix(in srgb, var(--bg-primary) 32%, transparent),
+    color-mix(in srgb, var(--bg-primary) 12%, transparent)
   );
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -359,7 +359,7 @@
   font-weight: 600;
   box-shadow:
     inset 0 1px 0 var(--edge-highlight),
-    0 0 0 1px rgba(var(--gold-rgb), 0.18),
+    0 0 0 1px color-mix(in srgb, var(--gold) 18%, transparent),
     var(--glow-gold);
 }
 
@@ -569,7 +569,7 @@
   width: 12px;
   height: 2px;
   border-radius: 2px;
-  background: linear-gradient(90deg, var(--gold), rgba(var(--gold-rgb), 0.2));
+  background: linear-gradient(90deg, var(--gold), color-mix(in srgb, var(--gold) 20%, transparent));
   flex-shrink: 0;
 }
 
@@ -591,7 +591,7 @@
 }
 
 .io-table tbody tr:hover {
-  background-color: rgba(var(--gold-rgb), 0.05);
+  background-color: color-mix(in srgb, var(--gold) 5%, transparent);
 }
 
 .io-table th {
@@ -621,7 +621,7 @@
 
 .math-breakdown {
   background:
-    linear-gradient(180deg, rgba(var(--gold-rgb), 0.05), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--gold) 5%, transparent), transparent 70%),
     var(--bg-tertiary);
   border-left: 3px solid var(--gold);
   border-radius: var(--radius-chip);

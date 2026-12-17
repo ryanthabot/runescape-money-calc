@@ -2,7 +2,7 @@
    RuneScape Money Calc — theme tokens & base styles
 
    Design language: a gold-ledger on deep navy (dark) / paper (light).
-   - OSRS gold #C8A24B is THE brand accent: logo, active nav, primary
+   - OSRS gold (brand accent): logo, active nav, primary
      buttons, grand totals, card hairlines on money figures.
    - Blue stays the interactive workhorse (links, focus, selection) because
      gold text on light paper can't carry link contrast alone.
@@ -10,164 +10,7 @@
      a money tool before it is anything else.
    ========================================================================== */
 
-:root {
-  /* Light theme (default tokens; [data-theme] blocks below override) */
 
-  /* Surfaces — warm-neutral paper, not stark white */
-  --bg-primary: #faf9f6;
-  --bg-secondary: #f1efe9;
-  --bg-tertiary: #e7e3d8;
-
-  /* Ink */
-  --text-primary: #26251f;
-  --text-secondary: #5d5c51;
-  --text-muted: #837f6f;
-
-  --border-color: #d3cebc;
-  --border-strong: #b3ac94;
-
-  /* Brand gold — flat, no bevels. Dark ink on gold for buttons/badges.
-     Deeper on paper than on navy so the same accent carries both themes. */
-  --gold: #b28e35;
-  --gold-hover: #9c7a2c;
-  --gold-text: #6f5714; /* gold tuned for text on paper (4.5:1+) */
-  --gold-soft: rgba(178, 142, 53, 0.18);
-  --gold-rgb: 178, 142, 53;
-  --on-gold: #1f1704;
-  /* The sheen: a static (never animated) gold gradient for wealth totals */
-  --gold-sheen: linear-gradient(
-    100deg,
-    var(--gold-text) 0%,
-    #8f7226 38%,
-    #cfab55 50%,
-    #8f7226 62%,
-    var(--gold-text) 100%
-  );
-
-  /* Interactive blue (links, focus, selection) */
-  --accent-color: #1d6fbf;
-  --accent-hover: #16599b;
-  --accent-soft: rgba(29, 111, 191, 0.1);
-
-  --success-color: #2e7d44;
-  --error-color: #c0392b;
-  --error-hover: #a93226;
-  --warning-color: #9a6c00;
-
-  --trend-positive: #256b3b;
-  --trend-negative: #b13327;
-  --trend-neutral: #6c6b60;
-
-  /* Effects — a three-level elevation scale. Level 1 carries the 1px inset
-     top light (edge highlight) so every card gets a lit upper edge for free. */
-  --focus-ring: #8a6d20;
-  --edge-highlight: rgba(255, 255, 255, 0.75);
-  --shadow-card:
-    inset 0 1px 0 var(--edge-highlight),
-    0 1px 2px rgba(38, 37, 31, 0.07),
-    0 2px 8px rgba(38, 37, 31, 0.06);
-  --shadow-raised:
-    inset 0 1px 0 var(--edge-highlight),
-    0 2px 4px rgba(38, 37, 31, 0.08),
-    0 10px 24px rgba(38, 37, 31, 0.12);
-  --shadow-pop:
-    inset 0 1px 0 var(--edge-highlight),
-    0 8px 30px rgba(38, 37, 31, 0.22);
-  --shadow-sticky: 0 2px 8px rgba(38, 37, 31, 0.14);
-  --shadow-drawer: -18px 0 44px rgba(38, 37, 31, 0.28);
-  --sorted-col-bg: rgba(var(--gold-rgb), 0.08);
-  --backdrop: rgba(24, 23, 18, 0.45);
-  /* Glassy sticky surfaces: surface tones as raw RGB for rgba() composition */
-  --bg-primary-rgb: 250, 249, 246;
-  --bg-secondary-rgb: 241, 239, 233;
-  --glass-bg: rgba(var(--bg-secondary-rgb), 0.88);
-  /* Ledger light: the faint gold wash behind the work area */
-  --glow-ambient: rgba(189, 152, 64, 0.05);
-  --glow-gold: 0 0 14px rgba(var(--gold-rgb), 0.22);
-  --chart-volume: rgba(93, 107, 154, 0.35);
-
-  /* Motion — one scale for the whole app; transform/opacity only */
-  --motion-fast: 150ms;
-  --motion-med: 220ms;
-  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
-
-  /* Type */
-  --font-body: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Ubuntu, sans-serif;
-  --font-display: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
-  --font-mono: 'Cascadia Mono', Consolas, ui-monospace, 'SF Mono', Menlo, monospace;
-
-  /* Shape — sharper corners than the old 8px dashboard look */
-  --radius-card: 4px;
-  --radius-chip: 3px;
-}
-
-[data-theme='dark'] {
-  /* Deep navy base — the RS wiki after dark */
-  --bg-primary: #12141f;
-  --bg-secondary: #191d2e;
-  --bg-tertiary: #232841;
-
-  --text-primary: #e9e6da;
-  --text-secondary: #b2b5c7;
-  --text-muted: #8b90ab;
-
-  --border-color: #313860;
-  --border-strong: #4a5387;
-
-  --gold: #c8a24b;
-  --gold-hover: #d9b45c;
-  --gold-text: #dfbe66; /* brightened gold for text on navy */
-  --gold-soft: rgba(200, 162, 75, 0.12);
-  --gold-rgb: 200, 162, 75;
-  --on-gold: #221a06;
-  --gold-sheen: linear-gradient(
-    100deg,
-    var(--gold-text) 0%,
-    #c9a24a 38%,
-    #f2dd9a 50%,
-    #c9a24a 62%,
-    var(--gold-text) 100%
-  );
-
-  --accent-color: #5e97d0;
-  --accent-hover: #7cb1e2;
-  --accent-soft: rgba(94, 151, 208, 0.14);
-
-  --success-color: #45b262;
-  --error-color: #e35d54;
-  --error-hover: #ec7a72;
-  --warning-color: #d9a521;
-
-  --trend-positive: #4cbb6a;
-  --trend-negative: #e35d54;
-  --trend-neutral: #8b8fa5;
-
-  --focus-ring: #d9b45c;
-  --edge-highlight: rgba(233, 230, 218, 0.055);
-  --shadow-card:
-    inset 0 1px 0 var(--edge-highlight),
-    0 1px 2px rgba(0, 0, 0, 0.35),
-    0 2px 8px rgba(0, 0, 0, 0.25);
-  --shadow-raised:
-    inset 0 1px 0 var(--edge-highlight),
-    0 2px 4px rgba(0, 0, 0, 0.35),
-    0 10px 26px rgba(0, 0, 0, 0.4);
-  --shadow-pop:
-    inset 0 1px 0 var(--edge-highlight),
-    0 10px 34px rgba(0, 0, 0, 0.55),
-    0 0 0 1px rgba(var(--gold-rgb), 0.08);
-  --shadow-sticky: 0 2px 10px rgba(0, 0, 0, 0.35);
-  --shadow-drawer: -18px 0 48px rgba(0, 0, 0, 0.55);
-  --sorted-col-bg: rgba(var(--gold-rgb), 0.045);
-  --backdrop: rgba(6, 7, 14, 0.6);
-  --bg-primary-rgb: 18, 20, 31;
-  --bg-secondary-rgb: 25, 29, 46;
-  --glass-bg: rgba(var(--bg-secondary-rgb), 0.82);
-  --glow-ambient: rgba(200, 162, 75, 0.06);
-  --glow-gold: 0 0 16px rgba(var(--gold-rgb), 0.3);
-  /* Chart series: volume is a quiet desaturated indigo under the gold line */
-  --chart-volume: rgba(139, 144, 171, 0.32);
-}
 
 /* ---- Reset & base -------------------------------------------------------- */
 
@@ -229,7 +72,7 @@ select {
 }
 
 ::selection {
-  background-color: rgba(var(--gold-rgb), 0.32);
+  background-color: color-mix(in srgb, var(--gold) 32%, transparent);
   color: var(--text-primary);
 }
 
@@ -327,8 +170,8 @@ select {
   font-weight: 600;
   font-size: 0.9rem;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 1px 2px rgba(var(--gold-rgb), 0.35);
+    inset 0 1px 0 color-mix(in srgb, white 28%, transparent),
+    0 1px 2px color-mix(in srgb, var(--gold) 35%, transparent);
   transition:
     background-color var(--motion-fast),
     border-color var(--motion-fast),
@@ -349,9 +192,9 @@ select {
   border-color: var(--gold-hover);
   transform: translateY(-1px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.32),
-    0 2px 4px rgba(var(--gold-rgb), 0.35),
-    0 6px 16px rgba(var(--gold-rgb), 0.28);
+    inset 0 1px 0 color-mix(in srgb, white 32%, transparent),
+    0 2px 4px color-mix(in srgb, var(--gold) 35%, transparent),
+    0 6px 16px color-mix(in srgb, var(--gold) 28.000000000000004%, transparent);
 }
 
 .btn-gold:active:not(:disabled),
@@ -365,8 +208,8 @@ select {
 .empty-state-action:active {
   transform: translateY(0);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 1px 2px rgba(var(--gold-rgb), 0.3);
+    inset 0 1px 0 color-mix(in srgb, white 22%, transparent),
+    0 1px 2px color-mix(in srgb, var(--gold) 30%, transparent);
 }
 
 .btn-gold:disabled,
@@ -473,7 +316,7 @@ select {
   background: linear-gradient(
     100deg,
     var(--bg-tertiary) 30%,
-    rgba(var(--gold-rgb), 0.14) 48%,
+    color-mix(in srgb, var(--gold) 14.000000000000002%, transparent) 48%,
     var(--border-color) 52%,
     var(--bg-tertiary) 70%
   );
@@ -541,7 +384,7 @@ select {
   pointer-events: none;
   background: radial-gradient(
     420px 140px at 50% 0%,
-    rgba(var(--gold-rgb), 0.07),
+    color-mix(in srgb, var(--gold) 7.000000000000001%, transparent),
     transparent 70%
   );
 }
@@ -619,7 +462,7 @@ select {
   margin-bottom: 0.85rem;
   border-radius: 50%;
   color: var(--error-color);
-  background-color: rgba(192, 57, 43, 0.12);
+  background-color: color-mix(in srgb, var(--error-color) 12%, transparent);
 }
 
 .modal-title {
@@ -659,7 +502,7 @@ select {
 .modal-confirm-btn {
   padding: 0.55rem 1.25rem;
   background-color: var(--error-color);
-  color: #fff;
+  color: white;
   border: 1px solid var(--error-color);
   border-radius: var(--radius-chip);
   font-weight: 600;
@@ -692,7 +535,7 @@ select {
 /* ---- Messages ------------------------------------------------------------- */
 
 .error-message {
-  background-color: rgba(192, 57, 43, 0.1);
+  background-color: color-mix(in srgb, var(--error-color) 10%, transparent);
   color: var(--error-color);
   padding: 0.75rem 1rem;
   border-radius: var(--radius-chip);
@@ -701,7 +544,7 @@ select {
 }
 
 .success-message {
-  background-color: rgba(46, 125, 68, 0.1);
+  background-color: color-mix(in srgb, var(--success-color) 10%, transparent);
   color: var(--success-color);
   padding: 0.75rem 1rem;
   border-radius: var(--radius-chip);
