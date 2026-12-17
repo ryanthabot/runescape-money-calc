@@ -126,7 +126,7 @@ describe('getLatest', () => {
       clock += service.REFRESH_INTERVAL_MS + 1;
       axiosMock.get.mockRejectedValueOnce(new Error('upstream down'));
       const stale = await service.getLatest();
-      expect(stale).not.toBe(first);
+      expect(stale).toBe(first); // the previous snapshot object, unchanged
       expect(stale.fetchedAt).toBe(first.fetchedAt); // served with its own age
       expect(stale.items).toEqual(first.items);
 
