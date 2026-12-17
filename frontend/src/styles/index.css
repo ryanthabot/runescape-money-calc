@@ -689,6 +689,26 @@ select {
   }
 }
 
+/* ---- Wiki links & attribution -------------------------------------------- */
+
+/* WikiLink is an inline link by default; callers may add button classes. */
+.wiki-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.wiki-link-icon {
+  flex: none;
+}
+
+/* The licence line: quiet, never competing with the data above it. */
+.wiki-attribution {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
 /* ---- Messages ------------------------------------------------------------- */
 
 .error-message {

@@ -14,6 +14,13 @@ test('search an item, save it and add it to a collection', async ({ page }) => {
   // The detail panel opens for the selected result.
   const detail = page.locator('.item-detail');
   await expect(detail.getByRole('heading', { name: 'Abyssal whip' })).toBeVisible();
+
+  // The item drawer carries the canonical wiki link, opened externally.
+  const wikiLink = detail.getByRole('link', { name: 'View on wiki' });
+  await expect(wikiLink).toBeVisible();
+  await expect(wikiLink).toHaveAttribute('href', /^https:\/\/runescape\.wiki\//);
+  await expect(wikiLink).toHaveAttribute('target', '_blank');
+
   await detail.getByRole('button', { name: 'Save Item' }).click();
   await expect(detail.getByText('Item saved successfully!')).toBeVisible();
 

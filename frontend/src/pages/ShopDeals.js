@@ -2,6 +2,8 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { getShopDeals, getShopsHarvestStatus, getApiErrorMessage } from '../api';
 import { ItemHistoryChart } from './Screener';
 import ItemIcon from '../components/ItemIcon';
+import WikiLink from '../components/WikiLink';
+import WikiAttribution from '../components/WikiAttribution';
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/SkeletonList';
 import { SearchXIcon, InboxIcon } from '../components/icons';
@@ -246,6 +248,7 @@ function ShopDeals() {
   return (
     <div className="shop-deals-page">
       <h2 className="page-title">Shop Deals</h2>
+      <WikiAttribution />
       <p className="deals-explanation">
         Buy from in-game shops, sell on the Grand Exchange — every shop line from the wiki.
       </p>
@@ -368,20 +371,7 @@ function ShopDeals() {
                     <td className="col-num">
                       {item.stock_infinite ? '∞' : formatNumber(item.stock)}
                     </td>
-                    <td className="col-shop">
-                      {item.wiki_url ? (
-                        <a
-                          href={item.wiki_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          {item.shop_page || 'wiki'} ↗
-                        </a>
-                      ) : (
-                        item.shop_page || '—'
-                      )}
-                    </td>
+                    <td className="col-shop">{item.shop_page || '—'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -462,13 +452,8 @@ function ShopDeals() {
               Finite stock numbers show the shop&apos;s restock per 4 hours; infinite stock never
               runs out.
             </p>
-            {selected.wiki_url && (
-              <p className="drawer-note">
-                <a href={selected.wiki_url} target="_blank" rel="noreferrer">
-                  View this shop on the wiki ↗
-                </a>
-              </p>
-            )}
+            <WikiLink href={selected.wiki_url} />
+            <WikiLink href={selected.shop_wiki_url} label="View this shop on wiki" />
             <h4 className="drawer-section-title">GE price history (last 90 days)</h4>
             <ItemHistoryChart itemId={selected.item_id} />
           </aside>

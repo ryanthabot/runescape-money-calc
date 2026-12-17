@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const weirdgloop = require('../services/weirdgloop');
+const { pageUrl } = require('../services/wiki');
 const { run, getOne } = require('../models/database');
 
 // RS3 item images from the wiki (synthesized from the item name)
@@ -50,6 +51,9 @@ function toSearchResult(item) {
     description: item.examine || '',
     members: item.members,
     icon: getIconUrl(item.icon, item.name),
+    // The official mapping carries no page-title field, so the exact item
+    // name is the wiki page title; pageUrl() does the canonical encoding.
+    wiki_url: item.name ? pageUrl(item.name) : null,
     current: {
       price: item.price || item.value || 0,
       // The RS3 sources don't have trend data, default to neutral
@@ -144,6 +148,7 @@ router.get('/:itemId', async (req, res, next) => {
       description: item.examine || '',
       members: item.members,
       icon: getIconUrl(item.icon, item.name),
+      wiki_url: item.name ? pageUrl(item.name) : null,
       current: {
         price: latestPrice,
         trend: 'neutral' // RS3 API doesn't provide trend in same format

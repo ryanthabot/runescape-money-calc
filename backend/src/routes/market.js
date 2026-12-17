@@ -4,6 +4,7 @@ const weirdgloop = require('../services/weirdgloop');
 const { getDatabase } = require('../models/database');
 const marketStore = require('../services/marketStore');
 const backfill = require('../services/backfill');
+const { pageUrl } = require('../services/wiki');
 
 // Market-data endpoints on top of the daily price_history snapshots: a
 // full-market screener (deviation/trend signals), a high-alch profit
@@ -131,6 +132,7 @@ function buildItemView(item, stats, runes) {
     id: item.id,
     name: item.name,
     icon: getIconUrl(item.icon, item.name),
+    wiki_url: item.name ? pageUrl(item.name) : null,
     price,
     volume: item.volume || 0,
     highalch: item.highalch || 0,
@@ -334,6 +336,7 @@ router.get('/alch', async (req, res, next) => {
         id: item.id,
         name: item.name,
         icon: getIconUrl(item.icon, item.name),
+        wiki_url: pageUrl(item.name),
         price: hasPrice ? price : null,
         highalch: item.highalch,
         runeCost,

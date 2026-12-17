@@ -11,6 +11,8 @@ import '../../../shared/methodCodec.js';
 const MethodCodec = typeof self !== 'undefined' ? self.MethodCodec : undefined;
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/SkeletonList';
+import WikiLink from '../components/WikiLink';
+import WikiAttribution from '../components/WikiAttribution';
 import { CoinsIcon } from '../components/icons';
 import '../styles/Methods.css';
 
@@ -538,14 +540,7 @@ function Methods() {
             </Link>
           )}
           {method.wiki_url && (
-            <a
-              href={method.wiki_url}
-              target="_blank"
-              rel="noreferrer"
-              className="secondary-btn link-btn"
-            >
-              Wiki ↗
-            </a>
+            <WikiLink href={method.wiki_url} className="secondary-btn link-btn" />
           )}
         </div>
 
@@ -583,6 +578,7 @@ function Methods() {
   return (
     <div className="methods-page">
       <h2 className="page-title">Methods</h2>
+      <WikiAttribution />
       {subtitle && (
         <p className="methods-subtitle" aria-live="polite">
           {subtitle}

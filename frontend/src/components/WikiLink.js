@@ -1,0 +1,28 @@
+import { ExternalLinkIcon } from './icons';
+
+// The one outbound link to runescape.wiki. It always opens in a new browsing
+// context (the Electron shell hands external links to the system browser) and
+// never gives the target an opener reference back to the app. With no URL it
+// renders nothing, so callers can pass an optional field straight through.
+function WikiLink({
+  href,
+  label = 'View on wiki',
+  className = '',
+  iconSize = 14
+}) {
+  if (!href) return null;
+
+  return (
+    <a
+      className={`wiki-link ${className}`.trim()}
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {label}
+      <ExternalLinkIcon size={iconSize} className="wiki-link-icon" />
+    </a>
+  );
+}
+
+export default WikiLink;

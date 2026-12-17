@@ -175,7 +175,8 @@ describe('GET /api/shops/deals', () => {
       margin_pct: 99.4,
       profit_per_stock: 328000,
       shop_page: 'Nardah Herbologist',
-      wiki_url: 'https://runescape.wiki/w/Nardah_Herbologist'
+      wiki_url: 'https://runescape.wiki/w/Snape%20grass',
+      shop_wiki_url: 'https://runescape.wiki/w/Nardah%20Herbologist'
     });
 
     const vial = res.body.items.find((i) => i.name === 'Vial');

@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { getAlch, getApiErrorMessage } from '../api';
 import { ItemHistoryChart } from './Screener';
 import ItemIcon from '../components/ItemIcon';
+import WikiLink from '../components/WikiLink';
+import WikiAttribution from '../components/WikiAttribution';
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/SkeletonList';
 import { SearchXIcon } from '../components/icons';
@@ -197,6 +199,7 @@ function HighAlch() {
   return (
     <div className="high-alch-page">
       <h2 className="page-title">High Alch Calculator</h2>
+      <WikiAttribution />
       <p className="alch-explanation">
         Profit per cast = <strong>High Alch value − GE price − rune cost</strong>. Rune cost is one
         nature rune plus your fire runes per cast.
@@ -423,6 +426,7 @@ function HighAlch() {
                 <dd>{selected.members ? 'Yes' : 'No'}</dd>
               </div>
             </dl>
+            <WikiLink href={selected.wiki_url} />
             <h4 className="drawer-section-title">Price history (last 90 days)</h4>
             <ItemHistoryChart itemId={selected.id} />
           </aside>
