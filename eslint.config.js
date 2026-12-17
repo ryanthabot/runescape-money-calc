@@ -1,0 +1,76 @@
+// Flat ESLint config for the three code areas of the repo:
+// - backend (CommonJS, Node + Jest in tests)
+// - frontend (ESM .js files that contain JSX, React + React Hooks rules)
+// - shared (isomorphic CommonJS module)
+const js = require('@eslint/js');
+const globals = require('globals');
+const react = require('eslint-plugin-react');
+const reactHooks = require('eslint-plugin-react-hooks');
+
+// eslint-plugin-react-hooks ships its flat presets as an array of configs.
+const reactHooksRecommended = [].concat(reactHooks.configs.flat.recommended);
+const reactHooksRules = Object.assign({}, ...reactHooksRecommended.map((c) => c.rules));
+
+module.exports = [
+  {
+    ignores: [
+      '**/node_modules/**',
+      'frontend/dist/**',
+      'dist-desktop/**',
+      'backend/data/**',
+      'coverage/**',
+    ],
+  },
+  js.configs.recommended,
+  {
+    files: ['backend/src/**/*.js', 'backend/test/**/*.js'],
+    languageOptions: {
+      sourceType: 'commonjs',
+      globals: { ...globals.node },
+    },
+  },
+  {
+    files: ['backend/test/**/*.js'],
+    languageOptions: {
+      globals: { ...globals.node, ...globals.jest },
+    },
+  },
+  {
+    // Isomorphic UMD module: `module` in Node, `self` in the browser.
+    files: ['shared/**/*.js'],
+    languageOptions: {
+      sourceType: 'commonjs',
+      globals: { ...globals.node, self: 'readonly' },
+    },
+  },
+  {
+    files: ['frontend/src/**/*.js'],
+    plugins: {
+      react,
+      'react-hooks': reactHooks,
+    },
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      globals: { ...globals.browser },
+      parserOptions: {
+        ecmaFeatures: { jsx: true },
+      },
+    },
+    settings: {
+      react: { version: 'detect' },
+    },
+    rules: {
+      ...react.configs.flat.recommended.rules,
+      ...react.configs.flat['jsx-runtime'].rules,
+      ...reactHooksRules,
+      // The project never uses PropTypes; the API is validated on the backend.
+      'react/prop-types': 'off',
+      // This compiler rule flags the app's existing "fetch in an effect"
+      // pattern (setLoading/setError before an async request). Reworking those
+      // effects is a behavioural refactor, not a lint fix, so it is left for
+      // separate work; the classic hook rules above stay on.
+      'react-hooks/set-state-in-effect': 'off',
+    },
+  },
+];

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 
 // Wiki sprite URL synthesized from an item name — mirrors the backend's
 // getIconUrl(): https://runescape.wiki/w/Special:FilePath/<Item_name>.png

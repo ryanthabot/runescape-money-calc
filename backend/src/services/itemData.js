@@ -97,7 +97,7 @@ function parseJsonDocument(raw) {
   if (typeof raw !== 'string') return null;
   try {
     return JSON.parse(raw);
-  } catch (err) {
+  } catch {
     return null;
   }
 }

@@ -36,6 +36,7 @@ Frontend files use `.js` with JSX; `frontend/vite.config.js` routes them through
 
 ## Commands
 
+- Lint (ESLint flat config at the repo root): `npm run lint` after `npm install` at the root. It covers `backend/src`, `backend/test`, `frontend/src` and `shared`.
 - Backend tests: `npm test --prefix backend` (202 Jest + Supertest tests).
 - Seed verification against the live item dump: `npm run verify:seeds --prefix backend` (network call; exits 1 on any problem).
 - Backend dev / start: `npm run dev --prefix backend` (nodemon), `npm start --prefix backend`. Listens on `http://127.0.0.1:3003` (`PORT`, `RS_CALC_HOST`).
