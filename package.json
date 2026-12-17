@@ -6,6 +6,7 @@
   "author": "Getworken",
   "main": "desktop/main.js",
   "scripts": {
+    "lint": "eslint backend/src backend/test frontend/src shared",
     "dev:desktop": "cross-env RS_CALC_DEV=1 electron .",
     "start:desktop": "electron .",
     "build:frontend": "cd frontend && npm ci && npm run build",
@@ -14,9 +15,14 @@
     "icon": "node desktop/build-icon.js"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "cross-env": "^10.1.0",
     "electron": "^44.5.1",
     "electron-builder": "^26.15.3",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
     "png-to-ico": "^3.0.2"
   },
   "build": {

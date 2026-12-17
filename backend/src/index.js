@@ -80,6 +80,9 @@ app.use((req, res) => {
 // Error handling middleware: log the full error server-side; classify
 // upstream failures (ECONNABORTED -> 504, request-without-response -> 502);
 // never leak internal error messages for 500s.
+// Express recognises error handlers by their four-argument signature, so
+// `next` must stay even though this handler never calls it.
+// eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   console.error('Error:', err);
 

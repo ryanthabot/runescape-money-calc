@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   getGuides, getGuide, syncGuides, getGuidesSyncStatus,
   updateGuide, refreshGuide, duplicateGuide, resetGuide, deleteGuide,
@@ -163,7 +163,7 @@ function Guides() {
             fetchGuides();
           }
         }
-      } catch (err) {
+      } catch {
         // Keep polling; a single failed status check isn't fatal.
       }
     }, 2000);

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { getScreener, getMarketSummary, getItemHistory, getApiErrorMessage } from '../api';
 import ItemIcon from '../components/ItemIcon';
 import EmptyState from '../components/EmptyState';

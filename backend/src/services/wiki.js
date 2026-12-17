@@ -311,8 +311,7 @@ const REQ_STOPWORDS = new Set(['or', 'and', 'then', 'with', 'either']);
 function extractMmgreqLabels(value) {
   const labels = [];
   const marker = /\{\{\s*mmgreq\s*\|/gi;
-  let match;
-  while ((match = marker.exec(value)) !== null && labels.length < 8) {
+  while (marker.exec(value) !== null && labels.length < 8) {
     const args = readTemplateArgs(value, marker.lastIndex);
     const name = args.find(
       (arg) =>

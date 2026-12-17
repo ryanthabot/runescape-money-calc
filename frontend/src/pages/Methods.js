@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   getMethods, duplicateMethod, getMethodsHarvestStatus, getApiErrorMessage
@@ -257,7 +257,7 @@ function Methods() {
         } else {
           fetchMethods();
         }
-      } catch (err) {
+      } catch {
         // Keep polling; a single failed status check isn't fatal.
       }
     }, 5000);

@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 // Multi-column sorting for the market-style tables (High Alch, Shop Deals).
 // Click a header to make it the next sort key, click again to flip its

@@ -54,7 +54,7 @@ function safeParseRequirements(value) {
   try {
     const parsed = JSON.parse(value || '[]');
     return Array.isArray(parsed) ? parsed : [];
-  } catch (err) {
+  } catch {
     return [];
   }
 }
@@ -115,7 +115,7 @@ function getSyncStatus() {
   if (stored) {
     try {
       progress = { errors: [], ...JSON.parse(stored) };
-    } catch (err) {
+    } catch {
       // keep defaults on a corrupt row
     }
   }
@@ -650,7 +650,7 @@ router.post('/:id/reset', (req, res, next) => {
 function safeParseGuide(json) {
   try {
     return JSON.parse(json) || {};
-  } catch (err) {
+  } catch {
     return {};
   }
 }

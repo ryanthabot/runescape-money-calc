@@ -7,7 +7,6 @@ const {
   parseName,
   parseOptionalText,
   parseItemOrders,
-  NAME_MAX,
   NOTES_MAX
 } = require('../middleware/validate');
 

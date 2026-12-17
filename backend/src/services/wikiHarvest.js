@@ -70,7 +70,7 @@ function parseJsonColumn(raw) {
   if (typeof raw === 'object') return raw;
   try {
     return JSON.parse(raw);
-  } catch (err) {
+  } catch {
     return null;
   }
 }

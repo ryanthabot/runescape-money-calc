@@ -70,6 +70,9 @@ cd frontend && npm install && npm run dev
 # Tests (155 backend tests: routes, market math, wiki parser, share codec)
 cd backend && npm test
 
+# Lint backend, frontend and shared code (ESLint, from the repo root)
+npm run lint
+
 # Verify seed methods against the live item dump
 cd backend && npm run verify:seeds
 
