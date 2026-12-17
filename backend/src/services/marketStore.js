@@ -1,9 +1,9 @@
 const weirdgloop = require('./weirdgloop');
 
-// Full-market price history store. The hourly item dump already contains a
-// price + daily volume for EVERY item, so snapshotting it once per day (and
+// Full-market price history store. The hourly item catalogue already contains
+// a price + daily volume for EVERY item, so snapshotting it once per day (and
 // refreshing today's row hourly) accumulates market-wide history from a
-// single upstream call.
+// single upstream refresh.
 
 const BACKFILL_MIN_ROWS = 5;
 const BACKFILL_RATE_LIMIT_MS = 6 * 60 * 60 * 1000; // one upstream pull per item per 6h

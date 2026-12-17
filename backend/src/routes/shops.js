@@ -7,7 +7,7 @@ const { getDatabase } = require('../models/database');
 
 // Shop-deals screener over the harvested storeline stock: buy from an NPC
 // shop, sell on the GE. shop_lines stores what the wiki knows; the item
-// dump is joined per request so GE prices/members flags stay current.
+// catalogue is joined per request so GE prices/members flags stay current.
 
 const RS3_WIKI_ICON_BASE = 'https://runescape.wiki/w/Special:FilePath';
 const RS3_WIKI_PAGE_BASE = 'https://runescape.wiki/w';
@@ -71,8 +71,8 @@ function round1(value) {
   return value === null || value === undefined ? null : Math.round(value * 10) / 10;
 }
 
-// RS3 item images synthesized from the item name (same rule as
-// routes/market.js — the RS3 dump has no icon field for most items).
+// Item icon URL: the catalogue's icon filename when present, else the item
+// name (same rule as routes/market.js).
 function getIconUrl(iconName, itemName) {
   if (iconName && iconName.endsWith('.png')) {
     return `${RS3_WIKI_ICON_BASE}/${iconName.replace(/ /g, '_')}`;
@@ -150,7 +150,7 @@ router.get('/deals', async (req, res, next) => {
     const items = [];
     for (const line of lines) {
       const item = itemById.get(line.item_id);
-      if (!item || !item.name) continue; // item vanished from the dump: unpriceable
+      if (!item || !item.name) continue; // item vanished from the catalogue: unpriceable
       if (membersFilter === 'f2p' && item.members) continue;
       if (membersFilter === 'members' && !item.members) continue;
       const shopPage = line.shop_page || '';

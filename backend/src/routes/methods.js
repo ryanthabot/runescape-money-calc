@@ -68,12 +68,12 @@ function parseIdParam(raw) {
 
 // --- Decoration -----------------------------------------------------------
 
-// Attach live-dump economics to a stored method row.
+// Attach live-catalogue economics to a stored method row.
 function decorateMethod(row, itemsById) {
   const decorateList = (raw) =>
     (raw || []).map((entry) => {
       const item = itemsById.get(Number(entry.id));
-      // Wiki-fixed costs (e.g. shop-priced inputs) override the live dump.
+      // Wiki-fixed costs (e.g. shop-priced inputs) override the live catalogue.
       const price = entry.fixed_cost != null ? entry.fixed_cost : item ? item.price : null;
       return {
         id: entry.id,
@@ -132,8 +132,8 @@ function parseCappedInteger(value, fieldName, max, maxLabel) {
   return parsed;
 }
 
-// Validates an inputs/outputs list against the live dump. Returns normalized
-// [{id, name, quantity}] — names default to the dump's official name.
+// Validates an inputs/outputs list against the live catalogue. Returns normalized
+// [{id, name, quantity}] — names default to the catalogue's official name.
 function parseItemList(raw, fieldName, itemsById) {
   if (raw === undefined || raw === null) {
     return { ok: true, value: [] };

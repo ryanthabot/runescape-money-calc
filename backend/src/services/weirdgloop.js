@@ -1,28 +1,56 @@
 const axios = require('axios').default;
+const wiki = require('./wiki');
+const {
+  parseMapping,
+  parsePriceModule,
+  parseVolumeModule,
+  parseJsonDocument,
+  mergeItemData
+} = require('./itemData');
 
-// WeirdGloop community APIs (RS3)
-const RS3_DUMP_URL = 'https://chisel.weirdgloop.org/gazproj/gazbot/rs_dump.json';
+// RS3 item catalogue and exchange data, all documented RuneScape Wiki
+// sources (https://runescape.wiki/w/RuneScape:Grand_Exchange_Market_Watch/Usage_and_APIs):
+// - the mapping API carries the catalogue fields;
+// - the wiki GE bulk modules carry price and volume, which the mapping lacks;
+// - the WeirdGloop exchange API carries per-item latest prices and history.
+const MAPPING_URL = 'https://prices.runescape.wiki/api/v2/rs/mapping';
 const RS3_EXCHANGE_BASE = 'https://api.weirdgloop.org/exchange/history/rs';
+const PRICE_MODULE = 'Module:GEPricesByIDs/data.json';
+const VOLUME_MODULE = 'Module:GEVolumes/data.json';
 
-// WeirdGloop etiquette: descriptive User-Agent with a real contact.
+// Descriptive User-Agent with a real contact, shared etiquette with wiki.js.
 const USER_AGENT = `RS3-MoneyCalc/2.0 (${process.env.RS_CALC_CONTACT || 'local-desktop-app'})`;
 
 const REQUEST_TIMEOUT = 15000;
+// Hard ceiling of 5 requests per second per install; requests are spaced.
+const MIN_REQUEST_INTERVAL_MS = 200;
+const MAX_RETRIES = 4;
+const BACKOFF_BASE_MS = 2000;
+const BACKOFF_MAX_MS = 60000;
 
-const DUMP_TTL = 60 * 60 * 1000; // 1 hour
-const DUMP_FAILURE_TTL = 5 * 60 * 1000; // negative cache so an outage doesn't hang every request
+const CATALOG_TTL = 60 * 60 * 1000; // 1 hour
+const CATALOG_FAILURE_TTL = 5 * 60 * 1000; // negative cache so an outage doesn't hang every request
 const LATEST_TTL = 5 * 60 * 1000; // per-item /latest price
 const HISTORY_TTL = 30 * 60 * 1000; // per-item /last90d history
 const LATEST_BATCH_SIZE = 100; // WeirdGloop /latest accepts up to 100 ids per call
 
-let dumpCache = null;
-let dumpFetchedAt = 0;
-let dumpFailedAt = 0;
+let catalogCache = null;
+let catalogFetchedAt = 0;
+let catalogFailedAt = 0;
+let catalogInFlight = null;
 
-// itemId (string) -> { price, fetchedAt }
+// itemId (string) -> { price, volume, fetchedAt }
 const latestCache = new Map();
 // itemId (string) -> { points, fetchedAt }
 const historyCache = new Map();
+// itemId (string) -> last volume seen in a fetched /last90d series
+const historyVolumeCache = new Map();
+
+let nextRequestAt = 0;
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 function axiosOptions(extra = {}) {
   return {
@@ -32,51 +60,127 @@ function axiosOptions(extra = {}) {
   };
 }
 
-// Full RS3 item dump, cached 1 hour. On fetch failure, negative-cache for
-// 5 minutes: serve the stale dump if we have one, otherwise rethrow so the
-// caller can map it to a 5xx without every request waiting out the timeout.
+// Reserves the next request slot. The reservation happens synchronously
+// before any await, so concurrent callers can never share a slot.
+async function reserveSlot() {
+  const now = Date.now();
+  const startAt = Math.max(now, nextRequestAt);
+  nextRequestAt = startAt + MIN_REQUEST_INTERVAL_MS;
+  if (startAt > now) await sleep(startAt - now);
+}
+
+// Every outbound call in this client goes through here: at most 5 requests
+// per second, and 429s back off (Retry-After when given, else exponential).
+async function politeGet(url, options = {}) {
+  for (let attempt = 0; ; attempt++) {
+    await reserveSlot();
+    try {
+      return await axios.get(url, axiosOptions(options));
+    } catch (err) {
+      const response = err.response;
+      if (!response || response.status !== 429 || attempt >= MAX_RETRIES) throw err;
+      const retryAfter = Number(response.headers && response.headers['retry-after']);
+      const backoff = Number.isFinite(retryAfter) && retryAfter > 0
+        ? retryAfter * 1000
+        : BACKOFF_BASE_MS * 2 ** attempt;
+      const delay = Math.min(backoff, BACKOFF_MAX_MS);
+      // Slow the whole client, not just this request.
+      nextRequestAt = Math.max(nextRequestAt, Date.now() + delay);
+      await sleep(delay);
+    }
+  }
+}
+
+function numbersFromCache(cache, field) {
+  const values = {};
+  for (const [id, entry] of cache) {
+    if (Number.isFinite(entry[field])) values[id] = entry[field];
+  }
+  return values;
+}
+
+// One wiki bulk module as a numeric map. A module outage degrades price or
+// volume for the catalogue but must not take search down with it.
+async function fetchNumericModule(title, parse) {
+  try {
+    const raw = await wiki.fetchRawPage(title);
+    return parse(parseJsonDocument(raw));
+  } catch (err) {
+    console.error(`[weirdgloop] bulk module ${title} unavailable: ${err.message}`);
+    return {};
+  }
+}
+
+// Refresh the merged catalogue: mapping first, then the two bulk modules one
+// after another (never two bulk downloads at once).
+async function fetchCatalog() {
+  const mappingResponse = await politeGet(MAPPING_URL);
+  const items = parseMapping(mappingResponse.data);
+  const pricesById = await fetchNumericModule(PRICE_MODULE, parsePriceModule);
+  const volumesByName = await fetchNumericModule(VOLUME_MODULE, parseVolumeModule);
+
+  return mergeItemData(items, {
+    pricesById,
+    volumesByName,
+    latestPricesById: numbersFromCache(latestCache, 'price'),
+    latestVolumesById: numbersFromCache(latestCache, 'volume'),
+    historyVolumesById: Object.fromEntries(historyVolumeCache)
+  });
+}
+
+// Full RS3 item catalogue, cached 1 hour. On fetch failure, negative-cache
+// for 5 minutes: serve the stale catalogue if we have one, otherwise rethrow
+// so the caller can map it to a 5xx without every request waiting out the
+// timeout. Concurrent callers share one refresh.
 async function getItemMapping() {
   const now = Date.now();
-  if (dumpCache && now - dumpFetchedAt < DUMP_TTL) {
-    return dumpCache;
+  if (catalogCache && now - catalogFetchedAt < CATALOG_TTL) {
+    return catalogCache;
   }
-  if (now - dumpFailedAt < DUMP_FAILURE_TTL) {
-    if (dumpCache) return dumpCache;
+  if (now - catalogFailedAt < CATALOG_FAILURE_TTL) {
+    if (catalogCache) return catalogCache;
     throw new Error('Item data unavailable (upstream failed recently)');
   }
 
-  const response = await axios.get(RS3_DUMP_URL, axiosOptions());
-  dumpCache = Object.values(response.data).map((item) => ({
-    id: item.id,
-    name: item.name,
-    examine: item.examine,
-    members: item.members,
-    icon: item.icon,
-    highalch: item.highalch,
-    lowalch: item.lowalch,
-    limit: item.limit,
-    value: item.value,
-    price: item.price,
-    volume: item.volume
-  }));
-  dumpFetchedAt = now;
-  return dumpCache;
+  if (!catalogInFlight) {
+    catalogInFlight = (async () => {
+      try {
+        catalogCache = await fetchCatalog();
+        catalogFetchedAt = Date.now();
+        return catalogCache;
+      } catch (err) {
+        catalogFailedAt = Date.now();
+        if (catalogCache) return catalogCache;
+        throw err;
+      } finally {
+        catalogInFlight = null;
+      }
+    })();
+  }
+  return catalogInFlight;
 }
 
 async function fetchLatestPrices(ids) {
   const now = Date.now();
-  const response = await axios.get(`${RS3_EXCHANGE_BASE}/latest`, axiosOptions({
+  const response = await politeGet(`${RS3_EXCHANGE_BASE}/latest`, {
     params: { id: ids.join(',') }
-  }));
-  for (const [id, entry] of Object.entries(response.data || {})) {
-    latestCache.set(id, { price: entry && entry.price, fetchedAt: now });
+  });
+  const data = response.data;
+  if (!data || data.success === false || typeof data !== 'object') return;
+  for (const [id, entry] of Object.entries(data)) {
+    if (!entry || typeof entry !== 'object') continue;
+    latestCache.set(id, {
+      price: Number.isFinite(entry.price) ? entry.price : null,
+      volume: Number.isFinite(entry.volume) ? entry.volume : null,
+      fetchedAt: now
+    });
   }
 }
 
 // Resolve latest prices for an array of item ids (numbers or strings).
 // Returns { [id]: price }. Ids missing from the response are simply absent;
-// callers fall back to dump prices. Network failures never throw — an empty
-// result means "use dump prices".
+// callers fall back to catalogue prices. Network failures never throw - an
+// empty result means "use catalogue prices".
 async function getLatestPrices(ids) {
   const now = Date.now();
   const result = {};
@@ -101,7 +205,7 @@ async function getLatestPrices(ids) {
         if (cached) result[id] = cached.price;
       }
     } catch (err) {
-      // Latest price is an optimization over dump prices; skip on failure.
+      // Latest price is an optimization over catalogue prices; skip on failure.
     }
   }
 
@@ -117,10 +221,15 @@ async function getLast90d(id) {
     return cached.points;
   }
 
-  const response = await axios.get(`${RS3_EXCHANGE_BASE}/last90d`, axiosOptions({
+  const response = await politeGet(`${RS3_EXCHANGE_BASE}/last90d`, {
     params: { id: key }
-  }));
+  });
   const points = (response.data && response.data[key]) || null;
+  if (Array.isArray(points) && points.length > 0) {
+    const last = points[points.length - 1];
+    const volume = Array.isArray(last) ? last[2] : last && last.volume;
+    if (Number.isFinite(volume)) historyVolumeCache.set(key, volume);
+  }
   historyCache.set(key, { points, fetchedAt: now });
   return points;
 }

@@ -1,5 +1,5 @@
 // Harvests the wiki's structured `storeline` bucket (every shop's stock
-// lines) into shop_lines, joined against the RS3 item dump. Powers the
+// lines) into shop_lines, joined against the RS3 item catalogue. Powers the
 // shop-deals screener: buy from an NPC shop, sell on the GE.
 //
 // Status/counters live in harvest_meta under shops_* keys; runs are
@@ -37,7 +37,7 @@ function getMetaInt(db, key) {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
-// Dump names and bucket names disagree on casing/whitespace; compare on a
+// Catalogue names and bucket names disagree on casing/whitespace; compare on a
 // collapsed lowercase form.
 function normalizeName(name) {
   return String(name).trim().toLowerCase().replace(/\s+/g, ' ');
@@ -77,9 +77,9 @@ async function performHarvest() {
     setMeta(db, 'shops_progress', done);
   });
   const mapping = await weirdgloop.getItemMapping();
-  const dumpByName = new Map();
+  const catalogByName = new Map();
   for (const item of mapping) {
-    if (item && item.name) dumpByName.set(normalizeName(item.name), item);
+    if (item && item.name) catalogByName.set(normalizeName(item.name), item);
   }
 
   // Dedupe on (item_name, shop_page) in-memory first so the upsert's
@@ -88,7 +88,7 @@ async function performHarvest() {
   let skipped = 0;
   for (const row of rows) {
     const itemName = row.sold_item ? String(row.sold_item).trim() : '';
-    const item = itemName ? dumpByName.get(normalizeName(itemName)) : null;
+    const item = itemName ? catalogByName.get(normalizeName(itemName)) : null;
     if (!item || !(item.price > 0)) {
       skipped++; // not a priced GE item: nothing to resell
       continue;

@@ -52,12 +52,22 @@ Windows SmartScreen will warn on first launch — choose "Run anyway".
 
 ## Data sources
 
-- [WeirdGloop](https://runescape.wiki/w/RuneScape:Grand_Exchange_Market_Watch/Usage_and_APIs)
-  item dump + exchange history (prices, volumes, alch values, buy limits) — RS3's best
-  available price data (daily guide prices; there is no true bid/ask on RS3).
-- [runescape.wiki](https://runescape.wiki) MediaWiki API for the money-making guides.
+- [RuneScape Wiki item mapping](https://prices.runescape.wiki/api/v2/rs/mapping) — the item
+  catalogue: id, name, examine, members, icon, high/low alch, buy limit, value (cached 1 hour).
+- [RuneScape Wiki GE bulk data](https://runescape.wiki/w/RuneScape:Grand_Exchange_Market_Watch/Usage_and_APIs) —
+  `Module:GEPricesByIDs/data.json` (price) and `Module:GEVolumes/data.json` (daily volume),
+  the two fields the mapping does not carry.
+- [WeirdGloop exchange history](https://api.weirdgloop.org/exchange/history/rs) — per-item
+  `/latest` prices and `/last90d` history (RS3's daily guide prices; there is no true bid/ask
+  on RS3).
+- [runescape.wiki](https://runescape.wiki) MediaWiki API for the money-making guides and shops.
 - The app stores its own market history: hourly snapshots of every traded item, so trend
   and deviation analytics improve the longer it runs (leave it in the tray!).
+
+`getItemMapping()` merges the sources into one item shape: the mapping supplies everything
+except price and volume; price comes from the bulk price module (falling back to the cached
+`/latest` price, then the item's value) and volume from the bulk volume module (falling back to
+the `/latest` volume, the last `/last90d` point, then `null`).
 
 ## Development
 
@@ -74,7 +84,7 @@ cd backend && npm test
 # Frontend component tests (Vitest + Testing Library, one pass)
 cd frontend && npm test
 
-# Verify seed methods against the live item dump
+# Verify seed methods against the live item catalogue
 cd backend && npm run verify:seeds
 
 # Desktop dev (needs backend + vite running)

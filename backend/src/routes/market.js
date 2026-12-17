@@ -25,8 +25,8 @@ const MEMBERS_FILTERS = ['all', 'f2p', 'members'];
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 200;
 
-// RS3 item images from the wiki, synthesized from the item name (same rule
-// as routes/search.js — the RS3 dump has no icon field for most items).
+// Item icon URL: the catalogue's icon filename when present, else the item
+// name (same rule as routes/search.js).
 const RS3_WIKI_ICON_BASE = 'https://runescape.wiki/w/Special:FilePath';
 
 function getIconUrl(iconName, itemName) {
@@ -93,7 +93,7 @@ function parseMembersFilter(query, res) {
   return value;
 }
 
-// Rune prices for the alch cost model, resolved from the item dump and
+// Rune prices for the alch cost model, resolved from the item catalogue and
 // cached briefly so list endpoints don't rescan the mapping every call.
 let runePriceCache = { at: 0, nature: null, fire: null };
 
@@ -212,7 +212,7 @@ router.get('/screener', async (req, res, next) => {
     for (const item of mapping) {
       if (!item.name) continue;
       const volume = item.volume || 0;
-      // Default 0 = the whole dump ("every item"), even never-traded ones.
+      // Default 0 = the whole catalogue ("every item"), even never-traded ones.
       if (volume < (minVolume.value === undefined ? 0 : minVolume.value)) continue;
       const price = item.price || 0;
       if (maxPrice.value !== undefined && price > maxPrice.value) continue;

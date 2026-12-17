@@ -70,7 +70,7 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function apiGet(params) {
+async function apiRequest(params) {
   const release = await limiter.acquire();
   try {
     let retries = 0;
@@ -78,10 +78,9 @@ async function apiGet(params) {
       const wait = nextRequestAt - Date.now();
       if (wait > 0) await sleep(wait);
       nextRequestAt = Date.now() + POLITE_DELAY_MS;
-      let response;
       try {
-        response = await axios.get(API_BASE, {
-          params: { format: 'json', formatversion: 2, ...params },
+        return await axios.get(API_BASE, {
+          params,
           headers: { 'User-Agent': USER_AGENT },
           timeout: REQUEST_TIMEOUT
         });
@@ -92,17 +91,27 @@ async function apiGet(params) {
         // Slow the whole client, not just this request: push the shared
         // schedule forward and hold the limiter slot while waiting.
         nextRequestAt = Math.max(nextRequestAt, Date.now() + backoffMs(err.response.headers, retries));
-        continue;
       }
-      const data = response.data;
-      if (data && data.error) {
-        throw Object.assign(new Error(`Wiki API error: ${data.error.code}`), { status: 502 });
-      }
-      return data;
     }
   } finally {
     release();
   }
+}
+
+async function apiGet(params) {
+  const response = await apiRequest({ format: 'json', formatversion: 2, ...params });
+  const data = response.data;
+  if (data && data.error) {
+    throw Object.assign(new Error(`Wiki API error: ${data.error.code}`), { status: 502 });
+  }
+  return data;
+}
+
+// Raw wikitext of one page, used for the GE bulk data modules. The API has no
+// action=raw; action=parse with prop=wikitext returns the page source.
+async function fetchRawPage(title) {
+  const data = await apiGet({ action: 'parse', page: title, prop: 'wikitext', redirects: 1 });
+  return (data && data.parse && data.parse.wikitext) || '';
 }
 
 // Honor a seconds-valued Retry-After when the wiki sends one; otherwise
@@ -399,6 +408,7 @@ function parseProfitFromHtml(html) {
 module.exports = {
   fetchGuideIndex,
   fetchGuidePage,
+  fetchRawPage,
   pageUrl,
   MAX_CONCURRENT,
   POLITE_DELAY_MS

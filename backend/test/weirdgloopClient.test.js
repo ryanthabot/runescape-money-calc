@@ -1,0 +1,162 @@
+// Client-level tests for the item catalogue refresh: source order, caching,
+// stale-on-error and 429 back-off. No live network: axios and the wiki client
+// are mocked; the pure parsing lives in itemData.test.js.
+jest.mock('axios', () => {
+  const get = jest.fn();
+  return { __esModule: true, default: { get }, get };
+});
+jest.mock('../src/services/wiki', () => ({ fetchRawPage: jest.fn() }));
+
+const MAPPING = require('./fixtures/rs-mapping.json');
+const PRICES = require('./fixtures/ge-prices-by-ids.json');
+const VOLUMES = require('./fixtures/ge-volumes.json');
+
+const MAPPING_URL = 'https://prices.runescape.wiki/api/v2/rs/mapping';
+const PRICE_MODULE = 'Module:GEPricesByIDs/data.json';
+const VOLUME_MODULE = 'Module:GEVolumes/data.json';
+
+// Fresh module registry per test so the service's in-memory caches and the
+// mock call history start empty.
+function setup() {
+  jest.clearAllMocks();
+  let service;
+  let axiosMock;
+  let wikiMock;
+  jest.isolateModules(() => {
+    axiosMock = require('axios').default;
+    wikiMock = require('../src/services/wiki');
+    service = require('../src/services/weirdgloop');
+  });
+
+  axiosMock.get.mockImplementation(async (url) => {
+    if (url === MAPPING_URL) return { data: MAPPING };
+    throw new Error(`unexpected URL ${url}`);
+  });
+  wikiMock.fetchRawPage.mockImplementation(async (title) => {
+    if (title === PRICE_MODULE) return JSON.stringify(PRICES);
+    if (title === VOLUME_MODULE) return JSON.stringify(VOLUMES);
+    throw new Error(`unexpected page ${title}`);
+  });
+
+  return { service, axiosMock, wikiMock };
+}
+
+describe('getItemMapping', () => {
+  test('merges the mapping with the bulk modules, one bulk download at a time', async () => {
+    const { service, axiosMock, wikiMock } = setup();
+
+    const items = await service.getItemMapping();
+    const whip = items.find((item) => item.id === 4151);
+    expect(whip.price).toBe(1523456);
+    expect(whip.volume).toBe(1234);
+    expect(whip.highalch).toBe(72000);
+
+    expect(axiosMock.get).toHaveBeenCalledTimes(1);
+    expect(axiosMock.get).toHaveBeenCalledWith(MAPPING_URL, expect.anything());
+    expect(axiosMock.get.mock.calls[0][1].headers['User-Agent']).toMatch(/^RS3-MoneyCalc\/2\.0 /);
+    expect(wikiMock.fetchRawPage).toHaveBeenCalledTimes(2);
+
+    const order = [
+      axiosMock.get.mock.invocationCallOrder[0],
+      wikiMock.fetchRawPage.mock.invocationCallOrder[0],
+      wikiMock.fetchRawPage.mock.invocationCallOrder[1]
+    ];
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+
+  test('caches the catalogue: a second call makes no upstream request', async () => {
+    const { service, axiosMock, wikiMock } = setup();
+    await service.getItemMapping();
+    await service.getItemMapping();
+    expect(axiosMock.get).toHaveBeenCalledTimes(1);
+    expect(wikiMock.fetchRawPage).toHaveBeenCalledTimes(2);
+  });
+
+  test('concurrent callers share one refresh', async () => {
+    const { service, axiosMock, wikiMock } = setup();
+    const [first, second] = await Promise.all([
+      service.getItemMapping(),
+      service.getItemMapping()
+    ]);
+    expect(first).toBe(second);
+    expect(axiosMock.get).toHaveBeenCalledTimes(1);
+    expect(wikiMock.fetchRawPage).toHaveBeenCalledTimes(2);
+  });
+
+  test('serves the stale catalogue on failure, then negative-caches', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service, axiosMock } = setup();
+      await service.getItemMapping();
+
+      clock += 60 * 60 * 1000 + 1; // expire the catalogue TTL
+      axiosMock.get.mockRejectedValueOnce(new Error('upstream down'));
+      const stale = await service.getItemMapping();
+      expect(stale).toHaveLength(MAPPING.length);
+
+      const callsAfterFailure = axiosMock.get.mock.calls.length;
+      const again = await service.getItemMapping(); // inside the failure TTL
+      expect(again).toHaveLength(MAPPING.length);
+      expect(axiosMock.get).toHaveBeenCalledTimes(callsAfterFailure);
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+
+  test('rejects when the mapping fails and nothing is cached', async () => {
+    const { service, axiosMock } = setup();
+    axiosMock.get.mockRejectedValueOnce(new Error('upstream down'));
+    await expect(service.getItemMapping()).rejects.toThrow('upstream down');
+
+    const callsAfterFailure = axiosMock.get.mock.calls.length;
+    await expect(service.getItemMapping()).rejects.toThrow('Item data unavailable');
+    expect(axiosMock.get).toHaveBeenCalledTimes(callsAfterFailure);
+  });
+
+  test('retries a 429 after Retry-After', async () => {
+    const { service, axiosMock } = setup();
+    axiosMock.get.mockRejectedValueOnce(
+      Object.assign(new Error('429'), {
+        response: { status: 429, headers: { 'retry-after': '0.01' } }
+      })
+    );
+
+    const items = await service.getItemMapping();
+    expect(items).toHaveLength(MAPPING.length);
+    expect(axiosMock.get).toHaveBeenCalledTimes(2);
+  });
+
+  test('a failing bulk module degrades price/volume instead of the whole catalogue', async () => {
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { service, wikiMock } = setup();
+      wikiMock.fetchRawPage.mockImplementation(async (title) => {
+        if (title === PRICE_MODULE) throw new Error('404');
+        return JSON.stringify(VOLUMES);
+      });
+
+      const items = await service.getItemMapping();
+      const whip = items.find((item) => item.id === 4151);
+      expect(whip.price).toBeNull();
+      expect(whip.volume).toBe(1234);
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  test('per-item /latest prices and volumes overlay the catalogue', async () => {
+    const { service, axiosMock } = setup();
+    axiosMock.get.mockImplementation(async (url) => {
+      if (url === MAPPING_URL) return { data: MAPPING };
+      if (url.endsWith('/latest')) return { data: { 4151: { price: 1600000, volume: 42 } } };
+      throw new Error(`unexpected URL ${url}`);
+    });
+
+    await service.getLatestPrices([4151]);
+    const items = await service.getItemMapping();
+    const whip = items.find((item) => item.id === 4151);
+    expect(whip.price).toBe(1600000);
+    expect(whip.volume).toBe(42);
+  });
+});
