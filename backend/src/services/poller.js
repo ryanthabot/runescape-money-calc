@@ -2,8 +2,8 @@ const { getDatabase } = require('../models/database');
 const { snapshotMarket } = require('./marketStore');
 const backfill = require('./backfill');
 
-// Background market poller: snapshots the full item dump shortly after boot
-// (giving the 1h dump cache time to warm on early requests) and then hourly,
+// Background market poller: snapshots the full item catalogue shortly after boot
+// (giving the 1h catalogue cache time to warm on early requests) and then hourly,
 // so price_history accumulates one row per traded item per day. Snapshots
 // never throw out of here — a failing upstream is logged and retried on the
 // next tick.

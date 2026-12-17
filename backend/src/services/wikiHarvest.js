@@ -1,6 +1,6 @@
 // Harvests the wiki's structured `recipe` and `money_making_guide` buckets
 // into the methods table as live-computed money-making methods. Wiki item
-// names join against the RS3 item dump; a row only imports when every input
+// names join against the RS3 item catalogue; a row only imports when every input
 // and output resolves there — prices recompute live on every request, so the
 // wiki's cached numbers are never stored.
 //
@@ -50,7 +50,7 @@ function getMetaInt(db, key) {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
-// Dump names and wiki names disagree on casing/whitespace; compare on a
+// Catalogue names and wiki names disagree on casing/whitespace; compare on a
 // collapsed lowercase form.
 function normalizeName(name) {
   return String(name).trim().toLowerCase().replace(/\s+/g, ' ');
@@ -97,7 +97,7 @@ function titleCase(value) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-async function buildDumpIndex() {
+async function buildItemIndex() {
   const mapping = await weirdgloop.getItemMapping();
   const byName = new Map();
   for (const item of mapping) {
@@ -109,7 +109,7 @@ async function buildDumpIndex() {
   return byName;
 }
 
-// Stable pseudo item id for wiki entries whose item isn't in the GE dump
+// Stable pseudo item id for wiki entries whose item isn't in the GE catalogue
 // (untradeable, but the wiki prices it via its cached `value`). These live
 // far above real item ids so they can't collide.
 function pseudoItemId(name) {
@@ -121,8 +121,8 @@ function pseudoItemId(name) {
   return 100000000 + (hash % 899999999);
 }
 
-// Maps wiki entries onto dump items. With valuedFallback, an entry whose
-// item isn't tradeable (not in the dump) still resolves when the wiki
+// Maps wiki entries onto catalogue items. With valuedFallback, an entry whose
+// item isn't tradeable (not in the catalogue) still resolves when the wiki
 // carries a numeric per-unit `value` — priced as a fixed cost, which is
 // exactly how the wiki's own calculators price it.
 function resolveEntries(
@@ -193,7 +193,7 @@ function harvestRecipes(rows, byName) {
     const outputs = production ? resolveEntries(production.outputs, byName) : null;
     const materials = production ? resolveEntries(production.materials, byName) : null;
     if (!production || !outputs || !materials || outputs.length === 0) {
-      skipped++; // nothing sellable, or an item the dump can't price
+      skipped++; // nothing sellable, or an item the catalogue can't price
       continue;
     }
     const tuple = JSON.stringify([row.page_name, outputs, materials]);
@@ -551,7 +551,7 @@ async function performHarvest() {
   setMeta(db, 'methods_status', 'running');
   setMeta(db, 'methods_stage', 'recipes');
 
-  const byName = await buildDumpIndex();
+  const byName = await buildItemIndex();
 
   const recipeRows = await fetchAllRows('recipe', RECIPE_SELECT);
   const recipes = harvestRecipes(recipeRows, byName);

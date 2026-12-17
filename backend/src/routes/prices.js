@@ -6,8 +6,9 @@ const MAX_IDS = 100;
 
 // Batch price lookup: GET /api/prices?ids=4151,1342
 // Returns {prices: {itemId: {price, highalch, lowalch, limit, volume, name, source}}}
-// where price prefers the cached /latest value and falls back to the dump,
-// with `source` saying which. Ids not present in the item dump are omitted.
+// where price prefers the cached /latest value and falls back to the catalogue,
+// with `source` saying which (`dump` is the historical label for the catalogue
+// price). Ids not present in the item catalogue are omitted.
 router.get('/', async (req, res, next) => {
   try {
     const raw = typeof req.query.ids === 'string' ? req.query.ids : '';
@@ -41,7 +42,7 @@ router.get('/', async (req, res, next) => {
     const prices = {};
     for (const id of ids) {
       const item = byId.get(id);
-      if (!item) continue; // unknown item id — not in the dump
+      if (!item) continue; // unknown item id — not in the catalogue
 
       const live = latest[id];
       const hasLive = typeof live === 'number';

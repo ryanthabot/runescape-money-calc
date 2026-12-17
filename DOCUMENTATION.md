@@ -43,7 +43,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `history/:id`, `summary` (top movers).
 - **Methods engine** (schema `003_methods.sql`, `routes/methods.js`, seeds in
   `src/data/seed-methods.json` + `services/methodsSeed.js`): 25 built-in seed skilling methods (plus wiki-harvested guides), every
-  item id verified against the live dump (`npm run verify:seeds`); live profit/iteration,
+  item id verified against the live item catalogue (`npm run verify:seeds`); live profit/iteration,
   profit/hr, xp/hr; seeds read-only (403), custom CRUD (422-validated), duplication.
 - **Wiki guides** (schema `004_guides.sql`, `services/wiki.js`, `routes/guides.js`):
   discovers 590 structured money-making guide pages on runescape.wiki via template
@@ -60,6 +60,25 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   SkeletonList loading, ItemIcon with pixelated rendering + letter-tile fallback (16 sites),
   elevated gold ledger totals on collections, favicon, light-mode contrast retune.
   Redesign judged 7.5-8/10 vs 5.5/10 baseline.
+
+## Data sources (current)
+
+The item catalogue no longer comes from the old unstable WeirdGloop dump; it is built
+from documented RuneScape Wiki sources
+([API guide](https://runescape.wiki/w/RuneScape:Grand_Exchange_Market_Watch/Usage_and_APIs)):
+
+| Field | Source |
+|---|---|
+| id, name, examine, members, icon, highalch, lowalch, buy limit, value | `https://prices.runescape.wiki/api/v2/rs/mapping` (1 h cache) |
+| price | `Module:GEPricesByIDs/data.json`; fallback: cached `/latest` price, then the item's value |
+| volume | `Module:GEVolumes/data.json`; fallback: `/latest` volume, the last `/last90d` point, then `null` |
+| latest price, 90-day history | `https://api.weirdgloop.org/exchange/history/rs/{latest,last90d}` (5 min / 30 min cache) |
+| stored market history | hourly `price_history` snapshots written from the merged catalogue |
+
+All requests carry the descriptive `User-Agent`, are spaced to at most 5 requests per second,
+back off on 429/`Retry-After` and are cached. The mapping and the two wiki bulk modules are
+fetched one after another, never in parallel. `getItemMapping()` keeps its old returned shape,
+so routes, harvests and the market poller are unchanged.
 
 ## Verification summary (all executed 2026-10-06)
 Backend tests (Jest + Supertest) pass; `npm run verify:seeds` clean; live browser E2E of every page

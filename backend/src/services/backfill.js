@@ -5,7 +5,7 @@ const marketStore = require('./marketStore');
 // Bootstrap history backfill. A fresh database has exactly one stored day
 // per item (the first snapshot), so every deviation signal in the screener
 // is null until history accumulates. This service walks the top 500 items
-// by dump volume through marketStore.backfillItem (which pulls the upstream
+// by catalogue volume through marketStore.backfillItem (which pulls the upstream
 // 90-day series) at a polite one-item-per-1.5s pace. The id list and cursor
 // live in market_meta (backfill_ids / backfill_cursor / backfill_state) so
 // a restart resumes where the previous run left off instead of restarting.
@@ -55,7 +55,7 @@ function storedDays(db, itemId) {
   return db.prepare('SELECT COUNT(*) AS n FROM price_history WHERE item_id = ?').get(itemId).n;
 }
 
-// Top-N item ids by dump volume, descending (ties by id for determinism).
+// Top-N item ids by catalogue volume, descending (ties by id for determinism).
 async function computeTopItems(limit) {
   const mapping = await weirdgloop.getItemMapping();
   return mapping
@@ -66,7 +66,7 @@ async function computeTopItems(limit) {
 }
 
 // The poller calls this after every successful snapshot; only the first one
-// matters — it starts the backfill START_DELAY_MS later, giving the dump
+// matters — it starts the backfill START_DELAY_MS later, giving the catalogue
 // cache time to settle before the per-item history requests begin.
 function notifySnapshotComplete() {
   if (snapshotSeen || startTimer || running) return;

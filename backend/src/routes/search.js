@@ -7,7 +7,7 @@ const { run, getOne } = require('../models/database');
 const RS3_WIKI_ICON_BASE = 'https://runescape.wiki/w/Special:FilePath';
 
 // Helper function to get icon URL for RS3 items
-// RS3 dump doesn't include icon filename, so we generate from item name
+// Prefer the catalogue's icon filename; fall back to the item name.
 function getIconUrl(iconName, itemName) {
   // If iconName is provided (has .png extension), use it
   if (iconName && iconName.endsWith('.png')) {
@@ -52,7 +52,7 @@ function toSearchResult(item) {
     icon: getIconUrl(item.icon, item.name),
     current: {
       price: item.price || item.value || 0,
-      // RS3 dump doesn't have trend data, default to neutral
+      // The RS3 sources don't have trend data, default to neutral
       trend: 'neutral'
     },
     highAlch: item.highalch || 0,
@@ -115,7 +115,7 @@ router.get('/:itemId', async (req, res, next) => {
 
     trackFrequentItem(item);
 
-    // Live latest price (cached in the service) with dump fallback
+    // Live latest price (cached in the service) with catalogue fallback
     let latestPrice = item.price || item.value || 0;
     let priceHistory = null;
 
@@ -125,7 +125,7 @@ router.get('/:itemId', async (req, res, next) => {
         latestPrice = latest[itemId] || latestPrice;
       }
     } catch (e) {
-      // Use price from dump if API fails
+      // Use the catalogue price if the API fails
     }
 
     // Price history (last 90 days) is optional
