@@ -20,7 +20,18 @@ export function getApiErrorMessage(err, fallback = 'Request failed. Please try a
 
 // Search & item details
 export const searchItems = (query) => api.get('/api/search', { params: { query } });
-export const getItemDetail = (id) => api.get(`/api/search/${id}`);
+// Opening an item is a read plus a view record: the detail request must
+// succeed first, and recording the view is best-effort so a tracking failure
+// never stops the item page from opening.
+export const getItemDetail = async (id) => {
+  const detail = await api.get(`/api/search/${id}`);
+  try {
+    await api.post(`/api/frequent_items/${id}/view`);
+  } catch {
+    // The view record is a convenience; the item still opened.
+  }
+  return detail;
+};
 // Batch prices: GET /api/prices?ids=a,b,c (callers chunk to 100 ids per request)
 export const getPrices = (ids) => api.get('/api/prices', { params: { ids: ids.join(',') } });
 

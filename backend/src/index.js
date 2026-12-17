@@ -39,7 +39,42 @@ const allowedOrigins = [
     : [])
 ];
 
+// Local API guard: this is a single-user loopback app, so it only answers
+// requests addressed to itself and refuses cross-site writes before any route
+// or body parser runs. Browsers send no preflight for a plain form post, so
+// checking Origin here is what stops a web page in the player's browser from
+// driving the API.
+const ALLOWED_HOST = /^(127\.0\.0\.1|localhost)(:\d{1,5})?$/i;
+
+function localApiGuard(req, res, next) {
+  const host = req.headers.host;
+  if (typeof host !== 'string' || !ALLOWED_HOST.test(host)) {
+    return res.status(403).json({
+      error: { message: 'Forbidden: unexpected Host header', status: 403 }
+    });
+  }
+
+  // Reads never mutate user data; every other method must come from the app
+  // itself (its own origin) or an allow-listed development origin. A missing
+  // Origin (tests, command-line tools) is not a browser request and passes.
+  const method = req.method.toUpperCase();
+  if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS') {
+    const origin = req.headers.origin;
+    if (origin !== undefined) {
+      const ownOrigin = `http://${host.toLowerCase()}`;
+      if (origin !== ownOrigin && !allowedOrigins.includes(origin)) {
+        return res.status(403).json({
+          error: { message: 'Forbidden: cross-site request', status: 403 }
+        });
+      }
+    }
+  }
+
+  next();
+}
+
 // Middleware
+app.use(localApiGuard);
 app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 

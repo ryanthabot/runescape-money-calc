@@ -5,10 +5,13 @@ jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
 const request = require('supertest');
 const app = require('../src/index');
 
-// Frequent items are seeded by viewing item details (the tracking contract)
+// Frequent items are seeded by opening an item and recording the view (the
+// tracking contract: the detail GET is read-only, the POST records the view).
 async function seedAndList() {
   await request(app).get('/api/search/4151');
+  await request(app).post('/api/frequent_items/4151/view');
   await request(app).get('/api/search/995');
+  await request(app).post('/api/frequent_items/995/view');
   return request(app).get('/api/frequent_items');
 }
 

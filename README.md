@@ -104,6 +104,22 @@ Useful env vars: `PORT`, `RS_CALC_HOST`, `RS_CALC_DATA_DIR` (database location),
 `RS_CALC_ALLOWED_ORIGIN`, `RS_CALC_CONTACT` (upstream API contact),
 `VITE_API_URL` (frontend build).
 
+## Local API
+
+The backend is a loopback-only server for this machine, and it checks who is calling
+before any route runs:
+
+- **Host** must be `127.0.0.1` or `localhost`, with any port. The app picks a free port at
+  launch, so no port is fixed. Any other host is refused with `403`.
+- **Writes** (anything but GET, HEAD and OPTIONS) that carry an `Origin` header must come
+  from the app's own origin or an allow-listed origin; `RS_CALC_ALLOWED_ORIGIN` adds one.
+  Requests without `Origin` (tests, command-line tools) pass.
+
+So a web page open in the player's browser cannot post to the local API, even though
+browsers treat `127.0.0.1` as a secure address. Reads are read-only: opening an item
+records the view through `POST /api/frequent_items/:itemId/view`, never through the
+detail GET.
+
 ## Project layout
 
 ```

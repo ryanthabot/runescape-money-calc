@@ -57,6 +57,7 @@ End-to-end tests run with Playwright: `npm run test:e2e` from the repo root (ins
 - The upstream clients (`services/weirdgloop.js`, `services/wikiBucket.js`, `services/wiki.js`) send an identifying `User-Agent` (`RS_CALC_CONTACT` supplies the contact), cache responses, and retry 429s with `Retry-After` or exponential back-off. Keep that behaviour.
 - The server binds `127.0.0.1` by default and uses a CORS origin allow-list (`RS_CALC_ALLOWED_ORIGIN` adds entries). Both are owner decisions.
 - 500 responses return a fixed "Internal server error"; the detail is only logged server-side. Upstream failures map to 502 or 504.
+- The local API guard (`backend/src/index.js`) runs before every route: `Host` must be `127.0.0.1` or `localhost` (any port), and a write carrying an `Origin` must come from the request's own origin or the CORS allow-list. Keep reads read-only: an item view is recorded by `POST /api/frequent_items/:itemId/view`, never by `GET /api/search/:itemId`.
 - `shared/methodCodec.js` is protected: existing `RS3M1` links must keep decoding.
 
 ## Safety rules
