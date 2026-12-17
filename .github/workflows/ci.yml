@@ -10,10 +10,12 @@ on:
   push:
     branches: [master]
 
-# A superseded run on the same reference stops when a new one starts.
+# A superseded pull request run stops when a new one starts; a push to master
+# never cancels an in-progress run, so every master run reaches a conclusion.
+# (On master, "cancelled" means superseded, not a regression.)
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -90,6 +92,13 @@ jobs:
           npm ci
           npm ci --prefix backend
           npm ci --prefix frontend
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            playwright-chromium-${{ runner.os }}-
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
       - name: End-to-end tests
