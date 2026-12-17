@@ -28,6 +28,11 @@ function expectAttribution() {
   expect(screen.getByText(ATTRIBUTION)).toBeInTheDocument();
 }
 
+// Pages that read URL parameters (deep links) need a router around them.
+function renderInRouter(ui) {
+  return render(<MemoryRouter>{ui}</MemoryRouter>);
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   // Every page polls a status endpoint on mount; idle is the quiet answer.
@@ -60,7 +65,7 @@ describe('item detail drawers', () => {
         ]
       }
     });
-    render(<Search />);
+    renderInRouter(<Search />);
 
     await userEvent.type(screen.getByLabelText('Search items'), 'whip');
     await userEvent.click(screen.getByRole('button', { name: 'Search' }));
@@ -189,7 +194,7 @@ describe('method and guide detail views', () => {
         total: 1
       }
     });
-    render(<Methods />);
+    renderInRouter(<Methods />);
 
     await userEvent.click(await screen.findByText('Steel bars'));
 
@@ -209,7 +214,7 @@ describe('method and guide detail views', () => {
     };
     api.getGuides.mockResolvedValue({ data: { guides: [guide], total: 1 } });
     api.getGuide.mockResolvedValue({ data: guide });
-    render(<Guides />);
+    renderInRouter(<Guides />);
 
     await userEvent.click(await screen.findByText('Cleaning guam leaves'));
 

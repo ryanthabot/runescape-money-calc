@@ -5,6 +5,7 @@ import {
   CoinsIcon, SearchIcon, StarIcon, ClockIcon, FolderIcon, BookIcon,
   TrendIcon, SparkleIcon, EditIcon, MoonIcon, SunIcon, MenuIcon, XIcon, InboxIcon
 } from './icons';
+import GlobalSearch from './GlobalSearch';
 import '../styles/Dashboard.css';
 
 const NAV_SECTIONS = [
@@ -40,6 +41,7 @@ if (import.meta.env.DEV) {
 function Dashboard({ children }) {
   const { theme, toggleTheme } = useTheme();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
 
   // ESC closes the drawer; nav clicks close it too (see onClick below).
   useEffect(() => {
@@ -95,6 +97,19 @@ function Dashboard({ children }) {
         </div>
 
         <nav className="sidebar-nav" aria-label="Main navigation">
+          <button
+            type="button"
+            className="nav-item global-search-trigger"
+            onClick={() => setGlobalSearchOpen(true)}
+            aria-label="Quick find"
+            aria-keyshortcuts="Control+K"
+          >
+            <span className="nav-icon">
+              <SearchIcon size={20} />
+            </span>
+            <span className="nav-text">Quick find</span>
+            <kbd className="nav-shortcut" aria-hidden="true">Ctrl K</kbd>
+          </button>
           {NAV_SECTIONS.map((section, sectionIndex) => (
             <React.Fragment key={sectionIndex}>
               {section.label && (
@@ -134,6 +149,8 @@ function Dashboard({ children }) {
       </aside>
 
       <main className="main-content">{children}</main>
+
+      <GlobalSearch open={globalSearchOpen} onOpenChange={setGlobalSearchOpen} />
     </div>
   );
 }

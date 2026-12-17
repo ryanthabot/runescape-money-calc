@@ -26,7 +26,7 @@ market screener, high-alch table, shop deals, custom methods with share links.
 - `backend/src/data/seed-methods.json` - the built-in seed methods.
 - `backend/test/` - Jest + Supertest tests, `setup.js`, `weirdgloopMock.js`.
 - `frontend/src/pages/` - one component per page, each importing its own stylesheet.
-- `frontend/src/components/` - shell (`Dashboard`), `ConfirmModal`, `EmptyState`, `SkeletonList`, `ItemIcon`, SVG `icons`, `useMultiSort`.
+- `frontend/src/components/` - shell (`Dashboard`), global search palette (`GlobalSearch`), `ConfirmModal`, `EmptyState`, `SkeletonList`, `ItemIcon`, SVG `icons`, `useMultiSort`.
 - `frontend/src/context/ThemeContext.js` - light/dark theme persisted in `localStorage`.
 - `frontend/src/api.js` - the single axios client and every backend call.
 - `shared/methodCodec.js` - isomorphic `RS3M1` share-link codec, used by the frontend and tests.

@@ -249,6 +249,11 @@ Runescape-Calc/
   (search.js:89), empty→`{count:0}`. **Side effect: every search with results upserts
   `frequent_items` for `items[0]` ONLY** (first substring match in dump order, NOT the item the
   user clicked — search.js:123-147) and writes the whole DB to disk. A GET that writes.
+- `GET /api/search/all?query=` — global search behind Ctrl+K: `{query, items, methods, guides}`,
+  at most 8 of each, case-insensitive substring on the name. Items come from the cached
+  catalogue, methods from the same rows `GET /api/methods` lists (visible seeds, custom and
+  wiki-sourced; local seeding only), guides from the `guides` table. Empty query → 400. It
+  never starts a wiki harvest or a guide sync. Declared before `/:itemId`.
 - `GET /api/search/:itemId` — strict id match; 404 on absent/non-numeric. Adds live `/latest`
   price (fallback dump) + 30-point history. 2 upstream calls per request, uncached.
 

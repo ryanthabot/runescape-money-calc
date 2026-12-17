@@ -50,6 +50,9 @@ Windows SmartScreen will warn on first launch — choose "Run anyway".
 
 ### Core calculator
 - **Search** - live RS3 item search with icons, alch values, buy limits, price history.
+- **Global search (Ctrl+K)** - one palette from any page over items, methods and guides;
+  arrow keys move, Enter opens the result, and the resulting URL (`?item=`, `?method=`,
+  `?guide=`) can be refreshed or shared.
 - **Saved items / Collections** - group items, set quantities, live totals.
 
 ### Wiki links & attribution

@@ -10,7 +10,7 @@ const {
   NAME_MAX
 } = require('../middleware/validate');
 const { getItemMapping } = require('../services/weirdgloop');
-const { seedMethods } = require('../services/methodsSeed');
+const { ensureSeeded } = require('../services/methodsSeed');
 const wikiHarvest = require('../services/wikiHarvest');
 
 const CATEGORIES = ['processing', 'production', 'gathering', 'combat', 'other'];
@@ -44,23 +44,6 @@ const ORIGIN_WHERE = {
   custom: "source = 'custom'",
   wiki: WIKI_SOURCE_SQL
 };
-
-// Lazy-run seeding on the first request through this router. A module-level
-// promise keeps concurrent first requests from double-seeding; INSERT OR
-// IGNORE makes that safe anyway. On failure the promise resets so a later
-// request retries.
-let seedPromise = null;
-function ensureSeeded() {
-  if (!seedPromise) {
-    seedPromise = Promise.resolve()
-      .then(() => seedMethods())
-      .catch((err) => {
-        seedPromise = null;
-        throw err;
-      });
-  }
-  return seedPromise;
-}
 
 function parseIdParam(raw) {
   return /^\d+$/.test(raw) ? Number(raw) : null;

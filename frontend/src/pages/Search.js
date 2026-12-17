@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { searchItems, createSavedItem, getApiErrorMessage } from '../api';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { searchItems, getSearchItem, createSavedItem, getApiErrorMessage } from '../api';
 import ItemIcon from '../components/ItemIcon';
 import WikiLink from '../components/WikiLink';
 import WikiAttribution from '../components/WikiAttribution';
@@ -9,6 +10,7 @@ import { SearchXIcon, SearchIcon, CoinsIcon } from '../components/icons';
 import '../styles/Search.css';
 
 function Search() {
+  const [searchParams] = useSearchParams();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -18,6 +20,37 @@ function Search() {
   const [quantity, setQuantity] = useState(1);
   const [saveSuccess, setSaveSuccess] = useState(null);
   const [saving, setSaving] = useState(false);
+
+  // Deep link: /search?item=<id> selects that item on load (and on refresh).
+  // The effect only runs when the parameter changes, so closing the detail
+  // does not reopen it.
+  const itemParam = searchParams.get('item');
+  useEffect(() => {
+    if (!itemParam) return undefined;
+    const id = Number(itemParam);
+    if (!Number.isInteger(id) || id <= 0) {
+      setError('Item not found.');
+      return undefined;
+    }
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    getSearchItem(id)
+      .then((response) => {
+        if (cancelled) return;
+        setSelectedItem(response.data);
+        setQuery(response.data.name || '');
+        setQuantity(1);
+        setSaveSuccess(null);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(getApiErrorMessage(err, 'Item not found.'));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [itemParam]);
 
   const handleSearch = async (e) => {
     e.preventDefault();

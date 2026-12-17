@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   getGuides, getGuide, syncGuides, getGuidesSyncStatus,
   updateGuide, refreshGuide, duplicateGuide, resetGuide, deleteGuide,
@@ -46,6 +47,8 @@ function GuideTags({ guide }) {
 }
 
 function Guides() {
+  const [searchParams] = useSearchParams();
+
   // List state
   const [guides, setGuides] = useState([]);
   const [total, setTotal] = useState(0);
@@ -213,6 +216,20 @@ function Guides() {
       setDetailLoading(false);
     }
   }, []);
+
+  // Deep link: /guides?guide=<id> opens that guide on load (and on refresh).
+  // The effect only runs when the parameter changes; an unknown id leaves the
+  // page as usual with the API's not-found message in the detail column.
+  const guideParam = searchParams.get('guide');
+  useEffect(() => {
+    if (!guideParam) return;
+    const id = Number(guideParam);
+    if (!Number.isInteger(id) || id <= 0) {
+      setDetailError('Guide not found.');
+      return;
+    }
+    openGuide(id);
+  }, [guideParam, openGuide]);
 
   // Keep the list card in sync with mutations made from the detail panel.
   const replaceInList = (guide) => {
