@@ -75,10 +75,12 @@ from documented RuneScape Wiki sources
 | latest price, 90-day history | `https://api.weirdgloop.org/exchange/history/rs/{latest,last90d}` (5 min / 30 min cache) |
 | stored market history | hourly `price_history` snapshots written from the merged catalogue |
 
-All requests carry the descriptive `User-Agent`, are spaced to at most 5 requests per second,
-back off on 429/`Retry-After` and are cached. The mapping and the two wiki bulk modules are
-fetched one after another, never in parallel. `getItemMapping()` keeps its old returned shape,
-so routes, harvests and the market poller are unchanged.
+All requests carry the descriptive `User-Agent`, are cached, and draw their starts from one
+process-wide politeness budget (`upstreamLimiter.js`): at most 5 requests per second per install
+across all three upstream clients together, and a 429/`Retry-After` in any client delays every
+client. The mapping and the two wiki bulk modules are fetched one after another, never in
+parallel. `getItemMapping()` keeps its old returned shape, so routes, harvests and the market
+poller are unchanged.
 
 ## Verification summary (all executed 2026-10-06)
 Backend tests (Jest + Supertest) pass; `npm run verify:seeds` clean; live browser E2E of every page

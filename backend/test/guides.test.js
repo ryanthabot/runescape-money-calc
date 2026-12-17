@@ -8,8 +8,7 @@ const mockFetchGuidePage = jest.fn();
 jest.mock('../src/services/wiki', () => ({
   fetchGuideIndex: mockFetchGuideIndex,
   fetchGuidePage: mockFetchGuidePage,
-  MAX_CONCURRENT: 3,
-  POLITE_DELAY_MS: 250
+  MAX_CONCURRENT: 3
 }));
 
 const request = require('supertest');

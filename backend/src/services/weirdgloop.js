@@ -1,5 +1,6 @@
 const axios = require('axios').default;
 const wiki = require('./wiki');
+const limiter = require('./upstreamLimiter');
 const {
   parseMapping,
   parsePriceModule,
@@ -22,8 +23,6 @@ const VOLUME_MODULE = 'Module:GEVolumes/data.json';
 const USER_AGENT = `RS3-MoneyCalc/2.0 (${process.env.RS_CALC_CONTACT || 'local-desktop-app'})`;
 
 const REQUEST_TIMEOUT = 15000;
-// Hard ceiling of 5 requests per second per install; requests are spaced.
-const MIN_REQUEST_INTERVAL_MS = 200;
 const MAX_RETRIES = 4;
 const BACKOFF_BASE_MS = 2000;
 const BACKOFF_MAX_MS = 60000;
@@ -46,12 +45,6 @@ const historyCache = new Map();
 // itemId (string) -> last volume seen in a fetched /last90d series
 const historyVolumeCache = new Map();
 
-let nextRequestAt = 0;
-
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 function axiosOptions(extra = {}) {
   return {
     headers: { 'User-Agent': USER_AGENT },
@@ -60,20 +53,14 @@ function axiosOptions(extra = {}) {
   };
 }
 
-// Reserves the next request slot. The reservation happens synchronously
-// before any await, so concurrent callers can never share a slot.
-async function reserveSlot() {
-  const now = Date.now();
-  const startAt = Math.max(now, nextRequestAt);
-  nextRequestAt = startAt + MIN_REQUEST_INTERVAL_MS;
-  if (startAt > now) await sleep(startAt - now);
-}
-
-// Every outbound call in this client goes through here: at most 5 requests
-// per second, and 429s back off (Retry-After when given, else exponential).
+// Every outbound call in this client goes through here: each attempt is
+// reserved from the process-wide budget (at most 5 requests per second per
+// install), and 429s back off (Retry-After when given, else exponential) by
+// slowing that budget — the retry's reserve() waits out the penalty, and
+// every other client is deferred with it.
 async function politeGet(url, options = {}) {
   for (let attempt = 0; ; attempt++) {
-    await reserveSlot();
+    await limiter.reserve();
     try {
       return await axios.get(url, axiosOptions(options));
     } catch (err) {
@@ -83,10 +70,7 @@ async function politeGet(url, options = {}) {
       const backoff = Number.isFinite(retryAfter) && retryAfter > 0
         ? retryAfter * 1000
         : BACKOFF_BASE_MS * 2 ** attempt;
-      const delay = Math.min(backoff, BACKOFF_MAX_MS);
-      // Slow the whole client, not just this request.
-      nextRequestAt = Math.max(nextRequestAt, Date.now() + delay);
-      await sleep(delay);
+      limiter.slowDown(Math.min(backoff, BACKOFF_MAX_MS));
     }
   }
 }
