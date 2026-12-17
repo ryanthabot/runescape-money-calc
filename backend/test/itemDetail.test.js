@@ -14,6 +14,7 @@ describe('GET /api/search/:itemId', () => {
     expect(res.body.current.price).toBe(1600000); // /latest preferred over dump 1523456
     expect(res.body.highAlch).toBe(72000);
     expect(res.body.buyLimit).toBe(4);
+    expect(res.body.wiki_url).toBe('https://runescape.wiki/w/Abyssal%20whip');
     expect(Array.isArray(res.body.priceHistory)).toBe(true);
     expect(res.body.priceHistory).toHaveLength(3);
   });

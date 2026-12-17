@@ -3,6 +3,7 @@ const express = require('express');
 const router = express.Router();
 const weirdgloop = require('../services/weirdgloop');
 const shopHarvest = require('../services/shopHarvest');
+const { pageUrl } = require('../services/wiki');
 const { getDatabase } = require('../models/database');
 
 // Shop-deals screener over the harvested storeline stock: buy from an NPC
@@ -10,7 +11,6 @@ const { getDatabase } = require('../models/database');
 // catalogue is joined per request so GE prices/members flags stay current.
 
 const RS3_WIKI_ICON_BASE = 'https://runescape.wiki/w/Special:FilePath';
-const RS3_WIKI_PAGE_BASE = 'https://runescape.wiki/w';
 
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 200;
@@ -179,7 +179,10 @@ router.get('/deals', async (req, res, next) => {
         margin_pct: gePrice > 0 ? round1((profit / gePrice) * 100) : null,
         profit_per_stock: stock !== null && stock !== undefined ? profit * stock : null,
         shop_page: shopPage,
-        wiki_url: shopPage ? `${RS3_WIKI_PAGE_BASE}/${shopPage.replace(/ /g, '_')}` : null
+        // The item's page comes from the official mapping name; the shop's
+        // page is the harvested page title. Both go through pageUrl().
+        wiki_url: pageUrl(item.name),
+        shop_wiki_url: shopPage ? pageUrl(shopPage) : null
       });
     }
 

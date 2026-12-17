@@ -13,6 +13,7 @@ import ConfirmModal from '../components/ConfirmModal';
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/SkeletonList';
 import ItemIcon from '../components/ItemIcon';
+import WikiLink from '../components/WikiLink';
 import { EditIcon } from '../components/icons';
 import '../styles/MyMethods.css';
 
@@ -659,6 +660,10 @@ function MyMethods() {
               the browser address bar).
             </span>
           </label>
+
+          {form.wiki_url.trim() && (
+            <WikiLink href={form.wiki_url.trim()} className="field-wiki-link" />
+          )}
 
           <div className="form-sections">
             {renderIoEditor('inputs', 'Inputs')}

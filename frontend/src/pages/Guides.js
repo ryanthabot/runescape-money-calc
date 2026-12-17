@@ -7,6 +7,8 @@ import {
 import ConfirmModal from '../components/ConfirmModal';
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/SkeletonList';
+import WikiLink from '../components/WikiLink';
+import WikiAttribution from '../components/WikiAttribution';
 import { BookIcon, SearchXIcon } from '../components/icons';
 import '../styles/Guides.css';
 
@@ -377,6 +379,7 @@ function Guides() {
           {syncActive ? 'Syncing...' : 'Sync from wiki'}
         </button>
       </div>
+      <WikiAttribution />
 
       {syncActive && (
         <div className="sync-progress">
@@ -463,17 +466,6 @@ function Guides() {
                   <div className="guide-card-side">
                     <span className="guide-profit">{formatProfit(guide.profit_per_hour_stated)}</span>
                     <span className="guide-profit-label">wiki estimate</span>
-                    {guide.wiki_url && (
-                      <a
-                        href={guide.wiki_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="guide-wiki-link"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        wiki ↗
-                      </a>
-                    )}
                   </div>
                 </li>
               ))}
@@ -673,9 +665,7 @@ function Guides() {
                   <div className="fact-row">
                     <span className="fact-label">Wiki page</span>
                     <span className="fact-value">
-                      <a href={detail.wiki_url} target="_blank" rel="noopener noreferrer">
-                        View on runescape.wiki ↗
-                      </a>
+                      <WikiLink href={detail.wiki_url} />
                     </span>
                   </div>
                 )}
