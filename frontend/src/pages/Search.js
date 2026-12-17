@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { searchItems, getSearchItem, createSavedItem, getApiErrorMessage } from '../api';
+import { formatGp, formatNumber } from '../money';
 import ItemIcon from '../components/ItemIcon';
 import WikiLink from '../components/WikiLink';
 import WikiAttribution from '../components/WikiAttribution';
@@ -88,13 +89,6 @@ function Search() {
     if (!isNaN(value) && value >= 1) {
       setQuantity(value);
     }
-  };
-
-  const formatPrice = (price) => {
-    if (typeof price === 'number') {
-      return price.toLocaleString();
-    }
-    return price || 'N/A';
   };
 
   const getPrice = (item) => {
@@ -190,7 +184,7 @@ function Search() {
                   <div className="item-info">
                     <span className="item-name">{item.name}</span>
                     <span className="item-price">
-                      {formatPrice(item.current?.price)} gp
+                      {formatGp(item.current?.price, { compact: true })}
                     </span>
                   </div>
                   {item.current?.trend && (
@@ -217,20 +211,20 @@ function Search() {
             <div className="detail-prices">
               <div className="price-row">
                 <span className="price-label">Current Price:</span>
-                <span className="price-value">{formatPrice(selectedItem.current?.price)} gp</span>
+                <span className="price-value">{formatGp(selectedItem.current?.price)}</span>
               </div>
               <div className="price-row">
                 <span className="price-label">High Alch:</span>
-                <span className="price-value">{formatPrice(selectedItem.highAlch)} gp</span>
+                <span className="price-value">{formatGp(selectedItem.highAlch)}</span>
               </div>
               <div className="price-row">
                 <span className="price-label">Low Alch:</span>
-                <span className="price-value">{formatPrice(selectedItem.lowAlch)} gp</span>
+                <span className="price-value">{formatGp(selectedItem.lowAlch)}</span>
               </div>
               {selectedItem.buyLimit && (
                 <div className="price-row">
                   <span className="price-label">Buy Limit:</span>
-                  <span className="price-value">{formatPrice(selectedItem.buyLimit)}</span>
+                  <span className="price-value">{formatNumber(selectedItem.buyLimit)}</span>
                 </div>
               )}
               <div className="price-row">
@@ -257,7 +251,7 @@ function Search() {
               <span className="total-label">Total cost</span>
               <span className="total-value">
                 <CoinsIcon size={18} className="total-coin" />
-                {formatPrice(calculateTotal())} gp
+                {formatGp(calculateTotal())}
               </span>
             </div>
 

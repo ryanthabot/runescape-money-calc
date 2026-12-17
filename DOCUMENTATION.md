@@ -76,6 +76,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   "View on wiki" with `target="_blank"` and `rel="noopener noreferrer"` and nothing without
   a URL; `WikiAttribution` renders the licence line "Data from the RuneScape Wiki" on every
   view that shows wiki-derived data.
+- **Money formatting** (`frontend/src/money.js`): one set of rules on every page
+  instead of 13 local copies. Anything that is not a finite number shows `—`
+  (never `0` or `NaN`), zero is a value (`0 gp`), gp is whole, full form has
+  thousands separators and compact form uses `k`/`m`/`b` with three significant
+  figures (`2.5m gp`). `parseGp` reads `500k`, `2.5m`, `1b` and the shared
+  `MoneyInput` uses it for price filters, so the API always receives a plain
+  number and never a truncated `parseInt`.
 
 ## Data sources (current)
 

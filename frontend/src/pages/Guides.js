@@ -5,6 +5,7 @@ import {
   updateGuide, refreshGuide, duplicateGuide, resetGuide, deleteGuide,
   getApiErrorMessage
 } from '../api';
+import { formatGp } from '../money';
 import ConfirmModal from '../components/ConfirmModal';
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/SkeletonList';
@@ -14,11 +15,6 @@ import { BookIcon, SearchXIcon } from '../components/icons';
 import '../styles/Guides.css';
 
 const PAGE_SIZE = 20;
-
-function formatProfit(value) {
-  if (value === null || value === undefined) return 'Not stated';
-  return `${value.toLocaleString()} gp/hr`;
-}
 
 function formatDateTime(iso) {
   if (!iso) return null;
@@ -481,8 +477,19 @@ function Guides() {
                     <GuideTags guide={guide} />
                   </div>
                   <div className="guide-card-side">
-                    <span className="guide-profit">{formatProfit(guide.profit_per_hour_stated)}</span>
-                    <span className="guide-profit-label">wiki estimate</span>
+                    <span className="guide-profit">{formatGp(guide.profit_per_hour_stated, { compact: true })}</span>
+                    <span className="guide-profit-label">wiki estimate per hour</span>
+                    {guide.wiki_url && (
+                      <a
+                        href={guide.wiki_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="guide-wiki-link"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        wiki ↗
+                      </a>
+                    )}
                   </div>
                 </li>
               ))}
@@ -649,8 +656,8 @@ function Guides() {
                   <GuideTags guide={detail} />
                 </div>
                 <div className="detail-profit">
-                  <span className="guide-profit">{formatProfit(detail.profit_per_hour_stated)}</span>
-                  <span className="guide-profit-label">wiki estimate</span>
+                  <span className="guide-profit">{formatGp(detail.profit_per_hour_stated)}</span>
+                  <span className="guide-profit-label">wiki estimate per hour</span>
                 </div>
               </div>
 

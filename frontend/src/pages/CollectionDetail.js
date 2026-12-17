@@ -5,6 +5,7 @@ import {
   updateCollectionItem, deleteCollectionItem, reorderCollection,
   updateCollection, getApiErrorMessage
 } from '../api';
+import { formatGp } from '../money';
 import ConfirmModal from '../components/ConfirmModal';
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/SkeletonList';
@@ -240,12 +241,6 @@ function CollectionDetail() {
     URL.revokeObjectURL(url);
   };
 
-  // Format price with commas for readability
-  const formatPrice = (price) => {
-    if (price === 0 || price === null || price === undefined) return '---';
-    return price.toLocaleString() + ' gp';
-  };
-
   // Get price for an item from cache
   const getItemPrice = (item) => {
     return itemPrices[item.api_item_id] || 0;
@@ -447,7 +442,7 @@ function CollectionDetail() {
                     <ItemIcon src={itemIconUrl(item.item_name)} name={item.item_name} className="item-icon" />
                     <span className="item-name" title={item.item_name}>{item.item_name}</span>
                     <span className="item-unit-price">
-                      {loadingPrices ? 'Loading…' : formatPrice(getItemPrice(item))}
+                      {loadingPrices ? 'Loading…' : formatGp(getItemPrice(item), { compact: true })}
                       {!loadingPrices && getItemPrice(item) > 0 && ' ea'}
                     </span>
                   </div>
@@ -480,7 +475,7 @@ function CollectionDetail() {
                   )}
 
                   <span className="item-subtotal">
-                    {loadingPrices ? '…' : formatPrice(getItemSubtotal(item))}
+                    {loadingPrices ? '…' : formatGp(getItemSubtotal(item), { compact: true })}
                   </span>
 
                   <div className="item-actions">
@@ -507,7 +502,7 @@ function CollectionDetail() {
                   Total cost
                 </span>
                 <span className="total-value grand-total-value">
-                  {loadingPrices ? 'Calculating…' : formatPrice(calculateTotalCost())}
+                  {loadingPrices ? 'Calculating…' : formatGp(calculateTotalCost())}
                 </span>
               </div>
             </div>
