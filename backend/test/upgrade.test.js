@@ -1,0 +1,414 @@
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const Database = require('better-sqlite3');
+
+// Freeze the released 2.0.0 schema as a text fixture: the test reads ONLY this
+// directory, never the live backend/src/schema directory, so it stays pinned to
+// the old release even after new migrations are added.
+const FIXTURE_SCHEMA_DIR = path.join(__dirname, 'fixtures', 'upgrade');
+
+const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rscalc-upgrade-'));
+process.env.RS_CALC_DATA_DIR = dataDir;
+
+const dbPath = path.join(dataDir, 'runescape_calc.db');
+
+// --- Build a 2.0.0 database holding every kind of user data -----------------
+const builder = new Database(dbPath);
+const schemaFiles = fs
+  .readdirSync(FIXTURE_SCHEMA_DIR)
+  .filter((f) => f.endsWith('.sql'))
+  .sort();
+for (const file of schemaFiles) {
+  builder.exec(fs.readFileSync(path.join(FIXTURE_SCHEMA_DIR, file), 'utf8'));
+}
+
+builder.transaction(() => {
+  // saved items (with group name and quantities)
+  builder
+    .prepare(
+      `INSERT INTO saved_items (id, item_name, api_item_id, quantity, group_name) VALUES (?, ?, ?, ?, ?)`
+    )
+    .run(1, 'Abyssal whip', '4151', 2, 'Gear');
+  builder
+    .prepare(
+      `INSERT INTO saved_items (id, item_name, api_item_id, quantity, group_name) VALUES (?, ?, ?, ?, ?)`
+    )
+    .run(2, 'Coal', '453', 50, 'Ores');
+
+  // frequent items (pinned and unpinned)
+  builder
+    .prepare(
+      `INSERT INTO frequent_items (id, item_name, api_item_id, last_searched, is_pinned, search_count) VALUES (?, ?, ?, ?, ?, ?)`
+    )
+    .run(1, 'Abyssal whip', '4151', '2024-01-01 00:00:00', 1, 3);
+  builder
+    .prepare(
+      `INSERT INTO frequent_items (id, item_name, api_item_id, last_searched, is_pinned, search_count) VALUES (?, ?, ?, ?, ?, ?)`
+    )
+    .run(2, 'Coal', '453', '2024-01-02 00:00:00', 0, 1);
+
+  // a collection with several ordered items
+  builder.prepare(`INSERT INTO collections (id, collection_name, notes) VALUES (?, ?, ?)`).run(1, 'My collection', 'notes here');
+  builder
+    .prepare(
+      `INSERT INTO collection_items (id, collection_id, item_name, api_item_id, quantity, sort_order) VALUES (?, ?, ?, ?, ?, ?)`
+    )
+    .run(1, 1, 'Abyssal whip', '4151', 1, 1);
+  builder
+    .prepare(
+      `INSERT INTO collection_items (id, collection_id, item_name, api_item_id, quantity, sort_order) VALUES (?, ?, ?, ?, ?, ?)`
+    )
+    .run(2, 1, 'Coal', '453', 25, 2);
+  builder
+    .prepare(
+      `INSERT INTO collection_items (id, collection_id, item_name, api_item_id, quantity, sort_order) VALUES (?, ?, ?, ?, ?, ?)`
+    )
+    .run(3, 1, 'Rune platebody', '1127', 1, 3);
+
+  // methods: seed-, wiki- and custom-sourced
+  const inputsJson = JSON.stringify([
+    { id: 99, name: 'Ranarr potion (unfinished)', quantity: 1 },
+    { id: 231, name: 'Snape grass', quantity: 1 }
+  ]);
+  const outputsJson = JSON.stringify([{ id: 139, name: 'Prayer potion (3)', quantity: 1 }]);
+  const requirementsJson = JSON.stringify([{ type: 'skill', label: 'Herblore 38' }]);
+
+  builder
+    .prepare(
+      `INSERT INTO methods (id, slug, name, skill, category, members, description, requirements, inputs, outputs, base_xp, iterations_per_hour, wiki_url, intensity, source, is_seed_visible) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(
+      1,
+      'steel-bars',
+      'Smelting steel bars',
+      'Smithing',
+      'processing',
+      0,
+      null,
+      '[]',
+      '[]',
+      '[]',
+      17.5,
+      2500,
+      'https://runescape.wiki/w/Money_making_guide/Smelting_steel_bars',
+      'Low',
+      'seed',
+      1
+    );
+
+  builder
+    .prepare(
+      `INSERT INTO methods (id, slug, name, skill, category, members, description, requirements, inputs, outputs, base_xp, iterations_per_hour, wiki_url, intensity, source, is_seed_visible) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(
+      2,
+      'wr-foo-recipe',
+      'Foo recipe',
+      'Cooking',
+      'production',
+      1,
+      null,
+      '[]',
+      '[]',
+      '[]',
+      0,
+      null,
+      'https://runescape.wiki/w/Foo',
+      null,
+      'wiki-recipe',
+      1
+    );
+
+  builder
+    .prepare(
+      `INSERT INTO methods (id, slug, name, skill, category, members, description, requirements, inputs, outputs, base_xp, iterations_per_hour, wiki_url, intensity, source, is_seed_visible) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(
+      3,
+      'mmg-foo-guide',
+      'Foo guide',
+      'Cooking',
+      'processing',
+      1,
+      'Foo description',
+      '[]',
+      '[]',
+      '[]',
+      0,
+      100,
+      'https://runescape.wiki/w/Money_making_guide/Foo',
+      'Medium',
+      'wiki-mmg',
+      1
+    );
+
+  builder
+    .prepare(
+      `INSERT INTO methods (id, slug, name, skill, category, members, description, requirements, inputs, outputs, base_xp, iterations_per_hour, wiki_url, intensity, source, is_seed_visible) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(
+      4,
+      'prayer-potion-mixing-custom',
+      'Prayer potion mixing (custom)',
+      'Herblore',
+      'processing',
+      1,
+      'Custom test method',
+      requirementsJson,
+      inputsJson,
+      outputsJson,
+      87.5,
+      2000,
+      'https://runescape.wiki/w/Herblore',
+      'Medium',
+      'custom',
+      1
+    );
+
+  // guides: a plain wiki guide, a modified guide, and a copied guide
+  builder
+    .prepare(
+      `INSERT INTO guides (id, wiki_key, origin, parent_id, name, category, members, profit_per_hour_stated, requirements, description, wiki_url, raw_wikitext, wiki_fetched_at, is_modified, original_snapshot) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(
+      1,
+      'Money making guide/Buying feathers',
+      'wiki',
+      null,
+      'Buying feathers',
+      'Collecting',
+      1,
+      4204000,
+      JSON.stringify([{ type: 'skill', label: 'Fishing 68' }]),
+      'Feathers are always in demand.',
+      'https://runescape.wiki/w/Money_making_guide/Buying_feathers',
+      '{{Mmgtable recurring|Activity=Buying feathers}}',
+      '2024-01-01T00:00:00.000Z',
+      0,
+      null
+    );
+
+  const originalSnapshot = JSON.stringify({
+    name: 'Turning extra fine sand into blessed sand',
+    category: 'Processing',
+    members: 1,
+    profit_per_hour_stated: 3852800,
+    requirements: [
+      { type: 'skill', label: 'Prayer 20' },
+      { type: 'other', label: 'First age outfit' }
+    ],
+    description: 'Blessed sand is extra fine sand that has been blessed.'
+  });
+
+  builder
+    .prepare(
+      `INSERT INTO guides (id, wiki_key, origin, parent_id, name, category, members, profit_per_hour_stated, requirements, description, wiki_url, raw_wikitext, wiki_fetched_at, is_modified, original_snapshot) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(
+      2,
+      'Money making guide/Blessing extra fine sand',
+      'wiki',
+      null,
+      'My sand method',
+      'Custom',
+      0,
+      111222,
+      JSON.stringify([{ type: 'item', label: 'Bucket of sand' }]),
+      'My own notes',
+      'https://runescape.wiki/w/Money_making_guide/Blessing_extra_fine_sand',
+      '{{Mmgtable|Activity=Turning extra fine sand into blessed sand}}',
+      '2024-01-01T00:00:00.000Z',
+      1,
+      originalSnapshot
+    );
+
+  builder
+    .prepare(
+      `INSERT INTO guides (id, wiki_key, origin, parent_id, name, category, members, profit_per_hour_stated, requirements, description, wiki_url, raw_wikitext, wiki_fetched_at, is_modified, original_snapshot) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(
+      3,
+      null,
+      'copy',
+      1,
+      'Buying feathers (copy)',
+      'Collecting',
+      1,
+      4204000,
+      JSON.stringify([{ type: 'skill', label: 'Fishing 68' }]),
+      'Feathers are always in demand.',
+      'https://runescape.wiki/w/Money_making_guide/Buying_feathers',
+      '{{Mmgtable recurring|Activity=Buying feathers}}',
+      '2024-01-01T00:00:00.000Z',
+      0,
+      null
+    );
+
+  // guides_sync state
+  builder.prepare(`INSERT INTO guides_sync (key, value) VALUES (?, ?)`).run('last_sync', '2024-01-01T00:00:00.000Z');
+  builder.prepare(`INSERT INTO guides_sync (key, value) VALUES (?, ?)`).run('sync_status', 'done');
+  builder.prepare(`INSERT INTO guides_sync (key, value) VALUES (?, ?)`).run('sync_cursor', '0');
+})();
+
+builder.close();
+
+// --- Require the current module fresh and open the upgraded database -------
+jest.resetModules();
+const { getDatabase } = require('../src/models/database');
+const { encodeMethod, decodeMethod } = require('../../shared/methodCodec');
+
+const upgraded = getDatabase();
+
+// Snapshot fixture values for later comparison.
+const expectedSaved = [
+  { id: 1, item_name: 'Abyssal whip', api_item_id: '4151', quantity: 2, group_name: 'Gear' },
+  { id: 2, item_name: 'Coal', api_item_id: '453', quantity: 50, group_name: 'Ores' }
+];
+const expectedFrequent = [
+  { id: 1, item_name: 'Abyssal whip', api_item_id: '4151', is_pinned: 1, search_count: 3 },
+  { id: 2, item_name: 'Coal', api_item_id: '453', is_pinned: 0, search_count: 1 }
+];
+
+describe('upgrade: previous-release database opens without data loss', () => {
+  afterAll(() => {
+    try {
+      upgraded.close();
+    } catch (e) {
+      // ignore
+    }
+  });
+
+  it('current schema tables exist', () => {
+    const tables = upgraded
+      .prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")
+      .all()
+      .map((r) => r.name);
+    for (const t of [
+      'saved_items',
+      'frequent_items',
+      'collections',
+      'collection_items',
+      'price_history',
+      'market_meta',
+      'methods',
+      'guides',
+      'guides_sync',
+      'shop_lines',
+      'harvest_meta'
+    ]) {
+      expect(tables).toContain(t);
+    }
+  });
+
+  it('preserves saved_items row-for-row', () => {
+    const rows = upgraded.prepare('SELECT id, item_name, api_item_id, quantity, group_name FROM saved_items ORDER BY id').all();
+    expect(rows).toHaveLength(expectedSaved.length);
+    for (let i = 0; i < expectedSaved.length; i++) {
+      expect(rows[i]).toEqual(expectedSaved[i]);
+    }
+  });
+
+  it('preserves frequent_items row-for-row', () => {
+    const rows = upgraded.prepare('SELECT id, item_name, api_item_id, is_pinned, search_count FROM frequent_items ORDER BY id').all();
+    expect(rows).toHaveLength(expectedFrequent.length);
+    for (let i = 0; i < expectedFrequent.length; i++) {
+      expect(rows[i]).toEqual(expectedFrequent[i]);
+    }
+  });
+
+  it('preserves collections and ordered collection_items', () => {
+    const collections = upgraded.prepare('SELECT id, collection_name, notes FROM collections ORDER BY id').all();
+    expect(collections).toEqual([{ id: 1, collection_name: 'My collection', notes: 'notes here' }]);
+
+    const items = upgraded
+      .prepare('SELECT id, collection_id, item_name, api_item_id, quantity, sort_order FROM collection_items ORDER BY id')
+      .all();
+    expect(items).toEqual([
+      { id: 1, collection_id: 1, item_name: 'Abyssal whip', api_item_id: '4151', quantity: 1, sort_order: 1 },
+      { id: 2, collection_id: 1, item_name: 'Coal', api_item_id: '453', quantity: 25, sort_order: 2 },
+      { id: 3, collection_id: 1, item_name: 'Rune platebody', api_item_id: '1127', quantity: 1, sort_order: 3 }
+    ]);
+  });
+
+  it('preserves methods row-for-row (ids and core columns)', () => {
+    const rows = upgraded
+      .prepare('SELECT id, slug, name, skill, category, members, source, is_seed_visible FROM methods ORDER BY id')
+      .all();
+    expect(rows).toHaveLength(4);
+    expect(rows.map((r) => r.id)).toEqual([1, 2, 3, 4]);
+    expect(rows[0].source).toBe('seed');
+    expect(rows[1].source).toBe('wiki-recipe');
+    expect(rows[2].source).toBe('wiki-mmg');
+    expect(rows[3].source).toBe('custom');
+    expect(rows[3].name).toBe('Prayer potion mixing (custom)');
+    expect(rows[3].skill).toBe('Herblore');
+    // inputs/outputs json preserved
+    const custom = upgraded.prepare('SELECT inputs, outputs, requirements, base_xp, iterations_per_hour, wiki_url, intensity FROM methods WHERE id = 4').get();
+    expect(JSON.parse(custom.inputs)).toEqual([
+      { id: 99, name: 'Ranarr potion (unfinished)', quantity: 1 },
+      { id: 231, name: 'Snape grass', quantity: 1 }
+    ]);
+    expect(JSON.parse(custom.outputs)).toEqual([{ id: 139, name: 'Prayer potion (3)', quantity: 1 }]);
+    expect(JSON.parse(custom.requirements)).toEqual([{ type: 'skill', label: 'Herblore 38' }]);
+    expect(custom.base_xp).toBe(87.5);
+    expect(custom.iterations_per_hour).toBe(2000);
+    expect(custom.wiki_url).toBe('https://runescape.wiki/w/Herblore');
+    expect(custom.intensity).toBe('Medium');
+  });
+
+  it('preserves guides row-for-row including modified and copied', () => {
+    const rows = upgraded
+      .prepare('SELECT id, wiki_key, origin, parent_id, name, is_modified, original_snapshot FROM guides ORDER BY id')
+      .all();
+    expect(rows).toHaveLength(3);
+    expect(rows[0]).toMatchObject({ id: 1, wiki_key: 'Money making guide/Buying feathers', origin: 'wiki', parent_id: null, name: 'Buying feathers', is_modified: 0, original_snapshot: null });
+    expect(rows[1].id).toBe(2);
+    expect(rows[1].origin).toBe('wiki');
+    expect(rows[1].is_modified).toBe(1);
+    expect(rows[1].name).toBe('My sand method');
+    expect(JSON.parse(rows[1].original_snapshot)).toEqual({
+      name: 'Turning extra fine sand into blessed sand',
+      category: 'Processing',
+      members: 1,
+      profit_per_hour_stated: 3852800,
+      requirements: [
+        { type: 'skill', label: 'Prayer 20' },
+        { type: 'other', label: 'First age outfit' }
+      ],
+      description: 'Blessed sand is extra fine sand that has been blessed.'
+    });
+    expect(rows[2]).toMatchObject({ id: 3, wiki_key: null, origin: 'copy', parent_id: 1, name: 'Buying feathers (copy)', is_modified: 0 });
+  });
+
+  it('preserves guides_sync state', () => {
+    const rows = upgraded.prepare('SELECT key, value FROM guides_sync ORDER BY key').all();
+    expect(rows).toEqual([
+      { key: 'last_sync', value: '2024-01-01T00:00:00.000Z' },
+      { key: 'sync_cursor', value: '0' },
+      { key: 'sync_status', value: 'done' }
+    ]);
+  });
+
+  it('a share link for a fixture custom method still decodes', () => {
+    const row = upgraded.prepare('SELECT * FROM methods WHERE id = 4').get();
+    const payload = {
+      name: row.name,
+      description: row.description || '',
+      skill: row.skill || '',
+      members: !!row.members,
+      intensity: row.intensity || '',
+      requirements: JSON.parse(row.requirements),
+      inputs: JSON.parse(row.inputs),
+      outputs: JSON.parse(row.outputs),
+      base_xp: row.base_xp,
+      iterations_per_hour: row.iterations_per_hour,
+      wiki_url: row.wiki_url || ''
+    };
+    const code = encodeMethod(payload);
+    const decoded = decodeMethod(code);
+    expect(decoded.name).toBe('Prayer potion mixing (custom)');
+    expect(decoded.inputs).toEqual([{ id: 99, n: 'Ranarr potion (unfinished)', q: 1 }, { id: 231, n: 'Snape grass', q: 1 }]);
+    expect(decoded.outputs).toEqual([{ id: 139, n: 'Prayer potion (3)', q: 1 }]);
+  });
+});
