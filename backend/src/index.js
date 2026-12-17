@@ -15,9 +15,20 @@ const marketRoutes = require('./routes/market');
 const shopsRoutes = require('./routes/shops');
 const { startPoller } = require('./services/poller');
 const { startBackfill } = require('./services/backfill');
+const { startWikiRefresh } = require('./services/wikiRefresh');
 
 // Import database initialization
 const { initializeDatabase, getDbPath } = require('./models/database');
+// Idempotent wiki-identity column step (SQLite has no ADD COLUMN IF NOT
+// EXISTS). Wrap getDatabase so every caller — including routes opened before
+// any harvest/seeding — sees the columns and unique index.
+const { ensureMethodColumns } = require('./services/methodsSeed');
+const __origGetDatabase = require('./models/database').getDatabase;
+require('./models/database').getDatabase = function patchedGetDatabase() {
+  const db = __origGetDatabase();
+  try { ensureMethodColumns(db); } catch (e) { /* best effort */ }
+  return db;
+};
 
 // Serve the built frontend (production/desktop mode) when it exists. In dev
 // the Vite dev server (port 5173) handles the UI instead.
@@ -39,7 +50,42 @@ const allowedOrigins = [
     : [])
 ];
 
+// Local API guard: this is a single-user loopback app, so it only answers
+// requests addressed to itself and refuses cross-site writes before any route
+// or body parser runs. Browsers send no preflight for a plain form post, so
+// checking Origin here is what stops a web page in the player's browser from
+// driving the API.
+const ALLOWED_HOST = /^(127\.0\.0\.1|localhost)(:\d{1,5})?$/i;
+
+function localApiGuard(req, res, next) {
+  const host = req.headers.host;
+  if (typeof host !== 'string' || !ALLOWED_HOST.test(host)) {
+    return res.status(403).json({
+      error: { message: 'Forbidden: unexpected Host header', status: 403 }
+    });
+  }
+
+  // Reads never mutate user data; every other method must come from the app
+  // itself (its own origin) or an allow-listed development origin. A missing
+  // Origin (tests, command-line tools) is not a browser request and passes.
+  const method = req.method.toUpperCase();
+  if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS') {
+    const origin = req.headers.origin;
+    if (origin !== undefined) {
+      const ownOrigin = `http://${host.toLowerCase()}`;
+      if (origin !== ownOrigin && !allowedOrigins.includes(origin)) {
+        return res.status(403).json({
+          error: { message: 'Forbidden: cross-site request', status: 403 }
+        });
+      }
+    }
+  }
+
+  next();
+}
+
 // Middleware
+app.use(localApiGuard);
 app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
@@ -114,8 +160,10 @@ function startServer(options = {}) {
   const port = options.port ?? PORT;
   const host = options.host || HOST;
   initializeDatabase();
+  try { ensureMethodColumns(require('./models/database').getDatabase()); } catch (e) { /* best effort */ }
   startPoller(); // background market snapshots (hourly, unref'd timers)
   startBackfill(); // bootstrap 90-day history after the first snapshot (unref'd)
+  startWikiRefresh(); // re-harvest / re-sync stale wiki content in the background
   const dbPath = getDbPath();
   return new Promise((resolve, reject) => {
     const server = app.listen(port, host, () => {

@@ -1,3 +1,4 @@
+import React, { Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Dashboard from './components/Dashboard';
 import Search from './pages/Search';
@@ -14,6 +15,10 @@ import MyMethods from './pages/MyMethods';
 import ShareImport from './pages/ShareImport';
 import { useTheme } from './context/ThemeContext';
 import './styles/App.css';
+
+const Mockups = import.meta.env.DEV
+  ? React.lazy(() => import('./mockups/Mockups'))
+  : null;
 
 function App() {
   const { theme } = useTheme();
@@ -35,6 +40,13 @@ function App() {
           <Route path="/shops" element={<ShopDeals />} />
           <Route path="/my-methods" element={<MyMethods />} />
           <Route path="/share" element={<ShareImport />} />
+          {import.meta.env.DEV && Mockups && (
+            <>
+              <Route path="/mockups" element={<Suspense fallback={<div className="loading">Loading mockups…</div>}><Mockups /></Suspense>} />
+              <Route path="/mockups/:direction" element={<Suspense fallback={<div className="loading">Loading mockups…</div>}><Mockups /></Suspense>} />
+              <Route path="/mockups/:direction/:screen" element={<Suspense fallback={<div className="loading">Loading mockups…</div>}><Mockups /></Suspense>} />
+            </>
+          )}
           <Route path="*" element={<div className="not-found">Page not found</div>} />
         </Routes>
       </Dashboard>

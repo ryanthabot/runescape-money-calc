@@ -109,7 +109,7 @@
   right: 0;
   height: 16px;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(var(--gold-rgb), 0.12), transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 12%, transparent), transparent);
 }
 
 .items-header {
@@ -439,7 +439,7 @@
   border-top: 2px solid var(--gold);
   border-radius: var(--radius-card);
   box-shadow:
-    0 -6px 18px rgba(0, 0, 0, 0.18),
+    0 -6px 18px color-mix(in srgb, black 18%, transparent),
     inset 0 1px 0 var(--edge-highlight),
     var(--glow-gold);
 }

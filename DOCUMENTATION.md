@@ -45,11 +45,19 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `src/data/seed-methods.json` + `services/methodsSeed.js`): 25 built-in seed skilling methods (plus wiki-harvested guides), every
   item id verified against the live item catalogue (`npm run verify:seeds`); live profit/iteration,
   profit/hr, xp/hr; seeds read-only (403), custom CRUD (422-validated), duplication.
-- **Wiki guides** (schema `004_guides.sql`, `services/wiki.js`, `routes/guides.js`):
-  discovers 590 structured money-making guide pages on runescape.wiki via template
-  `embeddedin`, parses wikitext+HTML (requirements/category/members/stated profit) with
-  graceful degradation; background sync (60-page polite cap); modify-with-snapshot,
+- **Wiki guides** (schema `004_guides.sql`, `services/wiki.js`, `services/guideSync.js`,
+  `routes/guides.js`): discovers 590 structured money-making guide pages on runescape.wiki
+  via template `embeddedin`, parses wikitext+HTML (requirements/category/members/stated
+  profit) with graceful degradation; background sync (60-page polite cap); modify-with-snapshot,
   refresh (keeps edits), reset-to-original, duplicate-as-copy.
+- **Startup wiki refresh** (`services/wikiRefresh.js`): after the market poller/backfill,
+  every server start re-runs the methods harvest (`services/wikiHarvest.js`) and the guides
+  sync in the background when their stored timestamps (`harvest_meta.methods_last_harvest`,
+  `guides_sync.last_sync`) are missing or older than `REFRESH_MAX_AGE_MS` (7 days); it never
+  blocks server readiness and never crashes the process on failure. An interrupted pass
+  repairs itself: a stored `syncing`/`running` with no live in-process run is reported as
+  `error` by the status endpoints, and the next sync resumes from the stored cursor instead
+  of restarting.
 - **Share links** (`shared/methodCodec.js`): isomorphic base64url codec; methods encode
   into `…/share#RS3M1.<payload>` URLs (versioned, validated, utf8-safe) — zero server
   involvement; `/share` page decodes and saves. 8 codec tests.
@@ -87,6 +95,16 @@ across all three upstream clients together, and a 429/`Retry-After` in any clien
 client. The mapping and the two wiki bulk modules are fetched one after another, never in
 parallel. `getItemMapping()` keeps its old returned shape, so routes, harvests and the market
 poller are unchanged.
+
+## Local API guard
+
+The backend is single-user and loopback-only, so `backend/src/index.js` checks every request
+before a route runs: the `Host` header must be `127.0.0.1` or `localhost` (any port), and a
+non-GET/HEAD/OPTIONS request that carries an `Origin` must come from the request's own origin
+or an entry of the CORS allow-list (`RS_CALC_ALLOWED_ORIGIN` adds entries). Requests without
+`Origin` (tests, command-line tools) pass. Reads are read-only: `GET /api/search/:itemId`
+changes nothing, and the item view is recorded by `POST /api/frequent_items/:itemId/view`,
+which `getItemDetail` in `frontend/src/api.js` calls after the detail request succeeds.
 
 ## Verification summary (all executed 2026-10-06)
 Backend tests (Jest + Supertest) pass; `npm run verify:seeds` clean; live browser E2E of every page

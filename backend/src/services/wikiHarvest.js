@@ -16,6 +16,7 @@
 const { fetchAllRows } = require('./wikiBucket');
 const weirdgloop = require('./weirdgloop');
 const { getDatabase } = require('../models/database');
+const crypto = require('crypto');
 
 const RECIPE_SELECT = ['page_name', 'production_json'];
 const MMG_SELECT = ['page_name', 'json', 'skill', 'obsolete'];
@@ -89,7 +90,15 @@ function toMembersFlag(raw) {
 }
 
 function wikiUrl(pageName) {
-  return `https://runescape.wiki/w/${encodeURIComponent(String(pageName))}`;
+  // Canonical form matching wiki.js pageUrl: each path segment encoded
+  // separately so the slash between "Money making guide" and the title stays
+  // a real slash. Methods and guides then share one stored URL form and can
+  // join on it (or on the decoded title).
+  return `https://runescape.wiki/w/${String(pageName)
+    .split('/')
+    .map((seg) => encodeURIComponent(seg))
+    .join('/')
+    .replace(/%3A/g, ':')}`;
 }
 
 function titleCase(value) {
@@ -163,6 +172,16 @@ function methodEntry(resolved) {
   return entry;
 }
 
+function variantKeyFromEntries(inputs, outputs) {
+  const norm = (list) =>
+    (Array.isArray(list) ? list : [])
+      .map((e) => ({ id: Number(e.id), q: Number(e.quantity) }))
+      .filter((e) => Number.isFinite(e.id))
+      .sort((a, b) => a.id - b.id || a.q - b.q);
+  const payload = JSON.stringify({ i: norm(inputs), o: norm(outputs) });
+  return crypto.createHash('sha256').update(payload).digest('hex').slice(0, 16);
+}
+
 function skillRequirements(skills) {
   if (!Array.isArray(skills)) return [];
   return skills
@@ -204,6 +223,8 @@ function harvestRecipes(rows, byName) {
     seen.add(tuple);
 
     const skills = Array.isArray(production.skills) ? production.skills : [];
+    const inputEntries = materials.map(methodEntry);
+    const outputEntries = outputs.map(methodEntry);
     methods.push({
       slug_base: `wr-${slugify(row.page_name)}`,
       name: String(row.page_name),
@@ -212,13 +233,18 @@ function harvestRecipes(rows, byName) {
       members: toMembersFlag(production.members),
       description: null,
       requirements: skillRequirements(skills),
-      inputs: materials.map(methodEntry),
-      outputs: outputs.map(methodEntry),
+      inputs: inputEntries,
+      outputs: outputEntries,
       base_xp: firstNumber(skills.map((s) => s && s.experience)) || 0,
       // Actions/hour is unknowable from recipe data; profit/iteration still
       // computes and the UI sorts null rates last.
       iterations_per_hour: null,
       wiki_url: wikiUrl(row.page_name),
+      wiki_page: String(row.page_name),
+      variant_key: variantKeyFromEntries(inputEntries, outputEntries),
+      version: null,
+      version_label: null,
+      variant_label: null,
       intensity: null,
       source: 'wiki-recipe'
     });
@@ -454,23 +480,26 @@ function harvestMmg(rows, byName) {
     const activity = stripWikiLinks(data.activity).trim();
     const description = `${activity}${data.isperkill === true ? ' (per kill)' : ''}`.slice(0, DESCRIPTION_MAX);
 
+    const versionLabel =
+      typeof data.version === 'string' && data.version.trim() !== ''
+        ? data.version.trim()
+        : null;
+    const mmgInputs = inputs.map(methodEntry);
+    const mmgOutputs = outputs.map(methodEntry);
     methods.push({
       slug_base: `mmg-${slugify(row.page_name)}`,
       // page_name is "Money making guide/<title>" — display just the title.
       name: String(row.page_name).split('/').pop().trim(),
       // wiki variant label ("Free-to-play", "with Plant Power T4", …) —
       // used to disambiguate multi-variant pages after the loop.
-      variant_label:
-        typeof data.version === 'string' && data.version.trim() !== ''
-          ? data.version.trim()
-          : undefined,
+      variant_label: versionLabel || undefined,
       skill: skillFromXp || skillFromColumn,
       category: mapCategory(data.category),
       members: toMembersFlag(data.members),
       description: description || null,
       requirements,
-      inputs: inputs.map(methodEntry),
-      outputs: outputs.map(methodEntry),
+      inputs: mmgInputs,
+      outputs: mmgOutputs,
       base_xp: baseXp || 0,
       iterations_per_hour: rate,
       // The wiki's own stated profit/hr at its last price snapshot — shown
@@ -480,6 +509,10 @@ function harvestMmg(rows, byName) {
           ? Math.round(toNumber(data.prices.default_value))
           : null,
       wiki_url: wikiUrl(row.page_name),
+      wiki_page: String(row.page_name),
+      version: versionLabel,
+      version_label: versionLabel,
+      variant_key: versionLabel || variantKeyFromEntries(mmgInputs, mmgOutputs),
       intensity: data.intensity ? String(data.intensity).slice(0, INTENSITY_MAX) : null,
       source: 'wiki-mmg'
     });
@@ -490,58 +523,118 @@ function harvestMmg(rows, byName) {
 
 // --- Replace + insert ----------------------------------------------------------
 
-// A full harvest replaces the wiki-sourced methods in ONE transaction:
-// DELETE both sources, then chunked prepared inserts. Seeds and custom
-// methods never participate.
+// A full harvest upserts the wiki-sourced methods by their stable identity
+// (source, wiki_page, variant_key) inside ONE transaction, so surviving rows
+// keep their id and slug across harvests. Rows whose page is gone from the
+// wiki (removed or hidden with a reason) are swept deterministically.
 function replaceWikiMethods(db, methods) {
-  // stated_profit column (wiki's own cached profit/hr) — added by migration
-  // for databases created before it existed.
-  const columns = db.prepare('PRAGMA table_info(methods)').all().map((c) => c.name);
-  if (!columns.includes('stated_profit')) {
-    db.prepare('ALTER TABLE methods ADD COLUMN stated_profit REAL').run();
-  }
-  const insert = db.prepare(
-    `INSERT INTO methods (
-       slug, name, skill, category, members, description, requirements,
-       inputs, outputs, base_xp, iterations_per_hour, wiki_url, intensity, source, stated_profit
-     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-  );
-  // Slugs share one namespace with seeds/custom methods; the wr-/mmg-
-  // prefixes keep collisions to wiki rows themselves (dup page_name).
-  const taken = new Set(db.prepare('SELECT slug FROM methods').all().map((r) => r.slug));
-  const allocate = (base) => {
-    let slug = base;
-    let counter = 2;
-    while (taken.has(slug)) {
-      slug = `${base}-${counter}`;
-      counter += 1;
-    }
-    taken.add(slug);
-    return slug;
-  };
+  // Ensure identity columns exist (idempotent, re-runnable).
+  const { ensureMethodColumns } = require('./methodsSeed');
+  ensureMethodColumns(db);
 
-  const rows = methods.map((m) => [
-    allocate(m.slug_base),
-    m.name,
-    m.skill,
-    m.category,
-    m.members ? 1 : 0,
-    m.description,
-    JSON.stringify(m.requirements),
-    JSON.stringify(m.inputs),
-    JSON.stringify(m.outputs),
-    m.base_xp,
-    m.iterations_per_hour,
-    m.wiki_url,
-    m.intensity,
-    m.source,
-    m.stated_profit ?? null
-  ]);
+  const WIKI_SOURCES = ['wiki-recipe', 'wiki-mmg'];
+  const sourceList = WIKI_SOURCES.map((s) => `'${s}'`).join(', ');
+
+  const newKeys = new Set(
+    methods.map((m) => `${m.source}\u0000${m.wiki_page}\u0000${m.variant_key}`)
+  );
 
   db.transaction(() => {
-    db.prepare(`DELETE FROM methods WHERE source IN ('wiki-recipe', 'wiki-mmg')`).run();
-    for (let i = 0; i < rows.length; i += INSERT_CHUNK) {
-      for (const params of rows.slice(i, i + INSERT_CHUNK)) insert.run(params);
+    // Sweep: delete wiki rows whose stable identity is not in the new set
+    // (page removed/hidden, or a variant that no longer exists).
+    const existing = db
+      .prepare(`SELECT id, source, wiki_page, variant_key FROM methods WHERE source IN (${sourceList})`)
+      .all();
+    for (const row of existing) {
+      const key = `${row.source}\u0000${row.wiki_page}\u0000${row.variant_key}`;
+      if (!newKeys.has(key)) {
+        db.prepare('DELETE FROM methods WHERE id = ?').run(row.id);
+      }
+    }
+
+    // Slugs share one namespace with seeds/custom methods; the wr-/mmg-
+    // prefixes keep collisions to wiki rows themselves (dup page_name).
+    const taken = new Set(db.prepare('SELECT slug FROM methods').all().map((r) => r.slug));
+    const allocate = (base) => {
+      let slug = base;
+      let counter = 2;
+      while (taken.has(slug)) {
+        slug = `${base}-${counter}`;
+        counter += 1;
+      }
+      taken.add(slug);
+      return slug;
+    };
+
+    const selectExisting = db.prepare(
+      `SELECT * FROM methods WHERE source = ? AND wiki_page = ? AND variant_key = ?`
+    );
+    const update = db.prepare(
+      `UPDATE methods SET
+         name = ?, skill = ?, category = ?, members = ?, description = ?,
+         requirements = ?, inputs = ?, outputs = ?, base_xp = ?,
+         iterations_per_hour = ?, wiki_url = ?, intensity = ?, stated_profit = ?,
+         version = ?, version_label = ?, variant_label = ?, wiki_page = ?,
+         variant_key = ?, updated_at = CURRENT_TIMESTAMP
+       WHERE id = ?`
+    );
+    const insert = db.prepare(
+      `INSERT INTO methods (
+         slug, name, skill, category, members, description, requirements,
+         inputs, outputs, base_xp, iterations_per_hour, wiki_url, intensity, source,
+         stated_profit, wiki_page, variant_key, version, version_label, variant_label
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    );
+
+    for (const m of methods) {
+      const row = selectExisting.get(m.source, m.wiki_page, m.variant_key);
+      const params = [
+        m.name,
+        m.skill,
+        m.category,
+        m.members ? 1 : 0,
+        m.description,
+        JSON.stringify(m.requirements),
+        JSON.stringify(m.inputs),
+        JSON.stringify(m.outputs),
+        m.base_xp,
+        m.iterations_per_hour,
+        m.wiki_url,
+        m.intensity,
+        m.stated_profit ?? null,
+        m.version ?? null,
+        m.version_label ?? null,
+        m.variant_label != null ? String(m.variant_label) : null,
+        m.wiki_page,
+        m.variant_key
+      ];
+      if (row) {
+        update.run(...params, row.id);
+      } else {
+        const slug = allocate(m.slug_base);
+        insert.run(
+          slug,
+          m.name,
+          m.skill,
+          m.category,
+          m.members ? 1 : 0,
+          m.description,
+          JSON.stringify(m.requirements),
+          JSON.stringify(m.inputs),
+          JSON.stringify(m.outputs),
+          m.base_xp,
+          m.iterations_per_hour,
+          m.wiki_url,
+          m.intensity,
+          m.source,
+          m.stated_profit ?? null,
+          m.wiki_page,
+          m.variant_key,
+          m.version ?? null,
+          m.version_label ?? null,
+          m.variant_label != null ? String(m.variant_label) : null
+        );
+      }
     }
   })();
 }

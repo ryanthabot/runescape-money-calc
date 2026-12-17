@@ -36,32 +36,10 @@ describe('GET /api/search/:itemId', () => {
     expect(res.status).toBe(404);
   });
 
-  it('upserts frequent_items for the viewed item and increments on repeat views', async () => {
+  it('does not write frequent_items (the view is recorded by the view endpoint)', async () => {
+    const before = await request(app).get('/api/frequent_items');
     await request(app).get('/api/search/4151');
-    await request(app).get('/api/search/4151');
-
-    const res = await request(app).get('/api/frequent_items');
-    expect(res.status).toBe(200);
-    // 4151 (viewed three times) + 995 (viewed once by the dump-fallback test)
-    expect(res.body.count).toBe(2);
-
-    const entry = res.body.items.find((i) => i.api_item_id === '4151');
-    expect(entry).toBeDefined();
-    expect(entry.item_name).toBe('Abyssal whip');
-    expect(entry.search_count).toBe(3); // one view from the first test + two here
-    expect(entry.is_pinned).toBe(false);
-  });
-
-  it('does not reset pin state when re-viewing an item', async () => {
-    const list1 = await request(app).get('/api/frequent_items');
-    const entry = list1.body.items.find((i) => i.api_item_id === '4151');
-
-    await request(app).put(`/api/frequent_items/${entry.id}/pin`).send({ is_pinned: true });
-    await request(app).get('/api/search/4151');
-
-    const list2 = await request(app).get('/api/frequent_items');
-    const updated = list2.body.items.find((i) => i.api_item_id === '4151');
-    expect(updated.is_pinned).toBe(true);
-    expect(updated.search_count).toBe(entry.search_count + 1);
+    const after = await request(app).get('/api/frequent_items');
+    expect(after.body.count).toBe(before.body.count);
   });
 });

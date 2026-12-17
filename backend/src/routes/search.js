@@ -2,7 +2,6 @@ const express = require('express');
 const router = express.Router();
 const weirdgloop = require('../services/weirdgloop');
 const { pageUrl } = require('../services/wiki');
-const { run, getOne } = require('../models/database');
 
 // RS3 item images from the wiki (synthesized from the item name)
 const RS3_WIKI_ICON_BASE = 'https://runescape.wiki/w/Special:FilePath';
@@ -21,27 +20,6 @@ function getIconUrl(iconName, itemName) {
     return `${RS3_WIKI_ICON_BASE}/${encodedName}`;
   }
   return null;
-}
-
-// Track the item the user actually opened in frequent_items
-// (upsert by api_item_id; pin state is never touched here).
-function trackFrequentItem(item) {
-  const existing = getOne(
-    'SELECT id FROM frequent_items WHERE api_item_id = ?',
-    [item.id.toString()]
-  );
-
-  if (existing) {
-    run(
-      'UPDATE frequent_items SET last_searched = CURRENT_TIMESTAMP, search_count = search_count + 1 WHERE id = ?',
-      [existing.id]
-    );
-  } else {
-    run(
-      'INSERT INTO frequent_items (item_name, api_item_id, last_searched) VALUES (?, ?, CURRENT_TIMESTAMP)',
-      [item.name, item.id.toString()]
-    );
-  }
 }
 
 function toSearchResult(item) {
@@ -99,8 +77,8 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-// Get item details by ID. This is the view action that upserts
-// frequent_items for the item the user actually looked at.
+// Get item details by ID. Read-only: recording the view is a separate write,
+// POST /api/frequent_items/:itemId/view.
 router.get('/:itemId', async (req, res, next) => {
   try {
     const { itemId } = req.params;
@@ -116,8 +94,6 @@ router.get('/:itemId', async (req, res, next) => {
         }
       });
     }
-
-    trackFrequentItem(item);
 
     // Live latest price (cached in the service) with catalogue fallback
     let latestPrice = item.price || item.value || 0;

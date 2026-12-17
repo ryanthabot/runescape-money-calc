@@ -30,6 +30,13 @@ const NAV_SECTIONS = [
   },
 ];
 
+if (import.meta.env.DEV) {
+  NAV_SECTIONS.push({
+    label: 'Dev',
+    items: [{ to: '/mockups', text: 'Mockups', Icon: SparkleIcon }],
+  });
+}
+
 function Dashboard({ children }) {
   const { theme, toggleTheme } = useTheme();
   const [drawerOpen, setDrawerOpen] = useState(false);

@@ -138,7 +138,7 @@
   right: 0;
   height: 16px;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(var(--gold-rgb), 0.12), transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 12%, transparent), transparent);
 }
 
 @keyframes detail-card-in {

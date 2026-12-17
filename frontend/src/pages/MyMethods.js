@@ -382,21 +382,32 @@ function MyMethods() {
 
   const renderPicker = () => (
     <div className="picker-panel">
-      <form onSubmit={handlePickerSearch} className="picker-search-form">
+      {/* Not a <form>: this markup sits inside the method editor's <form>, and
+          a nested form submits natively (issue #40) — the page navigates and
+          the edit is lost. The Search button is type="button" and the field
+          handles Enter itself, with preventDefault so Enter cannot implicitly
+          submit the method form the field now belongs to. */}
+      <div className="picker-search-form">
         <input
           type="text"
           value={pickerQuery}
           onChange={(e) => setPickerQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              handlePickerSearch(e);
+            }
+          }}
           placeholder="Search for an item..."
           autoFocus
         />
-        <button type="submit" className="secondary-btn" disabled={pickerSearching}>
+        <button type="button" className="secondary-btn" onClick={handlePickerSearch} disabled={pickerSearching}>
           {pickerSearching ? 'Searching...' : 'Search'}
         </button>
         <button type="button" className="cancel-btn" onClick={closePicker}>
           Cancel
         </button>
-      </form>
+      </div>
       {pickerResults.length > 0 && (
         <ul className="picker-results">
           {pickerResults.map((item) => (
