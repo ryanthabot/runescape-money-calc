@@ -90,18 +90,20 @@ A pull request is mergeable only when all of this holds:
 
 Paths the factory never merges itself; changes to them go to the owner:
 
-- `backend/src/models/database.js` — database open settings, data directory and the migration runner.
-- `backend/src/schema/001_core.sql` — applied migration, immutable.
-- `backend/src/schema/002_market.sql` — applied migration, immutable.
-- `backend/src/schema/003_methods.sql` — applied migration, immutable.
-- `backend/src/schema/004_guides.sql` — applied migration, immutable.
-- `backend/src/schema/005_wiki_harvest.sql` — applied migration, immutable.
-- `shared/methodCodec.js` — published `RS3M1` share links must decode forever.
-- `desktop/main.js` — the Electron main process: server binding, window security settings, tray, single instance.
-- `desktop/preload*.js` (to be created if ever needed) — the bridge between the app window and privileged code.
-- `.github/workflows/**` (to be created in Goal 1) — the CI definition; the factory never weakens its own gate.
-- `.codeden/**` — this vision and the session checks.
+- `backend/src/models/database.js`
+- `backend/src/schema/001_core.sql`
+- `backend/src/schema/002_market.sql`
+- `backend/src/schema/003_methods.sql`
+- `backend/src/schema/004_guides.sql`
+- `backend/src/schema/005_wiki_harvest.sql`
+- `shared/methodCodec.js`
+- `desktop/main.js`
+- `desktop/preload*.js`
+- `.github/workflows/**`
+- `.codeden/**`
 - `LICENSE`
+
+`backend/src/models/database.js` holds the database open settings, data directory and the migration runner. The five `backend/src/schema/*.sql` files are applied migrations and immutable. `shared/methodCodec.js` keeps published `RS3M1` share links decoding. `desktop/main.js` is the Electron main process: server binding, window security settings, tray, single instance. `desktop/preload*.js` is the bridge between the app window and privileged code, to be created if ever needed. `.github/workflows/**` is the CI definition, to be created in Goal 1; the factory never weakens its own gate. `.codeden/**` is this vision and the session checks. `LICENSE` is the licence.
 
 **Schema rule.** New migrations are new numbered files in `backend/src/schema/`, unprotected. Each must be additive and re-runnable on its own, because every file runs in name order at every start. A file is immutable once merged to `master`: an edit would run on every user's database.
 
