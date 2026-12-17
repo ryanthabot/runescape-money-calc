@@ -25,4 +25,11 @@ export default defineConfig({
       allow: ['..'],
     },
   },
+  // Component tests run in jsdom through the same esbuild JSX loader above.
+  // `vitest run` (the `test` script) does one pass and fails on any failure.
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    setupFiles: './src/test/setup.js',
+  },
 });
