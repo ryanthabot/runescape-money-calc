@@ -1,0 +1,238 @@
+// Guides wiki sync state machine, extracted from routes/guides.js so the
+// startup refresh (services/wikiRefresh.js) can kick syncs and read their
+// state the same way it drives the methods harvest. The router keeps the
+// HTTP surface; everything about how a sync runs lives here.
+//
+// A sync is a FULL pass over the wiki index (~590 pages) in index order.
+// The wiki service enforces the politeness limits (3 concurrent requests,
+// spaced starts), so a full pass takes a few minutes; runSync persists a
+// cursor so an interrupted pass resumes instead of restarting.
+//
+// State lives in guides_sync so sync-status survives across requests and
+// restarts; `syncRunning` guards a single concurrent run in this process.
+// `sync_cursor` counts the index entries already processed this pass, so a
+// sync interrupted by an app restart continues where it stopped instead of
+// refetching every page. A completed pass resets the cursor and stamps
+// last_sync.
+
+const wiki = require('./wiki');
+const { getOne, run } = require('../models/database');
+
+let syncRunning = false;
+
+function setSyncValue(key, value) {
+  run(
+    'INSERT INTO guides_sync (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+    [key, value]
+  );
+}
+
+function getSyncValue(key) {
+  const row = getOne('SELECT value FROM guides_sync WHERE key = ?', [key]);
+  return row ? row.value : null;
+}
+
+function getLastSync() {
+  return getSyncValue('last_sync');
+}
+
+function getSyncStatus() {
+  let progress = { synced: 0, total: 0, errors: [] };
+  const stored = getSyncValue('sync_progress');
+  if (stored) {
+    try {
+      progress = { errors: [], ...JSON.parse(stored) };
+    } catch {
+      // keep defaults on a corrupt row
+    }
+  }
+  const storedStatus = getSyncValue('sync_status') || 'idle';
+  // 'syncing' in storage without a live in-process sync means the process
+  // died mid-pass — report it as the error it is (mirrors wikiHarvest).
+  // The next sync resumes from the stored cursor rather than restarting.
+  const status = syncRunning
+    ? 'syncing'
+    : storedStatus === 'syncing'
+      ? 'error'
+      : storedStatus;
+  return {
+    status,
+    synced: progress.synced || 0,
+    total: progress.total || 0,
+    errors: (progress.errors || []).length,
+    last_sync: getLastSync()
+  };
+}
+
+// Kick off a sync if none is running. Returns true when one was started.
+function startSync() {
+  if (syncRunning) return false;
+  syncRunning = true;
+  setSyncValue('sync_status', 'syncing');
+  runSync(); // never rejects; failures land in sync_status='error'
+  return true;
+}
+
+async function runSync() {
+  const progress = { synced: 0, total: 0, errors: [] };
+  try {
+    const index = await wiki.fetchGuideIndex();
+
+    // Resume an interrupted pass. A cursor that is unset, zero, or past the
+    // end of the current index (finished pass, or the index shrank) starts
+    // a fresh full pass.
+    const storedCursor = parseInt(getSyncValue('sync_cursor') || '0', 10);
+    const cursor = storedCursor > 0 && storedCursor < index.length ? storedCursor : 0;
+
+    progress.synced = cursor;
+    progress.total = index.length;
+    setSyncValue('sync_progress', JSON.stringify(progress));
+
+    // Pages complete out of order (3 concurrent workers), so the cursor is
+    // the contiguous run of processed entries from the pass start — a
+    // resume never skips an unfinished page.
+    let watermark = cursor;
+    const processed = new Set();
+    const markProcessed = (position) => {
+      processed.add(position);
+      while (processed.delete(watermark)) watermark += 1;
+      progress.synced = watermark;
+      setSyncValue('sync_cursor', String(watermark));
+      setSyncValue('sync_progress', JSON.stringify(progress));
+    };
+
+    const queue = index
+      .slice(cursor)
+      .map((entry, i) => ({ key: entry.key, position: cursor + i }));
+    // The wiki service caps concurrent requests; a small worker pool keeps
+    // the loop making progress whenever a slot frees up.
+    const workers = Array.from(
+      { length: Math.min(wiki.MAX_CONCURRENT, queue.length) },
+      () => syncWorker(queue, progress, markProcessed)
+    );
+    await Promise.all(workers);
+
+    setSyncValue('sync_cursor', '0');
+    setSyncValue('sync_status', 'done');
+    setSyncValue('last_sync', new Date().toISOString());
+  } catch (err) {
+    progress.errors.push({ key: 'index', error: err.message });
+    setSyncValue('sync_status', 'error');
+  } finally {
+    setSyncValue('sync_progress', JSON.stringify(progress));
+    syncRunning = false;
+  }
+}
+
+async function syncWorker(queue, progress, markProcessed) {
+  while (queue.length > 0) {
+    const entry = queue.shift();
+    try {
+      const page = await wiki.fetchGuidePage(entry.key);
+      upsertWikiGuide(entry.key, page);
+    } catch (err) {
+      // One bad page never aborts the pass; it counts as processed (the
+      // next full pass retries it) and is reported in progress.
+      progress.errors.push({ key: entry.key, error: err.message });
+    }
+    markProcessed(entry.position);
+  }
+}
+
+function upsertWikiGuide(key, page) {
+  const existing = getOne('SELECT id, is_modified FROM guides WHERE wiki_key = ?', [key]);
+  const fetchedAt = new Date().toISOString();
+  const requirementsJson = JSON.stringify(page.requirements || []);
+
+  if (!existing) {
+    run(
+      `INSERT INTO guides (wiki_key, origin, name, category, members, profit_per_hour_stated,
+        requirements, description, wiki_url, raw_wikitext, wiki_fetched_at)
+       VALUES (?, 'wiki', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        key,
+        page.name,
+        page.category,
+        normalizeMembers(page.members),
+        page.profitPerHourStated,
+        requirementsJson,
+        page.description,
+        page.wikiUrl,
+        page.rawWikitext,
+        fetchedAt
+      ]
+    );
+  } else if (existing.is_modified) {
+    // User edits win; refresh the stored original and the wikitext anchor.
+    run(
+      `UPDATE guides SET original_snapshot = ?, raw_wikitext = ?, wiki_fetched_at = ?,
+        updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+      [snapshotOf(page), page.rawWikitext, fetchedAt, existing.id]
+    );
+  } else {
+    run(
+      `UPDATE guides SET name = ?, category = ?, members = ?, profit_per_hour_stated = ?,
+        requirements = ?, description = ?, wiki_url = ?, raw_wikitext = ?, wiki_fetched_at = ?,
+        updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+      [
+        page.name,
+        page.category,
+        normalizeMembers(page.members),
+        page.profitPerHourStated,
+        requirementsJson,
+        page.description,
+        page.wikiUrl,
+        page.rawWikitext,
+        fetchedAt,
+        existing.id
+      ]
+    );
+  }
+}
+
+// --- Row shaping shared with the router -------------------------------------
+
+// Members arrives as boolean (wiki service), 0/1 (DB rows), or null (wiki
+// page doesn't say) — always bind as 1/0/null; SQLite rejects booleans.
+function normalizeMembers(value) {
+  if (value === true || value === 1) return 1;
+  if (value === false || value === 0) return 0;
+  return null;
+}
+
+// The wiki values snapshotted before a user's first edit — exactly the fields
+// a PUT can change, so a reset can restore them. Accepts both DB rows
+// (profit_per_hour_stated) and wiki-service pages (profitPerHourStated).
+function snapshotOf(guide) {
+  return JSON.stringify({
+    name: guide.name,
+    category: guide.category,
+    members: normalizeMembers(guide.members),
+    profit_per_hour_stated:
+      guide.profit_per_hour_stated !== undefined
+        ? guide.profit_per_hour_stated
+        : guide.profitPerHourStated !== undefined
+          ? guide.profitPerHourStated
+          : null,
+    requirements: guide.requirements,
+    description: guide.description
+  });
+}
+
+function safeParseRequirements(value) {
+  try {
+    const parsed = JSON.parse(value || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+module.exports = {
+  startSync,
+  getSyncStatus,
+  getLastSync,
+  normalizeMembers,
+  snapshotOf,
+  safeParseRequirements
+};

@@ -1,0 +1,327 @@
+const { useThrowawayDataDir } = require('./setup');
+useThrowawayDataDir();
+
+// The market poller/backfill are separate background machinery with their own
+// tests; no-op them here so their timers can't touch the throwaway database
+// or inflate the upstream call counts this file asserts on.
+jest.mock('../src/services/poller', () => ({
+  startPoller: jest.fn(),
+  stopPoller: jest.fn()
+}));
+jest.mock('../src/services/backfill', () => ({
+  startBackfill: jest.fn(),
+  stopBackfill: jest.fn(),
+  notifySnapshotComplete: jest.fn(),
+  getProgress: jest.fn(() => ({ state: null, done: 0, total: 0 }))
+}));
+
+// Upstream mocks — no live network in tests.
+jest.mock('../src/services/weirdgloop', () => {
+  const base = require('./weirdgloopMock');
+  return {
+    ...base,
+    getItemMapping: jest.fn().mockResolvedValue([...base.FIXTURE_ITEMS])
+  };
+});
+jest.mock('../src/services/wikiBucket', () => ({
+  fetchAllRows: jest.fn(),
+  buildQuery: jest.fn(),
+  API_URL: 'https://example.invalid'
+}));
+
+const mockFetchGuideIndex = jest.fn();
+const mockFetchGuidePage = jest.fn();
+jest.mock('../src/services/wiki', () => ({
+  fetchGuideIndex: mockFetchGuideIndex,
+  fetchGuidePage: mockFetchGuidePage,
+  MAX_CONCURRENT: 3,
+  POLITE_DELAY_MS: 250
+}));
+
+const request = require('supertest');
+const app = require('../src/index');
+const { startServer } = app;
+const { fetchAllRows } = require('../src/services/wikiBucket');
+const weirdgloop = require('../src/services/weirdgloop');
+const { REFRESH_MAX_AGE_MS } = require('../src/services/wikiRefresh');
+const { getOne, run } = require('../src/models/database');
+
+// --- Fixtures ----------------------------------------------------------------
+
+const GUIDE_KEYS = [
+  'Money making guide/Alpha',
+  'Money making guide/Beta',
+  'Money making guide/Gamma',
+  'Money making guide/Delta',
+  'Money making guide/Epsilon'
+];
+
+function guidePage(key) {
+  return {
+    name: key.split('/').pop(),
+    category: 'Collecting',
+    members: false,
+    profitPerHourStated: 1000,
+    requirements: [],
+    description: `Wiki page for ${key}`,
+    wikiUrl: `https://runescape.wiki/w/${encodeURIComponent(key)}`,
+    rawWikitext: `{{Mmgtable|Activity=${key}}}`
+  };
+}
+
+// production_json / json arrive from the Bucket as JSON STRINGS. Every item
+// below resolves in the shared FIXTURE_ITEMS catalogue.
+const RECIPE_ROWS = [
+  {
+    page_name: 'Steel bar',
+    production_json: JSON.stringify({
+      skill: true,
+      facility: 'Anvil',
+      members: 'No',
+      outputs: [{ name: 'Steel bar', quantity: '1' }],
+      materials: [
+        { name: 'Iron ore', quantity: '1' },
+        { name: 'Coal', quantity: '2' }
+      ],
+      skills: [{ name: 'Smithing', level: '30', experience: '17.5' }]
+    })
+  }
+];
+
+const MMG_ROWS = [
+  {
+    page_name: 'Money making guide/Stringing maple longbows',
+    json: JSON.stringify({
+      activity: 'Stringing maple longbows',
+      inputs: [
+        { name: 'Maple longbow (unstrung)', qty: 28, isph: false, pricetype: 'gemw' },
+        { name: 'Bowstring', qty: 28, isph: false, pricetype: 'gemw' }
+      ],
+      outputs: [{ name: 'Maple longbow', qty: 28, isph: false, pricetype: 'gemw' }],
+      members: false,
+      prices: { default_kph: 50, default_value: 1363600 },
+      xp: [{ skill: 'Fletching', xp: 70, isph: false }],
+      category: 'Processing'
+    })
+  }
+];
+
+function primeUpstream() {
+  mockFetchGuideIndex.mockImplementation(async () =>
+    GUIDE_KEYS.map((key) => ({
+      key,
+      url: `https://runescape.wiki/w/${encodeURIComponent(key)}`
+    }))
+  );
+  mockFetchGuidePage.mockImplementation((key) => Promise.resolve(guidePage(key)));
+  fetchAllRows.mockImplementation(async (table) => (table === 'recipe' ? RECIPE_ROWS : MMG_ROWS));
+}
+
+// --- Startup-seeding helpers ---------------------------------------------------
+
+function seedMeta(key, value) {
+  run('INSERT OR REPLACE INTO harvest_meta (key, value) VALUES (?, ?)', [key, String(value)]);
+}
+
+function getMetaValue(key) {
+  const row = getOne('SELECT value FROM harvest_meta WHERE key = ?', [key]);
+  return row ? row.value : null;
+}
+
+function seedSyncValue(key, value) {
+  run(
+    'INSERT INTO guides_sync (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+    [key, value]
+  );
+}
+
+function getSyncValue(key) {
+  const row = getOne('SELECT value FROM guides_sync WHERE key = ?', [key]);
+  return row ? row.value : null;
+}
+
+// Timestamps relative to the real threshold constant — never a hard-coded
+// 7 days — so the constant can move without rewriting these tests.
+function recentIso() {
+  return new Date(Date.now() - REFRESH_MAX_AGE_MS + 60 * 1000).toISOString();
+}
+
+function staleIso() {
+  return new Date(Date.now() - REFRESH_MAX_AGE_MS - 60 * 1000).toISOString();
+}
+
+// --- Waiting helpers -------------------------------------------------------------
+
+async function waitFor(fn, timeoutMs = 5000, message = 'condition not met in time') {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    if (await fn()) return;
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+  throw new Error(message);
+}
+
+async function waitForStatus(url, expected, timeoutMs = 5000) {
+  let body;
+  await waitFor(
+    async () => {
+      body = (await request(app).get(url)).body;
+      return body.status === expected;
+    },
+    timeoutMs,
+    `${url} never reached status "${expected}"`
+  );
+  return body;
+}
+
+// --- Server lifecycle --------------------------------------------------------------
+
+// Each test starts the REAL server (random port) and closes it afterwards.
+let server;
+
+async function startApp() {
+  server = await startServer({ port: 0 });
+}
+
+afterEach(async () => {
+  if (server) {
+    await new Promise((resolve) => server.close(resolve));
+    server = null;
+  }
+});
+
+beforeEach(() => {
+  jest.clearAllMocks();
+});
+
+// --- Tests -------------------------------------------------------------------------
+
+describe('startup wiki refresh', () => {
+  test('empty database: health answers immediately and one harvest + one sync run in the background', async () => {
+    primeUpstream();
+    await startApp();
+
+    // Readiness is never blocked by the background refresh.
+    expect((await request(app).get('/api/health')).status).toBe(200);
+
+    const harvest = await waitForStatus('/api/methods/harvest-status', 'done');
+    expect(harvest.last_harvest).toBeTruthy();
+    const sync = await waitForStatus('/api/guides/sync-status', 'done');
+    expect(sync.last_sync).toBeTruthy();
+
+    // Exactly one harvest (one item-index build) and one sync (one index fetch).
+    expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(1);
+    expect(mockFetchGuideIndex).toHaveBeenCalledTimes(1);
+
+    // Rows landed.
+    expect(
+      getOne("SELECT COUNT(*) AS n FROM methods WHERE source IN ('wiki-recipe', 'wiki-mmg')").n
+    ).toBe(RECIPE_ROWS.length + MMG_ROWS.length);
+    expect(getOne('SELECT COUNT(*) AS n FROM guides').n).toBe(GUIDE_KEYS.length);
+  });
+
+  test('a last harvest/sync just inside the threshold starts nothing', async () => {
+    seedMeta('methods_last_harvest', recentIso());
+    seedMeta('methods_status', 'done');
+    seedSyncValue('last_sync', recentIso());
+    seedSyncValue('sync_status', 'done');
+    await startApp();
+
+    // Both kicks happen synchronously inside startServer, so a short settle
+    // wait is enough to prove nothing started.
+    await new Promise((resolve) => setTimeout(resolve, 300));
+
+    expect(fetchAllRows).not.toHaveBeenCalled();
+    expect(weirdgloop.getItemMapping).not.toHaveBeenCalled();
+    expect(mockFetchGuideIndex).not.toHaveBeenCalled();
+    expect(mockFetchGuidePage).not.toHaveBeenCalled();
+    expect((await request(app).get('/api/methods/harvest-status')).body.status).toBe('done');
+    expect((await request(app).get('/api/guides/sync-status')).body.status).toBe('done');
+  });
+
+  test('a last harvest/sync just outside the threshold starts exactly one of each', async () => {
+    primeUpstream();
+    seedMeta('methods_last_harvest', staleIso());
+    seedMeta('methods_status', 'done');
+    seedSyncValue('last_sync', staleIso());
+    seedSyncValue('sync_status', 'done');
+    await startApp();
+
+    await waitForStatus('/api/methods/harvest-status', 'done');
+    await waitForStatus('/api/guides/sync-status', 'done');
+
+    expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(1);
+    expect(mockFetchGuideIndex).toHaveBeenCalledTimes(1);
+
+    // Both timestamps were re-stamped by the fresh runs.
+    expect(Date.now() - Date.parse(getMetaValue('methods_last_harvest'))).toBeLessThan(60 * 1000);
+    expect(Date.now() - Date.parse(getSyncValue('last_sync'))).toBeLessThan(60 * 1000);
+  });
+
+  test('a stored syncing status with no live sync reports error and does not restart by itself', async () => {
+    seedMeta('methods_last_harvest', recentIso());
+    seedMeta('methods_status', 'done');
+    // What an app kill mid-pass leaves behind (audit §7.12: syncing, cursor
+    // 81/590). last_sync is fresh, so startup must not auto-restart the sync.
+    seedSyncValue('sync_status', 'syncing');
+    seedSyncValue('sync_cursor', '2');
+    seedSyncValue('sync_progress', JSON.stringify({ synced: 2, total: 5, errors: [] }));
+    const lastSync = recentIso();
+    seedSyncValue('last_sync', lastSync);
+    await startApp();
+    await new Promise((resolve) => setTimeout(resolve, 200));
+
+    const status = (await request(app).get('/api/guides/sync-status')).body;
+    expect(status.status).toBe('error');
+    expect(status.last_sync).toBe(lastSync);
+    expect(mockFetchGuideIndex).not.toHaveBeenCalled();
+    expect(fetchAllRows).not.toHaveBeenCalled();
+  });
+
+  test('the next sync after an interrupted pass resumes from the stored cursor', async () => {
+    primeUpstream();
+    seedMeta('methods_last_harvest', recentIso());
+    seedMeta('methods_status', 'done');
+    seedSyncValue('sync_status', 'syncing');
+    seedSyncValue('sync_cursor', '2');
+    seedSyncValue('sync_progress', JSON.stringify({ synced: 2, total: 5, errors: [] }));
+    seedSyncValue('last_sync', recentIso());
+    await startApp();
+
+    const res = await request(app).post('/api/guides/sync');
+    expect(res.status).toBe(202);
+    const done = await waitForStatus('/api/guides/sync-status', 'done');
+
+    // Pages before the cursor were never fetched; the rest were, once.
+    const fetched = mockFetchGuidePage.mock.calls.map((call) => call[0]).sort();
+    expect(fetched).toEqual(GUIDE_KEYS.slice(2).sort());
+    expect(mockFetchGuideIndex).toHaveBeenCalledTimes(1);
+
+    // The pass counted on from the cursor and completed, not restarted.
+    expect(done.synced).toBe(GUIDE_KEYS.length);
+    expect(done.total).toBe(GUIDE_KEYS.length);
+    expect(done.last_sync).toBeTruthy();
+    expect(getSyncValue('sync_cursor')).toBe('0');
+  });
+
+  test('a failing upstream leaves the server up with error statuses and no unhandled rejection', async () => {
+    seedMeta('methods_last_harvest', staleIso());
+    seedMeta('methods_status', 'done');
+    seedSyncValue('last_sync', staleIso());
+    seedSyncValue('sync_status', 'done');
+    seedSyncValue('sync_cursor', '0');
+    fetchAllRows.mockRejectedValue(new Error('upstream down'));
+    mockFetchGuideIndex.mockRejectedValue(new Error('upstream down'));
+
+    await startApp();
+    expect((await request(app).get('/api/health')).status).toBe(200);
+
+    await waitForStatus('/api/methods/harvest-status', 'error');
+    await waitForStatus('/api/guides/sync-status', 'error');
+
+    // Still serving after both background runs failed. An unhandled rejection
+    // from the fire-and-forget runs would fail this test run outright; the
+    // catch-everything paths in wikiHarvest and guideSync keep it clean.
+    expect((await request(app).get('/api/health')).status).toBe(200);
+  });
+});

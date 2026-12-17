@@ -15,6 +15,7 @@ const marketRoutes = require('./routes/market');
 const shopsRoutes = require('./routes/shops');
 const { startPoller } = require('./services/poller');
 const { startBackfill } = require('./services/backfill');
+const { startWikiRefresh } = require('./services/wikiRefresh');
 
 // Import database initialization
 const { initializeDatabase, getDbPath } = require('./models/database');
@@ -116,6 +117,7 @@ function startServer(options = {}) {
   initializeDatabase();
   startPoller(); // background market snapshots (hourly, unref'd timers)
   startBackfill(); // bootstrap 90-day history after the first snapshot (unref'd)
+  startWikiRefresh(); // re-harvest / re-sync stale wiki content in the background
   const dbPath = getDbPath();
   return new Promise((resolve, reject) => {
     const server = app.listen(port, host, () => {
