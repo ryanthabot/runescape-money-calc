@@ -36,10 +36,14 @@ function toTextOrNull(value) {
   return value === null || value === undefined ? null : String(value);
 }
 
+// The mapping API sends real booleans. Only `true` means members; the
+// explicit false spellings mean free-to-play. Anything else ("False", "yes",
+// 1, a blank) is not a flag the upstream documents, so it stays unknown
+// instead of being coerced to a guessed value.
 function toMembers(value) {
   if (typeof value === 'boolean') return value;
-  if (value === null || value === undefined) return null;
-  return Boolean(value);
+  if (value === 'false' || value === 0 || value === '0') return false;
+  return null;
 }
 
 // Mapping array -> catalogue entries. Entries without a usable id are
