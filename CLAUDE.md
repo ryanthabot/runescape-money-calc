@@ -61,7 +61,7 @@ Frontend component tests run with Vitest + Testing Library in jsdom: `npm test -
 - Tests run against throwaway databases: `backend/test/setup.js` sets `RS_CALC_DATA_DIR` to a fresh temp directory and must be called before the app is required. New test files do the same.
 - Never open, modify or delete the user's real database under `%APPDATA%\runescape-calc\data` from a script or tool. To run against a database, set `RS_CALC_DATA_DIR` to a scratch directory.
 - Never commit secrets, personal paths, screenshots, logs, agent artifacts or databases.
-- Every behaviour change comes with tests (backend: Jest + Supertest; regression test for bug fixes). The frontend has no test setup yet; adding it is Goal 1 in the vision, so document manual verification of frontend changes in the pull request until it exists.
+- Every behaviour change comes with tests (backend: Jest + Supertest; frontend: Vitest + Testing Library via `npm test --prefix frontend`; regression test for bug fixes).
 - One issue, one pull request. Update the docs in the same pull request when behaviour or architecture changes.
 - Protected areas and out-of-scope items are listed in `.codeden/vision.md`; changes to them go to the owner.
 
