@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { getShopDeals, getShopsHarvestStatus, getApiErrorMessage } from '../api';
 import { ItemHistoryChart } from './Screener';
 import ItemIcon from '../components/ItemIcon';
@@ -147,9 +147,10 @@ function ShopDeals() {
         setTotal(0);
       }
     } finally {
-      if (requestId !== fetchRef.current) return;
-      if (freshQuery) setLoading(false);
-      else setLoadingMore(false);
+      if (requestId === fetchRef.current) {
+        if (freshQuery) setLoading(false);
+        else setLoadingMore(false);
+      }
     }
   }, [search, members, minProfit, offset, primarySort]);
 
@@ -223,7 +224,7 @@ function ShopDeals() {
         } else {
           fetchDeals();
         }
-      } catch (err) {
+      } catch {
         // Keep polling; a single failed status check isn't fatal.
       }
     }, 5000);
@@ -458,8 +459,8 @@ function ShopDeals() {
               )}
             </dl>
             <p className="drawer-note">
-              Finite stock numbers show the shop's restock per 4 hours; infinite stock never runs
-              out.
+              Finite stock numbers show the shop&apos;s restock per 4 hours; infinite stock never
+              runs out.
             </p>
             {selected.wiki_url && (
               <p className="drawer-note">

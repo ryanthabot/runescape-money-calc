@@ -321,7 +321,7 @@ describe('upgrade: previous-release database opens without data loss', () => {
   afterAll(() => {
     try {
       upgraded.close();
-    } catch (e) {
+    } catch {
       // ignore
     }
   });
@@ -459,6 +459,7 @@ describe('upgrade: previous-release database opens without data loss', () => {
   // stand in for this, because it encodes with the same codec that decodes.
   it('still decodes a share link published before the upgrade', () => {
     // `version` is the codec's own label, not part of the method, and is not compared.
+    // eslint-disable-next-line no-unused-vars -- destructured only to drop it.
     const { version, ...method } = decodeMethod(LEGACY_SHARE_LINK);
     expect(method).toEqual({
       name: 'Prayer potion mixing (custom)',

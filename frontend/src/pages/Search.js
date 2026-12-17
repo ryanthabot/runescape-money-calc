@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { searchItems, createSavedItem, getApiErrorMessage } from '../api';
 import ItemIcon from '../components/ItemIcon';
 import EmptyState from '../components/EmptyState';
