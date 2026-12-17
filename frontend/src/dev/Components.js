@@ -1,3 +1,4 @@
+import { formatGp, formatGpSigned, formatNumber } from '../money';
 import Badge from '../components/Badge';
 import Stat from '../components/Stat';
 import Card from '../components/Card';
@@ -13,7 +14,7 @@ function LedgerArrangement() {
     <section aria-labelledby="ledger-heading">
       <h2 id="ledger-heading">Ledger arrangement</h2>
       <div className="dev-metrics">
-        <Stat label="Tracked items" value="42" hint="sample" />
+        <Stat label="Tracked items" value={formatNumber(42)} hint="sample" />
         <Stat label="Gainers" value="12" />
         <Stat label="Losers" value="8" />
       </div>
@@ -28,7 +29,7 @@ function LedgerArrangement() {
           <tbody>
             <tr>
               <td>
-                Abyssal whip <Badge variant="success">+1.2k</Badge>
+                Abyssal whip <Badge variant="success">{formatGpSigned(1200, { compact: true })}</Badge>
               </td>
               <td>
                 <Badge variant="gold">gold</Badge>
@@ -76,7 +77,7 @@ function PanelsArrangement() {
       <h2 id="panels-heading">Panels arrangement</h2>
       <div className="dev-panel-grid">
         <Panel title="Panel one" wide>
-          <Stat label="Value" value="1,000 gp" hint="hint text" />
+          <Stat label="Value" value={formatGp(1000)} hint="hint text" />
         </Panel>
         <Panel title="Panel two" action={<button type="button">Action</button>}>
           Panel body.
