@@ -10,6 +10,7 @@ const {
   safeParseRequirements
 } = require('../services/guideSync');
 const { getAll, getOne, run } = require('../models/database');
+const wikiTitles = require('../services/wikiTitles');
 const { validationMessage, parseName, parseOptionalText, NAME_MAX } = require('../middleware/validate');
 
 // The background sync machinery (state machine, cursor resume, upserts)
@@ -33,7 +34,7 @@ const LIST_COLUMNS = `id, wiki_key, origin, parent_id, name, category, members,
 // only leaves the API on explicit ?raw=1; original_snapshot never does.
 // ---------------------------------------------------------------------------
 
-function toPublicGuide(row, { includeRaw = false } = {}) {
+function toPublicGuide(row, { includeRaw = false, itemsById = null } = {}) {
   const guide = {
     id: row.id,
     wiki_key: row.wiki_key,
@@ -43,7 +44,7 @@ function toPublicGuide(row, { includeRaw = false } = {}) {
     category: row.category,
     members: row.members === null || row.members === undefined ? null : Boolean(row.members),
     profit_per_hour_stated: row.profit_per_hour_stated,
-    requirements: safeParseRequirements(row.requirements),
+    requirements: wikiTitles.attachWiki(safeParseRequirements(row.requirements), itemsById),
     description: row.description,
     wiki_url: row.wiki_url,
     wiki_fetched_at: row.wiki_fetched_at,
@@ -125,9 +126,10 @@ function parseIntegerParam(value, fieldName, { min, max, fallback }) {
 // Routes
 // ---------------------------------------------------------------------------
 
-router.get('/', (req, res, next) => {
+router.get('/', async (req, res, next) => {
   try {
     const { search, category, sort, limit, offset } = req.query;
+    const itemsById = await wikiTitles.loadItemsById();
 
     const sortKey = sort === undefined ? 'name' : sort;
     if (!Object.prototype.hasOwnProperty.call(SORTS, sortKey)) {
@@ -151,7 +153,7 @@ router.get('/', (req, res, next) => {
     const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
 
     const { total } = getOne(`SELECT COUNT(*) as total FROM guides ${whereSql}`, params);
-    const guides = selectGuides(whereSql, params, SORTS[sortKey], parsedLimit.value, parsedOffset.value);
+    const guides = selectGuides(whereSql, params, SORTS[sortKey], parsedLimit.value, parsedOffset.value, itemsById);
 
     const body = { guides, total, limit: parsedLimit.value, offset: parsedOffset.value };
     // Empty DB on first use: kick off a background sync so the UI can show a
@@ -200,11 +202,12 @@ function getGuideOr404(req, res) {
   return row;
 }
 
-router.get('/:id', (req, res, next) => {
+router.get('/:id', async (req, res, next) => {
   try {
     const row = getGuideOr404(req, res);
     if (!row) return;
-    res.json(toPublicGuide(row, { includeRaw: req.query.raw === '1' }));
+    const itemsById = await wikiTitles.loadItemsById();
+    res.json(toPublicGuide(row, { includeRaw: req.query.raw === '1', itemsById }));
   } catch (error) {
     next(error);
   }
