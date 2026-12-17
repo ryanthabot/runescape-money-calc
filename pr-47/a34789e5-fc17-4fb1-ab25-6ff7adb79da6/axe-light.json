@@ -1,0 +1,23 @@
+[
+  {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": [
+      ".field-hint",
+      ".io-editor:nth-child(1) > .io-editor-header > h4",
+      ".io-editor:nth-child(1) > .io-empty",
+      ".io-editor:nth-child(2) > .io-editor-header > h4",
+      ".io-editor:nth-child(2) > .io-empty",
+      ".requirements-editor > .io-editor-header > h4",
+      ".requirements-editor > .io-empty",
+      ".form-summary-note"
+    ]
+  },
+  {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "nodes": [
+      "html"
+    ]
+  }
+]

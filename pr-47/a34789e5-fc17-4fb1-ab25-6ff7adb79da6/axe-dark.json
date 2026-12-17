@@ -1,0 +1,21 @@
+[
+  {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": [
+      ".import-box > h3",
+      "form > h3",
+      "li[title=\"8 gp each\"] > .picker-result-name",
+      "li[title=\"8 gp each\"] > .picker-result-price",
+      "li[title=\"45 gp each\"] > .picker-result-name",
+      "li[title=\"45 gp each\"] > .picker-result-price"
+    ]
+  },
+  {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "nodes": [
+      "html"
+    ]
+  }
+]
