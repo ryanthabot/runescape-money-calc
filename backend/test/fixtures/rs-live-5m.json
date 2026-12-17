@@ -1,0 +1,8 @@
+{
+  "data": {
+    "2": { "avgHighPrice": 677, "highPriceVolume": 10000, "avgLowPrice": null, "lowPriceVolume": 0 },
+    "1513": { "avgHighPrice": 736, "highPriceVolume": 10, "avgLowPrice": 722, "lowPriceVolume": 173 },
+    "4151": { "avgHighPrice": null, "highPriceVolume": 0, "avgLowPrice": 75000, "lowPriceVolume": 4 }
+  },
+  "timestamp": 1797546000
+}

@@ -1,9 +1,11 @@
 const { useThrowawayDataDir } = require('./setup');
 useThrowawayDataDir();
 jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+jest.mock('../src/services/livePrices', () => require('./livePricesMock'));
 
 const request = require('supertest');
 const app = require('../src/index');
+const livePricesMock = require('./livePricesMock');
 
 describe('GET /api/prices', () => {
   it('returns batched prices preferring /latest with dump fallback', async () => {
@@ -59,5 +61,89 @@ describe('GET /api/prices', () => {
   it('returns 400 for non-numeric ids', async () => {
     const res = await request(app).get('/api/prices').query({ ids: '4151,abc' });
     expect(res.status).toBe(400);
+  });
+});
+
+describe('GET /api/prices/live', () => {
+  it('returns reported-trade prices with kind and age for every figure', async () => {
+    const res = await request(app).get('/api/prices/live').query({ ids: '4151,1513' });
+    expect(res.status).toBe(200);
+
+    // The response is as fresh as its stalest snapshot (latest: 22:00, 5m: 22:02, 1h: 22:01).
+    expect(res.body.fetchedAt).toBe('2026-12-17T22:00:00.000Z');
+
+    const whip = res.body.prices['4151'];
+    expect(whip.buy).toBe(69841);
+    expect(whip.buyTime).toBe('2026-12-17T22:15:09.000Z');
+    expect(whip.sell).toBe(75000);
+    expect(whip.sellTime).toBe('2026-12-17T22:22:39.000Z');
+    expect(whip.source).toBe('reported-trades');
+    expect(whip.avg5m).toBeNull(); // traded in the last hour, not in this 5-minute block
+    expect(whip.avg1h).toEqual({
+      buy: 77808.94,
+      sell: 74313.38,
+      buyVolume: 34,
+      sellVolume: 13,
+      blockTime: '2026-12-17T20:00:00.000Z'
+    });
+
+    const logs = res.body.prices['1513'];
+    expect(logs.avg5m).toEqual({
+      buy: 736,
+      sell: 722,
+      buyVolume: 10,
+      sellVolume: 173,
+      blockTime: '2026-12-17T22:20:00.000Z'
+    });
+  });
+
+  it('keeps a never-instant-bought side null instead of inventing it', async () => {
+    const res = await request(app).get('/api/prices/live').query({ ids: '2227' });
+    expect(res.status).toBe(200);
+    const entry = res.body.prices['2227'];
+    expect(entry.buy).toBeNull();
+    expect(entry.buyTime).toBeNull();
+    expect(entry.sell).toBe(152);
+    expect(entry.source).toBe('reported-trades');
+  });
+
+  it('omits ids the feed does not know', async () => {
+    const res = await request(app).get('/api/prices/live').query({ ids: '4151,987654' });
+    expect(res.status).toBe(200);
+    expect(res.body.prices['4151']).toBeDefined();
+    expect(res.body.prices['987654']).toBeUndefined();
+  });
+
+  it('returns 400 when ids is missing', async () => {
+    const res = await request(app).get('/api/prices/live');
+    expect(res.status).toBe(400);
+    expect(res.body.error.message).toMatch(/ids parameter is required/i);
+  });
+
+  it('returns 400 when ids is empty', async () => {
+    const res = await request(app).get('/api/prices/live').query({ ids: '  ' });
+    expect(res.status).toBe(400);
+  });
+
+  it('returns 400 for more than 100 ids', async () => {
+    const ids = Array.from({ length: 101 }, (_, i) => 1000 + i).join(',');
+    const res = await request(app).get('/api/prices/live').query({ ids });
+    expect(res.status).toBe(400);
+    expect(res.body.error.message).toMatch(/maximum is 100/i);
+  });
+
+  it('returns 400 for non-numeric ids', async () => {
+    const res = await request(app).get('/api/prices/live').query({ ids: '4151,abc' });
+    expect(res.status).toBe(400);
+    expect(res.body.error.message).toMatch(/numeric/i);
+  });
+
+  it('surfaces a failed refresh as 502 while snapshots are empty', async () => {
+    livePricesMock.getLatest.mockRejectedValueOnce(
+      Object.assign(new Error('Live prices unavailable (upstream failed recently)'), { status: 502 })
+    );
+    const res = await request(app).get('/api/prices/live').query({ ids: '4151' });
+    expect(res.status).toBe(502);
+    expect(res.body.error.message).toMatch(/live prices unavailable/i);
   });
 });
