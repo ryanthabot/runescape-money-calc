@@ -45,11 +45,19 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `src/data/seed-methods.json` + `services/methodsSeed.js`): 25 built-in seed skilling methods (plus wiki-harvested guides), every
   item id verified against the live item catalogue (`npm run verify:seeds`); live profit/iteration,
   profit/hr, xp/hr; seeds read-only (403), custom CRUD (422-validated), duplication.
-- **Wiki guides** (schema `004_guides.sql`, `services/wiki.js`, `routes/guides.js`):
-  discovers 590 structured money-making guide pages on runescape.wiki via template
-  `embeddedin`, parses wikitext+HTML (requirements/category/members/stated profit) with
-  graceful degradation; background sync (60-page polite cap); modify-with-snapshot,
+- **Wiki guides** (schema `004_guides.sql`, `services/wiki.js`, `services/guideSync.js`,
+  `routes/guides.js`): discovers 590 structured money-making guide pages on runescape.wiki
+  via template `embeddedin`, parses wikitext+HTML (requirements/category/members/stated
+  profit) with graceful degradation; background sync (60-page polite cap); modify-with-snapshot,
   refresh (keeps edits), reset-to-original, duplicate-as-copy.
+- **Startup wiki refresh** (`services/wikiRefresh.js`): after the market poller/backfill,
+  every server start re-runs the methods harvest (`services/wikiHarvest.js`) and the guides
+  sync in the background when their stored timestamps (`harvest_meta.methods_last_harvest`,
+  `guides_sync.last_sync`) are missing or older than `REFRESH_MAX_AGE_MS` (7 days); it never
+  blocks server readiness and never crashes the process on failure. An interrupted pass
+  repairs itself: a stored `syncing`/`running` with no live in-process run is reported as
+  `error` by the status endpoints, and the next sync resumes from the stored cursor instead
+  of restarting.
 - **Share links** (`shared/methodCodec.js`): isomorphic base64url codec; methods encode
   into `…/share#RS3M1.<payload>` URLs (versioned, validated, utf8-safe) — zero server
   involvement; `/share` page decodes and saves. 8 codec tests.

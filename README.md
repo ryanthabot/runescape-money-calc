@@ -36,7 +36,9 @@ Windows SmartScreen will warn on first launch — choose "Run anyway".
   input/output price breakdowns, XP rates, and requirements.
 - **Guides** — money-making guides synced straight from runescape.wiki (60 pages on first
   sync, refreshable). Modify any guide (the original is snapshotted), reset it back to the
-  wiki version, or duplicate it into an independent copy.
+  wiki version, or duplicate it into an independent copy. Wiki content never goes silently
+  stale: on startup the app re-runs the methods harvest and guides sync that are older than
+  7 days, and an interrupted sync resumes from where it stopped.
 - **Screener** — every tradeable RS3 item with price, volume, and — as the app keeps
   running — 7/30-day deviation stats that flag potential deals. Click any item for a
   90-day price/volume chart.

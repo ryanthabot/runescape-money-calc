@@ -1,0 +1,69 @@
+// Startup refresh of wiki-derived content. Prices update continuously (the
+// market poller), but the wiki methods harvest and the guides sync used to
+// run only when their table was empty or a user clicked — so wiki content
+// could silently freeze for weeks while prices moved (audit 2026-12-17
+// §7.8: one harvest 70.8 days old). On every server start this checks the
+// age of the last harvest / sync and re-runs the stale ones in the
+// background: never blocks server readiness, never crashes the process on
+// failure — failures are logged and land in methods_status / sync_status
+// where the status endpoints report them as 'error'.
+//
+// An interrupted pass repairs itself: wikiHarvest reports a stored 'running'
+// without a live run as 'error', and guideSync reports a stored 'syncing'
+// without a live run the same way; the next sync resumes from the stored
+// cursor instead of starting over.
+
+const wikiHarvest = require('./wikiHarvest');
+const guideSync = require('./guideSync');
+
+// One threshold for both the methods harvest and the guides sync. Wiki
+// content changes slowly; a week-old snapshot is still trustworthy context,
+// and every restart re-checks.
+const REFRESH_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+// Missing, unparseable, or older than the threshold all count as stale — a
+// fresh install has no timestamps at all and must still populate.
+function isStale(iso) {
+  if (!iso) return true;
+  const ageMs = Date.now() - Date.parse(iso);
+  return !Number.isFinite(ageMs) || ageMs > REFRESH_MAX_AGE_MS;
+}
+
+// Harvest when the last one is missing or older than the threshold and no
+// run is in flight. Returns true when a harvest was started.
+function refreshMethods() {
+  if (wikiHarvest.isRunning()) return false;
+  if (!isStale(wikiHarvest.getMethodsHarvestStatus().last_harvest)) return false;
+  console.log('[wiki-refresh] methods harvest is stale or missing — starting background harvest');
+  wikiHarvest.runMethodsHarvest(); // fire-and-forget; failures land in methods_status
+  return true;
+}
+
+// Sync when the last one is missing or older than the threshold. startSync
+// no-ops (returns false) when a sync is already running in this process.
+function refreshGuides() {
+  if (!isStale(guideSync.getLastSync())) return false;
+  const started = guideSync.startSync();
+  if (started) {
+    console.log('[wiki-refresh] guides sync is stale or missing — starting background sync');
+  }
+  return started;
+}
+
+// Kick both refreshes in the background. Never throws: a failure to even
+// decide (e.g. an unreadable database) is logged, and the run functions
+// record their own failures into the status endpoints.
+function startWikiRefresh() {
+  try {
+    refreshMethods();
+  } catch (err) {
+    console.error('[wiki-refresh] methods refresh could not start:', err.message);
+  }
+  try {
+    refreshGuides();
+  } catch (err) {
+    console.error('[wiki-refresh] guides refresh could not start:', err.message);
+  }
+}
+
+module.exports = { REFRESH_MAX_AGE_MS, startWikiRefresh };
