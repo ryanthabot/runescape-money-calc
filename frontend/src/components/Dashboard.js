@@ -34,7 +34,10 @@ const NAV_SECTIONS = [
 if (import.meta.env.DEV) {
   NAV_SECTIONS.push({
     label: 'Dev',
-    items: [{ to: '/mockups', text: 'Mockups', Icon: SparkleIcon }],
+    items: [
+      { to: '/mockups', text: 'Mockups', Icon: SparkleIcon },
+      { to: '/components', text: 'Components', Icon: SparkleIcon },
+    ],
   });
 }
 
