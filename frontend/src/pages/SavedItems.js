@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getSavedItems, getSavedGroups, updateSavedItem, deleteSavedItem, getApiErrorMessage } from '../api';
+import { formatNumber } from '../money';
 import ConfirmModal from '../components/ConfirmModal';
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/SkeletonList';
@@ -149,7 +150,7 @@ function SavedItems() {
               <li key={item.id} className="saved-item">
                 <div className="item-info">
                   <span className="item-name">{item.item_name}</span>
-                  <span className="item-quantity">Qty: {item.quantity}</span>
+                  <span className="item-quantity">Qty: {formatNumber(item.quantity, { compact: true })}</span>
                   {item.group_name && (
                     <span className="item-group">{item.group_name}</span>
                   )}

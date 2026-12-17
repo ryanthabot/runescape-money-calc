@@ -60,6 +60,12 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   SkeletonList loading, ItemIcon with pixelated rendering + letter-tile fallback (16 sites),
   elevated gold ledger totals on collections, favicon, light-mode contrast retune.
   Redesign judged 7.5-8/10 vs 5.5/10 baseline.
+- **One money module** (`frontend/src/money.js` + `components/MoneyInput.js`): the single
+  formatter for gp, quantities and percentages on every page (`formatGp`,
+  `formatGpSigned`, `formatNumber`, `formatPercent`) with a compact k/m/b form for
+  tables and a grouped full form for detail views; price filters accept the
+  shorthand players type (`500k`, `2.5m`, `1b`) through `parseGp` and send the
+  plain number to the API.
 
 ## Data sources (current)
 

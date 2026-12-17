@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   getMethods, duplicateMethod, getMethodsHarvestStatus, getApiErrorMessage
 } from '../api';
+import { formatGp, formatNumber } from '../money';
 // The shared codec is a UMD module (CJS + browser global). Vite only converts
 // CJS inside node_modules, so this import is for the side effect of evaluating
 // it — in the browser it registers itself on `self` as MethodCodec.
@@ -123,11 +124,6 @@ async function copyToClipboard(text) {
     return false;
   }
 }
-
-const formatGp = (value) =>
-  value === null || value === undefined
-    ? '—'
-    : Math.round(value).toLocaleString() + ' gp';
 
 const profitClass = (value) =>
   value === null || value === undefined || value === 0
@@ -477,13 +473,12 @@ function Methods() {
           <div className="math-row">
             <span>Σ outputs − Σ inputs = profit per iteration:</span>
             <span className={profitClass(perIteration)}>
-              {outputsTotal.toLocaleString()} − {inputsTotal.toLocaleString()} ={' '}
-              {perIteration.toLocaleString()} gp
+              {formatGp(outputsTotal)} − {formatGp(inputsTotal)} = {formatGp(perIteration)}
             </span>
           </div>
           {method.iterations_per_hour ? (
             <div className="math-row">
-              <span>× {method.iterations_per_hour.toLocaleString()} iterations/hr:</span>
+              <span>× {formatNumber(method.iterations_per_hour)} iterations/hr:</span>
               <span className={profitClass(method.profitPerHour ?? perIteration * method.iterations_per_hour)}>
                 {formatGp(method.profitPerHour ?? perIteration * method.iterations_per_hour)}/hr
               </span>
@@ -497,7 +492,7 @@ function Methods() {
           {method.xpPerHour !== null && method.xpPerHour !== undefined && (
             <div className="math-row">
               <span>XP per hour:</span>
-              <span className="trend-neutral">{method.xpPerHour.toLocaleString()} xp/hr</span>
+              <span className="trend-neutral">{formatNumber(method.xpPerHour)} xp/hr</span>
             </div>
           )}
           {method.stated_profit ? (
@@ -708,14 +703,14 @@ function Methods() {
                       <span className="method-row-main">
                         <span className="method-row-name">{method.name}</span>
                         <span className="method-row-values">
-                          IN {formatGp(listTotal(method.inputs))} → OUT{' '}
-                          {formatGp(listTotal(method.outputs))}
+                          IN {formatGp(listTotal(method.inputs), { compact: true })} → OUT{' '}
+                          {formatGp(listTotal(method.outputs), { compact: true })}
                         </span>
                       </span>
                       <span className={`method-row-profit ${profitClass(method.profitPerHour)}`}>
-                        {method.profitPerHour === null || method.profitPerHour === undefined
-                          ? '—'
-                          : method.profitPerHour.toLocaleString() + ' gp/hr'}
+                        {Number.isFinite(method.profitPerHour)
+                          ? `${formatGp(method.profitPerHour, { compact: true })}/hr`
+                          : '—'}
                       </span>
                     </button>
                   </li>

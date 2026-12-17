@@ -3,6 +3,7 @@ import {
   getMethods, createMethod, updateMethod, deleteMethod,
   searchItems, getApiErrorMessage
 } from '../api';
+import { formatGp, formatNumber } from '../money';
 // The shared codec is a UMD module (CJS + browser global). Vite only converts
 // CJS inside node_modules, so this import is for the side effect of evaluating
 // it — in the browser it registers itself on `self` as MethodCodec.
@@ -97,9 +98,6 @@ async function copyToClipboard(text) {
   }
 }
 
-const formatGp = (value) =>
-  value === null || value === undefined ? '—' : value.toLocaleString() + ' gp';
-
 const profitClass = (value) =>
   value === null || value === undefined || value === 0
     ? 'trend-neutral'
@@ -122,13 +120,13 @@ function methodToForm(method) {
       id: i.id,
       name: i.name,
       quantity: i.quantity,
-      price: i.price ?? 0
+      price: i.price ?? null
     })),
     outputs: (method.outputs || []).map((o) => ({
       id: o.id,
       name: o.name,
       quantity: o.quantity,
-      price: o.price ?? 0
+      price: o.price ?? null
     })),
     requirements: (method.requirements || []).map((r) => ({ type: r.type, label: r.label }))
   };
@@ -330,7 +328,7 @@ function MyMethods() {
                   id: item.id,
                   name: item.name,
                   quantity: 1,
-                  price: item.current?.price ?? 0
+                  price: item.current?.price ?? null
                 }
               ]
             : list.map((it, i) =>
@@ -405,7 +403,7 @@ function MyMethods() {
               onClick={() => pickItem(item)}
               title={
                 item.current?.price !== undefined
-                  ? `${item.current.price.toLocaleString()} gp each`
+                  ? `${formatGp(item.current.price)} each`
                   : undefined
               }
             >
@@ -413,7 +411,7 @@ function MyMethods() {
               <span className="picker-result-name">{item.name}</span>
               {item.current?.price !== undefined && (
                 <span className="picker-result-price">
-                  {item.current.price.toLocaleString()} gp
+                  {formatGp(item.current.price)}
                 </span>
               )}
             </li>
@@ -470,10 +468,10 @@ function MyMethods() {
                   />
                 </label>
                 <span className="io-row-unit" title="Unit price when picked">
-                  {item.price ? item.price.toLocaleString() + ' gp ea' : '—'}
+                  {formatGp(item.price)}
                 </span>
                 <span className="io-row-total">
-                  {((item.price || 0) * item.quantity).toLocaleString()} gp
+                  {formatGp((item.price || 0) * item.quantity)}
                 </span>
                 <button
                   type="button"
@@ -492,7 +490,7 @@ function MyMethods() {
             ))}
             <li className="io-row io-sum-row">
               <span>{label} total (pick-time prices)</span>
-              <span>{listSum.toLocaleString()} gp</span>
+              <span>{formatGp(listSum)}</span>
             </li>
           </ul>
         )}
@@ -730,7 +728,7 @@ function MyMethods() {
             <span>
               Est. profit per iteration:{' '}
               <strong className={profitClass(liveProfit)}>
-                {liveProfit.toLocaleString()} gp
+                {formatGp(liveProfit)}
               </strong>
             </span>
             <span className="form-summary-note">
@@ -777,16 +775,16 @@ function MyMethods() {
                   </div>
                   <div className="metric-sub">
                     <span className={profitClass(method.profitPerIteration)}>
-                      {formatGp(method.profitPerIteration)}/iter
+                      {formatGp(method.profitPerIteration, { compact: true })}/iter
                     </span>
                     {method.profitPerHour !== null && method.profitPerHour !== undefined && (
                       <span className={profitClass(method.profitPerHour)}>
-                        {method.profitPerHour.toLocaleString()} gp/hr
+                        {formatGp(method.profitPerHour, { compact: true })}/hr
                       </span>
                     )}
                     {method.iterations_per_hour ? (
                       <span className="trend-neutral">
-                        {method.iterations_per_hour.toLocaleString()} iter/hr
+                        {formatNumber(method.iterations_per_hour)} iter/hr
                       </span>
                     ) : null}
                   </div>

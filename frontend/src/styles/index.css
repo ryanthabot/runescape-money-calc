@@ -709,6 +709,25 @@ select {
   border-left: 3px solid var(--success-color);
 }
 
+/* ---- Money inputs --------------------------------------------------------- */
+/* Shared gp fields (MoneyInput): the shorthand text stays visible, and an
+   inline message explains text that does not parse. Theme tokens only. */
+.money-field .money-input {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.money-field .field-error {
+  max-width: 160px;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--error-color);
+}
+
+.money-field .money-input[aria-invalid='true'] {
+  border-color: var(--error-color);
+}
+
 /* ---- Trend colors --------------------------------------------------------- */
 
 .trend-positive {

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { getCollections, createCollection, deleteCollection, getApiErrorMessage } from '../api';
+import { formatNumber } from '../money';
 import ConfirmModal from '../components/ConfirmModal';
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/SkeletonList';
@@ -155,7 +156,7 @@ function Collections() {
               </Link>
 
               <div className="collection-count" aria-label={`${collection.item_count} items`}>
-                <span className="collection-count-value">{collection.item_count}</span>
+                <span className="collection-count-value">{formatNumber(collection.item_count, { compact: true })}</span>
                 <span className="collection-count-label">
                   {collection.item_count !== 1 ? 'items' : 'item'}
                 </span>

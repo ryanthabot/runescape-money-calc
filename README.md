@@ -115,9 +115,11 @@ Useful env vars: `PORT`, `RS_CALC_HOST`, `RS_CALC_DATA_DIR` (database location),
 │       ├── schema/     # numbered .sql files (modular migrations)
 │       └── middleware/ # input validation (422s)
 ├── frontend/       # Vite + React SPA
-│   └── src/pages/  # Search, Saved, Frequent, Collections, Methods, Guides,
-│                    # Screener, HighAlch, MyMethods, ShareImport
-└── shared/         # isomorphic method share codec (used by frontend + tests)
+│   ├── src/pages/  # Search, Saved, Frequent, Collections, Methods, Guides,
+│   │                # Screener, HighAlch, MyMethods, ShareImport
+│   ├── src/components/ # shell, shared controls (MoneyInput), icons, empty/loading states
+│   └── src/money.js # the one formatter for gp, numbers and percentages
+├── shared/         # isomorphic method share codec (used by frontend + tests)
 ```
 
 `DOCUMENTATION.md` has the full architecture breakdown and history.

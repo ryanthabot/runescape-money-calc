@@ -29,6 +29,7 @@ market screener, high-alch table, shop deals, custom methods with share links.
 - `frontend/src/components/` - shell (`Dashboard`), `ConfirmModal`, `EmptyState`, `SkeletonList`, `ItemIcon`, SVG `icons`, `useMultiSort`.
 - `frontend/src/context/ThemeContext.js` - light/dark theme persisted in `localStorage`.
 - `frontend/src/api.js` - the single axios client and every backend call.
+- `frontend/src/money.js` - the one formatter for gp, numbers and percentages (`formatGp`, `formatGpSigned`, `formatNumber`, `formatPercent`, `parseGp`); `components/MoneyInput.js` is its shorthand-aware input (`500k`, `2.5m`, `1b`).
 - `shared/methodCodec.js` - isomorphic `RS3M1` share-link codec, used by the frontend and tests.
 - `desktop/` - Electron main process (`main.js`), tray, single instance, icon, `before-pack.js`.
 

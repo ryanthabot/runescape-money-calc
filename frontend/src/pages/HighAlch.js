@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { getAlch, getApiErrorMessage } from '../api';
+import { formatGp, formatGpSigned, formatNumber, formatPercent } from '../money';
 import { ItemHistoryChart } from './Screener';
 import ItemIcon from '../components/ItemIcon';
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/SkeletonList';
+import MoneyInput from '../components/MoneyInput';
 import { SearchXIcon } from '../components/icons';
 import { useMultiSort, SortableTh, SortChips, sortKeysToString } from '../components/useMultiSort';
 import '../styles/HighAlch.css';
@@ -26,24 +28,6 @@ const SORTABLE_COLUMNS = [
 const RUNE_COST_POSITION = 2;
 const DEFAULT_SORT = [{ name: 'profit', direction: 'desc' }];
 
-function formatNumber(value) {
-  return typeof value === 'number' && Number.isFinite(value) ? value.toLocaleString() : '—';
-}
-
-function formatGp(value) {
-  return typeof value === 'number' && Number.isFinite(value) ? `${value.toLocaleString()} gp` : '—';
-}
-
-function formatSignedGp(value) {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
-  return `${value > 0 ? '+' : ''}${value.toLocaleString()} gp`;
-}
-
-function formatPercent(value) {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
-  return `${value > 0 ? '+' : ''}${value.toFixed(1)}%`;
-}
-
 function percentClass(value) {
   if (typeof value !== 'number' || !Number.isFinite(value) || value === 0) return 'trend-neutral';
   return value > 0 ? 'trend-positive' : 'trend-negative';
@@ -53,6 +37,7 @@ function HighAlch() {
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
   const [minProfit, setMinProfit] = useState('');
+  const [minProfitGp, setMinProfitGp] = useState(null);
   const [minVolume, setMinVolume] = useState('');
   const [members, setMembers] = useState('all');
   const [fireRunes, setFireRunes] = useState(0);
@@ -112,8 +97,7 @@ function HighAlch() {
       sort: sortKeysToString(sort.sortKeys)
     };
     if (search) params.search = search;
-    const profit = parseInt(minProfit, 10);
-    if (!isNaN(profit)) params.min_profit = profit; // negatives allowed
+    if (minProfitGp !== null) params.min_profit = minProfitGp; // negatives allowed
     const volume = parseInt(minVolume, 10);
     if (!isNaN(volume) && volume >= 0) params.min_volume = volume;
     if (members !== 'all') params.members = members;
@@ -139,7 +123,7 @@ function HighAlch() {
         if (freshQuery) setLoading(false);
         else setLoadingMore(false);
       });
-  }, [search, sort.sortKeys, minProfit, minVolume, members, fireRunes, offset]);
+  }, [search, sort.sortKeys, minProfitGp, minVolume, members, fireRunes, offset]);
 
   // The table (and its sentinel) only exist once the first chunk has landed.
   const tableShown = !loading && !error && items.length > 0;
@@ -192,7 +176,7 @@ function HighAlch() {
   };
 
   const hasActiveFilters =
-    search || minProfit !== '' || minVolume !== '' || members !== 'all';
+    search || minProfitGp !== null || minVolume !== '' || members !== 'all';
 
   return (
     <div className="high-alch-page">
@@ -239,7 +223,7 @@ function HighAlch() {
           <span className="rune-hint">
             {fireRunes === 0
               ? '0 assumes a fire staff equipped'
-              : `Adds ${formatNumber((fireRunePrice || 0) * fireRunes)} gp to each cast`}
+              : `Adds ${formatGp((fireRunePrice || 0) * fireRunes)} to each cast`}
           </span>
         </div>
       </div>
@@ -253,18 +237,17 @@ function HighAlch() {
           onChange={(e) => setSearchInput(e.target.value)}
           aria-label="Search items"
         />
-        <label className="filter-field">
-          <span className="filter-label">Min profit (gp)</span>
-          <input
-            type="number"
-            value={minProfit}
-            placeholder="any"
-            onChange={(e) => {
-              setMinProfit(e.target.value);
-              setOffset(0);
-            }}
-          />
-        </label>
+        <MoneyInput
+          id="high-alch-min-profit"
+          label="Min profit (gp)"
+          value={minProfit}
+          placeholder="any"
+          onChange={(text) => {
+            setMinProfit(text);
+            setOffset(0);
+          }}
+          onGpChange={setMinProfitGp}
+        />
         <label className="filter-field">
           <span className="filter-label">Min volume</span>
           <input
@@ -334,17 +317,17 @@ function HighAlch() {
                           <ItemIcon src={item.icon} name={item.name} className="item-icon" />
                           <span className="item-name">{item.name}</span>
                         </td>
-                        <td className={`col-num${sort.sortKeys[0].name === 'price' ? ' sorted-col' : ''}`}>{formatGp(item.price)}</td>
-                        <td className={`col-num${sort.sortKeys[0].name === 'highalch' ? ' sorted-col' : ''}`}>{formatGp(item.highalch)}</td>
-                        <td className="col-num">{formatGp(item.runeCost)}</td>
+                        <td className={`col-num${sort.sortKeys[0].name === 'price' ? ' sorted-col' : ''}`}>{formatGp(item.price, { compact: true })}</td>
+                        <td className={`col-num${sort.sortKeys[0].name === 'highalch' ? ' sorted-col' : ''}`}>{formatGp(item.highalch, { compact: true })}</td>
+                        <td className="col-num">{formatGp(item.runeCost, { compact: true })}</td>
                         <td className={`col-num profit-cell ${percentClass(item.profit)}${sort.sortKeys[0].name === 'profit' ? ' sorted-col' : ''}`}>
-                          {formatSignedGp(item.profit)}
+                          {formatGpSigned(item.profit, { compact: true })}
                         </td>
                         <td className={`col-num ${percentClass(item.profitPct)}${sort.sortKeys[0].name === 'profit_pct' ? ' sorted-col' : ''}`}>
                           {formatPercent(item.profitPct)}
                         </td>
-                        <td className={`col-num${sort.sortKeys[0].name === 'volume' ? ' sorted-col' : ''}`}>{formatNumber(item.volume)}</td>
-                        <td className={`col-num${sort.sortKeys[0].name === 'limit' ? ' sorted-col' : ''}`}>{formatNumber(item.limit)}</td>
+                        <td className={`col-num${sort.sortKeys[0].name === 'volume' ? ' sorted-col' : ''}`}>{formatNumber(item.volume, { compact: true })}</td>
+                        <td className={`col-num${sort.sortKeys[0].name === 'limit' ? ' sorted-col' : ''}`}>{formatNumber(item.limit, { compact: true })}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -402,7 +385,7 @@ function HighAlch() {
               </div>
               <div className="stat-row">
                 <dt>Profit per cast</dt>
-                <dd className={percentClass(selected.profit)}>{formatSignedGp(selected.profit)}</dd>
+                <dd className={percentClass(selected.profit)}>{formatGpSigned(selected.profit)}</dd>
               </div>
               <div className="stat-row">
                 <dt>Profit margin</dt>

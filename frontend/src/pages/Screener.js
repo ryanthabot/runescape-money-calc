@@ -1,8 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
 import { getScreener, getMarketSummary, getItemHistory, getApiErrorMessage } from '../api';
+import { formatGp, formatNumber, formatPercent } from '../money';
 import ItemIcon from '../components/ItemIcon';
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/SkeletonList';
+import MoneyInput from '../components/MoneyInput';
 import { SearchXIcon } from '../components/icons';
 import '../styles/Screener.css';
 
@@ -26,19 +28,6 @@ const SORTABLE_COLUMNS = {
   deviation30dPct: 'deviation_30d',
   alchSpread: 'alch_spread'
 };
-
-function formatNumber(value) {
-  return typeof value === 'number' && Number.isFinite(value) ? value.toLocaleString() : '—';
-}
-
-function formatGp(value) {
-  return typeof value === 'number' && Number.isFinite(value) ? `${value.toLocaleString()} gp` : '—';
-}
-
-function formatPercent(value) {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
-  return `${value > 0 ? '+' : ''}${value.toFixed(1)}%`;
-}
 
 function percentClass(value) {
   if (typeof value !== 'number' || !Number.isFinite(value) || value === 0) return 'trend-neutral';
@@ -158,7 +147,7 @@ function HistoryChartSvg({ points }) {
         </circle>
       ))}
       <text x={CHART_PAD.left - 8} y={CHART_PAD.top + 4} textAnchor="end" className="chart-text">
-        {Math.round(maxPrice).toLocaleString()}
+        {formatNumber(maxPrice)}
       </text>
       <text
         x={CHART_PAD.left - 8}
@@ -166,10 +155,10 @@ function HistoryChartSvg({ points }) {
         textAnchor="end"
         className="chart-text chart-text-dim"
       >
-        {Math.round((maxPrice + minPrice) / 2).toLocaleString()}
+        {formatNumber((maxPrice + minPrice) / 2)}
       </text>
       <text x={CHART_PAD.left - 8} y={CHART_PAD.top + priceH} textAnchor="end" className="chart-text">
-        {Math.round(minPrice).toLocaleString()}
+        {formatNumber(minPrice)}
       </text>
       <text x={CHART_PAD.left} y={CHART_H - 8} className="chart-text">
         {formatDay(points[0].day)}
@@ -274,6 +263,7 @@ function Screener() {
   const [direction, setDirection] = useState('desc');
   const [minVolume, setMinVolume] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
+  const [maxPriceGp, setMaxPriceGp] = useState(null);
   const [members, setMembers] = useState('all');
 
   const [items, setItems] = useState([]);
@@ -358,8 +348,7 @@ function Screener() {
     // server hides low-volume items when the param is omitted entirely.
     const volume = minVolume.trim() === '' ? 0 : parseInt(minVolume, 10);
     if (!isNaN(volume) && volume >= 0) params.min_volume = volume;
-    const price = parseInt(maxPrice, 10);
-    if (!isNaN(price) && price >= 1) params.max_price = price;
+    if (maxPriceGp !== null) params.max_price = maxPriceGp;
     if (members !== 'all') params.members = members;
 
     getScreener(params)
@@ -382,7 +371,7 @@ function Screener() {
         if (freshQuery) setLoading(false);
         else setLoadingMore(false);
       });
-  }, [search, sort, direction, minVolume, maxPrice, members, offset]);
+  }, [search, sort, direction, minVolume, maxPriceGp, members, offset]);
 
   // The table (and its sentinel) only exist once the first chunk has landed.
   const tableShown = !loading && !error && items.length > 0;
@@ -460,7 +449,7 @@ function Screener() {
   const hasActiveFilters =
     Boolean(search) ||
     (!isNaN(minVolumeNumber) && minVolumeNumber > 0) ||
-    maxPrice.trim() !== '' ||
+    maxPriceGp !== null ||
     members !== 'all';
 
   return (
@@ -491,7 +480,7 @@ function Screener() {
                       <ItemIcon src={item.icon} name={item.name} className="pulse-chip-icon" />
                     )}
                     <span className="pulse-chip-name">{item.name}</span>
-                    <span className="pulse-chip-meta">{formatNumber(item.volume)} vol</span>
+                    <span className="pulse-chip-meta">{formatNumber(item.volume, { compact: true })} vol</span>
                   </span>
                 ))
               ) : (
@@ -612,19 +601,18 @@ function Screener() {
             placeholder="any"
           />
         </label>
-        <label className="filter-field">
-          <span className="filter-label">Max price</span>
-          <input
-            type="number"
-            min="1"
-            value={maxPrice}
-            onChange={(e) => {
-              setMaxPrice(e.target.value);
-              setOffset(0);
-            }}
-            placeholder="any"
-          />
-        </label>
+        <MoneyInput
+          id="screener-max-price"
+          label="Max price"
+          value={maxPrice}
+          min={1}
+          placeholder="any"
+          onChange={(text) => {
+            setMaxPrice(text);
+            setOffset(0);
+          }}
+          onGpChange={setMaxPriceGp}
+        />
         <label className="filter-field">
           <span className="filter-label">Members</span>
           <select
@@ -677,16 +665,16 @@ function Screener() {
                       <ItemIcon src={item.icon} name={item.name} className="item-icon" />
                       <span className="item-name">{item.name}</span>
                     </td>
-                    <td className={`col-num${sort === 'price' ? ' sorted-col' : ''}`}>{formatGp(item.price)}</td>
-                    <td className={`col-num${sort === 'volume' ? ' sorted-col' : ''}`}>{formatNumber(item.volume)}</td>
-                    <td className="col-num">{formatGp(item.avg7d)}</td>
+                    <td className={`col-num${sort === 'price' ? ' sorted-col' : ''}`}>{formatGp(item.price, { compact: true })}</td>
+                    <td className={`col-num${sort === 'volume' ? ' sorted-col' : ''}`}>{formatNumber(item.volume, { compact: true })}</td>
+                    <td className="col-num">{formatGp(item.avg7d, { compact: true })}</td>
                     <td className={`col-num ${percentClass(item.deviation7dPct)}${sort === 'deviation_7d' ? ' sorted-col' : ''}`}>
                       {formatPercent(item.deviation7dPct)}
                     </td>
                     <td className={`col-num ${percentClass(item.deviation30dPct)}${sort === 'deviation_30d' ? ' sorted-col' : ''}`}>
                       {formatPercent(item.deviation30dPct)}
                     </td>
-                    <td className={`col-num${sort === 'alch_spread' ? ' sorted-col' : ''}`}>{formatGp(item.alchSpread)}</td>
+                    <td className={`col-num${sort === 'alch_spread' ? ' sorted-col' : ''}`}>{formatGp(item.alchSpread, { compact: true })}</td>
                   </tr>
                 ))}
               </tbody>

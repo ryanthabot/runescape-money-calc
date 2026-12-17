@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { getShopDeals, getShopsHarvestStatus, getApiErrorMessage } from '../api';
+import { formatGp, formatGpSigned, formatNumber, formatPercent } from '../money';
 import { ItemHistoryChart } from './Screener';
 import ItemIcon from '../components/ItemIcon';
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/SkeletonList';
+import MoneyInput from '../components/MoneyInput';
 import { SearchXIcon, InboxIcon } from '../components/icons';
 import { useMultiSort, SortableTh, SortChips } from '../components/useMultiSort';
 import '../styles/ShopDeals.css';
@@ -21,30 +23,11 @@ const SORTABLE_COLUMNS = [
 ];
 const DEFAULT_SORT = [{ name: 'profit_per_unit', direction: 'desc' }];
 
-function formatNumber(value) {
-  return typeof value === 'number' && Number.isFinite(value) ? value.toLocaleString() : '—';
-}
-
-function formatGp(value) {
-  return typeof value === 'number' && Number.isFinite(value) ? `${value.toLocaleString()} gp` : '—';
-}
-
-function formatSignedGp(value) {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
-  return `${value > 0 ? '+' : ''}${value.toLocaleString()} gp`;
-}
-
-function formatPercent(value) {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
-  return `${value > 0 ? '+' : ''}${value.toFixed(1)}%`;
-}
-
 // Shop lines can be priced in non-gp currencies (tokens, etc.) — gp stays bare.
 function formatShopPrice(value, currency) {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
-  const num = value.toLocaleString();
-  if (!currency || currency === 'gp') return `${num} gp`;
-  return `${num} ${currency}`;
+  if (!Number.isFinite(value)) return '—';
+  if (!currency || currency === 'gp') return formatGp(value);
+  return `${formatNumber(value)} ${currency}`;
 }
 
 function percentClass(value) {
@@ -63,6 +46,7 @@ function ShopDeals() {
   const [search, setSearch] = useState('');
   const [members, setMembers] = useState('all');
   const [minProfit, setMinProfit] = useState('');
+  const [minProfitGp, setMinProfitGp] = useState(null);
 
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
@@ -129,8 +113,7 @@ function ShopDeals() {
         direction: primarySort.direction
       };
       if (search) params.search = search;
-      const profit = parseInt(minProfit, 10);
-      if (!isNaN(profit)) params.min_profit = profit;
+      if (minProfitGp !== null) params.min_profit = minProfitGp;
       if (members !== 'all') params.members = members;
 
       const response = await getShopDeals(params);
@@ -152,7 +135,7 @@ function ShopDeals() {
         else setLoadingMore(false);
       }
     }
-  }, [search, members, minProfit, offset, primarySort]);
+  }, [search, members, minProfitGp, offset, primarySort]);
 
   useEffect(() => {
     fetchDeals();
@@ -241,7 +224,7 @@ function ShopDeals() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [selected]);
 
-  const hasActiveFilters = Boolean(search) || minProfit !== '' || members !== 'all';
+  const hasActiveFilters = Boolean(search) || minProfitGp !== null || members !== 'all';
 
   return (
     <div className="shop-deals-page">
@@ -277,18 +260,17 @@ function ShopDeals() {
           onChange={(e) => setSearchInput(e.target.value)}
           aria-label="Search items or shops"
         />
-        <label className="filter-field">
-          <span className="filter-label">Min profit (gp)</span>
-          <input
-            type="number"
-            value={minProfit}
-            placeholder="any"
-            onChange={(e) => {
-              setMinProfit(e.target.value);
-              setOffset(0);
-            }}
-          />
-        </label>
+        <MoneyInput
+          id="shop-deals-min-profit"
+          label="Min profit (gp)"
+          value={minProfit}
+          placeholder="any"
+          onChange={(text) => {
+            setMinProfit(text);
+            setOffset(0);
+          }}
+          onGpChange={setMinProfitGp}
+        />
         <label className="filter-field">
           <span className="filter-label">Members</span>
           <select
@@ -355,18 +337,18 @@ function ShopDeals() {
                       <span className="item-name">{item.name}</span>
                     </td>
                     <td className={`col-num${sort.sortKeys[0].name === 'shop_price' ? ' sorted-col' : ''}`}>{formatShopPrice(item.shop_price, item.currency)}</td>
-                    <td className={`col-num${sort.sortKeys[0].name === 'ge_price' ? ' sorted-col' : ''}`}>{formatGp(item.ge_price)}</td>
+                    <td className={`col-num${sort.sortKeys[0].name === 'ge_price' ? ' sorted-col' : ''}`}>{formatGp(item.ge_price, { compact: true })}</td>
                     <td className={`col-num profit-cell ${percentClass(item.profit_per_unit)}${sort.sortKeys[0].name === 'profit_per_unit' ? ' sorted-col' : ''}`}>
-                      {formatSignedGp(item.profit_per_unit)}
+                      {formatGpSigned(item.profit_per_unit, { compact: true })}
                     </td>
                     <td className={`col-num ${percentClass(item.margin_pct)}${sort.sortKeys[0].name === 'margin_pct' ? ' sorted-col' : ''}`}>
                       {formatPercent(item.margin_pct)}
                     </td>
                     <td className={`col-num ${percentClass(item.profit_per_stock)}${sort.sortKeys[0].name === 'profit_per_stock' ? ' sorted-col' : ''}`}>
-                      {formatGp(item.profit_per_stock)}
+                      {formatGp(item.profit_per_stock, { compact: true })}
                     </td>
                     <td className="col-num">
-                      {item.stock_infinite ? '∞' : formatNumber(item.stock)}
+                      {item.stock_infinite ? '∞' : formatNumber(item.stock, { compact: true })}
                     </td>
                     <td className="col-shop">
                       {item.wiki_url ? (
@@ -434,7 +416,7 @@ function ShopDeals() {
               <div className="stat-row">
                 <dt>Profit per unit</dt>
                 <dd className={percentClass(selected.profit_per_unit)}>
-                  {formatSignedGp(selected.profit_per_unit)}
+                  {formatGpSigned(selected.profit_per_unit)}
                 </dd>
               </div>
               <div className="stat-row">

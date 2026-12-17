@@ -5,6 +5,7 @@ import {
   updateCollectionItem, deleteCollectionItem, reorderCollection,
   updateCollection, getApiErrorMessage
 } from '../api';
+import { formatGp, formatNumber } from '../money';
 import ConfirmModal from '../components/ConfirmModal';
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/SkeletonList';
@@ -239,27 +240,27 @@ function CollectionDetail() {
     URL.revokeObjectURL(url);
   };
 
-  // Format price with commas for readability
-  const formatPrice = (price) => {
-    if (price === 0 || price === null || price === undefined) return '---';
-    return price.toLocaleString() + ' gp';
-  };
-
-  // Get price for an item from cache
+  // Get price for an item from cache (undefined while unknown, never faked as 0)
   const getItemPrice = (item) => {
-    return itemPrices[item.api_item_id] || 0;
+    return itemPrices[item.api_item_id];
   };
 
   // Calculate subtotal for an item
   const getItemSubtotal = (item) => {
     const price = getItemPrice(item);
-    return price * item.quantity;
+    return price === undefined ? undefined : price * item.quantity;
   };
 
   // Calculate total cost of all items
   const calculateTotalCost = () => {
     if (!collection?.items) return 0;
-    return collection.items.reduce((sum, item) => sum + getItemSubtotal(item), 0);
+    let total = 0;
+    for (const item of collection.items) {
+      const subtotal = getItemSubtotal(item);
+      if (subtotal === undefined) return undefined;
+      total += subtotal;
+    }
+    return total;
   };
 
   // Calculate total quantity of items
@@ -444,7 +445,7 @@ function CollectionDetail() {
                     <ItemIcon src={itemIconUrl(item.item_name)} name={item.item_name} className="item-icon" />
                     <span className="item-name" title={item.item_name}>{item.item_name}</span>
                     <span className="item-unit-price">
-                      {loadingPrices ? 'Loading…' : formatPrice(getItemPrice(item))}
+                      {loadingPrices ? 'Loading…' : formatGp(getItemPrice(item), { compact: true })}
                       {!loadingPrices && getItemPrice(item) > 0 && ' ea'}
                     </span>
                   </div>
@@ -472,12 +473,12 @@ function CollectionDetail() {
                       title="Click to edit quantity"
                       aria-label={`Quantity: ${item.quantity}. Click to edit.`}
                     >
-                      ×{item.quantity.toLocaleString()}
+                      ×{formatNumber(item.quantity)}
                     </button>
                   )}
 
                   <span className="item-subtotal">
-                    {loadingPrices ? '…' : formatPrice(getItemSubtotal(item))}
+                    {loadingPrices ? '…' : formatGp(getItemSubtotal(item), { compact: true })}
                   </span>
 
                   <div className="item-actions">
@@ -496,7 +497,7 @@ function CollectionDetail() {
             <div className="total-section">
               <div className="total-row">
                 <span className="total-label">Total items</span>
-                <span className="total-value">{calculateTotalQuantity().toLocaleString()}</span>
+                <span className="total-value">{formatNumber(calculateTotalQuantity())}</span>
               </div>
               <div className="total-row grand-total">
                 <span className="total-label">
@@ -504,7 +505,7 @@ function CollectionDetail() {
                   Total cost
                 </span>
                 <span className="total-value grand-total-value">
-                  {loadingPrices ? 'Calculating…' : formatPrice(calculateTotalCost())}
+                  {loadingPrices ? 'Calculating…' : formatGp(calculateTotalCost())}
                 </span>
               </div>
             </div>
