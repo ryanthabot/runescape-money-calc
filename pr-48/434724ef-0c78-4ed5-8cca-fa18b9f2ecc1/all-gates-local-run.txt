@@ -1,0 +1,296 @@
+Local runs of the five gate commands (Node v24.21.0, Windows worktree), 2026-12-17.
+
+
+> runescape-money-calc@2.0.0 lint
+> eslint backend/src backend/test frontend/src shared
+
+
+=== npm test --prefix backend ===
+
+> runescape-calc-backend@2.0.0 test
+> jest
+
+PASS test/itemData.test.js
+PASS test/codec.test.js
+PASS test/upstreamLimiter.test.js
+PASS test/marketStore.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-w7QK0b\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/upgrade.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-upgrade-OO1sSY\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/backfill.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-DkDJ8c\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+    console.log
+      [backfill] starting 90-day history for top 3 items
+
+      at log (src/services/backfill.js:93:15)
+
+    console.log
+      [backfill] 3/3 items
+
+      at Timeout.log [as _onTimeout] (src/services/backfill.js:135:13)
+
+    console.log
+      [backfill] complete: 3 items
+
+      at Timeout.log [as _onTimeout] (src/services/backfill.js:117:13)
+
+    console.log
+      [backfill] starting 90-day history for top 2 items
+
+      at log (src/services/backfill.js:93:15)
+
+    console.log
+      [backfill] 2/2 items
+
+      at Timeout.log [as _onTimeout] (src/services/backfill.js:135:13)
+
+    console.log
+      [backfill] complete: 2 items
+
+      at Timeout.log [as _onTimeout] (src/services/backfill.js:117:13)
+
+    console.log
+      [backfill] starting 90-day history for top 3 items
+
+      at log (src/services/backfill.js:93:15)
+
+    console.log
+      [backfill] 3/3 items
+
+      at Timeout.log [as _onTimeout] (src/services/backfill.js:135:13)
+
+    console.log
+      [backfill] complete: 3 items
+
+      at Timeout.log [as _onTimeout] (src/services/backfill.js:117:13)
+
+    console.log
+      [backfill] starting 90-day history for top 3 items
+
+      at log (src/services/backfill.js:93:15)
+
+    console.log
+      [backfill] 3/3 items
+
+      at Timeout.log [as _onTimeout] (src/services/backfill.js:135:13)
+
+    console.log
+      [backfill] complete: 3 items
+
+      at Timeout.log [as _onTimeout] (src/services/backfill.js:117:13)
+
+PASS test/weirdgloopClient.test.js
+PASS test/wikiClient.test.js
+PASS test/search.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-S5BSLy\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/shops.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-xG1SfC\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+    console.error
+      Shop harvest failed: bucket down
+
+      143 |   currentRun = performHarvest()
+      144 |     .catch((error) => {
+    > 145 |       console.error('Shop harvest failed:', error && error.message);
+          |               ^
+      146 |       try {
+      147 |         setMeta(getDatabase(), 'shops_status', 'error');
+      148 |       } catch (metaError) {
+
+      at error (src/services/shopHarvest.js:145:15)
+      at Object.<anonymous> (test/shops.test.js:133:5)
+
+PASS test/collections.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-uL6oXT\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/market.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-yRqffP\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/methodsHarvest.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-B3B5vE\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/savedItems.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-24vlzy\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/methods.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-NFUrDd\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/prices.test.js
+PASS test/health.test.js
+PASS test/itemDetail.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-8hJnc9\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/frequentItems.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-uk1Zr3\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/guides.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-yzcOpu\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+    console.error
+      Error: Error: Wiki API error: timeout
+          at Object.<anonymous> (C:\Users\ourde\.codeden\wt\runescape-calc\434724ef\backend\test\guides.test.js:434:21)
+          at Promise.then.completed (C:\Users\ourde\.codeden\wt\runescape-calc\434724ef\backend\node_modules\jest-circus\build\utils.js:298:28)
+          at new Promise (<anonymous>)
+          at callAsyncCircusFn (C:\Users\ourde\.codeden\wt\runescape-calc\434724ef\backend\node_modules\jest-circus\build\utils.js:231:10)
+          at _callCircusTest (C:\Users\ourde\.codeden\wt\runescape-calc\434724ef\backend\node_modules\jest-circus\build\run.js:316:40)
+          at processTicksAndRejections (node:internal/process/task_queues:104:5)
+          at _runTest (C:\Users\ourde\.codeden\wt\runescape-calc\434724ef\backend\node_modules\jest-circus\build\run.js:252:3)
+          at _runTestsForDescribeBlock (C:\Users\ourde\.codeden\wt\runescape-calc\434724ef\backend\node_modules\jest-circus\build\run.js:126:9)
+          at _runTestsForDescribeBlock (C:\Users\ourde\.codeden\wt\runescape-calc\434724ef\backend\node_modules\jest-circus\build\run.js:121:9)
+          at run (C:\Users\ourde\.codeden\wt\runescape-calc\434724ef\backend\node_modules\jest-circus\build\run.js:71:3)
+          at runAndTransformResultsToJestFormat (C:\Users\ourde\.codeden\wt\runescape-calc\434724ef\backend\node_modules\jest-circus\build\legacy-code-todo-rewrite\jestAdapterInit.js:122:21)
+          at jestAdapter (C:\Users\ourde\.codeden\wt\runescape-calc\434724ef\backend\node_modules\jest-circus\build\legacy-code-todo-rewrite\jestAdapter.js:79:19)
+          at runTestInternal (C:\Users\ourde\.codeden\wt\runescape-calc\434724ef\backend\node_modules\jest-runner\build\runTest.js:367:16)
+          at runTest (C:\Users\ourde\.codeden\wt\runescape-calc\434724ef\backend\node_modules\jest-runner\build\runTest.js:444:34)
+          at Object.worker (C:\Users\ourde\.codeden\wt\runescape-calc\434724ef\backend\node_modules\jest-runner\build\testWorker.js:106:12) {
+        status: 502
+      }
+
+      83 | // eslint-disable-next-line no-unused-vars -- Express only treats a four-argument handler as an error handler.
+      84 | app.use((err, req, res, next) => {
+    > 85 |   console.error('Error:', err);
+         |           ^
+      86 |
+      87 |   let status = err.status;
+      88 |   let message;
+
+      at error (src/index.js:85:11)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:71:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at node_modules/express/lib/router/index.js:646:15
+      at next (node_modules/express/lib/router/index.js:265:14)
+      at next (node_modules/express/lib/router/route.js:141:14)
+      at next (src/routes/guides.js:562:5)
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-yzcOpu\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+
+Test Suites: 20 passed, 20 total
+Tests:       251 passed, 251 total
+Snapshots:   0 total
+Time:        4.857 s, estimated 6 s
+Ran all test suites.
+
+=== npm test --prefix frontend ===
+
+> runescape-calc-frontend@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/ourde/.codeden/wt/runescape-calc/434724ef/frontend
+
+
+ Test Files  7 passed (7)
+      Tests  31 passed (31)
+   Start at  10:31:13
+   Duration  3.28s (environment 71%, setup 14%, tests 7%, import 6%, worker 1%, transform 1%)
+
+
+=== npm run build --prefix frontend ===
+
+> runescape-calc-frontend@1.0.0 build
+> vite build
+
+[36mvite v7.3.7 [32mbuilding client environment for production...[36m[39m
+transforming...
+[32mΓ£ô[39m 122 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mindex.html                 [39m[1m[2m  0.95 kB[22m[1m[22m[2m Γöé gzip:   0.54 kB[22m
+[2mdist/[22m[35massets/index-BpyPlRKY.css  [39m[1m[2m 85.49 kB[22m[1m[22m[2m Γöé gzip:  13.57 kB[22m
+[2mdist/[22m[36massets/index-DdbiMt8P.js   [39m[1m[2m341.87 kB[22m[1m[22m[2m Γöé gzip: 105.07 kB[22m
+[32mΓ£ô built in 10.83s[39m
+
+=== npm run test:e2e ===
+
+> runescape-money-calc@2.0.0 test:e2e
+> playwright test
+
+Error: http://127.0.0.1:3103/api/health is already used, make sure that nothing is running on the port/url or set reuseExistingServer:true in config.webServer.
+
+
