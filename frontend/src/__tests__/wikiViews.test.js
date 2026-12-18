@@ -42,6 +42,7 @@ beforeEach(() => {
   api.getMarketSummary.mockResolvedValue({
     data: { most_active: [], potential_deals: [], refresh: null, backfill: { state: null } }
   });
+  api.getMarketIndexes.mockResolvedValue({ data: { indexes: [] } });
   api.getItemHistory.mockResolvedValue({ data: { points: [] } });
 });
 

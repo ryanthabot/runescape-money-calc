@@ -1,0 +1,42 @@
+{
+  "latest": {
+    "GE Common Trade Index": { "price": 1042.37, "volume": null, "timestamp": "2026-12-17T03:23:59.000Z" },
+    "GE Food Index": { "price": 88.5, "volume": null, "timestamp": "2026-12-17T03:23:59.000Z" },
+    "GE Herb Index": { "price": 412.75, "volume": null, "timestamp": "2026-12-17T03:23:59.000Z" },
+    "GE Log Index": { "price": 96.2, "volume": null, "timestamp": "2026-12-17T03:23:59.000Z" },
+    "GE Metal Index": { "price": 298, "volume": null, "timestamp": "2026-12-17T03:23:59.000Z" },
+    "GE Rune Index": { "price": 64.8, "volume": null, "timestamp": "2026-12-17T03:23:59.000Z" }
+  },
+  "series": {
+    "GE Common Trade Index": [
+      { "id": "GE Common Trade Index", "price": 1018.4, "volume": null, "timestamp": 1797305039000 },
+      { "id": "GE Common Trade Index", "price": 1030.1, "volume": null, "timestamp": 1797391439000 },
+      { "id": "GE Common Trade Index", "price": 1042.37, "volume": null, "timestamp": 1797477839000 }
+    ],
+    "GE Food Index": [
+      { "id": "GE Food Index", "price": 91.2, "volume": null, "timestamp": 1797305039000 },
+      { "id": "GE Food Index", "price": 90, "volume": null, "timestamp": 1797391439000 },
+      { "id": "GE Food Index", "price": 89.2, "volume": null, "timestamp": 1797474239000 },
+      { "id": "GE Food Index", "price": 88.5, "volume": null, "timestamp": 1797477839000 }
+    ],
+    "GE Herb Index": [
+      { "id": "GE Herb Index", "price": 405.5, "volume": null, "timestamp": 1797391439000 },
+      { "id": "GE Herb Index", "price": 410.25, "volume": null, "timestamp": 1797474239000 },
+      { "id": "GE Herb Index", "price": 412.75, "volume": null, "timestamp": 1797477839000 }
+    ],
+    "GE Log Index": [
+      { "id": "GE Log Index", "price": 94.9, "volume": null, "timestamp": 1797391439000 },
+      { "id": "GE Log Index", "price": 96.2, "volume": null, "timestamp": 1797477839000 }
+    ],
+    "GE Metal Index": [
+      { "id": "GE Metal Index", "price": 290, "volume": null, "timestamp": 1797305039000 },
+      { "id": "GE Metal Index", "price": 293, "volume": null, "timestamp": 1797391439000 },
+      { "id": "GE Metal Index", "price": 298, "volume": null, "timestamp": 1797477839000 }
+    ],
+    "GE Rune Index": [
+      { "id": "GE Rune Index", "price": 66.1, "volume": null, "timestamp": 1797391439000 },
+      { "id": "GE Rune Index", "price": 65.4, "volume": null, "timestamp": 1797474239000 },
+      { "id": "GE Rune Index", "price": 64.8, "volume": null, "timestamp": 1797477839000 }
+    ]
+  }
+}
