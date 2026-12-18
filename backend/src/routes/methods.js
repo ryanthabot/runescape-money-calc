@@ -482,6 +482,10 @@ router.post('/', async (req, res, next) => {
       return res.status(422).json(validationMessage(validated.message));
     }
     const row = insertMethod(validated.values);
+    // New requirement labels may need resolving: trigger a background pass
+    // (debounced, fire-and-forget — the response never waits on the wiki API;
+    // failures log and retry on the next trigger).
+    wikiTitles.schedulePendingTitlesResolution();
     res.status(201).json({
       message: 'Method created successfully',
       method: decorateMethod(row, itemsById)
@@ -542,6 +546,10 @@ router.put('/:id', async (req, res, next) => {
       updates.push('updated_at = CURRENT_TIMESTAMP');
       params.push(id);
       run(`UPDATE methods SET ${updates.join(', ')} WHERE id = ?`, params);
+      // Requirement labels may have changed: trigger a background pass
+      // (debounced, fire-and-forget — the response never waits on the wiki
+      // API; failures log and retry on the next trigger).
+      wikiTitles.schedulePendingTitlesResolution();
     }
 
     const updated = getOne('SELECT * FROM methods WHERE id = ?', [id]);

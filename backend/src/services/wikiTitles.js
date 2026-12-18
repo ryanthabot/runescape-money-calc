@@ -184,6 +184,56 @@ async function resolvePendingTitles() {
   }
 }
 
+// --- Triggered re-resolution ---------------------------------------------------
+//
+// The startup pass in wikiRefresh.js runs before a fresh install has any
+// methods or guides (it fires together with the very harvest/sync that
+// populate them), so writes that land new requirement rows — a methods
+// harvest, a guides sync, a custom-method save — must trigger a pass too,
+// or labels stay unresolved until the next restart.
+//
+// schedulePendingTitlesResolution is the one entry point all triggers call:
+// a trailing debounce coalesces bursts (a harvest finishing while a guides
+// sync is still landing rows, a save followed by a duplicate), and a pass
+// already in flight queues exactly one rerun so titles that arrived mid-pass
+// are not lost. Fire-and-forget: callers never await it, so a harvest, sync
+// or route response never waits on the wiki API; a pass in flight never
+// blocks its caller either. Failure handling matches the startup call —
+// resolvePendingTitles logs and leaves the titles uncached, so the next
+// trigger (or restart) retries them.
+const PENDING_TITLES_DEBOUNCE_MS = 1000;
+
+let pendingTimer = null;
+let pendingRunning = false;
+let pendingRerunQueued = false;
+
+function schedulePendingTitlesResolution() {
+  if (pendingTimer) return;
+  pendingTimer = setTimeout(() => {
+    pendingTimer = null;
+    if (pendingRunning) {
+      pendingRerunQueued = true;
+      return;
+    }
+    pendingRunning = true;
+    Promise.resolve()
+      .then(() => resolvePendingTitles())
+      .catch((err) => {
+        console.log('[wiki-titles] resolution failed, will retry next time:', err && err.message);
+      })
+      .finally(() => {
+        pendingRunning = false;
+        if (pendingRerunQueued) {
+          pendingRerunQueued = false;
+          schedulePendingTitlesResolution();
+        }
+      });
+  }, PENDING_TITLES_DEBOUNCE_MS);
+  // Fire-and-forget background work: never keep the process (or a test run)
+  // alive just for this timer.
+  if (typeof pendingTimer.unref === 'function') pendingTimer.unref();
+}
+
 const resolveTitles =
   wiki && typeof wiki.resolveTitles === 'function' ? wiki.resolveTitles : async () => new Map();
 const resolveTitle =
@@ -202,6 +252,7 @@ module.exports = {
   attachWiki,
   loadItemsById,
   resolvePendingTitles,
+  schedulePendingTitlesResolution,
   resolveTitles,
   resolveTitle,
   normalizeName

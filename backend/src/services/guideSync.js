@@ -16,6 +16,7 @@
 // last_sync.
 
 const wiki = require('./wiki');
+const wikiTitles = require('./wikiTitles');
 const { getOne, run } = require('../models/database');
 
 let syncRunning = false;
@@ -115,6 +116,10 @@ async function runSync() {
     setSyncValue('sync_cursor', '0');
     setSyncValue('sync_status', 'done');
     setSyncValue('last_sync', new Date().toISOString());
+    // The pass just wrote guide requirement rows: resolve any new labels in
+    // the background (debounced, fire-and-forget — never waits on the wiki
+    // API; failures log and retry on the next trigger).
+    wikiTitles.schedulePendingTitlesResolution();
   } catch (err) {
     progress.errors.push({ key: 'index', error: err.message });
     setSyncValue('sync_status', 'error');
