@@ -61,13 +61,17 @@ describe('shop harvest lifecycle', () => {
     expect(res.body).toEqual({ status: 'idle', imported: 0, skipped: 0, last_harvest: null });
   });
 
-  it('auto-kicks a background harvest when /deals hits an empty DB', async () => {
+  it('does not start a harvest when /deals hits an empty DB', async () => {
     fetchAllRows.mockResolvedValueOnce([]);
     const res = await request(app).get('/api/shops/deals');
     expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ items: [], total: 0, limit: 50, offset: 0, harvesting: true });
-    const status = await pollStatus('done');
-    expect(status.imported).toBe(0);
+    expect(res.body).toMatchObject({ items: [], total: 0, limit: 50, offset: 0 });
+    expect(res.body.harvesting).toBeUndefined();
+    // Give any (nonexistent) background work a chance to settle.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    const status = await request(app).get('/api/shops/harvest-status');
+    expect(status.body.status).toBe('idle');
+    expect(fetchAllRows).not.toHaveBeenCalled();
   });
 });
 

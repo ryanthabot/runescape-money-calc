@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { getShopDeals, getShopsHarvestStatus, getApiErrorMessage } from '../api';
+import { getShopDeals, getShopsHarvestStatus, getApiErrorMessage, harvestShops } from '../api';
 import { MISSING, formatGp, formatGpSigned, formatNumber, formatPercent } from '../money';
 import { ItemHistoryChart } from '../components/PriceChart';
 import ItemIcon from '../components/ItemIcon';
@@ -58,9 +58,6 @@ function ShopDeals() {
   const [loadingMore, setLoadingMore] = useState(false); // appended chunks
   const [error, setError] = useState(null);
 
-  // Shop price harvest — the backend auto-starts it when the shop table is
-  // empty (the deals response flags it as `harvesting`); the UI only tracks
-  // progress and refreshes the list when it lands.
   const [harvestRunning, setHarvestRunning] = useState(false);
   const [harvestProgress, setHarvestProgress] = useState(null);
   const [harvestError, setHarvestError] = useState(null);
@@ -123,7 +120,6 @@ function ShopDeals() {
       const chunk = response.data.items || [];
       setItems((prev) => (freshQuery ? chunk : [...prev, ...chunk]));
       setTotal(response.data.total || 0);
-      if (response.data.harvesting) setHarvestRunning(true);
     } catch (err) {
       if (requestId === fetchRef.current) {
         console.error('Shop deals error:', err);
@@ -171,6 +167,29 @@ function ShopDeals() {
     if (items.length >= total) return;
     setOffset(items.length);
   }, [sentinelVisible, loading, loadingMore, error, items, total]);
+
+  const handleHarvestShops = useCallback(async () => {
+    setHarvestError(null);
+    try {
+      await harvestShops();
+      setHarvestRunning(true);
+    } catch (err) {
+      if (err?.response?.status === 409) {
+        // A harvest is already running — watch it instead of erroring.
+        setHarvestRunning(true);
+      } else {
+        setHarvestError(getApiErrorMessage(err, 'Failed to start shop price harvest.'));
+      }
+    }
+    try {
+      const response = await getShopsHarvestStatus();
+      const status = response.data || {};
+      setHarvestProgress(status);
+      if (status.last_harvest) setLastHarvest(status.last_harvest);
+    } catch {
+      // progress is cosmetic; ignore transient failures
+    }
+  }, []);
 
   // On mount, pick up an already-running harvest (and the last stamp).
   useEffect(() => {
@@ -250,9 +269,21 @@ function ShopDeals() {
         </div>
       )}
       {harvestError && <div className="error-message">{harvestError}</div>}
-      {!harvestRunning && lastHarvest && (
-        <p className="deals-last-harvest">Last harvested: {formatDateTime(lastHarvest)}</p>
-      )}
+      <div className="deals-harvest-row">
+        {!harvestRunning && lastHarvest && (
+          <p className="deals-last-harvest">Last harvested: {formatDateTime(lastHarvest)}</p>
+        )}
+        {lastHarvest && (items.length > 0 || hasActiveFilters) && (
+          <button
+            type="button"
+            className="secondary-btn harvest-refresh"
+            onClick={handleHarvestShops}
+            disabled={harvestRunning}
+          >
+            Harvest shop prices
+          </button>
+        )}
+      </div>
 
       <div className="filters-toolbar">
         <input
@@ -300,11 +331,14 @@ function ShopDeals() {
       {loading ? (
         <SkeletonList rows={8} label="Loading shop deals" />
       ) : items.length === 0 && !error ? (
-        harvestRunning ? (
+        !hasActiveFilters ? (
           <EmptyState
             icon={InboxIcon}
-            title="Harvesting shop prices…"
-            hint="Deals will appear once the wiki harvest finishes."
+            title="No shop prices yet"
+            hint="The wiki's shop prices are harvested at startup and from the Harvest shop prices button."
+            actionLabel="Harvest shop prices"
+            onAction={handleHarvestShops}
+            actionDisabled={harvestRunning}
           />
         ) : (
           <EmptyState

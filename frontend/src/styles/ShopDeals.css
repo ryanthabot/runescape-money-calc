@@ -18,8 +18,7 @@
   color: var(--text-primary);
 }
 
-/* Shop price harvest progress — the backend auto-starts the harvest when the
-   shop table is empty; we just report it while it runs */
+/* Shop price harvest progress — reported while a harvest runs */
 .harvest-progress {
   display: flex;
   align-items: center;
@@ -44,6 +43,14 @@
 .deals-last-harvest {
   font-size: 0.8rem;
   color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+
+.deals-harvest-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
   margin-bottom: 1rem;
 }
 

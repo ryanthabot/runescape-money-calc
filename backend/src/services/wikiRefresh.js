@@ -15,6 +15,7 @@
 
 const wikiHarvest = require('./wikiHarvest');
 const guideSync = require('./guideSync');
+const shopHarvest = require('./shopHarvest');
 const wikiTitles = require('./wikiTitles');
 
 // One threshold for both the methods harvest and the guides sync. Wiki
@@ -46,9 +47,19 @@ function refreshGuides() {
   if (!isStale(guideSync.getLastSync())) return false;
   const started = guideSync.startSync();
   if (started) {
-    console.log('[wiki-refresh] guides sync is stale or missing — starting background sync');
+    console.log('[wiki-refresh] guides sync is stale or missing - starting background sync');
   }
   return started;
+}
+
+// Harvest shop prices when the last run is missing or older than the
+// threshold and no run is in flight. Returns true when a harvest started.
+function refreshShops() {
+  if (shopHarvest.isRunning()) return false;
+  if (!isStale(shopHarvest.getShopHarvestStatus().last_harvest)) return false;
+  console.log('[wiki-refresh] shop harvest is stale or missing - starting background harvest');
+  shopHarvest.runShopHarvest(); // fire-and-forget; failures land in shops_status
+  return true;
 }
 
 // Kick both refreshes in the background. Never throws: a failure to even
@@ -65,6 +76,11 @@ function startWikiRefresh() {
   } catch (err) {
     console.error('[wiki-refresh] guides refresh could not start:', err.message);
   }
+  try {
+    refreshShops();
+  } catch (err) {
+    console.error('[wiki-refresh] shop refresh could not start:', err.message);
+  }
   // Resolve requirement labels to canonical wiki pages in the background.
   // Never blocks readiness; failures are logged and retried next time.
   try {
@@ -80,4 +96,4 @@ function startWikiRefresh() {
   }
 }
 
-module.exports = { REFRESH_MAX_AGE_MS, startWikiRefresh };
+module.exports = { REFRESH_MAX_AGE_MS, startWikiRefresh, refreshShops };
