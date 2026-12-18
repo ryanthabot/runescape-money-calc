@@ -170,6 +170,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   default until the player enters their own). It links the Alchemiser page, attributes
   the wiki, and states what it does not cover (mk II, boosts, junk chance, charge-drain
   variance).
+- **Auto-update, the updater module** (`desktop/updater.js`): the shell's update policy around electron-updater's `autoUpdater`, which the wiring (a protected-area change that follows) creates and passes in. `createUpdater({ autoUpdater, version, log, notify, onChange })` turns on background download and install-on-quit, allows prereleases only when the running version is one (a `2.0.0-beta.x` build receives beta builds), maps events to two notifications ("A new version is downloading", "Restart to update"), and installs on the spot only through `quitAndInstall()`, on an explicit request. `check()` never throws or rejects and nothing touches the network before it; the feed is the `latest.yml` electron-builder publishes to this repository's GitHub Releases. Unit-tested with a fake `autoUpdater` in `backend/test/desktop-updater.test.js`; how updates work is in `desktop/README.md`.
 
 ## Data sources (current)
 
@@ -294,8 +295,10 @@ protected-area pull requests for the owner.
 - **Unsigned builds.** There is no certificate yet, so SmartScreen warns on first launch
   ("More info", then "Run anyway"). The README's Releases section says the same.
 - **Updater.** `electron-updater` (`^6.8.12`, the line its maintainers publish for
-  electron-builder 26) is a runtime dependency, so it ships inside the app. Nothing requires
-  it yet: the updater module and its wiring into `desktop/main.js` follow.
+  electron-builder 26) is a runtime dependency, so it ships inside the app.
+  `desktop/updater.js`, the updater module described under *Auto-update* above, wraps it;
+  nothing requires it from the shell yet, as its wiring into `desktop/main.js` follows (a
+  protected-area change).
 
 ## The packaged app: the native module, the missing folder and the smoke test
 
