@@ -1,0 +1,38 @@
+import { describe, it, expect } from 'vitest';
+import { formatClock, formatTimeAgo } from '../timeAgo';
+
+describe('formatClock', () => {
+  // Times built from local components, so the test holds in any time zone.
+  const now = new Date(2026, 11, 17, 15, 0, 0); // 17 Dec 2026, 15:00 local
+
+  it('renders a time today as HH:MM', () => {
+    expect(formatClock(new Date(2026, 11, 17, 14, 35), now)).toBe('14:35');
+    expect(formatClock(new Date(2026, 11, 17, 9, 5), now)).toBe('09:05');
+  });
+
+  it('renders a time on another day as "D Mon, HH:MM"', () => {
+    expect(formatClock(new Date(2026, 11, 16, 9, 5), now)).toBe('16 Dec, 09:05');
+    expect(formatClock(new Date(2026, 10, 3, 23, 59), now)).toBe('3 Nov, 23:59');
+  });
+
+  it("uses the caller's clock, not the real one", () => {
+    // Same local components as "today" would be if now were 16 Dec, 15:00.
+    const yesterday = new Date(2026, 11, 16, 15, 0, 0);
+    expect(formatClock(new Date(2026, 11, 16, 14, 35), yesterday)).toBe('14:35');
+    expect(formatClock(new Date(2026, 11, 17, 14, 35), yesterday)).toBe('17 Dec, 14:35');
+  });
+
+  it('renders an invalid value as an em dash', () => {
+    expect(formatClock('not-a-date', now)).toBe('—');
+    expect(formatClock(null, now)).toBe('—');
+    expect(formatClock(new Date('nope'), now)).toBe('—');
+  });
+});
+
+describe('formatTimeAgo', () => {
+  it('keeps its existing behaviour', () => {
+    const now = Date.parse('2026-12-17T15:00:00.000Z');
+    expect(formatTimeAgo('2026-12-17T14:55:00.000Z', now)).toBe('5 min ago');
+    expect(formatTimeAgo('not-a-date', now)).toBe('');
+  });
+});

@@ -137,7 +137,7 @@ from documented RuneScape Wiki sources
 | volume | `/latest` volume, then the last `/last90d` point, then `Module:GEVolumes/data.json` |
 | latest price, 90-day history | `https://api.weirdgloop.org/exchange/history/rs/{latest,last90d}` (5 min / 30 min cache) |
 | the six wiki market indexes (value, day change) | the exchange API's index ids (`GE Common Trade Index`, `GE Food Index`, `GE Herb Index`, `GE Log Index`, `GE Metal Index`, `GE Rune Index`): one `/latest` request for all six plus each index's `/last90d` series, cached in `services/marketIndexes.js`, refreshed on the hourly poller tick, served by `GET /api/market/indexes` |
-| live instant-buy/sell prices with trade times, 5m/1h averages with per-side volumes | `https://prices.runescape.wiki/api/v2/rs/{latest,5m,1h}` (`services/livePrices.js`, one bulk request per endpoint per 15 min snapshot via `startLiveRefresh()` on an unref'd timer started from `startServer()`; `GET /api/prices/live`; consumed by the item detail's `LivePricesPanel`) |
+| live instant-buy/sell prices with trade times, 5m/1h averages with per-side volumes | `https://prices.runescape.wiki/api/v2/rs/{latest,5m,1h}` (`services/livePrices.js`, one bulk request per endpoint per 15 min snapshot via `startLiveRefresh()` on an unref'd timer started from `startServer()`; `GET /api/prices/live` answers `fetchedAt` and a `stale` flag once the snapshot is a full interval old; consumed by the item detail's `LivePricesPanel`) |
 | stored market history | hourly `price_history` snapshots written from the merged catalogue |
 
 All requests carry the descriptive `User-Agent`, are cached, and draw their starts from one
@@ -147,8 +147,8 @@ client. The mapping and the two wiki bulk modules are fetched one after another,
 parallel. `services/itemData.js` does the parsing and merging (`mergeItemData`), and
 `backend/test/itemData.test.js` pins the precedence above, including that live per-item data
 wins over the bulk modules. Each reported-trade endpoint (`/latest`, `/5m`, `/1h`) refreshes at
-most once per 15 minutes, one bulk request shared by concurrent callers, and a failed refresh
-keeps serving the previous snapshot with its own `fetchedAt`. `getItemMapping()` keeps its old
+most once per 15 minutes, one bulk request shared by concurrent callers and the scheduled
+tick alike, and a failed refresh keeps serving the previous snapshot with its own `fetchedAt`. `getItemMapping()` keeps its old
 returned shape, so routes, harvests and the market poller are unchanged.
 
 ## Local API guard
