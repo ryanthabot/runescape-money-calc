@@ -97,7 +97,9 @@ describe('ShopDeals on-demand harvest', () => {
   it('a 409 shows the progress line and no error', async () => {
     vi.useFakeTimers();
     api.harvestShops.mockRejectedValueOnce({ response: { status: 409 } });
-    api.getShopsHarvestStatus.mockResolvedValue({ data: { status: 'running', imported: 7 } });
+    api.getShopsHarvestStatus
+      .mockResolvedValueOnce({ data: { status: 'idle', imported: 0 } })
+      .mockResolvedValueOnce({ data: { status: 'running', imported: 7 } });
 
     const { container } = render(<ShopDeals />);
     await act(async () => {
@@ -105,12 +107,14 @@ describe('ShopDeals on-demand harvest', () => {
     });
 
     const btn = screen.getByRole('button', { name: 'Harvest shop prices' });
+    expect(btn).not.toBeDisabled();
     await act(async () => {
       fireEvent.click(btn);
       await Promise.resolve();
       await Promise.resolve();
     });
 
+    expect(api.harvestShops).toHaveBeenCalledTimes(1);
     expect(screen.getByText(/Harvesting shop prices/)).toBeInTheDocument();
     expect(screen.getByText(/7 imported/)).toBeInTheDocument();
     expect(container.querySelector('.error-message')).toBeNull();
