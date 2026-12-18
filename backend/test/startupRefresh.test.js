@@ -177,13 +177,19 @@ async function waitForStatus(url, expected, timeoutMs = 5000) {
 // --- Server lifecycle --------------------------------------------------------------
 
 // Each test starts the REAL server (random port) and closes it afterwards.
+// The in-flight test starts a second one to re-run the startup refresh.
 let server;
+let secondServer;
 
 async function startApp() {
   server = await startServer({ port: 0 });
 }
 
 afterEach(async () => {
+  if (secondServer) {
+    await new Promise((resolve) => secondServer.close(resolve));
+    secondServer = null;
+  }
   if (server) {
     await new Promise((resolve) => server.close(resolve));
     server = null;
@@ -383,6 +389,58 @@ describe('startup wiki refresh', () => {
 
     expect(fetchAllRows).not.toHaveBeenCalled();
     expect((await request(app).get('/api/shops/harvest-status')).body.status).toBe('done');
+  });
+
+  test('a shop harvest already in flight is not restarted by a second server start', async () => {
+    // Only the shop pass can be stale: methods and guides are fresh.
+    seedMeta('methods_last_harvest', recentIso());
+    seedMeta('methods_status', 'done');
+    seedSyncValue('last_sync', recentIso());
+    seedSyncValue('sync_status', 'done');
+    seedMeta('shops_last_harvest', staleIso());
+    seedMeta('shops_status', 'done');
+
+    // The wiki table fetch hangs for storeline until the test releases it,
+    // so the first server's shop harvest stays in flight below.
+    let releaseStoreline;
+    const gate = new Promise((resolve) => {
+      releaseStoreline = resolve;
+    });
+    fetchAllRows.mockReset();
+    fetchAllRows.mockImplementation((table) => {
+      if (table === 'storeline') return gate.then(() => []);
+      return Promise.resolve([]);
+    });
+
+    await startApp();
+    expect((await request(app).get('/api/shops/harvest-status')).body.status).toBe('running');
+
+    // A second start in the same process runs startWikiRefresh() again; it
+    // must see the in-flight run and start nothing. runShopHarvest() joins an
+    // existing run rather than fetching again, so the fetch count alone would
+    // hide a redundant kick — the refresh log line is where one would show.
+    const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      secondServer = await startServer({ port: 0 });
+
+      const storelineCalls = fetchAllRows.mock.calls.filter((call) => call[0] === 'storeline');
+      expect(storelineCalls).toHaveLength(1);
+      const kicks = logSpy.mock.calls.filter((args) =>
+        String(args[0]).includes('[wiki-refresh] shop harvest')
+      );
+      expect(kicks).toEqual([]);
+
+      // Release the hanging fetch: the one in-flight run completes and the
+      // list of storeline fetches never grew.
+      releaseStoreline();
+      const shop = await waitForStatus('/api/shops/harvest-status', 'done');
+      expect(shop.last_harvest).toBeTruthy();
+      expect(fetchAllRows.mock.calls.filter((call) => call[0] === 'storeline')).toHaveLength(1);
+      // Exactly one harvest ran to the end: one item-catalogue build.
+      expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(1);
+    } finally {
+      logSpy.mockRestore();
+    }
   });
 
 });
