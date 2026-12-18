@@ -58,6 +58,14 @@ describe('formatGp', () => {
     expect(formatGp(999999999, { compact: true })).toBe('1b gp');
     expect(formatGp(999950, { compact: true })).toBe('1m gp');
   });
+
+  it('falls back to full form once the rounded value reaches 1e12', () => {
+    expect(formatGp(999500000000, { compact: true })).toBe('999,500,000,000 gp');
+    expect(formatGp(999499999999, { compact: true })).toBe('999b gp');
+    expect(formatGp(1e12, { compact: true })).toBe('1,000,000,000,000 gp');
+    expect(formatGp(-1e12, { compact: true })).toBe('-1,000,000,000,000 gp');
+    expect(formatGp(1234567890, { compact: true })).toBe('1.23b gp');
+  });
 });
 
 describe('formatGpSigned', () => {
@@ -95,6 +103,10 @@ describe('formatNumber', () => {
     expect(formatNumber(1234567, { compact: true })).toBe('1.23m');
     expect(formatNumber(-1234, { compact: true })).toBe('-1.23k');
     expect(formatNumber(0.0042, { compact: true })).toBe('0.0042');
+  });
+
+  it('falls back to full form once the rounded value reaches 1e12', () => {
+    expect(formatNumber(2.5e12, { compact: true })).toBe('2,500,000,000,000');
   });
 });
 

@@ -1,8 +1,9 @@
 import ItemIcon from '../../components/ItemIcon';
 import EmptyState from '../../components/EmptyState';
 import {
-  SAMPLE_ITEMS, SAMPLE_ITEM, SAMPLE_METHODS, SAMPLE_PORTFOLIO, TAX_RATE, formatGp,
+  SAMPLE_ITEMS, SAMPLE_ITEM, SAMPLE_METHODS, SAMPLE_PORTFOLIO, TAX_RATE,
 } from '../sampleData';
+import { formatGp, formatNumber } from '../../money';
 import '../../styles/Mockups.css';
 
 function trendClass(t) {
@@ -26,7 +27,7 @@ export default function DirectionC({ screen }) {
                 {SAMPLE_ITEMS.slice(0, 5).map((item) => (
                   <tr key={item.id}>
                     <td className="a-item-cell"><ItemIcon src={item.icon} name={item.name} className="item-icon" alt={item.name} /><span>{item.name}</span></td>
-                    <td className="num">{item.price.toLocaleString()} gp</td>
+                    <td className="num">{formatGp(item.price)}</td>
                     <td className={trendClass(item.trend)}>{item.trend}</td>
                   </tr>
                 ))}
@@ -37,7 +38,7 @@ export default function DirectionC({ screen }) {
             <h3 className="a-card-title">Watchlist</h3>
             <ul className="c-list">
               {SAMPLE_ITEMS.slice(5).map((item) => (
-                <li key={item.id}>{item.name} <span className="profit-hour">{item.price.toLocaleString()} gp</span></li>
+                <li key={item.id}>{item.name} <span className="profit-hour">{formatGp(item.price)}</span></li>
               ))}
             </ul>
           </div>
@@ -66,14 +67,14 @@ export default function DirectionC({ screen }) {
               <div>
                 <h3 className="detail-name">{SAMPLE_ITEM.name}</h3>
                 <p className="detail-description">A popular one-handed melee weapon.</p>
-                <div className="b-hero-value">{SAMPLE_ITEM.price.toLocaleString()} gp</div>
+                <div className="b-hero-value">{formatGp(SAMPLE_ITEM.price)}</div>
               </div>
             </div>
             <div className="a-chart-placeholder">Chart (1W / 1M / 3M / 1Y / All)</div>
           </div>
           <div className="c-panel">
             <h3 className="a-card-title">Stats</h3>
-            <div className="c-stat"><span>High alch</span><strong>{SAMPLE_ITEM.highAlch.toLocaleString()} gp</strong></div>
+            <div className="c-stat"><span>High alch</span><strong>{formatGp(SAMPLE_ITEM.highAlch)}</strong></div>
             <div className="c-stat"><span>Buy limit</span><strong>{SAMPLE_ITEM.buyLimit}</strong></div>
             <div className="c-stat"><span>Members</span><strong>{SAMPLE_ITEM.members ? 'Yes' : 'No'}</strong></div>
           </div>
@@ -81,7 +82,7 @@ export default function DirectionC({ screen }) {
             <h3 className="a-card-title">Related methods</h3>
             <ul className="c-list">
               {SAMPLE_METHODS.slice(0, 3).map((m) => (
-                <li key={m.id}>{m.name} <span className="profit-hour">{formatGp(m.profitPerHour)} gp/hr</span></li>
+                <li key={m.id}>{m.name} <span className="profit-hour">{formatGp(m.profitPerHour)}/hr</span></li>
               ))}
             </ul>
           </div>
@@ -115,7 +116,7 @@ export default function DirectionC({ screen }) {
                   <tr key={m.id}>
                     <td>{m.name}</td>
                     <td>{m.skill} (lvl {m.level})</td>
-                    <td className="num profit-hour">{formatGp(m.profitPerHour)} gp</td>
+                    <td className="num profit-hour">{formatGp(m.profitPerHour)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -138,8 +139,8 @@ export default function DirectionC({ screen }) {
         <div className="c-grid">
           <div className="c-panel">
             <h3 className="a-card-title">Summary</h3>
-            <div className="c-stat"><span>Unrealised P&amp;L</span><strong className="trend-positive">{formatGp(total)} gp</strong></div>
-            <div className="c-stat"><span>Est. GE tax</span><strong className="trend-negative">{formatGp(tax)} gp</strong></div>
+            <div className="c-stat"><span>Unrealised P&amp;L</span><strong className="trend-positive">{formatGp(total)}</strong></div>
+            <div className="c-stat"><span>Est. GE tax</span><strong className="trend-negative">{formatGp(tax)}</strong></div>
             <div className="c-stat"><span>Holdings</span><strong>{SAMPLE_PORTFOLIO.length}</strong></div>
           </div>
           <div className="c-panel c-panel-wide">
@@ -151,10 +152,10 @@ export default function DirectionC({ screen }) {
                   return (
                     <tr key={h.id}>
                       <td>{h.name}</td>
-                      <td className="num">{h.qty.toLocaleString()}</td>
-                      <td className="num">{h.buyPrice.toLocaleString()} gp</td>
-                      <td className="num">{h.currentPrice.toLocaleString()} gp</td>
-                      <td className={`num ${pl >= 0 ? 'trend-positive' : 'trend-negative'}`}>{formatGp(pl)} gp</td>
+                      <td className="num">{formatNumber(h.qty)}</td>
+                      <td className="num">{formatGp(h.buyPrice)}</td>
+                      <td className="num">{formatGp(h.currentPrice)}</td>
+                      <td className={`num ${pl >= 0 ? 'trend-positive' : 'trend-negative'}`}>{formatGp(pl)}</td>
                     </tr>
                   );
                 })}

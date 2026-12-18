@@ -102,7 +102,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   instead of 13 local copies. Anything that is not a finite number shows `—`
   (never `0` or `NaN`), zero is a value (`0 gp`), gp is whole, full form has
   thousands separators and compact form uses `k`/`m`/`b` with three significant
-  figures (`2.5m gp`). `parseGp` reads `500k`, `2.5m`, `1b` and the shared
+  figures (`2.5m gp`); once the rounded value reaches 1e12 the compact form falls back to the full form with thousands separators (no unit beyond `b`). `parseGp` reads `500k`, `2.5m`, `1b` and the shared
   `MoneyInput` uses it for price filters, so the API always receives a plain
   number and never a truncated `parseInt`.
 - **Saved items watchlist**: the Saved page prices every saved item from the batch
