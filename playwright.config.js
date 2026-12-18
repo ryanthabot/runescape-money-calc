@@ -1,14 +1,14 @@
 const fs = require('fs');
 const { defineConfig, devices } = require('@playwright/test');
 const { dataDir } = require('./e2e/data-dir');
+const { resolvePorts } = require('./e2e/ports');
 
-// Dedicated ports so a normally running dev setup does not collide with the
-// suite. The Vite origin is not in the backend's default CORS allow-list, so
-// it is passed through RS_CALC_ALLOWED_ORIGIN.
-const BACKEND_PORT = 3103;
-const FRONTEND_PORT = 5199;
-const BACKEND_URL = `http://127.0.0.1:${BACKEND_PORT}`;
-const FRONTEND_URL = `http://127.0.0.1:${FRONTEND_PORT}`;
+// Every run gets its own free ports so concurrent suites (another checkout,
+// another agent) never share servers; E2E_BACKEND_PORT/E2E_FRONTEND_PORT pin
+// them when needed. The Vite origin is not in the backend's default CORS
+// allow-list, so it is passed through RS_CALC_ALLOWED_ORIGIN.
+const { backendPort: BACKEND_PORT, frontendPort: FRONTEND_PORT, backendUrl: BACKEND_URL, frontendUrl: FRONTEND_URL } =
+  resolvePorts();
 
 // The web servers can still hold the SQLite files when the run finishes, so
 // the throwaway data directory (created by global setup) is removed as the
