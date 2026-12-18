@@ -146,7 +146,7 @@ test('a Refresh keeps the figures on screen while it waits, asks once, and hands
   // says so, and exactly one request was made for the click.
   await expect(panel.getByRole('button', { name: 'Refreshing…' })).toBeVisible();
   await expect(panel.locator('.live-prices-value', { hasText: '69,841 gp' })).toBeVisible();
-  await expect(panel).toHaveAttribute('aria-busy', 'true');
+  await expect(panel.locator('.live-prices-body')).toHaveAttribute('aria-busy', 'true');
   await expect.poll(() => asked).toBe(1);
   await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
   const violations = await page.evaluate(async () => {
@@ -167,5 +167,5 @@ test('a Refresh keeps the figures on screen while it waits, asks once, and hands
   await expect(panel).toBeFocused();
   expect(asked).toBe(1);
   await expect(panel.locator('.live-prices-caption')).toHaveText(/^Live prices — reported trades · fetched /);
-  await expect(panel).not.toHaveAttribute('aria-busy', 'true');
+  await expect(panel.locator('.live-prices-body')).not.toHaveAttribute('aria-busy', 'true');
 });
