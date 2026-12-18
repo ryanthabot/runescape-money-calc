@@ -1,72 +1,377 @@
+/* Live prices panel: the item page's view of the reported-trade market.
+   One card in three bands — the head says what is shown and how old the
+   snapshot is, the body carries the quotes, the foot the licence line — so
+   every figure is read after its kind and age. Built on tokens.css only. */
+
 .live-prices-panel {
-  margin-bottom: 1.25rem;
-  padding: 1rem;
+  position: relative;
+  min-width: 0;
+  margin-bottom: var(--space-5);
+  overflow: hidden;
   border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-primary);
+  box-shadow: var(--shadow-card);
+}
+
+/* ---- Head: the caption and, once the snapshot is stale, the Refresh ------- */
+
+.live-prices-head {
+  /* The Refresh control's height, from the spacing scale. The head is never
+     shorter than the control, so a caption that fits one line does not move
+     when the control appears. */
+  --live-prices-control-h: calc(var(--space-4) + var(--space-3));
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: center;
+  column-gap: var(--space-1);
+  row-gap: var(--space-1);
+  min-height: calc(var(--live-prices-control-h) + var(--space-2) * 2);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--border-color);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  color: var(--text-muted);
+  transition:
+    background-color var(--motion-med),
+    border-color var(--motion-med),
+    box-shadow var(--motion-med);
+}
+
+/* The caption's parts are the head's own flex items (the paragraph keeps no
+   box), so they wrap as whole units: the age never splits, and the stale
+   notice starts a line together with its Refresh. */
+.live-prices-caption {
+  display: contents;
+}
+
+.live-prices-title,
+.live-prices-kind,
+.live-prices-fetched,
+.live-prices-stale {
+  white-space: nowrap;
+}
+
+/* The panel's title, the size of every card title on the page; what follows
+   it on the line is the status, one step smaller. */
+.live-prices-title {
+  font-size: var(--font-size-base);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.live-prices-snapshot-age {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* Stale: the app's message pattern in warning — a tint and a left rule say
+   it, the ink says what, the glyph says it without colour. The muted ink
+   steps up to secondary, which keeps AA on the tint in both themes. */
+.live-prices-head--stale {
+  background-color: color-mix(in srgb, var(--warning-color) 14%, var(--bg-primary));
+  border-bottom-color: color-mix(in srgb, var(--warning-color) 45%, var(--bg-primary));
+  box-shadow: inset 3px 0 0 var(--warning-color);
+  color: var(--text-secondary);
+}
+
+.live-prices-stale {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--warning-color);
+  font-weight: 600;
+}
+
+.live-prices-stale-icon {
+  flex: none;
+}
+
+/* Refresh: a quiet outline control the height of a small button. Gold on
+   hover, the pressed surface on active. While a refresh is in flight it is
+   aria-disabled rather than disabled, so keyboard focus stays on it. */
+.live-prices-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+  height: var(--live-prices-control-h);
+  margin-left: auto;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-chip);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: var(--font-size-xs);
+  line-height: 1;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    border-color var(--motion-fast),
+    color var(--motion-fast);
+}
+
+.live-prices-refresh-icon {
+  flex: none;
+}
+
+.live-prices-refresh-icon--spinning {
+  animation: spin 1s linear infinite;
+}
+
+.live-prices-refresh:hover:not([aria-disabled='true']) {
+  border-color: var(--gold);
+  color: var(--gold-text);
+}
+
+.live-prices-refresh:active:not([aria-disabled='true']) {
+  background-color: var(--bg-tertiary);
+}
+
+.live-prices-refresh[aria-disabled='true'] {
+  cursor: progress;
+}
+
+/* ---- Body ----------------------------------------------------------------- */
+
+/* One column in the item card; beside each other where a layout gives room
+   for both at full size. */
+.live-prices-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  align-items: start;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+/* The two sides of the market, one tile each: kind, price, when that side
+   last traded — the panel's hero, in the ledger's mono. */
+.live-prices-quotes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.live-prices-quote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3);
   border-radius: var(--radius-card);
   background-color: var(--bg-secondary);
 }
 
-.live-prices-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.35rem 0;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.live-prices-row:last-of-type {
-  border-bottom: none;
-}
-
 .live-prices-label {
-  color: var(--text-secondary);
-}
-
-.live-prices-value {
-  font-weight: 500;
-}
-
-.live-prices-age {
-  font-size: 0.85rem;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--text-muted);
 }
 
-.live-prices-averages {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
-}
-
-.live-prices-average {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  font-size: 0.9rem;
-}
-
-.live-prices-average-title {
+.live-prices-value {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-md);
   font-weight: 600;
   color: var(--text-primary);
 }
 
-.live-prices-block {
-  font-size: 0.8rem;
+.live-prices-age {
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
   color: var(--text-muted);
 }
 
-.live-prices-caption {
-  margin-top: 0.75rem;
-  font-size: 0.8rem;
-  color: var(--text-muted);
+/* The averages: one row per side, one column per window. A row header names
+   the side; a column header names the window and when its block started. */
+.live-prices-averages {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
 }
 
-.live-prices-loading {
+.live-prices-averages th,
+.live-prices-averages td {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border-color);
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.live-prices-averages thead th,
+.live-prices-averages thead td {
+  vertical-align: bottom;
+}
+
+/* One hairline closes the whole header; none under the last row (the foot's
+   rule follows). A window's name and its block time sit closer together than
+   the rows do. */
+.live-prices-averages--blocks .live-prices-window,
+.live-prices-averages tbody tr:last-child > th,
+.live-prices-averages tbody tr:last-child > td {
+  border-bottom: 0;
+}
+
+.live-prices-averages .live-prices-block-cell {
+  padding-top: 0;
+}
+
+/* Column heads read as labels, in the tile labels' voice: small caps, a step
+   quieter than the rows they name. */
+.live-prices-window {
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--text-secondary);
-  font-size: 0.9rem;
+  white-space: nowrap;
 }
 
-.live-prices-retry {
-  margin-top: 0.5rem;
+.live-prices-block {
+  display: block;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.live-prices-averages .live-prices-side {
+  width: 1%;
+  padding-right: var(--space-3);
+  font-weight: 400;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* A block time wraps before its date, never inside it. (A figure keeps the
+   normal break before its unit: a ten-digit average beside its volume is
+   wider than a column, and breaking there is the graceful fallback.) */
+.live-prices-average {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.live-prices-clock {
+  white-space: nowrap;
+}
+
+.live-prices-volume {
+  margin-left: var(--space-2);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* ---- Foot: the licence line ------------------------------------------------ */
+
+.live-prices-foot {
+  padding: var(--space-2) var(--space-4);
+  border-top: 1px solid var(--border-color);
+}
+
+.live-prices-foot .wiki-attribution {
+  margin: 0;
+}
+
+/* ---- Empty and error: the shared states inside the body -------------------- */
+
+/* The shared empty plate is sized for a page. Here the panel is the plate:
+   the same icon, title and hint, one step smaller, without a second frame
+   or the plate's horizon glow (which would show its edges on the panel). */
+.live-prices-body .empty-state {
+  padding: var(--space-6) var(--space-2);
+  border: 0;
+  background-color: transparent;
+}
+
+.live-prices-body .empty-state::before {
+  content: none;
+}
+
+.live-prices-body .empty-state-icon {
+  width: var(--space-10);
+  height: var(--space-10);
+  margin-bottom: var(--space-2);
+}
+
+.live-prices-body .empty-state-title {
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-base);
+}
+
+.live-prices-body .empty-state-hint {
+  max-width: 30ch;
+  margin-bottom: 0;
+  font-size: var(--font-size-sm);
+}
+
+/* ---- Loading: the panel's own shape, as shimmer ---------------------------- */
+
+/* The shared skeleton lines stand in for every line of text, inside the same
+   boxes, so the panel keeps its height while the first snapshot loads. */
+.live-prices-head .skeleton-line,
+.live-prices-skeleton .skeleton-line {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* Each bar takes a share of the line it stands in for, except where its box
+   is shrink-to-fit and a percentage would resolve against itself: the age in
+   the head, a row header, the licence line. Those are lengths. */
+.live-prices-skeleton-snapshot-age {
+  width: 4.5rem;
+}
+
+.live-prices-skeleton-label {
+  width: 40%;
+}
+
+.live-prices-skeleton-price {
+  width: 55%;
+}
+
+.live-prices-skeleton-age {
+  width: 52%;
+}
+
+.live-prices-skeleton-window {
+  width: 46%;
+}
+
+.live-prices-skeleton-block {
+  width: 72%;
+}
+
+.live-prices-skeleton-side {
+  width: 3.5rem;
+}
+
+.live-prices-skeleton-average {
+  width: 56%;
+}
+
+.live-prices-skeleton-attribution {
+  width: 11rem;
+}
+
+/* ---- Screen-reader-only text: the loading and refreshing announcements ----- */
+
+.live-prices-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

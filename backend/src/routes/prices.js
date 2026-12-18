@@ -66,14 +66,16 @@ router.get('/', async (req, res, next) => {
 });
 
 // Live reported-trade prices: GET /api/prices/live?ids=4151,1342
-// Returns { fetchedAt, prices: {itemId: {buy, buyTime, sell, sellTime, avg5m, avg1h, source}} }
+// Returns { fetchedAt, stale, prices: {itemId: {buy, buyTime, sell, sellTime, avg5m, avg1h, source}} }
 // from the wiki's reported-trade feed (services/livePrices.js): buy/sell are
 // the instant-buy/instant-sell prices and buyTime/sellTime when each side last
 // traded (ISO 8601); avg5m/avg1h carry that block's two-sided average with
-// per-side volumes and the block start (blockTime). `source` names the kind of
-// every figure here (`reported-trades`); guide prices (GET /api/prices) stay
-// the daily reference. Ids the feed does not know are omitted and parts it has
-// no data for are null — never faked.
+// per-side volumes and the block start (blockTime). `stale` is true once
+// fetchedAt is REFRESH_INTERVAL_MS or older — the same one interval that gates
+// refreshes — so a snapshot kept after a failed refresh cannot pose as fresh.
+// `source` names the kind of every figure here (`reported-trades`); guide
+// prices (GET /api/prices) stay the daily reference. Ids the feed does not
+// know are omitted and parts it has no data for are null — never faked.
 router.get('/live', async (req, res, next) => {
   try {
     const parsed = parseIds(req);
@@ -87,11 +89,13 @@ router.get('/live', async (req, res, next) => {
     ]);
 
     // The response is as fresh as its stalest snapshot.
-    const fetchedAt = new Date(Math.min(
+    const fetchedAtMs = Math.min(
       Date.parse(latest.fetchedAt),
       Date.parse(avg5m.fetchedAt),
       Date.parse(avg1h.fetchedAt)
-    )).toISOString();
+    );
+    const fetchedAt = new Date(fetchedAtMs).toISOString();
+    const stale = Date.now() - fetchedAtMs >= livePrices.REFRESH_INTERVAL_MS;
 
     const prices = {};
     for (const id of ids) {
@@ -111,7 +115,7 @@ router.get('/live', async (req, res, next) => {
       };
     }
 
-    res.json({ fetchedAt, prices });
+    res.json({ fetchedAt, stale, prices });
   } catch (error) {
     next(error);
   }

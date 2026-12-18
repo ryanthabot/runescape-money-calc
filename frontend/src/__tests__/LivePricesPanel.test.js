@@ -1,5 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import * as api from '../api';
 import LivePricesPanel from '../components/LivePricesPanel';
 
@@ -9,6 +10,8 @@ vi.mock('../api', async (importOriginal) => {
 });
 
 const PANEL_DATA = {
+  fetchedAt: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
+  stale: false,
   prices: {
     '4151': {
       buy: 69841,
@@ -34,10 +37,39 @@ const PANEL_DATA = {
   }
 };
 
+// A snapshot past the refresh interval, as after a failed refresh.
+const STALE_DATA = {
+  ...PANEL_DATA,
+  stale: true,
+  fetchedAt: new Date(Date.now() - 40 * 60 * 1000).toISOString()
+};
+
+// What a Refresh answers when the backend could reach the feed again.
+const FRESH_DATA = {
+  fetchedAt: new Date().toISOString(),
+  stale: false,
+  prices: {
+    '4151': {
+      ...PANEL_DATA.prices['4151'],
+      buy: 123456,
+      sell: 130000
+    }
+  }
+};
+
+const caption = () => document.querySelector('.live-prices-caption');
+const region = () => screen.getByRole('region', { name: 'Live prices' });
+const body = () => document.querySelector('.live-prices-body');
+const staleNotice = () => document.querySelector('.live-prices-stale');
+
 describe('LivePricesPanel', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     api.getApiErrorMessage.mockImplementation((err, fallback) => err?.message || fallback);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('shows a loading state initially', () => {
@@ -52,9 +84,89 @@ describe('LivePricesPanel', () => {
     expect(await screen.findByText('Instant buy')).toBeInTheDocument();
     expect(screen.getByText('Instant sell')).toBeInTheDocument();
     expect(screen.getAllByText(/traded .* ago/i).length).toBeGreaterThan(0);
-    expect(screen.getByText(/Live prices — reported trades/)).toBeInTheDocument();
+    expect(caption()).toHaveTextContent('Live prices — reported trades');
     expect(screen.getByText(/736/)).toBeInTheDocument();
-    expect(screen.getAllByText(/traded\)/).length).toBeGreaterThan(0);
+    // Per-side volumes sit beside each average, without the label repeating.
+    expect(screen.getAllByText(/^\d+ traded$/).length).toBeGreaterThan(0);
+  });
+
+  it('shows the snapshot age in the caption', async () => {
+    api.getLivePrices.mockResolvedValue({ data: PANEL_DATA });
+    render(<LivePricesPanel itemId={4151} />);
+    expect(await screen.findByText('Instant buy')).toBeInTheDocument();
+    expect(screen.getByText('5 min ago')).toBeInTheDocument();
+    expect(caption()).toHaveTextContent('Live prices — reported trades · fetched 5 min ago');
+  });
+
+  it('shows the age in the empty state too', async () => {
+    api.getLivePrices.mockResolvedValue({
+      data: { fetchedAt: new Date(Date.now() - 2 * 60 * 1000).toISOString(), stale: false, prices: {} }
+    });
+    render(<LivePricesPanel itemId={4151} />);
+    expect(await screen.findByText('No live trades known for this item')).toBeInTheDocument();
+    expect(caption()).toHaveTextContent('Live prices — reported trades · fetched 2 min ago');
+  });
+
+  it('re-renders the age every 30 seconds and makes no request for it', async () => {
+    vi.useFakeTimers();
+    api.getLivePrices.mockResolvedValue({
+      data: { ...PANEL_DATA, fetchedAt: new Date(Date.now() - 1000).toISOString() }
+    });
+    render(<LivePricesPanel itemId={4151} />);
+    await act(async () => {});
+    expect(screen.getByText('1 sec ago')).toBeInTheDocument();
+
+    act(() => { vi.advanceTimersByTime(30_000); });
+    expect(screen.getByText('31 sec ago')).toBeInTheDocument();
+    expect(api.getLivePrices).toHaveBeenCalledTimes(1);
+
+    act(() => { vi.advanceTimersByTime(30_000); });
+    expect(screen.getByText('1 min ago')).toBeInTheDocument();
+    expect(api.getLivePrices).toHaveBeenCalledTimes(1);
+  });
+
+  it('flags a stale snapshot and offers a Refresh that asks once per click', async () => {
+    api.getLivePrices.mockResolvedValue({
+      data: {
+        ...PANEL_DATA,
+        stale: true,
+        fetchedAt: new Date(Date.now() - 40 * 60 * 1000).toISOString()
+      }
+    });
+    render(<LivePricesPanel itemId={4151} />);
+    expect(await screen.findByText(/may be out of date/)).toBeInTheDocument();
+    expect(api.getLivePrices).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: /refresh/i }));
+    await act(async () => {});
+    expect(api.getLivePrices).toHaveBeenCalledTimes(2);
+
+    // Once per click: a second click asks exactly once more.
+    fireEvent.click(screen.getByRole('button', { name: /refresh/i }));
+    await act(async () => {});
+    expect(api.getLivePrices).toHaveBeenCalledTimes(3);
+  });
+
+  it('does not flag a fresh snapshot', async () => {
+    api.getLivePrices.mockResolvedValue({ data: PANEL_DATA });
+    render(<LivePricesPanel itemId={4151} />);
+    expect(await screen.findByText('5 min ago')).toBeInTheDocument();
+    expect(screen.queryByText(/may be out of date/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /refresh/i })).not.toBeInTheDocument();
+  });
+
+  it('renders block start times in one fixed clock format', async () => {
+    api.getLivePrices.mockResolvedValue({ data: PANEL_DATA });
+    render(<LivePricesPanel itemId={4151} />);
+    const blocks = await screen.findAllByText(/^Block started/);
+    expect(blocks).toHaveLength(2);
+    for (const block of blocks) {
+      expect(block).toHaveAttribute('datetime');
+      // One fixed format, no OS locale — HH:MM for a block today, "D Mon,
+      // HH:MM" otherwise (a run just after midnight puts an hour-old block on
+      // yesterday). The exact strings are pinned in timeAgo.test.js.
+      expect(block.textContent).toMatch(/^Block started (\d{2}:\d{2}|[1-3]?\d [A-Za-z]{3}, \d{2}:\d{2})$/);
+    }
   });
 
   it('renders the empty state for an unknown item', async () => {
@@ -95,5 +207,73 @@ describe('LivePricesPanel', () => {
     fireEvent.click(retry);
     expect(await screen.findByText('Instant buy')).toBeInTheDocument();
     expect(api.getLivePrices).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the figures on screen while a Refresh is in flight, and asks once per click', async () => {
+    api.getLivePrices.mockResolvedValueOnce({ data: STALE_DATA });
+    render(<LivePricesPanel itemId={4151} />);
+    await screen.findByText(/may be out of date/);
+
+    let answer;
+    api.getLivePrices.mockReturnValueOnce(new Promise((resolve) => { answer = resolve; }));
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    await act(async () => {});
+
+    // In flight: the old figures stay, the control says so and is not
+    // actionable, and a second click adds no request.
+    expect(screen.getByText('69,841 gp')).toBeInTheDocument();
+    expect(screen.getByText(/may be out of date/)).toBeInTheDocument();
+    const busy = screen.getByRole('button', { name: 'Refreshing…' });
+    expect(busy).toHaveAttribute('aria-disabled', 'true');
+    expect(body()).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('status')).toHaveTextContent('Refreshing live prices…');
+    fireEvent.click(busy);
+    await act(async () => {});
+    expect(api.getLivePrices).toHaveBeenCalledTimes(2);
+
+    // A fresh answer replaces the figures and takes the notice and the
+    // control with it.
+    await act(async () => { answer({ data: FRESH_DATA }); });
+    expect(screen.getByText('123,456 gp')).toBeInTheDocument();
+    expect(screen.queryByText('69,841 gp')).not.toBeInTheDocument();
+    expect(screen.queryByText(/may be out of date/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /refresh/i })).not.toBeInTheDocument();
+    expect(body()).not.toHaveAttribute('aria-busy');
+    expect(screen.getByRole('status')).toHaveTextContent('The prices are up to date.');
+  });
+
+  it('says when a Refresh changed nothing', async () => {
+    api.getLivePrices.mockResolvedValue({ data: STALE_DATA });
+    render(<LivePricesPanel itemId={4151} />);
+    await waitFor(() => expect(staleNotice()).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    await act(async () => {});
+    expect(staleNotice()).toHaveTextContent('— may be out of date');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'These prices may be out of date — fetched 40 min ago.'
+    );
+  });
+
+  it('keeps keyboard focus in the panel when a Refresh takes the control away', async () => {
+    const user = userEvent.setup();
+    api.getLivePrices.mockResolvedValueOnce({ data: STALE_DATA });
+    render(<LivePricesPanel itemId={4151} />);
+    const refresh = await screen.findByRole('button', { name: 'Refresh' });
+
+    api.getLivePrices.mockResolvedValueOnce({ data: FRESH_DATA });
+    await user.tab();
+    expect(refresh).toHaveFocus();
+    await user.keyboard('{Enter}');
+    await screen.findByText('123,456 gp');
+
+    expect(screen.queryByRole('button', { name: /refresh/i })).not.toBeInTheDocument();
+    expect(region()).toHaveFocus();
+  });
+
+  it('announces a first load to assistive technology, and hides the shimmer from it', () => {
+    api.getLivePrices.mockReturnValue(new Promise(() => {}));
+    render(<LivePricesPanel itemId={4151} />);
+    expect(screen.getByRole('status')).toHaveTextContent('Loading live prices…');
+    expect(document.querySelector('.live-prices-skeleton')).toHaveAttribute('aria-hidden', 'true');
   });
 });
