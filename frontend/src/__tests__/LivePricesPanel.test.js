@@ -3,7 +3,10 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import * as api from '../api';
 import LivePricesPanel from '../components/LivePricesPanel';
 
-vi.mock('../api');
+vi.mock('../api', async (importOriginal) => {
+  const { mockApi } = await import('../test/apiMock');
+  return mockApi(await importOriginal());
+});
 
 const PANEL_DATA = {
   prices: {

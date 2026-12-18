@@ -4,14 +4,12 @@ import userEvent from '@testing-library/user-event';
 import MyMethods from '../pages/MyMethods';
 import { getMethods, searchItems } from '../api';
 
-vi.mock('../api', () => ({
-  getMethods: vi.fn(),
-  createMethod: vi.fn(),
-  updateMethod: vi.fn(),
-  deleteMethod: vi.fn(),
-  searchItems: vi.fn(),
-  getApiErrorMessage: vi.fn((_err, fallback) => fallback || 'Request failed'),
-}));
+vi.mock('../api', async (importOriginal) => {
+  const { mockApi } = await import('../test/apiMock');
+  return mockApi(await importOriginal(), {
+    getApiErrorMessage: vi.fn((_err, fallback) => fallback || 'Request failed'),
+  });
+});
 
 // React validates DOM nesting once per tag pair per module instance, so this
 // check lives in its own file: the first picker render here is the first in

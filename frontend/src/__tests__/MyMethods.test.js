@@ -4,14 +4,12 @@ import userEvent from '@testing-library/user-event';
 import MyMethods from '../pages/MyMethods';
 import { getMethods, createMethod, updateMethod, searchItems } from '../api';
 
-vi.mock('../api', () => ({
-  getMethods: vi.fn(),
-  createMethod: vi.fn(),
-  updateMethod: vi.fn(),
-  deleteMethod: vi.fn(),
-  searchItems: vi.fn(),
-  getApiErrorMessage: vi.fn((_err, fallback) => fallback || 'Request failed'),
-}));
+vi.mock('../api', async (importOriginal) => {
+  const { mockApi } = await import('../test/apiMock');
+  return mockApi(await importOriginal(), {
+    getApiErrorMessage: vi.fn((_err, fallback) => fallback || 'Request failed'),
+  });
+});
 
 const SEARCH_RESULT = {
   id: 53,
