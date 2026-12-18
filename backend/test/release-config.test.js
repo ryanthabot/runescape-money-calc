@@ -1,8 +1,9 @@
-// Release groundwork guards (issue #159). The attribution and disclaimer
-// wording is the owner's decision: ATTRIBUTION.md may repeat what the README's
-// "Attribution & disclaimer" section says and add only the unsigned-builds
-// line, and the electron-builder configuration must ship the file. Nothing
-// here touches a database or the app.
+// Release and packaging guards (issues #159 and #164). The attribution and
+// disclaimer wording is the owner's decision: ATTRIBUTION.md may repeat what
+// the README's "Attribution & disclaimer" section says and add only the
+// unsigned-builds line, and the electron-builder configuration must ship the
+// file. build:desktop must keep the native-module check before packaging and
+// the packaged smoke test after it. Nothing here touches a database or the app.
 const fs = require('fs');
 const path = require('path');
 
@@ -81,5 +82,25 @@ describe('electron-builder configuration', () => {
     expect(packageJson.version).toMatch(/^\d+\.\d+\.\d+/);
     expect(lock.version).toBe(packageJson.version);
     expect(lock.packages[''].version).toBe(packageJson.version);
+  });
+});
+
+describe('build:desktop', () => {
+  const steps = packageJson.scripts['build:desktop'].split(/\s*&&\s*/);
+
+  it('checks the backend\'s native module under Electron before packaging, then starts the packaged app', () => {
+    expect(steps).toEqual([
+      'npm run build:frontend',
+      'npm run build:backend',
+      'npm run rebuild:native',
+      'electron-builder --win --publish never',
+      'npm run smoke:packaged'
+    ]);
+    expect(packageJson.scripts['rebuild:native']).toBe('node scripts/rebuild-native.js');
+    expect(packageJson.scripts['smoke:packaged']).toBe('node scripts/smoke-packaged.js');
+  });
+
+  it('only builds: with a publish block configured, an unflagged electron-builder uploads on a tag or a CI machine', () => {
+    expect(steps[3]).toMatch(/--publish never$/);
   });
 });
