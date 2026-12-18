@@ -91,7 +91,9 @@ Windows SmartScreen will warn on first launch — choose "Run anyway".
   in the `LivePricesPanel` (instant buy and instant sell with their trade ages,
   5-minute and 1-hour averages with per-side volumes and block start times in one fixed
   clock format), always shows the snapshot's age, and marks a stale snapshot "may be out
-  of date" with a Refresh button beside it, above the daily guide-price rows.
+  of date" with a Refresh button beside it, above the daily guide-price rows. A Refresh
+  keeps the current figures on screen until the next snapshot arrives, and tells assistive
+  technology what the refresh changed.
 - [WeirdGloop exchange history](https://api.weirdgloop.org/exchange/history/rs) — per-item
   `/latest` prices and `/last90d` history (RS3's daily guide prices; the reported-trade feed
   above is the live bid/ask-like view). Its index ids (`GE Common Trade Index`, `GE Food
