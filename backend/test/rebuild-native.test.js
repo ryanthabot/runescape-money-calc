@@ -3,13 +3,16 @@
 // argument parsing, and how it reads a probe. Electron and @electron/rebuild
 // are never loaded here: the script only requires them inside the functions
 // that run them.
+const fs = require('fs');
+
 const {
   MODULES,
   parseArgs,
   rebuildOptions,
   rebuildCommand,
   runRebuild,
-  probeResult
+  probeResult,
+  runProbe
 } = require('../../scripts/rebuild-native');
 
 const CONTEXT = {
@@ -67,6 +70,42 @@ describe('rebuildCommand', () => {
     expect(args).toHaveLength(10);
     for (const arg of args) {
       expect(arg).not.toMatch(/[|&;<>()$`]/);
+    }
+  });
+});
+
+describe('runProbe', () => {
+  it('gives the probe a scratch Chromium profile and removes it afterwards', () => {
+    let profileDir = null;
+    const spawn = jest.fn((electronPath, args) => {
+      expect(args[0]).toMatch(/^--user-data-dir=.*rs-calc-native-probe-/);
+      profileDir = args[0].slice('--user-data-dir='.length);
+      expect(fs.existsSync(profileDir)).toBe(true);
+      return { status: 0, stdout: 'PASS\n', stderr: '' };
+    });
+
+    const result = runProbe({ electronPath: 'electron.exe', probeScript: 'probe.js', moduleDir: 'better-sqlite3' }, spawn);
+
+    expect(result).toEqual({ ok: true, output: 'PASS' });
+    expect(spawn).toHaveBeenCalledWith(
+      'electron.exe',
+      [expect.stringMatching(/^--user-data-dir=/), 'probe.js', 'better-sqlite3'],
+      expect.objectContaining({ timeout: expect.any(Number) })
+    );
+    expect(fs.existsSync(profileDir)).toBe(false);
+  });
+
+  it('passes no switch on to Electron that would change what runs', () => {
+    const previous = { ...process.env, ELECTRON_RUN_AS_NODE: '1' };
+    const env = process.env;
+    process.env = previous;
+    try {
+      runProbe({ electronPath: 'e', probeScript: 'p', moduleDir: 'm' }, (electronPath, args, options) => {
+        expect(options.env.ELECTRON_RUN_AS_NODE).toBeUndefined();
+        return { status: 0, stdout: '', stderr: '' };
+      });
+    } finally {
+      process.env = env;
     }
   });
 });

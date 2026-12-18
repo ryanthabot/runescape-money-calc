@@ -21,6 +21,8 @@
 // binary. So the installed Electron is started on better-sqlite3-electron-
 // probe.js: when the module loads and answers SELECT 1 there is nothing to
 // do; when it does not, @electron/rebuild runs and the probe is repeated.
+// The probe gets a scratch Chromium profile, so the build writes nothing
+// into %APPDATA%.
 //
 // What a build needs from this script is decided by exported pure functions
 // (the options, the command line, the argument parsing); they are tested in
@@ -30,6 +32,7 @@
 
 const { spawnSync } = require('child_process');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
 // The backend's native modules, as they are named in backend/package.json.
@@ -194,7 +197,9 @@ function probeResult({ status, signal, stdout, stderr, error }) {
 }
 
 /**
- * Starts the installed Electron on the probe for one module directory.
+ * Starts the installed Electron on the probe for one module directory. The
+ * probe needs no Chromium profile, so it gets a scratch one under the system
+ * temp folder: the build then writes nothing into %APPDATA%.
  *
  * @param {{ electronPath: string, probeScript: string, moduleDir: string }} context
  * @param {Function} [spawn]  spawnSync, replaced in tests.
@@ -205,12 +210,17 @@ function runProbe({ electronPath, probeScript, moduleDir }, spawn = spawnSync) {
   // Either switch, inherited from the caller, would change what Electron runs.
   delete env.ELECTRON_RUN_AS_NODE;
   delete env.ELECTRON_NO_ATTACH_CONSOLE;
-  const result = spawn(electronPath, [probeScript, moduleDir], {
-    encoding: 'utf8',
-    env,
-    timeout: PROBE_TIMEOUT_MS
-  });
-  return probeResult(result);
+  const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rs-calc-native-probe-'));
+  try {
+    const result = spawn(electronPath, [`--user-data-dir=${profileDir}`, probeScript, moduleDir], {
+      encoding: 'utf8',
+      env,
+      timeout: PROBE_TIMEOUT_MS
+    });
+    return probeResult(result);
+  } finally {
+    fs.rmSync(profileDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  }
 }
 
 /**

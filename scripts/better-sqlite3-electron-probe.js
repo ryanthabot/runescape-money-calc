@@ -3,8 +3,9 @@
 // Run by the installed Electron, never by Node: scripts/rebuild-native.js
 // starts it as
 //
-//   electron scripts/better-sqlite3-electron-probe.js <module directory>
+//   electron scripts/better-sqlite3-electron-probe.js --user-data-dir=<dir> <module directory>
 //
+// (the scratch profile switch comes first; Electron keeps it in process.argv)
 // It requires the backend's better-sqlite3 exactly as desktop/main.js will
 // inside the packaged app and uses it. Exit code 0 when the module loads and
 // answers SELECT 1; 1 with the error otherwise (a binary compiled for plain
@@ -12,9 +13,11 @@
 
 const path = require('path');
 
-const moduleDir = process.argv[2];
-if (!moduleDir) {
-  console.error('usage: electron better-sqlite3-electron-probe.js <module directory>');
+// Electron keeps switches such as --user-data-dir in process.argv, so the
+// module directory is the last argument, not a fixed position.
+const moduleDir = process.argv[process.argv.length - 1];
+if (!moduleDir || process.argv.length < 3) {
+  console.error('usage: electron better-sqlite3-electron-probe.js [--user-data-dir=<dir>] <module directory>');
   process.exit(2);
 }
 const name = path.basename(moduleDir);

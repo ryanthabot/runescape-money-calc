@@ -304,7 +304,8 @@ Node-API is ABI-stable. Its `binding.gyp` builds nothing while that prebuild exi
 forced `@electron/rebuild` pass changes no binary (verified: the file's SHA-256 is the same
 before and after, and no `build/Release/*.node` appears). `scripts/rebuild-native.js` therefore
 checks before it rebuilds: it starts the installed Electron on
-`scripts/better-sqlite3-electron-probe.js` (require the module, `SELECT 1`). When that passes
+`scripts/better-sqlite3-electron-probe.js` (require the module, `SELECT 1`; with a scratch
+Chromium profile, so the build writes nothing into `%APPDATA%`). When that passes
 there is nothing to do; when it fails — a dependency bump that brings a binary compiled for
 plain Node is the case to imagine — it runs `@electron/rebuild` with `{ buildPath: backend,
 electronVersion, onlyModules: ['better-sqlite3'], force: true }` (its Node API, or the

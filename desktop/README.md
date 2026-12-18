@@ -47,8 +47,9 @@ Chains, in order:
    Node-API binary in its npm package (`prebuilds/<platform>-<arch>.node`);
    Node-API is ABI-stable, so that file loads in both. The script therefore
    checks first — it starts the installed Electron on
-   `scripts/better-sqlite3-electron-probe.js` (require the module, `SELECT 1`) —
-   and runs `@electron/rebuild` (`better-sqlite3` only, forced) only when that
+   `scripts/better-sqlite3-electron-probe.js` (require the module, `SELECT 1`;
+   with a scratch Chromium profile, so the build writes nothing to
+   `%APPDATA%`) — and runs `@electron/rebuild` (`better-sqlite3` only, forced) only when that
    check fails, then checks again. `npm run rebuild:native -- --force` rebuilds
    regardless; `-- --dry-run` prints the options and command it would use.
 4. `electron-builder --win --publish never` — packages the two executables and
