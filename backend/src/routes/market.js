@@ -4,7 +4,6 @@ const weirdgloop = require('../services/weirdgloop');
 const { getDatabase } = require('../models/database');
 const marketStore = require('../services/marketStore');
 const backfill = require('../services/backfill');
-const marketIndexes = require('../services/marketIndexes');
 const { pageUrl } = require('../services/wiki');
 
 // Market-data endpoints on top of the daily price_history snapshots: a
@@ -422,26 +421,6 @@ router.get('/summary', async (req, res, next) => {
       potential_deals: potentialDeals,
       refresh: meta ? meta.value : null,
       backfill: backfill.getProgress(db)
-    });
-  } catch (error) {
-    next(error);
-  }
-});
-
-// GET /api/market/indexes - the six wiki Grand Exchange market indexes with
-// their day change. Answered from the cache the poller keeps warm; only a
-// cold cache triggers one refresh, and the request waits for it.
-router.get('/indexes', async (req, res, next) => {
-  try {
-    if (!marketIndexes.hasCachedIndexes()) {
-      await marketIndexes.refreshIndexes();
-    }
-    const data = marketIndexes.getCachedIndexes();
-    res.json({
-      source: 'RuneScape Wiki: Grand Exchange Market Watch',
-      kind: 'wiki index (daily guide prices)',
-      fetched_at: data ? data.fetched_at : null,
-      indexes: data ? data.indexes : []
     });
   } catch (error) {
     next(error);
