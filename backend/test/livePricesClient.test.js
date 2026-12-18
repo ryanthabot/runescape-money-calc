@@ -478,23 +478,38 @@ describe('startLiveRefresh', () => {
     service.stopLiveRefresh();
   });
 
-  test('makes exactly one request per endpoint per tick', async () => {
+  test('makes exactly one request per endpoint per interval', async () => {
     const { service, axiosMock } = setupRefresh();
+    const requestTimes = [];
+    axiosMock.get.mockImplementation(async (url) => {
+      requestTimes.push({ url, at: jest.now() });
+      if (url === LATEST_URL) return { data: LATEST };
+      if (url === FIVE_MIN_URL) return { data: FIVE_MIN };
+      if (url === ONE_HOUR_URL) return { data: ONE_HOUR };
+      throw new Error(`unexpected URL ${url}`);
+    });
     service.startLiveRefresh();
 
     await flushTick();
     expect(axiosMock.get).toHaveBeenCalledTimes(3);
 
     await flushTick();
-    expect(axiosMock.get).toHaveBeenCalledTimes(6);
-
     await flushTick();
-    expect(axiosMock.get).toHaveBeenCalledTimes(9);
-
+    // One tick's three requests are staggered by the shared politeness budget,
+    // so at the next exact 15-minute boundary only the stalest of them has aged
+    // a full interval; the rest follow on a later tick. The invariant is per
+    // interval: over three ticks (45 minutes) each endpoint refreshes two to
+    // three times, never twice inside one interval.
     const urls = axiosMock.get.mock.calls.map((call) => call[0]);
-    expect(urls.filter((u) => u === LATEST_URL)).toHaveLength(3);
-    expect(urls.filter((u) => u === FIVE_MIN_URL)).toHaveLength(3);
-    expect(urls.filter((u) => u === ONE_HOUR_URL)).toHaveLength(3);
+    for (const url of [LATEST_URL, FIVE_MIN_URL, ONE_HOUR_URL]) {
+      const times = requestTimes.filter((request) => request.url === url).map((request) => request.at);
+      expect(urls.filter((u) => u === url).length).toBe(times.length);
+      expect(times.length).toBeGreaterThanOrEqual(2);
+      expect(times.length).toBeLessThanOrEqual(3);
+      for (let i = 1; i < times.length; i++) {
+        expect(times[i] - times[i - 1]).toBeGreaterThanOrEqual(service.REFRESH_INTERVAL_MS);
+      }
+    }
 
     service.stopLiveRefresh();
   });
@@ -521,6 +536,95 @@ describe('startLiveRefresh', () => {
     const served = await service.getLatest();
     expect(served).toBe(first);
     expect(served.fetchedAt).toBe(first.fetchedAt);
+
+    service.stopLiveRefresh();
+  });
+
+  test('a tick that fires while a page view\'s refresh is in flight adds no request', async () => {
+    const { service, axiosMock } = setupRefresh();
+    let releaseLatest;
+    axiosMock.get.mockImplementation(async (url) => {
+      if (url === LATEST_URL) {
+        // Hold the page view's request open until we choose to finish it.
+        return new Promise((resolve) => { releaseLatest = () => resolve({ data: LATEST }); });
+      }
+      if (url === FIVE_MIN_URL) return { data: FIVE_MIN };
+      if (url === ONE_HOUR_URL) return { data: ONE_HOUR };
+      throw new Error(`unexpected URL ${url}`);
+    });
+
+    const pageView = service.getLatest(); // on-demand refresh, still in flight
+    service.startLiveRefresh();
+
+    // The first tick fires while the page view's request is still pending.
+    await jest.advanceTimersByTimeAsync(15 * 60 * 1000 + 5 * MIN_INTERVAL_MS);
+
+    const urls = axiosMock.get.mock.calls.map((call) => call[0]);
+    // The tick shared the page view's in-flight /latest refresh: one request.
+    expect(urls.filter((u) => u === LATEST_URL)).toHaveLength(1);
+    // The other two endpoints had no snapshot yet, so the tick refreshed them.
+    expect(urls.filter((u) => u === FIVE_MIN_URL)).toHaveLength(1);
+    expect(urls.filter((u) => u === ONE_HOUR_URL)).toHaveLength(1);
+
+    releaseLatest();
+    await pageView;
+
+    service.stopLiveRefresh();
+  });
+
+  test('a tick right after an on-demand refresh makes no request while the snapshots are young', async () => {
+    const { service, axiosMock } = setupRefresh();
+    service.startLiveRefresh();
+
+    // No request before the first tick...
+    await jest.advanceTimersByTimeAsync(60 * 1000);
+    expect(axiosMock.get).toHaveBeenCalledTimes(0);
+
+    // ...then a page view one minute in refreshes every endpoint on demand
+    // (the limiter's sleeps are driven by the advance beside the awaits).
+    const onDemand = Promise.all([
+      service.getLatest(),
+      service.getAverages('5m'),
+      service.getAverages('1h')
+    ]);
+    await jest.advanceTimersByTimeAsync(5 * MIN_INTERVAL_MS);
+    await onDemand;
+    expect(axiosMock.get).toHaveBeenCalledTimes(3);
+
+    // The first tick fires 14 minutes later: every snapshot is still young.
+    await jest.advanceTimersByTimeAsync(14 * 60 * 1000);
+    expect(axiosMock.get).toHaveBeenCalledTimes(3);
+
+    service.stopLiveRefresh();
+  });
+
+  test('a tick inside the failure hold-off makes no request and the last snapshot is still served', async () => {
+    const { service, axiosMock } = setupRefresh();
+    service.startLiveRefresh();
+    await service.getLatest(); // seed a snapshot
+    const seeded = await service.getLatest();
+
+    axiosMock.get.mockImplementation(async (url) => {
+      if (url === LATEST_URL) throw new Error('upstream down');
+      if (url === FIVE_MIN_URL) return { data: FIVE_MIN };
+      if (url === ONE_HOUR_URL) return { data: ONE_HOUR };
+      throw new Error(`unexpected URL ${url}`);
+    });
+
+    // Tick 1 (15 minutes in) attempts /latest and fails.
+    await jest.advanceTimersByTimeAsync(15 * 60 * 1000 + 5 * MIN_INTERVAL_MS);
+    // An on-demand refresh 2 minutes before tick 2 fails too, inside no hold-off...
+    await jest.advanceTimersByTimeAsync(13 * 60 * 1000);
+    await expect(service.getLatest()).resolves.toBe(seeded); // stale-on-error
+    // ...so tick 2 lands inside the FAILURE_TTL_MS hold-off.
+    await jest.advanceTimersByTimeAsync(2 * 60 * 1000);
+
+    const served = await service.getLatest();
+    expect(served).toBe(seeded);
+
+    const urls = axiosMock.get.mock.calls.map((call) => call[0]);
+    // seed + tick 1 + failed on-demand: tick 2 added no request.
+    expect(urls.filter((u) => u === LATEST_URL)).toHaveLength(3);
 
     service.stopLiveRefresh();
   });

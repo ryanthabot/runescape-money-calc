@@ -216,16 +216,19 @@ async function getAverages(step) {
 // ---------------------------------------------------------------------------
 // Scheduled refresh: one bulk request per endpoint per interval, on an unref'd
 // timer so it never keeps the process alive (tests, CLI one-shots). It makes no
-// request before its first tick; a failed tick records failedAt and keeps the
-// last snapshot (stale-on-error), exactly like an on-demand refresh.
+// request before its first tick; the tick walks through the same getSnapshot
+// door as a page view, so it shares an in-flight refresh, skips snapshots
+// younger than the interval and holds off inside FAILURE_TTL_MS. Failures are
+// recorded on the slot and swallowed by Promise.allSettled — never throw out
+// of the timer callback.
 // ---------------------------------------------------------------------------
 let liveTimer = null;
 
 function refreshAll() {
   return Promise.allSettled([
-    refresh('latest'),
-    refresh('5m'),
-    refresh('1h')
+    getSnapshot('latest'),
+    getSnapshot('5m'),
+    getSnapshot('1h')
   ]);
 }
 

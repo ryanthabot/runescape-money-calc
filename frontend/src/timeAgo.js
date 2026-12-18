@@ -39,8 +39,26 @@ export function formatTimeAgo(value, now = Date.now()) {
   return `${days} day${days === 1 ? '' : 's'} ago`;
 }
 
-export const timeAgo = formatTimeAgo;
-export const formatAge = formatTimeAgo;
-export const age = formatTimeAgo;
+// One fixed clock for block times and the like, independent of the operating
+// system's locale: "14:35" for a time today, "16 Dec, 09:05" otherwise, "—"
+// for an invalid value. Local time, because it is the player's clock; the
+// English month abbreviations are a fixed list (no Intl, no locale).
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function pad2(value) {
+  return String(value).padStart(2, '0');
+}
+
+export function formatClock(value, now = Date.now()) {
+  const time = toMilliseconds(value);
+  if (time === null) return '—';
+  const date = new Date(time);
+  const nowDate = new Date(now);
+  const sameDay = date.getFullYear() === nowDate.getFullYear()
+    && date.getMonth() === nowDate.getMonth()
+    && date.getDate() === nowDate.getDate();
+  const hhmm = `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+  return sameDay ? hhmm : `${date.getDate()} ${MONTHS[date.getMonth()]}, ${hhmm}`;
+}
 
 export default formatTimeAgo;
