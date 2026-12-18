@@ -307,11 +307,11 @@ describe('POST /api/methods/harvest (wiki import)', () => {
     expect(steel.source).toBe('wiki-recipe');
     expect(steel.requirements).toEqual([{ type: 'skill', label: 'Smithing 30', wiki: null }]);
     expect(steel.inputs).toEqual([
-      { id: 440, name: 'Iron ore', quantity: 1, price: 545, total: 545 },
-      { id: 453, name: 'Coal', quantity: 2, price: 167, total: 334 }
+      { id: 440, name: 'Iron ore', quantity: 1, price: 545, total: 545, wiki_url: 'https://runescape.wiki/w/Iron%20ore' },
+      { id: 453, name: 'Coal', quantity: 2, price: 167, total: 334, wiki_url: 'https://runescape.wiki/w/Coal' }
     ]);
     expect(steel.outputs).toEqual([
-      { id: 2353, name: 'Steel bar', quantity: 1, price: 1324, total: 1324 }
+      { id: 2353, name: 'Steel bar', quantity: 1, price: 1324, total: 1324, wiki_url: 'https://runescape.wiki/w/Steel%20bar' }
     ]);
     expect(steel.base_xp).toBe(17.5);
     expect(steel.iterations_per_hour).toBeNull();
@@ -402,11 +402,11 @@ describe('POST /api/methods/harvest (wiki import)', () => {
     const runes = await findBySlug('mmg-money-making-guide-crafting-test-runes');
     expect(runes.iterations_per_hour).toBe(50);
     expect(runes.inputs).toEqual([
-      { id: 1737, name: 'Wool', quantity: 20, price: 100, total: 2000 },
-      { id: 1759, name: 'Ball of wool', quantity: 1, price: 200, total: 200 }
+      { id: 1737, name: 'Wool', quantity: 20, price: 100, total: 2000, wiki_url: 'https://runescape.wiki/w/Wool' },
+      { id: 1759, name: 'Ball of wool', quantity: 1, price: 200, total: 200, wiki_url: 'https://runescape.wiki/w/Ball%20of%20wool' }
     ]);
     expect(runes.outputs).toEqual([
-      { id: 225, name: 'Limpwurt root', quantity: 8, price: 933, total: 7464 }
+      { id: 225, name: 'Limpwurt root', quantity: 8, price: 933, total: 7464, wiki_url: 'https://runescape.wiki/w/Limpwurt%20root' }
     ]);
     expect(runes.profitPerIteration).toBe(5264);
     expect(runes.profitPerHour).toBe(263200);

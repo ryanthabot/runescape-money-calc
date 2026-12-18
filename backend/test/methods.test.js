@@ -50,11 +50,11 @@ describe('GET /api/methods (seeding + decoration)', () => {
     expect(steel.members).toBe(false);
     expect(steel.source).toBe('seed');
     expect(steel.inputs).toEqual([
-      { id: 440, name: 'Iron ore', quantity: 1, price: 545, total: 545 },
-      { id: 453, name: 'Coal', quantity: 2, price: 167, total: 334 }
+      { id: 440, name: 'Iron ore', quantity: 1, price: 545, total: 545, wiki_url: 'https://runescape.wiki/w/Iron%20ore' },
+      { id: 453, name: 'Coal', quantity: 2, price: 167, total: 334, wiki_url: 'https://runescape.wiki/w/Coal' }
     ]);
     expect(steel.outputs).toEqual([
-      { id: 2353, name: 'Steel bar', quantity: 1, price: 1324, total: 1324 }
+      { id: 2353, name: 'Steel bar', quantity: 1, price: 1324, total: 1324, wiki_url: 'https://runescape.wiki/w/Steel%20bar' }
     ]);
     expect(steel.profitPerIteration).toBe(STEEL.profitPerIteration);
     expect(steel.profitPerHour).toBe(STEEL.profitPerHour);
@@ -519,5 +519,35 @@ describe('seed self-update (methodsSeed upsert)', () => {
     expect(columns).toContain('intensity');
     const steel = db.prepare('SELECT intensity FROM methods WHERE slug = ?').get('steel-bars');
     expect(steel.intensity).toBe(seedBySlug('steel-bars').intensity);
+  });
+});
+
+describe('wiki_url decoration source', () => {
+  const { getDatabase } = require('../src/models/database');
+  const { pageUrl } = require('../src/services/wiki');
+
+  it('builds wiki_url from the catalogue name, not the stored entry text', async () => {
+    const res = await request(app).post('/api/methods').send({
+      name: 'Catalogue name test',
+      inputs: [{ id: 440, name: 'Custom label', quantity: 1 }],
+      outputs: [{ id: 2353, name: 'Another label', quantity: 1 }]
+    });
+    expect(res.status).toBe(201);
+    expect(res.body.method.inputs[0].name).toBe('Custom label');
+    expect(res.body.method.inputs[0].wiki_url).toBe(pageUrl('Iron ore'));
+    expect(res.body.method.outputs[0].wiki_url).toBe(pageUrl('Steel bar'));
+  });
+
+  it('returns null wiki_url for an id absent from the catalogue', async () => {
+    const db = getDatabase();
+    const info = db.prepare("INSERT INTO methods (slug, name, skill, category, members, description, requirements, inputs, outputs, base_xp, iterations_per_hour, wiki_url, intensity, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'custom')").run(
+      'null-wiki-url-test', 'Null wiki url test', null, null, 0, null, '[]',
+      JSON.stringify([{ id: 999999, name: 'Ghost item', quantity: 1 }]), '[]', 0, null, null, null
+    );
+    const id = Number(info.lastInsertRowid);
+    const detail = await request(app).get('/api/methods/' + id);
+    expect(detail.status).toBe(200);
+    expect(detail.body.method.inputs[0].wiki_url).toBeNull();
+    expect(detail.body.method.inputs[0].price).toBeNull();
   });
 });

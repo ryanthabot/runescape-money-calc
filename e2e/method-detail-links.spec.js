@@ -1,0 +1,65 @@
+const { test, expect } = require('./fixtures');
+
+const NAME = 'E2E detail links';
+
+test('method detail names are wiki links', async ({ page }) => {
+  // Create a custom method from Headless shaft to Iron arrow.
+  await page.goto('/my-methods');
+  await page.locator('.page-header').getByRole('button', { name: 'New Method' }).click();
+
+  const form = page.locator('.method-form');
+  await form.getByLabel('Name *').fill(NAME);
+
+  const inputs = form.locator('.io-editor').filter({ hasText: 'Inputs' });
+  await inputs.getByRole('button', { name: '+ Add item' }).click();
+  const inPicker = inputs.locator('.picker-panel');
+  await inPicker.getByPlaceholder('Search for an item...').fill('Headless shaft');
+  await inPicker.getByRole('button', { name: 'Search' }).click();
+  await inPicker.locator('.picker-result', { hasText: 'Headless shaft' }).click();
+
+  const outputs = form.locator('.io-editor').filter({ hasText: 'Outputs' });
+  await outputs.getByRole('button', { name: '+ Add item' }).click();
+  const outPicker = outputs.locator('.picker-panel');
+  await outPicker.getByPlaceholder('Search for an item...').fill('Iron arrow');
+  await outPicker.getByPlaceholder('Search for an item...').press('Enter');
+  const exactResult = outPicker
+    .locator('.picker-result')
+    .filter({ has: page.getByText('Iron arrow', { exact: true }) });
+  await expect(exactResult).toBeVisible();
+  await exactResult.click();
+
+  await form.getByRole('button', { name: 'Create Method' }).click();
+  await expect(page.getByText(`Created "${NAME}".`)).toBeVisible();
+
+  // Open its detail on Methods.
+  await page.goto('/methods');
+  await page.getByLabel('Search methods').fill(NAME);
+  const row = page.getByRole('button', { name: new RegExp(NAME) });
+  await expect(row).toBeVisible();
+  await row.click();
+
+  const detail = page.locator('.method-detail');
+  await expect(detail.getByRole('link', { name: 'Headless shaft' })).toHaveAttribute(
+    'href',
+    'https://runescape.wiki/w/Headless%20shaft'
+  );
+  await expect(detail.getByRole('link', { name: 'Iron arrow' })).toHaveAttribute(
+    'href',
+    'https://runescape.wiki/w/Iron%20arrow'
+  );
+  for (const name of ['Headless shaft', 'Iron arrow']) {
+    const link = detail.getByRole('link', { name });
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  }
+
+  // Criterion 4: every wiki href rendered in the detail is canonical.
+  const hrefs = await detail.locator('a[href]').evaluateAll((els) =>
+    els.map((el) => el.getAttribute('href'))
+  );
+  for (const href of hrefs) {
+    if (!href.includes('runescape.wiki')) continue;
+    expect(href).toMatch(/^https:\/\/runescape\.wiki\/w\//);
+    expect(href).not.toMatch(/[ ()]/);
+  }
+});

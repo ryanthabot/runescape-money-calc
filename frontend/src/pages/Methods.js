@@ -439,7 +439,13 @@ function Methods() {
           <tbody>
             {items.map((item) => (
               <tr key={item.id}>
-                <td>{item.name}</td>
+                <td>
+                  {item.wiki_url ? (
+                    <WikiLink href={item.wiki_url} label={item.name} />
+                  ) : (
+                    item.name
+                  )}
+                </td>
                 <td className="io-num">{formatNumber(item.quantity)}</td>
                 <td className="io-num">{formatGp(item.price)}</td>
                 <td className="io-num">{formatGp(lineTotal(item))}</td>
@@ -529,7 +535,12 @@ function Methods() {
             <div className="requirement-chips">
               {method.requirements.map((req, index) => (
                 <span key={index} className="requirement-chip">
-                  <span className="requirement-type">{req.type}</span> {req.label}
+                  <span className="requirement-type">{req.type}</span>{' '}
+                  {req.wiki ? (
+                    <WikiLink href={req.wiki.url} label={req.label} />
+                  ) : (
+                    req.label
+                  )}
                 </span>
               ))}
             </div>
