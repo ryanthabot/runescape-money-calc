@@ -179,9 +179,9 @@
   align-items: center;
   gap: 0.3rem;
   padding: 0.25rem 0.6rem;
-  border: 1px solid var(--gold-border, var(--border-color));
+  border: 1px solid var(--border-color);
   border-radius: 999px;
-  background: var(--gold-soft, transparent);
+  background: var(--gold-soft);
   color: var(--text-primary);
   font-size: 0.8rem;
   cursor: pointer;

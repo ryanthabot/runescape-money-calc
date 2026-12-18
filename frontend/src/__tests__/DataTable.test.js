@@ -282,6 +282,43 @@ describe('DataTable', () => {
     expect(observer.disconnect).toHaveBeenCalled();
   });
 
+  it('attaches the observer when rows arrive after a skeleton-first load', () => {
+    vi.stubGlobal('IntersectionObserver', MockIntersectionObserver);
+    const onEndReached = vi.fn();
+    const { rerender } = renderTable({ rows: [], loading: true, onEndReached });
+    expect(MockIntersectionObserver.instances).toHaveLength(0);
+
+    rerender(<DataTable {...tableProps({ onEndReached })} />);
+    expect(MockIntersectionObserver.instances).toHaveLength(1);
+    const observer = MockIntersectionObserver.instances[0];
+    expect(observer.observed).toHaveLength(1);
+
+    act(() => observer.callback([{ isIntersecting: true }]));
+    expect(onEndReached).toHaveBeenCalledTimes(1);
+  });
+
+  it('re-observes the new sentinel after a refresh', () => {
+    vi.stubGlobal('IntersectionObserver', MockIntersectionObserver);
+    const onEndReached = vi.fn();
+    const { rerender } = renderTable({ onEndReached });
+    expect(MockIntersectionObserver.instances).toHaveLength(1);
+    const first = MockIntersectionObserver.instances[0];
+    const firstSentinel = first.observed[0];
+
+    rerender(<DataTable {...tableProps({ rows: [], loading: true, onEndReached })} />);
+    expect(first.disconnect).toHaveBeenCalled();
+    expect(MockIntersectionObserver.instances).toHaveLength(1);
+
+    rerender(<DataTable {...tableProps({ onEndReached })} />);
+    expect(MockIntersectionObserver.instances).toHaveLength(2);
+    const second = MockIntersectionObserver.instances[1];
+    expect(second.observed).toHaveLength(1);
+    expect(second.observed[0]).not.toBe(firstSentinel);
+
+    act(() => second.callback([{ isIntersecting: true }]));
+    expect(onEndReached).toHaveBeenCalledTimes(1);
+  });
+
   it('shows a status line while loading more', () => {
     renderTable({ onEndReached: vi.fn(), loadingMore: true });
     expect(screen.getByRole('status')).toHaveTextContent('Loading more…');

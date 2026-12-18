@@ -100,16 +100,20 @@ function DataTable({
   }, [sort.sortKeys, onSortChange]);
 
   // Infinite scroll: observe a 1px sentinel inside the component's own
-  // scroll container, so the owner only appends rows.
+  // scroll container, so the owner only appends rows. The sentinel renders
+  // with the rows (never during loading or empty), so the observer is created
+  // and destroyed with the node: a skeleton-first load and a refresh both
+  // re-attach it to the current sentinel instead of a detached one.
   const scrollRef = useRef(null);
   const sentinelRef = useRef(null);
   const hasOnEndReached = typeof onEndReached === 'function';
+  const sentinelPresent = hasOnEndReached && !loading && rows.length > 0;
   const onEndReachedRef = useRef(onEndReached);
   useEffect(() => {
     onEndReachedRef.current = onEndReached;
   }, [onEndReached]);
   useEffect(() => {
-    if (!hasOnEndReached) return undefined;
+    if (!sentinelPresent) return undefined;
     const sentinel = sentinelRef.current;
     if (!sentinel || typeof IntersectionObserver === 'undefined') return undefined;
     const observer = new IntersectionObserver(
@@ -120,7 +124,7 @@ function DataTable({
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [hasOnEndReached, arrangement]);
+  }, [sentinelPresent, arrangement]);
 
   const isOpen = (row) =>
     selectedKey !== undefined && selectedKey !== null && rowKey(row) === selectedKey;
