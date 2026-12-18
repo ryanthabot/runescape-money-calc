@@ -424,7 +424,12 @@ select {
   margin-bottom: 0.5rem;
 }
 
-/* ---- Confirm modal -------------------------------------------------------- */
+/* ---- Modal (the shared dialog) ---------------------------------------------
+   Modal renders into <body>, so the frame covers the whole window whatever
+   page opened it. Head, scrolling body and actions; a plain dialog reads from
+   the left with its actions at the end, and ConfirmModal's `--danger` modifier
+   centres everything and narrows it to a question. The buttons and the form
+   controls inside are in components.css. */
 
 .modal-backdrop {
   position: fixed;
@@ -433,94 +438,151 @@ select {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem;
+  padding: var(--space-6);
   background-color: var(--backdrop);
-  animation: modal-fade 0.16s ease-out;
+  animation: modal-fade var(--motion-fast) ease-out;
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
 }
 
 .modal-dialog {
-  width: 100%;
-  max-width: 400px;
+  --dialog-pad: var(--space-5);
+
+  display: flex;
+  flex-direction: column;
+  width: min(100%, var(--dialog-width));
+  max-height: 100%;
   background-color: var(--bg-secondary);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-pop);
-  padding: 1.5rem;
-  text-align: center;
-  animation: modal-pop 0.18s var(--ease-out-soft);
+  text-align: left;
+  animation: modal-rise var(--motion-med) var(--ease-out-soft);
 }
 
-/* The danger top border belongs to ConfirmModal; a plain Modal leaves it off. */
-.modal-dialog--danger {
-  border-top: 2px solid var(--error-color);
+.modal-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--dialog-pad) var(--dialog-pad) 0;
 }
 
 .modal-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 52px;
-  height: 52px;
-  margin-bottom: 0.85rem;
-  border-radius: 50%;
-  color: var(--error-color);
-  background-color: color-mix(in srgb, var(--error-color) 12%, transparent);
+  flex: none;
+  width: var(--space-8);
+  height: var(--space-8);
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  border-radius: var(--radius-card);
+  color: var(--gold-text);
+  background-color: var(--gold-soft);
 }
 
 .modal-title {
-  font-size: 1.2rem;
-  margin-bottom: 0.4rem;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-md);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2)) 0 0;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    color var(--motion-fast);
+}
+
+.modal-close:hover:not(:disabled) {
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.modal-body {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 0;
+  padding: var(--space-4) var(--dialog-pad);
+  overflow-y: auto;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
   color: var(--text-primary);
 }
 
 .modal-message {
   color: var(--text-secondary);
-  font-size: 0.92rem;
-  margin-bottom: 1.25rem;
   overflow-wrap: anywhere;
 }
 
 .modal-actions {
   display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  flex: none;
+  padding: var(--space-3) var(--dialog-pad) var(--dialog-pad);
+  border-top: 1px solid var(--border-color);
+}
+
+.modal-actions > .ds-btn {
+  min-width: 5rem;
+}
+
+/* Danger: the question stands alone in the middle of the window. */
+.modal-dialog--danger {
+  --dialog-pad: var(--space-6);
+
+  width: min(100%, var(--dialog-width-sm));
+  text-align: center;
+}
+
+.modal-dialog--danger .modal-head {
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: calc(var(--dialog-pad) + var(--space-1));
+}
+
+.modal-dialog--danger .modal-icon {
+  width: var(--space-10);
+  height: var(--space-10);
+  border-color: color-mix(in srgb, var(--error-color) 45%, transparent);
+  color: var(--error-color);
+  background-color: var(--error-soft);
+}
+
+.modal-dialog--danger .modal-title {
+  flex: none;
+}
+
+.modal-dialog--danger .modal-body {
+  padding-top: var(--space-2);
+}
+
+.modal-dialog--danger .modal-message {
+  margin: 0 auto;
+  max-width: 36ch;
+}
+
+.modal-dialog--danger .modal-actions {
   justify-content: center;
-  gap: 0.75rem;
-}
-
-.modal-cancel-btn {
-  padding: 0.55rem 1.25rem;
-  background-color: var(--bg-tertiary);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-chip);
-  font-weight: 500;
-  font-size: 0.9rem;
-  transition: border-color 0.15s;
-}
-
-.modal-cancel-btn:hover {
-  border-color: var(--border-strong);
-}
-
-.modal-confirm-btn {
-  padding: 0.55rem 1.25rem;
-  background-color: var(--error-color);
-  color: white;
-  border: 1px solid var(--error-color);
-  border-radius: var(--radius-chip);
-  font-weight: 600;
-  font-size: 0.9rem;
-  transition: background-color 0.15s;
-}
-
-.modal-confirm-btn:hover:not(:disabled) {
-  background-color: var(--error-hover);
-}
-
-.modal-confirm-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+  padding-top: var(--space-4);
+  border-top: 0;
 }
 
 @keyframes modal-fade {
@@ -529,10 +591,10 @@ select {
   }
 }
 
-@keyframes modal-pop {
+@keyframes modal-rise {
   from {
     opacity: 0;
-    transform: scale(0.96) translateY(6px);
+    transform: translateY(var(--space-2));
   }
 }
 

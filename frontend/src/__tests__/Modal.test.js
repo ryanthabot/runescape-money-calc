@@ -43,19 +43,80 @@ describe('Modal', () => {
     expect(screen.getByRole('dialog')).toHaveFocus();
   });
 
-  it('cycles Tab and Shift+Tab inside the dialog', async () => {
+  it('cycles Tab and Shift+Tab inside the dialog, close button included', async () => {
     openWithFooter(vi.fn());
+    const close = screen.getByRole('button', { name: 'Close' });
     const cancel = screen.getByRole('button', { name: 'Cancel' });
     const save = screen.getByRole('button', { name: 'Save' });
     expect(cancel).toHaveFocus();
+    // Backwards: Cancel -> the close button -> wraps to the last control.
+    await userEvent.tab({ shift: true });
+    expect(close).toHaveFocus();
     await userEvent.tab({ shift: true });
     expect(save).toHaveFocus();
+    // Forwards: Save -> wraps to the close button -> Cancel -> Save.
+    await userEvent.tab();
+    expect(close).toHaveFocus();
     await userEvent.tab();
     expect(cancel).toHaveFocus();
     await userEvent.tab();
     expect(save).toHaveFocus();
     await userEvent.tab();
-    expect(cancel).toHaveFocus();
+    expect(close).toHaveFocus();
+  });
+
+  it('renders into the document body, not where it was opened', () => {
+    const page = document.createElement('div');
+    document.body.appendChild(page);
+    const { unmount } = render(
+      <div>
+        <button type="button">Opener</button>
+        <Modal title="T" onClose={vi.fn()}>
+          <p>Body text</p>
+        </Modal>
+      </div>,
+      { container: page }
+    );
+    const backdrop = screen.getByRole('dialog').closest('.modal-backdrop');
+    expect(backdrop.parentElement).toBe(document.body);
+    expect(page).not.toContainElement(backdrop);
+    unmount();
+    page.remove();
+  });
+
+  it('closes from the close button, which is disabled while busy', async () => {
+    const onClose = vi.fn();
+    const { unmount } = openWithFooter(onClose);
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    unmount();
+
+    openWithFooter(onClose, true);
+    expect(screen.getByRole('button', { name: 'Close' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('can leave the close button out, as a confirm dialog does', () => {
+    render(
+      <Modal title="T" onClose={vi.fn()} closeButton={false}>
+        <p>Body text</p>
+      </Modal>
+    );
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+  });
+
+  it('keeps the page behind it still, and gives its scroll back on close', () => {
+    const { unmount } = openWithFooter(vi.fn());
+    expect(document.body.style.overflow).toBe('hidden');
+    expect(screen.getByRole('dialog')).not.toHaveAttribute('aria-busy');
+    unmount();
+    expect(document.body.style.overflow).toBe('');
+  });
+
+  it('tells assistive technology while it is busy', () => {
+    openWithFooter(vi.fn(), true);
+    expect(screen.getByRole('dialog')).toHaveAttribute('aria-busy', 'true');
   });
 
   it('closes on Escape and on a backdrop click', async () => {
