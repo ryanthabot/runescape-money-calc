@@ -6,12 +6,12 @@
  RUN  v5.1.2 C:/Users/ourde/.codeden/wt/runescape-calc/38b54e56/frontend
 
 
- Test Files  21 passed (21)
-      Tests  131 passed (131)
-   Start at  18:41:42
-   Duration  7.98s (environment 64%, setup 15%, tests 14%, import 6%, transform 1%, worker 1%)
+ Test Files  23 passed (23)
+      Tests  148 passed (148)
+   Start at  19:23:59
+   Duration  7.06s (environment 58%, setup 15%, tests 13%, import 10%, transform 4%, worker 1%)
 
-Environment  jsdom was created 21 times ┬╖ 50.99s total, 64% of tracked time
+Environment  jsdom was created 23 times ┬╖ 48.37s total, 58% of tracked time
              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
              learn more: https://vitest.dev/guide/improving-performance#test-environments
 

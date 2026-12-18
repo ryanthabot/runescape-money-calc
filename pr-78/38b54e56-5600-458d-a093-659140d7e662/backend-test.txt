@@ -2,7 +2,46 @@
 > runescape-calc-backend@2.0.0 test
 > jest
 
-PASS test/livePricesClient.test.js
+PASS test/itemDetail.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-ytrs8K\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/search.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-hDdAOT\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/itemWikiLinks.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-iEAWvj\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/frequentItems.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-wQjIwK\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/savedItems.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-fvyscr\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
 PASS test/prices.test.js
   ΓùÅ Console
 
@@ -26,15 +65,15 @@ PASS test/prices.test.js
         status: 502
       }
 
-      129 | // eslint-disable-next-line no-unused-vars -- Express only treats a four-argument handler as an error handler.
-      130 | app.use((err, req, res, next) => {
-    > 131 |   console.error('Error:', err);
+      130 | // eslint-disable-next-line no-unused-vars -- Express only treats a four-argument handler as an error handler.
+      131 | app.use((err, req, res, next) => {
+    > 132 |   console.error('Error:', err);
           |           ^
-      132 |
-      133 |   let status = err.status;
-      134 |   let message;
+      133 |
+      134 |   let status = err.status;
+      135 |   let message;
 
-      at error (src/index.js:131:11)
+      at error (src/index.js:132:11)
       at Layer.handle_error (node_modules/express/lib/router/layer.js:71:5)
       at trim_prefix (node_modules/express/lib/router/index.js:326:13)
       at node_modules/express/lib/router/index.js:286:9
@@ -52,43 +91,11 @@ PASS test/prices.test.js
       at Immediate.next (node_modules/express/lib/router/index.js:280:10)
       at Immediate._onImmediate (node_modules/express/lib/router/index.js:646:15)
 
-PASS test/itemDetail.test.js
-  ΓùÅ Console
-
-    console.log
-      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-iDtWeS\runescape_calc.db
-
-      at log (src/models/database.js:77:11)
-
-PASS test/search.test.js
-  ΓùÅ Console
-
-    console.log
-      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-7VlG2n\runescape_calc.db
-
-      at log (src/models/database.js:77:11)
-
-PASS test/frequentItems.test.js
-  ΓùÅ Console
-
-    console.log
-      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-LJQ6Qi\runescape_calc.db
-
-      at log (src/models/database.js:77:11)
-
 PASS test/collections.test.js
   ΓùÅ Console
 
     console.log
-      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-8LEPo9\runescape_calc.db
-
-      at log (src/models/database.js:77:11)
-
-PASS test/searchAll.test.js
-  ΓùÅ Console
-
-    console.log
-      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-JR6s0Q\runescape_calc.db
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-9n5T2j\runescape_calc.db
 
       at log (src/models/database.js:77:11)
 
@@ -96,7 +103,7 @@ PASS test/shops.test.js
   ΓùÅ Console
 
     console.log
-      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-JumED2\runescape_calc.db
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-57qrtc\runescape_calc.db
 
       at log (src/models/database.js:77:11)
 
@@ -114,72 +121,73 @@ PASS test/shops.test.js
       at error (src/services/shopHarvest.js:145:15)
       at Object.<anonymous> (test/shops.test.js:133:5)
 
-PASS test/localApiGuard.test.js
+PASS test/searchAll.test.js (5.001 s)
   ΓùÅ Console
 
     console.log
-      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-oSs179\runescape_calc.db
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-yzQZ0P\runescape_calc.db
 
       at log (src/models/database.js:77:11)
 
-PASS test/savedItems.test.js
+PASS test/localApiGuard.test.js (5.133 s)
   ΓùÅ Console
 
     console.log
-      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-TTIH48\runescape_calc.db
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-5Kb9HD\runescape_calc.db
 
       at log (src/models/database.js:77:11)
 
-PASS test/methodsHarvest.test.js
+PASS test/market.test.js (5.17 s)
   ΓùÅ Console
 
     console.log
-      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-un8DDv\runescape_calc.db
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-WtIzGt\runescape_calc.db
 
       at log (src/models/database.js:77:11)
 
-PASS test/market.test.js
+PASS test/methodsHarvest.test.js (5.177 s)
   ΓùÅ Console
 
     console.log
-      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-cjgNxD\runescape_calc.db
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-3ycmep\runescape_calc.db
 
       at log (src/models/database.js:77:11)
 
 PASS test/upstreamLimiter.test.js
-PASS test/codec.test.js
-PASS test/wikiClient.test.js
+PASS test/itemData.test.js
 PASS test/marketStore.test.js
   ΓùÅ Console
 
     console.log
-      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-Mpsrkk\runescape_calc.db
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-EsfYVd\runescape_calc.db
 
       at log (src/models/database.js:77:11)
 
-PASS test/itemData.test.js
+PASS test/codec.test.js
 PASS test/desktop-link-policy.test.js
-PASS test/methods.test.js
+PASS test/methods.test.js (5.349 s)
   ΓùÅ Console
 
     console.log
-      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-XNZc6w\runescape_calc.db
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-AWrCKm\runescape_calc.db
 
       at log (src/models/database.js:77:11)
 
+PASS test/wikiClient.test.js
 PASS test/upgrade.test.js
   ΓùÅ Console
 
     console.log
-      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-upgrade-VpTS1T\runescape_calc.db
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-upgrade-UObbIl\runescape_calc.db
 
       at log (src/models/database.js:77:11)
 
-PASS test/startupRefresh.test.js
+PASS test/health.test.js
+PASS test/startupRefresh.test.js (5.453 s)
   ΓùÅ Console
 
     console.log
-      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-9sYDqr\runescape_calc.db
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-MKo4Wv\runescape_calc.db
 
       at log (src/models/database.js:77:11)
 
@@ -194,24 +202,24 @@ PASS test/startupRefresh.test.js
       at log (src/services/wikiRefresh.js:48:13)
 
     console.log
-      Runescape Calc API server running on http://127.0.0.1:60161
+      Runescape Calc API server running on http://127.0.0.1:58551
 
-      at Server.log (src/index.js:170:15)
-
-    console.log
-      Database: C:\Users\ourde\AppData\Local\Temp\rscalc-test-9sYDqr\runescape_calc.db
-
-      at Server.log (src/index.js:171:15)
+      at Server.log (src/index.js:172:15)
 
     console.log
-      Runescape Calc API server running on http://127.0.0.1:60213
+      Database: C:\Users\ourde\AppData\Local\Temp\rscalc-test-MKo4Wv\runescape_calc.db
 
-      at Server.log (src/index.js:170:15)
+      at Server.log (src/index.js:173:15)
 
     console.log
-      Database: C:\Users\ourde\AppData\Local\Temp\rscalc-test-9sYDqr\runescape_calc.db
+      Runescape Calc API server running on http://127.0.0.1:58650
 
-      at Server.log (src/index.js:171:15)
+      at Server.log (src/index.js:172:15)
+
+    console.log
+      Database: C:\Users\ourde\AppData\Local\Temp\rscalc-test-MKo4Wv\runescape_calc.db
+
+      at Server.log (src/index.js:173:15)
 
     console.log
       [wiki-refresh] methods harvest is stale or missing ΓÇö starting background harvest
@@ -224,34 +232,34 @@ PASS test/startupRefresh.test.js
       at log (src/services/wikiRefresh.js:48:13)
 
     console.log
-      Runescape Calc API server running on http://127.0.0.1:60851
+      Runescape Calc API server running on http://127.0.0.1:59234
 
-      at Server.log (src/index.js:170:15)
-
-    console.log
-      Database: C:\Users\ourde\AppData\Local\Temp\rscalc-test-9sYDqr\runescape_calc.db
-
-      at Server.log (src/index.js:171:15)
+      at Server.log (src/index.js:172:15)
 
     console.log
-      Runescape Calc API server running on http://127.0.0.1:60869
+      Database: C:\Users\ourde\AppData\Local\Temp\rscalc-test-MKo4Wv\runescape_calc.db
 
-      at Server.log (src/index.js:170:15)
-
-    console.log
-      Database: C:\Users\ourde\AppData\Local\Temp\rscalc-test-9sYDqr\runescape_calc.db
-
-      at Server.log (src/index.js:171:15)
+      at Server.log (src/index.js:173:15)
 
     console.log
-      Runescape Calc API server running on http://127.0.0.1:60985
+      Runescape Calc API server running on http://127.0.0.1:59255
 
-      at Server.log (src/index.js:170:15)
+      at Server.log (src/index.js:172:15)
 
     console.log
-      Database: C:\Users\ourde\AppData\Local\Temp\rscalc-test-9sYDqr\runescape_calc.db
+      Database: C:\Users\ourde\AppData\Local\Temp\rscalc-test-MKo4Wv\runescape_calc.db
 
-      at Server.log (src/index.js:171:15)
+      at Server.log (src/index.js:173:15)
+
+    console.log
+      Runescape Calc API server running on http://127.0.0.1:59344
+
+      at Server.log (src/index.js:172:15)
+
+    console.log
+      Database: C:\Users\ourde\AppData\Local\Temp\rscalc-test-MKo4Wv\runescape_calc.db
+
+      at Server.log (src/index.js:173:15)
 
     console.log
       [wiki-refresh] methods harvest is stale or missing ΓÇö starting background harvest
@@ -277,21 +285,20 @@ PASS test/startupRefresh.test.js
       at error (src/services/wikiHarvest.js:671:15)
 
     console.log
-      Runescape Calc API server running on http://127.0.0.1:60990
+      Runescape Calc API server running on http://127.0.0.1:59351
 
-      at Server.log (src/index.js:170:15)
+      at Server.log (src/index.js:172:15)
 
     console.log
-      Database: C:\Users\ourde\AppData\Local\Temp\rscalc-test-9sYDqr\runescape_calc.db
+      Database: C:\Users\ourde\AppData\Local\Temp\rscalc-test-MKo4Wv\runescape_calc.db
 
-      at Server.log (src/index.js:171:15)
+      at Server.log (src/index.js:173:15)
 
-PASS test/health.test.js
-PASS test/guides.test.js
+PASS test/guides.test.js (5.459 s)
   ΓùÅ Console
 
     console.log
-      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-oIbH6N\runescape_calc.db
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-SPE9mX\runescape_calc.db
 
       at log (src/models/database.js:77:11)
 
@@ -315,15 +322,15 @@ PASS test/guides.test.js
         status: 502
       }
 
-      129 | // eslint-disable-next-line no-unused-vars -- Express only treats a four-argument handler as an error handler.
-      130 | app.use((err, req, res, next) => {
-    > 131 |   console.error('Error:', err);
+      130 | // eslint-disable-next-line no-unused-vars -- Express only treats a four-argument handler as an error handler.
+      131 | app.use((err, req, res, next) => {
+    > 132 |   console.error('Error:', err);
           |           ^
-      132 |
-      133 |   let status = err.status;
-      134 |   let message;
+      133 |
+      134 |   let status = err.status;
+      135 |   let message;
 
-      at error (src/index.js:131:11)
+      at error (src/index.js:132:11)
       at Layer.handle_error (node_modules/express/lib/router/layer.js:71:5)
       at trim_prefix (node_modules/express/lib/router/index.js:326:13)
       at node_modules/express/lib/router/index.js:286:9
@@ -345,7 +352,7 @@ PASS test/guides.test.js
       at next (src/routes/guides.js:362:5)
 
     console.log
-      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-oIbH6N\runescape_calc.db
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-SPE9mX\runescape_calc.db
 
       at log (src/models/database.js:77:11)
 
@@ -353,7 +360,7 @@ PASS test/backfill.test.js
   ΓùÅ Console
 
     console.log
-      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-p5FsPU\runescape_calc.db
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-zFa6eS\runescape_calc.db
 
       at log (src/models/database.js:77:11)
 
@@ -418,10 +425,11 @@ PASS test/backfill.test.js
       at Timeout.log [as _onTimeout] (src/services/backfill.js:117:13)
 
 PASS test/weirdgloopClient.test.js
+PASS test/livePricesClient.test.js
 
-Test Suites: 25 passed, 25 total
-Tests:       321 passed, 321 total
+Test Suites: 26 passed, 26 total
+Tests:       330 passed, 330 total
 Snapshots:   0 total
-Time:        3.668 s, estimated 6 s
+Time:        6.867 s
 Ran all test suites.
 EXIT: True
