@@ -15,8 +15,8 @@
 // gives this copy a single-instance lock of its own. Then
 // http://127.0.0.1:<port>/api/health is polled until it answers 200 (90
 // seconds by default), the app is stopped, the scratch folders are removed,
-// and the script exits 0. Any other outcome prints what was captured and
-// exits 1.
+// and the script exits 0. Any other outcome prints what was captured, names
+// the cause when it can, and exits 1.
 //
 // The app is single-instance per Chromium profile. With a profile of its own
 // this copy runs beside the user's; if the profile could not be set apart, a
@@ -29,6 +29,12 @@
 // the smoke port is the app, so it is the one ended (taskkill /T /F takes
 // its children with it); the unpacker then cleans up after it and exits by
 // itself. Only an unpacker still running after that is killed as a tree.
+//
+// When the app does not answer, the cause is printed instead of being left
+// in a dialog nobody may be watching: the packaged backend is started once
+// more under the installed Electron, straight from the built archive and
+// against the same scratch data folder (packaged-backend-probe.js), which is
+// what desktop/main.js does to start it.
 //
 // The pure parts (argument parsing, finding the executable, the poll loop,
 // reading which process owns a port, the stop sequence) are exported and
@@ -47,6 +53,8 @@ const REQUEST_TIMEOUT_MS = 3000;
 // How long the unpacker gets to remove its files once the app is gone.
 const UNPACKER_GRACE_MS = 20000;
 const STOP_TIMEOUT_MS = 10000;
+// The backend starts in a second or two; the limit only stops a hung Electron.
+const DIAGNOSIS_TIMEOUT_MS = 120000;
 // The app is a graphical program and prints little; keep the end of it.
 const CAPTURE_LIMIT = 32 * 1024;
 
@@ -310,10 +318,7 @@ function startApp({ exe, port, dataDir, profileDir }) {
   const env = {
     ...process.env,
     RS_CALC_DATA_DIR: dataDir,
-    RS_CALC_PORT: String(port),
-    // Chromium's log, written to debug.log in the profile folder: the only
-    // output a graphical app gives when it fails to start.
-    ELECTRON_ENABLE_LOGGING: '1'
+    RS_CALC_PORT: String(port)
   };
   // Either would send the packaged app somewhere else.
   delete env.RS_CALC_DEV;
@@ -353,20 +358,43 @@ function describeExit(exit) {
   return `it exited with code ${exit.code}${exit.signal ? ` (${exit.signal})` : ''}`;
 }
 
-// What was captured, for a failure report.
-function report(app, profileDir) {
-  const parts = [`  stdout: ${app.captured.stdout.trim() || '(nothing)'}`, `  stderr: ${app.captured.stderr.trim() || '(nothing)'}`];
-  const log = path.join(profileDir, 'debug.log');
-  if (fs.existsSync(log)) {
-    const text = fs
-      .readFileSync(log, 'utf8')
-      .trim()
-      .split('\n')
-      .slice(-40)
-      .join('\n  ');
-    parts.push(`  debug.log (last lines):\n  ${text}`);
-  }
-  return parts.join('\n');
+const indent = (text) =>
+  String(text)
+    .split('\n')
+    .map((line) => `  ${line}`)
+    .join('\n');
+
+// What the app printed, for a failure report.
+const report = (app) =>
+  [`  stdout: ${app.captured.stdout.trim() || '(nothing)'}`, `  stderr: ${app.captured.stderr.trim() || '(nothing)'}`].join('\n');
+
+/**
+ * Names the cause when the packaged app did not answer: its backend is
+ * started once more under the installed Electron, straight from the packaged
+ * archive and against the same scratch data folder. desktop/main.js reports
+ * a backend that cannot start in a dialog, which nobody may be watching.
+ *
+ * @param {{ electronPath: string, appAsar: string, dataDir: string }} context
+ * @param {Function} [spawn]  spawnSync, replaced in tests.
+ * @returns {string}  What the probe said.
+ */
+function diagnoseBackendStart({ electronPath, appAsar, dataDir }, spawn = spawnSync) {
+  if (!fs.existsSync(appAsar)) return `nothing to examine: ${appAsar} does not exist`;
+  const env = { ...process.env };
+  delete env.ELECTRON_RUN_AS_NODE;
+  const result = spawn(
+    electronPath,
+    [path.join(__dirname, 'packaged-backend-probe.js'), appAsar, dataDir],
+    { encoding: 'utf8', env, timeout: DIAGNOSIS_TIMEOUT_MS }
+  );
+  const output = [result.stdout, result.stderr]
+    .map((part) => (typeof part === 'string' ? part.trim() : ''))
+    .filter(Boolean)
+    .join('\n');
+  if (output) return output;
+  return result.error
+    ? `the probe could not start: ${result.error.message}`
+    : `the probe exited with code ${result.status} and printed nothing`;
 }
 
 /**
@@ -443,8 +471,23 @@ async function main(argv = process.argv.slice(2)) {
   // Whatever happened above, the app is stopped before anything else.
   const stopped = await stopApp(app, port);
   process.removeListener('SIGINT', onInterrupt);
-  // Collected while the profile folder still exists: it holds debug.log.
-  const captured = report(app, profileDir);
+  const captured = report(app);
+
+  // Why the app did not answer, found while its files are still where the
+  // build put them. It needs the installed Electron and starts nothing that
+  // stays running.
+  let diagnosis = null;
+  if (failure || !result.ok) {
+    try {
+      diagnosis = diagnoseBackendStart({
+        electronPath: require('electron'),
+        appAsar: path.join(path.dirname(exe), 'win-unpacked', 'resources', 'app.asar'),
+        dataDir
+      });
+    } catch (err) {
+      diagnosis = `the diagnosis could not run: ${err && err.message ? err.message : err}`;
+    }
+  }
 
   // Only now is nothing holding files in the scratch folders.
   if (!stopped.stillRunning) {
@@ -454,11 +497,18 @@ async function main(argv = process.argv.slice(2)) {
 
   const exit = result && result.exit ? result.exit : stopped.exit;
   const after = (result ? `${result.attempts} attempts, ` : '') + `exit: ${describeExit(exit)}`;
+  const explain = () => {
+    console.error(captured);
+    if (diagnosis !== null) {
+      console.error('smoke-packaged: the packaged backend, started on its own under the installed Electron:');
+      console.error(indent(diagnosis));
+    }
+  };
 
   if (failure) {
     console.error(`smoke-packaged: FAIL. The smoke test itself failed: ${failure}`);
     console.error(`smoke-packaged: ${after}`);
-    console.error(captured);
+    explain();
     return 1;
   }
 
@@ -469,7 +519,7 @@ async function main(argv = process.argv.slice(2)) {
         : `The app did not answer 200 on ${url} within ${options.timeoutMs / 1000}s.`;
     console.error(`smoke-packaged: FAIL. ${why}`);
     console.error(`smoke-packaged: ${after}`);
-    console.error(captured);
+    explain();
     return 1;
   }
 
@@ -491,6 +541,7 @@ module.exports = {
   POLL_INTERVAL_MS,
   UNPACKER_GRACE_MS,
   STOP_TIMEOUT_MS,
+  DIAGNOSIS_TIMEOUT_MS,
   parseArgs,
   pickPortableExe,
   findPortableExe,
@@ -500,6 +551,7 @@ module.exports = {
   stopApp,
   waitForExit,
   startApp,
+  diagnoseBackendStart,
   main
 };
 

@@ -8,13 +8,15 @@ const {
   DEFAULT_TIMEOUT_SECONDS,
   POLL_INTERVAL_MS,
   UNPACKER_GRACE_MS,
+  DIAGNOSIS_TIMEOUT_MS,
   parseArgs,
   pickPortableExe,
   healthUrl,
   pollUntilHealthy,
   parsePortOwner,
   stopApp,
-  waitForExit
+  waitForExit,
+  diagnoseBackendStart
 } = require('../../scripts/smoke-packaged');
 
 // A local server answering with the given statuses in order (the last one
@@ -393,6 +395,52 @@ describe('stopApp', () => {
 
     expect(kill.mock.calls).toEqual([[222], [111]]);
     expect(result).toEqual({ exit: null, stillRunning: true });
+  });
+});
+
+describe('diagnoseBackendStart', () => {
+  // Any existing file stands in for the packaged archive.
+  const context = {
+    electronPath: 'C:\\electron\\electron.exe',
+    appAsar: path.resolve(__dirname, '..', '..', 'package.json'),
+    dataDir: 'C:\\Temp\\rs-calc-smoke-data-abc123'
+  };
+
+  it('starts the probe on the packaged archive against the smoke data folder and returns what it says', () => {
+    const spawn = jest.fn(() => ({
+      status: 1,
+      stdout: 'The packaged backend cannot be loaded:\n',
+      stderr: "Error: Cannot find module '../../../shared/wikiUrl'\n"
+    }));
+
+    expect(diagnoseBackendStart(context, spawn)).toBe(
+      "The packaged backend cannot be loaded:\nError: Cannot find module '../../../shared/wikiUrl'"
+    );
+
+    expect(spawn).toHaveBeenCalledTimes(1);
+    const [command, args, options] = spawn.mock.calls[0];
+    expect(command).toBe(context.electronPath);
+    expect(args).toEqual([expect.stringMatching(/packaged-backend-probe\.js$/), context.appAsar, context.dataDir]);
+    expect(options.timeout).toBe(DIAGNOSIS_TIMEOUT_MS);
+    expect(options.env.ELECTRON_RUN_AS_NODE).toBeUndefined();
+  });
+
+  it('says when there is no packaged app to examine', () => {
+    const spawn = jest.fn();
+
+    expect(diagnoseBackendStart({ ...context, appAsar: path.join(__dirname, 'no-such-app.asar') }, spawn)).toMatch(
+      /does not exist/
+    );
+    expect(spawn).not.toHaveBeenCalled();
+  });
+
+  it('says when the probe printed nothing or could not start', () => {
+    expect(diagnoseBackendStart(context, () => ({ status: 1 }))).toBe(
+      'the probe exited with code 1 and printed nothing'
+    );
+    expect(diagnoseBackendStart(context, () => ({ status: null, error: new Error('spawn ENOENT') }))).toBe(
+      'the probe could not start: spawn ENOENT'
+    );
   });
 });
 
