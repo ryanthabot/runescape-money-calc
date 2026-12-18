@@ -51,12 +51,12 @@ test('the layout applies at once, loads on demand and persists across a reload',
   await expect(page.getByRole('radio', { name: /Ledger/ })).toBeChecked();
   await expect.poll(() => optionDisplay(page)).toBe('block');
 
-  // Panels: choosing it adds its stylesheet to the document and stacks the
-  // options in one column.
+  // Panels: choosing it fetches its stylesheets (a layout owns one per page
+  // and shared component it arranges) and stacks the options in one column.
   const before = await styleCount(page);
   await page.getByRole('radio', { name: /Panels/ }).check();
   await expect(root(page)).toHaveAttribute('data-layout', 'panels');
-  await expect.poll(() => styleCount(page)).toBe(before + 1);
+  await expect.poll(() => styleCount(page)).toBeGreaterThan(before);
   await expect.poll(() => optionColumns(page)).toBe(1);
 
   // Back to the default.
