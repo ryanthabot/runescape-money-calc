@@ -141,8 +141,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   table and `arrangement="cards"` the same rows as a card grid with the same sort
   controls. It owns row click and the open row (`selectedKey`, `aria-current`),
   the loading skeleton, the caller's empty node and, when `onEndReached` is
-  given, the scroll container and sentinel for infinite scroll. The dev showcase
-  is `/components/data-table`.
+  given, the scroll container and sentinel for infinite scroll. Its scroll
+  container is the one thing a page tunes: override the
+  `--data-table-max-height` CSS variable on an ancestor to change its maximum
+  height (default `70vh`). The dev showcase is `/components/data-table`.
 - **Saved items watchlist**: the Saved page prices every saved item from the batch
   `GET /api/prices` endpoint (chunks of 100 ids, all chunks at once, once per visit).
   Each row names its figure's kind — "Guide price (daily)" — beside the line total
