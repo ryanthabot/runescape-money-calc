@@ -28,12 +28,12 @@ Error: useLayout must be used within a LayoutProvider
     at invokeEventListeners (C:\Users\ourde\.codeden\wt\runescape-calc\03249740\frontend\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:347:3)
     at HTMLUnknownElementImpl._dispatch (C:\Users\ourde\.codeden\wt\runescape-calc\03249740\frontend\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:296:9)
 
- Test Files  45 passed (45)
-      Tests  340 passed (340)
-   Start at  12:28:26
-   Duration  33.44s (environment 69%, setup 13%, tests 10%, import 7%, worker 1%)
+ Test Files  48 passed (48)
+      Tests  405 passed (405)
+   Start at  12:34:11
+   Duration  18.16s (environment 60%, tests 16%, setup 13%, import 9%, worker 1%)
 
-Environment  jsdom was created 45 times ┬╖ 305.30s total, 69% of tracked time
+Environment  jsdom was created 48 times ┬╖ 140.00s total, 60% of tracked time
              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
              learn more: https://vitest.dev/guide/improving-performance#test-environments
 
