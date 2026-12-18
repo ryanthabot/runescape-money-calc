@@ -146,4 +146,32 @@ describe('GET /api/prices/live', () => {
     expect(res.status).toBe(502);
     expect(res.body.error.message).toMatch(/live prices unavailable/i);
   });
+
+  it('marks a fresh answer stale: false', async () => {
+    // The mock's stalest snapshot is fetchedAt 22:00; five minutes later it is fresh.
+    const nowSpy = jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-17T22:05:00.000Z'));
+    try {
+      const res = await request(app).get('/api/prices/live').query({ ids: '4151' });
+      expect(res.status).toBe(200);
+      expect(res.body.fetchedAt).toBe('2026-12-17T22:00:00.000Z');
+      expect(res.body.stale).toBe(false);
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+
+  it('marks the answer stale once the clock is past REFRESH_INTERVAL_MS', async () => {
+    // Exactly REFRESH_INTERVAL_MS after the stalest snapshot: old enough to flag.
+    const nowSpy = jest.spyOn(Date, 'now').mockReturnValue(
+      Date.parse('2026-12-17T22:00:00.000Z') + livePricesMock.REFRESH_INTERVAL_MS
+    );
+    try {
+      const res = await request(app).get('/api/prices/live').query({ ids: '4151' });
+      expect(res.status).toBe(200);
+      expect(res.body.fetchedAt).toBe('2026-12-17T22:00:00.000Z');
+      expect(res.body.stale).toBe(true);
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
 });

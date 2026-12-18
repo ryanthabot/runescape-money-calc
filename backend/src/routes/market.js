@@ -390,6 +390,7 @@ router.get('/history/:itemId', async (req, res, next) => {
 
     const db = getDatabase();
     const series = marketStore.getHistory(db, itemId, 289);
+    const daysStored = marketStore.countStoredDays(db, itemId);
     const points = series.slice(-90);
     const overlaysRaw = chartStats.buildOverlays(series);
     const overlays = {
@@ -403,7 +404,7 @@ router.get('/history/:itemId', async (req, res, next) => {
       name: item.name,
       days: points.length,
       points,
-      days_stored: series.length,
+      days_stored: daysStored,
       overlays
     });
   } catch (error) {

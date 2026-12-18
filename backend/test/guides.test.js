@@ -13,6 +13,8 @@ jest.mock('../src/services/wiki', () => ({
 
 const request = require('supertest');
 const app = require('../src/index');
+// The same mock instance the app's services resolve through jest.mock.
+const weirdgloop = require('./weirdgloopMock');
 
 const PAGES = {
   'Money making guide/Blessing extra fine sand': {
@@ -130,7 +132,7 @@ function mockAllPages() {
 
 // Direct reads of the persisted sync state — the same rows a killed process
 // leaves behind and a restarted one resumes from.
-const { getOne: dbGetOne } = require('../src/models/database');
+const { getOne: dbGetOne, run: dbRun } = require('../src/models/database');
 
 function readSyncKey(key) {
   const row = dbGetOne('SELECT value FROM guides_sync WHERE key = ?', [key]);
@@ -652,5 +654,116 @@ describe('full-index sync with cursor resumability', () => {
     expect(mockFetchGuidePage).toHaveBeenCalledWith(FIVE_KEYS[3]);
     expect(mockFetchGuidePage).toHaveBeenCalledWith(FIVE_KEYS[4]);
     expect(readSyncKey('sync_cursor')).toBe('0');
+  });
+});
+
+// Acceptance criterion 4 of issue #133 (fu-56cc98a5-1): a guides read right
+// after a sync that ended in error. The catalogue is cold in the mock
+// (getItemMappingCached returns null), so the read must serve from the
+// database alone and never start the upstream full-catalogue fetch.
+describe('regression fu-56cc98a5-1: guides read after a sync that ended in error', () => {
+  it('serves the empty list, keeps the error status, and starts no catalogue fetch', async () => {
+    // Earlier tests stored guides; a failed first sync leaves none, so the
+    // read below must see only the failed-sync state.
+    dbRun('DELETE FROM guides');
+
+    // The interrupted-sync test above leaves this process's in-memory sync
+    // guard stuck "running" (its last page fetches never settle), so do what
+    // a restarted process does: a fresh module registry against the same
+    // throwaway database.
+    jest.resetModules();
+    const restartedApp = require('../src/index');
+    const restartedWeirdgloop = require('./weirdgloopMock');
+
+    // The sync fails outright: the wiki index fetch rejects.
+    mockFetchGuideIndex.mockRejectedValueOnce(new Error('upstream down'));
+    const start = await request(restartedApp).post('/api/guides/sync');
+    expect(start.status).toBe(202);
+    const done = await waitForSyncDone(restartedApp);
+    expect(done.status).toBe('error');
+
+    // The catalogue is cold; the read must not fetch it.
+    restartedWeirdgloop.getItemMapping.mockClear();
+    const list = await request(restartedApp).get('/api/guides');
+    expect(list.status).toBe(200);
+    expect(list.body.guides).toEqual([]);
+    expect(list.body.total).toBe(0);
+    expect(restartedWeirdgloop.getItemMapping).not.toHaveBeenCalled();
+
+    // The read reports nothing and restarts nothing: the stored status stays
+    // 'error' (reads never start or re-run wiki work).
+    const after = await request(restartedApp).get('/api/guides/sync-status');
+    expect(after.body.status).toBe('error');
+  });
+});
+
+// Criteria 2 and 3 of issue #133: with a warm catalogue, item-type
+// requirements carry their wiki object on list/detail reads AND on the four
+// mutation responses — with no upstream catalogue fetch anywhere.
+describe('warm catalogue: item-requirement wiki objects on reads and mutations', () => {
+  it('attaches on reads and on update, duplicate, reset and refresh responses without fetching the catalogue', async () => {
+    // Warm the catalogue cache and seed the wiki title for an item.
+    weirdgloop.getItemMappingCached.mockReturnValue(weirdgloop.FIXTURE_ITEMS);
+    dbRun(
+      'INSERT INTO wiki_titles (input_title, title, page_id, missing, checked_at) VALUES (?, ?, ?, ?, ?)',
+      ['Abyssal whip', 'Abyssal whip', 4151, 0, new Date().toISOString()]
+    );
+    dbRun(
+      "INSERT INTO guides (wiki_key, origin, name, requirements) VALUES (?, 'wiki', ?, ?)",
+      ['Money making guide/Whip test', 'Whip test', JSON.stringify([{ type: 'item', label: 'Abyssal whip' }])]
+    );
+    const row = dbGetOne('SELECT id FROM guides WHERE name = ?', ['Whip test']);
+    const expectedWiki = {
+      title: 'Abyssal whip',
+      page_id: 4151,
+      url: 'https://runescape.wiki/w/Abyssal%20whip'
+    };
+
+    // Reads: the warm catalogue maps the item label to its canonical title.
+    weirdgloop.getItemMapping.mockClear();
+    const detail = await request(app).get(`/api/guides/${row.id}`);
+    expect(detail.status).toBe(200);
+    expect(detail.body.requirements).toEqual([
+      { type: 'item', label: 'Abyssal whip', wiki: expectedWiki }
+    ]);
+    const list = await request(app).get('/api/guides');
+    expect(list.body.guides.find((g) => g.id === row.id).requirements[0].wiki).toEqual(expectedWiki);
+
+    // Update.
+    const put = await request(app).put(`/api/guides/${row.id}`).send({ name: 'Whip test edited' });
+    expect(put.status).toBe(200);
+    expect(put.body.guide.requirements[0].wiki).toEqual(expectedWiki);
+
+    // Duplicate.
+    const dup = await request(app).post(`/api/guides/${row.id}/duplicate`);
+    expect(dup.status).toBe(201);
+    expect(dup.body.guide.requirements[0].wiki).toEqual(expectedWiki);
+
+    // Reset — the update above marked the wiki row modified.
+    const reset = await request(app).post(`/api/guides/${row.id}/reset`);
+    expect(reset.status).toBe(200);
+    expect(reset.body.guide.requirements[0].wiki).toEqual(expectedWiki);
+
+    // Refresh.
+    mockFetchGuidePage.mockResolvedValue({
+      name: 'Whip test',
+      category: null,
+      members: null,
+      profitPerHourStated: null,
+      requirements: [{ type: 'item', label: 'Abyssal whip' }],
+      description: null,
+      wikiUrl: 'https://runescape.wiki/w/Money_making_guide/Whip_test',
+      rawWikitext: 'x'
+    });
+    const refreshed = await request(app).post(`/api/guides/${row.id}/refresh`);
+    expect(refreshed.status).toBe(200);
+    expect(refreshed.body.guide.requirements[0].wiki).toEqual(expectedWiki);
+
+    // Nothing above may fetch the catalogue.
+    expect(weirdgloop.getItemMapping).not.toHaveBeenCalled();
+
+    // Leave the mock cold for any later work in this file.
+    weirdgloop.getItemMappingCached.mockReturnValue(null);
+    defaultPageMock();
   });
 });

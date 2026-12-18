@@ -53,7 +53,7 @@ async function clearSavedItems(page) {
   let remaining = await deleteButtons.count();
   while (remaining > 0) {
     await deleteButtons.first().click();
-    await page.locator('.modal-confirm-btn').click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Delete item' }).click();
     await expect(deleteButtons).toHaveCount(remaining - 1);
     remaining -= 1;
   }

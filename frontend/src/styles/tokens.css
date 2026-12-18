@@ -17,7 +17,7 @@
   /* Brand gold — flat, no bevels. Dark ink on gold for buttons/badges.
      Deeper on paper than on navy so the same accent carries both themes. */
   --gold: #b28e35;
-  --gold-hover: #9c7a2c;
+  --gold-hover: #a07e2d; /* light enough that dark ink stays AA on a hovered gold button */
   --gold-text: #6f5714; /* gold tuned for text on paper (4.5:1+) */
   --gold-soft: rgba(178, 142, 53, 0.18);
   --gold-rgb: 178, 142, 53;
@@ -72,12 +72,19 @@
   /* Ledger light: the faint gold wash behind the work area */
   --glow-ambient: rgba(189, 152, 64, 0.05);
   --glow-gold: 0 0 14px rgba(var(--gold-rgb), 0.22);
+
+  /* PriceChart (the shared price chart). The price line takes the stronger
+     gold so it leads every overlay; the overlays keep clear of the app's
+     meaning colours (green profit, red loss, amber warning, gold brand) and
+     are told apart by dash first: 30 solid, 90 long dash, 200 dotted, median
+     a dashed reference. Volume is a quiet indigo haze under the price. */
+  --chart-price: #9c7a2c;
   --chart-volume: rgba(93, 107, 154, 0.35);
-  /* Chart overlay series: 30 solid, 90 dashed, 200 dotted, median reference */
-  --chart-ma30: #2a723e;
-  --chart-ma90: #1b66b0;
-  --chart-ma200: #855e00;
-  --chart-median: #6b5b95;
+  --chart-volume-active: rgba(93, 107, 154, 0.75);
+  --chart-ma30: #1e5fb5;
+  --chart-ma90: #8d5fd0;
+  --chart-ma200: #0c7f88;
+  --chart-median: #7a8497;
 
   /* Motion — one scale for the whole app; transform/opacity only */
   --motion-fast: 150ms;
@@ -92,6 +99,29 @@
   /* Shape — sharper corners than the old 8px dashboard look */
   --radius-card: 4px;
   --radius-chip: 3px;
+
+  /* Controls - one height for everything that sits in a row: text inputs,
+     selects, buttons and tabs. `sm` is for dense toolbars and card heads.
+     A layout may set --control-h itself to make a whole region dense. */
+  --control-h: 2rem;
+  --control-h-sm: 1.75rem;
+  --control-px: 0.75rem;
+  --control-px-sm: 0.5rem;
+  --control-box: 1rem; /* the checkbox square */
+  /* Native form widgets (a select's list) follow the theme. */
+  --color-scheme: light;
+
+  /* Dialogs: a form is wide, a question is narrow. */
+  --dialog-width: 30rem;
+  --dialog-width-sm: 24rem;
+
+  /* Status tints - the soft surface a status colour is read on (badge,
+     error plate, icon tile). Opaque, so the text on it keeps its contrast
+     wherever it sits. */
+  --success-soft: #e3eae2;
+  --warning-soft: #ede8db;
+  --error-soft: #f3e4df;
+  --on-error: #ffffff;
 
   /* Type scale � caption to page title (rem, with line heights) */
   --font-size-xs: 0.75rem;
@@ -159,6 +189,11 @@
   --error-color: #e56b62;
   --error-hover: #ec7a72;
   --warning-color: #d9a521;
+  --color-scheme: dark;
+  --success-soft: #192a28;
+  --warning-soft: #362e1f;
+  --error-soft: #2f2028;
+  --on-error: #200806;
 
   --trend-positive: #4cbb6a;
   --trend-negative: #e56b62;
@@ -187,11 +222,15 @@
   --glass-bg: rgba(var(--bg-secondary-rgb), 0.82);
   --glow-ambient: rgba(200, 162, 75, 0.06);
   --glow-gold: 0 0 16px rgba(var(--gold-rgb), 0.3);
-  /* Chart series: volume is a quiet desaturated indigo under the gold line */
+
+  /* PriceChart (the shared price chart): see the light block above. On navy
+     the overlays brighten with their window (30, 90, 200) and all stay under
+     the price gold; volume is a quiet grey-indigo haze. */
+  --chart-price: #d9b45c;
   --chart-volume: rgba(139, 144, 171, 0.32);
-  /* Chart overlay series: 30 solid, 90 dashed, 200 dotted, median reference */
-  --chart-ma30: #4cbb6a;
-  --chart-ma90: #5e97d0;
-  --chart-ma200: #d9a521;
-  --chart-median: #b2b5c7;
+  --chart-volume-active: rgba(139, 144, 171, 0.78);
+  --chart-ma30: #5a92d0;
+  --chart-ma90: #a583e6;
+  --chart-ma200: #2fa9a6;
+  --chart-median: #7681a0;
 }

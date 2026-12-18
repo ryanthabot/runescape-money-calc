@@ -41,7 +41,8 @@ Windows SmartScreen will warn on first launch — choose "Run anyway".
   7 days, and an interrupted sync resumes from where it stopped.
 - **Screener** — every tradeable RS3 item with price, volume, and — as the app keeps
   running — 7/30-day deviation stats that flag potential deals. Click any item for a
-  90-day price/volume chart with 30/90/200-day moving averages and the 90-day median as toggles.
+  90-day price/volume chart with 30/90/200-day moving averages and the 90-day median as toggles;
+  the legend reads the latest day, or any day under the pointer (arrow keys once the chart has focus).
   The page opens with the six wiki Grand Exchange market indexes (value, day change, age of
   the figure), served by `GET /api/market/indexes` from a cache the hourly poller keeps warm.
 - **High Alch** — every alchable item ranked by `high alch value − GE price − rune cost`,
@@ -57,7 +58,11 @@ Windows SmartScreen will warn on first launch — choose "Run anyway".
   address is not one is left out when importing.
 
 ### Core calculator
-- **Search** - live RS3 item search with icons, alch values, buy limits, price history.
+- **Search** - live RS3 item search with icons, alch values, buy limits, price history. Opening
+  an item shows **Where it comes from**: the shops that sell it (cheapest first, from the
+  harvested wiki storeline stock) and the methods that make it (shipped seeds, wiki-harvested
+  recipes and your own custom methods), each row deep-linking into the method. Served by
+  `GET /api/items/:itemId/sources` from the app's own tables — no extra upstream traffic.
 - **Global search (Ctrl+K)** - one palette from any page over items, methods and guides;
   arrow keys move, Enter opens the result, and the resulting URL (`?item=`, `?method=`,
   `?guide=`) can be refreshed or shared.
@@ -91,12 +96,17 @@ Windows SmartScreen will warn on first launch — choose "Run anyway".
 - [RuneScape Wiki reported-trade feed](https://prices.runescape.wiki/api/v2/rs) — the live
   market: instant-buy and instant-sell prices with the time each side last traded (`/latest`)
   and 5-minute/1-hour averages with per-side volumes (`/5m`, `/1h`). One bulk request per
-  endpoint per 15-minute refresh, on an unref'd 15-minute timer started from
-  `startServer()` (`startLiveRefresh()` / `stopLiveRefresh()` for tests), served by
-  `GET /api/prices/live`. The item detail page renders both sides of this market
+  endpoint per 15-minute refresh — on demand and on the unref'd 15-minute timer started
+  from `startServer()` (`startLiveRefresh()` / `stopLiveRefresh()` for tests), which walks
+  the same shared snapshot as a page view, so the two never duplicate a request — served by
+  `GET /api/prices/live` with the snapshot's `fetchedAt` and a `stale` flag once it is a
+  full interval old. The item detail page renders both sides of this market
   in the `LivePricesPanel` (instant buy and instant sell with their trade ages,
-  5-minute and 1-hour averages with per-side volumes and block times), above the
-  daily guide-price rows.
+  5-minute and 1-hour averages with per-side volumes and block start times in one fixed
+  clock format), always shows the snapshot's age, and marks a stale snapshot "may be out
+  of date" with a Refresh button beside it, above the daily guide-price rows. A Refresh
+  keeps the current figures on screen until the next snapshot arrives, and tells assistive
+  technology what the refresh changed.
 - [WeirdGloop exchange history](https://api.weirdgloop.org/exchange/history/rs) — per-item
   `/latest` prices and `/last90d` history (RS3's daily guide prices; the reported-trade feed
   above is the live bid/ask-like view). Its index ids (`GE Common Trade Index`, `GE Food

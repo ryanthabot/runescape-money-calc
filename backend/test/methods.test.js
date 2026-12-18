@@ -9,6 +9,13 @@ jest.mock('../src/services/wikiBucket', () => ({
   buildQuery: jest.fn(),
   API_URL: 'https://example.invalid'
 }));
+// Saving a method triggers a background pending-titles pass through the real
+// wiki client — answer it from this stub instead of the network.
+jest.mock('axios', () => {
+  const get = jest.fn().mockResolvedValue({ data: { query: { pages: [] } } });
+  const client = { get };
+  return { __esModule: true, default: { get, create: () => client }, get, create: () => client };
+});
 
 const request = require('supertest');
 const app = require('../src/index');

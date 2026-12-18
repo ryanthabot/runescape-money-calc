@@ -97,4 +97,22 @@ describe('design tokens: AA contrast', () => {
       });
     }
   }
+
+  // The fills a solid button wears, with the ink that goes on them: the pair
+  // must hold on hover as well, or the label fades below AA as the pointer lands.
+  const buttonFills = [
+    ['--gold', '--on-gold'],
+    ['--gold-hover', '--on-gold'],
+    ['--error-color', '--on-error'],
+    ['--error-hover', '--on-error'],
+  ];
+
+  for (const [theme, vars] of [['light', lightVars], ['dark', darkVars]]) {
+    for (const [fill, ink] of buttonFills) {
+      if (!(fill in vars) || !(ink in vars)) continue;
+      it(`${theme}: ${ink} reaches 4.5:1 on ${fill}`, () => {
+        expect(contrast(parseColor(vars[ink]), parseColor(vars[fill]))).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+  }
 });

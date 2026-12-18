@@ -1,0 +1,24 @@
+/* Cards (the default): each group of fields is a card in a grid, and every
+   state cell is a small card of its own. Only the rules for the layout in
+   effect match (each file is scoped to its own html[data-layout]), so nothing
+   here has to undo what another file says. */
+
+html[data-layout='cards'] .dev-form {
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+}
+
+html[data-layout='cards'] .dev-form-group {
+  padding: var(--space-4);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-primary);
+  box-shadow: var(--shadow-card);
+}
+
+html[data-layout='cards'] .dev-state-cell {
+  padding: var(--space-3);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-primary);
+  box-shadow: var(--shadow-card);
+}

@@ -15,4 +15,20 @@ describe('ErrorState', () => {
     await userEvent.keyboard('{Enter}');
     expect(onRetry).toHaveBeenCalledTimes(2);
   });
+
+  it('always shows Retry, whatever label aliases are passed', () => {
+    render(
+      <ErrorState
+        message="Boom"
+        onRetry={() => {}}
+        retryLabel="Try again"
+        retryText="Reload"
+        buttonLabel="Go"
+      />
+    );
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Reload' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Go' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+  });
 });

@@ -50,4 +50,10 @@ describe('Tabs', () => {
       expect(tab.getAttribute('aria-selected')).toBe('true');
     });
   });
+
+  it('ignores the dropped title/body aliases', () => {
+    render(<Tabs tabs={[{ title: 'X', body: 'Y' }]} />);
+    expect(screen.queryByRole('tab', { name: 'X' })).toBeNull();
+    expect(screen.queryByText('Y')).toBeNull();
+  });
 });

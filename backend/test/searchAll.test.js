@@ -20,6 +20,14 @@ jest.mock('../src/services/guideSync', () => ({
   safeParseRequirements: jest.fn(() => [])
 }));
 
+// Creating a method here triggers a background pending-titles pass through
+// the real wiki client — answer it from this stub instead of the network.
+jest.mock('axios', () => {
+  const get = jest.fn().mockResolvedValue({ data: { query: { pages: [] } } });
+  const client = { get };
+  return { __esModule: true, default: { get, create: () => client }, get, create: () => client };
+});
+
 const request = require('supertest');
 const app = require('../src/index');
 const weirdgloop = require('../src/services/weirdgloop');

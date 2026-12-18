@@ -43,6 +43,7 @@ const getAverages = jest.fn().mockImplementation(async (step) => {
 module.exports = {
   getLatest,
   getAverages,
+  REFRESH_INTERVAL_MS: 15 * 60 * 1000,
   LATEST_ITEMS,
   FIVE_MIN,
   ONE_HOUR

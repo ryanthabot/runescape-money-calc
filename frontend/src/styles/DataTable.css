@@ -280,6 +280,11 @@
 
 /* --- Scrolling and the table arrangement ------------------------------------ */
 
+/* --data-table-max-height is the component's one page-tunable: it sizes the
+   scroll container (the table arrangement's wrapper, and the cards' when it
+   owns the scroll for infinite scroll). It defaults to 70vh; a page overrides
+   it by setting the variable on any ancestor, e.g. for a taller table:
+   .high-alch-page { --data-table-max-height: 85vh; } */
 .data-table-scroll {
   overflow: auto;
   max-height: var(--data-table-max-height, 70vh);

@@ -16,6 +16,7 @@
 const { fetchAllRows } = require('./wikiBucket');
 const weirdgloop = require('./weirdgloop');
 const { getDatabase } = require('../models/database');
+const wikiTitles = require('./wikiTitles');
 const crypto = require('crypto');
 
 const RECIPE_SELECT = ['page_name', 'production_json'];
@@ -667,6 +668,12 @@ async function performHarvest() {
 function runMethodsHarvest() {
   if (currentRun) return currentRun;
   currentRun = performHarvest()
+    .then(() => {
+      // The harvest just wrote requirement rows: resolve any new labels in
+      // the background (debounced, fire-and-forget — never waits on the
+      // wiki API; failures log and retry on the next trigger).
+      wikiTitles.schedulePendingTitlesResolution();
+    })
     .catch((error) => {
       console.error('Methods harvest failed:', error && error.message);
       try {

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { getShopDeals, getShopsHarvestStatus, getApiErrorMessage } from '../api';
+import { getShopDeals, getShopsHarvestStatus, getApiErrorMessage, harvestShops } from '../api';
 import { MISSING, formatGp, formatGpSigned, formatNumber, formatPercent } from '../money';
 import { ItemHistoryChart } from '../components/PriceChart';
 import ItemIcon from '../components/ItemIcon';
@@ -197,6 +197,28 @@ function ShopDeals() {
     }
   }, [offset, fetchDeals]);
 
+  const handleHarvestShops = useCallback(async () => {
+    setHarvestError(null);
+    try {
+      await harvestShops();
+      setHarvestRunning(true);
+    } catch (err) {
+      if (err?.response?.status === 409) {
+        setHarvestRunning(true);
+      } else {
+        setHarvestError(getApiErrorMessage(err, 'Failed to start shop price harvest.'));
+      }
+    }
+    try {
+      const response = await getShopsHarvestStatus();
+      const status = response.data || {};
+      setHarvestProgress(status);
+      if (status.last_harvest) setLastHarvest(status.last_harvest);
+    } catch {
+      // progress is cosmetic; ignore transient failures
+    }
+  }, []);
+
   const closeRef = useRef(null);
   const openerRef = useRef(null);
 
@@ -236,6 +258,15 @@ function ShopDeals() {
       icon={InboxIcon}
       title="Harvesting shop prices…"
       hint="Deals will appear once the wiki harvest finishes."
+    />
+  ) : !hasActiveFilters && items.length === 0 ? (
+    <EmptyState
+      icon={InboxIcon}
+      title="No shop prices yet"
+      hint="The wiki's shop prices are harvested at startup and from the Harvest shop prices button."
+      actionLabel="Harvest shop prices"
+      onAction={handleHarvestShops}
+      actionDisabled={harvestRunning}
     />
   ) : (
     <EmptyState

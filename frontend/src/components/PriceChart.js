@@ -1,211 +1,522 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useId, useLayoutEffect, useRef } from 'react';
 import { getItemHistory, getApiErrorMessage } from '../api';
 import { formatGp, formatNumber } from '../money';
 import '../styles/PriceChart.css';
 
-const CHART_W = 760;
-const CHART_H = 260;
-const CHART_PAD = { top: 14, right: 26, bottom: 30, left: 64 };
+// One source of truth for each overlay line's dash pattern; the legend swatches
+// read the same constant so swatch and line can never drift apart.
+export const OVERLAY_DASH = { ma30: null, ma90: '6 4', ma200: '2 4', median: '4 4' };
 
-function HistoryChartSvg({ points, overlays, show }) {
-  const plotW = CHART_W - CHART_PAD.left - CHART_PAD.right;
-  const plotH = CHART_H - CHART_PAD.top - CHART_PAD.bottom;
-  const priceH = plotH * 0.6;
-  const volH = plotH * 0.26;
+const OVERLAY_STROKE = 1.5;
 
-  const prices = points.map((p) => p.price);
-  let minPrice = Math.min(...prices);
-  let maxPrice = Math.max(...prices);
-  if (minPrice === maxPrice) {
-    const pad = minPrice * 0.05 || 1;
-    minPrice -= pad;
-    maxPrice += pad;
+// Every overlay in one table: the chip and the legend entry both read it.
+// `series` is the key in the endpoint's overlays object; `needed` is the number
+// of recorded days before the line exists.
+const OVERLAYS = [
+  { key: 'ma30', label: '30-day MA', needed: 30, series: 'ma30', color: 'var(--chart-ma30)' },
+  { key: 'ma90', label: '90-day MA', needed: 90, series: 'ma90', color: 'var(--chart-ma90)' },
+  { key: 'ma200', label: '200-day MA', needed: 200, series: 'ma200', color: 'var(--chart-ma200)' },
+  { key: 'median', label: '90-day median', needed: 90, series: 'median90', color: 'var(--chart-median)' }
+];
+
+const SHOW_NONE = { ma30: false, ma90: false, ma200: false, median: false };
+
+// The chart is drawn in CSS pixels: the viewBox follows the width of the
+// chart's container, so a label keeps its true size in a 390px drawer and on a
+// full-width page alike.
+const FALLBACK_WIDTH = 760;
+const PAD = { top: 10, right: 14, bottom: 26, left: 48 };
+const MIN_HEIGHT = 200;
+const MAX_HEIGHT = 320;
+const HEIGHT_RATIO = 0.56;
+const BAND_GAP = 14;
+const MAX_Y_TICKS = 5;
+// Above this many days a dot on every point is beads on the line, not a marker.
+const MAX_DOTTED_POINTS = 40;
+const DATE_PILL_HEIGHT = 18;
+const DATE_PILL_PADDING = 6;
+// Rough advance of the body face at the axis size, for sizing the date tag and
+// clearing the labels around it.
+const DATE_PILL_CHAR_WIDTH = 6.6;
+const MONTH_LABEL_HALF_WIDTH = 12;
+
+function clamp(value, lo, hi) {
+  return Math.min(hi, Math.max(lo, value));
+}
+
+function chartHeight(width) {
+  return Math.round(clamp(width * HEIGHT_RATIO, MIN_HEIGHT, MAX_HEIGHT));
+}
+
+/** Round a domain out to "nice" tick values 1, 2 or 5 × 10^n apart, so every
+ *  axis label prints exactly in the compact form (1.5k, 20k, 2m). */
+function niceScale(min, max, maxTicks = MAX_Y_TICKS) {
+  if (!Number.isFinite(min) || !Number.isFinite(max)) return { lo: 0, hi: 1, ticks: [0, 1] };
+  if (max - min <= 0) {
+    const pad = Math.abs(min) * 0.05 || 1;
+    min -= pad;
+    max += pad;
   }
-  const maxVolume = Math.max(1, ...points.map((p) => p.volume || 0));
+  const rough = (max - min) / Math.max(1, maxTicks - 1);
+  const magnitude = 10 ** Math.floor(Math.log10(rough));
+  const norm = rough / magnitude;
+  const step = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10) * magnitude;
+  if (!(step > 0)) return { lo: min, hi: max, ticks: [min, max] };
+  const lo = Math.floor(min / step) * step;
+  const hi = Math.ceil(max / step) * step;
+  const ticks = [];
+  for (let value = lo; value <= hi + step * 1e-6; value += step) ticks.push(value);
+  return { lo, hi, ticks };
+}
 
-  const x = (i) =>
-    CHART_PAD.left + (points.length === 1 ? plotW / 2 : (i / (points.length - 1)) * plotW);
-  const priceY = (price) =>
-    CHART_PAD.top + (1 - (price - minPrice) / (maxPrice - minPrice)) * priceH;
-  const volumeBase = CHART_H - CHART_PAD.bottom;
-  const barW = Math.min(24, (plotW / points.length) * 0.66);
+/** Split a series at its gaps: one array of [index, value] runs per unbroken stretch. */
+function valueSegments(values) {
+  const segments = [];
+  values.forEach((value, i) => {
+    if (value == null) return;
+    const last = segments[segments.length - 1];
+    if (last && last[last.length - 1][0] === i - 1) last.push([i, value]);
+    else segments.push([[i, value]]);
+  });
+  return segments;
+}
 
-  const tooltip = (p) =>
-    `${formatDay(p.day)}: ${formatGp(p.price)} · volume ${formatNumber(p.volume)}`;
+/** The last non-null value of a series, or null. */
+function latestOf(values) {
+  if (!Array.isArray(values)) return null;
+  for (let i = values.length - 1; i >= 0; i -= 1) {
+    if (values[i] != null) return values[i];
+  }
+  return null;
+}
 
-  const priceBandBottom = CHART_PAD.top + priceH;
-  const gridYs = [CHART_PAD.top, CHART_PAD.top + priceH / 2, priceBandBottom];
-  const linePoints = points.map((p, i) => `${x(i).toFixed(1)},${priceY(p.price).toFixed(1)}`).join(' ');
-  const areaPoints = `${linePoints} ${x(points.length - 1).toFixed(1)},${priceBandBottom} ${x(0).toFixed(1)},${priceBandBottom}`;
+function toDate(day) {
+  return new Date(`${day}T00:00:00Z`);
+}
 
-  const ma30Arr = (overlays && Array.isArray(overlays.ma30)) ? overlays.ma30 : [];
-  const ma90Arr = (overlays && Array.isArray(overlays.ma90)) ? overlays.ma90 : [];
-  const ma200Arr = (overlays && Array.isArray(overlays.ma200)) ? overlays.ma200 : [];
-  const medianArr = (overlays && Array.isArray(overlays.median90)) ? overlays.median90 : [];
+function formatDay(day) {
+  const date = toDate(day);
+  if (Number.isNaN(date.getTime())) return String(day);
+  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
+}
 
-  const avgPolylinePoints = (arr) =>
-    arr
-      .map((v, i) => (v == null ? null : `${x(i).toFixed(1)},${priceY(v).toFixed(1)}`))
-      .filter(Boolean)
-      .join(' ');
+function formatMonth(day) {
+  const date = toDate(day);
+  if (Number.isNaN(date.getTime())) return String(day);
+  return date.toLocaleDateString(undefined, { month: 'short', timeZone: 'UTC' });
+}
 
-  const medianLatest = (() => {
-    for (let i = medianArr.length - 1; i >= 0; i -= 1) {
-      if (medianArr[i] != null) return medianArr[i];
+function isMonthStart(day) {
+  return typeof day === 'string' && day.slice(8, 10) === '01';
+}
+
+function LegendSwatchLine({ className, color, dash }) {
+  return (
+    <svg
+      className={`legend-swatch-line ${className}`}
+      width="20"
+      height="8"
+      viewBox="0 0 20 8"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <line
+        x1="1"
+        y1="4"
+        x2="19"
+        y2="4"
+        stroke={color}
+        strokeWidth={OVERLAY_STROKE}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeDasharray={dash || undefined}
+      />
+    </svg>
+  );
+}
+
+/** The width of the chart's container, kept current as the layout changes. */
+function useContainerWidth() {
+  const ref = useRef(null);
+  const [width, setWidth] = useState(FALLBACK_WIDTH);
+
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return undefined;
+    const measure = () => {
+      const next = Math.floor(element.getBoundingClientRect().width);
+      if (next > 0) setWidth((prev) => (prev === next ? prev : next));
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', measure);
+      return () => window.removeEventListener('resize', measure);
     }
-    return null;
-  })();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
-  const shown = [];
-  if (show && show.ma30 && ma30Arr.some((v) => v != null)) shown.push('30-day MA');
-  if (show && show.ma90 && ma90Arr.some((v) => v != null)) shown.push('90-day MA');
-  if (show && show.ma200 && ma200Arr.some((v) => v != null)) shown.push('200-day MA');
-  if (show && show.median && medianLatest != null) shown.push('90-day median');
+  return [ref, width];
+}
 
-  const ariaLabel = `Daily price and volume history for the last ${points.length} days${
-    shown.length ? `, showing ${shown.join(', ')}` : ''
-  }`;
+// `series` holds every overlay cut to the drawn points, keyed by overlay key.
+function HistoryChartSvg({ points, series, show, probe, onProbe, width, gradientId }) {
+  const count = points.length;
+  const W = width;
+  const H = chartHeight(W);
+  const plotW = Math.max(1, W - PAD.left - PAD.right);
+  const plotH = H - PAD.top - PAD.bottom;
+  const plotLeft = PAD.left;
+  const plotRight = plotLeft + plotW;
+  const volH = clamp(Math.round(plotH * 0.22), 28, 52);
+  const priceTop = PAD.top;
+  const priceBottom = PAD.top + plotH - volH - BAND_GAP;
+  const volBottom = PAD.top + plotH;
+  const dateBaseline = volBottom + 17;
+
+  const medianLatest = latestOf(series.median);
+  const medianShown = Boolean(show && show.median) && medianLatest != null;
+
+  // The drawn averages and the median level belong to the scale too, so no
+  // line is ever drawn outside the price band.
+  const visible = OVERLAYS.filter((overlay) =>
+    overlay.key === 'median'
+      ? medianShown
+      : Boolean(show && show[overlay.key]) && latestOf(series[overlay.key]) != null
+  );
+  const scaleValues = points.map((p) => p.price);
+  for (const overlay of visible) {
+    if (overlay.key !== 'median') {
+      for (const value of series[overlay.key]) {
+        if (value != null) scaleValues.push(value);
+      }
+    }
+  }
+  if (medianShown) scaleValues.push(medianLatest);
+  // A little air above and below, so the line never lies on a gridline.
+  const dataMin = Math.min(...scaleValues);
+  const dataMax = Math.max(...scaleValues);
+  const air = (dataMax - dataMin) * 0.06 || Math.abs(dataMin) * 0.05 || 1;
+  const scale = niceScale(dataMin - air, dataMax + air);
+
+  const x = (i) => plotLeft + (count === 1 ? plotW / 2 : (i / (count - 1)) * plotW);
+  const y = (price) => priceTop + (1 - (price - scale.lo) / (scale.hi - scale.lo)) * (priceBottom - priceTop);
+  const maxVolume = Math.max(1, ...points.map((p) => p.volume || 0));
+  const barW = clamp((plotW / count) * 0.66, 1, 24);
+
+  // Month starts between the end labels: a hairline and the month's name, only
+  // where they clear their neighbours.
+  const startLabel = formatDay(points[0].day);
+  const endLabel = formatDay(points[count - 1].day);
+  const startClearance = startLabel.length * DATE_PILL_CHAR_WIDTH + DATE_PILL_PADDING + MONTH_LABEL_HALF_WIDTH;
+  const endClearance = endLabel.length * DATE_PILL_CHAR_WIDTH + DATE_PILL_PADDING + MONTH_LABEL_HALF_WIDTH;
+  const monthTicks = [];
+  for (let i = 1; i < count - 1; i += 1) {
+    if (!isMonthStart(points[i].day)) continue;
+    const tickX = x(i);
+    const previous = monthTicks.length ? monthTicks[monthTicks.length - 1].x : plotLeft;
+    if (tickX - plotLeft < startClearance || plotRight - tickX < endClearance || tickX - previous < 44) {
+      continue;
+    }
+    monthTicks.push({ x: tickX, label: formatMonth(points[i].day) });
+  }
+
+  // The day the legend reads: the probed one, or the latest. Under the probe
+  // its date rides on the time axis as a tag, and any label it would land on
+  // steps aside instead of peeking out from under it.
+  const readoutIndex = probe == null ? count - 1 : clamp(probe, 0, count - 1);
+  const readoutLabel = formatDay(points[readoutIndex].day);
+  const pillW = Math.ceil(readoutLabel.length * DATE_PILL_CHAR_WIDTH + DATE_PILL_PADDING * 2);
+  const pillX = clamp(x(readoutIndex) - pillW / 2, plotLeft, plotRight - pillW);
+  const pillRight = pillX + pillW;
+  const underPill = (left, right) => probe != null && left < pillRight && right > pillX;
+  const startLabelHidden = underPill(plotLeft, plotLeft + startLabel.length * DATE_PILL_CHAR_WIDTH);
+  const labelledMonths = monthTicks.filter(
+    (tick) => !underPill(tick.x - MONTH_LABEL_HALF_WIDTH, tick.x + MONTH_LABEL_HALF_WIDTH)
+  );
+
+  const overlayLine = (overlay) =>
+    valueSegments(series[overlay.key]).map((segment, s) => {
+      const className = `chart-overlay chart-overlay-${overlay.key}`;
+      const dash = OVERLAY_DASH[overlay.key] || undefined;
+      if (segment.length === 1) {
+        // A single known value is a dot, not an invisible one-point line.
+        const [i, value] = segment[0];
+        return (
+          <circle
+            key={`${overlay.key}-dot-${s}`}
+            className={className}
+            cx={x(i)}
+            cy={y(value)}
+            r={2}
+            fill={overlay.color}
+            strokeDasharray={dash}
+          />
+        );
+      }
+      return (
+        <polyline
+          key={`${overlay.key}-line-${s}`}
+          className={className}
+          points={segment.map(([i, value]) => `${x(i).toFixed(1)},${y(value).toFixed(1)}`).join(' ')}
+          fill="none"
+          stroke={overlay.color}
+          strokeWidth={OVERLAY_STROKE}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+          strokeDasharray={dash}
+        />
+      );
+    });
+
+  const indexFromPointer = (event) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const px = rect.width > 0 ? ((event.clientX - rect.left) / rect.width) * W : PAD.left + plotW / 2;
+    if (count === 1) return 0;
+    return clamp(Math.round(((px - PAD.left) / plotW) * (count - 1)), 0, count - 1);
+  };
+
+  // Escape is left alone: on these pages it closes the drawer.
+  const onKeyDown = (event) => {
+    const last = count - 1;
+    const current = probe == null ? last : probe;
+    let next;
+    switch (event.key) {
+      case 'ArrowLeft':
+        next = Math.max(0, current - 1);
+        break;
+      case 'ArrowRight':
+        next = Math.min(last, current + 1);
+        break;
+      case 'Home':
+        next = 0;
+        break;
+      case 'End':
+        next = last;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    onProbe(next);
+  };
+
+  const shownLabels = visible.map((overlay) => overlay.label);
+  const ariaLabel = `Daily price and volume history for the last ${count} days${
+    shownLabels.length ? `, showing ${shownLabels.join(', ')}` : ''
+  }. Use the left and right arrow keys to read a day.`;
 
   return (
     <svg
-      viewBox={`0 0 ${CHART_W} ${CHART_H}`}
+      viewBox={`0 0 ${W} ${H}`}
+      width={W}
+      height={H}
       className="history-chart-svg"
       role="img"
       aria-label={ariaLabel}
+      tabIndex={0}
+      onPointerMove={(event) => onProbe(indexFromPointer(event))}
+      onPointerLeave={() => onProbe(null)}
+      onFocus={() => onProbe(count - 1)}
+      onBlur={() => onProbe(null)}
+      onKeyDown={onKeyDown}
     >
       <defs>
-        <linearGradient id="history-area-grad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="var(--gold)" stopOpacity="0.3" />
-          <stop offset="100%" stopColor="var(--gold)" stopOpacity="0" />
+        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--chart-price)" stopOpacity="0.18" />
+          <stop offset="100%" stopColor="var(--chart-price)" stopOpacity="0" />
         </linearGradient>
       </defs>
-      {gridYs.map((gy, i) => (
+
+      {monthTicks.map((tick) => (
         <line
-          key={`grid-${i}`}
-          className="chart-grid-line"
-          x1={CHART_PAD.left}
-          y1={gy}
-          x2={CHART_W - CHART_PAD.right}
-          y2={gy}
+          key={`month-${tick.x.toFixed(1)}`}
+          className="chart-grid-line chart-grid-line-month"
+          x1={tick.x}
+          y1={priceTop}
+          x2={tick.x}
+          y2={volBottom}
         />
       ))}
-      {points.map((p, i) => {
-        const h = ((p.volume || 0) / maxVolume) * volH;
-        return (
-          <rect
-            key={`vol-${i}`}
-            className="history-vol-bar"
-            x={x(i) - barW / 2}
-            y={volumeBase - h}
-            width={barW}
-            height={h}
-          >
-            <title>{tooltip(p)}</title>
-          </rect>
-        );
-      })}
-      {points.length > 1 && (
+      {scale.ticks.map((tick, t) => (
+        <line
+          key={`grid-${t}`}
+          className={`chart-grid-line${t === 0 ? ' chart-grid-line-axis' : ''}`}
+          x1={plotLeft}
+          y1={y(tick)}
+          x2={plotRight}
+          y2={y(tick)}
+        />
+      ))}
+      <line className="chart-grid-line chart-grid-line-base" x1={plotLeft} y1={volBottom} x2={plotRight} y2={volBottom} />
+
+      {points.map((p, i) => (
+        <rect
+          key={`vol-${i}`}
+          className={`history-vol-bar${probe === i ? ' history-vol-bar-active' : ''}`}
+          x={x(i) - barW / 2}
+          y={volBottom - ((p.volume || 0) / maxVolume) * volH}
+          width={barW}
+          height={((p.volume || 0) / maxVolume) * volH}
+        />
+      ))}
+
+      {count > 1 && (
         <>
-          <polygon className="history-area" points={areaPoints} fill="url(#history-area-grad)" />
-          <polyline className="history-price-line" points={linePoints} />
+          <polygon
+            className="history-area"
+            fill={`url(#${gradientId})`}
+            points={
+              points
+                .map((p, i) => `${x(i).toFixed(1)},${y(p.price).toFixed(1)}`)
+                .concat(
+                  `${x(count - 1).toFixed(1)},${priceBottom}`,
+                  `${x(0).toFixed(1)},${priceBottom}`
+                )
+                .join(' ')
+            }
+          />
+          <polyline
+            className="history-price-line"
+            points={points.map((p, i) => `${x(i).toFixed(1)},${y(p.price).toFixed(1)}`).join(' ')}
+          />
         </>
       )}
-      {show && show.ma30 && ma30Arr.some((v) => v != null) && (
-        <polyline
-          className="chart-overlay chart-overlay-ma30"
-          points={avgPolylinePoints(ma30Arr)}
-          fill="none"
-          stroke="var(--chart-ma30)"
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-        />
-      )}
-      {show && show.ma90 && ma90Arr.some((v) => v != null) && (
-        <polyline
-          className="chart-overlay chart-overlay-ma90"
-          points={avgPolylinePoints(ma90Arr)}
-          fill="none"
-          stroke="var(--chart-ma90)"
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-          strokeDasharray="6 4"
-        />
-      )}
-      {show && show.ma200 && ma200Arr.some((v) => v != null) && (
-        <polyline
-          className="chart-overlay chart-overlay-ma200"
-          points={avgPolylinePoints(ma200Arr)}
-          fill="none"
-          stroke="var(--chart-ma200)"
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-          strokeDasharray="2 4"
-        />
-      )}
-      {show && show.median && medianLatest != null && (
+
+      {visible.filter((overlay) => overlay.key !== 'median').map(overlayLine)}
+
+      {medianShown && (
         <>
           <line
             className="chart-overlay chart-overlay-median"
-            x1={CHART_PAD.left}
-            y1={priceY(medianLatest)}
-            x2={CHART_W - CHART_PAD.right}
-            y2={priceY(medianLatest)}
+            x1={plotLeft}
+            y1={y(medianLatest)}
+            x2={plotRight}
+            y2={y(medianLatest)}
             stroke="var(--chart-median)"
-            strokeWidth="1.5"
-            strokeDasharray="4 4"
+            strokeWidth={OVERLAY_STROKE}
+            strokeDasharray={OVERLAY_DASH.median}
           />
           <text
-            x={CHART_W - CHART_PAD.right}
-            y={priceY(medianLatest) - 4}
-            textAnchor="end"
             className="chart-text chart-overlay-median-label"
+            x={plotRight}
+            y={y(medianLatest) - 6}
+            textAnchor="end"
           >
             {formatNumber(medianLatest, { compact: true })}
           </text>
         </>
       )}
-      {points.map((p, i) => (
-        <circle
-          key={`dot-${i}`}
-          className={`history-price-dot${i === points.length - 1 ? ' history-price-dot-last' : ''}`}
-          cx={x(i)}
-          cy={priceY(p.price)}
-          r={points.length > 40 ? 1.5 : i === points.length - 1 ? 4 : 3}
+
+      {probe != null && (
+        <line
+          className="chart-crosshair"
+          x1={x(probe)}
+          y1={priceTop}
+          x2={x(probe)}
+          y2={volBottom}
+        />
+      )}
+
+      {count <= MAX_DOTTED_POINTS &&
+        points.map((p, i) => <circle key={`dot-${i}`} className="history-price-dot" cx={x(i)} cy={y(p.price)} r={2} />)}
+
+      {/* The marker on the price: the latest day at rest, the probed day under the crosshair. */}
+      <circle
+        className="history-price-dot-last"
+        cx={x(readoutIndex)}
+        cy={y(points[readoutIndex].price)}
+        r={4}
+      />
+      {probe != null &&
+        visible.map((overlay) => {
+          if (overlay.key === 'median') {
+            return (
+              <circle
+                key={`probe-${overlay.key}`}
+                className="chart-probe-dot chart-probe-dot-median"
+                cx={x(probe)}
+                cy={y(medianLatest)}
+                r={3}
+                stroke={overlay.color}
+              />
+            );
+          }
+          const value = series[overlay.key][probe];
+          if (value == null) return null;
+          return (
+            <circle
+              key={`probe-${overlay.key}`}
+              className="chart-probe-dot"
+              cx={x(probe)}
+              cy={y(value)}
+              r={2.5}
+              fill={overlay.color}
+            />
+          );
+        })}
+
+      {scale.ticks.map((tick, t) => (
+        <text
+          key={`ytick-${t}`}
+          className={`chart-text${t === 0 || t === scale.ticks.length - 1 ? '' : ' chart-text-dim'}`}
+          x={PAD.left - 8}
+          y={y(tick) + 4}
+          textAnchor="end"
         >
-          <title>{tooltip(p)}</title>
-        </circle>
+          {formatNumber(tick, { compact: true })}
+        </text>
       ))}
-      <text x={CHART_PAD.left - 8} y={CHART_PAD.top + 4} textAnchor="end" className="chart-text">
-        {formatNumber(maxPrice, { compact: true })}
-      </text>
-      <text
-        x={CHART_PAD.left - 8}
-        y={CHART_PAD.top + priceH / 2 + 4}
-        textAnchor="end"
-        className="chart-text chart-text-dim"
-      >
-        {formatNumber((maxPrice + minPrice) / 2, { compact: true })}
-      </text>
-      <text x={CHART_PAD.left - 8} y={CHART_PAD.top + priceH} textAnchor="end" className="chart-text">
-        {formatNumber(minPrice, { compact: true })}
-      </text>
-      <text x={CHART_PAD.left} y={CHART_H - 8} className="chart-text">
-        {formatDay(points[0].day)}
-      </text>
-      <text x={CHART_W - CHART_PAD.right} y={CHART_H - 8} textAnchor="end" className="chart-text">
-        {formatDay(points[points.length - 1].day)}
-      </text>
+      {!startLabelHidden && (
+        <text className="chart-text" x={plotLeft} y={dateBaseline}>
+          {startLabel}
+        </text>
+      )}
+      {labelledMonths.map((tick) => (
+        <text
+          key={`month-label-${tick.x.toFixed(1)}`}
+          className="chart-text chart-text-dim"
+          x={tick.x}
+          y={dateBaseline}
+          textAnchor="middle"
+        >
+          {tick.label}
+        </text>
+      ))}
+      {/* The readout day: a plain end label at rest, an inverted tag on the crosshair. */}
+      {probe == null ? (
+        <text className="chart-text" x={plotRight} y={dateBaseline} textAnchor="end">
+          {readoutLabel}
+        </text>
+      ) : (
+        <g className="chart-date" aria-hidden="true">
+          <rect
+            className="chart-date-pill"
+            x={pillX}
+            y={dateBaseline - 13}
+            width={pillW}
+            height={DATE_PILL_HEIGHT}
+          />
+          <text className="chart-date-text" x={pillX + pillW / 2} y={dateBaseline} textAnchor="middle">
+            {readoutLabel}
+          </text>
+        </g>
+      )}
     </svg>
   );
 }
 
-function formatDay(day) {
-  const date = new Date(`${day}T00:00:00Z`);
-  if (Number.isNaN(date.getTime())) return String(day);
-  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
+function LegendItem({ swatch, label, value }) {
+  return (
+    <div className="legend-item">
+      <dt className="legend-term">
+        {swatch}
+        {label}
+      </dt>
+      <dd className="legend-value">{value}</dd>
+    </div>
+  );
 }
 
 export function ItemHistoryChart({ itemId }) {
@@ -214,7 +525,6 @@ export function ItemHistoryChart({ itemId }) {
   const [daysStored, setDaysStored] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [show, setShow] = useState({ ma30: false, ma90: false, ma200: false, median: false });
 
   useEffect(() => {
     let cancelled = false;
@@ -274,26 +584,62 @@ export function ItemHistoryChart({ itemId }) {
     );
   }
 
+  // The drawn chart mounts with its data, so it measures its container's width
+  // in the first frame it exists.
+  return <PriceHistoryChart points={points} overlays={overlays} daysStored={daysStored} />;
+}
+
+function PriceHistoryChart({ points, overlays, daysStored }) {
+  const [show, setShow] = useState(SHOW_NONE);
+  const [probe, setProbe] = useState(null);
+  const gradientId = useId();
+  const reasonId = useId();
+  const liveId = useId();
+  const [plotRef, width] = useContainerWidth();
+
+  // The last 90 days are drawn; every overlay is cut by the same offset so the
+  // arrays stay index-aligned with the drawn points.
+  const shown = points.slice(-90);
+  const offset = points.length - shown.length;
+  const series = {};
+  for (const overlay of OVERLAYS) {
+    const values = overlays && Array.isArray(overlays[overlay.series]) ? overlays[overlay.series] : [];
+    series[overlay.key] = values.slice(offset);
+  }
+  const count = shown.length;
   const recorded = daysStored || points.length;
-  const latestOverlay = (key) => {
-    const arr = overlays && Array.isArray(overlays[key]) ? overlays[key] : null;
-    if (!arr || arr.length === 0) return null;
-    for (let i = arr.length - 1; i >= 0; i -= 1) {
-      if (arr[i] != null) return arr[i];
-    }
-    return null;
-  };
+  const safeProbe = probe != null && probe < count ? probe : null;
+  const readoutIndex = safeProbe == null ? count - 1 : safeProbe;
+  const readout = shown[readoutIndex];
 
-  const disabledReason = (needed) => `Needs ${needed} days of history; ${recorded} recorded`;
+  const ready = {};
+  for (const overlay of OVERLAYS) ready[overlay.key] = latestOf(series[overlay.key]) != null;
+  const visible = OVERLAYS.filter((overlay) => show[overlay.key] && ready[overlay.key]);
 
-  const toggles = [
-    { key: 'ma30', label: '30-day MA', needed: 30, overlayKey: 'ma30', disabled: latestOverlay('ma30') == null },
-    { key: 'ma90', label: '90-day MA', needed: 90, overlayKey: 'ma90', disabled: latestOverlay('ma90') == null },
-    { key: 'ma200', label: '200-day MA', needed: 200, overlayKey: 'ma200', disabled: latestOverlay('ma200') == null },
-    { key: 'median', label: '90-day median', needed: 90, overlayKey: 'median90', disabled: latestOverlay('median90') == null }
-  ];
+  // Why the dimmed chips are dimmed, in one sentence however many are missing.
+  const needs = OVERLAYS.filter((overlay) => !ready[overlay.key]).map(
+    (overlay) => `${overlay.label} needs ${overlay.needed}`
+  );
+  const reason =
+    needs.length === 0
+      ? null
+      : `${needs.length > 1 ? `${needs.slice(0, -1).join(', ')} and ` : ''}${
+          needs[needs.length - 1]
+        } days of history; ${formatNumber(recorded)} recorded.`;
 
-  const anyAverageOn = show.ma30 || show.ma90 || show.ma200;
+  const medianLatest = latestOf(series.median);
+  const valueAt = (overlay) =>
+    formatNumber(overlay.key === 'median' ? medianLatest : series[overlay.key][readoutIndex], {
+      compact: true
+    });
+
+  const announcement =
+    safeProbe == null
+      ? ''
+      : `${formatDay(readout.day)}: price ${formatGp(readout.price)}, volume ${formatNumber(readout.volume)}${visible
+          .filter((overlay) => overlay.key !== 'median' && series[overlay.key][safeProbe] != null)
+          .map((overlay) => `, ${overlay.label} ${formatGp(series[overlay.key][safeProbe])}`)
+          .join('')}${show.median && medianLatest != null ? `, 90-day median ${formatGp(medianLatest)}` : ''}`;
 
   const toggle = (key) => {
     setShow((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -301,59 +647,74 @@ export function ItemHistoryChart({ itemId }) {
 
   return (
     <div className="history-chart">
-      {points.length < 5 && (
-        <p className="history-chart-note">
-          Collecting history… — only {points.length} day{points.length === 1 ? '' : 's'} recorded so far.
+      {count < 5 && (
+        <p className="history-chart-note history-chart-note-status">
+          Collecting history… — only {count} day{count === 1 ? '' : 's'} recorded so far.
         </p>
       )}
-      <div className="chart-overlays" role="group" aria-label="Chart overlays">
-        {toggles.map((t) => (
-          <span className="chart-toggle-wrap" key={t.key}>
+      <div className="chart-controls">
+        <div className="chart-overlays" role="group" aria-label="Chart overlays">
+          {OVERLAYS.map((overlay) => (
             <button
+              key={overlay.key}
               type="button"
-              className={`chart-toggle${show[t.key] ? ' is-pressed' : ''}`}
-              aria-pressed={show[t.key]}
-              disabled={t.disabled}
-              onClick={() => toggle(t.key)}
+              className={`chart-toggle${show[overlay.key] ? ' is-pressed' : ''}`}
+              aria-pressed={show[overlay.key]}
+              aria-describedby={!ready[overlay.key] ? reasonId : undefined}
+              disabled={!ready[overlay.key]}
+              onClick={() => toggle(overlay.key)}
             >
-              {t.label}
+              {overlay.label}
             </button>
-            {t.disabled && (
-              <span className="chart-toggle-reason">{disabledReason(t.needed)}</span>
-            )}
-          </span>
+          ))}
+        </div>
+        {reason && (
+          <p id={reasonId} className="chart-toggle-reason">
+            {reason}
+          </p>
+        )}
+      </div>
+      <div className="history-chart-plot" ref={plotRef}>
+        <HistoryChartSvg
+          points={shown}
+          series={series}
+          show={show}
+          probe={safeProbe}
+          onProbe={setProbe}
+          width={width}
+          gradientId={gradientId}
+        />
+      </div>
+      <dl className="history-chart-legend">
+        <LegendItem
+          swatch={<span className="legend-swatch legend-swatch-price" aria-hidden="true"></span>}
+          label="Price"
+          value={formatGp(readout.price, { compact: true })}
+        />
+        <LegendItem
+          swatch={<span className="legend-swatch legend-swatch-volume" aria-hidden="true"></span>}
+          label="Volume"
+          value={formatNumber(readout.volume, { compact: true })}
+        />
+        {visible.map((overlay) => (
+          <LegendItem
+            key={overlay.key}
+            swatch={
+              <LegendSwatchLine
+                className={`legend-swatch-${overlay.key}`}
+                color={overlay.color}
+                dash={OVERLAY_DASH[overlay.key]}
+              />
+            }
+            label={overlay.label}
+            value={valueAt(overlay)}
+          />
         ))}
+      </dl>
+      <div id={liveId} className="chart-visually-hidden" role="status">
+        {announcement}
       </div>
-      <HistoryChartSvg points={points.slice(-90)} overlays={overlays} show={show} />
-      <div className="history-chart-legend">
-        <span className="legend-item">
-          <span className="legend-swatch legend-swatch-price"></span>Price (gp)
-        </span>
-        <span className="legend-item">
-          <span className="legend-swatch legend-swatch-volume"></span>Volume
-        </span>
-        {show.ma30 && latestOverlay('ma30') != null && (
-          <span className="legend-item">
-            <span className="legend-swatch legend-swatch-ma30"></span>30-day MA
-          </span>
-        )}
-        {show.ma90 && latestOverlay('ma90') != null && (
-          <span className="legend-item">
-            <span className="legend-swatch legend-swatch-ma90"></span>90-day MA
-          </span>
-        )}
-        {show.ma200 && latestOverlay('ma200') != null && (
-          <span className="legend-item">
-            <span className="legend-swatch legend-swatch-ma200"></span>200-day MA
-          </span>
-        )}
-        {show.median && latestOverlay('median90') != null && (
-          <span className="legend-item">
-            <span className="legend-swatch legend-swatch-median"></span>90-day median
-          </span>
-        )}
-      </div>
-      {anyAverageOn && (
+      {visible.some((overlay) => overlay.key !== 'median') && (
         <p className="history-chart-note">
           Averages use the days recorded; the app records a day when it runs.
         </p>
@@ -361,4 +722,3 @@ export function ItemHistoryChart({ itemId }) {
     </div>
   );
 }
-

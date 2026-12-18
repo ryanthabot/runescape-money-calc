@@ -15,4 +15,28 @@ describe('Panel', () => {
     // wide class applied
     expect(screen.getByText('Panel').closest('.panel')).toHaveClass('panel--wide');
   });
+
+  it('carries panel--wide and only that modifier class', () => {
+    render(
+      <Panel title="Wide" wide>
+        Body
+      </Panel>
+    );
+    const panel = screen.getByText('Wide').closest('.panel');
+    expect(panel).toHaveClass('panel--wide');
+    expect(panel).not.toHaveClass('panel-wide');
+    expect(panel).not.toHaveClass('wide');
+  });
+
+  it('ignores the dropped body and actionLabel aliases', () => {
+    render(
+      <Panel title="Panel" body="Stale body" actionLabel="Go" onAction={() => {}}>
+        Real body
+      </Panel>
+    );
+    expect(screen.queryByText('Stale body')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Go' })).toBeNull();
+    expect(screen.getByText('Real body')).toBeInTheDocument();
+    expect(screen.getByText('Panel').closest('.panel')).not.toHaveClass('panel--wide');
+  });
 });

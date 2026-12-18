@@ -1,4 +1,5 @@
-import { formatGp, formatGpSigned, formatNumber } from '../money';
+import { useId, useState } from 'react';
+import { formatGp, formatNumber } from '../money';
 import Badge from '../components/Badge';
 import Stat from '../components/Stat';
 import Card from '../components/Card';
@@ -7,95 +8,513 @@ import Tabs from '../components/Tabs';
 import ErrorState from '../components/ErrorState';
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/SkeletonList';
+import MoneyInput from '../components/MoneyInput';
+import Modal from '../components/Modal';
+import ConfirmModal from '../components/ConfirmModal';
+import { Field, TextInput, Select, Checkbox } from '../components/FormControls';
+import { SearchIcon, StarIcon } from '../components/icons';
+import { SAMPLE_ITEMS } from '../mockups/sampleData';
 import '../styles/components.css';
+import './Components.css';
+// Dev-only, so they travel with this page's chunk and never with a player's.
+// Each is scoped to its own html[data-layout], so only the chosen one applies.
+import './layouts/cards.css';
+import './layouts/ledger.css';
+import './layouts/panels.css';
+
+// Dev-only showcase of the shared components (Goal 4): what each part looks
+// like in both themes, and how the same parts compose. The "arrangement"
+// sections are fixed samples of the three layouts; the form sections take
+// part in the layout setting itself, through ./layouts/<layout>.css.
+
+const noop = () => {};
+
+const TREND = {
+  up: { variant: 'success', label: 'Up' },
+  down: { variant: 'error', label: 'Down' },
+  neutral: { variant: 'neutral', label: 'Flat' },
+};
+
+const trendBadge = (trend) => <Badge variant={TREND[trend].variant}>{TREND[trend].label}</Badge>;
+
+function Section({ title, intro, children }) {
+  const id = useId();
+  return (
+    <section className="dev-section" aria-labelledby={id}>
+      <div className="dev-section-head">
+        <h2 id={id} className="dev-section-title">
+          {title}
+        </h2>
+        {intro && <p className="dev-section-intro">{intro}</p>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function Action({ children }) {
+  return (
+    <button type="button" className="ds-btn ds-btn--sm" onClick={noop}>
+      {children}
+    </button>
+  );
+}
+
+/* ---- Samples: how the parts compose in each layout ------------------------ */
 
 function LedgerArrangement() {
   return (
-    <section aria-labelledby="ledger-heading">
-      <h2 id="ledger-heading">Ledger arrangement</h2>
-      <div className="dev-metrics">
-        <Stat label="Tracked items" value={formatNumber(42)} hint="sample" />
+    <Section title="Ledger arrangement" intro="A stat strip, a dense table with status chips, tabs under it: every row on one line.">
+      <div className="dev-stat-strip">
+        <Stat label="Tracked items" value={formatNumber(42)} hint="sample data" />
         <Stat label="Gainers" value="12" />
         <Stat label="Losers" value="8" />
+        <Stat label="Total value" value={formatGp(212745, { compact: true })} />
       </div>
-      <div className="dev-card">
+      <div className="dev-table-wrap">
         <table className="dev-table">
+          <caption>Top movers</caption>
           <thead>
             <tr>
-              <th>Item</th>
-              <th>Trend</th>
+              <th scope="col">Item</th>
+              <th scope="col" className="dev-num">
+                Price
+              </th>
+              <th scope="col" className="dev-num">
+                Volume
+              </th>
+              <th scope="col">Trend</th>
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td>
-                Abyssal whip <Badge variant="success">{formatGpSigned(1200, { compact: true })}</Badge>
-              </td>
-              <td>
-                <Badge variant="gold">gold</Badge>
-              </td>
-            </tr>
+            {SAMPLE_ITEMS.slice(0, 4).map((item) => (
+              <tr key={item.id}>
+                <td>{item.name}</td>
+                <td className="dev-num">{formatGp(item.price)}</td>
+                <td className="dev-num">{formatNumber(item.volume, { compact: true })}</td>
+                <td>{trendBadge(item.trend)}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
       <Tabs
         tabs={[
-          { label: 'Overview', content: 'Ledger overview panel content.' },
-          { label: 'Details', content: 'Ledger details panel content.' },
+          { label: 'Overview', content: 'Prices are live; the wiki states its own figures beside them.' },
+          { label: 'Details', content: 'Volume, high alch and the buy limit for every item above.' },
         ]}
       />
-    </section>
+    </Section>
   );
 }
 
 function CardsArrangement() {
+  const total = SAMPLE_ITEMS.slice(0, 4).reduce((sum, item) => sum + item.price, 0);
   return (
-    <section aria-labelledby="cards-heading">
-      <h2 id="cards-heading">Cards arrangement</h2>
-      <Card hero title="Hero card" action={<button type="button">Action</button>}>
-        Hero body content.
+    <Section title="Cards arrangement" intro="A hero card carries the headline; the grid under it carries one thing per card.">
+      <Card
+        hero
+        title="Saved items"
+        action={
+          <button type="button" className="ds-btn ds-btn--sm ds-btn--primary" onClick={noop}>
+            Add item
+          </button>
+        }
+      >
+        <p className="dev-hero-value">{formatGp(total)}</p>
+        <p className="dev-muted">4 items at live prices, before tax.</p>
       </Card>
       <div className="dev-card-grid">
-        <Card title="Card one" body="First card body." />
-        <Card title={<>Card two <Badge variant="warning">warning</Badge></>}>
-          Card body.
-        </Card>
+        {SAMPLE_ITEMS.slice(0, 3).map((item) => (
+          <Card key={item.id} title={item.name} action={trendBadge(item.trend)}>
+            <p className="dev-value">{formatGp(item.price)}</p>
+            <p className="dev-muted">
+              High alch {formatGp(item.highAlch)} · limit {formatNumber(item.buyLimit, { compact: true })}
+            </p>
+          </Card>
+        ))}
       </div>
       <Tabs
         tabs={[
-          { label: 'Tab A', content: 'Cards tab A.' },
-          { label: 'Tab B', content: 'Cards tab B.' },
+          { label: 'All', content: 'Every saved item, by last price.' },
+          { label: 'Gainers', content: 'The two items whose price went up today.' },
+          { label: 'Losers', content: 'The one item whose price went down today.' },
         ]}
       />
-    </section>
+    </Section>
   );
 }
 
 function PanelsArrangement() {
   return (
-    <section aria-labelledby="panels-heading">
-      <h2 id="panels-heading">Panels arrangement</h2>
+    <Section title="Panels arrangement" intro="A dashboard of panels: a wide one leads, the rest fill the row.">
       <div className="dev-panel-grid">
-        <Panel title="Panel one" wide>
-          <Stat label="Value" value={formatGp(1000)} hint="hint text" />
+        <Panel title="Top movers" wide>
+          <div className="dev-stat-strip">
+            <Stat label="Abyssal whip" value={formatGp(142350, { compact: true })} hint={formatGp(1200, { compact: true }) + ' today'} />
+            <Stat label="Dragon bones" value={formatGp(3420, { compact: true })} hint="up today" />
+            <Stat label="Rune platebody" value={formatGp(38720, { compact: true })} hint="down today" />
+          </div>
         </Panel>
-        <Panel title="Panel two" action={<button type="button">Action</button>}>
-          Panel body.
+        <Panel title="Watchlist" action={<Action>Refresh</Action>}>
+          <p className="dev-muted">4 items · last checked a minute ago</p>
+        </Panel>
+        <Panel title="Collections" action={<Action>New</Action>}>
+          <p className="dev-muted">Flips, Drops and Bossing.</p>
         </Panel>
       </div>
-      <ErrorState message="Something went wrong." onRetry={() => {}} />
-      <EmptyState title="Nothing here" hint="Try again." />
-      <SkeletonList rows={3} />
-    </section>
+    </Section>
+  );
+}
+
+/* ---- Small parts ----------------------------------------------------------- */
+
+function BadgesArrangement() {
+  return (
+    <Section title="Badges and stats" intro="Colour only for meaning: a chip is neutral, gold, or one of the three statuses.">
+      <div className="dev-badge-row">
+        <Badge>Curated</Badge>
+        <Badge variant="gold">Verified</Badge>
+        <Badge variant="success">+1.2k</Badge>
+        <Badge variant="warning">Stale</Badge>
+        <Badge variant="error">Outdated</Badge>
+      </div>
+      <div className="dev-stat-strip">
+        <Stat label="Profit per hour" value={formatGp(2850000, { compact: true })} hint="live-computed" />
+        <Stat label="Wiki states" value={formatGp(2700000, { compact: true })} hint="wiki-stated" />
+        <Stat label="Difference" value="+5.6%" />
+      </div>
+    </Section>
+  );
+}
+
+function TabsArrangement() {
+  return (
+    <Section title="Tabs" intro="Underline tabs: the arrow keys move, Home and End jump, one tab stop.">
+      <Tabs
+        tabs={[
+          { label: 'All sources', content: 'Every method, ranked by live profit per hour.' },
+          { label: 'Wiki', content: 'Methods the wiki states, with its own figure beside ours.' },
+          { label: 'Mine', content: 'Your own methods, with the assumptions you set.' },
+        ]}
+      />
+    </Section>
+  );
+}
+
+function StatesArrangement() {
+  return (
+    <Section title="States" intro="An error offers a retry; an empty state teaches the next action; a skeleton stands in for a list.">
+      <div className="dev-states-grid">
+        <ErrorState message="The RuneScape Wiki did not answer." onRetry={noop} />
+        <EmptyState
+          icon={StarIcon}
+          title="No saved items yet"
+          hint="Open an item and choose Save to track its price here."
+          actionLabel="Search items"
+          onAction={noop}
+        />
+        <SkeletonList rows={3} />
+      </div>
+    </Section>
+  );
+}
+
+/* ---- Form controls --------------------------------------------------------- */
+
+function FormControlsArrangement() {
+  const [name, setName] = useState('');
+  const [category, setCategory] = useState('');
+  const [members, setMembers] = useState(false);
+  const [query, setQuery] = useState('');
+  const [scope, setScope] = useState('All items');
+  return (
+    <Section title="Form controls" intro="A label over the control, a hint under it; an error takes the hint's line. The same fields arrange themselves by the layout setting.">
+      <div className="dev-form">
+        <div className="dev-form-group">
+          <h3 className="dev-form-group-title">Item</h3>
+          <Field label="Item name" hint="Type at least three letters.">
+            <TextInput
+              icon={<SearchIcon size={14} />}
+              placeholder="Abyssal whip"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </Field>
+          <Field label="Category">
+            <Select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              options={['Weapons', 'Armour', 'Materials']}
+            />
+          </Field>
+          <Checkbox
+            label="Members only"
+            description="Hide free-to-play items."
+            checked={members}
+            onChange={(e) => setMembers(e.target.checked)}
+          />
+        </div>
+        <div className="dev-form-group">
+          <h3 className="dev-form-group-title">Price</h3>
+          <Field label="Min price" hint="Like 500k or 2.5m. Try a price that does not parse.">
+            <MoneyInput className="ds-input" onValueChange={noop} />
+          </Field>
+          <Field label="Max price" error="Enter a price like 500k or 2.5m.">
+            <TextInput value="1o million" onChange={noop} />
+          </Field>
+        </div>
+      </div>
+      <div className="dev-toolbar" role="group" aria-label="Dense toolbar">
+        <Field label="Search" className="dev-toolbar-search">
+          <TextInput
+            size="sm"
+            icon={<SearchIcon size={14} />}
+            placeholder="Abyssal whip"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </Field>
+        <Field label="Scope">
+          <Select
+            size="sm"
+            value={scope}
+            onChange={(e) => setScope(e.target.value)}
+            options={['All items', 'Members', 'Free to play']}
+          />
+        </Field>
+        <button type="button" className="ds-btn ds-btn--sm ds-btn--primary" onClick={noop}>
+          Apply
+        </button>
+      </div>
+    </Section>
+  );
+}
+
+/* Every control in its four states. The captions are for the eye; each
+   control is named after its row and state for assistive technology. */
+
+const STATES = ['Default', 'Focus', 'Error', 'Disabled'];
+const stateLabel = (row, state) => `${row}, ${state.toLowerCase()}`;
+
+const STATE_ROWS = [
+  {
+    name: 'Text input',
+    render: (state) => (
+      <Field
+        className="dev-state-field"
+        label={stateLabel('Text input', state)}
+        error={state === 'Error' ? 'Enter an item name.' : undefined}
+      >
+        <TextInput
+          value=""
+          placeholder="Abyssal whip"
+          onChange={noop}
+          disabled={state === 'Disabled'}
+        />
+      </Field>
+    ),
+  },
+  {
+    name: 'Text input with icon',
+    render: (state) => (
+      <Field
+        className="dev-state-field"
+        label={stateLabel('Text input with icon', state)}
+        error={state === 'Error' ? 'Enter at least three letters.' : undefined}
+      >
+        <TextInput
+          icon={<SearchIcon size={14} />}
+          value=""
+          placeholder="Search items"
+          onChange={noop}
+          disabled={state === 'Disabled'}
+        />
+      </Field>
+    ),
+  },
+  {
+    name: 'Select',
+    render: (state) => (
+      <Field
+        className="dev-state-field"
+        label={stateLabel('Select', state)}
+        error={state === 'Error' ? 'Choose a category.' : undefined}
+      >
+        <Select
+          value=""
+          onChange={noop}
+          disabled={state === 'Disabled'}
+          options={[{ value: '', label: 'Choose…' }, 'Weapons', 'Armour', 'Materials']}
+        />
+      </Field>
+    ),
+  },
+  {
+    name: 'Money input',
+    render: (state) => (
+      <Field
+        className="dev-state-field"
+        label={stateLabel('Money input', state)}
+        error={state === 'Error' ? 'Enter a price like 500k or 2.5m.' : undefined}
+      >
+        <MoneyInput className="ds-input" onValueChange={noop} disabled={state === 'Disabled'} />
+      </Field>
+    ),
+  },
+];
+
+function CheckboxStateRow() {
+  const captionId = useId();
+  return (
+    <div className="dev-state-row">
+      <h3 className="dev-state-name">Checkbox</h3>
+      {STATES.map((state, index) => (
+        <div className="dev-state-cell" key={state}>
+          <span className="dev-state-caption" id={`${captionId}-${index}`}>
+            {state}
+          </span>
+          <Checkbox
+            label="Members only"
+            checked={state === 'Focus'}
+            onChange={noop}
+            aria-describedby={`${captionId}-${index}`}
+            aria-invalid={state === 'Error' ? 'true' : undefined}
+            disabled={state === 'Disabled'}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ControlStatesArrangement() {
+  return (
+    <Section title="Control states" intro="Default, focused, invalid and disabled. Tab into the second column to see the focus ring.">
+      <div className="dev-states">
+        {STATE_ROWS.map((row) => (
+          <div className="dev-state-row" key={row.name}>
+            <h3 className="dev-state-name">{row.name}</h3>
+            {STATES.map((state) => (
+              <div className="dev-state-cell" key={state}>
+                <span className="dev-state-caption" aria-hidden="true">
+                  {state}
+                </span>
+                {row.render(state)}
+              </div>
+            ))}
+          </div>
+        ))}
+        <CheckboxStateRow />
+      </div>
+    </Section>
+  );
+}
+
+/* ---- Dialogs --------------------------------------------------------------- */
+
+function ModalArrangement() {
+  const [formOpen, setFormOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmBusy, setConfirmBusy] = useState(false);
+  const [name, setName] = useState('');
+  const [collection, setCollection] = useState('Flips');
+  const [pin, setPin] = useState(false);
+  const [tried, setTried] = useState(false);
+  const nameError = tried && name.trim().length < 3 ? 'Enter at least three letters.' : undefined;
+  const closeForm = () => setFormOpen(false);
+  const save = () => {
+    if (name.trim().length < 3) setTried(true);
+    else closeForm();
+  };
+  // Delete "works" for a moment, so the busy state has something to stand for.
+  const deleteCollection = () => {
+    setConfirmBusy(true);
+    window.setTimeout(() => {
+      setConfirmBusy(false);
+      setConfirmOpen(false);
+    }, 1500);
+  };
+  return (
+    <Section title="Modal" intro="A dialog frames the whole window: a form reads from the left, a destructive question stands in the middle.">
+      <div className="dev-actions">
+        <button type="button" className="ds-btn ds-btn--primary" onClick={() => setFormOpen(true)}>
+          Open modal
+        </button>
+        <button type="button" className="ds-btn" onClick={() => setConfirmOpen(true)}>
+          Open confirm
+        </button>
+      </div>
+      {formOpen && (
+        <Modal
+          title="Add a saved item"
+          icon={<StarIcon size={18} />}
+          onClose={closeForm}
+          footer={
+            <>
+              <button type="button" className="ds-btn" onClick={closeForm}>
+                Cancel
+              </button>
+              <button type="button" className="ds-btn ds-btn--primary" onClick={save}>
+                Save
+              </button>
+            </>
+          }
+        >
+          <Field label="Item name" hint="Type at least three letters." error={nameError}>
+            <TextInput
+              icon={<SearchIcon size={14} />}
+              placeholder="Abyssal whip"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </Field>
+          <Field label="Collection" hint="Where the item is stored.">
+            <Select
+              value={collection}
+              onChange={(e) => setCollection(e.target.value)}
+              options={['Flips', 'Drops', 'Bossing']}
+            />
+          </Field>
+          <Checkbox
+            label="Pin to top"
+            description="Pinned items stay at the top of the list."
+            checked={pin}
+            onChange={(e) => setPin(e.target.checked)}
+          />
+        </Modal>
+      )}
+      {confirmOpen && (
+        <ConfirmModal
+          title="Delete collection?"
+          message="Flips holds 12 saved items and their alerts. This cannot be undone."
+          confirmLabel="Delete"
+          busy={confirmBusy}
+          onConfirm={deleteCollection}
+          onCancel={() => setConfirmOpen(false)}
+        />
+      )}
+    </Section>
   );
 }
 
 export default function DevComponents() {
   return (
-    <div className="dev-components">
-      <h1>Shared components</h1>
-      <LedgerArrangement />
+    <div className="dev-showcase">
+      <header className="dev-showcase-head">
+        <h1 className="page-title">Shared components</h1>
+        <p className="dev-intro">
+          The design system&apos;s parts on one page, with sample data. Nothing here calls the backend.
+        </p>
+      </header>
+      <FormControlsArrangement />
+      <ControlStatesArrangement />
+      <ModalArrangement />
+      <TabsArrangement />
+      <BadgesArrangement />
+      <StatesArrangement />
       <CardsArrangement />
+      <LedgerArrangement />
       <PanelsArrangement />
     </div>
   );

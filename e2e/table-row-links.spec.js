@@ -9,6 +9,14 @@ fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
 
 const WHIP_URL = 'https://runescape.wiki/w/Abyssal%20whip';
 
+// The theme flip (and the row-hover fade) animate colours over 150ms; axe
+// reads computed styles, so a scan landing mid-animation gets unjudged or
+// blended colours — the existing 250ms wait only ever covered the row hover,
+// not the theme flip. The app's own prefers-reduced-motion rule collapses
+// every transition to 0.01ms, which makes each axe run below read settled
+// values.
+test.use({ reducedMotion: 'reduce' });
+
 // Runs axe over one screen region and returns a serializable summary of its
 // violations. With an index it scans that one element of the selector.
 async function scanPage(page, selector, index = 0) {
@@ -72,13 +80,20 @@ test('the Screener row links the item name and the link does not open the drawer
 test('the Screener and Saved items are accessible and render in both themes', async ({ page }) => {
   await saveWhip(page);
 
+  // The scans below are only honest because reduced motion is emulated for
+  // this spec; fail loudly if that ever stops being true.
+  expect(
+    await page.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  ).toBe(true);
+
   const views = [
     // Scan the changed regions (the table and the list), not the whole shell:
     // pre-existing contrast issues elsewhere on these pages are their own work.
     { name: 'screener', route: '/screener', ready: 'table.market-table tbody tr', scope: 'table.market-table' },
     // The row actions are deliberately quiet until the row is hovered or
-    // focused; scan each row in that state so the resting opacity is not read
-    // as a contrast failure.
+    // focused; scan each row in that state. Reduced motion collapses the
+    // hover fade to 0.01ms, so the hover state is already settled when axe
+    // reads it.
     { name: 'saved', route: '/saved', ready: '.saved-item', each: '.saved-item' }
   ];
 
@@ -93,8 +108,6 @@ test('the Screener and Saved items are accessible and render in both themes', as
         const count = await page.locator(view.each).count();
         for (let index = 0; index < count; index++) {
           await page.locator(view.each).nth(index).hover();
-          // Let the 150ms opacity transition finish before axe reads it.
-          await page.waitForTimeout(250);
           violations = violations.concat(await scanPage(page, view.each, index));
         }
       } else {
