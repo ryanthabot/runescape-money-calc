@@ -30,4 +30,24 @@ describe('Tabs', () => {
     await userEvent.keyboard('{End}');
     expect(screen.getByRole('tab', { name: 'Three' })).toHaveAttribute('aria-selected', 'true');
   });
+
+  it('keeps ids distinct across instances', () => {
+    render(
+      <>
+        <Tabs tabs={[{ label: 'A', content: 'Panel A' }, { label: 'B', content: 'Panel B' }]} />
+        <Tabs tabs={[{ label: 'C', content: 'Panel C' }, { label: 'D', content: 'Panel D' }]} />
+      </>
+    );
+    const tabs = screen.getAllByRole('tab');
+    const ids = tabs.map((t) => t.id);
+    expect(new Set(ids).size).toBe(4);
+    const panels = screen.getAllByRole('tabpanel');
+    panels.forEach((panel) => {
+      const labelId = panel.getAttribute('aria-labelledby');
+      expect(labelId).toBeTruthy();
+      const tab = document.getElementById(labelId);
+      expect(tab).not.toBeNull();
+      expect(tab.getAttribute('aria-selected')).toBe('true');
+    });
+  });
 });

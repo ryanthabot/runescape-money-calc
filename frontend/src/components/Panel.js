@@ -12,7 +12,7 @@ function Panel({
   const actionNode =
     action != null
       ? action
-      : actionLabel || onAction
+      : actionLabel
       ? (
         <button type="button" className="panel-action-btn" onClick={onAction}>
           {actionLabel}

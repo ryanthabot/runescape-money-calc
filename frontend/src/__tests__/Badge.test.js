@@ -7,12 +7,13 @@ describe('Badge', () => {
     render(<Badge variant="success">+1.2k</Badge>);
     const el = screen.getByText('+1.2k');
     expect(el).toBeInTheDocument();
-    expect(el).toHaveClass('badge--success');
+    expect(el).toHaveClass('rs-badge--success');
+    expect(el).not.toHaveClass('badge');
     expect(el).toHaveAttribute('data-variant', 'success');
   });
 
   it('defaults to neutral', () => {
     render(<Badge>neutral</Badge>);
-    expect(screen.getByText('neutral')).toHaveClass('badge--neutral');
+    expect(screen.getByText('neutral')).toHaveClass('rs-badge--neutral');
   });
 });

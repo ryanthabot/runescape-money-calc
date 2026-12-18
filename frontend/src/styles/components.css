@@ -1,6 +1,6 @@
 /* Shared design-system components. Built only on tokens.css. */
 
-.badge {
+.rs-badge, .ds-badge {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -15,11 +15,11 @@
   white-space: nowrap;
 }
 
-.badge--neutral { background: var(--bg-secondary); color: var(--text-secondary); border-color: var(--border-color); }
-.badge--success { background: var(--bg-secondary); color: var(--success-color); border-color: var(--success-color); }
-.badge--warning { background: var(--bg-secondary); color: var(--warning-color); border-color: var(--warning-color); }
-.badge--error { background: var(--bg-secondary); color: var(--error-color); border-color: var(--error-color); }
-.badge--gold { background: var(--gold-soft); color: var(--gold-text); border-color: var(--gold); }
+.rs-badge--neutral, .ds-badge--neutral { background: var(--bg-secondary); color: var(--text-secondary); border-color: var(--border-color); }
+.rs-badge--success, .ds-badge--success { background: var(--bg-secondary); color: var(--success-color); border-color: var(--success-color); }
+.rs-badge--warning, .ds-badge--warning { background: var(--bg-secondary); color: var(--warning-color); border-color: var(--warning-color); }
+.rs-badge--error, .ds-badge--error { background: var(--bg-secondary); color: var(--error-color); border-color: var(--error-color); }
+.rs-badge--gold, .ds-badge--gold { background: var(--gold-soft); color: var(--gold-text); border-color: var(--gold); }
 
 .stat {
   display: flex;
@@ -174,7 +174,7 @@
 }
 
 /* Focus ring for all interactive components */
-.badge:focus,
+.rs-badge:focus, .ds-badge:focus,
 .stat:focus,
 .card:focus,
 .panel:focus,
