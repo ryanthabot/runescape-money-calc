@@ -6,14 +6,12 @@ import { getMethods, createMethod, updateMethod, searchItems, getApiErrorMessage
 import '../../../shared/methodCodec.js';
 const MethodCodec = typeof self !== 'undefined' ? self.MethodCodec : undefined;
 
-vi.mock('../api', () => ({
-  getMethods: vi.fn(),
-  createMethod: vi.fn(),
-  updateMethod: vi.fn(),
-  deleteMethod: vi.fn(),
-  searchItems: vi.fn(),
-  getApiErrorMessage: vi.fn((_err, fallback) => fallback || 'Request failed'),
-}));
+vi.mock('../api', async (importOriginal) => {
+  const { mockApi } = await import('../test/apiMock');
+  return mockApi(await importOriginal(), {
+    getApiErrorMessage: vi.fn((_err, fallback) => fallback || 'Request failed')
+  });
+});
 
 const SEARCH_RESULT = {
   id: 53,

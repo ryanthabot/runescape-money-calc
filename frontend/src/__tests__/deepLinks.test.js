@@ -3,7 +3,10 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import * as api from '../api';
 
-vi.mock('../api');
+vi.mock('../api', async (importOriginal) => {
+  const { mockApi } = await import('../test/apiMock');
+  return mockApi(await importOriginal());
+});
 
 import Search from '../pages/Search';
 import Methods from '../pages/Methods';
