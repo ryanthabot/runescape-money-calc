@@ -161,6 +161,28 @@ async function fetchLatestPrices(ids) {
   }
 }
 
+// Latest entries for arbitrary exchange ids (the market indexes use this):
+// one /latest request, each entry's own fields returned as-is. Unlike
+// getLatestPrices it never writes to latestCache - index ids are not items,
+// and that cache feeds the item catalogue's prices.
+async function getLatestEntries(ids) {
+  const response = await politeGet(`${RS3_EXCHANGE_BASE}/latest`, {
+    params: { id: ids.join(',') }
+  });
+  const data = response.data;
+  const entries = {};
+  if (!data || data.success === false || typeof data !== 'object') return entries;
+  for (const [id, entry] of Object.entries(data)) {
+    if (!entry || typeof entry !== 'object') continue;
+    entries[id] = {
+      price: Number.isFinite(entry.price) ? entry.price : null,
+      volume: Number.isFinite(entry.volume) ? entry.volume : null,
+      timestamp: entry.timestamp || null
+    };
+  }
+  return entries;
+}
+
 // Resolve latest prices for an array of item ids (numbers or strings).
 // Returns { [id]: price }. Ids missing from the response are simply absent;
 // callers fall back to catalogue prices. Network failures never throw - an
@@ -221,5 +243,6 @@ async function getLast90d(id) {
 module.exports = {
   getItemMapping,
   getLatestPrices,
+  getLatestEntries,
   getLast90d
 };

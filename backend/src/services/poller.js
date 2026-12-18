@@ -1,6 +1,7 @@
 const { getDatabase } = require('../models/database');
 const { snapshotMarket } = require('./marketStore');
 const backfill = require('./backfill');
+const marketIndexes = require('./marketIndexes');
 
 // Background market poller: snapshots the full item catalogue shortly after boot
 // (giving the 1h catalogue cache time to warm on early requests) and then hourly,
@@ -19,15 +20,24 @@ async function runSnapshot() {
   if (snapshotInFlight) return; // never stack slow snapshots
   snapshotInFlight = true;
   try {
-    const started = Date.now();
-    const written = await snapshotMarket(getDatabase());
-    console.log(
-      `[poller] market snapshot stored ${written} items in ${((Date.now() - started) / 1000).toFixed(1)}s`
-    );
-    // Kicks the bootstrap history backfill once, after the first snapshot.
-    backfill.notifySnapshotComplete();
-  } catch (err) {
-    console.error('[poller] market snapshot failed:', err.message);
+    try {
+      const started = Date.now();
+      const written = await snapshotMarket(getDatabase());
+      console.log(
+        `[poller] market snapshot stored ${written} items in ${((Date.now() - started) / 1000).toFixed(1)}s`
+      );
+      // Kicks the bootstrap history backfill once, after the first snapshot.
+      backfill.notifySnapshotComplete();
+    } catch (err) {
+      console.error('[poller] market snapshot failed:', err.message);
+    }
+    // The same hourly tick keeps the market indexes warm. It has its own
+    // guard: a failing index refresh must never stop the snapshot.
+    try {
+      await marketIndexes.refreshIndexes();
+    } catch (err) {
+      console.error('[poller] market index refresh failed:', err.message);
+    }
   } finally {
     snapshotInFlight = false;
   }

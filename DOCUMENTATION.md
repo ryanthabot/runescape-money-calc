@@ -40,7 +40,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   transaction; per-item 90-day backfill (6h rate-limit); deviation stats. Endpoints under
   `/api/market`: `screener` (sortable deviation/volume/alch-spread ranking + filters),
   `alch` (profit = highalch − price − rune cost; nature 562 / fire 554 prices cached),
-  `history/:id`, `summary` (top movers).
+  `history/:id`, `summary` (top movers), and `indexes` (the six wiki Grand Exchange market
+  indexes with their day change, from `services/marketIndexes.js`: one `/latest` request
+  for all six plus each index's cached `/last90d` series, refreshed on the same hourly
+  poller tick and served from cache).
 - **Methods engine** (schema `003_methods.sql`, `routes/methods.js`, seeds in
   `src/data/seed-methods.json` + `services/methodsSeed.js`): 25 built-in seed skilling methods (plus wiki-harvested guides), every
   item id verified against the live item catalogue (`npm run verify:seeds`); live profit/iteration,
@@ -96,6 +99,7 @@ from documented RuneScape Wiki sources
 | price | per-item `/latest` price (5 min cache), then `Module:GEPricesByIDs/data.json`; `routes/search.js` falls back to the item's value |
 | volume | `/latest` volume, then the last `/last90d` point, then `Module:GEVolumes/data.json` |
 | latest price, 90-day history | `https://api.weirdgloop.org/exchange/history/rs/{latest,last90d}` (5 min / 30 min cache) |
+| the six wiki market indexes (value, day change) | the exchange API's index ids (`GE Common Trade Index`, `GE Food Index`, `GE Herb Index`, `GE Log Index`, `GE Metal Index`, `GE Rune Index`): one `/latest` request for all six plus each index's `/last90d` series, cached in `services/marketIndexes.js`, refreshed on the hourly poller tick, served by `GET /api/market/indexes` |
 | live instant-buy/sell prices with trade times, 5m/1h averages with per-side volumes | `https://prices.runescape.wiki/api/v2/rs/{latest,5m,1h}` (`services/livePrices.js`, one bulk request per endpoint per 15 min snapshot via `startLiveRefresh()` on an unref'd timer started from `startServer()`; `GET /api/prices/live`; consumed by the item detail's `LivePricesPanel`) |
 | stored market history | hourly `price_history` snapshots written from the merged catalogue |
 

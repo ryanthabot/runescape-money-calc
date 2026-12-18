@@ -41,7 +41,9 @@ Windows SmartScreen will warn on first launch — choose "Run anyway".
   7 days, and an interrupted sync resumes from where it stopped.
 - **Screener** — every tradeable RS3 item with price, volume, and — as the app keeps
   running — 7/30-day deviation stats that flag potential deals. Click any item for a
-  90-day price/volume chart.
+  90-day price/volume chart. The page opens with the six wiki Grand Exchange market
+  indexes (value, day change, age of the figure), served by `GET /api/market/indexes`
+  from a cache the hourly poller keeps warm.
 - **High Alch** — every alchable item ranked by `high alch value − GE price − rune cost`,
   with buy limits and volumes.
 - **My Methods + Share links** — build your own methods (any inputs → any outputs),
@@ -78,7 +80,11 @@ Windows SmartScreen will warn on first launch — choose "Run anyway".
   daily guide-price rows.
 - [WeirdGloop exchange history](https://api.weirdgloop.org/exchange/history/rs) — per-item
   `/latest` prices and `/last90d` history (RS3's daily guide prices; the reported-trade feed
-  above is the live bid/ask-like view).
+  above is the live bid/ask-like view). Its index ids (`GE Common Trade Index`, `GE Food
+  Index`, `GE Herb Index`, `GE Log Index`, `GE Metal Index`, `GE Rune Index`) supply the six
+  market indexes the wiki's Market Watch shows: one `/latest` request for all six and each
+  index's `/last90d` series, cached in `backend/src/services/marketIndexes.js`, refreshed on
+  the hourly poller tick and served by `GET /api/market/indexes`.
 - [runescape.wiki](https://runescape.wiki) MediaWiki API for the money-making guides and shops.
 - The app stores its own market history: hourly snapshots of every traded item, so trend
   and deviation analytics improve the longer it runs (leave it in the tray!).
