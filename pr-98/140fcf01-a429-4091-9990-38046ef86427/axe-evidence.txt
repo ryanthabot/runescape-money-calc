@@ -1,0 +1,2 @@
+axe scan (axe-core, scoped to <main>) on http://127.0.0.1:5173/my-methods and the Share Import page:
+AXE_VIOLATIONS [] for both. No serious or critical violations.
