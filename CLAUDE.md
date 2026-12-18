@@ -37,7 +37,7 @@ market screener, high-alch table, shop deals, custom methods with share links.
 - `frontend/vite.config.js` - Vite config (JSX loader for `.js` pages) and the Vitest (jsdom) config; `frontend/.env.example` lists the Vite env vars; `frontend/index.html` and `frontend/public/favicon.svg` are the entry page and favicon.
 - `shared/methodCodec.js` - isomorphic `RS3M1` share-link codec, used by the frontend and tests.
 - `desktop/` - Electron main process (`main.js`), tray, single instance, `link-policy.js` (a pure module that classifies a link target as internal, external or blocked; it decides which links open in the system browser and is unit-tested from the backend's Jest setup in `backend/test/desktop-link-policy.test.js`), `before-pack.js`, `build-icon.js`, `assets/icon.ico`, and its own `README.md`.
-- `e2e/` - Playwright specs, `server.js` (the real backend with upstream mocked), `fixtures/`, `fixtures.js`, `data-dir.js`, `global-setup.js`.
+- `e2e/` - Playwright specs, `server.js` (the real backend with upstream mocked), `link-check.js` (the offline wiki link checker `link-check.spec.js` runs over every view), `fixtures/` (recorded upstream JSON plus `wiki-titles.json`, the checked wiki page titles), `fixtures.js`, `data-dir.js`, `global-setup.js`.
 - `playwright.config.js` - Playwright config; starts the backend and Vite itself on dedicated ports (3103/5199) against a throwaway data directory.
 - `eslint.config.js` - ESLint flat config for `backend/src`, `backend/test`, `frontend/src` and `shared`.
 - `.github/workflows/ci.yml` - CI: backend tests, frontend tests and build, lint, end-to-end, on every pull request and push to `master`.
