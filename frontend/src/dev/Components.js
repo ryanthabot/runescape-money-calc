@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { formatGp, formatGpSigned, formatNumber } from '../money';
 import Badge from '../components/Badge';
 import Stat from '../components/Stat';
@@ -7,6 +8,10 @@ import Tabs from '../components/Tabs';
 import ErrorState from '../components/ErrorState';
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/SkeletonList';
+import MoneyInput from '../components/MoneyInput';
+import Modal from '../components/Modal';
+import { Field, TextInput, Select, Checkbox } from '../components/FormControls';
+import { SearchIcon } from '../components/icons';
 import '../styles/components.css';
 
 function LedgerArrangement() {
@@ -56,7 +61,7 @@ function CardsArrangement() {
         Hero body content.
       </Card>
       <div className="dev-card-grid">
-        <Card title="Card one" body="First card body." />
+        <Card title="Card one">First card body.</Card>
         <Card title={<>Card two <Badge variant="warning">warning</Badge></>}>
           Card body.
         </Card>
@@ -90,6 +95,87 @@ function PanelsArrangement() {
   );
 }
 
+function FormControlsArrangement() {
+  const [name, setName] = useState('');
+  const [price, setPrice] = useState('');
+  const [category, setCategory] = useState('');
+  const [members, setMembers] = useState(false);
+  return (
+    <section aria-labelledby="forms-heading">
+      <h2 id="forms-heading">Form controls</h2>
+      <Field label="Item name" hint="Type at least three letters.">
+        <TextInput
+          icon={<SearchIcon size={14} />}
+          placeholder="Abyssal whip"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+      </Field>
+      <Field label="Min price" error="Enter a price like 500k or 2.5m.">
+        <TextInput placeholder="any" value={price} onChange={(e) => setPrice(e.target.value)} />
+      </Field>
+      <Field label="Min price from MoneyInput">
+        <MoneyInput onValueChange={() => {}} />
+      </Field>
+      <Field label="Category">
+        <Select
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+          options={['Weapons', 'Armour', 'Materials']}
+        />
+      </Field>
+      <Checkbox
+        label="Members only"
+        description="Hide free-to-play items."
+        checked={members}
+        onChange={(e) => setMembers(e.target.checked)}
+      />
+    </section>
+  );
+}
+
+function ModalArrangement() {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [collection, setCollection] = useState('Flips');
+  return (
+    <section aria-labelledby="modal-heading">
+      <h2 id="modal-heading">Modal</h2>
+      <button type="button" className="modal-primary-btn" onClick={() => setOpen(true)}>
+        Open modal
+      </button>
+      {open && (
+        <Modal
+          title="Add a saved item"
+          className="modal-dialog--form"
+          onClose={() => setOpen(false)}
+          footer={
+            <>
+              <button type="button" className="modal-cancel-btn" onClick={() => setOpen(false)}>
+                Cancel
+              </button>
+              <button type="button" className="modal-primary-btn" onClick={() => setOpen(false)}>
+                Save
+              </button>
+            </>
+          }
+        >
+          <Field label="Item name">
+            <TextInput value={name} onChange={(e) => setName(e.target.value)} />
+          </Field>
+          <Field label="Collection" hint="Where the item is stored.">
+            <Select
+              value={collection}
+              onChange={(e) => setCollection(e.target.value)}
+              options={['Flips', 'Drops']}
+            />
+          </Field>
+        </Modal>
+      )}
+    </section>
+  );
+}
+
 export default function DevComponents() {
   return (
     <div className="dev-components">
@@ -97,6 +183,8 @@ export default function DevComponents() {
       <LedgerArrangement />
       <CardsArrangement />
       <PanelsArrangement />
+      <FormControlsArrangement />
+      <ModalArrangement />
     </div>
   );
 }

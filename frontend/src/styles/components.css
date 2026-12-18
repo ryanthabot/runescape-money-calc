@@ -1,6 +1,6 @@
 /* Shared design-system components. Built only on tokens.css. */
 
-.rs-badge, .ds-badge {
+.rs-badge {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -15,11 +15,11 @@
   white-space: nowrap;
 }
 
-.rs-badge--neutral, .ds-badge--neutral { background: var(--bg-secondary); color: var(--text-secondary); border-color: var(--border-color); }
-.rs-badge--success, .ds-badge--success { background: var(--bg-secondary); color: var(--success-color); border-color: var(--success-color); }
-.rs-badge--warning, .ds-badge--warning { background: var(--bg-secondary); color: var(--warning-color); border-color: var(--warning-color); }
-.rs-badge--error, .ds-badge--error { background: var(--bg-secondary); color: var(--error-color); border-color: var(--error-color); }
-.rs-badge--gold, .ds-badge--gold { background: var(--gold-soft); color: var(--gold-text); border-color: var(--gold); }
+.rs-badge--neutral { background: var(--bg-secondary); color: var(--text-secondary); border-color: var(--border-color); }
+.rs-badge--success { background: var(--bg-secondary); color: var(--success-color); border-color: var(--success-color); }
+.rs-badge--warning { background: var(--bg-secondary); color: var(--warning-color); border-color: var(--warning-color); }
+.rs-badge--error { background: var(--bg-secondary); color: var(--error-color); border-color: var(--error-color); }
+.rs-badge--gold { background: var(--gold-soft); color: var(--gold-text); border-color: var(--gold); }
 
 .stat {
   display: flex;
@@ -99,16 +99,6 @@
   align-items: center;
 }
 
-.card-action-btn, .panel-action-btn {
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-chip);
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-  font-size: var(--font-size-sm);
-  cursor: pointer;
-}
-
 .tabs {
   display: flex;
   flex-direction: column;
@@ -174,13 +164,11 @@
 }
 
 /* Focus ring for all interactive components */
-.rs-badge:focus, .ds-badge:focus,
+.rs-badge:focus,
 .stat:focus,
 .card:focus,
 .panel:focus,
 .tab:focus,
-.card-action-btn:focus,
-.panel-action-btn:focus,
 .error-state-retry:focus,
 .empty-state-action:focus {
   outline: 2px solid var(--focus-ring);
@@ -189,6 +177,170 @@
 
 button:focus-visible,
 [role="tab"]:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---- Form controls (Field, TextInput, Select, Checkbox) ------------------- */
+
+.ds-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ds-field-label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ds-field-label-text {
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ds-input,
+.ds-select {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-chip);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.ds-input::placeholder {
+  color: var(--text-muted);
+}
+
+.ds-input:focus,
+.ds-select:focus {
+  border-color: var(--gold);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.ds-input[aria-invalid='true'],
+.ds-select[aria-invalid='true'] {
+  border-color: var(--error-color);
+}
+
+.ds-field-hint {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-muted);
+}
+
+.ds-field-error {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--error-color);
+}
+
+/* Leading icon inside a text input */
+.ds-text-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ds-text-input-icon {
+  position: absolute;
+  left: var(--space-2);
+  display: inline-flex;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.ds-text-input .ds-input {
+  width: 100%;
+  padding-left: var(--space-8);
+}
+
+/* Checkbox with label and description */
+.ds-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.ds-checkbox input {
+  margin: 0;
+  accent-color: var(--gold);
+}
+
+.ds-checkbox-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.ds-checkbox-label {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.ds-checkbox-description {
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-muted);
+}
+
+.ds-checkbox input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---- Modal (generic) ------------------------------------------------------- */
+
+/* Form modal: left-aligned body, roomier dialog, actions to the end. The base
+   .modal-dialog rules (index.css) keep ConfirmModal's centered danger look. */
+.modal-dialog--form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 30rem;
+  text-align: left;
+}
+
+.modal-dialog--form .modal-title {
+  margin-bottom: 0;
+}
+
+.modal-dialog--form .modal-actions {
+  justify-content: flex-end;
+}
+
+.modal-primary-btn {
+  padding: var(--space-2) var(--space-4);
+  background: var(--gold);
+  color: var(--on-gold);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-chip);
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.modal-primary-btn:hover:not(:disabled) {
+  background: var(--gold-hover);
+  border-color: var(--gold-hover);
+}
+
+.modal-primary-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.modal-primary-btn:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }

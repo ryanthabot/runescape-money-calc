@@ -445,12 +445,16 @@ select {
   max-width: 400px;
   background-color: var(--bg-secondary);
   border: 1px solid var(--border-strong);
-  border-top: 2px solid var(--error-color);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-pop);
   padding: 1.5rem;
   text-align: center;
   animation: modal-pop 0.18s var(--ease-out-soft);
+}
+
+/* The danger top border belongs to ConfirmModal; a plain Modal leaves it off. */
+.modal-dialog--danger {
+  border-top: 2px solid var(--error-color);
 }
 
 .modal-icon {

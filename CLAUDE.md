@@ -28,11 +28,12 @@ market screener, high-alch table, shop deals, custom methods with share links.
 - `backend/scripts/` - `verify-seeds.js` (checks seeds against the live item catalogue) and `resolve-seed-wikis.js` (resolves their wiki pages).
 - `backend/test/` - Jest + Supertest suites, `setup.js` (throwaway `RS_CALC_DATA_DIR`), `weirdgloopMock.js`, `livePricesMock.js`, and `fixtures/` (recorded upstream JSON plus `upgrade/`, the previous schema for the upgrade test).
 - `frontend/src/pages/` - one component per page, each importing its stylesheet from `frontend/src/styles/`.
-- `frontend/src/components/` - shell (`Dashboard`), global search palette (`GlobalSearch`), `ConfirmModal`, `EmptyState`, `SkeletonList`, `ItemIcon`, `WikiLink`, `WikiAttribution`, SVG `icons`, `useMultiSort`.
+- `frontend/src/components/` - shell (`Dashboard`), global search palette (`GlobalSearch`), `ConfirmModal` (the danger wrapper over `Modal`), `Modal`, the form controls (`FormControls`: `Field`, `TextInput`, `Select`, `Checkbox`), the design-system parts (`Badge`, `Stat`, `Card`, `Panel`, `Tabs`, `ErrorState` — one shape each, no alias props), `EmptyState`, `SkeletonList`, `ItemIcon`, `WikiLink`, `WikiAttribution`, SVG `icons`, `useMultiSort`.
 - `frontend/src/styles/` - per-page CSS, shared styles in `index.css`, design tokens in `tokens.css`.
 - `frontend/src/context/ThemeContext.js` - light/dark theme persisted in `localStorage`.
 - `frontend/src/api.js` - the single axios client and every backend call.
 - `frontend/src/mockups/` - dev-only design mockups (`Mockups.js`, `directions/`, `sampleData.js`).
+- `frontend/src/dev/` - dev-only shared-component showcase (`Components.js`), served at `/components` and `/dev/components`.
 - `frontend/src/__tests__/` - Vitest + Testing Library component tests; their setup is `frontend/src/test/setup.js`.
 - `frontend/vite.config.js` - Vite config (JSX loader for `.js` pages) and the Vitest (jsdom) config; `frontend/.env.example` lists the Vite env vars; `frontend/index.html` and `frontend/public/favicon.svg` are the entry page and favicon.
 - `shared/methodCodec.js` - isomorphic `RS3M1` share-link codec, used by the frontend and tests.

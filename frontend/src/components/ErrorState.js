@@ -1,24 +1,10 @@
 // Error state: a message and a Retry control. Errors offer a retry.
-function ErrorState({ message, onRetry, retryLabel, retryText, buttonLabel, children, className = '' }) {
-  const label = retryLabel || retryText || buttonLabel || 'Retry';
-  const handleRetry = () => {
-    if (onRetry) onRetry();
-  };
+function ErrorState({ message, onRetry, children, className = '' }) {
   return (
     <div className={`error-state ${className}`.trim()} role="alert">
       {message != null && <p className="error-state-message">{message}</p>}
-      <button
-        type="button"
-        className="error-state-retry"
-        onClick={handleRetry}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            handleRetry();
-          }
-        }}
-      >
-        {label}
+      <button type="button" className="error-state-retry" onClick={onRetry}>
+        Retry
       </button>
       {children}
     </div>

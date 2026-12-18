@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 
+// A tab item is { label, content }: one shape, no aliases.
 function ArrayTabs({ tabs, defaultIndex = 0, selectedIndex, onChange, className = '' }) {
   const [internal, setInternal] = useState(defaultIndex);
   const active = selectedIndex != null ? selectedIndex : internal;
@@ -45,7 +46,7 @@ function ArrayTabs({ tabs, defaultIndex = 0, selectedIndex, onChange, className 
               onClick={() => setActive(i)}
               onKeyDown={(e) => onKeyDown(e, i)}
             >
-              {t.label ?? t.title ?? t.name}
+              {t.label}
             </button>
           );
         })}
@@ -56,7 +57,7 @@ function ArrayTabs({ tabs, defaultIndex = 0, selectedIndex, onChange, className 
         aria-labelledby={`tab-${idPrefix}-${active}`}
         className="tabs-panel"
       >
-        {list[active]?.content ?? list[active]?.panel ?? list[active]?.body ?? list[active]?.children}
+        {list[active]?.content}
       </div>
     </div>
   );
