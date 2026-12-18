@@ -5,6 +5,7 @@ import App from './App';
 import { ThemeProvider } from './context/ThemeContext';
 import './styles/tokens.css';
 import './styles/index.css';
+import './styles/components.css';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(

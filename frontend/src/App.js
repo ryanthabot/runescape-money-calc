@@ -19,6 +19,9 @@ import './styles/App.css';
 const Mockups = import.meta.env.DEV
   ? React.lazy(() => import('./mockups/Mockups'))
   : null;
+const SharedComponents = import.meta.env.DEV
+  ? React.lazy(() => import('./dev/Components'))
+  : null;
 
 function App() {
   const { theme } = useTheme();
@@ -45,6 +48,12 @@ function App() {
               <Route path="/mockups" element={<Suspense fallback={<div className="loading">Loading mockups…</div>}><Mockups /></Suspense>} />
               <Route path="/mockups/:direction" element={<Suspense fallback={<div className="loading">Loading mockups…</div>}><Mockups /></Suspense>} />
               <Route path="/mockups/:direction/:screen" element={<Suspense fallback={<div className="loading">Loading mockups…</div>}><Mockups /></Suspense>} />
+            </>
+          )}
+          {import.meta.env.DEV && SharedComponents && (
+            <>
+              <Route path="/components" element={<Suspense fallback={<div className="loading">Loading components…</div>}><SharedComponents /></Suspense>} />
+              <Route path="/dev/components" element={<Suspense fallback={<div className="loading">Loading components…</div>}><SharedComponents /></Suspense>} />
             </>
           )}
           <Route path="*" element={<div className="not-found">Page not found</div>} />

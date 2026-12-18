@@ -71,6 +71,8 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   icon set (no emoji), hamburger drawer sidebar ≤1024px with aria-labels, shared
   ConfirmModal (danger-styled) in all 6 delete flows, EmptyState component on 10 pages,
   SkeletonList loading, ItemIcon with pixelated rendering + letter-tile fallback (16 sites),
+   shared components Badge, Stat, Card (hero), Panel, Tabs (WAI-ARIA) and ErrorState
+   (dev-only showcase at /components),
   elevated gold ledger totals on collections, favicon, light-mode contrast retune.
   Redesign judged 7.5-8/10 vs 5.5/10 baseline.
 - **Wiki links & attribution**: item names in tables, lists and chips (screener rows and
