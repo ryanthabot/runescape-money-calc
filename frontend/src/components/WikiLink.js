@@ -8,7 +8,9 @@ function WikiLink({
   href,
   label = 'View on wiki',
   className = '',
-  iconSize = 14
+  iconSize = 14,
+  showIcon = true,
+  onClick
 }) {
   if (!href) return null;
 
@@ -18,9 +20,10 @@ function WikiLink({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={onClick}
     >
       {label}
-      <ExternalLinkIcon size={iconSize} className="wiki-link-icon" />
+      {showIcon && <ExternalLinkIcon size={iconSize} className="wiki-link-icon" />}
     </a>
   );
 }

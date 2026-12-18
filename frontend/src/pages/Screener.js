@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { getScreener, getMarketSummary, getItemHistory, getApiErrorMessage } from '../api';
 import { formatGp, formatNumber, formatPercent } from '../money';
 import ItemIcon from '../components/ItemIcon';
+import ItemName from '../components/ItemName';
 import WikiLink from '../components/WikiLink';
 import WikiAttribution from '../components/WikiAttribution';
 import EmptyState from '../components/EmptyState';
@@ -482,7 +483,7 @@ function Screener() {
                     {item.icon && (
                       <ItemIcon src={item.icon} name={item.name} className="pulse-chip-icon" />
                     )}
-                    <span className="pulse-chip-name">{item.name}</span>
+                    <ItemName className="pulse-chip-name" name={item.name} wikiUrl={item.wiki_url} />
                     <span className="pulse-chip-meta">{formatNumber(item.volume, { compact: true })} vol</span>
                   </span>
                 ))
@@ -504,7 +505,7 @@ function Screener() {
                     {item.icon && (
                       <ItemIcon src={item.icon} name={item.name} className="pulse-chip-icon" />
                     )}
-                    <span className="pulse-chip-name">{item.name}</span>
+                    <ItemName className="pulse-chip-name" name={item.name} wikiUrl={item.wiki_url} />
                     <span className={`pulse-chip-meta ${percentClass(item.deviation30dPct)}`}>
                       {formatPercent(item.deviation30dPct)}
                     </span>
@@ -664,7 +665,7 @@ function Screener() {
                   >
                     <td className="col-item">
                       <ItemIcon src={item.icon} name={item.name} className="item-icon" />
-                      <span className="item-name">{item.name}</span>
+                      <ItemName className="item-name" name={item.name} wikiUrl={item.wiki_url} />
                     </td>
                     <td className={`col-num${sort === 'price' ? ' sorted-col' : ''}`}>{formatGp(item.price, { compact: true })}</td>
                     <td className={`col-num${sort === 'volume' ? ' sorted-col' : ''}`}>{formatNumber(item.volume, { compact: true })}</td>

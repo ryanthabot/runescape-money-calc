@@ -1,0 +1,110 @@
+const fs = require('fs');
+const path = require('path');
+const { test, expect } = require('./fixtures');
+
+// Screenshots land in the git-ignored test-results folder; they are attached to
+// the pull request as evidence, never committed.
+const SCREENSHOT_DIR = path.join(__dirname, '..', 'test-results', 'table-row-links');
+fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+
+const WHIP_URL = 'https://runescape.wiki/w/Abyssal%20whip';
+
+// Runs axe over one screen region and returns a serializable summary of its
+// violations. With an index it scans that one element of the selector.
+async function scanPage(page, selector, index = 0) {
+  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  return page.evaluate(async ({ rootSelector, rootIndex }) => {
+    const root = rootSelector ? document.querySelectorAll(rootSelector)[rootIndex] : document;
+    const results = await window.axe.run(root);
+    return results.violations.map((violation) => ({
+      id: violation.id,
+      impact: violation.impact,
+      help: violation.help,
+      targets: violation.nodes.map((node) => node.target),
+      summaries: violation.nodes.map((node) => node.failureSummary)
+    }));
+  }, { rootSelector: selector, rootIndex: index });
+}
+
+function blockingViolations(violations) {
+  return violations.filter(
+    (violation) => violation.impact === 'serious' || violation.impact === 'critical'
+  );
+}
+
+async function setTheme(page, theme) {
+  await page.evaluate((value) => {
+    window.localStorage.setItem('runescape-calc-theme', value);
+  }, theme);
+}
+
+// Search the whip and save it, so Saved items has a row whatever ran before.
+async function saveWhip(page) {
+  await page.goto('/search');
+  await page.getByLabel('Search items').fill('Abyssal whip');
+  await page.getByRole('button', { name: 'Search' }).click();
+  await page.locator('.result-item', { hasText: 'Abyssal whip' }).click();
+  const detail = page.locator('.item-detail');
+  await expect(detail.getByRole('heading', { name: 'Abyssal whip' })).toBeVisible();
+  await detail.getByRole('button', { name: 'Save Item' }).click();
+  await expect(detail.getByText('Item saved successfully!')).toBeVisible();
+}
+
+test('the Screener row links the item name and the link does not open the drawer', async ({ page }) => {
+  await page.goto('/screener');
+
+  const row = page.locator('table.market-table tbody tr', { hasText: 'Abyssal whip' }).first();
+  await expect(row).toBeVisible();
+  const link = row.getByRole('link', { name: 'Abyssal whip' });
+  await expect(row.getByRole('link')).toHaveCount(1);
+  await expect(link).toHaveAttribute('href', WHIP_URL);
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+
+  const popupPromise = page.waitForEvent('popup', { timeout: 5000 }).catch(() => null);
+  await link.click();
+  const popup = await popupPromise;
+  if (popup) await popup.close();
+
+  await expect(page.locator('.detail-drawer')).toHaveCount(0);
+});
+
+test('the Screener and Saved items are accessible and render in both themes', async ({ page }) => {
+  await saveWhip(page);
+
+  const views = [
+    // Scan the changed regions (the table and the list), not the whole shell:
+    // pre-existing contrast issues elsewhere on these pages are their own work.
+    { name: 'screener', route: '/screener', ready: 'table.market-table tbody tr', scope: 'table.market-table' },
+    // The row actions are deliberately quiet until the row is hovered or
+    // focused; scan each row in that state so the resting opacity is not read
+    // as a contrast failure.
+    { name: 'saved', route: '/saved', ready: '.saved-item', each: '.saved-item' }
+  ];
+
+  for (const view of views) {
+    for (const theme of ['light', 'dark']) {
+      await setTheme(page, theme);
+      await page.goto(view.route);
+      await expect(page.locator(view.ready).first()).toBeVisible();
+
+      let violations = [];
+      if (view.each) {
+        const count = await page.locator(view.each).count();
+        for (let index = 0; index < count; index++) {
+          await page.locator(view.each).nth(index).hover();
+          // Let the 150ms opacity transition finish before axe reads it.
+          await page.waitForTimeout(250);
+          violations = violations.concat(await scanPage(page, view.each, index));
+        }
+      } else {
+        violations = await scanPage(page, view.scope);
+      }
+      expect(blockingViolations(violations), JSON.stringify(violations, null, 2)).toEqual([]);
+
+      await page.screenshot({
+        path: path.join(SCREENSHOT_DIR, `${view.name}-${theme}.png`)
+      });
+    }
+  }
+});

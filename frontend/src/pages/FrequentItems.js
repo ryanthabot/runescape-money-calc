@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { getFrequentItems, togglePin, deleteFrequentItem, getApiErrorMessage } from '../api';
 import ConfirmModal from '../components/ConfirmModal';
 import EmptyState from '../components/EmptyState';
+import ItemName from '../components/ItemName';
 import SkeletonList from '../components/SkeletonList';
 import { ClockIcon, PinIcon } from '../components/icons';
 import '../styles/FrequentItems.css';
@@ -97,7 +98,7 @@ function FrequentItems() {
                       <PinIcon size={14} />
                     </span>
                   )}
-                  <span className="item-name">{item.item_name}</span>
+                  <ItemName className="item-name" name={item.item_name} wikiUrl={item.wiki_url} />
                 </div>
                 <span className="item-meta">
                   Last searched: {formatDate(item.last_searched)}

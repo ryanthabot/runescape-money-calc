@@ -101,7 +101,9 @@ describe('item detail drawers', () => {
     });
     render(<HighAlch />);
 
-    await userEvent.click(await screen.findByText('Abyssal whip'));
+    // The name is its own wiki link now (and stops the row click), so open
+    // the drawer from the row itself.
+    await userEvent.click((await screen.findByText('Abyssal whip')).closest('tr'));
 
     expectWikiLink();
     expectAttribution();
@@ -133,7 +135,9 @@ describe('item detail drawers', () => {
     });
     render(<Screener />);
 
-    await userEvent.click(await screen.findByText('Abyssal whip'));
+    // The name is its own wiki link now (and stops the row click), so open
+    // the drawer from the row itself.
+    await userEvent.click((await screen.findByText('Abyssal whip')).closest('tr'));
 
     expectWikiLink();
     expectAttribution();
@@ -165,7 +169,9 @@ describe('item detail drawers', () => {
     });
     render(<ShopDeals />);
 
-    await userEvent.click(await screen.findByText('Snape grass'));
+    // The name is its own wiki link now (and stops the row click), so open
+    // the drawer from the row itself.
+    await userEvent.click((await screen.findByText('Snape grass')).closest('tr'));
 
     expectWikiLink();
     expect(screen.getByRole('link', { name: 'View this shop on wiki' })).toHaveAttribute(
