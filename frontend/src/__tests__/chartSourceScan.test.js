@@ -10,25 +10,42 @@ const STYLES_DIR = path.resolve(__dirname, '../styles');
 // stylesheet, so the chart is usable from any page.
 const CHART_STYLE_CLASSES = [
   'history-chart',
+  'history-chart-plot',
   'history-chart-svg',
+  'history-area',
   'history-price-line',
   'history-price-dot',
   'history-price-dot-last',
   'history-vol-bar',
   'chart-grid-line',
+  'chart-grid-line-axis',
   'chart-text',
   'chart-text-dim',
+  'chart-crosshair',
+  'chart-probe-dot',
+  'chart-date-pill',
+  'chart-date-text',
   'history-chart-note',
   'history-chart-loading',
   'history-chart-empty',
   'history-chart-error',
+  'chart-controls',
+  'chart-overlays',
+  'chart-toggle',
+  'chart-toggle-reason',
   'history-chart-legend',
   'legend-item',
+  'legend-term',
+  'legend-value',
   'legend-swatch',
   'legend-swatch-price',
   'legend-swatch-volume',
-  'legend-swatch-line'
+  'legend-swatch-line',
+  'chart-visually-hidden'
 ];
+
+// `.chart-text` as a whole class name, not the start of `.chart-text-dim`.
+const classRule = (cls) => new RegExp(`\\.${cls}(?![\\w-])`);
 
 describe('chart source scan', () => {
   const pageFiles = fs
@@ -53,21 +70,34 @@ describe('chart source scan', () => {
 
 describe('chart style ownership', () => {
   const priceChartCss = fs.readFileSync(path.join(STYLES_DIR, 'PriceChart.css'), 'utf8');
+  // Every stylesheet a page brings, now or later: all but the app's base
+  // styles, the tokens and the chart's own file.
+  const OWNED_BY_OTHERS = ['PriceChart.css', 'index.css', 'tokens.css'];
+  const pageStylesheets = fs
+    .readdirSync(STYLES_DIR)
+    .filter((f) => f.endsWith('.css') && !OWNED_BY_OTHERS.includes(f));
 
   it('PriceChart.css defines every base chart class', () => {
     for (const cls of CHART_STYLE_CLASSES) {
-      expect(priceChartCss, `PriceChart.css is missing .${cls}`).toContain(`.${cls}`);
+      expect(priceChartCss, `PriceChart.css is missing .${cls}`).toMatch(classRule(cls));
     }
   });
 
   it('no page stylesheet defines chart classes', () => {
-    for (const name of ['Screener.css', 'HighAlch.css', 'ShopDeals.css']) {
+    expect(pageStylesheets.length).toBeGreaterThan(5);
+    for (const name of pageStylesheets) {
       const src = fs.readFileSync(path.join(STYLES_DIR, name), 'utf8');
       for (const cls of CHART_STYLE_CLASSES) {
-        expect(src, `${name} defines .${cls}; chart styles belong in PriceChart.css`).not.toContain(
-          `.${cls}`
+        expect(src, `${name} defines .${cls}; chart styles belong in PriceChart.css`).not.toMatch(
+          classRule(cls)
         );
       }
     }
+  });
+
+  it('PriceChart.css takes every colour from a token', () => {
+    const withoutComments = priceChartCss.replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(withoutComments).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+    expect(withoutComments).not.toMatch(/\brgba?\(|\bhsla?\(/);
   });
 });

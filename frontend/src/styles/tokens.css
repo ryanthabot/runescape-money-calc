@@ -72,12 +72,19 @@
   /* Ledger light: the faint gold wash behind the work area */
   --glow-ambient: rgba(189, 152, 64, 0.05);
   --glow-gold: 0 0 14px rgba(var(--gold-rgb), 0.22);
+
+  /* PriceChart (the shared price chart). The price line takes the stronger
+     gold so it leads every overlay; the overlays keep clear of the app's
+     meaning colours (green profit, red loss, amber warning, gold brand) and
+     are told apart by dash first: 30 solid, 90 long dash, 200 dotted, median
+     a dashed reference. Volume is a quiet indigo haze under the price. */
+  --chart-price: #9c7a2c;
   --chart-volume: rgba(93, 107, 154, 0.35);
-  /* Chart overlay series: 30 solid, 90 dashed, 200 dotted, median reference */
-  --chart-ma30: #2a723e;
-  --chart-ma90: #1b66b0;
-  --chart-ma200: #855e00;
-  --chart-median: #6b5b95;
+  --chart-volume-active: rgba(93, 107, 154, 0.75);
+  --chart-ma30: #1e5fb5;
+  --chart-ma90: #8d5fd0;
+  --chart-ma200: #0c7f88;
+  --chart-median: #7a8497;
 
   /* Motion — one scale for the whole app; transform/opacity only */
   --motion-fast: 150ms;
@@ -187,11 +194,15 @@
   --glass-bg: rgba(var(--bg-secondary-rgb), 0.82);
   --glow-ambient: rgba(200, 162, 75, 0.06);
   --glow-gold: 0 0 16px rgba(var(--gold-rgb), 0.3);
-  /* Chart series: volume is a quiet desaturated indigo under the gold line */
+
+  /* PriceChart (the shared price chart): see the light block above. On navy
+     the overlays brighten with their window (30, 90, 200) and all stay under
+     the price gold; volume is a quiet grey-indigo haze. */
+  --chart-price: #d9b45c;
   --chart-volume: rgba(139, 144, 171, 0.32);
-  /* Chart overlay series: 30 solid, 90 dashed, 200 dotted, median reference */
-  --chart-ma30: #4cbb6a;
-  --chart-ma90: #5e97d0;
-  --chart-ma200: #d9a521;
-  --chart-median: #b2b5c7;
+  --chart-volume-active: rgba(139, 144, 171, 0.78);
+  --chart-ma30: #5a92d0;
+  --chart-ma90: #a583e6;
+  --chart-ma200: #2fa9a6;
+  --chart-median: #7681a0;
 }

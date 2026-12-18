@@ -1,176 +1,346 @@
 /* PriceChart shared component styles. The chart owns its base styles here, so
    any page that renders ItemHistoryChart is styled without importing a page
-   stylesheet; every colour comes from tokens.css. */
+   stylesheet; every colour, text size, radius and duration comes from
+   tokens.css. The chart has no surface of its own: it sits on whatever its
+   container is. Line weights and swatch geometry are the chart's own. */
 
 /* --- Base chart ------------------------------------------------------------- */
 
 .history-chart {
   width: 100%;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+}
+
+.history-chart-plot {
+  width: 100%;
 }
 
 .history-chart-svg {
+  display: block;
   width: 100%;
   height: auto;
-  display: block;
+  border-radius: var(--radius-chip);
+  cursor: crosshair;
+  /* A horizontal drag moves the readout; a vertical one still scrolls the page. */
+  touch-action: pan-y;
 }
 
-/* The price line is gold — the one loud element on the chart */
+/* --- Marks ------------------------------------------------------------------
+   The price line is the one loud element: the stronger gold at 2px, with a
+   wash under it. Everything else is 1.5px or a hairline. */
+
+.history-area {
+  stroke: none;
+}
+
 .history-price-line {
   fill: none;
-  stroke: var(--gold);
+  stroke: var(--chart-price);
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 
 .history-price-dot {
-  fill: var(--gold);
+  fill: var(--chart-price);
 }
 
+/* The marker on the readout day: a gold dot ringed in the surface colour */
 .history-price-dot-last {
-  fill: var(--gold);
+  fill: var(--chart-price);
   stroke: var(--bg-primary);
   stroke-width: 1.5;
 }
 
-/* Volume stays a quiet desaturated indigo haze under the gold */
+/* Volume is a quiet indigo haze in its own band under the price */
 .history-vol-bar {
   fill: var(--chart-volume);
 }
 
+.history-vol-bar-active {
+  fill: var(--chart-volume-active);
+}
+
+/* Solid hairlines: a dashed grid would rhyme with the dashed overlays */
 .chart-grid-line {
   stroke: var(--border-color);
   stroke-width: 1;
-  stroke-dasharray: 2 5;
-  opacity: 0.55;
+  shape-rendering: crispEdges;
 }
+
+/* The lowest price tick closes the price band; the volume band sits on its own baseline */
+.chart-grid-line-axis,
+.chart-grid-line-base {
+  stroke: var(--border-strong);
+}
+
+.chart-grid-line-month {
+  opacity: 0.7;
+}
+
+/* --- Axis text -------------------------------------------------------------- */
 
 .chart-text {
   fill: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--font-size-xs);
   font-variant-numeric: tabular-nums;
 }
 
 .chart-text-dim {
   fill: var(--text-muted);
-  font-size: 11px;
 }
 
+/* The median's value sits on its line: a surface-coloured halo keeps it
+   legible where other lines cross it */
+.chart-overlay-median-label {
+  fill: var(--chart-median);
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--bg-primary);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+/* --- Probe (hover and keyboard readout) ------------------------------------- */
+
+.chart-crosshair {
+  stroke: var(--text-secondary);
+  stroke-width: 1;
+  opacity: 0.6;
+}
+
+.chart-probe-dot {
+  stroke: var(--bg-primary);
+  stroke-width: 1;
+}
+
+.chart-probe-dot-median {
+  fill: var(--bg-primary);
+  stroke-width: 1.5;
+}
+
+/* The readout day's tag on the time axis: ink on the surface, inverted */
+.chart-date-pill {
+  fill: var(--text-primary);
+  rx: var(--radius-chip);
+}
+
+.chart-date-text {
+  fill: var(--bg-primary);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Notes, loading, empty and error states --------------------------------- */
+
 .history-chart-note {
-  font-size: 0.85rem;
-  color: var(--warning-color);
-  margin-bottom: 0.5rem;
+  margin: var(--space-2) 0 0;
+  color: var(--text-secondary);
+}
+
+.history-chart-note-status {
+  margin: 0 0 var(--space-2);
 }
 
 .history-chart-loading {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
-  padding: 1.5rem 0;
+  gap: var(--space-3);
+  padding: var(--space-6) 0;
   color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
 }
 
 .history-chart-loading .loading-spinner {
-  width: 24px;
-  height: 24px;
+  width: var(--space-6);
+  height: var(--space-6);
   border-width: 2px;
 }
 
 .history-chart-empty {
-  padding: 1rem;
+  padding: var(--space-4);
   text-align: center;
   color: var(--text-secondary);
   background-color: var(--bg-secondary);
-  border: 1px dashed var(--border-color);
-  border-radius: 6px;
-  font-size: 0.9rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-card);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
 }
 
 .history-chart-error {
   margin-bottom: 0;
 }
 
-/* --- Legend ------------------------------------------------------------------ */
+/* --- Overlay chips ---------------------------------------------------------- */
 
-.history-chart-legend {
+.chart-controls {
   display: flex;
-  gap: 1.25rem;
-  margin-top: 0.5rem;
-  font-size: 0.8rem;
-  color: var(--text-secondary);
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
 }
-
-.legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.legend-swatch {
-  display: inline-block;
-}
-
-.legend-swatch-price {
-  width: 16px;
-  height: 3px;
-  border-radius: 2px;
-  background-color: var(--gold);
-}
-
-.legend-swatch-volume {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  background-color: var(--chart-volume);
-}
-
-/* Overlay swatches are tiny inline SVGs rendered by PriceChart.js from the same
-   OVERLAY_DASH constant as the chart lines, so swatch and line always share a
-   dash pattern; their colours and dashes need no CSS here. */
-.legend-swatch-line {
-  display: block;
-  flex-shrink: 0;
-}
-
-/* --- Overlay toggles ---------------------------------------------------------- */
 
 .chart-overlays {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-  margin-bottom: 0.5rem;
-}
-
-.chart-toggle-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
+  gap: var(--space-1);
 }
 
 .chart-toggle {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
   border: 1px solid var(--border-color);
-  background: var(--bg-secondary);
-  color: var(--text-secondary);
   border-radius: var(--radius-chip);
-  padding: 0.2rem 0.55rem;
-  font-size: 0.78rem;
+  background-color: transparent;
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
+  transition:
+    color var(--motion-fast),
+    border-color var(--motion-fast),
+    background-color var(--motion-fast);
 }
 
+.chart-toggle:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.chart-toggle:active:not(:disabled) {
+  background-color: var(--bg-tertiary);
+}
+
+/* Pressed reads like every selected control in the app: gold on a gold wash */
 .chart-toggle.is-pressed {
   border-color: var(--gold);
+  background-color: var(--gold-soft);
   color: var(--gold-text);
-  background: var(--gold-soft);
 }
 
+.chart-toggle.is-pressed:hover:not(:disabled) {
+  border-color: var(--gold-hover);
+  background-color: color-mix(in srgb, var(--gold) 26%, transparent);
+}
+
+.chart-toggle.is-pressed:active:not(:disabled) {
+  background-color: color-mix(in srgb, var(--gold) 34%, transparent);
+}
+
+/* Not enough history yet: a dashed outline, the app's idiom for "not filled in" */
 .chart-toggle:disabled {
-  opacity: 0.55;
+  border-style: dashed;
+  background-color: transparent;
+  color: var(--text-muted);
   cursor: not-allowed;
 }
 
+.chart-toggle:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 .chart-toggle-reason {
-  font-size: 0.72rem;
+  margin: 0;
   color: var(--text-muted);
+}
+
+/* --- Legend ------------------------------------------------------------------
+   The legend is also the readout: one row per drawn series, its swatch, its
+   name and its value on the readout day (the latest, or the probed one). */
+
+.history-chart-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-2) 0 0;
+  color: var(--text-secondary);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.legend-term,
+.legend-value {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.legend-term {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.legend-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+/* Every swatch sits in the same 20px slot, so the names line up in a column */
+.legend-swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 20px;
+  height: 8px;
+}
+
+/* The price swatch is the line: the same gold at the same 2px */
+.legend-swatch-price {
+  width: 18px;
+  height: 2px;
+  border-radius: var(--radius-chip);
+  background-color: var(--chart-price);
+}
+
+/* Volume is drawn as bars, so its swatch is a block in the bar colour — the
+   stronger tone, so the key stays visible where the bars themselves are haze */
+.legend-swatch-volume {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-chip);
+  background-color: var(--chart-volume-active);
+}
+
+/* Overlay swatches are tiny inline SVGs rendered by PriceChart.js from the same
+   OVERLAY_DASH constant and stroke width as the chart lines, so swatch and
+   line always share a dash pattern; their colours and dashes need no CSS here. */
+.legend-swatch-line {
+  display: block;
+  flex: none;
+  width: 20px;
+  height: 8px;
+}
+
+/* --- Screen-reader readout ---------------------------------------------------
+   The probed day's values, announced as the crosshair moves. */
+.chart-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
