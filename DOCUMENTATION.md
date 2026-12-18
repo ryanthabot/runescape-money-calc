@@ -75,6 +75,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
    (dev-only showcase at /components),
   elevated gold ledger totals on collections, favicon, light-mode contrast retune.
   Redesign judged 7.5-8/10 vs 5.5/10 baseline.
+- **Layouts** (`frontend/src/context/LayoutContext.js`): Cards (the default), Ledger and
+  Panels, chosen on `/settings` and saved in `localStorage` (`runescape-calc-layout`). The
+  inline script in `frontend/index.html` sets `data-layout` before the first paint, and the
+  arrangement CSS lives in `frontend/src/styles/layouts/<layout>/`: the default is in the
+  initial bundle, the other two load on demand through `import.meta.glob`.
 - **Wiki links & attribution**: item names in tables, lists and chips (screener rows and
   pulse chips, high alch, shop deals, saved items, frequent items, collections and the
   collection picker) render through `ItemName`, which turns the name into the shared

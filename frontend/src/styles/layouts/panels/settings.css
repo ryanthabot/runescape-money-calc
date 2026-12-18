@@ -1,0 +1,23 @@
+/* Panels: a single column of full-width panels. */
+
+html[data-layout='panels'] .settings-layout-options {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  max-width: 720px;
+}
+
+html[data-layout='panels'] .layout-option {
+  padding: var(--space-4);
+  background: var(--bg-secondary);
+  border-left: 3px solid var(--border-color);
+  box-shadow: var(--shadow-card);
+}
+
+html[data-layout='panels'] .layout-option--current {
+  border-left-color: var(--gold);
+}
+
+html[data-layout='panels'] .layout-option input {
+  margin-top: 0;
+}

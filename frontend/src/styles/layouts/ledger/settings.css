@@ -1,0 +1,46 @@
+/* Ledger: one dense list, every option a row under the last. */
+
+html[data-layout='ledger'] .settings-layout-options {
+  display: block;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background: var(--bg-secondary);
+  overflow: hidden;
+}
+
+html[data-layout='ledger'] .layout-option {
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-bottom: 1px solid var(--border-color);
+  border-radius: 0;
+  background: transparent;
+}
+
+html[data-layout='ledger'] .layout-option:last-child {
+  border-bottom: 0;
+}
+
+html[data-layout='ledger'] .layout-option:hover {
+  background: var(--bg-tertiary);
+}
+
+html[data-layout='ledger'] .layout-option--current {
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+html[data-layout='ledger'] .layout-option input {
+  margin-top: 0;
+}
+
+html[data-layout='ledger'] .layout-option-body {
+  flex: 1;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+html[data-layout='ledger'] .layout-option-head {
+  flex-wrap: nowrap;
+}

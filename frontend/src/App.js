@@ -13,6 +13,7 @@ import HighAlch from './pages/HighAlch';
 import ShopDeals from './pages/ShopDeals';
 import MyMethods from './pages/MyMethods';
 import ShareImport from './pages/ShareImport';
+import Settings from './pages/Settings';
 import { useTheme } from './context/ThemeContext';
 import './styles/App.css';
 
@@ -43,6 +44,7 @@ function App() {
           <Route path="/shops" element={<ShopDeals />} />
           <Route path="/my-methods" element={<MyMethods />} />
           <Route path="/share" element={<ShareImport />} />
+          <Route path="/settings" element={<Settings />} />
           {import.meta.env.DEV && Mockups && (
             <>
               <Route path="/mockups" element={<Suspense fallback={<div className="loading">Loading mockups…</div>}><Mockups /></Suspense>} />
