@@ -41,9 +41,9 @@ Windows SmartScreen will warn on first launch — choose "Run anyway".
   7 days, and an interrupted sync resumes from where it stopped.
 - **Screener** — every tradeable RS3 item with price, volume, and — as the app keeps
   running — 7/30-day deviation stats that flag potential deals. Click any item for a
-  90-day price/volume chart. The page opens with the six wiki Grand Exchange market
-  indexes (value, day change, age of the figure), served by `GET /api/market/indexes`
-  from a cache the hourly poller keeps warm.
+  90-day price/volume chart with 30/90/200-day moving averages and the 90-day median as toggles.
+  The page opens with the six wiki Grand Exchange market indexes (value, day change, age of
+  the figure), served by `GET /api/market/indexes` from a cache the hourly poller keeps warm.
 - **High Alch** — every alchable item ranked by `high alch value − GE price − rune cost`,
   with buy limits and volumes.
 - **My Methods + Share links** — build your own methods (any inputs → any outputs),

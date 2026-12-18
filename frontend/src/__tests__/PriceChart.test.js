@@ -1,0 +1,72 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+import * as api from '../api';
+import { ItemHistoryChart } from '../components/PriceChart';
+
+vi.mock('../api');
+
+const POINTS = Array.from({ length: 6 }, (_, i) => ({ day: `2026-01-0${i+1}`, price: 100 + i * 10, volume: 10 + i }));
+
+const OVERLAYS = {
+  ma30: [null, null, null, 120, 130, 140],
+  ma90: [null, null, null, null, null, null],
+  ma200: [null, null, null, null, null, null],
+  median90: [null, null, null, null, null, null]
+};
+
+describe('PriceChart', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    api.getApiErrorMessage.mockImplementation((err, fallback) => err?.message || fallback);
+  });
+
+  it('renders as before for plain points', async () => {
+    api.getItemHistory.mockResolvedValue({ data: { points: POINTS } });
+    render(<ItemHistoryChart itemId={4151} />);
+    await screen.findByRole('img');
+    expect(screen.getByText('Price (gp)')).toBeInTheDocument();
+  });
+
+  it('shows disabled toggles with reasons', async () => {
+    api.getItemHistory.mockResolvedValue({ data: { points: POINTS, days_stored: 2, overlays: OVERLAYS } });
+    render(<ItemHistoryChart itemId={4151} />);
+    expect(await screen.findByRole('group', { name: 'Chart overlays' })).toBeInTheDocument();
+    expect(screen.getAllByText(/Needs 90 days of history; 2 recorded/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Needs 200 days of history; 2 recorded/i)).toBeInTheDocument();
+  });
+
+  it('pressing 30-day MA adds the line and legend entry and removes on second press', async () => {
+    api.getItemHistory.mockResolvedValue({ data: { points: POINTS, days_stored: 2, overlays: { ma30: [null, null, null, 120, 130, 140], ma90: [null, null, null, null, null, null], ma200: [null, null, null, null, null, null], median90: [null, null, null, null, null, null] } } });
+    render(<ItemHistoryChart itemId={4151} />);
+    const btn = await screen.findByRole('button', { name: '30-day MA' });
+    expect(btn).not.toBeDisabled();
+    fireEvent.click(btn);
+    expect(await screen.findByText('30-day MA', { selector: '.legend-item' })).toBeInTheDocument();
+    fireEvent.click(btn);
+    expect(screen.queryByText('30-day MA', { selector: '.legend-item' })).not.toBeInTheDocument();
+  });
+
+  it('group name and pressed states', async () => {
+    api.getItemHistory.mockResolvedValue({ data: { points: POINTS, days_stored: 2, overlays: OVERLAYS } });
+    render(<ItemHistoryChart itemId={4151} />);
+    const group = await screen.findByRole('group', { name: 'Chart overlays' });
+    expect(group).toBeInTheDocument();
+    const btn = screen.getByRole('button', { name: '30-day MA' });
+    expect(btn).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('shows the note when an average is on', async () => {
+    api.getItemHistory.mockResolvedValue({ data: { points: POINTS, days_stored: 30, overlays: { ma30: [null, null, null, 120, 130, 140], ma90: [null, null, null, null, null, null], ma200: [null, null, null, null, null, null], median90: [null, null, null, null, null, null] } } });
+    render(<ItemHistoryChart itemId={4151} />);
+    const btn = await screen.findByRole('button', { name: '30-day MA' });
+    fireEvent.click(btn);
+    expect(await screen.findByText('Averages use the days recorded; the app records a day when it runs.')).toBeInTheDocument();
+  });
+
+  it('calls getItemHistory once', async () => {
+    api.getItemHistory.mockResolvedValue({ data: { points: POINTS } });
+    render(<ItemHistoryChart itemId={4151} />);
+    await screen.findByRole('img');
+    expect(api.getItemHistory).toHaveBeenCalledTimes(1);
+  });
+});
