@@ -3,6 +3,7 @@ import { getAlch, getApiErrorMessage } from '../api';
 import { formatGp, formatGpSigned, formatNumber, formatPercent } from '../money';
 import { ItemHistoryChart } from './Screener';
 import ItemIcon from '../components/ItemIcon';
+import ItemName from '../components/ItemName';
 import WikiLink from '../components/WikiLink';
 import WikiAttribution from '../components/WikiAttribution';
 import EmptyState from '../components/EmptyState';
@@ -316,7 +317,7 @@ function HighAlch() {
                       >
                         <td className="col-item">
                           <ItemIcon src={item.icon} name={item.name} className="item-icon" />
-                          <span className="item-name">{item.name}</span>
+                          <ItemName className="item-name" name={item.name} wikiUrl={item.wiki_url} />
                         </td>
                         <td className={`col-num${sort.sortKeys[0].name === 'price' ? ' sorted-col' : ''}`}>{formatGp(item.price, { compact: true })}</td>
                         <td className={`col-num${sort.sortKeys[0].name === 'highalch' ? ' sorted-col' : ''}`}>{formatGp(item.highalch, { compact: true })}</td>

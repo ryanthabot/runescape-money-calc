@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { getSavedItems, getSavedGroups, updateSavedItem, deleteSavedItem, getApiErrorMessage } from '../api';
 import ConfirmModal from '../components/ConfirmModal';
 import EmptyState from '../components/EmptyState';
+import ItemName from '../components/ItemName';
 import SkeletonList from '../components/SkeletonList';
 import { StarIcon } from '../components/icons';
 import '../styles/SavedItems.css';
@@ -148,7 +149,7 @@ function SavedItems() {
             {filteredItems.map(item => (
               <li key={item.id} className="saved-item">
                 <div className="item-info">
-                  <span className="item-name">{item.item_name}</span>
+                  <ItemName className="item-name" name={item.item_name} wikiUrl={item.wiki_url} />
                   <span className="item-quantity">Qty: {item.quantity}</span>
                   {item.group_name && (
                     <span className="item-group">{item.group_name}</span>

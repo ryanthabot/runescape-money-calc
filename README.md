@@ -56,9 +56,11 @@ Windows SmartScreen will warn on first launch — choose "Run anyway".
 - **Saved items / Collections** - group items, set quantities, live totals.
 
 ### Wiki links & attribution
-- Every item detail view links to its runescape.wiki page, built from the official item
-  mapping's exact name (never a guessed slug), and every view showing wiki-derived data
-  carries the "Data from the RuneScape Wiki" line its CC BY-NC-SA 3.0 licence requires.
+- Every item name in a table, list or chip links to its runescape.wiki page (detail views
+  too), built from the official item mapping's exact name (never a guessed slug). Saved
+  items, frequent items and collections get the link from the server, which resolves each
+  stored item id against the catalogue. Every view showing wiki-derived data carries the
+  "Data from the RuneScape Wiki" line its CC BY-NC-SA 3.0 licence requires.
 
 ## Data sources
 

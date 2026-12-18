@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { run, getAll, getOne } = require('../models/database');
+const { withItemWikiUrls } = require('../services/itemWikiLinks');
 const {
   validationMessage,
   parsePositiveInteger,
@@ -10,13 +11,13 @@ const {
 } = require('../middleware/validate');
 
 // Get all saved items
-router.get('/', (req, res, next) => {
+router.get('/', async (req, res, next) => {
   try {
-    const items = getAll(`
+    const items = await withItemWikiUrls(getAll(`
       SELECT id, item_name, api_item_id, quantity, group_name, created_at, updated_at
       FROM saved_items
       ORDER BY group_name NULLS LAST, created_at DESC
-    `);
+    `));
 
     res.json({
       count: items.length,
