@@ -13,6 +13,7 @@ describe('isWikiPageUrl', () => {
 
   it('rejects everything else', () => {
     for (const value of [
+      'file:///C:/Windows/win.ini',
       'javascript:alert(1)',
       'JAVASCRIPT:alert(1)',
       'data:text/html,<script>alert(1)</script>',

@@ -256,6 +256,42 @@ describe('POST /api/methods', () => {
       (await request(app).post('/api/methods').send({ name: 'Bad inputs', inputs: 'nope' })).status
     ).toBe(422);
   });
+
+  it('rejects a non-wiki wiki_url with 422 and leaves it unsaved', async () => {
+    for (const value of [
+      'javascript:alert(1)',
+      'https://example.com/x',
+      'https://runescape.wiki:8080/w/X',
+      '//runescape.wiki/w/X',
+      'runescape.wiki/w/X',
+      42
+    ]) {
+      const res = await request(app).post('/api/methods').send({ name: 'Bad wiki', wiki_url: value });
+      expect(res.status).toBe(422);
+      expect(res.body.error.message).toBe(
+        'wiki_url must be a runescape.wiki page address, like https://runescape.wiki/w/Fletching'
+      );
+    }
+  });
+
+  it('stores a valid wiki_url trimmed and clears it with empty or null', async () => {
+    const created = await request(app).post('/api/methods').send({
+      name: 'Wiki ok',
+      wiki_url: '  https://runescape.wiki/w/Fletching  '
+    });
+    expect(created.status).toBe(201);
+    expect(created.body.method.wiki_url).toBe('https://runescape.wiki/w/Fletching');
+    const id = created.body.method.id;
+
+    const clearedEmpty = await request(app).put(`/api/methods/${id}`).send({ wiki_url: '' });
+    expect(clearedEmpty.status).toBe(200);
+    expect(clearedEmpty.body.method.wiki_url).toBeNull();
+
+    await request(app).put(`/api/methods/${id}`).send({ wiki_url: 'https://runescape.wiki/w/Fletching' });
+    const clearedNull = await request(app).put(`/api/methods/${id}`).send({ wiki_url: null });
+    expect(clearedNull.status).toBe(200);
+    expect(clearedNull.body.method.wiki_url).toBeNull();
+  });
 });
 
 describe('PUT /api/methods/:id', () => {
@@ -287,6 +323,19 @@ describe('PUT /api/methods/:id', () => {
     const id = created.body.method.id;
     expect((await request(app).put(`/api/methods/${id}`).send({ base_xp: -5 })).status).toBe(422);
     expect((await request(app).put('/api/methods/999999').send({ name: 'Nope' })).status).toBe(404);
+  });
+
+  it('a rejected PUT leaves wiki_url unchanged', async () => {
+    const created = await request(app).post('/api/methods').send({
+      name: 'Keep wiki',
+      wiki_url: 'https://runescape.wiki/w/Herblore'
+    });
+    const id = created.body.method.id;
+    const before = (await request(app).get(`/api/methods/${id}`)).body.method.wiki_url;
+    const res = await request(app).put(`/api/methods/${id}`).send({ wiki_url: 'javascript:alert(1)' });
+    expect(res.status).toBe(422);
+    const after = (await request(app).get(`/api/methods/${id}`)).body.method.wiki_url;
+    expect(after).toBe(before);
   });
 });
 
