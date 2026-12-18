@@ -1,0 +1,127 @@
+# Release pipeline (Goal 10): built by CI from a tag, never from a session's
+# machine. A push of a v* tag — or a manual run naming one — runs the same
+# lint, backend tests, frontend tests and frontend build as ci.yml, then
+# builds the installer and the portable exe and uploads them with latest.yml
+# to a draft GitHub Release for the tag, then publishes that release with
+# generated notes. Every step blocks: a failing step fails the run, and
+# nothing is published by a failing run.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The tag to release, for example v2.0.0-beta.1
+        required: true
+        type: string
+
+# One run per tag at a time: a second run for the same tag waits its turn.
+concurrency:
+  group: release-${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+# Publishing the release needs write access to the repository contents.
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build, test and publish
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      # The tag to release: the one pushed, or the one a manual run names.
+      RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          # Full history, with every tag: the previous tag is found with
+          # git describe, and the release notes are generated since it.
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          # All three lock files, as in ci.yml: every install is exercised.
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+            frontend/package-lock.json
+      # electron-builder names the release "v" + the version in package.json,
+      # whatever the tag says, so a tag naming another version would publish
+      # the artifacts under a release that is not the tag.
+      - name: Check the tag matches the app version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "$RELEASE_TAG" != "v$version" ]; then
+            echo "::error::Tag $RELEASE_TAG does not match the app version $version (expected v$version)."
+            exit 1
+          fi
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm ci --prefix backend
+          npm ci --prefix frontend
+      - name: Lint
+        run: npm run lint
+      - name: Backend tests
+        run: npm test --prefix backend
+      - name: Frontend tests
+        run: npm test --prefix frontend
+      - name: Frontend build
+        run: npm run build --prefix frontend
+      - name: Release notes
+        env:
+          # For the script, should it ask GitHub for the merged pull requests.
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # The previous tag, as seen from the tagged commit's parent. With
+          # none, the script covers every merged pull request.
+          previous="$(git describe --tags --abbrev=0 "$RELEASE_TAG^" 2>/dev/null || true)"
+          if [ -n "$previous" ]; then
+            echo "Previous tag: $previous"
+            node scripts/release-notes.js --since "$previous" > "$RUNNER_TEMP/release-notes.md"
+          else
+            echo 'No previous tag: every merged pull request.'
+            node scripts/release-notes.js > "$RUNNER_TEMP/release-notes.md"
+          fi
+          {
+            echo
+            cat ATTRIBUTION.md
+            # A newline when the file has none, so that the line below is
+            # its own paragraph.
+            [ -n "$(tail -c 1 ATTRIBUTION.md)" ] && echo
+            echo
+            echo 'Builds are unsigned until the owner provides a certificate.'
+          } >> "$RUNNER_TEMP/release-notes.md"
+      # EP_DRAFT makes electron-builder upload to a draft release for the tag
+      # instead of publishing one; the notes and the publishing follow here.
+      - name: Build and upload
+        env:
+          EP_DRAFT: true
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EP_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # electron-builder publishes only when it sees a CI tag, and on a
+          # manual run the ref is the branch the workflow was started from.
+          # CI_COMMIT_TAG is one of the variables it reads; the GITHUB_* ones
+          # cannot be overridden.
+          CI_COMMIT_TAG: ${{ env.RELEASE_TAG }}
+        run: npm run build:desktop
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          args=(--notes-file "$RUNNER_TEMP/release-notes.md" --draft=false)
+          # A tag with a prerelease part (v2.0.0-beta.1) publishes as a
+          # pre-release; a final version (v2.0.0) as a full release.
+          if [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+- ]]; then
+            args+=(--prerelease)
+          fi
+          gh release edit "$RELEASE_TAG" "${args[@]}"
+          gh release view "$RELEASE_TAG"
