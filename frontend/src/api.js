@@ -1,8 +1,11 @@
 import axios from 'axios';
+import { resolveApiBaseUrl } from './apiBaseUrl';
 
-// Single HTTP layer for every backend call the app makes.
+// Single HTTP layer for every backend call the app makes. Where it calls is
+// decided by apiBaseUrl.js: VITE_API_URL, else the dev server's default port,
+// else the page's own origin (a built app is served by its own backend).
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://127.0.0.1:3003',
+  baseURL: resolveApiBaseUrl(import.meta.env),
   timeout: 30000,
 });
 

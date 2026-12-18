@@ -23,7 +23,11 @@ npm run dev:desktop
 (`VITE_DEV_URL` overrides the default `http://127.0.0.1:5173`) instead of
 `frontend/dist`. Electron still starts its own in-process backend; since
 terminal 1 already holds port 3003, it retries on an ephemeral port — that
-fallback is expected in dev.
+fallback is expected in dev. The packaged UI follows whichever port the
+backend wins: a built app calls the backend on the origin that served the page
+(`frontend/src/apiBaseUrl.js` resolves to a relative base unless `VITE_API_URL`
+is set), never a fixed port. Only the dev server, which serves the page from
+5173, defaults to `http://127.0.0.1:3003`.
 
 ## Production build
 

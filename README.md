@@ -178,15 +178,18 @@ npm run dev:desktop
 
 Useful env vars: `PORT`, `RS_CALC_HOST`, `RS_CALC_DATA_DIR` (database location),
 `RS_CALC_ALLOWED_ORIGIN`, `RS_CALC_CONTACT` (upstream API contact),
-`VITE_API_URL` (frontend build).
+`VITE_API_URL` (the backend the UI calls; unset, the dev server uses
+`http://127.0.0.1:3003` and a built app calls the origin that serves the page).
 
 ## Local API
 
 The backend is a loopback-only server for this machine, and it checks who is calling
 before any route runs:
 
-- **Host** must be `127.0.0.1` or `localhost`, with any port. The app picks a free port at
-  launch, so no port is fixed. Any other host is refused with `403`.
+- **Host** must be `127.0.0.1` or `localhost`, with any port. The packaged app moves
+  off port 3003 at launch when something else holds it, and its UI follows: a built app
+  calls the backend on the origin that served the page, never a fixed port. Any other
+  host is refused with `403`.
 - **Writes** (anything but GET, HEAD and OPTIONS) that carry an `Origin` header must come
   from the app's own origin or an allow-listed origin; `RS_CALC_ALLOWED_ORIGIN` adds one.
   Requests without `Origin` (tests, command-line tools) pass.
