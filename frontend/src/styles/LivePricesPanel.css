@@ -85,6 +85,22 @@
   background-color: var(--bg-tertiary);
 }
 
+/* While a Refresh is in flight the control waits with the pointer, and
+   keeps its resting look (it is aria-disabled, not disabled). */
+.live-prices-refresh[aria-disabled='true'] {
+  cursor: progress;
+}
+
+/* Screen-reader-only text: what a Refresh is doing and what it changed. */
+.live-prices-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .live-prices-loading {
   color: var(--text-secondary);
   font-size: 0.9rem;

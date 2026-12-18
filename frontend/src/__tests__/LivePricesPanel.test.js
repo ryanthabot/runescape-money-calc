@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import * as api from '../api';
 import LivePricesPanel from '../components/LivePricesPanel';
 
@@ -32,6 +33,29 @@ const PANEL_DATA = {
     }
   }
 };
+
+// A snapshot past the refresh interval, as after a failed refresh.
+const STALE_DATA = {
+  ...PANEL_DATA,
+  stale: true,
+  fetchedAt: new Date(Date.now() - 40 * 60 * 1000).toISOString()
+};
+
+// What a Refresh answers when the backend could reach the feed again.
+const FRESH_DATA = {
+  fetchedAt: new Date().toISOString(),
+  stale: false,
+  prices: {
+    '4151': {
+      ...PANEL_DATA.prices['4151'],
+      buy: 123456,
+      sell: 130000
+    }
+  }
+};
+
+const region = () => screen.getByRole('region', { name: 'Live prices' });
+const staleNotice = () => document.querySelector('.live-prices-stale');
 
 describe('LivePricesPanel', () => {
   beforeEach(() => {
@@ -176,5 +200,66 @@ describe('LivePricesPanel', () => {
     fireEvent.click(retry);
     expect(await screen.findByText('Instant buy')).toBeInTheDocument();
     expect(api.getLivePrices).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the figures on screen while a Refresh is in flight, and asks once per click', async () => {
+    api.getLivePrices.mockResolvedValueOnce({ data: STALE_DATA });
+    render(<LivePricesPanel itemId={4151} />);
+    await screen.findByText(/may be out of date/);
+
+    let answer;
+    api.getLivePrices.mockReturnValueOnce(new Promise((resolve) => { answer = resolve; }));
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    await act(async () => {});
+
+    // In flight: the old figures stay, the control says so and is not
+    // actionable, and a second click adds no request.
+    expect(screen.getByText('69,841 gp')).toBeInTheDocument();
+    expect(screen.getByText(/may be out of date/)).toBeInTheDocument();
+    const busy = screen.getByRole('button', { name: 'Refreshing…' });
+    expect(busy).toHaveAttribute('aria-disabled', 'true');
+    expect(region()).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('status')).toHaveTextContent('Refreshing live prices…');
+    fireEvent.click(busy);
+    await act(async () => {});
+    expect(api.getLivePrices).toHaveBeenCalledTimes(2);
+
+    // A fresh answer replaces the figures and takes the notice and the
+    // control with it.
+    await act(async () => { answer({ data: FRESH_DATA }); });
+    expect(screen.getByText('123,456 gp')).toBeInTheDocument();
+    expect(screen.queryByText('69,841 gp')).not.toBeInTheDocument();
+    expect(screen.queryByText(/may be out of date/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /refresh/i })).not.toBeInTheDocument();
+    expect(region()).not.toHaveAttribute('aria-busy');
+    expect(screen.getByRole('status')).toHaveTextContent('The prices are up to date.');
+  });
+
+  it('says when a Refresh changed nothing', async () => {
+    api.getLivePrices.mockResolvedValue({ data: STALE_DATA });
+    render(<LivePricesPanel itemId={4151} />);
+    await screen.findByText(/may be out of date/);
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    await act(async () => {});
+    expect(staleNotice()).toHaveTextContent('— may be out of date');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'These prices may be out of date — fetched 40 min ago.'
+    );
+  });
+
+  it('keeps keyboard focus in the panel when a Refresh takes the control away', async () => {
+    const user = userEvent.setup();
+    api.getLivePrices.mockResolvedValueOnce({ data: STALE_DATA });
+    render(<LivePricesPanel itemId={4151} />);
+    const refresh = await screen.findByRole('button', { name: 'Refresh' });
+
+    api.getLivePrices.mockResolvedValueOnce({ data: FRESH_DATA });
+    await user.tab();
+    expect(refresh).toHaveFocus();
+    await user.keyboard('{Enter}');
+    await screen.findByText('123,456 gp');
+
+    expect(screen.queryByRole('button', { name: /refresh/i })).not.toBeInTheDocument();
+    expect(region()).toHaveFocus();
   });
 });
