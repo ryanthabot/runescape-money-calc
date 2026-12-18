@@ -92,6 +92,10 @@ export const getShopDeals = (params) => api.get('/api/shops/deals', { params });
 export const getShopsHarvestStatus = () => api.get('/api/shops/harvest-status');
 export const harvestShops = () => api.post('/api/shops/harvest');
 
+// Where an item comes from (the item page's panel): shops that sell it and
+// methods that make it, from the app's own harvested data.
+export const getItemSources = (id) => api.get(`/api/items/${id}/sources`);
+
 // Wiki money-making guides
 export const getGuides = (params) => api.get('/api/guides', { params });
 export const getGuide = (id) => api.get(`/api/guides/${id}`);

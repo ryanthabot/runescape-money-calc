@@ -13,6 +13,7 @@ const methodsRoutes = require('./routes/methods');
 const guidesRoutes = require('./routes/guides');
 const marketRoutes = require('./routes/market');
 const shopsRoutes = require('./routes/shops');
+const itemSourcesRoutes = require('./routes/itemSources');
 const { startPoller } = require('./services/poller');
 const { startBackfill } = require('./services/backfill');
 const { startWikiRefresh } = require('./services/wikiRefresh');
@@ -99,6 +100,7 @@ app.use('/api/collections', collectionsRoutes);
 app.use('/api/methods', methodsRoutes);
 app.use('/api/guides', guidesRoutes);
 app.use('/api/shops', shopsRoutes);
+app.use('/api/items', itemSourcesRoutes);
 app.use('/api/market', marketRoutes);
 
 // Health check endpoint

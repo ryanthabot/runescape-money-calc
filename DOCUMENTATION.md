@@ -178,6 +178,32 @@ most once per 15 minutes, one bulk request shared by concurrent callers and the 
 tick alike, and a failed refresh keeps serving the previous snapshot with its own `fetchedAt`. `getItemMapping()` keeps its old
 returned shape, so routes, harvests and the market poller are unchanged.
 
+## Where an item comes from (`GET /api/items/:itemId/sources`)
+
+The item page's "Where it comes from" panel (`frontend/src/components/ItemSourcesPanel.js`)
+answers from the app's own harvested data, never a fresh upstream crawl: the shops that sell
+the item come from `shop_lines` (the wiki `storeline` bucket harvest, stamped by
+`shops_last_harvest` in `harvest_meta`), cheapest first, at most 25, with each shop's wiki page
+address and its stock (`null` when infinite); the methods that make it come from
+`methods.outputs` over the visible rows (`source = 'custom' OR is_seed_visible = 1`), with the
+output's quantity and an "is yours" flag for custom methods. One cached catalogue read
+(`getItemMapping()`) resolves the item — an unknown id is a 404 and a failing catalogue maps to
+502/504 — and the route seeds the shipped methods (`ensureSeeded()`, local file) first. It
+starts no harvest; drops and the other wiki sources are Goal 7's harvest.
+
+The panel is one outlined box in the item card, like the live-prices box above it, with a
+header row per group — its label and the label of the figure column ("store price (wiki)",
+"per iteration") — and one line of rows: the shop's name as a wiki link with its stock beside
+it, or the method's name as a deep link to its detail with a "your method" badge. Each group
+lists eight rows; the rest fold behind a "Show n more" control, so a long list neither pushes
+the calculator below away nor adds dozens of tab stops. Stock sold in another currency is
+priced in that currency, never in gp. Loading is a skeleton in the shape of the answer, the
+empty state a short note that links to the Shops and Methods pages, and the error state is the
+shared `ErrorState` with its Retry. Each layout arranges it in
+`frontend/src/styles/layouts/<layout>/item-sources.css` (Cards is the base): Ledger keeps
+every row on one line at table density, and Panels marks each group with a leading rule and
+sets the groups side by side when the card is wide enough.
+
 ## Local API guard
 
 The backend is single-user and loopback-only, so `backend/src/index.js` checks every request
