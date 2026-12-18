@@ -51,7 +51,7 @@ Frontend files use `.js` with JSX; `frontend/vite.config.js` routes them through
 - Install (once per checkout): `npm install` at the root, `npm install --prefix backend`, `npm install --prefix frontend`. `init.sh` does all three.
 - Lint (ESLint flat config at the repo root): `npm run lint`. It covers `backend/src`, `backend/test`, `frontend/src` and `shared`.
 - Backend tests: `npm test --prefix backend` (Jest + Supertest; upstream is mocked and the database is a throwaway directory).
-- Frontend component tests: `npm test --prefix frontend` (Vitest + Testing Library in jsdom, one pass).
+- Frontend component tests: `npm test --prefix frontend` (Vitest + Testing Library in jsdom, one pass). New test files stub the api module through `mockApi` from `frontend/src/test/apiMock.js` (`vi.mock('../api', async (importOriginal) => { const { mockApi } = await import('../test/apiMock'); return mockApi(await importOriginal()); })`); a bare `vi.mock('../api')` or a hand-written factory fails `apiMockGuard.test.js`.
 - End-to-end tests: `npm run test:e2e` from the repo root (install the browser once with `npx playwright install chromium`). Playwright starts both servers itself.
 - Seed verification against the live item catalogue: `npm run verify:seeds --prefix backend` (network call; exits 1 on any problem). `npm run resolve:wikis --prefix backend` resolves the seed wiki pages (network call).
 - Backend dev / start: `npm run dev --prefix backend` (nodemon), `npm start --prefix backend`. Listens on `http://127.0.0.1:3003` (`PORT`, `RS_CALC_HOST`).
