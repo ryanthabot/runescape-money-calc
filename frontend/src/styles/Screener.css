@@ -135,6 +135,132 @@
   margin-bottom: 1rem;
 }
 
+/* --- Market indexes strip -------------------------------------------------- */
+
+.market-indexes {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-top: 2px solid var(--gold);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  position: relative;
+}
+
+/* Same gold header hairline as the pulse strip */
+.market-indexes::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 0;
+  right: 0;
+  height: 14px;
+  pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 12%, transparent), transparent);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+.market-indexes-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.market-indexes-title {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+.market-indexes-kind {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.market-indexes-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+}
+
+.market-index-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.7rem 0.8rem;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+.market-index-name {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  line-height: 1.2;
+  /* Two lines' room so every tile's value starts on the same baseline */
+  min-height: 2.4em;
+}
+
+.market-index-value {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.market-index-change {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.market-index-age {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.market-index-wiki {
+  font-size: 0.75rem;
+  margin-top: 0.15rem;
+}
+
+.market-indexes-status {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.market-indexes-status .loading-spinner {
+  width: 20px;
+  height: 20px;
+  border-width: 2px;
+  flex-shrink: 0;
+}
+
+.market-indexes-error {
+  flex-wrap: wrap;
+  color: var(--warning-color);
+}
+
+.market-indexes-error .export-button {
+  margin-left: auto;
+}
+
 /* --- Fresh-install note --------------------------------------------------- */
 
 .fresh-install-note {

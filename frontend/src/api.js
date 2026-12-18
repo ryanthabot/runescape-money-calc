@@ -72,6 +72,8 @@ export const getScreener = (params) => api.get('/api/market/screener', { params 
 export const getAlch = (params) => api.get('/api/market/alch', { params });
 export const getItemHistory = (itemId) => api.get(`/api/market/history/${itemId}`);
 export const getMarketSummary = () => api.get('/api/market/summary');
+// The six wiki Grand Exchange market indexes (served from the backend cache).
+export const getMarketIndexes = () => api.get('/api/market/indexes');
 
 // Methods (seed + custom + wiki-harvested)
 export const getMethods = (params) => api.get('/api/methods', { params });
