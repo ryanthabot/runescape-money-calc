@@ -5,7 +5,8 @@ const { test, expect } = require('./fixtures');
 const SCREENSHOT_DIR = path.join(__dirname, '..', 'test-results', 'item-sources');
 fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
 
-const BACKEND_URL = 'http://127.0.0.1:3103';
+// The e2e backend's port (3103 unless a local config overrides it).
+const BACKEND_URL = process.env.E2E_BACKEND_URL || 'http://127.0.0.1:3103';
 
 // Runs the app's own storeline harvest against the mocked wiki (which serves
 // two Headless shaft shop lines) so the panel has a Sold by group, the same
