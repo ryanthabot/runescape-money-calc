@@ -10,6 +10,9 @@ test('a share link whose wiki_url is not a runescape.wiki page imports the metho
       FRONTEND
     );
 
+    // Force a full document load for each hash-only URL so the ShareImport
+    // page decodes the new hash instead of reusing the previous mount.
+    await page.goto('about:blank');
     await page.goto(shareUrl);
     const preview = page.locator('.share-preview');
     await expect(preview).toBeVisible();
