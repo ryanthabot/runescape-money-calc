@@ -130,7 +130,7 @@ router.get('/', async (req, res, next) => {
   try {
     const { search, category, sort, limit, offset } = req.query;
     const itemsById = wikiTitles.loadItemsByIdCached();
- 
+
     const sortKey = sort === undefined ? 'name' : sort;
     if (!Object.prototype.hasOwnProperty.call(SORTS, sortKey)) {
       return res.status(422).json(validationMessage('sort must be one of: name, profit_hr_stated'));
