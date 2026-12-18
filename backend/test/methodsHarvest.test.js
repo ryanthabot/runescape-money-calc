@@ -494,23 +494,37 @@ describe('POST /api/methods/harvest (wiki import)', () => {
     expect((await listMethods('?origin=custom')).body.total).toBe(1);
   });
 
-  it('auto-kicks the harvest when GET /api/methods finds no wiki rows', async () => {
+  it('GET /api/methods starts no harvest while no wiki rows exist; POST /harvest does', async () => {
     // Empty the wiki tables, then make real data available again.
     setBuckets({ recipes: [], mmg: [] });
     await harvestAndWait();
     expect((await listMethods('?origin=wiki&limit=200')).body.total).toBe(0);
 
     setBuckets({ recipes: RECIPE_FIXTURES, mmg: MMG_FIXTURES });
-    const res = await listMethods('?limit=1'); // the kick itself
-    expect(res.status).toBe(200);
-    expect(res.body.total).toBe(SEED_COUNT + 1); // 1 wiki row left by the replace test
+    fetchAllRows.mockClear();
+
+    // Reads never start wiki work, however many times the list is read while
+    // no wiki-sourced method exists (regression: the list used to auto-kick).
+    for (let i = 0; i < 3; i += 1) {
+      const res = await listMethods('?limit=1');
+      expect(res.status).toBe(200);
+      expect(res.body.total).toBe(SEED_COUNT + 1); // seeds + the custom copy
+    }
+    // Let any wrongly kicked pass start before checking.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(fetchAllRows).not.toHaveBeenCalled();
+    expect((await getStatus()).status).toBe('done'); // the empty pass above, not a new one
+
+    // The explicit POST (or the startup refresh) is what starts a pass.
+    const kicked = await request(app).post('/api/methods/harvest');
+    expect(kicked.status).toBe(202);
 
     const deadline = Date.now() + 5000;
     let body;
     for (;;) {
       body = await getStatus();
       if (body.status === 'done' && body.imported_recipes === 3) break;
-      if (Date.now() > deadline) throw new Error(`auto-kick did not finish: ${JSON.stringify(body)}`);
+      if (Date.now() > deadline) throw new Error(`harvest did not finish: ${JSON.stringify(body)}`);
       await new Promise((resolve) => setTimeout(resolve, 20));
     }
     expect(body.imported_mmg).toBe(7);

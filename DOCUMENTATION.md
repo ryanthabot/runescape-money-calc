@@ -54,6 +54,12 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   profit) with graceful degradation; background full pass in index order, resumable after
   interruption; modify-with-snapshot,
   refresh (keeps edits), reset-to-original, duplicate-as-copy.
+- **Wiki content is on-demand, never per page view** (`routes/methods.js`, `routes/guides.js`):
+  the list reads serve what is on disk — `GET /api/methods` starts no harvest and `GET /api/guides`
+  starts no sync and reports no `syncing` field, so a plain cross-site GET cannot drive wiki work
+  past the local API guard. First import is the startup refresh below; later runs are the pages'
+  own buttons (`Harvest from wiki` on Methods, `Sync from wiki` on Guides), which POST
+  `/api/methods/harvest` and `/api/guides/sync` and then poll their status endpoints.
 - **Startup wiki refresh** (`services/wikiRefresh.js`): after the market poller/backfill,
   every server start re-runs the methods harvest (`services/wikiHarvest.js`) and the guides
   sync in the background when their stored timestamps (`harvest_meta.methods_last_harvest`,

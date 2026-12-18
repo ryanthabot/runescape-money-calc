@@ -152,27 +152,37 @@ beforeAll(() => {
 });
 
 describe('guides sync and listing', () => {
-  it('GET / on an empty DB kicks off a background sync and reports it', async () => {
+  it('GET / on an empty DB serves the empty list and starts no sync', async () => {
     mockFetchGuideIndex.mockClear();
     const res = await request(app).get('/api/guides');
     expect(res.status).toBe(200);
     expect(res.body.guides).toEqual([]);
     expect(res.body.total).toBe(0);
-    expect(res.body.syncing).toBe(true);
-    expect(mockFetchGuideIndex).toHaveBeenCalled();
+    // A read never starts wiki work and never reports it: syncing happens on
+    // POST /sync and in the startup refresh, never on GET.
+    expect(res.body.syncing).toBeUndefined();
+    expect(mockFetchGuideIndex).not.toHaveBeenCalled();
 
-    const done = await waitForSyncDone();
-    expect(done.status).toBe('done');
+    // Let any wrongly kicked pass settle before reading the state.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    const status = await request(app).get('/api/guides/sync-status');
+    expect(status.body.status).toBe('idle');
+    expect(status.body.last_sync).toBeNull();
   });
 
   it('sync-status is idle before any sync and reports progress after one', async () => {
-    // The previous test already ran a sync; check the shape is complete.
+    // No sync has run yet — reads never start one. POST /sync does.
     const res = await request(app).get('/api/guides/sync-status');
     expect(res.status).toBe(200);
-    expect(res.body.status).toBe('done');
-    expect(typeof res.body.synced).toBe('number');
-    expect(typeof res.body.total).toBe('number');
-    expect(res.body.last_sync).toBeTruthy();
+    expect(res.body.status).toBe('idle');
+
+    await syncFixtures();
+    const done = await request(app).get('/api/guides/sync-status');
+    expect(done.status).toBe(200);
+    expect(done.body.status).toBe('done');
+    expect(typeof done.body.synced).toBe('number');
+    expect(typeof done.body.total).toBe('number');
+    expect(done.body.last_sync).toBeTruthy();
   });
 
   it('POST /sync populates guides from the wiki service', async () => {

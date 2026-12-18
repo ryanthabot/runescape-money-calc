@@ -98,7 +98,6 @@ function Guides() {
       const rows = data.guides || [];
       setGuides(rows);
       setTotal(data.total || 0);
-      if (data.syncing) setSyncActive(true);
       // Accumulate categories seen across fetches; a set that only grows keeps
       // the selected option in the list after filtering narrows the results.
       setCategories(prev => {

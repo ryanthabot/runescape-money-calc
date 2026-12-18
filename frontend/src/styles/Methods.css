@@ -10,7 +10,7 @@
   margin-bottom: 1.5rem;
 }
 
-/* Wiki harvest progress — the backend auto-starts the harvest; we just report */
+/* Wiki harvest progress — started by the button below or the startup refresh */
 .harvest-progress {
   display: flex;
   align-items: center;
@@ -41,6 +41,24 @@
   font-size: 0.8rem;
   color: var(--text-muted);
   margin-bottom: 1rem;
+}
+
+/* On-demand harvest: the stamp and its button share one row */
+.methods-harvest-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.methods-harvest-row .methods-last-harvest {
+  margin-bottom: 0;
+}
+
+.methods-harvest-btn {
+  padding: 0.3rem 0.9rem;
+  font-size: 0.8rem;
 }
 
 /* ---- Toolbar ---- */
