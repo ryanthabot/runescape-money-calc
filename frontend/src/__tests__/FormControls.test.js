@@ -26,8 +26,25 @@ describe('FormControls', () => {
     const input = screen.getByLabelText('Min price');
     expect(input).toHaveAttribute('aria-invalid', 'true');
     const hint = screen.getByText('Like 500k.');
-    const error = screen.getByText('Enter a valid price.');
+    const error = screen.getByRole('alert');
     expect(input.getAttribute('aria-describedby')).toBe(`${hint.id} ${error.id}`);
+  });
+
+  it('marks the whole field invalid while there is an error, and not before', () => {
+    const { rerender } = render(
+      <Field label="Min price" error="Enter a valid price.">
+        <TextInput value="" onChange={() => {}} />
+      </Field>
+    );
+    const field = screen.getByLabelText('Min price').closest('.ds-field');
+    expect(field).toHaveClass('ds-field--invalid');
+    rerender(
+      <Field label="Min price">
+        <TextInput value="" onChange={() => {}} />
+      </Field>
+    );
+    expect(screen.getByLabelText('Min price').closest('.ds-field')).not.toHaveClass('ds-field--invalid');
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('describes only the hint while there is no error', () => {
@@ -81,6 +98,42 @@ describe('FormControls', () => {
     expect(screen.getByRole('option', { name: 'Materials' })).toBeInTheDocument();
     await userEvent.selectOptions(select, 'Weapons');
     expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('Select keeps its own class and adds the chevron beside it', () => {
+    const { container } = render(<Select className="mine" value="" onChange={() => {}} options={['A']} />);
+    const select = screen.getByRole('combobox');
+    expect(select).toHaveClass('ds-select');
+    expect(select).toHaveClass('mine');
+    // One decorative chevron after the select: the icon set's, not the browser's.
+    const chevron = container.querySelector('.ds-select-chevron');
+    expect(chevron).toBeInTheDocument();
+    expect(chevron).toHaveAttribute('aria-hidden', 'true');
+    expect(select.nextElementSibling).toBe(chevron);
+  });
+
+  it('size="sm" gives a text input and a select the short control class', () => {
+    render(
+      <>
+        <Field label="A">
+          <TextInput size="sm" value="" onChange={() => {}} />
+        </Field>
+        <Field label="B">
+          <Select size="sm" value="" onChange={() => {}} options={['A']} />
+        </Field>
+        <Field label="C">
+          <TextInput value="" onChange={() => {}} />
+        </Field>
+      </>
+    );
+    expect(screen.getByLabelText('A')).toHaveClass('ds-input', 'ds-sm');
+    expect(screen.getByLabelText('B')).toHaveClass('ds-select', 'ds-sm');
+    expect(screen.getByLabelText('C')).not.toHaveClass('ds-sm');
+  });
+
+  it('an extra class is added to the control class, never replaces it', () => {
+    render(<Field label="A"><TextInput className="mine" value="" onChange={() => {}} /></Field>);
+    expect(screen.getByLabelText('A')).toHaveClass('ds-input', 'mine');
   });
 
   it('Checkbox is controlled and describes itself', async () => {

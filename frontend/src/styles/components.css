@@ -1,34 +1,71 @@
-/* Shared design-system components. Built only on tokens.css. */
+/* Shared design-system components. Built only on tokens.css.
+
+   Reading order: badges and stats, cards and panels, tabs, buttons, the error
+   state, then the form controls (Field, TextInput, Select, Checkbox). The
+   dialog frame (.modal-*) lives in index.css beside its backdrop.
+
+   Focus: index.css gives every focusable element a 2px --focus-ring outline
+   2px outside it, so nothing here repeats that rule except where a component
+   needs a different one (the text controls and the tab). */
 
 .rs-badge {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-chip);
-  font-size: var(--font-size-xs);
-  line-height: var(--line-height-xs);
-  font-weight: 600;
+  min-height: var(--space-5);
+  padding: 0 var(--space-2);
   border: 1px solid var(--border-color);
-  background: var(--bg-secondary);
+  border-radius: var(--radius-chip);
+  background-color: var(--bg-tertiary);
   color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   white-space: nowrap;
 }
 
-.rs-badge--neutral { background: var(--bg-secondary); color: var(--text-secondary); border-color: var(--border-color); }
-.rs-badge--success { background: var(--bg-secondary); color: var(--success-color); border-color: var(--success-color); }
-.rs-badge--warning { background: var(--bg-secondary); color: var(--warning-color); border-color: var(--warning-color); }
-.rs-badge--error { background: var(--bg-secondary); color: var(--error-color); border-color: var(--error-color); }
-.rs-badge--gold { background: var(--gold-soft); color: var(--gold-text); border-color: var(--gold); }
+/* Status chips sit on their own soft surface so the coloured text keeps its
+   contrast on any card; the border is the same hue at half strength. */
+.rs-badge--neutral {
+  background-color: var(--bg-tertiary);
+  color: var(--text-secondary);
+  border-color: var(--border-color);
+}
+
+.rs-badge--success {
+  background-color: var(--success-soft);
+  color: var(--success-color);
+  border-color: color-mix(in srgb, var(--success-color) 45%, var(--success-soft));
+}
+
+.rs-badge--warning {
+  background-color: var(--warning-soft);
+  color: var(--warning-color);
+  border-color: color-mix(in srgb, var(--warning-color) 45%, var(--warning-soft));
+}
+
+.rs-badge--error {
+  background-color: var(--error-soft);
+  color: var(--error-color);
+  border-color: color-mix(in srgb, var(--error-color) 45%, var(--error-soft));
+}
+
+.rs-badge--gold {
+  background-color: var(--gold-soft);
+  color: var(--gold-text);
+  border-color: color-mix(in srgb, var(--gold) 45%, transparent);
+}
 
 .stat {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  padding: var(--space-3);
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-card);
-  background: var(--bg-secondary);
+  background-color: var(--bg-primary);
+  box-shadow: var(--shadow-card);
 }
 
 .stat-label {
@@ -53,294 +90,667 @@
   color: var(--text-muted);
 }
 
-.card, .panel {
+/* ---- Card and Panel ---------------------------------------------------------
+   One surface for both: a bordered plate with the level-1 shadow. The head is
+   as tall as a small button, so an action in it never stretches the title. A
+   hero card rises a level and takes the secondary surface. */
+
+.card,
+.panel {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  min-width: 0;
   padding: var(--space-4);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-card);
-  background: var(--bg-primary);
+  background-color: var(--bg-primary);
   box-shadow: var(--shadow-card);
 }
 
 .card--hero {
-  background: var(--bg-secondary);
+  padding: var(--space-5);
+  background-color: var(--bg-secondary);
   box-shadow: var(--shadow-raised);
 }
 
-.card-head, .panel-head {
+.card-head,
+.panel-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: var(--space-3);
+  min-width: 0;
 }
 
-.card-title, .panel-title {
+.card-head:has(.card-action),
+.panel-head:has(.panel-action) {
+  min-height: var(--control-h-sm);
+}
+
+.card-title,
+.panel-title {
   margin: 0;
-  font-size: var(--font-size-md);
-  line-height: var(--line-height-md);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-base);
   font-weight: 600;
   color: var(--text-primary);
 }
 
-.card-body, .panel-body {
+.card--hero .card-title {
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-md);
+}
+
+.card-action,
+.panel-action {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+.card-body,
+.panel-body {
+  min-width: 0;
   font-size: var(--font-size-sm);
   line-height: var(--line-height-sm);
   color: var(--text-primary);
 }
 
+/* Spans every column of whatever grid it is in, from one column up. */
 .panel--wide {
-  grid-column: span 2;
+  grid-column: 1 / -1;
 }
 
-.card-action, .panel-action {
-  display: flex;
-  align-items: center;
-}
+/* ---- Tabs -------------------------------------------------------------------
+   Underline tabs: the list is one hairline, the selected tab draws a 2px gold
+   rule over it. No boxes, so the panel below needs none either. The list
+   scrolls sideways rather than wrapping, which also clips an outside outline,
+   so a tab's focus ring is drawn inside it. */
 
 .tabs {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  min-width: 0;
 }
 
 .tabs-list {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: var(--space-1);
   border-bottom: 1px solid var(--border-color);
-  padding-bottom: var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabs-list::-webkit-scrollbar {
+  display: none;
 }
 
 .tab {
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-chip);
-  background: var(--bg-secondary);
-  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: var(--control-h);
+  padding: 0 var(--control-px);
+  border: 0;
+  border-radius: var(--radius-chip) var(--radius-chip) 0 0;
+  background: none;
+  color: var(--text-secondary);
   font-size: var(--font-size-sm);
+  line-height: 1;
+  font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
+  box-shadow: inset 0 -2px 0 transparent;
+  transition:
+    color var(--motion-fast),
+    background-color var(--motion-fast),
+    box-shadow var(--motion-fast);
 }
 
-.tab--selected {
-  background: var(--gold-soft);
+.tab:hover {
+  color: var(--text-primary);
+  background-color: color-mix(in srgb, var(--gold) 6%, transparent);
+}
+
+.tab:active {
+  background-color: var(--gold-soft);
+}
+
+.tab--selected,
+.tab--selected:hover {
   color: var(--gold-text);
-  border-color: var(--gold);
+  font-weight: 600;
+  background: none;
+  box-shadow: inset 0 -2px 0 var(--gold);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
 }
 
 .tabs-panel {
-  padding: var(--space-3);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-card);
-  background: var(--bg-primary);
+  padding-top: var(--space-3);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  color: var(--text-primary);
 }
+
+/* ---- Button -----------------------------------------------------------------
+   One button for the things this file renders: a dialog's actions, an error's
+   Retry, a card's action. Quiet outline by default; gold for the one action
+   that moves things forward; red only for destroying. */
+
+.ds-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  flex: none;
+  height: var(--control-h);
+  padding: 0 var(--control-px);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-chip);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  line-height: 1;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    border-color var(--motion-fast),
+    color var(--motion-fast),
+    box-shadow var(--motion-fast) var(--ease-out-soft),
+    transform var(--motion-fast) var(--ease-out-soft);
+}
+
+.ds-btn:not(.ds-btn--primary, .ds-btn--danger):hover:not(:disabled, [aria-disabled='true']) {
+  border-color: var(--gold);
+  color: var(--gold-text);
+}
+
+.ds-btn:not(.ds-btn--primary, .ds-btn--danger):active:not(:disabled, [aria-disabled='true']) {
+  background-color: var(--bg-tertiary);
+}
+
+.ds-btn:disabled,
+.ds-btn[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ds-btn--sm {
+  height: var(--control-h-sm);
+  padding: 0 var(--control-px-sm);
+  font-size: var(--font-size-xs);
+}
+
+/* Primary: the gold plate the app's primary buttons wear, with the lit
+   upper edge every raised surface gets. Lifts 1px on hover, as they do. */
+.ds-btn--primary {
+  border-color: var(--gold);
+  background-color: var(--gold);
+  color: var(--on-gold);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--edge-highlight) 40%, transparent),
+    0 1px 2px color-mix(in srgb, var(--gold) 35%, transparent);
+}
+
+.ds-btn--primary:hover:not(:disabled, [aria-disabled='true']) {
+  border-color: var(--gold-hover);
+  background-color: var(--gold-hover);
+  color: var(--on-gold);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--edge-highlight) 45%, transparent),
+    0 2px 4px color-mix(in srgb, var(--gold) 35%, transparent),
+    0 6px 16px color-mix(in srgb, var(--gold) 28%, transparent);
+}
+
+.ds-btn--primary:active:not(:disabled, [aria-disabled='true']) {
+  transform: translateY(0);
+  background-color: var(--gold);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--edge-highlight) 30%, transparent),
+    0 1px 2px color-mix(in srgb, var(--gold) 30%, transparent);
+}
+
+/* Danger: solid, dark ink on it in the dark theme where the red is light. */
+.ds-btn--danger {
+  border-color: var(--error-color);
+  background-color: var(--error-color);
+  color: var(--on-error);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--edge-highlight) 40%, transparent),
+    0 1px 2px color-mix(in srgb, var(--error-color) 35%, transparent);
+}
+
+.ds-btn--danger:hover:not(:disabled, [aria-disabled='true']) {
+  border-color: var(--error-hover);
+  background-color: var(--error-hover);
+  color: var(--on-error);
+}
+
+.ds-btn--danger:active:not(:disabled, [aria-disabled='true']) {
+  border-color: var(--error-color);
+  background-color: var(--error-color);
+  color: var(--on-error);
+  transform: translateY(1px);
+}
+
+/* A 12px spinner for a button that is waiting on work. */
+.ds-btn-spinner {
+  width: var(--font-size-xs);
+  height: var(--font-size-xs);
+  flex: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ds-btn-spin var(--motion-med) linear infinite;
+}
+
+@keyframes ds-btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- Error state ------------------------------------------------------------
+   A quiet red plate: the tint and a left rule say "error", the ink says what
+   went wrong, and the Retry is an ordinary button, because red buttons are for
+   destroying. */
 
 .error-state {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-4);
-  border: 1px solid var(--error-color);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--error-color) 35%, var(--error-soft));
+  border-left: 3px solid var(--error-color);
   border-radius: var(--radius-card);
-  background: var(--bg-secondary);
+  background-color: var(--error-soft);
   color: var(--text-primary);
+}
+
+.error-state-icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--error-color);
+}
+
+.error-state-body {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
 }
 
 .error-state-message {
   margin: 0;
-  color: var(--error-color);
+  font-weight: 600;
 }
 
 .error-state-retry {
-  align-self: flex-start;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--error-color);
-  border-radius: var(--radius-chip);
-  background: var(--bg-primary);
-  color: var(--error-color);
-  cursor: pointer;
-  font-size: var(--font-size-sm);
+  margin-left: auto;
 }
 
-/* Focus ring for all interactive components */
-.rs-badge:focus,
-.stat:focus,
-.card:focus,
-.panel:focus,
-.tab:focus,
-.error-state-retry:focus,
-.empty-state-action:focus {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-button:focus-visible,
-[role="tab"]:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-/* ---- Form controls (Field, TextInput, Select, Checkbox) ------------------- */
+/* ---- Field ------------------------------------------------------------------
+   Label over the control, a hint under it; while there is an error the error
+   takes the hint's line (the hint stays in the DOM for assistive technology,
+   which reads both through aria-describedby). The label wraps the control, so
+   clicking the label focuses it. */
 
 .ds-field {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+  min-width: 0;
 }
 
 .ds-field-label {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+  min-width: 0;
 }
 
 .ds-field-label-text {
   font-size: var(--font-size-xs);
   line-height: var(--line-height-xs);
+  font-weight: 600;
   color: var(--text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
-.ds-input,
-.ds-select {
-  padding: var(--space-2) var(--space-3);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-sm);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-chip);
-  background: var(--bg-primary);
-  color: var(--text-primary);
-}
-
-.ds-input::placeholder {
-  color: var(--text-muted);
-}
-
-.ds-input:focus,
-.ds-select:focus {
-  border-color: var(--gold);
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-.ds-input[aria-invalid='true'],
-.ds-select[aria-invalid='true'] {
-  border-color: var(--error-color);
-}
-
-.ds-field-hint {
-  margin: 0;
-  font-size: var(--font-size-xs);
-  line-height: var(--line-height-xs);
-  color: var(--text-muted);
-}
-
+.ds-field-hint,
 .ds-field-error {
   margin: 0;
   font-size: var(--font-size-xs);
   line-height: var(--line-height-xs);
-  color: var(--error-color);
 }
 
-/* Leading icon inside a text input */
+.ds-field-hint {
+  color: var(--text-muted);
+}
+
+.ds-field--invalid .ds-field-hint {
+  display: none;
+}
+
+.ds-field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  color: var(--error-color);
+  font-weight: 500;
+}
+
+.ds-field-error-icon {
+  display: inline-flex;
+  flex: none;
+  margin-top: 0.05rem;
+}
+
+/* MoneyInput reports its own error; inside a Field it reads like the others. */
+.ds-field .money-input-error {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  font-weight: 500;
+}
+
+/* ---- TextInput and Select ---------------------------------------------------
+   One shape: the page surface inside a firm hairline (the same line as every
+   ghost button, so a field reads as something to act in), 32px tall (28px
+   with `ds-sm`), radius of a chip. Hover darkens the line, focus turns it
+   gold with a 2px gold halo drawn from outside the box (so it never shifts
+   the layout), and an invalid control is red with a red halo. */
+
+.ds-input,
+.ds-select {
+  --ds-control-border: var(--border-strong);
+
+  width: 100%;
+  min-width: 0;
+  height: var(--control-h);
+  padding: 0 var(--control-px);
+  border: 1px solid var(--ds-control-border);
+  border-radius: var(--radius-chip);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  color-scheme: var(--color-scheme);
+  transition:
+    border-color var(--motion-fast),
+    background-color var(--motion-fast),
+    box-shadow var(--motion-fast);
+}
+
+.ds-input.ds-sm,
+.ds-select.ds-sm {
+  height: var(--control-h-sm);
+  padding: 0 var(--control-px-sm);
+}
+
+.ds-input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.ds-input:hover:not(:disabled, [aria-invalid='true']),
+.ds-select:hover:not(:disabled, [aria-invalid='true']) {
+  --ds-control-border: var(--text-muted);
+}
+
+.ds-input:focus-visible,
+.ds-select:focus-visible {
+  --ds-control-border: var(--gold);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--gold-soft);
+}
+
+.ds-input[aria-invalid='true'],
+.ds-select[aria-invalid='true'] {
+  --ds-control-border: var(--error-color);
+}
+
+.ds-input[aria-invalid='true']:focus-visible,
+.ds-select[aria-invalid='true']:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--error-color) 22%, transparent);
+}
+
+.ds-input:disabled,
+.ds-select:disabled {
+  --ds-control-border: var(--border-color);
+
+  background-color: var(--bg-secondary);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.ds-input:disabled::placeholder {
+  color: var(--text-muted);
+}
+
+/* A field with an error marks every control it holds, MoneyInput included. */
+.ds-field--invalid .ds-input:not(:disabled),
+.ds-field--invalid .ds-select:not(:disabled) {
+  --ds-control-border: var(--error-color);
+}
+
+/* Leading icon: an absolutely placed glyph, and the input makes room for it. */
 .ds-text-input {
   position: relative;
   display: flex;
   align-items: center;
+  min-width: 0;
 }
 
 .ds-text-input-icon {
   position: absolute;
-  left: var(--space-2);
+  left: var(--control-px);
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--font-size-sm);
+  height: var(--font-size-sm);
   color: var(--text-muted);
   pointer-events: none;
+  transition: color var(--motion-fast);
 }
 
-.ds-text-input .ds-input {
+/* Whatever size the caller passes, the glyph is one text size wide. */
+.ds-text-input-icon > svg {
   width: 100%;
-  padding-left: var(--space-8);
+  height: 100%;
 }
 
-/* Checkbox with label and description */
-.ds-checkbox {
+.ds-text-input-icon + .ds-input {
+  padding-left: calc(var(--control-px) + var(--font-size-sm) + var(--space-2));
+}
+
+.ds-text-input-icon + .ds-input.ds-sm {
+  padding-left: calc(var(--control-px-sm) + var(--font-size-sm) + var(--space-2));
+}
+
+.ds-text-input:focus-within .ds-text-input-icon {
+  color: var(--gold-text);
+}
+
+/* Select: the native arrow goes, the icon set's chevron takes its place. */
+.ds-select-wrap {
+  --ds-chevron: var(--text-secondary);
+
+  position: relative;
   display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ds-select {
+  appearance: none;
+  padding-right: calc(var(--control-px) + var(--font-size-sm) + var(--space-2));
+  cursor: pointer;
+}
+
+.ds-select.ds-sm {
+  padding-right: calc(var(--control-px-sm) + var(--font-size-sm) + var(--space-2));
+}
+
+.ds-select-chevron {
+  position: absolute;
+  right: var(--control-px);
+  top: 50%;
+  flex: none;
+  color: var(--ds-chevron);
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition: color var(--motion-fast);
+}
+
+.ds-select.ds-sm + .ds-select-chevron {
+  right: var(--control-px-sm);
+}
+
+.ds-select-wrap:has(.ds-select:not(:disabled):hover),
+.ds-select-wrap:focus-within {
+  --ds-chevron: var(--text-primary);
+}
+
+/* Windows High Contrast ignores a box shadow, so the gold halo alone would
+   leave a focused field with no indicator: the shared ring comes back there. */
+@media (forced-colors: active) {
+  .ds-input:focus-visible,
+  .ds-select:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  .ds-checkbox input:checked {
+    border-color: var(--focus-ring);
+  }
+}
+
+/* ---- Checkbox ---------------------------------------------------------------
+   A drawn 16px box with the app's gold check, so it looks the same in both
+   themes and at any Windows scale. A two-column grid: the box, then the text;
+   the label reaches back over the box and pads a step above and below, so the
+   whole row is the hit target without anything moving. */
+
+.ds-checkbox {
+  --ds-checkbox-indent: calc(var(--control-box) + var(--space-2));
+
+  display: grid;
+  grid-template-columns: var(--control-box) minmax(0, 1fr);
+  column-gap: var(--space-2);
+  row-gap: var(--space-1);
+  align-items: start;
+  min-width: 0;
 }
 
 .ds-checkbox input {
-  margin: 0;
-  accent-color: var(--gold);
+  --ds-check: var(--on-gold);
+
+  position: relative;
+  grid-column: 1;
+  width: var(--control-box);
+  height: var(--control-box);
+  /* Centred on the label's first line, whose text sits a step below the top. */
+  margin: calc((((var(--font-size-sm) * var(--line-height-sm)) - var(--control-box)) / 2) + var(--space-1)) 0 0;
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-chip);
+  background-color: var(--bg-primary);
+  color-scheme: var(--color-scheme);
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast),
+    background-color var(--motion-fast);
 }
 
-.ds-checkbox-text {
-  display: flex;
-  flex-direction: column;
+.ds-checkbox input::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 0.22rem;
+  height: 0.45rem;
+  border: solid var(--ds-check);
+  border-width: 0 2px 2px 0;
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.ds-checkbox:hover input:not(:disabled, [aria-invalid='true']) {
+  border-color: var(--gold);
+}
+
+.ds-checkbox input:active:not(:disabled) {
+  background-color: var(--gold-soft);
+}
+
+.ds-checkbox input:checked {
+  border-color: var(--gold);
+  background-color: var(--gold);
+}
+
+.ds-checkbox input:checked::after {
+  opacity: 1;
+}
+
+.ds-checkbox input:checked:active:not(:disabled) {
+  border-color: var(--gold-hover);
+  background-color: var(--gold-hover);
+}
+
+.ds-checkbox input[aria-invalid='true'] {
+  border-color: var(--error-color);
+}
+
+.ds-checkbox input:disabled {
+  border-color: var(--border-color);
+  background-color: var(--bg-secondary);
+  cursor: not-allowed;
+}
+
+.ds-checkbox input:checked:disabled {
+  --ds-check: var(--text-muted);
+
+  border-color: var(--border-strong);
 }
 
 .ds-checkbox-label {
+  grid-column: 2;
+  min-width: 0;
+  margin: calc(-1 * var(--space-1)) 0 calc(-1 * var(--space-1)) calc(-1 * var(--ds-checkbox-indent));
+  padding: var(--space-1) 0 var(--space-1) var(--ds-checkbox-indent);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-sm);
   color: var(--text-primary);
   cursor: pointer;
-}
-
-.ds-checkbox-description {
-  font-size: var(--font-size-xs);
-  line-height: var(--line-height-xs);
-  color: var(--text-muted);
-}
-
-.ds-checkbox input:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-/* ---- Modal (generic) ------------------------------------------------------- */
-
-/* Form modal: left-aligned body, roomier dialog, actions to the end. The base
-   .modal-dialog rules (index.css) keep ConfirmModal's centered danger look. */
-.modal-dialog--form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  max-width: 30rem;
-  text-align: left;
-}
-
-.modal-dialog--form .modal-title {
-  margin-bottom: 0;
-}
-
-.modal-dialog--form .modal-actions {
-  justify-content: flex-end;
-}
-
-.modal-primary-btn {
-  padding: var(--space-2) var(--space-4);
-  background: var(--gold);
-  color: var(--on-gold);
-  border: 1px solid var(--gold);
   border-radius: var(--radius-chip);
-  font-weight: 600;
-  font-size: var(--font-size-sm);
-  cursor: pointer;
 }
 
-.modal-primary-btn:hover:not(:disabled) {
-  background: var(--gold-hover);
-  border-color: var(--gold-hover);
-}
-
-.modal-primary-btn:disabled {
-  opacity: 0.6;
+.ds-checkbox:has(input:disabled) .ds-checkbox-label {
+  color: var(--text-muted);
   cursor: not-allowed;
 }
 
-.modal-primary-btn:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+.ds-checkbox-description {
+  grid-column: 2;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-muted);
 }

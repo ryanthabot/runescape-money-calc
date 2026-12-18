@@ -1,4 +1,5 @@
 import { createContext, useContext, useId } from 'react';
+import { AlertIcon, ChevronDownIcon } from './icons';
 
 // Form controls: Field, TextInput, Select and Checkbox, all controlled.
 // Field owns one control's label, hint and error. Its id comes from useId and
@@ -6,7 +7,8 @@ import { createContext, useContext, useId } from 'react';
 // aria-describedby and aria-invalid themselves and the error reads as an
 // alert. The label wraps the control — the pattern every page stylesheet
 // already uses — so controls that manage their own aria wiring (MoneyInput)
-// drop in unchanged. Styling lives in components.css, tokens only.
+// drop in unchanged. `size="sm"` gives a control the short height for dense
+// toolbars. Styling lives in components.css, tokens only.
 
 const FieldContext = createContext(null);
 
@@ -14,13 +16,13 @@ function Field({ label, hint, error, children, className = '' }) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
-  const describedBy =
-    [hint != null && hintId, error != null && errorId].filter(Boolean).join(' ') || undefined;
+  const invalid = error != null;
+  const describedBy = [hint != null && hintId, invalid && errorId].filter(Boolean).join(' ');
   return (
-    <div className={`ds-field ${className}`.trim()}>
+    <div className={`ds-field${invalid ? ' ds-field--invalid' : ''} ${className}`.trim()}>
       <label className="ds-field-label">
         <span className="ds-field-label-text">{label}</span>
-        <FieldContext.Provider value={{ inputId: id, describedBy, invalid: error != null }}>
+        <FieldContext.Provider value={{ inputId: id, describedBy: describedBy || undefined, invalid }}>
           {children}
         </FieldContext.Provider>
       </label>
@@ -29,21 +31,25 @@ function Field({ label, hint, error, children, className = '' }) {
           {hint}
         </p>
       )}
-      {error != null && (
+      {invalid && (
         <p className="ds-field-error" id={errorId} role="alert">
-          {error}
+          <AlertIcon size={14} className="ds-field-error-icon" />
+          <span>{error}</span>
         </p>
       )}
     </div>
   );
 }
 
-function TextInput({ icon, value, onChange, className = '', ...rest }) {
+const withSize = (base, size, className) =>
+  `${base}${size === 'sm' ? ' ds-sm' : ''} ${className}`.trim();
+
+function TextInput({ icon, value, onChange, className = '', size, ...rest }) {
   const field = useContext(FieldContext);
   const input = (
     <input
       type="text"
-      className={className || 'ds-input'}
+      className={withSize('ds-input', size, className)}
       id={field?.inputId}
       aria-describedby={field?.describedBy}
       aria-invalid={field?.invalid ? 'true' : undefined}
@@ -54,34 +60,37 @@ function TextInput({ icon, value, onChange, className = '', ...rest }) {
   );
   if (icon == null) return input;
   return (
-    <div className="ds-text-input">
+    <span className="ds-text-input">
       <span className="ds-text-input-icon">{icon}</span>
       {input}
-    </div>
+    </span>
   );
 }
 
-function Select({ options = [], value, onChange, className = '', ...rest }) {
+function Select({ options = [], value, onChange, className = '', size, ...rest }) {
   const field = useContext(FieldContext);
   return (
-    <select
-      className={className || 'ds-select'}
-      id={field?.inputId}
-      aria-describedby={field?.describedBy}
-      aria-invalid={field?.invalid ? 'true' : undefined}
-      {...rest}
-      value={value}
-      onChange={onChange}
-    >
-      {options.map((option) => {
-        const opt = typeof option === 'string' ? { value: option, label: option } : option;
-        return (
-          <option key={opt.value} value={opt.value}>
-            {opt.label}
-          </option>
-        );
-      })}
-    </select>
+    <span className="ds-select-wrap">
+      <select
+        className={withSize('ds-select', size, className)}
+        id={field?.inputId}
+        aria-describedby={field?.describedBy}
+        aria-invalid={field?.invalid ? 'true' : undefined}
+        {...rest}
+        value={value}
+        onChange={onChange}
+      >
+        {options.map((option) => {
+          const opt = typeof option === 'string' ? { value: option, label: option } : option;
+          return (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          );
+        })}
+      </select>
+      <ChevronDownIcon size={14} className="ds-select-chevron" />
+    </span>
   );
 }
 
@@ -98,16 +107,14 @@ function Checkbox({ label, description, checked, onChange, className = '', ...re
         aria-describedby={descriptionId}
         {...rest}
       />
-      <div className="ds-checkbox-text">
-        <label className="ds-checkbox-label" htmlFor={id}>
-          {label}
-        </label>
-        {description != null && (
-          <span className="ds-checkbox-description" id={descriptionId}>
-            {description}
-          </span>
-        )}
-      </div>
+      <label className="ds-checkbox-label" htmlFor={id}>
+        {label}
+      </label>
+      {description != null && (
+        <span className="ds-checkbox-description" id={descriptionId}>
+          {description}
+        </span>
+      )}
     </div>
   );
 }
