@@ -84,9 +84,14 @@ const getLatestPrices = jest.fn().mockImplementation(async (ids) => {
 
 const getLast90d = jest.fn().mockResolvedValue(HISTORY_POINTS);
 
+// Index ids (and any non-item id) go through this one: no entry by default,
+// so a caller must provide its own data.
+const getLatestEntries = jest.fn().mockResolvedValue({});
+
 module.exports = {
   getItemMapping,
   getLatestPrices,
+  getLatestEntries,
   getLast90d,
   FIXTURE_ITEMS,
   LATEST_PRICES,

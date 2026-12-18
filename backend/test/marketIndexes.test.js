@@ -1,0 +1,189 @@
+// Service-level tests for the six wiki Grand Exchange market indexes.
+// No live network: the weirdgloop client is mocked.
+jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+
+const TIMESTAMP = '2026-12-17T03:23:59.000Z';
+const INDEX_IDS = [
+  'GE Common Trade Index',
+  'GE Food Index',
+  'GE Herb Index',
+  'GE Log Index',
+  'GE Metal Index',
+  'GE Rune Index'
+];
+
+function latestEntries(overrides = {}) {
+  const entries = {};
+  for (const id of INDEX_IDS) {
+    entries[id] = { price: 100, volume: null, timestamp: TIMESTAMP };
+  }
+  return { ...entries, ...overrides };
+}
+
+// /last90d index points are objects (items use arrays).
+function series(lastPrice = 100, previousPrice = 95) {
+  return [
+    { id: 'index', price: previousPrice - 5, volume: null, timestamp: 1 },
+    { id: 'index', price: previousPrice, volume: null, timestamp: 2 },
+    { id: 'index', price: lastPrice, volume: null, timestamp: 3 }
+  ];
+}
+
+// Fresh module registry per test so the service's cache and the mock call
+// history start empty.
+function setup() {
+  jest.clearAllMocks();
+  let service;
+  let weirdgloop;
+  jest.isolateModules(() => {
+    weirdgloop = require('../src/services/weirdgloop');
+    service = require('../src/services/marketIndexes');
+  });
+  weirdgloop.getLatestEntries.mockResolvedValue(latestEntries());
+  weirdgloop.getLast90d.mockResolvedValue(series());
+  return { service, weirdgloop };
+}
+
+describe('INDEXES', () => {
+  test('lists the six wiki market indexes in a fixed order', () => {
+    const { service } = setup();
+    expect(service.INDEXES.map((index) => index.id)).toEqual(INDEX_IDS);
+    expect(service.INDEXES.map((index) => index.name)).toEqual([
+      'Common Trade Index',
+      'Food Index',
+      'Herb Index',
+      'Log Index',
+      'Metal Index',
+      'Rune Index'
+    ]);
+    expect(service.INDEXES[4].page).toBe(
+      'RuneScape:Grand Exchange Market Watch/Metal Index'
+    );
+  });
+
+  test('makes no upstream request before the first refresh', () => {
+    const { service, weirdgloop } = setup();
+    expect(service.hasCachedIndexes()).toBe(false);
+    expect(service.getCachedIndexes()).toBeNull();
+    expect(weirdgloop.getLatestEntries).not.toHaveBeenCalled();
+    expect(weirdgloop.getLast90d).not.toHaveBeenCalled();
+  });
+});
+
+describe('refreshIndexes', () => {
+  test('one /latest request for all six, then one series request per index', async () => {
+    const { service, weirdgloop } = setup();
+    await service.refreshIndexes();
+    expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(1);
+    expect(weirdgloop.getLatestEntries).toHaveBeenCalledWith(INDEX_IDS);
+    expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(6);
+    for (const id of INDEX_IDS) {
+      expect(weirdgloop.getLast90d).toHaveBeenCalledWith(id);
+    }
+  });
+
+  test('concurrent callers share one refresh', async () => {
+    const { service, weirdgloop } = setup();
+    await Promise.all([service.refreshIndexes(), service.refreshIndexes()]);
+    expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(1);
+  });
+
+  test('keeps each index own timestamp', async () => {
+    const { service, weirdgloop } = setup();
+    weirdgloop.getLatestEntries.mockResolvedValueOnce(
+      latestEntries({
+        'GE Metal Index': { price: 298, volume: null, timestamp: TIMESTAMP }
+      })
+    );
+    await service.refreshIndexes();
+    const metal = service.getCachedIndexes().indexes.find((index) => index.id === 'GE Metal Index');
+    expect(metal.updated_at).toBe(TIMESTAMP);
+  });
+
+  test('keeps fractional prices at two decimals and never rounds a value to an integer', async () => {
+    const { service, weirdgloop } = setup();
+    weirdgloop.getLatestEntries.mockResolvedValueOnce(
+      latestEntries({
+        'GE Common Trade Index': { price: 12.345, volume: null, timestamp: TIMESTAMP },
+        'GE Food Index': { price: 298.4, volume: null, timestamp: TIMESTAMP },
+        'GE Metal Index': { price: 298, volume: null, timestamp: TIMESTAMP }
+      })
+    );
+    await service.refreshIndexes();
+    const byId = Object.fromEntries(
+      service.getCachedIndexes().indexes.map((index) => [index.id, index])
+    );
+    expect(byId['GE Common Trade Index'].price).toBe(12.35);
+    expect(byId['GE Food Index'].price).toBe(298.4);
+    expect(byId['GE Metal Index'].price).toBe(298);
+  });
+
+  test('computes the day change from the point before the latest one', async () => {
+    const { service, weirdgloop } = setup();
+    weirdgloop.getLatestEntries.mockResolvedValueOnce(
+      latestEntries({
+        'GE Metal Index': { price: 100, volume: null, timestamp: TIMESTAMP }
+      })
+    );
+    weirdgloop.getLast90d.mockResolvedValue(series(100, 95));
+
+    await service.refreshIndexes();
+    const metal = service.getCachedIndexes().indexes.find((index) => index.id === 'GE Metal Index');
+    expect(metal.previous).toBe(95);
+    expect(metal.change).toBe(5);
+    expect(metal.change_pct).toBe(5.26);
+    expect(metal.wiki_url).toBe(
+      'https://runescape.wiki/w/RuneScape:Grand%20Exchange%20Market%20Watch/Metal%20Index'
+    );
+  });
+
+  test('re-reads each series at most once per 30 minutes, but /latest every refresh', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service, weirdgloop } = setup();
+      await service.refreshIndexes();
+      expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(6);
+
+      await service.refreshIndexes();
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(2);
+      expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(6);
+
+      clock += 30 * 60 * 1000 + 1;
+      await service.refreshIndexes();
+      expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(12);
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+
+  test('a failed refresh keeps the last values and logs one line', async () => {
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { service, weirdgloop } = setup();
+      await service.refreshIndexes();
+      const before = service.getCachedIndexes();
+
+      weirdgloop.getLatestEntries.mockRejectedValueOnce(new Error('upstream down'));
+      await expect(service.refreshIndexes()).resolves.toBeUndefined();
+
+      expect(service.getCachedIndexes().indexes).toEqual(before.indexes);
+      expect(errorSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  test('rejects when the first refresh fails and nothing is cached', async () => {
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { service, weirdgloop } = setup();
+      weirdgloop.getLatestEntries.mockRejectedValueOnce(new Error('upstream down'));
+      await expect(service.refreshIndexes()).rejects.toThrow('upstream down');
+      expect(service.hasCachedIndexes()).toBe(false);
+      expect(errorSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+});
