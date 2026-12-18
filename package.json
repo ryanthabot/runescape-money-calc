@@ -9,7 +9,7 @@
     "lint": "eslint backend/src backend/test frontend/src shared scripts",
     "dev:desktop": "cross-env RS_CALC_DEV=1 electron .",
     "start:desktop": "electron .",
-    "test:e2e": "playwright test",
+    "test:e2e": "node --test e2e/ports.check.js && playwright test",
     "build:frontend": "cd frontend && npm ci && npm run build",
     "build:backend": "cd backend && npm ci --omit=dev",
     "rebuild:native": "node scripts/rebuild-native.js",
