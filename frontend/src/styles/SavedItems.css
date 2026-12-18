@@ -27,25 +27,13 @@
   margin-top: 0.6rem;
 }
 
-/* Row actions: quiet ghosts, revealed on hover with a pointer; always
-   visible on touch devices and keyboard focus-within. */
+/* Row actions: quiet ghosts. Kept at full opacity: dimming them while idle
+   pushes their text below the WCAG AA contrast floor, and hover still
+   strengthens the border and colour. */
 .item-actions {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  opacity: 1;
-  transition: opacity 0.15s;
-}
-
-@media (hover: hover) {
-  .saved-item .item-actions {
-    opacity: 0.75;
-  }
-
-  .saved-item:hover .item-actions,
-  .saved-item:focus-within .item-actions {
-    opacity: 1;
-  }
 }
 
 .edit-btn,
@@ -172,6 +160,87 @@
   border-radius: var(--radius-chip);
 }
 
+/* Prices: every figure names its kind, every number is tabular. */
+.item-pricing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.15rem;
+  margin-left: auto;
+  padding: 0 0.9rem;
+  white-space: nowrap;
+}
+
+.price-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.price-kind {
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.item-price,
+.item-line-total {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.item-price {
+  font-weight: 600;
+}
+
+.item-line-total {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.item-price-missing {
+  font-weight: 500;
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+/* Header total: the sum of the rows the group filter shows. */
+.saved-summary {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.saved-total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.1rem;
+}
+
+.saved-total-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.saved-total-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--gold-text);
+}
+
+/* One inline price error, with its retry. */
+.price-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
 /* Inline group edit */
 .edit-group-form {
   display: flex;
@@ -228,6 +297,18 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 0.75rem;
+  }
+
+  .item-pricing {
+    align-items: flex-start;
+    margin-left: 0;
+    padding: 0;
+  }
+
+  .saved-summary {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.6rem;
   }
 
   .saved-item .item-actions {

@@ -57,7 +57,9 @@ Windows SmartScreen will warn on first launch — choose "Run anyway".
 - **Global search (Ctrl+K)** - one palette from any page over items, methods and guides;
   arrow keys move, Enter opens the result, and the resulting URL (`?item=`, `?method=`,
   `?guide=`) can be refreshed or shared.
-- **Saved items / Collections** - group items, set quantities, live totals.
+- **Saved items / Collections** - the watchlist: every saved item priced at its daily
+  guide price with a line total and a total for the current group filter; group items,
+  set quantities, export.
 
 ### Wiki links & attribution
 - Every item name in a table, list or chip links to its runescape.wiki page (detail views

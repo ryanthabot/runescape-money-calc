@@ -101,6 +101,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   figures (`2.5m gp`). `parseGp` reads `500k`, `2.5m`, `1b` and the shared
   `MoneyInput` uses it for price filters, so the API always receives a plain
   number and never a truncated `parseInt`.
+- **Saved items watchlist**: the Saved page prices every saved item from the batch
+  `GET /api/prices` endpoint (chunks of 100 ids, all chunks at once, once per visit).
+  Each row names its figure's kind — "Guide price (daily)" — beside the line total
+  (price × quantity), and the header shows the guide-price total of the rows the group
+  filter currently shows, recomputed from the loaded prices. An id the catalogue no
+  longer knows is labelled "Not in the catalogue" and counts nothing toward the total;
+  a failed price request keeps the list with one inline error and a Retry.
 
 ## Data sources (current)
 
