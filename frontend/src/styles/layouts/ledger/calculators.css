@@ -1,17 +1,172 @@
-/* Ledger layout: one dense column; every block is a plain bordered section
-   with the figures on one line where they fit. */
+/* Ledger: dense. The two inputs share a row, the answer is one strip with its
+   figures inline, every line of the working stays on one line, and the notes
+   sit side by side. */
+
 html[data-layout='ledger'] .calc-grid {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'item'
+    'assumptions'
+    'answer'
+    'working'
+    'notes';
+  gap: var(--space-3);
 }
 
-html[data-layout='ledger'] .calc-stats {
-  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+@container calc-page (min-width: 50rem) {
+  html[data-layout='ledger'] .calc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'item assumptions'
+      'answer answer'
+      'working working'
+      'notes notes';
+  }
 }
 
-html[data-layout='ledger'] .stat {
+/* A flat sheet: no shadow, a caption for a title, half the padding. The picker
+   list gives up less height. */
+html[data-layout='ledger'] .calculators-page {
+  --calc-picker-max-height: calc(var(--space-10) * 6);
+}
+
+html[data-layout='ledger'] .calc-block--ledger {
+  gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
+  background-color: var(--bg-primary);
 }
 
-html[data-layout='ledger'] .calc-picker-results {
-  max-height: 14rem;
+html[data-layout='ledger'] .calc-block-content {
+  gap: var(--space-2);
+}
+
+html[data-layout='ledger'] .calc-block-title {
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+/* The answer strip: once it has an answer, the same gold hairline the cards
+   give their hero. The item is named above its two inline figures, and beside
+   them when the strip is wide enough for both. */
+html[data-layout='ledger'] .calc-block--emphasis.calc-answer-block {
+  border-top: 2px solid var(--gold);
+  box-shadow: var(--shadow-card);
+}
+
+html[data-layout='ledger'] .calc-answer {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'warning'
+    'title'
+    'figures'
+    'notice';
+  row-gap: var(--space-2);
+}
+
+html[data-layout='ledger'] .calc-answer-title {
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}
+
+html[data-layout='ledger'] .calc-figures {
+  flex-direction: row;
+  gap: var(--space-2) var(--space-6);
+}
+
+html[data-layout='ledger'] .calc-figure {
+  flex-direction: row;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+html[data-layout='ledger'] .calc-figure-value {
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-md);
+}
+
+html[data-layout='ledger'] .calc-figure + .calc-figure {
+  padding-top: 0;
+  padding-left: var(--space-4);
+  border-top: 0;
+  border-left: 1px solid var(--border-color);
+}
+
+@container calc-answer (min-width: 60rem) {
+  html[data-layout='ledger'] .calc-answer {
+    grid-template-columns: fit-content(calc(var(--space-8) * 8)) auto;
+    grid-template-areas:
+      'warning warning'
+      'title figures'
+      'notice notice';
+    column-gap: var(--space-6);
+    row-gap: var(--space-3);
+  }
+}
+
+/* Every line of the working on one row, in columns that line up across rows:
+   the list owns the columns and each line is a subgrid of them. */
+html[data-layout='ledger'] .calc-ledger {
+  display: grid;
+  grid-template-columns:
+    var(--calc-op-width)
+    minmax(0, 1fr)
+    fit-content(calc(var(--space-10) * 6))
+    minmax(calc(var(--space-8) * 4), auto);
+  column-gap: var(--space-3);
+}
+
+html[data-layout='ledger'] .calc-line {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-areas: none;
+  padding: var(--space-1) 0;
+}
+
+html[data-layout='ledger'] .calc-line-term {
+  grid-area: auto;
+  grid-column: 1 / span 2;
+}
+
+html[data-layout='ledger'] .calc-line-meta {
+  grid-area: auto;
+  grid-column: 3;
+  padding-left: 0;
+}
+
+html[data-layout='ledger'] .calc-line-amount {
+  grid-area: auto;
+  grid-column: 4;
+}
+
+/* A little air either side of a total, but no more than a dense page can spare. */
+html[data-layout='ledger'] .calc-line:has(+ .calc-line--total) {
+  padding-bottom: var(--space-2);
+}
+
+html[data-layout='ledger'] .calc-line--total {
+  padding-top: var(--space-2);
+}
+
+html[data-layout='ledger'] .calc-line--grand {
+  padding-bottom: var(--space-2);
+}
+
+/* Sources on the left, limits on the right. */
+@container calc-page (min-width: 50rem) {
+  html[data-layout='ledger'] .calc-notes-block .calc-block-content {
+    flex-direction: row;
+    gap: var(--space-8);
+  }
+
+  html[data-layout='ledger'] .calc-notes-group {
+    flex: 1 1 0;
+    min-width: 0;
+  }
 }
