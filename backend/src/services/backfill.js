@@ -51,10 +51,6 @@ function getProgress(db = getDatabase()) {
   };
 }
 
-function storedDays(db, itemId) {
-  return db.prepare('SELECT COUNT(*) AS n FROM price_history WHERE item_id = ?').get(itemId).n;
-}
-
 // Top-N item ids by catalogue volume, descending (ties by id for determinism).
 async function computeTopItems(limit) {
   const mapping = await weirdgloop.getItemMapping();
@@ -122,7 +118,7 @@ async function tick() {
   try {
     // Items with meaningful stored history are skipped without an upstream
     // call; marketStore.backfillItem re-checks and rate-limits anyway.
-    if (storedDays(db, itemId) < MIN_STORED_DAYS) {
+    if (marketStore.countStoredDays(db, itemId) < MIN_STORED_DAYS) {
       await marketStore.backfillItem(db, itemId);
     }
   } catch (err) {

@@ -4,6 +4,7 @@ jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
 
 const weirdgloop = require('../src/services/weirdgloop');
 const { getDatabase } = require('../src/models/database');
+const marketStore = require('../src/services/marketStore');
 const backfill = require('../src/services/backfill');
 
 // Millisecond timings so a full 3-item run finishes in tens of ms.
@@ -168,5 +169,29 @@ describe('backfill service', () => {
 
   it('reports empty progress on a database that never started', () => {
     expect(backfill.getProgress()).toEqual({ state: null, done: 0, total: 0 });
+  });
+
+  it('counts stored days through marketStore.countStoredDays, not a private copy', async () => {
+    // The skip check must read the one shared stored-day count (the helper
+    // added so the true stored-day count lives in one place), not a second
+    // private query that can drift from it.
+    const countSpy = jest.spyOn(marketStore, 'countStoredDays');
+    try {
+      weirdgloop.getItemMapping.mockResolvedValueOnce([
+        { id: 510, volume: 20 },
+        { id: 511, volume: 10 }
+      ]);
+      weirdgloop.getLast90d.mockResolvedValue(tenDaySeries());
+      seedHistory(510, 5); // 5+ stored days: skipped without an upstream call
+
+      backfill.notifySnapshotComplete();
+
+      await waitFor(() => getMeta('backfill_state') === 'done');
+
+      expect(countSpy.mock.calls.map((call) => call[1])).toEqual([510, 511]); // shared helper consulted per item
+      expect(weirdgloop.getLast90d.mock.calls.map((call) => call[0])).toEqual([511]); // the skip itself still works
+    } finally {
+      countSpy.mockRestore();
+    }
   });
 });
