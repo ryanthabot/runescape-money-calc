@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, within, waitFor } from '@testing-library/react';
+import { render, screen, within, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import * as api from '../api';
@@ -121,6 +121,30 @@ describe('saved items prices', () => {
     expect(await screen.findByText('Not in the catalogue')).toBeInTheDocument();
     expect(screen.queryByText('5,000 gp')).not.toBeInTheDocument();
     expect(total().getByText('3,200,000 gp')).toBeInTheDocument();
+  });
+
+  it('shows a placeholder while prices load, never a fake 0', async () => {
+    let resolvePrices;
+    api.getPrices.mockImplementation(
+      () => new Promise((resolve) => { resolvePrices = resolve; })
+    );
+
+    renderPage();
+    await screen.findByText('Abyssal whip');
+
+    expect(api.getPrices).toHaveBeenCalledTimes(1);
+    // The header and both price cells wait, and both line totals wait.
+    expect(screen.getAllByText('Loading…')).toHaveLength(3);
+    expect(screen.getAllByText('…')).toHaveLength(2);
+    expect(screen.queryByText('0 gp')).not.toBeInTheDocument();
+    expect(screen.queryByText('Unavailable')).not.toBeInTheDocument();
+
+    await act(async () => {
+      resolvePrices(pricesAnswer([['4151', 1600000], ['536', 5000]]));
+    });
+
+    expect(await screen.findByText('1,600,000 gp')).toBeInTheDocument();
+    expect(screen.queryByText('Loading…')).not.toBeInTheDocument();
   });
 
   it('keeps the list on a failed price request and retries on demand', async () => {
