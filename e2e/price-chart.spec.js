@@ -52,3 +52,60 @@ test('chart renders in both themes with axe scan', async ({ page }) => {
     });
   }
 });
+
+test('the chart reads a day under the pointer and under the arrow keys', async ({ page }) => {
+  await page.goto('/screener');
+  await page.waitForSelector('tbody tr', { timeout: 15000 });
+  await page.locator('tbody tr', { hasText: 'Abyssal whip' }).click({ timeout: 15000 });
+  await page.getByRole('button', { name: '30-day MA' }).click();
+
+  const chart = page.locator('.history-chart-svg');
+  const legend = page.locator('.history-chart-legend');
+  const tag = page.locator('.chart-date-text');
+  const crosshair = page.locator('.chart-crosshair');
+  const announced = page.locator('.history-chart [role="status"]');
+  // The legend reads the latest day at rest; nothing is probed.
+  const atRest = await legend.textContent();
+  const latestDay = await chart.locator('text.chart-text[text-anchor="end"]').last().textContent();
+  await expect(crosshair).toHaveCount(0);
+  await expect(tag).toHaveCount(0);
+
+  // Most of the way along: the crosshair, a date tag on the axis, a marker on
+  // the average, and the legend reading that day instead.
+  const box = await chart.boundingBox();
+  await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.4);
+  await expect(crosshair).toHaveCount(1);
+  await expect(tag).toHaveText(/^[A-Z][a-z]{2,3} \d{1,2}$/);
+  expect(await tag.textContent()).not.toBe(latestDay);
+  await expect(legend).not.toHaveText(atRest);
+  await expect(page.locator('.chart-probe-dot')).toHaveCount(1);
+
+  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  const violations = await page.evaluate(async () => {
+    const results = await window.axe.run(document.querySelector('.detail-drawer'));
+    return results.violations.map((v) => ({ id: v.id, impact: v.impact }));
+  });
+  expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
+  await page.locator('.detail-drawer').screenshot({
+    path: path.join(SCREENSHOT_DIR, 'price-chart-hover.png')
+  });
+
+  // Leaving the chart puts the latest day back.
+  await page.mouse.move(box.x + box.width / 2, box.y - 24);
+  await expect(crosshair).toHaveCount(0);
+  await expect(legend).toHaveText(atRest);
+
+  // Keyboard: focus lands on the latest day, an arrow key steps back a day and
+  // the screen-reader readout names it.
+  await chart.focus();
+  await expect(crosshair).toHaveCount(1);
+  await expect(tag).toHaveText(latestDay);
+  await page.keyboard.press('ArrowLeft');
+  await expect(tag).not.toHaveText(latestDay);
+  await expect(announced).toContainText('price');
+
+  // Leaving the chart puts the latest day back.
+  await page.getByRole('button', { name: '30-day MA' }).focus();
+  await expect(crosshair).toHaveCount(0);
+  await expect(legend).toHaveText(atRest);
+});
