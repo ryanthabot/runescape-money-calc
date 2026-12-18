@@ -54,7 +54,11 @@ Windows SmartScreen will warn on first launch — choose "Run anyway".
   address is not one is left out when importing.
 
 ### Core calculator
-- **Search** - live RS3 item search with icons, alch values, buy limits, price history.
+- **Search** - live RS3 item search with icons, alch values, buy limits, price history. Opening
+  an item shows **Where it comes from**: the shops that sell it (cheapest first, from the
+  harvested wiki storeline stock) and the methods that make it (shipped seeds, wiki-harvested
+  recipes and your own custom methods), each row deep-linking into the method. Served by
+  `GET /api/items/:itemId/sources` from the app's own tables — no extra upstream traffic.
 - **Global search (Ctrl+K)** - one palette from any page over items, methods and guides;
   arrow keys move, Enter opens the result, and the resulting URL (`?item=`, `?method=`,
   `?guide=`) can be refreshed or shared.

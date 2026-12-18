@@ -4,6 +4,7 @@ import { searchItems, getSearchItem, createSavedItem, getApiErrorMessage } from 
 import { formatGp, formatNumber } from '../money';
 import ItemIcon from '../components/ItemIcon';
 import LivePricesPanel from '../components/LivePricesPanel';
+import ItemSourcesPanel from '../components/ItemSourcesPanel';
 import WikiLink from '../components/WikiLink';
 import WikiAttribution from '../components/WikiAttribution';
 import EmptyState from '../components/EmptyState';
@@ -237,6 +238,8 @@ function Search() {
             </div>
 
             <WikiLink href={selectedItem.wiki_url} />
+
+            <ItemSourcesPanel itemId={selectedItem.id} />
 
             <div className="quantity-section">
               <label htmlFor="quantity">Quantity:</label>

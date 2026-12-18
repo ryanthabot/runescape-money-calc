@@ -178,6 +178,19 @@ most once per 15 minutes, one bulk request shared by concurrent callers and the 
 tick alike, and a failed refresh keeps serving the previous snapshot with its own `fetchedAt`. `getItemMapping()` keeps its old
 returned shape, so routes, harvests and the market poller are unchanged.
 
+## Where an item comes from (`GET /api/items/:itemId/sources`)
+
+The item page's "Where it comes from" panel (`frontend/src/components/ItemSourcesPanel.js`)
+answers from the app's own harvested data, never a fresh upstream crawl: the shops that sell
+the item come from `shop_lines` (the wiki `storeline` bucket harvest, stamped by
+`shops_last_harvest` in `harvest_meta`), cheapest first, at most 25, with each shop's wiki page
+address and its stock (`null` when infinite); the methods that make it come from
+`methods.outputs` over the visible rows (`source = 'custom' OR is_seed_visible = 1`), with the
+output's quantity and an "is yours" flag for custom methods. One cached catalogue read
+(`getItemMapping()`) resolves the item — an unknown id is a 404 and a failing catalogue maps to
+502/504 — and the route seeds the shipped methods (`ensureSeeded()`, local file) first. It
+starts no harvest; drops and the other wiki sources are Goal 7's harvest.
+
 ## Local API guard
 
 The backend is single-user and loopback-only, so `backend/src/index.js` checks every request
