@@ -1,4 +1,9 @@
 import { ExternalLinkIcon } from './icons';
+import '../../../shared/wikiUrl.js';
+
+const _WikiUrl = typeof self !== 'undefined' ? self.WikiUrl : undefined;
+const isWikiPageUrl = (value) =>
+  _WikiUrl ? _WikiUrl.isWikiPageUrl(value) : false;
 
 // The one outbound link to runescape.wiki. It always opens in a new browsing
 // context (the Electron shell hands external links to the system browser) and
@@ -13,6 +18,7 @@ function WikiLink({
   onClick
 }) {
   if (!href) return null;
+  if (!isWikiPageUrl(href)) return null;
 
   return (
     <a

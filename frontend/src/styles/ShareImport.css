@@ -146,7 +146,7 @@
 
 .preview-note {
   font-size: 0.78rem;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .preview-stats {

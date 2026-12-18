@@ -73,6 +73,7 @@ call from `e2e/fixtures/` with nock and runs against a throwaway `RS_CALC_DATA_D
 - 500 responses return a fixed "Internal server error"; the detail is only logged server-side. Upstream failures map to 502 or 504.
 - The local API guard (`backend/src/index.js`) runs before every route: `Host` must be `127.0.0.1` or `localhost` (any port), and a write carrying an `Origin` must come from the request's own origin or the CORS allow-list. Keep reads read-only: an item view is recorded by `POST /api/frequent_items/:itemId/view`, never by `GET /api/search/:itemId`.
 - `shared/methodCodec.js` is protected: existing `RS3M1` links must keep decoding.
+- A custom method's `wiki_url` is validated by `parseWikiUrl` in `backend/src/middleware/validate.js` against `shared/wikiUrl.js` (`isWikiPageUrl`); `WikiLink` renders nothing unless the href passes the same guard.
 
 ## Safety rules
 

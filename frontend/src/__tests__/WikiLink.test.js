@@ -27,6 +27,13 @@ describe('WikiLink', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it('renders nothing for a non-wiki href', () => {
+    for (const href of ['javascript:alert(1)', 'https://example.com/x']) {
+      const { container } = render(<WikiLink href={href} />);
+      expect(container).toBeEmptyDOMElement();
+    }
+  });
+
   it('accepts an optional label for a second link on the same view', () => {
     render(<WikiLink href={WIKI_URL} label="View this shop on wiki" />);
     expect(screen.getByRole('link', { name: 'View this shop on wiki' })).toBeInTheDocument();

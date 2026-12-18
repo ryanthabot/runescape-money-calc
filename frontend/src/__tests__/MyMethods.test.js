@@ -2,7 +2,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MyMethods from '../pages/MyMethods';
-import { getMethods, createMethod, updateMethod, searchItems } from '../api';
+import { getMethods, createMethod, updateMethod, searchItems, getApiErrorMessage } from '../api';
+import '../../../shared/methodCodec.js';
+const MethodCodec = typeof self !== 'undefined' ? self.MethodCodec : undefined;
 
 vi.mock('../api', () => ({
   getMethods: vi.fn(),
@@ -183,5 +185,86 @@ describe('MyMethods item picker', () => {
     expect(createMethod).toHaveBeenCalledWith(expect.objectContaining({ name: 'E2E arrows' }));
     await screen.findByText('Created "E2E arrows".');
     expect(searchItems).not.toHaveBeenCalled();
+  });
+});
+
+describe('MyMethods wiki_url', () => {
+  let consoleError;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    getMethods.mockResolvedValue({ data: { methods: [] } });
+    consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    consoleError.mockRestore();
+  });
+
+  it('shows the hint instead of the preview link for a non-wiki Wiki URL', async () => {
+    const container = await openCreateEditor();
+    await userEvent.type(screen.getByPlaceholderText('https://runescape.wiki/w/...'), 'javascript:alert(1)');
+    expect(
+      screen.getByText('Enter a runescape.wiki page address, like https://runescape.wiki/w/…')
+    ).toBeInTheDocument();
+    expect(container.querySelector('a[href="javascript:alert(1)"]')).toBeNull();
+  });
+
+  it('shows the API message when save fails with 422', async () => {
+    createMethod.mockRejectedValue({
+      response: { data: { error: { message: 'wiki_url must be a runescape.wiki page address, like https://runescape.wiki/w/Fletching' } } },
+    });
+    getApiErrorMessage.mockImplementation((err, fallback) => err?.response?.data?.error?.message || fallback);
+
+    await openCreateEditor();
+    await userEvent.type(screen.getByLabelText('Name *'), 'Bad');
+    await userEvent.type(screen.getByPlaceholderText('https://runescape.wiki/w/...'), 'javascript:alert(1)');
+    await userEvent.click(screen.getByRole('button', { name: 'Create Method' }));
+
+    await screen.findByText('wiki_url must be a runescape.wiki page address, like https://runescape.wiki/w/Fletching');
+  });
+
+  it('imports a shared method with a non-wiki wiki_url and reports it', async () => {
+    const code = MethodCodec.encodeMethod({
+      name: 'Bad wiki method',
+      wiki_url: 'javascript:alert(1)',
+      inputs: [],
+      outputs: [],
+    });
+    createMethod.mockResolvedValue({ data: { method: { id: 1, name: 'Bad wiki method', source: 'custom' } } });
+
+    render(<MyMethods />);
+    await screen.findByText('No custom methods yet');
+
+    const textarea = screen.getByPlaceholderText('http://.../share#RS3M1... or RS3M1...');
+    await userEvent.type(textarea, code);
+    await userEvent.click(screen.getByRole('button', { name: 'Import' }));
+
+    await waitFor(() => expect(createMethod).toHaveBeenCalledWith(expect.objectContaining({ wiki_url: '' })));
+    expect(
+      screen.getByText(/The wiki address in this link is not a runescape.wiki page, so it was not imported/)
+    ).toBeInTheDocument();
+  });
+
+  it('imports a shared method with no wiki_url without the note', async () => {
+    const code = MethodCodec.encodeMethod({
+      name: 'No wiki method',
+      inputs: [],
+      outputs: [],
+    });
+    createMethod.mockResolvedValue({ data: { method: { id: 2, name: 'No wiki method', source: 'custom' } } });
+
+    render(<MyMethods />);
+    await screen.findByText('No custom methods yet');
+
+    const textarea = screen.getByPlaceholderText('http://.../share#RS3M1... or RS3M1...');
+    await userEvent.type(textarea, code);
+    await userEvent.click(screen.getByRole('button', { name: 'Import' }));
+
+    await waitFor(() => expect(createMethod).toHaveBeenCalledWith(expect.objectContaining({ wiki_url: '' })));
+    expect(screen.getByText('Imported "No wiki method" into My Methods.')).toBeInTheDocument();
+    expect(
+      screen.queryByText(/The wiki address in this link is not a runescape.wiki page, so it was not imported/)
+    ).not.toBeInTheDocument();
   });
 });
