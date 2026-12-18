@@ -258,13 +258,93 @@ smoke-packaged: PASS
 app's.) After every run: no app or Electron process left, no `rs-calc-smoke-*` folder left, no
 unpacker folder left under `<temp>`.
 
+## 8. `build:desktop` through `scripts/build-desktop.js` (the last commit)
+
+The release workflow (PR #166) runs `npm run build:desktop` with `CI_COMMIT_TAG`, `EP_DRAFT`
+and the tokens, expecting electron-builder to upload the draft release. The script chain is
+therefore replaced by a runner whose electron-builder step states a publish policy read from
+the environment: `always` when `CI_COMMIT_TAG` is set or `RS_CALC_PUBLISH` is exactly
+`always`, `never` otherwise.
+
+Dry runs (no step started):
+
+```
+> npm run build:desktop -- --dry-run
+build-desktop: publish policy "never" (neither CI_COMMIT_TAG is set nor RS_CALC_PUBLISH is "always"). Would run:
+  [1/5] npm run build:frontend
+      "...\node.exe" "...\node_modules\npm\bin\npm-cli.js" run build:frontend
+  [2/5] npm run build:backend
+  [3/5] npm run rebuild:native
+  [4/5] electron-builder --win --publish never
+      "...\node.exe" <repo>\node_modules\electron-builder\cli.js --win --publish never
+  [5/5] npm run smoke:packaged
+
+environment                                             policy
+CI_COMMIT_TAG=v2.0.0-beta.1, EP_DRAFT=true, tokens      always   (CI_COMMIT_TAG is set (v2.0.0-beta.1))
+RS_CALC_PUBLISH=always                                  always   (RS_CALC_PUBLISH is "always")
+RS_CALC_PUBLISH=ALWAYS                                  never
+CI_COMMIT_TAG= (empty)                                  never
+CI=true                                                 never
+```
+
+The real chain in this session (the harness still holds the previous archives), which is a
+real run of "the first failure ends the chain with that step's exit code":
+
+```
+build-desktop: [1/5] npm run build:frontend
+build-desktop: [2/5] npm run build:backend
+build-desktop: [3/5] npm run rebuild:native
+rebuild-native: better-sqlite3 for Electron 44.5.1 (x64): the module already loads, nothing to rebuild
+  PASS: better-sqlite3@13.0.3 loaded under Electron and SELECT 1 answered {"one":1}
+build-desktop: [4/5] electron-builder --win --publish never
+  ⨯ EBUSY: resource busy or locked, unlink '<repo>\dist-desktop\win-unpacked.tmp\resources\default_app.asar'
+build-desktop: electron-builder failed with exit code 1; the remaining steps are not run.
+(exit code 1; the smoke test was not started)
+```
+
+The same runner through all five real steps, started directly (so npm comes from the PATH,
+through a shell), with electron-builder's output folder moved aside and the smoke test
+pointed at it:
+
+```
+build-desktop: [1/5] npm run build:frontend
+build-desktop: [2/5] npm run build:backend
+build-desktop: [3/5] npm run rebuild:native
+rebuild-native: better-sqlite3 for Electron 44.5.1 (x64): the module already loads, nothing to rebuild
+  PASS: better-sqlite3@13.0.3 loaded under Electron and SELECT 1 answered {"one":1}
+build-desktop: [4/5] electron-builder --win --publish never --config.directories.output=<temp>
+  • building        target=nsis file=...\RuneScape Money Calc Setup 2.0.0-beta.1.exe archs=x64 oneClick=true perMachine=false
+  • building block map  blockMapFile=...\RuneScape Money Calc Setup 2.0.0-beta.1.exe.blockmap
+  • building        target=portable file=...\RuneScape Money Calc 2.0.0-beta.1.exe archs=x64
+build-desktop: [5/5] node scripts/smoke-packaged.js --dist <temp>
+smoke-packaged: profile <temp>\rs-calc-smoke-profile-GRePkz, port 63827, timeout 90s
+smoke-packaged: http://127.0.0.1:63827/api/health answered 200 after 13 attempts (6.2s): {"status":"ok","message":"Runescape Calc API is running"}
+smoke-packaged: the app is stopped (it exited with code 1); scratch folders removed.
+smoke-packaged: PASS
+build-desktop: all steps succeeded.
+(exit code 0)
+```
+
+Nothing left behind afterwards: no app or Electron process, no `rs-calc-smoke-*` folder, no
+unpacker folder under `<temp>`.
+
 ## 7. Gates on the final branch
 
-All five re-run after merging `origin/master` (which brought in #162, the per-run e2e ports;
-`CLAUDE.md` was the only conflict, two adjacent lines, both sides kept).
+All re-run after merging `origin/master` (which brought in #162, the per-run e2e ports;
+`CLAUDE.md` was the only conflict, two adjacent lines, both sides kept), and the backend suite,
+lint and the real probe again after the last commits (the probe's scratch Chromium profile;
+the `build-desktop.js` runner):
 
-- `npm test --prefix backend`: 42 suites, 515 tests passed (89 new: release-notes 24,
-  release-config 9, rebuild-native 18, smoke-packaged 33, packaged-requires 5).
+```
+> node scripts/rebuild-native.js
+rebuild-native: better-sqlite3 for Electron 44.5.1 (x64): the module already loads, nothing to rebuild
+  Electron 44.5.1, Node 24.21.0, NODE_MODULE_VERSION 149, Node-API 10
+  PASS: better-sqlite3@13.0.3 loaded under Electron and SELECT 1 answered {"one":1}
+```
+
+- `npm test --prefix backend`: 43 suites, 536 tests passed (110 new: release-notes 24,
+  release-config 8, rebuild-native 20, smoke-packaged 33, packaged-requires 5,
+  build-desktop 20).
 - `npm test --prefix frontend`: 50 files, 446 tests passed (8 new, one of them the stub guard's
   per-file test).
 - `npm run lint`: clean (`scripts` is now a lint target).
