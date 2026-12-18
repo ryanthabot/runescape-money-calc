@@ -112,6 +112,22 @@ describe('Calculators (alchemiser)', () => {
     api.getAlchemiserCalc.mockResolvedValue({ data: RESULT });
   });
 
+  // First in the file: React logs a key-spread warning once per component shape,
+  // so an earlier render would hide it.
+  it('spreads no key into the working lines, so React logs no key warning', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      renderPage();
+      await searchAndPick();
+      await screen.findAllByText('Profit per hour');
+
+      const messages = errorSpy.mock.calls.map((args) => args.join(' '));
+      expect(messages.filter((message) => /key/.test(message))).toEqual([]);
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
   it('searches, picks an item and shows the machine economics with kinds and ages', async () => {
     renderPage();
     await searchAndPick();
