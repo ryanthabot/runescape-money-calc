@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import * as api from '../api';
 import { ItemHistoryChart, OVERLAY_DASH } from '../components/PriceChart';
+import { formatNumber } from '../money';
 
 vi.mock('../api', async (importOriginal) => {
   const { mockApi } = await import('../test/apiMock');
@@ -17,37 +18,112 @@ const OVERLAYS = {
   median90: [null, null, null, null, null, null]
 };
 
+const allOnOverlays = {
+  ma30: [null, null, null, 1, 2, 3],
+  ma90: [null, null, null, 1, 2, 3],
+  ma200: [null, null, null, 1, 2, 3],
+  median90: [null, null, null, 1, 2, 3]
+};
+
+const ALL_LABELS = ['30-day MA', '90-day MA', '200-day MA', '90-day median'];
+
+// The chart's own date formatting, so the assertions do not depend on the
+// runner's locale.
+const dayLabel = (day, options) =>
+  new Date(`${day}T00:00:00Z`).toLocaleDateString(undefined, { ...options, timeZone: 'UTC' });
+
+// A 90-day series ending 2026-12-18, with every overlay defined.
+function quarter() {
+  const end = Date.UTC(2026, 11, 18);
+  const points = Array.from({ length: 90 }, (_, i) => ({
+    day: new Date(end - (89 - i) * 86400000).toISOString().slice(0, 10),
+    price: 1000 + i,
+    volume: 100 + i
+  }));
+  const prices = points.map((p) => p.price);
+  const ma = (n) => prices.map((_, i) => (i + 1 < n ? null : i));
+  return {
+    points,
+    overlays: { ma30: ma(30), ma90: ma(90), ma200: ma(200), median90: ma(90) }
+  };
+}
+
 describe('PriceChart', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     api.getApiErrorMessage.mockImplementation((err, fallback) => err?.message || fallback);
   });
 
-  it('renders as before for plain points', async () => {
+  it('renders the legend as a readout of the latest day', async () => {
     api.getItemHistory.mockResolvedValue({ data: { points: POINTS } });
-    render(<ItemHistoryChart itemId={4151} />);
+    const { container } = render(<ItemHistoryChart itemId={4151} />);
     await screen.findByRole('img');
-    expect(screen.getByText('Price (gp)')).toBeInTheDocument();
+    const legend = container.querySelector('.history-chart-legend');
+    expect(within(legend).getByText('Price')).toBeInTheDocument();
+    expect(within(legend).getByText('150 gp')).toBeInTheDocument();
+    expect(within(legend).getByText('Volume')).toBeInTheDocument();
+    expect(within(legend).getByText('15')).toBeInTheDocument();
+    // Nothing is probed at rest: no crosshair, no date tag.
+    expect(container.querySelector('.chart-crosshair')).toBeNull();
+    expect(container.querySelector('.chart-date')).toBeNull();
   });
 
-  it('shows disabled toggles with reasons', async () => {
+  it('shows disabled toggles with one reason they each describe', async () => {
     api.getItemHistory.mockResolvedValue({ data: { points: POINTS, days_stored: 2, overlays: OVERLAYS } });
     render(<ItemHistoryChart itemId={4151} />);
-    expect(await screen.findByRole('group', { name: 'Chart overlays' })).toBeInTheDocument();
-    expect(screen.getAllByText(/Needs 90 days of history; 2 recorded/i).length).toBeGreaterThan(0);
-    expect(screen.getByText(/Needs 200 days of history; 2 recorded/i)).toBeInTheDocument();
+    await screen.findByRole('group', { name: 'Chart overlays' });
+    const reason = screen.getByText(/days of history; 2 recorded\.$/i);
+    expect(reason).toHaveTextContent(
+      '90-day MA needs 90, 200-day MA needs 200 and 90-day median needs 90 days of history; 2 recorded.'
+    );
+    const disabled = screen.getByRole('button', { name: '90-day MA' });
+    expect(disabled).toBeDisabled();
+    expect(disabled).toHaveAccessibleDescription(reason.textContent);
+    const enabled = screen.getByRole('button', { name: '30-day MA' });
+    expect(enabled).not.toBeDisabled();
+    expect(enabled).not.toHaveAttribute('aria-describedby');
   });
 
-  it('pressing 30-day MA adds the line and legend entry and removes on second press', async () => {
-    api.getItemHistory.mockResolvedValue({ data: { points: POINTS, days_stored: 2, overlays: { ma30: [null, null, null, 120, 130, 140], ma90: [null, null, null, null, null, null], ma200: [null, null, null, null, null, null], median90: [null, null, null, null, null, null] } } });
+  it('names the one unavailable overlay in a sentence', async () => {
+    api.getItemHistory.mockResolvedValue({
+      data: {
+        points: POINTS,
+        days_stored: 150,
+        overlays: { ma30: OVERLAYS.ma30, ma90: allOnOverlays.ma90, ma200: [null, null, null, null, null, null], median90: allOnOverlays.median90 }
+      }
+    });
+    render(<ItemHistoryChart itemId={4151} />);
+    expect(
+      await screen.findByText('200-day MA needs 200 days of history; 150 recorded.')
+    ).toBeInTheDocument();
+  });
+
+  it('pressing 30-day MA adds the line and a legend entry with its value', async () => {
+    api.getItemHistory.mockResolvedValue({ data: { points: POINTS, overlays: OVERLAYS } });
     const { container } = render(<ItemHistoryChart itemId={4151} />);
     const btn = await screen.findByRole('button', { name: '30-day MA' });
     expect(btn).not.toBeDisabled();
     fireEvent.click(btn);
     expect(container.querySelector('.chart-overlay-ma30')).not.toBeNull();
-    expect(Array.from(container.querySelectorAll('.legend-item')).some((el) => el.textContent.includes('30-day MA'))).toBe(true);
+    const entries = Array.from(container.querySelectorAll('.legend-item'));
+    const entry = entries.find((el) => el.textContent.includes('30-day MA'));
+    expect(entry).toHaveTextContent('30-day MA140');
     fireEvent.click(btn);
     expect(container.querySelector('.chart-overlay-ma30')).toBeNull();
+    expect(Array.from(container.querySelectorAll('.legend-item')).some((el) => el.textContent.includes('30-day MA'))).toBe(false);
+  });
+
+  it('a legend value is a dash where the overlay has no value on the readout day', async () => {
+    api.getItemHistory.mockResolvedValue({ data: { points: POINTS, overlays: OVERLAYS } });
+    const { container } = render(<ItemHistoryChart itemId={4151} />);
+    fireEvent.click(await screen.findByRole('button', { name: '30-day MA' }));
+    const chart = screen.getByRole('img');
+    fireEvent.focus(chart);
+    fireEvent.keyDown(chart, { key: 'Home' });
+    const entry = Array.from(container.querySelectorAll('.legend-item')).find((el) =>
+      el.textContent.includes('30-day MA')
+    );
+    expect(entry).toHaveTextContent('30-day MA—');
   });
 
   it('group name and pressed states', async () => {
@@ -60,10 +136,9 @@ describe('PriceChart', () => {
   });
 
   it('shows the note when an average is on', async () => {
-    api.getItemHistory.mockResolvedValue({ data: { points: POINTS, days_stored: 30, overlays: { ma30: [null, null, null, 120, 130, 140], ma90: [null, null, null, null, null, null], ma200: [null, null, null, null, null, null], median90: [null, null, null, null, null, null] } } });
+    api.getItemHistory.mockResolvedValue({ data: { points: POINTS, days_stored: 30, overlays: OVERLAYS } });
     render(<ItemHistoryChart itemId={4151} />);
-    const btn = await screen.findByRole('button', { name: '30-day MA' });
-    fireEvent.click(btn);
+    fireEvent.click(await screen.findByRole('button', { name: '30-day MA' }));
     expect(await screen.findByText('Averages use the days recorded; the app records a day when it runs.')).toBeInTheDocument();
   });
 
@@ -73,14 +148,6 @@ describe('PriceChart', () => {
     await screen.findByRole('img');
     expect(api.getItemHistory).toHaveBeenCalledTimes(1);
   });
-
-
-  const allOnOverlays = {
-    ma30: [null, null, null, 1, 2, 3],
-    ma90: [null, null, null, 1, 2, 3],
-    ma200: [null, null, null, 1, 2, 3],
-    median90: [null, null, null, 1, 2, 3]
-  };
 
   function makeCase(overlayKey, className, label) {
     it(`pressing ${label} adds the line and legend entry and removes on second press`, async () => {
@@ -108,7 +175,7 @@ describe('PriceChart', () => {
       data: { points: POINTS, days_stored: 6, overlays: allOnOverlays }
     });
     const { container } = render(<ItemHistoryChart itemId={4151} />);
-    for (const label of ['30-day MA', '90-day MA', '200-day MA', '90-day median']) {
+    for (const label of ALL_LABELS) {
       fireEvent.click(await screen.findByRole('button', { name: label }));
     }
     // [overlay key, chart line class, legend swatch class]
@@ -127,6 +194,8 @@ describe('PriceChart', () => {
         line.getAttribute('stroke-dasharray')
       );
       expect(swatchLine.getAttribute('stroke')).toBe(line.getAttribute('stroke'));
+      // The same stroke width too, so the pattern reads at the same scale.
+      expect(swatchLine.getAttribute('stroke-width')).toBe(line.getAttribute('stroke-width'));
       if (OVERLAY_DASH[key]) {
         expect(line.getAttribute('stroke-dasharray')).toBe(OVERLAY_DASH[key]);
       } else {
@@ -140,9 +209,184 @@ describe('PriceChart', () => {
       data: { points: POINTS, days_stored: 6, overlays: allOnOverlays }
     });
     render(<ItemHistoryChart itemId={4151} />);
-    for (const label of ['30-day MA', '90-day MA', '200-day MA', '90-day median']) {
+    for (const label of ALL_LABELS) {
       fireEvent.click(await screen.findByRole('button', { name: label }));
     }
     expect(api.getItemHistory).toHaveBeenCalledTimes(1);
+  });
+
+  it('arrow keys move the readout a day at a time and announce each day', async () => {
+    api.getItemHistory.mockResolvedValue({ data: { points: POINTS, overlays: allOnOverlays } });
+    const { container } = render(<ItemHistoryChart itemId={4151} />);
+    for (const label of ALL_LABELS) {
+      fireEvent.click(await screen.findByRole('button', { name: label }));
+    }
+    const chart = screen.getByRole('img');
+    const legend = () => container.querySelector('.history-chart-legend');
+    const tag = () => container.querySelector('.chart-date-text');
+    const live = screen.getByRole('status');
+
+    // At rest the legend reads the latest day and nothing is announced.
+    expect(legend()).toHaveTextContent('150 gp');
+    expect(live).toHaveTextContent('');
+
+    // Focusing puts the crosshair on the latest day.
+    const day = (date) => dayLabel(date, { month: 'short', day: 'numeric' });
+    fireEvent.focus(chart);
+    expect(container.querySelector('.chart-crosshair')).not.toBeNull();
+    expect(tag()).toHaveTextContent(day('2026-01-06'));
+    expect(live).toHaveTextContent(
+      `${day('2026-01-06')}: price 150 gp, volume 15, 30-day MA 3 gp, 90-day MA 3 gp, 200-day MA 3 gp, 90-day median 3 gp`
+    );
+
+    fireEvent.keyDown(chart, { key: 'ArrowLeft' });
+    expect(legend()).toHaveTextContent('140 gp');
+    expect(tag()).toHaveTextContent(day('2026-01-05'));
+
+    fireEvent.keyDown(chart, { key: 'Home' });
+    // No average exists on the first day, so none is announced there.
+    expect(live).toHaveTextContent(`${day('2026-01-01')}: price 100 gp, volume 10, 90-day median 3 gp`);
+
+    fireEvent.keyDown(chart, { key: 'End' });
+    expect(legend()).toHaveTextContent('150 gp');
+
+    // Escape is not the chart's: it stays free to close the drawer.
+    fireEvent.keyDown(chart, { key: 'Escape' });
+    expect(container.querySelector('.chart-crosshair')).not.toBeNull();
+
+    // Leaving the chart clears the probe.
+    fireEvent.blur(chart);
+    expect(container.querySelector('.chart-crosshair')).toBeNull();
+    expect(tag()).toBeNull();
+    expect(legend()).toHaveTextContent('150 gp');
+  });
+
+  it('the pointer probes the nearest day and leaving clears it', async () => {
+    api.getItemHistory.mockResolvedValue({ data: { points: POINTS, overlays: allOnOverlays } });
+    const { container } = render(<ItemHistoryChart itemId={4151} />);
+    for (const label of ALL_LABELS) {
+      fireEvent.click(await screen.findByRole('button', { name: label }));
+    }
+    const chart = await screen.findByRole('img');
+    const legend = () => container.querySelector('.history-chart-legend');
+    // The chart's own box: 760 wide at x=100 (the unmeasured fallback width).
+    chart.getBoundingClientRect = () => ({ left: 100, top: 0, width: 760, height: 320 });
+
+    // Day 5 of 6 sits at 48 + (4 / 5) × 698 = 606.4 into the chart.
+    fireEvent.pointerMove(chart, { clientX: 100 + 606.4, clientY: 40 });
+    expect(container.querySelector('.chart-crosshair')).not.toBeNull();
+    expect(legend()).toHaveTextContent('140 gp');
+    // A marker on each of the four visible overlays, and the bar of that day.
+    expect(container.querySelectorAll('.chart-probe-dot').length).toBe(4);
+    expect(container.querySelectorAll('.history-vol-bar-active').length).toBe(1);
+
+    fireEvent.pointerLeave(chart);
+    expect(container.querySelector('.chart-crosshair')).toBeNull();
+    expect(legend()).toHaveTextContent('150 gp');
+    expect(container.querySelector('.history-vol-bar-active')).toBeNull();
+  });
+
+  it('marks the month starts that clear their neighbours', async () => {
+    const data = quarter();
+    api.getItemHistory.mockResolvedValue({ data: { points: data.points, overlays: data.overlays } });
+    const { container } = render(<ItemHistoryChart itemId={4151} />);
+    await screen.findByRole('img');
+    const monthLabel = (day) => dayLabel(day, { month: 'short' });
+    const labels = () =>
+      Array.from(container.querySelectorAll('.history-chart-svg text.chart-text-dim[text-anchor="middle"]')).map(
+        (el) => el.textContent
+      );
+    // 20 Sep to 18 Dec: October clears the start label at the chart's full width.
+    expect(container.querySelectorAll('.chart-grid-line-month').length).toBe(3);
+    expect(labels()).toEqual([
+      monthLabel('2026-10-01'),
+      monthLabel('2026-11-01'),
+      monthLabel('2026-12-01')
+    ]);
+
+    // A date tag under the probe takes the place of any label it lands on.
+    const chart = screen.getByRole('img');
+    fireEvent.focus(chart);
+    fireEvent.keyDown(chart, { key: 'Home' });
+    for (let i = 0; i < 42; i += 1) fireEvent.keyDown(chart, { key: 'ArrowRight' });
+    expect(container.querySelector('.chart-date-text')).toHaveTextContent(
+      dayLabel('2026-11-01', { month: 'short', day: 'numeric' })
+    );
+    expect(labels()).toEqual([monthLabel('2026-10-01'), monthLabel('2026-12-01')]);
+    // The hairlines stay; only the names step aside.
+    expect(container.querySelectorAll('.chart-grid-line-month').length).toBe(3);
+  });
+
+  it('keeps a visible average inside the price band', async () => {
+    api.getItemHistory.mockResolvedValue({
+      data: { points: POINTS, overlays: { ...OVERLAYS, ma30: [null, null, null, 900, 950, 1000] } }
+    });
+    const { container } = render(<ItemHistoryChart itemId={4151} />);
+    fireEvent.click(await screen.findByRole('button', { name: '30-day MA' }));
+    const line = container.querySelector('.chart-overlay-ma30');
+    const ys = line
+      .getAttribute('points')
+      .split(' ')
+      .map((point) => parseFloat(point.split(',')[1]));
+    const gridlines = Array.from(
+      container.querySelectorAll('line.chart-grid-line:not(.chart-grid-line-month):not(.chart-grid-line-base)')
+    );
+    const top = Math.min(...gridlines.map((el) => parseFloat(el.getAttribute('y1'))));
+    const bottom = Math.max(...gridlines.map((el) => parseFloat(el.getAttribute('y1'))));
+    // Far above the prices (100 to 150), the 900 to 1000 average still draws
+    // inside the gridlines, and the top tick reads at or above it.
+    expect(Math.min(...ys)).toBeGreaterThanOrEqual(top);
+    expect(Math.max(...ys)).toBeLessThanOrEqual(bottom);
+    const tickValue = (label) => {
+      const match = /^([\d.]+)([kmb]?)$/.exec(label);
+      return parseFloat(match[1]) * { k: 1e3, m: 1e6, b: 1e9 }[match[2]] || parseFloat(match[1]);
+    };
+    const axisLabels = Array.from(container.querySelectorAll('text.chart-text'))
+      .filter((el) => el.getAttribute('x') === '40')
+      .map((el) => ({ y: parseFloat(el.getAttribute('y')), value: tickValue(el.textContent) }));
+    expect(Math.max(...axisLabels.map((t) => t.value))).toBeGreaterThanOrEqual(1000);
+  });
+
+  it('drops the per-day dots on a dense series and keeps the end marker', async () => {
+    const data = quarter();
+    api.getItemHistory.mockResolvedValue({ data: { points: data.points, overlays: data.overlays } });
+    const { container } = render(<ItemHistoryChart itemId={4151} />);
+    await screen.findByRole('img');
+    expect(container.querySelectorAll('.history-price-dot').length).toBe(0);
+    expect(container.querySelectorAll('.history-price-dot-last').length).toBe(1);
+  });
+
+  it('keeps the overlays aligned with the drawn points when more than 90 days arrive', async () => {
+    const data = quarter();
+    const five = Array.from({ length: 5 }, (_, i) => ({
+      day: new Date(Date.UTC(2026, 11, 19 + i)).toISOString().slice(0, 10),
+      price: 2000 + i,
+      volume: 1
+    }));
+    const ma30 = Array.from({ length: 95 }, (_, i) => (i + 1 < 30 ? null : 5000 + i));
+    api.getItemHistory.mockResolvedValue({
+      data: {
+        points: [...data.points, ...five],
+        days_stored: 95,
+        overlays: { ma30, ma90: [], ma200: [], median90: [] }
+      }
+    });
+    const { container } = render(<ItemHistoryChart itemId={4151} />);
+    fireEvent.click(await screen.findByRole('button', { name: '30-day MA' }));
+    const entry = Array.from(container.querySelectorAll('.legend-item')).find((el) =>
+      el.textContent.includes('30-day MA')
+    );
+    // The latest day is the 95th; its average is the 95th value, not the 90th.
+    expect(entry).toHaveTextContent(`30-day MA${formatNumber(5094, { compact: true })}`);
+    expect(container.querySelectorAll('.history-vol-bar').length).toBe(90);
+  });
+
+  it('notes while history is still collecting', async () => {
+    api.getItemHistory.mockResolvedValue({ data: { points: POINTS.slice(0, 3), overlays: OVERLAYS } });
+    render(<ItemHistoryChart itemId={4151} />);
+    // A series under five days is fetched once more before it is drawn.
+    expect(
+      await screen.findByText('Collecting history… — only 3 days recorded so far.', {}, { timeout: 4000 })
+    ).toBeInTheDocument();
   });
 });
