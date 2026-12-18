@@ -1,0 +1,258 @@
+/* Calculators page: the Invention alchemiser economics.
+   Layout-neutral pieces only; each layout arranges them in its own file under
+   styles/layouts/<layout>/calculators.css. Colours come from tokens.css. */
+
+.calculators-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-bottom: var(--space-8);
+}
+
+.calc-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.calc-intro {
+  max-width: 72ch;
+  color: var(--text-secondary);
+}
+
+.calc-intro a {
+  color: var(--accent-color);
+  /* Underlined: a link inside a text block must be distinguishable without
+     relying on colour (axe link-in-text-block). */
+  text-decoration: underline;
+}
+
+.calc-grid {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+/* Ledger's plain section wrapper (Cards and Panels use Card/Panel) */
+.calc-block--ledger {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background: var(--bg-secondary);
+}
+
+.calc-block-title {
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-md);
+  color: var(--text-primary);
+}
+
+/* ---- Item picker ---- */
+
+.calc-search-form {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.calc-search-input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-chip);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.calc-search-input:focus-visible {
+  border-color: var(--gold);
+}
+
+.calc-picker-results {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-height: 20rem;
+  overflow-y: auto;
+}
+
+.calc-picker-result {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  text-align: left;
+}
+
+.calc-picker-result:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-secondary);
+}
+
+.calc-picker-result.is-selected {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+
+.calc-picker-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calc-picker-price {
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-selected {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-color);
+}
+
+.calc-selected-name {
+  font-weight: 600;
+}
+
+/* ---- Assumption ---- */
+
+.calc-assumption-label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.calc-assumption-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.calc-assumption-row input {
+  width: 10rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-chip);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.calc-reset-button {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-chip);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+}
+
+.calc-reset-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.calc-assumption-hint {
+  margin-top: var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+/* ---- Result ---- */
+
+.calc-warning {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--warning-color);
+  border-radius: var(--radius-card);
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+}
+
+.calc-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-2);
+}
+
+.calc-costs {
+  margin-top: var(--space-4);
+}
+
+.calc-costs-title,
+.calc-exclusions-title {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.calc-cost-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-1) 0;
+  border-bottom: 1px dashed var(--border-color);
+}
+
+.calc-cost-list dt {
+  color: var(--text-secondary);
+}
+
+.calc-cost-list dd {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-cost-total {
+  font-weight: 600;
+  border-bottom: none;
+}
+
+.calc-result-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+}
+
+.calc-source {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.calc-exclusions {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-color);
+}
+
+.calc-exclusions ul {
+  margin-left: var(--space-5);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.calc-exclusions li + li {
+  margin-top: var(--space-1);
+}

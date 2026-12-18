@@ -1,0 +1,17 @@
+/* Ledger layout: one dense column; every block is a plain bordered section
+   with the figures on one line where they fit. */
+html[data-layout='ledger'] .calc-grid {
+  grid-template-columns: 1fr;
+}
+
+html[data-layout='ledger'] .calc-stats {
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+}
+
+html[data-layout='ledger'] .stat {
+  padding: var(--space-2) var(--space-3);
+}
+
+html[data-layout='ledger'] .calc-picker-results {
+  max-height: 14rem;
+}

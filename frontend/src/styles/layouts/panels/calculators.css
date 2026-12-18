@@ -1,0 +1,41 @@
+/* Panels layout: a three-column dashboard, the picker narrow and the result
+   spanning two columns beside it. */
+html[data-layout='panels'] .calc-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+html[data-layout='panels'] .calc-picker-block {
+  grid-column: span 1;
+}
+
+html[data-layout='panels'] .calc-assumption-block {
+  grid-column: span 2;
+}
+
+html[data-layout='panels'] .calc-result-block {
+  grid-column: 1 / -1;
+}
+
+html[data-layout='panels'] .calc-stats {
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+}
+
+@media (max-width: 1100px) {
+  html[data-layout='panels'] .calc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  html[data-layout='panels'] .calc-assumption-block {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 800px) {
+  html[data-layout='panels'] .calc-grid {
+    grid-template-columns: 1fr;
+  }
+
+  html[data-layout='panels'] .calc-assumption-block {
+    grid-column: span 1;
+  }
+}
