@@ -105,7 +105,8 @@ Windows SmartScreen will warn on first launch — choose "Run anyway".
   Index`, `GE Herb Index`, `GE Log Index`, `GE Metal Index`, `GE Rune Index`) supply the six
   market indexes the wiki's Market Watch shows: one `/latest` request for all six and each
   index's `/last90d` series, cached in `backend/src/services/marketIndexes.js`, refreshed on
-  the hourly poller tick and served by `GET /api/market/indexes`.
+  the hourly poller tick and served by `GET /api/market/indexes` — which waits out a cold or
+  partly warmed cache so it never answers a half-finished refresh as final.
 - [runescape.wiki](https://runescape.wiki) MediaWiki API for the money-making guides and shops.
 - The app stores its own market history: hourly snapshots of every traded item, so trend
   and deviation analytics improve the longer it runs (leave it in the tray!).
