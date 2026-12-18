@@ -11,22 +11,33 @@ Quit from the tray menu when you're done.
 
 ## Getting the app
 
-Build it yourself (first time):
+### Releases
 
-```bash
-npm install                # repo root — installs Electron tooling
-npm run build:desktop      # builds frontend + backend, packages the exe
-```
-
-Outputs in `dist-desktop/`:
+Released builds are on [GitHub Releases](https://github.com/ryanthabot/runescape-money-calc/releases).
+Each release ships the same two files:
 
 | File | What it is |
 |---|---|
-| `RuneScape Money Calc 2.0.0.exe` | **Portable** — single exe, run from anywhere |
-| `RuneScape Money Calc Setup 2.0.0.exe` | One-click installer (per-user, no admin) |
+| `RuneScape Money Calc Setup 2.0.0-beta.1.exe` | One-click installer (per-user, no admin) |
+| `RuneScape Money Calc 2.0.0-beta.1.exe` | **Portable** — single exe, run from anywhere |
 
-Your data (database) lives at `%APPDATA%\runescape-calc\data\`. The exe is unsigned, so
-Windows SmartScreen will warn on first launch — choose "Run anyway".
+The current line is a **beta**: expect rough edges, and for features to change between releases.
+
+The builds are unsigned until the owner provides a code-signing certificate, so Windows
+SmartScreen warns on first launch ("Windows protected your PC"): click **More info**, then
+**Run anyway**. The attribution and disclaimer that ships beside the executable are in
+[ATTRIBUTION.md](ATTRIBUTION.md).
+
+Your data (database) lives at `%APPDATA%\runescape-calc\data\`.
+
+### Build it yourself
+
+```bash
+npm install                # repo root — installs Electron tooling
+npm run build:desktop      # builds frontend + backend, checks the database driver under Electron, packages the exe, smoke-tests it
+```
+
+The same two files land in `dist-desktop/`, next to `latest.yml` (the update feed).
 
 ## Features
 
@@ -167,15 +178,18 @@ npm run dev:desktop
 
 Useful env vars: `PORT`, `RS_CALC_HOST`, `RS_CALC_DATA_DIR` (database location),
 `RS_CALC_ALLOWED_ORIGIN`, `RS_CALC_CONTACT` (upstream API contact),
-`VITE_API_URL` (frontend build).
+`VITE_API_URL` (the backend the UI calls; unset, the dev server uses
+`http://127.0.0.1:3003` and a built app calls the origin that serves the page).
 
 ## Local API
 
 The backend is a loopback-only server for this machine, and it checks who is calling
 before any route runs:
 
-- **Host** must be `127.0.0.1` or `localhost`, with any port. The app picks a free port at
-  launch, so no port is fixed. Any other host is refused with `403`.
+- **Host** must be `127.0.0.1` or `localhost`, with any port. The packaged app moves
+  off port 3003 at launch when something else holds it, and its UI follows: a built app
+  calls the backend on the origin that served the page, never a fixed port. Any other
+  host is refused with `403`.
 - **Writes** (anything but GET, HEAD and OPTIONS) that carry an `Origin` header must come
   from the app's own origin or an allow-listed origin; `RS_CALC_ALLOWED_ORIGIN` adds one.
   Requests without `Origin` (tests, command-line tools) pass.
@@ -211,6 +225,8 @@ detail GET.
 This is an unofficial, fan-made app and is not affiliated with or endorsed by Jagex.
 
 Item and price data come from the RuneScape Wiki (WeirdGloop) APIs. Content derived from the RuneScape Wiki belongs to its editors and is used under the wiki's content licence, [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/) (Creative Commons Attribution-NonCommercial-ShareAlike 3.0).
+
+[ATTRIBUTION.md](ATTRIBUTION.md) is the copy of this page that ships inside the app, beside the executable.
 
 ## License
 

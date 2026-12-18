@@ -1,21 +1,24 @@
 {
   "name": "runescape-money-calc",
-  "version": "2.0.0",
+  "version": "2.0.0-beta.1",
   "private": true,
   "description": "RuneScape money-making calculator desktop app (Electron shell around the Express backend + React UI)",
   "author": "Getworken",
   "main": "desktop/main.js",
   "scripts": {
-    "lint": "eslint backend/src backend/test frontend/src shared",
+    "lint": "eslint backend/src backend/test frontend/src shared scripts",
     "dev:desktop": "cross-env RS_CALC_DEV=1 electron .",
     "start:desktop": "electron .",
     "test:e2e": "node --test e2e/ports.check.js && playwright test",
     "build:frontend": "cd frontend && npm ci && npm run build",
     "build:backend": "cd backend && npm ci --omit=dev",
-    "build:desktop": "npm run build:frontend && npm run build:backend && electron-builder --win",
+    "rebuild:native": "node scripts/rebuild-native.js",
+    "smoke:packaged": "node scripts/smoke-packaged.js",
+    "build:desktop": "node scripts/build-desktop.js",
     "icon": "node desktop/build-icon.js"
   },
   "devDependencies": {
+    "@electron/rebuild": "^4.2.1",
     "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.58.0",
     "axe-core": "^4.14.1",
@@ -32,9 +35,17 @@
   "build": {
     "appId": "com.getworken.runescape-money-calc",
     "productName": "RuneScape Money Calc",
+    "publish": {
+      "provider": "github",
+      "owner": "ryanthabot",
+      "repo": "runescape-money-calc"
+    },
     "directories": {
       "output": "dist-desktop"
     },
+    "extraFiles": [
+      "ATTRIBUTION.md"
+    ],
     "asar": true,
     "asarUnpack": [
       "**/node_modules/better-sqlite3/**"
@@ -46,6 +57,7 @@
       "backend/package.json",
       "backend/node_modules/**",
       "!backend/node_modules/.bin/**",
+      "shared/**",
       "frontend/dist/**"
     ],
     "beforePack": "desktop/before-pack.js",
@@ -60,5 +72,8 @@
       "oneClick": true,
       "perMachine": false
     }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.12"
   }
 }

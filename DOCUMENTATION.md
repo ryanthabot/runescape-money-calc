@@ -249,6 +249,113 @@ Playwright end-to-end flows (`npm run test:e2e`) that drive the real Vite UI aga
 Express backend with upstream traffic mocked from fixtures in `e2e/fixtures/` and a throwaway
 `RS_CALC_DATA_DIR` (never `%APPDATA%`).
 
+## Releases (Goal 10, part 1)
+
+The pipeline as far as this part builds it. The release workflow and the updater wiring are
+protected-area pull requests for the owner.
+
+- **Version.** `package.json` is `2.0.0-beta.1`: the beta line. The backend and frontend
+  packages keep `2.0.0`; nothing in the app reads a version at run time yet.
+- **Build.** `npm run build:desktop` is `scripts/build-desktop.js`: five steps, each started
+  only when the one before it succeeded, so the first failure ends the build with that step's
+  exit code — `build:frontend`, `build:backend`, `rebuild:native`,
+  `electron-builder --win --publish <policy>` and `smoke:packaged`. The policy comes from the
+  environment: `always` when `CI_COMMIT_TAG` is set (the release workflow runs on a tag) or
+  `RS_CALC_PUBLISH` is `always`, and `never` otherwise. It is always stated, because with
+  `build.publish` naming the GitHub provider an unflagged electron-builder 26 uploads whenever
+  it finds a release tag or runs on a CI machine (there as a draft release). The rest of the
+  environment (`EP_DRAFT`, the tokens) passes through to electron-builder untouched.
+  `npm run build:desktop -- --dry-run` prints the policy and the five commands.
+  `rebuild:native` and `smoke:packaged` are described under *The packaged app* below. Output
+  in `dist-desktop/`:
+  - `RuneScape Money Calc Setup 2.0.0-beta.1.exe` (NSIS, one click, per user) with its
+    `.blockmap`, and `RuneScape Money Calc 2.0.0-beta.1.exe` (portable);
+  - `latest.yml`, the update feed, written because `publish` is configured;
+  - `win-unpacked/`, the unpacked app both are made from. In it
+    `ATTRIBUTION.md` sits beside the executable, and `resources/app-update.yml`
+    tells `electron-updater` where the feed is.
+- **Publishing** is the same build with the policy `always`: the release workflow (a
+  protected-area pull request) sets `CI_COMMIT_TAG` and `EP_DRAFT` and provides the token, so
+  electron-builder uploads the installers and `latest.yml` to a draft GitHub release for the
+  tag. A build on a developer's machine, or a CI run without a tag, gets `never` and uploads
+  nothing. electron-builder takes the release body from `release-notes.md` at the repository
+  root (or `build.releaseInfo.releaseNotesFile`).
+- **Release notes.** `node scripts/release-notes.js --since <previous-release-tag>` prints
+  them from the first-parent history of `origin/master`. Each merged pull request is one
+  commit there: a squash (`title (#number)`) or a merge commit (`Merge pull request #N from
+  …`, title in its body). A direct push is neither and is left out. One bullet per pull
+  request, grouped by Conventional Commit type — Features, Fixes, Tests, Docs, Chores — with
+  an Other group for a title that carries no type, rather than a guess. No token is needed;
+  the clone must be full and fetched (`actions/checkout` with `fetch-depth: 0`). Without
+  `--since` every merged pull request is listed, which is what a first release needs.
+- **Attribution and disclaimer.** `ATTRIBUTION.md` at the root ships beside the executable
+  (`build.extraFiles`). It repeats the README's "Attribution & disclaimer" wording and adds
+  one line that builds are unsigned; `backend/test/release-config.test.js` fails on anything
+  else, because the wording is the owner's decision.
+- **Unsigned builds.** There is no certificate yet, so SmartScreen warns on first launch
+  ("More info", then "Run anyway"). The README's Releases section says the same.
+- **Updater.** `electron-updater` (`^6.8.12`, the line its maintainers publish for
+  electron-builder 26) is a runtime dependency, so it ships inside the app.
+  `desktop/updater.js`, the updater module described under *Auto-update* above, wraps it;
+  nothing requires it from the shell yet, as its wiring into `desktop/main.js` follows (a
+  protected-area change).
+
+## The packaged app: the native module, the missing folder and the smoke test
+
+**The native module.** `desktop/main.js` requires the backend in-process, so the database
+driver, `better-sqlite3`, is loaded by Electron's Node — which reports a `NODE_MODULE_VERSION`
+of its own (149 on Electron 44.5.1) where Node 24 reports 137. A native module compiled against
+plain Node's ABI therefore fails to load inside the packaged app. Measured on 2026-12-18: the
+installed Electron 44.5.1 loads the freshly installed plain-Node `better-sqlite3@13.0.3` and
+answers `SELECT 1`, with no module version error. The package ships a Node-API binary in its
+npm tarball (`prebuilds/<platform>-<arch>.node`, `NAPI_VERSION=10` in `binding.gyp`), and
+Node-API is ABI-stable. Its `binding.gyp` builds nothing while that prebuild exists, so a
+forced `@electron/rebuild` pass changes no binary (verified: the file's SHA-256 is the same
+before and after, and no `build/Release/*.node` appears). `scripts/rebuild-native.js` therefore
+checks before it rebuilds: it starts the installed Electron on
+`scripts/better-sqlite3-electron-probe.js` (require the module, `SELECT 1`; with a scratch
+Chromium profile, so the build writes nothing into `%APPDATA%`). When that passes
+there is nothing to do; when it fails — a dependency bump that brings a binary compiled for
+plain Node is the case to imagine — it runs `@electron/rebuild` with `{ buildPath: backend,
+electronVersion, onlyModules: ['better-sqlite3'], force: true }` (its Node API, or the
+equivalent command line when the library cannot be loaded) and runs the probe again. A module
+that still does not load fails the build before anything is packaged. `--force` rebuilds first
+regardless.
+
+**What actually stopped the packaged app.** It was not the ABI. The first packaged smoke test
+found the app exiting with code 1 before `/api/health` answered, and starting the packaged
+backend on its own named the cause: `backend/src/middleware/validate.js` requires
+`shared/wikiUrl` (since #98), and `build.files` never listed `shared/`, so the shell's `require`
+of the backend failed with `Cannot find module '../../../shared/wikiUrl'`. Every desktop build
+from master since #98 produced an app that could not start. `build.files` now packages
+`shared/**`, and `backend/test/packaged-requires.test.js` walks the JavaScript that runs inside
+the packaged app (`backend/src`, `desktop`) and checks every `require` against the patterns of
+`build.files` without building; it failed before the fix and passes after it.
+
+**The smoke test.** `scripts/smoke-packaged.js` (after electron-builder) starts the portable
+exe with `RS_CALC_DATA_DIR` at a new folder under the system temp folder, `RS_CALC_PORT` at a
+probed-free port and `--user-data-dir` at a second new folder (the Chromium profile), so
+neither `%APPDATA%\runescape-calc\data` nor the app's own profile is opened. The profile of
+its own also gives this copy a single-instance lock of its own, so it runs beside the user's
+copy (two copies started this way answer at once). It polls `/api/health` until 200 (90
+seconds) and fails at once if the app exits first. It then ends the process that owns the port
+— the app — so the portable unpacker, which waits on the app and deletes what it unpacked,
+cleans up and exits by itself; only an unpacker still running after that is killed as a tree
+(`taskkill /T /F`). Both scratch folders are removed. A graphical app prints nothing and the
+shell reports a failed backend only in a dialog, so a failure report ends with a diagnosis:
+`scripts/packaged-backend-probe.js` starts the packaged backend once more under the installed
+Electron, straight from the built archive, and prints what it says.
+
+`build:backend` installs the backend's production dependencies only, so the backend tests need
+`npm ci --prefix backend` again afterwards.
+
+The pure parts of the scripts — argument parsing, the rebuild options and command, the poll
+loop against a local fake HTTP server, the port-owner lookup, the stop sequence and the
+diagnosis call — are covered in the backend Jest run (`backend/test/rebuild-native.test.js`,
+`backend/test/smoke-packaged.test.js`); the wiring of `build:desktop`, the packaging
+configuration and the shipped `require`s by `backend/test/release-config.test.js` and
+`backend/test/packaged-requires.test.js`.
+
 See README.md for usage/build instructions.
 
 ---

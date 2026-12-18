@@ -1,7 +1,8 @@
-// Flat ESLint config for the three code areas of the repo:
+// Flat ESLint config for the code areas of the repo:
 // - backend (CommonJS, Node + Jest in tests)
 // - frontend (ESM .js files that contain JSX, React + React Hooks rules)
 // - shared (isomorphic CommonJS module)
+// - scripts (CommonJS release and packaging scripts run by Node)
 const js = require('@eslint/js');
 const globals = require('globals');
 const react = require('eslint-plugin-react');
@@ -41,6 +42,15 @@ module.exports = [
     languageOptions: {
       sourceType: 'commonjs',
       globals: { ...globals.node, self: 'readonly' },
+    },
+  },
+  {
+    // Root scripts (release notes, native-module rebuild, packaged smoke
+    // test): CommonJS run by plain Node, or by Electron for the probe.
+    files: ['scripts/**/*.js'],
+    languageOptions: {
+      sourceType: 'commonjs',
+      globals: { ...globals.node },
     },
   },
   {
