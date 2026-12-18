@@ -7,11 +7,6 @@ const CHART_W = 760;
 const CHART_H = 260;
 const CHART_PAD = { top: 14, right: 26, bottom: 30, left: 64 };
 
-function alignSeries(arr, n) {
-  if (!Array.isArray(arr)) return [];
-  return arr.length >= n ? arr.slice(-n) : arr.slice();
-}
-
 function HistoryChartSvg({ points, overlays, show }) {
   const plotW = CHART_W - CHART_PAD.left - CHART_PAD.right;
   const plotH = CHART_H - CHART_PAD.top - CHART_PAD.bottom;
@@ -43,11 +38,10 @@ function HistoryChartSvg({ points, overlays, show }) {
   const linePoints = points.map((p, i) => `${x(i).toFixed(1)},${priceY(p.price).toFixed(1)}`).join(' ');
   const areaPoints = `${linePoints} ${x(points.length - 1).toFixed(1)},${priceBandBottom} ${x(0).toFixed(1)},${priceBandBottom}`;
 
-  const n = points.length;
-  const ma30Arr = alignSeries(overlays && overlays.ma30, n);
-  const ma90Arr = alignSeries(overlays && overlays.ma90, n);
-  const ma200Arr = alignSeries(overlays && overlays.ma200, n);
-  const medianArr = alignSeries(overlays && overlays.median90, n);
+  const ma30Arr = (overlays && Array.isArray(overlays.ma30)) ? overlays.ma30 : [];
+  const ma90Arr = (overlays && Array.isArray(overlays.ma90)) ? overlays.ma90 : [];
+  const ma200Arr = (overlays && Array.isArray(overlays.ma200)) ? overlays.ma200 : [];
+  const medianArr = (overlays && Array.isArray(overlays.median90)) ? overlays.median90 : [];
 
   const avgPolylinePoints = (arr) =>
     arr

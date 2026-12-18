@@ -37,13 +37,14 @@ describe('PriceChart', () => {
 
   it('pressing 30-day MA adds the line and legend entry and removes on second press', async () => {
     api.getItemHistory.mockResolvedValue({ data: { points: POINTS, days_stored: 2, overlays: { ma30: [null, null, null, 120, 130, 140], ma90: [null, null, null, null, null, null], ma200: [null, null, null, null, null, null], median90: [null, null, null, null, null, null] } } });
-    render(<ItemHistoryChart itemId={4151} />);
+    const { container } = render(<ItemHistoryChart itemId={4151} />);
     const btn = await screen.findByRole('button', { name: '30-day MA' });
     expect(btn).not.toBeDisabled();
     fireEvent.click(btn);
-    expect(await screen.findByText('30-day MA', { selector: '.legend-item' })).toBeInTheDocument();
+    expect(container.querySelector('.chart-overlay-ma30')).not.toBeNull();
+    expect(Array.from(container.querySelectorAll('.legend-item')).some((el) => el.textContent.includes('30-day MA'))).toBe(true);
     fireEvent.click(btn);
-    expect(screen.queryByText('30-day MA', { selector: '.legend-item' })).not.toBeInTheDocument();
+    expect(container.querySelector('.chart-overlay-ma30')).toBeNull();
   });
 
   it('group name and pressed states', async () => {
@@ -67,6 +68,46 @@ describe('PriceChart', () => {
     api.getItemHistory.mockResolvedValue({ data: { points: POINTS } });
     render(<ItemHistoryChart itemId={4151} />);
     await screen.findByRole('img');
+    expect(api.getItemHistory).toHaveBeenCalledTimes(1);
+  });
+
+
+  const allOnOverlays = {
+    ma30: [null, null, null, 1, 2, 3],
+    ma90: [null, null, null, 1, 2, 3],
+    ma200: [null, null, null, 1, 2, 3],
+    median90: [null, null, null, 1, 2, 3]
+  };
+
+  function makeCase(overlayKey, className, label) {
+    it(`pressing ${label} adds the line and legend entry and removes on second press`, async () => {
+      api.getItemHistory.mockResolvedValue({
+        data: { points: POINTS, days_stored: 6, overlays: allOnOverlays }
+      });
+      const { container } = render(<ItemHistoryChart itemId={4151} />);
+      const btn = await screen.findByRole('button', { name: label });
+      expect(btn).not.toBeDisabled();
+      fireEvent.click(btn);
+      expect(container.querySelector(className)).not.toBeNull();
+      const legendHas = Array.from(container.querySelectorAll('.legend-item')).some((el) => el.textContent.includes(label));
+      expect(legendHas).toBe(true);
+      fireEvent.click(btn);
+      expect(container.querySelector(className)).toBeNull();
+    });
+  }
+
+  makeCase('ma90', '.chart-overlay-ma90', '90-day MA');
+  makeCase('ma200', '.chart-overlay-ma200', '200-day MA');
+  makeCase('median90', '.chart-overlay-median', '90-day median');
+
+  it('turning all four toggles on keeps a single getItemHistory call', async () => {
+    api.getItemHistory.mockResolvedValue({
+      data: { points: POINTS, days_stored: 6, overlays: allOnOverlays }
+    });
+    render(<ItemHistoryChart itemId={4151} />);
+    for (const label of ['30-day MA', '90-day MA', '200-day MA', '90-day median']) {
+      fireEvent.click(await screen.findByRole('button', { name: label }));
+    }
     expect(api.getItemHistory).toHaveBeenCalledTimes(1);
   });
 });

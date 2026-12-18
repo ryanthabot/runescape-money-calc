@@ -391,7 +391,13 @@ router.get('/history/:itemId', async (req, res, next) => {
     const db = getDatabase();
     const series = marketStore.getHistory(db, itemId, 289);
     const points = series.slice(-90);
-    const overlays = chartStats.buildOverlays(series);
+    const overlaysRaw = chartStats.buildOverlays(series);
+    const overlays = {
+      ma30: overlaysRaw.ma30.slice(-points.length),
+      ma90: overlaysRaw.ma90.slice(-points.length),
+      ma200: overlaysRaw.ma200.slice(-points.length),
+      median90: overlaysRaw.median90.slice(-points.length)
+    };
     res.json({
       itemId: item.id,
       name: item.name,
