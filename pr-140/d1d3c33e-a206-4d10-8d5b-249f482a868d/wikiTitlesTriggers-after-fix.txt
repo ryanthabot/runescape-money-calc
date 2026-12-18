@@ -1,0 +1,19 @@
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-HOC7PW\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/wikiTitlesTriggers.test.js (5.022 s)
+  pending requirement titles resolve after the writes that create them
+    ΓêÜ a completed methods harvest resolves its new requirement labels (1064 ms)
+    ΓêÜ a completed guides sync resolves its new requirement labels (1022 ms)
+    ΓêÜ creating and updating a custom method resolves their requirement labels (1117 ms)
+    ΓêÜ a failing resolution pass does not fail the harvest or the request (1037 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       4 passed, 4 total
+Snapshots:   0 total
+Time:        5.095 s, estimated 8 s
+Ran all test suites matching /test\\wikiTitlesTriggers.test.js/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
