@@ -46,6 +46,10 @@ Windows SmartScreen will warn on first launch — choose "Run anyway".
   the figure), served by `GET /api/market/indexes` from a cache the hourly poller keeps warm.
 - **High Alch** — every alchable item ranked by `high alch value − GE price − rune cost`,
   with buy limits and volumes.
+- **Shop deals** — every profitable shop line from the wiki (buy from an NPC shop, sell on the
+  Grand Exchange): profit per unit, margin and profit per restock, sorted on the server; the
+  item's and the shop's names link to the wiki and a row's details button opens the deal with
+  a 90-day price chart. A failed load offers a Retry.
 - **My Methods + Share links** — build your own methods (any inputs → any outputs),
   then share them: one click produces a link (`…/share#RS3M1.…`) that encodes the entire
   method. Anyone using this app can open that link and save the method. No server involved.
@@ -62,12 +66,16 @@ Windows SmartScreen will warn on first launch — choose "Run anyway".
   set quantities, export.
 - **Settings** - switch between the Cards (default), Ledger and Panels layouts; the choice
   is saved on this machine and applied app-wide, with non-default layouts loaded on demand.
+  A data page (Shop deals) opens on its layout's own arrangement - the dense table in Ledger
+  and Panels, the card grid in Cards - and a Table | Cards switch beside its sort controls
+  flips it.
 
 ### Wiki links & attribution
 - Every item name in a table, list or chip links to its runescape.wiki page (detail views
   too), built from the official item mapping's exact name (never a guessed slug). Saved
   items, frequent items and collections get the link from the server, which resolves each
-  stored item id against the catalogue. Every view showing wiki-derived data carries the
+  stored item id against the catalogue. In Shop deals the shop's name is a link to its
+  page too. Every view showing wiki-derived data carries the
   "Data from the RuneScape Wiki" line its CC BY-NC-SA 3.0 licence requires.
 - Method and guide detail views: input and output item names are wiki links built from the
   catalogue's name, and any requirement the API has resolved (`wiki`) links to its canonical
