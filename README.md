@@ -34,7 +34,7 @@ Your data (database) lives at `%APPDATA%\runescape-calc\data\`.
 
 ```bash
 npm install                # repo root — installs Electron tooling
-npm run build:desktop      # builds frontend + backend, packages the exe
+npm run build:desktop      # builds frontend + backend, checks the database driver under Electron, packages the exe, smoke-tests it
 ```
 
 The same two files land in `dist-desktop/`, next to `latest.yml` (the update feed).
