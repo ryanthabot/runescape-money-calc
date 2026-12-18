@@ -191,9 +191,9 @@ function MyMethods() {
       const decoded = MethodCodec.decodeMethod(raw);
       await createMethod(decodedToPayload(decoded));
       setImportText('');
-      const wikiNote = isWikiPageUrl(decoded.wiki_url)
-        ? ''
-        : ' The wiki address in this link is not a runescape.wiki page, so it was not imported.';
+      const wikiNote = decoded.wiki_url && !isWikiPageUrl(decoded.wiki_url)
+        ? ' The wiki address in this link is not a runescape.wiki page, so it was not imported'
+        : '';
       setActionMessage({
         type: 'success',
         text: `Imported "${decoded.name}" into My Methods.${wikiNote}`

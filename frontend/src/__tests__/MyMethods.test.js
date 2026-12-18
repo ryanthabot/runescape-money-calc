@@ -242,7 +242,29 @@ describe('MyMethods wiki_url', () => {
 
     await waitFor(() => expect(createMethod).toHaveBeenCalledWith(expect.objectContaining({ wiki_url: '' })));
     expect(
-      screen.getByText(/The wiki address in this link is not a runescape.wiki page, so it was not imported\./)
+      screen.getByText(/The wiki address in this link is not a runescape.wiki page, so it was not imported/)
     ).toBeInTheDocument();
+  });
+
+  it('imports a shared method with no wiki_url without the note', async () => {
+    const code = MethodCodec.encodeMethod({
+      name: 'No wiki method',
+      inputs: [],
+      outputs: [],
+    });
+    createMethod.mockResolvedValue({ data: { method: { id: 2, name: 'No wiki method', source: 'custom' } } });
+
+    render(<MyMethods />);
+    await screen.findByText('No custom methods yet');
+
+    const textarea = screen.getByPlaceholderText('http://.../share#RS3M1... or RS3M1...');
+    await userEvent.type(textarea, code);
+    await userEvent.click(screen.getByRole('button', { name: 'Import' }));
+
+    await waitFor(() => expect(createMethod).toHaveBeenCalledWith(expect.objectContaining({ wiki_url: '' })));
+    expect(screen.getByText('Imported "No wiki method" into My Methods.')).toBeInTheDocument();
+    expect(
+      screen.queryByText(/The wiki address in this link is not a runescape.wiki page, so it was not imported/)
+    ).not.toBeInTheDocument();
   });
 });
