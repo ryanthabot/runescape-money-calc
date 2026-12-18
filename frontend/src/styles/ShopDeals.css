@@ -83,6 +83,15 @@
   color: var(--text-muted);
 }
 
+/* Keyboard focus is the app's ring on every field, not a gold halo. */
+.shop-deals-page .filter-input:focus-visible,
+.shop-deals-page .filters-toolbar input:focus-visible,
+.shop-deals-page .filters-toolbar select:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+
 /* --- Rows and cards: the item is the subject, the shop its quieter link ---- */
 
 .deals-item-name {

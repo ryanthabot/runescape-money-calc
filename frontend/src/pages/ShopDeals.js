@@ -420,9 +420,10 @@ function ShopDeals() {
         }}
       />
 
-      {!loading && !error && total > 0 && (
+      {/* How far the list has loaded: worth saying only while more remains. */}
+      {!loading && !error && items.length > 0 && items.length < total && (
         <p className="list-progress" aria-live="polite">
-          Showing {formatNumber(items.length)} of {formatNumber(total)} items
+          Showing {formatNumber(items.length)} of {formatNumber(total)} deals
         </p>
       )}
 

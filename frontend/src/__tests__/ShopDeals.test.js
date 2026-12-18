@@ -158,6 +158,19 @@ describe('Shop deals on the shared DataTable', () => {
     expect(screen.getByText('0 profitable shop deals')).toBeInTheDocument();
   });
 
+  it('says how far the list has loaded only while more remains', async () => {
+    api.getShopDeals.mockResolvedValue({ data: { items: [SNAPE], total: 2 } });
+    const partial = renderPage();
+    await screen.findByText('Snape grass');
+    expect(screen.getByText('Showing 1 of 2 deals')).toBeInTheDocument();
+    partial.unmount();
+
+    api.getShopDeals.mockResolvedValue({ data: { items: [SNAPE, WHIP], total: 2 } });
+    renderPage();
+    await screen.findByText('Abyssal whip');
+    expect(screen.queryByText(/^Showing /)).not.toBeInTheDocument();
+  });
+
   it('shows a failed load as an error with a Retry, never as "no matches"', async () => {
     api.getShopDeals.mockRejectedValueOnce({
       response: { status: 502, data: { error: { message: 'Upstream unavailable' } } }
