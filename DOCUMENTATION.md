@@ -40,7 +40,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   transaction; per-item 90-day backfill (6h rate-limit); deviation stats. Endpoints under
   `/api/market`: `screener` (sortable deviation/volume/alch-spread ranking + filters),
   `alch` (profit = highalch − price − rune cost; nature 562 / fire 554 prices cached),
-  `history/:id`, `summary` (top movers), and `indexes` (the six wiki Grand Exchange market
+  `history/:id` (last 90 stored points plus `days_stored` and `overlays` with 30/90/200-day moving averages and the 90-day median), `summary` (top movers), and `indexes` (the six wiki Grand Exchange market
   indexes with their day change, from `services/marketIndexes.js`: one `/latest` request
   for all six plus each index's cached `/last90d` series, refreshed on the same hourly
   poller tick and served from cache).
@@ -493,7 +493,7 @@ F6. Replace dead api.js/proxy with a single configured client; fix README
 6. **Buy-limit tracker + session portfolio** — positions, 4h timers, unrealized P/L
 7. **Price alerts** — margin/ROI/price thresholds (poll job)
 8. **Processing spreads** — decant/herb-clean/unfinished potions/planks/orbs, tax-aware
-9. **Price history charts** with high/low band + volume bars
+9. **Price history charts** with price/volume, 30/90/200-day moving averages and the 90-day median as toggles
 10. **XP + profit hybrid methods**; 11. **RuneLite loot-log import**; 12. **Investing screener**
     (trend slope + volume stability); 13. **Tax-aware valuation toggle** everywhere;
 14. **Item detail upgrade** (bid/ask, timestamps, volume, 180d chart); 15. **Market indices dashboard**

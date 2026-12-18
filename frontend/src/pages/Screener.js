@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { getScreener, getMarketSummary, getItemHistory, getApiErrorMessage } from '../api';
+import { getScreener, getMarketSummary, getApiErrorMessage } from '../api';
 import { formatGp, formatNumber, formatPercent } from '../money';
 import ItemIcon from '../components/ItemIcon';
 import ItemName from '../components/ItemName';
@@ -11,6 +11,7 @@ import SkeletonList from '../components/SkeletonList';
 import MarketIndexes from '../components/MarketIndexes';
 import { SearchXIcon } from '../components/icons';
 import '../styles/Screener.css';
+import { ItemHistoryChart } from '../components/PriceChart';
 
 // The backend caps `limit` at 200 — fetch full chunks and append them with
 // infinite scroll instead of paginating.
@@ -38,219 +39,10 @@ function percentClass(value) {
   return value > 0 ? 'trend-positive' : 'trend-negative';
 }
 
-// Day strings are UTC 'YYYY-MM-DD' — parse them as UTC so the label matches.
-function formatDay(day) {
-  const date = new Date(`${day}T00:00:00Z`);
-  if (Number.isNaN(date.getTime())) return String(day);
-  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
-}
-
 function formatSnapshot(isoString) {
   const date = new Date(isoString);
   if (Number.isNaN(date.getTime())) return String(isoString);
   return date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
-}
-
-// --- Shared inline SVG history chart --------------------------------------
-// Hand-rolled price line + volume bars for the stored daily history.
-// Exported for reuse by HighAlch.js; styles live in Screener.css (shared).
-
-const CHART_W = 760;
-const CHART_H = 260;
-const CHART_PAD = { top: 14, right: 26, bottom: 30, left: 64 };
-
-function HistoryChartSvg({ points }) {
-  const plotW = CHART_W - CHART_PAD.left - CHART_PAD.right;
-  const plotH = CHART_H - CHART_PAD.top - CHART_PAD.bottom;
-  // Price occupies the top band, volume bars the bottom band, with a gap so
-  // the two scales never overlap.
-  const priceH = plotH * 0.6;
-  const volH = plotH * 0.26;
-
-  const prices = points.map((p) => p.price);
-  let minPrice = Math.min(...prices);
-  let maxPrice = Math.max(...prices);
-  if (minPrice === maxPrice) {
-    // Flat series (often a single point) still needs a visible price band.
-    const pad = minPrice * 0.05 || 1;
-    minPrice -= pad;
-    maxPrice += pad;
-  }
-  const maxVolume = Math.max(1, ...points.map((p) => p.volume || 0));
-
-  const x = (i) =>
-    CHART_PAD.left + (points.length === 1 ? plotW / 2 : (i / (points.length - 1)) * plotW);
-  const priceY = (price) =>
-    CHART_PAD.top + (1 - (price - minPrice) / (maxPrice - minPrice)) * priceH;
-  const volumeBase = CHART_H - CHART_PAD.bottom;
-  const barW = Math.min(24, (plotW / points.length) * 0.66);
-
-  const tooltip = (p) =>
-    `${formatDay(p.day)}: ${formatGp(p.price)} · volume ${formatNumber(p.volume)}`;
-
-  // Horizontal grid rules: max / mid / min of the price band, plus the volume baseline
-  const priceBandBottom = CHART_PAD.top + priceH;
-  const gridYs = [CHART_PAD.top, CHART_PAD.top + priceH / 2, priceBandBottom];
-  const linePoints = points.map((p, i) => `${x(i).toFixed(1)},${priceY(p.price).toFixed(1)}`).join(' ');
-  const areaPoints = `${linePoints} ${x(points.length - 1).toFixed(1)},${priceBandBottom} ${x(0).toFixed(1)},${priceBandBottom}`;
-
-  return (
-    <svg
-      viewBox={`0 0 ${CHART_W} ${CHART_H}`}
-      className="history-chart-svg"
-      role="img"
-      aria-label={`Daily price and volume history for the last ${points.length} days`}
-    >
-      <defs>
-        <linearGradient id="history-area-grad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="var(--gold)" stopOpacity="0.3" />
-          <stop offset="100%" stopColor="var(--gold)" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      {gridYs.map((gy, i) => (
-        <line
-          key={`grid-${i}`}
-          className="chart-grid-line"
-          x1={CHART_PAD.left}
-          y1={gy}
-          x2={CHART_W - CHART_PAD.right}
-          y2={gy}
-        />
-      ))}
-      {points.map((p, i) => {
-        const h = ((p.volume || 0) / maxVolume) * volH;
-        return (
-          <rect
-            key={`vol-${i}`}
-            className="history-vol-bar"
-            x={x(i) - barW / 2}
-            y={volumeBase - h}
-            width={barW}
-            height={h}
-          >
-            <title>{tooltip(p)}</title>
-          </rect>
-        );
-      })}
-      {points.length > 1 && (
-        <>
-          {/* Gold light pooling under the price line */}
-          <polygon className="history-area" points={areaPoints} fill="url(#history-area-grad)" />
-          <polyline className="history-price-line" points={linePoints} />
-        </>
-      )}
-      {points.map((p, i) => (
-        <circle
-          key={`dot-${i}`}
-          className={`history-price-dot${i === points.length - 1 ? ' history-price-dot-last' : ''}`}
-          cx={x(i)}
-          cy={priceY(p.price)}
-          r={points.length > 40 ? 1.5 : i === points.length - 1 ? 4 : 3}
-        >
-          <title>{tooltip(p)}</title>
-        </circle>
-      ))}
-      <text x={CHART_PAD.left - 8} y={CHART_PAD.top + 4} textAnchor="end" className="chart-text">
-        {formatNumber(maxPrice, { compact: true })}
-      </text>
-      <text
-        x={CHART_PAD.left - 8}
-        y={CHART_PAD.top + priceH / 2 + 4}
-        textAnchor="end"
-        className="chart-text chart-text-dim"
-      >
-        {formatNumber((maxPrice + minPrice) / 2, { compact: true })}
-      </text>
-      <text x={CHART_PAD.left - 8} y={CHART_PAD.top + priceH} textAnchor="end" className="chart-text">
-        {formatNumber(minPrice, { compact: true })}
-      </text>
-      <text x={CHART_PAD.left} y={CHART_H - 8} className="chart-text">
-        {formatDay(points[0].day)}
-      </text>
-      <text x={CHART_W - CHART_PAD.right} y={CHART_H - 8} textAnchor="end" className="chart-text">
-        {formatDay(points[points.length - 1].day)}
-      </text>
-    </svg>
-  );
-}
-
-export function ItemHistoryChart({ itemId }) {
-  const [points, setPoints] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    let retryTimer = null;
-    setPoints(null);
-    setError(null);
-    setLoading(true);
-
-    const load = async (isRetry) => {
-      try {
-        const response = await getItemHistory(itemId);
-        if (cancelled) return;
-        const pts = (response.data && response.data.points) || [];
-        // The first read of an item triggers a fire-and-forget 90d backfill
-        // on the backend; ask once more shortly after so the initial view
-        // usually has the full series.
-        if (!isRetry && pts.length < 5) {
-          retryTimer = setTimeout(() => load(true), 1500);
-          return;
-        }
-        setPoints(pts);
-        setLoading(false);
-      } catch (err) {
-        if (cancelled) return;
-        setError(getApiErrorMessage(err, 'Unable to load price history.'));
-        setLoading(false);
-      }
-    };
-
-    load(false);
-    return () => {
-      cancelled = true;
-      if (retryTimer) clearTimeout(retryTimer);
-    };
-  }, [itemId]);
-
-  if (loading) {
-    return (
-      <div className="history-chart history-chart-loading">
-        <div className="loading-spinner"></div>
-        <span>Loading price history…</span>
-      </div>
-    );
-  }
-  if (error) {
-    return <div className="error-message history-chart-error">{error}</div>;
-  }
-  if (!points || points.length === 0) {
-    return (
-      <div className="history-chart history-chart-empty">
-        No price history recorded yet — snapshots are taken while the app runs.
-      </div>
-    );
-  }
-
-  return (
-    <div className="history-chart">
-      {points.length < 5 && (
-        <p className="history-chart-note">
-          Collecting history… — only {points.length} day{points.length === 1 ? '' : 's'} recorded so far.
-        </p>
-      )}
-      <HistoryChartSvg points={points.slice(-90)} />
-      <div className="history-chart-legend">
-        <span className="legend-item">
-          <span className="legend-swatch legend-swatch-price"></span>Price (gp)
-        </span>
-        <span className="legend-item">
-          <span className="legend-swatch legend-swatch-volume"></span>Volume
-        </span>
-      </div>
-    </div>
-  );
 }
 
 // --- Screener page ---------------------------------------------------------

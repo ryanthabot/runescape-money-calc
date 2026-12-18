@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { getAlch, getApiErrorMessage } from '../api';
 import { formatGp, formatGpSigned, formatNumber, formatPercent } from '../money';
-import { ItemHistoryChart } from './Screener';
+import { ItemHistoryChart } from '../components/PriceChart';
 import ItemIcon from '../components/ItemIcon';
 import ItemName from '../components/ItemName';
 import WikiLink from '../components/WikiLink';

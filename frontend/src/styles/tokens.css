@@ -73,6 +73,11 @@
   --glow-ambient: rgba(189, 152, 64, 0.05);
   --glow-gold: 0 0 14px rgba(var(--gold-rgb), 0.22);
   --chart-volume: rgba(93, 107, 154, 0.35);
+  /* Chart overlay series: 30 solid, 90 dashed, 200 dotted, median reference */
+  --chart-ma30: #2a723e;
+  --chart-ma90: #1b66b0;
+  --chart-ma200: #855e00;
+  --chart-median: #6b5b95;
 
   /* Motion — one scale for the whole app; transform/opacity only */
   --motion-fast: 150ms;
@@ -184,4 +189,9 @@
   --glow-gold: 0 0 16px rgba(var(--gold-rgb), 0.3);
   /* Chart series: volume is a quiet desaturated indigo under the gold line */
   --chart-volume: rgba(139, 144, 171, 0.32);
+  /* Chart overlay series: 30 solid, 90 dashed, 200 dotted, median reference */
+  --chart-ma30: #4cbb6a;
+  --chart-ma90: #5e97d0;
+  --chart-ma200: #d9a521;
+  --chart-median: #b2b5c7;
 }

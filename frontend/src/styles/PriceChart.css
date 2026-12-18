@@ -1,0 +1,69 @@
+/* PriceChart shared component styles (toggles, overlays, legend swatches). */
+
+.chart-overlays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.chart-toggle-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.chart-toggle {
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  border-radius: var(--radius-chip);
+  padding: 0.2rem 0.55rem;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.chart-toggle.is-pressed {
+  border-color: var(--gold);
+  color: var(--gold-text);
+  background: var(--gold-soft);
+}
+
+.chart-toggle:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.chart-toggle-reason {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.legend-swatch-ma30 {
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  background-color: var(--chart-ma30);
+}
+
+.legend-swatch-ma90 {
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  background-color: var(--chart-ma90);
+}
+
+.legend-swatch-ma200 {
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  background-color: var(--chart-ma200);
+}
+
+.legend-swatch-median {
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  background-color: var(--chart-median);
+}

@@ -3,6 +3,7 @@ const router = express.Router();
 const weirdgloop = require('../services/weirdgloop');
 const { getDatabase } = require('../models/database');
 const marketStore = require('../services/marketStore');
+const chartStats = require('../services/chartStats');
 const backfill = require('../services/backfill');
 const marketIndexes = require('../services/marketIndexes');
 const { pageUrl } = require('../services/wiki');
@@ -387,8 +388,24 @@ router.get('/history/:itemId', async (req, res, next) => {
       // Backfill is best-effort; the stored series is served either way.
     });
 
-    const points = marketStore.getHistory(getDatabase(), itemId, 90);
-    res.json({ itemId: item.id, name: item.name, days: points.length, points });
+    const db = getDatabase();
+    const series = marketStore.getHistory(db, itemId, 289);
+    const points = series.slice(-90);
+    const overlaysRaw = chartStats.buildOverlays(series);
+    const overlays = {
+      ma30: overlaysRaw.ma30.slice(-points.length),
+      ma90: overlaysRaw.ma90.slice(-points.length),
+      ma200: overlaysRaw.ma200.slice(-points.length),
+      median90: overlaysRaw.median90.slice(-points.length)
+    };
+    res.json({
+      itemId: item.id,
+      name: item.name,
+      days: points.length,
+      points,
+      days_stored: series.length,
+      overlays
+    });
   } catch (error) {
     next(error);
   }

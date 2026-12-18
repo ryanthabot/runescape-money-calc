@@ -386,6 +386,47 @@ describe('GET /api/market/history/:itemId', () => {
     }
     expect(rows.map((r) => r.price).sort()).toEqual([300, 555]);
   });
+
+  it('reports days_stored and overlays aligned with points for 40 stored days', async () => {
+    const prices = Array.from({ length: 40 }, (_, i) => i + 1);
+    seedHistory(1513, prices);
+    weirdgloop.getItemMapping.mockResolvedValueOnce([
+      { id: 1513, name: 'Magic logs', examine: 'fixture', members: true, icon: null, highalch: 96, lowalch: 64, limit: 12000, value: 160, price: 211, volume: 45000 }
+    ]);
+    const res = await request(app).get('/api/market/history/1513');
+    expect(res.status).toBe(200);
+    expect(res.body.days_stored).toBe(40);
+    expect(res.body.points).toHaveLength(40);
+    expect(res.body.overlays.ma30).toHaveLength(40);
+    expect(res.body.overlays.ma90).toHaveLength(40);
+    expect(res.body.overlays.ma200).toHaveLength(40);
+    expect(res.body.overlays.median90).toHaveLength(40);
+    // ma30 non-null on last 11 points
+    expect(res.body.overlays.ma30.filter((v) => v !== null).length).toBe(11);
+    expect(res.body.overlays.ma90.every((v) => v === null)).toBe(true);
+    expect(res.body.overlays.ma200.every((v) => v === null)).toBe(true);
+    expect(res.body.overlays.median90.every((v) => v === null)).toBe(true);
+  });
+
+  it('reports days_stored and overlays aligned with points for 200 stored days', async () => {
+    const prices = Array.from({ length: 200 }, (_, i) => (i % 7) + 1);
+    seedHistory(1517, prices);
+    weirdgloop.getItemMapping.mockResolvedValueOnce([
+      { id: 1517, name: 'Maple logs', examine: 'fixture', members: false, icon: null, highalch: 8, lowalch: 5, limit: 25000, value: 40, price: 327, volume: 4517967 }
+    ]);
+    const res = await request(app).get('/api/market/history/1517');
+    expect(res.status).toBe(200);
+    expect(res.body.days_stored).toBe(200);
+    expect(res.body.points).toHaveLength(90);
+    expect(res.body.overlays.ma30).toHaveLength(90);
+    expect(res.body.overlays.ma90).toHaveLength(90);
+    expect(res.body.overlays.ma200).toHaveLength(90);
+    expect(res.body.overlays.median90).toHaveLength(90);
+    expect(res.body.overlays.ma30.at(-1)).not.toBeNull();
+    expect(res.body.overlays.ma90.at(-1)).not.toBeNull();
+    expect(res.body.overlays.ma200.at(-1)).not.toBeNull();
+    expect(res.body.overlays.median90.at(-1)).not.toBeNull();
+  });
 });
 
 describe('GET /api/market/summary', () => {
