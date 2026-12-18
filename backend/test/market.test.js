@@ -427,6 +427,26 @@ describe('GET /api/market/history/:itemId', () => {
     expect(res.body.overlays.ma200.at(-1)).not.toBeNull();
     expect(res.body.overlays.median90.at(-1)).not.toBeNull();
   });
+
+  it('reports the true stored-day count beyond the 289-day series cap', async () => {
+    // 300 stored days: the chart window stays capped (289-day series read,
+    // newest 90 points) but days_stored must report every stored row, not
+    // the cap of the series it happened to read.
+    const prices = Array.from({ length: 300 }, (_, i) => (i % 11) + 1);
+    seedHistory(1515, prices);
+    weirdgloop.getItemMapping.mockResolvedValueOnce([
+      { id: 1515, name: 'Yew logs', examine: 'fixture', members: false, icon: null, highalch: 32, lowalch: 16, limit: 25000, value: 64, price: 183, volume: 1093571 }
+    ]);
+    const res = await request(app).get('/api/market/history/1515');
+    expect(res.status).toBe(200);
+    expect(res.body.days_stored).toBe(300); // true stored count, not the 289 cap
+    expect(res.body.days).toBe(90);
+    expect(res.body.points).toHaveLength(90);
+    expect(res.body.overlays.ma30).toHaveLength(90);
+    expect(res.body.overlays.ma90).toHaveLength(90);
+    expect(res.body.overlays.ma200).toHaveLength(90);
+    expect(res.body.overlays.median90).toHaveLength(90);
+  });
 });
 
 describe('GET /api/market/summary', () => {

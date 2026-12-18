@@ -41,6 +41,15 @@ async function snapshotMarket(db) {
   return rows.length;
 }
 
+// True number of stored days for one item — a plain indexed COUNT(*) that
+// ignores any series window, so "how much history backs this chart" is the
+// real stored count, never the cap of a series read.
+function countStoredDays(db, itemId) {
+  return db
+    .prepare('SELECT COUNT(*) AS n FROM price_history WHERE item_id = ?')
+    .get(itemId).n;
+}
+
 // Stored history for one item, ascending by day, newest `limitDays` rows.
 function getHistory(db, itemId, limitDays = 90) {
   const rows = db
@@ -72,9 +81,7 @@ function normalizePoint(point) {
 // upstream series and insert the missing days (never overwriting our own
 // snapshots). Rate-limited to one pull per item per 6 hours via market_meta.
 async function backfillItem(db, itemId) {
-  const stored = db
-    .prepare('SELECT COUNT(*) AS n FROM price_history WHERE item_id = ?')
-    .get(itemId).n;
+  const stored = countStoredDays(db, itemId);
   if (stored >= BACKFILL_MIN_ROWS) return false;
 
   const metaKey = `backfill:${itemId}`;
@@ -136,7 +143,7 @@ function statsFromSeries(seriesAsc) {
 
 function computeStats(db, itemId) {
   const series = getHistory(db, itemId, 90);
-  return { ...statsFromSeries(series), daysStored: series.length };
+  return { ...statsFromSeries(series), daysStored: countStoredDays(db, itemId) };
 }
 
 // Aggregate stored history for every item over the last 30 days into a
@@ -168,6 +175,7 @@ function buildStatsMap(db) {
 module.exports = {
   snapshotMarket,
   getHistory,
+  countStoredDays,
   backfillItem,
   computeStats,
   statsFromSeries,
