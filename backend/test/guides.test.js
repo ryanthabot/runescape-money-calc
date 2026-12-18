@@ -15,6 +15,11 @@ const request = require('supertest');
 const app = require('../src/index');
 // The same mock instance the app's services resolve through jest.mock.
 const weirdgloop = require('./weirdgloopMock');
+const wikiTitles = require('../src/services/wikiTitles');
+
+// Guides syncs schedule the debounced pending-titles pass when they land rows;
+// cancel it so no pass fires after Jest tears the environment down.
+afterAll(() => wikiTitles.cancelPendingTitlesResolution());
 
 const PAGES = {
   'Money making guide/Blessing extra fine sand': {

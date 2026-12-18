@@ -7,6 +7,12 @@ const app = require('../src/index');
 const weirdgloop = require('../src/services/weirdgloop');
 const { getDatabase } = require('../src/models/database');
 const { seedMethods } = require('../src/services/methodsSeed');
+const wikiTitles = require('../src/services/wikiTitles');
+
+// The custom-method save below schedules the debounced pending-titles pass;
+// cancel it so no pass fires after Jest tears the environment down (this suite
+// has no wiki stub, so the leaked pass would even attempt a live upstream call).
+afterAll(() => wikiTitles.cancelPendingTitlesResolution());
 
 // GET /api/items/:itemId/sources joins the app's own harvested tables for the
 // open item: shop_lines (wiki storeline bucket) and methods.outputs (seeds +

@@ -243,6 +243,22 @@ function schedulePendingTitlesResolution() {
   if (typeof pendingTimer.unref === 'function') pendingTimer.unref();
 }
 
+// Stops a scheduled-but-not-yet-fired pass and drops any rerun queued behind a
+// pass already in flight, so triggers can shut the background work down
+// cleanly — a Jest test file's afterAll clearing what its writes scheduled,
+// because a timer left pending at teardown fires into the torn-down
+// environment (noise, and in suites without a wiki stub a live upstream call).
+// Safe no-op when idle. A pass already running is not interrupted: it finishes
+// and logs any failure itself, and clearing the rerun flag keeps its
+// completion handler from rescheduling behind the cancel.
+function cancelPendingTitlesResolution() {
+  if (pendingTimer) {
+    clearTimeout(pendingTimer);
+    pendingTimer = null;
+  }
+  pendingRerunQueued = false;
+}
+
 const resolveTitles =
   wiki && typeof wiki.resolveTitles === 'function' ? wiki.resolveTitles : async () => new Map();
 const resolveTitle =
@@ -263,6 +279,7 @@ module.exports = {
   loadItemsByIdCached,
   resolvePendingTitles,
   schedulePendingTitlesResolution,
+  cancelPendingTitlesResolution,
   resolveTitles,
   resolveTitle,
   normalizeName

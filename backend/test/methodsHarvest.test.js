@@ -34,6 +34,11 @@ jest.mock('axios', () => {
 const request = require('supertest');
 const app = require('../src/index');
 const { fetchAllRows } = require('../src/services/wikiBucket');
+const wikiTitles = require('../src/services/wikiTitles');
+
+// Harvest completions schedule the debounced pending-titles pass; cancel it so
+// no pass fires after Jest tears the environment down.
+afterAll(() => wikiTitles.cancelPendingTitlesResolution());
 
 const SEED_COUNT = 25;
 

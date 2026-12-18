@@ -32,6 +32,11 @@ const request = require('supertest');
 const app = require('../src/index');
 const weirdgloop = require('../src/services/weirdgloop');
 const { run } = require('../src/models/database');
+const wikiTitles = require('../src/services/wikiTitles');
+
+// Creating a method schedules the debounced pending-titles pass; cancel it so
+// no pass fires after Jest tears the environment down.
+afterAll(() => wikiTitles.cancelPendingTitlesResolution());
 
 const searchAll = (query) => request(app).get('/api/search/all').query(query === undefined ? {} : { query });
 
