@@ -1,0 +1,105 @@
+/* Ledger: one bordered list, the label left of the control, the short control
+   height, a hairline between rows. */
+
+html[data-layout='ledger'] .dev-form {
+  grid-template-columns: 1fr;
+  gap: 0;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-primary);
+  overflow: hidden;
+}
+
+/* Every control in the group reads the height from this one variable. */
+html[data-layout='ledger'] .dev-form-group {
+  --control-h: var(--control-h-sm);
+
+  gap: 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+html[data-layout='ledger'] .dev-form-group:last-child {
+  border-bottom: 0;
+}
+
+html[data-layout='ledger'] .dev-form-group-title {
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--bg-secondary);
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+html[data-layout='ledger'] .dev-form .ds-field {
+  display: grid;
+  grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border-color);
+}
+
+/* The label wraps the control, so it spans both columns and lends them to
+   its own two children: the text on the left, the control on the right. */
+html[data-layout='ledger'] .dev-form .ds-field-label {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+html[data-layout='ledger'] .dev-form .ds-field-hint,
+html[data-layout='ledger'] .dev-form .ds-field-error,
+html[data-layout='ledger'] .dev-form .money-input-error {
+  grid-column: 2;
+}
+
+html[data-layout='ledger'] .dev-form .ds-checkbox {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border-color);
+}
+
+html[data-layout='ledger'] .dev-form-group > :last-child {
+  border-bottom: 0;
+}
+
+html[data-layout='ledger'] .dev-states {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-primary);
+  overflow: hidden;
+}
+
+html[data-layout='ledger'] .dev-state-row {
+  gap: 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+html[data-layout='ledger'] .dev-state-row:last-child {
+  border-bottom: 0;
+}
+
+html[data-layout='ledger'] .dev-state-name {
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--bg-secondary);
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+html[data-layout='ledger'] .dev-state-cell {
+  padding: var(--space-2) var(--space-3);
+  border-left: 1px solid var(--border-color);
+}
+
+html[data-layout='ledger'] .dev-state-cell:first-of-type {
+  border-left: 0;
+}

@@ -1,37 +1,15 @@
-// Card with an optional hero variant. `action` may be a node, or use
-// actionLabel/onAction for a built-in button. `body` (or children) is the body.
-function Card({
-  title,
-  action,
-  actionLabel,
-  onAction,
-  body,
-  hero = false,
-  variant,
-  children,
-  className = '',
-}) {
-  const isHero = hero || variant === 'hero';
-  const actionNode =
-    action != null
-      ? action
-      : actionLabel
-      ? (
-        <button type="button" className="card-action-btn" onClick={onAction}>
-          {actionLabel}
-        </button>
-      )
-      : null;
-
+// Card with an optional hero variant. One shape: `action` is a node (build
+// your own button); children are the body.
+function Card({ title, action, children, hero = false, className = '' }) {
   return (
-    <section className={`card ${isHero ? 'card--hero card-hero hero' : ''} ${className}`.trim()}>
-      {(title != null || actionNode != null) && (
+    <section className={`card ${hero ? 'card--hero' : ''} ${className}`.trim()}>
+      {(title != null || action != null) && (
         <header className="card-head">
           {title != null && <h3 className="card-title">{title}</h3>}
-          {actionNode != null && <div className="card-action">{actionNode}</div>}
+          {action != null && <div className="card-action">{action}</div>}
         </header>
       )}
-      <div className="card-body">{body != null ? body : children}</div>
+      <div className="card-body">{children}</div>
     </section>
   );
 }

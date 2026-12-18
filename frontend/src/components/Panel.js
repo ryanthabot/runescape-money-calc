@@ -1,34 +1,15 @@
-// Panel for the Panels layout. `wide` spans two columns.
-function Panel({
-  title,
-  action,
-  actionLabel,
-  onAction,
-  body,
-  wide = false,
-  children,
-  className = '',
-}) {
-  const actionNode =
-    action != null
-      ? action
-      : actionLabel
-      ? (
-        <button type="button" className="panel-action-btn" onClick={onAction}>
-          {actionLabel}
-        </button>
-      )
-      : null;
-
+// Panel for the Panels layout. `wide` spans two columns. One shape: `action`
+// is a node (build your own button); children are the body.
+function Panel({ title, action, children, wide = false, className = '' }) {
   return (
-    <section className={`panel ${wide ? 'panel--wide panel-wide wide' : ''} ${className}`.trim()}>
-      {(title != null || actionNode != null) && (
+    <section className={`panel ${wide ? 'panel--wide' : ''} ${className}`.trim()}>
+      {(title != null || action != null) && (
         <header className="panel-head">
           {title != null && <h3 className="panel-title">{title}</h3>}
-          {actionNode != null && <div className="panel-action">{actionNode}</div>}
+          {action != null && <div className="panel-action">{action}</div>}
         </header>
       )}
-      <div className="panel-body">{body != null ? body : children}</div>
+      <div className="panel-body">{children}</div>
     </section>
   );
 }

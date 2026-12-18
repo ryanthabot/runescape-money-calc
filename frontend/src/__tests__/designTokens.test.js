@@ -1,8 +1,24 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync } from 'fs';
+import { readFileSync, readdirSync, statSync } from 'fs';
 import { join } from 'path';
 
-const stylesDir = join(__dirname, '..', 'styles');
+const frontend = join(__dirname, '..');
+const stylesDir = join(frontend, 'styles');
+
+function stylesheets(dir) {
+  return readdirSync(dir).flatMap((name) => {
+    const full = join(dir, name);
+    return statSync(full).isDirectory() ? stylesheets(full) : [full];
+  });
+}
+
+// The design system's own files: the shared components, every layout's
+// arrangement files and the dev showcase's chrome.
+const designSystemCss = [
+  join(stylesDir, 'components.css'),
+  ...stylesheets(join(stylesDir, 'layouts')),
+  ...stylesheets(join(frontend, 'dev')),
+].filter((file) => file.endsWith('.css'));
 
 describe('design tokens: no colour literals outside tokens.css', () => {
   it('has no colour literal with numeric components in any stylesheet except tokens.css', () => {
@@ -14,6 +30,21 @@ describe('design tokens: no colour literals outside tokens.css', () => {
       const content = readFileSync(join(stylesDir, file), 'utf8');
       const match = content.match(colourLiteral);
       if (match) offenders.push(`${file}: ${match[0]}`);
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it('has no colour at all outside tokens.css in the design system, layouts included', () => {
+    expect(designSystemCss.length).toBeGreaterThan(3);
+    // The same pattern, plus the two colour keywords a hex check would miss
+    // (not the `white` of `white-space`).
+    const colourLiteral =
+      /#[0-9a-fA-F]{3,8}\b|rgba?\s*\(\s*\d|rgba?\s*\(\s*var\([^)]*\)\s*,\s*\d|hsla?\s*\(\s*\d|(?<![\w-])(white|black)(?![\w-])/i;
+    const offenders = [];
+    for (const file of designSystemCss) {
+      const content = readFileSync(file, 'utf8');
+      const match = content.match(colourLiteral);
+      if (match) offenders.push(`${file.replace(frontend, '')}: ${match[0]}`);
     }
     expect(offenders).toEqual([]);
   });

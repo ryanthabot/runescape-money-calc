@@ -9,6 +9,8 @@ describe('Badge', () => {
     expect(el).toBeInTheDocument();
     expect(el).toHaveClass('rs-badge--success');
     expect(el).not.toHaveClass('badge');
+    expect(el).not.toHaveClass('ds-badge');
+    expect(el).not.toHaveClass('ds-badge--success');
     expect(el).toHaveAttribute('data-variant', 'success');
   });
 

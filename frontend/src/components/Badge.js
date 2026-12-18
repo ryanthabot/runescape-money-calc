@@ -5,7 +5,7 @@ function Badge({ variant = 'neutral', children, className = '' }) {
   const allowed = ['neutral', 'success', 'warning', 'error', 'gold'];
   const v = allowed.includes(variant) ? variant : 'neutral';
   return (
-    <span className={`rs-badge rs-badge--${v} ds-badge ds-badge--${v} ${className}`.trim()} data-variant={v}>
+    <span className={`rs-badge rs-badge--${v} ${className}`.trim()} data-variant={v}>
       {children}
     </span>
   );
