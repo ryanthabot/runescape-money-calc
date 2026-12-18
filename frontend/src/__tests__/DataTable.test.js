@@ -1,0 +1,306 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, within, act } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { readFileSync, readdirSync } from 'fs';
+import { join } from 'path';
+import DataTable from '../components/DataTable';
+
+const COLUMNS = [
+  { key: 'name', label: 'Item', sortable: true, card: 'title' },
+  {
+    key: 'price',
+    label: 'Price',
+    numeric: true,
+    sortable: true,
+    card: 'emphasis',
+    render: (row) => `${row.price} gp`,
+  },
+  { key: 'volume', label: 'Volume', numeric: true, sortable: true, card: 'line' },
+  {
+    key: 'profit',
+    label: 'Profit',
+    numeric: true,
+    sortable: true,
+    card: 'line',
+    render: (row) => `${row.profit > 0 ? '+' : ''}${row.profit} gp`,
+  },
+  { key: 'notes', label: 'Notes', card: 'none', render: (row) => row.notes },
+];
+
+const ROWS = [
+  { id: 1, name: 'Abyssal whip', price: 142350, volume: 1240, profit: 1200, notes: 'drop' },
+  { id: 2, name: 'Rune platebody', price: 38720, volume: 860, profit: -400, notes: 'smith' },
+  { id: 3, name: 'Coal', price: 285, volume: 42000, profit: 10, notes: 'mine' },
+];
+
+const DEFAULT_SORT = [{ name: 'name', direction: 'asc' }];
+const rowKey = (row) => row.id;
+
+function tableProps(props = {}) {
+  return {
+    columns: COLUMNS,
+    rows: ROWS,
+    rowKey,
+    caption: 'Sample items',
+    defaultSort: DEFAULT_SORT,
+    ...props,
+  };
+}
+
+function renderTable(props = {}) {
+  return render(<DataTable {...tableProps(props)} />);
+}
+
+// The header button of a column, scoped to the table so the chips row and
+// the cards toolbar never make the query ambiguous.
+function headerButton(label) {
+  return within(screen.getByRole('table')).getByRole('button', { name: new RegExp(`^${label}`) });
+}
+
+function chipsRow() {
+  return screen.getByText('Sorted by').parentElement;
+}
+
+function selectorsOf(css) {
+  const clean = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const selectors = new Set();
+  let prelude = '';
+  for (const char of clean) {
+    if (char === '{') {
+      const rule = prelude.trim();
+      if (rule && !rule.startsWith('@')) {
+        for (const part of rule.split(',')) {
+          const selector = part.trim().replace(/\s+/g, ' ');
+          if (selector && !/^(from|to|\d+(\.\d+)?%)$/.test(selector)) selectors.add(selector);
+        }
+      }
+      prelude = '';
+    } else if (char === '}' || char === ';') {
+      prelude = '';
+    } else {
+      prelude += char;
+    }
+  }
+  return selectors;
+}
+
+class MockIntersectionObserver {
+  static instances = [];
+
+  constructor(callback, options) {
+    this.callback = callback;
+    this.options = options;
+    this.observed = [];
+    this.disconnect = vi.fn();
+    MockIntersectionObserver.instances.push(this);
+  }
+
+  observe(target) {
+    this.observed.push(target);
+  }
+}
+
+describe('DataTable', () => {
+  const user = userEvent.setup();
+
+  beforeEach(() => {
+    MockIntersectionObserver.instances = [];
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('renders a real table with a caption and scoped headers', () => {
+    renderTable();
+    const table = screen.getByRole('table');
+    const caption = within(table).getByText('Sample items');
+    expect(caption.tagName).toBe('CAPTION');
+    for (const header of within(table).getAllByRole('columnheader')) {
+      expect(header).toHaveAttribute('scope', 'col');
+    }
+    // Numeric columns right-align through the component's own class.
+    const firstRow = screen.getByRole('row', { name: /Abyssal whip/ });
+    expect(within(firstRow).getAllByRole('cell')[1]).toHaveClass('data-table-num');
+  });
+
+  it('follows the multi-key header semantics and reports every change', async () => {
+    const onSortChange = vi.fn();
+    renderTable({ onSortChange });
+    expect(onSortChange).not.toHaveBeenCalled();
+
+    await user.click(headerButton('Volume')); // added as primary, desc
+    expect(onSortChange).toHaveBeenNthCalledWith(
+      1,
+      [
+        { name: 'volume', direction: 'desc' },
+        { name: 'name', direction: 'asc' },
+      ],
+      'volume,-name'
+    );
+
+    await user.click(headerButton('Volume')); // flipped to asc
+    expect(onSortChange).toHaveBeenNthCalledWith(
+      2,
+      [
+        { name: 'volume', direction: 'asc' },
+        { name: 'name', direction: 'asc' },
+      ],
+      '-volume,-name'
+    );
+
+    await user.click(headerButton('Volume')); // removed, default again
+    expect(onSortChange).toHaveBeenNthCalledWith(3, [{ name: 'name', direction: 'asc' }], '-name');
+
+    await user.click(headerButton('Volume'));
+    await user.click(headerButton('Profit')); // second key
+    await user.click(headerButton('Volume')); // secondary promoted back
+    expect(onSortChange).toHaveBeenNthCalledWith(
+      6,
+      [
+        { name: 'volume', direction: 'desc' },
+        { name: 'profit', direction: 'desc' },
+        { name: 'name', direction: 'asc' },
+      ],
+      'volume,profit,-name'
+    );
+
+    await user.click(within(chipsRow()).getByRole('button', { name: 'Reset' }));
+    expect(onSortChange).toHaveBeenNthCalledWith(7, [{ name: 'name', direction: 'asc' }], '-name');
+    expect(onSortChange).toHaveBeenCalledTimes(7);
+  });
+
+  it('sets aria-sort on sorted headers only', async () => {
+    renderTable();
+    const table = screen.getByRole('table');
+    const itemHeader = within(table).getByRole('columnheader', { name: /^Item/ });
+    const volumeHeader = within(table).getByRole('columnheader', { name: /^Volume/ });
+    const notesHeader = within(table).getByRole('columnheader', { name: 'Notes' });
+
+    expect(itemHeader).toHaveAttribute('aria-sort', 'ascending');
+    expect(volumeHeader).not.toHaveAttribute('aria-sort');
+    expect(notesHeader).not.toHaveAttribute('aria-sort');
+
+    await user.click(headerButton('Volume'));
+    expect(volumeHeader).toHaveAttribute('aria-sort', 'descending');
+    expect(itemHeader).toHaveAttribute('aria-sort', 'ascending');
+  });
+
+  it('shows the active sort as ranked chips with a Reset control', async () => {
+    renderTable();
+    const chips = chipsRow();
+    expect(within(chips).getByRole('button', { name: /^Item/ })).toHaveTextContent('Item▲');
+    expect(within(chips).queryByRole('button', { name: 'Reset' })).not.toBeInTheDocument();
+
+    await user.click(headerButton('Volume'));
+    expect(within(chips).getByRole('button', { name: /^Volume/ })).toHaveTextContent('Volume▼1');
+    expect(within(chips).getByRole('button', { name: /^Item/ })).toHaveTextContent('Item▲2');
+
+    await user.click(within(chips).getByRole('button', { name: 'Reset' }));
+    expect(within(chips).getByRole('button', { name: /^Item/ })).toHaveTextContent('Item▲');
+    expect(within(chips).queryByRole('button', { name: 'Reset' })).not.toBeInTheDocument();
+  });
+
+  it('clicks rows and marks the open one', async () => {
+    const onRowClick = vi.fn();
+    const { rerender } = renderTable({ onRowClick, selectedKey: 2 });
+
+    const openRow = screen.getByRole('row', { name: /Rune platebody/ });
+    expect(openRow).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByRole('row', { name: /Abyssal whip/ })).not.toHaveAttribute('aria-current');
+
+    await user.click(screen.getByRole('row', { name: /Abyssal whip/ }));
+    expect(onRowClick).toHaveBeenCalledWith(ROWS[0]);
+
+    rerender(<DataTable {...tableProps({ onRowClick, selectedKey: 1 })} />);
+    expect(screen.getByRole('row', { name: /Abyssal whip/ })).toHaveAttribute('aria-current', 'true');
+  });
+
+  it('renders the cards arrangement with the same controls and row click', async () => {
+    const onRowClick = vi.fn();
+    const onSortChange = vi.fn();
+    renderTable({ arrangement: 'cards', onRowClick, onSortChange, selectedKey: 2 });
+
+    const cards = screen.getAllByRole('article');
+    expect(cards).toHaveLength(ROWS.length);
+    expect(cards[1]).toHaveAttribute('aria-current', 'true');
+
+    const first = cards[0];
+    expect(within(first).getByRole('heading', { level: 3, name: 'Abyssal whip' })).toBeInTheDocument();
+    expect(within(first).getByText('142350 gp')).toBeInTheDocument();
+    expect(within(first).getByText('Volume')).toBeInTheDocument();
+    expect(within(first).getByText('1240')).toBeInTheDocument();
+    expect(within(first).queryByText('drop')).not.toBeInTheDocument(); // card: 'none'
+
+    await user.click(first);
+    expect(onRowClick).toHaveBeenCalledWith(ROWS[0]);
+    await user.click(within(first).getByRole('button', { name: 'Abyssal whip' }));
+    expect(onRowClick).toHaveBeenCalledTimes(2); // no double fire from the card
+
+    const toolbar = screen.getByRole('group', { name: 'Sort columns' });
+    await user.click(within(toolbar).getByRole('button', { name: /^Volume/ }));
+    expect(onSortChange).toHaveBeenLastCalledWith(
+      [
+        { name: 'volume', direction: 'desc' },
+        { name: 'name', direction: 'asc' },
+      ],
+      'volume,-name'
+    );
+  });
+
+  it('shows the loading skeleton and the empty node', () => {
+    const { rerender } = renderTable({ loading: true });
+    expect(screen.getByRole('status', { name: 'Loading data' })).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+
+    rerender(<DataTable {...tableProps({ rows: [], empty: <p>No items found</p> })} />);
+    expect(screen.getByText('No items found')).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  it('observes the sentinel only with onEndReached and calls it when visible', () => {
+    vi.stubGlobal('IntersectionObserver', MockIntersectionObserver);
+
+    const withoutHandler = renderTable();
+    expect(MockIntersectionObserver.instances).toHaveLength(0);
+    withoutHandler.unmount();
+
+    const onEndReached = vi.fn();
+    const { unmount } = renderTable({ onEndReached });
+    expect(MockIntersectionObserver.instances).toHaveLength(1);
+    const observer = MockIntersectionObserver.instances[0];
+    expect(observer.options.root).toHaveClass('data-table-scroll');
+    expect(observer.observed).toHaveLength(1);
+
+    act(() => observer.callback([{ isIntersecting: true }]));
+    expect(onEndReached).toHaveBeenCalledTimes(1);
+
+    act(() => observer.callback([{ isIntersecting: false }]));
+    expect(onEndReached).toHaveBeenCalledTimes(1);
+
+    unmount();
+    expect(observer.disconnect).toHaveBeenCalled();
+  });
+
+  it('shows a status line while loading more', () => {
+    renderTable({ onEndReached: vi.fn(), loadingMore: true });
+    expect(screen.getByRole('status')).toHaveTextContent('Loading more…');
+  });
+
+  it('defines no selector another stylesheet defines', () => {
+    const stylesDir = join(__dirname, '..', 'styles');
+    const own = selectorsOf(readFileSync(join(stylesDir, 'DataTable.css'), 'utf8'));
+    expect(own.size).toBeGreaterThan(0);
+
+    const others = new Set();
+    for (const file of readdirSync(stylesDir).filter(
+      (entry) => entry.endsWith('.css') && entry !== 'DataTable.css'
+    )) {
+      for (const selector of selectorsOf(readFileSync(join(stylesDir, file), 'utf8'))) {
+        others.add(selector);
+      }
+    }
+
+    expect([...own].filter((selector) => others.has(selector))).toEqual([]);
+  });
+});

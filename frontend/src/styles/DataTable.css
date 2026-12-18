@@ -1,0 +1,428 @@
+/* Shared data table (Goal 4). Built only on tokens.css.
+   Every selector is scoped to this component so no page stylesheet and no
+   other shared component shares one; pages drop their own table styles when
+   they adopt it. */
+
+.data-table {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* --- Scrolling and the table arrangement ------------------------------------ */
+
+.data-table-scroll {
+  overflow: auto;
+  max-height: var(--data-table-max-height, 70vh);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  background-color: var(--bg-primary);
+}
+
+.data-table-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}
+
+.data-table-caption {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.data-table-caption--hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.data-table-table th,
+.data-table-table td {
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+/* Sticky header inside .data-table-scroll. border-collapse drops a sticky
+   th's own border in some engines, so the inset shadow keeps the line. */
+.data-table-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: var(--glass-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--text-secondary);
+  font-weight: 500;
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  user-select: none;
+  box-shadow:
+    inset 0 -1px 0 var(--border-strong),
+    var(--shadow-sticky);
+  transition: color var(--motion-fast), background-color var(--motion-fast);
+}
+
+.data-table-num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table-text {
+  text-align: left;
+}
+
+.data-table-row {
+  transition: background-color var(--motion-fast), box-shadow var(--motion-fast);
+}
+
+.data-table-row.is-clickable {
+  cursor: pointer;
+}
+
+.data-table-row.is-clickable:hover {
+  background-color: color-mix(in srgb, var(--gold) 5%, transparent);
+  box-shadow: inset 2px 0 0 var(--gold);
+}
+
+.data-table-row.is-open {
+  background-color: color-mix(in srgb, var(--gold) 13%, transparent);
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+.data-table-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* --- Sort controls (the rules HighAlch.css holds for the market table) ------ */
+
+.data-table thead th.th-sortable {
+  cursor: pointer;
+}
+
+.data-table thead th.th-sortable:hover {
+  color: var(--text-primary);
+}
+
+.data-table thead th.th-sortable.is-sorted {
+  color: var(--gold-text);
+  font-weight: 600;
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--gold) 16%, transparent),
+    color-mix(in srgb, var(--gold) 4%, transparent)
+  );
+  box-shadow:
+    inset 0 -2px 0 var(--gold),
+    inset 0 2px 0 color-mix(in srgb, var(--gold) 30%, transparent),
+    var(--shadow-sticky);
+}
+
+.data-table .th-sort-button {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.data-table .th-sort-button:focus-visible {
+  outline: 2px solid var(--gold-text);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.data-table .sort-badge {
+  font-size: 0.7rem;
+  color: var(--gold-text);
+}
+
+.data-table .sort-status-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0.6rem;
+}
+
+.data-table .sort-status-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.data-table .sort-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--gold-border, var(--border-color));
+  border-radius: 999px;
+  background: var(--gold-soft, transparent);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast),
+    box-shadow var(--motion-fast),
+    transform var(--motion-fast) var(--ease-out-soft);
+}
+
+.data-table .sort-chip:hover {
+  border-color: var(--gold-text);
+  box-shadow: var(--glow-gold);
+  transform: translateY(-1px);
+}
+
+.data-table .sort-chip-arrow {
+  color: var(--gold-text);
+  font-size: 0.7rem;
+}
+
+.data-table .sort-chip-rank {
+  background: var(--gold-text);
+  color: var(--bg-primary);
+  border-radius: 999px;
+  min-width: 1.1rem;
+  height: 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.data-table .sort-reset {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0.25rem 0.4rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.data-table .sort-reset:hover {
+  color: var(--text-primary);
+}
+
+.data-table .sort-hint {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* --- Cards arrangement ------------------------------------------------------ */
+
+.data-table-cards-wrap {
+  min-width: 0;
+}
+
+.data-table-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-3);
+}
+
+.data-table-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-primary);
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color var(--motion-fast),
+    box-shadow var(--motion-fast),
+    transform var(--motion-fast) var(--ease-out-soft);
+}
+
+.data-table-card.is-clickable {
+  cursor: pointer;
+}
+
+.data-table-card.is-clickable:hover {
+  border-color: var(--gold);
+  box-shadow: var(--shadow-raised);
+  transform: translateY(-1px);
+}
+
+.data-table-card.is-open {
+  border-color: var(--gold);
+  background-color: color-mix(in srgb, var(--gold) 6%, var(--bg-primary));
+  box-shadow:
+    inset 3px 0 0 var(--gold),
+    var(--shadow-card);
+}
+
+.data-table-card-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-md);
+  font-weight: 600;
+}
+
+.data-table-card-title-button {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.data-table-card-title-button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.data-table-card-emphasis {
+  color: var(--gold-text);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xl);
+  line-height: var(--line-height-xl);
+  font-weight: 700;
+}
+
+.data-table-card-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.data-table-card-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--border-color);
+}
+
+.data-table-card-line dt {
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.data-table-card-line dd {
+  margin: 0;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Cards sort toolbar ----------------------------------------------------- */
+
+.data-table-sort-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-secondary);
+}
+
+.data-table-sort-button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background-color: var(--bg-primary);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast),
+    color var(--motion-fast),
+    background-color var(--motion-fast);
+}
+
+.data-table-sort-button:hover {
+  border-color: var(--gold);
+  color: var(--text-primary);
+}
+
+.data-table-sort-button.is-sorted {
+  border-color: var(--gold);
+  background-color: var(--gold-soft);
+  color: var(--gold-text);
+  font-weight: 600;
+}
+
+.data-table-sort-button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* --- Infinite scroll -------------------------------------------------------- */
+
+.data-table-sentinel {
+  height: 1px;
+}
+
+.data-table-loading-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.data-table-loading-more .loading-spinner {
+  width: 16px;
+  height: 16px;
+  border-width: 2px;
+  flex-shrink: 0;
+}
+
+/* --- Responsive ------------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .data-table-cards {
+    grid-template-columns: 1fr;
+  }
+}
