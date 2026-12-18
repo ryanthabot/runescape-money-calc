@@ -6,7 +6,10 @@ import * as api from '../api';
 import Calculators from '../pages/Calculators';
 import { LayoutProvider, LAYOUT_STORAGE_KEY } from '../context/LayoutContext';
 
-vi.mock('../api');
+vi.mock('../api', async (importOriginal) => {
+  const { mockApi } = await import('../test/apiMock');
+  return mockApi(await importOriginal());
+});
 
 const SEARCH_RESULTS = {
   data: {
