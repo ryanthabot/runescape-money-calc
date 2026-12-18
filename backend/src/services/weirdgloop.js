@@ -150,6 +150,13 @@ async function getItemMapping() {
   return catalogInFlight;
 }
 
+// When the cached catalogue was last fetched (ms epoch), or null before the
+// first successful fetch. Callers that show a price label its age with this;
+// the shape of getItemMapping() stays unchanged.
+function getCatalogueFetchedAt() {
+  return catalogFetchedAt || null;
+}
+
 async function fetchLatestPrices(ids) {
   const now = Date.now();
   const response = await politeGet(`${RS3_EXCHANGE_BASE}/latest`, {
@@ -249,6 +256,7 @@ async function getLast90d(id) {
 module.exports = {
   getItemMapping,
   getItemMappingCached,
+  getCatalogueFetchedAt,
   getLatestPrices,
   getLatestEntries,
   getLast90d

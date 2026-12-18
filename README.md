@@ -2,7 +2,8 @@
 
 A self-contained **RS3 money-making calculator** for your desktop: live Grand Exchange
 prices, ranked skilling methods, wiki money-making guides, a market screener, a
-high-alch calculator, and your own custom methods with one-click share links.
+high-alch calculator, an Invention alchemiser calculator, and your own custom methods
+with one-click share links.
 
 The app is its own server: open the `.exe`, everything runs locally. Close the window
 and it minimizes to the **system tray**, where it keeps collecting market data hourly.
@@ -47,6 +48,13 @@ Windows SmartScreen will warn on first launch — choose "Run anyway".
   the figure), served by `GET /api/market/indexes` from a cache the hourly poller keeps warm.
 - **High Alch** — every alchable item ranked by `high alch value − GE price − rune cost`,
   with buy limits and volumes.
+- **Calculators** — the Invention alchemiser at live prices: pick an item and see its
+  high-alch value, GE and rune costs, charges per item, and profit per item and per hour.
+  The machine-charge cost is an editable assumption (defaulting to the wiki's estimate),
+  and every figure carries its kind and age. The documented constants (8 items/hour,
+  65 charges/hour, 1 nature + 5 fire runes per item, the 500,000 gp cap) live in
+  `backend/src/data/invention-machines.json` with the wiki link and access date. This is
+  the machine's economics; money-making methods stay on Methods.
 - **My Methods + Share links** — build your own methods (any inputs → any outputs),
   then share them: one click produces a link (`…/share#RS3M1.…`) that encodes the entire
   method. Anyone using this app can open that link and save the method. No server involved.
@@ -108,6 +116,11 @@ Windows SmartScreen will warn on first launch — choose "Run anyway".
   the hourly poller tick and served by `GET /api/market/indexes` — which waits out a cold or
   partly warmed cache so it never answers a half-finished refresh as final.
 - [runescape.wiki](https://runescape.wiki) MediaWiki API for the money-making guides and shops.
+- [Alchemiser](https://runescape.wiki/w/Alchemiser) — the Mk I machine's documented constants
+  (8 items/hour, 65 machine charges/hour, 1 nature + 5 fire runes per item, the 500,000 gp GE
+  cap, and the wiki's ~161.9 gp charge cost per item), stored attributed in
+  `backend/src/data/invention-machines.json` (read 2026-12-18) and served by
+  `GET /api/calculators/alchemiser`.
 - The app stores its own market history: hourly snapshots of every traded item, so trend
   and deviation analytics improve the longer it runs (leave it in the tray!).
 
@@ -178,7 +191,7 @@ detail GET.
 ├── desktop/        # Electron main process, tray, packaging, app icon
 ├── backend/        # Express API
 │   └── src/
-│       ├── routes/     # search, prices, market, methods, guides, saved, frequent, collections
+│       ├── routes/     # search, prices, market, methods, guides, saved, frequent, collections, calculators
 │       ├── services/   # weirdgloop client, market store + poller, wiki client, seeds
 │       ├── schema/     # numbered .sql files (modular migrations)
 │       └── middleware/ # input validation (422s)
@@ -187,7 +200,7 @@ detail GET.
 │       ├── money.js    # the one money formatter: gp, compact k/m/b, parseGp
 │       ├── components/ # shared shell and controls (MoneyInput, EmptyState, …)
 │       └── pages/      # Search, Saved, Frequent, Collections, Methods, Guides,
-│                       # Screener, HighAlch, MyMethods, ShareImport
+│                       # Screener, HighAlch, Calculators, MyMethods, ShareImport
 └── shared/         # isomorphic method share codec (used by frontend + tests)
 ```
 

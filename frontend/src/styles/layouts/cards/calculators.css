@@ -1,0 +1,19 @@
+/* Cards layout: the picker and the assumption side by side, the result as a
+   full-width block under them. */
+html[data-layout='cards'] .calc-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+html[data-layout='cards'] .calc-result-block {
+  grid-column: 1 / -1;
+}
+
+html[data-layout='cards'] .calc-stats {
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+}
+
+@media (max-width: 900px) {
+  html[data-layout='cards'] .calc-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "alchemiser": {
+    "name": "Alchemiser",
+    "wikiUrl": "https://runescape.wiki/w/Alchemiser",
+    "accessed": "2026-12-18",
+    "inventionLevel": 72,
+    "itemsPerHour": 8,
+    "machineChargesPerHour": 65,
+    "natureRunesPerItem": 1,
+    "fireRunesPerItem": 5,
+    "maxGePrice": 500000,
+    "defaultChargeCostGp": 20,
+    "wikiStatedChargeCostPerItemGp": 161.9,
+    "notes": "Mk I alchemiser: every hour it processes up to 8 items, consuming up to 65 machine charges, 1 nature rune and 5 fire runes per item. The wiki derives 8.1 charges (about 161.9 gp) per item; 20 gp per charge is the default assumption."
+  }
+}
