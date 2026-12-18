@@ -185,9 +185,7 @@ async function resolvePendingTitles() {
       return;
     }
     for (const t of pending) {
-      let r = null;
-      if (resolved instanceof Map) r = resolved.get(t);
-      else if (resolved && typeof resolved === 'object') r = resolved[t];
+      const r = resolved instanceof Map ? resolved.get(t) : null;
       cacheResult(t, r || { missing: true });
     }
   } catch (err) {
