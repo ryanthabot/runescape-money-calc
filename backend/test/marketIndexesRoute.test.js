@@ -7,6 +7,10 @@ jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
 
 const request = require('supertest');
 
+// Each test boots a fresh module registry (the service cache must start
+// cold), so give the suite room beyond Jest's 5 s default under load.
+jest.setTimeout(15000);
+
 const TIMESTAMP = '2026-12-17T03:23:59.000Z';
 const INDEX_IDS = [
   'GE Common Trade Index',
