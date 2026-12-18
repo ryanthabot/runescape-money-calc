@@ -19,6 +19,7 @@ let server = null;
 let quitting = false;
 let shownFirstHideNotice = false;
 let appOrigin = null;
+let updater = null;
 
 function trayIconImage() {
   const iconPath = path.join(__dirname, 'assets', 'icon.ico');
@@ -32,13 +33,8 @@ function showMainWindow() {
   mainWindow.focus();
 }
 
-// One-time heads-up the first time the window hides, so tray persistence
-// (backend keeps running) is not a surprise.
-function notifyFirstHide() {
-  if (shownFirstHideNotice) return;
-  shownFirstHideNotice = true;
-  const title = 'RuneScape Money Calc';
-  const body = 'Still running in the tray — price data keeps updating.';
+// A desktop notification, or the tray balloon where the OS shows none.
+function showNotification(title, body) {
   if (Notification.isSupported()) {
     new Notification({ title, body }).show();
   } else if (tray) {
@@ -46,16 +42,37 @@ function notifyFirstHide() {
   }
 }
 
+// One-time heads-up the first time the window hides, so tray persistence
+// (backend keeps running) is not a surprise.
+function notifyFirstHide() {
+  if (shownFirstHideNotice) return;
+  shownFirstHideNotice = true;
+  showNotification('RuneScape Money Calc', 'Still running in the tray — price data keeps updating.');
+}
+
+// The tray menu, rebuilt whenever the updater's state changes so that
+// "Restart to update" is offered only while an update is downloaded and
+// waiting.
+function setTrayMenu() {
+  if (!tray) return;
+  const items = [{ label: 'Show RuneScape Money Calc', click: () => showMainWindow() }];
+  if (updater) {
+    items.push({ type: 'separator' }, { label: 'Check for updates', click: () => updater.check() });
+    if (updater.state.status === 'ready') {
+      items.push({ label: 'Restart to update', click: () => updater.quitAndInstall() });
+    }
+  }
+  items.push(
+    { type: 'separator' },
+    { label: 'Quit', click: () => { quitting = true; app.quit(); } }
+  );
+  tray.setContextMenu(Menu.buildFromTemplate(items));
+}
+
 function createTray() {
   tray = new Tray(trayIconImage());
   tray.setToolTip('RuneScape Money Calc');
-  tray.setContextMenu(
-    Menu.buildFromTemplate([
-      { label: 'Show RuneScape Money Calc', click: () => showMainWindow() },
-      { type: 'separator' },
-      { label: 'Quit', click: () => { quitting = true; app.quit(); } }
-    ])
-  );
+  setTrayMenu();
   tray.on('click', () => showMainWindow());
 }
 
@@ -147,10 +164,41 @@ async function startBackend() {
   return server.address().port;
 }
 
+// Auto-update through desktop/updater.js, around electron-updater. Created
+// once the window and the tray exist, because its notices fall back to the
+// tray balloon. It checks at startup and again from the tray menu. A failed
+// check or download is only logged and the app carries on; the update
+// installs when the app quits, or at once from the tray's "Restart to
+// update". The portable exe has no feed of its own — a check would download
+// and run the installer — so it never checks.
+function startUpdater() {
+  if (process.env.PORTABLE_EXECUTABLE_DIR) {
+    console.log('[updater] Updates are off: this is the portable build.');
+    return;
+  }
+  try {
+    const { autoUpdater } = require('electron-updater');
+    const { createUpdater } = require('./updater');
+    updater = createUpdater({
+      autoUpdater,
+      version: app.getVersion(),
+      log: console,
+      notify: ({ title, body }) => showNotification(title, body),
+      onChange: () => setTrayMenu()
+    });
+  } catch (err) {
+    console.error(`[updater] Updates are off: ${err && err.message ? err.message : String(err)}`);
+    return;
+  }
+  setTrayMenu();
+  updater.check();
+}
+
 async function launch() {
   const port = await startBackend();
   createWindow(port);
   createTray();
+  startUpdater();
 }
 
 if (!app.requestSingleInstanceLock()) {
