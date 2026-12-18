@@ -1,13 +1,11 @@
 const { test, expect } = require('./fixtures');
 const { buildShareUrl } = require('../shared/methodCodec');
 
-const FRONTEND = 'http://127.0.0.1:5199';
-
-test('a share link whose wiki_url is not a runescape.wiki page imports the method and drops the address', async ({ page }) => {
+test('a share link whose wiki_url is not a runescape.wiki page imports the method and drops the address', async ({ page, baseURL }) => {
   for (const bad of ['javascript:alert(1)', 'https://example.com/x']) {
     const shareUrl = buildShareUrl(
       { name: 'Bad wiki method', wiki_url: bad, inputs: [], outputs: [] },
-      FRONTEND
+      baseURL
     );
 
     // Force a full document load for each hash-only URL so the ShareImport
