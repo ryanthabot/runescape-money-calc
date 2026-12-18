@@ -426,11 +426,6 @@ async function resolveTitles(inputTitles) {
   }
 
   const result = new Map();
-  const expose = (key, value) => {
-    result.set(key, value);
-    // Allow callers that treat the result as a plain object too.
-    result[key] = value;
-  };
 
   for (let i = 0; i < unique.length; i += TITLE_BATCH_SIZE) {
     const batch = unique.slice(i, i + TITLE_BATCH_SIZE);
@@ -463,9 +458,9 @@ async function resolveTitles(inputTitles) {
       const canon = finalTitle(input);
       const page = pagesByTitle.get(canon);
       if (!page || page.pageid == null || page.missing !== undefined) {
-        expose(input, { title: null, page_id: null, pageId: null, missing: true, url: null });
+        result.set(input, { title: null, page_id: null, pageId: null, missing: true, url: null });
       } else {
-        expose(input, {
+        result.set(input, {
           title: page.title,
           page_id: page.pageid,
           pageId: page.pageid,
@@ -478,7 +473,7 @@ async function resolveTitles(inputTitles) {
 
   for (const input of unique) {
     if (!result.has(input)) {
-      expose(input, { title: null, page_id: null, pageId: null, missing: true, url: null });
+      result.set(input, { title: null, page_id: null, pageId: null, missing: true, url: null });
     }
   }
 
