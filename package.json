@@ -68,5 +68,8 @@
       "oneClick": true,
       "perMachine": false
     }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.12"
   }
 }
