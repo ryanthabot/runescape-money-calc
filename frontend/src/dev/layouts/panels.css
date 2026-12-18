@@ -1,0 +1,24 @@
+/* Panels: each group of fields is a panel with the gold rule on its leading
+   edge, two to a row; every state row is one wide panel. */
+
+html[data-layout='panels'] .dev-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+html[data-layout='panels'] .dev-form-group {
+  padding: var(--space-4);
+  border-left: 3px solid var(--gold);
+  background-color: var(--bg-secondary);
+}
+
+html[data-layout='panels'] .dev-state-row {
+  padding: var(--space-4);
+  border-left: 3px solid var(--gold);
+  background-color: var(--bg-secondary);
+}
+
+@media (max-width: 64rem) {
+  html[data-layout='panels'] .dev-form {
+    grid-template-columns: 1fr;
+  }
+}
