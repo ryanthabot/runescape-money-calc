@@ -1,0 +1,42 @@
+### Pre-fix: full suite run 1 - the teardown noise (backend/npx jest)
+
+ReferenceError: You are trying to `import` a file after the Jest environment has been torn down. From test/itemSources.test.js.
+
+      67 |
+      68 | const limiter = createSlotLimiter(MAX_CONCURRENT);
+    > 69 |
+         | ^
+      70 | async function apiRequest(params) {
+      71 |   const release = await limiter.acquire();
+      72 |   try {
+
+      at Object.<anonymous>.module.exports (node_modules/follow-redirects/debug.js:7:15)
+      at Object.request (node_modules/follow-redirects/index.js:542:7)
+      at dispatchHttpRequest (node_modules/axios/lib/adapters/http.js:661:21)
+      at node_modules/axios/lib/adapters/http.js:249:5
+      at wrapAsync (node_modules/axios/lib/adapters/http.js:229:10)
+      at http (node_modules/axios/lib/adapters/http.js:314:10)
+      at Axios.dispatchRequest (node_modules/axios/lib/core/dispatchRequest.js:51:10)
+      at Axios._request (node_modules/axios/lib/core/Axios.js:185:33)
+      at Axios.request (node_modules/axios/lib/core/Axios.js:40:25)
+      at Axios.<computed> [as get] (node_modules/axios/lib/core/Axios.js:211:17)
+      at wrap [as get] (node_modules/axios/lib/helpers/bind.js:12:15)
+      at apiRequest (src/services/wiki.js:69:28)
+      at apiGet (src/services/wiki.js:91:20)
+
+### Pre-fix: regression suite against the reverted module (npm test --prefix backend -- test/wikiTitlesCancel.test.js)
+
+      at Object.toThrow (test/wikiTitlesCancel.test.js:125:66)
+      at Object.toThrow (test/wikiTitlesCancel.test.js:125:66)
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 4 total
+Snapshots:   0 total
+Time:        3.672 s, estimated 9 s
+Ran all test suites matching /test\\wikiTitlesCancel.test.js/i.
+
+### Post-fix: full suite run 1 of 3 (npm test --prefix backend)
+
+Test Suites: 45 passed, 45 total
+Tests:       558 passed, 558 total
+(runs 2 and 3 identical: 45 suites / 558 tests, no 'torn down' occurrences)
