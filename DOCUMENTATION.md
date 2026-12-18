@@ -163,9 +163,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   charge-cost assumption defaulting to the wiki's estimate (~20 gp/charge from 8.1 charges
   ≈ 161.9 gp/item, shown beside it as a cross-check). It returns the cost breakdown,
   profit per item and per hour (live-computed), flags items above the machine's cap, and
-  validates `itemId` (400/404/422) before pricing. The page arranges Card, Panel or Stat
-  by layout, links the Alchemiser page, attributes the wiki, and states what it does not
-  cover (mk II, boosts, junk chance, charge-drain variance).
+  validates `itemId` (400/404/422) before pricing. The page reads in three beats — Item,
+  Assumptions, Result — as a shared Card, Panel or dense section by layout: the answer is
+  the item's two profit figures, the working is one ledger whose every line carries its
+  operator, kind and age, and the charge cost is shown as the value in use (the wiki's
+  default until the player enters their own). It links the Alchemiser page, attributes
+  the wiki, and states what it does not cover (mk II, boosts, junk chance, charge-drain
+  variance).
 
 ## Data sources (current)
 
