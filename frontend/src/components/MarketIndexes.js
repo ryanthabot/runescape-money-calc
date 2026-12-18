@@ -24,24 +24,34 @@ function changeClass(value) {
 // Fetches once when mounted - never on a timer.
 function MarketIndexes() {
   const [attempt, setAttempt] = useState(0);
-  const [status, setStatus] = useState('loading');
-  const [data, setData] = useState(null);
-  const [error, setError] = useState(null);
+  // One entry per attempt: Retry resets it during render, so the loading
+  // state is there on the first render of the retry, and an answer for an
+  // older attempt is ignored below.
+  const [request, setRequest] = useState({ attempt, status: 'loading', data: null, error: null });
+  if (request.attempt !== attempt) {
+    setRequest({ attempt, status: 'loading', data: request.data, error: null });
+  }
+  const { status, data, error } = request;
 
   useEffect(() => {
     let cancelled = false;
-    setStatus('loading');
-    setError(null);
     getMarketIndexes()
       .then((response) => {
         if (cancelled) return;
-        setData(response.data || null);
-        setStatus('ready');
+        setRequest((prev) => (prev.attempt === attempt
+          ? { attempt, status: 'ready', data: response.data || null, error: null }
+          : prev));
       })
       .catch((err) => {
         if (cancelled) return;
-        setError(getApiErrorMessage(err, 'Market indexes unavailable.'));
-        setStatus('error');
+        setRequest((prev) => (prev.attempt === attempt
+          ? {
+            attempt,
+            status: 'error',
+            data: null,
+            error: getApiErrorMessage(err, 'Market indexes unavailable.')
+          }
+          : prev));
       });
     return () => {
       cancelled = true;

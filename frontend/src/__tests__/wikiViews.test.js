@@ -44,6 +44,9 @@ beforeEach(() => {
   });
   api.getMarketIndexes.mockResolvedValue({ data: { indexes: [] } });
   api.getItemHistory.mockResolvedValue({ data: { points: [] } });
+  // The item detail renders the live prices panel; its request resolves to an
+  // empty price map in these view tests.
+  api.getLivePrices.mockResolvedValue({ data: { prices: {} } });
 });
 
 describe('item detail drawers', () => {

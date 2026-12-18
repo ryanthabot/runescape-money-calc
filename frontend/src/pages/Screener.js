@@ -175,16 +175,17 @@ function HistoryChartSvg({ points }) {
 }
 
 export function ItemHistoryChart({ itemId }) {
-  const [points, setPoints] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  // The chart's state belongs to one item: a new item is loading on its
+  // first render, and a late answer for the previous one is dropped.
+  const [state, setState] = useState({ key: itemId, loading: true, points: null, error: null });
+  if (state.key !== itemId) {
+    setState({ key: itemId, loading: true, points: null, error: null });
+  }
+  const { loading, points, error } = state;
 
   useEffect(() => {
     let cancelled = false;
     let retryTimer = null;
-    setPoints(null);
-    setError(null);
-    setLoading(true);
 
     const load = async (isRetry) => {
       try {
@@ -198,12 +199,15 @@ export function ItemHistoryChart({ itemId }) {
           retryTimer = setTimeout(() => load(true), 1500);
           return;
         }
-        setPoints(pts);
-        setLoading(false);
+        setState({ key: itemId, loading: false, points: pts, error: null });
       } catch (err) {
         if (cancelled) return;
-        setError(getApiErrorMessage(err, 'Unable to load price history.'));
-        setLoading(false);
+        setState({
+          key: itemId,
+          loading: false,
+          points: null,
+          error: getApiErrorMessage(err, 'Unable to load price history.')
+        });
       }
     };
 
@@ -274,11 +278,27 @@ function Screener() {
   // Offset of the chunk currently being fetched; 0 means a fresh query.
   const [offset, setOffset] = useState(0);
   const [historyCoverage, setHistoryCoverage] = useState(null);
-  const [loading, setLoading] = useState(true); // first chunk of a query
-  const [loadingMore, setLoadingMore] = useState(false); // appended chunks
   const [error, setError] = useState(null);
   // {state, done, total} from the summary endpoint while a 90d backfill runs.
   const [backfill, setBackfill] = useState(null);
+
+  // A new query starts a new generation during render: old rows, the offset
+  // and the old error are gone before the first render of the new query, and
+  // an answer for the previous generation can never be mistaken for this one.
+  const queryKey = JSON.stringify([search, sort, direction, minVolume, maxPrice, members]);
+  const [query, setQuery] = useState({ key: queryKey, generation: 0 });
+  if (query.key !== queryKey) {
+    setQuery({ key: queryKey, generation: query.generation + 1 });
+    setOffset(0);
+    setItems([]);
+    setTotal(0);
+    setError(null);
+  }
+  const requestKey = `${query.generation}#${offset}`;
+  const [loadedKey, setLoadedKey] = useState(null);
+  const pending = loadedKey !== requestKey;
+  const loading = pending && offset === 0; // first chunk of a query
+  const loadingMore = pending && offset > 0; // appended chunks
 
   const [selected, setSelected] = useState(null);
 
@@ -332,18 +352,7 @@ function Screener() {
   useEffect(() => {
     const requestId = ++fetchRef.current;
     const freshQuery = offset === 0;
-    setError(null);
-    if (freshQuery) {
-      // New filters/sort/direction/search: drop the old rows and pin the
-      // scroll to the top before the first chunk lands.
-      setItems([]);
-      setTotal(0);
-      setLoadingMore(false);
-      setLoading(true);
-      if (scrollRef.current) scrollRef.current.scrollTop = 0;
-    } else {
-      setLoadingMore(true);
-    }
+    if (freshQuery && scrollRef.current) scrollRef.current.scrollTop = 0;
 
     const params = { sort, direction, limit: CHUNK_SIZE, offset };
     if (search) params.search = search;
@@ -372,10 +381,9 @@ function Screener() {
       })
       .finally(() => {
         if (requestId !== fetchRef.current) return;
-        if (freshQuery) setLoading(false);
-        else setLoadingMore(false);
+        setLoadedKey(requestKey);
       });
-  }, [search, sort, direction, minVolume, maxPrice, members, offset]);
+  }, [requestKey, offset, search, sort, direction, minVolume, maxPrice, members]);
 
   // The table (and its sentinel) only exist once the first chunk has landed.
   const tableShown = !loading && !error && items.length > 0;
@@ -398,13 +406,13 @@ function Screener() {
     return () => observer.disconnect();
   }, [tableShown]);
 
-  // The observer only fires on enter/leave, so re-check after every chunk
-  // lands: while the sentinel stays visible, keep loading the next offset.
-  useEffect(() => {
-    if (!sentinelVisible || loading || loadingMore || error) return;
-    if (items.length >= total) return;
+  // The observer only fires on enter/leave, so re-check on every render:
+  // while the sentinel stays visible, keep loading the next offset. A guarded
+  // adjustment during render settles in the same pass, where the old effect
+  // set the offset one frame later.
+  if (sentinelVisible && !pending && !error && items.length > 0 && items.length < total && offset !== items.length) {
     setOffset(items.length);
-  }, [sentinelVisible, loading, loadingMore, error, items, total]);
+  }
 
   // Close the detail drawer with Escape.
   useEffect(() => {

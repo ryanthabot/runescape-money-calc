@@ -55,6 +55,8 @@ beforeEach(() => {
   );
   api.getMethodsHarvestStatus.mockResolvedValue({ data: { status: 'idle' } });
   api.getGuidesSyncStatus.mockResolvedValue({ data: { status: 'idle' } });
+  // The item page renders the live prices panel; keep its request resolved.
+  api.getLivePrices.mockResolvedValue({ data: { prices: {} } });
   api.getMethods.mockResolvedValue({ data: { methods: [METHOD], total: 1 } });
   api.getGuides.mockResolvedValue({ data: { guides: [GUIDE], total: 1 } });
 });

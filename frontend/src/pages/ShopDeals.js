@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { getShopDeals, getShopsHarvestStatus, getApiErrorMessage } from '../api';
 import { MISSING, formatGp, formatGpSigned, formatNumber, formatPercent } from '../money';
 import { ItemHistoryChart } from './Screener';
@@ -54,9 +54,9 @@ function ShopDeals() {
   const [total, setTotal] = useState(0);
   // Offset of the chunk currently being fetched; 0 means a fresh query.
   const [offset, setOffset] = useState(0);
-  const [loading, setLoading] = useState(true); // first chunk of a query
-  const [loadingMore, setLoadingMore] = useState(false); // appended chunks
   const [error, setError] = useState(null);
+  // Bumped to re-run the current query in place (after a shop harvest).
+  const [refreshToken, setRefreshToken] = useState(0);
 
   // Shop price harvest — the backend auto-starts it when the shop table is
   // empty (the deals response flags it as `harvesting`); the UI only tracks
@@ -79,6 +79,29 @@ function ShopDeals() {
   const sort = useMultiSort(DEFAULT_SORT, () => setOffset(0));
   const primarySort = sort.sortKeys[0];
 
+  // A new query starts a new generation during render: old rows, the offset
+  // and the old error are gone before the first render of the new query, and
+  // an answer for the previous generation can never be mistaken for this one.
+  const queryKey = JSON.stringify([
+    search, members, minProfit, primarySort.name, primarySort.direction
+  ]);
+  const [query, setQuery] = useState({ key: queryKey, generation: 0 });
+  if (query.key !== queryKey) {
+    setQuery({ key: queryKey, generation: query.generation + 1 });
+    setOffset(0);
+    setItems([]);
+    setTotal(0);
+    setError(null);
+  }
+  const requestKey = `${query.generation}#${refreshToken}#${offset}`;
+  const [loadedKey, setLoadedKey] = useState(null);
+  const pending = loadedKey !== requestKey;
+  const loading = pending && offset === 0; // first chunk of a query
+  const loadingMore = pending && offset > 0; // appended chunks
+  // A pending request owns the error slot: the previous message is not shown
+  // while the next answer is on its way.
+  const shownError = pending ? null : error;
+
   const fetchRef = useRef(0);
 
   // Debounce the search box by 300ms into the fetch-effective `search` value.
@@ -90,58 +113,41 @@ function ShopDeals() {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  const fetchDeals = useCallback(async () => {
-    // Declared outside the try so catch/finally can compare against it.
+  useEffect(() => {
     const requestId = ++fetchRef.current;
     const freshQuery = offset === 0;
-    try {
-      setError(null);
-      if (freshQuery) {
-        // New filters/sort/search: drop the old rows and pin the scroll to
-        // the top before the first chunk lands.
-        setItems([]);
-        setTotal(0);
-        setLoadingMore(false);
-        setLoading(true);
-        if (scrollRef.current) scrollRef.current.scrollTop = 0;
-      } else {
-        setLoadingMore(true);
-      }
+    if (freshQuery && scrollRef.current) scrollRef.current.scrollTop = 0;
 
-      const params = {
-        limit: CHUNK_SIZE,
-        offset,
-        sort: primarySort.name,
-        direction: primarySort.direction
-      };
-      if (search) params.search = search;
-      if (minProfit !== null) params.min_profit = minProfit;
-      if (members !== 'all') params.members = members;
+    const params = {
+      limit: CHUNK_SIZE,
+      offset,
+      sort: primarySort.name,
+      direction: primarySort.direction
+    };
+    if (search) params.search = search;
+    if (minProfit !== null) params.min_profit = minProfit;
+    if (members !== 'all') params.members = members;
 
-      const response = await getShopDeals(params);
-      if (requestId !== fetchRef.current) return; // stale response, ignore
-      const chunk = response.data.items || [];
-      setItems((prev) => (freshQuery ? chunk : [...prev, ...chunk]));
-      setTotal(response.data.total || 0);
-      if (response.data.harvesting) setHarvestRunning(true);
-    } catch (err) {
-      if (requestId === fetchRef.current) {
+    getShopDeals(params)
+      .then((response) => {
+        if (requestId !== fetchRef.current) return; // stale response, ignore
+        const chunk = response.data.items || [];
+        setItems((prev) => (freshQuery ? chunk : [...prev, ...chunk]));
+        setTotal(response.data.total || 0);
+        if (response.data.harvesting) setHarvestRunning(true);
+      })
+      .catch((err) => {
+        if (requestId !== fetchRef.current) return;
         console.error('Shop deals error:', err);
         setError(getApiErrorMessage(err, 'Unable to load shop deals.'));
         setItems([]);
         setTotal(0);
-      }
-    } finally {
-      if (requestId === fetchRef.current) {
-        if (freshQuery) setLoading(false);
-        else setLoadingMore(false);
-      }
-    }
-  }, [search, members, minProfit, offset, primarySort]);
-
-  useEffect(() => {
-    fetchDeals();
-  }, [fetchDeals]);
+      })
+      .finally(() => {
+        if (requestId !== fetchRef.current) return;
+        setLoadedKey(requestKey);
+      });
+  }, [requestKey, offset, search, members, minProfit, primarySort]);
 
   // The table (and its sentinel) only exist once the first chunk has landed.
   const tableShown = !loading && !error && items.length > 0;
@@ -164,13 +170,13 @@ function ShopDeals() {
     return () => observer.disconnect();
   }, [tableShown]);
 
-  // The observer only fires on enter/leave, so re-check after every chunk
-  // lands: while the sentinel stays visible, keep loading the next offset.
-  useEffect(() => {
-    if (!sentinelVisible || loading || loadingMore || error) return;
-    if (items.length >= total) return;
+  // The observer only fires on enter/leave, so re-check on every render:
+  // while the sentinel stays visible, keep loading the next offset. A guarded
+  // adjustment during render settles in the same pass, where the old effect
+  // set the offset one frame later.
+  if (sentinelVisible && !pending && !error && items.length > 0 && items.length < total && offset !== items.length) {
     setOffset(items.length);
-  }, [sentinelVisible, loading, loadingMore, error, items, total]);
+  }
 
   // On mount, pick up an already-running harvest (and the last stamp).
   useEffect(() => {
@@ -204,17 +210,14 @@ function ShopDeals() {
           status.status === 'error' ? 'Shop price harvest failed — try again in a moment.' : null
         );
         if (status.last_harvest) setLastHarvest(status.last_harvest);
-        if (offset !== 0) {
-          setOffset(0);
-        } else {
-          fetchDeals();
-        }
+        setOffset(0);
+        setRefreshToken((token) => token + 1);
       } catch {
         // Keep polling; a single failed status check isn't fatal.
       }
     }, 5000);
     return () => clearInterval(interval);
-  }, [harvestRunning, fetchDeals, offset]);
+  }, [harvestRunning]);
 
   // Close the detail drawer with Escape.
   useEffect(() => {
@@ -289,7 +292,7 @@ function ShopDeals() {
         </label>
       </div>
 
-      {error && <div className="error-message">{error}</div>}
+      {shownError && <div className="error-message">{shownError}</div>}
 
       <SortChips
         columns={SORTABLE_COLUMNS}

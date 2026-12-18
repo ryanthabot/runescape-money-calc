@@ -142,7 +142,6 @@ function Methods() {
   const [searchParams] = useSearchParams();
   const [methods, setMethods] = useState([]);
   const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [deepLinkError, setDeepLinkError] = useState(null);
 
@@ -154,6 +153,23 @@ function Methods() {
   const [sort, setSort] = useState('profit_hr');
   const [direction, setDirection] = useState('desc');
   const [offset, setOffset] = useState(0);
+  // Bumped to repeat the current query in place (harvest finished, Refresh).
+  const [refreshToken, setRefreshToken] = useState(0);
+
+  // A new query starts a new generation during render, so the list's loading
+  // state is there on its first render and a late answer for the previous
+  // query is never shown.
+  const queryKey = JSON.stringify([search, skill, members, origin, sort, direction]);
+  const [query, setQuery] = useState({ key: queryKey, generation: 0 });
+  if (query.key !== queryKey) {
+    setQuery({ key: queryKey, generation: query.generation + 1 });
+    setOffset(0);
+  }
+  const requestKey = `${query.generation}#${refreshToken}#${offset}`;
+  const [loadedKey, setLoadedKey] = useState(null);
+  const pending = loadedKey !== requestKey;
+  const loading = pending;
+  const shownError = pending ? null : error;
 
   // Detail tabs: one per OPEN method, in open order. lastActivated drives the
   // eviction cap without shuffling tabs around when the user re-activates one.
@@ -175,6 +191,7 @@ function Methods() {
   const detailPaneRef = useRef(null);
   const tablistRef = useRef(null);
   const mouseInsideDetailRef = useRef(false);
+  const fetchRef = useRef(0);
 
   // Debounce the search box by 300ms before it hits the API.
   // A new search always lands back on the first page.
@@ -186,30 +203,39 @@ function Methods() {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  const fetchMethods = useCallback(async () => {
-    try {
-      setLoading(true);
-      const params = { sort, direction, limit: PAGE_SIZE, offset };
-      if (search) params.search = search;
-      if (skill === GATHERING_VALUE) params.category = 'gathering';
-      else if (skill !== 'all') params.skill = skill;
-      if (members !== 'all') params.members = members;
-      if (origin !== 'all') params.origin = origin;
-      const response = await getMethods(params);
-      setMethods(response.data.methods || []);
-      setTotal(response.data.total || 0);
-      setError(null);
-    } catch (err) {
-      console.error('Fetch error:', err);
-      setError(getApiErrorMessage(err, 'Failed to load methods'));
-    } finally {
-      setLoading(false);
-    }
-  }, [search, skill, members, origin, sort, direction, offset]);
-
   useEffect(() => {
-    fetchMethods();
-  }, [fetchMethods]);
+    const requestId = ++fetchRef.current;
+    const params = { sort, direction, limit: PAGE_SIZE, offset };
+    if (search) params.search = search;
+    if (skill === GATHERING_VALUE) params.category = 'gathering';
+    else if (skill !== 'all') params.skill = skill;
+    if (members !== 'all') params.members = members;
+    if (origin !== 'all') params.origin = origin;
+    getMethods(params)
+      .then((response) => {
+        if (requestId !== fetchRef.current) return;
+        const rows = response.data.methods || [];
+        setMethods(rows);
+        setTotal(response.data.total || 0);
+        setError(null);
+        // List refreshes/re-sorts must not close tabs: refresh their data in
+        // place and keep the last-known copy for methods no longer on the
+        // current page.
+        setOpenTabs((prev) => prev.map((tab) => {
+          const fresh = rows.find((m) => m.id === tab.id);
+          return fresh ? { ...tab, method: fresh } : tab;
+        }));
+      })
+      .catch((err) => {
+        if (requestId !== fetchRef.current) return;
+        console.error('Fetch error:', err);
+        setError(getApiErrorMessage(err, 'Failed to load methods'));
+      })
+      .finally(() => {
+        if (requestId !== fetchRef.current) return;
+        setLoadedKey(requestKey);
+      });
+  }, [requestKey, offset, search, skill, members, origin, sort, direction]);
 
   // On mount, pick up an already-running wiki harvest (and the last stamp).
   useEffect(() => {
@@ -243,26 +269,14 @@ function Methods() {
           status.status === 'error' ? 'Wiki method harvest failed — try again in a moment.' : null
         );
         if (status.last_harvest) setLastHarvest(status.last_harvest);
-        if (offset !== 0) {
-          setOffset(0);
-        } else {
-          fetchMethods();
-        }
+        setOffset(0);
+        setRefreshToken((token) => token + 1);
       } catch {
         // Keep polling; a single failed status check isn't fatal.
       }
     }, 5000);
     return () => clearInterval(interval);
-  }, [harvestRunning, fetchMethods, offset]);
-
-  // List refreshes/re-sorts must not close tabs: refresh their data in place
-  // and keep the last-known copy for methods no longer on the current page.
-  useEffect(() => {
-    setOpenTabs((prev) => prev.map((tab) => {
-      const fresh = methods.find((m) => m.id === tab.id);
-      return fresh ? { ...tab, method: fresh } : tab;
-    }));
-  }, [methods]);
+  }, [harvestRunning]);
 
   // Any filter change should land back on the first page.
   const resetPage = (setter) => (value) => {
@@ -294,18 +308,22 @@ function Methods() {
   }, []);
 
   // Deep link: /methods?method=<id> opens that method as the active tab even
-  // when it is not on the current list page. The effect only runs when the
-  // parameter changes, so closing the tab does not reopen it.
+  // when it is not on the current list page. The parameter is handled during
+  // render (the error for a malformed one included), and the request below
+  // only runs for a valid id, so closing the tab does not reopen it.
   const methodParam = searchParams.get('method');
+  const parsedMethodId = Number(methodParam);
+  const methodParamId =
+    methodParam && Number.isInteger(parsedMethodId) && parsedMethodId > 0 ? parsedMethodId : null;
+  const [handledMethodParam, setHandledMethodParam] = useState(undefined);
+  if (handledMethodParam !== methodParam) {
+    setHandledMethodParam(methodParam);
+    setDeepLinkError(methodParam && methodParamId === null ? 'Method not found.' : null);
+  }
   useEffect(() => {
-    if (!methodParam) return undefined;
-    const id = Number(methodParam);
-    if (!Number.isInteger(id) || id <= 0) {
-      setDeepLinkError('Method not found.');
-      return undefined;
-    }
+    if (methodParamId === null) return undefined;
     let cancelled = false;
-    getMethod(id)
+    getMethod(methodParamId)
       .then((response) => {
         if (cancelled) return;
         setDeepLinkError(null);
@@ -315,7 +333,7 @@ function Methods() {
         if (!cancelled) setDeepLinkError(getApiErrorMessage(err, 'Method not found.'));
       });
     return () => { cancelled = true; };
-  }, [methodParam, openMethod]);
+  }, [methodParamId, openMethod]);
 
   const activateTab = useCallback((id) => {
     const now = Date.now();
@@ -605,7 +623,7 @@ function Methods() {
             Harvesting wiki methods… stage: {STAGE_LABELS[harvestProgress?.stage] || 'starting'} (
             {importedTotal.toLocaleString()} imported)
           </span>
-          <button type="button" className="secondary-btn harvest-refresh" onClick={fetchMethods}>
+          <button type="button" className="secondary-btn harvest-refresh" onClick={() => setRefreshToken((token) => token + 1)}>
             Refresh list
           </button>
         </div>
@@ -682,7 +700,7 @@ function Methods() {
           {actionMessage.text}
         </div>
       )}
-      {error && <div className="error-message">{error}</div>}
+      {shownError && <div className="error-message">{shownError}</div>}
       {deepLinkError && <div className="error-message">{deepLinkError}</div>}
 
       {loading ? (

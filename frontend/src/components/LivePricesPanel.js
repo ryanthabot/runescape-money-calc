@@ -13,31 +13,40 @@ function sideAge(time) {
 
 export default function LivePricesPanel({ itemId, id, item }) {
   const resolvedId = itemId ?? id ?? item?.id ?? item?.api_item_id;
-  const [loading, setLoading] = useState(true);
-  const [data, setData] = useState(null);
-  const [error, setError] = useState(null);
   const [reload, setReload] = useState(0);
+  const requestKey = `${resolvedId}#${reload}`;
+  // The panel's state belongs to one request: a new item or a Retry starts a
+  // fresh loading state on its first render, and an answer for an older
+  // request is ignored below.
+  const [result, setResult] = useState({ key: requestKey, loading: true, data: null, error: null });
+  if (result.key !== requestKey) {
+    setResult({ key: requestKey, loading: true, data: null, error: null });
+  }
+  const { loading, data, error } = result;
 
   useEffect(() => {
     if (resolvedId == null) return undefined;
     let cancelled = false;
-    setLoading(true);
-    setError(null);
-    setData(null);
-    Promise.resolve()
-      .then(() => getLivePrices([resolvedId]))
+    getLivePrices([resolvedId])
       .then((response) => {
         if (cancelled) return;
-        setData(response?.data ?? null);
-        setLoading(false);
+        setResult((prev) => (prev.key === requestKey
+          ? { key: requestKey, loading: false, data: response?.data ?? null, error: null }
+          : prev));
       })
       .catch((err) => {
         if (cancelled) return;
-        setError(getApiErrorMessage(err, 'Unable to load live prices.'));
-        setLoading(false);
+        setResult((prev) => (prev.key === requestKey
+          ? {
+            key: requestKey,
+            loading: false,
+            data: null,
+            error: getApiErrorMessage(err, 'Unable to load live prices.')
+          }
+          : prev));
       });
     return () => { cancelled = true; };
-  }, [resolvedId, reload]);
+  }, [resolvedId, requestKey]);
 
   if (resolvedId == null) return null;
 

@@ -13,18 +13,19 @@ function FrequentItems() {
   const [error, setError] = useState(null);
   const [deleteConfirm, setDeleteConfirm] = useState(null);
 
-  const fetchItems = useCallback(async () => {
-    try {
-      setLoading(true);
-      const response = await getFrequentItems();
-      setItems(response.data.items || []);
-      setError(null);
-    } catch (err) {
-      console.error('Fetch error:', err);
-      setError(getApiErrorMessage(err, 'Failed to load frequent items'));
-    } finally {
-      setLoading(false);
-    }
+  const fetchItems = useCallback(() => {
+    return getFrequentItems()
+      .then((response) => {
+        setItems(response.data.items || []);
+        setError(null);
+      })
+      .catch((err) => {
+        console.error('Fetch error:', err);
+        setError(getApiErrorMessage(err, 'Failed to load frequent items'));
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   }, []);
 
   useEffect(() => {

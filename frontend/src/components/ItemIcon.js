@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 // Wiki sprite URL synthesized from an item name — mirrors the backend's
 // getIconUrl(): https://runescape.wiki/w/Special:FilePath/<Item_name>.png
@@ -16,11 +16,15 @@ export function itemIconUrl(name) {
 // index.css) so sprites stay crisp when upscaled.
 function ItemIcon({ src, name = '', className = 'item-icon', alt = '' }) {
   const [failed, setFailed] = useState(false);
+  const [previousSrc, setPreviousSrc] = useState(src);
 
   // A different src (new search results, drawer item) resets the fallback.
-  useEffect(() => {
+  // Adjusting during render is React's own pattern for state that belongs to
+  // a prop: the new src's first render already shows the image, not the tile.
+  if (previousSrc !== src) {
+    setPreviousSrc(src);
     setFailed(false);
-  }, [src]);
+  }
 
   if (!src || failed) {
     return (

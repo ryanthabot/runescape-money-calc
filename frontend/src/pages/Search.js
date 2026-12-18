@@ -24,20 +24,27 @@ function Search() {
   const [saving, setSaving] = useState(false);
 
   // Deep link: /search?item=<id> selects that item on load (and on refresh).
-  // The effect only runs when the parameter changes, so closing the detail
-  // does not reopen it.
+  // The parameter is handled during render, so the loading state is there on
+  // the first render and closing the detail does not reopen it.
   const itemParam = searchParams.get('item');
+  const parsedItemId = Number(itemParam);
+  const itemParamId =
+    itemParam && Number.isInteger(parsedItemId) && parsedItemId > 0 ? parsedItemId : null;
+  const [handledItemParam, setHandledItemParam] = useState(undefined);
+  if (handledItemParam !== itemParam) {
+    setHandledItemParam(itemParam);
+    setError(itemParam && itemParamId === null ? 'Item not found.' : null);
+  }
+  // The item is loading until the answer for this parameter has settled; a
+  // different id is loading again on its first render.
+  const [resolvedItemParam, setResolvedItemParam] = useState(null);
+  const deepLinkLoading = itemParamId !== null && resolvedItemParam !== itemParamId;
+  const busy = loading || deepLinkLoading;
+
   useEffect(() => {
-    if (!itemParam) return undefined;
-    const id = Number(itemParam);
-    if (!Number.isInteger(id) || id <= 0) {
-      setError('Item not found.');
-      return undefined;
-    }
+    if (itemParamId === null) return undefined;
     let cancelled = false;
-    setLoading(true);
-    setError(null);
-    getSearchItem(id)
+    getSearchItem(itemParamId)
       .then((response) => {
         if (cancelled) return;
         setSelectedItem(response.data);
@@ -49,10 +56,10 @@ function Search() {
         if (!cancelled) setError(getApiErrorMessage(err, 'Item not found.'));
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setResolvedItemParam(itemParamId);
       });
     return () => { cancelled = true; };
-  }, [itemParam]);
+  }, [itemParamId]);
 
   const handleSearch = async (e) => {
     e.preventDefault();
@@ -140,18 +147,18 @@ function Search() {
           className="search-input"
           aria-label="Search items"
         />
-        <button type="submit" className="search-button" disabled={loading}>
-          {loading ? 'Searching...' : 'Search'}
+        <button type="submit" className="search-button" disabled={busy}>
+          {busy ? 'Searching...' : 'Search'}
         </button>
       </form>
 
       {error && <div className="error-message">{error}</div>}
 
-      {loading && <SkeletonList rows={5} label="Searching items" />}
+      {busy && <SkeletonList rows={5} label="Searching items" />}
 
       <div className="search-content">
         <div className="search-results">
-          {!loading && !searched && !error && (
+          {!busy && !searched && !error && (
             <EmptyState
               icon={SearchIcon}
               title="Search the Grand Exchange"
@@ -159,7 +166,7 @@ function Search() {
             />
           )}
 
-          {!loading && searched && results.length === 0 && !error && (
+          {!busy && searched && results.length === 0 && !error && (
             <EmptyState
               icon={SearchXIcon}
               title={`No items found for "${query}"`}
@@ -167,13 +174,13 @@ function Search() {
             />
           )}
 
-          {!loading && results.length > 0 && (
+          {!busy && results.length > 0 && (
             <p className="results-meta">
               {results.length} result{results.length === 1 ? '' : 's'} for &ldquo;{query}&rdquo;
             </p>
           )}
 
-          {!loading && results.length > 0 && (
+          {!busy && results.length > 0 && (
             <ul className="results-list">
               {results.map((item) => (
                 <li
