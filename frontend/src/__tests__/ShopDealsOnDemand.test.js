@@ -15,7 +15,7 @@ describe('ShopDeals on-demand harvest', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     api.getShopDeals.mockResolvedValue({ data: { items: [], total: 0 } });
-    api.getShopsHarvestStatus.mockResolvedValue({ data: { status: 'idle' } });
+    api.getShopsHarvestStatus.mockResolvedValue({ data: { status: 'idle', imported: 7 } });
     api.harvestShops.mockResolvedValue({ data: { status: 'running' } });
   });
 
@@ -57,6 +57,7 @@ describe('ShopDeals on-demand harvest', () => {
     expect(api.harvestShops).toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Harvest shop prices' })).toBeDisabled();
     expect(screen.getByText(/Harvesting shop prices/)).toBeInTheDocument();
+    expect(screen.getByText(/7 imported/)).toBeInTheDocument();
   });
 
   it('reloads the list once and re-enables the button when the harvest ends in done', async () => {
@@ -91,5 +92,28 @@ describe('ShopDeals on-demand harvest', () => {
 
     expect(api.getShopDeals).toHaveBeenCalledTimes(2);
     expect(screen.getByRole('button', { name: 'Harvest shop prices' })).not.toBeDisabled();
+  });
+
+  it('a 409 shows the progress line and no error', async () => {
+    vi.useFakeTimers();
+    api.harvestShops.mockRejectedValueOnce({ response: { status: 409 } });
+    api.getShopsHarvestStatus.mockResolvedValue({ data: { status: 'running', imported: 7 } });
+
+    const { container } = render(<ShopDeals />);
+    await act(async () => {
+      await vi.runAllTimersAsync();
+    });
+
+    const btn = screen.getByRole('button', { name: 'Harvest shop prices' });
+    await act(async () => {
+      fireEvent.click(btn);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(screen.getByText(/Harvesting shop prices/)).toBeInTheDocument();
+    expect(screen.getByText(/7 imported/)).toBeInTheDocument();
+    expect(container.querySelector('.error-message')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Harvest shop prices' })).toBeDisabled();
   });
 });

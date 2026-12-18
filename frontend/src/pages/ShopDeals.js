@@ -276,7 +276,7 @@ function ShopDeals() {
         {lastHarvest && (items.length > 0 || hasActiveFilters) && (
           <button
             type="button"
-            className="harvest-button"
+            className="secondary-btn harvest-refresh"
             onClick={handleHarvestShops}
             disabled={harvestRunning}
           >
