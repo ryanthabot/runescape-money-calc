@@ -52,4 +52,14 @@ test('method detail names are wiki links', async ({ page }) => {
     await expect(link).toHaveAttribute('target', '_blank');
     await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   }
+
+  // Criterion 4: every wiki href rendered in the detail is canonical.
+  const hrefs = await detail.locator('a[href]').evaluateAll((els) =>
+    els.map((el) => el.getAttribute('href'))
+  );
+  for (const href of hrefs) {
+    if (!href.includes('runescape.wiki')) continue;
+    expect(href).toMatch(/^https:\/\/runescape\.wiki\/w\//);
+    expect(href).not.toMatch(/[ ()]/);
+  }
 });
