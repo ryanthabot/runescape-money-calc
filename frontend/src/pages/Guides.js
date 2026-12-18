@@ -480,15 +480,13 @@ function Guides() {
                     <span className="guide-profit">{formatGp(guide.profit_per_hour_stated, { compact: true })}</span>
                     <span className="guide-profit-label">wiki estimate per hour</span>
                     {guide.wiki_url && (
-                      <a
+                      <WikiLink
                         href={guide.wiki_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        label="wiki ↗"
                         className="guide-wiki-link"
+                        showIcon={false}
                         onClick={(e) => e.stopPropagation()}
-                      >
-                        wiki ↗
-                      </a>
+                      />
                     )}
                   </div>
                 </li>

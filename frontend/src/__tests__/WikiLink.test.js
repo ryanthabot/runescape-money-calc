@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
 import WikiLink from '../components/WikiLink';
 
 const WIKI_URL = 'https://runescape.wiki/w/Abyssal%20whip';
@@ -30,5 +30,25 @@ describe('WikiLink', () => {
   it('accepts an optional label for a second link on the same view', () => {
     render(<WikiLink href={WIKI_URL} label="View this shop on wiki" />);
     expect(screen.getByRole('link', { name: 'View this shop on wiki' })).toBeInTheDocument();
+  });
+
+  it('shows the external-link icon by default', () => {
+    const { container } = render(<WikiLink href={WIKI_URL} />);
+    expect(container.querySelector('.wiki-link-icon')).not.toBeNull();
+  });
+
+  it('hides the icon with showIcon={false}', () => {
+    const { container } = render(<WikiLink href={WIKI_URL} showIcon={false} />);
+    expect(container.querySelector('.wiki-link-icon')).toBeNull();
+  });
+
+  it('calls onClick with the click event', () => {
+    const onClick = vi.fn();
+    render(<WikiLink href={WIKI_URL} onClick={onClick} />);
+
+    fireEvent.click(screen.getByRole('link', { name: 'View on wiki' }));
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onClick.mock.calls[0][0].type).toBe('click');
   });
 });

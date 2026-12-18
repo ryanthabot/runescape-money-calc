@@ -10,6 +10,7 @@ import ConfirmModal from '../components/ConfirmModal';
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/SkeletonList';
 import ItemIcon, { itemIconUrl } from '../components/ItemIcon';
+import ItemName from '../components/ItemName';
 import WikiAttribution from '../components/WikiAttribution';
 import { ChevronUpIcon, ChevronDownIcon, CoinsIcon, ArrowLeftIcon, InboxIcon } from '../components/icons';
 import '../styles/CollectionDetail.css';
@@ -369,7 +370,7 @@ function CollectionDetail() {
                     onClick={() => setSelectedItem(item)}
                   >
                     <ItemIcon src={item.icon} name={item.name} className="item-icon" />
-                    <span>{item.name}</span>
+                    <ItemName name={item.name} wikiUrl={item.wiki_url} />
                   </li>
                 ))}
               </ul>
@@ -440,7 +441,9 @@ function CollectionDetail() {
                   </div>
                   <div className="item-info">
                     <ItemIcon src={itemIconUrl(item.item_name)} name={item.item_name} className="item-icon" />
-                    <span className="item-name" title={item.item_name}>{item.item_name}</span>
+                    <span className="item-name" title={item.item_name}>
+                      <ItemName name={item.item_name} wikiUrl={item.wiki_url} />
+                    </span>
                     <span className="item-unit-price">
                       {loadingPrices ? 'Loading…' : formatGp(getItemPrice(item), { compact: true })}
                       {!loadingPrices && getItemPrice(item) > 0 && ' ea'}

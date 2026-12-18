@@ -70,12 +70,17 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   SkeletonList loading, ItemIcon with pixelated rendering + letter-tile fallback (16 sites),
   elevated gold ledger totals on collections, favicon, light-mode contrast retune.
   Redesign judged 7.5-8/10 vs 5.5/10 baseline.
-- **Wiki links & attribution**: item rows (search, screener, high alch, shop deals) carry a
-  `wiki_url` built with the wiki client's `pageUrl()` from the official mapping's exact
-  item name (the mapping has no page-title field). The shared `WikiLink` component renders
-  "View on wiki" with `target="_blank"` and `rel="noopener noreferrer"` and nothing without
-  a URL; `WikiAttribution` renders the licence line "Data from the RuneScape Wiki" on every
-  view that shows wiki-derived data.
+- **Wiki links & attribution**: item names in tables, lists and chips (screener rows and
+  pulse chips, high alch, shop deals, saved items, frequent items, collections and the
+  collection picker) render through `ItemName`, which turns the name into the shared
+  `WikiLink` when the API supplies a `wiki_url` and stops the click from opening the row's
+  drawer. The URL is built with the wiki client's `pageUrl()` from the official mapping's
+  exact item name (the mapping has no page-title field); saved/frequent/collection rows get
+  theirs from a shared backend helper that resolves `api_item_id` against the catalogue,
+  answering `null` when the id is unknown or the catalogue is offline. `WikiLink` renders
+  `target="_blank"` and `rel="noopener noreferrer"`, nothing without a URL, and the Guides
+  card uses it too; `WikiAttribution` renders the licence line "Data from the RuneScape Wiki"
+  on every view that shows wiki-derived data.
 - **Money formatting** (`frontend/src/money.js`): one set of rules on every page
   instead of 13 local copies. Anything that is not a finite number shows `—`
   (never `0` or `NaN`), zero is a value (`0 gp`), gp is whole, full form has

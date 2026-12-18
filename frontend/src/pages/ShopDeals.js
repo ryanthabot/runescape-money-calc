@@ -3,6 +3,7 @@ import { getShopDeals, getShopsHarvestStatus, getApiErrorMessage } from '../api'
 import { MISSING, formatGp, formatGpSigned, formatNumber, formatPercent } from '../money';
 import { ItemHistoryChart } from './Screener';
 import ItemIcon from '../components/ItemIcon';
+import ItemName from '../components/ItemName';
 import WikiLink from '../components/WikiLink';
 import WikiAttribution from '../components/WikiAttribution';
 import EmptyState from '../components/EmptyState';
@@ -335,7 +336,7 @@ function ShopDeals() {
                   >
                     <td className="col-item">
                       <ItemIcon src={item.icon} name={item.name} className="item-icon" />
-                      <span className="item-name">{item.name}</span>
+                      <ItemName className="item-name" name={item.name} wikiUrl={item.wiki_url} />
                     </td>
                     <td className={`col-num${sort.sortKeys[0].name === 'shop_price' ? ' sorted-col' : ''}`}>{formatShopPrice(item.shop_price, item.currency, { compact: true })}</td>
                     <td className={`col-num${sort.sortKeys[0].name === 'ge_price' ? ' sorted-col' : ''}`}>{formatGp(item.ge_price, { compact: true })}</td>

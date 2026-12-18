@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { getDatabase, run, getAll, getOne } = require('../models/database');
+const { withItemWikiUrls } = require('../services/itemWikiLinks');
 const {
   validationMessage,
   parsePositiveInteger,
@@ -42,7 +43,7 @@ router.get('/', (req, res, next) => {
 });
 
 // Get a single collection with its items
-router.get('/:id', (req, res, next) => {
+router.get('/:id', async (req, res, next) => {
   try {
     const { id } = req.params;
 
@@ -60,12 +61,14 @@ router.get('/:id', (req, res, next) => {
       });
     }
 
-    const items = getAll(
-      `SELECT id, collection_id, item_name, api_item_id, quantity, sort_order, created_at, updated_at
-       FROM collection_items
-       WHERE collection_id = ?
-       ORDER BY sort_order ASC, created_at ASC`,
-      [parseInt(id)]
+    const items = await withItemWikiUrls(
+      getAll(
+        `SELECT id, collection_id, item_name, api_item_id, quantity, sort_order, created_at, updated_at
+         FROM collection_items
+         WHERE collection_id = ?
+         ORDER BY sort_order ASC, created_at ASC`,
+        [parseInt(id)]
+      )
     );
 
     res.json({

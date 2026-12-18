@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { run, getAll, getOne } = require('../models/database');
 const { validationMessage, parseBoolean } = require('../middleware/validate');
+const { withItemWikiUrls } = require('../services/itemWikiLinks');
 const weirdgloop = require('../services/weirdgloop');
 
 // Record the item the user actually opened (upsert by api_item_id; the pin
@@ -60,13 +61,13 @@ router.post('/:itemId/view', async (req, res, next) => {
 });
 
 // Get all frequent items (pinned first, then by recency)
-router.get('/', (req, res, next) => {
+router.get('/', async (req, res, next) => {
   try {
-    const items = getAll(`
+    const items = await withItemWikiUrls(getAll(`
       SELECT id, item_name, api_item_id, last_searched, is_pinned, search_count, created_at
       FROM frequent_items
       ORDER BY is_pinned DESC, last_searched DESC
-    `);
+    `));
 
     res.json({
       count: items.length,
