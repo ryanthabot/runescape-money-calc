@@ -86,6 +86,14 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   on every view that shows wiki-derived data. A custom method's Wiki URL field accepts
   runescape.wiki page addresses only; a share link carrying any other address is dropped on
   import.
+- **Requirement wiki links** (`services/wikiTitles.js`, schema `007_wiki_titles.sql`): methods
+  and guides store requirements as `{type,label}`; a candidate title per type (skill strips
+  its level, quest/other = label, item = exact catalogue name) is resolved through the
+  MediaWiki API (`action=query`, `redirects=1`) in batches of 50 and cached in
+  `wiki_titles`, so the read path (`GET /api/methods`, `/api/methods/:id`,
+  `/api/guides/:id`) attaches `wiki: {title, page_id, url}` (or `null` on a cold cache)
+  without any upstream call. A background pass in `services/wikiRefresh.js` resolves every
+  uncached label at startup.
 - **Money formatting** (`frontend/src/money.js`): one set of rules on every page
   instead of 13 local copies. Anything that is not a finite number shows `—`
   (never `0` or `NaN`), zero is a value (`0 gp`), gp is whole, full form has

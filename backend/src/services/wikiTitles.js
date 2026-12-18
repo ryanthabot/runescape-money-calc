@@ -17,6 +17,30 @@ function normalizeName(name) {
   return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
+const ITEM_INDEX_CACHE = new WeakMap();
+
+function normalizedItemIndex(itemsById) {
+  if (!itemsById || typeof itemsById !== 'object') return null;
+  const cached = ITEM_INDEX_CACHE.get(itemsById);
+  if (cached) return cached;
+  const index = new Map();
+  const collect = (item) => {
+    if (item && item.name) {
+      const key = normalizeName(item.name);
+      if (key && !index.has(key)) index.set(key, item.name);
+    }
+  };
+  if (itemsById instanceof Map) {
+    for (const v of itemsById.values()) collect(v);
+  } else if (Array.isArray(itemsById)) {
+    for (const v of itemsById) collect(v);
+  } else {
+    for (const v of Object.values(itemsById)) collect(v);
+  }
+  ITEM_INDEX_CACHE.set(itemsById, index);
+  return index;
+}
+
 function candidateTitle(type, label, itemsById) {
   const t = String(type || '').trim().toLowerCase();
   const l = String(label || '').trim();
@@ -29,28 +53,9 @@ function candidateTitle(type, label, itemsById) {
   }
   if (t === 'item') {
     if (!itemsById) return null;
-    let found = null;
-    const check = (item) => {
-      if (item && item.name && normalizeName(item.name) === normalizeName(l)) {
-        found = item.name;
-        return true;
-      }
-      return false;
-    };
-    if (itemsById instanceof Map) {
-      for (const v of itemsById.values()) {
-        if (check(v)) break;
-      }
-    } else if (Array.isArray(itemsById)) {
-      for (const v of itemsById) {
-        if (check(v)) break;
-      }
-    } else if (itemsById && typeof itemsById === 'object') {
-      for (const v of Object.values(itemsById)) {
-        if (check(v)) break;
-      }
-    }
-    return found;
+    const index = normalizedItemIndex(itemsById);
+    if (!index) return null;
+    return index.get(normalizeName(l)) || null;
   }
   // level/currency/etc. have no canonical page by label.
   return null;
