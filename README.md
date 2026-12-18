@@ -47,6 +47,8 @@ Windows SmartScreen will warn on first launch — choose "Run anyway".
 - **My Methods + Share links** — build your own methods (any inputs → any outputs),
   then share them: one click produces a link (`…/share#RS3M1.…`) that encodes the entire
   method. Anyone using this app can open that link and save the method. No server involved.
+  The Wiki URL field takes runescape.wiki page addresses only; a share link whose
+  address is not one is left out when importing.
 
 ### Core calculator
 - **Search** - live RS3 item search with icons, alch values, buy limits, price history.

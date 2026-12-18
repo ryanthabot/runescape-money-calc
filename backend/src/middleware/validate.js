@@ -60,6 +60,27 @@ function parseOptionalText(value, fieldName, maxLength) {
   return { ok: true, value: trimmed };
 }
 
+const { isWikiPageUrl } = require('../../../shared/wikiUrl');
+
+// Optional wiki page address: undefined/null/blank -> null; a runescape.wiki
+// page address -> trimmed text; anything else fails.
+function parseWikiUrl(value, fieldName) {
+  if (value === undefined || value === null) {
+    return { ok: true, value: null };
+  }
+  if (typeof value !== 'string') {
+    return { ok: false, message: `${fieldName} must be a runescape.wiki page address, like https://runescape.wiki/w/Fletching` };
+  }
+  const trimmed = value.trim();
+  if (trimmed === '') {
+    return { ok: true, value: null };
+  }
+  if (!isWikiPageUrl(trimmed)) {
+    return { ok: false, message: `${fieldName} must be a runescape.wiki page address, like https://runescape.wiki/w/Fletching` };
+  }
+  return { ok: true, value: trimmed };
+}
+
 // Strict boolean (SQLite stores it as 0/1).
 function parseBoolean(value, fieldName) {
   if (typeof value !== 'boolean') {
@@ -95,6 +116,7 @@ module.exports = {
   parsePositiveInteger,
   parseName,
   parseOptionalText,
+  parseWikiUrl,
   parseBoolean,
   parseItemOrders,
   NAME_MAX,

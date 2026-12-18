@@ -80,7 +80,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   answering `null` when the id is unknown or the catalogue is offline. `WikiLink` renders
   `target="_blank"` and `rel="noopener noreferrer"`, nothing without a URL, and the Guides
   card uses it too; `WikiAttribution` renders the licence line "Data from the RuneScape Wiki"
-  on every view that shows wiki-derived data.
+  on every view that shows wiki-derived data. A custom method's Wiki URL field accepts
+  runescape.wiki page addresses only; a share link carrying any other address is dropped on
+  import.
 - **Money formatting** (`frontend/src/money.js`): one set of rules on every page
   instead of 13 local copies. Anything that is not a finite number shows `—`
   (never `0` or `NaN`), zero is a value (`0 gp`), gp is whole, full form has

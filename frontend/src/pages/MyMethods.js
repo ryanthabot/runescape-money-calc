@@ -7,8 +7,11 @@ import {
 // CJS inside node_modules, so this import is for the side effect of evaluating
 // it — in the browser it registers itself on `self` as MethodCodec.
 import '../../../shared/methodCodec.js';
+import '../../../shared/wikiUrl.js';
 
 const MethodCodec = typeof self !== 'undefined' ? self.MethodCodec : undefined;
+const _WikiUrl = typeof self !== 'undefined' ? self.WikiUrl : undefined;
+const isWikiPageUrl = (value) => (_WikiUrl ? _WikiUrl.isWikiPageUrl(value) : false);
 import { formatGp, formatNumber } from '../money';
 import ConfirmModal from '../components/ConfirmModal';
 import EmptyState from '../components/EmptyState';
@@ -69,7 +72,7 @@ function decodedToPayload(decoded) {
     outputs: (decoded.outputs || []).map((o) => ({ id: o.id, name: o.n, quantity: o.q })),
     base_xp: decoded.base_xp || 0,
     iterations_per_hour: decoded.iterations_per_hour || 0,
-    wiki_url: decoded.wiki_url || ''
+    wiki_url: isWikiPageUrl(decoded.wiki_url) ? decoded.wiki_url : ''
   };
 }
 
@@ -188,9 +191,12 @@ function MyMethods() {
       const decoded = MethodCodec.decodeMethod(raw);
       await createMethod(decodedToPayload(decoded));
       setImportText('');
+      const wikiNote = isWikiPageUrl(decoded.wiki_url)
+        ? ''
+        : ' The wiki address in this link is not a runescape.wiki page, so it was not imported.';
       setActionMessage({
         type: 'success',
-        text: `Imported "${decoded.name}" into My Methods.`
+        text: `Imported "${decoded.name}" into My Methods.${wikiNote}`
       });
       await fetchMethods();
     } catch (err) {
@@ -660,7 +666,9 @@ function MyMethods() {
           </label>
 
           {form.wiki_url.trim() && (
-            <WikiLink href={form.wiki_url.trim()} className="field-wiki-link" />
+            isWikiPageUrl(form.wiki_url.trim())
+              ? <WikiLink href={form.wiki_url.trim()} className="field-wiki-link" />
+              : <span className="field-hint">Enter a runescape.wiki page address, like https://runescape.wiki/w/…</span>
           )}
 
           <div className="form-sections">

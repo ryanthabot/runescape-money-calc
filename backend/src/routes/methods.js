@@ -6,6 +6,7 @@ const {
   parsePositiveInteger,
   parseName,
   parseOptionalText,
+  parseWikiUrl,
   parseBoolean,
   NAME_MAX
 } = require('../middleware/validate');
@@ -22,7 +23,7 @@ const MAX_QUANTITY = 1000000;
 const MAX_RATE = 1000000;
 const MAX_SKILL_CHARS = 100;
 const MAX_DESCRIPTION_CHARS = 5000;
-const MAX_URL_CHARS = 500;
+
 // Wiki guides label effort Low/Medium/High, but free text stays editable.
 const MAX_INTENSITY_CHARS = 50;
 const REQUIREMENT_LABEL_MAX = 300;
@@ -260,7 +261,7 @@ function validateMethodPayload(body, itemsById, { partial }) {
     values.description = description.value;
   }
   if (!partial || has('wiki_url')) {
-    const url = parseOptionalText(has('wiki_url') ? body.wiki_url : undefined, 'wiki_url', MAX_URL_CHARS);
+    const url = parseWikiUrl(has('wiki_url') ? body.wiki_url : undefined, 'wiki_url');
     if (!url.ok) return url;
     values.wiki_url = url.value;
   }

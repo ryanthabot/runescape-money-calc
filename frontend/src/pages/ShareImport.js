@@ -5,8 +5,11 @@ import { createMethod, getApiErrorMessage } from '../api';
 // CJS inside node_modules, so this import is for the side effect of evaluating
 // it — in the browser it registers itself on `self` as MethodCodec.
 import '../../../shared/methodCodec.js';
+import '../../../shared/wikiUrl.js';
 
 const MethodCodec = typeof self !== 'undefined' ? self.MethodCodec : undefined;
+const _WikiUrl = typeof self !== 'undefined' ? self.WikiUrl : undefined;
+const isWikiPageUrl = (value) => (_WikiUrl ? _WikiUrl.isWikiPageUrl(value) : false);
 import WikiLink from '../components/WikiLink';
 import '../styles/ShareImport.css';
 
@@ -25,7 +28,7 @@ function decodedToPayload(decoded) {
     outputs: (decoded.outputs || []).map((o) => ({ id: o.id, name: o.n, quantity: o.q })),
     base_xp: decoded.base_xp || 0,
     iterations_per_hour: decoded.iterations_per_hour || 0,
-    wiki_url: decoded.wiki_url || ''
+    wiki_url: isWikiPageUrl(decoded.wiki_url) ? decoded.wiki_url : ''
   };
 }
 
@@ -231,7 +234,9 @@ function ShareImport() {
           )}
 
           {method.wiki_url && (
-            <WikiLink href={method.wiki_url} className="preview-wiki-link" />
+            isWikiPageUrl(method.wiki_url)
+              ? <WikiLink href={method.wiki_url} className="preview-wiki-link" />
+              : <p className="preview-note">The wiki address in this link is not a runescape.wiki page, so it was not imported</p>
           )}
 
           {saveState && (
