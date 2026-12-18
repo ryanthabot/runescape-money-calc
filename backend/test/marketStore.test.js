@@ -112,6 +112,17 @@ describe('marketStore.computeStats', () => {
     expect(stats.deviation7dPct).toBeCloseTo(50, 4); // (30 - 20) / 20
   });
 
+  it('reports daysStored as the true stored count beyond the 90-day stats window', () => {
+    // The stats math reads a 90-day series; daysStored must count every
+    // stored row, not the window it happened to read.
+    seedHistory(810, Array.from({ length: 120 }, (_, i) => (i % 5) + 1));
+
+    const stats = marketStore.computeStats(getDatabase(), 810);
+    expect(stats.daysStored).toBe(120); // true stored count, not the 90 cap
+    // The averages keep their 30-day window even though more is stored.
+    expect(stats.avg30d).toBe(3); // six cycles of [1..5]
+  });
+
   it('returns nulls for every signal with fewer than 2 days stored', () => {
     seedHistory(802, [500]);
 

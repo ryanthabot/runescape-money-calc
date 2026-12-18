@@ -40,7 +40,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   transaction; per-item 90-day backfill (6h rate-limit); deviation stats. Endpoints under
   `/api/market`: `screener` (sortable deviation/volume/alch-spread ranking + filters),
   `alch` (profit = highalch − price − rune cost; nature 562 / fire 554 prices cached),
-  `history/:id` (last 90 stored points plus `days_stored` and `overlays` with 30/90/200-day moving averages and the 90-day median), `summary` (top movers), and `indexes` (the six wiki Grand Exchange market
+  `history/:id` (last 90 stored points plus `days_stored` — the true stored-day count for the item, not the chart window — and `overlays` with 30/90/200-day moving averages and the 90-day median), `summary` (top movers), and `indexes` (the six wiki Grand Exchange market
   indexes with their day change, from `services/marketIndexes.js`: one `/latest` request
   for all six plus each index's cached `/last90d` series, refreshed on the same hourly
   poller tick and served from cache).
