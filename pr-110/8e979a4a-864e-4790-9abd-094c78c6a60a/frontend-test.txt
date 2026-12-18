@@ -1,0 +1,17 @@
+
+> runescape-calc-frontend@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/ourde/.codeden/wt/runescape-calc/8e979a4a/frontend
+
+
+ Test Files  38 passed (38)
+      Tests  198 passed (198)
+   Start at  01:34:58
+   Duration  22.22s (environment 64%, setup 15%, tests 10%, import 9%, worker 1%)
+
+Environment  jsdom was created 38 times ┬╖ 173.42s total, 64% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
