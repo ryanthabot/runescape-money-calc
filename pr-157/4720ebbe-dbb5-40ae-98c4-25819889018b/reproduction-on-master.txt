@@ -1,0 +1,51 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest marketIndexesRoute
+
+FAIL test/marketIndexesRoute.test.js
+  GET /api/market/indexes
+    ΓêÜ cold cache: one refresh, then six indexes in fixed order with their change (609 ms)
+    ΓêÜ a second request is answered from the warm cache with no upstream call (50 ms)
+    ΓêÜ upstream down with no cache answers 502 (44 ms)
+    ├ù a read racing an in-flight refresh waits for the fully warmed cache (53 ms)
+    ├ù a later read refreshes an incomplete cache instead of serving it as final (42 ms)
+
+  ΓùÅ GET /api/market/indexes ΓÇ║ a read racing an in-flight refresh waits for the fully warmed cache
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      152 |       await new Promise((resolve) => setImmediate(resolve));
+      153 |     }
+    > 154 |     expect(settled).toBe(false);
+          |                     ^
+      155 |
+      156 |     // Only now do the remaining series land, completing the refresh.
+      157 |     releasers.slice(1).forEach((release) => release());
+
+      at Object.toBe (test/marketIndexesRoute.test.js:154:21)
+
+  ΓùÅ GET /api/market/indexes ΓÇ║ a later read refreshes an incomplete cache instead of serving it as final
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 1
+
+      189 |     const res = await request(app).get('/api/market/indexes');
+      190 |     expect(res.status).toBe(200);
+    > 191 |     expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(2);
+          |                                         ^
+      192 |     const rune = res.body.indexes.find((index) => index.id === 'GE Rune Index');
+      193 |     expect(rune.price).not.toBeNull();
+      194 |     expect(rune.change).not.toBeNull();
+
+      at Object.toHaveBeenCalledTimes (test/marketIndexesRoute.test.js:191:41)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 3 passed, 5 total
+Snapshots:   0 total
+Time:        1.907 s, estimated 4 s
+Ran all test suites matching /marketIndexesRoute/i.
