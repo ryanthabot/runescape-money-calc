@@ -20,6 +20,9 @@ let quitting = false;
 let shownFirstHideNotice = false;
 let appOrigin = null;
 let updater = null;
+// The portable exe's self-updater (desktop/portable-updater.js), which
+// stands in for `updater` there; never both at once.
+let portableUpdater = null;
 
 function trayIconImage() {
   const iconPath = path.join(__dirname, 'assets', 'icon.ico');
@@ -51,15 +54,20 @@ function notifyFirstHide() {
 }
 
 // The tray menu, rebuilt whenever the updater's state changes so that
-// "Restart to update" is offered only while an update is downloaded and
-// waiting.
+// "Restart to update" is offered only while an update is ready and waiting,
+// and "Download update" only while the portable updater has a release on
+// offer.
 function setTrayMenu() {
   if (!tray) return;
   const items = [{ label: 'Show RuneScape Money Calc', click: () => showMainWindow() }];
-  if (updater) {
-    items.push({ type: 'separator' }, { label: 'Check for updates', click: () => updater.check() });
-    if (updater.state.status === 'ready') {
-      items.push({ label: 'Restart to update', click: () => updater.quitAndInstall() });
+  const active = portableUpdater || updater;
+  if (active) {
+    items.push({ type: 'separator' }, { label: 'Check for updates', click: () => checkForUpdates() });
+    if (portableUpdater && portableUpdater.state.status === 'available') {
+      items.push({ label: 'Download update', click: () => portableUpdater.download() });
+    }
+    if (active.state.status === 'ready') {
+      items.push({ label: 'Restart to update', click: () => restartToUpdate() });
     }
   }
   items.push(
@@ -67,6 +75,26 @@ function setTrayMenu() {
     { label: 'Quit', click: () => { quitting = true; app.quit(); } }
   );
   tray.setContextMenu(Menu.buildFromTemplate(items));
+}
+
+// The tray's explicit check. The portable updater keeps a check for four
+// hours, so it is asked again here.
+function checkForUpdates() {
+  return portableUpdater ? portableUpdater.check({ force: true }) : updater.check();
+}
+
+// The explicit "Restart to update". For the portable build the swap replaces
+// the file and starts the helper that relaunches the app once this process
+// is gone, so the app then quits; a swap that fails is only logged there.
+function restartToUpdate() {
+  if (portableUpdater) {
+    if (portableUpdater.swap()) {
+      quitting = true;
+      app.quit();
+    }
+    return;
+  }
+  updater.quitAndInstall();
 }
 
 function createTray() {
@@ -169,9 +197,24 @@ async function startBackend() {
 // tray balloon. It checks at startup and again from the tray menu. A failed
 // check or download is only logged and the app carries on; the update
 // installs when the app quits, or at once from the tray's "Restart to
-// update". The portable exe has no feed of its own — a check would download
-// and run the installer — so it never checks.
+// update".
+//
+// The portable exe updates itself instead, through
+// desktop/portable-updater.js: its launcher names the player's file in
+// PORTABLE_EXECUTABLE_FILE. Without a safe path there, the portable build
+// stays off — PORTABLE_EXECUTABLE_DIR says it is one, and electron-updater
+// would download and run the installer.
 function startUpdater() {
+  try {
+    const portable = require('./portable-updater');
+    const launcherPath = process.env.PORTABLE_EXECUTABLE_FILE;
+    if (launcherPath && portable.isSafeLauncherPath(launcherPath)) {
+      startPortableUpdater(portable.createPortableUpdater, launcherPath);
+      return;
+    }
+  } catch (err) {
+    console.error(`[updater] The portable updater could not be loaded: ${err && err.message ? err.message : String(err)}`);
+  }
   if (process.env.PORTABLE_EXECUTABLE_DIR) {
     console.log('[updater] Updates are off: this is the portable build.');
     return;
@@ -192,6 +235,29 @@ function startUpdater() {
   }
   setTrayMenu();
   updater.check();
+}
+
+// The portable updater, with the installed updater's logger, notifications
+// and tray refresh. A leftover of a previous update goes and a check runs at
+// once; the rest is the player's — "Download update", then "Restart to
+// update" — and a verified download waiting is swapped in when the app quits.
+// Failures are logged by the module.
+function startPortableUpdater(createPortableUpdater, launcherPath) {
+  try {
+    portableUpdater = createPortableUpdater({
+      currentVersion: app.getVersion(),
+      launcherPath,
+      log: console,
+      notify: ({ title, body }) => showNotification(title, body),
+      onChange: () => setTrayMenu()
+    });
+  } catch (err) {
+    console.error(`[updater] Updates are off: ${err && err.message ? err.message : String(err)}`);
+    return;
+  }
+  setTrayMenu();
+  portableUpdater.cleanup();
+  portableUpdater.check();
 }
 
 async function launch() {
@@ -218,6 +284,11 @@ if (!app.requestSingleInstanceLock()) {
 
   app.on('before-quit', () => {
     quitting = true;
+    // A verified download waiting in the portable build is swapped in now;
+    // a plain quit relaunches nothing.
+    if (portableUpdater && portableUpdater.state.status === 'ready') {
+      portableUpdater.swap({ restart: false });
+    }
   });
 
   // Best-effort graceful shutdown of the in-process HTTP server. A lingering
