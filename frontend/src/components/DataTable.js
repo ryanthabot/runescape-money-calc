@@ -1,12 +1,12 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import EmptyState from './EmptyState';
-import SkeletonList from './SkeletonList';
 import { useMultiSort, SortableTh, SortChips, sortKeysToString } from './useMultiSort';
+import { ChevronDownIcon } from './icons';
 import '../styles/DataTable.css';
 
 // The shared data table (Goal 4): one column list renders either a dense
 // table or a card grid, and both share the multi-key sort of useMultiSort
-// (header buttons in the table, a toolbar in the cards).
+// (header buttons in the table, a row of sort buttons over the cards).
 //
 // The table never sorts `rows` itself: some pages sort on the server and some
 // in memory, so the owner keeps that decision and hears about every change
@@ -15,18 +15,30 @@ import '../styles/DataTable.css';
 // columns: [{ key, label, numeric, sortable, render(row),
 //             card: 'title' | 'emphasis' | 'line' | 'none', className(row) }]
 // `card` puts a column in the card arrangement: one title heading, one
-// emphasis figure, any number of label/value lines, and 'none' keeps a
-// column in the table only.
+// emphasis figure (its label above it), the rest as label/value lines, and
+// 'none' keeps a column in the table only.
 //
 // - arrangement: 'table' (default) or 'cards'
+// - onArrangementChange: with it the table shows a Table | Cards switch and
+//   reports the player's choice; the page owns the value
 // - defaultSort: module-level [{ name, direction }] for useMultiSort
-// - onRowClick(row), selectedKey: the open row, marked aria-current="true"
-// - loading, empty: the skeleton state and the node shown when there are no rows
+// - onRowClick(row), selectedKey: the open row, marked aria-current="true".
+//   Every row also gets a details button, so the keyboard can open it.
+// - loading, loadingLabel, empty, error: the skeleton state, the node shown
+//   when there are no rows, and the node (with its Retry) shown instead of
+//   everything when the owner's request failed
 // - onEndReached, loadingMore: with a handler the component owns the scroll
 //   container and the sentinel that calls it
 
 const FALLBACK_SORT = [{ name: 'name', direction: 'asc' }];
-const SORT_HINT = 'Click a column to sort — click several to combine';
+const TABLE_SORT_HINT = 'Click a column to sort — click several to combine';
+const CARDS_SORT_HINT = 'Click to sort — click several to combine';
+
+// The arrangement a data page opens on in each app layout (vision, Goal 4):
+// Ledger and Panels read as dense tables, Cards as a card grid.
+export function arrangementForLayout(layout) {
+  return layout === 'cards' ? 'cards' : 'table';
+}
 
 function LoadingMore() {
   return (
@@ -37,13 +49,41 @@ function LoadingMore() {
   );
 }
 
-// The cards' sort controls: the same buttons as the table's header cells, so
+// Table | Cards: real radios, so the group is one tab stop and the arrow
+// keys move between the two.
+function ViewSwitch({ name, value, onChange }) {
+  return (
+    <fieldset className="data-table-view-switch">
+      <legend className="data-table-visually-hidden">View</legend>
+      {[
+        ['table', 'Table'],
+        ['cards', 'Cards'],
+      ].map(([option, label]) => (
+        <label key={option} className="data-table-view-option">
+          <input
+            type="radio"
+            name={name}
+            value={option}
+            checked={value === option}
+            onChange={(event) => onChange(event.target.value)}
+          />
+          <span className="data-table-view-text">{label}</span>
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
+// The cards' sort controls: the same actions as the table's header cells, so
 // a key can be added, flipped and removed identically in both arrangements.
-function SortToolbar({ columns, sort }) {
+function SortButtons({ columns, sort, hint }) {
   const sortableColumns = columns.filter((column) => column.sortable);
   if (sortableColumns.length === 0) return null;
   return (
-    <div className="data-table-sort-toolbar" role="group" aria-label="Sort columns">
+    <div className="data-table-sort" role="group" aria-label="Sort columns">
+      <span className="data-table-sort-label" aria-hidden="true">
+        Sort by
+      </span>
       {sortableColumns.map((column) => {
         const isSorted = sort.sortKeys.some((entry) => entry.name === column.key);
         return (
@@ -51,6 +91,7 @@ function SortToolbar({ columns, sort }) {
             key={column.key}
             type="button"
             className={`data-table-sort-button${isSorted ? ' is-sorted' : ''}`}
+            aria-pressed={isSorted}
             onClick={() => sort.handleHeaderClick(column.key)}
             title={
               isSorted ? 'Click to change direction, again to remove' : `Add ${column.label} to the sort`
@@ -61,6 +102,62 @@ function SortToolbar({ columns, sort }) {
           </button>
         );
       })}
+      {!sort.isDefault && (
+        <button type="button" className="sort-reset" onClick={sort.reset}>
+          Reset
+        </button>
+      )}
+      {hint && <span className="sort-hint">{hint}</span>}
+    </div>
+  );
+}
+
+// Loading state shaped like the table it replaces: a header row and body
+// rows, the numeric columns ending where the figures will.
+function TableSkeleton({ columns, rows = 10, label }) {
+  return (
+    <div className="data-table-skeleton" role="status" aria-label={label}>
+      {[...Array(rows + 1)].map((_, row) => (
+        <div
+          key={row}
+          className={`data-table-skeleton-row${row === 0 ? ' is-head' : ''}`}
+          aria-hidden="true"
+        >
+          {columns.map((column, cell) => (
+            <span
+              key={column.key}
+              className={`skeleton-line data-table-skeleton-bar${column.numeric ? ' is-end' : ''}${
+                cell === 0 ? ' is-first' : ''
+              }${!column.numeric && cell === columns.length - 1 ? ' is-last' : ''}`}
+            />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Loading state shaped like the card grid it replaces: one line for each of
+// the columns the cards list.
+function CardSkeleton({ lines = 4, label }) {
+  return (
+    <div className="data-table-skeleton" role="status" aria-label={label}>
+      <div className="data-table-skeleton-cards" aria-hidden="true">
+        {[...Array(6)].map((_, row) => (
+          <div key={row} className="data-table-skeleton-card">
+            <span className="skeleton-avatar" />
+            <span className="skeleton-line data-table-skeleton-title" />
+            <span className="skeleton-line data-table-skeleton-label" />
+            <span className="skeleton-line data-table-skeleton-figure" />
+            {[...Array(lines)].map((__, line) => (
+              <span
+                key={line}
+                className={`skeleton-line data-table-skeleton-short${line % 2 ? ' is-short' : ''}`}
+              />
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -71,11 +168,14 @@ function DataTable({
   rowKey = (row) => row.id,
   caption,
   arrangement = 'table',
+  onArrangementChange,
   defaultSort = FALLBACK_SORT,
   onSortChange,
   onRowClick,
   selectedKey,
   loading = false,
+  loadingLabel = 'Loading data',
+  error,
   empty = <EmptyState title="Nothing to show" hint="There are no rows yet." />,
   onEndReached,
   loadingMore = false,
@@ -84,6 +184,7 @@ function DataTable({
   const isCards = arrangement === 'cards';
   const initialSort = Array.isArray(defaultSort) && defaultSort.length > 0 ? defaultSort : FALLBACK_SORT;
   const sort = useMultiSort(initialSort);
+  const baseId = useId();
 
   // Report real sort changes (never the mount) with the stack and its
   // serialized form, so the owner can sort on the server or in memory.
@@ -129,21 +230,49 @@ function DataTable({
   const isOpen = (row) =>
     selectedKey !== undefined && selectedKey !== null && rowKey(row) === selectedKey;
 
-  const cellClasses = (column, row) =>
-    [column.numeric ? 'data-table-num' : null, column.className ? column.className(row) : null]
-      .filter(Boolean)
-      .join(' ') || undefined;
-
   const renderCell = (column, row) => (column.render ? column.render(row) : row[column.key]);
 
   const titleColumn = columns.find((column) => column.card === 'title');
   const emphasisColumn = columns.find((column) => column.card === 'emphasis');
   const lineColumns = columns.filter((column) => column.card === 'line');
+  // The page sorts by the primary key, so only that column is marked.
+  const sortedKey = sort.sortKeys[0]?.name;
+
+  // The owner's own classes (a profit's tone, a column's width) go wherever
+  // the value is shown; the alignment and figure classes are per arrangement.
+  const ownClasses = (column, row) => (column.className ? column.className(row) : null);
+
+  const joined = (...classes) => classes.filter(Boolean).join(' ') || undefined;
+
+  const cellClasses = (column, row) =>
+    joined(
+      column.numeric ? 'data-table-num' : null,
+      column === emphasisColumn ? 'data-table-emphasis' : null,
+      column.key === sortedKey ? 'is-sorted' : null,
+      ownClasses(column, row)
+    );
+
+  const titleId = (index) => `${baseId}-title-${index}`;
+
+  // One control per row to open it, in both arrangements. It is the keyboard
+  // path (a row or card is not itself focusable) and it names the row.
+  const detailsButton = (row, index) => (
+    <button
+      type="button"
+      className="data-table-details"
+      aria-label="View details"
+      aria-describedby={titleColumn ? titleId(index) : undefined}
+      onClick={(event) => {
+        event.stopPropagation();
+        onRowClick(row);
+      }}
+    >
+      <ChevronDownIcon size={16} className="data-table-chevron" />
+    </button>
+  );
 
   const captionNode = (
-    <caption className={`data-table-caption${caption ? '' : ' data-table-caption--hidden'}`}>
-      {caption || 'Data table'}
-    </caption>
+    <caption className="data-table-visually-hidden">{caption || 'Data table'}</caption>
   );
 
   const table = (
@@ -171,6 +300,11 @@ function DataTable({
                 </th>
               )
             )}
+            {onRowClick && (
+              <th scope="col" className="data-table-row-action">
+                <span className="data-table-visually-hidden">Details</span>
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -185,10 +319,19 @@ function DataTable({
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
               >
                 {columns.map((column) => (
-                  <td key={column.key} className={cellClasses(column, row)}>
-                    {renderCell(column, row)}
+                  <td
+                    key={column.key}
+                    id={column === titleColumn ? titleId(index) : undefined}
+                    className={cellClasses(column, row)}
+                  >
+                    {column === titleColumn ? (
+                      <div className="data-table-cell-title">{renderCell(column, row)}</div>
+                    ) : (
+                      renderCell(column, row)
+                    )}
                   </td>
                 ))}
+                {onRowClick && <td className="data-table-row-action">{detailsButton(row, index)}</td>}
               </tr>
             );
           })}
@@ -215,39 +358,34 @@ function DataTable({
                 aria-current={open ? 'true' : undefined}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
               >
-                {titleColumn && (
-                  <h3 className="data-table-card-title">
-                    {onRowClick ? (
-                      <button
-                        type="button"
-                        className="data-table-card-title-button"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          onRowClick(row);
-                        }}
-                      >
+                {(titleColumn || onRowClick) && (
+                  <div className="data-table-card-head">
+                    {titleColumn && (
+                      <h3 className="data-table-card-title" id={titleId(index)}>
                         {renderCell(titleColumn, row)}
-                      </button>
-                    ) : (
-                      renderCell(titleColumn, row)
+                      </h3>
                     )}
-                  </h3>
+                    {onRowClick && detailsButton(row, index)}
+                  </div>
                 )}
                 {emphasisColumn && (
                   <div
-                    className={`data-table-card-emphasis${
-                      emphasisColumn.numeric ? ' data-table-num' : ''
-                    }`}
+                    className={joined('data-table-card-emphasis', ownClasses(emphasisColumn, row))}
                   >
-                    {renderCell(emphasisColumn, row)}
+                    <span className="data-table-card-emphasis-label">{emphasisColumn.label}</span>
+                    <span className="data-table-card-emphasis-value">
+                      {renderCell(emphasisColumn, row)}
+                    </span>
                   </div>
                 )}
                 {lineColumns.length > 0 && (
                   <dl className="data-table-card-lines">
                     {lineColumns.map((column) => (
-                      <div className="data-table-card-line" key={column.key}>
+                      <div key={column.key} className="data-table-card-line">
                         <dt>{column.label}</dt>
-                        <dd className={cellClasses(column, row)}>{renderCell(column, row)}</dd>
+                        <dd className={joined(column.numeric ? 'data-table-figure' : null, ownClasses(column, row))}>
+                          {renderCell(column, row)}
+                        </dd>
                       </div>
                     ))}
                   </dl>
@@ -262,12 +400,35 @@ function DataTable({
     </div>
   );
 
+  // The sort controls and the view switch only make sense over rows; they
+  // also stay through a re-query so the control just used does not jump.
+  const hasControls = !error && (loading || rows.length > 0);
+  const switchable = typeof onArrangementChange === 'function';
+
   return (
     <div className={`data-table data-table--${isCards ? 'cards' : 'table'} ${className}`.trim()}>
-      <SortChips columns={columns} sort={sort} hint={SORT_HINT} />
-      {isCards && <SortToolbar columns={columns} sort={sort} />}
+      {hasControls && (
+        <div className="data-table-toolbar">
+          <div className="data-table-toolbar-start">
+            {isCards ? (
+              <SortButtons columns={columns} sort={sort} hint={CARDS_SORT_HINT} />
+            ) : (
+              <SortChips columns={columns} sort={sort} hint={TABLE_SORT_HINT} />
+            )}
+          </div>
+          {switchable && (
+            <ViewSwitch name={`${baseId}-view`} value={arrangement} onChange={onArrangementChange} />
+          )}
+        </div>
+      )}
       {loading ? (
-        <SkeletonList rows={6} label="Loading data" />
+        isCards ? (
+          <CardSkeleton lines={lineColumns.length} label={loadingLabel} />
+        ) : (
+          <TableSkeleton columns={columns} label={loadingLabel} />
+        )
+      ) : error ? (
+        error
       ) : rows.length === 0 ? (
         empty
       ) : isCards ? (
