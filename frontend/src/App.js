@@ -23,6 +23,9 @@ const Mockups = import.meta.env.DEV
 const SharedComponents = import.meta.env.DEV
   ? React.lazy(() => import('./dev/Components'))
   : null;
+const DataTableShowcase = import.meta.env.DEV
+  ? React.lazy(() => import('./dev/DataTable'))
+  : null;
 
 function App() {
   const { theme } = useTheme();
@@ -56,6 +59,7 @@ function App() {
             <>
               <Route path="/components" element={<Suspense fallback={<div className="loading">Loading components…</div>}><SharedComponents /></Suspense>} />
               <Route path="/dev/components" element={<Suspense fallback={<div className="loading">Loading components…</div>}><SharedComponents /></Suspense>} />
+              <Route path="/components/data-table" element={<Suspense fallback={<div className="loading">Loading data table…</div>}><DataTableShowcase /></Suspense>} />
             </>
           )}
           <Route path="*" element={<div className="not-found">Page not found</div>} />
