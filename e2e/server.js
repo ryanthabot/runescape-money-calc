@@ -78,12 +78,15 @@ exchange
     }
     return body;
   });
+const last90dFixture = require('./fixtures/last90d-4151.json');
 exchange
   .get('/exchange/history/rs/last90d')
   .query(true)
   .reply(200, (uri) => {
     const id = new URL(uri, 'https://api.weirdgloop.org').searchParams.get('id') || '';
-    return marketIndexes.series[id] ? { [id]: marketIndexes.series[id] } : {};
+    if (marketIndexes.series[id]) return { [id]: marketIndexes.series[id] };
+    if (last90dFixture[id]) return { [id]: last90dFixture[id] };
+    return {};
   });
 
 const { startServer } = require('../backend/src/index');
