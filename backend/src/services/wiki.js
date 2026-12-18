@@ -402,10 +402,106 @@ function parseProfitFromHtml(html) {
   return null;
 }
 
+// ---------------------------------------------------------------------------
+// Title resolution: action=query over titles, redirects included, in batches
+// of at most 50. Returns a Map keyed by the original input title; each value
+// is { title, page_id, pageId, missing, url } (missing pages remembered).
+// ---------------------------------------------------------------------------
+const TITLE_BATCH_SIZE = 50;
+
+async function resolveTitles(inputTitles) {
+  const titles = Array.isArray(inputTitles)
+    ? inputTitles
+    : inputTitles == null
+      ? []
+      : [inputTitles];
+  const unique = [];
+  const seen = new Set();
+  for (const t of titles) {
+    if (typeof t !== 'string') continue;
+    const trimmed = t.trim();
+    if (!trimmed || seen.has(trimmed)) continue;
+    seen.add(trimmed);
+    unique.push(trimmed);
+  }
+
+  const result = new Map();
+  const expose = (key, value) => {
+    result.set(key, value);
+    // Allow callers that treat the result as a plain object too.
+    result[key] = value;
+  };
+
+  for (let i = 0; i < unique.length; i += TITLE_BATCH_SIZE) {
+    const batch = unique.slice(i, i + TITLE_BATCH_SIZE);
+    const data = await apiGet({ action: 'query', titles: batch.join('|'), redirects: 1 });
+
+    const normalized = (data && data.query && data.query.normalized) || [];
+    const redirects = (data && data.query && data.query.redirects) || [];
+    const pages = (data && data.query && data.query.pages) || [];
+
+    const normMap = new Map();
+    for (const n of normalized) normMap.set(n.from, n.to);
+
+    const redirMap = new Map();
+    for (const r of redirects) redirMap.set(r.from, r.to);
+
+    function finalTitle(input) {
+      let t = normMap.get(input) || input;
+      const visited = new Set();
+      while (redirMap.has(t) && !visited.has(t)) {
+        visited.add(t);
+        t = redirMap.get(t);
+      }
+      return t;
+    }
+
+    const pagesByTitle = new Map();
+    for (const p of pages) pagesByTitle.set(p.title, p);
+
+    for (const input of batch) {
+      const canon = finalTitle(input);
+      const page = pagesByTitle.get(canon);
+      if (!page || page.pageid == null || page.missing !== undefined) {
+        expose(input, { title: null, page_id: null, pageId: null, missing: true, url: null });
+      } else {
+        expose(input, {
+          title: page.title,
+          page_id: page.pageid,
+          pageId: page.pageid,
+          missing: false,
+          url: pageUrl(page.title)
+        });
+      }
+    }
+  }
+
+  for (const input of unique) {
+    if (!result.has(input)) {
+      expose(input, { title: null, page_id: null, pageId: null, missing: true, url: null });
+    }
+  }
+
+  return result;
+}
+
+async function resolveTitle(title) {
+  if (title == null) return null;
+  const key = String(title).trim();
+  if (!key) return null;
+  const result = await resolveTitles([key]);
+  return result.get(key) || null;
+}
+
 module.exports = {
   fetchGuideIndex,
   fetchGuidePage,
   fetchRawPage,
   pageUrl,
+  apiRequest,
+  apiGet,
+  resolveTitles,
+  resolveTitle,
+  TITLE_BATCH_SIZE,
   MAX_CONCURRENT
 };

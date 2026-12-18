@@ -305,7 +305,7 @@ describe('POST /api/methods/harvest (wiki import)', () => {
     expect(steel.category).toBe('production');
     expect(steel.members).toBe(false);
     expect(steel.source).toBe('wiki-recipe');
-    expect(steel.requirements).toEqual([{ type: 'skill', label: 'Smithing 30' }]);
+    expect(steel.requirements).toEqual([{ type: 'skill', label: 'Smithing 30', wiki: null }]);
     expect(steel.inputs).toEqual([
       { id: 440, name: 'Iron ore', quantity: 1, price: 545, total: 545 },
       { id: 453, name: 'Coal', quantity: 2, price: 167, total: 334 }
@@ -390,9 +390,9 @@ describe('POST /api/methods/harvest (wiki import)', () => {
     expect(bloat.skill).toBe('Dungeoneering');
     expect(bloat.category).toBe('combat');
     expect(bloat.requirements).toEqual([
-      { type: 'skill', label: 'Dungeoneering 20' },
-      { type: 'quest', label: 'Dungeoneering training' },
-      { type: 'skill', label: 'Combat 53 (recommended)' }
+      { type: 'skill', label: 'Dungeoneering 20', wiki: null },
+      { type: 'quest', label: 'Dungeoneering training', wiki: null },
+      { type: 'skill', label: 'Combat 53 (recommended)', wiki: null }
     ]);
     expect(bloat.description).toBe('Killing things underground (per kill)');
 

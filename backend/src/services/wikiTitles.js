@@ -1,0 +1,208 @@
+const { getAll, getOne, run } = require('../models/database');
+const wiki = require('./wiki');
+const weirdgloop = require('./weirdgloop');
+
+const pageUrl =
+  (wiki && typeof wiki.pageUrl === 'function')
+    ? wiki.pageUrl
+    : (title) =>
+        'https://runescape.wiki/w/' +
+        String(title || '')
+          .split('/')
+          .map((part) => encodeURIComponent(part))
+          .join('/')
+          .replace(/%3A/g, ':');
+
+function normalizeName(name) {
+  return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+const ITEM_INDEX_CACHE = new WeakMap();
+
+function normalizedItemIndex(itemsById) {
+  if (!itemsById || typeof itemsById !== 'object') return null;
+  const cached = ITEM_INDEX_CACHE.get(itemsById);
+  if (cached) return cached;
+  const index = new Map();
+  const collect = (item) => {
+    if (item && item.name) {
+      const key = normalizeName(item.name);
+      if (key && !index.has(key)) index.set(key, item.name);
+    }
+  };
+  if (itemsById instanceof Map) {
+    for (const v of itemsById.values()) collect(v);
+  } else if (Array.isArray(itemsById)) {
+    for (const v of itemsById) collect(v);
+  } else {
+    for (const v of Object.values(itemsById)) collect(v);
+  }
+  ITEM_INDEX_CACHE.set(itemsById, index);
+  return index;
+}
+
+function candidateTitle(type, label, itemsById) {
+  const t = String(type || '').trim().toLowerCase();
+  const l = String(label || '').trim();
+  if (!l) return null;
+  if (t === 'skill') {
+    return l.replace(/\s+\d+(\s*\([^)]*\))?\s*$/, '').trim() || null;
+  }
+  if (t === 'quest' || t === 'other') {
+    return l;
+  }
+  if (t === 'item') {
+    if (!itemsById) return null;
+    const index = normalizedItemIndex(itemsById);
+    if (!index) return null;
+    return index.get(normalizeName(l)) || null;
+  }
+  // level/currency/etc. have no canonical page by label.
+  return null;
+}
+
+function getCached(inputTitle) {
+  if (!inputTitle) return null;
+  return getOne(
+    'SELECT input_title, title, page_id, missing, checked_at FROM wiki_titles WHERE input_title = ?',
+    [inputTitle]
+  );
+}
+
+function cacheResult(inputTitle, res) {
+  if (!inputTitle) return;
+  const missing = res && res.missing ? 1 : 0;
+  const title = res && res.title ? res.title : null;
+  const pageId =
+    res && (res.page_id != null ? res.page_id : res.pageId != null ? res.pageId : null);
+  run(
+    `INSERT INTO wiki_titles (input_title, title, page_id, missing, checked_at)
+     VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT(input_title) DO UPDATE SET
+       title = excluded.title,
+       page_id = excluded.page_id,
+       missing = excluded.missing,
+       checked_at = excluded.checked_at`,
+    [inputTitle, title, pageId, missing, new Date().toISOString()]
+  );
+}
+
+function getRequirementWiki(type, label, itemsById) {
+  const cand = candidateTitle(type, label, itemsById);
+  if (!cand) return null;
+  const cached = getCached(cand);
+  if (!cached) return null;
+  if (cached.missing) return null;
+  if (!cached.title) return null;
+  return { title: cached.title, page_id: cached.page_id, url: pageUrl(cached.title) };
+}
+
+function attachWiki(requirements, itemsById) {
+  const list = Array.isArray(requirements) ? requirements : [];
+  return list.map((r) => ({
+    type: r && r.type,
+    label: r && r.label,
+    wiki:
+      r && r.wiki !== undefined
+        ? r.wiki
+        : getRequirementWiki(r && r.type, r && r.label, itemsById)
+  }));
+}
+
+async function loadItemsById() {
+  try {
+    const mapping = await weirdgloop.getItemMapping();
+    return new Map((mapping || []).map((item) => [Number(item.id), item]));
+  } catch {
+    return new Map();
+  }
+}
+
+async function resolvePendingTitles() {
+  try {
+    const titlesSet = new Set();
+    const rows = [];
+    try {
+      rows.push(...getAll('SELECT requirements FROM methods'));
+    } catch {
+      // ignore
+    }
+    try {
+      rows.push(...getAll('SELECT requirements FROM guides'));
+    } catch {
+      // ignore
+    }
+
+    let itemsById = null;
+    const ensureItems = async () => {
+      if (itemsById !== null) return itemsById;
+      try {
+        itemsById = await loadItemsById();
+      } catch {
+        itemsById = new Map();
+      }
+      return itemsById;
+    };
+
+    for (const row of rows) {
+      let reqs = [];
+      try {
+        reqs = JSON.parse(row.requirements || '[]');
+      } catch {
+        reqs = [];
+      }
+      if (!Array.isArray(reqs)) continue;
+      for (const req of reqs) {
+        const type = req && req.type;
+        let ib = null;
+        if (String(type || '').trim().toLowerCase() === 'item') {
+          ib = await ensureItems();
+        }
+        const cand = candidateTitle(type, req && req.label, ib);
+        if (!cand) continue;
+        if (!getCached(cand)) titlesSet.add(cand);
+      }
+    }
+
+    const pending = [...titlesSet];
+    if (pending.length === 0) return;
+
+    let resolved = null;
+    if (wiki && typeof wiki.resolveTitles === 'function') {
+      resolved = await wiki.resolveTitles(pending);
+    } else {
+      return;
+    }
+    for (const t of pending) {
+      let r = null;
+      if (resolved instanceof Map) r = resolved.get(t);
+      else if (resolved && typeof resolved === 'object') r = resolved[t];
+      cacheResult(t, r || { missing: true });
+    }
+  } catch (err) {
+    console.log('[wiki-titles] resolution failed, will retry next time:', err && err.message);
+  }
+}
+
+const resolveTitles =
+  wiki && typeof wiki.resolveTitles === 'function' ? wiki.resolveTitles : async () => new Map();
+const resolveTitle =
+  wiki && typeof wiki.resolveTitle === 'function'
+    ? wiki.resolveTitle
+    : async (title) => {
+        const r = await resolveTitles([title]);
+        return r instanceof Map ? r.get(String(title || '').trim()) || null : null;
+      };
+
+module.exports = {
+  candidateTitle,
+  getCached,
+  cacheResult,
+  getRequirementWiki,
+  attachWiki,
+  loadItemsById,
+  resolvePendingTitles,
+  resolveTitles,
+  resolveTitle,
+  normalizeName
+};

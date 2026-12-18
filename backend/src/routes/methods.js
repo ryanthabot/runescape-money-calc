@@ -13,6 +13,7 @@ const {
 const { getItemMapping } = require('../services/weirdgloop');
 const { ensureSeeded } = require('../services/methodsSeed');
 const wikiHarvest = require('../services/wikiHarvest');
+const wikiTitles = require('../services/wikiTitles');
 
 const CATEGORIES = ['processing', 'production', 'gathering', 'combat', 'other'];
 // Mirrors the share codec's accepted requirement types so methods imported
@@ -84,7 +85,7 @@ function decorateMethod(row, itemsById) {
     category: row.category,
     members: !!row.members,
     description: row.description,
-    requirements: JSON.parse(row.requirements),
+    requirements: wikiTitles.attachWiki(JSON.parse(row.requirements || '[]'), itemsById),
     wiki_url: row.wiki_url,
     wiki_page: row.wiki_page || null,
     variant_key: row.variant_key || null,

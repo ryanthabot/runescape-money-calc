@@ -15,6 +15,7 @@
 
 const wikiHarvest = require('./wikiHarvest');
 const guideSync = require('./guideSync');
+const wikiTitles = require('./wikiTitles');
 
 // One threshold for both the methods harvest and the guides sync. Wiki
 // content changes slowly; a week-old snapshot is still trustworthy context,
@@ -63,6 +64,19 @@ function startWikiRefresh() {
     refreshGuides();
   } catch (err) {
     console.error('[wiki-refresh] guides refresh could not start:', err.message);
+  }
+  // Resolve requirement labels to canonical wiki pages in the background.
+  // Never blocks readiness; failures are logged and retried next time.
+  try {
+    if (wikiTitles && typeof wikiTitles.resolvePendingTitles === 'function') {
+      Promise.resolve()
+        .then(() => wikiTitles.resolvePendingTitles())
+        .catch((err) => {
+          console.log('[wiki-titles] resolution failed, will retry next time:', err && err.message);
+        });
+    }
+  } catch (err) {
+    console.log('[wiki-titles] resolution failed, will retry next time:', err && err.message);
   }
 }
 
