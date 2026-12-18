@@ -63,7 +63,7 @@ describe('INDEXES', () => {
 
   test('makes no upstream request before the first refresh', () => {
     const { service, weirdgloop } = setup();
-    expect(service.hasCachedIndexes()).toBe(false);
+    expect(service.hasCompleteIndexes()).toBe(false);
     expect(service.getCachedIndexes()).toBeNull();
     expect(weirdgloop.getLatestEntries).not.toHaveBeenCalled();
     expect(weirdgloop.getLast90d).not.toHaveBeenCalled();
@@ -86,6 +86,52 @@ describe('refreshIndexes', () => {
     const { service, weirdgloop } = setup();
     await Promise.all([service.refreshIndexes(), service.refreshIndexes()]);
     expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(1);
+  });
+
+  test('the cache is complete only once every index has its series', async () => {
+    const { service } = setup();
+    expect(service.hasCompleteIndexes()).toBe(false);
+
+    await service.refreshIndexes();
+    expect(service.hasCompleteIndexes()).toBe(true);
+  });
+
+  test('an index the /latest response omits keeps the cache incomplete', async () => {
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { service, weirdgloop } = setup();
+      weirdgloop.getLatestEntries.mockResolvedValueOnce(
+        latestEntries({ 'GE Rune Index': undefined })
+      );
+      await service.refreshIndexes();
+
+      expect(service.hasCompleteIndexes()).toBe(false);
+      // The missing index still gets its fixed-order row, answered as nulls.
+      const rune = service.getCachedIndexes().indexes.find((index) => index.id === 'GE Rune Index');
+      expect(rune.price).toBeNull();
+      expect(rune.change).toBeNull();
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  test('completeness survives the 30-minute series TTL', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service, weirdgloop } = setup();
+      await service.refreshIndexes();
+
+      clock += 30 * 60 * 1000 + 1;
+      // The cached series is now stale enough to re-read on the next refresh,
+      // but the cache still holds a value and a day change for all six.
+      expect(service.hasCompleteIndexes()).toBe(true);
+      await service.refreshIndexes();
+      expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(12);
+      expect(service.hasCompleteIndexes()).toBe(true);
+    } finally {
+      nowSpy.mockRestore();
+    }
   });
 
   test('keeps each index own timestamp', async () => {
@@ -180,7 +226,27 @@ describe('refreshIndexes', () => {
       const { service, weirdgloop } = setup();
       weirdgloop.getLatestEntries.mockRejectedValueOnce(new Error('upstream down'));
       await expect(service.refreshIndexes()).rejects.toThrow('upstream down');
-      expect(service.hasCachedIndexes()).toBe(false);
+      expect(service.hasCompleteIndexes()).toBe(false);
+      expect(errorSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  test('rejects when a refresh fails on a partly warmed cache', async () => {
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { service, weirdgloop } = setup();
+      // The first refresh lands five of six indexes; the second fails. The
+      // route must take its error path, not serve the half cache as final.
+      weirdgloop.getLatestEntries
+        .mockResolvedValueOnce(latestEntries({ 'GE Rune Index': undefined }))
+        .mockRejectedValueOnce(new Error('upstream down'));
+
+      await service.refreshIndexes();
+      expect(service.hasCompleteIndexes()).toBe(false);
+
+      await expect(service.refreshIndexes()).rejects.toThrow('upstream down');
       expect(errorSpy).toHaveBeenCalledTimes(1);
     } finally {
       errorSpy.mockRestore();

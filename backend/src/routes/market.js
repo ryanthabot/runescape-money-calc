@@ -447,11 +447,14 @@ router.get('/summary', async (req, res, next) => {
 });
 
 // GET /api/market/indexes - the six wiki Grand Exchange market indexes with
-// their day change. Answered from the cache the poller keeps warm; only a
-// cold cache triggers one refresh, and the request waits for it.
+// their day change. Answered from the cache the poller keeps warm; a cold or
+// only partly warmed cache — a refresh still landing, or an index the last
+// refresh never filled — waits for one shared refresh first, so the answer
+// is either complete or the refresh's failure mapped to 502/504, never
+// partial data presented as final.
 router.get('/indexes', async (req, res, next) => {
   try {
-    if (!marketIndexes.hasCachedIndexes()) {
+    if (!marketIndexes.hasCompleteIndexes()) {
       await marketIndexes.refreshIndexes();
     }
     const data = marketIndexes.getCachedIndexes();

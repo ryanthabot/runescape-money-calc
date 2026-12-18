@@ -107,9 +107,10 @@ async function refresh() {
     fetchedAt = new Date().toISOString();
   } catch (err) {
     console.error(`[marketIndexes] refresh failed: ${err.message}`);
-    // A warm cache keeps serving its last values; a cold one lets the route
-    // answer 502/504 through the shared error handler.
-    if (cache.size === 0) throw err;
+    // A complete cache keeps serving its last values; a partly warmed one
+    // lets the route answer 502/504 through the shared error handler
+    // instead of presenting an unfinished refresh as final.
+    if (!hasCompleteIndexes()) throw err;
   }
 }
 
@@ -124,8 +125,16 @@ function refreshIndexes() {
   return refreshInFlight;
 }
 
-function hasCachedIndexes() {
-  return cache.size > 0;
+// True when every index has its 90-day series cached, so the cache holds a
+// value and a day change for all six and a read can answer it as final. The
+// series marks its entry only once it has landed (seriesFetchedAt), so an
+// entry without one — a refresh still in flight, or an index the /latest
+// response never filled — keeps the cache incomplete.
+function hasCompleteIndexes() {
+  return INDEXES.every((index) => {
+    const entry = cache.get(index.id);
+    return Boolean(entry && Number.isFinite(entry.seriesFetchedAt));
+  });
 }
 
 function buildIndex(index) {
@@ -162,6 +171,6 @@ function getCachedIndexes() {
 module.exports = {
   INDEXES,
   refreshIndexes,
-  hasCachedIndexes,
+  hasCompleteIndexes,
   getCachedIndexes
 };
