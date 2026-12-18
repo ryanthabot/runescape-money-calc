@@ -1,0 +1,261 @@
+const fs = require('fs');
+const path = require('path');
+const { test, expect } = require('./fixtures');
+
+// Screenshots land in the git-ignored test-results folder; they are attached
+// to the pull request as evidence, never committed.
+const SCREENSHOT_DIR = path.join(__dirname, '..', 'test-results', 'shop-deals');
+fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+
+// Every transition collapses to 0.01ms under reduced motion, so the scans
+// below read settled colours (see table-row-links.spec.js).
+test.use({ reducedMotion: 'reduce' });
+
+// The harness seeds no shop lines (the wiki bucket answers empty), so the
+// page's endpoint is answered here with the route's own response shape. The
+// prices are made up; the currency is the one the harvest stores for coins.
+const ITEM_URL = 'https://runescape.wiki/w/Snape_grass';
+const SHOP_URL = 'https://runescape.wiki/w/Nardah_Herbologist';
+
+const DEALS = [
+  ['Snape grass', 231, 2, 330, 'Nardah Herbologist', 10, false, 'coins'],
+  ['Eye of newt', 221, 3, 74, "Betty's Magic Emporium", 50, false, 'coins'],
+  ['Battlestaff', 1391, 700, 8120, "Zaff's Superior Staves", 5, false, 'coins'],
+  ['Vial of water', 227, 6, 88, "Barker's Herbore", 1000, true, 'coins'],
+  ['Feather', 10088, 2, 31, "Gerrant's Fishy Business", 10000, true, 'coins'],
+  ['Air rune', 556, 17, 24, "Lundail's Arcane Rune Shop", 5000, true, 'coins'],
+  ['Pink dye', 1773, 5, 9012, 'Aggie the witch', 10, false, 'coins'],
+  ['Caviar', 11319, 42, 59, 'The Grand Tree grocer', 40, false, 'coins'],
+].map(
+  ([name, item_id, shop_price, ge_price, shop_page, stock, stock_infinite, currency]) => ({
+    item_id,
+    name,
+    shop_price,
+    ge_price,
+    shop_page,
+    stock,
+    stock_infinite,
+    currency,
+    icon: null,
+    profit_per_unit: ge_price - shop_price,
+    margin_pct: Math.round(((ge_price - shop_price) / ge_price) * 1000) / 10,
+    profit_per_stock: stock_infinite ? null : (ge_price - shop_price) * stock,
+    wiki_url: `https://runescape.wiki/w/${name.replace(/ /g, '_')}`,
+    shop_wiki_url: `https://runescape.wiki/w/${shop_page.replace(/ /g, '_')}`
+  })
+);
+
+const json = (status, body) => ({ status, contentType: 'application/json', body: JSON.stringify(body) });
+
+// Answers the two shop endpoints and returns the query of every deals request.
+// The callback may answer one request differently and hand the rest back with
+// null.
+async function answerShops(page, { deals, status = { status: 'idle', last_harvest: '2026-12-18T09:41:26Z' } } = {}) {
+  const requests = [];
+  await page.route('**/api/shops/harvest-status**', (route) => route.fulfill(json(200, status)));
+  await page.route('**/api/shops/deals**', (route) => {
+    requests.push(Object.fromEntries(new URL(route.request().url()).searchParams));
+    const body = (deals ? deals(requests.length) : null) ?? { items: DEALS, total: DEALS.length };
+    return route.fulfill(json(body.error ? 502 : 200, body));
+  });
+  return requests;
+}
+
+// A backend that is down until `recover()` is called: every request fails
+// meanwhile, whichever of the page's first requests it is.
+function failingBackend() {
+  const state = { down: true };
+  return {
+    recover: () => { state.down = false; },
+    deals: () => (state.down ? { error: { message: 'Upstream unavailable' } } : null)
+  };
+}
+
+async function setPreference(page, key, value) {
+  await page.addInitScript(
+    ({ key, value }) => window.localStorage.setItem(key, value),
+    { key, value }
+  );
+}
+
+const rows = (page) => page.locator('.data-table-table tbody tr');
+const cards = (page) => page.locator('.data-table-card');
+const view = (page) => page.getByRole('group', { name: 'View' });
+
+// Every arrangement opens on the same deal: the table's first details button
+// or the first card's.
+const firstDeal = (page, arrangement) =>
+  arrangement === 'cards' ? cards(page).first() : rows(page).first();
+
+async function showArrangement(page, arrangement) {
+  const radio = view(page).getByRole('radio', { name: arrangement === 'cards' ? 'Cards' : 'Table' });
+  if (!(await radio.isChecked())) await radio.check();
+  await expect(firstDeal(page, arrangement)).toBeVisible();
+}
+
+async function scan(page, selector) {
+  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  const violations = await page.evaluate(async (rootSelector) => {
+    const results = await window.axe.run(document.querySelector(rootSelector));
+    return results.violations
+      .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
+      .map((violation) => ({
+        id: violation.id,
+        impact: violation.impact,
+        help: violation.help,
+        targets: violation.nodes.map((node) => node.target),
+        summaries: violation.nodes.map((node) => node.failureSummary)
+      }));
+  }, selector);
+  expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
+}
+
+test('the table re-queries the server from the first chunk on every sort change', async ({ page }) => {
+  const requests = await answerShops(page);
+  await setPreference(page, 'runescape-calc-layout', 'ledger');
+  await page.goto('/shops');
+  await expect(rows(page)).toHaveCount(DEALS.length);
+  expect(requests.at(-1)).toMatchObject({
+    limit: '200',
+    offset: '0',
+    sort: 'profit_per_unit',
+    direction: 'desc'
+  });
+
+  // The header button: before it is sorted no chip repeats its name.
+  await page.getByRole('button', { name: 'GE Price', exact: true }).click();
+  await expect
+    .poll(() => requests.at(-1))
+    .toMatchObject({ offset: '0', sort: 'ge_price', direction: 'desc' });
+  await expect(page.getByRole('columnheader', { name: /GE Price/ })).toHaveAttribute(
+    'aria-sort',
+    'descending'
+  );
+  await expect(page.getByRole('columnheader', { name: /Profit\/unit/ })).toHaveAttribute(
+    'aria-sort',
+    'descending'
+  );
+});
+
+test('rows link the item and the shop to the wiki, and the links open no drawer', async ({ page }) => {
+  await answerShops(page);
+  await setPreference(page, 'runescape-calc-layout', 'ledger');
+  await page.goto('/shops');
+  const first = rows(page).first();
+  await expect(first).toBeVisible();
+
+  const item = first.getByRole('link', { name: 'Snape grass' });
+  const shop = first.getByRole('link', { name: 'Nardah Herbologist' });
+  await expect(item).toHaveAttribute('href', ITEM_URL);
+  await expect(shop).toHaveAttribute('href', SHOP_URL);
+  await expect(first.getByRole('link')).toHaveCount(2);
+  for (const link of [item, shop]) {
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  }
+
+  const popupPromise = page.waitForEvent('popup', { timeout: 5000 }).catch(() => null);
+  await shop.click();
+  const popup = await popupPromise;
+  if (popup) await popup.close();
+  await expect(page.locator('.detail-drawer')).toHaveCount(0);
+});
+
+test('the details button opens the deal, Escape closes it and focus comes back', async ({ page }) => {
+  await answerShops(page);
+  await setPreference(page, 'runescape-calc-layout', 'ledger');
+  await page.goto('/shops');
+  const details = rows(page).first().getByRole('button', { name: 'View details' });
+  await expect(details).toHaveAccessibleDescription('Snape grass');
+
+  await details.focus();
+  await page.keyboard.press('Enter');
+  const drawer = page.getByRole('dialog', { name: 'Snape grass shop deal' });
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByRole('button', { name: 'Close details' })).toBeFocused();
+  await expect(drawer.getByRole('link', { name: 'View on wiki' })).toHaveAttribute('href', ITEM_URL);
+  await expect(drawer.getByRole('link', { name: 'View this shop on wiki' })).toHaveAttribute(
+    'href',
+    SHOP_URL
+  );
+  // The attribution the wiki's licence requires stays on the page.
+  await expect(page.getByText('Data from the RuneScape Wiki')).toBeVisible();
+  await scan(page, '.detail-drawer');
+
+  await page.keyboard.press('Escape');
+  await expect(drawer).toHaveCount(0);
+  await expect(details).toBeFocused();
+});
+
+test('every layout opens on its own arrangement and the view switch flips it', async ({ page }) => {
+  await answerShops(page);
+  for (const layout of ['cards', 'ledger', 'panels']) {
+    await setPreference(page, 'runescape-calc-layout', layout);
+    await page.goto('/shops');
+    await expect(page.locator('html')).toHaveAttribute('data-layout', layout);
+
+    const opening = layout === 'cards' ? 'cards' : 'table';
+    await expect(view(page).getByRole('radio', { name: opening === 'cards' ? 'Cards' : 'Table' })).toBeChecked();
+    await expect(firstDeal(page, opening)).toBeVisible();
+
+    const other = opening === 'cards' ? 'table' : 'cards';
+    await showArrangement(page, other);
+    await expect(firstDeal(page, other)).toBeVisible();
+    // The same deal leads either way, and the sort survives the switch.
+    await expect(firstDeal(page, other)).toContainText('Snape grass');
+    await expect(view(page).getByRole('radio', { name: other === 'cards' ? 'Cards' : 'Table' })).toBeChecked();
+  }
+});
+
+test('a failed load is an error with a Retry, never "no matches"', async ({ page }) => {
+  const backend = failingBackend();
+  await answerShops(page, backend);
+  await setPreference(page, 'runescape-calc-layout', 'ledger');
+  await page.goto('/shops');
+  await expect(page.getByRole('alert')).toContainText('Upstream unavailable');
+  await expect(page.getByText('No shop deals match these filters')).toHaveCount(0);
+  await expect(page.getByText('Sorted by')).toHaveCount(0);
+
+  backend.recover();
+  await page.getByRole('button', { name: 'Retry' }).click();
+  await expect(rows(page)).toHaveCount(DEALS.length);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('Shop deals is accessible in both themes, in every layout and both arrangements', async ({ page }) => {
+  await answerShops(page);
+  expect(
+    await page.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  ).toBe(true);
+
+  for (const layout of ['cards', 'ledger', 'panels']) {
+    await setPreference(page, 'runescape-calc-layout', layout);
+    for (const arrangement of ['table', 'cards']) {
+      for (const theme of ['light', 'dark']) {
+        await setPreference(page, 'runescape-calc-theme', theme);
+        await page.goto('/shops');
+        await expect(page.locator('.data-table')).toBeVisible();
+        await showArrangement(page, arrangement);
+        await scan(page, '.shop-deals-page');
+        await page.screenshot({
+          path: path.join(SCREENSHOT_DIR, `shop-deals-${layout}-${arrangement}-${theme}.png`),
+          fullPage: true
+        });
+      }
+    }
+  }
+
+  // The states without rows, once each.
+  await setPreference(page, 'runescape-calc-theme', 'light');
+  await answerShops(page, { deals: () => ({ items: [], total: 0 }) });
+  await page.goto('/shops');
+  await expect(page.getByText('No shop deals match these filters')).toBeVisible();
+  await scan(page, '.shop-deals-page');
+  await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'shop-deals-empty.png'), fullPage: true });
+
+  await answerShops(page, failingBackend());
+  await page.goto('/shops');
+  await expect(page.getByRole('alert')).toBeVisible();
+  await scan(page, '.shop-deals-page');
+  await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'shop-deals-error.png'), fullPage: true });
+});
