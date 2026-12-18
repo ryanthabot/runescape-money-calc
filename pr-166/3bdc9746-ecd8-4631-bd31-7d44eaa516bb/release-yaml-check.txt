@@ -1,0 +1,20 @@
+release.yml parsed with js-yaml 4.3.2
+name: Release
+triggers: push tags ["v*"], workflow_dispatch inputs.tag (required, string)
+permissions: {"contents":"write"}
+concurrency: group "release-${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}", cancel-in-progress: false
+job "Build, test and publish": windows-latest, timeout 60 min, shell bash
+steps:
+   1. actions/checkout@v7 (unnamed, as in ci.yml)
+   2. actions/setup-node@v7 (unnamed, as in ci.yml)
+   3. Check the tag matches the app version (6 lines)
+   4. Install dependencies (4 lines)
+   5. Lint: npm run lint
+   6. Backend tests: npm test --prefix backend
+   7. Frontend tests: npm test --prefix frontend
+   8. Frontend build: npm run build --prefix frontend
+   9. Release notes (20 lines)
+  10. Build and upload: npm run build:desktop
+  11. Publish (9 lines)
+shell steps written to <temp folder>/steps
+ALL CHECKS PASSED

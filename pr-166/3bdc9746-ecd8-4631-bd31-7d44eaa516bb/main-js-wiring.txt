@@ -1,0 +1,95 @@
+PASS  baseline (master) existing
+      shell  tray:menu:Show RuneScape Money Calc|-|Quit
+      shell  notification:RuneScape Money Calc
+      shell  shell:openExternal:https://runescape.wiki/wiki/Yew_longbow
+      shell  app:exit:0
+PASS  baseline (master) port-fallback
+      shell  tray:menu:Show RuneScape Money Calc|-|Quit
+      console log: Port 3003 in use, retrying on port 58923.
+PASS  baseline (master) backend-fails
+      shell  dialog:RuneScape Money Calc failed to start
+      shell  app:exit:1
+      console log: Port 3003 in use, retrying on port 58924.
+PASS  baseline (master) single-instance-denied
+      shell  app:exit:0
+PASS  startup
+      shell  tray:menu:Show RuneScape Money Calc|-|Quit
+      shell  tray:menu:Show RuneScape Money Calc|-|Check for updates|-|Quit
+      shell  tray:menu:Show RuneScape Money Calc|-|Check for updates|-|Quit
+      shell  tray:menu:Show RuneScape Money Calc|-|Check for updates|-|Quit
+      shell  notification:A new version is downloading
+      shell  tray:menu:Show RuneScape Money Calc|-|Check for updates|Restart to update|-|Quit
+      shell  notification:Restart to update
+      console info: [updater] Checking for updates (running 2.0.0-beta.1)
+      console info: [updater] a line from electron-updater
+      console info: [updater] Update found: 2.0.0-beta.2
+      console info: [updater] Update 2.0.0-beta.2 downloaded: it installs when the app quits
+      console info: [updater] Installing 2.0.0-beta.2 and restarting
+      console info: [updater] Checking for updates (running 2.0.0-beta.1)
+      console info: [updater] Update found: 2.0.0-beta.2
+      console info: [updater] Update 2.0.0-beta.2 downloaded: it installs when the app quits
+PASS  error
+      shell  tray:menu:Show RuneScape Money Calc|-|Quit
+      shell  tray:menu:Show RuneScape Money Calc|-|Check for updates|-|Quit
+      shell  tray:menu:Show RuneScape Money Calc|-|Check for updates|-|Quit
+      shell  tray:menu:Show RuneScape Money Calc|-|Check for updates|-|Quit
+      shell  tray:menu:Show RuneScape Money Calc|-|Check for updates|-|Quit
+      shell  tray:menu:Show RuneScape Money Calc|-|Check for updates|-|Quit
+      shell  notification:A new version is downloading
+      shell  tray:menu:Show RuneScape Money Calc|-|Check for updates|Restart to update|-|Quit
+      shell  notification:Restart to update
+      shell  app:exit:0
+      console info: [updater] Checking for updates (running 2.0.0-beta.1)
+      console error: [updater] Update check failed: net::ERR_INTERNET_DISCONNECTED
+      console info: [updater] Checking for updates (running 2.0.0-beta.1)
+      console info: [updater] Update found: 2.0.0-beta.2
+      console info: [updater] Update 2.0.0-beta.2 downloaded: it installs when the app quits
+PASS  balloon
+      shell  tray:menu:Show RuneScape Money Calc|-|Quit
+      shell  tray:menu:Show RuneScape Money Calc|-|Check for updates|-|Quit
+      shell  tray:menu:Show RuneScape Money Calc|-|Check for updates|-|Quit
+      shell  balloon:RuneScape Money Calc|Still running in the tray — price data keeps updating.
+      shell  tray:menu:Show RuneScape Money Calc|-|Check for updates|-|Quit
+      shell  balloon:A new version is downloading|Version 2.0.0-beta.2 is downloading in the background and will be installed when you quit.
+      shell  tray:menu:Show RuneScape Money Calc|-|Check for updates|Restart to update|-|Quit
+      shell  balloon:Restart to update|Version 2.0.0-beta.2 is ready. It installs when you quit, or restart the app now.
+      console info: [updater] Checking for updates (running 2.0.0-beta.1)
+      console info: [updater] Update found: 2.0.0-beta.2
+      console info: [updater] Update 2.0.0-beta.2 downloaded: it installs when the app quits
+PASS  stable
+      shell  tray:menu:Show RuneScape Money Calc|-|Quit
+      shell  tray:menu:Show RuneScape Money Calc|-|Check for updates|-|Quit
+      shell  tray:menu:Show RuneScape Money Calc|-|Check for updates|-|Quit
+      console info: [updater] Checking for updates (running 2.0.0)
+PASS  no-module
+      shell  tray:menu:Show RuneScape Money Calc|-|Quit
+      shell  app:exit:0
+      console error: [updater] Updates are off: Cannot find module 'electron-updater'
+PASS  throwing-factory
+      shell  tray:menu:Show RuneScape Money Calc|-|Quit
+      console error: [updater] Updates are off: the factory failed
+PASS  portable
+      shell  tray:menu:Show RuneScape Money Calc|-|Quit
+      shell  app:exit:0
+      console log: [updater] Updates are off: this is the portable build.
+PASS  existing
+      shell  tray:menu:Show RuneScape Money Calc|-|Quit
+      shell  tray:menu:Show RuneScape Money Calc|-|Check for updates|-|Quit
+      shell  tray:menu:Show RuneScape Money Calc|-|Check for updates|-|Quit
+      shell  notification:RuneScape Money Calc
+      shell  shell:openExternal:https://runescape.wiki/wiki/Yew_longbow
+      shell  app:exit:0
+      console info: [updater] Checking for updates (running 2.0.0-beta.1)
+PASS  port-fallback
+      shell  tray:menu:Show RuneScape Money Calc|-|Quit
+      shell  tray:menu:Show RuneScape Money Calc|-|Check for updates|-|Quit
+      shell  tray:menu:Show RuneScape Money Calc|-|Check for updates|-|Quit
+      console log: Port 3003 in use, retrying on port 58927.
+      console info: [updater] Checking for updates (running 2.0.0-beta.1)
+PASS  backend-fails
+      shell  dialog:RuneScape Money Calc failed to start
+      shell  app:exit:1
+      console log: Port 3003 in use, retrying on port 58929.
+PASS  single-instance-denied
+      shell  app:exit:0
+WIRING: ALL SCENARIOS PASSED

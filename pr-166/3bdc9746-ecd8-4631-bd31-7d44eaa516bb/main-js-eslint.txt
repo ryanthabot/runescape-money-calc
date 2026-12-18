@@ -1,0 +1,4 @@
+files linted: 2
+  desktop/link-policy.js: 0 message(s), 0 error(s), 0 warning(s)
+  desktop/main.js: 0 message(s), 0 error(s), 0 warning(s)
+the config flags a file with a real problem: no-unused-vars

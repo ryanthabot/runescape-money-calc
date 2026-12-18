@@ -1,0 +1,23 @@
+      notes step printed: No previous tag: every merged pull request.
+      release-notes.md:
+        | STUB NOTES: every merged pull request
+        | 
+        | # Attribution and disclaimer
+        | 
+        | STUB attribution text, CC BY-NC-SA 3.0.
+        | 
+        | Builds are unsigned until the owner provides a certificate.
+        | 
+      gh was asked: gh release edit v2.0.0-beta.1 --notes-file release-notes.md --draft=false --prerelease | gh release view v2.0.0-beta.1
+PASS  first beta v2.0.0-beta.1: guard passes, notes cover every merged pull request, published as a pre-release
+      ::error::Tag v2.0.0-beta.2 does not match the app version 2.0.0-beta.1 (expected v2.0.0-beta.1).
+PASS  tag v2.0.0-beta.2 while package.json says 2.0.0-beta.1: the guard fails the run
+      notes step printed: No previous tag: every merged pull request.
+PASS  no previous tag: the notes script runs without --since
+      gh was asked: gh release edit v2.0.0 --notes-file release-notes.md --draft=false | gh release view v2.0.0
+PASS  final v2.0.0: published without --prerelease
+      notes step printed: Previous tag: v2.0.0-beta.1
+PASS  second beta v2.0.0-beta.2: notes since v2.0.0-beta.1
+      exit 3, notes file left empty
+PASS  a failing release-notes script fails its step (bash -e) and nothing is appended
+DRY RUN: ALL SCENARIOS PASSED
