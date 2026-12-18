@@ -130,7 +130,7 @@ function mockAllPages() {
 
 // Direct reads of the persisted sync state — the same rows a killed process
 // leaves behind and a restarted one resumes from.
-const { getOne: dbGetOne } = require('../src/models/database');
+const { getOne: dbGetOne, run: dbRun } = require('../src/models/database');
 
 function readSyncKey(key) {
   const row = dbGetOne('SELECT value FROM guides_sync WHERE key = ?', [key]);
@@ -652,5 +652,45 @@ describe('full-index sync with cursor resumability', () => {
     expect(mockFetchGuidePage).toHaveBeenCalledWith(FIVE_KEYS[3]);
     expect(mockFetchGuidePage).toHaveBeenCalledWith(FIVE_KEYS[4]);
     expect(readSyncKey('sync_cursor')).toBe('0');
+  });
+});
+
+// Acceptance criterion 4 of issue #133 (fu-56cc98a5-1): a guides read right
+// after a sync that ended in error. The catalogue is cold in the mock
+// (getItemMappingCached returns null), so the read must serve from the
+// database alone and never start the upstream full-catalogue fetch.
+describe('regression fu-56cc98a5-1: guides read after a sync that ended in error', () => {
+  it('serves the empty list, keeps the error status, and starts no catalogue fetch', async () => {
+    // Earlier tests stored guides; a failed first sync leaves none, so the
+    // read below must see only the failed-sync state.
+    dbRun('DELETE FROM guides');
+
+    // The interrupted-sync test above leaves this process's in-memory sync
+    // guard stuck "running" (its last page fetches never settle), so do what
+    // a restarted process does: a fresh module registry against the same
+    // throwaway database.
+    jest.resetModules();
+    const restartedApp = require('../src/index');
+    const restartedWeirdgloop = require('./weirdgloopMock');
+
+    // The sync fails outright: the wiki index fetch rejects.
+    mockFetchGuideIndex.mockRejectedValueOnce(new Error('upstream down'));
+    const start = await request(restartedApp).post('/api/guides/sync');
+    expect(start.status).toBe(202);
+    const done = await waitForSyncDone(restartedApp);
+    expect(done.status).toBe('error');
+
+    // The catalogue is cold; the read must not fetch it.
+    restartedWeirdgloop.getItemMapping.mockClear();
+    const list = await request(restartedApp).get('/api/guides');
+    expect(list.status).toBe(200);
+    expect(list.body.guides).toEqual([]);
+    expect(list.body.total).toBe(0);
+    expect(restartedWeirdgloop.getItemMapping).not.toHaveBeenCalled();
+
+    // The read reports nothing and restarts nothing: the stored status stays
+    // 'error' (reads never start or re-run wiki work).
+    const after = await request(restartedApp).get('/api/guides/sync-status');
+    expect(after.body.status).toBe('error');
   });
 });
