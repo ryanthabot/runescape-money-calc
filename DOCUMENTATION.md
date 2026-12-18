@@ -248,6 +248,46 @@ Playwright end-to-end flows (`npm run test:e2e`) that drive the real Vite UI aga
 Express backend with upstream traffic mocked from fixtures in `e2e/fixtures/` and a throwaway
 `RS_CALC_DATA_DIR` (never `%APPDATA%`).
 
+## Releases (Goal 10, part 1)
+
+The pipeline as far as this part builds it. The release workflow and the updater wiring are
+protected-area pull requests for the owner.
+
+- **Version.** `package.json` is `2.0.0-beta.1`: the beta line. The backend and frontend
+  packages keep `2.0.0`; nothing in the app reads a version at run time yet.
+- **Build.** `npm run build:desktop` runs `build:frontend`, `build:backend` and then
+  `electron-builder --win --publish never`. The flag matters now that `build.publish` names
+  the GitHub provider: left to itself, electron-builder 26 uploads whenever it finds a
+  release tag or runs on a CI machine (as a draft release), so the build script states that
+  it only builds. Output in `dist-desktop/`:
+  - `RuneScape Money Calc Setup 2.0.0-beta.1.exe` (NSIS, one click, per user) and
+    `RuneScape Money Calc 2.0.0-beta.1.exe` (portable), each with a `.blockmap`;
+  - `latest.yml`, the update feed, written because `publish` is configured;
+  - `win-unpacked/`, the unpacked app both are made from. Its `resources/` hold
+    `app-update.yml`, which tells `electron-updater` where the feed is, and
+    `ATTRIBUTION.md`.
+- **Publishing** is not done by any script in the repository yet. electron-builder uploads
+  the installers and `latest.yml` as a GitHub release when it runs with `--publish always`
+  and a `GH_TOKEN`, and it uses `release-notes.md` at the repository root (or
+  `build.releaseInfo.releaseNotesFile`) as the release body.
+- **Release notes.** `node scripts/release-notes.js --since <previous-release-tag>` prints
+  them from the first-parent history of `origin/master`. Each merged pull request is one
+  commit there: a squash (`title (#number)`) or a merge commit (`Merge pull request #N from
+  …`, title in its body). A direct push is neither and is left out. One bullet per pull
+  request, grouped by Conventional Commit type — Features, Fixes, Tests, Docs, Chores — with
+  an Other group for a title that carries no type, rather than a guess. No token is needed;
+  the clone must be full and fetched (`actions/checkout` with `fetch-depth: 0`). Without
+  `--since` every merged pull request is listed, which is what a first release needs.
+- **Attribution and disclaimer.** `ATTRIBUTION.md` at the root ships beside the executable
+  (`build.extraFiles`). It repeats the README's "Attribution & disclaimer" wording and adds
+  one line that builds are unsigned; `backend/test/release-config.test.js` fails on anything
+  else, because the wording is the owner's decision.
+- **Unsigned builds.** There is no certificate yet, so SmartScreen warns on first launch
+  ("More info", then "Run anyway"). The README's Releases section says the same.
+- **Updater.** `electron-updater` (`^6.8.12`, the line its maintainers publish for
+  electron-builder 26) is a runtime dependency, so it ships inside the app. Nothing requires
+  it yet: the updater module and its wiring into `desktop/main.js` follow.
+
 See README.md for usage/build instructions.
 
 ---

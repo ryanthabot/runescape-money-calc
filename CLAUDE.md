@@ -39,9 +39,11 @@ market screener, high-alch table, shop deals, custom methods with share links.
 - `frontend/src/components/DataTable.js` - the shared sortable data table (built on `useMultiSort`, `SortableTh` and `SortChips`) with a table and a cards arrangement from one column list; a page may override the `--data-table-max-height` CSS variable to size the scroll container (default `70vh`); `frontend/src/dev/DataTable.js` showcases it at `/components/data-table`.
 - `shared/methodCodec.js` - isomorphic `RS3M1` share-link codec, used by the frontend and tests.
 - `desktop/` - Electron main process (`main.js`), tray, single instance, `link-policy.js` (a pure module that classifies a link target as internal, external or blocked; it decides which links open in the system browser and is unit-tested from the backend's Jest setup in `backend/test/desktop-link-policy.test.js`), `before-pack.js`, `build-icon.js`, `assets/icon.ico`, and its own `README.md`.
+- `scripts/` - root scripts, CommonJS, each keeping its pure parts (`parseArgs` and the like) exported and tested from `backend/test/`: `release-notes.js` (the Markdown release notes for the pull requests merged on `origin/master`; no GitHub token).
+- `ATTRIBUTION.md` - the attribution and disclaimer page every release ships beside the executable (`build.extraFiles`). It may repeat only the README's "Attribution & disclaimer" wording plus the unsigned-builds line: the wording is the owner's decision, and `backend/test/release-config.test.js` keeps the two files aligned.
 - `e2e/` - Playwright specs, `server.js` (the real backend with upstream mocked), `fixtures/`, `fixtures.js`, `data-dir.js`, `global-setup.js`.
 - `playwright.config.js` - Playwright config; starts the backend and Vite itself on dedicated ports (3103/5199) against a throwaway data directory.
-- `eslint.config.js` - ESLint flat config for `backend/src`, `backend/test`, `frontend/src` and `shared`.
+- `eslint.config.js` - ESLint flat config for `backend/src`, `backend/test`, `frontend/src`, `shared` and `scripts`.
 - `.github/workflows/ci.yml` - CI: backend tests, frontend tests and build, lint, end-to-end, on every pull request and push to `master`.
 - `docs/audits/` - dated audit notes.
 
@@ -50,7 +52,7 @@ Frontend files use `.js` with JSX; `frontend/vite.config.js` routes them through
 ## Commands
 
 - Install (once per checkout): `npm install` at the root, `npm install --prefix backend`, `npm install --prefix frontend`. `init.sh` does all three.
-- Lint (ESLint flat config at the repo root): `npm run lint`. It covers `backend/src`, `backend/test`, `frontend/src` and `shared`.
+- Lint (ESLint flat config at the repo root): `npm run lint`. It covers `backend/src`, `backend/test`, `frontend/src`, `shared` and `scripts`.
 - Backend tests: `npm test --prefix backend` (Jest + Supertest; upstream is mocked and the database is a throwaway directory).
 - Frontend component tests: `npm test --prefix frontend` (Vitest + Testing Library in jsdom, one pass). New test files stub the api module through `mockApi` from `frontend/src/test/apiMock.js` (`vi.mock('../api', async (importOriginal) => { const { mockApi } = await import('../test/apiMock'); return mockApi(await importOriginal()); })`); a bare `vi.mock('../api')` or a hand-written factory fails `apiMockGuard.test.js`.
 - End-to-end tests: `npm run test:e2e` from the repo root (install the browser once with `npx playwright install chromium`). Playwright starts both servers itself.
@@ -59,6 +61,7 @@ Frontend files use `.js` with JSX; `frontend/vite.config.js` routes them through
 - Frontend dev / build / preview: `npm run dev --prefix frontend` (Vite on `http://127.0.0.1:5173`), `npm run build --prefix frontend`, `npm run preview --prefix frontend`.
 - Desktop dev: `npm run dev:desktop` from the repo root, with the backend and Vite dev servers already running. `npm run start:desktop` runs the Electron shell without the dev flag. Builds nothing.
 - Packaging: `npm run build:desktop` from the repo root (it runs `build:frontend`, `build:backend` and electron-builder); output in `dist-desktop/` (NSIS installer and portable exe). `npm run icon` regenerates `desktop/assets/icon.ico`.
+- Release notes: `node scripts/release-notes.js --since <previous-release-tag>` (run `git fetch origin --tags` first, on a full clone) prints the Markdown notes for the pull requests merged on `origin/master` after the tag; with no `--since` it lists every merged pull request. It needs no GitHub token.
 
 The end-to-end suite starts the backend through `e2e/server.js`, which mocks every upstream
 call from `e2e/fixtures/` with nock and runs against a throwaway `RS_CALC_DATA_DIR`.
