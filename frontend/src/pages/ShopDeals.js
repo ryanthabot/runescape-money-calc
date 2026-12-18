@@ -7,9 +7,11 @@ import ItemName from '../components/ItemName';
 import WikiLink from '../components/WikiLink';
 import WikiAttribution from '../components/WikiAttribution';
 import EmptyState from '../components/EmptyState';
+import ErrorState from '../components/ErrorState';
 import MoneyInput from '../components/MoneyInput';
-import DataTable from '../components/DataTable';
+import DataTable, { arrangementForLayout } from '../components/DataTable';
 import { SearchXIcon, InboxIcon } from '../components/icons';
+import { useLayout } from '../context/LayoutContext';
 import '../styles/ShopDeals.css';
 
 // The backend caps `limit` at 200 — fetch full chunks and append them with
@@ -19,8 +21,12 @@ const CHUNK_SIZE = 200;
 const DEFAULT_SORT = [{ name: 'profit_per_unit', direction: 'desc' }];
 
 // Shop lines can be priced in non-gp currencies (tokens, etc.) — gp stays bare.
+// The harvest stores the coin currency as "coins": the same money the GE
+// column counts, so it reads as gp too.
 function formatShopPrice(value, currency, { compact = false } = {}) {
-  if (!currency || currency === 'gp') return formatGp(value, { compact });
+  if (!currency || currency === 'gp' || currency === 'coins') {
+    return formatGp(value, { compact });
+  }
   const number = formatNumber(value, { compact });
   return number === MISSING ? MISSING : `${number} ${currency}`;
 }
@@ -65,6 +71,13 @@ function ShopDeals() {
   // Sort is owned by DataTable; we mirror the active keys here so the fetch
   // (server-side sort) can follow them.
   const [sortKeys, setSortKeys] = useState(DEFAULT_SORT);
+
+  // The layout sets the arrangement the page opens on (Cards: a card grid;
+  // Ledger and Panels: the dense table); the view switch overrides it for
+  // this visit.
+  const { layout } = useLayout();
+  const [view, setView] = useState(null);
+  const arrangement = view ?? arrangementForLayout(layout);
 
   const fetchRef = useRef(0);
 
@@ -174,14 +187,44 @@ function ShopDeals() {
     return () => clearInterval(interval);
   }, [harvestRunning, fetchDeals, offset]);
 
-  // Close the detail drawer with Escape.
+  // A failed load restarts from the first chunk: a failed append has already
+  // emptied the list, so its offset is no longer where the list begins.
+  const retryDeals = useCallback(() => {
+    if (offset !== 0) {
+      setOffset(0);
+    } else {
+      fetchDeals();
+    }
+  }, [offset, fetchDeals]);
+
+  const closeRef = useRef(null);
+  const openerRef = useRef(null);
+
+  // A row opens its deal from the row itself or from its details button. The
+  // button is the keyboard's way in, and it is where focus returns after.
+  const openDeal = useCallback((item) => {
+    const { activeElement } = document;
+    openerRef.current =
+      activeElement instanceof HTMLElement && activeElement !== document.body
+        ? activeElement
+        : null;
+    setSelected(item);
+  }, []);
+
+  // While the drawer is open: Escape closes it, focus lives inside it (a
+  // keyboard user would otherwise tab on through rows behind the backdrop)
+  // and goes back to the button that opened it.
   useEffect(() => {
     if (!selected) return undefined;
     const onKeyDown = (e) => {
       if (e.key === 'Escape') setSelected(null);
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    closeRef.current?.focus();
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      openerRef.current?.focus();
+    };
   }, [selected]);
 
   const hasActiveFilters = Boolean(search) || minProfit !== null || members !== 'all';
@@ -210,7 +253,7 @@ function ShopDeals() {
       render: (item) => (
         <>
           <ItemIcon src={item.icon} name={item.name} className="item-icon" />
-          <ItemName className="item-name" name={item.name} wikiUrl={item.wiki_url} />
+          <ItemName className="item-name deals-item-name" name={item.name} wikiUrl={item.wiki_url} />
         </>
       )
     },
@@ -237,7 +280,7 @@ function ShopDeals() {
       sortable: true,
       card: 'emphasis',
       render: (item) => formatGpSigned(item.profit_per_unit, { compact: true }),
-      className: (item) => `profit-cell ${percentClass(item.profit_per_unit)}`
+      className: (item) => percentClass(item.profit_per_unit)
     },
     {
       key: 'margin_pct',
@@ -269,22 +312,39 @@ function ShopDeals() {
       label: 'Shop',
       card: 'line',
       className: () => 'col-shop',
-      render: (item) => item.shop_page || '—'
+      // The shop links to its wiki page like the item does; without a
+      // resolved page it stays text.
+      render: (item) =>
+        item.shop_wiki_url ? (
+          <WikiLink
+            href={item.shop_wiki_url}
+            label={item.shop_page}
+            showIcon={false}
+            className="shop-link"
+            onClick={(event) => event.stopPropagation()}
+          />
+        ) : (
+          item.shop_page || '—'
+        )
     }
   ];
 
   return (
     <div className="shop-deals-page">
-      <h2 className="page-title">Shop Deals</h2>
-      <WikiAttribution />
-      <p className="deals-explanation">
-        Buy from in-game shops, sell on the Grand Exchange — every shop line from the wiki.
-      </p>
-      <p className="page-subtitle" aria-live="polite">
-        {hasActiveFilters
-          ? `${formatNumber(total)} shop deals match the current filters`
-          : `${formatNumber(total)} profitable shop deals`}
-      </p>
+      <header className="deals-head">
+        <h2 className="page-title">Shop Deals</h2>
+        <WikiAttribution />
+        <p className="deals-explanation">
+          Buy from in-game shops, sell on the Grand Exchange — every shop line from the wiki.
+        </p>
+        <p className="page-subtitle" aria-live="polite">
+          {loading
+            ? 'Loading shop deals…'
+            : hasActiveFilters
+              ? `${formatNumber(total)} shop deals match the current filters`
+              : `${formatNumber(total)} profitable shop deals`}
+        </p>
+      </header>
 
       {harvestRunning && (
         <div className="harvest-progress" role="status">
@@ -334,18 +394,19 @@ function ShopDeals() {
         </label>
       </div>
 
-      {error && <div className="error-message">{error}</div>}
-
       <DataTable
         columns={columns}
         rows={items}
         rowKey={rowKey}
         caption="Shop deals"
         defaultSort={DEFAULT_SORT}
-        arrangement="table"
+        arrangement={arrangement}
+        onArrangementChange={setView}
         selectedKey={selectedKey}
-        onRowClick={setSelected}
+        onRowClick={openDeal}
         loading={loading}
+        loadingLabel="Loading shop deals"
+        error={error ? <ErrorState message={error} onRetry={retryDeals} /> : null}
         empty={emptyNode}
         onEndReached={() => {
           if (!loading && !loadingMore && items.length < total) {
@@ -372,6 +433,7 @@ function ShopDeals() {
             <button
               type="button"
               className="drawer-close"
+              ref={closeRef}
               onClick={() => setSelected(null)}
               aria-label="Close details"
             >
@@ -413,7 +475,7 @@ function ShopDeals() {
                   {formatGp(selected.profit_per_stock)}
                 </dd>
               </div>
-              {selected.currency && selected.currency !== 'gp' && (
+              {selected.currency && selected.currency !== 'gp' && selected.currency !== 'coins' && (
                 <div className="stat-row">
                   <dt>Currency</dt>
                   <dd>{selected.currency}</dd>
@@ -424,8 +486,10 @@ function ShopDeals() {
               Finite stock numbers show the shop&apos;s restock per 4 hours; infinite stock never
               runs out.
             </p>
-            <WikiLink href={selected.wiki_url} />
-            <WikiLink href={selected.shop_wiki_url} label="View this shop on wiki" />
+            <div className="drawer-links">
+              <WikiLink href={selected.wiki_url} />
+              <WikiLink href={selected.shop_wiki_url} label="View this shop on wiki" />
+            </div>
             <h4 className="drawer-section-title">GE price history (last 90 days)</h4>
             <ItemHistoryChart itemId={selected.item_id} />
           </aside>
