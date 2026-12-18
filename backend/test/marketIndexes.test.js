@@ -183,39 +183,114 @@ describe('refreshIndexes', () => {
     );
   });
 
-  test('re-reads each series at most once per 30 minutes, but /latest every refresh', async () => {
+  test('refreshes nothing again until a series TTL or back-off elapses', async () => {
     let clock = Date.now();
     const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
     try {
       const { service, weirdgloop } = setup();
       await service.refreshIndexes();
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(1);
       expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(6);
 
+      // A read right after the refresh has nothing due: no upstream request.
       await service.refreshIndexes();
-      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(2);
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(1);
       expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(6);
 
       clock += 30 * 60 * 1000 + 1;
       await service.refreshIndexes();
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(2);
       expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(12);
     } finally {
       nowSpy.mockRestore();
     }
   });
 
-  test('a failed refresh keeps the last values and logs one line', async () => {
+  test('one failing series keeps the other five and backs off instead of retrying each read', async () => {
     const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service, weirdgloop } = setup();
+      weirdgloop.getLast90d.mockImplementation((id) =>
+        id === 'GE Rune Index' ? Promise.reject(new Error('rune down')) : Promise.resolve(series())
+      );
+
+      await service.refreshIndexes();
+      expect(service.hasCompleteIndexes()).toBe(false);
+      expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(6);
+      const cached = service.getCachedIndexes().indexes;
+      expect(cached.filter((index) => index.previous !== null)).toHaveLength(5);
+      expect(cached.find((index) => index.id === 'GE Rune Index').previous).toBeNull();
+
+      // Within the back-off window a second read starts no refresh at all.
+      await service.refreshIndexes();
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(1);
+      expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(6);
+
+      // Past it, only the failed series (and the bulk /latest) is retried.
+      clock += 5 * 60 * 1000 + 1;
+      await service.refreshIndexes();
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(2);
+      expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(7);
+      expect(weirdgloop.getLast90d).toHaveBeenLastCalledWith('GE Rune Index');
+    } finally {
+      nowSpy.mockRestore();
+      errorSpy.mockRestore();
+    }
+  });
+
+  test('a recovered series is refilled on the next bounded refresh', async () => {
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service, weirdgloop } = setup();
+      weirdgloop.getLast90d.mockImplementation((id) =>
+        id === 'GE Rune Index' ? Promise.reject(new Error('rune down')) : Promise.resolve(series())
+      );
+      await service.refreshIndexes();
+      expect(service.hasCompleteIndexes()).toBe(false);
+
+      clock += 5 * 60 * 1000 + 1;
+      weirdgloop.getLast90d.mockResolvedValue(series());
+      await service.refreshIndexes();
+
+      expect(service.hasCompleteIndexes()).toBe(true);
+      const rune = service.getCachedIndexes().indexes.find((index) => index.id === 'GE Rune Index');
+      expect(rune.previous).toBe(95);
+      expect(rune.change).toBe(5);
+    } finally {
+      nowSpy.mockRestore();
+      errorSpy.mockRestore();
+    }
+  });
+
+  test('a failed /latest keeps the last values, logs one line and waits before retrying', async () => {
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
     try {
       const { service, weirdgloop } = setup();
       await service.refreshIndexes();
       const before = service.getCachedIndexes();
 
+      clock += 30 * 60 * 1000 + 1;
       weirdgloop.getLatestEntries.mockRejectedValueOnce(new Error('upstream down'));
       await expect(service.refreshIndexes()).resolves.toBeUndefined();
 
       expect(service.getCachedIndexes().indexes).toEqual(before.indexes);
       expect(errorSpy).toHaveBeenCalledTimes(1);
+
+      // Within the refresh interval the outage is not probed again.
+      await service.refreshIndexes();
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(2);
+
+      clock += 5 * 60 * 1000 + 1;
+      await service.refreshIndexes();
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(3);
     } finally {
+      nowSpy.mockRestore();
       errorSpy.mockRestore();
     }
   });
@@ -233,12 +308,12 @@ describe('refreshIndexes', () => {
     }
   });
 
-  test('rejects when a refresh fails on a partly warmed cache', async () => {
+  test('keeps serving a partly warmed cache when the next refresh fails', async () => {
     const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     try {
       const { service, weirdgloop } = setup();
-      // The first refresh lands five of six indexes; the second fails. The
-      // route must take its error path, not serve the half cache as final.
+      // The first refresh lands five of six indexes; the second fails. One
+      // missing index must not throw away the five cached ones.
       weirdgloop.getLatestEntries
         .mockResolvedValueOnce(latestEntries({ 'GE Rune Index': undefined }))
         .mockRejectedValueOnce(new Error('upstream down'));
@@ -246,7 +321,9 @@ describe('refreshIndexes', () => {
       await service.refreshIndexes();
       expect(service.hasCompleteIndexes()).toBe(false);
 
-      await expect(service.refreshIndexes()).rejects.toThrow('upstream down');
+      await expect(service.refreshIndexes()).resolves.toBeUndefined();
+      expect(service.getCachedIndexes().indexes).toHaveLength(6);
+      expect(service.hasCompleteIndexes()).toBe(false);
       expect(errorSpy).toHaveBeenCalledTimes(1);
     } finally {
       errorSpy.mockRestore();

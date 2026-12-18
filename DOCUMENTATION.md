@@ -43,8 +43,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `history/:id` (last 90 stored points plus `days_stored` — the true stored-day count for the item, not the chart window — and `overlays` with 30/90/200-day moving averages and the 90-day median), `summary` (top movers), and `indexes` (the six wiki Grand Exchange market
   indexes with their day change, from `services/marketIndexes.js`: one `/latest` request
   for all six plus each index's cached `/last90d` series, refreshed on the same hourly
-  poller tick; a read landing on a cold or only partly warmed cache waits for one shared
-  refresh, so the answer is either complete or an upstream 502/504).
+  poller tick. A read refreshes only what is due (a cold cache, a missing price, a series
+  past its 30-minute TTL or failure back-off), so one unavailable series is marked stale
+  instead of re-running the whole refresh on every read; only an empty cache turns an
+  upstream failure into a 502/504).
 - **Methods engine** (schema `003_methods.sql`, `routes/methods.js`, seeds in
   `src/data/seed-methods.json` + `services/methodsSeed.js`): 25 built-in seed skilling methods (plus wiki-harvested guides), every
   item id verified against the live item catalogue (`npm run verify:seeds`); live profit/iteration,
@@ -184,7 +186,7 @@ from documented RuneScape Wiki sources
 | price | per-item `/latest` price (5 min cache), then `Module:GEPricesByIDs/data.json`; `routes/search.js` falls back to the item's value |
 | volume | `/latest` volume, then the last `/last90d` point, then `Module:GEVolumes/data.json` |
 | latest price, 90-day history | `https://api.weirdgloop.org/exchange/history/rs/{latest,last90d}` (5 min / 30 min cache) |
-| the six wiki market indexes (value, day change) | the exchange API's index ids (`GE Common Trade Index`, `GE Food Index`, `GE Herb Index`, `GE Log Index`, `GE Metal Index`, `GE Rune Index`): one `/latest` request for all six plus each index's `/last90d` series, cached in `services/marketIndexes.js`, refreshed on the hourly poller tick, served by `GET /api/market/indexes` — a cold or partly warmed read waits for the shared refresh first |
+| the six wiki market indexes (value, day change) | the exchange API's index ids (`GE Common Trade Index`, `GE Food Index`, `GE Herb Index`, `GE Log Index`, `GE Metal Index`, `GE Rune Index`): one `/latest` request for all six plus each index's `/last90d` series, cached in `services/marketIndexes.js`, refreshed on the hourly poller tick, served by `GET /api/market/indexes` — a read refreshes only what is due (30-minute series TTL, 5-to-30-minute failure back-off, 5-minute hold after a failed `/latest`), so one failing series stays marked stale without failing the endpoint |
 | live instant-buy/sell prices with trade times, 5m/1h averages with per-side volumes | `https://prices.runescape.wiki/api/v2/rs/{latest,5m,1h}` (`services/livePrices.js`, one bulk request per endpoint per 15 min snapshot via `startLiveRefresh()` on an unref'd timer started from `startServer()`; `GET /api/prices/live` answers `fetchedAt` and a `stale` flag once the snapshot is a full interval old; consumed by the item detail's `LivePricesPanel`, whose Refresh keeps the current figures on screen until the next snapshot arrives) |
 | stored market history | hourly `price_history` snapshots written from the merged catalogue |
 | Invention alchemiser constants | `https://runescape.wiki/w/Alchemiser` (read 2026-12-18): 8 items/hour, 65 machine charges/hour, 1 nature + 5 fire runes per item, the 500,000 gp GE cap and ~161.9 gp charge cost per item; stored in `backend/src/data/invention-machines.json`, served by `GET /api/calculators/alchemiser` |

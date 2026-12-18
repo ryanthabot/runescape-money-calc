@@ -43,10 +43,22 @@ const INDEXES = [
 // is kept for 30 minutes: an hourly poller refresh then re-reads it each hour.
 const SERIES_TTL_MS = 30 * 60 * 1000;
 
-// id -> { price, volume, updatedAt, previous, seriesFetchedAt }
+// A series that failed is retried with exponential back-off (5, 10, 20, then
+// every 30 minutes) instead of on every read: one unavailable series must not
+// turn each page view into an upstream request.
+const SERIES_RETRY_BASE_MS = 5 * 60 * 1000;
+const SERIES_RETRY_MAX_MS = 30 * 60 * 1000;
+
+// After the /latest request itself fails, wait this long before trying the
+// whole refresh again, so an upstream outage is not probed on every read.
+const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+
+// id -> { price, volume, updatedAt, previous, seriesFetchedAt,
+//         seriesAttemptedAt, seriesFailures }
 const cache = new Map();
 let fetchedAt = null;
 let refreshInFlight = null;
+let lastLatestFailureAt = null;
 
 // At most two decimals, never rounded to a whole number.
 function round2(value) {
@@ -64,6 +76,40 @@ function previousFromSeries(points) {
   return Number.isFinite(price) ? price : null;
 }
 
+// How long a failed series waits before its next attempt.
+function retryDelayMs(failures) {
+  const exponent = Math.max(0, (failures || 1) - 1);
+  return Math.min(SERIES_RETRY_BASE_MS * 2 ** exponent, SERIES_RETRY_MAX_MS);
+}
+
+// Whether one index's 90-day series is due: never fetched, past its TTL, or
+// past the back-off after a failure. A missing entry has nothing to fetch it
+// for - the /latest response fills prices first.
+function seriesDue(entry, now) {
+  if (!entry) return false;
+  if (Number.isFinite(entry.seriesFetchedAt)) {
+    return now - entry.seriesFetchedAt >= SERIES_TTL_MS;
+  }
+  if (!Number.isFinite(entry.seriesAttemptedAt)) return true;
+  return now - entry.seriesAttemptedAt >= retryDelayMs(entry.seriesFailures);
+}
+
+// Whether a refresh would do anything: a price is missing, or a series is
+// due. A recent /latest failure holds the whole refresh back until the
+// interval elapses, so an outage costs one request per interval, not one per
+// read.
+function needsRefresh(now = Date.now()) {
+  if (cache.size === 0) return true;
+  if (Number.isFinite(lastLatestFailureAt) && now - lastLatestFailureAt < REFRESH_INTERVAL_MS) {
+    return false;
+  }
+  return INDEXES.some((index) => {
+    const entry = cache.get(index.id);
+    if (!entry || !Number.isFinite(entry.price)) return true;
+    return seriesDue(entry, now);
+  });
+}
+
 async function refresh() {
   try {
     const ids = INDEXES.map((index) => index.id);
@@ -71,6 +117,7 @@ async function refresh() {
     if (!entries || Object.keys(entries).length === 0) {
       throw new Error('no index prices returned');
     }
+    lastLatestFailureAt = null;
 
     for (const index of INDEXES) {
       const entry = entries[index.id];
@@ -84,40 +131,51 @@ async function refresh() {
       });
     }
 
-    // One series request per index, at most once per SERIES_TTL_MS, all
-    // through the weirdgloop client so the shared politeness budget applies.
+    // One series request per due index, all through the weirdgloop client so
+    // the shared politeness budget applies. A failure marks that index only:
+    // the others keep their cached day change and the failed one backs off.
     const now = Date.now();
     for (const index of INDEXES) {
       const current = cache.get(index.id);
-      if (!current) continue;
-      if (current.seriesFetchedAt && now - current.seriesFetchedAt < SERIES_TTL_MS) continue;
+      if (!seriesDue(current, now)) continue;
       try {
         const points = await weirdgloop.getLast90d(index.id);
         const updated = cache.get(index.id) || {};
+        const landedAt = Date.now();
         cache.set(index.id, {
           ...updated,
           previous: previousFromSeries(points),
-          seriesFetchedAt: Date.now()
+          seriesFetchedAt: landedAt,
+          seriesAttemptedAt: landedAt,
+          seriesFailures: 0
         });
       } catch (err) {
+        const updated = cache.get(index.id) || {};
+        cache.set(index.id, {
+          ...updated,
+          seriesAttemptedAt: Date.now(),
+          seriesFailures: (updated.seriesFailures || 0) + 1
+        });
         console.error(`[marketIndexes] ${index.id} history unavailable: ${err.message}`);
       }
     }
 
     fetchedAt = new Date().toISOString();
   } catch (err) {
+    lastLatestFailureAt = Date.now();
     console.error(`[marketIndexes] refresh failed: ${err.message}`);
-    // A complete cache keeps serving its last values; a partly warmed one
-    // lets the route answer 502/504 through the shared error handler
-    // instead of presenting an unfinished refresh as final.
-    if (!hasCompleteIndexes()) throw err;
+    // Anything cached keeps serving, with per-index staleness; only an empty
+    // cache lets the route answer 502/504 through the shared error handler.
+    if (cache.size === 0) throw err;
   }
 }
 
-// Refresh every index once. Concurrent callers share one run. Makes no
-// request before it is first called.
+// Bring the cache up to date. Concurrent callers share one run, and a run
+// that would not refresh anything (everything cached and not yet due) makes
+// no request at all.
 function refreshIndexes() {
   if (!refreshInFlight) {
+    if (!needsRefresh()) return Promise.resolve();
     refreshInFlight = refresh().finally(() => {
       refreshInFlight = null;
     });

@@ -169,6 +169,48 @@ describe('GET /api/market/indexes', () => {
     await refresh;
   });
 
+  // Regression test for #168: one index's /history series failing for good
+  // must mark that index stale, not poison every read. The other five cached
+  // indexes keep being served, no upstream refresh runs per read, and a later
+  // /latest failure does not turn the endpoint into a 502.
+  it('one unavailable series does not re-refresh or fail every read', async () => {
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { app, weirdgloop } = setup();
+      const series = [
+        { id: 'index', price: 290, volume: null, timestamp: 1 },
+        { id: 'index', price: 293, volume: null, timestamp: 2 },
+        { id: 'index', price: 298, volume: null, timestamp: 3 }
+      ];
+      weirdgloop.getLast90d.mockImplementation((id) =>
+        id === 'GE Rune Index' ? Promise.reject(new Error('rune history down')) : Promise.resolve(series)
+      );
+
+      const first = await request(app).get('/api/market/indexes');
+      expect(first.status).toBe(200);
+      expect(first.body.indexes.filter((index) => index.price !== null)).toHaveLength(6);
+      const latestCalls = weirdgloop.getLatestEntries.mock.calls.length;
+      const seriesCalls = weirdgloop.getLast90d.mock.calls.length;
+
+      // A flaky /latest on the next read must not take the five healthy
+      // indexes down: they are cached, one series short.
+      weirdgloop.getLatestEntries.mockRejectedValueOnce(
+        Object.assign(new Error('upstream down'), { request: {} })
+      );
+      const second = await request(app).get('/api/market/indexes');
+      expect(second.status).toBe(200);
+      expect(second.body.indexes.filter((index) => index.previous !== null)).toHaveLength(5);
+
+      // A read within the retry window must not hit the upstream again.
+      const third = await request(app).get('/api/market/indexes');
+      expect(third.status).toBe(200);
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(latestCalls);
+      expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(seriesCalls);
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
   // Regression test for #149, durable half-cache shape: a refresh whose
   // /latest response omitted an index leaves the cache one short, and every
   // later read must refresh again instead of serving the missing index as

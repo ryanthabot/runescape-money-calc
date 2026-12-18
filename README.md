@@ -124,8 +124,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   Index`, `GE Herb Index`, `GE Log Index`, `GE Metal Index`, `GE Rune Index`) supply the six
   market indexes the wiki's Market Watch shows: one `/latest` request for all six and each
   index's `/last90d` series, cached in `backend/src/services/marketIndexes.js`, refreshed on
-  the hourly poller tick and served by `GET /api/market/indexes` — which waits out a cold or
-  partly warmed cache so it never answers a half-finished refresh as final.
+  the hourly poller tick and served by `GET /api/market/indexes`. A read refreshes only what
+  is due (a cold cache, a missing price, a series past its 30-minute TTL or failure
+  back-off), so one unavailable index series is marked stale instead of re-running the whole
+  refresh on every read; only an empty cache turns an upstream failure into a 502/504.
 - [runescape.wiki](https://runescape.wiki) MediaWiki API for the money-making guides and shops.
 - [Alchemiser](https://runescape.wiki/w/Alchemiser) — the Mk I machine's documented constants
   (8 items/hour, 65 machine charges/hour, 1 nature + 5 fire runes per item, the 500,000 gp GE
