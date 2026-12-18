@@ -1,0 +1,49 @@
+const { useThrowawayDataDir } = require('./setup');
+useThrowawayDataDir();
+jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+
+const mockFetchGuideIndex = jest.fn();
+const mockFetchGuidePage = jest.fn();
+jest.mock('../src/services/wiki', () => ({
+  fetchGuideIndex: mockFetchGuideIndex,
+  fetchGuidePage: mockFetchGuidePage,
+  MAX_CONCURRENT: 3
+}));
+
+const request = require('supertest');
+const app = require('../src/index');
+const weirdgloop = require('./weirdgloopMock');
+
+// REVIEWER SCRATCH FILE — not part of the pull request.
+// Regression test required by acceptance criterion 4 (fu-56cc98a5-1):
+// a guides read right after a sync that ended in error returns the empty
+// list, the stored status stays 'error', and no upstream fetch is started.
+describe('regression fu-56cc98a5-1: guides read after a sync that ended in error', () => {
+  it('serves the empty list, keeps the error status, and starts no upstream fetch', async () => {
+    // The sync fails outright: the wiki index fetch rejects.
+    mockFetchGuideIndex.mockRejectedValueOnce(new Error('upstream down'));
+    const start = await request(app).post('/api/guides/sync');
+    expect(start.status).toBe(202);
+
+    const deadline = Date.now() + 5000;
+    let status;
+    while (Date.now() < deadline) {
+      status = (await request(app).get('/api/guides/sync-status')).body;
+      if (status.status !== 'syncing') break;
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    expect(status.status).toBe('error');
+
+    // The catalogue is cold: getItemMappingCached() returns null in the mock.
+    weirdgloop.getItemMapping.mockClear();
+    const list = await request(app).get('/api/guides');
+    expect(list.status).toBe(200);
+    expect(list.body.guides).toEqual([]);
+    expect(list.body.total).toBe(0);
+    // The read must not start an upstream catalogue fetch.
+    expect(weirdgloop.getItemMapping).not.toHaveBeenCalled();
+
+    const after = await request(app).get('/api/guides/sync-status');
+    expect(after.body.status).toBe('error');
+  });
+});

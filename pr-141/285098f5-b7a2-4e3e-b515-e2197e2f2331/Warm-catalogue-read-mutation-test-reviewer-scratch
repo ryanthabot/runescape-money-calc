@@ -1,0 +1,83 @@
+const { useThrowawayDataDir } = require('./setup');
+useThrowawayDataDir();
+jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+
+const mockFetchGuidePage = jest.fn();
+jest.mock('../src/services/wiki', () => ({
+  fetchGuideIndex: jest.fn(),
+  fetchGuidePage: mockFetchGuidePage,
+  MAX_CONCURRENT: 3
+}));
+
+const request = require('supertest');
+const app = require('../src/index');
+const weirdgloop = require('./weirdgloopMock');
+const { getOne, run } = require('../src/models/database');
+
+// REVIEWER SCRATCH FILE — not part of the pull request.
+// Warm-catalogue behaviour: item-type requirements carry their wiki object
+// on list/detail reads AND on PUT/refresh/duplicate/reset responses, without
+// the fetching catalogue accessor being called.
+describe('warm catalogue: item requirement wiki objects on reads and mutations', () => {
+  it('attaches on reads and mutation responses without fetching the catalogue', async () => {
+    // Warm the catalogue cache and seed the wiki title for an item.
+    weirdgloop.getItemMappingCached.mockReturnValue(weirdgloop.FIXTURE_ITEMS);
+    run(
+      'INSERT INTO wiki_titles (input_title, title, page_id, missing, checked_at) VALUES (?, ?, ?, ?, ?)',
+      ['Abyssal whip', 'Abyssal whip', 4151, 0, new Date().toISOString()]
+    );
+    run(
+      "INSERT INTO guides (wiki_key, origin, name, requirements) VALUES (?, 'wiki', ?, ?)",
+      ['Money making guide/Whip test', 'Whip test', JSON.stringify([{ type: 'item', label: 'Abyssal whip' }])]
+    );
+    const row = getOne('SELECT id FROM guides WHERE name = ?', ['Whip test']);
+    const expectedWiki = {
+      title: 'Abyssal whip',
+      page_id: 4151,
+      url: 'https://runescape.wiki/w/Abyssal%20whip'
+    };
+
+    // Reads (criterion 2)
+    weirdgloop.getItemMapping.mockClear();
+    const detail = await request(app).get(`/api/guides/${row.id}`);
+    expect(detail.status).toBe(200);
+    expect(detail.body.requirements).toEqual([
+      { type: 'item', label: 'Abyssal whip', wiki: expectedWiki }
+    ]);
+    const list = await request(app).get('/api/guides');
+    expect(list.body.guides.find((g) => g.id === row.id).requirements[0].wiki).toEqual(expectedWiki);
+
+    // PUT (criterion 3)
+    const put = await request(app).put(`/api/guides/${row.id}`).send({ name: 'Whip test edited' });
+    expect(put.status).toBe(200);
+    expect(put.body.guide.requirements[0].wiki).toEqual(expectedWiki);
+
+    // duplicate (criterion 3)
+    const dup = await request(app).post(`/api/guides/${row.id}/duplicate`);
+    expect(dup.status).toBe(201);
+    expect(dup.body.guide.requirements[0].wiki).toEqual(expectedWiki);
+
+    // reset (criterion 3) — the PUT above marked it modified
+    const reset = await request(app).post(`/api/guides/${row.id}/reset`);
+    expect(reset.status).toBe(200);
+    expect(reset.body.guide.requirements[0].wiki).toEqual(expectedWiki);
+
+    // refresh (criterion 3)
+    mockFetchGuidePage.mockResolvedValue({
+      name: 'Whip test',
+      category: null,
+      members: null,
+      profitPerHourStated: null,
+      requirements: [{ type: 'item', label: 'Abyssal whip' }],
+      description: null,
+      wikiUrl: 'https://runescape.wiki/w/Money_making_guide/Whip_test',
+      rawWikitext: 'x'
+    });
+    const refreshed = await request(app).post(`/api/guides/${row.id}/refresh`);
+    expect(refreshed.status).toBe(200);
+    expect(refreshed.body.guide.requirements[0].wiki).toEqual(expectedWiki);
+
+    // Nothing above may fetch the catalogue.
+    expect(weirdgloop.getItemMapping).not.toHaveBeenCalled();
+  });
+});
