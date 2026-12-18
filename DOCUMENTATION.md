@@ -168,6 +168,14 @@ Playwright end-to-end flows (`npm run test:e2e`) that drive the real Vite UI aga
 Express backend with upstream traffic mocked from fixtures in `e2e/fixtures/` and a throwaway
 `RS_CALC_DATA_DIR` (never `%APPDATA%`).
 
+Goal 3's done-check runs inside that suite, offline: `e2e/link-check.spec.js` walks every view
+the fixtures can open, checks every rendered `runescape.wiki` anchor against the canonical
+`pageUrl` address and the recorded titles (the item mapping plus `e2e/fixtures/wiki-titles.json`),
+and proves that clicking one opens a new page of the browser context instead of navigating the
+app. The rules are pure functions in `e2e/link-check.js`, pinned by
+`backend/test/linkCheck.test.js`. A live check of the recorded titles is a one-off an agent may
+run by hand, never in CI.
+
 See README.md for usage/build instructions.
 
 ---
