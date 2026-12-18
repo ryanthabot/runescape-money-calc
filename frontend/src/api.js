@@ -39,6 +39,9 @@ export const getItemDetail = async (id) => {
 // Batch prices: GET /api/prices?ids=a,b,c (callers chunk to 100 ids per request)
 export const getPrices = (ids) => api.get('/api/prices', { params: { ids: ids.join(',') } });
 
+// Live reported-trade prices: GET /api/prices/live?ids=a,b,c
+export const getLivePrices = (ids) => api.get('/api/prices/live', { params: { ids: ids.join(',') } });
+
 // Saved items
 export const getSavedItems = () => api.get('/api/saved_items');
 export const getSavedGroups = () => api.get('/api/saved_items/groups');

@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { searchItems, getSearchItem, createSavedItem, getApiErrorMessage } from '../api';
 import { formatGp, formatNumber } from '../money';
 import ItemIcon from '../components/ItemIcon';
+import LivePricesPanel from '../components/LivePricesPanel';
 import WikiLink from '../components/WikiLink';
 import WikiAttribution from '../components/WikiAttribution';
 import EmptyState from '../components/EmptyState';
@@ -208,9 +209,11 @@ function Search() {
               </div>
             </div>
 
+            <LivePricesPanel itemId={selectedItem.id} />
+
             <div className="detail-prices">
               <div className="price-row">
-                <span className="price-label">Current Price:</span>
+                <span className="price-label">Guide price (daily):</span>
                 <span className="price-value">{formatGp(selectedItem.current?.price)}</span>
               </div>
               <div className="price-row">

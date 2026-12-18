@@ -8,7 +8,7 @@ vi.mock('axios', () => ({
   default: { create: vi.fn(() => http) }
 }));
 
-import { getItemDetail } from '../api';
+import { getItemDetail, getLivePrices } from '../api';
 
 describe('getItemDetail', () => {
   beforeEach(() => {
@@ -44,5 +44,17 @@ describe('getItemDetail', () => {
     http.post.mockRejectedValue(new Error('tracking failed'));
 
     await expect(getItemDetail(4151)).resolves.toBe(detail);
+  });
+});
+
+describe('getLivePrices', () => {
+  beforeEach(() => {
+    http.get.mockReset();
+  });
+
+  it('hits /api/prices/live with ids joined', async () => {
+    http.get.mockResolvedValue({ data: { prices: {} } });
+    await getLivePrices([4151, 1513]);
+    expect(http.get).toHaveBeenCalledWith('/api/prices/live', { params: { ids: '4151,1513' } });
   });
 });

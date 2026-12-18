@@ -25,7 +25,7 @@ function expectWikiLink(href = WIKI_URL) {
 }
 
 function expectAttribution() {
-  expect(screen.getByText(ATTRIBUTION)).toBeInTheDocument();
+  expect(screen.getAllByText(ATTRIBUTION).length).toBeGreaterThan(0);
 }
 
 // Pages that read URL parameters (deep links) need a router around them.
