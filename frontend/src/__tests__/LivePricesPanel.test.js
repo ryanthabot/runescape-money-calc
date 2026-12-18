@@ -131,8 +131,10 @@ describe('LivePricesPanel', () => {
     expect(blocks).toHaveLength(2);
     for (const block of blocks) {
       expect(block).toHaveAttribute('datetime');
-      // Both fixture blocks are minutes old, so today's fixed HH:MM form.
-      expect(block.textContent).toMatch(/^Block started \d{2}:\d{2}$/);
+      // One fixed format, no OS locale — HH:MM for a block today, "D Mon,
+      // HH:MM" otherwise (a run just after midnight puts an hour-old block on
+      // yesterday). The exact strings are pinned in timeAgo.test.js.
+      expect(block.textContent).toMatch(/^Block started (\d{2}:\d{2}|[1-3]?\d [A-Za-z]{3}, \d{2}:\d{2})$/);
     }
   });
 
