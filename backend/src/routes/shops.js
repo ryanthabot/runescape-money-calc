@@ -133,14 +133,6 @@ router.get('/deals', async (req, res, next) => {
     const db = getDatabase();
     const lines = db.prepare('SELECT * FROM shop_lines').all();
 
-    let harvesting = false;
-    if (lines.length === 0) {
-      // Cold start: kick a background harvest and say so; the caller gets
-      // an empty screen now and data on the next poll.
-      harvesting = true;
-      shopHarvest.runShopHarvest();
-    }
-
     const mapping = await weirdgloop.getItemMapping();
     const itemById = new Map(mapping.map((item) => [item.id, item]));
 
@@ -194,7 +186,6 @@ router.get('/deals', async (req, res, next) => {
       limit: pagination.limit,
       offset: pagination.offset
     };
-    if (harvesting) response.harvesting = true;
     res.json(response);
   } catch (error) {
     next(error);

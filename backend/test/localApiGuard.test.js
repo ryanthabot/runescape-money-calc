@@ -273,3 +273,45 @@ describe('item detail views', () => {
     expect(res.body.error.status).toBe(404);
   });
 });
+
+describe('shop deals reads stay read-only', () => {
+  it('a cross-site GET of /api/shops/deals with a foreign Origin answers 200 and starts no harvest', async () => {
+    fetchAllRows.mockClear();
+    const before = getOne('SELECT COUNT(*) AS c FROM harvest_meta').c;
+    const res = await request(app).get('/api/shops/deals').set('Origin', CROSS_SITE);
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ items: [], total: 0 });
+    expect(fetchAllRows).not.toHaveBeenCalled();
+    const after = getOne('SELECT COUNT(*) AS c FROM harvest_meta').c;
+    expect(after).toBe(before);
+  });
+
+  it('a cross-site GET of /api/shops/deals with no Origin answers 200 and starts no harvest', async () => {
+    fetchAllRows.mockClear();
+    const before = getOne('SELECT COUNT(*) AS c FROM harvest_meta').c;
+    const res = await request(app).get('/api/shops/deals');
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ items: [], total: 0 });
+    expect(fetchAllRows).not.toHaveBeenCalled();
+    const after = getOne('SELECT COUNT(*) AS c FROM harvest_meta').c;
+    expect(after).toBe(before);
+  });
+
+  it('refuses a cross-site POST to /api/shops/harvest', async () => {
+    fetchAllRows.mockClear();
+    const res = await crossSitePost('/api/shops/harvest');
+    expect(res.status).toBe(403);
+    expect(res.body.error.status).toBe(403);
+    const status = await request(app).get('/api/shops/harvest-status');
+    expect(status.body.status).toBe('idle');
+    expect(fetchAllRows).not.toHaveBeenCalled();
+  });
+
+  it('accepts a POST to /api/shops/harvest from the app origin', async () => {
+    const res = await request(app)
+      .post('/api/shops/harvest')
+      .set('Origin', 'http://127.0.0.1:3003');
+    expect(res.status).toBe(202);
+    expect(res.body).toEqual({ status: 'running' });
+  });
+});
