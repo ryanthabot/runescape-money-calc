@@ -255,24 +255,30 @@ protected-area pull requests for the owner.
 
 - **Version.** `package.json` is `2.0.0-beta.1`: the beta line. The backend and frontend
   packages keep `2.0.0`; nothing in the app reads a version at run time yet.
-- **Build.** `npm run build:desktop` runs five steps, stopping at the first
-  failure: `build:frontend`, `build:backend`, `rebuild:native`,
-  `electron-builder --win --publish never` and `smoke:packaged`. The flag
-  matters now that `build.publish` names the GitHub provider: left to itself,
-  electron-builder 26 uploads whenever it finds a release tag or runs on a CI
-  machine (as a draft release), so the build script states that it only
-  builds. `rebuild:native` and `smoke:packaged` are described under *The packaged app:
-  the native module, the missing folder and the smoke test* below. Output in `dist-desktop/`:
+- **Build.** `npm run build:desktop` is `scripts/build-desktop.js`: five steps, each started
+  only when the one before it succeeded, so the first failure ends the build with that step's
+  exit code — `build:frontend`, `build:backend`, `rebuild:native`,
+  `electron-builder --win --publish <policy>` and `smoke:packaged`. The policy comes from the
+  environment: `always` when `CI_COMMIT_TAG` is set (the release workflow runs on a tag) or
+  `RS_CALC_PUBLISH` is `always`, and `never` otherwise. It is always stated, because with
+  `build.publish` naming the GitHub provider an unflagged electron-builder 26 uploads whenever
+  it finds a release tag or runs on a CI machine (there as a draft release). The rest of the
+  environment (`EP_DRAFT`, the tokens) passes through to electron-builder untouched.
+  `npm run build:desktop -- --dry-run` prints the policy and the five commands.
+  `rebuild:native` and `smoke:packaged` are described under *The packaged app* below. Output
+  in `dist-desktop/`:
   - `RuneScape Money Calc Setup 2.0.0-beta.1.exe` (NSIS, one click, per user) with its
     `.blockmap`, and `RuneScape Money Calc 2.0.0-beta.1.exe` (portable);
   - `latest.yml`, the update feed, written because `publish` is configured;
   - `win-unpacked/`, the unpacked app both are made from. In it
     `ATTRIBUTION.md` sits beside the executable, and `resources/app-update.yml`
     tells `electron-updater` where the feed is.
-- **Publishing** is not done by any script in the repository yet. electron-builder uploads
-  the installers and `latest.yml` as a GitHub release when it runs with `--publish always`
-  and a `GH_TOKEN`, and it uses `release-notes.md` at the repository root (or
-  `build.releaseInfo.releaseNotesFile`) as the release body.
+- **Publishing** is the same build with the policy `always`: the release workflow (a
+  protected-area pull request) sets `CI_COMMIT_TAG` and `EP_DRAFT` and provides the token, so
+  electron-builder uploads the installers and `latest.yml` to a draft GitHub release for the
+  tag. A build on a developer's machine, or a CI run without a tag, gets `never` and uploads
+  nothing. electron-builder takes the release body from `release-notes.md` at the repository
+  root (or `build.releaseInfo.releaseNotesFile`).
 - **Release notes.** `node scripts/release-notes.js --since <previous-release-tag>` prints
   them from the first-parent history of `origin/master`. Each merged pull request is one
   commit there: a squash (`title (#number)`) or a merge commit (`Merge pull request #N from

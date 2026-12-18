@@ -35,7 +35,8 @@ is set), never a fixed port. Only the dev server, which serves the page from
 npm run build:desktop
 ```
 
-Chains, in order:
+`scripts/build-desktop.js` runs five steps, each only when the one before it
+succeeded; the first failure ends the build with that step's exit code:
 
 1. `build:frontend` — frontend build (`npm ci` + `vite build`).
 2. `build:backend` — backend production deps (`npm ci --omit=dev`).
@@ -52,10 +53,17 @@ Chains, in order:
    `%APPDATA%`) — and runs `@electron/rebuild` (`better-sqlite3` only, forced) only when that
    check fails, then checks again. `npm run rebuild:native -- --force` rebuilds
    regardless; `-- --dry-run` prints the options and command it would use.
-4. `electron-builder --win --publish never` — packages the two executables and
-   writes `latest.yml`. Nothing is uploaded, whatever tag or CI variables the
-   machine carries; publishing belongs to the release workflow
-   (`electron-builder --win --publish always` with `GH_TOKEN`).
+4. `electron-builder --win --publish <policy>` — packages the two executables
+   and writes `latest.yml`. The policy comes from the environment: `always`
+   when `CI_COMMIT_TAG` is set (the release workflow runs on a tag) or
+   `RS_CALC_PUBLISH` is `always`, and `never` otherwise. It is always stated,
+   because with a `publish` block in the configuration an unflagged
+   electron-builder 26 uploads on its own whenever it finds a release tag or
+   runs on a CI machine (there it would create a draft release): a plain
+   build has to say `never` as much as a release has to say `always`.
+   Everything else in the environment — `EP_DRAFT`, the tokens — passes
+   through to electron-builder untouched. `npm run build:desktop -- --dry-run`
+   prints the policy and the five commands without running them.
 5. `smoke:packaged` — `scripts/smoke-packaged.js` starts the portable exe from
    `dist-desktop/` and polls `http://127.0.0.1:<port>/api/health` until it
    answers 200 (90 seconds). The app gets a scratch `RS_CALC_DATA_DIR` and a

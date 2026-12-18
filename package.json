@@ -14,7 +14,7 @@
     "build:backend": "cd backend && npm ci --omit=dev",
     "rebuild:native": "node scripts/rebuild-native.js",
     "smoke:packaged": "node scripts/smoke-packaged.js",
-    "build:desktop": "npm run build:frontend && npm run build:backend && npm run rebuild:native && electron-builder --win --publish never && npm run smoke:packaged",
+    "build:desktop": "node scripts/build-desktop.js",
     "icon": "node desktop/build-icon.js"
   },
   "devDependencies": {
