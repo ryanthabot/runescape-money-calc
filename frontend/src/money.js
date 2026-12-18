@@ -13,7 +13,8 @@
 // - Compact form uses `k`, `m`, `b` with at most three significant figures and
 //   trailing zeros dropped (`2.5m gp`). The value is rounded to three
 //   significant figures *before* the suffix is chosen, so it never reads
-//   `1000k` or `1000m`.
+//   `1000k` or `1000m` or `1000b`; once the rounded value reaches 1e12 the
+//   compact form falls back to the full form with thousands separators.
 // - Numbers use the English convention (comma thousands, dot decimals) no
 //   matter the OS locale: the game and the wiki are English, and a money figure
 //   must not change shape between machines.
@@ -61,10 +62,12 @@ function significantText(value) {
   return trimZeros(value.toFixed(decimals));
 }
 
-// Split a finite value into its compact digits and suffix.
+// Split a finite value into its compact digits and suffix. Returns null when the
+// rounded value reaches 1e12, so the caller falls back to the full form.
 function compactParts(value) {
   const rounded = roundToThreeSignificant(value);
   const abs = Math.abs(rounded);
+  if (abs >= 1e12) return null;
   const unit = COMPACT_UNITS.find((candidate) => abs >= candidate.threshold);
   if (!unit) return { text: significantText(rounded), suffix: '' };
   return { text: significantText(rounded / unit.threshold), suffix: unit.suffix };
@@ -79,7 +82,9 @@ export function formatGp(value, { compact = false } = {}) {
   const gp = roundGp(value);
   if (gp === 0) return '0 gp';
   if (!compact) return `${gp.toLocaleString('en-US')} gp`;
-  const { text, suffix } = compactParts(gp);
+  const parts = compactParts(gp);
+  if (!parts) return `${gp.toLocaleString('en-US')} gp`;
+  const { text, suffix } = parts;
   return `${text}${suffix} gp`;
 }
 
@@ -102,7 +107,9 @@ export function formatGpSigned(value, { compact = false } = {}) {
 export function formatNumber(value, { compact = false } = {}) {
   if (!isFiniteNumber(value)) return MISSING;
   if (compact) {
-    const { text, suffix } = compactParts(value);
+    const parts = compactParts(value);
+    if (!parts) return value.toLocaleString('en-US', { maximumFractionDigits: 4 });
+    const { text, suffix } = parts;
     return `${text}${suffix}`;
   }
   return value.toLocaleString('en-US', { maximumFractionDigits: 4 });

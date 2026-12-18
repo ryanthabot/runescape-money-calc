@@ -2,8 +2,9 @@ import ItemIcon from '../../components/ItemIcon';
 import EmptyState from '../../components/EmptyState';
 import { CoinsIcon } from '../../components/icons';
 import {
-  SAMPLE_ITEMS, SAMPLE_ITEM, SAMPLE_METHODS, SAMPLE_PORTFOLIO, TAX_RATE, formatGp,
+  SAMPLE_ITEMS, SAMPLE_ITEM, SAMPLE_METHODS, SAMPLE_PORTFOLIO, TAX_RATE,
 } from '../sampleData';
+import { formatGp, formatNumber } from '../../money';
 import '../../styles/Mockups.css';
 
 function trendClass(t) {
@@ -22,7 +23,7 @@ export default function DirectionB({ screen }) {
           <CoinsIcon size={28} />
           <div>
             <div className="b-hero-label">Portfolio value (sample)</div>
-            <div className="b-hero-value">{formatGp(SAMPLE_ITEMS.reduce((s, i) => s + i.price, 0))} gp</div>
+            <div className="b-hero-value">{formatGp(SAMPLE_ITEMS.reduce((s, i) => s + i.price, 0))}</div>
           </div>
         </div>
         <div className="b-card-grid">
@@ -32,8 +33,8 @@ export default function DirectionB({ screen }) {
                 <ItemIcon src={item.icon} name={item.name} className="item-icon" alt={item.name} />
                 <span className="b-card-name">{item.name}</span>
               </div>
-              <div className="b-card-price">{item.price.toLocaleString()} gp</div>
-              <div className={`b-card-trend ${trendClass(item.trend)}`}>{item.trend} · vol {item.volume.toLocaleString()}</div>
+              <div className="b-card-price">{formatGp(item.price)}</div>
+              <div className={`b-card-trend ${trendClass(item.trend)}`}>{item.trend} · vol {formatNumber(item.volume)}</div>
             </div>
           ))}
         </div>
@@ -53,11 +54,11 @@ export default function DirectionB({ screen }) {
           <div>
             <h3 className="detail-name">{SAMPLE_ITEM.name}</h3>
             <p className="detail-description">A popular one-handed melee weapon.</p>
-            <div className="b-hero-value">{SAMPLE_ITEM.price.toLocaleString()} gp</div>
+            <div className="b-hero-value">{formatGp(SAMPLE_ITEM.price)}</div>
           </div>
         </div>
         <div className="b-card-grid b-stat-grid">
-          <div className="b-card"><span>High alch</span><strong>{SAMPLE_ITEM.highAlch.toLocaleString()} gp</strong></div>
+          <div className="b-card"><span>High alch</span><strong>{formatGp(SAMPLE_ITEM.highAlch)}</strong></div>
           <div className="b-card"><span>Buy limit</span><strong>{SAMPLE_ITEM.buyLimit}</strong></div>
           <div className="b-card"><span>Members</span><strong>{SAMPLE_ITEM.members ? 'Yes' : 'No'}</strong></div>
           <div className="b-card"><span>Trend</span><strong className={trendClass(SAMPLE_ITEM.trend)}>{SAMPLE_ITEM.trend}</strong></div>
@@ -70,7 +71,7 @@ export default function DirectionB({ screen }) {
           <h3 className="a-card-title">Related methods</h3>
           <ul className="a-related">
             {SAMPLE_METHODS.slice(0, 3).map((m) => (
-              <li key={m.id}>{m.name} <span className="profit-hour">{formatGp(m.profitPerHour)} gp/hr</span></li>
+              <li key={m.id}>{m.name} <span className="profit-hour">{formatGp(m.profitPerHour)}/hr</span></li>
             ))}
           </ul>
         </div>
@@ -90,7 +91,7 @@ export default function DirectionB({ screen }) {
             <div key={m.id} className="b-card b-method-card">
               <div className="b-method-name">{m.name}</div>
               <div className="b-method-meta">{m.skill} · lvl {m.level} · {m.source}</div>
-              <div className="b-method-profit">{formatGp(m.profitPerHour)} gp/hr</div>
+              <div className="b-method-profit">{formatGp(m.profitPerHour)}/hr</div>
             </div>
           ))}
         </div>
@@ -108,8 +109,8 @@ export default function DirectionB({ screen }) {
           <p className="mockup-sub">Holdings · sample data</p>
         </div>
         <div className="b-card-grid b-stat-grid">
-          <div className="b-card"><span>Unrealised P&amp;L</span><strong className="trend-positive">{formatGp(total)} gp</strong></div>
-          <div className="b-card"><span>Est. GE tax</span><strong className="trend-negative">{formatGp(tax)} gp</strong></div>
+          <div className="b-card"><span>Unrealised P&amp;L</span><strong className="trend-positive">{formatGp(total)}</strong></div>
+          <div className="b-card"><span>Est. GE tax</span><strong className="trend-negative">{formatGp(tax)}</strong></div>
           <div className="b-card"><span>Holdings</span><strong>{SAMPLE_PORTFOLIO.length}</strong></div>
         </div>
         <div className="b-card-grid">
@@ -118,10 +119,10 @@ export default function DirectionB({ screen }) {
             return (
               <div key={h.id} className="b-card">
                 <div className="b-card-name">{h.name}</div>
-                <div className="b-card-meta">qty {h.qty.toLocaleString()}</div>
-                <div className="b-card-price">{h.currentPrice.toLocaleString()} gp</div>
+                <div className="b-card-meta">qty {formatNumber(h.qty)}</div>
+                <div className="b-card-price">{formatGp(h.currentPrice)}</div>
                 <div className={`b-card-trend ${pl >= 0 ? 'trend-positive' : 'trend-negative'}`}>
-                  P&amp;L {formatGp(pl)} gp
+                  P&amp;L {formatGp(pl)}
                 </div>
               </div>
             );

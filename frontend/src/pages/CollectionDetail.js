@@ -5,7 +5,7 @@ import {
   updateCollectionItem, deleteCollectionItem, reorderCollection,
   updateCollection, getApiErrorMessage
 } from '../api';
-import { formatGp } from '../money';
+import { formatGp, formatNumber } from '../money';
 import ConfirmModal from '../components/ConfirmModal';
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/SkeletonList';
@@ -473,7 +473,7 @@ function CollectionDetail() {
                       title="Click to edit quantity"
                       aria-label={`Quantity: ${item.quantity}. Click to edit.`}
                     >
-                      ×{item.quantity.toLocaleString()}
+                      ×{formatNumber(item.quantity)}
                     </button>
                   )}
 
@@ -497,7 +497,7 @@ function CollectionDetail() {
             <div className="total-section">
               <div className="total-row">
                 <span className="total-label">Total items</span>
-                <span className="total-value">{calculateTotalQuantity().toLocaleString()}</span>
+                <span className="total-value">{formatNumber(calculateTotalQuantity())}</span>
               </div>
               <div className="total-row grand-total">
                 <span className="total-label">

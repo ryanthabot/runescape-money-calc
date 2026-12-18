@@ -190,8 +190,8 @@ function HighAlch() {
       </p>
       <p className="page-subtitle" aria-live="polite">
         {hasActiveFilters
-          ? `${total.toLocaleString()} items match the current filters`
-          : `Every item with a High Alch value — ${total.toLocaleString()} items`}
+          ? `${formatNumber(total)} items match the current filters`
+          : `Every item with a High Alch value — ${formatNumber(total)} items`}
       </p>
 
       <div className="rune-strip" aria-label="Rune prices and cost settings">
@@ -347,7 +347,7 @@ function HighAlch() {
 
       {!loading && !error && total > 0 && (
         <p className="list-progress" aria-live="polite">
-          Showing {items.length.toLocaleString()} of {total.toLocaleString()} items
+          Showing {formatNumber(items.length)} of {formatNumber(total)} items
         </p>
       )}
 

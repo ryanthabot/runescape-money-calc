@@ -237,15 +237,15 @@ function ShopDeals() {
       </p>
       <p className="page-subtitle" aria-live="polite">
         {hasActiveFilters
-          ? `${total.toLocaleString()} shop deals match the current filters`
-          : `${total.toLocaleString()} profitable shop deals`}
+          ? `${formatNumber(total)} shop deals match the current filters`
+          : `${formatNumber(total)} profitable shop deals`}
       </p>
 
       {harvestRunning && (
         <div className="harvest-progress" role="status">
           <div className="loading-spinner harvest-spinner"></div>
           <span>
-            Harvesting shop prices… {(harvestProgress?.imported || 0).toLocaleString()} imported
+            Harvesting shop prices… {formatNumber(harvestProgress?.imported || 0)} imported
           </span>
         </div>
       )}
@@ -370,7 +370,7 @@ function ShopDeals() {
 
       {!loading && !error && total > 0 && (
         <p className="list-progress" aria-live="polite">
-          Showing {items.length.toLocaleString()} of {total.toLocaleString()} items
+          Showing {formatNumber(items.length)} of {formatNumber(total)} items
         </p>
       )}
 

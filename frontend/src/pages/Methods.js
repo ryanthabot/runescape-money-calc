@@ -504,7 +504,7 @@ function Methods() {
           </div>
           {method.iterations_per_hour ? (
             <div className="math-row">
-              <span>× {method.iterations_per_hour.toLocaleString()} iterations/hr:</span>
+              <span>× {formatNumber(method.iterations_per_hour)} iterations/hr:</span>
               <span className={profitClass(method.profitPerHour ?? perIteration * method.iterations_per_hour)}>
                 {formatGp(method.profitPerHour ?? perIteration * method.iterations_per_hour)}/hr
               </span>
@@ -586,11 +586,11 @@ function Methods() {
 
   const subtitle =
     origin === 'wiki'
-      ? `${total.toLocaleString()} wiki methods — recipes and money-making guides from runescape.wiki`
+      ? `${formatNumber(total)} wiki methods — recipes and money-making guides from runescape.wiki`
       : origin === 'seed'
-        ? `${total.toLocaleString()} built-in methods`
+        ? `${formatNumber(total)} built-in methods`
         : origin === 'custom'
-          ? `${total.toLocaleString()} of your methods`
+          ? `${formatNumber(total)} of your methods`
           : null;
 
   const importedTotal =
@@ -614,7 +614,7 @@ function Methods() {
           <div className="loading-spinner harvest-spinner"></div>
           <span>
             Harvesting wiki methods… stage: {STAGE_LABELS[harvestProgress?.stage] || 'starting'} (
-            {importedTotal.toLocaleString()} imported)
+            {formatNumber(importedTotal)} imported)
           </span>
           <button type="button" className="secondary-btn harvest-refresh" onClick={fetchMethods}>
             Refresh list
