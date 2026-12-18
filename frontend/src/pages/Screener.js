@@ -257,8 +257,8 @@ function Screener() {
       </p>
       <p className="page-subtitle" aria-live="polite">
         {hasActiveFilters
-          ? `${total.toLocaleString()} items match the current filters`
-          : `Every tradeable RS3 item — ${total.toLocaleString()} items`}
+          ? `${formatNumber(total)} items match the current filters`
+          : `Every tradeable RS3 item — ${formatNumber(total)} items`}
       </p>
 
       <MarketIndexes />
@@ -489,7 +489,7 @@ function Screener() {
 
       {!loading && !error && total > 0 && (
         <p className="list-progress" aria-live="polite">
-          Showing {items.length.toLocaleString()} of {total.toLocaleString()} items
+          Showing {formatNumber(items.length)} of {formatNumber(total)} items
         </p>
       )}
 

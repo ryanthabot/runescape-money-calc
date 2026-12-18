@@ -86,6 +86,15 @@ describe('Dashboard', () => {
     expect(screen.getByRole('button', { name: 'Open navigation menu' })).toHaveAttribute('aria-expanded', 'false');
   });
 
+  it('links to Settings from the sidebar footer, above the theme toggle', () => {
+    renderDashboard();
+    const footer = document.querySelector('.sidebar-footer');
+    const settingsLink = within(footer).getByRole('link', { name: 'Settings' });
+    expect(settingsLink).toHaveAttribute('href', '/settings');
+    expect(footer.firstElementChild).toBe(settingsLink);
+    expect(within(footer).getByRole('button', { name: 'Switch to light mode' })).toBeInTheDocument();
+  });
+
   it('toggles the theme and its label', async () => {
     renderDashboard();
     // ThemeProvider defaults to dark, so the toggle offers switching to light.

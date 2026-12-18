@@ -31,15 +31,6 @@ export const SAMPLE_PORTFOLIO = [
 
 export const TAX_RATE = 0.02;
 
-export function formatGp(value) {
-  if (value == null) return '—';
-  const n = Number(value);
-  if (Math.abs(n) >= 1e9) return (n / 1e9).toFixed(2) + 'B';
-  if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2) + 'M';
-  if (Math.abs(n) >= 1e3) return (n / 1e3).toFixed(1) + 'k';
-  return n.toLocaleString();
-}
-
 export const DIRECTIONS = [
   { id: 'a', label: 'A · Ledger' },
   { id: 'b', label: 'B · Cards' },

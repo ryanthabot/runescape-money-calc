@@ -75,6 +75,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
    (dev-only showcase at /components),
   elevated gold ledger totals on collections, favicon, light-mode contrast retune.
   Redesign judged 7.5-8/10 vs 5.5/10 baseline.
+- **Layouts** (`frontend/src/context/LayoutContext.js`): Cards (the default), Ledger and
+  Panels, chosen on `/settings` and saved in `localStorage` (`runescape-calc-layout`). The
+  inline script in `frontend/index.html` sets `data-layout` before the first paint, and the
+  arrangement CSS lives in `frontend/src/styles/layouts/<layout>/`: the default is in the
+  initial bundle, the other two load on demand through `import.meta.glob`.
 - **Wiki links & attribution**: item names in tables, lists and chips (screener rows and
   pulse chips, high alch, shop deals, saved items, frequent items, collections and the
   collection picker) render through `ItemName`, which turns the name into the shared
@@ -102,7 +107,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   instead of 13 local copies. Anything that is not a finite number shows `—`
   (never `0` or `NaN`), zero is a value (`0 gp`), gp is whole, full form has
   thousands separators and compact form uses `k`/`m`/`b` with three significant
-  figures (`2.5m gp`). `parseGp` reads `500k`, `2.5m`, `1b` and the shared
+  figures (`2.5m gp`); once the rounded value reaches 1e12 the compact form falls back to the full form with thousands separators (no unit beyond `b`). `parseGp` reads `500k`, `2.5m`, `1b` and the shared
   `MoneyInput` uses it for price filters, so the API always receives a plain
   number and never a truncated `parseInt`.
 - **Shared data table** (`frontend/src/components/DataTable.js`,

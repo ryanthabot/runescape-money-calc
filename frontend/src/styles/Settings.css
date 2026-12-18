@@ -1,0 +1,78 @@
+/* Settings page: structure and type only. How the Layout options are arranged
+   lives in styles/layouts/<layout>/settings.css, one file per layout. */
+
+.settings-page {
+  max-width: 960px;
+}
+
+.settings-section {
+  margin-top: var(--space-6);
+}
+
+.settings-section-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+}
+
+.settings-section-title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-lg);
+}
+
+.settings-section-intro {
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}
+
+.layout-option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background: var(--bg-primary);
+  cursor: pointer;
+}
+
+.layout-option:hover {
+  border-color: var(--gold);
+}
+
+.layout-option--current {
+  border-color: var(--gold);
+}
+
+.layout-option input {
+  margin-top: 0.2rem;
+  accent-color: var(--gold);
+}
+
+.layout-option-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.layout-option-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.layout-option-name {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.layout-option-description {
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}

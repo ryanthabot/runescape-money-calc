@@ -3,7 +3,8 @@ import { NavLink } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import {
   CoinsIcon, SearchIcon, StarIcon, ClockIcon, FolderIcon, BookIcon,
-  TrendIcon, SparkleIcon, EditIcon, MoonIcon, SunIcon, MenuIcon, XIcon, InboxIcon
+  TrendIcon, SparkleIcon, EditIcon, MoonIcon, SunIcon, MenuIcon, XIcon, InboxIcon,
+  SettingsIcon
 } from './icons';
 import GlobalSearch from './GlobalSearch';
 import '../styles/Dashboard.css';
@@ -139,6 +140,14 @@ function Dashboard({ children }) {
         </nav>
 
         <div className="sidebar-footer">
+          <NavLink
+            to="/settings"
+            className={({ isActive }) => `settings-link${isActive ? ' active' : ''}`}
+            onClick={() => setDrawerOpen(false)}
+          >
+            <span className="settings-icon"><SettingsIcon size={18} /></span>
+            <span className="settings-text">Settings</span>
+          </NavLink>
           <button
             type="button"
             className="theme-toggle"
