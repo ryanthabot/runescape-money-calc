@@ -44,6 +44,9 @@ blob-report/
 # Desktop packaging (electron-builder output + icon intermediates)
 dist-desktop/
 desktop/assets/*.png
+# Generated release notes: scripts/release-notes.js writes them, and
+# electron-builder reads this file as the GitHub release body
+/release-notes.md
 
 # Vite
 .vite/

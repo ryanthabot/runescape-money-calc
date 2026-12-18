@@ -11,22 +11,33 @@ Quit from the tray menu when you're done.
 
 ## Getting the app
 
-Build it yourself (first time):
+### Releases
+
+Released builds are on [GitHub Releases](https://github.com/ryanthabot/runescape-money-calc/releases).
+Each release ships the same two files:
+
+| File | What it is |
+|---|---|
+| `RuneScape Money Calc Setup 2.0.0-beta.1.exe` | One-click installer (per-user, no admin) |
+| `RuneScape Money Calc 2.0.0-beta.1.exe` | **Portable** — single exe, run from anywhere |
+
+The current line is a **beta**: expect rough edges, and for features to change between releases.
+
+The builds are unsigned until the owner provides a code-signing certificate, so Windows
+SmartScreen warns on first launch ("Windows protected your PC"): click **More info**, then
+**Run anyway**. The attribution and disclaimer that ships beside the executable are in
+[ATTRIBUTION.md](ATTRIBUTION.md).
+
+Your data (database) lives at `%APPDATA%\runescape-calc\data\`.
+
+### Build it yourself
 
 ```bash
 npm install                # repo root — installs Electron tooling
 npm run build:desktop      # builds frontend + backend, packages the exe
 ```
 
-Outputs in `dist-desktop/`:
-
-| File | What it is |
-|---|---|
-| `RuneScape Money Calc 2.0.0.exe` | **Portable** — single exe, run from anywhere |
-| `RuneScape Money Calc Setup 2.0.0.exe` | One-click installer (per-user, no admin) |
-
-Your data (database) lives at `%APPDATA%\runescape-calc\data\`. The exe is unsigned, so
-Windows SmartScreen will warn on first launch — choose "Run anyway".
+The same two files land in `dist-desktop/`, next to `latest.yml` (the update feed).
 
 ## Features
 
@@ -211,6 +222,8 @@ detail GET.
 This is an unofficial, fan-made app and is not affiliated with or endorsed by Jagex.
 
 Item and price data come from the RuneScape Wiki (WeirdGloop) APIs. Content derived from the RuneScape Wiki belongs to its editors and is used under the wiki's content licence, [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/) (Creative Commons Attribution-NonCommercial-ShareAlike 3.0).
+
+[ATTRIBUTION.md](ATTRIBUTION.md) is the copy of this page that ships inside the app, beside the executable.
 
 ## License
 

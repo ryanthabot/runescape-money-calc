@@ -1,6 +1,6 @@
 {
   "name": "runescape-money-calc",
-  "version": "2.0.0",
+  "version": "2.0.0-beta.1",
   "private": true,
   "description": "RuneScape money-making calculator desktop app (Electron shell around the Express backend + React UI)",
   "author": "Getworken",
@@ -12,7 +12,7 @@
     "test:e2e": "playwright test",
     "build:frontend": "cd frontend && npm ci && npm run build",
     "build:backend": "cd backend && npm ci --omit=dev",
-    "build:desktop": "npm run build:frontend && npm run build:backend && electron-builder --win",
+    "build:desktop": "npm run build:frontend && npm run build:backend && electron-builder --win --publish never",
     "icon": "node desktop/build-icon.js"
   },
   "devDependencies": {
@@ -32,9 +32,17 @@
   "build": {
     "appId": "com.getworken.runescape-money-calc",
     "productName": "RuneScape Money Calc",
+    "publish": {
+      "provider": "github",
+      "owner": "ryanthabot",
+      "repo": "runescape-money-calc"
+    },
     "directories": {
       "output": "dist-desktop"
     },
+    "extraFiles": [
+      "ATTRIBUTION.md"
+    ],
     "asar": true,
     "asarUnpack": [
       "**/node_modules/better-sqlite3/**"
