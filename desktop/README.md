@@ -54,7 +54,9 @@ succeeded; the first failure ends the build with that step's exit code:
    check fails, then checks again. `npm run rebuild:native -- --force` rebuilds
    regardless; `-- --dry-run` prints the options and command it would use.
 4. `electron-builder --win --publish <policy>` — packages the two executables
-   and writes `latest.yml`. The policy comes from the environment: `always`
+   and writes `latest.yml`. It is the root dependency's binary, started
+   through npm: `npm exec -- electron-builder --win --publish <policy>`. The
+   policy comes from the environment: `always`
    when `CI_COMMIT_TAG` is set (the release workflow runs on a tag) or
    `RS_CALC_PUBLISH` is `always`, and `never` otherwise. It is always stated,
    because with a `publish` block in the configuration an unflagged

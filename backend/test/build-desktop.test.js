@@ -43,7 +43,7 @@ describe('publishPolicy', () => {
 });
 
 describe('buildSteps', () => {
-  const context = { policy: 'never', npm: NPM, node: 'C:\\node\\node.exe', electronBuilder: 'C:\\eb\\cli.js' };
+  const context = { policy: 'never', npm: NPM };
   const labels = (steps) => steps.map((step) => step.label);
 
   it('runs the five steps of the desktop build in order', () => {
@@ -52,7 +52,7 @@ describe('buildSteps', () => {
       'npm run build:frontend',
       'npm run build:backend',
       'npm run rebuild:native',
-      'electron-builder --win --publish never',
+      'npm exec -- electron-builder --win --publish never',
       'npm run smoke:packaged'
     ]);
     expect(steps.map((step) => step.name)).toEqual([
@@ -72,19 +72,19 @@ describe('buildSteps', () => {
     }
   });
 
-  it('starts electron-builder under the current Node with the policy stated', () => {
+  it('starts electron-builder, the root dependency\'s binary, through npm exec with the policy stated', () => {
     const [, , , packaging] = buildSteps(context);
     expect(packaging).toEqual({
       name: 'electron-builder',
-      label: 'electron-builder --win --publish never',
-      command: 'C:\\node\\node.exe',
-      args: ['C:\\eb\\cli.js', '--win', '--publish', 'never'],
+      label: 'npm exec -- electron-builder --win --publish never',
+      command: NPM.command,
+      args: [...NPM.args, 'exec', '--', 'electron-builder', '--win', '--publish', 'never'],
       shell: false
     });
 
     const [, , , releasing] = buildSteps({ ...context, policy: 'always' });
-    expect(releasing.args).toEqual(['C:\\eb\\cli.js', '--win', '--publish', 'always']);
-    expect(releasing.label).toBe('electron-builder --win --publish always');
+    expect(releasing.args).toEqual([...NPM.args, 'exec', '--', 'electron-builder', '--win', '--publish', 'always']);
+    expect(releasing.label).toBe('npm exec -- electron-builder --win --publish always');
   });
 
   it('changes nothing but the policy between a plain build and a release', () => {
@@ -109,7 +109,7 @@ describe('npmCommand', () => {
 });
 
 describe('runChain', () => {
-  const steps = buildSteps({ policy: 'never', npm: NPM, node: 'node', electronBuilder: 'cli.js' });
+  const steps = buildSteps({ policy: 'never', npm: NPM });
 
   it('runs every step in order when each succeeds', async () => {
     const ran = [];

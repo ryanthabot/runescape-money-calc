@@ -11,8 +11,12 @@
 //   1. npm run build:frontend    the built UI
 //   2. npm run build:backend     the backend's production dependencies
 //   3. npm run rebuild:native    the backend's better-sqlite3 must load under Electron
-//   4. electron-builder --win --publish <policy>
+//   4. npm exec -- electron-builder --win --publish <policy>
 //   5. npm run smoke:packaged    the packaged app must start and answer /api/health
+//
+// electron-builder is the root dependency's binary, so it is started the way
+// npm starts any dependency's binary; the runner needs to know nothing about
+// where the package keeps its entry file.
 //
 // The publish policy is the one decision the chain makes, and it comes from
 // the environment: `always` when CI_COMMIT_TAG is set (the release workflow
@@ -34,7 +38,7 @@ const USAGE = `Usage: node scripts/build-desktop.js [--dry-run]
 
 The desktop build, in five steps that stop at the first failure:
 npm run build:frontend, npm run build:backend, npm run rebuild:native,
-electron-builder --win --publish <policy>, npm run smoke:packaged.
+npm exec -- electron-builder --win --publish <policy>, npm run smoke:packaged.
 
 The policy is "always" when CI_COMMIT_TAG is set (the release workflow runs on
 a tag) or RS_CALC_PUBLISH is "always", and "never" otherwise. The rest of the
@@ -81,17 +85,16 @@ function npmCommand(env = process.env, platform = process.platform, node = proce
 }
 
 /**
- * The five commands of the chain, in order.
+ * The five commands of the chain, in order. electron-builder is started
+ * through `npm exec` as the root dependency's binary.
  *
  * @param {{
  *   policy: 'always' | 'never',
- *   npm: { command: string, args: string[], shell: boolean },
- *   node: string,
- *   electronBuilder: string
- * }} context  npm and electron-builder as commands to start.
+ *   npm: { command: string, args: string[], shell: boolean }
+ * }} context  npm as a command to start.
  * @returns {Array<{ name: string, label: string, command: string, args: string[], shell: boolean }>}
  */
-function buildSteps({ policy, npm, node, electronBuilder }) {
+function buildSteps({ policy, npm }) {
   const run = (script) => ({
     name: script,
     label: `npm run ${script}`,
@@ -105,10 +108,10 @@ function buildSteps({ policy, npm, node, electronBuilder }) {
     run('rebuild:native'),
     {
       name: 'electron-builder',
-      label: `electron-builder --win --publish ${policy}`,
-      command: node,
-      args: [electronBuilder, '--win', '--publish', policy],
-      shell: false
+      label: `npm exec -- electron-builder --win --publish ${policy}`,
+      command: npm.command,
+      args: [...npm.args, 'exec', '--', 'electron-builder', '--win', '--publish', policy],
+      shell: npm.shell
     },
     run('smoke:packaged')
   ];
@@ -199,14 +202,7 @@ async function main(argv = process.argv.slice(2)) {
   }
 
   const policy = publishPolicy(process.env);
-  const steps = buildSteps({
-    policy,
-    npm: npmCommand(),
-    node: process.execPath,
-    // electron-builder's command-line entry, run under the current Node:
-    // no .cmd shim and no shell.
-    electronBuilder: require.resolve('electron-builder/cli.js')
-  });
+  const steps = buildSteps({ policy, npm: npmCommand() });
 
   if (options.dryRun) {
     const why = hasTag(process.env)
