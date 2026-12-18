@@ -17,7 +17,7 @@
   /* Brand gold â€” flat, no bevels. Dark ink on gold for buttons/badges.
      Deeper on paper than on navy so the same accent carries both themes. */
   --gold: #b28e35;
-  --gold-hover: #9c7a2c;
+  --gold-hover: #a07e2d; /* light enough that dark ink stays AA on a hovered gold button */
   --gold-text: #6f5714; /* gold tuned for text on paper (4.5:1+) */
   --gold-soft: rgba(178, 142, 53, 0.18);
   --gold-rgb: 178, 142, 53;
@@ -93,6 +93,29 @@
   --radius-card: 4px;
   --radius-chip: 3px;
 
+  /* Controls - one height for everything that sits in a row: text inputs,
+     selects, buttons and tabs. `sm` is for dense toolbars and card heads.
+     A layout may set --control-h itself to make a whole region dense. */
+  --control-h: 2rem;
+  --control-h-sm: 1.75rem;
+  --control-px: 0.75rem;
+  --control-px-sm: 0.5rem;
+  --control-box: 1rem; /* the checkbox square */
+  /* Native form widgets (a select's list) follow the theme. */
+  --color-scheme: light;
+
+  /* Dialogs: a form is wide, a question is narrow. */
+  --dialog-width: 30rem;
+  --dialog-width-sm: 24rem;
+
+  /* Status tints - the soft surface a status colour is read on (badge,
+     error plate, icon tile). Opaque, so the text on it keeps its contrast
+     wherever it sits. */
+  --success-soft: #e3eae2;
+  --warning-soft: #ede8db;
+  --error-soft: #f3e4df;
+  --on-error: #ffffff;
+
   /* Type scale — caption to page title (rem, with line heights) */
   --font-size-xs: 0.75rem;
   --line-height-xs: 1.3;
@@ -159,6 +182,11 @@
   --error-color: #e56b62;
   --error-hover: #ec7a72;
   --warning-color: #d9a521;
+  --color-scheme: dark;
+  --success-soft: #192a28;
+  --warning-soft: #362e1f;
+  --error-soft: #2f2028;
+  --on-error: #200806;
 
   --trend-positive: #4cbb6a;
   --trend-negative: #e56b62;
