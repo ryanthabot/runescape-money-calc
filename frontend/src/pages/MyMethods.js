@@ -162,18 +162,19 @@ function MyMethods() {
   const [shareCode, setShareCode] = useState(null);
   const [copied, setCopied] = useState(false);
 
-  const fetchMethods = useCallback(async () => {
-    try {
-      setLoading(true);
-      const response = await getMethods({ limit: 1000 });
-      setMethods((response.data.methods || []).filter((m) => m.source === 'custom'));
-      setError(null);
-    } catch (err) {
-      console.error('Fetch error:', err);
-      setError(getApiErrorMessage(err, 'Failed to load methods'));
-    } finally {
-      setLoading(false);
-    }
+  const fetchMethods = useCallback(() => {
+    return getMethods({ limit: 1000 })
+      .then((response) => {
+        setMethods((response.data.methods || []).filter((m) => m.source === 'custom'));
+        setError(null);
+      })
+      .catch((err) => {
+        console.error('Fetch error:', err);
+        setError(getApiErrorMessage(err, 'Failed to load methods'));
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   }, []);
 
   useEffect(() => {
@@ -198,6 +199,7 @@ function MyMethods() {
         type: 'success',
         text: `Imported "${decoded.name}" into My Methods.${wikiNote}`
       });
+      setLoading(true);
       await fetchMethods();
     } catch (err) {
       console.error('Import error:', err);
@@ -281,6 +283,7 @@ function MyMethods() {
         setActionMessage({ type: 'success', text: `Saved changes to "${name}".` });
       }
       cancelEdit();
+      setLoading(true);
       await fetchMethods();
     } catch (err) {
       console.error('Save error:', err);
@@ -355,6 +358,7 @@ function MyMethods() {
       setDeleteConfirm(null);
       setActionMessage({ type: 'success', text: `Deleted "${method.name}".` });
       if (editingId === method.id) cancelEdit();
+      setLoading(true);
       await fetchMethods();
     } catch (err) {
       console.error('Delete error:', err);

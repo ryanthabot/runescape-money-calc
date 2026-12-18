@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   getGuides, getGuide, syncGuides, getGuidesSyncStatus,
@@ -49,7 +49,6 @@ function Guides() {
   const [guides, setGuides] = useState([]);
   const [total, setTotal] = useState(0);
   const [loadedOnce, setLoadedOnce] = useState(false);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   // Toolbar state
@@ -59,6 +58,24 @@ function Guides() {
   const [categories, setCategories] = useState([]);
   const [sort, setSort] = useState('profit_hr_stated');
   const [offset, setOffset] = useState(0);
+  // Bumped to repeat the current query in place (sync finished, Duplicate).
+  const [refreshToken, setRefreshToken] = useState(0);
+
+  // A new query starts a new generation during render, so the list's loading
+  // state is there on its first render and a late answer for the previous
+  // query is never shown.
+  const queryKey = JSON.stringify([debouncedSearch, category, sort]);
+  const [query, setQuery] = useState({ key: queryKey, generation: 0 });
+  if (query.key !== queryKey) {
+    setQuery({ key: queryKey, generation: query.generation + 1 });
+    setOffset(0);
+  }
+  const requestKey = `${query.generation}#${refreshToken}#${offset}`;
+  const [loadedKey, setLoadedKey] = useState(null);
+  const fetchRef = useRef(0);
+  const pending = loadedKey !== requestKey;
+  const loading = pending;
+  const shownError = pending ? null : error;
 
   // Sync state
   const [syncActive, setSyncActive] = useState(false);
@@ -86,38 +103,40 @@ function Guides() {
   const [confirmReset, setConfirmReset] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const fetchGuides = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const params = { sort, limit: PAGE_SIZE, offset };
-      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
-      if (category) params.category = category;
-      const response = await getGuides(params);
-      const data = response.data || {};
-      const rows = data.guides || [];
-      setGuides(rows);
-      setTotal(data.total || 0);
-      if (data.syncing) setSyncActive(true);
-      // Accumulate categories seen across fetches; a set that only grows keeps
-      // the selected option in the list after filtering narrows the results.
-      setCategories(prev => {
-        const merged = new Set(prev);
-        rows.forEach(g => { if (g.category) merged.add(g.category); });
-        return [...merged].sort();
-      });
-    } catch (err) {
-      console.error('Fetch error:', err);
-      setError(getApiErrorMessage(err, 'Failed to load guides'));
-    } finally {
-      setLoading(false);
-      setLoadedOnce(true);
-    }
-  }, [debouncedSearch, category, sort, offset]);
-
   useEffect(() => {
-    fetchGuides();
-  }, [fetchGuides]);
+    const requestId = ++fetchRef.current;
+    const params = { sort, limit: PAGE_SIZE, offset };
+    if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
+    if (category) params.category = category;
+    getGuides(params)
+      .then((response) => {
+        if (requestId !== fetchRef.current) return;
+        const data = response.data || {};
+        const rows = data.guides || [];
+        setGuides(rows);
+        setTotal(data.total || 0);
+        if (data.syncing) setSyncActive(true);
+        // Accumulate categories seen across fetches; a set that only grows
+        // keeps the selected option in the list after filtering narrows the
+        // results.
+        setCategories((prev) => {
+          const merged = new Set(prev);
+          rows.forEach((g) => { if (g.category) merged.add(g.category); });
+          return [...merged].sort();
+        });
+        setError(null);
+      })
+      .catch((err) => {
+        if (requestId !== fetchRef.current) return;
+        console.error('Fetch error:', err);
+        setError(getApiErrorMessage(err, 'Failed to load guides'));
+      })
+      .finally(() => {
+        if (requestId !== fetchRef.current) return;
+        setLoadedKey(requestKey);
+        setLoadedOnce(true);
+      });
+  }, [requestKey, offset, debouncedSearch, category, sort]);
 
   // Debounced search: new text resets to the first page in the same batch so
   // only one list fetch fires.
@@ -158,18 +177,15 @@ function Guides() {
           setSyncActive(false);
           setSyncError(status.status === 'error' ? 'Guide sync failed — try again in a moment.' : null);
           if (status.last_sync) setLastSync(status.last_sync);
-          if (offset !== 0) {
-            setOffset(0);
-          } else {
-            fetchGuides();
-          }
+          setOffset(0);
+          setRefreshToken((token) => token + 1);
         }
       } catch {
         // Keep polling; a single failed status check isn't fatal.
       }
     }, 2000);
     return () => clearInterval(interval);
-  }, [syncActive, fetchGuides, offset]);
+  }, [syncActive]);
 
   const handleSync = async () => {
     setSyncError(null);
@@ -214,18 +230,45 @@ function Guides() {
   }, []);
 
   // Deep link: /guides?guide=<id> opens that guide on load (and on refresh).
-  // The effect only runs when the parameter changes; an unknown id leaves the
-  // page as usual with the API's not-found message in the detail column.
+  // The parameter is handled during render (the error for a malformed one
+  // included), and the request below only runs for a valid id, so closing the
+  // detail does not reopen it.
   const guideParam = searchParams.get('guide');
+  const parsedGuideId = Number(guideParam);
+  const guideParamId =
+    guideParam && Number.isInteger(parsedGuideId) && parsedGuideId > 0 ? parsedGuideId : null;
+  const [handledGuideParam, setHandledGuideParam] = useState(undefined);
+  if (handledGuideParam !== guideParam) {
+    setHandledGuideParam(guideParam);
+    if (guideParamId !== null) setSelectedId(guideParamId);
+    setDetail(null);
+    setDetailError(guideParam && guideParamId === null ? 'Guide not found.' : null);
+    setDetailLoading(Boolean(guideParamId));
+    setActionError(null);
+    setActionSuccess(null);
+    setLastCopy(null);
+    setConfirmReset(false);
+    setConfirmDelete(false);
+    setEditing(false);
+  }
   useEffect(() => {
-    if (!guideParam) return;
-    const id = Number(guideParam);
-    if (!Number.isInteger(id) || id <= 0) {
-      setDetailError('Guide not found.');
-      return;
-    }
-    openGuide(id);
-  }, [guideParam, openGuide]);
+    if (guideParamId === null) return undefined;
+    let cancelled = false;
+    getGuide(guideParamId)
+      .then((response) => {
+        if (cancelled) return;
+        setDetail(response.data);
+        setDetailError(null);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setDetailError(getApiErrorMessage(err, 'Failed to load guide.'));
+      })
+      .finally(() => {
+        if (!cancelled) setDetailLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [guideParamId]);
 
   // Keep the list card in sync with mutations made from the detail panel.
   const replaceInList = (guide) => {
@@ -339,7 +382,7 @@ function Guides() {
       const response = await duplicateGuide(detail.id);
       const copy = response.data.guide;
       setLastCopy(copy);
-      fetchGuides();
+      setRefreshToken((token) => token + 1);
     } catch (err) {
       console.error('Duplicate error:', err);
       setActionError(getApiErrorMessage(err, 'Failed to duplicate guide.'));
@@ -407,7 +450,7 @@ function Guides() {
         <p className="sync-meta">Last synced: {formatDateTime(lastSync)}</p>
       )}
 
-      {error && <div className="error-message">{error}</div>}
+      {shownError && <div className="error-message">{shownError}</div>}
 
       <div className="guides-toolbar">
         <input

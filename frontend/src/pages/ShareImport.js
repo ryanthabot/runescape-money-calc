@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createMethod, getApiErrorMessage } from '../api';
 // The shared codec is a UMD module (CJS + browser global). Vite only converts
@@ -59,29 +59,24 @@ async function copyToClipboard(text) {
 }
 
 function ShareImport() {
-  const [method, setMethod] = useState(null); // decoded share payload
-  const [decodeError, setDecodeError] = useState(null);
+  // Share links land on /share#RS3M1... — decode the hash as the initial
+  // state, so the first render already shows the preview (or the error).
+  const [share, setShare] = useState(() => {
+    const hash = window.location.hash;
+    if (!hash || hash.length <= 1) return { method: null, error: null };
+    try {
+      return { method: MethodCodec.decodeMethod(hash), error: null };
+    } catch (err) {
+      console.error('Decode error:', err);
+      return { method: null, error: err.message || 'This share link is invalid or corrupted.' };
+    }
+  });
+  const { method, error: decodeError } = share;
   const [saveState, setSaveState] = useState(null); // {type, text}
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [pasteText, setPasteText] = useState('');
   const [copied, setCopied] = useState(false);
-
-  // Share links land on /share#RS3M1... — decode the hash once on mount.
-  useEffect(() => {
-    const hash = window.location.hash;
-    if (hash && hash.length > 1) {
-      try {
-        setMethod(MethodCodec.decodeMethod(hash));
-        setDecodeError(null);
-      } catch (err) {
-        console.error('Decode error:', err);
-        setMethod(null);
-        setDecodeError(err.message || 'This share link is invalid or corrupted.');
-      }
-    }
-    // Runs once on mount; the share route always arrives fresh via a link.
-  }, []);
 
   const handleSave = async () => {
     if (!method || saving) return;
@@ -124,16 +119,14 @@ function ShareImport() {
     if (!raw) return;
     try {
       const decoded = MethodCodec.decodeMethod(raw);
-      setMethod(decoded);
-      setDecodeError(null);
+      setShare({ method: decoded, error: null });
       setSaved(false);
       setSaveState(null);
       setPasteText('');
       setCopied(false);
     } catch (err) {
       console.error('Paste decode error:', err);
-      setMethod(null);
-      setDecodeError(err.message || 'Not a valid method share code.');
+      setShare({ method: null, error: err.message || 'Not a valid method share code.' });
     }
   };
 

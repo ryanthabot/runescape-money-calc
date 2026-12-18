@@ -48,7 +48,7 @@ Frontend files use `.js` with JSX; `frontend/vite.config.js` routes them through
 ## Commands
 
 - Install (once per checkout): `npm install` at the root, `npm install --prefix backend`, `npm install --prefix frontend`. `init.sh` does all three.
-- Lint (ESLint flat config at the repo root): `npm run lint`. It covers `backend/src`, `backend/test`, `frontend/src` and `shared`.
+- Lint (ESLint flat config at the repo root): `npm run lint`. It covers `backend/src`, `backend/test`, `frontend/src` and `shared`, and it fails on any warning (`--max-warnings=0`) as well as on errors.
 - Backend tests: `npm test --prefix backend` (Jest + Supertest; upstream is mocked and the database is a throwaway directory).
 - Frontend component tests: `npm test --prefix frontend` (Vitest + Testing Library in jsdom, one pass).
 - End-to-end tests: `npm run test:e2e` from the repo root (install the browser once with `npx playwright install chromium`). Playwright starts both servers itself.

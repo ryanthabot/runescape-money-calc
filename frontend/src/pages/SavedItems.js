@@ -73,26 +73,27 @@ function SavedItems() {
     }
   }, []);
 
-  const fetchItems = useCallback(async () => {
-    try {
-      setLoading(true);
-      const [itemsRes, groupsRes] = await Promise.all([
-        getSavedItems(),
-        getSavedGroups()
-      ]);
-      const loadedItems = itemsRes.data.items || [];
-      setItems(loadedItems);
-      setGroups(groupsRes.data.groups || []);
-      setError(null);
-      // Prices are a second request, so the list paints immediately with a
-      // placeholder per row instead of waiting for the catalogue.
-      fetchPrices(loadedItems);
-    } catch (err) {
-      console.error('Fetch error:', err);
-      setError(getApiErrorMessage(err, 'Failed to load saved items'));
-    } finally {
-      setLoading(false);
-    }
+  const fetchItems = useCallback(() => {
+    return Promise.all([
+      getSavedItems(),
+      getSavedGroups()
+    ])
+      .then(([itemsRes, groupsRes]) => {
+        const loadedItems = itemsRes.data.items || [];
+        setItems(loadedItems);
+        setGroups(groupsRes.data.groups || []);
+        setError(null);
+        // Prices are a second request, so the list paints immediately with a
+        // placeholder per row instead of waiting for the catalogue.
+        fetchPrices(loadedItems);
+      })
+      .catch((err) => {
+        console.error('Fetch error:', err);
+        setError(getApiErrorMessage(err, 'Failed to load saved items'));
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   }, [fetchPrices]);
 
   useEffect(() => {

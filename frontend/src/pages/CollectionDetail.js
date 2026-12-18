@@ -23,6 +23,17 @@ function CollectionDetail() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // The page belongs to one collection id: a different id starts over during
+  // render, so its skeleton is the first thing shown, not a frame of the old
+  // collection.
+  const [shownId, setShownId] = useState(id);
+  if (shownId !== id) {
+    setShownId(id);
+    setCollection(null);
+    setLoading(true);
+    setError(null);
+  }
+
   const [editingNotes, setEditingNotes] = useState(false);
   const [notesValue, setNotesValue] = useState('');
 
@@ -42,65 +53,74 @@ function CollectionDetail() {
   const [itemPrices, setItemPrices] = useState({});
   const [loadingPrices, setLoadingPrices] = useState(false);
 
-  const fetchCollection = useCallback(async () => {
-    try {
-      setLoading(true);
-      const response = await getCollection(id);
-      setCollection(response.data);
-      setNotesValue(response.data.notes || '');
-      setError(null);
-    } catch (err) {
-      console.error('Fetch error:', err);
-      if (err.response?.status === 404) {
-        setError('Collection not found');
-      } else {
-        setError(getApiErrorMessage(err, 'Failed to load collection'));
-      }
-    } finally {
-      setLoading(false);
-    }
+  const fetchCollection = useCallback(() => {
+    return getCollection(id)
+      .then((response) => {
+        setCollection(response.data);
+        setNotesValue(response.data.notes || '');
+        setError(null);
+      })
+      .catch((err) => {
+        console.error('Fetch error:', err);
+        if (err.response?.status === 404) {
+          setError('Collection not found');
+        } else {
+          setError(getApiErrorMessage(err, 'Failed to load collection'));
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   }, [id]);
 
   // Fetch prices for all items in one batched call per 100 items
-  const fetchPrices = useCallback(async (items) => {
-    if (!items || items.length === 0) return;
+  const fetchPrices = useCallback((items) => {
+    if (!items || items.length === 0) return Promise.resolve();
 
-    setLoadingPrices(true);
     const ids = items.map((item) => item.api_item_id);
-
-    try {
-      const chunks = [];
-      for (let i = 0; i < ids.length; i += 100) {
-        chunks.push(ids.slice(i, i + 100));
-      }
-
-      const responses = await Promise.all(chunks.map((chunk) => getPrices(chunk)));
-      const prices = {};
-      responses.forEach((response) => {
-        // Backend returns { prices: { [itemId]: { price, ... } } }
-        const priceMap = response.data.prices || {};
-        Object.keys(priceMap).forEach((id) => {
-          prices[id] = priceMap[id].price || 0;
-        });
-      });
-      setItemPrices(prices);
-    } catch (err) {
-      console.error('Error fetching prices:', getApiErrorMessage(err));
-    } finally {
-      setLoadingPrices(false);
+    const chunks = [];
+    for (let i = 0; i < ids.length; i += 100) {
+      chunks.push(ids.slice(i, i + 100));
     }
+
+    return Promise.all(chunks.map((chunk) => getPrices(chunk)))
+      .then((responses) => {
+        const prices = {};
+        responses.forEach((response) => {
+          // Backend returns { prices: { [itemId]: { price, ... } } }
+          const priceMap = response.data.prices || {};
+          Object.keys(priceMap).forEach((itemId) => {
+            prices[itemId] = priceMap[itemId].price || 0;
+          });
+        });
+        setItemPrices(prices);
+      })
+      .catch((err) => {
+        console.error('Error fetching prices:', getApiErrorMessage(err));
+      })
+      .finally(() => {
+        setLoadingPrices(false);
+      });
   }, []);
 
   useEffect(() => {
     fetchCollection();
   }, [fetchCollection]);
 
-  // Fetch prices when collection items change
+  // Fetch prices when collection items change. The loading flag is part of the
+  // items key and is set during render, so the rows say "Loading…" on the
+  // first render after a change instead of one frame later.
+  const collectionItems = collection?.items;
+  const pricesKey = collectionItems?.map((item) => `${item.api_item_id}:${item.quantity}`).join(',') ?? '';
+  const [pricedKey, setPricedKey] = useState(pricesKey);
+  if (collectionItems?.length && pricedKey !== pricesKey) {
+    setPricedKey(pricesKey);
+    setLoadingPrices(true);
+  }
+
   useEffect(() => {
-    if (collection?.items) {
-      fetchPrices(collection.items);
-    }
-  }, [collection?.items, fetchPrices]);
+    if (collectionItems?.length) fetchPrices(collectionItems);
+  }, [collectionItems, fetchPrices]);
 
   const handleSearch = async (e) => {
     e.preventDefault();

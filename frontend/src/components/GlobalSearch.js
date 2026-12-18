@@ -19,10 +19,34 @@ const METHOD_SOURCE_LABELS = {
 function GlobalSearch({ open, onOpenChange }) {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [sessionOpen, setSessionOpen] = useState(open);
+
+  // Opening starts a fresh session. Resetting during render (instead of in an
+  // effect) means the first render of the opened palette is already empty.
+  if (sessionOpen !== open) {
+    setSessionOpen(open);
+    if (open) {
+      setQuery('');
+      setActiveIndex(0);
+    }
+  }
+
+  const term = query.trim();
+  // Results belong to one open session and one search term: a new term starts
+  // loading on the very render that shows it, and a late answer for an older
+  // term is dropped below by the request id.
+  const searchKey = `${open ? 'open' : 'closed'}\u0000${term}`;
+  const [searchState, setSearchState] = useState({
+    key: searchKey,
+    loading: false,
+    results: null,
+    error: null
+  });
+  if (searchState.key !== searchKey) {
+    setSearchState({ key: searchKey, loading: term !== '', results: null, error: null });
+  }
+  const { results, loading, error } = searchState;
 
   const inputRef = useRef(null);
   const previouslyFocusedRef = useRef(null);
@@ -53,21 +77,18 @@ function GlobalSearch({ open, onOpenChange }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, close, onOpenChange]);
 
-  // On open: remember the focused element (Esc hands focus back to it), clear
-  // the previous session and move focus into the input. The guard keeps the
-  // original element across StrictMode's double effect run, where the second
-  // run would otherwise remember the already-focused input.
+  // On open: remember the focused element (Esc hands focus back to it), drop
+  // anything still in flight and move focus into the input. The state reset
+  // itself happens during render above; this only touches refs and the DOM.
+  // The guard keeps the original element across StrictMode's double effect
+  // run, where the second run would otherwise remember the already-focused
+  // input.
   useEffect(() => {
     if (!open) return;
     if (document.activeElement !== inputRef.current) {
       previouslyFocusedRef.current = document.activeElement;
     }
     requestIdRef.current += 1; // invalidate anything still in flight
-    setQuery('');
-    setResults(null);
-    setError(null);
-    setLoading(false);
-    setActiveIndex(0);
     inputRef.current?.focus();
   }, [open]);
 
@@ -85,41 +106,32 @@ function GlobalSearch({ open, onOpenChange }) {
 
   // Debounced query. The request id bumps on every keystroke, not just when a
   // request starts, so an in-flight answer for older text is already stale.
+  // Loading and the empty-term reset are derived above, during render.
   useEffect(() => {
     if (!open) return undefined;
-    const term = query.trim();
     const requestId = requestIdRef.current + 1;
     requestIdRef.current = requestId;
-
-    if (!term) {
-      setResults(null);
-      setError(null);
-      setLoading(false);
-      return undefined;
-    }
-
-    // Loading starts with the keystroke, not with the request, so the
-    // "no matches" state never flashes during the debounce.
-    setLoading(true);
-    setError(null);
+    if (!term) return undefined;
 
     const timer = setTimeout(async () => {
       try {
         const response = await searchAll(term);
         if (requestId !== requestIdRef.current) return;
-        setResults(response.data);
+        setSearchState({ key: searchKey, loading: false, results: response.data, error: null });
         setActiveIndex(0);
       } catch (err) {
         if (requestId !== requestIdRef.current) return;
-        setError(getApiErrorMessage(err, 'Search failed. Please try again.'));
-        setResults(null);
-      } finally {
-        if (requestId === requestIdRef.current) setLoading(false);
+        setSearchState({
+          key: searchKey,
+          loading: false,
+          results: null,
+          error: getApiErrorMessage(err, 'Search failed. Please try again.')
+        });
       }
     }, DEBOUNCE_MS);
 
     return () => clearTimeout(timer);
-  }, [open, query]);
+  }, [open, term, searchKey]);
 
   // Flatten the groups into one keyboard order while keeping them for display.
   const { groups, options } = useMemo(() => {
@@ -157,10 +169,12 @@ function GlobalSearch({ open, onOpenChange }) {
     return { groups: built, options: built.flatMap((group) => group.options) };
   }, [results]);
 
-  // Keep the highlight inside the list as results change.
-  useEffect(() => {
-    setActiveIndex((index) => (options.length === 0 ? 0 : Math.min(index, options.length - 1)));
-  }, [options.length]);
+  // Keep the highlight inside the list as results change: clamped during
+  // render, so the rendered row and the highlight never disagree.
+  const clampedIndex = options.length === 0 ? 0 : Math.min(activeIndex, options.length - 1);
+  if (clampedIndex !== activeIndex) {
+    setActiveIndex(clampedIndex);
+  }
 
   const activeOption = options[activeIndex] || null;
 

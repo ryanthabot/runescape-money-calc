@@ -16,18 +16,19 @@ function Collections() {
   const [creating, setCreating] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState(null);
 
-  const fetchCollections = useCallback(async () => {
-    try {
-      setLoading(true);
-      const response = await getCollections();
-      setCollections(response.data.collections || []);
-      setError(null);
-    } catch (err) {
-      console.error('Fetch error:', err);
-      setError(getApiErrorMessage(err, 'Failed to load collections'));
-    } finally {
-      setLoading(false);
-    }
+  const fetchCollections = useCallback(() => {
+    return getCollections()
+      .then((response) => {
+        setCollections(response.data.collections || []);
+        setError(null);
+      })
+      .catch((err) => {
+        console.error('Fetch error:', err);
+        setError(getApiErrorMessage(err, 'Failed to load collections'));
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   }, []);
 
   useEffect(() => {
