@@ -38,6 +38,12 @@ let catalogFetchedAt = 0;
 let catalogFailedAt = 0;
 let catalogInFlight = null;
 
+// Warm-or-nothing accessor: returns the cached catalogue without ever
+// starting an upstream fetch. Cold (no cached catalogue) yields null.
+function getItemMappingCached() {
+  return catalogCache || null;
+}
+
 // itemId (string) -> { price, volume, fetchedAt }
 const latestCache = new Map();
 // itemId (string) -> { points, fetchedAt }
@@ -242,6 +248,7 @@ async function getLast90d(id) {
 
 module.exports = {
   getItemMapping,
+  getItemMappingCached,
   getLatestPrices,
   getLatestEntries,
   getLast90d

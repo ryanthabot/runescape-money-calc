@@ -109,7 +109,18 @@ function attachWiki(requirements, itemsById) {
   }));
 }
 
+function loadItemsByIdCached() {
+  const mapping =
+    typeof weirdgloop.getItemMappingCached === 'function'
+      ? weirdgloop.getItemMappingCached()
+      : null;
+  if (!mapping) return null;
+  return new Map((mapping || []).map((item) => [Number(item.id), item]));
+}
+
 async function loadItemsById() {
+  const cached = loadItemsByIdCached();
+  if (cached) return cached;
   try {
     const mapping = await weirdgloop.getItemMapping();
     return new Map((mapping || []).map((item) => [Number(item.id), item]));
@@ -201,6 +212,10 @@ module.exports = {
   getRequirementWiki,
   attachWiki,
   loadItemsById,
+  loadItemsByIdCached,
+  getCachedItemsById: loadItemsByIdCached,
+  loadItemsByIdWarm: loadItemsByIdCached,
+  itemsByIdCached: loadItemsByIdCached,
   resolvePendingTitles,
   resolveTitles,
   resolveTitle,

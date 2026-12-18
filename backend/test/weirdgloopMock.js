@@ -72,6 +72,7 @@ const LATEST_PRICES = { '4151': 1600000 };
 const HISTORY_POINTS = [{ price: 100 }, { price: 110 }, { price: 120 }];
 
 const getItemMapping = jest.fn().mockResolvedValue(FIXTURE_ITEMS);
+const getItemMappingCached = jest.fn().mockReturnValue(null);
 
 const getLatestPrices = jest.fn().mockImplementation(async (ids) => {
   const out = {};
@@ -90,6 +91,7 @@ const getLatestEntries = jest.fn().mockResolvedValue({});
 
 module.exports = {
   getItemMapping,
+  getItemMappingCached,
   getLatestPrices,
   getLatestEntries,
   getLast90d,

@@ -129,8 +129,8 @@ function parseIntegerParam(value, fieldName, { min, max, fallback }) {
 router.get('/', async (req, res, next) => {
   try {
     const { search, category, sort, limit, offset } = req.query;
-    const itemsById = await wikiTitles.loadItemsById();
-
+    const itemsById = wikiTitles.loadItemsByIdCached();
+ 
     const sortKey = sort === undefined ? 'name' : sort;
     if (!Object.prototype.hasOwnProperty.call(SORTS, sortKey)) {
       return res.status(422).json(validationMessage('sort must be one of: name, profit_hr_stated'));
@@ -203,7 +203,7 @@ router.get('/:id', async (req, res, next) => {
   try {
     const row = getGuideOr404(req, res);
     if (!row) return;
-    const itemsById = await wikiTitles.loadItemsById();
+    const itemsById = wikiTitles.loadItemsByIdCached();
     res.json(toPublicGuide(row, { includeRaw: req.query.raw === '1', itemsById }));
   } catch (error) {
     next(error);
@@ -293,7 +293,10 @@ router.put('/:id', (req, res, next) => {
     run(`UPDATE guides SET ${updates.join(', ')} WHERE id = ?`, params);
 
     const updated = getOne('SELECT * FROM guides WHERE id = ?', [row.id]);
-    res.json({ message: 'Guide updated successfully', guide: toPublicGuide(updated) });
+    res.json({
+      message: 'Guide updated successfully',
+      guide: toPublicGuide(updated, { itemsById: wikiTitles.loadItemsByIdCached() })
+    });
   } catch (error) {
     next(error);
   }
@@ -356,7 +359,7 @@ router.post('/:id/refresh', async (req, res, next) => {
       message: row.is_modified
         ? 'Guide re-fetched from the wiki; your modifications were kept'
         : 'Guide refreshed from the wiki',
-      guide: toPublicGuide(updated)
+      guide: toPublicGuide(updated, { itemsById: wikiTitles.loadItemsByIdCached() })
     });
   } catch (error) {
     next(error);
@@ -386,7 +389,10 @@ router.post('/:id/duplicate', (req, res, next) => {
     );
 
     const copy = getOne('SELECT * FROM guides WHERE id = ?', [Number(result.lastInsertRowid)]);
-    res.status(201).json({ message: 'Guide duplicated', guide: toPublicGuide(copy) });
+    res.status(201).json({
+      message: 'Guide duplicated',
+      guide: toPublicGuide(copy, { itemsById: wikiTitles.loadItemsByIdCached() })
+    });
   } catch (error) {
     next(error);
   }
@@ -441,7 +447,10 @@ router.post('/:id/reset', (req, res, next) => {
     );
 
     const restored = getOne('SELECT * FROM guides WHERE id = ?', [row.id]);
-    res.json({ message: 'Guide reset to its original wiki values', guide: toPublicGuide(restored) });
+    res.json({
+      message: 'Guide reset to its original wiki values',
+      guide: toPublicGuide(restored, { itemsById: wikiTitles.loadItemsByIdCached() })
+    });
   } catch (error) {
     next(error);
   }
