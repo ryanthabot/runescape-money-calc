@@ -108,7 +108,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `wiki_titles`, so the read path (`GET /api/methods`, `/api/methods/:id`,
   `/api/guides/:id`) attaches `wiki: {title, page_id, url}` (or `null` on a cold cache)
   without any upstream call. A background pass in `services/wikiRefresh.js` resolves every
-  uncached label at startup.
+  uncached label at startup, and every write that lands requirement rows — a methods
+  harvest (`wikiHarvest`), a guides sync (`guideSync`) and a custom-method save or
+  update (`routes/methods.js`) — triggers the same pass debounced and fire-and-forget,
+  so labels resolve within the first session without a restart.
 - **Money formatting** (`frontend/src/money.js`): one set of rules on every page
   instead of 13 local copies. Anything that is not a finite number shows `—`
   (never `0` or `NaN`), zero is a value (`0 gp`), gp is whole, full form has
