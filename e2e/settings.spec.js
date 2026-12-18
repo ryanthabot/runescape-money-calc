@@ -1,6 +1,11 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./fixtures');
+const {
+  SETTINGS_VIEWPORT,
+  LAYOUT_ARRANGEMENTS,
+  normaliseTracks,
+} = require('./layout-arrangements');
 
 // Screenshots land in the git-ignored test-results folder; they are attached to
 // the pull request as evidence, never committed.
@@ -10,12 +15,17 @@ fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
 const root = (page) => page.locator('html');
 const optionList = (page) => page.locator('.settings-layout-options');
 
-function optionDisplay(page) {
-  return optionList(page).evaluate((el) => getComputedStyle(el).display);
+// The exact track list is the arrangement the layout stylesheet owns: a wrong
+// arrangement changes the list, not just how many tracks it has.
+function optionTracks(page) {
+  return optionList(page)
+    .evaluate((el) => getComputedStyle(el).gridTemplateColumns)
+    .then(normaliseTracks);
 }
 
-function optionColumns(page) {
-  return optionList(page).evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+async function expectArrangement(page, layout) {
+  await expect(root(page)).toHaveAttribute('data-layout', layout);
+  await expect.poll(() => optionTracks(page)).toBe(LAYOUT_ARRANGEMENTS[layout]);
 }
 
 function styleCount(page) {
@@ -33,36 +43,32 @@ function settle(page) {
 }
 
 test('the layout applies at once, loads on demand and persists across a reload', async ({ page }) => {
+  await page.setViewportSize(SETTINGS_VIEWPORT);
   await page.goto('/settings');
-  await expect(root(page)).toHaveAttribute('data-layout', 'cards');
-  expect(await optionDisplay(page)).toBe('grid');
+  await expectArrangement(page, 'cards');
 
   // Ledger: its stylesheet is fetched on first use and the options become a
   // dense list.
   await page.getByRole('radio', { name: /Ledger/ }).check();
-  await expect(root(page)).toHaveAttribute('data-layout', 'ledger');
-  await expect.poll(() => optionDisplay(page)).toBe('block');
+  await expectArrangement(page, 'ledger');
   await expect(page.getByRole('radio', { name: /Ledger/ })).toBeChecked();
 
   // The choice survives a restart: the inline script restores it before the
   // first paint and the provider fetches the arrangement again.
   await page.reload();
-  await expect(root(page)).toHaveAttribute('data-layout', 'ledger');
+  await expectArrangement(page, 'ledger');
   await expect(page.getByRole('radio', { name: /Ledger/ })).toBeChecked();
-  await expect.poll(() => optionDisplay(page)).toBe('block');
 
   // Panels: choosing it adds its stylesheet to the document and stacks the
   // options in one column.
   const before = await styleCount(page);
   await page.getByRole('radio', { name: /Panels/ }).check();
-  await expect(root(page)).toHaveAttribute('data-layout', 'panels');
   await expect.poll(() => styleCount(page)).toBe(before + 1);
-  await expect.poll(() => optionColumns(page)).toBe(1);
+  await expectArrangement(page, 'panels');
 
   // Back to the default.
   await page.getByRole('radio', { name: /Cards/ }).check();
-  await expect(root(page)).toHaveAttribute('data-layout', 'cards');
-  expect(await optionDisplay(page)).toBe('grid');
+  await expectArrangement(page, 'cards');
 });
 
 test('the Settings page is accessible in every layout', async ({ page }) => {
