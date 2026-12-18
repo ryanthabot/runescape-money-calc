@@ -1,12 +1,19 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getSavedItems, getSavedGroups, updateSavedItem, deleteSavedItem, getApiErrorMessage } from '../api';
+import {
+  getSavedItems, getSavedGroups, updateSavedItem, deleteSavedItem,
+  getPrices, getApiErrorMessage
+} from '../api';
+import { formatGp } from '../money';
 import ConfirmModal from '../components/ConfirmModal';
 import EmptyState from '../components/EmptyState';
 import ItemName from '../components/ItemName';
 import SkeletonList from '../components/SkeletonList';
 import { StarIcon } from '../components/icons';
 import '../styles/SavedItems.css';
+
+// GET /api/prices accepts at most 100 ids per request.
+const PRICE_CHUNK = 100;
 
 function SavedItems() {
   const navigate = useNavigate();
@@ -18,6 +25,53 @@ function SavedItems() {
   const [newGroupName, setNewGroupName] = useState('');
   const [filterGroup, setFilterGroup] = useState('all');
   const [deleteConfirm, setDeleteConfirm] = useState(null);
+  // Guide prices by api_item_id, plus the state of the one price request a
+  // visit makes. A missing entry is only "unknown" once the answer has
+  // arrived: while loading it is a placeholder, after a failure it is an error.
+  const [prices, setPrices] = useState({});
+  const [pricesLoading, setPricesLoading] = useState(false);
+  const [pricesError, setPricesError] = useState(null);
+
+  const fetchPrices = useCallback(async (savedItems) => {
+    // One id per item, however many saved rows share it.
+    const ids = [...new Set(
+      savedItems
+        .map((item) => item.api_item_id)
+        .filter((id) => id !== null && id !== undefined && id !== '')
+        .map(String)
+    )];
+
+    if (ids.length === 0) {
+      setPrices({});
+      setPricesError(null);
+      return;
+    }
+
+    setPricesLoading(true);
+    setPricesError(null);
+    try {
+      const chunks = [];
+      for (let i = 0; i < ids.length; i += PRICE_CHUNK) {
+        chunks.push(ids.slice(i, i + PRICE_CHUNK));
+      }
+      // Every chunk at once: the page asks once per visit, never per chunk.
+      const responses = await Promise.all(chunks.map((chunk) => getPrices(chunk)));
+      const loaded = {};
+      responses.forEach((response) => {
+        // Backend returns { prices: { [itemId]: { price, source, ... } } }.
+        const priceMap = response.data.prices || {};
+        Object.keys(priceMap).forEach((id) => {
+          loaded[id] = priceMap[id];
+        });
+      });
+      setPrices(loaded);
+    } catch (err) {
+      console.error('Price fetch error:', err);
+      setPricesError(getApiErrorMessage(err, 'Could not load prices'));
+    } finally {
+      setPricesLoading(false);
+    }
+  }, []);
 
   const fetchItems = useCallback(async () => {
     try {
@@ -26,16 +80,20 @@ function SavedItems() {
         getSavedItems(),
         getSavedGroups()
       ]);
-      setItems(itemsRes.data.items || []);
+      const loadedItems = itemsRes.data.items || [];
+      setItems(loadedItems);
       setGroups(groupsRes.data.groups || []);
       setError(null);
+      // Prices are a second request, so the list paints immediately with a
+      // placeholder per row instead of waiting for the catalogue.
+      fetchPrices(loadedItems);
     } catch (err) {
       console.error('Fetch error:', err);
       setError(getApiErrorMessage(err, 'Failed to load saved items'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [fetchPrices]);
 
   useEffect(() => {
     fetchItems();
@@ -84,6 +142,50 @@ function SavedItems() {
       ? items.filter(item => !item.group_name)
       : items.filter(item => item.group_name === filterGroup);
 
+  // The price entry the catalogue answered for a saved row, if any.
+  const priceEntry = (item) => prices[String(item.api_item_id)];
+
+  // A row's line total is price × quantity; null when its price is unknown,
+  // so an unknown id can never quietly count as zero.
+  const lineTotal = (item) => {
+    const entry = priceEntry(item);
+    return entry && Number.isFinite(entry.price) ? entry.price * item.quantity : null;
+  };
+
+  // The header total follows the group filter and reuses the loaded prices.
+  const filteredTotal = filteredItems.reduce((sum, item) => sum + (lineTotal(item) ?? 0), 0);
+
+  const filterLabel = filterGroup === 'all'
+    ? 'all items'
+    : filterGroup === 'ungrouped'
+      ? 'ungrouped'
+      : filterGroup;
+
+  const hasPrices = Object.keys(prices).length > 0;
+
+  const totalDisplay = pricesLoading
+    ? 'Loading…'
+    : pricesError && !hasPrices
+      ? 'Unavailable'
+      : formatGp(filteredTotal);
+
+  // The per-row price cell: a price, a placeholder while loading, the error's
+  // "Unavailable", or the honest "Not in the catalogue" once an answer came
+  // back without this id.
+  const priceDisplay = (item) => {
+    const entry = priceEntry(item);
+    if (entry) return formatGp(entry.price);
+    if (pricesLoading) return 'Loading…';
+    if (pricesError) return 'Unavailable';
+    return 'Not in the catalogue';
+  };
+
+  const lineTotalDisplay = (item) => {
+    const total = lineTotal(item);
+    if (total !== null) return formatGp(total);
+    return pricesLoading ? '…' : formatGp(null);
+  };
+
   const handleExport = () => {
     const dataStr = JSON.stringify(items, null, 2);
     const dataBlob = new Blob([dataStr], { type: 'application/json' });
@@ -111,13 +213,33 @@ function SavedItems() {
       <div className="page-header">
         <h2 className="page-title">Saved Items</h2>
         {items.length > 0 && (
-          <button className="export-button" onClick={handleExport}>
-            Export Items
-          </button>
+          <div className="saved-summary">
+            <div className="saved-total" role="status">
+              <span className="saved-total-label">Guide price total · {filterLabel}</span>
+              <span className="saved-total-value">{totalDisplay}</span>
+            </div>
+            <button className="export-button" onClick={handleExport}>
+              Export Items
+            </button>
+          </div>
         )}
       </div>
 
       {error && <div className="error-message">{error}</div>}
+
+      {pricesError && (
+        <div className="error-message price-error">
+          <span>{pricesError}</span>
+          <button
+            type="button"
+            className="save-btn"
+            onClick={() => fetchPrices(items)}
+            disabled={pricesLoading}
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {items.length === 0 ? (
         <EmptyState
@@ -154,6 +276,19 @@ function SavedItems() {
                   {item.group_name && (
                     <span className="item-group">{item.group_name}</span>
                   )}
+                </div>
+
+                <div className="item-pricing">
+                  <span className="price-line">
+                    <span className="price-kind">Guide price (daily)</span>
+                    <span className={`item-price${priceEntry(item) ? '' : ' item-price-missing'}`}>
+                      {priceDisplay(item)}
+                    </span>
+                  </span>
+                  <span className="price-line">
+                    <span className="price-kind">Line total</span>
+                    <span className="item-line-total">{lineTotalDisplay(item)}</span>
+                  </span>
                 </div>
 
                 <div className="item-actions">
