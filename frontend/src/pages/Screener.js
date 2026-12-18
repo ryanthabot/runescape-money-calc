@@ -8,7 +8,6 @@ import WikiAttribution from '../components/WikiAttribution';
 import EmptyState from '../components/EmptyState';
 import MoneyInput from '../components/MoneyInput';
 import SkeletonList from '../components/SkeletonList';
-import MarketIndexes from '../components/MarketIndexes';
 import { SearchXIcon } from '../components/icons';
 import '../styles/Screener.css';
 
@@ -468,8 +467,6 @@ function Screener() {
           ? `${total.toLocaleString()} items match the current filters`
           : `Every tradeable RS3 item — ${total.toLocaleString()} items`}
       </p>
-
-      <MarketIndexes />
 
       {pulse && (
         <section className="market-pulse" aria-label="Market pulse">

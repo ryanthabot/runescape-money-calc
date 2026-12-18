@@ -10,7 +10,6 @@ const latestPrices = require('./fixtures/latest-prices.json');
 const liveLatest = require('../backend/test/fixtures/rs-live-latest.json');
 const live5m = require('../backend/test/fixtures/rs-live-5m.json');
 const live1h = require('../backend/test/fixtures/rs-live-1h.json');
-const marketIndexes = require('./fixtures/market-indexes.json');
 
 const PRICE_MODULE = 'Module:GEPricesByIDs/data.json';
 const VOLUME_MODULE = 'Module:GEVolumes/data.json';
@@ -63,8 +62,7 @@ nock('https://runescape.wiki')
     return [200, {}];
   });
 
-// WeirdGloop exchange history: latest prices for items and market indexes,
-// and the 90-day bootstrap series (index series are objects, item series []).
+// WeirdGloop exchange history: latest prices and the 90-day bootstrap series.
 const exchange = nock('https://api.weirdgloop.org').persist();
 exchange
   .get('/exchange/history/rs/latest')
@@ -74,17 +72,10 @@ exchange
     const body = {};
     for (const id of ids) {
       if (latestPrices[id] !== undefined) body[id] = { price: latestPrices[id] };
-      else if (marketIndexes.latest[id] !== undefined) body[id] = marketIndexes.latest[id];
     }
     return body;
   });
-exchange
-  .get('/exchange/history/rs/last90d')
-  .query(true)
-  .reply(200, (uri) => {
-    const id = new URL(uri, 'https://api.weirdgloop.org').searchParams.get('id') || '';
-    return marketIndexes.series[id] ? { [id]: marketIndexes.series[id] } : {};
-  });
+exchange.get('/exchange/history/rs/last90d').query(true).reply(200, {});
 
 const { startServer } = require('../backend/src/index');
 
