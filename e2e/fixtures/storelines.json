@@ -1,0 +1,18 @@
+[
+  {
+    "sold_item": "Headless shaft",
+    "store_sell_price": "2",
+    "store_buy_price": "1",
+    "store_stock": "1000",
+    "store_currency": ["coins"],
+    "page_name": "Bob's Brilliant Arrows"
+  },
+  {
+    "sold_item": "Headless shaft",
+    "store_sell_price": "3",
+    "store_buy_price": "1",
+    "store_stock_infinite": "",
+    "store_currency": [],
+    "page_name": "Lumbridge fishing shop"
+  }
+]

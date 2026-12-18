@@ -1,0 +1,123 @@
+.item-sources-panel {
+  margin-bottom: 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-secondary);
+}
+
+.item-sources-title {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.item-sources-group + .item-sources-group {
+  margin-top: 0.75rem;
+}
+
+.item-sources-group-title {
+  margin: 0 0 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.item-sources-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.item-sources-group .item-sources-row:last-of-type {
+  border-bottom: none;
+}
+
+a.item-sources-recipe {
+  text-decoration: none;
+  border-radius: var(--radius-chip);
+}
+
+a.item-sources-recipe:hover .item-sources-shop,
+a.item-sources-recipe:focus-visible .item-sources-shop {
+  text-decoration: underline;
+}
+
+.item-sources-shop {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.item-sources-shop-link {
+  justify-content: flex-start;
+}
+
+.item-sources-price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.item-sources-kind {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.item-sources-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.item-sources-currency {
+  color: var(--text-secondary);
+}
+
+.item-sources-yours {
+  font-size: 0.75rem;
+  color: var(--gold-text);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-chip);
+  padding: 0.05rem 0.4rem;
+}
+
+.item-sources-more {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.item-sources-caption {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0.5rem 0 0;
+}
+
+.item-sources-caption .wiki-attribution.item-sources-attribution {
+  margin: 0;
+}
+
+.item-sources-harvested {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.item-sources-retry {
+  margin-top: 0.5rem;
+}

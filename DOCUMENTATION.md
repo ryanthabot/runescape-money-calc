@@ -94,6 +94,20 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `/api/guides/:id`) attaches `wiki: {title, page_id, url}` (or `null` on a cold cache)
   without any upstream call. A background pass in `services/wikiRefresh.js` resolves every
   uncached label at startup.
+- **Where the item comes from** (`routes/itemSources.js`, `GET /api/items/:itemId/sources`,
+  `frontend/src/components/ItemSourcesPanel.js`): the item page joins the app's own harvested
+  data — `shop_lines` from the storeline bucket harvest (rows with a store sell price, cheapest
+  first, at most 25, `pageUrl()` shop links, stock `null` when infinite, `shops_harvested_at`
+  from `harvest_meta`) and the visible methods (`source = 'custom' OR is_seed_visible = 1`, the
+  same rule the methods list uses) whose `outputs` hold the item, with the per-iteration output
+  quantity and an `is_yours` flag for custom methods. The endpoint reads those two tables plus
+  the cached catalogue read its existence check needs (404 when the catalogue lacks the item,
+  502/504 through the shared handler when it cannot load) and calls no price or page upstream.
+  The panel shows "Sold by" (shop name as a wiki link, price through `formatGp` labelled "store
+  price (wiki)", non-coins currency, stock or "infinite stock", at most 8 rows then "and n more
+  shops") and "Made by" (deep links to `/methods?method=<id>`, "×<quantity>", "your method"
+  badge), the wiki attribution line with the harvest age, and designed loading, empty and error
+  states with a retry.
 - **Money formatting** (`frontend/src/money.js`): one set of rules on every page
   instead of 13 local copies. Anything that is not a finite number shows `—`
   (never `0` or `NaN`), zero is a value (`0 gp`), gp is whole, full form has

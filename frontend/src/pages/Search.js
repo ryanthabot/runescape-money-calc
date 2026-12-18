@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { searchItems, getSearchItem, createSavedItem, getApiErrorMessage } from '../api';
 import { formatGp, formatNumber } from '../money';
 import ItemIcon from '../components/ItemIcon';
+import ItemSourcesPanel from '../components/ItemSourcesPanel';
 import LivePricesPanel from '../components/LivePricesPanel';
 import WikiLink from '../components/WikiLink';
 import WikiAttribution from '../components/WikiAttribution';
@@ -237,6 +238,8 @@ function Search() {
             </div>
 
             <WikiLink href={selectedItem.wiki_url} />
+
+            <ItemSourcesPanel itemId={selectedItem.id} />
 
             <div className="quantity-section">
               <label htmlFor="quantity">Quantity:</label>

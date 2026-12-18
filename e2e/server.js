@@ -14,6 +14,7 @@ const marketIndexes = require('./fixtures/market-indexes.json');
 
 const PRICE_MODULE = 'Module:GEPricesByIDs/data.json';
 const VOLUME_MODULE = 'Module:GEVolumes/data.json';
+const STORELINES = require('./fixtures/storelines.json');
 
 // Any host without an interceptor below fails the request instead of
 // letting it out of the machine.
@@ -55,7 +56,15 @@ nock('https://runescape.wiki')
     if (page === VOLUME_MODULE) {
       return [200, { parse: { wikitext: JSON.stringify(geVolumes) } }];
     }
-    if (action === 'bucket') return [200, { bucket: [] }];
+    if (action === 'bucket') {
+      // The storeline harvest's dataset: two shop lines for Headless shaft
+      // (finite and infinite stock) so the shop deals and the item page's
+      // "Sold by" group have data. Every other bucket query is empty.
+      if ((url.searchParams.get('query') || '').includes("bucket('storeline')")) {
+        return [200, { bucket: STORELINES }];
+      }
+      return [200, { bucket: [] }];
+    }
     if (url.searchParams.get('list') === 'embeddedin') {
       return [200, { query: { embeddedin: [] } }];
     }
