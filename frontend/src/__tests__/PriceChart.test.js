@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import * as api from '../api';
-import { ItemHistoryChart } from '../components/PriceChart';
+import { ItemHistoryChart, OVERLAY_DASH } from '../components/PriceChart';
 
 vi.mock('../api', async (importOriginal) => {
   const { mockApi } = await import('../test/apiMock');
@@ -102,6 +102,38 @@ describe('PriceChart', () => {
   makeCase('ma90', '.chart-overlay-ma90', '90-day MA');
   makeCase('ma200', '.chart-overlay-ma200', '200-day MA');
   makeCase('median90', '.chart-overlay-median', '90-day median');
+
+  it('each legend swatch mirrors its overlay line dash pattern and colour', async () => {
+    api.getItemHistory.mockResolvedValue({
+      data: { points: POINTS, days_stored: 6, overlays: allOnOverlays }
+    });
+    const { container } = render(<ItemHistoryChart itemId={4151} />);
+    for (const label of ['30-day MA', '90-day MA', '200-day MA', '90-day median']) {
+      fireEvent.click(await screen.findByRole('button', { name: label }));
+    }
+    // [overlay key, chart line class, legend swatch class]
+    const cases = [
+      ['ma30', '.chart-overlay-ma30', '.legend-swatch-ma30'],
+      ['ma90', '.chart-overlay-ma90', '.legend-swatch-ma90'],
+      ['ma200', '.chart-overlay-ma200', '.legend-swatch-ma200'],
+      ['median', '.chart-overlay-median', '.legend-swatch-median']
+    ];
+    for (const [key, lineClass, swatchClass] of cases) {
+      const line = container.querySelector(lineClass);
+      const swatchLine = container.querySelector(`${swatchClass} line`);
+      expect(line, `chart line ${lineClass} missing`).not.toBeNull();
+      expect(swatchLine, `legend swatch ${swatchClass} missing`).not.toBeNull();
+      expect(swatchLine.getAttribute('stroke-dasharray')).toBe(
+        line.getAttribute('stroke-dasharray')
+      );
+      expect(swatchLine.getAttribute('stroke')).toBe(line.getAttribute('stroke'));
+      if (OVERLAY_DASH[key]) {
+        expect(line.getAttribute('stroke-dasharray')).toBe(OVERLAY_DASH[key]);
+      } else {
+        expect(line.getAttribute('stroke-dasharray')).toBeNull();
+      }
+    }
+  });
 
   it('turning all four toggles on keeps a single getItemHistory call', async () => {
     api.getItemHistory.mockResolvedValue({

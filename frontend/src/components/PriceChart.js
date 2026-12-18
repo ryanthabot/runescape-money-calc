@@ -7,6 +7,35 @@ const CHART_W = 760;
 const CHART_H = 260;
 const CHART_PAD = { top: 14, right: 26, bottom: 30, left: 64 };
 
+// One source of truth for each overlay line's dash pattern; the legend swatches
+// read the same constant so swatch and line can never drift apart.
+export const OVERLAY_DASH = { ma30: null, ma90: '6 4', ma200: '2 4', median: '4 4' };
+
+function LegendSwatchLine({ className, color, dash }) {
+  return (
+    <svg
+      className={`legend-swatch-line ${className}`}
+      width="18"
+      height="4"
+      viewBox="0 0 18 4"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <line
+        x1="1"
+        y1="2"
+        x2="17"
+        y2="2"
+        stroke={color}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeDasharray={dash || undefined}
+      />
+    </svg>
+  );
+}
+
 function HistoryChartSvg({ points, overlays, show }) {
   const plotW = CHART_W - CHART_PAD.left - CHART_PAD.right;
   const plotH = CHART_H - CHART_PAD.top - CHART_PAD.bottom;
@@ -130,7 +159,7 @@ function HistoryChartSvg({ points, overlays, show }) {
           strokeWidth="1.5"
           strokeLinejoin="round"
           strokeLinecap="round"
-          strokeDasharray="6 4"
+          strokeDasharray={OVERLAY_DASH.ma90}
         />
       )}
       {show && show.ma200 && ma200Arr.some((v) => v != null) && (
@@ -142,7 +171,7 @@ function HistoryChartSvg({ points, overlays, show }) {
           strokeWidth="1.5"
           strokeLinejoin="round"
           strokeLinecap="round"
-          strokeDasharray="2 4"
+          strokeDasharray={OVERLAY_DASH.ma200}
         />
       )}
       {show && show.median && medianLatest != null && (
@@ -155,7 +184,7 @@ function HistoryChartSvg({ points, overlays, show }) {
             y2={priceY(medianLatest)}
             stroke="var(--chart-median)"
             strokeWidth="1.5"
-            strokeDasharray="4 4"
+            strokeDasharray={OVERLAY_DASH.median}
           />
           <text
             x={CHART_W - CHART_PAD.right}
@@ -334,22 +363,26 @@ export function ItemHistoryChart({ itemId }) {
         </span>
         {show.ma30 && latestOverlay('ma30') != null && (
           <span className="legend-item">
-            <span className="legend-swatch legend-swatch-ma30"></span>30-day MA
+            <LegendSwatchLine className="legend-swatch-ma30" color="var(--chart-ma30)" dash={OVERLAY_DASH.ma30} />
+            30-day MA
           </span>
         )}
         {show.ma90 && latestOverlay('ma90') != null && (
           <span className="legend-item">
-            <span className="legend-swatch legend-swatch-ma90"></span>90-day MA
+            <LegendSwatchLine className="legend-swatch-ma90" color="var(--chart-ma90)" dash={OVERLAY_DASH.ma90} />
+            90-day MA
           </span>
         )}
         {show.ma200 && latestOverlay('ma200') != null && (
           <span className="legend-item">
-            <span className="legend-swatch legend-swatch-ma200"></span>200-day MA
+            <LegendSwatchLine className="legend-swatch-ma200" color="var(--chart-ma200)" dash={OVERLAY_DASH.ma200} />
+            200-day MA
           </span>
         )}
         {show.median && latestOverlay('median90') != null && (
           <span className="legend-item">
-            <span className="legend-swatch legend-swatch-median"></span>90-day median
+            <LegendSwatchLine className="legend-swatch-median" color="var(--chart-median)" dash={OVERLAY_DASH.median} />
+            90-day median
           </span>
         )}
       </div>

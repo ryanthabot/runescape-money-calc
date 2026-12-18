@@ -1,8 +1,8 @@
 /* Shop Deals page styles. Imports HighAlch.css for the clickable multi-sort
    header + sort-chip widgets (which in turn pull the shared market widgets —
-   filters toolbar, results table, infinite-scroll progress, detail drawer and
-   history chart — from Screener.css), so this page is styled standalone in
-   dev too. */
+   filters toolbar, results table, infinite-scroll progress, detail drawer —
+   from Screener.css), so this page is styled standalone in dev too; the
+   history chart brings its own styles from PriceChart.css. */
 @import './HighAlch.css';
 
 .shop-deals-page {

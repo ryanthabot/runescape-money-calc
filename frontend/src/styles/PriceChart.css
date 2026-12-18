@@ -1,4 +1,139 @@
-/* PriceChart shared component styles (toggles, overlays, legend swatches). */
+/* PriceChart shared component styles. The chart owns its base styles here, so
+   any page that renders ItemHistoryChart is styled without importing a page
+   stylesheet; every colour comes from tokens.css. */
+
+/* --- Base chart ------------------------------------------------------------- */
+
+.history-chart {
+  width: 100%;
+}
+
+.history-chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* The price line is gold — the one loud element on the chart */
+.history-price-line {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.history-price-dot {
+  fill: var(--gold);
+}
+
+.history-price-dot-last {
+  fill: var(--gold);
+  stroke: var(--bg-primary);
+  stroke-width: 1.5;
+}
+
+/* Volume stays a quiet desaturated indigo haze under the gold */
+.history-vol-bar {
+  fill: var(--chart-volume);
+}
+
+.chart-grid-line {
+  stroke: var(--border-color);
+  stroke-width: 1;
+  stroke-dasharray: 2 5;
+  opacity: 0.55;
+}
+
+.chart-text {
+  fill: var(--text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-text-dim {
+  fill: var(--text-muted);
+  font-size: 11px;
+}
+
+.history-chart-note {
+  font-size: 0.85rem;
+  color: var(--warning-color);
+  margin-bottom: 0.5rem;
+}
+
+.history-chart-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.5rem 0;
+  color: var(--text-secondary);
+}
+
+.history-chart-loading .loading-spinner {
+  width: 24px;
+  height: 24px;
+  border-width: 2px;
+}
+
+.history-chart-empty {
+  padding: 1rem;
+  text-align: center;
+  color: var(--text-secondary);
+  background-color: var(--bg-secondary);
+  border: 1px dashed var(--border-color);
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+.history-chart-error {
+  margin-bottom: 0;
+}
+
+/* --- Legend ------------------------------------------------------------------ */
+
+.history-chart-legend {
+  display: flex;
+  gap: 1.25rem;
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.legend-swatch {
+  display: inline-block;
+}
+
+.legend-swatch-price {
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  background-color: var(--gold);
+}
+
+.legend-swatch-volume {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background-color: var(--chart-volume);
+}
+
+/* Overlay swatches are tiny inline SVGs rendered by PriceChart.js from the same
+   OVERLAY_DASH constant as the chart lines, so swatch and line always share a
+   dash pattern; their colours and dashes need no CSS here. */
+.legend-swatch-line {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* --- Overlay toggles ---------------------------------------------------------- */
 
 .chart-overlays {
   display: flex;
@@ -38,32 +173,4 @@
 .chart-toggle-reason {
   font-size: 0.72rem;
   color: var(--text-muted);
-}
-
-.legend-swatch-ma30 {
-  width: 16px;
-  height: 3px;
-  border-radius: 2px;
-  background-color: var(--chart-ma30);
-}
-
-.legend-swatch-ma90 {
-  width: 16px;
-  height: 3px;
-  border-radius: 2px;
-  background-color: var(--chart-ma90);
-}
-
-.legend-swatch-ma200 {
-  width: 16px;
-  height: 3px;
-  border-radius: 2px;
-  background-color: var(--chart-ma200);
-}
-
-.legend-swatch-median {
-  width: 16px;
-  height: 3px;
-  border-radius: 2px;
-  background-color: var(--chart-median);
 }
