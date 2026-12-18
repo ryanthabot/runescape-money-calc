@@ -8,22 +8,14 @@ import WikiLink from '../components/WikiLink';
 import WikiAttribution from '../components/WikiAttribution';
 import EmptyState from '../components/EmptyState';
 import MoneyInput from '../components/MoneyInput';
-import SkeletonList from '../components/SkeletonList';
+import DataTable from '../components/DataTable';
 import { SearchXIcon, InboxIcon } from '../components/icons';
-import { useMultiSort, SortableTh, SortChips } from '../components/useMultiSort';
 import '../styles/ShopDeals.css';
 
 // The backend caps `limit` at 200 — fetch full chunks and append them with
 // infinite scroll instead of paginating.
 const CHUNK_SIZE = 200;
 
-const SORTABLE_COLUMNS = [
-  { key: 'shop_price', label: 'Shop Price' },
-  { key: 'ge_price', label: 'GE Price' },
-  { key: 'profit_per_unit', label: 'Profit/unit' },
-  { key: 'margin_pct', label: 'Margin %' },
-  { key: 'profit_per_stock', label: 'Profit/stock' }
-];
 const DEFAULT_SORT = [{ name: 'profit_per_unit', direction: 'desc' }];
 
 // Shop lines can be priced in non-gp currencies (tokens, etc.) — gp stays bare.
@@ -43,6 +35,8 @@ function formatDateTime(iso) {
   const date = new Date(iso);
   return isNaN(date.getTime()) ? iso : date.toLocaleString();
 }
+
+const rowKey = (item) => `${item.item_id}-${item.shop_page || ''}`;
 
 function ShopDeals() {
   const [searchInput, setSearchInput] = useState('');
@@ -68,16 +62,9 @@ function ShopDeals() {
 
   const [selected, setSelected] = useState(null);
 
-  // Infinite-scroll plumbing: the table's own scroll container plus a 1px
-  // sentinel trailing the tbody.
-  const scrollRef = useRef(null);
-  const sentinelRef = useRef(null);
-  const [sentinelVisible, setSentinelVisible] = useState(false);
-
-  // The shops endpoint takes one sort key + direction, so the primary of the
-  // multi-sort stack is what we send; every sort change restarts the list.
-  const sort = useMultiSort(DEFAULT_SORT, () => setOffset(0));
-  const primarySort = sort.sortKeys[0];
+  // Sort is owned by DataTable; we mirror the active keys here so the fetch
+  // (server-side sort) can follow them.
+  const [sortKeys, setSortKeys] = useState(DEFAULT_SORT);
 
   const fetchRef = useRef(0);
 
@@ -90,6 +77,8 @@ function ShopDeals() {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
+  const primarySort = sortKeys[0] || DEFAULT_SORT[0];
+
   const fetchDeals = useCallback(async () => {
     // Declared outside the try so catch/finally can compare against it.
     const requestId = ++fetchRef.current;
@@ -97,13 +86,11 @@ function ShopDeals() {
     try {
       setError(null);
       if (freshQuery) {
-        // New filters/sort/search: drop the old rows and pin the scroll to
-        // the top before the first chunk lands.
+        // New filters/sort/search: drop the old rows.
         setItems([]);
         setTotal(0);
         setLoadingMore(false);
         setLoading(true);
-        if (scrollRef.current) scrollRef.current.scrollTop = 0;
       } else {
         setLoadingMore(true);
       }
@@ -142,35 +129,6 @@ function ShopDeals() {
   useEffect(() => {
     fetchDeals();
   }, [fetchDeals]);
-
-  // The table (and its sentinel) only exist once the first chunk has landed.
-  const tableShown = !loading && !error && items.length > 0;
-
-  // Watch the sentinel against the table's scroll container so scrolling
-  // inside the table (not the window) drives the next fetch.
-  useEffect(() => {
-    if (!tableShown) return undefined;
-    const sentinel = sentinelRef.current;
-    const root = scrollRef.current;
-    if (!sentinel || !root || typeof IntersectionObserver === 'undefined') return undefined;
-    // Drop any stale visibility from the previous mount; the observer reports
-    // the real state immediately after observe().
-    setSentinelVisible(false);
-    const observer = new IntersectionObserver(
-      (entries) => setSentinelVisible(entries.some((entry) => entry.isIntersecting)),
-      { root, rootMargin: '600px' }
-    );
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [tableShown]);
-
-  // The observer only fires on enter/leave, so re-check after every chunk
-  // lands: while the sentinel stays visible, keep loading the next offset.
-  useEffect(() => {
-    if (!sentinelVisible || loading || loadingMore || error) return;
-    if (items.length >= total) return;
-    setOffset(items.length);
-  }, [sentinelVisible, loading, loadingMore, error, items, total]);
 
   // On mount, pick up an already-running harvest (and the last stamp).
   useEffect(() => {
@@ -227,6 +185,93 @@ function ShopDeals() {
   }, [selected]);
 
   const hasActiveFilters = Boolean(search) || minProfit !== null || members !== 'all';
+
+  const selectedKey = selected ? rowKey(selected) : null;
+
+  const emptyNode = harvestRunning ? (
+    <EmptyState
+      icon={InboxIcon}
+      title="Harvesting shop prices…"
+      hint="Deals will appear once the wiki harvest finishes."
+    />
+  ) : (
+    <EmptyState
+      icon={SearchXIcon}
+      title="No shop deals match these filters"
+      hint="Lower the minimum profit or clear the search box."
+    />
+  );
+
+  const columns = [
+    {
+      key: 'item',
+      label: 'Item',
+      card: 'title',
+      render: (item) => (
+        <>
+          <ItemIcon src={item.icon} name={item.name} className="item-icon" />
+          <ItemName className="item-name" name={item.name} wikiUrl={item.wiki_url} />
+        </>
+      )
+    },
+    {
+      key: 'shop_price',
+      label: 'Shop Price',
+      numeric: true,
+      sortable: true,
+      card: 'line',
+      render: (item) => formatShopPrice(item.shop_price, item.currency, { compact: true })
+    },
+    {
+      key: 'ge_price',
+      label: 'GE Price',
+      numeric: true,
+      sortable: true,
+      card: 'line',
+      render: (item) => formatGp(item.ge_price, { compact: true })
+    },
+    {
+      key: 'profit_per_unit',
+      label: 'Profit/unit',
+      numeric: true,
+      sortable: true,
+      card: 'emphasis',
+      render: (item) => formatGpSigned(item.profit_per_unit, { compact: true }),
+      className: (item) => `profit-cell ${percentClass(item.profit_per_unit)}`
+    },
+    {
+      key: 'margin_pct',
+      label: 'Margin %',
+      numeric: true,
+      sortable: true,
+      card: 'line',
+      render: (item) => formatPercent(item.margin_pct),
+      className: (item) => percentClass(item.margin_pct)
+    },
+    {
+      key: 'profit_per_stock',
+      label: 'Profit/stock',
+      numeric: true,
+      sortable: true,
+      card: 'line',
+      render: (item) => formatGp(item.profit_per_stock, { compact: true }),
+      className: (item) => percentClass(item.profit_per_stock)
+    },
+    {
+      key: 'stock',
+      label: 'Stock',
+      numeric: true,
+      card: 'line',
+      render: (item) => (item.stock_infinite ? '∞' : formatNumber(item.stock, { compact: true }))
+    },
+    {
+      key: 'shop',
+      label: 'Shop',
+      card: 'line',
+      className: () => 'col-shop',
+      render: (item) => item.shop_page || '—'
+    }
+  ];
 
   return (
     <div className="shop-deals-page">
@@ -291,82 +336,28 @@ function ShopDeals() {
 
       {error && <div className="error-message">{error}</div>}
 
-      <SortChips
-        columns={SORTABLE_COLUMNS}
-        sort={sort}
-        hint="Click a table header to sort — click again to flip direction"
+      <DataTable
+        columns={columns}
+        rows={items}
+        rowKey={rowKey}
+        caption="Shop deals"
+        defaultSort={DEFAULT_SORT}
+        arrangement="table"
+        selectedKey={selectedKey}
+        onRowClick={setSelected}
+        loading={loading}
+        empty={emptyNode}
+        onEndReached={() => {
+          if (!loading && !loadingMore && items.length < total) {
+            setOffset(items.length);
+          }
+        }}
+        loadingMore={loadingMore}
+        onSortChange={(keys) => {
+          setSortKeys(keys);
+          setOffset(0);
+        }}
       />
-
-      {loading ? (
-        <SkeletonList rows={8} label="Loading shop deals" />
-      ) : items.length === 0 && !error ? (
-        harvestRunning ? (
-          <EmptyState
-            icon={InboxIcon}
-            title="Harvesting shop prices…"
-            hint="Deals will appear once the wiki harvest finishes."
-          />
-        ) : (
-          <EmptyState
-            icon={SearchXIcon}
-            title="No shop deals match these filters"
-            hint="Lower the minimum profit or clear the search box."
-          />
-        )
-      ) : (
-        !error && (
-          <div className="table-scroll" ref={scrollRef}>
-            <table className="market-table">
-              <thead>
-                <tr>
-                  <th scope="col" className="col-item">Item</th>
-                  {SORTABLE_COLUMNS.map((column) => (
-                    <SortableTh key={column.key} columnKey={column.key} label={column.label} sort={sort} />
-                  ))}
-                  <th scope="col" className="col-num">Stock</th>
-                  <th scope="col" className="col-shop">Shop</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((item) => (
-                  <tr
-                    key={`${item.item_id}-${item.shop_page || ''}`}
-                    className={selected && selected.item_id === item.item_id ? 'selected' : ''}
-                    onClick={() => setSelected(item)}
-                  >
-                    <td className="col-item">
-                      <ItemIcon src={item.icon} name={item.name} className="item-icon" />
-                      <ItemName className="item-name" name={item.name} wikiUrl={item.wiki_url} />
-                    </td>
-                    <td className={`col-num${sort.sortKeys[0].name === 'shop_price' ? ' sorted-col' : ''}`}>{formatShopPrice(item.shop_price, item.currency, { compact: true })}</td>
-                    <td className={`col-num${sort.sortKeys[0].name === 'ge_price' ? ' sorted-col' : ''}`}>{formatGp(item.ge_price, { compact: true })}</td>
-                    <td className={`col-num profit-cell ${percentClass(item.profit_per_unit)}${sort.sortKeys[0].name === 'profit_per_unit' ? ' sorted-col' : ''}`}>
-                      {formatGpSigned(item.profit_per_unit, { compact: true })}
-                    </td>
-                    <td className={`col-num ${percentClass(item.margin_pct)}${sort.sortKeys[0].name === 'margin_pct' ? ' sorted-col' : ''}`}>
-                      {formatPercent(item.margin_pct)}
-                    </td>
-                    <td className={`col-num ${percentClass(item.profit_per_stock)}${sort.sortKeys[0].name === 'profit_per_stock' ? ' sorted-col' : ''}`}>
-                      {formatGp(item.profit_per_stock, { compact: true })}
-                    </td>
-                    <td className="col-num">
-                      {item.stock_infinite ? '∞' : formatNumber(item.stock, { compact: true })}
-                    </td>
-                    <td className="col-shop">{item.shop_page || '—'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {loadingMore && (
-              <div className="load-more-row" role="status">
-                <div className="loading-spinner"></div>
-                <span>Loading more deals…</span>
-              </div>
-            )}
-            <div ref={sentinelRef} className="scroll-sentinel" aria-hidden="true"></div>
-          </div>
-        )
-      )}
 
       {!loading && !error && total > 0 && (
         <p className="list-progress" aria-live="polite">
