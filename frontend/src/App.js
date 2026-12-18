@@ -10,6 +10,7 @@ import Methods from './pages/Methods';
 import Guides from './pages/Guides';
 import Screener from './pages/Screener';
 import HighAlch from './pages/HighAlch';
+import Calculators from './pages/Calculators';
 import ShopDeals from './pages/ShopDeals';
 import MyMethods from './pages/MyMethods';
 import ShareImport from './pages/ShareImport';
@@ -44,6 +45,7 @@ function App() {
           <Route path="/guides" element={<Guides />} />
           <Route path="/screener" element={<Screener />} />
           <Route path="/alch" element={<HighAlch />} />
+          <Route path="/calculators" element={<Calculators />} />
           <Route path="/shops" element={<ShopDeals />} />
           <Route path="/my-methods" element={<MyMethods />} />
           <Route path="/share" element={<ShareImport />} />

@@ -1,0 +1,772 @@
+/* Calculators page: the Invention alchemiser economics.
+
+   The pattern for a calculator page, in three beats: the Item and the
+   Assumptions (what is calculated, and what the numbers take for granted),
+   then the Result with its working, its sources and its limits.
+
+   Layout-neutral pieces live here; each layout arranges them in its own file
+   under styles/layouts/<layout>/calculators.css. Colours come from tokens.css. */
+
+.calculators-page {
+  /* The layouts switch on the width of the page, not of the window: the
+     sidebar takes its 240px back above 1024px. */
+  container: calc-page / inline-size;
+  --calc-picker-max-height: calc(var(--space-10) * 8);
+  --calc-op-width: var(--space-5);
+  --calc-op-gap: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 1200px;
+}
+
+/* ---- Page header: title, what this calculator answers, the licence line ---- */
+
+.calc-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.calc-header .page-title {
+  margin-bottom: 0;
+}
+
+.calc-lede {
+  max-width: 68ch;
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-base);
+  color: var(--text-secondary);
+}
+
+.calc-lede strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* A link inside a text block must be tellable without its colour. */
+.calc-lede a {
+  text-decoration: underline;
+}
+
+.calc-header .wiki-attribution {
+  margin: 0;
+}
+
+/* ---- The blocks: one column until a layout arranges them ---- */
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'item'
+    'assumptions'
+    'answer'
+    'working'
+    'notes';
+  /* Blocks in a row share a height, so a row reads as one band. */
+  align-items: stretch;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.calc-item-block {
+  grid-area: item;
+  /* The picker rows change with the room this block has, not with the window. */
+  container: calc-item / inline-size;
+}
+
+.calc-assumptions-block {
+  grid-area: assumptions;
+  container: calc-assumptions / inline-size;
+}
+
+.calc-answer-block {
+  grid-area: answer;
+  /* The answer sets its own rows by the room it has, not the page's. */
+  container: calc-answer / inline-size;
+  transition:
+    background-color var(--motion-med) var(--ease-out-soft),
+    box-shadow var(--motion-med) var(--ease-out-soft);
+}
+
+.calc-working-block {
+  grid-area: working;
+}
+
+.calc-notes-block {
+  grid-area: notes;
+}
+
+/* The Ledger layout's own block: a flat sheet, no card chrome. */
+.calc-block--ledger {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}
+
+.calc-block-title {
+  margin: 0;
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-md);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.calc-block-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* ---- Item picker ---- */
+
+.calc-search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: stretch;
+}
+
+.calc-search-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+
+.calc-search-icon {
+  position: absolute;
+  left: var(--space-3);
+  display: inline-flex;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+/* One input shape for the page: the height is a hit target to ship, and the
+   Search button beside it is matched to it. */
+.calc-input {
+  width: 100%;
+  min-height: var(--space-10);
+  padding: var(--space-2) var(--space-3);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  color: var(--text-primary);
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-chip);
+  transition:
+    border-color var(--motion-fast),
+    box-shadow var(--motion-fast);
+}
+
+.calc-search-input {
+  padding-left: var(--space-8);
+}
+
+.calc-input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.calc-input:hover {
+  border-color: var(--border-strong);
+}
+
+/* A clicked field shows its focus in the border; the keyboard ring is global. */
+.calc-input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px var(--gold-soft);
+}
+
+.calc-input[aria-invalid='true'] {
+  border-color: var(--error-color);
+}
+
+.calc-search-button {
+  flex-shrink: 0;
+  min-height: var(--space-10);
+}
+
+.calc-picker-results {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  /* The list reaches 4px past the content edge on each side, so a row's
+     focus ring is never clipped and the rows still align with the content. */
+  margin: 0 calc(var(--space-1) * -1);
+  padding: var(--space-1);
+  max-height: var(--calc-picker-max-height);
+  overflow-y: auto;
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.calc-picker-results > li + li {
+  border-top: 1px solid var(--border-color);
+}
+
+/* A row: the sprite, the name, the two figures this calculator turns on, and
+   a slot for the tick. Narrow blocks set the figures under the name. */
+.calc-picker-result {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: 'icon name meta check';
+  align-items: center;
+  column-gap: var(--space-3);
+  width: 100%;
+  min-height: var(--space-8);
+  padding: var(--space-2) var(--space-3);
+  color: var(--text-primary);
+  text-align: left;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-chip);
+  transition:
+    background-color var(--motion-fast),
+    box-shadow var(--motion-fast);
+}
+
+/* The app's row language: a gold hairline grows on the leading edge. */
+.calc-picker-result:hover {
+  background-color: color-mix(in srgb, var(--gold) 6%, transparent);
+  box-shadow: inset 2px 0 0 var(--gold);
+}
+
+.calc-picker-result:active {
+  background-color: color-mix(in srgb, var(--gold) 14%, transparent);
+}
+
+.calc-picker-result.is-selected,
+.calc-picker-result.is-selected:hover {
+  background-color: color-mix(in srgb, var(--gold) 13%, transparent);
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+.calculators-page .item-icon {
+  width: var(--space-6);
+  height: var(--space-6);
+}
+
+.calc-picker-result > .item-icon {
+  grid-area: icon;
+}
+
+.calc-picker-name {
+  grid-area: name;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calc-picker-meta {
+  grid-area: meta;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-sm);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.calc-picker-check {
+  grid-area: check;
+  display: inline-flex;
+  justify-content: flex-end;
+  width: var(--space-4);
+  color: var(--gold-text);
+}
+
+@container calc-item (max-width: 22rem) {
+  .calc-picker-result {
+    grid-template-areas:
+      'icon name check'
+      'icon meta check';
+    row-gap: var(--space-1);
+  }
+}
+
+/* Without the room for the button beside the field, it takes its own line. */
+@container calc-item (max-width: 14rem) {
+  .calc-search-button {
+    flex: 1 1 100%;
+  }
+}
+
+/* ---- Assumptions ---- */
+
+.calc-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.calc-label {
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.calc-control-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.calc-charge-input {
+  width: calc(var(--space-10) * 4);
+}
+
+/* The player's own value carries the same gold edge as a chosen row. */
+.calc-input--set {
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+.calc-input--set:focus {
+  box-shadow:
+    inset 3px 0 0 var(--gold),
+    0 0 0 2px var(--gold-soft);
+}
+
+/* A utility action: quiet, like the app's other secondary buttons. */
+.calc-reset-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--space-10);
+  padding: 0 var(--space-4);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-chip);
+  font-weight: 500;
+  font-size: var(--font-size-sm);
+  transition:
+    border-color var(--motion-fast),
+    color var(--motion-fast);
+}
+
+.calc-reset-button:hover {
+  border-color: var(--gold);
+  color: var(--gold-text);
+}
+
+.calc-hint,
+.calc-field-error,
+.calc-figure-meta,
+.calc-line-meta {
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-sm);
+}
+
+.calc-hint {
+  color: var(--text-muted);
+}
+
+/* What the wiki fixes, beside the one assumption the player can change. */
+.calc-constants {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.calc-constants > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.calc-constants > div:last-child {
+  border-bottom: 0;
+}
+
+.calc-constants dt {
+  color: var(--text-secondary);
+}
+
+.calc-constants dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* In a narrow block each figure drops under its name rather than wrapping
+   beside it. */
+@container calc-assumptions (max-width: 18rem) {
+  .calc-constants > div {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+
+  .calc-constants dd {
+    text-align: left;
+  }
+}
+
+/* ---- Result: the answer ---- */
+
+/* The answer is one grid, so each layout sets its own rows: a warning first,
+   wherever it goes, then the item as the heading, beside or above the two
+   figures the page exists to give. */
+.calc-answer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'warning'
+    'title'
+    'figures'
+    'notice';
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.calc-answer > .calc-warning {
+  grid-area: warning;
+}
+
+.calc-answer > .calc-answer-notes {
+  grid-area: notice;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* The item: its sprite and its name, linked to its wiki page. */
+.calc-answer-title {
+  grid-area: title;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-md);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.calc-answer-title .item-icon {
+  width: var(--space-6);
+  height: var(--space-6);
+}
+
+.calc-answer-title .item-icon-fallback {
+  font-size: var(--font-size-sm);
+}
+
+.calc-figures {
+  grid-area: figures;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: 0;
+  min-width: 0;
+}
+
+/* Stacked, the two figures are parted by a hairline. */
+.calc-figure + .calc-figure {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-color);
+}
+
+.calc-figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.calc-figure-label {
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Money is mono with tabular numerals everywhere in this app; the answer is
+   no exception. A mono word space is as wide as a digit, so at figure sizes
+   the unit is pulled closer. */
+.calc-figure-value {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-lg);
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  word-spacing: -0.3em;
+}
+
+.calc-figure--primary .calc-figure-value {
+  font-size: var(--font-size-xl);
+  line-height: var(--line-height-xl);
+}
+
+.calc-figure-meta {
+  color: var(--text-muted);
+}
+
+/* Colour for meaning: a gain, a loss, neither. These outrank the value's
+   own ink on purpose. */
+.calc-figure-value.trend-positive,
+.calc-line-amount.trend-positive {
+  color: var(--trend-positive);
+}
+
+.calc-figure-value.trend-negative,
+.calc-line-amount.trend-negative {
+  color: var(--trend-negative);
+}
+
+.calc-figure-value.trend-neutral,
+.calc-line-amount.trend-neutral {
+  color: var(--trend-neutral);
+}
+
+/* The app's message anatomy (a coloured edge and a wash), in warning. In a
+   narrow block the sentence drops under its label. */
+.calc-warning {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--warning-color);
+  border-radius: var(--radius-chip);
+  background-color: color-mix(in srgb, var(--warning-color) 10%, transparent);
+  color: var(--text-primary);
+}
+
+.calc-warning > span:last-child {
+  flex: 1 1 calc(var(--space-8) * 8);
+  min-width: 0;
+}
+
+/* A notice: something to know, not something wrong. */
+.calc-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--border-strong);
+  border-radius: var(--radius-chip);
+  background-color: var(--bg-secondary);
+  color: var(--text-secondary);
+}
+
+.calc-notice-icon {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+/* ---- How it is worked out: the ledger ---- */
+
+.calc-caption,
+.calc-note {
+  color: var(--text-secondary);
+}
+
+.calc-ledger {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+/* A line: the operator, what it is, its kind and age, and the amount. Narrow
+   blocks set the kind and age under the line; the Ledger layout puts every
+   line on one row in its own file. */
+.calc-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'term amount'
+    'meta amount';
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+/* Totals: a rule above, and the double rule of a closed account under the
+   last one. */
+.calc-line:has(+ .calc-line--total) {
+  padding-bottom: var(--space-3);
+  border-bottom: 0;
+}
+
+.calc-line--total {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-strong);
+  border-bottom: 0;
+}
+
+.calc-line--grand {
+  padding-bottom: var(--space-3);
+  border-bottom: 3px double var(--border-strong);
+}
+
+.calc-line-term {
+  grid-area: term;
+  display: flex;
+  align-items: baseline;
+  gap: var(--calc-op-gap);
+  min-width: 0;
+  margin: 0;
+}
+
+.calc-line-op {
+  flex: 0 0 var(--calc-op-width);
+  font-family: var(--font-mono);
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.calc-line-name {
+  min-width: 0;
+}
+
+.calc-line-meta {
+  grid-area: meta;
+  margin: 0;
+  padding-left: calc(var(--calc-op-width) + var(--calc-op-gap));
+  color: var(--text-secondary);
+}
+
+.calc-line-meta:empty {
+  display: none;
+}
+
+.calc-line-amount {
+  grid-area: amount;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.calc-line--total .calc-line-name,
+.calc-line--total .calc-line-amount,
+.calc-line--total .calc-line-op {
+  font-weight: 700;
+}
+
+.calc-line--total .calc-line-op {
+  color: var(--text-primary);
+}
+
+/* The outline shown before an item is picked: the same lines, quiet. */
+.calc-line--ghost .calc-line-name,
+.calc-line--ghost .calc-line-op,
+.calc-line--ghost .calc-line-amount {
+  color: var(--text-muted);
+}
+
+.calc-line--ghost .calc-line-name,
+.calc-line--ghost .calc-line-amount,
+.calc-line--ghost .calc-line-op {
+  font-weight: 400;
+}
+
+/* ---- Sources and limits ---- */
+
+.calc-notes-group,
+.calc-constants-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.calc-subheading {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.calc-exclusions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-left: var(--space-5);
+  color: var(--text-secondary);
+}
+
+.calc-exclusions li::marker {
+  color: var(--text-muted);
+}
+
+/* ---- Motion ---- */
+
+/* The answer rises in once, when a new item's figures land. */
+.calc-reveal {
+  animation: calc-reveal var(--motion-med) var(--ease-out-soft) both;
+}
+
+@keyframes calc-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-1));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* A skeleton waits one beat before it shows, so a quick answer never flashes one. */
+.calc-skeleton {
+  animation: calc-fade-in var(--motion-fast) var(--ease-out-soft) var(--motion-fast) both;
+}
+
+@keyframes calc-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---- Screen-reader-only text ---- */
+
+.calc-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

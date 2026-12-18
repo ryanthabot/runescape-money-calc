@@ -4,7 +4,7 @@ import { useTheme } from '../context/ThemeContext';
 import {
   CoinsIcon, SearchIcon, StarIcon, ClockIcon, FolderIcon, BookIcon,
   TrendIcon, SparkleIcon, EditIcon, MoonIcon, SunIcon, MenuIcon, XIcon, InboxIcon,
-  SettingsIcon
+  SettingsIcon, CalculatorIcon
 } from './icons';
 import GlobalSearch from './GlobalSearch';
 import '../styles/Dashboard.css';
@@ -26,6 +26,7 @@ const NAV_SECTIONS = [
       { to: '/guides', text: 'Guides', Icon: BookIcon },
       { to: '/screener', text: 'Screener', Icon: TrendIcon },
       { to: '/alch', text: 'High Alch', Icon: SparkleIcon },
+      { to: '/calculators', text: 'Calculators', Icon: CalculatorIcon },
       { to: '/shops', text: 'Shop Deals', Icon: InboxIcon },
       { to: '/my-methods', text: 'My Methods', Icon: EditIcon },
     ],

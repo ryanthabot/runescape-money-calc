@@ -186,3 +186,19 @@ export const ExternalLinkIcon = (props) => (
     <path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5" />
   </Svg>
 );
+
+// Selection made: the chosen row of a picker list.
+export const CheckIcon = (props) => (
+  <Svg {...props}>
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </Svg>
+);
+
+// Machine/economics calculator: a small number pad.
+export const CalculatorIcon = (props) => (
+  <Svg {...props}>
+    <rect x="4" y="2.5" width="16" height="19" rx="2" />
+    <path d="M8 6.5h8" />
+    <path d="M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01" />
+  </Svg>
+);

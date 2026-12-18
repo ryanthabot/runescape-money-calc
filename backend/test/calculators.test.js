@@ -1,0 +1,178 @@
+const { useThrowawayDataDir } = require('./setup');
+
+// Throwaway database before the app is required (see setup.js).
+useThrowawayDataDir();
+
+jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+
+const request = require('supertest');
+const app = require('../src/index');
+const weirdgloopMock = require('./weirdgloopMock');
+const machines = require('../src/data/invention-machines.json');
+
+// Deterministic clock: the catalogue mock was fetched at 00:00, the request
+// runs five minutes later.
+const NOW = Date.parse('2026-12-18T00:05:00Z');
+
+describe('GET /api/calculators/alchemiser', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.spyOn(Date, 'now').mockReturnValue(NOW);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('computes per-item and per-hour profit from the documented constants', async () => {
+    const res = await request(app)
+      .get('/api/calculators/alchemiser')
+      .query({ itemId: 1342 })
+      .expect(200);
+
+    // Rune sword: high alch 12,480, GE 18,724; nature 214, fire 4.
+    expect(res.body.item).toMatchObject({ id: 1342, name: 'Rune sword' });
+    expect(res.body.high_alch).toEqual({ value: 12480, kind: 'wiki-stated' });
+    expect(res.body.ge_price).toMatchObject({ value: 18724, kind: 'guide price (daily)', age_seconds: 300 });
+    expect(res.body.nature_rune).toMatchObject({ id: 562, price: 214, age_seconds: 300 });
+    expect(res.body.fire_rune).toMatchObject({ id: 554, price: 4 });
+
+    // 65 charges/hour over 8 items/hour = 8.125 charges per item.
+    expect(res.body.charges.per_item).toBe(8.125);
+    expect(res.body.charges.per_hour).toBe(65);
+    expect(res.body.charges.items_per_hour).toBe(8);
+    expect(res.body.charges.cost).toBe(162.5); // 8.125 x 20 gp default
+    expect(res.body.charges.cost_kind).toBe('wiki-stated');
+    expect(res.body.charges.wiki_stated_cost_per_item).toBe(161.9);
+
+    expect(res.body.costs).toEqual({
+      item: 18724,
+      nature: 214,
+      fire: 20, // 5 fire runes at 4 gp
+      charges: 162.5,
+      total: 19120.5
+    });
+    expect(res.body.profit_per_item).toBe(-6640.5);
+    expect(res.body.profit_per_hour).toBe(-53124);
+    expect(res.body.profit_kind).toBe('live-computed');
+    expect(res.body.machine_usable).toBe(true);
+    expect(res.body.warnings).toEqual([]);
+    expect(res.body.wiki).toEqual({
+      page: 'Alchemiser',
+      url: 'https://runescape.wiki/w/Alchemiser',
+      accessed: '2026-12-18'
+    });
+  });
+
+  it('defaults the charge cost and reports a supplied one as user-entered', async () => {
+    const defaulted = await request(app)
+      .get('/api/calculators/alchemiser')
+      .query({ itemId: 1342 })
+      .expect(200);
+    expect(defaulted.body.charges.cost_kind).toBe('wiki-stated');
+
+    const supplied = await request(app)
+      .get('/api/calculators/alchemiser')
+      .query({ itemId: 1342, charge_cost: '0' })
+      .expect(200);
+    expect(supplied.body.charges.cost_kind).toBe('user-entered');
+    expect(supplied.body.charges.cost).toBe(0);
+    expect(supplied.body.profit_per_item).toBe(12480 - 18724 - 234);
+
+    const fractional = await request(app)
+      .get('/api/calculators/alchemiser')
+      .query({ itemId: 1342, charge_cost: '19.5' })
+      .expect(200);
+    expect(fractional.body.charges.cost).toBe(158.44); // 8.125 x 19.5, rounded
+  });
+
+  it('flags an item above the alchemiser’s 500,000 gp Grand Exchange cap', async () => {
+    const res = await request(app)
+      .get('/api/calculators/alchemiser')
+      .query({ itemId: 4151 }) // Abyssal whip, GE price 1,523,456
+      .expect(200);
+    expect(res.body.machine_usable).toBe(false);
+    expect(res.body.warnings[0]).toMatch(/500000/);
+  });
+
+  it('rejects a malformed itemId with 400', async () => {
+    for (const query of [{}, { itemId: 'abc' }, { itemId: '1.5' }, { itemId: '0' }, { itemId: '-3' }]) {
+      const res = await request(app).get('/api/calculators/alchemiser').query(query).expect(400);
+      expect(res.body.error.status).toBe(400);
+    }
+  });
+
+  it('rejects a malformed charge cost with 400', async () => {
+    for (const chargeCost of ['abc', '-1', '1.2.3']) {
+      const res = await request(app)
+        .get('/api/calculators/alchemiser')
+        .query({ itemId: 1342, charge_cost: chargeCost })
+        .expect(400);
+      expect(res.body.error.status).toBe(400);
+    }
+  });
+
+  it('answers 404 for an item the catalogue does not know', async () => {
+    const res = await request(app)
+      .get('/api/calculators/alchemiser')
+      .query({ itemId: 999999 })
+      .expect(404);
+    expect(res.body.error.status).toBe(404);
+  });
+
+  it('answers 422 for an item with no High Alch value', async () => {
+    const res = await request(app)
+      .get('/api/calculators/alchemiser')
+      .query({ itemId: 995 }) // Coins: highalch 0
+      .expect(422);
+    expect(res.body.error.message).toMatch(/High Alch/);
+  });
+
+  it('answers 422 when the item has no Grand Exchange price', async () => {
+    weirdgloopMock.getItemMapping.mockResolvedValueOnce([
+      ...weirdgloopMock.FIXTURE_ITEMS,
+      { id: 1, name: 'Unpriced thing', highalch: 100, price: null, members: false }
+    ]);
+    const res = await request(app)
+      .get('/api/calculators/alchemiser')
+      .query({ itemId: 1 })
+      .expect(422);
+    expect(res.body.error.message).toMatch(/price/i);
+  });
+
+  it('answers 422 when a rune price is missing', async () => {
+    weirdgloopMock.getItemMapping.mockResolvedValueOnce(
+      weirdgloopMock.FIXTURE_ITEMS.filter((item) => item.id !== 562)
+    );
+    const res = await request(app)
+      .get('/api/calculators/alchemiser')
+      .query({ itemId: 1342 })
+      .expect(422);
+    expect(res.body.error.message).toMatch(/rune/i);
+  });
+
+  it('maps an upstream failure to 502', async () => {
+    const upstreamError = Object.assign(new Error('upstream down'), { request: {} });
+    weirdgloopMock.getItemMapping.mockRejectedValueOnce(upstreamError);
+    const res = await request(app)
+      .get('/api/calculators/alchemiser')
+      .query({ itemId: 1342 })
+      .expect(502);
+    expect(res.body.error.status).toBe(502);
+  });
+
+  it('keeps the documented constants internally consistent and attributed', () => {
+    const machine = machines.alchemiser;
+    expect(machine.itemsPerHour).toBe(8);
+    expect(machine.machineChargesPerHour).toBe(65);
+    expect(machine.natureRunesPerItem).toBe(1);
+    expect(machine.fireRunesPerItem).toBe(5);
+    expect(machine.maxGePrice).toBe(500000);
+    // 8 items/hour x 8.125 charges = the 65 charges/hour the wiki documents.
+    expect(machine.itemsPerHour * (machine.machineChargesPerHour / machine.itemsPerHour)).toBe(
+      machine.machineChargesPerHour
+    );
+    expect(machine.wikiUrl).toBe('https://runescape.wiki/w/Alchemiser');
+    expect(machine.accessed).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+});

@@ -85,6 +85,10 @@ const getLatestPrices = jest.fn().mockImplementation(async (ids) => {
 
 const getLast90d = jest.fn().mockResolvedValue(HISTORY_POINTS);
 
+// The catalogue's fetch time: fixed so price ages are deterministic.
+const CATALOG_FETCHED_AT = Date.parse('2026-12-18T00:00:00Z');
+const getCatalogueFetchedAt = jest.fn().mockReturnValue(CATALOG_FETCHED_AT);
+
 // Index ids (and any non-item id) go through this one: no entry by default,
 // so a caller must provide its own data.
 const getLatestEntries = jest.fn().mockResolvedValue({});
@@ -92,10 +96,12 @@ const getLatestEntries = jest.fn().mockResolvedValue({});
 module.exports = {
   getItemMapping,
   getItemMappingCached,
+  getCatalogueFetchedAt,
   getLatestPrices,
   getLatestEntries,
   getLast90d,
   FIXTURE_ITEMS,
   LATEST_PRICES,
-  HISTORY_POINTS
+  HISTORY_POINTS,
+  CATALOG_FETCHED_AT
 };

@@ -42,5 +42,27 @@
     "highalch": 1,
     "icon": null,
     "name": "Iron arrow"
+  },
+  {
+    "examine": "Used for powerful magic spells.",
+    "id": 562,
+    "members": false,
+    "lowalch": 144,
+    "limit": 25000,
+    "value": 432,
+    "highalch": 216,
+    "icon": null,
+    "name": "Nature rune"
+  },
+  {
+    "examine": "One of the 4 basic elemental runes.",
+    "id": 554,
+    "members": false,
+    "lowalch": 1,
+    "limit": 25000,
+    "value": 4,
+    "highalch": 2,
+    "icon": null,
+    "name": "Fire rune"
   }
 ]

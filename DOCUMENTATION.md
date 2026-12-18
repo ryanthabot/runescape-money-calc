@@ -153,6 +153,23 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   filter currently shows, recomputed from the loaded prices. An id the catalogue no
   longer knows is labelled "Not in the catalogue" and counts nothing toward the total;
   a failed price request keeps the list with one inline error and a Retry.
+- **Calculators: the Invention alchemiser** (`backend/src/routes/calculators.js`,
+  constants in `backend/src/data/invention-machines.json` through
+  `services/inventionMachines.js`, page `frontend/src/pages/Calculators.js`):
+  `GET /api/calculators/alchemiser?itemId=&charge_cost=` prices one item through the Mk I
+  machine from the existing catalogue (high-alch value, GE and rune prices with kind and
+  age), the documented constants (8 items/hour, 65 machine charges/hour, so 8.125
+  charges/item; 1 nature + 5 fire runes/item; the 500,000 gp cap) and an editable
+  charge-cost assumption defaulting to the wiki's estimate (~20 gp/charge from 8.1 charges
+  ≈ 161.9 gp/item, shown beside it as a cross-check). It returns the cost breakdown,
+  profit per item and per hour (live-computed), flags items above the machine's cap, and
+  validates `itemId` (400/404/422) before pricing. The page reads in three beats — Item,
+  Assumptions, Result — as a shared Card, Panel or dense section by layout: the answer is
+  the item's two profit figures, the working is one ledger whose every line carries its
+  operator, kind and age, and the charge cost is shown as the value in use (the wiki's
+  default until the player enters their own). It links the Alchemiser page, attributes
+  the wiki, and states what it does not cover (mk II, boosts, junk chance, charge-drain
+  variance).
 
 ## Data sources (current)
 
@@ -169,6 +186,7 @@ from documented RuneScape Wiki sources
 | the six wiki market indexes (value, day change) | the exchange API's index ids (`GE Common Trade Index`, `GE Food Index`, `GE Herb Index`, `GE Log Index`, `GE Metal Index`, `GE Rune Index`): one `/latest` request for all six plus each index's `/last90d` series, cached in `services/marketIndexes.js`, refreshed on the hourly poller tick, served by `GET /api/market/indexes` — a cold or partly warmed read waits for the shared refresh first |
 | live instant-buy/sell prices with trade times, 5m/1h averages with per-side volumes | `https://prices.runescape.wiki/api/v2/rs/{latest,5m,1h}` (`services/livePrices.js`, one bulk request per endpoint per 15 min snapshot via `startLiveRefresh()` on an unref'd timer started from `startServer()`; `GET /api/prices/live` answers `fetchedAt` and a `stale` flag once the snapshot is a full interval old; consumed by the item detail's `LivePricesPanel`, whose Refresh keeps the current figures on screen until the next snapshot arrives) |
 | stored market history | hourly `price_history` snapshots written from the merged catalogue |
+| Invention alchemiser constants | `https://runescape.wiki/w/Alchemiser` (read 2026-12-18): 8 items/hour, 65 machine charges/hour, 1 nature + 5 fire runes per item, the 500,000 gp GE cap and ~161.9 gp charge cost per item; stored in `backend/src/data/invention-machines.json`, served by `GET /api/calculators/alchemiser` |
 
 All requests carry the descriptive `User-Agent`, are cached, and draw their starts from one
 process-wide politeness budget (`upstreamLimiter.js`): at most 5 requests per second per install

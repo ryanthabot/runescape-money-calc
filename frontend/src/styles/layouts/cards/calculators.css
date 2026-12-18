@@ -1,0 +1,79 @@
+/* Cards (the default): the two inputs side by side, the answer as a full-width
+   hero card, the working and the sources as two cards under it. */
+
+html[data-layout='cards'] .calc-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas:
+    'item assumptions'
+    'answer answer'
+    'working notes';
+}
+
+@container calc-page (max-width: 50rem) {
+  html[data-layout='cards'] .calc-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'item'
+      'assumptions'
+      'answer'
+      'working'
+      'notes';
+  }
+}
+
+/* The answer is the hero once it has one: the shared raised card under the
+   app's gold hairline. The item is named on the left; its two figures, parted
+   by a hairline, sit on the right at the largest size the page gives a number.
+   Empty, the block is a plain card holding the shared empty state. */
+html[data-layout='cards'] .calc-block--emphasis.calc-answer-block {
+  padding: var(--space-5) var(--space-6);
+  border-top: 2px solid var(--gold);
+}
+
+html[data-layout='cards'] .calc-answer {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'warning warning'
+    'title figures'
+    'notice notice';
+  column-gap: var(--space-8);
+}
+
+html[data-layout='cards'] .calc-answer-title {
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-lg);
+}
+
+html[data-layout='cards'] .calc-figures {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--space-6);
+}
+
+html[data-layout='cards'] .calc-figure + .calc-figure {
+  padding-top: 0;
+  padding-left: var(--space-6);
+  border-top: 0;
+  border-left: 1px solid var(--border-color);
+}
+
+html[data-layout='cards'] .calc-figure--primary .calc-figure-value {
+  font-size: var(--font-size-2xl);
+  line-height: var(--line-height-2xl);
+}
+
+@container calc-page (max-width: 50rem) {
+  html[data-layout='cards'] .calc-answer {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'warning'
+      'title'
+      'figures'
+      'notice';
+    row-gap: var(--space-4);
+  }
+
+  html[data-layout='cards'] .calc-figures {
+    flex-wrap: wrap;
+  }
+}
