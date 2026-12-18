@@ -30,7 +30,7 @@ market screener, high-alch table, shop deals, custom methods with share links.
 - `frontend/src/pages/` - one component per page, each importing its stylesheet from `frontend/src/styles/`.
 - `frontend/src/components/` - shell (`Dashboard`), global search palette (`GlobalSearch`), `ConfirmModal`, `EmptyState`, `SkeletonList`, `ItemIcon`, `WikiLink`, `WikiAttribution`, SVG `icons`, `useMultiSort`.
 - `frontend/src/styles/` - per-page CSS, shared styles in `index.css`, design tokens in `tokens.css`.
-- `frontend/src/context/ThemeContext.js` - light/dark theme persisted in `localStorage`.
+- `frontend/src/context/ThemeContext.js` - light/dark theme persisted in `localStorage`; `frontend/src/context/LayoutContext.js` - the Cards/Ledger/Panels layout persisted in `localStorage`, applied as `data-layout` on `<html>`, with arrangement CSS in `frontend/src/styles/layouts/<layout>/` (only the default layout is eager).
 - `frontend/src/api.js` - the single axios client and every backend call.
 - `frontend/src/mockups/` - dev-only design mockups (`Mockups.js`, `directions/`, `sampleData.js`).
 - `frontend/src/__tests__/` - Vitest + Testing Library component tests; their setup is `frontend/src/test/setup.js`.

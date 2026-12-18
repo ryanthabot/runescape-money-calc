@@ -8,8 +8,13 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>RuneScape Money Calc</title>
     <script>
-      // Apply the saved theme before first paint to avoid a light-mode flash
-      document.documentElement.setAttribute('data-theme', localStorage.getItem('runescape-calc-theme') || 'dark');
+      // Apply the saved theme and layout before first paint to avoid a flash
+      (function () {
+        var layouts = ['cards', 'ledger', 'panels'];
+        var layout = localStorage.getItem('runescape-calc-layout');
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('runescape-calc-theme') || 'dark');
+        document.documentElement.setAttribute('data-layout', layouts.indexOf(layout) === -1 ? 'cards' : layout);
+      })();
     </script>
   </head>
   <body>
