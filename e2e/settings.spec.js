@@ -59,11 +59,13 @@ test('the layout applies at once, loads on demand and persists across a reload',
   await expectArrangement(page, 'ledger');
   await expect(page.getByRole('radio', { name: /Ledger/ })).toBeChecked();
 
-  // Panels: choosing it adds its stylesheet to the document and stacks the
-  // options in one column.
+  // Panels: choosing it adds its stylesheets to the document (a layout holds
+  // one file per arranged page) and stacks the options in one column.
   const before = await styleCount(page);
   await page.getByRole('radio', { name: /Panels/ }).check();
-  await expect.poll(() => styleCount(page)).toBe(before + 1);
+  // A layout holds one file per arranged page, so Panels adds at least one
+  // stylesheet, not exactly one.
+  await expect.poll(() => styleCount(page)).toBeGreaterThan(before);
   await expectArrangement(page, 'panels');
 
   // Back to the default.

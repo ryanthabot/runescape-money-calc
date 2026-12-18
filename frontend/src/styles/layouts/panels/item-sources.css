@@ -1,0 +1,28 @@
+/* Panels: each group is a panel of its own, marked by a leading rule, and
+   the groups sit side by side once the panel is wide enough for two. */
+
+html[data-layout='panels'] .item-sources-panel {
+  container-type: inline-size;
+}
+
+html[data-layout='panels'] .item-sources-group {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--border-color);
+}
+
+@container (min-width: 40rem) {
+  html[data-layout='panels'] .item-sources-body {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-4);
+    align-items: start;
+  }
+
+  html[data-layout='panels'] .item-sources-group + .item-sources-group {
+    margin-top: 0;
+  }
+
+  html[data-layout='panels'] .item-sources-foot {
+    grid-column: 1 / -1;
+  }
+}

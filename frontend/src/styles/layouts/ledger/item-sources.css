@@ -1,0 +1,30 @@
+/* Ledger: every row on one line, at table density. The row's padding becomes
+   line-height, so each row is still one full-height line; a name that is too
+   long is cut with an ellipsis and the link still carries the whole name. */
+
+html[data-layout='ledger'] .item-sources-panel {
+  --item-sources-row-padding: var(--space-1);
+}
+
+html[data-layout='ledger'] .item-sources-main {
+  display: flex;
+  align-items: baseline;
+  padding-block: 0;
+  line-height: calc(
+    var(--font-size-sm) * var(--line-height-sm) + var(--item-sources-row-padding) * 2
+  );
+  white-space: nowrap;
+}
+
+html[data-layout='ledger'] .item-sources-main .item-sources-name,
+html[data-layout='ledger'] .item-sources-main .item-sources-link {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-layout='ledger'] .item-sources-main .item-sources-stock,
+html[data-layout='ledger'] .item-sources-main .item-sources-yours {
+  flex: none;
+}
