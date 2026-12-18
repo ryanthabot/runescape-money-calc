@@ -156,11 +156,8 @@ router.get('/', async (req, res, next) => {
     const guides = selectGuides(whereSql, params, SORTS[sortKey], parsedLimit.value, parsedOffset.value, itemsById);
 
     const body = { guides, total, limit: parsedLimit.value, offset: parsedOffset.value };
-    // Empty DB on first use: kick off a background sync so the UI can show a
-    // "syncing" state instead of a permanent empty list.
-    if (total === 0 && startSync()) {
-      body.syncing = true;
-    }
+    // A read never starts wiki work (the local API guard waves every GET
+    // through): syncing happens on POST /sync and in the startup refresh.
     res.json(body);
   } catch (error) {
     next(error);

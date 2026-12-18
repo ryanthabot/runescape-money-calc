@@ -82,8 +82,8 @@ export const createMethod = (data) => api.post('/api/methods', data);
 export const updateMethod = (id, data) => api.put(`/api/methods/${id}`, data);
 export const deleteMethod = (id) => api.delete(`/api/methods/${id}`);
 export const duplicateMethod = (id) => api.post(`/api/methods/${id}/duplicate`);
-// Wiki method harvest — the backend auto-starts it when wiki methods are
-// missing; the UI only polls the status to show progress.
+// Wiki method harvest — started by the Methods page button (or the startup
+// refresh, never by a read); the UI polls the status to show progress.
 export const harvestMethods = () => api.post('/api/methods/harvest');
 export const getMethodsHarvestStatus = () => api.get('/api/methods/harvest-status');
 

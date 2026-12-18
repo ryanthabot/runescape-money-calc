@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
-  getMethods, getMethod, duplicateMethod, getMethodsHarvestStatus, getApiErrorMessage
+  getMethods, getMethod, duplicateMethod, getMethodsHarvestStatus, harvestMethods, getApiErrorMessage
 } from '../api';
 // The shared codec is a UMD module (CJS + browser global). Vite only converts
 // CJS inside node_modules, so this import is for the side effect of evaluating
@@ -254,6 +254,24 @@ function Methods() {
     }, 5000);
     return () => clearInterval(interval);
   }, [harvestRunning, fetchMethods, offset]);
+
+  // On-demand wiki import. Reads never start a harvest (the backend serves
+  // what is on disk), so this button is the page's only trigger besides the
+  // startup refresh. A 409 means a harvest is already running elsewhere —
+  // watch it instead of erroring.
+  const handleHarvest = async () => {
+    setHarvestError(null);
+    try {
+      await harvestMethods();
+      setHarvestRunning(true);
+    } catch (err) {
+      if (err.response?.status === 409) {
+        setHarvestRunning(true);
+      } else {
+        setHarvestError(getApiErrorMessage(err, 'Failed to start wiki method harvest.'));
+      }
+    }
+  };
 
   // List refreshes/re-sorts must not close tabs: refresh their data in place
   // and keep the last-known copy for methods no longer on the current page.
@@ -622,9 +640,19 @@ function Methods() {
         </div>
       )}
       {harvestError && <div className="error-message">{harvestError}</div>}
-      {!harvestRunning && lastHarvest && (
-        <p className="methods-last-harvest">Last harvested: {formatDateTime(lastHarvest)}</p>
-      )}
+      <div className="methods-harvest-row">
+        {lastHarvest && (
+          <p className="methods-last-harvest">Last harvested: {formatDateTime(lastHarvest)}</p>
+        )}
+        <button
+          type="button"
+          className="secondary-btn methods-harvest-btn"
+          onClick={handleHarvest}
+          disabled={harvestRunning}
+        >
+          Harvest from wiki
+        </button>
+      </div>
 
       <div className="methods-toolbar">
         <input
