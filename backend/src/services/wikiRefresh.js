@@ -47,7 +47,7 @@ function refreshGuides() {
   if (!isStale(guideSync.getLastSync())) return false;
   const started = guideSync.startSync();
   if (started) {
-    console.log('[wiki-refresh] guides sync is stale or missing - starting background sync');
+    console.log('[wiki-refresh] guides sync is stale or missing — starting background sync');
   }
   return started;
 }
@@ -57,7 +57,7 @@ function refreshGuides() {
 function refreshShops() {
   if (shopHarvest.isRunning()) return false;
   if (!isStale(shopHarvest.getShopHarvestStatus().last_harvest)) return false;
-  console.log('[wiki-refresh] shop harvest is stale or missing - starting background harvest');
+  console.log('[wiki-refresh] shop harvest is stale or missing — starting background harvest');
   shopHarvest.runShopHarvest(); // fire-and-forget; failures land in shops_status
   return true;
 }
