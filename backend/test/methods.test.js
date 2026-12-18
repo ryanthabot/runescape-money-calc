@@ -67,9 +67,9 @@ describe('GET /api/methods (seeding + decoration)', () => {
     const gold = await findSeedBySlug('gold-bars');
     expect(gold.requirements).toEqual(
       expect.arrayContaining([
-        { type: 'skill', label: 'Smithing 40' },
-        { type: 'quest', label: 'Family Crest' },
-        { type: 'item', label: 'Goldsmith gauntlets' }
+        { type: 'skill', label: 'Smithing 40', wiki: null },
+        { type: 'quest', label: 'Family Crest', wiki: null },
+        { type: 'item', label: 'Goldsmith gauntlets', wiki: null }
       ])
     );
   });

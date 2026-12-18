@@ -261,7 +261,7 @@ describe('guide detail', () => {
     expect(res.body.id).toBe(id);
     expect(res.body.origin).toBe('wiki');
     expect(res.body.members).toBeNull();
-    expect(res.body.requirements).toEqual([{ type: 'skill', label: 'Fishing 68' }]);
+    expect(res.body.requirements).toEqual([{ type: 'skill', label: 'Fishing 68', wiki: null }]);
     expect(res.body.description).toBe('Feathers are always in demand.');
     expect(res.body.profit_per_hour_stated).toBe(4204000);
     expect(res.body.wiki_fetched_at).toBeTruthy();
@@ -424,7 +424,7 @@ describe('refresh from the wiki', () => {
     expect(reset.status).toBe(200);
     expect(reset.body.guide.name).toBe('Agility (2026 rewrite)');
     expect(reset.body.guide.profit_per_hour_stated).toBe(777);
-    expect(reset.body.guide.requirements).toEqual([{ type: 'skill', label: 'Agility 90' }]);
+    expect(reset.body.guide.requirements).toEqual([{ type: 'skill', label: 'Agility 90', wiki: null }]);
     defaultPageMock();
   });
 
