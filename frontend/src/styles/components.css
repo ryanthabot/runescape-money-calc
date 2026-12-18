@@ -460,9 +460,11 @@
   margin-top: 0.05rem;
 }
 
-/* MoneyInput reports its own error; inside a Field it reads like the others. */
+/* MoneyInput reports its own error; inside a Field it reads like the others
+   and may use the field's whole width (on a page it stays 14rem wide). */
 .ds-field .money-input-error {
   display: block;
+  max-width: none;
   margin-top: var(--space-1);
   font-size: var(--font-size-xs);
   line-height: var(--line-height-xs);
