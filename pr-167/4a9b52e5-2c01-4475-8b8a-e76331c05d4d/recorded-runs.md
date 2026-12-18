@@ -258,13 +258,14 @@ smoke-packaged: PASS
 app's.) After every run: no app or Electron process left, no `rs-calc-smoke-*` folder left, no
 unpacker folder left under `<temp>`.
 
-## 8. `build:desktop` through `scripts/build-desktop.js` (the last commit)
+## 8. `build:desktop` through `scripts/build-desktop.js` (the last two commits)
 
 The release workflow (PR #166) runs `npm run build:desktop` with `CI_COMMIT_TAG`, `EP_DRAFT`
 and the tokens, expecting electron-builder to upload the draft release. The script chain is
 therefore replaced by a runner whose electron-builder step states a publish policy read from
 the environment: `always` when `CI_COMMIT_TAG` is set or `RS_CALC_PUBLISH` is exactly
-`always`, `never` otherwise.
+`always`, `never` otherwise. electron-builder is started as the root dependency's binary:
+`npm exec -- electron-builder --win --publish <policy>`.
 
 Dry runs (no step started):
 
@@ -275,9 +276,12 @@ build-desktop: publish policy "never" (neither CI_COMMIT_TAG is set nor RS_CALC_
       "...\node.exe" "...\node_modules\npm\bin\npm-cli.js" run build:frontend
   [2/5] npm run build:backend
   [3/5] npm run rebuild:native
-  [4/5] electron-builder --win --publish never
-      "...\node.exe" <repo>\node_modules\electron-builder\cli.js --win --publish never
+  [4/5] npm exec -- electron-builder --win --publish never
+      "...\node.exe" "...\node_modules\npm\bin\npm-cli.js" exec -- electron-builder --win --publish never
   [5/5] npm run smoke:packaged
+
+> node "...\npm\bin\npm-cli.js" exec -- electron-builder --version
+26.15.3
 
 environment                                             policy
 CI_COMMIT_TAG=v2.0.0-beta.1, EP_DRAFT=true, tokens      always   (CI_COMMIT_TAG is set (v2.0.0-beta.1))
@@ -288,7 +292,8 @@ CI=true                                                 never
 ```
 
 The real chain in this session (the harness still holds the previous archives), which is a
-real run of "the first failure ends the chain with that step's exit code":
+real run of "the first failure ends the chain with that step's exit code" — electron-builder's
+own failure and its exit code come back through `npm exec`:
 
 ```
 build-desktop: [1/5] npm run build:frontend
@@ -296,7 +301,7 @@ build-desktop: [2/5] npm run build:backend
 build-desktop: [3/5] npm run rebuild:native
 rebuild-native: better-sqlite3 for Electron 44.5.1 (x64): the module already loads, nothing to rebuild
   PASS: better-sqlite3@13.0.3 loaded under Electron and SELECT 1 answered {"one":1}
-build-desktop: [4/5] electron-builder --win --publish never
+build-desktop: [4/5] npm exec -- electron-builder --win --publish never
   ⨯ EBUSY: resource busy or locked, unlink '<repo>\dist-desktop\win-unpacked.tmp\resources\default_app.asar'
 build-desktop: electron-builder failed with exit code 1; the remaining steps are not run.
 (exit code 1; the smoke test was not started)
@@ -312,13 +317,10 @@ build-desktop: [2/5] npm run build:backend
 build-desktop: [3/5] npm run rebuild:native
 rebuild-native: better-sqlite3 for Electron 44.5.1 (x64): the module already loads, nothing to rebuild
   PASS: better-sqlite3@13.0.3 loaded under Electron and SELECT 1 answered {"one":1}
-build-desktop: [4/5] electron-builder --win --publish never --config.directories.output=<temp>
-  • building        target=nsis file=...\RuneScape Money Calc Setup 2.0.0-beta.1.exe archs=x64 oneClick=true perMachine=false
-  • building block map  blockMapFile=...\RuneScape Money Calc Setup 2.0.0-beta.1.exe.blockmap
-  • building        target=portable file=...\RuneScape Money Calc 2.0.0-beta.1.exe archs=x64
+build-desktop: [4/5] npm exec -- electron-builder --win --publish never --config.directories.output=<temp>
 build-desktop: [5/5] node scripts/smoke-packaged.js --dist <temp>
-smoke-packaged: profile <temp>\rs-calc-smoke-profile-GRePkz, port 63827, timeout 90s
-smoke-packaged: http://127.0.0.1:63827/api/health answered 200 after 13 attempts (6.2s): {"status":"ok","message":"Runescape Calc API is running"}
+smoke-packaged: profile <temp>\rs-calc-smoke-profile-I70sTP, port 53138, timeout 90s
+smoke-packaged: http://127.0.0.1:53138/api/health answered 200 after 10 attempts (4.7s): {"status":"ok","message":"Runescape Calc API is running"}
 smoke-packaged: the app is stopped (it exited with code 1); scratch folders removed.
 smoke-packaged: PASS
 build-desktop: all steps succeeded.
