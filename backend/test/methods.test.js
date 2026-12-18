@@ -1,8 +1,9 @@
 const { useThrowawayDataDir } = require('./setup');
 useThrowawayDataDir();
 jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
-// The list route auto-kicks the wiki harvest on an empty methods table —
-// keep that offline by feeding the bucket client empty result sets.
+// Keep the suite offline: no test here may reach the wiki, so the bucket
+// client is stubbed to empty result sets (and a read starting a harvest
+// would show up as a failure the moment one of these tests asserts on it).
 jest.mock('../src/services/wikiBucket', () => ({
   fetchAllRows: jest.fn().mockResolvedValue([]),
   buildQuery: jest.fn(),

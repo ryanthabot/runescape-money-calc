@@ -4,7 +4,10 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import * as api from '../api';
 
-vi.mock('../api');
+vi.mock('../api', async (importOriginal) => {
+  const { mockApi } = await import('../test/apiMock');
+  return mockApi(await importOriginal());
+});
 
 import Screener from '../pages/Screener';
 import HighAlch from '../pages/HighAlch';

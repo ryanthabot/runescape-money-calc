@@ -1,0 +1,123 @@
+import { useState } from 'react';
+import DataTable from '../components/DataTable';
+import EmptyState from '../components/EmptyState';
+import { SearchXIcon } from '../components/icons';
+import { formatGp, formatNumber } from '../money';
+import { SAMPLE_ITEMS } from '../mockups/sampleData';
+
+// Sample columns: the same list drives the table and the cards. `card` says
+// where a column lands in the cards arrangement ('none' keeps it table-only).
+const COLUMNS = [
+  { key: 'name', label: 'Item', card: 'title' },
+  {
+    key: 'price',
+    label: 'Price',
+    numeric: true,
+    sortable: true,
+    card: 'emphasis',
+    render: (item) => formatGp(item.price, { compact: true }),
+  },
+  {
+    key: 'volume',
+    label: 'Volume',
+    numeric: true,
+    sortable: true,
+    card: 'line',
+    render: (item) => formatNumber(item.volume, { compact: true }),
+  },
+  {
+    key: 'highAlch',
+    label: 'High alch',
+    numeric: true,
+    sortable: true,
+    card: 'line',
+    render: (item) => formatGp(item.highAlch, { compact: true }),
+  },
+  {
+    key: 'buyLimit',
+    label: 'Buy limit',
+    numeric: true,
+    sortable: true,
+    card: 'line',
+    render: (item) => formatNumber(item.buyLimit, { compact: true }),
+  },
+  {
+    key: 'members',
+    label: 'Members',
+    card: 'line',
+    render: (item) => (item.members ? 'Yes' : 'No'),
+  },
+];
+
+// Module-level constant: useMultiSort expects a stable default.
+const DEFAULT_SORT = [{ name: 'price', direction: 'desc' }];
+
+const rowKey = (item) => item.id;
+
+export default function DevDataTable() {
+  const [selectedKey, setSelectedKey] = useState(null);
+  const onRowClick = (item) => setSelectedKey((current) => (current === item.id ? null : item.id));
+
+  return (
+    <div className="dev-components">
+      <h1>Shared data table</h1>
+
+      <section aria-labelledby="data-table-table-heading">
+        <h2 id="data-table-table-heading">Table arrangement</h2>
+        <DataTable
+          columns={COLUMNS}
+          rows={SAMPLE_ITEMS}
+          rowKey={rowKey}
+          caption="Sample items"
+          defaultSort={DEFAULT_SORT}
+          selectedKey={selectedKey}
+          onRowClick={onRowClick}
+        />
+      </section>
+
+      <section aria-labelledby="data-table-cards-heading">
+        <h2 id="data-table-cards-heading">Cards arrangement</h2>
+        <DataTable
+          arrangement="cards"
+          columns={COLUMNS}
+          rows={SAMPLE_ITEMS}
+          rowKey={rowKey}
+          caption="Sample items"
+          defaultSort={DEFAULT_SORT}
+          selectedKey={selectedKey}
+          onRowClick={onRowClick}
+        />
+      </section>
+
+      <section aria-labelledby="data-table-loading-heading">
+        <h2 id="data-table-loading-heading">Loading state</h2>
+        <DataTable
+          columns={COLUMNS}
+          rows={[]}
+          rowKey={rowKey}
+          caption="Loading sample items"
+          defaultSort={DEFAULT_SORT}
+          loading
+        />
+      </section>
+
+      <section aria-labelledby="data-table-empty-heading">
+        <h2 id="data-table-empty-heading">Empty state</h2>
+        <DataTable
+          columns={COLUMNS}
+          rows={[]}
+          rowKey={rowKey}
+          caption="No sample items"
+          defaultSort={DEFAULT_SORT}
+          empty={
+            <EmptyState
+              icon={SearchXIcon}
+              title="No sample items"
+              hint="The sample data is empty in this state."
+            />
+          }
+        />
+      </section>
+    </div>
+  );
+}

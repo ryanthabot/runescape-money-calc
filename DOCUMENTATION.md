@@ -54,6 +54,12 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   profit) with graceful degradation; background full pass in index order, resumable after
   interruption; modify-with-snapshot,
   refresh (keeps edits), reset-to-original, duplicate-as-copy.
+- **Wiki content is on-demand, never per page view** (`routes/methods.js`, `routes/guides.js`):
+  the list reads serve what is on disk — `GET /api/methods` starts no harvest and `GET /api/guides`
+  starts no sync and reports no `syncing` field, so a plain cross-site GET cannot drive wiki work
+  past the local API guard. First import is the startup refresh below; later runs are the pages'
+  own buttons (`Harvest from wiki` on Methods, `Sync from wiki` on Guides), which POST
+  `/api/methods/harvest` and `/api/guides/sync` and then poll their status endpoints.
 - **Startup wiki refresh** (`services/wikiRefresh.js`): after the market poller/backfill,
   every server start re-runs the methods harvest (`services/wikiHarvest.js`) and the guides
   sync in the background when their stored timestamps (`harvest_meta.methods_last_harvest`,
@@ -77,6 +83,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
    /components and /dev/components,
   elevated gold ledger totals on collections, favicon, light-mode contrast retune.
   Redesign judged 7.5-8/10 vs 5.5/10 baseline.
+- **Layouts** (`frontend/src/context/LayoutContext.js`): Cards (the default), Ledger and
+  Panels, chosen on `/settings` and saved in `localStorage` (`runescape-calc-layout`). The
+  inline script in `frontend/index.html` sets `data-layout` before the first paint, and the
+  arrangement CSS lives in `frontend/src/styles/layouts/<layout>/`: the default is in the
+  initial bundle, the other two load on demand through `import.meta.glob`.
 - **Wiki links & attribution**: item names in tables, lists and chips (screener rows and
   pulse chips, high alch, shop deals, saved items, frequent items, collections and the
   collection picker) render through `ItemName`, which turns the name into the shared
@@ -107,6 +118,19 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   figures (`2.5m gp`); once the rounded value reaches 1e12 the compact form falls back to the full form with thousands separators (no unit beyond `b`). `parseGp` reads `500k`, `2.5m`, `1b` and the shared
   `MoneyInput` uses it for price filters, so the API always receives a plain
   number and never a truncated `parseInt`.
+- **Shared data table** (`frontend/src/components/DataTable.js`,
+  `frontend/src/styles/DataTable.css`): one table for every list page, built on
+  `useMultiSort`'s multi-key sort (header buttons and the chips row) but never
+  sorting rows itself — it reports each change through
+  `onSortChange(sortKeys, serialized)` so the page can sort on the server or in
+  memory as it does today. Columns declare their table cell (`render`, `numeric`,
+  `sortable`, `className(row)`) and their card role (`title`, `emphasis`, `line`
+  or `none`), so `arrangement="table"` (the default) renders a sticky-header
+  table and `arrangement="cards"` the same rows as a card grid with the same sort
+  controls. It owns row click and the open row (`selectedKey`, `aria-current`),
+  the loading skeleton, the caller's empty node and, when `onEndReached` is
+  given, the scroll container and sentinel for infinite scroll. The dev showcase
+  is `/components/data-table`.
 - **Saved items watchlist**: the Saved page prices every saved item from the batch
   `GET /api/prices` endpoint (chunks of 100 ids, all chunks at once, once per visit).
   Each row names its figure's kind — "Guide price (daily)" — beside the line total

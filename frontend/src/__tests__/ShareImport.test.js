@@ -5,10 +5,12 @@ import userEvent from '@testing-library/user-event';
 import ShareImport from '../pages/ShareImport';
 import { createMethod } from '../api';
 
-vi.mock('../api', () => ({
-  createMethod: vi.fn(),
-  getApiErrorMessage: vi.fn((_err, fallback) => fallback || 'Request failed'),
-}));
+vi.mock('../api', async (importOriginal) => {
+  const { mockApi } = await import('../test/apiMock');
+  return mockApi(await importOriginal(), {
+    getApiErrorMessage: vi.fn((_err, fallback) => fallback || 'Request failed')
+  });
+});
 
 import '../../../shared/methodCodec.js';
 const MethodCodec = typeof self !== 'undefined' ? self.MethodCodec : undefined;

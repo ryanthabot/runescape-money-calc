@@ -60,6 +60,8 @@ Windows SmartScreen will warn on first launch — choose "Run anyway".
 - **Saved items / Collections** - the watchlist: every saved item priced at its daily
   guide price with a line total and a total for the current group filter; group items,
   set quantities, export.
+- **Settings** - switch between the Cards (default), Ledger and Panels layouts; the choice
+  is saved on this machine and applied app-wide, with non-default layouts loaded on demand.
 
 ### Wiki links & attribution
 - Every item name in a table, list or chip links to its runescape.wiki page (detail views

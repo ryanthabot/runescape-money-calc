@@ -30,12 +30,13 @@ market screener, high-alch table, shop deals, custom methods with share links.
 - `frontend/src/pages/` - one component per page, each importing its stylesheet from `frontend/src/styles/`.
 - `frontend/src/components/` - shell (`Dashboard`), global search palette (`GlobalSearch`), `ConfirmModal` (the danger wrapper over `Modal`), `Modal`, the form controls (`FormControls`: `Field`, `TextInput`, `Select`, `Checkbox`), the design-system parts (`Badge`, `Stat`, `Card`, `Panel`, `Tabs`, `ErrorState` — one shape each, no alias props), `EmptyState`, `SkeletonList`, `ItemIcon`, `WikiLink`, `WikiAttribution`, SVG `icons`, `useMultiSort`.
 - `frontend/src/styles/` - per-page CSS, shared styles in `index.css`, design tokens in `tokens.css`.
-- `frontend/src/context/ThemeContext.js` - light/dark theme persisted in `localStorage`.
+- `frontend/src/context/ThemeContext.js` - light/dark theme persisted in `localStorage`; `frontend/src/context/LayoutContext.js` - the Cards/Ledger/Panels layout persisted in `localStorage`, applied as `data-layout` on `<html>`, with arrangement CSS in `frontend/src/styles/layouts/<layout>/` (only the default layout is eager).
 - `frontend/src/api.js` - the single axios client and every backend call.
 - `frontend/src/mockups/` - dev-only design mockups (`Mockups.js`, `directions/`, `sampleData.js`).
 - `frontend/src/dev/` - dev-only shared-component showcase (`Components.js`), served at `/components` and `/dev/components`.
 - `frontend/src/__tests__/` - Vitest + Testing Library component tests; their setup is `frontend/src/test/setup.js`.
 - `frontend/vite.config.js` - Vite config (JSX loader for `.js` pages) and the Vitest (jsdom) config; `frontend/.env.example` lists the Vite env vars; `frontend/index.html` and `frontend/public/favicon.svg` are the entry page and favicon.
+- `frontend/src/components/DataTable.js` - the shared sortable data table (built on `useMultiSort`, `SortableTh` and `SortChips`) with a table and a cards arrangement from one column list; `frontend/src/dev/DataTable.js` showcases it at `/components/data-table`.
 - `shared/methodCodec.js` - isomorphic `RS3M1` share-link codec, used by the frontend and tests.
 - `desktop/` - Electron main process (`main.js`), tray, single instance, `link-policy.js` (a pure module that classifies a link target as internal, external or blocked; it decides which links open in the system browser and is unit-tested from the backend's Jest setup in `backend/test/desktop-link-policy.test.js`), `before-pack.js`, `build-icon.js`, `assets/icon.ico`, and its own `README.md`.
 - `e2e/` - Playwright specs, `server.js` (the real backend with upstream mocked), `fixtures/`, `fixtures.js`, `data-dir.js`, `global-setup.js`.
@@ -51,7 +52,7 @@ Frontend files use `.js` with JSX; `frontend/vite.config.js` routes them through
 - Install (once per checkout): `npm install` at the root, `npm install --prefix backend`, `npm install --prefix frontend`. `init.sh` does all three.
 - Lint (ESLint flat config at the repo root): `npm run lint`. It covers `backend/src`, `backend/test`, `frontend/src` and `shared`.
 - Backend tests: `npm test --prefix backend` (Jest + Supertest; upstream is mocked and the database is a throwaway directory).
-- Frontend component tests: `npm test --prefix frontend` (Vitest + Testing Library in jsdom, one pass).
+- Frontend component tests: `npm test --prefix frontend` (Vitest + Testing Library in jsdom, one pass). New test files stub the api module through `mockApi` from `frontend/src/test/apiMock.js` (`vi.mock('../api', async (importOriginal) => { const { mockApi } = await import('../test/apiMock'); return mockApi(await importOriginal()); })`); a bare `vi.mock('../api')` or a hand-written factory fails `apiMockGuard.test.js`.
 - End-to-end tests: `npm run test:e2e` from the repo root (install the browser once with `npx playwright install chromium`). Playwright starts both servers itself.
 - Seed verification against the live item catalogue: `npm run verify:seeds --prefix backend` (network call; exits 1 on any problem). `npm run resolve:wikis --prefix backend` resolves the seed wiki pages (network call).
 - Backend dev / start: `npm run dev --prefix backend` (nodemon), `npm start --prefix backend`. Listens on `http://127.0.0.1:3003` (`PORT`, `RS_CALC_HOST`).
@@ -72,7 +73,7 @@ call from `e2e/fixtures/` with nock and runs against a throwaway `RS_CALC_DATA_D
 - Every outbound request goes through `services/upstreamLimiter.js` (at most 5 requests per second per install). The upstream clients (`services/weirdgloop.js`, `services/wikiBucket.js`, `services/wiki.js`) send an identifying `User-Agent` (`RS_CALC_CONTACT` supplies the contact), cache responses, and retry 429s with `Retry-After` or exponential back-off. Keep that behaviour.
 - The server binds `127.0.0.1` by default and uses a CORS origin allow-list (`RS_CALC_ALLOWED_ORIGIN` adds entries). Both are owner decisions.
 - 500 responses return a fixed "Internal server error"; the detail is only logged server-side. Upstream failures map to 502 or 504.
-- The local API guard (`backend/src/index.js`) runs before every route: `Host` must be `127.0.0.1` or `localhost` (any port), and a write carrying an `Origin` must come from the request's own origin or the CORS allow-list. Keep reads read-only: an item view is recorded by `POST /api/frequent_items/:itemId/view`, never by `GET /api/search/:itemId`.
+- The local API guard (`backend/src/index.js`) runs before every route: `Host` must be `127.0.0.1` or `localhost` (any port), and a write carrying an `Origin` must come from the request's own origin or the CORS allow-list. Keep reads read-only: an item view is recorded by `POST /api/frequent_items/:itemId/view`, never by `GET /api/search/:itemId`, the guides list (`GET /api/guides`) never starts a wiki sync, and the methods list (`GET /api/methods`) never starts a harvest — wiki work starts on `POST /api/guides/sync`, `POST /api/methods/harvest` and in the startup refresh.
 - `shared/methodCodec.js` is protected: existing `RS3M1` links must keep decoding.
 - A custom method's `wiki_url` is validated by `parseWikiUrl` in `backend/src/middleware/validate.js` against `shared/wikiUrl.js` (`isWikiPageUrl`); `WikiLink` renders nothing unless the href passes the same guard.
 

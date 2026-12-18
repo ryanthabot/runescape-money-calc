@@ -389,12 +389,8 @@ router.get('/', async (req, res, next) => {
         : `SELECT * FROM methods WHERE ${ORIGIN_WHERE[origin]}`
     );
 
-    // First use with no wiki-imported methods: kick the background harvest
-    // (fire-and-forget; failures land in harvest-status, never the response).
-    if (!getOne(`SELECT 1 FROM methods WHERE ${WIKI_SOURCE_SQL} LIMIT 1`)) {
-      wikiHarvest.runMethodsHarvest();
-    }
-
+    // A read never starts wiki work (the local API guard waves every GET
+    // through): harvesting happens on POST /harvest and in the startup refresh.
     const itemsById = await loadItemIndex();
     let methods = rows.map((row) => decorateMethod(row, itemsById));
 

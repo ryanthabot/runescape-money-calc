@@ -116,6 +116,60 @@ describe('local API guard: Origin on writes', () => {
     expect(fetchGuideIndex).not.toHaveBeenCalled();
   });
 
+  // Reads serve what is on disk: a cross-site GET needs no preflight and
+  // carries the valid Host the guard asks for, so it must not start the wiki
+  // work the matching POST is refused for. A GET with no Origin header at all
+  // (a no-cors fetch or an image element) must behave the same.
+  describe('reads start no wiki work', () => {
+    async function statusSettles() {
+      // Let any kicked background pass run to completion before reading state.
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+
+    it.each([
+      ['with a foreign Origin', CROSS_SITE],
+      ['with no Origin header (no-cors fetch)', undefined]
+    ])('a cross-site GET of /api/guides serves the disk list and starts no sync %s', async (_name, origin) => {
+      fetchGuideIndex.mockClear();
+      const before = (await request(app).get('/api/guides/sync-status')).body;
+
+      let req = request(app).get('/api/guides');
+      if (origin) req = req.set('Origin', origin);
+      const res = await req;
+      expect(res.status).toBe(200);
+      expect(res.body.total).toBe(0); // what is on disk: an empty table
+      expect(res.body.syncing).toBeUndefined();
+
+      await statusSettles();
+      const after = (await request(app).get('/api/guides/sync-status')).body;
+      expect(after.status).toBe('idle');
+      expect(after.last_sync).toBe(before.last_sync);
+      expect(fetchGuideIndex).not.toHaveBeenCalled();
+      expect(fetchAllRows).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['with a foreign Origin', CROSS_SITE],
+      ['with no Origin header (no-cors fetch)', undefined]
+    ])('a cross-site GET of /api/methods serves the disk list and starts no harvest %s', async (_name, origin) => {
+      fetchAllRows.mockClear();
+      const before = (await request(app).get('/api/methods/harvest-status')).body;
+
+      let req = request(app).get('/api/methods?limit=1');
+      if (origin) req = req.set('Origin', origin);
+      const res = await req;
+      expect(res.status).toBe(200);
+      expect(res.body.total).toBeGreaterThan(0); // what is on disk: the seeds
+
+      await statusSettles();
+      const after = (await request(app).get('/api/methods/harvest-status')).body;
+      expect(after.status).toBe('idle');
+      expect(after.last_harvest).toBe(before.last_harvest);
+      expect(fetchAllRows).not.toHaveBeenCalled();
+      expect(fetchGuideIndex).not.toHaveBeenCalled();
+    });
+  });
+
   it('refuses a cross-site reset and keeps the edited guide', async () => {
     const id = insertEditedWikiGuide();
 

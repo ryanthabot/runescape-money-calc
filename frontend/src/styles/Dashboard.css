@@ -201,6 +201,36 @@
   color: var(--text-primary);
 }
 
+.settings-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.6rem 0.85rem;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-chip);
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.settings-link:hover,
+.settings-link.active {
+  border-color: var(--gold);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.settings-icon {
+  display: inline-flex;
+  color: var(--gold-text);
+}
+
+.settings-text {
+  font-size: 0.88rem;
+}
+
 .theme-icon {
   display: inline-flex;
   color: var(--gold-text);

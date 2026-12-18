@@ -3,7 +3,10 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import * as api from '../api';
 import { ItemHistoryChart } from '../components/PriceChart';
 
-vi.mock('../api');
+vi.mock('../api', async (importOriginal) => {
+  const { mockApi } = await import('../test/apiMock');
+  return mockApi(await importOriginal());
+});
 
 const POINTS = Array.from({ length: 6 }, (_, i) => ({ day: `2026-01-0${i+1}`, price: 100 + i * 10, volume: 10 + i }));
 
