@@ -1,8 +1,9 @@
 import ItemIcon from '../../components/ItemIcon';
 import EmptyState from '../../components/EmptyState';
 import {
-  SAMPLE_ITEMS, SAMPLE_ITEM, SAMPLE_METHODS, SAMPLE_PORTFOLIO, TAX_RATE, formatGp,
+  SAMPLE_ITEMS, SAMPLE_ITEM, SAMPLE_METHODS, SAMPLE_PORTFOLIO, TAX_RATE,
 } from '../sampleData';
+import { formatGp, formatNumber } from '../../money';
 import '../../styles/Mockups.css';
 
 function trendClass(t) {
@@ -23,7 +24,7 @@ export default function DirectionA({ screen }) {
           <div className="a-metric"><span className="a-metric-label">Tracked items</span><span className="a-metric-value">{SAMPLE_ITEMS.length}</span></div>
           <div className="a-metric"><span className="a-metric-label">Gainers</span><span className="a-metric-value trend-positive">{gainers}</span></div>
           <div className="a-metric"><span className="a-metric-label">Losers</span><span className="a-metric-value trend-negative">{losers}</span></div>
-          <div className="a-metric"><span className="a-metric-label">Total value</span><span className="a-metric-value">{formatGp(SAMPLE_ITEMS.reduce((s, i) => s + i.price, 0))} gp</span></div>
+          <div className="a-metric"><span className="a-metric-label">Total value</span><span className="a-metric-value">{formatGp(SAMPLE_ITEMS.reduce((s, i) => s + i.price, 0))}</span></div>
         </div>
         <div className="a-card">
           <table className="a-table">
@@ -39,10 +40,10 @@ export default function DirectionA({ screen }) {
                     <ItemIcon src={item.icon} name={item.name} className="item-icon" alt={item.name} />
                     <span>{item.name}</span>
                   </td>
-                  <td className="num">{item.price.toLocaleString()} gp</td>
-                  <td className="num">{item.volume.toLocaleString()}</td>
+                  <td className="num">{formatGp(item.price)}</td>
+                  <td className="num">{formatNumber(item.volume)}</td>
                   <td className={trendClass(item.trend)}>{item.trend}</td>
-                  <td className="num">{item.highAlch.toLocaleString()} gp</td>
+                  <td className="num">{formatGp(item.highAlch)}</td>
                 </tr>
               ))}
             </tbody>
@@ -69,8 +70,8 @@ export default function DirectionA({ screen }) {
               </div>
             </div>
             <div className="a-stat-grid">
-              <div><span>Current price</span><strong>{SAMPLE_ITEM.price.toLocaleString()} gp</strong></div>
-              <div><span>High alch</span><strong>{SAMPLE_ITEM.highAlch.toLocaleString()} gp</strong></div>
+              <div><span>Current price</span><strong>{formatGp(SAMPLE_ITEM.price)}</strong></div>
+              <div><span>High alch</span><strong>{formatGp(SAMPLE_ITEM.highAlch)}</strong></div>
               <div><span>Buy limit</span><strong>{SAMPLE_ITEM.buyLimit}</strong></div>
               <div><span>Members</span><strong>{SAMPLE_ITEM.members ? 'Yes' : 'No'}</strong></div>
             </div>
@@ -81,7 +82,7 @@ export default function DirectionA({ screen }) {
             <h3 className="a-card-title">Related methods</h3>
             <ul className="a-related">
               {SAMPLE_METHODS.slice(0, 3).map((m) => (
-                <li key={m.id}>{m.name} <span className="profit-hour">{formatGp(m.profitPerHour)} gp/hr</span></li>
+                <li key={m.id}>{m.name} <span className="profit-hour">{formatGp(m.profitPerHour)}/hr</span></li>
               ))}
             </ul>
           </div>
@@ -110,7 +111,7 @@ export default function DirectionA({ screen }) {
                   <td>{m.name}</td>
                   <td>{m.skill}</td>
                   <td className="num">{m.level}</td>
-                  <td className="num profit-hour">{formatGp(m.profitPerHour)} gp</td>
+                  <td className="num profit-hour">{formatGp(m.profitPerHour)}</td>
                   <td><span className="a-chip">{m.source}</span></td>
                 </tr>
               ))}
@@ -131,8 +132,8 @@ export default function DirectionA({ screen }) {
           <p className="mockup-sub">Holdings · sample data</p>
         </div>
         <div className="a-metrics">
-          <div className="a-metric"><span className="a-metric-label">Unrealised P&amp;L</span><span className="a-metric-value trend-positive">{formatGp(total)} gp</span></div>
-          <div className="a-metric"><span className="a-metric-label">Est. GE tax on sale</span><span className="a-metric-value trend-negative">{formatGp(tax)} gp</span></div>
+          <div className="a-metric"><span className="a-metric-label">Unrealised P&amp;L</span><span className="a-metric-value trend-positive">{formatGp(total)}</span></div>
+          <div className="a-metric"><span className="a-metric-label">Est. GE tax on sale</span><span className="a-metric-value trend-negative">{formatGp(tax)}</span></div>
           <div className="a-metric"><span className="a-metric-label">Holdings</span><span className="a-metric-value">{SAMPLE_PORTFOLIO.length}</span></div>
         </div>
         <div className="a-card">
@@ -148,10 +149,10 @@ export default function DirectionA({ screen }) {
                 return (
                   <tr key={h.id}>
                     <td>{h.name}</td>
-                    <td className="num">{h.qty.toLocaleString()}</td>
-                    <td className="num">{h.buyPrice.toLocaleString()} gp</td>
-                    <td className="num">{h.currentPrice.toLocaleString()} gp</td>
-                    <td className={`num ${pl >= 0 ? 'trend-positive' : 'trend-negative'}`}>{formatGp(pl)} gp</td>
+                    <td className="num">{formatNumber(h.qty)}</td>
+                    <td className="num">{formatGp(h.buyPrice)}</td>
+                    <td className="num">{formatGp(h.currentPrice)}</td>
+                    <td className={`num ${pl >= 0 ? 'trend-positive' : 'trend-negative'}`}>{formatGp(pl)}</td>
                   </tr>
                 );
               })}

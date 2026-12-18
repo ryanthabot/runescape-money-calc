@@ -93,13 +93,13 @@ export default function LivePricesPanel({ itemId, id, item }) {
           <span className="live-prices-average-title">5-minute</span>
           <span>Buy avg: {formatGp(avg5m?.buy)} ({formatNumber(avg5m?.buyVolume)} traded)</span>
           <span>Sell avg: {formatGp(avg5m?.sell)} ({formatNumber(avg5m?.sellVolume)} traded)</span>
-          {avg5m?.blockTime && <span className="live-prices-block">Block time: {new Date(avg5m.blockTime).toLocaleString()}</span>}
+          {avg5m?.blockTime && <span className="live-prices-block">Block time: {new Date(avg5m.blockTime).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</span>}
         </div>
         <div className="live-prices-average">
           <span className="live-prices-average-title">1-hour</span>
           <span>Buy avg: {formatGp(avg1h?.buy)} ({formatNumber(avg1h?.buyVolume)} traded)</span>
           <span>Sell avg: {formatGp(avg1h?.sell)} ({formatNumber(avg1h?.sellVolume)} traded)</span>
-          {avg1h?.blockTime && <span className="live-prices-block">Block time: {new Date(avg1h.blockTime).toLocaleString()}</span>}
+          {avg1h?.blockTime && <span className="live-prices-block">Block time: {new Date(avg1h.blockTime).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</span>}
         </div>
       </div>
 

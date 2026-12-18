@@ -11,6 +11,7 @@ const MethodCodec = typeof self !== 'undefined' ? self.MethodCodec : undefined;
 const _WikiUrl = typeof self !== 'undefined' ? self.WikiUrl : undefined;
 const isWikiPageUrl = (value) => (_WikiUrl ? _WikiUrl.isWikiPageUrl(value) : false);
 import WikiLink from '../components/WikiLink';
+import { formatNumber } from '../money';
 import '../styles/ShareImport.css';
 
 // Decoded share methods use compact item keys ({id, n, q}); map them to the
@@ -173,7 +174,7 @@ function ShareImport() {
           {items.map((item) => (
             <li key={item.id}>
               <span className="preview-item-name">{item.n}</span>
-              <span className="preview-item-qty">×{item.q.toLocaleString()}</span>
+              <span className="preview-item-qty">×{formatNumber(item.q)}</span>
             </li>
           ))}
         </ul>
@@ -225,10 +226,10 @@ function ShareImport() {
           {(method.base_xp > 0 || method.iterations_per_hour > 0) && (
             <div className="preview-stats">
               {method.base_xp > 0 && (
-                <span>{method.base_xp.toLocaleString()} base xp/iter</span>
+                <span>{formatNumber(method.base_xp)} base xp/iter</span>
               )}
               {method.iterations_per_hour > 0 && (
-                <span>{method.iterations_per_hour.toLocaleString()} iterations/hr</span>
+                <span>{formatNumber(method.iterations_per_hour)} iterations/hr</span>
               )}
             </div>
           )}
