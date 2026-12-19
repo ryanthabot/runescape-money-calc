@@ -26,7 +26,7 @@ market screener, high-alch table, shop deals, custom methods with share links.
 - `backend/src/data/seed-methods.json` - the built-in seed methods.
 - `backend/data/` - the fallback database directory; real user data lives in `%APPDATA%\runescape-calc\data` (or `RS_CALC_DATA_DIR`).
 - `backend/scripts/` - `verify-seeds.js` (checks seeds against the live item catalogue) and `resolve-seed-wikis.js` (resolves their wiki pages).
-- `backend/test/` - Jest + Supertest suites, `setup.js` (throwaway `RS_CALC_DATA_DIR`), `weirdgloopMock.js`, `livePricesMock.js`, and `fixtures/` (recorded upstream JSON plus `upgrade/`, the previous schema for the upgrade test).
+- `backend/test/` - Jest + Supertest suites, `setup.js` (throwaway `RS_CALC_DATA_DIR`), `offlineGuard.js` + `offlineGuard.setup.js` (the global offline guard: `backend/jest.config.js` runs it before every suite and rejects any real outbound connection that is not loopback, so an unstubbed upstream call fails loudly instead of reaching the network), `weirdgloopMock.js`, `livePricesMock.js`, and `fixtures/` (recorded upstream JSON plus `upgrade/`, the previous schema for the upgrade test).
 - `frontend/src/pages/` - one component per page, each importing its stylesheet from `frontend/src/styles/`.
 - `frontend/src/components/` - shell (`Dashboard`), global search palette (`GlobalSearch`), `ConfirmModal` (the danger wrapper over `Modal`), `Modal` (renders into `<body>` and keeps the page behind it still), the form controls (`FormControls`: `Field`, `TextInput`, `Select`, `Checkbox`; `size="sm"` for dense toolbars), the design-system parts (`Badge`, `Stat`, `Card`, `Panel`, `Tabs`, `ErrorState` — one shape each, no alias props), `EmptyState`, `SkeletonList`, `ItemIcon`, `WikiLink`, `WikiAttribution`, SVG `icons`, `useMultiSort`.
 - `frontend/src/styles/` - per-page CSS, shared styles in `index.css` (the dialog frame), the shared components and the one button family (`.ds-btn`) in `components.css`, design tokens in `tokens.css`.
@@ -53,7 +53,7 @@ Frontend files use `.js` with JSX; `frontend/vite.config.js` routes them through
 
 - Install (once per checkout): `npm install` at the root, `npm install --prefix backend`, `npm install --prefix frontend`. `init.sh` does all three.
 - Lint (ESLint flat config at the repo root): `npm run lint`. It covers `backend/src`, `backend/test`, `frontend/src`, `shared` and `scripts`.
-- Backend tests: `npm test --prefix backend` (Jest + Supertest; upstream is mocked and the database is a throwaway directory).
+- Backend tests: `npm test --prefix backend` (Jest + Supertest; upstream is mocked and the database is a throwaway directory, and the offline guard in `backend/jest.config.js` rejects any real outbound connection that is not loopback — a suite without an axios or whole-service stub fails with an offline-guard error instead of calling a live API).
 - Frontend component tests: `npm test --prefix frontend` (Vitest + Testing Library in jsdom, one pass). New test files stub the api module through `mockApi` from `frontend/src/test/apiMock.js` (`vi.mock('../api', async (importOriginal) => { const { mockApi } = await import('../test/apiMock'); return mockApi(await importOriginal()); })`); a bare `vi.mock('../api')` or a hand-written factory fails `apiMockGuard.test.js`.
 - End-to-end tests: `npm run test:e2e` from the repo root (install the browser once with `npx playwright install chromium`). Playwright starts both servers itself.
 - Seed verification against the live item catalogue: `npm run verify:seeds --prefix backend` (network call; exits 1 on any problem). `npm run resolve:wikis --prefix backend` resolves the seed wiki pages (network call).
@@ -83,6 +83,7 @@ call from `e2e/fixtures/` with nock and runs against a throwaway `RS_CALC_DATA_D
 ## Safety rules
 
 - Tests run against throwaway databases: `backend/test/setup.js` sets `RS_CALC_DATA_DIR` to a fresh temp directory and must be called before the app is required. New test files do the same.
+- Tests never call live APIs: `backend/jest.config.js` runs the offline guard (`backend/test/offlineGuard.setup.js`) before every suite, which rejects any real outbound connection that is not loopback. Suites answer upstream from their own axios or whole-service stubs (loopback stays open for supertest); never remove or route around the guard.
 - Never open, modify or delete the user's real database under `%APPDATA%\runescape-calc\data` from a script or tool. To run against a database, set `RS_CALC_DATA_DIR` to a scratch directory.
 - Never commit secrets, personal paths, screenshots, logs, agent artifacts or databases.
 - Every behaviour change comes with tests (backend: Jest + Supertest; frontend: Vitest + Testing Library via `npm test --prefix frontend`; end-to-end: Playwright via `npm run test:e2e`; regression test for bug fixes).

@@ -261,7 +261,11 @@ Testing today: Jest + Supertest for the backend (`npm test --prefix backend`), V
 Testing Library for the frontend (`npm test --prefix frontend`), ESLint (`npm run lint`), and
 Playwright end-to-end flows (`npm run test:e2e`) that drive the real Vite UI against the real
 Express backend with upstream traffic mocked from fixtures in `e2e/fixtures/` and a throwaway
-`RS_CALC_DATA_DIR` (never `%APPDATA%`).
+`RS_CALC_DATA_DIR` (never `%APPDATA%`). The backend Jest run is offline by construction:
+`backend/jest.config.js` runs an offline guard (`backend/test/offlineGuard.setup.js`) before
+every suite, and any real outbound connection that is not loopback fails the suite with an
+offline-guard error — suites answer upstream from their own axios or whole-service stubs, so
+a forgotten stub cannot leak to the network (loopback stays open for supertest).
 
 ## Releases (Goal 10, part 1)
 

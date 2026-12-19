@@ -180,7 +180,8 @@ npm run dev --prefix backend       # nodemon; or: npm start --prefix backend
 npm install --prefix frontend
 npm run dev --prefix frontend
 
-# Tests (backend: routes, market math, wiki parser, share codec)
+# Tests (backend: routes, market math, wiki parser, share codec; upstream is
+# mocked, and an offline guard rejects any real outbound connection)
 npm test --prefix backend
 
 # Frontend component tests (Vitest + Testing Library, one pass)
