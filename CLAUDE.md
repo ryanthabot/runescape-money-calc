@@ -24,6 +24,7 @@ market screener, high-alch table, shop deals, custom methods with share links.
 - `backend/src/middleware/validate.js` - input validation helpers for write endpoints.
 - `backend/src/models/database.js` - opens the database, applies the schema, `run`/`getAll`/`getOne`.
 - `backend/src/data/seed-methods.json` - the built-in seed methods.
+- `backend/src/data/invention-machines.json` - the attributed constants and conversion pairs of the Invention machine calculators (alchemiser, plank maker, hide tanner, potion producer).
 - `backend/data/` - the fallback database directory; real user data lives in `%APPDATA%\runescape-calc\data` (or `RS_CALC_DATA_DIR`).
 - `backend/scripts/` - `verify-seeds.js` (checks seeds against the live item catalogue) and `resolve-seed-wikis.js` (resolves their wiki pages).
 - `backend/test/` - Jest + Supertest suites, `setup.js` (throwaway `RS_CALC_DATA_DIR`), `offlineGuard.js` + `offlineGuard.setup.js` (the global offline guard: `backend/jest.config.js` runs it before every suite and rejects any real outbound connection that is not loopback, so an unstubbed upstream call fails loudly instead of reaching the network), `weirdgloopMock.js`, `livePricesMock.js`, and `fixtures/` (recorded upstream JSON plus `upgrade/`, the previous schema for the upgrade test).

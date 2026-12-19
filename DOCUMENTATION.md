@@ -206,6 +206,21 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   default until the player enters their own). It links the Alchemiser page, attributes
   the wiki, and states what it does not cover (mk II, boosts, junk chance, charge-drain
   variance).
+- **Calculators: the Invention machine conversions** (`backend/src/routes/calculators.js`,
+  constants and conversion pairs in `backend/src/data/invention-machines.json` through
+  `services/inventionMachines.js`): `GET /api/calculators/machines/:machine?charge_cost=`
+  (`plank-maker`, `hide-tanner`, `potion-producer`) answers a machine's constants and
+  Invention level (plank maker 99 at 13 items/hour for 225 charges, hide tanner 93 at 45
+  for 225, potion producer 90 at 13 for 75 plus one vial of water per herb) and every
+  conversion pair priced from the existing catalogue with its kind and age, ranked by
+  profit per hour. A pair whose item is missing or unpriced is listed with
+  `prices_known: false` and the reason, outside the ranking, never folded in as 0 gp (the
+  #256 convention); the wiki's stated per-item charge cost rides along with kind
+  `wiki-stated`. `charge_cost` is the same non-negative assumption as the alchemiser's
+  (default 20 gp); malformed input answers 422, an unknown machine 404. Each response
+  states what it does not cover: no GE tax until #72, the wiki's ~19.9 gp/charge basis,
+  the tanner's sale tax and the upgraded machine variants. A read starts no harvest and
+  no wiki sync.
 - **Auto-update, the updater module** (`desktop/updater.js`): the shell's update policy around electron-updater's `autoUpdater`, which the wiring (a protected-area change that follows) creates and passes in. `createUpdater({ autoUpdater, version, log, notify, onChange })` turns on background download and install-on-quit, allows prereleases only when the running version is one (a `2.0.0-beta.x` build receives beta builds), maps events to two notifications ("A new version is downloading", "Restart to update"), and installs on the spot only through `quitAndInstall()`, on an explicit request. `check()` never throws or rejects and nothing touches the network before it; the feed is the `latest.yml` electron-builder publishes to this repository's GitHub Releases. Unit-tested with a fake `autoUpdater` in `backend/test/desktop-updater.test.js`; how updates work is in `desktop/README.md`.
 - **Auto-update, the portable build** (`desktop/portable-updater.js`): the portable exe is an NSIS launcher that unpacks the app under `%TEMP%`, so electron-updater cannot update the player's own file; this module does. `createPortableUpdater({ currentVersion, launcherPath, log, notify, onChange })` — the same plain-module shape, with `fetch`, the file system and `spawn` injected — reads this repository's GitHub release list (cached for four hours per app run; the tray's "Check for updates" asks again), puts the newest published release that is newer than the running version (a beta takes betas and finals, a final takes finals) and carries `RuneScape-Money-Calc-<version>.exe` on offer, and on an explicit "Download update" streams that asset into the launcher's folder and checks its SHA-256 against the release's `digest` (no digest or a mismatch: the file is deleted and nothing is installed). On "Restart to update", or on quit with a verified download waiting, it renames the launcher to `.old`, moves the download into its name and starts a detached helper that relaunches the app about two seconds later; where the folder cannot be written, it offers the release page instead. `check()` and `download()` never reject; it is off unless `PORTABLE_EXECUTABLE_FILE` is an absolute `.exe` path. Unit-tested with fakes in `backend/test/desktop-portable-updater.test.js`; its wiring is in `desktop/main.js` (a protected area) and the details are in `desktop/README.md`.
 
@@ -225,6 +240,7 @@ from documented RuneScape Wiki sources
 | live instant-buy/sell prices with trade times, 5m/1h averages with per-side volumes | `https://prices.runescape.wiki/api/v2/rs/{latest,5m,1h}` (`services/livePrices.js`, one bulk request per endpoint per 15 min snapshot via `startLiveRefresh()` on an unref'd timer started from `startServer()`; `GET /api/prices/live` answers `fetchedAt` and a `stale` flag once the snapshot is a full interval old; consumed by the item detail's `LivePricesPanel`, whose Refresh keeps the current figures on screen until the next snapshot arrives) |
 | stored market history | hourly `price_history` snapshots written from the merged catalogue |
 | Invention alchemiser constants | `https://runescape.wiki/w/Alchemiser` (read 2026-12-18): 8 items/hour, 65 machine charges/hour, 1 nature + 5 fire runes per item, the 500,000 gp GE cap and ~161.9 gp charge cost per item; stored in `backend/src/data/invention-machines.json`, served by `GET /api/calculators/alchemiser` |
+| Invention machine conversions | `https://runescape.wiki/w/Plank_maker_(machine)`, `https://runescape.wiki/w/Automatic_hide_tanner` and `https://runescape.wiki/w/Partial_potion_producer` (read 2026-12-19): 13 items/hour at 225 charges/hour (plank maker, Invention 99), 45 at 225 (hide tanner, 93) and 13 at 75 plus one vial of water per herb (potion producer, 90), with 11 log→plank, 11 hide→leather and 19 herb→unfinished-potion pairs; stored in `backend/src/data/invention-machines.json`, served by `GET /api/calculators/machines/:machine` |
 
 All requests carry the descriptive `User-Agent`, are cached, and draw their starts from one
 process-wide politeness budget (`upstreamLimiter.js`): at most 5 requests per second per install
