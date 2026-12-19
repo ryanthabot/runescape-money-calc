@@ -35,8 +35,10 @@ describe('Keyboard rows', () => {
     await user.type(screen.getByLabelText('Search items'), 'whip');
     await user.click(screen.getByRole('button', { name: 'Search' }));
     const row = await screen.findByRole('button', { name: /Abyssal whip/ });
-    await user.click(row);
+    row.focus();
+    await user.keyboard('{Enter}');
     expect(await screen.findByText(/Guide price/)).toBeInTheDocument();
+    expect(row).toHaveClass('selected');
   });
   it('Search: Space selects', async () => {
     const user = userEvent.setup();
@@ -48,13 +50,23 @@ describe('Keyboard rows', () => {
     await user.keyboard(' ');
     expect(await screen.findByText(/Guide price/)).toBeInTheDocument();
   });
+  it('Search: click selects', async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter><Search /></MemoryRouter>);
+    await user.type(screen.getByLabelText('Search items'), 'whip');
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    const row = await screen.findByRole('button', { name: /Abyssal whip/ });
+    await user.click(row);
+    expect(await screen.findByText(/Guide price/)).toBeInTheDocument();
+  });
 
   // Guides
   it('Guides: Enter opens like click', async () => {
     const user = userEvent.setup();
     render(<MemoryRouter><Guides /></MemoryRouter>);
     const row = await screen.findByRole('button', { name: /Cleaning guam/ });
-    await user.click(row);
+    row.focus();
+    await user.keyboard('{Enter}');
     await waitFor(() => expect(getGuide).toHaveBeenCalled());
   });
   it('Guides: Space opens', async () => {
@@ -65,12 +77,23 @@ describe('Keyboard rows', () => {
     await user.keyboard(' ');
     await waitFor(() => expect(getGuide).toHaveBeenCalled());
   });
+  it('Guides: click opens', async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter><Guides /></MemoryRouter>);
+    const row = await screen.findByRole('button', { name: /Cleaning guam/ });
+    await user.click(row);
+    await waitFor(() => expect(getGuide).toHaveBeenCalled());
+  });
   it('Guides: wiki link click/Enter does not open guide', async () => {
     const user = userEvent.setup();
     render(<MemoryRouter><Guides /></MemoryRouter>);
     const link = await screen.findByRole('link', { name: 'wiki ↗' });
+    getGuide.mockClear();
     await user.click(link);
-    // getGuide should not have been called by link
+    expect(getGuide).not.toHaveBeenCalled();
+    link.focus();
+    await user.keyboard('{Enter}');
+    expect(getGuide).not.toHaveBeenCalled();
   });
 
   // CollectionDetail
@@ -81,7 +104,8 @@ describe('Keyboard rows', () => {
     await user.type(screen.getByPlaceholderText('Search for items...'), 'whip');
     await user.click(screen.getByRole('button', { name: 'Search' }));
     const row = await waitFor(() => screen.getByRole('button', { name: /Abyssal whip/ }));
-    await user.click(row);
+    row.focus();
+    await user.keyboard('{Enter}');
     expect(await screen.findByText(/Selected:/)).toBeInTheDocument();
   });
   it('CollectionDetail: Space selects', async () => {
@@ -95,14 +119,34 @@ describe('Keyboard rows', () => {
     await user.keyboard(' ');
     expect(await screen.findByText(/Selected:/)).toBeInTheDocument();
   });
+  it('CollectionDetail: click selects', async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter initialEntries={['/collections/1']}><Routes><Route path="/collections/:id" element={<CollectionDetail />} /></Routes></MemoryRouter>);
+    await user.click((await screen.findAllByRole('button', { name: 'Add Item' }))[0]);
+    await user.type(screen.getByPlaceholderText('Search for items...'), 'whip');
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    const row = await waitFor(() => screen.getByRole('button', { name: /Abyssal whip/ }));
+    await user.click(row);
+    expect(await screen.findByText(/Selected:/)).toBeInTheDocument();
+  });
+  it('CollectionDetail: wiki link click does not select', async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter initialEntries={['/collections/1']}><Routes><Route path="/collections/:id" element={<CollectionDetail />} /></Routes></MemoryRouter>);
+    await user.click((await screen.findAllByRole('button', { name: 'Add Item' }))[0]);
+    await user.type(screen.getByPlaceholderText('Search for items...'), 'whip');
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    await waitFor(() => screen.getByRole('link', { name: 'wiki ↗' }));
+    const link = screen.getByRole('link', { name: 'wiki ↗' });
+    await user.click(link);
+    expect(screen.queryByText(/Selected:/)).not.toBeInTheDocument();
+  });
   it('CollectionDetail: name appears once', async () => {
     const user = userEvent.setup();
     render(<MemoryRouter initialEntries={['/collections/1']}><Routes><Route path="/collections/:id" element={<CollectionDetail />} /></Routes></MemoryRouter>);
     await user.click((await screen.findAllByRole('button', { name: 'Add Item' }))[0]);
     await user.type(screen.getByPlaceholderText('Search for items...'), 'whip');
     await user.click(screen.getByRole('button', { name: 'Search' }));
-    await waitFor(() => screen.getByRole('button', { name: /Abyssal whip/ }));
-    const row = screen.getByRole('button', { name: /Abyssal whip/ });
+    const row = await waitFor(() => screen.getByRole('button', { name: /Abyssal whip/ }));
     expect(row.textContent?.match(/Abyssal whip/g)?.length).toBe(1);
   });
 
@@ -113,8 +157,31 @@ describe('Keyboard rows', () => {
     await user.click(screen.getByRole('button', { name: 'New Method' }));
     await user.click(screen.getAllByRole('button', { name: '+ Add item' })[0]);
     await user.type(screen.getByPlaceholderText('Search for an item...'), 'whip');
-    const searchBtn = screen.getByRole('button', { name: 'Search' });
-    await user.click(searchBtn);
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    const row = await waitFor(() => screen.getByRole('button', { name: /Abyssal whip/ }));
+    row.focus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByText('Abyssal whip')).toBeInTheDocument();
+  });
+  it('MyMethods: Space picks item', async () => {
+    const user = userEvent.setup();
+    render(<MyMethods />);
+    await user.click(screen.getByRole('button', { name: 'New Method' }));
+    await user.click(screen.getAllByRole('button', { name: '+ Add item' })[0]);
+    await user.type(screen.getByPlaceholderText('Search for an item...'), 'whip');
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    const row = await waitFor(() => screen.getByRole('button', { name: /Abyssal whip/ }));
+    row.focus();
+    await user.keyboard(' ');
+    expect(screen.getByText('Abyssal whip')).toBeInTheDocument();
+  });
+  it('MyMethods: click picks item', async () => {
+    const user = userEvent.setup();
+    render(<MyMethods />);
+    await user.click(screen.getByRole('button', { name: 'New Method' }));
+    await user.click(screen.getAllByRole('button', { name: '+ Add item' })[0]);
+    await user.type(screen.getByPlaceholderText('Search for an item...'), 'whip');
+    await user.click(screen.getByRole('button', { name: 'Search' }));
     const row = await waitFor(() => screen.getByRole('button', { name: /Abyssal whip/ }));
     await user.click(row);
     expect(screen.getByText('Abyssal whip')).toBeInTheDocument();
