@@ -1,0 +1,51 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest --runTestsByPath test/methodsHarvestBadMapping.test.js
+
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-IKQT4Z\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+FAIL test/methodsHarvestBadMapping.test.js
+  harvest consequences of an unreadable item-mapping body (issue #241)
+    ├ù a 200 mapping body that parses to zero items fails a cold harvest: every stored wiki row survives (1905 ms)
+    ├ù a warm harvest rides the stale catalogue through an unreadable refresh instead of sweeping on empty (27 ms)
+
+  ΓùÅ harvest consequences of an unreadable item-mapping body (issue #241) ΓÇ║ a 200 mapping body that parses to zero items fails a cold harvest: every stored wiki row survives
+
+    harvest never reached status 'error': {"status":"done","stage":"complete","imported_recipes":0,"imported_mmg":1,"skipped":1,"last_harvest":"2026-12-19T12:25:56.403Z"}
+
+      183 |     if (predicate(body)) return body;
+      184 |     if (clock > deadline) {
+    > 185 |       throw new Error(`harvest never reached ${description}: ${JSON.stringify(body)}`);
+          |             ^
+      186 |     }
+      187 |     clock += 100;
+      188 |     await new Promise((resolve) => setTimeout(resolve, 20));
+
+      at waitFor (test/methodsHarvestBadMapping.test.js:185:13)
+      at Object.<anonymous> (test/methodsHarvestBadMapping.test.js:207:18)
+
+  ΓùÅ harvest consequences of an unreadable item-mapping body (issue #241) ΓÇ║ a warm harvest rides the stale catalogue through an unreadable refresh instead of sweeping on empty
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      238 |     await startHarvest();
+      239 |     const second = await waitFor((b) => b.status === 'done', 'a second done harvest');
+    > 240 |     expect(second.imported_recipes).toBe(1);
+          |                                     ^
+      241 |     expect(second.imported_mmg).toBe(1);
+      242 |     expect(wikiIdentity()).toEqual(identityBefore);
+      243 |     expect(countSeeds()).toBe(SEED_COUNT);
+
+      at Object.toBe (test/methodsHarvestBadMapping.test.js:240:37)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 2 total
+Snapshots:   0 total
+Time:        3.687 s
+Ran all test suites within paths "test/methodsHarvestBadMapping.test.js".
