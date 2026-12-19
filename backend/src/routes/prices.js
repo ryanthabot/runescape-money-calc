@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const weirdgloop = require('../services/weirdgloop');
+const { getItemPriceViews } = require('../services/itemPrices');
 const livePrices = require('../services/livePrices');
 
 const MAX_IDS = 100;
@@ -37,34 +37,7 @@ router.get('/', async (req, res, next) => {
     if (parsed.error) return res.status(parsed.error.status).json({ error: parsed.error });
     const ids = parsed.ids;
 
-    const [mapping, latest] = await Promise.all([
-      weirdgloop.getItemMapping(),
-      weirdgloop.getLatestPrices(ids)
-    ]);
-
-    const byId = new Map(mapping.map((item) => [String(item.id), item]));
-
-    const prices = {};
-    for (const id of ids) {
-      const item = byId.get(id);
-      if (!item) continue; // unknown item id — not in the catalogue
-
-      const live = latest[id];
-      const hasLive = typeof live === 'number';
-      // The catalogue price falls back to the mapping's value; when neither
-      // has a number the honest answer is null/'unknown' — the dump supplied
-      // nothing, so it must not be reported as having supplied 0 gp.
-      const dumpPrice = item.price || item.value || null;
-      prices[id] = {
-        price: hasLive ? live : dumpPrice,
-        highalch: item.highalch || 0,
-        lowalch: item.lowalch || 0,
-        limit: item.limit || null,
-        volume: item.volume || null,
-        name: item.name,
-        source: hasLive ? 'latest' : (dumpPrice === null ? 'unknown' : 'dump')
-      };
-    }
+    const { prices } = await getItemPriceViews(ids);
 
     res.json({ prices });
   } catch (error) {
