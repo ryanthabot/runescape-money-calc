@@ -1,31 +1,31 @@
   console.log
-    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-mCu55p\runescape_calc.db
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-BuN6ap\runescape_calc.db
 
       at log (src/models/database.js:77:11)
 
 PASS test/trades.test.js
   POST /api/trades
-    ΓêÜ creates a trade (201) (90 ms)
-    ΓêÜ defaults quantity to 1 and traded_at to now (9 ms)
-    ΓêÜ rejects invalid direction with 422 (5 ms)
-    ΓêÜ rejects missing api_item_id with 400 (8 ms)
-    ΓêÜ rejects missing price_each with 400 (6 ms)
-    ΓêÜ rejects bad quantity with 422 (5 ms)
-    ΓêÜ rejects bad price_each with 422 (4 ms)
-    ΓêÜ rejects empty item_name with 422 (6 ms)
+    ΓêÜ creates a trade (201) (64 ms)
+    ΓêÜ defaults quantity to 1 and traded_at to now (4 ms)
+    ΓêÜ rejects invalid direction with 422 (3 ms)
+    ΓêÜ rejects missing api_item_id with 400 (3 ms)
+    ΓêÜ rejects missing price_each with 400 (4 ms)
+    ΓêÜ rejects bad quantity with 422 (2 ms)
+    ΓêÜ rejects bad price_each with 422 (2 ms)
+    ΓêÜ rejects empty item_name with 422 (2 ms)
   GET /api/trades
-    ΓêÜ lists trades (7 ms)
+    ΓêÜ lists trades (3 ms)
   PUT /api/trades/:id
-    ΓêÜ updates fields (8 ms)
-    ΓêÜ returns 404 for unknown id (3 ms)
+    ΓêÜ updates fields (5 ms)
+    ΓêÜ returns 404 for unknown id (2 ms)
   DELETE /api/trades/:id
-    ΓêÜ deletes a trade (11 ms)
-    ΓêÜ returns 404 for unknown id (4 ms)
+    ΓêÜ deletes a trade (5 ms)
+    ΓêÜ returns 404 for unknown id (2 ms)
   no upstream
-    ΓêÜ does not call weirdgloop (1 ms)
+    ΓêÜ does not call weirdgloop
 
 Test Suites: 1 passed, 1 total
 Tests:       14 passed, 14 total
 Snapshots:   0 total
-Time:        1.214 s
+Time:        0.717 s, estimated 1 s
 Ran all test suites matching /test\\trades.test.js/i.
