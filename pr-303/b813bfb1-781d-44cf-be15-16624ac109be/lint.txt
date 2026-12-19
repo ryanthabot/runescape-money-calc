@@ -1,0 +1,10 @@
+$ node npm run lint
+$ cwd: C:\Users\ourde\.codeden\wt\runescape-calc\b813bfb1
+$ started: 2026-12-19T21:27:50.126Z
+$ finished: 2026-12-19T21:27:59.473Z
+$ exit code: 0
+
+
+> runescape-money-calc@2.0.0-beta.2 lint
+> eslint backend/src backend/test frontend/src shared scripts
+

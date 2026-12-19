@@ -1,0 +1,9 @@
+Verification of the finished branch, each command as the brief lists it.
+(lint-rule: ESLint with react-hooks/set-state-in-effect at error on every file the slice touched.)
+
+PASS  exit 0  [backend]  npm test --prefix backend
+PASS  exit 0  [frontend]  npm test --prefix frontend
+PASS  exit 0  [lint]  npm run lint
+PASS  exit 0  [build]  npm run build --prefix frontend
+PASS  exit 0  [e2e]  npm run test:e2e   (57 tests: 56 passed, 1 skipped - the suite's own test.fixme in mymethods-crud.spec.js)
+PASS  exit 0  [lint-rule]  npx eslint frontend/src/components/Change.js frontend/src/components/Dashboard.js frontend/src/components/DataStatus.js frontend/src/components/DataTable.js frontend/src/components/DetailDrawer.js frontend/src/components/FormControls.js frontend/src/components/GlobalSearch.js frontend/src/components/ItemIcon.js frontend/src/components/MarketIndexes.js frontend/src/components/Money.js frontend/src/components/MoneyInput.js frontend/src/components/Note.js frontend/src/components/Panel.js frontend/src/components/PriceChart.js frontend/src/api.js frontend/src/dev/Components.js frontend/src/pages/Screener.js frontend/src/timeAgo.js frontend/src/__tests__/Change.test.js frontend/src/__tests__/Dashboard.test.js frontend/src/__tests__/DataTable.test.js frontend/src/__tests__/DataStatus.test.js frontend/src/__tests__/FormControls.test.js frontend/src/__tests__/GlobalSearch.test.js frontend/src/__tests__/MarketIndexes.test.js frontend/src/__tests__/MoneyFigure.test.js frontend/src/__tests__/Note.test.js frontend/src/__tests__/Panel.test.js frontend/src/__tests__/Screener.test.js frontend/src/__tests__/contrast.test.js frontend/src/__tests__/designTokens.test.js frontend/src/__tests__/apiMockRepro.test.js frontend/src/__tests__/wikiRowLinks.test.js frontend/src/__tests__/wikiViews.test.js --rule "react-hooks/set-state-in-effect: error" --max-warnings=0
