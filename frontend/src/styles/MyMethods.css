@@ -43,7 +43,6 @@
 
 .import-row textarea:focus {
   border-color: var(--gold);
-  outline: none;
 }
 
 /* ---- Editor form ---- */
@@ -103,7 +102,6 @@
 .field select:focus,
 .field textarea:focus {
   border-color: var(--gold);
-  outline: none;
 }
 
 .field textarea {
@@ -206,7 +204,6 @@
 
 .io-row-qty input:focus {
   border-color: var(--gold);
-  outline: none;
 }
 
 .io-row-unit,
@@ -266,7 +263,6 @@
 
 .picker-search-form input:focus {
   border-color: var(--gold);
-  outline: none;
 }
 
 .picker-results {
@@ -339,7 +335,6 @@
 .req-row select:focus,
 .req-row input:focus {
   border-color: var(--gold);
-  outline: none;
 }
 
 /* ---- Summary & actions ---- */

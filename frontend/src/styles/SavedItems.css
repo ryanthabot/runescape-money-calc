@@ -99,7 +99,6 @@
 
 .group-filter:focus {
   border-color: var(--gold);
-  outline: none;
 }
 
 /* List */
@@ -259,7 +258,6 @@
 
 .group-input:focus {
   border-color: var(--gold);
-  outline: none;
 }
 
 .save-btn,
