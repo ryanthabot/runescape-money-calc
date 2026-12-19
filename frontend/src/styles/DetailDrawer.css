@@ -58,6 +58,9 @@
   color: var(--text-primary);
   font-size: 1.2rem;
   line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .drawer-close:hover {

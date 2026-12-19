@@ -27,6 +27,8 @@ import '../styles/DataTable.css';
 // - loading, loadingLabel, empty, error: the skeleton state, the node shown
 //   when there are no rows, and the node (with its Retry) shown instead of
 //   everything when the owner's request failed
+// - summary: a node the page shows at the end of the toolbar, over rows only —
+//   how many rows there are, say (a page makes it a live region itself)
 // - onEndReached, loadingMore: with a handler the component owns the scroll
 //   container and the sentinel that calls it
 
@@ -179,6 +181,7 @@ function DataTable({
   empty = <EmptyState title="Nothing to show" hint="There are no rows yet." />,
   onEndReached,
   loadingMore = false,
+  summary = null,
   className = '',
 }) {
   const isCards = arrangement === 'cards';
@@ -416,6 +419,7 @@ function DataTable({
               <SortChips columns={columns} sort={sort} hint={TABLE_SORT_HINT} />
             )}
           </div>
+          {summary != null && <div className="data-table-summary">{summary}</div>}
           {switchable && (
             <ViewSwitch name={`${baseId}-view`} value={arrangement} onChange={onArrangementChange} />
           )}

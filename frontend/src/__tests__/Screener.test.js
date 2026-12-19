@@ -1,10 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as api from '../api';
 import { LayoutProvider, LAYOUT_STORAGE_KEY } from '../context/LayoutContext';
 import { MarketStatusProvider } from '../components/DataStatus';
 import Screener from '../pages/Screener';
+import { MockIntersectionObserver } from '../test/intersectionObserverMock';
 
 vi.mock('../api', async (importOriginal) => {
   const { mockApi } = await import('../test/apiMock');
@@ -84,18 +85,22 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  delete window.IntersectionObserver;
+  vi.unstubAllGlobals();
+  MockIntersectionObserver.instances.length = 0;
 });
 
 describe('Screener page header', () => {
   it('is the direction\'s page header: the title, the attribution, a one-line subtitle, and no action', async () => {
     renderScreener();
-    const header = screen.getByRole('heading', { name: 'Market Screener' }).closest('.page-header');
-    expect(header).toHaveClass('page-header');
+    const title = screen.getByRole('heading', { level: 2, name: 'Market Screener' });
+    expect(title).toHaveClass('page-title');
+    const header = title.closest('.page-header');
     expect(within(header).getByText('Data from the RuneScape Wiki')).toBeInTheDocument();
     expect(within(header).getByText(/What is moving, what is trading/)).toHaveClass('page-subtitle');
     expect(within(header).queryByRole('button')).toBeNull();
     expect(within(header).queryByRole('link')).toBeNull();
+    // The page's sections sit one level under its title.
+    expect(await screen.findByRole('heading', { level: 3, name: 'Most traded' })).toBeInTheDocument();
   });
 
   it('carries no chip of its own outside the shell', async () => {
@@ -183,10 +188,14 @@ describe('Screener results: the shared DataTable with the shared figures', () =>
     expect(within(row).getByText('0.0%')).toHaveClass('trend-neutral');
   });
 
-  it('says how many items the screen holds, above the results', async () => {
+  it('says how many items the screen holds, in the table\'s own toolbar', async () => {
     api.getScreener.mockResolvedValue(page([item()], { total: 7312 }));
     renderScreener();
-    expect(await screen.findByText('Every tradeable RS3 item — 7,312 items')).toHaveClass('screener-count');
+    const count = await screen.findByText('Every tradeable RS3 item — 7,312 items');
+    expect(count).toHaveClass('screener-count');
+    expect(count).toHaveAttribute('aria-live', 'polite');
+    expect(count.closest('.data-table-summary')).not.toBeNull();
+    expect(count.closest('.data-table-toolbar')).not.toBeNull();
   });
 
   it('opens the shared drawer from a row, with the figures in the shared faces', async () => {
@@ -306,24 +315,22 @@ describe('Screener results: the shared DataTable with the shared figures', () =>
       call += 1;
       return Promise.resolve(call === 1 ? page(first, { total: 600 }) : page(last, { total: 600, offset: 200 }));
     });
-    // The shared table's sentinel reports visible at once, as it would when
-    // a short chunk leaves it inside the scroll port.
-    window.IntersectionObserver = class {
-      constructor(callback) {
-        this.callback = callback;
-      }
-      observe(target) {
-        this.callback([{ isIntersecting: true, target }]);
-      }
-      disconnect() {}
-    };
+    // The shared table's sentinel reports visible, as it would when a short
+    // chunk leaves it inside the scroll port.
+    vi.stubGlobal('IntersectionObserver', MockIntersectionObserver);
     const { container } = renderScreener();
-    await waitFor(() => expect(rows(container)).toHaveLength(250), { timeout: 4000 });
+    await rowsReady(container, 200);
+    expect(screen.getByText('Every tradeable RS3 item — 600 items')).toHaveClass('screener-count');
+    // While more remains, the loaded count is said under the table.
+    expect(screen.getByText('Showing 200 of 600 items')).toHaveClass('list-progress');
+
+    act(() => {
+      MockIntersectionObserver.instances[0].callback([{ isIntersecting: true }]);
+    });
+    await waitFor(() => expect(rows(container)).toHaveLength(250));
     expect(api.getScreener).toHaveBeenCalledTimes(2);
     expect(lastScreenerCall()).toMatchObject({ offset: 200, sort: 'volume' });
-    // The loaded count is said only while more remains.
     expect(await screen.findByText('Showing 250 of 600 items')).toHaveClass('list-progress');
-    expect(screen.getByText('Every tradeable RS3 item — 600 items')).toBeInTheDocument();
   });
 
   it('opens as a card grid in the Cards layout, the price leading each card', async () => {

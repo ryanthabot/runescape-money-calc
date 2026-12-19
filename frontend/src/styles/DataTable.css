@@ -816,6 +816,16 @@
   margin-right: 0;
 }
 
+/* The page's summary at the end of the toolbar — how many rows there are —
+   as quiet as the sort hint it balances. */
+.data-table-summary {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-muted);
+}
+
 /* --- Responsive ------------------------------------------------------------- */
 
 @media (max-width: 640px) {

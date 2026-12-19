@@ -403,6 +403,15 @@
   box-shadow: var(--shadow-card);
 }
 
+/* An empty state inside a panel is the panel's own empty: the panel is
+   already the plate, so it draws no second one — only the icon tile, the
+   title and the hint that teaches the next action. */
+.panel .empty-state {
+  padding: var(--space-6) var(--space-4);
+  border: 0;
+  background-color: transparent;
+}
+
 .card--hero {
   padding: var(--space-5);
   background-color: var(--bg-secondary);

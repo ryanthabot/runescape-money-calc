@@ -1,5 +1,7 @@
-/* Ledger: a stat reads on one line — label, figure, hint left to right — and a
-   strip packs them two to a row, so a summary stays a band, not a block. */
+/* Ledger: a stat reads as two lines — its label, then its figure with whatever
+   qualifies it (a change, an age, a link) beside it — and a strip packs the
+   stats two to a row, so a summary stays a band, not a block. Every tile has
+   the same shape whatever the length of its label. */
 
 html[data-layout='ledger'] .stat-strip {
   grid-template-columns: repeat(auto-fit, minmax(26rem, 1fr));
@@ -18,11 +20,16 @@ html[data-layout='ledger'] .stat-strip li > .stat {
   padding: var(--space-2) var(--space-3);
 }
 
+/* The label takes the first line on its own; the figure and its hint share
+   the second. */
 html[data-layout='ledger'] .stat-strip .stat-label {
-  flex: 1 1 8rem;
+  flex: 1 1 100%;
 }
 
-html[data-layout='ledger'] .stat-strip .stat-value,
-html[data-layout='ledger'] .stat-strip .stat-hint {
+html[data-layout='ledger'] .stat-strip .stat-value {
   flex: none;
+}
+
+html[data-layout='ledger'] .stat-strip .stat-hint {
+  flex: 0 1 auto;
 }

@@ -333,6 +333,7 @@ function Screener() {
     }
   };
 
+  // How wide the screen is, said once the rows are there to count.
   const countText = hasActiveFilters
     ? `${formatNumber(total)} ${total === 1 ? 'item matches' : 'items match'} the current filters`
     : `Every tradeable RS3 item — ${formatNumber(total)} items`;
@@ -356,11 +357,12 @@ function Screener() {
     <div className="screener-page">
       <header className="page-header">
         <div className="page-heading">
+          {/* An h2, like every page title today: the app's outline is a page
+              title at h2 and its sections at h3 (docs/design/direction.md). */}
           <h2 className="page-title">Market Screener</h2>
           <WikiAttribution />
           <p className="page-subtitle">
-            What is moving, what is trading and what is cheap against its own average — every item
-            on the Grand Exchange.
+            What is moving, what is trading and what is cheap against its own average.
           </p>
           <PageDataStatus updatedAt={guidePricesUpdatedAt(status)} label="Guide prices" />
         </div>
@@ -506,12 +508,6 @@ function Screener() {
         </div>
       </Panel>
 
-      {!loading && current.status === 'ready' && (
-        <p className="screener-caption screener-count" aria-live="polite">
-          {countText}
-        </p>
-      )}
-
       <DataTable
         className="screener-results"
         columns={COLUMNS}
@@ -519,6 +515,14 @@ function Screener() {
         rowKey={rowKey}
         caption="Market screener results"
         defaultSort={DEFAULT_SORT}
+        // How wide the screen is, said once the rows are there to count.
+        summary={
+          !loading && current.status === 'ready' ? (
+            <span className="screener-count" aria-live="polite">
+              {countText}
+            </span>
+          ) : null
+        }
         onSortChange={(keys) => {
           setSortKeys(keys);
           setOffset(0);

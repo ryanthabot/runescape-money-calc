@@ -466,3 +466,42 @@ describe('DataTable', () => {
     expect(devFiles.filter((file) => !guarded.includes(file))).toEqual([]);
   });
 });
+
+// The page's summary (how many rows there are) has a place at the end of the
+// toolbar, so a page need not spend a row of its own on it.
+describe('DataTable summary', () => {
+  it('is shown at the end of the toolbar, over rows only', () => {
+    const { rerender } = renderTable({ summary: <span>7,312 items</span> });
+    const summary = screen.getByText('7,312 items');
+    expect(summary.closest('.data-table-summary')).not.toBeNull();
+    expect(summary.closest('.data-table-toolbar')).not.toBeNull();
+
+    // The toolbar is for acting on rows. With none, or after a failure, it
+    // goes — and the summary with it. Through a re-query it stays, so the
+    // control just used does not jump.
+    rerender(<DataTable {...tableProps({ summary: <span>0 items</span>, rows: [] })} />);
+    expect(screen.queryByText('0 items')).toBeNull();
+    rerender(
+      <DataTable
+        {...tableProps({ summary: <span>3 items</span>, error: <div role="alert">No answer</div> })}
+      />
+    );
+    expect(screen.queryByText('3 items')).toBeNull();
+  });
+
+  it('sits between the sort controls and the view switch', () => {
+    renderTable({ summary: <span>3 items</span>, onArrangementChange: () => {} });
+    const toolbar = screen.getByText('Sorted by').closest('.data-table-toolbar');
+    const order = [...toolbar.children].map((child) => child.className);
+    expect(order).toEqual([
+      'data-table-toolbar-start',
+      'data-table-summary',
+      expect.stringMatching(/^data-table-view-switch/)
+    ]);
+  });
+
+  it('is not there when a page passes none', () => {
+    renderTable();
+    expect(document.querySelector('.data-table-summary')).toBeNull();
+  });
+});
