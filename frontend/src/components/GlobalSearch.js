@@ -192,10 +192,35 @@ function GlobalSearch({ open, onOpenChange }) {
     } else if (event.key === 'Enter') {
       event.preventDefault();
       selectOption(activeOption);
-    } else if (event.key === 'Tab') {
-      // The input is the only tab stop in the dialog; Esc is the way out.
-      event.preventDefault();
     }
+  };
+
+  // Tab cycles through the dialog's own controls - the input, then the result
+  // options in list order - and wraps, so it neither leaves the modal nor does
+  // nothing. From the input, forward Tab enters the list at the active option.
+  const handleDialogKeyDown = (event) => {
+    if (event.key !== 'Tab') return;
+    event.preventDefault();
+
+    const optionElements = options
+      .map((option) => document.getElementById(option.optionId))
+      .filter(Boolean);
+    const order = [inputRef.current, ...optionElements].filter(Boolean);
+    if (order.length === 0) return;
+
+    const total = order.length;
+    const currentIndex = order.indexOf(document.activeElement);
+    const current = currentIndex === -1 ? 0 : currentIndex;
+
+    let next;
+    if (event.shiftKey) {
+      next = current === 0 ? total - 1 : current - 1;
+    } else if (current === 0) {
+      next = optionElements.length ? activeIndex + 1 : 0;
+    } else {
+      next = (current + 1) % total;
+    }
+    order[next % total].focus();
   };
 
   const handleBackdropMouseDown = (event) => {
@@ -210,7 +235,13 @@ function GlobalSearch({ open, onOpenChange }) {
 
   return (
     <div className="global-search-backdrop" onMouseDown={handleBackdropMouseDown}>
-      <div className="global-search" role="dialog" aria-modal="true" aria-label="Global search">
+      <div
+        className="global-search"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Global search"
+        onKeyDown={handleDialogKeyDown}
+      >
         <div className="global-search-input-row">
           <SearchIcon size={18} className="global-search-input-icon" />
           <input
@@ -274,8 +305,10 @@ function GlobalSearch({ open, onOpenChange }) {
                     key={option.key}
                     id={option.optionId}
                     role="option"
+                    tabIndex={-1}
                     aria-selected={option.index === activeIndex}
                     className={`global-search-option${option.index === activeIndex ? ' active' : ''}`}
+                    onFocus={() => setActiveIndex(option.index)}
                     onMouseDown={(event) => {
                       event.preventDefault();
                       selectOption(option);

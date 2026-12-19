@@ -129,6 +129,50 @@ describe('GlobalSearch', () => {
     expect(screen.getByTestId('location')).toHaveTextContent('/guides?guide=3');
   });
 
+  it('cycles Tab focus between the input and the result options inside the dialog', async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await user.keyboard('{Control>}k{/Control}');
+    const combobox = screen.getByRole('combobox');
+    await user.type(combobox, 'whip');
+    const options = await screen.findAllByRole('option');
+
+    // Tab from the input reaches the active result instead of doing nothing.
+    await user.tab();
+    expect(options[0]).toHaveFocus();
+
+    // Then it walks the options in list order.
+    await user.tab();
+    expect(options[1]).toHaveFocus();
+    await user.tab();
+    expect(options[2]).toHaveFocus();
+
+    // From the last option it wraps back to the input.
+    await user.tab();
+    expect(combobox).toHaveFocus();
+
+    // Shift+Tab reverses: input -> last option -> previous option.
+    await user.tab({ shift: true });
+    expect(options[2]).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(options[1]).toHaveFocus();
+  });
+
+  it('sends Tab from the input to the active option, not always the first', async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await user.keyboard('{Control>}k{/Control}');
+    const combobox = screen.getByRole('combobox');
+    await user.type(combobox, 'whip');
+    const options = await screen.findAllByRole('option');
+
+    await user.keyboard('{ArrowDown}');
+    expect(options[1]).toHaveAttribute('aria-selected', 'true');
+
+    await user.tab();
+    expect(options[1]).toHaveFocus();
+  });
+
   it('ignores a stale response that resolves after a newer one', async () => {
     const user = userEvent.setup();
     let resolveFirst;
