@@ -264,7 +264,7 @@
   line-height: 1;
 }
 
-/* ---- Footer: Settings and the theme ---------------------------------------- */
+/* ---- Footer: the data status, Settings and the theme ------------------------ */
 
 .sidebar-footer {
   display: flex;
@@ -272,6 +272,17 @@
   gap: 2px;
   padding: var(--space-2) var(--space-3) var(--space-3);
   border-top: 1px solid var(--border-color);
+}
+
+/* The slot of the shell's data-status chip, above Settings: the chip itself
+   is the shared DataStatus (components.css); this only seats it in the
+   column and lets a long status end in an ellipsis instead of wrapping. */
+.sidebar-status {
+  padding: var(--space-1) var(--space-2) var(--space-2);
+}
+
+.sidebar-status .rs-data-status {
+  max-width: 100%;
 }
 
 /* ---- Sidebar drawer state (<=1024px) --------------------------------------- */
@@ -313,10 +324,10 @@
 .page-title {
   margin: 0 0 var(--space-3);
   font-family: var(--font-display);
-  font-size: 1.375rem;
+  font-size: var(--font-size-title);
   font-weight: 600;
   letter-spacing: var(--tracking-tight);
-  line-height: 1.2;
+  line-height: var(--line-height-title);
   color: var(--text-primary);
 }
 
@@ -331,6 +342,55 @@
 
 .page-header .page-title {
   margin-bottom: 0;
+}
+
+/* The heading block of the direction's page header (section 2.2): the title,
+   the wiki attribution directly under it as the page's source, a one-line
+   subtitle that says what the page answers, and the page's own data-status
+   chip when its figures are older than the shell's. Each line closes up to
+   the one above it. */
+.page-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.page-heading > .page-title {
+  margin-bottom: 0;
+}
+
+.page-heading > .wiki-attribution {
+  margin: 0;
+}
+
+/* A one-line subtitle that says what the page answers: 13px, secondary ink.
+   Standing alone under a title it closes with a step; inside the heading
+   block below it closes up to the lines around it. */
+.page-subtitle {
+  margin: 0 0 var(--space-4);
+  max-width: 72ch;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  color: var(--text-secondary);
+}
+
+.page-heading > .page-subtitle {
+  margin: var(--space-1) 0 0;
+}
+
+.page-heading > .rs-data-status {
+  margin-top: var(--space-1);
+}
+
+/* The page's actions, at the right of its header: one primary at most. */
+.page-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 /* ---- Responsive -------------------------------------------------------------- */
@@ -422,7 +482,7 @@
   }
 
   .page-title {
-    font-size: 1.25rem;
+    font-size: var(--font-size-lg);
   }
 
   .page-header {

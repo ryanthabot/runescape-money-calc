@@ -804,6 +804,18 @@
   flex-shrink: 0;
 }
 
+/* --- The item sprite in a row or a card --------------------------------------
+   The title lays icon and name out with its own gap, so the sprite needs no
+   margin of its own. One size for every table; Ledger takes it a step smaller
+   (styles/layouts/ledger/data-table.css) so its rows stay on one line. */
+.data-table-cell-title .item-icon,
+.data-table-card-title .item-icon {
+  flex: none;
+  width: var(--space-6);
+  height: var(--space-6);
+  margin-right: 0;
+}
+
 /* --- Responsive ------------------------------------------------------------- */
 
 @media (max-width: 640px) {

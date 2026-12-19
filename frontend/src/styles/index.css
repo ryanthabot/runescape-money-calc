@@ -303,7 +303,7 @@ select {
   border: 2.5px solid var(--border-color);
   border-top-color: var(--gold);
   border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+  animation: spin var(--motion-spinner) linear infinite;
 }
 
 @keyframes spin {
@@ -338,7 +338,7 @@ select {
     var(--bg-tertiary) 66%
   );
   background-size: 220% 100%;
-  animation: skeleton-pulse 1.4s ease-in-out infinite;
+  animation: skeleton-pulse var(--motion-skeleton) ease-in-out infinite;
   border-radius: var(--radius-chip);
 }
 

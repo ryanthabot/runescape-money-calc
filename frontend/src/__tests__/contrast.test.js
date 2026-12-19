@@ -161,6 +161,88 @@ describe('design tokens: the direction', () => {
   });
 });
 
+// Decisions of the second slice (docs/design/direction.md, section 6), each
+// pinned here so a later token edit cannot quietly undo it.
+describe('design tokens: the lines, the sheen and the glass', () => {
+  const css = readFileSync(tokensPath, 'utf8');
+  const lightVars = parseVars(block(css, ':root'));
+  const darkVars = parseVars(block(css, "[data-theme='dark']"));
+
+  // The sticky table header's glass is a colour, so each theme states it: it
+  // must not be inherited from :root through a variable, or it stays light
+  // wherever the theme attribute is set below the root.
+  it('defines --glass-bg in both themes, each from its own card', () => {
+    expect(lightVars['--glass-bg']).toBe('rgba(var(--bg-primary-rgb), 0.88)');
+    expect(darkVars['--glass-bg']).toBe('rgba(var(--bg-primary-rgb), 0.88)');
+    expect(darkVars['--bg-primary-rgb']).not.toBe(lightVars['--bg-primary-rgb']);
+  });
+
+  // WCAG 1.4.11 asks 3:1. The first slice's line sat at 3.02:1 on the tertiary
+  // surface in both themes — inside rounding of the floor. The token keeps a
+  // margin instead.
+  for (const [theme, vars] of [['light', lightVars], ['dark', darkVars]]) {
+    it(`${theme}: --border-control keeps a margin above the 3:1 floor on every control surface`, () => {
+      const line = parseColor(vars['--border-control']);
+      for (const surf of ['--bg-primary', '--bg-secondary', '--bg-tertiary', '--bg-elevated']) {
+        expect(contrast(line, parseColor(vars[surf])), `${surf}`).toBeGreaterThanOrEqual(3.3);
+      }
+    });
+  }
+
+  // The sheen is clipped to the digits of an emphasis figure, which may be set
+  // at text size: every stop must read as text on a card and on a hero card.
+  // (The first slice's light middle stop was the gold fill at 3.08:1.)
+  function sheenStops(vars) {
+    const sheen = vars['--gold-sheen'];
+    const stops = [];
+    for (const m of sheen.matchAll(/#[0-9a-fA-F]{6}|var\((--[\w-]+)\)/g)) {
+      stops.push(m[1] ? vars[m[1]] : m[0]);
+    }
+    return stops.map(parseColor);
+  }
+
+  for (const [theme, vars] of [['light', lightVars], ['dark', darkVars]]) {
+    it(`${theme}: every stop of --gold-sheen reaches 4.5:1 on a card and on a hero card`, () => {
+      const stops = sheenStops(vars);
+      expect(stops.length).toBeGreaterThanOrEqual(2);
+      for (const stop of stops) {
+        expect(stop).not.toBeNull();
+        for (const surf of ['--bg-primary', '--bg-secondary']) {
+          expect(contrast(stop, parseColor(vars[surf])), `${surf}`).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    });
+  }
+
+  // The status figures of slice 1 read on these pairs: a Change chip's ink on
+  // its own soft tint, a flat change in the muted ink, the amber dot.
+  const chipInks = [
+    ['--trend-positive', '--trend-positive-soft'],
+    ['--trend-negative', '--trend-negative-soft'],
+    ['--trend-neutral', '--bg-tertiary'],
+    ['--warning-color', '--bg-secondary'],
+  ];
+  for (const [theme, vars] of [['light', lightVars], ['dark', darkVars]]) {
+    it(`${theme}: the figure inks read on the surfaces they are set on`, () => {
+      for (const [ink, surf] of chipInks) {
+        expect(contrast(parseColor(vars[ink]), parseColor(vars[surf])), `${ink} on ${surf}`).toBeGreaterThanOrEqual(4.5);
+      }
+    });
+  }
+
+  // A dot is not text (WCAG 1.4.11, 3:1): the status dot's neutral and amber
+  // must stand off the canvas the footer sits on and the card a header does.
+  for (const [theme, vars] of [['light', lightVars], ['dark', darkVars]]) {
+    it(`${theme}: the status dot stands off the canvas and the cards`, () => {
+      for (const dot of ['--text-muted', '--warning-color']) {
+        for (const surf of ['--bg-canvas', '--bg-secondary', '--bg-primary']) {
+          expect(contrast(parseColor(vars[dot]), parseColor(vars[surf])), `${dot} on ${surf}`).toBeGreaterThanOrEqual(3);
+        }
+      }
+    });
+  }
+});
+
 describe('design tokens: AA contrast', () => {
   const css = readFileSync(tokensPath, 'utf8');
   const lightVars = parseVars(block(css, ':root'));

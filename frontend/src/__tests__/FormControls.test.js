@@ -162,4 +162,49 @@ describe('FormControls', () => {
     );
     expect(screen.getByLabelText('Min price')).toBeInTheDocument();
   });
+
+  it('names a MoneyInput by the field label alone, with its own message as a description', async () => {
+    render(
+      <Field label="Max price">
+        <MoneyInput className="ds-input" onValueChange={() => {}} />
+      </Field>
+    );
+    const input = screen.getByLabelText('Max price');
+    expect(input).toHaveAccessibleName('Max price');
+
+    // The message renders inside the wrapping label: it must describe the
+    // control, never become part of its name.
+    await userEvent.type(input, 'abc');
+    const message = screen.getByRole('alert');
+    expect(message).toHaveTextContent(/Enter gp as a number, like 500, 500k or 2\.5m/i);
+    expect(input).toHaveAccessibleName('Max price');
+    expect(input).toHaveAccessibleDescription(message.textContent);
+    expect(input.getAttribute('aria-describedby')).toBe(message.id);
+  });
+
+  it('a MoneyInput in a field with a hint describes itself by both', () => {
+    render(
+      <Field label="Max price" hint="Like 500k or 2.5m.">
+        <MoneyInput className="ds-input" onValueChange={() => {}} />
+      </Field>
+    );
+    const input = screen.getByLabelText('Max price');
+    const hint = screen.getByText('Like 500k or 2.5m.');
+    expect(input).toHaveAccessibleName('Max price');
+    expect(input.getAttribute('aria-describedby')).toBe(hint.id);
+  });
+
+  it('a MoneyInput outside a Field still names itself from an aria-label or a wrapping label', () => {
+    render(
+      <>
+        <MoneyInput aria-label="Min profit" onValueChange={() => {}} />
+        <label>
+          Min volume
+          <MoneyInput onValueChange={() => {}} />
+        </label>
+      </>
+    );
+    expect(screen.getByLabelText('Min profit')).not.toHaveAttribute('aria-labelledby');
+    expect(screen.getByLabelText('Min volume')).not.toHaveAttribute('aria-labelledby');
+  });
 });

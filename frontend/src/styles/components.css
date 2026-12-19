@@ -81,13 +81,308 @@
   line-height: var(--line-height-md);
   font-weight: 700;
   color: var(--text-primary);
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
+/* A hint may be one sentence or a row of small parts (a change, an age, a
+   link): they sit on one line and wrap as units. */
 .stat-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
   font-size: var(--font-size-xs);
   line-height: var(--line-height-xs);
   color: var(--text-muted);
+}
+
+/* ---- Stat strip: a row of stats (the summary of a page) ---------------------
+   A Stat's value is a figure, so it sets in the mono face; the strip is the
+   row of them, from one column up. */
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each tile lends its three rows (label, value, hint) to the strip — through
+   the list item when there is one — so every value in a row starts on the
+   same line however a label wraps. */
+.stat-strip > li,
+.stat-strip > .stat,
+.stat-strip li > .stat {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: var(--space-1);
+  min-width: 0;
+}
+
+/* ---- The figures (Change, Money, DataStatus) --------------------------------
+   One family for the numbers the player came for. Every one is set in the
+   mono face with tabular numerals; an unknown figure is the em dash in the
+   muted ink, never a 0. Colour is meaning: a change is green or red with its
+   sign in the text; the gold sheen is for a total the player owns. */
+
+.rs-figure--unknown {
+  color: var(--text-muted);
+}
+
+.rs-change {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The chip form: the same text on the soft tint of its colour, in the badge's
+   shape (11px/600, a hairline of the same hue). */
+.rs-change--chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--space-5);
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  font-weight: 600;
+}
+
+.rs-change--chip.trend-positive {
+  background-color: var(--trend-positive-soft);
+  border-color: color-mix(in srgb, var(--trend-positive) 45%, var(--trend-positive-soft));
+}
+
+.rs-change--chip.trend-negative {
+  background-color: var(--trend-negative-soft);
+  border-color: color-mix(in srgb, var(--trend-negative) 45%, var(--trend-negative-soft));
+}
+
+.rs-change--chip.trend-neutral {
+  background-color: var(--bg-secondary);
+  border-color: var(--border-color);
+}
+
+.rs-money {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* A wealth total: the two-tone gold, clipped to the digits. Never a price,
+   never animated. */
+.rs-money--emphasis {
+  background: var(--gold-sheen);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: var(--gold-text);
+  -webkit-text-fill-color: transparent;
+  font-weight: 700;
+}
+
+/* The age chip: a dot, the status, and on a page a label naming the figures
+   it ages. The dot is neutral and turns amber for anything that needs the
+   player's eye: stale data, or a refresh that failed. */
+.rs-data-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  min-height: var(--space-5);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rs-data-status-label {
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+}
+
+.rs-data-status-dot {
+  flex: none;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background-color: var(--text-muted);
+}
+
+.rs-data-status--warning {
+  color: var(--text-primary);
+}
+
+.rs-data-status--warning .rs-data-status-dot {
+  background-color: var(--warning-color);
+}
+
+.rs-data-status-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The chip's place while the status is being read: the shape of the chip. */
+.rs-data-status--loading {
+  padding: var(--space-1) var(--space-2);
+}
+
+.skeleton-line.rs-data-status-skeleton {
+  width: 9rem;
+  max-width: 100%;
+  height: var(--space-3);
+  border-radius: var(--radius-pill);
+}
+
+/* ---- Pill: a chip that names one item and one figure of it -----------------
+   A sprite, the item's name (its wiki link), and a figure in the mono face:
+   what "Most traded" and "Potential deals" are made of. */
+.rs-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  min-height: var(--control-h-sm);
+  padding: 0 var(--space-2) 0 var(--space-1);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}
+
+.rs-pill-icon {
+  flex: none;
+  width: var(--space-5);
+  height: var(--space-5);
+}
+
+.rs-pill-name {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* The name is the item's wiki link in the row-link language: the pill's ink
+   with a dotted underline, an ordinary link under the pointer. */
+.rs-pill .rs-pill-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rs-pill a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 0.2em;
+}
+
+.rs-pill a:hover {
+  color: var(--accent-color);
+  text-decoration-style: solid;
+  text-decoration-color: currentColor;
+}
+
+.rs-pill-meta {
+  flex: none;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.skeleton-line.rs-skeleton-pill {
+  width: 9rem;
+  max-width: 100%;
+  height: var(--control-h-sm);
+  border-radius: var(--radius-pill);
+}
+
+.skeleton-line.rs-skeleton-label {
+  width: 45%;
+  height: var(--space-3);
+}
+
+.skeleton-line.rs-skeleton-value {
+  width: 60%;
+  height: var(--space-4);
+}
+
+.skeleton-line.rs-skeleton-hint {
+  width: 75%;
+  height: var(--space-2);
+}
+
+/* ---- Note: a quiet line that says what is happening -------------------------
+   Neither an error nor an empty state: a first-run explanation, a progress
+   line. The secondary surface and a hairline, the icon in the muted ink. */
+.rs-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}
+
+.rs-note-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--text-muted);
+}
+
+.rs-note .loading-spinner {
+  width: var(--space-4);
+  height: var(--space-4);
+  border-width: 2px;
+}
+
+/* ---- Toolbar: a filter bar of small fields on one row ----------------------- */
+.ds-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.ds-toolbar-grow {
+  flex: 1 1 14rem;
+}
+
+/* Text a screen reader needs but the page already shows. */
+.rs-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ---- Card and Panel ---------------------------------------------------------

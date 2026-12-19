@@ -9,7 +9,7 @@
 .global-search-footer kbd {
   padding: 1px 6px;
   border: 1px solid var(--border-color);
-  border-radius: 5px;
+  border-radius: var(--radius-kbd);
   background-color: var(--bg-secondary);
   color: var(--text-muted);
   font-family: var(--font-mono);

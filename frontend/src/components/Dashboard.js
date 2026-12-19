@@ -7,6 +7,12 @@ import {
   SettingsIcon, CalculatorIcon
 } from './icons';
 import GlobalSearch from './GlobalSearch';
+import DataStatus, {
+  DataStatusSkeleton,
+  MarketStatusProvider,
+  statusUpdatedAt,
+  useMarketStatus
+} from './DataStatus';
 import '../styles/Dashboard.css';
 
 // The navigation, grouped by the question a player brings with them — the
@@ -71,123 +77,145 @@ function Dashboard({ children }) {
   const nextThemeLabel = theme === 'light' ? 'Dark Mode' : 'Light Mode';
 
   return (
-    <div className={`dashboard${drawerOpen ? ' drawer-open' : ''}`}>
-      {/* Keyboard users jump past the navigation in one stop. */}
-      <a className="skip-link" href="#main-content">
-        Skip to content
-      </a>
+    <MarketStatusProvider>
+      <div className={`dashboard${drawerOpen ? ' drawer-open' : ''}`}>
+        {/* Keyboard users jump past the navigation in one stop. */}
+        <a className="skip-link" href="#main-content">
+          Skip to content
+        </a>
 
-      {/* Mobile top bar — visible at narrow widths where the sidebar is a drawer */}
-      <header className="mobile-topbar">
-        <button
-          type="button"
-          className="menu-toggle"
-          onClick={() => setDrawerOpen((open) => !open)}
-          aria-expanded={drawerOpen}
-          aria-controls="app-sidebar"
-          aria-label={drawerOpen ? 'Close navigation menu' : 'Open navigation menu'}
-        >
-          {drawerOpen ? <XIcon size={20} /> : <MenuIcon size={20} />}
-        </button>
-        <span className="mobile-wordmark">
-          <span className="wordmark-mark" aria-hidden="true">
-            <CoinsIcon size={16} />
-          </span>
-          <span className="wordmark-text">
-            RS <em>Calc</em>
-          </span>
-        </span>
-      </header>
-
-      {drawerOpen && (
-        <div
-          className="sidebar-backdrop"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setDrawerOpen(false);
-          }}
-          aria-hidden="true"
-        />
-      )}
-
-      <aside className="sidebar" id="app-sidebar">
-        <div className="sidebar-header">
-          <span className="wordmark">
+        {/* Mobile top bar — visible at narrow widths where the sidebar is a drawer */}
+        <header className="mobile-topbar">
+          <button
+            type="button"
+            className="menu-toggle"
+            onClick={() => setDrawerOpen((open) => !open)}
+            aria-expanded={drawerOpen}
+            aria-controls="app-sidebar"
+            aria-label={drawerOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          >
+            {drawerOpen ? <XIcon size={20} /> : <MenuIcon size={20} />}
+          </button>
+          <span className="mobile-wordmark">
             <span className="wordmark-mark" aria-hidden="true">
-              <CoinsIcon size={18} />
+              <CoinsIcon size={16} />
             </span>
             <span className="wordmark-text">
               RS <em>Calc</em>
             </span>
           </span>
-          <span className="wordmark-sub">RuneScape money tools</span>
-        </div>
+        </header>
 
-        <div className="sidebar-quick-find">
-          <button
-            type="button"
-            className="quick-find"
-            onClick={() => setGlobalSearchOpen(true)}
-            title="Search items, methods and guides"
-            aria-keyshortcuts="Control+K"
-          >
-            <SearchIcon size={16} className="quick-find-icon" />
-            <span className="quick-find-text">Quick find</span>
-            <kbd className="nav-shortcut" aria-hidden="true">Ctrl K</kbd>
-          </button>
-        </div>
+        {drawerOpen && (
+          <div
+            className="sidebar-backdrop"
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget) setDrawerOpen(false);
+            }}
+            aria-hidden="true"
+          />
+        )}
 
-        <nav className="sidebar-nav" aria-label="Main navigation">
-          {NAV_SECTIONS.map((section) => (
-            <div className="nav-group" key={section.label}>
-              <div className="nav-group-label">{section.label}</div>
-              {section.items.map(({ to, text, Icon }) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}
-                  onClick={() => setDrawerOpen(false)}
-                >
-                  <span className="nav-icon">
-                    <Icon size={18} />
-                  </span>
-                  <span className="nav-text">{text}</span>
-                </NavLink>
-              ))}
+        <aside className="sidebar" id="app-sidebar">
+          <div className="sidebar-header">
+            <span className="wordmark">
+              <span className="wordmark-mark" aria-hidden="true">
+                <CoinsIcon size={18} />
+              </span>
+              <span className="wordmark-text">
+                RS <em>Calc</em>
+              </span>
+            </span>
+            <span className="wordmark-sub">RuneScape money tools</span>
+          </div>
+
+          <div className="sidebar-quick-find">
+            <button
+              type="button"
+              className="quick-find"
+              onClick={() => setGlobalSearchOpen(true)}
+              title="Search items, methods and guides"
+              aria-keyshortcuts="Control+K"
+            >
+              <SearchIcon size={16} className="quick-find-icon" />
+              <span className="quick-find-text">Quick find</span>
+              <kbd className="nav-shortcut" aria-hidden="true">Ctrl K</kbd>
+            </button>
+          </div>
+
+          <nav className="sidebar-nav" aria-label="Main navigation">
+            {NAV_SECTIONS.map((section) => (
+              <div className="nav-group" key={section.label}>
+                <div className="nav-group-label">{section.label}</div>
+                {section.items.map(({ to, text, Icon }) => (
+                  <NavLink
+                    key={to}
+                    to={to}
+                    className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}
+                    onClick={() => setDrawerOpen(false)}
+                  >
+                    <span className="nav-icon">
+                      <Icon size={18} />
+                    </span>
+                    <span className="nav-text">{text}</span>
+                  </NavLink>
+                ))}
+              </div>
+            ))}
+          </nav>
+
+          <div className="sidebar-footer">
+            {/* The app's data status, once for every page: it sits above
+                Settings, so the footer reads "how fresh, where to change it". */}
+            <div className="sidebar-status">
+              <ShellDataStatus />
             </div>
-          ))}
-        </nav>
+            <NavLink
+              to="/settings"
+              className={({ isActive }) => `nav-item nav-item--footer${isActive ? ' active' : ''}`}
+              onClick={() => setDrawerOpen(false)}
+            >
+              <span className="nav-icon">
+                <SettingsIcon size={18} />
+              </span>
+              <span className="nav-text">Settings</span>
+            </NavLink>
+            <button
+              type="button"
+              className="nav-item nav-item--footer theme-toggle"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+            >
+              <span className="nav-icon">
+                {theme === 'light' ? <MoonIcon size={18} /> : <SunIcon size={18} />}
+              </span>
+              <span className="nav-text">{nextThemeLabel}</span>
+            </button>
+          </div>
+        </aside>
 
-        <div className="sidebar-footer">
-          <NavLink
-            to="/settings"
-            className={({ isActive }) => `nav-item nav-item--footer${isActive ? ' active' : ''}`}
-            onClick={() => setDrawerOpen(false)}
-          >
-            <span className="nav-icon">
-              <SettingsIcon size={18} />
-            </span>
-            <span className="nav-text">Settings</span>
-          </NavLink>
-          <button
-            type="button"
-            className="nav-item nav-item--footer theme-toggle"
-            onClick={toggleTheme}
-            aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-          >
-            <span className="nav-icon">
-              {theme === 'light' ? <MoonIcon size={18} /> : <SunIcon size={18} />}
-            </span>
-            <span className="nav-text">{nextThemeLabel}</span>
-          </button>
-        </div>
-      </aside>
+        <main className="main-content" id="main-content" tabIndex={-1}>
+          {children}
+        </main>
 
-      <main className="main-content" id="main-content" tabIndex={-1}>
-        {children}
-      </main>
+        <GlobalSearch open={globalSearchOpen} onOpenChange={setGlobalSearchOpen} />
+      </div>
+    </MarketStatusProvider>
+  );
+}
 
-      <GlobalSearch open={globalSearchOpen} onOpenChange={setGlobalSearchOpen} />
-    </div>
+// The shell's chip: the age of the app's prices as a whole, from the status
+// the provider reads. It says so — never a made-up age — when the status
+// itself could not be read.
+function ShellDataStatus() {
+  const { state, status } = useMarketStatus();
+  if (state === 'loading') return <DataStatusSkeleton />;
+  return (
+    <DataStatus
+      unavailable={state !== 'ready' || status == null}
+      updatedAt={statusUpdatedAt(status)}
+      failed={Boolean(status?.last_refresh_failed)}
+    />
   );
 }
 
