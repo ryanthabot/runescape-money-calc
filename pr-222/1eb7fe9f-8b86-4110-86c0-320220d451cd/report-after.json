@@ -1,0 +1,732 @@
+{
+  "tag": "after",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "generatedAt": "2026-12-19T10:19:35.520Z",
+  "shots": [
+    {
+      "page": "shell",
+      "theme": "dark",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-shell-dark-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(15, 13, 11) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "market",
+      "theme": "dark",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-market-dark-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(15, 13, 11) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "table",
+      "theme": "dark",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-table-dark-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(15, 13, 11) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "item",
+      "theme": "dark",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-item-dark-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(15, 13, 11) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "methods",
+      "theme": "dark",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-methods-dark-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(15, 13, 11) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "settings",
+      "theme": "dark",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-settings-dark-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(15, 13, 11) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "chart",
+      "theme": "dark",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-chart-dark-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(15, 13, 11) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "components",
+      "theme": "dark",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-components-dark-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(15, 13, 11) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "shell",
+      "theme": "dark",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-shell-dark-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(15, 13, 11) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "market",
+      "theme": "dark",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-market-dark-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(15, 13, 11) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "table",
+      "theme": "dark",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-table-dark-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(15, 13, 11) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "item",
+      "theme": "dark",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-item-dark-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(15, 13, 11) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "methods",
+      "theme": "dark",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-methods-dark-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(15, 13, 11) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "settings",
+      "theme": "dark",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-settings-dark-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(15, 13, 11) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "chart",
+      "theme": "dark",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-chart-dark-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(15, 13, 11) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "components",
+      "theme": "dark",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-components-dark-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(15, 13, 11) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "shell",
+      "theme": "dark",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-shell-dark-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(15, 13, 11) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "market",
+      "theme": "dark",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-market-dark-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(15, 13, 11) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "table",
+      "theme": "dark",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-table-dark-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(15, 13, 11) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "item",
+      "theme": "dark",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-item-dark-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(15, 13, 11) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "methods",
+      "theme": "dark",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-methods-dark-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(15, 13, 11) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "settings",
+      "theme": "dark",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-settings-dark-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(15, 13, 11) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "chart",
+      "theme": "dark",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-chart-dark-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(15, 13, 11) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "components",
+      "theme": "dark",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-components-dark-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(15, 13, 11) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "shell",
+      "theme": "light",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-shell-light-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(232, 228, 220) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "market",
+      "theme": "light",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-market-light-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(232, 228, 220) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "table",
+      "theme": "light",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-table-light-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(232, 228, 220) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "item",
+      "theme": "light",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-item-light-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(232, 228, 220) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "methods",
+      "theme": "light",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-methods-light-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(232, 228, 220) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "settings",
+      "theme": "light",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-settings-light-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(232, 228, 220) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "chart",
+      "theme": "light",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-chart-light-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(232, 228, 220) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "components",
+      "theme": "light",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-components-light-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(232, 228, 220) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "shell",
+      "theme": "light",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-shell-light-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(232, 228, 220) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "market",
+      "theme": "light",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-market-light-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(232, 228, 220) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "table",
+      "theme": "light",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-table-light-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(232, 228, 220) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "item",
+      "theme": "light",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-item-light-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(232, 228, 220) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "methods",
+      "theme": "light",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-methods-light-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(232, 228, 220) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "settings",
+      "theme": "light",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-settings-light-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(232, 228, 220) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "chart",
+      "theme": "light",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-chart-light-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(232, 228, 220) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "components",
+      "theme": "light",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-components-light-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(232, 228, 220) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "shell",
+      "theme": "light",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-shell-light-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(232, 228, 220) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "market",
+      "theme": "light",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-market-light-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(232, 228, 220) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "table",
+      "theme": "light",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-table-light-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(232, 228, 220) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "item",
+      "theme": "light",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-item-light-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(232, 228, 220) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "methods",
+      "theme": "light",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-methods-light-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(232, 228, 220) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "settings",
+      "theme": "light",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-settings-light-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(232, 228, 220) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "chart",
+      "theme": "light",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-chart-light-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(232, 228, 220) / \"Segoe UI Variable Text\""
+    },
+    {
+      "page": "components",
+      "theme": "light",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\after-components-light-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(232, 228, 220) / \"Segoe UI Variable Text\""
+    }
+  ],
+  "axe": [
+    {
+      "page": "shell",
+      "theme": "dark",
+      "layout": "cards",
+      "violations": []
+    },
+    {
+      "page": "market",
+      "theme": "dark",
+      "layout": "cards",
+      "violations": []
+    },
+    {
+      "page": "table",
+      "theme": "dark",
+      "layout": "cards",
+      "violations": []
+    },
+    {
+      "page": "item",
+      "theme": "dark",
+      "layout": "cards",
+      "violations": []
+    },
+    {
+      "page": "methods",
+      "theme": "dark",
+      "layout": "cards",
+      "violations": []
+    },
+    {
+      "page": "settings",
+      "theme": "dark",
+      "layout": "cards",
+      "violations": []
+    },
+    {
+      "page": "chart",
+      "theme": "dark",
+      "layout": "cards",
+      "violations": []
+    },
+    {
+      "page": "components",
+      "theme": "dark",
+      "layout": "cards",
+      "violations": []
+    },
+    {
+      "page": "shell",
+      "theme": "dark",
+      "layout": "ledger",
+      "violations": []
+    },
+    {
+      "page": "market",
+      "theme": "dark",
+      "layout": "ledger",
+      "violations": []
+    },
+    {
+      "page": "table",
+      "theme": "dark",
+      "layout": "ledger",
+      "violations": []
+    },
+    {
+      "page": "item",
+      "theme": "dark",
+      "layout": "ledger",
+      "violations": []
+    },
+    {
+      "page": "methods",
+      "theme": "dark",
+      "layout": "ledger",
+      "violations": []
+    },
+    {
+      "page": "settings",
+      "theme": "dark",
+      "layout": "ledger",
+      "violations": []
+    },
+    {
+      "page": "chart",
+      "theme": "dark",
+      "layout": "ledger",
+      "violations": []
+    },
+    {
+      "page": "components",
+      "theme": "dark",
+      "layout": "ledger",
+      "violations": []
+    },
+    {
+      "page": "shell",
+      "theme": "dark",
+      "layout": "panels",
+      "violations": []
+    },
+    {
+      "page": "market",
+      "theme": "dark",
+      "layout": "panels",
+      "violations": []
+    },
+    {
+      "page": "table",
+      "theme": "dark",
+      "layout": "panels",
+      "violations": []
+    },
+    {
+      "page": "item",
+      "theme": "dark",
+      "layout": "panels",
+      "violations": []
+    },
+    {
+      "page": "methods",
+      "theme": "dark",
+      "layout": "panels",
+      "violations": []
+    },
+    {
+      "page": "settings",
+      "theme": "dark",
+      "layout": "panels",
+      "violations": []
+    },
+    {
+      "page": "chart",
+      "theme": "dark",
+      "layout": "panels",
+      "violations": []
+    },
+    {
+      "page": "components",
+      "theme": "dark",
+      "layout": "panels",
+      "violations": []
+    },
+    {
+      "page": "shell",
+      "theme": "light",
+      "layout": "cards",
+      "violations": []
+    },
+    {
+      "page": "market",
+      "theme": "light",
+      "layout": "cards",
+      "violations": []
+    },
+    {
+      "page": "table",
+      "theme": "light",
+      "layout": "cards",
+      "violations": []
+    },
+    {
+      "page": "item",
+      "theme": "light",
+      "layout": "cards",
+      "violations": []
+    },
+    {
+      "page": "methods",
+      "theme": "light",
+      "layout": "cards",
+      "violations": []
+    },
+    {
+      "page": "settings",
+      "theme": "light",
+      "layout": "cards",
+      "violations": []
+    },
+    {
+      "page": "chart",
+      "theme": "light",
+      "layout": "cards",
+      "violations": []
+    },
+    {
+      "page": "components",
+      "theme": "light",
+      "layout": "cards",
+      "violations": []
+    },
+    {
+      "page": "shell",
+      "theme": "light",
+      "layout": "ledger",
+      "violations": []
+    },
+    {
+      "page": "market",
+      "theme": "light",
+      "layout": "ledger",
+      "violations": []
+    },
+    {
+      "page": "table",
+      "theme": "light",
+      "layout": "ledger",
+      "violations": []
+    },
+    {
+      "page": "item",
+      "theme": "light",
+      "layout": "ledger",
+      "violations": []
+    },
+    {
+      "page": "methods",
+      "theme": "light",
+      "layout": "ledger",
+      "violations": []
+    },
+    {
+      "page": "settings",
+      "theme": "light",
+      "layout": "ledger",
+      "violations": []
+    },
+    {
+      "page": "chart",
+      "theme": "light",
+      "layout": "ledger",
+      "violations": []
+    },
+    {
+      "page": "components",
+      "theme": "light",
+      "layout": "ledger",
+      "violations": []
+    },
+    {
+      "page": "shell",
+      "theme": "light",
+      "layout": "panels",
+      "violations": []
+    },
+    {
+      "page": "market",
+      "theme": "light",
+      "layout": "panels",
+      "violations": []
+    },
+    {
+      "page": "table",
+      "theme": "light",
+      "layout": "panels",
+      "violations": []
+    },
+    {
+      "page": "item",
+      "theme": "light",
+      "layout": "panels",
+      "violations": []
+    },
+    {
+      "page": "methods",
+      "theme": "light",
+      "layout": "panels",
+      "violations": []
+    },
+    {
+      "page": "settings",
+      "theme": "light",
+      "layout": "panels",
+      "violations": []
+    },
+    {
+      "page": "chart",
+      "theme": "light",
+      "layout": "panels",
+      "violations": []
+    },
+    {
+      "page": "components",
+      "theme": "light",
+      "layout": "panels",
+      "violations": []
+    }
+  ]
+}

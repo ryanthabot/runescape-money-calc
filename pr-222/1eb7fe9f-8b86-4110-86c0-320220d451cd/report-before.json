@@ -1,0 +1,1404 @@
+{
+  "tag": "before",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "generatedAt": "2026-12-19T10:00:59.322Z",
+  "shots": [
+    {
+      "page": "shell",
+      "theme": "dark",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-shell-dark-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(18, 20, 31) / \"Segoe UI\""
+    },
+    {
+      "page": "market",
+      "theme": "dark",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-market-dark-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(18, 20, 31) / \"Segoe UI\""
+    },
+    {
+      "page": "table",
+      "theme": "dark",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-table-dark-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(18, 20, 31) / \"Segoe UI\""
+    },
+    {
+      "page": "item",
+      "theme": "dark",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-item-dark-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(18, 20, 31) / \"Segoe UI\""
+    },
+    {
+      "page": "methods",
+      "theme": "dark",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-methods-dark-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(18, 20, 31) / \"Segoe UI\""
+    },
+    {
+      "page": "settings",
+      "theme": "dark",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-settings-dark-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(18, 20, 31) / \"Segoe UI\""
+    },
+    {
+      "page": "chart",
+      "theme": "dark",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-chart-dark-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(18, 20, 31) / \"Segoe UI\""
+    },
+    {
+      "page": "components",
+      "theme": "dark",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-components-dark-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(18, 20, 31) / \"Segoe UI\""
+    },
+    {
+      "page": "shell",
+      "theme": "dark",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-shell-dark-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(18, 20, 31) / \"Segoe UI\""
+    },
+    {
+      "page": "market",
+      "theme": "dark",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-market-dark-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(18, 20, 31) / \"Segoe UI\""
+    },
+    {
+      "page": "table",
+      "theme": "dark",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-table-dark-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(18, 20, 31) / \"Segoe UI\""
+    },
+    {
+      "page": "item",
+      "theme": "dark",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-item-dark-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(18, 20, 31) / \"Segoe UI\""
+    },
+    {
+      "page": "methods",
+      "theme": "dark",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-methods-dark-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(18, 20, 31) / \"Segoe UI\""
+    },
+    {
+      "page": "settings",
+      "theme": "dark",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-settings-dark-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(18, 20, 31) / \"Segoe UI\""
+    },
+    {
+      "page": "chart",
+      "theme": "dark",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-chart-dark-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(18, 20, 31) / \"Segoe UI\""
+    },
+    {
+      "page": "components",
+      "theme": "dark",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-components-dark-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(18, 20, 31) / \"Segoe UI\""
+    },
+    {
+      "page": "shell",
+      "theme": "dark",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-shell-dark-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(18, 20, 31) / \"Segoe UI\""
+    },
+    {
+      "page": "market",
+      "theme": "dark",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-market-dark-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(18, 20, 31) / \"Segoe UI\""
+    },
+    {
+      "page": "table",
+      "theme": "dark",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-table-dark-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(18, 20, 31) / \"Segoe UI\""
+    },
+    {
+      "page": "item",
+      "theme": "dark",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-item-dark-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(18, 20, 31) / \"Segoe UI\""
+    },
+    {
+      "page": "methods",
+      "theme": "dark",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-methods-dark-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(18, 20, 31) / \"Segoe UI\""
+    },
+    {
+      "page": "settings",
+      "theme": "dark",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-settings-dark-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(18, 20, 31) / \"Segoe UI\""
+    },
+    {
+      "page": "chart",
+      "theme": "dark",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-chart-dark-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(18, 20, 31) / \"Segoe UI\""
+    },
+    {
+      "page": "components",
+      "theme": "dark",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-components-dark-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(18, 20, 31) / \"Segoe UI\""
+    },
+    {
+      "page": "shell",
+      "theme": "light",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-shell-light-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(250, 249, 246) / \"Segoe UI\""
+    },
+    {
+      "page": "market",
+      "theme": "light",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-market-light-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(250, 249, 246) / \"Segoe UI\""
+    },
+    {
+      "page": "table",
+      "theme": "light",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-table-light-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(250, 249, 246) / \"Segoe UI\""
+    },
+    {
+      "page": "item",
+      "theme": "light",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-item-light-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(250, 249, 246) / \"Segoe UI\""
+    },
+    {
+      "page": "methods",
+      "theme": "light",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-methods-light-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(250, 249, 246) / \"Segoe UI\""
+    },
+    {
+      "page": "settings",
+      "theme": "light",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-settings-light-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(250, 249, 246) / \"Segoe UI\""
+    },
+    {
+      "page": "chart",
+      "theme": "light",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-chart-light-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(250, 249, 246) / \"Segoe UI\""
+    },
+    {
+      "page": "components",
+      "theme": "light",
+      "layout": "cards",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-components-light-cards.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(250, 249, 246) / \"Segoe UI\""
+    },
+    {
+      "page": "shell",
+      "theme": "light",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-shell-light-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(250, 249, 246) / \"Segoe UI\""
+    },
+    {
+      "page": "market",
+      "theme": "light",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-market-light-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(250, 249, 246) / \"Segoe UI\""
+    },
+    {
+      "page": "table",
+      "theme": "light",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-table-light-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(250, 249, 246) / \"Segoe UI\""
+    },
+    {
+      "page": "item",
+      "theme": "light",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-item-light-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(250, 249, 246) / \"Segoe UI\""
+    },
+    {
+      "page": "methods",
+      "theme": "light",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-methods-light-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(250, 249, 246) / \"Segoe UI\""
+    },
+    {
+      "page": "settings",
+      "theme": "light",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-settings-light-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(250, 249, 246) / \"Segoe UI\""
+    },
+    {
+      "page": "chart",
+      "theme": "light",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-chart-light-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(250, 249, 246) / \"Segoe UI\""
+    },
+    {
+      "page": "components",
+      "theme": "light",
+      "layout": "ledger",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-components-light-ledger.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(250, 249, 246) / \"Segoe UI\""
+    },
+    {
+      "page": "shell",
+      "theme": "light",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-shell-light-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(250, 249, 246) / \"Segoe UI\""
+    },
+    {
+      "page": "market",
+      "theme": "light",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-market-light-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(250, 249, 246) / \"Segoe UI\""
+    },
+    {
+      "page": "table",
+      "theme": "light",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-table-light-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(250, 249, 246) / \"Segoe UI\""
+    },
+    {
+      "page": "item",
+      "theme": "light",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-item-light-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(250, 249, 246) / \"Segoe UI\""
+    },
+    {
+      "page": "methods",
+      "theme": "light",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-methods-light-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(250, 249, 246) / \"Segoe UI\""
+    },
+    {
+      "page": "settings",
+      "theme": "light",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-settings-light-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(250, 249, 246) / \"Segoe UI\""
+    },
+    {
+      "page": "chart",
+      "theme": "light",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-chart-light-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(250, 249, 246) / \"Segoe UI\""
+    },
+    {
+      "page": "components",
+      "theme": "light",
+      "layout": "panels",
+      "file": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\evidence-ui-direction\\before-components-light-panels.png",
+      "consoleErrors": [],
+      "title": "RuneScape Money Calc",
+      "applied": "rgb(250, 249, 246) / \"Segoe UI\""
+    }
+  ],
+  "axe": [
+    {
+      "page": "shell",
+      "theme": "dark",
+      "layout": "cards",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "market",
+      "theme": "dark",
+      "layout": "cards",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "table",
+      "theme": "dark",
+      "layout": "cards",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "item",
+      "theme": "dark",
+      "layout": "cards",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "methods",
+      "theme": "dark",
+      "layout": "cards",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "settings",
+      "theme": "dark",
+      "layout": "cards",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "chart",
+      "theme": "dark",
+      "layout": "cards",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "components",
+      "theme": "dark",
+      "layout": "cards",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "shell",
+      "theme": "dark",
+      "layout": "ledger",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "market",
+      "theme": "dark",
+      "layout": "ledger",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "table",
+      "theme": "dark",
+      "layout": "ledger",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "item",
+      "theme": "dark",
+      "layout": "ledger",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "methods",
+      "theme": "dark",
+      "layout": "ledger",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "settings",
+      "theme": "dark",
+      "layout": "ledger",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "chart",
+      "theme": "dark",
+      "layout": "ledger",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "components",
+      "theme": "dark",
+      "layout": "ledger",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "shell",
+      "theme": "dark",
+      "layout": "panels",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "market",
+      "theme": "dark",
+      "layout": "panels",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "table",
+      "theme": "dark",
+      "layout": "panels",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "item",
+      "theme": "dark",
+      "layout": "panels",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "methods",
+      "theme": "dark",
+      "layout": "panels",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "settings",
+      "theme": "dark",
+      "layout": "panels",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "chart",
+      "theme": "dark",
+      "layout": "panels",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "components",
+      "theme": "dark",
+      "layout": "panels",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "shell",
+      "theme": "light",
+      "layout": "cards",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "market",
+      "theme": "light",
+      "layout": "cards",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "table",
+      "theme": "light",
+      "layout": "cards",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "item",
+      "theme": "light",
+      "layout": "cards",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "methods",
+      "theme": "light",
+      "layout": "cards",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "settings",
+      "theme": "light",
+      "layout": "cards",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "chart",
+      "theme": "light",
+      "layout": "cards",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "components",
+      "theme": "light",
+      "layout": "cards",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "shell",
+      "theme": "light",
+      "layout": "ledger",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "market",
+      "theme": "light",
+      "layout": "ledger",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "table",
+      "theme": "light",
+      "layout": "ledger",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "item",
+      "theme": "light",
+      "layout": "ledger",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "methods",
+      "theme": "light",
+      "layout": "ledger",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "settings",
+      "theme": "light",
+      "layout": "ledger",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "chart",
+      "theme": "light",
+      "layout": "ledger",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "components",
+      "theme": "light",
+      "layout": "ledger",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "shell",
+      "theme": "light",
+      "layout": "panels",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "market",
+      "theme": "light",
+      "layout": "panels",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "table",
+      "theme": "light",
+      "layout": "panels",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "item",
+      "theme": "light",
+      "layout": "panels",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "methods",
+      "theme": "light",
+      "layout": "panels",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "settings",
+      "theme": "light",
+      "layout": "panels",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "chart",
+      "theme": "light",
+      "layout": "panels",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "components",
+      "theme": "light",
+      "layout": "panels",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".global-search-trigger"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
