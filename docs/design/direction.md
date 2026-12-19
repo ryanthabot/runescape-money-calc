@@ -108,7 +108,9 @@ selection wash, 12%), `--gold-border` (a line in gold, about 40%), `--gold-sheen
 two-tone gold of a wealth total; a material, never animated).
 
 **Blue** (interactive): `--accent-color`, `--accent-hover`, `--accent-soft` — links, and the
-informational callouts pages already draw with it.
+informational callouts pages already draw with it — and `--accent-text`, the accent tuned
+for writing on a soft chip (added on master by #253, used by My Methods; it reaches 4.5:1 on
+every surface and is under the contrast test with the others).
 
 **Meaning**: `--success-color` / `--trend-positive` (one green), `--error-color` /
 `--trend-negative` (one red), `--warning-color`, `--trend-neutral`. A change and a profit are
@@ -168,7 +170,7 @@ whole shell is active, the footer's included. Below 1025px the column becomes a 
 a top bar, as before.
 
 **Skip link**: the first tab stop, out of sight until focused, handing focus to
-`#main-content`.
+`#main-content`, which then carries the global gold ring like any focused element.
 
 **Page frame** (every page renders into it): a 22px semibold title with no rule under it; the
 "Data from the RuneScape Wiki" line directly under it as the page's source (11px, muted);
@@ -358,6 +360,9 @@ A page may not:
 - add a second gold, a second green or a decorative colour; recolour a surface per page;
 - animate anything that is not a response to the player (the ticker rule);
 - put an emoji or a bitmap icon in place of an SVG from `icons.js`;
+- hide the focus ring: no `outline: none` anywhere except the design system's own
+  form-control rule, which replaces it with a ring in the same rule (`focusRingGuard.test.js`
+  fails any other, in a `:focus` rule or out of one);
 - show a price without its kind and age, or a number without its unit where the column header
   does not carry it;
 - change wording or behaviour between layouts.

@@ -69,7 +69,7 @@ function contrast(c1, c2) {
 
 const textTokens = [
   '--text-primary', '--text-secondary', '--text-muted',
-  '--accent-color', '--accent-hover',
+  '--accent-color', '--accent-hover', '--accent-text',
   '--success-color', '--error-color', '--error-hover',
   '--warning-color',
   '--trend-positive', '--trend-negative', '--trend-neutral',

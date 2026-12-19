@@ -127,7 +127,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   Calculators, My Methods), Yours (Saved, Frequent, Collections) — under a field-shaped Quick
   find, and offers a skip link as the first tab stop; `e2e/shell.spec.js` scans the whole
   document with axe (the other specs scan one page root each) and walks the skip link. The
-  shared `DataTable` runs at 34px rows (28px in Ledger) with mono figures and pill sort chips;
+  shared `DataTable` runs at 35px rows (28px in Ledger) with mono figures and pill sort chips;
   the chart's overlay chips each carry a dash of their line's colour and its legend is a row
   of readout pills. Pages move to the look through the tokens and shared parts; each page's
   own slice is listed in the direction's page plan.
