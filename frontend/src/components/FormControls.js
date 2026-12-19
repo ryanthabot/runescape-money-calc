@@ -1,31 +1,51 @@
 import { createContext, useContext, useId } from 'react';
 import { AlertIcon, ChevronDownIcon } from './icons';
 
-// Form controls: Field, TextInput, Select and Checkbox, all controlled.
-// Field owns one control's label, hint and error. Its id comes from useId and
-// reaches the control through context, so TextInput and Select wire
-// aria-describedby and aria-invalid themselves and the error reads as an
-// alert. The label wraps the control — the pattern every page stylesheet
-// already uses — so controls that manage their own aria wiring (MoneyInput)
-// drop in unchanged. `size="sm"` gives a control the short height for dense
-// toolbars. Styling lives in components.css, tokens only.
+// Form controls: Field, TextInput, TextArea, Select, Checkbox and Fieldset,
+// all controlled. Styling lives in components.css, tokens only.
+//
+// Field owns one control's label, hint and error. Its id comes from useId (or
+// the caller's `id`) and reaches the control through context, so TextInput,
+// TextArea and Select wire id, aria-describedby and aria-invalid themselves.
+// The label is tied to the control by that id and sits above it rather than
+// wrapping it, so nothing that shares the control's row can leak into the
+// label's name: a control that reports its own message (MoneyInput), an
+// `action` beside the control (a Copy or a Reset button) or a `meta` chip at
+// the end of the label's row (the kind of an assumption). Clicking the label
+// still focuses the control.
+//
+// Fieldset groups controls under one label with an optional action; the label
+// names the group for assistive technology and never includes the action.
+//
+// `size="sm"` gives a control the short height for dense toolbars.
 
 const FieldContext = createContext(null);
 
-function Field({ label, hint, error, children, className = '' }) {
-  const id = useId();
-  const hintId = `${id}-hint`;
-  const errorId = `${id}-error`;
+function Field({ id, label, hint, error, action, meta, children, className = '' }) {
+  const ownId = useId();
+  const inputId = id || ownId;
+  const hintId = `${inputId}-hint`;
+  const errorId = `${inputId}-error`;
   const invalid = error != null;
   const describedBy = [hint != null && hintId, invalid && errorId].filter(Boolean).join(' ');
   return (
     <div className={`ds-field${invalid ? ' ds-field--invalid' : ''} ${className}`.trim()}>
-      <label className="ds-field-label">
-        <span className="ds-field-label-text">{label}</span>
-        <FieldContext.Provider value={{ inputId: id, describedBy: describedBy || undefined, invalid }}>
-          {children}
-        </FieldContext.Provider>
-      </label>
+      <div className="ds-field-head">
+        <label className="ds-field-label-text" htmlFor={inputId}>
+          {label}
+        </label>
+        {meta != null && <span className="ds-field-meta">{meta}</span>}
+      </div>
+      <FieldContext.Provider value={{ inputId, describedBy: describedBy || undefined, invalid }}>
+        {action != null ? (
+          <div className="ds-field-row">
+            {children}
+            {action}
+          </div>
+        ) : (
+          children
+        )}
+      </FieldContext.Provider>
       {hint != null && (
         <p className="ds-field-hint" id={hintId}>
           {hint}
@@ -64,6 +84,23 @@ function TextInput({ icon, value, onChange, className = '', size, ...rest }) {
       <span className="ds-text-input-icon">{icon}</span>
       {input}
     </span>
+  );
+}
+
+// A multi-line text control with the TextInput's shape and wiring.
+function TextArea({ value, onChange, className = '', size, rows, ...rest }) {
+  const field = useContext(FieldContext);
+  return (
+    <textarea
+      className={withSize('ds-input ds-textarea', size, className)}
+      id={field?.inputId}
+      aria-describedby={field?.describedBy}
+      aria-invalid={field?.invalid ? 'true' : undefined}
+      rows={rows}
+      {...rest}
+      value={value}
+      onChange={onChange}
+    />
   );
 }
 
@@ -119,4 +156,28 @@ function Checkbox({ label, description, checked, onChange, className = '', ...re
   );
 }
 
-export { Field, TextInput, Select, Checkbox };
+function Fieldset({ label, action, hint, children, className = '' }) {
+  const id = useId();
+  return (
+    <div
+      className={`ds-fieldset ${className}`.trim()}
+      role="group"
+      aria-labelledby={label != null ? id : undefined}
+    >
+      {(label != null || action != null) && (
+        <div className="ds-fieldset-head">
+          {label != null && (
+            <span className="ds-fieldset-label" id={id}>
+              {label}
+            </span>
+          )}
+          {action != null && <div className="ds-fieldset-action">{action}</div>}
+        </div>
+      )}
+      {hint != null && <p className="ds-fieldset-hint">{hint}</p>}
+      {children}
+    </div>
+  );
+}
+
+export { FieldContext, Field, TextInput, TextArea, Select, Checkbox, Fieldset };

@@ -460,6 +460,108 @@
   font-weight: 500;
 }
 
+/* ---- Field head, field row and fieldset -------------------------------------
+   The label sits above its control with the field's `meta` chip at the end of
+   its row. With an action the control and the action share one row: the action
+   drops under the control when they do not fit, and a MoneyInput's own message
+   always takes the whole line under both, where the hint otherwise sits. A
+   fieldset is a labelled group of controls: the tracked label at the left, its
+   action at the right, on a row as tall as a small button. */
+
+.ds-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ds-field-meta {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+.ds-field-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ds-field-row > .ds-input,
+.ds-field-row > .ds-text-input,
+.ds-field-row > .ds-select-wrap {
+  flex: 1 1 10rem;
+}
+
+.ds-field-row > .ds-btn {
+  flex: none;
+}
+
+.ds-field-row > .money-input-error {
+  order: 1;
+  flex: 1 1 100%;
+  margin-top: calc(var(--space-1) - var(--space-2));
+}
+
+/* TextArea: the text control's shape, as tall as its rows. */
+.ds-input.ds-textarea {
+  height: auto;
+  min-height: calc(var(--control-h) * 2);
+  padding: var(--space-2) var(--control-px);
+  line-height: var(--line-height-base);
+  resize: vertical;
+}
+
+.ds-input.ds-textarea.ds-sm {
+  min-height: calc(var(--control-h-sm) * 2);
+  padding: var(--space-1) var(--control-px-sm);
+}
+
+.ds-fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ds-fieldset:has(> .ds-fieldset-head) {
+  gap: var(--space-3);
+}
+
+.ds-fieldset-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: var(--control-h-sm);
+}
+
+.ds-fieldset-label {
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ds-fieldset-action {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+.ds-fieldset-hint {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-muted);
+}
+
 /* ---- TextInput and Select ---------------------------------------------------
    One shape: the page surface inside a control outline (the one line that is
    3:1 on every surface, so the field's boundary meets WCAG 1.4.11), 32px tall
