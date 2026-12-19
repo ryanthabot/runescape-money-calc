@@ -713,6 +713,7 @@ function MyMethods() {
                           )
                         }))
                       }
+                      aria-label={`Requirement ${index + 1} type`}
                     >
                       {REQUIREMENT_TYPES.map((t) => (
                         <option key={t} value={t}>
@@ -733,6 +734,7 @@ function MyMethods() {
                       }
                       placeholder="e.g. Herblore 45"
                       maxLength={300}
+                      aria-label={`Requirement ${index + 1} label`}
                     />
                     <button
                       type="button"
