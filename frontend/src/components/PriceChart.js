@@ -574,7 +574,7 @@ export function ItemHistoryChart({ itemId }) {
     );
   }
   if (error) {
-    return <div className="error-message history-chart-error">{error}</div>;
+    return <div className="error-message history-chart-error" role="alert" aria-live="assertive">{error}</div>;
   }
   if (!points || points.length === 0) {
     return (

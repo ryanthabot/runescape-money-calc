@@ -592,7 +592,7 @@ function Methods() {
             <button className="secondary-btn" onClick={handleCopyShare}>
               Copy
             </button>
-            {copied && <span className="copied-flag">Copied!</span>}
+            {copied && <span className="copied-flag" role="status" aria-live="polite">Copied!</span>}
           </div>
         )}
       </div>
@@ -639,7 +639,7 @@ function Methods() {
           </button>
         </div>
       )}
-      {harvestError && <div className="error-message">{harvestError}</div>}
+      {harvestError && <div className="error-message" role="alert" aria-live="assertive">{harvestError}</div>}
       <div className="methods-harvest-row">
         {lastHarvest && (
           <p className="methods-last-harvest">Last harvested: {formatDateTime(lastHarvest)}</p>
@@ -717,12 +717,12 @@ function Methods() {
       </div>
 
       {actionMessage && (
-        <div className={actionMessage.type === 'success' ? 'success-message' : 'error-message'}>
+        <div className={actionMessage.type === 'success' ? 'success-message' : 'error-message'} role={actionMessage.type === 'success' ? 'status' : 'alert'} aria-live={actionMessage.type === 'success' ? 'polite' : 'assertive'}>
           {actionMessage.text}
         </div>
       )}
-      {error && <div className="error-message">{error}</div>}
-      {deepLinkError && <div className="error-message">{deepLinkError}</div>}
+      {error && <div className="error-message" role="alert" aria-live="assertive">{error}</div>}
+      {deepLinkError && <div className="error-message" role="alert" aria-live="assertive">{deepLinkError}</div>}
 
       {loading ? (
         <SkeletonList rows={6} label="Loading methods" />

@@ -551,11 +551,11 @@ function MyMethods() {
       </div>
 
       {actionMessage && (
-        <div className={actionMessage.type === 'success' ? 'success-message' : 'error-message'}>
+        <div className={actionMessage.type === 'success' ? 'success-message' : 'error-message'} role={actionMessage.type === 'success' ? 'status' : 'alert'} aria-live={actionMessage.type === 'success' ? 'polite' : 'assertive'}>
           {actionMessage.text}
         </div>
       )}
-      {error && <div className="error-message">{error}</div>}
+      {error && <div className="error-message" role="alert" aria-live="assertive">{error}</div>}
 
       {editingId !== null && (
         <form onSubmit={handleSave} className="method-form">
@@ -841,7 +841,7 @@ function MyMethods() {
                   <button className="secondary-btn" onClick={handleCopyShare}>
                     Copy
                   </button>
-                  {copied && <span className="copied-flag">Copied!</span>}
+                  {copied && <span className="copied-flag" role="status" aria-live="polite">Copied!</span>}
                 </div>
               )}
             </li>

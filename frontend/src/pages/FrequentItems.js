@@ -79,7 +79,7 @@ function FrequentItems() {
     <div className="frequent-items-page">
       <h2 className="page-title">Frequent Items</h2>
 
-      {error && <div className="error-message">{error}</div>}
+      {error && <div className="error-message" role="alert" aria-live="assertive">{error}</div>}
 
       {items.length === 0 ? (
         <EmptyState

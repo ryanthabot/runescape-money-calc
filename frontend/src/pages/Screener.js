@@ -426,7 +426,7 @@ function Screener() {
         </label>
       </div>
 
-      {error && <div className="error-message">{error}</div>}
+      {error && <div className="error-message" role="alert" aria-live="assertive">{error}</div>}
 
       {loading ? (
         <SkeletonList rows={8} label="Loading screener results" />

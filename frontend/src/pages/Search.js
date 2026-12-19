@@ -146,7 +146,7 @@ function Search() {
         </button>
       </form>
 
-      {error && <div className="error-message">{error}</div>}
+      {error && <div className="error-message" role="alert" aria-live="assertive">{error}</div>}
 
       {loading && <SkeletonList rows={5} label="Searching items" />}
 
@@ -269,7 +269,7 @@ function Search() {
               {saving ? 'Saving...' : 'Save Item'}
             </button>
 
-            {saveSuccess && <div className="success-message">{saveSuccess}</div>}
+            {saveSuccess && <div className="success-message" role="status" aria-live="polite">{saveSuccess}</div>}
           </div>
         )}
       </div>

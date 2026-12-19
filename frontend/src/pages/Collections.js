@@ -96,7 +96,7 @@ function Collections() {
         )}
       </div>
 
-      {error && <div className="error-message">{error}</div>}
+      {error && <div className="error-message" role="alert" aria-live="assertive">{error}</div>}
 
       {showCreateForm && (
         <form onSubmit={handleCreate} className="create-form">

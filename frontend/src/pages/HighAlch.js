@@ -279,7 +279,7 @@ function HighAlch() {
         </label>
       </div>
 
-      {error && <div className="error-message">{error}</div>}
+      {error && <div className="error-message" role="alert" aria-live="assertive">{error}</div>}
 
       <SortChips columns={SORTABLE_COLUMNS} sort={sort} />
 
