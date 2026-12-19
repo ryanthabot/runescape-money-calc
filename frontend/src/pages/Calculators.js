@@ -661,8 +661,8 @@ function Calculators() {
               key={result ? result.item.id : 'outline'}
               aria-hidden={result ? undefined : 'true'}
             >
-              {lines.map((line) => (
-                <LedgerLine key={line.key} {...line} />
+              {lines.map(({ key, ...line }) => (
+                <LedgerLine key={key} {...line} />
               ))}
             </dl>
           )}
