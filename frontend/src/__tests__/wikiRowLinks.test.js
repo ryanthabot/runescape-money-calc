@@ -296,7 +296,7 @@ describe('wiki links on item names', () => {
 
     await waitFor(() => expect(container.querySelector('.search-result')).not.toBeNull());
     const pickerRow = container.querySelector('.search-result');
-    expectWikiAnchor(within(pickerRow).getByRole('link', { name: 'Abyssal whip' }), WIKI_URL);
+    expectWikiAnchor(within(pickerRow).getByRole('link', { name: 'wiki ↗' }), WIKI_URL);
 
     expectCanonicalWikiLinks(container, [WIKI_URL]);
   });

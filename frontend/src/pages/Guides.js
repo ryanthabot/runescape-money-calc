@@ -469,25 +469,30 @@ function Guides() {
                 <li
                   key={guide.id}
                   className={`guide-card ${selectedId === guide.id ? 'selected' : ''}`}
-                  onClick={() => openGuide(guide.id)}
                 >
-                  <div className="guide-card-main">
-                    <span className="guide-name">{guide.name}</span>
-                    <GuideTags guide={guide} />
-                  </div>
-                  <div className="guide-card-side">
-                    <span className="guide-profit">{formatGp(guide.profit_per_hour_stated, { compact: true })}</span>
-                    <span className="guide-profit-label">wiki estimate per hour</span>
-                    {guide.wiki_url && (
-                      <WikiLink
-                        href={guide.wiki_url}
-                        label="wiki ↗"
-                        className="guide-wiki-link"
-                        showIcon={false}
-                        onClick={(e) => e.stopPropagation()}
-                      />
-                    )}
-                  </div>
+                  <button
+                    type="button"
+                    className="guide-card-button"
+                    onClick={() => openGuide(guide.id)}
+                  >
+                    <div className="guide-card-main">
+                      <span className="guide-name">{guide.name}</span>
+                      <GuideTags guide={guide} />
+                    </div>
+                    <div className="guide-card-side">
+                      <span className="guide-profit">{formatGp(guide.profit_per_hour_stated, { compact: true })}</span>
+                      <span className="guide-profit-label">wiki estimate per hour</span>
+                    </div>
+                  </button>
+                  {guide.wiki_url && (
+                    <WikiLink
+                      href={guide.wiki_url}
+                      label="wiki ↗"
+                      className="guide-wiki-link"
+                      showIcon={false}
+                      onClick={(e) => e.stopPropagation()}
+                    />
+                  )}
                 </li>
               ))}
             </ul>
