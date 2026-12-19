@@ -83,10 +83,6 @@
   color: var(--text-muted);
 }
 
-.global-search-input:focus-visible {
-  outline: none;
-}
-
 /* Results */
 .global-search-listbox {
   overflow-y: auto;

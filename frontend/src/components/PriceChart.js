@@ -1,6 +1,7 @@
 import { useState, useEffect, useId, useLayoutEffect, useRef } from 'react';
 import { getItemHistory, getApiErrorMessage } from '../api';
 import { formatGp, formatNumber } from '../money';
+import { formatChartDay, formatChartMonth } from '../dateTime';
 import '../styles/PriceChart.css';
 
 // One source of truth for each overlay line's dash pattern; the legend swatches
@@ -88,22 +89,6 @@ function latestOf(values) {
     if (values[i] != null) return values[i];
   }
   return null;
-}
-
-function toDate(day) {
-  return new Date(`${day}T00:00:00Z`);
-}
-
-function formatDay(day) {
-  const date = toDate(day);
-  if (Number.isNaN(date.getTime())) return String(day);
-  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
-}
-
-function formatMonth(day) {
-  const date = toDate(day);
-  if (Number.isNaN(date.getTime())) return String(day);
-  return date.toLocaleDateString(undefined, { month: 'short', timeZone: 'UTC' });
 }
 
 function isMonthStart(day) {
@@ -207,8 +192,8 @@ function HistoryChartSvg({ points, series, show, probe, onProbe, width, gradient
 
   // Month starts between the end labels: a hairline and the month's name, only
   // where they clear their neighbours.
-  const startLabel = formatDay(points[0].day);
-  const endLabel = formatDay(points[count - 1].day);
+  const startLabel = formatChartDay(points[0].day);
+  const endLabel = formatChartDay(points[count - 1].day);
   const startClearance = startLabel.length * DATE_PILL_CHAR_WIDTH + DATE_PILL_PADDING + MONTH_LABEL_HALF_WIDTH;
   const endClearance = endLabel.length * DATE_PILL_CHAR_WIDTH + DATE_PILL_PADDING + MONTH_LABEL_HALF_WIDTH;
   const monthTicks = [];
@@ -219,14 +204,14 @@ function HistoryChartSvg({ points, series, show, probe, onProbe, width, gradient
     if (tickX - plotLeft < startClearance || plotRight - tickX < endClearance || tickX - previous < 44) {
       continue;
     }
-    monthTicks.push({ x: tickX, label: formatMonth(points[i].day) });
+    monthTicks.push({ x: tickX, label: formatChartMonth(points[i].day) });
   }
 
   // The day the legend reads: the probed one, or the latest. Under the probe
   // its date rides on the time axis as a tag, and any label it would land on
   // steps aside instead of peeking out from under it.
   const readoutIndex = probe == null ? count - 1 : clamp(probe, 0, count - 1);
-  const readoutLabel = formatDay(points[readoutIndex].day);
+  const readoutLabel = formatChartDay(points[readoutIndex].day);
   const pillW = Math.ceil(readoutLabel.length * DATE_PILL_CHAR_WIDTH + DATE_PILL_PADDING * 2);
   const pillX = clamp(x(readoutIndex) - pillW / 2, plotLeft, plotRight - pillW);
   const pillRight = pillX + pillW;
@@ -574,7 +559,7 @@ export function ItemHistoryChart({ itemId }) {
     );
   }
   if (error) {
-    return <div className="error-message history-chart-error">{error}</div>;
+    return <div className="error-message history-chart-error" role="alert" aria-live="assertive">{error}</div>;
   }
   if (!points || points.length === 0) {
     return (
@@ -636,7 +621,7 @@ function PriceHistoryChart({ points, overlays, daysStored }) {
   const announcement =
     safeProbe == null
       ? ''
-      : `${formatDay(readout.day)}: price ${formatGp(readout.price)}, volume ${formatNumber(readout.volume)}${visible
+      : `${formatChartDay(readout.day)}: price ${formatGp(readout.price)}, volume ${formatNumber(readout.volume)}${visible
           .filter((overlay) => overlay.key !== 'median' && series[overlay.key][safeProbe] != null)
           .map((overlay) => `, ${overlay.label} ${formatGp(series[overlay.key][safeProbe])}`)
           .join('')}${show.median && medianLatest != null ? `, 90-day median ${formatGp(medianLatest)}` : ''}`;

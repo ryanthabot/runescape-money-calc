@@ -6,6 +6,7 @@ import {
   getApiErrorMessage
 } from '../api';
 import { formatGp } from '../money';
+import { formatDateTime } from '../dateTime';
 import ConfirmModal from '../components/ConfirmModal';
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/SkeletonList';
@@ -15,12 +16,6 @@ import { BookIcon, SearchXIcon } from '../components/icons';
 import '../styles/Guides.css';
 
 const PAGE_SIZE = 20;
-
-function formatDateTime(iso) {
-  if (!iso) return null;
-  const date = new Date(iso);
-  return isNaN(date.getTime()) ? iso : date.toLocaleString();
-}
 
 function membersLabel(members) {
   if (members === null || members === undefined) return 'Unknown';
@@ -401,12 +396,12 @@ function Guides() {
           </span>
         </div>
       )}
-      {syncError && <div className="error-message">{syncError}</div>}
+      {syncError && <div className="error-message" role="alert" aria-live="assertive">{syncError}</div>}
       {!syncActive && lastSync && (
         <p className="sync-meta">Last synced: {formatDateTime(lastSync)}</p>
       )}
 
-      {error && <div className="error-message">{error}</div>}
+      {error && <div className="error-message" role="alert" aria-live="assertive">{error}</div>}
 
       <div className="guides-toolbar">
         <input
@@ -469,25 +464,30 @@ function Guides() {
                 <li
                   key={guide.id}
                   className={`guide-card ${selectedId === guide.id ? 'selected' : ''}`}
-                  onClick={() => openGuide(guide.id)}
                 >
-                  <div className="guide-card-main">
-                    <span className="guide-name">{guide.name}</span>
-                    <GuideTags guide={guide} />
-                  </div>
-                  <div className="guide-card-side">
-                    <span className="guide-profit">{formatGp(guide.profit_per_hour_stated, { compact: true })}</span>
-                    <span className="guide-profit-label">wiki estimate per hour</span>
-                    {guide.wiki_url && (
-                      <WikiLink
-                        href={guide.wiki_url}
-                        label="wiki ↗"
-                        className="guide-wiki-link"
-                        showIcon={false}
-                        onClick={(e) => e.stopPropagation()}
-                      />
-                    )}
-                  </div>
+                  <button
+                    type="button"
+                    className="guide-card-button"
+                    onClick={() => openGuide(guide.id)}
+                  >
+                    <div className="guide-card-main">
+                      <span className="guide-name">{guide.name}</span>
+                      <GuideTags guide={guide} />
+                    </div>
+                    <div className="guide-card-side">
+                      <span className="guide-profit">{formatGp(guide.profit_per_hour_stated, { compact: true })}</span>
+                      <span className="guide-profit-label">wiki estimate per hour</span>
+                    </div>
+                  </button>
+                  {guide.wiki_url && (
+                    <WikiLink
+                      href={guide.wiki_url}
+                      label="wiki ↗"
+                      className="guide-wiki-link"
+                      showIcon={false}
+                      onClick={(e) => e.stopPropagation()}
+                    />
+                  )}
                 </li>
               ))}
             </ul>
@@ -522,7 +522,7 @@ function Guides() {
               <span>Loading guide...</span>
             </div>
           ) : detailError ? (
-            <div className="error-message">{detailError}</div>
+            <div className="error-message" role="alert" aria-live="assertive">{detailError}</div>
           ) : !detail ? (
             <div className="guide-detail-placeholder">
               <BookIcon size={28} />
@@ -541,7 +541,7 @@ function Guides() {
                 </p>
               )}
 
-              {actionError && <div className="error-message">{actionError}</div>}
+              {actionError && <div className="error-message" role="alert" aria-live="assertive">{actionError}</div>}
 
               <div className="edit-form">
                 <label className="edit-field">
@@ -659,15 +659,15 @@ function Guides() {
               </div>
 
               {lastCopy && (
-                <div className="success-message">
+                <div className="success-message" role="status" aria-live="polite">
                   Duplicated as “{lastCopy.name}”.{' '}
                   <button className="link-button" onClick={() => openGuide(lastCopy.id)}>
                     Open copy
                   </button>
                 </div>
               )}
-              {!lastCopy && actionSuccess && <div className="success-message">{actionSuccess}</div>}
-              {actionError && <div className="error-message">{actionError}</div>}
+              {!lastCopy && actionSuccess && <div className="success-message" role="status" aria-live="polite">{actionSuccess}</div>}
+              {actionError && <div className="error-message" role="alert" aria-live="assertive">{actionError}</div>}
 
               <div className="detail-facts">
                 <div className="fact-row">

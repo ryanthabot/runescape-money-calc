@@ -57,7 +57,8 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 - **Methods** — 25 built-in seed skilling methods (fletching, herblore, crafting,
   summoning, smithing, runecrafting, cooking, firemaking, divination, gathering) plus
   wiki-harvested money-making guides, ranked by **live profit per hour**, with full
-  input/output price breakdowns, XP rates, and requirements.
+  input/output price breakdowns, XP rates, and requirements. A method with any unpriced
+  entry shows no profit figure (—) rather than one built on a guessed zero.
 - **Guides** — money-making guides synced straight from runescape.wiki (a full pass over the
   index on first sync, refreshable). Modify any guide (the original is snapshotted), reset it back to the
   wiki version, or duplicate it into an independent copy. Wiki content never goes silently
@@ -163,6 +164,11 @@ price and volume. Price is the per-item `/latest` price first (cached five minut
 wins for items looked up recently) and the wiki's bulk price module second; volume is `/latest`,
 then the last `/last90d` point, then the bulk volume module. The item's `value` is not part of
 that merge: the routes use it as the last resort for a price (`backend/src/routes/search.js`).
+An item no source prices — no `/latest` entry, no catalogue price, no value — gets `price: null`
+with `source: 'unknown'` from the batch price endpoint (`GET /api/prices`), never a fabricated
+0 gp. When the catalogue fetch fails and nothing is cached, the negative cache answers 502
+"Item data unavailable (upstream failed recently)" for the next 5 minutes instead of retrying
+on every request.
 `backend/test/itemData.test.js` pins this precedence.
 
 ## Development
@@ -235,6 +241,7 @@ detail GET.
 ├── frontend/       # Vite + React SPA
 │   └── src/
 │       ├── money.js    # the one money formatter: gp, compact k/m/b, parseGp
+│       ├── dateTime.js  # the one date/time formatter: en-US pinned, chart days in UTC
 │       ├── components/ # shared shell and controls (MoneyInput, EmptyState, …)
 │       └── pages/      # Search, Saved, Frequent, Collections, Methods, Guides,
 │                       # Screener, HighAlch, Calculators, MyMethods, ShareImport

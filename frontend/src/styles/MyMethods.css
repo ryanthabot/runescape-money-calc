@@ -43,7 +43,6 @@
 
 .import-row textarea:focus {
   border-color: var(--gold);
-  outline: none;
 }
 
 /* ---- Editor form ---- */
@@ -103,7 +102,6 @@
 .field select:focus,
 .field textarea:focus {
   border-color: var(--gold);
-  outline: none;
 }
 
 .field textarea {
@@ -206,7 +204,6 @@
 
 .io-row-qty input:focus {
   border-color: var(--gold);
-  outline: none;
 }
 
 .io-row-unit,
@@ -266,7 +263,6 @@
 
 .picker-search-form input:focus {
   border-color: var(--gold);
-  outline: none;
 }
 
 .picker-results {
@@ -279,15 +275,25 @@
 }
 
 .picker-result {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.4rem 0.6rem;
   background-color: var(--bg-secondary);
   border: 1px solid var(--border-color);
   border-radius: 4px;
-  cursor: pointer;
   transition: border-color 0.2s, background-color 0.2s;
+}
+
+.picker-result-button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  border-radius: 4px;
 }
 
 .picker-result:hover {
@@ -339,7 +345,6 @@
 .req-row select:focus,
 .req-row input:focus {
   border-color: var(--gold);
-  outline: none;
 }
 
 /* ---- Summary & actions ---- */
@@ -494,7 +499,7 @@
 .intensity-badge {
   padding: 0.1rem 0.55rem;
   background-color: var(--accent-soft);
-  color: var(--accent-color);
+  color: var(--accent-text);
   border: 1px solid var(--accent-color);
   border-radius: 999px;
   font-size: 0.72rem;

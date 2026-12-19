@@ -8,6 +8,12 @@ const weirdgloop = require('./weirdgloop');
 const BACKFILL_MIN_ROWS = 5;
 const BACKFILL_RATE_LIMIT_MS = 6 * 60 * 60 * 1000; // one upstream pull per item per 6h
 
+// Invalidation state for the buildStatsMap cache (below): a monotonic epoch
+// bumped by every price_history write through this module. In-place REPLACEs
+// (the hourly refresh of today's snapshot row) never move row counts, so
+// write tracking here is what lets the cache notice them.
+let statsWriteEpoch = 0;
+
 function utcDay(date = new Date()) {
   return date.toISOString().slice(0, 10);
 }
@@ -37,6 +43,7 @@ async function snapshotMarket(db) {
     for (const row of rows) insert.run(row);
     upsertMeta.run('last_snapshot', new Date().toISOString());
   })();
+  if (rows.length > 0) statsWriteEpoch += 1;
 
   return rows.length;
 }
@@ -77,9 +84,15 @@ function normalizePoint(point) {
   return { day: utcDay(new Date(ts)), price, volume: Number.isFinite(volume) ? volume : 0 };
 }
 
+// Items with a backfill in flight in this process. The persisted marker only
+// exists after a successful pull now, so it can't be what keeps two
+// concurrent calls from hammering the same item.
+const inFlight = new Set();
+
 // If an item has almost no stored history (< 5 rows), pull its 90-day
 // upstream series and insert the missing days (never overwriting our own
-// snapshots). Rate-limited to one pull per item per 6 hours via market_meta.
+// snapshots). Rate-limited to one successful pull per item per 6 hours via
+// market_meta: a failed pull writes no marker, so it keeps its retry window.
 async function backfillItem(db, itemId) {
   const stored = countStoredDays(db, itemId);
   if (stored >= BACKFILL_MIN_ROWS) return false;
@@ -89,25 +102,36 @@ async function backfillItem(db, itemId) {
   if (last && Date.now() - Date.parse(last.value) < BACKFILL_RATE_LIMIT_MS) {
     return false;
   }
-  // Mark before fetching so concurrent calls can't hammer the same item.
-  db.prepare('INSERT OR REPLACE INTO market_meta (key, value) VALUES (?, ?)')
-    .run(metaKey, new Date().toISOString());
+  if (inFlight.has(itemId)) return false;
 
-  const points = await weirdgloop.getLast90d(itemId);
-  if (!Array.isArray(points)) return false;
+  inFlight.add(itemId);
+  try {
+    const points = await weirdgloop.getLast90d(itemId);
+    if (!Array.isArray(points)) return false;
 
-  const insert = db.prepare(
-    'INSERT OR IGNORE INTO price_history (item_id, day, price, volume) VALUES (?, ?, ?, ?)'
-  );
-  db.transaction(() => {
-    for (const point of points) {
-      const normalized = normalizePoint(point);
-      if (normalized) {
-        insert.run(itemId, normalized.day, normalized.price, normalized.volume);
+    const insert = db.prepare(
+      'INSERT OR IGNORE INTO price_history (item_id, day, price, volume) VALUES (?, ?, ?, ?)'
+    );
+    let inserted = 0;
+    db.transaction(() => {
+      for (const point of points) {
+        const normalized = normalizePoint(point);
+        if (normalized) {
+          // changes is 0 when INSERT OR IGNORE skips an already-stored day
+          const info = insert.run(itemId, normalized.day, normalized.price, normalized.volume);
+          if (info.changes > 0) inserted += 1;
+        }
       }
-    }
-  })();
-  return true;
+    })();
+    if (inserted > 0) statsWriteEpoch += 1;
+    // Mark only once the series is stored: a marker for a pull that never
+    // happened would forfeit this item's next 6 hours of retries.
+    db.prepare('INSERT OR REPLACE INTO market_meta (key, value) VALUES (?, ?)')
+      .run(metaKey, new Date().toISOString());
+    return true;
+  } finally {
+    inFlight.delete(itemId);
+  }
 }
 
 // Statistics over an ascending {day, price} series: averages, 30d range and
@@ -149,7 +173,25 @@ function computeStats(db, itemId) {
 // Aggregate stored history for every item over the last 30 days into a
 // Map(itemId -> stats), so the screener can decorate ~7k items without a
 // per-item query. Windows longer than 30 days aren't needed by any caller.
+//
+// The result is request-independent — it depends only on the stored rows —
+// so it is cached and both hot callers (GET /api/market/screener,
+// GET /api/market/summary) share one scan per data change instead of paying
+// the ~100 ms full-window scan on every view. Invalidation marker, cheapest
+// parts first: the UTC day (the 30-day window itself shifts at midnight),
+// the write epoch above (catches in-place REPLACEs of today's row), and a
+// plain COUNT(*) — an index-only scan, ~0.04 ms at 210k rows — that also
+// catches row adds/removes by writers outside this module.
+let statsCache = { db: null, marker: null, map: null };
+
 function buildStatsMap(db) {
+  const marker = `${utcDay()}|${statsWriteEpoch}|${db
+    .prepare('SELECT COUNT(*) AS n FROM price_history')
+    .get().n}`;
+  if (statsCache.db === db && statsCache.marker === marker) {
+    return statsCache.map;
+  }
+
   const cutoff = utcDay(new Date(Date.now() - 30 * 86400000));
   const rows = db
     .prepare(
@@ -169,6 +211,8 @@ function buildStatsMap(db) {
     series.push(row);
   }
   if (currentId !== null) statsById.set(currentId, statsFromSeries(series));
+
+  statsCache = { db, marker, map: statsById };
   return statsById;
 }
 

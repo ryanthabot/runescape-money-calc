@@ -6,15 +6,39 @@
 // the structured money-making-guide dataset, and every shop's stock lines.
 const axios = require('axios');
 const upstreamLimiter = require('./upstreamLimiter');
+const { USER_AGENT } = require('./upstreamPolite');
 
 const API_URL = 'https://runescape.wiki/api.php';
 const PAGE_SIZE = 500;
 const MAX_RETRIES = 4;
 
+// A 200 response whose body is neither {error} nor {bucket: [...]} is
+// UNREADABLE, not empty: reading it as [] makes fetchAllRows report
+// end-of-data, and wikiHarvest's replace sweep then deletes every stored
+// wiki-sourced method. It must reject into the caller's error path instead.
+// Not retried — the same request would answer the same unreadable shape.
+class UnreadableBucketResponse extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'UnreadableBucketResponse';
+  }
+}
+
+// Short readable preview of an unreadable body for the error message.
+function describeBody(data) {
+  let text;
+  try {
+    text = typeof data === 'string' ? data : JSON.stringify(data);
+  } catch {
+    text = null;
+  }
+  return text == null ? String(data) : String(text).slice(0, 200);
+}
+
 const http = axios.create({
   timeout: 30000,
   headers: {
-    'User-Agent': `RS3-MoneyCalc/2.0 (${process.env.RS_CALC_CONTACT || 'local-desktop-app'})`
+    'User-Agent': USER_AGENT
   }
 });
 
@@ -46,8 +70,19 @@ async function fetchPage(bucket, select, options, offset) {
       if (data && data.error) {
         throw new Error(`Bucket query error: ${data.error}`);
       }
-      return Array.isArray(data.bucket) ? data.bucket : [];
+      if (Array.isArray(data?.bucket)) {
+        // A genuine empty page is a valid end-of-data answer for the
+        // paginator above.
+        return data.bucket;
+      }
+      throw new UnreadableBucketResponse(
+        `Unexpected Bucket response shape for bucket '${bucket}' at offset ${offset} ` +
+          `(expected {bucket: [...]}): ${describeBody(data)}`
+      );
     } catch (error) {
+      // An unreadable body is not a transport fault: retrying cannot help,
+      // so it goes straight to the harvest's error path.
+      if (error instanceof UnreadableBucketResponse) throw error;
       const retryable = error.response?.status === 429 || error.code === 'ECONNABORTED' || !error.response;
       if (!retryable || attempt === MAX_RETRIES) {
         throw error;

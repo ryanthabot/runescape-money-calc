@@ -21,8 +21,8 @@
 
 .search-input:focus {
   border-color: var(--gold);
-  outline: none;
-  box-shadow: 0 0 0 2px var(--gold-soft);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .search-input::placeholder {
@@ -58,12 +58,16 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  width: 100%;
   padding: 0.65rem 1rem;
   background-color: var(--bg-secondary);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   cursor: pointer;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   transition:
     border-color var(--motion-fast),
     background-color var(--motion-fast),
@@ -212,7 +216,6 @@
 
 .quantity-input:focus {
   border-color: var(--gold);
-  outline: none;
 }
 
 /* Total — the gold ledger figure: a static gold sheen clipped to the digits.

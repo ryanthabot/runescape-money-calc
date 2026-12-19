@@ -12,6 +12,7 @@ const FIXTURE_ITEMS = [
   { id: 554, name: 'Fire rune', examine: 'One of the 4 basic elemental runes.', members: false, icon: null, highalch: 2, lowalch: 1, limit: 25000, value: 4, price: 4, volume: 9000 },
   // Extra items referenced by the seeded money-making methods (src/data/seed-methods.json).
   // Coal (453) and Magic logs (1513) above intentionally keep their original prices.
+  { id: 314, name: 'Feather', examine: 'Used with fly fishing and fletching.', members: false, icon: null, highalch: 1, lowalch: 0, limit: 8000, value: 2, price: 4, volume: 9765625 },
   { id: 52, name: 'Shaft', examine: 'A wooden arrow shaft.', members: false, icon: null, highalch: 0, lowalch: 0, limit: 25000, value: 1, price: 25, volume: 13205757 },
   { id: 53, name: 'Headless shaft', examine: 'A wooden arrow shaft with flights attached.', members: false, icon: null, highalch: 0, lowalch: 0, limit: 25000, value: 1, price: 60, volume: 13892226 },
   { id: 40, name: 'Iron arrowheads', examine: 'Could be fired from a bow.', members: false, icon: null, highalch: 0, lowalch: 0, limit: 25000, value: 1, price: 8, volume: 489065 },
@@ -62,7 +63,10 @@ const FIXTURE_ITEMS = [
   { id: 20268, name: 'Infernal ashes', examine: 'A heap of infernal ashes.', members: true, icon: null, highalch: 120, lowalch: 80, limit: 25000, value: 200, price: 305, volume: 504898 },
   { id: 47698, name: 'Infernal magic incense sticks', examine: 'A bundle of ashy incense sticks (Magic).', members: true, icon: null, highalch: 600, lowalch: 400, limit: 5000, value: 1000, price: 8494, volume: 16375 },
   { id: 29320, name: 'Lustrous energy', examine: 'A chunk of tier 7 divination energy.', members: true, icon: null, highalch: 2, lowalch: 1, limit: 25000, value: 3, price: 157, volume: 443019 },
-  { id: 29253, name: 'Portent of restoration VIII', examine: 'Automatically heals you when you fall below half health.', members: true, icon: null, highalch: 600, lowalch: 400, limit: 500, value: 1000, price: 3854, volume: 5449 }
+  { id: 29253, name: 'Portent of restoration VIII', examine: 'Automatically heals you when you fall below half health.', members: true, icon: null, highalch: 600, lowalch: 400, limit: 500, value: 1000, price: 3854, volume: 5449 },
+  // Catalogued but priced nowhere: no /latest entry, no dump price and no
+  // value — the never-traded case GET /api/prices must not answer 0 for.
+  { id: 901, name: 'Unpriced relic', examine: 'Nobody has ever traded this.', members: true, icon: null, highalch: 0, lowalch: 0, limit: null, value: null, price: null, volume: null }
 ];
 
 // Only the whip has a live /latest price; everything else exercises the

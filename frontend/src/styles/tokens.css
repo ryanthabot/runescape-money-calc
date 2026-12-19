@@ -36,6 +36,7 @@
   --accent-color: #1b66b0;
   --accent-hover: #16599b;
   --accent-soft: rgba(29, 111, 191, 0.1);
+  --accent-text: #16599b; /* accent tuned for text on soft chips (4.5:1+ over every surface) */
 
   --success-color: #2a723e;
   --error-color: #b83629;
@@ -184,6 +185,7 @@
   --accent-color: #5e97d0;
   --accent-hover: #7cb1e2;
   --accent-soft: rgba(94, 151, 208, 0.14);
+  --accent-text: #7cb1e2; /* lightened accent for text on soft chips (4.5:1+ over every surface) */
 
   --success-color: #45b262;
   --error-color: #e56b62;

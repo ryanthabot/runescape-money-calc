@@ -10,6 +10,7 @@ import '../../../shared/methodCodec.js';
 
 const MethodCodec = typeof self !== 'undefined' ? self.MethodCodec : undefined;
 import { formatGp, formatNumber } from '../money';
+import { formatDateTime } from '../dateTime';
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/SkeletonList';
 import WikiLink from '../components/WikiLink';
@@ -58,12 +59,6 @@ const STAGE_LABELS = {
   mmg: 'money-making guides',
   complete: 'complete'
 };
-
-function formatDateTime(iso) {
-  if (!iso) return null;
-  const date = new Date(iso);
-  return isNaN(date.getTime()) ? iso : date.toLocaleString();
-}
 
 const SORT_OPTIONS = [
   { value: 'profit_hr', label: 'Profit / hour' },
@@ -134,9 +129,19 @@ const profitClass = (value) =>
       ? 'trend-positive'
       : 'trend-negative';
 
-const lineTotal = (item) => item.total ?? (item.price || 0) * (item.quantity || 0);
+// A line total exists only when the backend priced the entry; an unknown
+// price stays missing (—) rather than folding in as 0 gp (issue 243).
+const lineTotal = (item) => (item.total != null ? item.total : null);
 
-const listTotal = (items) => (items || []).reduce((sum, item) => sum + lineTotal(item), 0);
+// Sum over known line totals; null when any entry is unpriced, so list
+// totals and the detail math inherit the missing marker instead of a
+// folded sum.
+const listTotal = (items) => {
+  const entries = items || [];
+  return entries.some((item) => lineTotal(item) == null)
+    ? null
+    : entries.reduce((sum, item) => sum + lineTotal(item), 0);
+};
 
 function Methods() {
   const [searchParams] = useSearchParams();
@@ -165,8 +170,10 @@ function Methods() {
   const [duplicatingId, setDuplicatingId] = useState(null);
   const [actionMessage, setActionMessage] = useState(null);
 
-  // Wiki harvest: the backend auto-starts it when wiki methods are missing —
-  // the UI only tracks progress and refreshes the list when it lands.
+  // Wiki harvest: it runs only when POST /api/methods/harvest starts it (the
+  // button below; the backend's startup refresh is the other trigger) — reads
+  // never start one. The UI tracks progress and refreshes the list when it
+  // lands.
   const [harvestRunning, setHarvestRunning] = useState(false);
   const [harvestProgress, setHarvestProgress] = useState(null);
   const [harvestError, setHarvestError] = useState(null);
@@ -482,7 +489,10 @@ function Methods() {
   const renderDetail = (method) => {
     const inputsTotal = listTotal(method.inputs);
     const outputsTotal = listTotal(method.outputs);
-    const perIteration = outputsTotal - inputsTotal;
+    // Missing on either side stays missing: null - null is 0 in JS, which
+    // would present an exact profit built on unknown prices.
+    const perIteration =
+      outputsTotal != null && inputsTotal != null ? outputsTotal - inputsTotal : null;
 
   return (
     <div className="method-detail" key={method.id}>
@@ -523,8 +533,10 @@ function Methods() {
           {method.iterations_per_hour ? (
             <div className="math-row">
               <span>× {formatNumber(method.iterations_per_hour)} iterations/hr:</span>
-              <span className={profitClass(method.profitPerHour ?? perIteration * method.iterations_per_hour)}>
-                {formatGp(method.profitPerHour ?? perIteration * method.iterations_per_hour)}/hr
+              {/* The backend figure only: recomputing from the entries would
+                  fold unknown prices in as 0 and show an exact lie. */}
+              <span className={profitClass(method.profitPerHour)}>
+                {formatGp(method.profitPerHour)}/hr
               </span>
             </div>
           ) : (
@@ -592,7 +604,7 @@ function Methods() {
             <button className="secondary-btn" onClick={handleCopyShare}>
               Copy
             </button>
-            {copied && <span className="copied-flag">Copied!</span>}
+            {copied && <span className="copied-flag" role="status" aria-live="polite">Copied!</span>}
           </div>
         )}
       </div>
@@ -639,7 +651,7 @@ function Methods() {
           </button>
         </div>
       )}
-      {harvestError && <div className="error-message">{harvestError}</div>}
+      {harvestError && <div className="error-message" role="alert" aria-live="assertive">{harvestError}</div>}
       <div className="methods-harvest-row">
         {lastHarvest && (
           <p className="methods-last-harvest">Last harvested: {formatDateTime(lastHarvest)}</p>
@@ -717,12 +729,12 @@ function Methods() {
       </div>
 
       {actionMessage && (
-        <div className={actionMessage.type === 'success' ? 'success-message' : 'error-message'}>
+        <div className={actionMessage.type === 'success' ? 'success-message' : 'error-message'} role={actionMessage.type === 'success' ? 'status' : 'alert'} aria-live={actionMessage.type === 'success' ? 'polite' : 'assertive'}>
           {actionMessage.text}
         </div>
       )}
-      {error && <div className="error-message">{error}</div>}
-      {deepLinkError && <div className="error-message">{deepLinkError}</div>}
+      {error && <div className="error-message" role="alert" aria-live="assertive">{error}</div>}
+      {deepLinkError && <div className="error-message" role="alert" aria-live="assertive">{deepLinkError}</div>}
 
       {loading ? (
         <SkeletonList rows={6} label="Loading methods" />

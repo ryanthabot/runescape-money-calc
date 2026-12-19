@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { getScreener, getMarketSummary, getApiErrorMessage } from '../api';
 import { formatGp, formatNumber, formatPercent } from '../money';
+import { formatTimestamp } from '../dateTime';
 import ItemIcon from '../components/ItemIcon';
 import ItemName from '../components/ItemName';
 import WikiLink from '../components/WikiLink';
@@ -37,12 +38,6 @@ const SORTABLE_COLUMNS = {
 function percentClass(value) {
   if (typeof value !== 'number' || !Number.isFinite(value) || value === 0) return 'trend-neutral';
   return value > 0 ? 'trend-positive' : 'trend-negative';
-}
-
-function formatSnapshot(isoString) {
-  const date = new Date(isoString);
-  if (Number.isNaN(date.getTime())) return String(isoString);
-  return date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 }
 
 // --- Screener page ---------------------------------------------------------
@@ -313,7 +308,7 @@ function Screener() {
           </div>
           <div className="pulse-footer">
             {pulse.refresh ? (
-              <span className="pulse-since">Data since {formatSnapshot(pulse.refresh)}</span>
+              <span className="pulse-since">Data since {formatTimestamp(pulse.refresh)}</span>
             ) : (
               <span className="pulse-since">Waiting for the first market snapshot…</span>
             )}
@@ -426,7 +421,7 @@ function Screener() {
         </label>
       </div>
 
-      {error && <div className="error-message">{error}</div>}
+      {error && <div className="error-message" role="alert" aria-live="assertive">{error}</div>}
 
       {loading ? (
         <SkeletonList rows={8} label="Loading screener results" />

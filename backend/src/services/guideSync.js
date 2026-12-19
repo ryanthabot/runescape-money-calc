@@ -12,8 +12,11 @@
 // restarts; `syncRunning` guards a single concurrent run in this process.
 // `sync_cursor` counts the index entries already processed this pass, so a
 // sync interrupted by an app restart continues where it stopped instead of
-// refetching every page. A completed pass resets the cursor and stamps
-// last_sync.
+// refetching every page. `sync_cursor_anchor` holds the index entry the
+// cursor points at, so the position is only trusted when the refetched index
+// still has that entry there (the wiki's guide set changes between passes,
+// which shifts every later position). A completed pass resets the cursor and
+// stamps last_sync.
 
 const wiki = require('./wiki');
 const wikiTitles = require('./wikiTitles');
@@ -79,11 +82,25 @@ async function runSync() {
   try {
     const index = await wiki.fetchGuideIndex();
 
-    // Resume an interrupted pass. A cursor that is unset, zero, or past the
-    // end of the current index (finished pass, or the index shrank) starts
-    // a fresh full pass.
+    // Resume an interrupted pass. The cursor is a bare position, and the
+    // index is refetched and re-sorted on every pass — a page added or
+    // removed between passes shifts every position at and after the cursor,
+    // so an unvalidated resume would sync the wrong suffix (silently
+    // skipping a page). The anchor stored beside the cursor names the entry
+    // the cursor pointed at when it was written; only when that key still
+    // sits at the cursor in the freshly fetched index is the position
+    // trusted. Anything else — no anchor (a cursor written by older code), a
+    // moved or missing entry, a cursor past the end of the current index
+    // (finished pass, or the index shrank) — starts a fresh full pass.
     const storedCursor = parseInt(getSyncValue('sync_cursor') || '0', 10);
-    const cursor = storedCursor > 0 && storedCursor < index.length ? storedCursor : 0;
+    const storedAnchor = getSyncValue('sync_cursor_anchor');
+    const cursor =
+      storedCursor > 0 &&
+      storedCursor < index.length &&
+      storedAnchor !== null &&
+      index[storedCursor].key === storedAnchor
+        ? storedCursor
+        : 0;
 
     progress.synced = cursor;
     progress.total = index.length;
@@ -99,6 +116,10 @@ async function runSync() {
       while (processed.delete(watermark)) watermark += 1;
       progress.synced = watermark;
       setSyncValue('sync_cursor', String(watermark));
+      // The anchor travels with the cursor: the key the watermark points at
+      // in this pass's index, so the next resume can tell whether the index
+      // it fetched is still the index this position was counted against.
+      setSyncValue('sync_cursor_anchor', index[watermark] ? index[watermark].key : '');
       setSyncValue('sync_progress', JSON.stringify(progress));
     };
 
@@ -114,6 +135,7 @@ async function runSync() {
     await Promise.all(workers);
 
     setSyncValue('sync_cursor', '0');
+    setSyncValue('sync_cursor_anchor', '');
     setSyncValue('sync_status', 'done');
     setSyncValue('last_sync', new Date().toISOString());
     // The pass just wrote guide requirement rows: resolve any new labels in

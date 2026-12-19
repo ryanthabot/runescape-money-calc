@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { getShopDeals, getShopsHarvestStatus, getApiErrorMessage, harvestShops } from '../api';
 import { MISSING, formatGp, formatGpSigned, formatNumber, formatPercent } from '../money';
+import { formatDateTime } from '../dateTime';
 import { ItemHistoryChart } from '../components/PriceChart';
 import ItemIcon from '../components/ItemIcon';
 import ItemName from '../components/ItemName';
@@ -34,12 +35,6 @@ function formatShopPrice(value, currency, { compact = false } = {}) {
 function percentClass(value) {
   if (typeof value !== 'number' || !Number.isFinite(value) || value === 0) return 'trend-neutral';
   return value > 0 ? 'trend-positive' : 'trend-negative';
-}
-
-function formatDateTime(iso) {
-  if (!iso) return null;
-  const date = new Date(iso);
-  return isNaN(date.getTime()) ? iso : date.toLocaleString();
 }
 
 const rowKey = (item) => `${item.item_id}-${item.shop_page || ''}`;
@@ -375,7 +370,7 @@ function ShopDeals() {
           </span>
         </div>
       )}
-      {harvestError && <div className="error-message">{harvestError}</div>}
+      {harvestError && <div className="error-message" role="alert" aria-live="assertive">{harvestError}</div>}
       {/* The stamp and the on-demand harvest button share one row; with no
           stamp there is no row, so Panels never frames an empty panel. */}
       {lastHarvest && (

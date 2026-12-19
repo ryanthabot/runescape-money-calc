@@ -37,7 +37,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   gold-coin app icon). Build: `npm run build:desktop`.
 - **Market data engine** (`backend/src/services/marketStore.js` + `poller.js`, schema
   `002_market.sql`): hourly full-market snapshots of all traded RS3 items (7.3k) in one
-  transaction; per-item 90-day backfill (6h rate-limit); deviation stats. Endpoints under
+  transaction; per-item 90-day backfill (the 6h rate-limit marker is written only after a
+  successful pull, so a failed fetch keeps its retry window; a pass that leaves items sparse
+  retries them and ends `incomplete` with the remaining count in `backfill_sparse`, never
+  `done`); deviation stats. The 30-day stats map behind the screener and summary is computed
+  once per data change and cached in `marketStore` behind a cheap invalidation marker (UTC
+  day + a write epoch bumped by every `price_history` write through the module + a
+  `COUNT(*)` row check), so the ~100 ms full-window scan is not paid per view. Endpoints under
   `/api/market`: `screener` (sortable deviation/volume/alch-spread ranking + filters),
   `alch` (profit = highalch − price − rune cost; nature 562 / fire 554 prices cached),
   `history/:id` (last 90 stored points plus `days_stored` — the true stored-day count for the item, not the chart window — and `overlays` with 30/90/200-day moving averages and the 90-day median), `summary` (top movers), and `indexes` (the six wiki Grand Exchange market
@@ -50,7 +56,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
 - **Methods engine** (schema `003_methods.sql`, `routes/methods.js`, seeds in
   `src/data/seed-methods.json` + `services/methodsSeed.js`): 25 built-in seed skilling methods (plus wiki-harvested guides), every
   item id verified against the live item catalogue (`npm run verify:seeds`); live profit/iteration,
-  profit/hr, xp/hr; seeds read-only (403), custom CRUD (422-validated), duplication.
+  profit/hr, xp/hr; a method with any unpriced entry (item missing from the catalogue or no live
+  price, and no wiki fixed cost) answers `prices_known: false` with null profit figures instead of
+  folding the unknown in as 0, and sorts last on the profit keys; seeds read-only (403), custom
+  CRUD (422-validated), duplication.
 - **Wiki guides** (schema `004_guides.sql`, `services/wiki.js`, `services/guideSync.js`,
   `routes/guides.js`): discovers 590 structured money-making guide pages on runescape.wiki
   via template `embeddedin`, parses wikitext+HTML (requirements/category/members/stated
@@ -70,7 +79,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   blocks server readiness and never crashes the process on failure. An interrupted pass
   repairs itself: a stored `syncing`/`running` with no live in-process run is reported as
   `error` by the status endpoints, and the next sync resumes from the stored cursor instead
-  of restarting.
+  of restarting — the cursor is only trusted when the freshly fetched index still has the
+  anchor entry (`guides_sync.sync_cursor_anchor`) at the cursor position, so a wiki index
+  that changed between passes restarts the pass rather than skipping a page.
 - **Shop prices** (`services/shopHarvest.js`): the wiki's `storeline` bucket is harvested
   into `shop_lines` on the same startup refresh when `harvest_meta.shops_last_harvest` is
   missing or older than `REFRESH_MAX_AGE_MS`, and on demand via `POST /api/shops/harvest`;
@@ -133,6 +144,16 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   figures (`2.5m gp`); once the rounded value reaches 1e12 the compact form falls back to the full form with thousands separators (no unit beyond `b`). `parseGp` reads `500k`, `2.5m`, `1b` and the shared
   `MoneyInput` uses it for price filters, so the API always receives a plain
   number and never a truncated `parseInt`.
+- **Date & time formatting** (`frontend/src/dateTime.js`): one set of rules on
+  every page instead of seven hand-rolled formatters. The locale is pinned to
+  `en-US` for the same reason money is — the game and the wiki are English, so
+  a timestamp never changes shape between machines; the timezone is the
+  player's clock, while the chart day/month helpers keep `timeZone: 'UTC'`
+  because a chart's day boundaries are data. Missing input renders nothing (the
+  caller decides whether to show a dash) and an unparseable value falls back to
+  the raw string. `moneyGuard` fails any page, component or mockup whose
+  `toLocale*` calls omit or `undefined` the locale, so the formatters stay in
+  the one module.
 - **Shared data table** (`frontend/src/components/DataTable.js`,
   `frontend/src/styles/DataTable.css`): one table for every list page, built on
   `useMultiSort`'s multi-key sort (header buttons and the chips row) but never
@@ -165,7 +186,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   (price × quantity), and the header shows the guide-price total of the rows the group
   filter currently shows, recomputed from the loaded prices. An id the catalogue no
   longer knows is labelled "Not in the catalogue" and counts nothing toward the total;
-  a failed price request keeps the list with one inline error and a Retry.
+  an item the catalogue knows but prices nowhere (`price: null`, `source: 'unknown'`)
+  renders the unknown marker, never a fabricated 0 gp; a failed price request keeps
+  the list with one inline error and a Retry.
 - **Calculators: the Invention alchemiser** (`backend/src/routes/calculators.js`,
   constants in `backend/src/data/invention-machines.json` through
   `services/inventionMachines.js`, page `frontend/src/pages/Calculators.js`):
@@ -212,7 +235,12 @@ parallel. `services/itemData.js` does the parsing and merging (`mergeItemData`),
 wins over the bulk modules. Each reported-trade endpoint (`/latest`, `/5m`, `/1h`) refreshes at
 most once per 15 minutes, one bulk request shared by concurrent callers and the scheduled
 tick alike, and a failed refresh keeps serving the previous snapshot with its own `fetchedAt`. `getItemMapping()` keeps its old
-returned shape, so routes, harvests and the market poller are unchanged.
+returned shape, so routes, harvests and the market poller are unchanged. Two honesty rules
+hold on the price path: an item no source prices — no `/latest` entry, no catalogue price, no
+value — answers `price: null` with `source: 'unknown'` from `GET /api/prices`, never a
+fabricated 0 labelled as a dump price; and a cold-catalogue outage answers 502 for every
+request inside the 5-minute negative-cache window ("Item data unavailable (upstream failed
+recently)"), not a bare 500.
 
 ## Where an item comes from (`GET /api/items/:itemId/sources`)
 

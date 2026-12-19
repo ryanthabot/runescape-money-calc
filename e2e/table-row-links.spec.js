@@ -90,10 +90,12 @@ test('the Screener and Saved items are accessible and render in both themes', as
     // Scan the changed regions (the table and the list), not the whole shell:
     // pre-existing contrast issues elsewhere on these pages are their own work.
     { name: 'screener', route: '/screener', ready: 'table.market-table tbody tr', scope: 'table.market-table' },
-    // The row actions are deliberately quiet until the row is hovered or
-    // focused; scan each row in that state. Reduced motion collapses the
-    // hover fade to 0.01ms, so the hover state is already settled when axe
-    // reads it.
+    // Row actions stay at full opacity even while idle: dimming them while
+    // idle pushes their text below the WCAG AA contrast floor (see
+    // SavedItems.css). Hover still strengthens their colour, border and
+    // background, so each row is scanned in its hovered state too. Reduced
+    // motion collapses that 0.15s fade to 0.01ms, so the hover state is
+    // already settled when axe reads it.
     { name: 'saved', route: '/saved', ready: '.saved-item', each: '.saved-item' }
   ];
 

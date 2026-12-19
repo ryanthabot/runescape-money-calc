@@ -418,20 +418,25 @@ function MyMethods() {
             <li
               key={item.id}
               className="picker-result"
-              onClick={() => pickItem(item)}
               title={
                 item.current?.price !== undefined
                   ? `${formatGp(item.current.price, { compact: true })} each`
                   : undefined
               }
             >
-              {item.icon && <ItemIcon src={item.icon} name={item.name} className="item-icon" />}
-              <span className="picker-result-name">{item.name}</span>
-              {item.current?.price !== undefined && (
-                <span className="picker-result-price">
-                  {formatGp(item.current.price, { compact: true })}
-                </span>
-              )}
+              <button
+                type="button"
+                className="picker-result-button"
+                onClick={() => pickItem(item)}
+              >
+                {item.icon && <ItemIcon src={item.icon} name={item.name} className="item-icon" />}
+                <span className="picker-result-name">{item.name}</span>
+                {item.current?.price !== undefined && (
+                  <span className="picker-result-price">
+                    {formatGp(item.current.price, { compact: true })}
+                  </span>
+                )}
+              </button>
             </li>
           ))}
         </ul>
@@ -551,11 +556,11 @@ function MyMethods() {
       </div>
 
       {actionMessage && (
-        <div className={actionMessage.type === 'success' ? 'success-message' : 'error-message'}>
+        <div className={actionMessage.type === 'success' ? 'success-message' : 'error-message'} role={actionMessage.type === 'success' ? 'status' : 'alert'} aria-live={actionMessage.type === 'success' ? 'polite' : 'assertive'}>
           {actionMessage.text}
         </div>
       )}
-      {error && <div className="error-message">{error}</div>}
+      {error && <div className="error-message" role="alert" aria-live="assertive">{error}</div>}
 
       {editingId !== null && (
         <form onSubmit={handleSave} className="method-form">
@@ -708,6 +713,7 @@ function MyMethods() {
                           )
                         }))
                       }
+                      aria-label={`Requirement ${index + 1} type`}
                     >
                       {REQUIREMENT_TYPES.map((t) => (
                         <option key={t} value={t}>
@@ -728,6 +734,7 @@ function MyMethods() {
                       }
                       placeholder="e.g. Herblore 45"
                       maxLength={300}
+                      aria-label={`Requirement ${index + 1} label`}
                     />
                     <button
                       type="button"
@@ -841,7 +848,7 @@ function MyMethods() {
                   <button className="secondary-btn" onClick={handleCopyShare}>
                     Copy
                   </button>
-                  {copied && <span className="copied-flag">Copied!</span>}
+                  {copied && <span className="copied-flag" role="status" aria-live="polite">Copied!</span>}
                 </div>
               )}
             </li>

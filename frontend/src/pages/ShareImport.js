@@ -241,7 +241,7 @@ function ShareImport() {
           )}
 
           {saveState && (
-            <div className={saveState.type === 'success' ? 'success-message' : 'error-message'}>
+            <div className={saveState.type === 'success' ? 'success-message' : 'error-message'} role={saveState.type === 'success' ? 'status' : 'alert'} aria-live={saveState.type === 'success' ? 'polite' : 'assertive'}>
               {saveState.text}
             </div>
           )}
@@ -259,12 +259,12 @@ function ShareImport() {
             <button className="secondary-btn" onClick={handleShareOnward}>
               Share onward
             </button>
-            {copied && <span className="copied-flag">Copied!</span>}
+            {copied && <span className="copied-flag" role="status" aria-live="polite">Copied!</span>}
           </div>
         </div>
       ) : decodeError ? (
         <>
-          <div className="error-message">
+          <div className="error-message" role="alert" aria-live="assertive">
             {decodeError} — you can paste the share code manually below.
           </div>
           {renderPasteBox()}

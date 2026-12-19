@@ -18,9 +18,9 @@ market screener, high-alch table, shop deals, custom methods with share links.
 ## Layout
 
 - `backend/src/index.js` - Express app: CORS allow-list, routes, 404 and error handlers, `startServer()`.
-- `backend/src/routes/` - one router per API area (`search`, `prices`, `savedItems`, `frequentItems`, `collections`, `methods`, `guides`, `shops`, `market`).
+- `backend/src/routes/` - one router per API area (`search`, `prices`, `savedItems`, `frequentItems`, `collections`, `methods`, `guides`, `shops`, `market`, `trades`, `itemSources`, `calculators`).
 - `backend/src/services/` - upstream clients (`weirdgloop.js`, `wiki.js`, `wikiBucket.js`, `livePrices.js`) sharing one politeness budget (`upstreamLimiter.js`); catalogue parsing and merging (`itemData.js`); market history (`marketStore.js`, `poller.js`, `backfill.js`); seeding and harvests (`methodsSeed.js`, `wikiHarvest.js`, `guideSync.js`, `wikiRefresh.js`, `shopHarvest.js`); requirement title resolution (`wikiTitles.js`).
-- `backend/src/schema/` - numbered, additive `.sql` migrations (`001_core.sql` to `007_wiki_titles.sql`), applied in filename order.
+- `backend/src/schema/` - numbered, additive `.sql` migrations (`001_core.sql` to `008_trades.sql`), applied in filename order.
 - `backend/src/middleware/validate.js` - input validation helpers for write endpoints.
 - `backend/src/models/database.js` - opens the database, applies the schema, `run`/`getAll`/`getOne`.
 - `backend/src/data/seed-methods.json` - the built-in seed methods.
@@ -71,7 +71,7 @@ call from `e2e/fixtures/` with nock and runs against a throwaway `RS_CALC_DATA_D
 - Validate write-endpoint input with the parsers in `backend/src/middleware/validate.js` and return 422 with `{ error: { message } }`. Errors are passed to `next()` so the shared handler formats them.
 - Schema changes are new, numbered, additive `.sql` files in `backend/src/schema/`; `database.js` applies every file in filename order. Never edit an applied migration. The vision lists `001`-`005` and `database.js` as protected.
 - Methods with `source` of `seed`, `wiki-recipe` or `wiki-mmg` are read-only: `routes/methods.js` answers 403 on update and delete. Only `custom` methods mutate.
-- Profit is computed live on each request in `routes/methods.js` from current catalogue prices (`services/weirdgloop.js` through `services/itemData.js`); it is never stored. The wiki's own stated profit is stored separately (`profit_per_hour_stated` on guides, `stated_profit` on methods).
+- Profit is computed live on each request in `routes/methods.js` from current catalogue prices (`services/weirdgloop.js` through `services/itemData.js`); it is never stored. When any entry's price is unknown, decoration answers null `profitPerIteration`/`profitPerHour` with `prices_known: false` instead of folding the unknown in as 0, and the list's null-economics sort keeps such methods last on the profit keys. The wiki's own stated profit is stored separately (`profit_per_hour_stated` on guides, `stated_profit` on methods).
 - The catalogue merges in `services/itemData.js`: per-item `/latest` data first, then the wiki bulk modules, and `routes/search.js` applies the item's `value` as the last price resort. `backend/test/itemData.test.js` pins it.
 - Every outbound request goes through `services/upstreamLimiter.js` (at most 5 requests per second per install). The upstream clients (`services/weirdgloop.js`, `services/wikiBucket.js`, `services/wiki.js`) send an identifying `User-Agent` (`RS_CALC_CONTACT` supplies the contact), cache responses, and retry 429s with `Retry-After` or exponential back-off. Keep that behaviour.
 - The server binds `127.0.0.1` by default and uses a CORS origin allow-list (`RS_CALC_ALLOWED_ORIGIN` adds entries). Both are owner decisions.

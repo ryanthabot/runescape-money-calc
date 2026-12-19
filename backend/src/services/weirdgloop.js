@@ -1,11 +1,12 @@
-const axios = require('axios').default;
+
 const wiki = require('./wiki');
-const limiter = require('./upstreamLimiter');
+const { politeGet: sharedPoliteGet } = require('./upstreamPolite');
 const {
   parseMapping,
   parsePriceModule,
   parseVolumeModule,
   parseJsonDocument,
+  describeBody,
   mergeItemData
 } = require('./itemData');
 
@@ -19,13 +20,7 @@ const RS3_EXCHANGE_BASE = 'https://api.weirdgloop.org/exchange/history/rs';
 const PRICE_MODULE = 'Module:GEPricesByIDs/data.json';
 const VOLUME_MODULE = 'Module:GEVolumes/data.json';
 
-// Descriptive User-Agent with a real contact, shared etiquette with wiki.js.
-const USER_AGENT = `RS3-MoneyCalc/2.0 (${process.env.RS_CALC_CONTACT || 'local-desktop-app'})`;
-
-const REQUEST_TIMEOUT = 15000;
-const MAX_RETRIES = 4;
-const BACKOFF_BASE_MS = 2000;
-const BACKOFF_MAX_MS = 60000;
+// User-Agent and politeGet come from upstreamPolite.js (shared core).
 
 const CATALOG_TTL = 60 * 60 * 1000; // 1 hour
 const CATALOG_FAILURE_TTL = 5 * 60 * 1000; // negative cache so an outage doesn't hang every request
@@ -51,35 +46,8 @@ const historyCache = new Map();
 // itemId (string) -> last volume seen in a fetched /last90d series
 const historyVolumeCache = new Map();
 
-function axiosOptions(extra = {}) {
-  return {
-    headers: { 'User-Agent': USER_AGENT },
-    timeout: REQUEST_TIMEOUT,
-    ...extra
-  };
-}
-
-// Every outbound call in this client goes through here: each attempt is
-// reserved from the process-wide budget (at most 5 requests per second per
-// install), and 429s back off (Retry-After when given, else exponential) by
-// slowing that budget — the retry's reserve() waits out the penalty, and
-// every other client is deferred with it.
-async function politeGet(url, options = {}) {
-  for (let attempt = 0; ; attempt++) {
-    await limiter.reserve();
-    try {
-      return await axios.get(url, axiosOptions(options));
-    } catch (err) {
-      const response = err.response;
-      if (!response || response.status !== 429 || attempt >= MAX_RETRIES) throw err;
-      const retryAfter = Number(response.headers && response.headers['retry-after']);
-      const backoff = Number.isFinite(retryAfter) && retryAfter > 0
-        ? retryAfter * 1000
-        : BACKOFF_BASE_MS * 2 ** attempt;
-      limiter.slowDown(Math.min(backoff, BACKOFF_MAX_MS));
-    }
-  }
-}
+// Every outbound call in this client goes through the shared politeGet core.
+const politeGet = sharedPoliteGet;
 
 function numbersFromCache(cache, field) {
   const values = {};
@@ -106,6 +74,20 @@ async function fetchNumericModule(title, parse) {
 async function fetchCatalog() {
   const mappingResponse = await politeGet(MAPPING_URL);
   const items = parseMapping(mappingResponse.data);
+  // A 200 whose body parses to zero usable items (an HTML error page, an
+  // envelope object, entries without ids) is UNREADABLE, not an empty
+  // catalogue: caching [] here would read as a successful refresh for the
+  // full TTL, and wikiHarvest's replace sweep would then delete every stored
+  // wiki-sourced method. Reject into getItemMapping's failure path instead —
+  // serve stale, or rethrow when nothing is cached — the same treatment
+  // wikiBucket gives a non-array Bucket body. Checked before the bulk-module
+  // downloads, so an unreadable mapping triggers no further upstream traffic.
+  if (items.length === 0) {
+    throw new Error(
+      `Unexpected item-mapping response shape from ${MAPPING_URL} ` +
+        `(expected an array of items with numeric ids): ${describeBody(mappingResponse.data)}`
+    );
+  }
   const pricesById = await fetchNumericModule(PRICE_MODULE, parsePriceModule);
   const volumesByName = await fetchNumericModule(VOLUME_MODULE, parseVolumeModule);
 
@@ -119,9 +101,11 @@ async function fetchCatalog() {
 }
 
 // Full RS3 item catalogue, cached 1 hour. On fetch failure, negative-cache
-// for 5 minutes: serve the stale catalogue if we have one, otherwise rethrow
-// so the caller can map it to a 5xx without every request waiting out the
-// timeout. Concurrent callers share one refresh.
+// for 5 minutes: serve the stale catalogue if we have one, otherwise throw a
+// 502-class error so the shared classifier answers upstream-unavailable with
+// this message — a plain Error would land as 500 'Internal server error'
+// without every request waiting out the timeout. Concurrent callers share one
+// refresh.
 async function getItemMapping() {
   const now = Date.now();
   if (catalogCache && now - catalogFetchedAt < CATALOG_TTL) {
@@ -129,7 +113,7 @@ async function getItemMapping() {
   }
   if (now - catalogFailedAt < CATALOG_FAILURE_TTL) {
     if (catalogCache) return catalogCache;
-    throw new Error('Item data unavailable (upstream failed recently)');
+    throw Object.assign(new Error('Item data unavailable (upstream failed recently)'), { status: 502 });
   }
 
   if (!catalogInFlight) {

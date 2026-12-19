@@ -116,19 +116,48 @@ async function performHarvest() {
   }
 
   const stagedRows = [...staged.values()];
-  const insert = db.prepare(
-    `INSERT OR REPLACE INTO shop_lines
-       (item_id, item_name, shop_page, store_sell_price, store_buy_price,
-        store_stock, stock_infinite, currency)
-     VALUES (@item_id, @item_name, @shop_page, @store_sell_price,
-             @store_buy_price, @store_stock, @stock_infinite, @currency)`
-  );
-  const insertAll = db.transaction((batch) => {
-    for (let i = 0; i < batch.length; i += UPSERT_CHUNK) {
-      for (const line of batch.slice(i, i + UPSERT_CHUNK)) insert.run(line);
+  const stagedKeys = new Set(staged.keys());
+
+  const applyAll = db.transaction(() => {
+    // Sweep: delete shop_lines rows whose (item_name, shop_page) identity is
+    // absent from this harvest.
+    const existing = db.prepare('SELECT id, item_name, shop_page FROM shop_lines').all();
+    const del = db.prepare('DELETE FROM shop_lines WHERE id = ?');
+    for (const row of existing) {
+      const key = `${row.item_name}\u0000${row.shop_page || ''}`;
+      if (!stagedKeys.has(key)) del.run(row.id);
+    }
+
+    const selectExisting = db.prepare(
+      'SELECT id FROM shop_lines WHERE item_name = ? AND shop_page = ?'
+    );
+    const update = db.prepare(
+      `UPDATE shop_lines SET
+         item_id = @item_id, item_name = @item_name, shop_page = @shop_page,
+         store_sell_price = @store_sell_price, store_buy_price = @store_buy_price,
+         store_stock = @store_stock, stock_infinite = @stock_infinite,
+         currency = @currency
+       WHERE id = @id`
+    );
+    const insert = db.prepare(
+      `INSERT INTO shop_lines
+         (item_id, item_name, shop_page, store_sell_price, store_buy_price,
+          store_stock, stock_infinite, currency)
+       VALUES (@item_id, @item_name, @shop_page, @store_sell_price,
+               @store_buy_price, @store_stock, @stock_infinite, @currency)`
+    );
+    for (let i = 0; i < stagedRows.length; i += UPSERT_CHUNK) {
+      for (const line of stagedRows.slice(i, i + UPSERT_CHUNK)) {
+        const row = selectExisting.get(line.item_name, line.shop_page);
+        if (row) {
+          update.run({ ...line, id: row.id });
+        } else {
+          insert.run(line);
+        }
+      }
     }
   });
-  insertAll(stagedRows);
+  applyAll();
 
   setMeta(db, 'shops_imported', stagedRows.length);
   setMeta(db, 'shops_skipped', skipped);
@@ -161,17 +190,13 @@ function isRunning() {
 
 function getShopHarvestStatus() {
   const db = getDatabase();
-  if (isRunning()) {
-    return {
-      status: 'running',
-      imported: getMetaInt(db, 'shops_imported'),
-      skipped: getMetaInt(db, 'shops_skipped'),
-      last_harvest: getMetaValue(db, 'shops_last_harvest')
-    };
-  }
-  const row = db.prepare("SELECT value FROM harvest_meta WHERE key = 'shops_status'").get();
+  let status = getMetaValue(db, 'shops_status') || 'idle';
+  // 'running' in storage without a live in-process run means the process died
+  // mid-harvest — report it as the error it is.
+  if (status === 'running' && !currentRun) status = 'error';
+  if (currentRun) status = 'running';
   return {
-    status: row ? row.value : 'idle',
+    status,
     imported: getMetaInt(db, 'shops_imported'),
     skipped: getMetaInt(db, 'shops_skipped'),
     last_harvest: getMetaValue(db, 'shops_last_harvest')

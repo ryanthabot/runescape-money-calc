@@ -1,7 +1,15 @@
 const fs = require('fs');
 const { defineConfig, devices } = require('@playwright/test');
-const { dataDir } = require('./e2e/data-dir');
+const { dataDir, isOwner } = require('./e2e/data-dir');
 const { resolvePorts } = require('./e2e/ports');
+
+// Pin the run's throwaway data directory for every child of this process
+// (workers included), the way resolvePorts pins the probed ports: the config
+// is loaded again in each worker, and without the pin a worker would resolve
+// a different pid-derived directory from the one the backend was started
+// with. Specs that open the database directly (seeding rows through the
+// app's own models) read E2E_DATA_DIR so they land in the right file.
+if (!process.env.E2E_DATA_DIR) process.env.E2E_DATA_DIR = dataDir;
 
 // Every run gets its own free ports so concurrent suites (another checkout,
 // another agent) never share servers; E2E_BACKEND_PORT/E2E_FRONTEND_PORT pin
@@ -10,16 +18,18 @@ const { resolvePorts } = require('./e2e/ports');
 const { backendPort: BACKEND_PORT, frontendPort: FRONTEND_PORT, backendUrl: BACKEND_URL, frontendUrl: FRONTEND_URL } =
   resolvePorts();
 
-// The web servers can still hold the SQLite files when the run finishes, so
-// the throwaway data directory (created by global setup) is removed as the
-// runner exits, once Playwright has stopped them.
-process.on('exit', () => {
-  try {
-    fs.rmSync(dataDir, { recursive: true, force: true });
-  } catch (error) {
-    console.warn(`Could not remove the E2E data directory ${dataDir}:`, error.message);
-  }
-});
+// The process that derived the directory removes it as the runner exits,
+// once Playwright has stopped the web servers that hold the SQLite files.
+// A worker (or an externally set E2E_DATA_DIR) is never the owner.
+if (isOwner) {
+  process.on('exit', () => {
+    try {
+      fs.rmSync(dataDir, { recursive: true, force: true });
+    } catch (error) {
+      console.warn(`Could not remove the E2E data directory ${dataDir}:`, error.message);
+    }
+  });
+}
 
 module.exports = defineConfig({
   testDir: './e2e',

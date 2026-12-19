@@ -1,5 +1,4 @@
-const axios = require('axios').default;
-const upstreamLimiter = require('./upstreamLimiter');
+const { politeGet: sharedPoliteGet } = require('./upstreamPolite');
 
 // Real-time client for the RuneScape Wiki's reported-trade feed
 // (https://prices.runescape.wiki/api/v2/rs, documented at
@@ -21,14 +20,7 @@ const upstreamLimiter = require('./upstreamLimiter');
 const BASE_URL = 'https://prices.runescape.wiki/api/v2/rs';
 const PATHS = { latest: '/latest', '5m': '/5m', '1h': '/1h' };
 
-// Same etiquette as the other clients: descriptive User-Agent with a contact.
-// The API preemptively blocks generic agents (python-requests, curl, ...).
-const USER_AGENT = `RS3-MoneyCalc/2.0 (${process.env.RS_CALC_CONTACT || 'local-desktop-app'})`;
-
-const REQUEST_TIMEOUT = 15000;
-const MAX_RETRIES = 4;
-const BACKOFF_BASE_MS = 2000;
-const BACKOFF_MAX_MS = 60000;
+// User-Agent and politeGet come from upstreamPolite.js (shared core).
 
 // One bulk request per endpoint per refresh; 15 minutes is the default
 // interval (the chosen interval arrives with the scheduled-refresh work).
@@ -46,34 +38,8 @@ const slots = {
   '1h': { snapshot: null, inFlight: null, failedAt: 0 }
 };
 
-function axiosOptions() {
-  return {
-    headers: { 'User-Agent': USER_AGENT },
-    timeout: REQUEST_TIMEOUT
-  };
-}
-
-// Every outbound call in this client goes through here: each attempt is
-// reserved from the process-wide budget (at most 5 requests per second per
-// install), and 429s back off (Retry-After when given, else exponential) by
-// slowing that budget — the retry's reserve() waits out the penalty, and
-// every other client is deferred with it. Same as weirdgloop.js and wiki.js.
-async function politeGet(url) {
-  for (let attempt = 0; ; attempt++) {
-    await upstreamLimiter.reserve();
-    try {
-      return await axios.get(url, axiosOptions());
-    } catch (err) {
-      const response = err.response;
-      if (!response || response.status !== 429 || attempt >= MAX_RETRIES) throw err;
-      const retryAfter = Number(response.headers && response.headers['retry-after']);
-      const backoff = Number.isFinite(retryAfter) && retryAfter > 0
-        ? retryAfter * 1000
-        : BACKOFF_BASE_MS * 2 ** attempt;
-      upstreamLimiter.slowDown(Math.min(backoff, BACKOFF_MAX_MS));
-    }
-  }
-}
+// Every outbound call in this client goes through the shared politeGet core.
+const politeGet = sharedPoliteGet;
 
 // ---------------------------------------------------------------------------
 // Parsing. Tolerant per entry — a malformed entry is dropped, never passed
