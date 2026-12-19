@@ -46,7 +46,6 @@ describe('GET /api/trades/export.csv', () => {
     const lines = res.text.trimEnd().split('\r\n');
     // header + 4 rows
     expect(lines).toHaveLength(5);
-    const ids = lines.slice(1).map((l) => l.split(',')[0]);
     // newest first: traded_at desc
     expect(lines[1]).toContain('2026-04-04T10:00:00Z');
     expect(lines[4]).toContain('2026-04-01T10:00:00Z');
