@@ -182,6 +182,7 @@ describe('MyMethods item picker', () => {
     await waitFor(() => expect(createMethod).toHaveBeenCalledTimes(1));
     expect(createMethod).toHaveBeenCalledWith(expect.objectContaining({ name: 'E2E arrows' }));
     await screen.findByText('Created "E2E arrows".');
+    expect(screen.getByRole('status')).toHaveTextContent('Created "E2E arrows".');
     expect(searchItems).not.toHaveBeenCalled();
   });
 });

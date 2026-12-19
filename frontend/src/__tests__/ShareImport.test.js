@@ -48,5 +48,9 @@ describe('ShareImport', () => {
     await waitFor(() =>
       expect(createMethod).toHaveBeenCalledWith(expect.objectContaining({ wiki_url: '' }))
     );
+    await waitFor(() => {
+      const n = screen.getByText(/is now in My Methods\./);
+      expect(n).toHaveAttribute('role', 'status');
+    });
   });
 });
