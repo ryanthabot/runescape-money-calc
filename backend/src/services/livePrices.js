@@ -215,11 +215,38 @@ function stopLiveRefresh() {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Status: a plain read of the slots above for GET /api/market/status. It
+// never goes through getSnapshot, so reading the status never refreshes,
+// never waits on a refresh and makes no upstream call: when the feed was last
+// fetched successfully (the newest of the three endpoints), and which
+// endpoints' latest attempt failed (a failure is cleared by that endpoint's
+// next success).
+// ---------------------------------------------------------------------------
+
+function getStatus() {
+  let lastFetchAt = null;
+  const failed = [];
+  for (const kind of Object.keys(slots)) {
+    const slot = slots[kind];
+    if (slot.snapshot) {
+      const at = Date.parse(slot.snapshot.fetchedAt);
+      if (lastFetchAt === null || at > lastFetchAt) lastFetchAt = at;
+    }
+    if (slot.failedAt !== 0) failed.push(kind);
+  }
+  return {
+    lastFetchAt: lastFetchAt === null ? null : new Date(lastFetchAt).toISOString(),
+    failed
+  };
+}
+
 module.exports = {
   getLatest,
   getAverages,
   startLiveRefresh,
   stopLiveRefresh,
+  getStatus,
   REFRESH_INTERVAL_MS,
   FAILURE_TTL_MS
 };

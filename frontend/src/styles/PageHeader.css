@@ -1,0 +1,38 @@
+/* The page header pattern (PageHeader.js, docs/design/direction.md section
+   2.2): the title with the one-line subtitle under it and the page's actions
+   at the right. The frame itself (.page-header, .page-title) is the shell's
+   (Dashboard.css). Built only on tokens.css. */
+
+.page-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* The licence line closes the heading: the gap under it is the header's. */
+.page-heading .wiki-attribution {
+  margin: 0;
+}
+
+.page-lede {
+  max-width: 72ch;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  color: var(--text-secondary);
+}
+
+/* A link inside the subtitle must be tellable without its colour (the base
+   style underlines a link only under the pointer). */
+.page-lede a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+}

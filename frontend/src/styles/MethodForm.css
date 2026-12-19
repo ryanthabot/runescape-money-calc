@@ -1,0 +1,100 @@
+/* The method form (MethodForm.js): the layout of its fields, its lists and
+   its summary. What the controls and the tables look like is the shared
+   parts' (components.css, DataTable.css, Tabs in components.css). Built only
+   on tokens.css. */
+
+.method-form {
+  /* The form scrolls as a whole (the dialog body): its lists do not scroll
+     inside it. Its own width decides how many columns the fields take. */
+  --data-table-max-height: none;
+
+  container: method-form / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* Two columns by default, four where the form is wide enough (the dialog at
+   its 44rem, the import page): the last row then ends on the checkbox. */
+.method-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-4);
+  align-items: start;
+}
+
+@container method-form (max-width: 30rem) {
+  .method-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container method-form (min-width: 40rem) {
+  .method-form-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* The checkbox has no label line above it, so it drops that line's height to
+   sit level with the controls beside it. */
+.method-form .method-form-check {
+  padding-top: calc(var(--font-size-xs) * var(--line-height-xs) + var(--space-1));
+}
+
+.method-form .item-icon {
+  width: var(--space-6);
+  height: var(--space-6);
+}
+
+/* Scoped under the form so the width outranks the control's own full width
+   wherever components.css lands in the bundle. */
+.method-form .method-qty {
+  width: calc(var(--space-10) * 2.8);
+}
+
+.method-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.method-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.method-list-note {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  color: var(--text-secondary);
+}
+
+.method-requirements {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.method-requirement-row {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.method-form-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-3);
+}
+
+@media (max-width: 30rem) {
+  .method-requirement-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

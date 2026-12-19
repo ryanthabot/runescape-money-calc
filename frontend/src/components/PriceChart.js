@@ -504,42 +504,58 @@ function LegendItem({ swatch, label, value }) {
   );
 }
 
+// One answer per item: an answer that belongs to another item is kept but
+// never shown, so a new item reads as loading until its own history lands and
+// a slow request for the previous item cannot replace it. The state is keyed
+// by the request instead of being reset from an effect.
+const NO_HISTORY = Object.freeze({
+  itemId: null,
+  status: 'loading',
+  points: null,
+  overlays: null,
+  daysStored: 0,
+  error: null
+});
+
 export function ItemHistoryChart({ itemId }) {
-  const [points, setPoints] = useState(null);
-  const [overlays, setOverlays] = useState(null);
-  const [daysStored, setDaysStored] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [history, setHistory] = useState(NO_HISTORY);
 
   useEffect(() => {
     let cancelled = false;
     let retryTimer = null;
-    setPoints(null);
-    setOverlays(null);
-    setError(null);
-    setLoading(true);
 
     const load = async (isRetry) => {
       try {
         const response = await getItemHistory(itemId);
         if (cancelled) return;
         const pts = (response.data && response.data.points) || [];
-        setOverlays(response.data && response.data.overlays ? response.data.overlays : null);
-        setDaysStored(
-          response.data && typeof response.data.days_stored === 'number'
-            ? response.data.days_stored
-            : pts.length
-        );
+        // A series under five days has usually only just started: ask once
+        // more before drawing it. Until then the chart is still loading.
         if (!isRetry && pts.length < 5) {
           retryTimer = setTimeout(() => load(true), 1500);
           return;
         }
-        setPoints(pts);
-        setLoading(false);
+        setHistory({
+          itemId,
+          status: 'ready',
+          points: pts,
+          overlays: response.data && response.data.overlays ? response.data.overlays : null,
+          daysStored:
+            response.data && typeof response.data.days_stored === 'number'
+              ? response.data.days_stored
+              : pts.length,
+          error: null
+        });
       } catch (err) {
         if (cancelled) return;
-        setError(getApiErrorMessage(err, 'Unable to load price history.'));
-        setLoading(false);
+        setHistory({
+          itemId,
+          status: 'error',
+          points: null,
+          overlays: null,
+          daysStored: 0,
+          error: getApiErrorMessage(err, 'Unable to load price history.')
+        });
       }
     };
 
@@ -550,7 +566,9 @@ export function ItemHistoryChart({ itemId }) {
     };
   }, [itemId]);
 
-  if (loading) {
+  const current = history.itemId === itemId ? history : NO_HISTORY;
+
+  if (current.status === 'loading') {
     return (
       <div className="history-chart history-chart-loading">
         <div className="loading-spinner"></div>
@@ -558,10 +576,10 @@ export function ItemHistoryChart({ itemId }) {
       </div>
     );
   }
-  if (error) {
-    return <div className="error-message history-chart-error" role="alert" aria-live="assertive">{error}</div>;
+  if (current.status === 'error') {
+    return <div className="error-message history-chart-error" role="alert" aria-live="assertive">{current.error}</div>;
   }
-  if (!points || points.length === 0) {
+  if (!current.points || current.points.length === 0) {
     return (
       <div className="history-chart history-chart-empty">
         No price history recorded yet — snapshots are taken while the app runs.
@@ -571,7 +589,13 @@ export function ItemHistoryChart({ itemId }) {
 
   // The drawn chart mounts with its data, so it measures its container's width
   // in the first frame it exists.
-  return <PriceHistoryChart points={points} overlays={overlays} daysStored={daysStored} />;
+  return (
+    <PriceHistoryChart
+      points={current.points}
+      overlays={current.overlays}
+      daysStored={current.daysStored}
+    />
+  );
 }
 
 function PriceHistoryChart({ points, overlays, daysStored }) {
@@ -649,6 +673,7 @@ function PriceHistoryChart({ points, overlays, daysStored }) {
               disabled={!ready[overlay.key]}
               onClick={() => toggle(overlay.key)}
             >
+              <span className="chart-toggle-swatch" style={{ '--chart-series': overlay.color }} aria-hidden="true" />
               {overlay.label}
             </button>
           ))}

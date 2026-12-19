@@ -1,6 +1,9 @@
 // Shared helper for rendering how long ago a timestamp was.
 
-function toMilliseconds(value) {
+// The moment a value names (ms epoch), or null when it names none: a Date, a
+// number (seconds or ms), or a parseable string. Exported for the figures
+// that age a timestamp themselves (components/DataStatus.js).
+export function toMilliseconds(value) {
   if (value === null || value === undefined) return null;
   if (value instanceof Date) {
     const time = value.getTime();

@@ -39,4 +39,17 @@ describe('Panel', () => {
     expect(screen.getByText('Real body')).toBeInTheDocument();
     expect(screen.getByText('Panel').closest('.panel')).not.toHaveClass('panel--wide');
   });
+
+  it('names an untitled panel for assistive technology from its label', () => {
+    const { container } = render(<Panel label="Filters">Body</Panel>);
+    const panel = container.querySelector('.panel');
+    expect(panel).toHaveAttribute('aria-label', 'Filters');
+    expect(panel.querySelector('header')).toBeNull();
+  });
+
+  it('a titled panel is named by its title, never by a label as well', () => {
+    const { container } = render(<Panel title="Most traded" label="Ignored">Body</Panel>);
+    expect(container.querySelector('.panel')).not.toHaveAttribute('aria-label');
+    expect(screen.getByRole('heading', { name: 'Most traded' })).toBeInTheDocument();
+  });
 });
