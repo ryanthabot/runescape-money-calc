@@ -1,7 +1,8 @@
 /* High Alch page styles. The shared market widgets (filters toolbar, results
-   table, infinite-scroll progress, detail drawer) live in Screener.css, which
-   is imported here so this page is styled standalone in dev too; the history
-   chart brings its own styles from PriceChart.css. */
+   table, infinite-scroll progress) live in Screener.css, which is imported
+   here so this page is styled standalone in dev too; the detail drawer's
+   styles travel with components/DetailDrawer.css and the history chart's
+   with PriceChart.css. */
 @import './Screener.css';
 
 .high-alch-page {

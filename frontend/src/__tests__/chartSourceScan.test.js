@@ -60,10 +60,21 @@ describe('chart source scan', () => {
     }
   });
 
-  it('pages that use the chart import it from ../components/PriceChart', () => {
+  it('pages show the chart through the shared DetailDrawer, which imports PriceChart', () => {
+    // The three market pages render their history chart inside the shared
+    // drawer (components/DetailDrawer.js), which is the only one of them
+    // that imports PriceChart directly; a page importing its own copy would
+    // fork the chart's wiring.
+    const drawerSrc = fs.readFileSync(
+      path.resolve(__dirname, '../components/DetailDrawer.js'),
+      'utf8'
+    );
+    expect(drawerSrc).toMatch(/from ['"]\.\/PriceChart['"]/);
     for (const name of ['Screener.js', 'HighAlch.js', 'ShopDeals.js']) {
       const src = fs.readFileSync(path.join(PAGES_DIR, name), 'utf8');
-      expect(src).toMatch(/from ['"]\.\.\/components\/PriceChart['"]/);
+      expect(src, `${name} must show the history chart through DetailDrawer`).toMatch(
+        /from ['"]\.\.\/components\/DetailDrawer['"]/
+      );
     }
   });
 });

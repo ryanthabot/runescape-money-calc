@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getAlchemiserCalc, searchItems, getApiErrorMessage } from '../api';
 import { formatGp, formatGpSigned, formatNumber } from '../money';
+import { trendClass } from '../trendClass';
 import formatTimeAgo from '../timeAgo';
 import { useLayout } from '../context/LayoutContext';
 import ItemIcon from '../components/ItemIcon';
@@ -61,11 +62,6 @@ function ageOf(figure) {
 
 function priceMeta(figure) {
   return `${figure.kind} · ${ageOf(figure)}`;
-}
-
-function trendClass(value) {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value === 0) return 'trend-neutral';
-  return value > 0 ? 'trend-positive' : 'trend-negative';
 }
 
 // The backend writes plain numbers ("500000 gp"); the app writes thousands
