@@ -18,8 +18,8 @@ Each release ships the same two files:
 
 | File | What it is |
 |---|---|
-| `RuneScape Money Calc Setup 2.0.0-beta.1.exe` | One-click installer (per-user, no admin) |
-| `RuneScape Money Calc 2.0.0-beta.1.exe` | **Portable** — single exe, run from anywhere |
+| `RuneScape Money Calc Setup 2.0.0-beta.2.exe` | One-click installer (per-user, no admin) |
+| `RuneScape Money Calc 2.0.0-beta.2.exe` | **Portable** — single exe, run from anywhere |
 
 The current line is a **beta**: expect rough edges, and for features to change between releases.
 

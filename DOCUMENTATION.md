@@ -257,7 +257,7 @@ Express backend with upstream traffic mocked from fixtures in `e2e/fixtures/` an
 The pipeline as far as this part builds it. The release workflow and the updater wiring are
 protected-area pull requests for the owner.
 
-- **Version.** `package.json` is `2.0.0-beta.1`: the beta line. The backend and frontend
+- **Version.** `package.json` is `2.0.0-beta.2`: the beta line. The backend and frontend
   packages keep `2.0.0`; nothing in the app reads a version at run time yet.
 - **Build.** `npm run build:desktop` is `scripts/build-desktop.js`: five steps, each started
   only when the one before it succeeded, so the first failure ends the build with that step's
@@ -271,8 +271,8 @@ protected-area pull requests for the owner.
   `npm run build:desktop -- --dry-run` prints the policy and the five commands.
   `rebuild:native` and `smoke:packaged` are described under *The packaged app* below. Output
   in `dist-desktop/`:
-  - `RuneScape-Money-Calc-Setup-2.0.0-beta.1.exe` (NSIS, one click, per user)
-    with its `.blockmap`, and `RuneScape-Money-Calc-2.0.0-beta.1.exe` (portable);
+  - `RuneScape-Money-Calc-Setup-2.0.0-beta.2.exe` (NSIS, one click, per user)
+    with its `.blockmap`, and `RuneScape-Money-Calc-2.0.0-beta.2.exe` (portable);
   - `latest.yml`, the update feed, written because `publish` is configured;
   - `win-unpacked/`, the unpacked app both are made from. In it
     `ATTRIBUTION.md` sits beside the executable, and `resources/app-update.yml`
