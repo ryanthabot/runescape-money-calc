@@ -5,14 +5,20 @@
 // jest.mock('axios') answers through its own stub; only an unstubbed call
 // reaches the socket layer, and that is what this guard rejects.
 //
-// It patches the two Node entry points every real outbound TCP connection
-// goes through: net.connect/net.createConnection (the path http requests
-// take through http.Agent) and net.Socket.prototype.connect (the path
-// https/tls requests take). Verified on the installed Node: axios in both
-// schemes reaches one of the two, and a thrown error propagates to the
-// awaited caller with its code intact. Any connect whose target is not
-// loopback throws immediately, so a leaked call fails loudly with a clear
-// offline-guard error instead of spending the app's network privilege.
+// It intercepts outbound connections at three points, so the transports the
+// backend and its dependencies use are all covered:
+// - net.connect/net.createConnection: the path http requests take through
+//   http.Agent.
+// - net.Socket.prototype.connect: the path https/tls requests take (tls
+//   connects a TLSSocket, a net.Socket subclass).
+// - globalThis.fetch: classified at the fetch boundary, before undici is
+//   involved (see the fetch note below).
+// Verified on the installed Node: axios in both schemes and global fetch in
+// both schemes reach one of these, and the blocked error reaches the awaited
+// caller with its code intact. Any attempt whose target is not loopback
+// fails immediately (connect throws, fetch rejects), so a leaked call fails
+// loudly with a clear offline-guard error instead of spending the app's
+// network privilege.
 //
 // What stays allowed:
 // - Loopback (localhost, 127.0.0.0/8, ::1, IPv4-mapped loopback, IPC pipes):
@@ -21,11 +27,17 @@
 // - nock-style local interception is unaffected: it replaces http.request
 //   before any socket exists, so no connect call ever reaches the guard.
 //
-// Known blind spot: undici's global fetch creates its sockets below both
-// patched entry points, so fetch is not intercepted. The app's only outbound
-// transport is axios over the core http/https modules (services/weirdgloop.js,
-// services/wiki.js, services/wikiBucket.js, services/livePrices.js); keep
-// tests on those clients too.
+// global fetch (undici) is intercepted at the fetch boundary itself: the
+// guard wraps globalThis.fetch and classifies the request's URL with the
+// same loopback rule before undici is involved, returning the guard's own
+// rejection. Where undici builds its sockets is an undici-internal detail
+// that varies with the Node version - its connector sits below the net entry
+// points on some versions and reaches them on others - so the guard does not
+// depend on it. Not covered: code importing the npm undici package directly
+// and calling its own fetch; the app's only outbound transport is axios over
+// the core http/https modules (services/weirdgloop.js, services/wiki.js,
+// services/wikiBucket.js, services/livePrices.js), so keep tests on those
+// clients too.
 //
 // A blocked attempt is counted as well as thrown, because production code
 // may swallow the error (getLatestPrices in services/weirdgloop.js catches
@@ -64,6 +76,27 @@ function targetFromConnectArgs(args) {
     return { host: first.host, port: first.port, path: first.path };
   }
   return null;
+}
+
+// global fetch takes a string, a URL object or a Request (whose .url is the
+// absolute string). Anything unparseable or not http/https (data:, blob:) is
+// passed through untouched: the real fetch fails or serves it its own way,
+// and the guard does not guess.
+function targetFromFetchArgs(args) {
+  const [input] = args;
+  let url;
+  try {
+    if (typeof input === 'string') url = new URL(input);
+    else if (input instanceof URL) url = input;
+    else if (input && typeof input.url === 'string') url = new URL(input.url);
+  } catch {
+    return null;
+  }
+  if (!url || (url.protocol !== 'http:' && url.protocol !== 'https:')) return null;
+  return {
+    host: url.hostname.replace(/^\[|\]$/g, ''), // IPv6 hostnames arrive bracketed
+    port: url.port !== '' ? url.port : (url.protocol === 'https:' ? '443' : '80')
+  };
 }
 
 function isAllowedConnectTarget(target) {
@@ -151,6 +184,25 @@ function installOfflineGuard() {
     }
     return originalConnect.apply(this, args);
   };
+
+  // The fetch path: the URL is classified before undici is involved, so the
+  // rejection the caller awaits carries the guard's error with its code
+  // intact and no socket is ever opened. Where undici's own connector builds
+  // its sockets varies with the Node version (below the net entry points on
+  // some, through them on others); the guard does not rely on where they
+  // land. A rejection is returned rather than thrown so fetch keeps its
+  // promise shape for callers with .catch chains.
+  if (typeof globalThis.fetch === 'function') {
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = function guardedFetch(...args) {
+      const target = targetFromFetchArgs(args);
+      if (target && !isLoopbackHost(target.host)) {
+        violations.push(describeTarget(target));
+        return Promise.reject(offlineGuardError(target));
+      }
+      return originalFetch.apply(globalThis, args);
+    };
+  }
 }
 
 // Run once per test file by test/offlineGuard.setup.js: a fresh violation
@@ -170,6 +222,7 @@ module.exports = {
   GUARD_CODE,
   isLoopbackHost,
   targetFromConnectArgs,
+  targetFromFetchArgs,
   isAllowedConnectTarget,
   describeTarget,
   offlineGuardError,
