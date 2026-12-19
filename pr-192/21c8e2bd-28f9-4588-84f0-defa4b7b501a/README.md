@@ -1,0 +1,255 @@
+# RuneScape Money Calc
+
+A self-contained **RS3 money-making calculator** for your desktop: live Grand Exchange
+prices, ranked skilling methods, wiki money-making guides, a market screener, a
+high-alch calculator, an Invention alchemiser calculator, and your own custom methods
+with one-click share links.
+
+The app is its own server: open the `.exe`, everything runs locally. Close the window
+and it minimizes to the **system tray**, where it keeps collecting market data hourly.
+Quit from the tray menu when you're done.
+
+## Getting the app
+
+### Releases
+
+Released builds are on [GitHub Releases](https://github.com/ryanthabot/runescape-money-calc/releases).
+Each release ships the same two files, where `<version>` is the release's version:
+
+| File | What it is |
+|---|---|
+| `RuneScape-Money-Calc-Setup-<version>.exe` | One-click installer (per-user, no admin) |
+| `RuneScape-Money-Calc-<version>.exe` | **Portable** — single exe, run from anywhere |
+
+The current line is a **beta**: expect rough edges, and for features to change between releases.
+
+The builds are unsigned until the owner provides a code-signing certificate, so Windows
+SmartScreen warns on first launch ("Windows protected your PC"): click **More info**, then
+**Run anyway**. The attribution and disclaimer that ships beside the executable are in
+[ATTRIBUTION.md](ATTRIBUTION.md).
+
+The app keeps itself current: it checks GitHub Releases for a newer version when it starts,
+and any time from the tray menu's **Check for updates** — that check reads GitHub Releases
+and nothing else.
+
+- **Portable** — a check only *finds* an update; nothing downloads until you pick
+  **Download update** in the tray menu. The download is verified against the release's
+  SHA-256 digest, and **Restart to update** swaps the new exe in (a verified download also
+  installs itself when the app quits).
+- **Installed** — electron-updater follows the release's `latest.yml` feed, downloads a new
+  version in the background and installs it when the app quits, or at once from the tray's
+  **Restart to update**.
+
+Your data (database) lives at `%APPDATA%\runescape-calc\data\`.
+
+### Build it yourself
+
+```bash
+npm install                # repo root — installs Electron tooling
+npm run build:desktop      # builds frontend + backend, checks the database driver under Electron, packages the exe, smoke-tests it
+```
+
+The same two files land in `dist-desktop/`, next to `latest.yml` (the update feed).
+
+## Features
+
+### Money making
+- **Methods** — 25 built-in seed skilling methods (fletching, herblore, crafting,
+  summoning, smithing, runecrafting, cooking, firemaking, divination, gathering) plus
+  wiki-harvested money-making guides, ranked by **live profit per hour**, with full
+  input/output price breakdowns, XP rates, and requirements.
+- **Guides** — money-making guides synced straight from runescape.wiki (a full pass over the
+  index on first sync, refreshable). Modify any guide (the original is snapshotted), reset it back to the
+  wiki version, or duplicate it into an independent copy. Wiki content never goes silently
+  stale: on startup the app re-runs the methods harvest and guides sync that are older than
+  7 days, and an interrupted sync resumes from where it stopped.
+- **Screener** — every tradeable RS3 item with price, volume, and — as the app keeps
+  running — 7/30-day deviation stats that flag potential deals. Click any item for a
+  90-day price/volume chart with 30/90/200-day moving averages and the 90-day median as toggles;
+  the legend reads the latest day, or any day under the pointer (arrow keys once the chart has focus).
+  The page opens with the six wiki Grand Exchange market indexes (value, day change, age of
+  the figure), served by `GET /api/market/indexes` from a cache the hourly poller keeps warm.
+- **High Alch** — every alchable item ranked by `high alch value − GE price − rune cost`,
+  with buy limits and volumes.
+- **Calculators** — the Invention alchemiser at live prices: pick an item and see its
+  high-alch value, GE and rune costs, charges per item, and profit per item and per hour.
+  The machine-charge cost is an editable assumption (defaulting to the wiki's estimate),
+  and every figure carries its kind and age. The documented constants (8 items/hour,
+  65 charges/hour, 1 nature + 5 fire runes per item, the 500,000 gp cap) live in
+  `backend/src/data/invention-machines.json` with the wiki link and access date. This is
+  the machine's economics; money-making methods stay on Methods.
+- **Shop deals** — every profitable shop line from the wiki (buy from an NPC shop, sell on the
+  Grand Exchange): profit per unit, margin and profit per restock, sorted on the server; the
+  item's and the shop's names link to the wiki and a row's details button opens the deal with
+  a 90-day price chart. A failed load offers a Retry.
+- **My Methods + Share links** — build your own methods (any inputs → any outputs),
+  then share them: one click produces a link (`…/share#RS3M1.…`) that encodes the entire
+  method. Anyone using this app can open that link and save the method. No server involved.
+  The Wiki URL field takes runescape.wiki page addresses only; a share link whose
+  address is not one is left out when importing.
+
+### Core calculator
+- **Search** - live RS3 item search with icons, alch values, buy limits, price history. Opening
+  an item shows **Where it comes from**: the shops that sell it (cheapest first, from the
+  harvested wiki storeline stock) and the methods that make it (shipped seeds, wiki-harvested
+  recipes and your own custom methods), each row deep-linking into the method. Served by
+  `GET /api/items/:itemId/sources` from the app's own tables — no extra upstream traffic.
+- **Global search (Ctrl+K)** - one palette from any page over items, methods and guides;
+  arrow keys move, Enter opens the result, and the resulting URL (`?item=`, `?method=`,
+  `?guide=`) can be refreshed or shared.
+- **Saved items / Collections** - the watchlist: every saved item priced at its daily
+  guide price with a line total and a total for the current group filter; group items,
+  set quantities, export.
+- **Settings** - switch between the Cards (default), Ledger and Panels layouts; the choice
+  is saved on this machine and applied app-wide, with non-default layouts loaded on demand.
+  A data page (Shop deals) opens on its layout's own arrangement - the dense table in Ledger
+  and Panels, the card grid in Cards - and a Table | Cards switch beside its sort controls
+  flips it.
+
+### Wiki links & attribution
+- Every item name in a table, list or chip links to its runescape.wiki page (detail views
+  too), built from the official item mapping's exact name (never a guessed slug). Saved
+  items, frequent items and collections get the link from the server, which resolves each
+  stored item id against the catalogue. In Shop deals the shop's name is a link to its
+  page too. Every view showing wiki-derived data carries the
+  "Data from the RuneScape Wiki" line its CC BY-NC-SA 3.0 licence requires.
+- Method and guide detail views: input and output item names are wiki links built from the
+  catalogue's name, and any requirement the API has resolved (`wiki`) links to its canonical
+  page; unresolved requirements stay plain text.
+
+## Data sources
+
+- [RuneScape Wiki item mapping](https://prices.runescape.wiki/api/v2/rs/mapping) — the item
+  catalogue: id, name, examine, members, icon, high/low alch, buy limit, value (cached 1 hour).
+- [RuneScape Wiki GE bulk data](https://runescape.wiki/w/RuneScape:Grand_Exchange_Market_Watch/Usage_and_APIs) —
+  `Module:GEPricesByIDs/data.json` (price) and `Module:GEVolumes/data.json` (daily volume),
+  the two fields the mapping does not carry.
+- [RuneScape Wiki reported-trade feed](https://prices.runescape.wiki/api/v2/rs) — the live
+  market: instant-buy and instant-sell prices with the time each side last traded (`/latest`)
+  and 5-minute/1-hour averages with per-side volumes (`/5m`, `/1h`). One bulk request per
+  endpoint per 15-minute refresh — on demand and on the unref'd 15-minute timer started
+  from `startServer()` (`startLiveRefresh()` / `stopLiveRefresh()` for tests), which walks
+  the same shared snapshot as a page view, so the two never duplicate a request — served by
+  `GET /api/prices/live` with the snapshot's `fetchedAt` and a `stale` flag once it is a
+  full interval old. The item detail page renders both sides of this market
+  in the `LivePricesPanel` (instant buy and instant sell with their trade ages,
+  5-minute and 1-hour averages with per-side volumes and block start times in one fixed
+  clock format), always shows the snapshot's age, and marks a stale snapshot "may be out
+  of date" with a Refresh button beside it, above the daily guide-price rows. A Refresh
+  keeps the current figures on screen until the next snapshot arrives, and tells assistive
+  technology what the refresh changed.
+- [WeirdGloop exchange history](https://api.weirdgloop.org/exchange/history/rs) — per-item
+  `/latest` prices and `/last90d` history (RS3's daily guide prices; the reported-trade feed
+  above is the live bid/ask-like view). Its index ids (`GE Common Trade Index`, `GE Food
+  Index`, `GE Herb Index`, `GE Log Index`, `GE Metal Index`, `GE Rune Index`) supply the six
+  market indexes the wiki's Market Watch shows: one `/latest` request for all six and each
+  index's `/last90d` series, cached in `backend/src/services/marketIndexes.js`, refreshed on
+  the hourly poller tick and served by `GET /api/market/indexes`. A read refreshes only what
+  is due (a cold cache, a missing price, a series past its 30-minute TTL or failure
+  back-off), so one unavailable index series is marked stale instead of re-running the whole
+  refresh on every read; only an empty cache turns an upstream failure into a 502/504.
+- [runescape.wiki](https://runescape.wiki) MediaWiki API for the money-making guides and shops.
+- [Alchemiser](https://runescape.wiki/w/Alchemiser) — the Mk I machine's documented constants
+  (8 items/hour, 65 machine charges/hour, 1 nature + 5 fire runes per item, the 500,000 gp GE
+  cap, and the wiki's ~161.9 gp charge cost per item), stored attributed in
+  `backend/src/data/invention-machines.json` (read 2026-12-18) and served by
+  `GET /api/calculators/alchemiser`.
+- The app stores its own market history: hourly snapshots of every traded item, so trend
+  and deviation analytics improve the longer it runs (leave it in the tray!).
+
+`getItemMapping()` merges the sources into one item shape in
+`backend/src/services/itemData.js` (`mergeItemData`): the mapping supplies everything except
+price and volume. Price is the per-item `/latest` price first (cached five minutes, so it only
+wins for items looked up recently) and the wiki's bulk price module second; volume is `/latest`,
+then the last `/last90d` point, then the bulk volume module. The item's `value` is not part of
+that merge: the routes use it as the last resort for a price (`backend/src/routes/search.js`).
+`backend/test/itemData.test.js` pins this precedence.
+
+## Development
+
+```bash
+# Lint backend, frontend and shared code (ESLint flat config at the repo root)
+npm install        # once, at the repo root
+npm run lint
+
+# Backend (Express + better-sqlite3) — http://127.0.0.1:3003
+npm install --prefix backend
+npm run dev --prefix backend       # nodemon; or: npm start --prefix backend
+
+# Frontend (Vite + React 18) — http://127.0.0.1:5173
+npm install --prefix frontend
+npm run dev --prefix frontend
+
+# Tests (backend: routes, market math, wiki parser, share codec)
+npm test --prefix backend
+
+# Frontend component tests (Vitest + Testing Library, one pass)
+npm test --prefix frontend
+
+# End-to-end tests (Playwright drives the real UI against the real backend;
+# it starts both servers itself, on a throwaway database)
+npx playwright install chromium   # once per machine
+npm run test:e2e
+
+# Verify seed methods against the live item catalogue
+npm run verify:seeds --prefix backend
+
+# Desktop dev (needs backend + vite running)
+npm run dev:desktop
+```
+
+Useful env vars: `PORT`, `RS_CALC_HOST`, `RS_CALC_DATA_DIR` (database location),
+`RS_CALC_ALLOWED_ORIGIN`, `RS_CALC_CONTACT` (upstream API contact),
+`VITE_API_URL` (the backend the UI calls; unset, the dev server uses
+`http://127.0.0.1:3003` and a built app calls the origin that serves the page).
+
+## Local API
+
+The backend is a loopback-only server for this machine, and it checks who is calling
+before any route runs:
+
+- **Host** must be `127.0.0.1` or `localhost`, with any port. The packaged app moves
+  off port 3003 at launch when something else holds it, and its UI follows: a built app
+  calls the backend on the origin that served the page, never a fixed port. Any other
+  host is refused with `403`.
+- **Writes** (anything but GET, HEAD and OPTIONS) that carry an `Origin` header must come
+  from the app's own origin or an allow-listed origin; `RS_CALC_ALLOWED_ORIGIN` adds one.
+  Requests without `Origin` (tests, command-line tools) pass.
+
+So a web page open in the player's browser cannot post to the local API, even though
+browsers treat `127.0.0.1` as a secure address. Reads are read-only: opening an item
+records the view through `POST /api/frequent_items/:itemId/view`, never through the
+detail GET.
+
+## Project layout
+
+```
+├── desktop/        # Electron main process, tray, packaging, app icon
+├── backend/        # Express API
+│   └── src/
+│       ├── routes/     # search, prices, market, methods, guides, saved, frequent, collections, calculators
+│       ├── services/   # weirdgloop client, market store + poller, wiki client, seeds
+│       ├── schema/     # numbered .sql files (modular migrations)
+│       └── middleware/ # input validation (422s)
+├── frontend/       # Vite + React SPA
+│   └── src/
+│       ├── money.js    # the one money formatter: gp, compact k/m/b, parseGp
+│       ├── components/ # shared shell and controls (MoneyInput, EmptyState, …)
+│       └── pages/      # Search, Saved, Frequent, Collections, Methods, Guides,
+│                       # Screener, HighAlch, Calculators, MyMethods, ShareImport
+└── shared/         # isomorphic method share codec (used by frontend + tests)
+```
+
+`DOCUMENTATION.md` has the full architecture breakdown and history.
+
+## Attribution & disclaimer
+
+This is an unofficial, fan-made app and is not affiliated with or endorsed by Jagex.
+
+Item and price data come from the RuneScape Wiki (WeirdGloop) APIs. Content derived from the RuneScape Wiki belongs to its editors and is used under the wiki's content licence, [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/) (Creative Commons Attribution-NonCommercial-ShareAlike 3.0).
+
+[ATTRIBUTION.md](ATTRIBUTION.md) is the copy of this page that ships inside the app, beside the executable.
+
+## License
+
+MIT
