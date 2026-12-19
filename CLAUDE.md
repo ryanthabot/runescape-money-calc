@@ -19,7 +19,7 @@ market screener, high-alch table, shop deals, custom methods with share links.
 
 - `backend/src/index.js` - Express app: CORS allow-list, routes, 404 and error handlers, `startServer()`.
 - `backend/src/routes/` - one router per API area (`search`, `prices`, `savedItems`, `frequentItems`, `collections`, `methods`, `guides`, `shops`, `market`, `trades`, `itemSources`, `calculators`).
-- `backend/src/services/` - upstream clients (`weirdgloop.js`, `wiki.js`, `wikiBucket.js`, `livePrices.js`) sharing one politeness budget (`upstreamLimiter.js`); catalogue parsing and merging (`itemData.js`); market history (`marketStore.js`, `poller.js`, `backfill.js`); seeding and harvests (`methodsSeed.js`, `wikiHarvest.js`, `guideSync.js`, `wikiRefresh.js`, `shopHarvest.js`); requirement title resolution (`wikiTitles.js`).
+- `backend/src/services/` - upstream clients (`weirdgloop.js`, `wiki.js`, `wikiBucket.js`, `livePrices.js`) sharing one politeness budget (`upstreamLimiter.js`); catalogue parsing and merging (`itemData.js`); market history (`marketStore.js`, `poller.js`, `backfill.js`); seeding and harvests (`methodsSeed.js`, `wikiHarvest.js`, `guideSync.js`, `wikiRefresh.js`, `shopHarvest.js`); requirement title resolution (`wikiTitles.js`). `geTax.js` computes the Grand Exchange sale tax (2% per item, rounded down; items below 50 gp and bonds exempt) used by the methods decoration.
 - `backend/src/schema/` - numbered, additive `.sql` migrations (`001_core.sql` to `008_trades.sql`), applied in filename order.
 - `backend/src/middleware/validate.js` - input validation helpers for write endpoints.
 - `backend/src/models/database.js` - opens the database, applies the schema, `run`/`getAll`/`getOne`.
