@@ -16,6 +16,7 @@ const marketRoutes = require('./routes/market');
 const shopsRoutes = require('./routes/shops');
 const itemSourcesRoutes = require('./routes/itemSources');
 const calculatorsRoutes = require('./routes/calculators');
+const nicknamesRoutes = require('./routes/nicknames');
 const { startPoller } = require('./services/poller');
 const { startBackfill } = require('./services/backfill');
 const { startWikiRefresh } = require('./services/wikiRefresh');
@@ -108,6 +109,7 @@ app.use('/api/shops', shopsRoutes);
 app.use('/api/items', itemSourcesRoutes);
 app.use('/api/market', marketRoutes);
 app.use('/api/calculators', calculatorsRoutes);
+app.use('/api/nicknames', nicknamesRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

@@ -4,6 +4,7 @@ const weirdgloop = require('../services/weirdgloop');
 const { pageUrl } = require('../services/wiki');
 const { getAll } = require('../models/database');
 const { ensureSeeded } = require('../services/methodsSeed');
+const { orderItemsForSearch } = require('../services/itemNicknames');
 
 // Global search (Ctrl+K) returns a short preview of each kind; the pages hold
 // the full lists.
@@ -28,8 +29,17 @@ function getIconUrl(iconName, itemName) {
   return null;
 }
 
-function toSearchResult(item) {
+// `query` is the long-standing parameter; `q` is accepted as a shortening.
+// A repeated parameter arrives as an array and counts as missing.
+function readSearchQuery(req) {
+  if (typeof req.query.query === 'string') return req.query.query;
+  if (typeof req.query.q === 'string') return req.query.q;
+  return '';
+}
+
+function toSearchResult(item, matchedBy) {
   return {
+    ...(matchedBy ? { matched_by: matchedBy } : {}),
     id: item.id,
     name: item.name,
     description: item.examine || '',
@@ -54,7 +64,7 @@ function toSearchResult(item) {
 // detail (GET /api/search/:itemId), not here.
 router.get('/', async (req, res, next) => {
   try {
-    const query = typeof req.query.query === 'string' ? req.query.query : '';
+    const query = readSearchQuery(req);
 
     if (query.trim() === '') {
       return res.status(400).json({
@@ -68,10 +78,8 @@ router.get('/', async (req, res, next) => {
     const searchTerm = query.trim().toLowerCase();
     const mapping = await weirdgloop.getItemMapping();
 
-    const items = mapping
-      .filter((item) => item.name && item.name.toLowerCase().includes(searchTerm))
-      .slice(0, 50) // Limit to 50 results
-      .map(toSearchResult);
+    const items = orderItemsForSearch(mapping, searchTerm, { limit: 50 })
+      .map(({ item, matchedBy }) => toSearchResult(item, matchedBy));
 
     res.json({
       query: query.trim(),
@@ -89,7 +97,7 @@ router.get('/', async (req, res, next) => {
 // (local file, no network) but never starts a wiki harvest or a guide sync.
 router.get('/all', async (req, res, next) => {
   try {
-    const query = typeof req.query.query === 'string' ? req.query.query : '';
+    const query = readSearchQuery(req);
 
     if (query.trim() === '') {
       return res.status(400).json({
@@ -105,10 +113,12 @@ router.get('/all', async (req, res, next) => {
 
     const [mapping] = await Promise.all([weirdgloop.getItemMapping(), ensureSeeded()]);
 
-    const items = mapping
-      .filter((item) => item.name && item.name.toLowerCase().includes(needle))
-      .slice(0, GLOBAL_SEARCH_LIMIT)
-      .map((item) => ({ id: item.id, name: item.name }));
+    const items = orderItemsForSearch(mapping, needle, { limit: GLOBAL_SEARCH_LIMIT })
+      .map(({ item, matchedBy }) => ({
+        id: item.id,
+        name: item.name,
+        ...(matchedBy ? { matched_by: matchedBy } : {})
+      }));
 
     // Same rows GET /api/methods lists by default: custom methods plus visible
     // seeds (wiki-imported rows ship visible) and never hidden ones.

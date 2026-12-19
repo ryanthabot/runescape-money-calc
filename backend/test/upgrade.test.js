@@ -344,7 +344,8 @@ describe('upgrade: previous-release database opens without data loss', () => {
       'shop_lines',
       'harvest_meta',
       'wiki_titles',
-      'trades'
+      'trades',
+      'item_nicknames'
     ]) {
       expect(tables).toContain(t);
     }

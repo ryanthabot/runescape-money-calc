@@ -19,13 +19,17 @@ market screener, high-alch table, shop deals, custom methods with share links.
 
 - `backend/src/index.js` - Express app: CORS allow-list, routes, 404 and error handlers, `startServer()`.
 - `backend/src/routes/` - one router per API area (`search`, `prices`, `savedItems`, `frequentItems`, `collections`, `methods`, `guides`, `shops`, `market`, `trades`, `itemSources`, `calculators`).
+- `backend/src/routes/nicknames.js` - the player's own item nicknames: `GET /api/nicknames`, `POST /api/nicknames`, `DELETE /api/nicknames/:nicknameId`.
 - `backend/src/services/` - upstream clients (`weirdgloop.js`, `wiki.js`, `wikiBucket.js`, `livePrices.js`) sharing one politeness budget (`upstreamLimiter.js`); catalogue parsing and merging (`itemData.js`); market history (`marketStore.js`, `poller.js`, `backfill.js`); seeding and harvests (`methodsSeed.js`, `wikiHarvest.js`, `guideSync.js`, `wikiRefresh.js`, `shopHarvest.js`); requirement title resolution (`wikiTitles.js`).
 - `backend/src/schema/` - numbered, additive `.sql` migrations (`001_core.sql` to `008_trades.sql`), applied in filename order.
+- `backend/src/schema/012_item_nicknames.sql` - the player's `item_nicknames` table (the community list is a data file, not a table).
 - `backend/src/middleware/validate.js` - input validation helpers for write endpoints.
 - `backend/src/models/database.js` - opens the database, applies the schema, `run`/`getAll`/`getOne`.
 - `backend/src/data/seed-methods.json` - the built-in seed methods.
+- `backend/src/data/item-nicknames.json` - the community's short item names (`{nickname, item_name}`), resolved by search beside the player's own.
 - `backend/data/` - the fallback database directory; real user data lives in `%APPDATA%\runescape-calc\data` (or `RS_CALC_DATA_DIR`).
 - `backend/scripts/` - `verify-seeds.js` (checks seeds against the live item catalogue) and `resolve-seed-wikis.js` (resolves their wiki pages).
+- `backend/scripts/verify-nicknames.js` - checks every shipped nickname against the live item catalogue (`npm run verify:nicknames --prefix backend`).
 - `backend/test/` - Jest + Supertest suites, `setup.js` (throwaway `RS_CALC_DATA_DIR`), `offlineGuard.js` + `offlineGuard.setup.js` (the global offline guard: `backend/jest.config.js` runs it before every suite and rejects any real outbound connection that is not loopback, so an unstubbed upstream call fails loudly instead of reaching the network), `weirdgloopMock.js`, `livePricesMock.js`, and `fixtures/` (recorded upstream JSON plus `upgrade/`, the previous schema for the upgrade test).
 - `frontend/src/pages/` - one component per page, each importing its stylesheet from `frontend/src/styles/`.
 - `frontend/src/components/` - shell (`Dashboard`), global search palette (`GlobalSearch`), `ConfirmModal` (the danger wrapper over `Modal`), `Modal` (renders into `<body>` and keeps the page behind it still), the form controls (`FormControls`: `Field`, `TextInput`, `Select`, `Checkbox`; `size="sm"` for dense toolbars), the design-system parts (`Badge`, `Stat`, `Card`, `Panel`, `Tabs`, `ErrorState` — one shape each, no alias props), `EmptyState`, `SkeletonList`, `ItemIcon`, `WikiLink`, `WikiAttribution`, SVG `icons`, `useMultiSort`.
