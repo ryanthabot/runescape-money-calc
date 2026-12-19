@@ -61,6 +61,13 @@ describe('shop harvest lifecycle', () => {
     expect(res.body).toEqual({ status: 'idle', imported: 0, skipped: 0, last_harvest: null });
   });
 
+  it("reports a stored 'running' with no live run as 'error' (crash restart)", () => {
+    const db = getDatabase();
+    db.prepare("INSERT OR REPLACE INTO harvest_meta (key, value) VALUES ('shops_status', 'running')").run();
+    expect(shopHarvest.getShopHarvestStatus().status).toBe('error');
+    db.prepare("DELETE FROM harvest_meta WHERE key = 'shops_status'").run();
+  });
+
   it('does not start a harvest when /deals hits an empty DB', async () => {
     fetchAllRows.mockResolvedValueOnce([]);
     const res = await request(app).get('/api/shops/deals');
@@ -128,8 +135,20 @@ describe('runShopHarvest join/filter rules', () => {
 
     const db = getDatabase();
     const rows = db.prepare('SELECT * FROM shop_lines').all();
-    expect(rows.length).toBe(5);
+    expect(rows.length).toBe(1);
     expect(shopHarvest.getShopHarvestStatus()).toMatchObject({ status: 'done', imported: 1, skipped: 0 });
+  });
+
+  it('keeps row ids stable across a re-harvest of identical rows', async () => {
+    fetchAllRows.mockResolvedValueOnce(STORE_ROWS);
+    weirdgloop.getItemMapping.mockResolvedValueOnce(DUMP_ITEMS);
+    await shopHarvest.runShopHarvest();
+    const before = getDatabase().prepare('SELECT id, item_name, shop_page FROM shop_lines ORDER BY id').all();
+    fetchAllRows.mockResolvedValueOnce(STORE_ROWS);
+    weirdgloop.getItemMapping.mockResolvedValueOnce(DUMP_ITEMS);
+    await shopHarvest.runShopHarvest();
+    const after = getDatabase().prepare('SELECT id, item_name, shop_page FROM shop_lines ORDER BY id').all();
+    expect(after).toEqual(before);
   });
 
   it('records an error status and never throws when the bucket fails', async () => {
