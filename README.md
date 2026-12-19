@@ -14,12 +14,12 @@ Quit from the tray menu when you're done.
 ### Releases
 
 Released builds are on [GitHub Releases](https://github.com/ryanthabot/runescape-money-calc/releases).
-Each release ships the same two files:
+Each release ships the same two files, where `<version>` is the release's version:
 
 | File | What it is |
 |---|---|
-| `RuneScape Money Calc Setup 2.0.0-beta.1.exe` | One-click installer (per-user, no admin) |
-| `RuneScape Money Calc 2.0.0-beta.1.exe` | **Portable** — single exe, run from anywhere |
+| `RuneScape-Money-Calc-Setup-<version>.exe` | One-click installer (per-user, no admin) |
+| `RuneScape-Money-Calc-<version>.exe` | **Portable** — single exe, run from anywhere |
 
 The current line is a **beta**: expect rough edges, and for features to change between releases.
 
@@ -27,6 +27,18 @@ The builds are unsigned until the owner provides a code-signing certificate, so 
 SmartScreen warns on first launch ("Windows protected your PC"): click **More info**, then
 **Run anyway**. The attribution and disclaimer that ships beside the executable are in
 [ATTRIBUTION.md](ATTRIBUTION.md).
+
+The app keeps itself current: it checks GitHub Releases for a newer version when it starts,
+and any time from the tray menu's **Check for updates** — that check reads GitHub Releases
+and nothing else.
+
+- **Portable** — a check only *finds* an update; nothing downloads until you pick
+  **Download update** in the tray menu. The download is verified against the release's
+  SHA-256 digest, and **Restart to update** swaps the new exe in (a verified download also
+  installs itself when the app quits).
+- **Installed** — electron-updater follows the release's `latest.yml` feed, downloads a new
+  version in the background and installs it when the app quits, or at once from the tray's
+  **Restart to update**.
 
 Your data (database) lives at `%APPDATA%\runescape-calc\data\`.
 

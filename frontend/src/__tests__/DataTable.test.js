@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, within, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { readFileSync, readdirSync } from 'fs';
-import { join } from 'path';
+import { readFileSync, readdirSync, statSync } from 'fs';
+import { join, relative, sep } from 'path';
 import DataTable, { arrangementForLayout } from '../components/DataTable';
 import { MockIntersectionObserver } from '../test/intersectionObserverMock';
 
@@ -404,20 +404,44 @@ describe('DataTable', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Loading more…');
   });
 
+  function stylesheets(dir) {
+    return readdirSync(dir).flatMap((name) => {
+      const full = join(dir, name);
+      return statSync(full).isDirectory() ? stylesheets(full) : [full];
+    });
+  }
+
   it('defines no selector another stylesheet defines', () => {
     const stylesDir = join(__dirname, '..', 'styles');
     const own = selectorsOf(readFileSync(join(stylesDir, 'DataTable.css'), 'utf8'));
     expect(own.size).toBeGreaterThan(0);
 
     const others = new Set();
-    for (const file of readdirSync(stylesDir).filter(
-      (entry) => entry.endsWith('.css') && entry !== 'DataTable.css'
-    )) {
-      for (const selector of selectorsOf(readFileSync(join(stylesDir, file), 'utf8'))) {
+    for (const file of stylesheets(stylesDir)) {
+      if (!file.endsWith('.css')) continue;
+      if (file === join(stylesDir, 'DataTable.css')) continue;
+      for (const selector of selectorsOf(readFileSync(file, 'utf8'))) {
         others.add(selector);
       }
     }
 
     expect([...own].filter((selector) => others.has(selector))).toEqual([]);
+  });
+
+  it('scopes every layout stylesheet selector to its html[data-layout] prefix', () => {
+    const stylesDir = join(__dirname, '..', 'styles');
+    const layoutsDir = join(stylesDir, 'layouts');
+    const layoutFiles = stylesheets(layoutsDir).filter((file) => file.endsWith('.css'));
+    expect(layoutFiles.length).toBeGreaterThan(0);
+
+    for (const file of layoutFiles) {
+      const layout = relative(layoutsDir, file).split(sep)[0];
+      const prefix = `html[data-layout='${layout}']`;
+      const selectors = selectorsOf(readFileSync(file, 'utf8'));
+      expect(selectors.size).toBeGreaterThan(0);
+      for (const selector of selectors) {
+        expect(selector.startsWith(prefix), `${file}: ${selector}`).toBe(true);
+      }
+    }
   });
 });
