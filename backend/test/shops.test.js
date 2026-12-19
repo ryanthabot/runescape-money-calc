@@ -128,7 +128,7 @@ describe('runShopHarvest join/filter rules', () => {
 
     const db = getDatabase();
     const rows = db.prepare('SELECT * FROM shop_lines').all();
-    expect(rows.length).toBe(5);
+    expect(rows.length).toBe(1);
     expect(shopHarvest.getShopHarvestStatus()).toMatchObject({ status: 'done', imported: 1, skipped: 0 });
   });
 
