@@ -1,0 +1,107 @@
+=== BEFORE FIX (probe) ===
+See PR body for probe result captured before fix (probe failed: no wiki/axios stub, stale no-wiki-stub comment, triggers pending-titles pass).
+
+=== AFTER FIX: itemSources.test.js ===
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-EB65Nk\runescape_calc.db
+
+      at log (backend/src/models/database.js:77:11)
+
+  console.error
+    Error: Error: mapping down
+        at Object.<anonymous> (C:\Users\ourde\.codeden\wt\runescape-calc\b4e1fffa\backend\test\itemSources.test.js:202:21)
+        at Promise.finally.completed (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:1834:28)
+        at new Promise (<anonymous>)
+        at callAsyncCircusFn (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:1774:10)
+        at _callCircusTest (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:1167:40)
+        at processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at _runTestInContext (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:1103:3)
+        at runTestWithContext (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:996:5)
+        at _runTestsForDescribeBlockOnce (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:1008:11)
+        at _runTestsForDescribeBlock (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+        at _runTestsForDescribeBlockOnce (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:1003:11)
+        at _runTestsForDescribeBlock (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+        at run (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:789:3)
+        at runAndTransformResultsToJestFormat (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:2300:21)
+        at jestAdapter (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\runner.js:111:19)
+        at runTestInternal (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-runner\build\index.js:247:16)
+        at runTest (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-runner\build\index.js:315:7) {
+      request: {}
+    }
+
+    [0m [90m 134 |[39m [90m// eslint-disable-next-line no-unused-vars -- Express only treats a four-argument handler as an error handler.[39m
+     [90m 135 |[39m app[33m.[39muse((err[33m,[39m req[33m,[39m res[33m,[39m next) [33m=>[39m {
+    [31m[1m>[22m[39m[90m 136 |[39m   console[33m.[39merror([32m'Error:'[39m[33m,[39m err)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 137 |[39m
+     [90m 138 |[39m   [36mlet[39m status [33m=[39m err[33m.[39mstatus[33m;[39m
+     [90m 139 |[39m   [36mlet[39m message[33m;[39m[0m
+
+      at error (backend/src/index.js:136:11)
+      at Layer.handle_error (backend/node_modules/express/lib/router/layer.js:71:5)
+      at trim_prefix (backend/node_modules/express/lib/router/index.js:326:13)
+      at backend/node_modules/express/lib/router/index.js:286:9
+      at router.process_params (backend/node_modules/express/lib/router/index.js:346:12)
+      at next (backend/node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (backend/node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (backend/node_modules/express/lib/router/index.js:326:13)
+      at backend/node_modules/express/lib/router/index.js:286:9
+      at router.process_params (backend/node_modules/express/lib/router/index.js:346:12)
+      at Immediate.next (backend/node_modules/express/lib/router/index.js:280:10)
+      at Immediate._onImmediate (backend/node_modules/express/lib/router/index.js:646:15)
+
+  console.error
+    Error: Error: timed out
+        at Object.<anonymous> (C:\Users\ourde\.codeden\wt\runescape-calc\b4e1fffa\backend\test\itemSources.test.js:208:21)
+        at processTicksAndRejections (node:internal/process/task_queues:104:5) {
+      code: 'ECONNABORTED'
+    }
+
+    [0m [90m 134 |[39m [90m// eslint-disable-next-line no-unused-vars -- Express only treats a four-argument handler as an error handler.[39m
+     [90m 135 |[39m app[33m.[39muse((err[33m,[39m req[33m,[39m res[33m,[39m next) [33m=>[39m {
+    [31m[1m>[22m[39m[90m 136 |[39m   console[33m.[39merror([32m'Error:'[39m[33m,[39m err)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 137 |[39m
+     [90m 138 |[39m   [36mlet[39m status [33m=[39m err[33m.[39mstatus[33m;[39m
+     [90m 139 |[39m   [36mlet[39m message[33m;[39m[0m
+
+      at error (backend/src/index.js:136:11)
+      at Layer.handle_error (backend/node_modules/express/lib/router/layer.js:71:5)
+      at trim_prefix (backend/node_modules/express/lib/router/index.js:326:13)
+      at backend/node_modules/express/lib/router/index.js:286:9
+      at router.process_params (backend/node_modules/express/lib/router/index.js:346:12)
+      at next (backend/node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (backend/node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (backend/node_modules/express/lib/router/index.js:326:13)
+      at backend/node_modules/express/lib/router/index.js:286:9
+      at router.process_params (backend/node_modules/express/lib/router/index.js:346:12)
+      at Immediate.next (backend/node_modules/express/lib/router/index.js:280:10)
+      at Immediate._onImmediate (backend/node_modules/express/lib/router/index.js:646:15)
+
+Test Suites: 1 passed, 1 total
+Tests:       12 passed, 12 total
+Snapshots:   0 total
+Time:        1.326 s, estimated 2 s
+Ran all test suites within paths "backend/test/itemSources.test.js".
+
+=== AFTER FIX: full backend suite ===
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-t5mLNF\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/wikiTitlesCancel.test.js (8.969 s)
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-SwvRxE\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+
+Test Suites: 46 passed, 46 total
+Tests:       617 passed, 617 total
+Snapshots:   0 total
+Time:        9.626 s
+Ran all test suites.
