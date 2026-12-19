@@ -225,14 +225,26 @@ things the release workflow must see to:
   skipped.
 - **Keep `latest.yml` in the release**, beside the installer: a release
   without it fails every check with `ERR_UPDATER_CHANNEL_FILE_NOT_FOUND`.
+- **Ship the portable asset under its exact matcher name**,
+  `RuneScape-Money-Calc-<version>.exe` (where `<version>` is the release's
+  semantic version, e.g. `2.0.0-beta.2`): `portable-updater.js` only takes a
+  release that carries an asset whose name equals that string
+  (`assetNameFor`/`findAsset`), and a release without one is skipped entirely.
+- **Publish a SHA-256 digest for that asset** in the release's `digest`
+  field as `sha256:<hex>`: the portable updater refuses to download or swap
+  without it, and a mismatched or missing digest deletes the download and
+  leaves the launcher untouched. The size must match too.
 
 ### Left to the wiring
 
-The wiring in `desktop/main.js` (a protected area) decides when to check (at
-startup, and on what timer), how a notification is shown (`notifyFirstHide()`
-there has the `Notification`-or-tray-balloon pattern), and which of the two
-updaters runs: the installed one, or the portable one when
-`PORTABLE_EXECUTABLE_FILE` is set.
+The wiring in `desktop/main.js` (a protected area) decides which of the two
+updaters runs — the installed one, or the portable one when
+`PORTABLE_EXECUTABLE_FILE` is set — and how a notification is shown
+(`notifyFirstHide()` there has the `Notification`-or-tray-balloon pattern).
+Checks run once at launch (installer line at `main.js:237`, portable line at
+`main.js:260`) and again on the tray's explicit "Check for updates"
+(`main.js:83`); there is no periodic timer. `PORTABLE_EXECUTABLE_DIR` alone
+turns updates off for that build.
 
 ## The portable app updates itself
 
