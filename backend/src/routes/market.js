@@ -17,13 +17,6 @@ const FIRE_RUNE_ID = 554;
 const RUNE_PRICE_TTL = 5 * 60 * 1000;
 
 const SCREENER_SORTS = ['deviation_7d', 'deviation_30d', 'volume', 'price', 'alch_spread'];
-const SORT_KEYS = {
-  deviation_7d: 'deviation7dPct',
-  deviation_30d: 'deviation30dPct',
-  volume: 'volume',
-  price: 'price',
-  alch_spread: 'alchSpread'
-};
 const MEMBERS_FILTERS = ['all', 'f2p', 'members'];
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 200;
@@ -154,6 +147,28 @@ function buildItemView(item, stats, runes) {
   return view;
 }
 
+// The alch route's row view (highalch minus GE price minus the rune cost).
+// `profit` comes in precomputed from the filter pass; profitPct is derived
+// here exactly as before so rounding and key order are unchanged.
+function buildAlchView(item, runeCost, profit) {
+  const price = item.price || 0;
+  const hasPrice = price > 0;
+  return {
+    id: item.id,
+    name: item.name,
+    icon: getIconUrl(item.icon, item.name),
+    wiki_url: pageUrl(item.name),
+    price: hasPrice ? price : null,
+    highalch: item.highalch,
+    runeCost,
+    profit,
+    profitPct: hasPrice && price > 0 ? round2((profit / price) * 100) : null,
+    volume: item.volume || 0,
+    limit: item.limit || null,
+    members: Boolean(item.members)
+  };
+}
+
 // Sort by a possibly-null numeric key; nulls always sink to the bottom
 // regardless of direction (cold-start items shouldn't top deviation sorts).
 function sortByKey(items, key, direction) {
@@ -179,6 +194,46 @@ function sortByKeys(items, sortDefs) {
     return a.id - b.id;
   });
 }
+
+// The screener's sort key for a raw item, derived exactly as buildItemView
+// derives the matching view field (deviations are round2'd, alchSpread
+// computed against the nature-rune price), so sorting raw records keeps
+// today's exact page order — round2 ties and null sinking included — while
+// the views themselves are built only for the returned page.
+function screenerSortKey(sort, item, stats, runes) {
+  switch (sort) {
+    case 'deviation_7d':
+      return round2((stats || EMPTY_STATS).deviation7dPct);
+    case 'deviation_30d':
+      return round2((stats || EMPTY_STATS).deviation30dPct);
+    case 'volume':
+      return item.volume || 0;
+    case 'price':
+      return item.price || 0;
+    case 'alch_spread': {
+      const price = item.price || 0;
+      return runes.nature !== null && item.highalch > 0 && price > 0
+        ? item.highalch - price - runes.nature
+        : null;
+    }
+    default:
+      return undefined;
+  }
+}
+
+// Per-field alch sort keys with the view's exact value semantics: price 0
+// and limit 0 both view as null (and sink in every direction), profitPct is
+// the view's round2 value so rounding ties keep today's id order. Keys are
+// computed only for the fields the request actually sorts by.
+const ALCH_KEY_OF = {
+  profit: (item, profit) => profit,
+  highalch: (item) => item.highalch,
+  price: (item) => ((item.price || 0) > 0 ? item.price : null),
+  profitPct: (item, profit) =>
+    profit === null ? null : round2((profit / (item.price || 0)) * 100),
+  volume: (item) => item.volume || 0,
+  limit: (item) => item.limit || null
+};
 
 // GET /api/market/screener — rank the whole market by price deviation,
 // volume, price or alch spread, decorated with stored-history statistics.
@@ -212,26 +267,34 @@ router.get('/screener', async (req, res, next) => {
     const statsMap = marketStore.buildStatsMap(db); // one aggregate scan, not per-item queries
     const runes = resolveRunePrices(mapping);
 
-    const items = [];
+    // Filter first, keeping raw items plus their view-equivalent sort key;
+    // sorting these lightweight records costs a fraction of building a full
+    // response view per catalogue item, and the views are then built only
+    // for the returned page.
+    const records = [];
+    const volumeFloor = minVolume.value === undefined ? 0 : minVolume.value;
     for (const item of mapping) {
       if (!item.name) continue;
       const volume = item.volume || 0;
       // Default 0 = the whole catalogue ("every item"), even never-traded ones.
-      if (volume < (minVolume.value === undefined ? 0 : minVolume.value)) continue;
+      if (volume < volumeFloor) continue;
       const price = item.price || 0;
       if (maxPrice.value !== undefined && price > maxPrice.value) continue;
       if (search && !item.name.toLowerCase().includes(search)) continue;
       if (membersFilter === 'f2p' && item.members) continue;
       if (membersFilter === 'members' && !item.members) continue;
-      items.push(buildItemView(item, statsMap.get(item.id), runes));
+      const stats = statsMap.get(item.id);
+      records.push({ id: item.id, item, stats, key: screenerSortKey(sort, item, stats, runes) });
     }
 
-    sortByKey(items, SORT_KEYS[sort], direction);
+    sortByKey(records, 'key', direction);
 
     const coverage = db.prepare('SELECT COUNT(DISTINCT day) AS n FROM price_history').get().n;
     res.json({
-      items: items.slice(pagination.offset, pagination.offset + pagination.limit),
-      total: items.length,
+      items: records
+        .slice(pagination.offset, pagination.offset + pagination.limit)
+        .map((record) => buildItemView(record.item, record.stats, runes)),
+      total: records.length,
       limit: pagination.limit,
       offset: pagination.offset,
       history_coverage: coverage
@@ -334,26 +397,22 @@ router.get('/alch', async (req, res, next) => {
 
       if (profitFloor !== null && (profit === null || profit < profitFloor)) continue;
 
-      items.push({
-        id: item.id,
-        name: item.name,
-        icon: getIconUrl(item.icon, item.name),
-        wiki_url: pageUrl(item.name),
-        price: hasPrice ? price : null,
-        highalch: item.highalch,
-        runeCost,
-        profit,
-        profitPct: hasPrice && price > 0 ? round2((profit / price) * 100) : null,
-        volume,
-        limit: item.limit || null,
-        members: Boolean(item.members)
-      });
+      // Keep the raw item plus the view-equivalent values the sort keys
+      // need (profit here, the sorted-on fields below) — the response view
+      // itself is built only for the returned page.
+      const record = { id: item.id, item, profit };
+      for (const { key } of sortDefs) {
+        if (!(key in record)) record[key] = ALCH_KEY_OF[key](item, profit);
+      }
+      items.push(record);
     }
 
     sortByKeys(items, sortDefs);
 
     res.json({
-      items: items.slice(pagination.offset, pagination.offset + pagination.limit),
+      items: items
+        .slice(pagination.offset, pagination.offset + pagination.limit)
+        .map((record) => buildAlchView(record.item, runeCost, record.profit)),
       natureRunePrice: runes.nature,
       fireRunePrice: runes.fire,
       fireRunes: fireRuneCount,
@@ -421,23 +480,32 @@ router.get('/summary', async (req, res, next) => {
     const mapping = await weirdgloop.getItemMapping();
     const statsMap = marketStore.buildStatsMap(db);
 
-    const decorated = mapping
-      .filter((item) => item.name)
-      .map((item) => buildItemView(item, statsMap.get(item.id)))
-      .sort((a, b) => b.volume - a.volume || a.id - b.id);
+    // Rank raw items on the values the views would carry (volume, and the
+    // round2'd 30d deviation for deals), keeping the exact former order —
+    // round2 ties resolve by id — then build the 10 returned views.
+    const named = mapping.filter((item) => item.name);
+    const statsOf = (item) => statsMap.get(item.id) || EMPTY_STATS;
 
-    const potentialDeals = decorated
-      .filter((item) => item.volume >= 500 && item.deviation30dPct !== null)
-      .sort((a, b) => b.deviation30dPct - a.deviation30dPct || a.id - b.id)
+    const mostActive = [...named]
+      .sort((a, b) => (b.volume || 0) - (a.volume || 0) || a.id - b.id)
       .slice(0, 5);
+
+    const potentialDeals = named
+      .filter(
+        (item) => (item.volume || 0) >= 500 && statsOf(item).deviation30dPct !== null
+      )
+      .map((item) => ({ item, deviation30dPct: round2(statsOf(item).deviation30dPct) }))
+      .sort((a, b) => b.deviation30dPct - a.deviation30dPct || a.item.id - b.item.id)
+      .slice(0, 5)
+      .map((deal) => deal.item);
 
     const meta = db
       .prepare("SELECT value FROM market_meta WHERE key = 'last_snapshot'")
       .get();
 
     res.json({
-      most_active: decorated.slice(0, 5),
-      potential_deals: potentialDeals,
+      most_active: mostActive.map((item) => buildItemView(item, statsMap.get(item.id))),
+      potential_deals: potentialDeals.map((item) => buildItemView(item, statsMap.get(item.id))),
       refresh: meta ? meta.value : null,
       backfill: backfill.getProgress(db)
     });
