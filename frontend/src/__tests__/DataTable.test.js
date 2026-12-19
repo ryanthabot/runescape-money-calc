@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, within, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { readFileSync, readdirSync, statSync } from 'fs';
-import { join, relative, sep } from 'path';
+import { basename, join, relative, sep } from 'path';
 import DataTable, { arrangementForLayout } from '../components/DataTable';
 
 const COLUMNS = [
@@ -443,14 +443,26 @@ describe('DataTable', () => {
     expect([...own].filter((selector) => others.has(selector))).toEqual([]);
   });
 
+  function layoutStylesheets() {
+    const layoutsDir = join(__dirname, '..', 'styles', 'layouts');
+    const devLayoutsDir = join(__dirname, '..', 'dev', 'layouts');
+    return [
+      // Runtime layouts: one directory per layout.
+      ...stylesheets(layoutsDir)
+        .filter((file) => file.endsWith('.css'))
+        .map((file) => ({ file, layout: relative(layoutsDir, file).split(sep)[0] })),
+      // The dev showcase keeps one flat file per layout, so the file names it.
+      ...stylesheets(devLayoutsDir)
+        .filter((file) => file.endsWith('.css'))
+        .map((file) => ({ file, layout: basename(file, '.css') })),
+    ];
+  }
+
   it('scopes every layout stylesheet selector to its html[data-layout] prefix', () => {
-    const stylesDir = join(__dirname, '..', 'styles');
-    const layoutsDir = join(stylesDir, 'layouts');
-    const layoutFiles = stylesheets(layoutsDir).filter((file) => file.endsWith('.css'));
+    const layoutFiles = layoutStylesheets();
     expect(layoutFiles.length).toBeGreaterThan(0);
 
-    for (const file of layoutFiles) {
-      const layout = relative(layoutsDir, file).split(sep)[0];
+    for (const { file, layout } of layoutFiles) {
       const prefix = `html[data-layout='${layout}']`;
       const selectors = selectorsOf(readFileSync(file, 'utf8'));
       expect(selectors.size).toBeGreaterThan(0);
@@ -458,5 +470,14 @@ describe('DataTable', () => {
         expect(selector.startsWith(prefix), `${file}: ${selector}`).toBe(true);
       }
     }
+  });
+
+  it('checks the dev showcase layout stylesheets', () => {
+    const devLayoutsDir = join(__dirname, '..', 'dev', 'layouts');
+    const devFiles = stylesheets(devLayoutsDir).filter((file) => file.endsWith('.css'));
+    expect(devFiles.length).toBeGreaterThan(0);
+
+    const guarded = layoutStylesheets().map(({ file }) => file);
+    expect(devFiles.filter((file) => !guarded.includes(file))).toEqual([]);
   });
 });
