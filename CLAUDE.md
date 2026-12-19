@@ -96,3 +96,4 @@ call from `e2e/fixtures/` with nock and runs against a throwaway `RS_CALC_DATA_D
 
 - Part A describes the state at the 2.0 rebuild and may lag later changes.
 - Part B is v1 history (Create React App, sql.js, ports 3000/3001) and does not describe the current code.
+- CI on `master`: a run is only a regression when a job concludes `failure`; `cancelled` means superseded (the workflow never cancels in-progress `master` runs).
