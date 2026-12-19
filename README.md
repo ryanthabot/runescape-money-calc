@@ -101,6 +101,11 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 - **Saved items / Collections** - the watchlist: every saved item priced at its daily
   guide price with a line total and a total for the current group filter; group items,
   set quantities, export.
+- **Watchlist (backend)** - an ordered list of tracked items, one entry per item, each with an
+  optional note and its current price carrying its kind and age (never a made-up 0). Served by
+  `/api/watchlist`: `GET` the list ordered by position, `POST {api_item_id, note?}` to add,
+  `PATCH /:itemId {note?, position?}` to edit and `DELETE /:itemId` to remove. The watchlist's
+  cards and list views wait for the design pass (PR #222); this is the backend only.
 - **Settings** - switch between the Cards (default), Ledger and Panels layouts; the choice
   is saved on this machine and applied app-wide, with non-default layouts loaded on demand.
   A data page (Shop deals) opens on its layout's own arrangement - the dense table in Ledger
@@ -234,7 +239,7 @@ detail GET.
 ├── desktop/        # Electron main process, tray, packaging, app icon
 ├── backend/        # Express API
 │   └── src/
-│       ├── routes/     # search, prices, market, methods, guides, saved, frequent, collections, calculators
+│       ├── routes/     # search, prices, market, methods, guides, saved, frequent, collections, calculators, watchlist
 │       ├── services/   # weirdgloop client, market store + poller, wiki client, seeds
 │       ├── schema/     # numbered .sql files (modular migrations)
 │       └── middleware/ # input validation (422s)

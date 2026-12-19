@@ -215,6 +215,19 @@ async function getLatestPrices(ids) {
   return result;
 }
 
+// The same resolution as getLatestPrices, with each returned price's cache
+// time (ms epoch): { [id]: { price, fetchedAt } }. Callers that label a
+// figure's age use this; the price itself is exactly getLatestPrices' answer.
+async function getLatestPricesMeta(ids) {
+  const prices = await getLatestPrices(ids);
+  const result = {};
+  for (const [id, price] of Object.entries(prices)) {
+    const cached = latestCache.get(id);
+    result[id] = { price, fetchedAt: cached ? cached.fetchedAt : null };
+  }
+  return result;
+}
+
 // 90-day price history for one item, trimmed by the caller. Cached 30 min.
 async function getLast90d(id) {
   const key = String(id);
@@ -242,6 +255,7 @@ module.exports = {
   getItemMappingCached,
   getCatalogueFetchedAt,
   getLatestPrices,
+  getLatestPricesMeta,
   getLatestEntries,
   getLast90d
 };

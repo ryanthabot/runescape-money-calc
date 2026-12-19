@@ -209,6 +209,22 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
 - **Auto-update, the updater module** (`desktop/updater.js`): the shell's update policy around electron-updater's `autoUpdater`, which the wiring (a protected-area change that follows) creates and passes in. `createUpdater({ autoUpdater, version, log, notify, onChange })` turns on background download and install-on-quit, allows prereleases only when the running version is one (a `2.0.0-beta.x` build receives beta builds), maps events to two notifications ("A new version is downloading", "Restart to update"), and installs on the spot only through `quitAndInstall()`, on an explicit request. `check()` never throws or rejects and nothing touches the network before it; the feed is the `latest.yml` electron-builder publishes to this repository's GitHub Releases. Unit-tested with a fake `autoUpdater` in `backend/test/desktop-updater.test.js`; how updates work is in `desktop/README.md`.
 - **Auto-update, the portable build** (`desktop/portable-updater.js`): the portable exe is an NSIS launcher that unpacks the app under `%TEMP%`, so electron-updater cannot update the player's own file; this module does. `createPortableUpdater({ currentVersion, launcherPath, log, notify, onChange })` — the same plain-module shape, with `fetch`, the file system and `spawn` injected — reads this repository's GitHub release list (cached for four hours per app run; the tray's "Check for updates" asks again), puts the newest published release that is newer than the running version (a beta takes betas and finals, a final takes finals) and carries `RuneScape-Money-Calc-<version>.exe` on offer, and on an explicit "Download update" streams that asset into the launcher's folder and checks its SHA-256 against the release's `digest` (no digest or a mismatch: the file is deleted and nothing is installed). On "Restart to update", or on quit with a verified download waiting, it renames the launcher to `.old`, moves the download into its name and starts a detached helper that relaunches the app about two seconds later; where the folder cannot be written, it offers the release page instead. `check()` and `download()` never reject; it is off unless `PORTABLE_EXECUTABLE_FILE` is an absolute `.exe` path. Unit-tested with fakes in `backend/test/desktop-portable-updater.test.js`; its wiring is in `desktop/main.js` (a protected area) and the details are in `desktop/README.md`.
 
+- **Watchlist backend** (`backend/src/schema/011_watchlist.sql`, `backend/src/routes/watchlist.js`,
+  `backend/src/services/itemPrices.js`): Goal 6's first deliverable, the substrate the alerts
+  page (#81) and the later UI render on. It is one flat ordered list - not a collection (no
+  quantities) and not saved items (quick search access). Table `watchlist`: `api_item_id`
+  (primary key, so one entry per item), `note` (nullable, up to 5000 characters), `position`
+  (the manual order key) and `created_at`. `/api/watchlist` serves `GET`
+  (`{count, items}` ordered by position, then creation, each item's price through the same
+  batch view as `GET /api/prices`, carrying its kind and age - `latest`/`live price` or
+  `dump`/`guide price (daily)`, `price: null` when no source prices it - and starting no
+  harvest or extra upstream work on a read), `POST {api_item_id, note?}` (201; 404 for an item
+  outside the catalogue, 409 when it is already watched), `PATCH /:itemId {note?, position?}`
+  and `DELETE /:itemId` (404 for an unknown entry). Write input is validated by
+  `middleware/validate.js` (422 with `{error:{message}}`). `services/itemPrices.js` is now the
+  one price view shared with `routes/prices.js`. The cards and list views (Goal 6) and any page
+  UI wait for the design pass (PR #222).
+
 ## Data sources (current)
 
 The item catalogue no longer comes from the old unstable WeirdGloop dump; it is built
