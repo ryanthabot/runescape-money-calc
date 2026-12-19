@@ -157,7 +157,8 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   ancestor to change its maximum height (default `70vh`). The sort controls and
   the switch show only over rows (they stay through a re-query so the control
   just used does not jump). A table wider than the page scrolls inside its own
-  frame. Shop deals (`/shops`) is the first page on it. The dev showcase is
+  frame. Shop deals (`/shops`) was the first page on it; High-alch (`/alch`) is the
+  second. The dev showcase is
   `/components/data-table`.
 - **Saved items watchlist**: the Saved page prices every saved item from the batch
   `GET /api/prices` endpoint (chunks of 100 ids, all chunks at once, once per visit).

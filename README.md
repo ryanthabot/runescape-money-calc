@@ -102,7 +102,7 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   set quantities, export.
 - **Settings** - switch between the Cards (default), Ledger and Panels layouts; the choice
   is saved on this machine and applied app-wide, with non-default layouts loaded on demand.
-  A data page (Shop deals) opens on its layout's own arrangement - the dense table in Ledger
+  A data page (Shop deals, High Alch) opens on its layout's own arrangement - the dense table in Ledger
   and Panels, the card grid in Cards - and a Table | Cards switch beside its sort controls
   flips it.
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { getAlch, getApiErrorMessage } from '../api';
 import { formatGp, formatGpSigned, formatNumber, formatPercent } from '../money';
 import { ItemHistoryChart } from '../components/PriceChart';
@@ -7,28 +7,18 @@ import ItemName from '../components/ItemName';
 import WikiLink from '../components/WikiLink';
 import WikiAttribution from '../components/WikiAttribution';
 import EmptyState from '../components/EmptyState';
+import ErrorState from '../components/ErrorState';
 import MoneyInput from '../components/MoneyInput';
-import SkeletonList from '../components/SkeletonList';
+import DataTable, { arrangementForLayout } from '../components/DataTable';
 import { SearchXIcon } from '../components/icons';
-import { useMultiSort, SortableTh, SortChips, sortKeysToString } from '../components/useMultiSort';
+import { sortKeysToString } from '../components/useMultiSort';
+import { useLayout } from '../context/LayoutContext';
 import '../styles/HighAlch.css';
 
 // The backend caps `limit` at 200 — fetch full chunks and append them with
 // infinite scroll instead of paginating.
 const CHUNK_SIZE = 200;
 
-// Sortable table-header columns (multi-sort lives in useMultiSort).
-const SORTABLE_COLUMNS = [
-  { key: 'price', label: 'GE Price' },
-  { key: 'highalch', label: 'High Alch' },
-  { key: 'profit', label: 'Profit' },
-  { key: 'profit_pct', label: 'Profit %' },
-  { key: 'volume', label: 'Volume' },
-  { key: 'limit', label: 'Buy Limit' }
-];
-// Rune Cost stays a plain (non-sortable) column — it's identical on every
-// row, so sorting by it is meaningless; insert it after High Alch.
-const RUNE_COST_POSITION = 2;
 const DEFAULT_SORT = [{ name: 'profit', direction: 'desc' }];
 
 function percentClass(value) {
@@ -56,14 +46,16 @@ function HighAlch() {
 
   const [selected, setSelected] = useState(null);
 
-  // Infinite-scroll plumbing: the table's own scroll container plus a 1px
-  // sentinel trailing the tbody.
-  const scrollRef = useRef(null);
-  const sentinelRef = useRef(null);
-  const [sentinelVisible, setSentinelVisible] = useState(false);
+  // Sort is owned by DataTable; we mirror the active keys here so the fetch
+  // (server-side multi-key sort) can follow them.
+  const [sortKeys, setSortKeys] = useState(DEFAULT_SORT);
 
-  // Every sort change restarts the list from the first chunk.
-  const sort = useMultiSort(DEFAULT_SORT, () => setOffset(0));
+  // The layout sets the arrangement the page opens on (Cards: a card grid;
+  // Ledger and Panels: the dense table); the view switch overrides it for
+  // this visit.
+  const { layout } = useLayout();
+  const [view, setView] = useState(null);
+  const arrangement = view ?? arrangementForLayout(layout);
 
   const fetchRef = useRef(0);
 
@@ -76,85 +68,69 @@ function HighAlch() {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  useEffect(() => {
+  const fetchAlch = useCallback(async () => {
+    // Declared outside the try so catch/finally can compare against it.
     const requestId = ++fetchRef.current;
     const freshQuery = offset === 0;
-    setError(null);
-    if (freshQuery) {
-      // New filters/sort/search: drop the old rows and pin the scroll to the
-      // top before the first chunk lands.
-      setItems([]);
-      setTotal(0);
-      setLoadingMore(false);
-      setLoading(true);
-      if (scrollRef.current) scrollRef.current.scrollTop = 0;
-    } else {
-      setLoadingMore(true);
-    }
+    try {
+      setError(null);
+      if (freshQuery) {
+        // New filters/sort/search: drop the old rows.
+        setItems([]);
+        setTotal(0);
+        setLoadingMore(false);
+        setLoading(true);
+      } else {
+        setLoadingMore(true);
+      }
 
-    const params = {
-      limit: CHUNK_SIZE,
-      offset,
-      fire_runes: fireRunes,
-      sort: sortKeysToString(sort.sortKeys)
-    };
-    if (search) params.search = search;
-    if (minProfit !== null) params.min_profit = minProfit; // negatives allowed
-    const volume = parseInt(minVolume, 10);
-    if (!isNaN(volume) && volume >= 0) params.min_volume = volume;
-    if (members !== 'all') params.members = members;
+      const params = {
+        limit: CHUNK_SIZE,
+        offset,
+        fire_runes: fireRunes,
+        sort: sortKeysToString(sortKeys)
+      };
+      if (search) params.search = search;
+      if (minProfit !== null) params.min_profit = minProfit; // negatives allowed
+      const volume = parseInt(minVolume, 10);
+      if (!isNaN(volume) && volume >= 0) params.min_volume = volume;
+      if (members !== 'all') params.members = members;
 
-    getAlch(params)
-      .then((response) => {
-        if (requestId !== fetchRef.current) return; // stale response, ignore
-        const chunk = response.data.items || [];
-        setItems((prev) => (freshQuery ? chunk : [...prev, ...chunk]));
-        setTotal(response.data.total || 0);
-        setNatureRunePrice(response.data.natureRunePrice);
-        setFireRunePrice(response.data.fireRunePrice);
-      })
-      .catch((err) => {
-        if (requestId !== fetchRef.current) return;
+      const response = await getAlch(params);
+      if (requestId !== fetchRef.current) return; // stale response, ignore
+      const chunk = response.data.items || [];
+      setItems((prev) => (freshQuery ? chunk : [...prev, ...chunk]));
+      setTotal(response.data.total || 0);
+      setNatureRunePrice(response.data.natureRunePrice);
+      setFireRunePrice(response.data.fireRunePrice);
+    } catch (err) {
+      if (requestId === fetchRef.current) {
         console.error('Alch error:', err);
         setError(getApiErrorMessage(err, 'Unable to load high-alch results.'));
         setItems([]);
         setTotal(0);
-      })
-      .finally(() => {
-        if (requestId !== fetchRef.current) return;
+      }
+    } finally {
+      if (requestId === fetchRef.current) {
         if (freshQuery) setLoading(false);
         else setLoadingMore(false);
-      });
-  }, [search, sort.sortKeys, minProfit, minVolume, members, fireRunes, offset]);
+      }
+    }
+  }, [search, sortKeys, minProfit, minVolume, members, fireRunes, offset]);
 
-  // The table (and its sentinel) only exist once the first chunk has landed.
-  const tableShown = !loading && !error && items.length > 0;
-
-  // Watch the sentinel against the table's scroll container so scrolling
-  // inside the table (not the window) drives the next fetch.
   useEffect(() => {
-    if (!tableShown) return undefined;
-    const sentinel = sentinelRef.current;
-    const root = scrollRef.current;
-    if (!sentinel || !root || typeof IntersectionObserver === 'undefined') return undefined;
-    // Drop any stale visibility from the previous mount; the observer reports
-    // the real state immediately after observe().
-    setSentinelVisible(false);
-    const observer = new IntersectionObserver(
-      (entries) => setSentinelVisible(entries.some((entry) => entry.isIntersecting)),
-      { root, rootMargin: '600px' }
-    );
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [tableShown]);
+    fetchAlch();
+  }, [fetchAlch]);
 
-  // The observer only fires on enter/leave, so re-check after every chunk
-  // lands: while the sentinel stays visible, keep loading the next offset.
-  useEffect(() => {
-    if (!sentinelVisible || loading || loadingMore || error) return;
-    if (items.length >= total) return;
-    setOffset(items.length);
-  }, [sentinelVisible, loading, loadingMore, error, items, total]);
+  // A failed load restarts from the first chunk: a failed append has already
+  // emptied the list, so its offset is no longer where the list begins.
+  const retryAlch = useCallback(() => {
+    if (offset !== 0) {
+      setOffset(0);
+    } else {
+      fetchAlch();
+    }
+  }, [offset, fetchAlch]);
 
   // Close the detail drawer with Escape.
   useEffect(() => {
@@ -180,6 +156,80 @@ function HighAlch() {
   const hasActiveFilters =
     search || minProfit !== null || minVolume !== '' || members !== 'all';
 
+  // The shared DataTable's column list, in display order. Rune Cost is the
+  // one plain (non-sortable) column — it's identical on every row, so sorting
+  // by it is meaningless.
+  const columns = [
+    {
+      key: 'item',
+      label: 'Item',
+      card: 'title',
+      render: (item) => (
+        <>
+          <ItemIcon src={item.icon} name={item.name} className="item-icon" />
+          <ItemName className="item-name" name={item.name} wikiUrl={item.wiki_url} />
+        </>
+      )
+    },
+    {
+      key: 'price',
+      label: 'GE Price',
+      numeric: true,
+      sortable: true,
+      card: 'line',
+      render: (item) => formatGp(item.price, { compact: true })
+    },
+    {
+      key: 'highalch',
+      label: 'High Alch',
+      numeric: true,
+      sortable: true,
+      card: 'line',
+      render: (item) => formatGp(item.highalch, { compact: true })
+    },
+    {
+      key: 'runeCost',
+      label: 'Rune Cost',
+      numeric: true,
+      card: 'line',
+      render: (item) => formatGp(item.runeCost, { compact: true })
+    },
+    {
+      key: 'profit',
+      label: 'Profit',
+      numeric: true,
+      sortable: true,
+      card: 'emphasis',
+      render: (item) => formatGpSigned(item.profit, { compact: true }),
+      className: (item) => percentClass(item.profit)
+    },
+    {
+      key: 'profit_pct',
+      label: 'Profit %',
+      numeric: true,
+      sortable: true,
+      card: 'line',
+      render: (item) => formatPercent(item.profitPct),
+      className: (item) => percentClass(item.profitPct)
+    },
+    {
+      key: 'volume',
+      label: 'Volume',
+      numeric: true,
+      sortable: true,
+      card: 'line',
+      render: (item) => formatNumber(item.volume, { compact: true })
+    },
+    {
+      key: 'limit',
+      label: 'Buy Limit',
+      numeric: true,
+      sortable: true,
+      card: 'line',
+      render: (item) => formatNumber(item.limit, { compact: true })
+    }
+  ];
+
   return (
     <div className="high-alch-page">
       <h2 className="page-title">High Alch Calculator</h2>
@@ -189,9 +239,11 @@ function HighAlch() {
         nature rune plus your fire runes per cast.
       </p>
       <p className="page-subtitle" aria-live="polite">
-        {hasActiveFilters
-          ? `${formatNumber(total)} items match the current filters`
-          : `Every item with a High Alch value — ${formatNumber(total)} items`}
+        {loading
+          ? 'Loading high-alch results…'
+          : hasActiveFilters
+            ? `${formatNumber(total)} items match the current filters`
+            : `Every item with a High Alch value — ${formatNumber(total)} items`}
       </p>
 
       <div className="rune-strip" aria-label="Rune prices and cost settings">
@@ -279,73 +331,39 @@ function HighAlch() {
         </label>
       </div>
 
-      {error && <div className="error-message" role="alert" aria-live="assertive">{error}</div>}
+      <DataTable
+        columns={columns}
+        rows={items}
+        caption="High-alch results"
+        defaultSort={DEFAULT_SORT}
+        arrangement={arrangement}
+        onArrangementChange={setView}
+        selectedKey={selected ? selected.id : null}
+        onRowClick={setSelected}
+        loading={loading}
+        loadingLabel="Loading high-alch results"
+        error={error ? <ErrorState message={error} onRetry={retryAlch} /> : null}
+        empty={
+          <EmptyState
+            icon={SearchXIcon}
+            title="No items match these filters"
+            hint="Lower the minimum profit or volume, or clear the search box."
+          />
+        }
+        onEndReached={() => {
+          if (!loading && !loadingMore && items.length < total) {
+            setOffset(items.length);
+          }
+        }}
+        loadingMore={loadingMore}
+        onSortChange={(keys) => {
+          setSortKeys(keys);
+          setOffset(0);
+        }}
+      />
 
-      <SortChips columns={SORTABLE_COLUMNS} sort={sort} />
-
-      {loading ? (
-        <SkeletonList rows={8} label="Loading high-alch results" />
-      ) : items.length === 0 && !error ? (
-        <EmptyState
-          icon={SearchXIcon}
-          title="No items match these filters"
-          hint="Lower the minimum profit or volume, or clear the search box."
-        />
-      ) : (
-        !error && (
-          <div className="table-scroll" ref={scrollRef}>
-            <table className="market-table">
-              <thead>
-                <tr>
-                  <th scope="col" className="col-item">Item</th>
-                  {SORTABLE_COLUMNS.map((column, index) => (
-                    <React.Fragment key={column.key}>
-                      <SortableTh columnKey={column.key} label={column.label} sort={sort} />
-                      {index === RUNE_COST_POSITION - 1 && (
-                        <th scope="col" className="col-num">Rune Cost</th>
-                      )}
-                    </React.Fragment>
-                  ))}
-                </tr>
-              </thead>
-                  <tbody>
-                    {items.map((item) => (
-                      <tr
-                        key={item.id}
-                        className={selected && selected.id === item.id ? 'selected' : ''}
-                        onClick={() => setSelected(item)}
-                      >
-                        <td className="col-item">
-                          <ItemIcon src={item.icon} name={item.name} className="item-icon" />
-                          <ItemName className="item-name" name={item.name} wikiUrl={item.wiki_url} />
-                        </td>
-                        <td className={`col-num${sort.sortKeys[0].name === 'price' ? ' sorted-col' : ''}`}>{formatGp(item.price, { compact: true })}</td>
-                        <td className={`col-num${sort.sortKeys[0].name === 'highalch' ? ' sorted-col' : ''}`}>{formatGp(item.highalch, { compact: true })}</td>
-                        <td className="col-num">{formatGp(item.runeCost, { compact: true })}</td>
-                        <td className={`col-num profit-cell ${percentClass(item.profit)}${sort.sortKeys[0].name === 'profit' ? ' sorted-col' : ''}`}>
-                          {formatGpSigned(item.profit, { compact: true })}
-                        </td>
-                        <td className={`col-num ${percentClass(item.profitPct)}${sort.sortKeys[0].name === 'profit_pct' ? ' sorted-col' : ''}`}>
-                          {formatPercent(item.profitPct)}
-                        </td>
-                        <td className={`col-num${sort.sortKeys[0].name === 'volume' ? ' sorted-col' : ''}`}>{formatNumber(item.volume, { compact: true })}</td>
-                        <td className={`col-num${sort.sortKeys[0].name === 'limit' ? ' sorted-col' : ''}`}>{formatNumber(item.limit, { compact: true })}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-            </table>
-            {loadingMore && (
-              <div className="load-more-row" role="status">
-                <div className="loading-spinner"></div>
-                <span>Loading more items…</span>
-              </div>
-            )}
-            <div ref={sentinelRef} className="scroll-sentinel" aria-hidden="true"></div>
-          </div>
-        )
-      )}
-
-      {!loading && !error && total > 0 && (
+      {/* How far the list has loaded: worth saying only while more remains. */}
+      {!loading && !error && items.length > 0 && items.length < total && (
         <p className="list-progress" aria-live="polite">
           Showing {formatNumber(items.length)} of {formatNumber(total)} items
         </p>

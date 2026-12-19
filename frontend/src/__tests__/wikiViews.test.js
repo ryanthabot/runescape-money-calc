@@ -47,6 +47,16 @@ function renderShopDeals() {
   );
 }
 
+// High Alch is on the shared DataTable too, so it reads the app layout as well.
+function renderHighAlch() {
+  localStorage.setItem(LAYOUT_STORAGE_KEY, 'ledger');
+  return render(
+    <LayoutProvider>
+      <HighAlch />
+    </LayoutProvider>
+  );
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   // Every page polls a status endpoint on mount; idle is the quiet answer.
@@ -114,7 +124,7 @@ describe('item detail drawers', () => {
         fireRunePrice: 1
       }
     });
-    render(<HighAlch />);
+    renderHighAlch();
 
     // The name is its own wiki link now (and stops the row click), so open
     // the drawer from the row itself.
