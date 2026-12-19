@@ -3,27 +3,32 @@ const { test, expect } = require('./fixtures');
 const NAME = 'E2E detail links';
 
 test('method detail names are wiki links', async ({ page }) => {
-  // Create a custom method from Headless shaft to Iron arrow.
+  // Create a custom method from Headless shaft to Iron arrow, through the
+  // editor dialog and its item picker.
   await page.goto('/my-methods');
   await page.locator('.page-header').getByRole('button', { name: 'New Method' }).click();
+  const form = page.getByRole('dialog');
+  await expect(form).toHaveAccessibleName('New Method');
+  await form.getByLabel(/^Name/).fill(NAME);
 
-  const form = page.locator('.method-form');
-  await form.getByLabel('Name *').fill(NAME);
+  const listTab = (label) => form.getByRole('tab', { name: new RegExp(`^${label} \\(`) });
+  const pickerOf = (label) =>
+    form.getByRole('tabpanel', { name: new RegExp(`^${label} \\(`) }).locator('.item-picker');
 
-  const inputs = form.locator('.io-editor').filter({ hasText: 'Inputs' });
-  await inputs.getByRole('button', { name: '+ Add item' }).click();
-  const inPicker = inputs.locator('.picker-panel');
-  await inPicker.getByPlaceholder('Search for an item...').fill('Headless shaft');
+  await listTab('Inputs').click();
+  await form.getByRole('tabpanel', { name: /^Inputs \(/ }).getByRole('button', { name: 'Add item' }).click();
+  const inPicker = pickerOf('Inputs');
+  await inPicker.getByPlaceholder('Search for an item…').fill('Headless shaft');
   await inPicker.getByRole('button', { name: 'Search' }).click();
-  await inPicker.locator('.picker-result', { hasText: 'Headless shaft' }).click();
+  await inPicker.getByRole('row', { name: /Headless shaft/ }).click();
 
-  const outputs = form.locator('.io-editor').filter({ hasText: 'Outputs' });
-  await outputs.getByRole('button', { name: '+ Add item' }).click();
-  const outPicker = outputs.locator('.picker-panel');
-  await outPicker.getByPlaceholder('Search for an item...').fill('Iron arrow');
-  await outPicker.getByPlaceholder('Search for an item...').press('Enter');
+  await listTab('Outputs').click();
+  await form.getByRole('tabpanel', { name: /^Outputs \(/ }).getByRole('button', { name: 'Add item' }).click();
+  const outPicker = pickerOf('Outputs');
+  await outPicker.getByPlaceholder('Search for an item…').fill('Iron arrow');
+  await outPicker.getByPlaceholder('Search for an item…').press('Enter');
   const exactResult = outPicker
-    .locator('.picker-result')
+    .getByRole('row')
     .filter({ has: page.getByText('Iron arrow', { exact: true }) });
   await expect(exactResult).toBeVisible();
   await exactResult.click();

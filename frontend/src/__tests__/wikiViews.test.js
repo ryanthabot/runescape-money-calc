@@ -259,7 +259,12 @@ describe('method and guide detail views', () => {
         ]
       }
     });
-    render(<MyMethods />);
+    // The list reads the app layout; the editor opens as a dialog.
+    render(
+      <LayoutProvider>
+        <MyMethods />
+      </LayoutProvider>
+    );
 
     await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
 
@@ -276,7 +281,11 @@ describe('method and guide detail views', () => {
     });
     window.location.hash = `#${code}`;
 
-    render(<ShareImport />);
+    render(
+      <LayoutProvider>
+        <ShareImport />
+      </LayoutProvider>
+    );
 
     expectWikiLink();
     window.location.hash = '';
