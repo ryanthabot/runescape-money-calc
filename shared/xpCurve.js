@@ -8,8 +8,13 @@
  *
  * Each term is floored before it is added and the sum is divided once at the
  * end: flooring after the division instead would read level 10 as 1,151 XP
- * rather than the wiki's 1,154. The running sum is kept in BigInt, so the
- * higher virtual levels stay exact.
+ * rather than the wiki's 1,154. Every term is computed with exact BigInt
+ * integer arithmetic — floor(300 * 2^(l/7)) is the integer 7th root of
+ * 300^7 * 2^l, because (300 * 2^(l/7))^7 = 300^7 * 2^l and the 7th power is
+ * strictly increasing — and the running sum is kept in BigInt, so every
+ * level in the range below stays exact. (Terms computed in double precision
+ * are exact only up to level 267: past that, rounding can move a term across
+ * the floor boundary.)
  *
  * Valid input ranges:
  *   level  integer 1 .. MAX_LEVEL (304)
@@ -32,14 +37,39 @@
 
   const MAX_XP = Number.MAX_SAFE_INTEGER;
 
+  // The largest integer y with y^7 <= x, for a non-negative BigInt x: Newton
+  // descent from a power-of-two overestimate, in exact integer arithmetic.
+  // The step (6y + floor(x / y^6)) / 7 never drops below the true root's
+  // floor minus one (AM-GM), and it stops decreasing exactly when y^7 <= x,
+  // so the two corrections at the end — which on their own would be exact —
+  // run at most once and leave y^7 <= x < (y + 1)^7.
+  function integerSeventhRoot(x) {
+    if (x < 2n) return x;
+    let y = 2n;
+    while (y ** 7n <= x) y *= 2n; // y^7 > x
+    for (;;) {
+      const next = (6n * y + x / (y ** 6n)) / 7n;
+      if (next >= y) break;
+      y = next;
+    }
+    while (y ** 7n > x) y -= 1n;
+    while ((y + 1n) ** 7n <= x) y += 1n;
+    return y;
+  }
+
   // LEVEL_XP[level] is the XP needed to be that level; built once, in order,
-  // until the next requirement no longer fits a safe integer.
+  // until the next requirement no longer fits a safe integer. Each term
+  // floor(l + 300 * 2^(l/7)) is l + integerSeventhRoot(300^7 * 2^l) —
+  // (300 * 2^(l/7))^7 = 300^7 * 2^l — decided entirely by integer
+  // comparison, with no floating point anywhere in a term.
   const LEVEL_XP = (function () {
     const table = [0, 0];
     let sum = 0n;
+    let power = 300n ** 7n * 2n; // 300^7 * 2^l for l = 1, doubled per level
     for (let level = 2; ; level++) {
       const l = level - 1;
-      sum += BigInt(Math.floor(l + 300 * Math.pow(2, l / 7)));
+      sum += BigInt(l) + integerSeventhRoot(power);
+      power *= 2n;
       const xp = sum / 4n;
       if (xp > BigInt(MAX_XP)) break;
       table.push(Number(xp));

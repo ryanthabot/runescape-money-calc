@@ -38,6 +38,42 @@ const WIKI_XP = [
   42769801, 47221641, 52136869, 57563718, 63555443, 70170840, 77474828, 85539082, 94442737, 104273167
 ];
 
+// The exact curve above the wiki table, computed with BigInt integer
+// arithmetic only, never by calling the module. Each term of the running
+// sum is floor(l + 300 * 2^(l/7)) with l = level - 1, and that equals
+// l + iroot7(300^7 * 2^l): (300 * 2^(l/7))^7 = 300^7 * 2^l, the 7th power
+// is strictly increasing on the positives, so the integer 7th root of
+// 300^7 * 2^l is exactly floor(300 * 2^(l/7)). The root below is a binary
+// search, written separately from the module's Newton iteration, so the
+// two cannot share a bug.
+function independentSeventhRoot(x) {
+  if (x < 2n) return x;
+  let hi = 2n;
+  while (hi ** 7n <= x) hi *= 2n; // hi^7 > x and (hi / 2)^7 <= x
+  let lo = hi / 2n; // lo^7 <= x < hi^7
+  while (hi - lo > 1n) {
+    const mid = (lo + hi) / 2n;
+    if (mid ** 7n <= x) lo = mid;
+    else hi = mid;
+  }
+  return lo; // lo^7 <= x < (lo + 1)^7
+}
+
+// EXACT_XP[level] for levels 1..306 (306 so the level beyond MAX_LEVEL is
+// available to prove the range boundary): the running BigInt sum of the
+// exact terms, divided by 4 once at the end, exactly as the module does.
+const EXACT_XP = (function () {
+  const table = [0n, 0n];
+  let sum = 0n;
+  let power = 300n ** 7n; // 300^7 * 2^l, doubled for each term
+  for (let level = 2; level <= 306; level++) {
+    power *= 2n;
+    sum += BigInt(level - 1) + independentSeventhRoot(power);
+    table.push(sum / 4n);
+  }
+  return table;
+})();
+
 describe('xpCurve', () => {
   describe('xpForLevel', () => {
     it('is 0 XP at level 1', () => {
@@ -62,6 +98,35 @@ describe('xpCurve', () => {
       expect(xpForLevel(120)).toBe(104273167);
     });
 
+    it('matches an independently computed exact curve for levels 121-304', () => {
+      const mismatches = [];
+      for (let level = 121; level <= MAX_LEVEL; level++) {
+        if (xpForLevel(level) !== Number(EXACT_XP[level])) {
+          mismatches.push({
+            level,
+            module: xpForLevel(level),
+            exact: Number(EXACT_XP[level])
+          });
+        }
+      }
+      expect(mismatches).toEqual([]);
+    });
+
+    it('pins exact values above level 120, including 268, 280, 300 and 304', () => {
+      // Every literal here except 280 appears in the review of #304's
+      // published exact values; 280 comes from the independent method above
+      // and was already correct in #304 (it is not in its mismatch list).
+      expect(xpForLevel(126)).toBe(188884740);
+      expect(xpForLevel(200)).toBe(287416243706);
+      expect(xpForLevel(250)).toBe(40618656793231);
+      expect(xpForLevel(267)).toBe(218674631980491);
+      expect(xpForLevel(268)).toBe(241436368075368);
+      expect(xpForLevel(280)).toBe(792235155815484);
+      expect(xpForLevel(300)).toBe(5740369026216698);
+      expect(xpForLevel(303)).toBe(7725963778162498);
+      expect(xpForLevel(304)).toBe(8530155590491893);
+    });
+
     it('strictly increases and stays a whole number', () => {
       for (let level = 2; level <= 120; level++) {
         expect(xpForLevel(level)).toBeGreaterThan(xpForLevel(level - 1));
@@ -72,6 +137,16 @@ describe('xpCurve', () => {
     it('covers exactly the levels whose requirement fits a safe integer', () => {
       expect(xpForLevel(MAX_LEVEL)).toBeLessThanOrEqual(MAX_XP);
       expect(() => xpForLevel(MAX_LEVEL + 1)).toThrow(RangeError);
+    });
+
+    it('documents MAX_LEVEL as the last level whose XP fits a safe integer', () => {
+      // The exact curve puts xp(304) at 8,530,155,590,491,893 (inside
+      // Number.MAX_SAFE_INTEGER) and xp(305) beyond it, so 304 is the last
+      // level the module can answer for.
+      expect(MAX_LEVEL).toBe(304);
+      expect(EXACT_XP[304] <= BigInt(MAX_XP)).toBe(true);
+      expect(EXACT_XP[305] > BigInt(MAX_XP)).toBe(true);
+      expect(Number(EXACT_XP[305])).toBe(9418055337467110);
     });
 
     it('rejects levels outside 1..MAX_LEVEL', () => {
@@ -95,6 +170,16 @@ describe('xpCurve', () => {
         if (level > 1) {
           expect(levelForXp(xpForLevel(level) - 1)).toBe(level - 1);
         }
+      }
+    });
+
+    it('is the inverse of xpForLevel at every level boundary above the wiki table', () => {
+      // The inputs are the independently computed exact boundaries, so a
+      // table value even 1 XP off maps the true start of a level to the
+      // level below it (the knock-on the review of #304 found).
+      for (let level = 121; level <= MAX_LEVEL; level++) {
+        expect(levelForXp(Number(EXACT_XP[level]))).toBe(level);
+        expect(levelForXp(Number(EXACT_XP[level]) - 1)).toBe(level - 1);
       }
     });
 
@@ -129,6 +214,15 @@ describe('xpCurve', () => {
       expect(xpBetween(0, { level: 99 })).toBe(13034431);
       expect(xpBetween(10000000, { level: 99 })).toBe(3034431);
       expect(xpBetween(0, { level: 120 })).toBe(104273167);
+    });
+
+    it('targets the exact requirements of levels above 120', () => {
+      expect(xpBetween(0, { level: 121 })).toBe(Number(EXACT_XP[121]));
+      expect(xpBetween(0, { level: 268 })).toBe(241436368075368);
+      expect(xpBetween(0, { level: 304 })).toBe(8530155590491893);
+      expect(xpBetween(Number(EXACT_XP[300]), { level: 304 })).toBe(
+        Number(EXACT_XP[304] - EXACT_XP[300])
+      );
     });
 
     it('keeps the exact remainder partway through a level', () => {
