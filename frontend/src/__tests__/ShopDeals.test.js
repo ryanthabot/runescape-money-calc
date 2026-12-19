@@ -1,0 +1,244 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import * as api from '../api';
+import { LayoutProvider, LAYOUT_STORAGE_KEY } from '../context/LayoutContext';
+
+vi.mock('../api', async (importOriginal) => {
+  const { mockApi } = await import('../test/apiMock');
+  return mockApi(await importOriginal());
+});
+
+import ShopDeals from '../pages/ShopDeals';
+
+const WIKI_URL = 'https://runescape.wiki/w/Snape_grass';
+const SHOP_URL = 'https://runescape.wiki/w/Nardah_Herbologist';
+
+// The harvest stores a coin-priced line as currency "coins".
+const SNAPE = {
+  item_id: 231,
+  name: 'Snape grass',
+  icon: null,
+  wiki_url: WIKI_URL,
+  shop_wiki_url: SHOP_URL,
+  shop_page: 'Nardah Herbologist',
+  shop_price: 2,
+  ge_price: 330,
+  currency: 'coins',
+  stock: 10,
+  stock_infinite: false,
+  profit_per_unit: 328,
+  margin_pct: 99.4,
+  profit_per_stock: 3280
+};
+
+const WHIP = {
+  ...SNAPE,
+  item_id: 4151,
+  name: 'Abyssal whip',
+  wiki_url: 'https://runescape.wiki/w/Abyssal_whip',
+  shop_page: 'Frenita Cooking Shop',
+  shop_wiki_url: 'https://runescape.wiki/w/Frenita_Cooking_Shop',
+  ge_price: 142350,
+  profit_per_unit: 142000,
+  profit_per_stock: 1420000
+};
+
+// The page reads the app layout, so it renders inside the provider. Ledger
+// opens on the table; Cards (the app's default) on the card grid.
+function renderPage(layout = 'ledger') {
+  localStorage.setItem(LAYOUT_STORAGE_KEY, layout);
+  return render(
+    <LayoutProvider>
+      <ShopDeals />
+    </LayoutProvider>
+  );
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  localStorage.clear();
+  api.getShopsHarvestStatus.mockResolvedValue({ data: { status: 'idle' } });
+  api.getItemHistory.mockResolvedValue({ data: { points: [] } });
+  api.getShopDeals.mockResolvedValue({ data: { items: [SNAPE, WHIP], total: 2 } });
+});
+
+describe('Shop deals on the shared DataTable', () => {
+  it('re-queries the server from the first chunk on every sort change', async () => {
+    renderPage();
+    await screen.findByText('Snape grass');
+    expect(api.getShopDeals).toHaveBeenLastCalledWith({
+      limit: 200,
+      offset: 0,
+      sort: 'profit_per_unit',
+      direction: 'desc'
+    });
+
+    // The header button, scoped to the table: once sorted, a chip repeats it.
+    const gePriceHeader = () =>
+      within(screen.getByRole('table')).getByRole('button', { name: /^GE Price/ });
+    await userEvent.click(gePriceHeader());
+    await waitFor(() =>
+      expect(api.getShopDeals).toHaveBeenLastCalledWith({
+        limit: 200,
+        offset: 0,
+        sort: 'ge_price',
+        direction: 'desc'
+      })
+    );
+
+    // A second click flips the direction; the stack's primary key is the query.
+    await userEvent.click(gePriceHeader());
+    await waitFor(() =>
+      expect(api.getShopDeals).toHaveBeenLastCalledWith({
+        limit: 200,
+        offset: 0,
+        sort: 'ge_price',
+        direction: 'asc'
+      })
+    );
+  });
+
+  it('opens on the layout: Cards a card grid, Ledger a table; the switch flips it', async () => {
+    const cards = renderPage('cards');
+    expect(await screen.findAllByRole('article')).toHaveLength(2);
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    let view = screen.getByRole('group', { name: 'View' });
+    expect(within(view).getByRole('radio', { name: 'Cards' })).toBeChecked();
+
+    // The card leads with the profit figure, labelled, then lists the rest.
+    const card = screen.getAllByRole('article')[1];
+    expect(within(card).getByRole('heading', { level: 3, name: 'Abyssal whip' })).toBeInTheDocument();
+    expect(within(card).getByText('Profit/unit')).toBeInTheDocument();
+    expect(within(card).getByText('+142k gp')).toBeInTheDocument();
+    expect(within(card).getByText('Shop')).toBeInTheDocument();
+    expect(within(card).getByRole('link', { name: 'Frenita Cooking Shop' })).toHaveAttribute(
+      'href',
+      'https://runescape.wiki/w/Frenita_Cooking_Shop'
+    );
+
+    await userEvent.click(within(view).getByRole('radio', { name: 'Table' }));
+    screen.getByRole('table');
+    expect(screen.queryByRole('article')).not.toBeInTheDocument();
+    cards.unmount();
+
+    renderPage('ledger');
+    await screen.findByText('Snape grass');
+    view = screen.getByRole('group', { name: 'View' });
+    expect(within(view).getByRole('radio', { name: 'Table' })).toBeChecked();
+  });
+
+  it('writes a coin-priced shop line as gp, the currency the GE column counts', async () => {
+    renderPage();
+    const row = (await screen.findByText('Snape grass')).closest('tr');
+    expect(within(row).getByText('2 gp')).toBeInTheDocument();
+    expect(within(row).getByText('330 gp')).toBeInTheDocument();
+
+    // Only a price in another currency gets a Currency row in the drawer.
+    await userEvent.click(within(row).getByRole('button', { name: 'View details' }));
+    const drawer = screen.getByRole('dialog', { name: 'Snape grass shop deal' });
+    expect(within(drawer).getByText('2 gp')).toBeInTheDocument();
+    expect(screen.queryByText('Currency')).not.toBeInTheDocument();
+  });
+
+  it('says it is loading instead of counting zero deals', () => {
+    api.getShopDeals.mockReturnValue(new Promise(() => {}));
+    renderPage();
+    expect(screen.getByRole('status', { name: 'Loading shop deals' })).toBeInTheDocument();
+    expect(screen.getByText('Loading shop deals…')).toBeInTheDocument();
+    expect(screen.queryByText('0 profitable shop deals')).not.toBeInTheDocument();
+  });
+
+  it('shows no matches as an empty state with nothing left to sort', async () => {
+    api.getShopDeals.mockResolvedValue({ data: { items: [], total: 0 } });
+    renderPage();
+    // A read never starts the harvest, so an unfiltered empty list is the
+    // on-demand plate (the next test); a filter that matches nothing says so.
+    await userEvent.type(
+      await screen.findByRole('textbox', { name: 'Search items or shops' }),
+      'whip'
+    );
+    await screen.findByText('No shop deals match these filters');
+    expect(screen.queryByText('Sorted by')).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'Cards' })).not.toBeInTheDocument();
+    expect(screen.getByText('0 shop deals match the current filters')).toBeInTheDocument();
+  });
+
+  it('shows no shop prices yet as an empty state with its harvest button, and nothing to sort', async () => {
+    api.getShopDeals.mockResolvedValue({ data: { items: [], total: 0 } });
+    renderPage();
+    await screen.findByText('No shop prices yet');
+    expect(screen.queryByText('No shop deals match these filters')).not.toBeInTheDocument();
+    expect(screen.queryByText('Sorted by')).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'Cards' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Harvest shop prices' })).toBeInTheDocument();
+    expect(screen.getByText('0 profitable shop deals')).toBeInTheDocument();
+  });
+
+  it('says how far the list has loaded only while more remains', async () => {
+    api.getShopDeals.mockResolvedValue({ data: { items: [SNAPE], total: 2 } });
+    const partial = renderPage();
+    await screen.findByText('Snape grass');
+    expect(screen.getByText('Showing 1 of 2 deals')).toBeInTheDocument();
+    partial.unmount();
+
+    api.getShopDeals.mockResolvedValue({ data: { items: [SNAPE, WHIP], total: 2 } });
+    renderPage();
+    await screen.findByText('Abyssal whip');
+    expect(screen.queryByText(/^Showing /)).not.toBeInTheDocument();
+  });
+
+  it('shows a failed load as an error with a Retry, never as "no matches"', async () => {
+    api.getShopDeals.mockRejectedValueOnce({
+      response: { status: 502, data: { error: { message: 'Upstream unavailable' } } }
+    });
+    renderPage();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Upstream unavailable');
+    expect(screen.queryByText('No shop deals match these filters')).not.toBeInTheDocument();
+    expect(screen.queryByText('Sorted by')).not.toBeInTheDocument();
+
+    api.getShopDeals.mockResolvedValue({ data: { items: [SNAPE], total: 1 } });
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await screen.findByText('Snape grass');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('opens a deal from its details button, moves focus into the drawer and back', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    const row = (await screen.findByText('Snape grass')).closest('tr');
+    const details = within(row).getByRole('button', { name: 'View details' });
+    expect(details).toHaveAccessibleDescription('Snape grass');
+
+    details.focus();
+    await user.keyboard('{Enter}');
+    const drawer = screen.getByRole('dialog', { name: 'Snape grass shop deal' });
+    expect(within(drawer).getByRole('button', { name: 'Close details' })).toHaveFocus();
+    expect(within(drawer).getByRole('link', { name: 'View on wiki' })).toHaveAttribute(
+      'href',
+      WIKI_URL
+    );
+    expect(within(drawer).getByRole('link', { name: 'View this shop on wiki' })).toHaveAttribute(
+      'href',
+      SHOP_URL
+    );
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(details).toHaveFocus();
+  });
+
+  it('opens a deal from a click on the row itself, and marks the row open', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    const row = (await screen.findByText('Snape grass')).closest('tr');
+    // A plain cell: the row is the target, not a link or a button.
+    await user.click(within(row).getByText('+328 gp'));
+    const drawer = await screen.findByRole('dialog', { name: 'Snape grass shop deal' });
+    expect(within(drawer).getByRole('button', { name: 'Close details' })).toHaveFocus();
+    expect(row).toHaveAttribute('aria-current', 'true');
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});

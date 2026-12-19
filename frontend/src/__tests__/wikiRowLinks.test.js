@@ -3,6 +3,7 @@ import { render, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import * as api from '../api';
+import { LayoutProvider, LAYOUT_STORAGE_KEY } from '../context/LayoutContext';
 
 vi.mock('../api', async (importOriginal) => {
   const { mockApi } = await import('../test/apiMock');
@@ -75,6 +76,8 @@ function tableRows(container) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // Ledger: every data page reads as a dense table, so rows can be checked.
+  localStorage.setItem(LAYOUT_STORAGE_KEY, 'ledger');
   api.getMarketSummary.mockResolvedValue({
     data: { most_active: [], potential_deals: [], refresh: null, backfill: { state: null } }
   });
@@ -139,7 +142,7 @@ describe('wiki links on item names', () => {
     expectCanonicalWikiLinks(container, [WIKI_URL]);
   });
 
-  it('Shop deals rows link the name', async () => {
+  it('Shop deals rows link the name and the shop', async () => {
     const shopItem = {
       item_id: 231,
       name: 'Snape grass',
@@ -157,14 +160,41 @@ describe('wiki links on item names', () => {
       profit_per_stock: 3280
     };
     api.getShopDeals.mockResolvedValue({
-      data: { items: [shopItem, { ...shopItem, item_id: 453, name: 'Coal', wiki_url: null, shop_page: '' }], total: 2 }
+      data: {
+        items: [
+          shopItem,
+          {
+            ...shopItem,
+            item_id: 453,
+            name: 'Coal',
+            wiki_url: null,
+            shop_page: '',
+            shop_wiki_url: null
+          }
+        ],
+        total: 2
+      }
     });
-    const { container } = render(<ShopDeals />);
+    const { container } = render(
+      <LayoutProvider>
+        <ShopDeals />
+      </LayoutProvider>
+    );
 
     await waitFor(() => expect(tableRows(container)).toHaveLength(2));
     const row = tableRows(container).find((r) => r.textContent.includes('Snape grass'));
     expectWikiAnchor(within(row).getByRole('link', { name: 'Snape grass' }), WIKI_URL);
-    expect(row.querySelectorAll('a[href]')).toHaveLength(1);
+    expectWikiAnchor(within(row).getByRole('link', { name: 'Nardah Herbologist' }), SHOP_URL);
+    expect(row.querySelectorAll('a[href]')).toHaveLength(2);
+
+    // The shop link is the target, not the row: it opens the wiki page.
+    const user = userEvent.setup();
+    await user.click(within(row).getByRole('link', { name: 'Nardah Herbologist' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    // No resolved pages: the name and the shop stay text.
+    const coalRow = tableRows(container).find((r) => r.textContent.includes('Coal'));
+    expect(coalRow.querySelectorAll('a[href]')).toHaveLength(0);
     expectCanonicalWikiLinks(container, [WIKI_URL, SHOP_URL]);
   });
 

@@ -1,13 +1,281 @@
 /* Shared data table (Goal 4). Built only on tokens.css.
    Every selector is scoped to this component so no page stylesheet and no
    other shared component shares one; pages drop their own table styles when
-   they adopt it. */
+   they adopt it. What an app layout changes (denser rows in Ledger) lives in
+   styles/layouts/<layout>/data-table.css. */
 
 .data-table {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
   min-width: 0;
+  /* A table wider than the page scrolls inside its own frame: its width must
+     not count towards the page's, or the whole page scrolls sideways. */
+  contain: inline-size;
+}
+
+/* Text a screen reader needs but the page already shows: the caption under
+   the page title, the view switch's group name, the action column's header. */
+.data-table-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- Toolbar: the sort state on the left, the view switch on the right ------ */
+
+.data-table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  min-width: 0;
+}
+
+.data-table-toolbar-start {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Sorted-by chips (the table arrangement): a summary of the active sort that
+   also flips or drops a key. */
+.data-table .sort-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  min-width: 0;
+}
+
+.data-table .sort-status-label {
+  margin-right: var(--space-1);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.data-table .sort-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--space-6);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  border-radius: var(--radius-chip);
+  background-color: var(--gold-soft);
+  color: var(--gold-text);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast),
+    background-color var(--motion-fast),
+    box-shadow var(--motion-fast);
+}
+
+.data-table .sort-chip:hover {
+  border-color: var(--gold);
+  background-color: color-mix(in srgb, var(--gold) 24%, transparent);
+  box-shadow: var(--glow-gold);
+}
+
+.data-table .sort-chip:active {
+  background-color: color-mix(in srgb, var(--gold) 32%, transparent);
+  box-shadow: none;
+}
+
+.data-table .sort-chip:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.data-table .sort-chip-arrow {
+  color: inherit;
+  font-size: var(--font-size-xs);
+}
+
+/* The key's rank when several columns sort at once */
+.data-table .sort-chip-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--space-4);
+  height: var(--space-4);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-chip);
+  background-color: var(--gold-text);
+  color: var(--bg-primary);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.data-table .sort-reset {
+  appearance: none;
+  min-height: var(--space-6);
+  padding: var(--space-1) var(--space-2);
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+
+.data-table .sort-reset:hover {
+  color: var(--text-primary);
+}
+
+.data-table .sort-reset:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-chip);
+}
+
+.data-table .sort-hint {
+  margin-left: auto;
+  padding-left: var(--space-3);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-muted);
+}
+
+/* Sort buttons (the cards arrangement): the same actions as the header. */
+.data-table-sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
+}
+
+.data-table-sort-label {
+  margin-right: var(--space-1);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.data-table-sort-button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--space-6);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-chip);
+  background-color: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast),
+    background-color var(--motion-fast),
+    color var(--motion-fast);
+}
+
+.data-table-sort-button:hover {
+  border-color: var(--border-strong);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.data-table-sort-button.is-sorted {
+  border-color: color-mix(in srgb, var(--gold) 45%, transparent);
+  background-color: var(--gold-soft);
+  color: var(--gold-text);
+  font-weight: 600;
+}
+
+.data-table-sort-button.is-sorted:hover {
+  border-color: var(--gold);
+  background-color: color-mix(in srgb, var(--gold) 24%, transparent);
+}
+
+.data-table-sort-button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.data-table .sort-badge {
+  color: inherit;
+  font-size: var(--font-size-xs);
+}
+
+/* Table | Cards: real radios under the segment labels, so the group is one
+   tab stop and the arrow keys move between the two. */
+.data-table-view-switch {
+  display: inline-flex;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-chip);
+  background-color: var(--bg-secondary);
+}
+
+.data-table-view-option {
+  position: relative;
+  display: inline-flex;
+}
+
+.data-table-view-option + .data-table-view-option {
+  border-left: 1px solid var(--border-color);
+}
+
+.data-table-view-option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.data-table-view-text {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  font-weight: 500;
+  transition:
+    background-color var(--motion-fast),
+    color var(--motion-fast);
+}
+
+.data-table-view-option:has(input:hover) .data-table-view-text {
+  color: var(--text-primary);
+}
+
+.data-table-view-option:has(input:checked) .data-table-view-text {
+  background-color: var(--gold-soft);
+  color: var(--gold-text);
+  font-weight: 600;
+}
+
+.data-table-view-option:has(input:focus-visible) .data-table-view-text {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
 }
 
 /* --- Scrolling and the table arrangement ------------------------------------ */
@@ -27,40 +295,50 @@
 }
 
 .data-table-table {
+  /* A layout that wants denser rows sets the first (styles/layouts/ledger). */
+  --data-table-cell-y: var(--space-2);
+  --data-table-cell-x: var(--space-2);
   width: 100%;
   border-collapse: collapse;
   font-size: var(--font-size-sm);
   line-height: var(--line-height-sm);
 }
 
-.data-table-caption {
-  padding: var(--space-3) var(--space-4);
-  text-align: left;
-  color: var(--text-secondary);
-  font-size: var(--font-size-xs);
-  line-height: var(--line-height-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.data-table-caption--hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
 .data-table-table th,
 .data-table-table td {
-  padding: var(--space-2) var(--space-3);
+  padding: var(--data-table-cell-y) var(--data-table-cell-x);
   text-align: left;
   border-bottom: 1px solid var(--border-color);
   white-space: nowrap;
+}
+
+/* Breathing room before the scrollbar gutter on the trailing column */
+.data-table-table th:last-child,
+.data-table-table td:last-child {
+  padding-right: var(--space-3);
+}
+
+.data-table-num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Figures in the ledger treatment: mono, tabular, a touch smaller (index.css) */
+.data-table-table td.data-table-num {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+.data-table-text {
+  text-align: left;
+}
+
+/* The title cell is a row of its own: a sprite beside the name, centred on
+   one line, so the row is no taller than that. */
+.data-table-cell-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 /* Sticky header inside .data-table-scroll. border-collapse drops a sticky
@@ -75,22 +353,56 @@
   color: var(--text-secondary);
   font-weight: 500;
   font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   user-select: none;
   box-shadow:
     inset 0 -1px 0 var(--border-strong),
     var(--shadow-sticky);
-  transition: color var(--motion-fast), background-color var(--motion-fast);
+  transition: color var(--motion-fast), box-shadow var(--motion-fast);
 }
 
-.data-table-num {
-  text-align: right !important;
-  font-variant-numeric: tabular-nums;
+.data-table thead th.th-sortable {
+  cursor: pointer;
 }
 
-.data-table-text {
-  text-align: left;
+.data-table thead th.th-sortable:hover {
+  color: var(--text-primary);
+}
+
+/* The sorted column: a gold rule under its header, continued as a faint tint
+   down the body (td.is-sorted). Nothing else is decorated. */
+.data-table thead th.th-sortable.is-sorted {
+  color: var(--gold-text);
+  font-weight: 600;
+  box-shadow:
+    inset 0 -2px 0 var(--gold),
+    var(--shadow-sticky);
+}
+
+/* The button fills its header cell (the negative margins take back the
+   cell's padding), so the whole header is the hit target. */
+.data-table .th-sort-button {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: var(--data-table-cell-y) var(--data-table-cell-x);
+  margin: calc(var(--data-table-cell-y) * -1) calc(var(--data-table-cell-x) * -1);
+  font: inherit;
+  color: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.data-table .th-sort-button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+  border-radius: var(--radius-chip);
 }
 
 .data-table-row {
@@ -101,13 +413,22 @@
   cursor: pointer;
 }
 
-.data-table-row.is-clickable:hover {
-  background-color: color-mix(in srgb, var(--gold) 5%, transparent);
+/* Hover is a gold hairline on the leading edge — no lift on table rows. A row
+   whose link or details button has the focus reads the same way. */
+.data-table-row.is-clickable:hover,
+.data-table-row.is-clickable:focus-within {
+  background-color: color-mix(in srgb, var(--gold) 6%, transparent);
   box-shadow: inset 2px 0 0 var(--gold);
 }
 
-.data-table-row.is-open {
-  background-color: color-mix(in srgb, var(--gold) 13%, transparent);
+.data-table-row.is-clickable:active {
+  background-color: color-mix(in srgb, var(--gold) 12%, transparent);
+}
+
+.data-table-row.is-open,
+.data-table-row.is-open:hover,
+.data-table-row.is-open:focus-within {
+  background-color: color-mix(in srgb, var(--gold) 12%, transparent);
   box-shadow: inset 3px 0 0 var(--gold);
 }
 
@@ -115,130 +436,97 @@
   border-bottom: none;
 }
 
-/* --- Sort controls (the rules HighAlch.css holds for the market table) ------ */
-
-.data-table thead th.th-sortable {
-  cursor: pointer;
+.data-table-table td.is-sorted {
+  background-color: var(--sorted-col-bg);
 }
 
-.data-table thead th.th-sortable:hover {
-  color: var(--text-primary);
+/* A highlighted row shows one wash, not a stripe inside it */
+.data-table-row:hover td.is-sorted,
+.data-table-row:focus-within td.is-sorted,
+.data-table-row.is-open td.is-sorted {
+  background-color: transparent;
 }
 
-.data-table thead th.th-sortable.is-sorted {
-  color: var(--gold-text);
+/* The figure the card leads with is the one the table sets in semibold */
+.data-table-table td.data-table-emphasis {
   font-weight: 600;
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--gold) 16%, transparent),
-    color-mix(in srgb, var(--gold) 4%, transparent)
-  );
-  box-shadow:
-    inset 0 -2px 0 var(--gold),
-    inset 0 2px 0 color-mix(in srgb, var(--gold) 30%, transparent),
-    var(--shadow-sticky);
 }
 
-.data-table .th-sort-button {
-  appearance: none;
-  background: none;
-  border: none;
-  padding: 0;
-  margin: 0;
-  font: inherit;
+/* Links in a row stay in the row's ink; a dotted underline says they are
+   links, hover and focus turn them into ordinary accent links. */
+.data-table-table a,
+.data-table-card a {
   color: inherit;
-  text-transform: inherit;
-  letter-spacing: inherit;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 0.2em;
+  transition: color var(--motion-fast), text-decoration-color var(--motion-fast);
 }
 
-.data-table .th-sort-button:focus-visible {
-  outline: 2px solid var(--gold-text);
-  outline-offset: 2px;
-  border-radius: 2px;
+.data-table-table a:hover,
+.data-table-card a:hover {
+  color: var(--accent-color);
+  text-decoration-style: solid;
+  text-decoration-color: currentColor;
 }
 
-.data-table .sort-badge {
-  font-size: 0.7rem;
-  color: var(--gold-text);
+/* The action column: one quiet details button per row, the keyboard's way in */
+.data-table-table .data-table-row-action {
+  width: 1%;
+  padding-left: 0;
 }
 
-.data-table .sort-status-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0.4rem 0 0.6rem;
-}
-
-.data-table .sort-status-label {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
-.data-table .sort-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.25rem 0.6rem;
-  border: 1px solid var(--border-color);
-  border-radius: 999px;
-  background: var(--gold-soft);
-  color: var(--text-primary);
-  font-size: 0.8rem;
-  cursor: pointer;
-  transition:
-    border-color var(--motion-fast),
-    box-shadow var(--motion-fast),
-    transform var(--motion-fast) var(--ease-out-soft);
-}
-
-.data-table .sort-chip:hover {
-  border-color: var(--gold-text);
-  box-shadow: var(--glow-gold);
-  transform: translateY(-1px);
-}
-
-.data-table .sort-chip-arrow {
-  color: var(--gold-text);
-  font-size: 0.7rem;
-}
-
-.data-table .sort-chip-rank {
-  background: var(--gold-text);
-  color: var(--bg-primary);
-  border-radius: 999px;
-  min-width: 1.1rem;
-  height: 1.1rem;
+.data-table-details {
+  appearance: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.7rem;
-  font-weight: 600;
-}
-
-.data-table .sort-reset {
-  appearance: none;
+  width: calc(var(--space-6) + var(--space-1));
+  height: calc(var(--space-6) + var(--space-1));
+  /* Taller than a row's text: the negative margin lets the row keep the
+     text's height while the button reaches into the cell's padding. */
+  margin: calc(var(--space-1) * -1) 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-chip);
   background: none;
-  border: none;
-  padding: 0.25rem 0.4rem;
   color: var(--text-muted);
-  font-size: 0.8rem;
   cursor: pointer;
-  text-decoration: underline;
+  transition:
+    color var(--motion-fast),
+    background-color var(--motion-fast),
+    border-color var(--motion-fast);
 }
 
-.data-table .sort-reset:hover {
-  color: var(--text-primary);
+.data-table-details:hover {
+  color: var(--gold-text);
+  background-color: var(--gold-soft);
+  border-color: color-mix(in srgb, var(--gold) 45%, transparent);
 }
 
-.data-table .sort-hint {
-  margin-left: auto;
-  font-size: 0.75rem;
-  color: var(--text-muted);
+.data-table-details:active {
+  background-color: color-mix(in srgb, var(--gold) 28%, transparent);
+}
+
+.data-table-details:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+/* Points right when closed; the open row or card turns it down. */
+.data-table-chevron {
+  transform: rotate(-90deg);
+  transition: transform var(--motion-fast) var(--ease-out-soft);
+}
+
+.data-table-details:hover .data-table-chevron {
+  transform: translateX(var(--space-1)) rotate(-90deg);
+}
+
+.data-table-row.is-open .data-table-chevron,
+.data-table-card.is-open .data-table-chevron {
+  transform: rotate(0deg);
 }
 
 /* --- Cards arrangement ------------------------------------------------------ */
@@ -247,19 +535,29 @@
   min-width: 0;
 }
 
+/* The same frame holds the card grid: a scrolling region is honest about
+   where it ends, and the cards sit on it with a margin. */
+.data-table--cards .data-table-scroll {
+  padding: var(--space-3);
+}
+
 .data-table-cards {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
   gap: var(--space-3);
+}
+
+.data-table-card-item {
+  min-width: 0;
 }
 
 .data-table-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
   height: 100%;
   padding: var(--space-4);
   border: 1px solid var(--border-color);
@@ -269,6 +567,7 @@
   transition:
     border-color var(--motion-fast),
     box-shadow var(--motion-fast),
+    background-color var(--motion-fast),
     transform var(--motion-fast) var(--ease-out-soft);
 }
 
@@ -276,59 +575,93 @@
   cursor: pointer;
 }
 
-.data-table-card.is-clickable:hover {
+/* A card lifts a pixel and lights its edge; a card containing the focus
+   (its link or details button) reads the same way. */
+.data-table-card.is-clickable:hover,
+.data-table-card.is-clickable:focus-within {
   border-color: var(--gold);
   box-shadow: var(--shadow-raised);
   transform: translateY(-1px);
 }
 
-.data-table-card.is-open {
+.data-table-card.is-clickable:active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-card);
+}
+
+.data-table-card.is-open,
+.data-table-card.is-open:hover,
+.data-table-card.is-open:focus-within {
   border-color: var(--gold);
   background-color: color-mix(in srgb, var(--gold) 6%, var(--bg-primary));
   box-shadow:
     inset 3px 0 0 var(--gold),
     var(--shadow-card);
+  transform: none;
+}
+
+.data-table-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
 }
 
 .data-table-card-title {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
   margin: 0;
   color: var(--text-primary);
-  font-size: var(--font-size-md);
-  line-height: var(--line-height-md);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-base);
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
-.data-table-card-title-button {
-  appearance: none;
-  background: none;
-  border: none;
-  padding: 0;
-  margin: 0;
-  font: inherit;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
+.data-table-card-head .data-table-details {
+  flex: 0 0 auto;
+  margin: calc(var(--space-1) * -1) calc(var(--space-1) * -1) 0 0;
 }
 
-.data-table-card-title-button:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
-
+/* The emphasis figure: its column label small above, the figure large under
+   it. A tone class on the element (trend-positive…) colours the figure. */
 .data-table-card-emphasis {
-  color: var(--gold-text);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-xl);
-  line-height: var(--line-height-xl);
-  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
 }
 
+:where(.data-table-card-emphasis) {
+  color: var(--gold-text);
+}
+
+.data-table-card-emphasis-label {
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.data-table-card-emphasis-value {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-lg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* The remaining columns as a receipt: label left, value right */
 .data-table-card-lines {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
   margin: 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-color);
 }
 
 .data-table-card-line {
@@ -336,13 +669,13 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-3);
-  padding-top: var(--space-1);
-  border-top: 1px solid var(--border-color);
+  min-width: 0;
 }
 
 .data-table-card-line dt {
   color: var(--text-secondary);
   font-size: var(--font-size-xs);
+  line-height: var(--line-height-sm);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -350,55 +683,100 @@
 .data-table-card-line dd {
   margin: 0;
   color: var(--text-primary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  text-align: right;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
-/* --- Cards sort toolbar ----------------------------------------------------- */
+.data-table-card-line dd.data-table-figure {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
 
-.data-table-sort-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  padding: var(--space-2);
+/* --- Loading: shaped like what it replaces ---------------------------------- */
+
+.data-table-skeleton {
+  overflow: hidden;
+  max-height: var(--data-table-max-height, 70vh);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  background-color: var(--bg-primary);
+}
+
+.data-table-skeleton-row {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--data-table-cell-y, var(--space-2)) var(--data-table-cell-x, var(--space-2));
+  border-bottom: 1px solid var(--border-color);
+}
+
+.data-table-skeleton-row.is-head {
   background-color: var(--bg-secondary);
 }
 
-.data-table-sort-button {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-1) var(--space-3);
+/* The shimmer itself is the shared skeleton line (index.css); these only
+   size and place it like the cells of the table. */
+.data-table-skeleton-bar {
+  flex: 0 0 4.5rem;
+  height: var(--space-3);
+  border-radius: var(--radius-chip);
+}
+
+.data-table-skeleton-bar.is-first {
+  flex: 1 1 9rem;
+  max-width: 40%;
+}
+
+.data-table-skeleton-bar.is-end,
+.data-table-skeleton-bar.is-last {
+  margin-left: auto;
+}
+
+.data-table-skeleton-bar.is-last {
+  flex-basis: 7rem;
+}
+
+/* A card in waiting: a title, the label and figure it leads with, then one
+   line for each of the columns it lists. */
+.data-table-skeleton-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
+  gap: var(--space-3);
+}
+
+.data-table-skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
   border: 1px solid var(--border-color);
-  border-radius: 999px;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
   background-color: var(--bg-primary);
-  color: var(--text-secondary);
-  font: inherit;
-  font-size: var(--font-size-sm);
-  cursor: pointer;
-  transition:
-    border-color var(--motion-fast),
-    color var(--motion-fast),
-    background-color var(--motion-fast);
 }
 
-.data-table-sort-button:hover {
-  border-color: var(--gold);
-  color: var(--text-primary);
+.data-table-skeleton .data-table-skeleton-title {
+  width: 65%;
+  height: var(--space-3);
+  margin-bottom: var(--space-1);
 }
 
-.data-table-sort-button.is-sorted {
-  border-color: var(--gold);
-  background-color: var(--gold-soft);
-  color: var(--gold-text);
-  font-weight: 600;
+.data-table-skeleton .data-table-skeleton-label {
+  width: 30%;
 }
 
-.data-table-sort-button:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+.data-table-skeleton .data-table-skeleton-figure {
+  width: 50%;
+  height: var(--space-4);
+  margin-bottom: var(--space-2);
+}
+
+.data-table-skeleton .data-table-skeleton-short.is-short {
+  width: 55%;
+  align-self: flex-end;
 }
 
 /* --- Infinite scroll -------------------------------------------------------- */
@@ -412,9 +790,10 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  padding: var(--space-2);
+  padding: var(--space-3);
   color: var(--text-muted);
   font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
 }
 
 .data-table-loading-more .loading-spinner {
@@ -427,7 +806,8 @@
 /* --- Responsive ------------------------------------------------------------- */
 
 @media (max-width: 640px) {
-  .data-table-cards {
+  .data-table-cards,
+  .data-table-skeleton-cards {
     grid-template-columns: 1fr;
   }
 }
