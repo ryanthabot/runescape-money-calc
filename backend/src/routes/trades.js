@@ -6,7 +6,6 @@ const {
   parsePositiveInteger,
   parseName,
   parseOptionalText,
-  NAME_MAX,
   NOTES_MAX
 } = require('../middleware/validate');
 
