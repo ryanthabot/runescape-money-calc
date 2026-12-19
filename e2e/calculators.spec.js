@@ -67,14 +67,16 @@ test('the alchemiser calculator prices an item and follows the charge assumption
   // Over the machine's GE cap: warned, not silently priced, in the app's number format.
   await expect(page.getByRole('alert')).toContainText('500,000 gp');
 
-  // The editable assumption starts on the wiki's default, shown as the value in use.
+  // The editable assumption starts empty on the wiki's default, named by the
+  // field and stated in the hint; a short money form applies like anywhere else.
   const chargeInput = page.getByLabel('Machine charge cost (gp per charge)');
-  await expect(chargeInput).toHaveValue('20');
-  await chargeInput.fill('0');
-  await expect(page.getByText(/Using your assumption/)).toBeVisible();
+  await expect(chargeInput).toHaveValue('');
+  await expect(page.getByText(/Using the wiki-stated estimate/)).toBeVisible();
+  await chargeInput.fill('500k');
+  await expect(page.getByText('Using your assumption of 500,000 gp per charge')).toBeVisible();
   await page.getByRole('button', { name: 'Reset to wiki default' }).click();
   await expect(page.getByText(/Using the wiki-stated estimate/)).toBeVisible();
-  await expect(chargeInput).toHaveValue('20');
+  await expect(chargeInput).toHaveValue('');
 
   // Attributed and linked back to the wiki page it documents.
   await expect(page.getByRole('link', { name: /The Alchemiser on the RuneScape Wiki/ })).toHaveAttribute(

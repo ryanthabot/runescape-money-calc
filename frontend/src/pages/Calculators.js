@@ -6,6 +6,7 @@ import formatTimeAgo from '../timeAgo';
 import { useLayout } from '../context/LayoutContext';
 import ItemIcon from '../components/ItemIcon';
 import ItemName from '../components/ItemName';
+import MoneyInput from '../components/MoneyInput';
 import WikiLink from '../components/WikiLink';
 import WikiAttribution from '../components/WikiAttribution';
 import EmptyState from '../components/EmptyState';
@@ -26,26 +27,28 @@ import '../styles/Calculators.css';
 // then the Result with its working, its sources and its limits. Every figure
 // carries its kind and, when it is a price, its age.
 
-// The same rule as the backend's charge_cost: a non-negative number of gp.
-const CHARGE_COST_PATTERN = /^\d+(\.\d+)?$/;
+// The same rule as the backend's charge_cost: a non-negative number of gp, at
+// most 1b. The field itself is the shared MoneyInput, so 500k and 2.5m read
+// the way they do in every other money field; this page only applies the
+// bounds the backend enforces.
 const MAX_CHARGE_COST = 1000000000;
+const CHARGE_COST_LIMITS = 'Enter a charge cost from 0 to 1b gp, like 20 or 19.5.';
 // Typing an assumption applies after a short pause, like the search box.
 const CHARGE_DEBOUNCE_MS = 300;
 
 // A price older than this is stale (the vision's 48 hours).
 const STALE_AFTER_SECONDS = 48 * 60 * 60;
 
-// What the player typed, read as an assumption: `null` or blank means the
-// wiki's default; a valid number is the player's own; anything else is invalid
-// and is never sent.
-function readChargeCost(text) {
-  if (text == null) return { kind: 'default' };
-  const trimmed = text.trim();
-  if (trimmed === '') return { kind: 'default' };
-  if (CHARGE_COST_PATTERN.test(trimmed) && Number(trimmed) <= MAX_CHARGE_COST) {
-    return { kind: 'value', value: trimmed };
-  }
-  return { kind: 'invalid' };
+// What the player typed, read as an assumption from the MoneyInput's parse:
+// nothing or an emptied field means the wiki's default; a valid parse within
+// the bounds is the player's own; anything else — unparseable text, a
+// negative number, one past the cap — is invalid and is never sent.
+function readChargeCost(report) {
+  if (report == null || report.status === 'empty') return { kind: 'default' };
+  if (report.status !== 'valid') return { kind: 'invalid', reason: 'format' };
+  const { gp } = report;
+  if (gp < 0 || gp > MAX_CHARGE_COST) return { kind: 'invalid', reason: 'bounds' };
+  return { kind: 'value', value: gp };
 }
 
 // The age of a price in the app's shared wording ("5 min ago"); a snapshot
@@ -307,7 +310,6 @@ function Calculators() {
   const chargeInputRef = useRef(null);
   const requestRef = useRef(0);
   const hintId = useId();
-  const errorId = useId();
 
   // Item picker (the Search page's pattern)
   const [query, setQuery] = useState('');
@@ -317,10 +319,14 @@ function Calculators() {
   const [searchError, setSearchError] = useState(null);
   const [selected, setSelected] = useState(null);
 
-  // The charge-cost assumption: `null` is the wiki's default; a string is
-  // what the player typed (blank falls back to the default too).
+  // The charge-cost assumption: `null` is the wiki's default; a MoneyInput
+  // report is what the player typed (an emptied field falls back to the
+  // default too).
   const [chargeDraft, setChargeDraft] = useState(null);
   const [appliedDraft, setAppliedDraft] = useState(null);
+  // Reset remounts the field (its text is the control's own), so this epoch
+  // is the remount's key — and the signal to put focus back on the fresh one.
+  const [fieldEpoch, setFieldEpoch] = useState(0);
 
   // The calculation for the chosen item. The result is kept while an edited
   // assumption is recomputed, and dropped when the item changes.
@@ -331,8 +337,14 @@ function Calculators() {
     return () => clearTimeout(timer);
   }, [chargeDraft]);
 
+  useEffect(() => {
+    if (fieldEpoch > 0) chargeInputRef.current?.focus();
+  }, [fieldEpoch]);
+
   const applied = readChargeCost(appliedDraft);
   const chargeInvalid = applied.kind === 'invalid';
+
+  const handleChargeChange = (gp, status) => setChargeDraft({ gp, status });
 
   const runSearch = async (event) => {
     event?.preventDefault();
@@ -352,8 +364,8 @@ function Calculators() {
     }
   };
 
-  const loadCalculation = useCallback((itemId, chargeText) => {
-    const cost = readChargeCost(chargeText);
+  const loadCalculation = useCallback((itemId, chargeReport) => {
+    const cost = readChargeCost(chargeReport);
     // Whatever was in flight no longer matches the field.
     const requestId = ++requestRef.current;
     const invalid = cost.kind === 'invalid';
@@ -427,8 +439,7 @@ function Calculators() {
   const resetAssumption = () => {
     setChargeDraft(null);
     setAppliedDraft(null);
-    // The Reset button leaves with the edit, so focus returns to the field.
-    chargeInputRef.current?.focus();
+    setFieldEpoch((epoch) => epoch + 1);
   };
 
   const result = selected && calc.itemId === selected.id ? calc.result : null;
@@ -441,13 +452,11 @@ function Calculators() {
     else resultState = 'loading';
   }
 
-  const defaultCostText = calc.defaultCost == null ? '' : String(calc.defaultCost);
-  const chargeValue = chargeDraft === null ? defaultCostText : chargeDraft;
   const busy = calc.loading && Boolean(result);
 
   let chargeHint;
   if (applied.kind === 'value') {
-    chargeHint = <>Using your assumption of {applied.value} gp per charge.</>;
+    chargeHint = <>Using your assumption of {formatNumber(applied.value)} gp per charge.</>;
   } else if (calc.defaultCost != null) {
     chargeHint = <>Using the wiki-stated estimate of {formatNumber(calc.defaultCost)} gp per charge.</>;
   } else {
@@ -541,23 +550,16 @@ function Calculators() {
               Machine charge cost (gp per charge)
             </label>
             <div className="calc-control-row">
-              <input
+              <MoneyInput
+                key={fieldEpoch}
                 ref={chargeInputRef}
                 id="charge-cost"
-                type="text"
-                inputMode="decimal"
-                autoComplete="off"
-                spellCheck={false}
                 className={`calc-input calc-charge-input${chargeDraft === null ? '' : ' calc-input--set'}`}
                 placeholder="wiki default"
-                value={chargeValue}
-                onChange={(event) => setChargeDraft(event.target.value)}
-                onFocus={(event) => {
-                  // The wiki's default is replaced by typing, not added to.
-                  if (chargeDraft === null) event.target.select();
-                }}
-                aria-invalid={chargeInvalid ? 'true' : undefined}
-                aria-describedby={chargeInvalid ? errorId : hintId}
+                allowDecimals
+                errorText={chargeInvalid && applied.reason === 'bounds' ? CHARGE_COST_LIMITS : null}
+                aria-describedby={chargeInvalid ? undefined : hintId}
+                onValueChange={handleChargeChange}
               />
               {chargeDraft !== null && (
                 <button type="button" className="calc-reset-button" onClick={resetAssumption}>
@@ -565,11 +567,7 @@ function Calculators() {
                 </button>
               )}
             </div>
-            {chargeInvalid ? (
-              <p className="calc-field-error" id={errorId} role="alert">
-                Enter a number of gp, 0 or more, like 20 or 19.5.
-              </p>
-            ) : (
+            {!chargeInvalid && (
               <p className="calc-hint" id={hintId}>
                 {chargeHint}
                 {result && (

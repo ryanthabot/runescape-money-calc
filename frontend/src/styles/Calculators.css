@@ -367,7 +367,6 @@
 }
 
 .calc-hint,
-.calc-field-error,
 .calc-figure-meta,
 .calc-line-meta {
   font-size: var(--font-size-xs);
