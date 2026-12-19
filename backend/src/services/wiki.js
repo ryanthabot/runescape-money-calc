@@ -1,5 +1,4 @@
-const axios = require('axios').default;
-const upstreamLimiter = require('./upstreamLimiter');
+const { politeGet: sharedPoliteGet } = require('./upstreamPolite');
 
 // MediaWiki API client for RS3 money-making guides on runescape.wiki.
 //
@@ -16,17 +15,8 @@ const upstreamLimiter = require('./upstreamLimiter');
 const API_BASE = 'https://runescape.wiki/api.php';
 const PAGE_URL_BASE = 'https://runescape.wiki/w/';
 
-// Same etiquette as the WeirdGloop client: descriptive User-Agent with a contact.
-const USER_AGENT = `RS3-MoneyCalc/2.0 (${process.env.RS_CALC_CONTACT || 'local-desktop-app'})`;
-
 const REQUEST_TIMEOUT = 15000;
 const MAX_CONCURRENT = 3;
-// A full pass over ~590 pages eventually trips the wiki's rate limiter
-// (HTTP 429). Throttled requests back off and retry instead of turning into
-// sync errors; anything still throttled after the retries is a real error.
-const MAX_RETRIES = 4;
-const BACKOFF_BASE_MS = 2000;
-const BACKOFF_MAX_MS = 60000;
 
 const INDEX_TEMPLATES = ['Template:Mmgtable', 'Template:Mmgtable recurring'];
 const GUIDE_PREFIX = 'Money making guide/';
@@ -70,27 +60,13 @@ const limiter = createSlotLimiter(MAX_CONCURRENT);
 async function apiRequest(params) {
   const release = await limiter.acquire();
   try {
-    let retries = 0;
-    for (;;) {
-      // Start slot from the shared budget; the reservation happens
-      // synchronously, so concurrent callers can never share a slot.
-      await upstreamLimiter.reserve();
-      try {
-        return await axios.get(API_BASE, {
-          params,
-          headers: { 'User-Agent': USER_AGENT },
-          timeout: REQUEST_TIMEOUT
-        });
-      } catch (err) {
-        const throttled = err.response && err.response.status === 429;
-        if (!throttled || retries >= MAX_RETRIES) throw err;
-        retries += 1;
-        // Slow the whole budget, not just this client: every client's next
-        // reservation waits out the back-off, and this retry re-enters
-        // reserve() to do the same. The slot limiter stays held meanwhile.
-        upstreamLimiter.slowDown(backoffMs(err.response.headers, retries));
-      }
-    }
+    // The shared politeGet core owns the reserve/429-retry loop; this client's
+    // slot limiter stays held across retries, so at most MAX_CONCURRENT of this
+    // client's requests are in flight.
+    return await sharedPoliteGet(API_BASE, {
+      params,
+      timeout: REQUEST_TIMEOUT
+    });
   } finally {
     release();
   }
@@ -110,17 +86,6 @@ async function apiGet(params) {
 async function fetchRawPage(title) {
   const data = await apiGet({ action: 'parse', page: title, prop: 'wikitext', redirects: 1 });
   return (data && data.parse && data.parse.wikitext) || '';
-}
-
-// Honor a seconds-valued Retry-After when the wiki sends one; otherwise
-// exponential backoff (2s, 4s, 8s, 16s), capped so a bad header can't stall
-// the sync indefinitely.
-function backoffMs(headers, retries) {
-  const retryAfter = Number(headers && headers['retry-after']);
-  if (Number.isFinite(retryAfter) && retryAfter > 0) {
-    return Math.min(retryAfter * 1000, BACKOFF_MAX_MS);
-  }
-  return Math.min(BACKOFF_BASE_MS * 2 ** (retries - 1), BACKOFF_MAX_MS);
 }
 
 function pageUrl(title) {

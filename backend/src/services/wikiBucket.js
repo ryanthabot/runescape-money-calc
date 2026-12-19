@@ -6,6 +6,7 @@
 // the structured money-making-guide dataset, and every shop's stock lines.
 const axios = require('axios');
 const upstreamLimiter = require('./upstreamLimiter');
+const { USER_AGENT } = require('./upstreamPolite');
 
 const API_URL = 'https://runescape.wiki/api.php';
 const PAGE_SIZE = 500;
@@ -37,7 +38,7 @@ function describeBody(data) {
 const http = axios.create({
   timeout: 30000,
   headers: {
-    'User-Agent': `RS3-MoneyCalc/2.0 (${process.env.RS_CALC_CONTACT || 'local-desktop-app'})`
+    'User-Agent': USER_AGENT
   }
 });
 
