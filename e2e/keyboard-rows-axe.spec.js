@@ -1,8 +1,29 @@
 const { test, expect } = require('./fixtures');
+const { request: apiRequest } = require('@playwright/test');
 const path = require('path');
-const fs = require('fs');
+const { dataDir } = require('./data-dir');
+const { resolvePorts } = require('./ports');
 
 test.use({ reducedMotion: 'reduce' });
+
+// The backend this run started. The config pins the probed ports into the
+// environment before workers fork, so resolving here agrees with it.
+const API = resolvePorts().backendUrl;
+
+// Guides have no create API: guide rows exist only after a wiki sync, and the
+// mocked sync shapes in e2e/server.js answer an empty guide index. The scans
+// below seed stored guide rows through the app's own database layer instead,
+// shaped exactly like services/guideSync.upsertWikiGuide stores them. The
+// config pins this run's throwaway directory in E2E_DATA_DIR (workers would
+// otherwise derive one from their own pid); refuse to seed anywhere that is
+// not that scratch directory, then point the app's database layer at it.
+if (!path.basename(dataDir).startsWith('rscalc-e2e-')) {
+  throw new Error(
+    `Refusing to seed guide rows: E2E_DATA_DIR is not the e2e scratch directory (${dataDir})`
+  );
+}
+process.env.RS_CALC_DATA_DIR = dataDir;
+const { run } = require('../backend/src/models/database');
 
 async function scan(page, selector) {
   await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
@@ -15,26 +36,224 @@ async function scan(page, selector) {
   }, selector);
 }
 
-test('changed pages are accessible in default layout', async ({ page }) => {
-  // Search
+const COLLECTION_NAME = 'E2E keyboard rows set';
+const METHOD_NAME = 'E2E keyboard rows method';
+const GUIDE_KEY_PREFIX = 'Money-making guide/E2E ';
+
+// Three shapes the Guides list renders: badges plus a wiki link, a
+// free-to-play row with no requirements, and a row with nothing stated (no
+// category, members or profit, no wiki link).
+const SEEDED_GUIDES = [
+  {
+    wiki_key: `${GUIDE_KEY_PREFIX}hide tanning`,
+    name: 'E2E hide tanning',
+    category: 'Processing',
+    members: 1,
+    profit_per_hour_stated: 912000,
+    requirements: JSON.stringify([{ type: 'skill', label: 'Level 40 Crafting' }]),
+    description: 'Tan dragonhides at the Al Kharid tannery and sell the leathers.',
+    wiki_url: 'https://runescape.wiki/w/Money-making_guide/E2E_hide_tanning',
+    raw_wikitext: '{{Mmgtable|activity = E2E hide tanning|category = Processing|members = yes|profit = 912000}}',
+    wiki_fetched_at: new Date().toISOString()
+  },
+  {
+    wiki_key: `${GUIDE_KEY_PREFIX}flax picking`,
+    name: 'E2E flax picking',
+    category: 'Gathering',
+    members: 0,
+    profit_per_hour_stated: 180000,
+    requirements: '[]',
+    description: 'Pick flax behind the Lletya bank and sell it raw.',
+    wiki_url: 'https://runescape.wiki/w/Money-making_guide/E2E_flax_picking',
+    raw_wikitext: '{{Mmgtable|activity = E2E flax picking|category = Gathering|members = no|profit = 180000}}',
+    wiki_fetched_at: new Date().toISOString()
+  },
+  {
+    wiki_key: `${GUIDE_KEY_PREFIX}mystery row`,
+    name: 'E2E mystery row',
+    category: null,
+    members: null,
+    profit_per_hour_stated: null,
+    requirements: '[]',
+    description: null,
+    wiki_url: null,
+    raw_wikitext: '',
+    wiki_fetched_at: new Date().toISOString()
+  }
+];
+
+function seedGuides() {
+  const statement = `INSERT INTO guides
+    (wiki_key, origin, name, category, members, profit_per_hour_stated, requirements,
+     description, wiki_url, raw_wikitext, wiki_fetched_at)
+    VALUES (?, 'wiki', ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+  for (const guide of SEEDED_GUIDES) {
+    run(statement, [
+      guide.wiki_key,
+      guide.name,
+      guide.category,
+      guide.members,
+      guide.profit_per_hour_stated,
+      guide.requirements,
+      guide.description,
+      guide.wiki_url,
+      guide.raw_wikitext,
+      guide.wiki_fetched_at
+    ]);
+  }
+}
+
+function deleteSeededGuides() {
+  run('DELETE FROM guides WHERE wiki_key LIKE ?', [`${GUIDE_KEY_PREFIX}%`]);
+}
+
+// Seed through the app's own API so the rows are exactly what the app stores.
+async function createCollectionWithItems(request) {
+  const created = await request.post(`${API}/api/collections`, {
+    data: { collection_name: COLLECTION_NAME, notes: 'Seeded by keyboard-rows-axe.spec.js.' }
+  });
+  expect(created.status()).toBe(201);
+  const { collection } = await created.json();
+  for (const item of [
+    { item_name: 'Abyssal whip', api_item_id: 4151, quantity: 2 },
+    { item_name: 'Nature rune', api_item_id: 562, quantity: 100 }
+  ]) {
+    const added = await request.post(`${API}/api/collections/${collection.id}/items`, {
+      data: item
+    });
+    expect(added.status()).toBe(201);
+  }
+  return collection.id;
+}
+
+async function createCustomMethod(request) {
+  const created = await request.post(`${API}/api/methods`, {
+    data: {
+      name: METHOD_NAME,
+      skill: 'Fletching',
+      category: 'production',
+      members: true,
+      intensity: 'Low',
+      description: 'Seeded by keyboard-rows-axe.spec.js so the scan sees the method rows.',
+      requirements: [{ type: 'skill', label: 'Level 1 Fletching' }],
+      inputs: [{ id: 53, quantity: 1 }],
+      outputs: [{ id: 884, quantity: 1 }],
+      base_xp: 1,
+      iterations_per_hour: 500
+    }
+  });
+  expect(created.status()).toBe(201);
+}
+
+// Leftovers from an earlier attempt (a retried run) would defeat the
+// empty-state scans below, so every seeded row is removed before seeding and
+// again when this file finishes. Best-effort: cleanup must never mask the
+// scans' own result.
+async function deleteSeededRows() {
+  try {
+    const context = await apiRequest.newContext();
+    try {
+      const methods = await (await context.get(`${API}/api/methods?limit=1000`)).json();
+      for (const method of methods.methods || []) {
+        if (method.source === 'custom' && method.name === METHOD_NAME) {
+          await context.delete(`${API}/api/methods/${method.id}`);
+        }
+      }
+      const collections = await (await context.get(`${API}/api/collections`)).json();
+      for (const collection of collections.collections || []) {
+        if (collection.collection_name === COLLECTION_NAME) {
+          await context.delete(`${API}/api/collections/${collection.id}`);
+        }
+      }
+    } finally {
+      await context.dispose();
+    }
+  } catch (error) {
+    console.warn('keyboard-rows-axe: API cleanup failed:', error.message);
+  }
+  deleteSeededGuides();
+}
+
+test('changed pages are accessible in default layout: empty states and the converted row lists', async ({ page }) => {
+  test.setTimeout(120_000);
+
+  await deleteSeededRows();
+
+  // Search: the converted .result-item rows render for a real query.
   await page.goto('/search');
   await page.getByLabel('Search items').fill('Abyssal whip');
   await page.getByRole('button', { name: 'Search' }).click();
   await page.locator('.result-item').first().waitFor();
+  await expect(page.locator('.search-page .result-item').first()).toBeVisible();
   expect(await scan(page, '.search-page')).toEqual([]);
 
-  // Guides
+  // Guides, designed empty state (kept as an additional case).
   await page.goto('/guides');
   await page.locator('.guides-page').waitFor();
+  await expect(page.locator('.guides-page .empty-state')).toBeVisible();
   expect(await scan(page, '.guides-page')).toEqual([]);
 
-  // CollectionDetail
-  await page.goto('/collections/4');
+  // Guides, the converted .guide-card rows: a full-row button plus the
+  // isolated wiki link #212 put beside it must be inside the scanned root.
+  seedGuides();
+  await page.goto('/guides');
+  await page.locator('.guide-card').first().waitFor();
+  await expect(page.locator('.guides-page .guide-card')).toHaveCount(3);
+  await expect(page.locator('.guides-page .guide-card-button')).toHaveCount(3);
+  await expect(page.locator('.guides-page .guide-wiki-link')).toHaveCount(2);
+  expect(await scan(page, '.guides-page')).toEqual([]);
+
+  // CollectionDetail, not-found error state (kept as an additional case) on
+  // an id that exists in no spec's data.
+  await page.goto('/collections/999999');
   await page.locator('.collection-detail-page').waitFor();
+  await expect(page.getByText('Collection not found')).toBeVisible();
   expect(await scan(page, '.collection-detail-page')).toEqual([]);
 
-  // MyMethods
+  // CollectionDetail, the rendered item rows, then the add-item picker whose
+  // .search-result rows #212 converted.
+  const collectionId = await createCollectionWithItems(page.request);
+  await page.goto(`/collections/${collectionId}`);
+  await page.locator('.collection-item').first().waitFor();
+  await expect(page.locator('.collection-detail-page .collection-item')).toHaveCount(2);
+  expect(await scan(page, '.collection-detail-page')).toEqual([]);
+
+  await page.locator('.items-header').getByRole('button', { name: 'Add Item' }).click();
+  const addForm = page.locator('.add-item-form');
+  await addForm.getByPlaceholder('Search for items...').fill('rune');
+  await addForm.getByRole('button', { name: 'Search' }).click();
+  await expect(page.locator('.collection-detail-page .search-result-button')).toHaveCount(2);
+  expect(await scan(page, '.collection-detail-page')).toEqual([]);
+
+  // MyMethods, designed empty state with the pickers closed (kept as an
+  // additional case).
   await page.goto('/my-methods');
   await page.locator('.my-methods-page').waitFor();
+  await expect(page.locator('.my-methods-page .empty-state')).toBeVisible();
   expect(await scan(page, '.my-methods-page')).toEqual([]);
+
+  // MyMethods, the rendered method rows.
+  await createCustomMethod(page.request);
+  await page.goto('/my-methods');
+  await page.locator('.my-method-card').first().waitFor();
+  await expect(page.locator('.my-methods-page .my-method-card')).toHaveCount(1);
+  expect(await scan(page, '.my-methods-page')).toEqual([]);
+
+  // MyMethods, the editor with an item picker open: the converted
+  // .picker-result rows render only after a search inside the open picker.
+  await page.locator('.my-method-card').first().getByRole('button', { name: 'Edit' }).click();
+  const form = page.locator('.method-form');
+  await form.waitFor();
+  const inputs = form.locator('.io-editor').filter({ hasText: 'Inputs' });
+  await inputs.getByRole('button', { name: '+ Add item' }).click();
+  const picker = inputs.locator('.picker-panel');
+  await picker.getByPlaceholder('Search for an item...').fill('arrow');
+  await picker.getByRole('button', { name: 'Search' }).click();
+  await expect(page.locator('.my-methods-page .picker-result-button')).toHaveCount(2);
+  expect(await scan(page, '.my-methods-page')).toEqual([]);
+});
+
+test.afterAll(async () => {
+  // One shared database: leave it as the specs after this file found it.
+  await deleteSeededRows();
 });
