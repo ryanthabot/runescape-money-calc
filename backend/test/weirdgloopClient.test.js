@@ -161,6 +161,71 @@ describe('getItemMapping', () => {
   });
 });
 
+describe('unreadable item-mapping responses (issue #241)', () => {
+  // Each shape parses to zero usable items in parseMapping, so each used to
+  // cache [] as a SUCCESSFUL refresh and read as an empty catalogue for the
+  // full TTL — and the methods harvest then swept every wiki-sourced method.
+  const MALFORMED_BODIES = [
+    ['an HTML error page', '<html><body>502 Service Unavailable</body></html>'],
+    ['an empty object', {}],
+    ['an envelope object', { data: [{ id: 4151, name: 'Abyssal whip' }] }],
+    ['entries without usable ids', [{ name: 'Abyssal whip' }, 'junk', null]]
+  ];
+
+  test.each(MALFORMED_BODIES)(
+    'a 200 mapping body that is %s rejects instead of caching an empty catalogue',
+    async (_label, body) => {
+      const { service, axiosMock, wikiMock } = setup();
+      axiosMock.get.mockImplementation(async (url) => {
+        if (url === MAPPING_URL) return { data: body };
+        throw new Error(`unexpected URL ${url}`);
+      });
+
+      await expect(service.getItemMapping()).rejects.toThrow(/item-mapping response shape/i);
+      // The unreadable answer ends the refresh: no bulk download follows it.
+      expect(axiosMock.get).toHaveBeenCalledTimes(1);
+      expect(wikiMock.fetchRawPage).not.toHaveBeenCalled();
+    }
+  );
+
+  test('an unreadable mapping negative-caches like a failed fetch', async () => {
+    const { service, axiosMock } = setup();
+    axiosMock.get.mockImplementation(async (url) => {
+      if (url === MAPPING_URL) return { data: '<html>502</html>' };
+      throw new Error(`unexpected URL ${url}`);
+    });
+
+    await expect(service.getItemMapping()).rejects.toThrow(/item-mapping response shape/i);
+    const callsAfterFailure = axiosMock.get.mock.calls.length;
+    await expect(service.getItemMapping()).rejects.toThrow('Item data unavailable');
+    expect(axiosMock.get).toHaveBeenCalledTimes(callsAfterFailure);
+  });
+
+  test('serves the stale catalogue when a refresh parses to zero items', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service, axiosMock } = setup();
+      await service.getItemMapping();
+
+      clock += 60 * 60 * 1000 + 1; // expire the catalogue TTL
+      axiosMock.get.mockImplementation(async (url) => {
+        if (url === MAPPING_URL) return { data: { data: MAPPING } }; // envelope, parses to []
+        throw new Error(`unexpected URL ${url}`);
+      });
+      const stale = await service.getItemMapping();
+      expect(stale).toHaveLength(MAPPING.length);
+
+      const callsAfterFailure = axiosMock.get.mock.calls.length;
+      const again = await service.getItemMapping(); // inside the failure TTL
+      expect(again).toHaveLength(MAPPING.length);
+      expect(axiosMock.get).toHaveBeenCalledTimes(callsAfterFailure);
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+});
+
 describe('getLatestEntries', () => {
   const INDEX_IDS = [
     'GE Common Trade Index',
