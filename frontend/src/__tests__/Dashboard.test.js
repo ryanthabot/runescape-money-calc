@@ -7,7 +7,15 @@ import { ThemeProvider } from '../context/ThemeContext';
 
 const NAV_LINKS = [
   'Search', 'Saved', 'Frequent', 'Collections',
-  'Methods', 'Guides', 'Screener', 'High Alch', 'Shop Deals', 'My Methods',
+  'Methods', 'Guides', 'Screener', 'High Alch', 'Shop Deals', 'My Methods', 'Calculators',
+];
+
+// The navigation answers the vision's three questions, one group each
+// (docs/design/direction.md): what is it worth, how do I make money, how am I doing.
+const NAV_GROUPS = [
+  ['Market', ['Search', 'Screener', 'High Alch', 'Shop Deals']],
+  ['Money making', ['Methods', 'Guides', 'Calculators', 'My Methods']],
+  ['Yours', ['Saved', 'Frequent', 'Collections']],
 ];
 
 function renderDashboard(route = '/search') {
@@ -46,6 +54,49 @@ describe('Dashboard', () => {
     const nav = getNav();
     expect(within(nav).getByRole('link', { name: 'Search' })).toHaveClass('active');
     expect(within(nav).getByRole('link', { name: 'Saved' })).not.toHaveClass('active');
+  });
+
+  it('groups the navigation by the question it answers, in that order', () => {
+    renderDashboard();
+    const nav = getNav();
+    const labels = within(nav)
+      .getAllByText(/^(Market|Money making|Yours)$/)
+      .map((label) => label.textContent);
+    expect(labels).toEqual(NAV_GROUPS.map(([label]) => label));
+    for (const [label, links] of NAV_GROUPS) {
+      const group = within(nav).getByText(label).closest('.nav-group');
+      expect(group, `group ${label}`).not.toBeNull();
+      for (const link of links) {
+        expect(within(group).getByRole('link', { name: link })).toBeInTheDocument();
+      }
+    }
+  });
+
+  it('names Quick find from its visible text, so the name always matches what is on screen', () => {
+    renderDashboard();
+    const trigger = screen.getByRole('button', { name: 'Quick find' });
+    // An aria-label that left out the visible "Ctrl K" failed axe's
+    // label-content-name-mismatch on every page.
+    expect(trigger).not.toHaveAttribute('aria-label');
+    expect(trigger).toHaveTextContent('Quick find');
+    expect(trigger).toHaveAttribute('aria-keyshortcuts', 'Control+K');
+    expect(within(trigger).getByText('Ctrl K')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('offers a skip link whose target is the page content', () => {
+    renderDashboard();
+    const skip = screen.getByRole('link', { name: 'Skip to content' });
+    expect(skip).toHaveAttribute('href', '#main-content');
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content');
+    expect(screen.getByRole('main')).toHaveAttribute('tabindex', '-1');
+  });
+
+  it('marks exactly one item active in the whole shell, footer included', () => {
+    renderDashboard('/settings');
+    const active = document.querySelectorAll('.sidebar .nav-item.active');
+    expect(active).toHaveLength(1);
+    expect(active[0]).toHaveTextContent('Settings');
+    expect(active[0]).toHaveAttribute('href', '/settings');
   });
 
   it('opens the drawer from the menu toggle and closes it on Escape', async () => {
