@@ -18,9 +18,9 @@ market screener, high-alch table, shop deals, custom methods with share links.
 ## Layout
 
 - `backend/src/index.js` - Express app: CORS allow-list, routes, 404 and error handlers, `startServer()`.
-- `backend/src/routes/` - one router per API area (`search`, `prices`, `savedItems`, `frequentItems`, `collections`, `methods`, `guides`, `shops`, `market`, `trades`, `itemSources`, `calculators`, `buyPlan`, `watchlist`).
-- `backend/src/services/` - upstream clients (`weirdgloop.js`, `wiki.js`, `wikiBucket.js`, `livePrices.js`) sharing one politeness budget (`upstreamLimiter.js`); catalogue parsing and merging (`itemData.js`); market history (`marketStore.js`, `poller.js`, `backfill.js`); seeding and harvests (`methodsSeed.js`, `wikiHarvest.js`, `guideSync.js`, `wikiRefresh.js`, `shopHarvest.js`); requirement title resolution (`wikiTitles.js`).
-- `backend/src/schema/` - numbered, additive `.sql` migrations (`001_core.sql` to `011_watchlist.sql`; `009`/`010` are assigned to parallel in-flight work), applied in filename order.
+- `backend/src/routes/` - one router per API area (`search`, `prices`, `savedItems`, `frequentItems`, `collections`, `methods`, `guides`, `shops`, `market`, `trades`, `itemSources`, `calculators`, `buyPlan`, `watchlist`, `profile`).
+- `backend/src/services/` - upstream clients (`weirdgloop.js`, `wiki.js`, `wikiBucket.js`, `livePrices.js`, `hiscores.js`) sharing one politeness budget (`upstreamLimiter.js`); catalogue parsing and merging (`itemData.js`); market history (`marketStore.js`, `poller.js`, `backfill.js`); seeding and harvests (`methodsSeed.js`, `wikiHarvest.js`, `guideSync.js`, `wikiRefresh.js`, `shopHarvest.js`); requirement title resolution (`wikiTitles.js`).
+- `backend/src/schema/` - numbered, additive `.sql` migrations (`001_core.sql` to `011_watchlist.sql`; `009` is player profile), applied in filename order.
 - `backend/src/middleware/validate.js` - input validation helpers for write endpoints.
 - `backend/src/middleware/queryParams.js` - shared query-param helpers for GET list routes (`badRequest`, `parseIntParam`, `parseIntegerParam`, `parsePagination`, `parseMembersFilter`, `parseIdParam`); the parse helpers are pure and the route picks its status (list screeners answer 400, guides/methods answer 422).
 - `backend/src/models/database.js` - opens the database, applies the schema, `run`/`getAll`/`getOne`.
