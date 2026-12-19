@@ -1,0 +1,331 @@
+{
+  "phase": "after",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "startedAt": "2026-12-19T21:11:06.696Z",
+  "captures": [
+    {
+      "screen": "screener",
+      "title": "The Screener",
+      "file": "screener-light-cards.png",
+      "fullPageFile": "screener-light-cards-full.png",
+      "theme": "light",
+      "layout": "cards",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".sort-badge"
+            ]
+          ]
+        }
+      ],
+      "passes": 45,
+      "pageErrors": []
+    },
+    {
+      "screen": "screener",
+      "title": "The Screener",
+      "file": "screener-light-ledger.png",
+      "fullPageFile": "screener-light-ledger-full.png",
+      "theme": "light",
+      "layout": "ledger",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".sort-chip-arrow"
+            ],
+            [
+              ".sort-badge"
+            ]
+          ]
+        }
+      ],
+      "passes": 44,
+      "pageErrors": []
+    },
+    {
+      "screen": "screener",
+      "title": "The Screener",
+      "file": "screener-light-panels.png",
+      "fullPageFile": "screener-light-panels-full.png",
+      "theme": "light",
+      "layout": "panels",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".sort-chip-arrow"
+            ],
+            [
+              ".sort-badge"
+            ]
+          ]
+        }
+      ],
+      "passes": 44,
+      "pageErrors": []
+    },
+    {
+      "screen": "screener",
+      "title": "The Screener",
+      "file": "screener-dark-cards.png",
+      "fullPageFile": "screener-dark-cards-full.png",
+      "theme": "dark",
+      "layout": "cards",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".sort-badge"
+            ]
+          ]
+        }
+      ],
+      "passes": 45,
+      "pageErrors": []
+    },
+    {
+      "screen": "screener",
+      "title": "The Screener",
+      "file": "screener-dark-ledger.png",
+      "fullPageFile": "screener-dark-ledger-full.png",
+      "theme": "dark",
+      "layout": "ledger",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".sort-chip-arrow"
+            ],
+            [
+              ".sort-badge"
+            ]
+          ]
+        }
+      ],
+      "passes": 44,
+      "pageErrors": []
+    },
+    {
+      "screen": "screener",
+      "title": "The Screener",
+      "file": "screener-dark-panels.png",
+      "fullPageFile": "screener-dark-panels-full.png",
+      "theme": "dark",
+      "layout": "panels",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".sort-chip-arrow"
+            ],
+            [
+              ".sort-badge"
+            ]
+          ]
+        }
+      ],
+      "passes": 44,
+      "pageErrors": []
+    }
+  ],
+  "summary": {
+    "most_active": [
+      {
+        "id": 53,
+        "name": "Headless shaft",
+        "icon": "https://runescape.wiki/w/Special:FilePath/Headless_shaft.png",
+        "wiki_url": "https://runescape.wiki/w/Headless%20shaft",
+        "price": 60,
+        "volume": 13892226,
+        "highalch": 0,
+        "limit": 25000,
+        "members": false,
+        "avg7d": null,
+        "avg30d": null,
+        "deviation7dPct": null,
+        "deviation30dPct": null,
+        "alchSpread": null
+      },
+      {
+        "id": 40,
+        "name": "Iron arrowheads",
+        "icon": "https://runescape.wiki/w/Special:FilePath/Iron_arrowheads.png",
+        "wiki_url": "https://runescape.wiki/w/Iron%20arrowheads",
+        "price": 8,
+        "volume": 489065,
+        "highalch": 0,
+        "limit": 25000,
+        "members": false,
+        "avg7d": null,
+        "avg30d": null,
+        "deviation7dPct": null,
+        "deviation30dPct": null,
+        "alchSpread": null
+      },
+      {
+        "id": 884,
+        "name": "Iron arrow",
+        "icon": "https://runescape.wiki/w/Special:FilePath/Iron_arrow.png",
+        "wiki_url": "https://runescape.wiki/w/Iron%20arrow",
+        "price": 45,
+        "volume": 128657,
+        "highalch": 1,
+        "limit": 25000,
+        "members": false,
+        "avg7d": null,
+        "avg30d": null,
+        "deviation7dPct": null,
+        "deviation30dPct": null,
+        "alchSpread": null
+      },
+      {
+        "id": 4151,
+        "name": "Abyssal whip",
+        "icon": "https://runescape.wiki/w/Special:FilePath/Abyssal_whip.png",
+        "wiki_url": "https://runescape.wiki/w/Abyssal%20whip",
+        "price": 1523456,
+        "volume": 1234,
+        "highalch": 72000,
+        "limit": 4,
+        "members": true,
+        "avg7d": null,
+        "avg30d": null,
+        "deviation7dPct": null,
+        "deviation30dPct": null,
+        "alchSpread": null
+      },
+      {
+        "id": 52,
+        "name": "Shaft",
+        "icon": "https://runescape.wiki/w/Special:FilePath/Shaft.png",
+        "wiki_url": "https://runescape.wiki/w/Shaft",
+        "price": 25,
+        "volume": 0,
+        "highalch": 0,
+        "limit": 25000,
+        "members": false,
+        "avg7d": null,
+        "avg30d": null,
+        "deviation7dPct": null,
+        "deviation30dPct": null,
+        "alchSpread": null
+      }
+    ],
+    "potential_deals": [],
+    "refresh": "2026-12-19T21:11:17.056Z",
+    "backfill": {
+      "state": null,
+      "done": 0,
+      "total": 0
+    }
+  },
+  "finishedAt": "2026-12-19T21:11:25.799Z",
+  "blockingTotal": 0
+}

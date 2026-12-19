@@ -1,0 +1,1750 @@
+{
+  "phase": "before",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "startedAt": "2026-12-19T21:09:29.570Z",
+  "captures": [
+    {
+      "screen": "screener",
+      "title": "The Screener",
+      "file": "screener-light-cards.png",
+      "theme": "light",
+      "layout": "cards",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              "#market-indexes-title"
+            ],
+            [
+              ".market-indexes-kind"
+            ],
+            [
+              "li:nth-child(1) > .market-index-name"
+            ],
+            [
+              "li:nth-child(1) > .market-index-value"
+            ],
+            [
+              "li:nth-child(1) > .market-index-change.trend-positive"
+            ],
+            [
+              "li:nth-child(1) > .market-index-age"
+            ],
+            [
+              "li:nth-child(1) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(2) > .market-index-name"
+            ],
+            [
+              "li:nth-child(2) > .market-index-value"
+            ],
+            [
+              "li:nth-child(2) > .trend-negative.market-index-change"
+            ],
+            [
+              "li:nth-child(2) > .market-index-age"
+            ],
+            [
+              "li:nth-child(2) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(3) > .market-index-name"
+            ],
+            [
+              "li:nth-child(3) > .market-index-value"
+            ],
+            [
+              "li:nth-child(3) > .market-index-change.trend-positive"
+            ],
+            [
+              "li:nth-child(3) > .market-index-age"
+            ],
+            [
+              "li:nth-child(3) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(4) > .market-index-name"
+            ],
+            [
+              "li:nth-child(4) > .market-index-value"
+            ],
+            [
+              "li:nth-child(4) > .market-index-change.trend-positive"
+            ],
+            [
+              "li:nth-child(4) > .market-index-age"
+            ],
+            [
+              "li:nth-child(4) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(5) > .market-index-name"
+            ],
+            [
+              "li:nth-child(5) > .market-index-value"
+            ],
+            [
+              "li:nth-child(5) > .market-index-change.trend-positive"
+            ],
+            [
+              "li:nth-child(5) > .market-index-age"
+            ],
+            [
+              "li:nth-child(5) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(6) > .market-index-name"
+            ],
+            [
+              "li:nth-child(6) > .market-index-value"
+            ],
+            [
+              "li:nth-child(6) > .trend-negative.market-index-change"
+            ],
+            [
+              "li:nth-child(6) > .market-index-age"
+            ],
+            [
+              "li:nth-child(6) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              ".pulse-group:nth-child(1) > .pulse-title"
+            ],
+            [
+              "span[title=\"Headless shaft — 60 gp\"] > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "span[title=\"Headless shaft — 60 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              "span[title=\"Iron arrowheads — 8 gp\"] > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "span[title=\"Iron arrowheads — 8 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              "span[title=\"Iron arrow — 45 gp\"] > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "span[title=\"Iron arrow — 45 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              "span[title=\"Abyssal whip — 1,523,456 gp\"] > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "span[title=\"Abyssal whip — 1,523,456 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              ".pulse-chip-name.wiki-link[href$=\"Shaft\"]"
+            ],
+            [
+              "span[title=\"Shaft — 25 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              ".pulse-group:nth-child(2) > .pulse-title"
+            ],
+            [
+              ".pulse-group:nth-child(2) > .pulse-chips > .pulse-chip > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              ".pulse-chip-meta.trend-positive"
+            ],
+            [
+              ".pulse-since"
+            ],
+            [
+              ".sorted"
+            ],
+            [
+              ".sorted > .sort-indicator[aria-hidden=\"true\"]"
+            ]
+          ]
+        }
+      ],
+      "passes": 47,
+      "pageErrors": []
+    },
+    {
+      "screen": "screener",
+      "title": "The Screener",
+      "file": "screener-light-ledger.png",
+      "theme": "light",
+      "layout": "ledger",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              "#market-indexes-title"
+            ],
+            [
+              ".market-indexes-kind"
+            ],
+            [
+              "li:nth-child(1) > .market-index-name"
+            ],
+            [
+              "li:nth-child(1) > .market-index-value"
+            ],
+            [
+              "li:nth-child(1) > .market-index-change.trend-positive"
+            ],
+            [
+              "li:nth-child(1) > .market-index-age"
+            ],
+            [
+              "li:nth-child(1) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(2) > .market-index-name"
+            ],
+            [
+              "li:nth-child(2) > .market-index-value"
+            ],
+            [
+              "li:nth-child(2) > .trend-negative.market-index-change"
+            ],
+            [
+              "li:nth-child(2) > .market-index-age"
+            ],
+            [
+              "li:nth-child(2) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(3) > .market-index-name"
+            ],
+            [
+              "li:nth-child(3) > .market-index-value"
+            ],
+            [
+              "li:nth-child(3) > .market-index-change.trend-positive"
+            ],
+            [
+              "li:nth-child(3) > .market-index-age"
+            ],
+            [
+              "li:nth-child(3) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(4) > .market-index-name"
+            ],
+            [
+              "li:nth-child(4) > .market-index-value"
+            ],
+            [
+              "li:nth-child(4) > .market-index-change.trend-positive"
+            ],
+            [
+              "li:nth-child(4) > .market-index-age"
+            ],
+            [
+              "li:nth-child(4) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(5) > .market-index-name"
+            ],
+            [
+              "li:nth-child(5) > .market-index-value"
+            ],
+            [
+              "li:nth-child(5) > .market-index-change.trend-positive"
+            ],
+            [
+              "li:nth-child(5) > .market-index-age"
+            ],
+            [
+              "li:nth-child(5) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(6) > .market-index-name"
+            ],
+            [
+              "li:nth-child(6) > .market-index-value"
+            ],
+            [
+              "li:nth-child(6) > .trend-negative.market-index-change"
+            ],
+            [
+              "li:nth-child(6) > .market-index-age"
+            ],
+            [
+              "li:nth-child(6) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              ".pulse-group:nth-child(1) > .pulse-title"
+            ],
+            [
+              "span[title=\"Headless shaft — 60 gp\"] > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "span[title=\"Headless shaft — 60 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              "span[title=\"Iron arrowheads — 8 gp\"] > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "span[title=\"Iron arrowheads — 8 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              "span[title=\"Iron arrow — 45 gp\"] > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "span[title=\"Iron arrow — 45 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              "span[title=\"Abyssal whip — 1,523,456 gp\"] > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "span[title=\"Abyssal whip — 1,523,456 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              ".pulse-chip-name.wiki-link[href$=\"Shaft\"]"
+            ],
+            [
+              "span[title=\"Shaft — 25 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              ".pulse-group:nth-child(2) > .pulse-title"
+            ],
+            [
+              ".pulse-group:nth-child(2) > .pulse-chips > .pulse-chip > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              ".pulse-chip-meta.trend-positive"
+            ],
+            [
+              ".pulse-since"
+            ],
+            [
+              ".sorted"
+            ],
+            [
+              ".sorted > .sort-indicator[aria-hidden=\"true\"]"
+            ]
+          ]
+        }
+      ],
+      "passes": 47,
+      "pageErrors": []
+    },
+    {
+      "screen": "screener",
+      "title": "The Screener",
+      "file": "screener-light-panels.png",
+      "theme": "light",
+      "layout": "panels",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              "#market-indexes-title"
+            ],
+            [
+              ".market-indexes-kind"
+            ],
+            [
+              "li:nth-child(1) > .market-index-name"
+            ],
+            [
+              "li:nth-child(1) > .market-index-value"
+            ],
+            [
+              "li:nth-child(1) > .market-index-change.trend-positive"
+            ],
+            [
+              "li:nth-child(1) > .market-index-age"
+            ],
+            [
+              "li:nth-child(1) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(2) > .market-index-name"
+            ],
+            [
+              "li:nth-child(2) > .market-index-value"
+            ],
+            [
+              "li:nth-child(2) > .trend-negative.market-index-change"
+            ],
+            [
+              "li:nth-child(2) > .market-index-age"
+            ],
+            [
+              "li:nth-child(2) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(3) > .market-index-name"
+            ],
+            [
+              "li:nth-child(3) > .market-index-value"
+            ],
+            [
+              "li:nth-child(3) > .market-index-change.trend-positive"
+            ],
+            [
+              "li:nth-child(3) > .market-index-age"
+            ],
+            [
+              "li:nth-child(3) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(4) > .market-index-name"
+            ],
+            [
+              "li:nth-child(4) > .market-index-value"
+            ],
+            [
+              "li:nth-child(4) > .market-index-change.trend-positive"
+            ],
+            [
+              "li:nth-child(4) > .market-index-age"
+            ],
+            [
+              "li:nth-child(4) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(5) > .market-index-name"
+            ],
+            [
+              "li:nth-child(5) > .market-index-value"
+            ],
+            [
+              "li:nth-child(5) > .market-index-change.trend-positive"
+            ],
+            [
+              "li:nth-child(5) > .market-index-age"
+            ],
+            [
+              "li:nth-child(5) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(6) > .market-index-name"
+            ],
+            [
+              "li:nth-child(6) > .market-index-value"
+            ],
+            [
+              "li:nth-child(6) > .trend-negative.market-index-change"
+            ],
+            [
+              "li:nth-child(6) > .market-index-age"
+            ],
+            [
+              "li:nth-child(6) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              ".pulse-group:nth-child(1) > .pulse-title"
+            ],
+            [
+              "span[title=\"Headless shaft — 60 gp\"] > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "span[title=\"Headless shaft — 60 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              "span[title=\"Iron arrowheads — 8 gp\"] > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "span[title=\"Iron arrowheads — 8 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              "span[title=\"Iron arrow — 45 gp\"] > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "span[title=\"Iron arrow — 45 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              "span[title=\"Abyssal whip — 1,523,456 gp\"] > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "span[title=\"Abyssal whip — 1,523,456 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              ".pulse-chip-name.wiki-link[href$=\"Shaft\"]"
+            ],
+            [
+              "span[title=\"Shaft — 25 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              ".pulse-group:nth-child(2) > .pulse-title"
+            ],
+            [
+              ".pulse-group:nth-child(2) > .pulse-chips > .pulse-chip > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              ".pulse-chip-meta.trend-positive"
+            ],
+            [
+              ".pulse-since"
+            ],
+            [
+              ".sorted"
+            ],
+            [
+              ".sorted > .sort-indicator[aria-hidden=\"true\"]"
+            ]
+          ]
+        }
+      ],
+      "passes": 47,
+      "pageErrors": []
+    },
+    {
+      "screen": "screener",
+      "title": "The Screener",
+      "file": "screener-dark-cards.png",
+      "theme": "dark",
+      "layout": "cards",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              "#market-indexes-title"
+            ],
+            [
+              ".market-indexes-kind"
+            ],
+            [
+              "li:nth-child(1) > .market-index-name"
+            ],
+            [
+              "li:nth-child(1) > .market-index-value"
+            ],
+            [
+              "li:nth-child(1) > .market-index-change.trend-positive"
+            ],
+            [
+              "li:nth-child(1) > .market-index-age"
+            ],
+            [
+              "li:nth-child(1) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(2) > .market-index-name"
+            ],
+            [
+              "li:nth-child(2) > .market-index-value"
+            ],
+            [
+              "li:nth-child(2) > .trend-negative.market-index-change"
+            ],
+            [
+              "li:nth-child(2) > .market-index-age"
+            ],
+            [
+              "li:nth-child(2) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(3) > .market-index-name"
+            ],
+            [
+              "li:nth-child(3) > .market-index-value"
+            ],
+            [
+              "li:nth-child(3) > .market-index-change.trend-positive"
+            ],
+            [
+              "li:nth-child(3) > .market-index-age"
+            ],
+            [
+              "li:nth-child(3) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(4) > .market-index-name"
+            ],
+            [
+              "li:nth-child(4) > .market-index-value"
+            ],
+            [
+              "li:nth-child(4) > .market-index-change.trend-positive"
+            ],
+            [
+              "li:nth-child(4) > .market-index-age"
+            ],
+            [
+              "li:nth-child(4) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(5) > .market-index-name"
+            ],
+            [
+              "li:nth-child(5) > .market-index-value"
+            ],
+            [
+              "li:nth-child(5) > .market-index-change.trend-positive"
+            ],
+            [
+              "li:nth-child(5) > .market-index-age"
+            ],
+            [
+              "li:nth-child(5) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(6) > .market-index-name"
+            ],
+            [
+              "li:nth-child(6) > .market-index-value"
+            ],
+            [
+              "li:nth-child(6) > .trend-negative.market-index-change"
+            ],
+            [
+              "li:nth-child(6) > .market-index-age"
+            ],
+            [
+              "li:nth-child(6) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              ".pulse-group:nth-child(1) > .pulse-title"
+            ],
+            [
+              "span[title=\"Headless shaft — 60 gp\"] > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "span[title=\"Headless shaft — 60 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              "span[title=\"Iron arrowheads — 8 gp\"] > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "span[title=\"Iron arrowheads — 8 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              "span[title=\"Iron arrow — 45 gp\"] > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "span[title=\"Iron arrow — 45 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              "span[title=\"Abyssal whip — 1,523,456 gp\"] > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "span[title=\"Abyssal whip — 1,523,456 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              ".pulse-chip-name.wiki-link[href$=\"Shaft\"]"
+            ],
+            [
+              "span[title=\"Shaft — 25 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              ".pulse-group:nth-child(2) > .pulse-title"
+            ],
+            [
+              ".pulse-group:nth-child(2) > .pulse-chips > .pulse-chip > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              ".pulse-chip-meta.trend-positive"
+            ],
+            [
+              ".pulse-since"
+            ],
+            [
+              ".sorted"
+            ],
+            [
+              ".sorted > .sort-indicator[aria-hidden=\"true\"]"
+            ]
+          ]
+        }
+      ],
+      "passes": 47,
+      "pageErrors": []
+    },
+    {
+      "screen": "screener",
+      "title": "The Screener",
+      "file": "screener-dark-ledger.png",
+      "theme": "dark",
+      "layout": "ledger",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              "#market-indexes-title"
+            ],
+            [
+              ".market-indexes-kind"
+            ],
+            [
+              "li:nth-child(1) > .market-index-name"
+            ],
+            [
+              "li:nth-child(1) > .market-index-value"
+            ],
+            [
+              "li:nth-child(1) > .market-index-change.trend-positive"
+            ],
+            [
+              "li:nth-child(1) > .market-index-age"
+            ],
+            [
+              "li:nth-child(1) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(2) > .market-index-name"
+            ],
+            [
+              "li:nth-child(2) > .market-index-value"
+            ],
+            [
+              "li:nth-child(2) > .trend-negative.market-index-change"
+            ],
+            [
+              "li:nth-child(2) > .market-index-age"
+            ],
+            [
+              "li:nth-child(2) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(3) > .market-index-name"
+            ],
+            [
+              "li:nth-child(3) > .market-index-value"
+            ],
+            [
+              "li:nth-child(3) > .market-index-change.trend-positive"
+            ],
+            [
+              "li:nth-child(3) > .market-index-age"
+            ],
+            [
+              "li:nth-child(3) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(4) > .market-index-name"
+            ],
+            [
+              "li:nth-child(4) > .market-index-value"
+            ],
+            [
+              "li:nth-child(4) > .market-index-change.trend-positive"
+            ],
+            [
+              "li:nth-child(4) > .market-index-age"
+            ],
+            [
+              "li:nth-child(4) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(5) > .market-index-name"
+            ],
+            [
+              "li:nth-child(5) > .market-index-value"
+            ],
+            [
+              "li:nth-child(5) > .market-index-change.trend-positive"
+            ],
+            [
+              "li:nth-child(5) > .market-index-age"
+            ],
+            [
+              "li:nth-child(5) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(6) > .market-index-name"
+            ],
+            [
+              "li:nth-child(6) > .market-index-value"
+            ],
+            [
+              "li:nth-child(6) > .trend-negative.market-index-change"
+            ],
+            [
+              "li:nth-child(6) > .market-index-age"
+            ],
+            [
+              "li:nth-child(6) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              ".pulse-group:nth-child(1) > .pulse-title"
+            ],
+            [
+              "span[title=\"Headless shaft — 60 gp\"] > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "span[title=\"Headless shaft — 60 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              "span[title=\"Iron arrowheads — 8 gp\"] > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "span[title=\"Iron arrowheads — 8 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              "span[title=\"Iron arrow — 45 gp\"] > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "span[title=\"Iron arrow — 45 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              "span[title=\"Abyssal whip — 1,523,456 gp\"] > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "span[title=\"Abyssal whip — 1,523,456 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              ".pulse-chip-name.wiki-link[href$=\"Shaft\"]"
+            ],
+            [
+              "span[title=\"Shaft — 25 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              ".pulse-group:nth-child(2) > .pulse-title"
+            ],
+            [
+              ".pulse-group:nth-child(2) > .pulse-chips > .pulse-chip > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              ".pulse-chip-meta.trend-positive"
+            ],
+            [
+              ".pulse-since"
+            ],
+            [
+              ".sorted"
+            ],
+            [
+              ".sorted > .sort-indicator[aria-hidden=\"true\"]"
+            ]
+          ]
+        }
+      ],
+      "passes": 47,
+      "pageErrors": []
+    },
+    {
+      "screen": "screener",
+      "title": "The Screener",
+      "file": "screener-dark-panels.png",
+      "theme": "dark",
+      "layout": "panels",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              "#market-indexes-title"
+            ],
+            [
+              ".market-indexes-kind"
+            ],
+            [
+              "li:nth-child(1) > .market-index-name"
+            ],
+            [
+              "li:nth-child(1) > .market-index-value"
+            ],
+            [
+              "li:nth-child(1) > .market-index-change.trend-positive"
+            ],
+            [
+              "li:nth-child(1) > .market-index-age"
+            ],
+            [
+              "li:nth-child(1) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(2) > .market-index-name"
+            ],
+            [
+              "li:nth-child(2) > .market-index-value"
+            ],
+            [
+              "li:nth-child(2) > .trend-negative.market-index-change"
+            ],
+            [
+              "li:nth-child(2) > .market-index-age"
+            ],
+            [
+              "li:nth-child(2) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(3) > .market-index-name"
+            ],
+            [
+              "li:nth-child(3) > .market-index-value"
+            ],
+            [
+              "li:nth-child(3) > .market-index-change.trend-positive"
+            ],
+            [
+              "li:nth-child(3) > .market-index-age"
+            ],
+            [
+              "li:nth-child(3) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(4) > .market-index-name"
+            ],
+            [
+              "li:nth-child(4) > .market-index-value"
+            ],
+            [
+              "li:nth-child(4) > .market-index-change.trend-positive"
+            ],
+            [
+              "li:nth-child(4) > .market-index-age"
+            ],
+            [
+              "li:nth-child(4) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(5) > .market-index-name"
+            ],
+            [
+              "li:nth-child(5) > .market-index-value"
+            ],
+            [
+              "li:nth-child(5) > .market-index-change.trend-positive"
+            ],
+            [
+              "li:nth-child(5) > .market-index-age"
+            ],
+            [
+              "li:nth-child(5) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "li:nth-child(6) > .market-index-name"
+            ],
+            [
+              "li:nth-child(6) > .market-index-value"
+            ],
+            [
+              "li:nth-child(6) > .trend-negative.market-index-change"
+            ],
+            [
+              "li:nth-child(6) > .market-index-age"
+            ],
+            [
+              "li:nth-child(6) > .market-index-wiki.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              ".pulse-group:nth-child(1) > .pulse-title"
+            ],
+            [
+              "span[title=\"Headless shaft — 60 gp\"] > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "span[title=\"Headless shaft — 60 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              "span[title=\"Iron arrowheads — 8 gp\"] > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "span[title=\"Iron arrowheads — 8 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              "span[title=\"Iron arrow — 45 gp\"] > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "span[title=\"Iron arrow — 45 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              "span[title=\"Abyssal whip — 1,523,456 gp\"] > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              "span[title=\"Abyssal whip — 1,523,456 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              ".pulse-chip-name.wiki-link[href$=\"Shaft\"]"
+            ],
+            [
+              "span[title=\"Shaft — 25 gp\"] > .pulse-chip-meta"
+            ],
+            [
+              ".pulse-group:nth-child(2) > .pulse-title"
+            ],
+            [
+              ".pulse-group:nth-child(2) > .pulse-chips > .pulse-chip > .pulse-chip-name.wiki-link[target=\"_blank\"]"
+            ],
+            [
+              ".pulse-chip-meta.trend-positive"
+            ],
+            [
+              ".pulse-since"
+            ],
+            [
+              ".sorted"
+            ],
+            [
+              ".sorted > .sort-indicator[aria-hidden=\"true\"]"
+            ]
+          ]
+        }
+      ],
+      "passes": 47,
+      "pageErrors": []
+    },
+    {
+      "screen": "shell",
+      "title": "The shell and its footer chip (on Settings)",
+      "file": "shell-light-cards.png",
+      "theme": "light",
+      "layout": "cards",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [],
+      "passes": 37,
+      "pageErrors": []
+    },
+    {
+      "screen": "shell",
+      "title": "The shell and its footer chip (on Settings)",
+      "file": "shell-light-ledger.png",
+      "theme": "light",
+      "layout": "ledger",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [],
+      "passes": 37,
+      "pageErrors": []
+    },
+    {
+      "screen": "shell",
+      "title": "The shell and its footer chip (on Settings)",
+      "file": "shell-light-panels.png",
+      "theme": "light",
+      "layout": "panels",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [],
+      "passes": 37,
+      "pageErrors": []
+    },
+    {
+      "screen": "shell",
+      "title": "The shell and its footer chip (on Settings)",
+      "file": "shell-dark-cards.png",
+      "theme": "dark",
+      "layout": "cards",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [],
+      "passes": 37,
+      "pageErrors": []
+    },
+    {
+      "screen": "shell",
+      "title": "The shell and its footer chip (on Settings)",
+      "file": "shell-dark-ledger.png",
+      "theme": "dark",
+      "layout": "ledger",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [],
+      "passes": 37,
+      "pageErrors": []
+    },
+    {
+      "screen": "shell",
+      "title": "The shell and its footer chip (on Settings)",
+      "file": "shell-dark-panels.png",
+      "theme": "dark",
+      "layout": "panels",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [],
+      "passes": 37,
+      "pageErrors": []
+    },
+    {
+      "screen": "figures",
+      "title": "The shared components, the figures section brought to the top (dev showcase)",
+      "file": "figures-light-cards.png",
+      "theme": "light",
+      "layout": "cards",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [],
+      "passes": 46,
+      "pageErrors": []
+    },
+    {
+      "screen": "figures",
+      "title": "The shared components, the figures section brought to the top (dev showcase)",
+      "file": "figures-light-ledger.png",
+      "theme": "light",
+      "layout": "ledger",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [],
+      "passes": 46,
+      "pageErrors": []
+    },
+    {
+      "screen": "figures",
+      "title": "The shared components, the figures section brought to the top (dev showcase)",
+      "file": "figures-light-panels.png",
+      "theme": "light",
+      "layout": "panels",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [],
+      "passes": 46,
+      "pageErrors": []
+    },
+    {
+      "screen": "figures",
+      "title": "The shared components, the figures section brought to the top (dev showcase)",
+      "file": "figures-dark-cards.png",
+      "theme": "dark",
+      "layout": "cards",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [],
+      "passes": 46,
+      "pageErrors": []
+    },
+    {
+      "screen": "figures",
+      "title": "The shared components, the figures section brought to the top (dev showcase)",
+      "file": "figures-dark-ledger.png",
+      "theme": "dark",
+      "layout": "ledger",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [],
+      "passes": 46,
+      "pageErrors": []
+    },
+    {
+      "screen": "figures",
+      "title": "The shared components, the figures section brought to the top (dev showcase)",
+      "file": "figures-dark-panels.png",
+      "theme": "dark",
+      "layout": "panels",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [],
+      "passes": 46,
+      "pageErrors": []
+    },
+    {
+      "screen": "palette",
+      "title": "The search palette with a query (shell component)",
+      "file": "palette-light-cards.png",
+      "theme": "light",
+      "layout": "cards",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".wordmark > .wordmark-text"
+            ],
+            [
+              ".wordmark > .wordmark-text > em"
+            ],
+            [
+              ".wordmark-sub"
+            ],
+            [
+              ".quick-find-text"
+            ],
+            [
+              ".nav-shortcut"
+            ],
+            [
+              ".nav-group:nth-child(1) > .nav-group-label"
+            ],
+            [
+              "a[href$=\"search\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"screener\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"alch\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"shops\"] > .nav-text"
+            ],
+            [
+              ".nav-group:nth-child(2) > .nav-group-label"
+            ],
+            [
+              "a[href$=\"methods\"]:nth-child(2) > .nav-text"
+            ],
+            [
+              "a[href$=\"guides\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"calculators\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"my-methods\"] > .nav-text"
+            ],
+            [
+              ".nav-group:nth-child(3) > .nav-group-label"
+            ],
+            [
+              "a[href$=\"saved\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"frequent\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"collections\"] > .nav-text"
+            ],
+            [
+              ".nav-group:nth-child(4) > .nav-group-label"
+            ],
+            [
+              "a[href$=\"mockups\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"components\"] > .nav-text"
+            ],
+            [
+              "a[aria-current=\"page\"] > .nav-text"
+            ],
+            [
+              ".theme-toggle > .nav-text"
+            ],
+            [
+              "span:nth-child(1) > kbd:nth-child(1)"
+            ],
+            [
+              "kbd:nth-child(2)"
+            ]
+          ]
+        }
+      ],
+      "passes": 41,
+      "pageErrors": []
+    },
+    {
+      "screen": "palette",
+      "title": "The search palette with a query (shell component)",
+      "file": "palette-dark-cards.png",
+      "theme": "dark",
+      "layout": "cards",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".wordmark > .wordmark-text"
+            ],
+            [
+              ".wordmark > .wordmark-text > em"
+            ],
+            [
+              ".wordmark-sub"
+            ],
+            [
+              ".quick-find-text"
+            ],
+            [
+              ".nav-shortcut"
+            ],
+            [
+              ".nav-group:nth-child(1) > .nav-group-label"
+            ],
+            [
+              "a[href$=\"search\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"screener\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"alch\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"shops\"] > .nav-text"
+            ],
+            [
+              ".nav-group:nth-child(2) > .nav-group-label"
+            ],
+            [
+              "a[href$=\"methods\"]:nth-child(2) > .nav-text"
+            ],
+            [
+              "a[href$=\"guides\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"calculators\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"my-methods\"] > .nav-text"
+            ],
+            [
+              ".nav-group:nth-child(3) > .nav-group-label"
+            ],
+            [
+              "a[href$=\"saved\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"frequent\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"collections\"] > .nav-text"
+            ],
+            [
+              ".nav-group:nth-child(4) > .nav-group-label"
+            ],
+            [
+              "a[href$=\"mockups\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"components\"] > .nav-text"
+            ],
+            [
+              "a[aria-current=\"page\"] > .nav-text"
+            ],
+            [
+              ".theme-toggle > .nav-text"
+            ],
+            [
+              "span:nth-child(1) > kbd:nth-child(1)"
+            ],
+            [
+              "kbd:nth-child(2)"
+            ]
+          ]
+        }
+      ],
+      "passes": 41,
+      "pageErrors": []
+    },
+    {
+      "screen": "high-alch",
+      "title": "High Alch, whose older widgets moved file (meant to look unchanged)",
+      "file": "high-alch-light-ledger.png",
+      "theme": "light",
+      "layout": "ledger",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "aria-prohibited-attr",
+          "nodes": [
+            [
+              ".rune-strip"
+            ]
+          ]
+        },
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".rune-stat:nth-child(1) > .rune-label"
+            ],
+            [
+              ".rune-stat:nth-child(1) > .rune-value"
+            ],
+            [
+              ".rune-stat:nth-child(2) > .rune-label"
+            ],
+            [
+              ".rune-stat:nth-child(2) > .rune-value"
+            ],
+            [
+              "label[for=\"fire-runes-input\"]"
+            ],
+            [
+              "button[aria-label=\"Decrease fire runes\"]"
+            ],
+            [
+              "#fire-runes-input"
+            ],
+            [
+              ".rune-hint"
+            ],
+            [
+              ".sort-chip-arrow"
+            ],
+            [
+              ".is-sorted > .th-sort-button"
+            ],
+            [
+              ".sort-badge"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "nodes": [
+            [
+              "button[aria-label=\"Decrease fire runes\"]"
+            ],
+            [
+              "button[aria-label=\"Increase fire runes\"]"
+            ]
+          ]
+        }
+      ],
+      "passes": 41,
+      "pageErrors": []
+    },
+    {
+      "screen": "high-alch",
+      "title": "High Alch, whose older widgets moved file (meant to look unchanged)",
+      "file": "high-alch-dark-ledger.png",
+      "theme": "dark",
+      "layout": "ledger",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "aria-prohibited-attr",
+          "nodes": [
+            [
+              ".rune-strip"
+            ]
+          ]
+        },
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".rune-stat:nth-child(1) > .rune-label"
+            ],
+            [
+              ".rune-stat:nth-child(1) > .rune-value"
+            ],
+            [
+              ".rune-stat:nth-child(2) > .rune-label"
+            ],
+            [
+              ".rune-stat:nth-child(2) > .rune-value"
+            ],
+            [
+              "label[for=\"fire-runes-input\"]"
+            ],
+            [
+              "button[aria-label=\"Decrease fire runes\"]"
+            ],
+            [
+              "#fire-runes-input"
+            ],
+            [
+              ".rune-hint"
+            ],
+            [
+              ".sort-chip-arrow"
+            ],
+            [
+              ".is-sorted > .th-sort-button"
+            ],
+            [
+              ".sort-badge"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "nodes": [
+            [
+              "button[aria-label=\"Decrease fire runes\"]"
+            ],
+            [
+              "button[aria-label=\"Increase fire runes\"]"
+            ]
+          ]
+        }
+      ],
+      "passes": 41,
+      "pageErrors": []
+    },
+    {
+      "screen": "shop-deals",
+      "title": "Shop Deals, whose older widgets moved file (meant to look unchanged)",
+      "file": "shop-deals-light-ledger.png",
+      "theme": "light",
+      "layout": "ledger",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [],
+      "passes": 34,
+      "pageErrors": []
+    },
+    {
+      "screen": "shop-deals",
+      "title": "Shop Deals, whose older widgets moved file (meant to look unchanged)",
+      "file": "shop-deals-dark-ledger.png",
+      "theme": "dark",
+      "layout": "ledger",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [],
+      "passes": 34,
+      "pageErrors": []
+    }
+  ],
+  "summary": {
+    "most_active": [
+      {
+        "id": 53,
+        "name": "Headless shaft",
+        "icon": "https://runescape.wiki/w/Special:FilePath/Headless_shaft.png",
+        "wiki_url": "https://runescape.wiki/w/Headless%20shaft",
+        "price": 60,
+        "volume": 13892226,
+        "highalch": 0,
+        "limit": 25000,
+        "members": false,
+        "avg7d": null,
+        "avg30d": null,
+        "deviation7dPct": null,
+        "deviation30dPct": null,
+        "alchSpread": null
+      },
+      {
+        "id": 40,
+        "name": "Iron arrowheads",
+        "icon": "https://runescape.wiki/w/Special:FilePath/Iron_arrowheads.png",
+        "wiki_url": "https://runescape.wiki/w/Iron%20arrowheads",
+        "price": 8,
+        "volume": 489065,
+        "highalch": 0,
+        "limit": 25000,
+        "members": false,
+        "avg7d": null,
+        "avg30d": null,
+        "deviation7dPct": null,
+        "deviation30dPct": null,
+        "alchSpread": null
+      },
+      {
+        "id": 884,
+        "name": "Iron arrow",
+        "icon": "https://runescape.wiki/w/Special:FilePath/Iron_arrow.png",
+        "wiki_url": "https://runescape.wiki/w/Iron%20arrow",
+        "price": 45,
+        "volume": 128657,
+        "highalch": 1,
+        "limit": 25000,
+        "members": false,
+        "avg7d": null,
+        "avg30d": null,
+        "deviation7dPct": null,
+        "deviation30dPct": null,
+        "alchSpread": null
+      },
+      {
+        "id": 4151,
+        "name": "Abyssal whip",
+        "icon": "https://runescape.wiki/w/Special:FilePath/Abyssal_whip.png",
+        "wiki_url": "https://runescape.wiki/w/Abyssal%20whip",
+        "price": 1523456,
+        "volume": 1234,
+        "highalch": 72000,
+        "limit": 4,
+        "members": true,
+        "avg7d": 218864.43,
+        "avg30d": 52111.03,
+        "deviation7dPct": 596.07,
+        "deviation30dPct": 2823.48,
+        "alchSpread": null
+      },
+      {
+        "id": 52,
+        "name": "Shaft",
+        "icon": "https://runescape.wiki/w/Special:FilePath/Shaft.png",
+        "wiki_url": "https://runescape.wiki/w/Shaft",
+        "price": 25,
+        "volume": 0,
+        "highalch": 0,
+        "limit": 25000,
+        "members": false,
+        "avg7d": null,
+        "avg30d": null,
+        "deviation7dPct": null,
+        "deviation30dPct": null,
+        "alchSpread": null
+      }
+    ],
+    "potential_deals": [
+      {
+        "id": 4151,
+        "name": "Abyssal whip",
+        "icon": "https://runescape.wiki/w/Special:FilePath/Abyssal_whip.png",
+        "wiki_url": "https://runescape.wiki/w/Abyssal%20whip",
+        "price": 1523456,
+        "volume": 1234,
+        "highalch": 72000,
+        "limit": 4,
+        "members": true,
+        "avg7d": 218864.43,
+        "avg30d": 52111.03,
+        "deviation7dPct": 596.07,
+        "deviation30dPct": 2823.48,
+        "alchSpread": null
+      }
+    ],
+    "refresh": "2026-12-19T21:09:39.972Z",
+    "backfill": {
+      "state": "incomplete",
+      "done": 3,
+      "total": 3
+    }
+  },
+  "finishedAt": "2026-12-19T21:10:38.394Z",
+  "blockingTotal": 0
+}

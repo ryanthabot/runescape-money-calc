@@ -1,0 +1,1152 @@
+{
+  "phase": "after",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "startedAt": "2026-12-19T21:28:26.090Z",
+  "captures": [
+    {
+      "screen": "screener",
+      "title": "The Screener",
+      "file": "screener-light-cards.png",
+      "fullPageFile": "screener-light-cards-full.png",
+      "theme": "light",
+      "layout": "cards",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".sort-badge"
+            ]
+          ]
+        }
+      ],
+      "passes": 45,
+      "pageErrors": []
+    },
+    {
+      "screen": "screener",
+      "title": "The Screener",
+      "file": "screener-light-ledger.png",
+      "fullPageFile": "screener-light-ledger-full.png",
+      "theme": "light",
+      "layout": "ledger",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".sort-chip-arrow"
+            ],
+            [
+              ".sort-badge"
+            ]
+          ]
+        }
+      ],
+      "passes": 44,
+      "pageErrors": []
+    },
+    {
+      "screen": "screener",
+      "title": "The Screener",
+      "file": "screener-light-panels.png",
+      "fullPageFile": "screener-light-panels-full.png",
+      "theme": "light",
+      "layout": "panels",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".sort-chip-arrow"
+            ],
+            [
+              ".sort-badge"
+            ]
+          ]
+        }
+      ],
+      "passes": 44,
+      "pageErrors": []
+    },
+    {
+      "screen": "screener",
+      "title": "The Screener",
+      "file": "screener-dark-cards.png",
+      "fullPageFile": "screener-dark-cards-full.png",
+      "theme": "dark",
+      "layout": "cards",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".sort-badge"
+            ]
+          ]
+        }
+      ],
+      "passes": 45,
+      "pageErrors": []
+    },
+    {
+      "screen": "screener",
+      "title": "The Screener",
+      "file": "screener-dark-ledger.png",
+      "fullPageFile": "screener-dark-ledger-full.png",
+      "theme": "dark",
+      "layout": "ledger",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".sort-chip-arrow"
+            ],
+            [
+              ".sort-badge"
+            ]
+          ]
+        }
+      ],
+      "passes": 44,
+      "pageErrors": []
+    },
+    {
+      "screen": "screener",
+      "title": "The Screener",
+      "file": "screener-dark-panels.png",
+      "fullPageFile": "screener-dark-panels-full.png",
+      "theme": "dark",
+      "layout": "panels",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".sort-chip-arrow"
+            ],
+            [
+              ".sort-badge"
+            ]
+          ]
+        }
+      ],
+      "passes": 44,
+      "pageErrors": []
+    },
+    {
+      "screen": "shell",
+      "title": "The shell and its footer chip (on Settings)",
+      "file": "shell-light-cards.png",
+      "theme": "light",
+      "layout": "cards",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [],
+      "passes": 37,
+      "pageErrors": []
+    },
+    {
+      "screen": "shell",
+      "title": "The shell and its footer chip (on Settings)",
+      "file": "shell-light-ledger.png",
+      "theme": "light",
+      "layout": "ledger",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [],
+      "passes": 37,
+      "pageErrors": []
+    },
+    {
+      "screen": "shell",
+      "title": "The shell and its footer chip (on Settings)",
+      "file": "shell-light-panels.png",
+      "theme": "light",
+      "layout": "panels",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [],
+      "passes": 37,
+      "pageErrors": []
+    },
+    {
+      "screen": "shell",
+      "title": "The shell and its footer chip (on Settings)",
+      "file": "shell-dark-cards.png",
+      "theme": "dark",
+      "layout": "cards",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [],
+      "passes": 37,
+      "pageErrors": []
+    },
+    {
+      "screen": "shell",
+      "title": "The shell and its footer chip (on Settings)",
+      "file": "shell-dark-ledger.png",
+      "theme": "dark",
+      "layout": "ledger",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [],
+      "passes": 37,
+      "pageErrors": []
+    },
+    {
+      "screen": "shell",
+      "title": "The shell and its footer chip (on Settings)",
+      "file": "shell-dark-panels.png",
+      "theme": "dark",
+      "layout": "panels",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [],
+      "passes": 37,
+      "pageErrors": []
+    },
+    {
+      "screen": "figures",
+      "title": "The shared components, the figures section brought to the top (dev showcase)",
+      "file": "figures-light-cards.png",
+      "theme": "light",
+      "layout": "cards",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".rs-money--emphasis"
+            ]
+          ]
+        }
+      ],
+      "passes": 48,
+      "pageErrors": []
+    },
+    {
+      "screen": "figures",
+      "title": "The shared components, the figures section brought to the top (dev showcase)",
+      "file": "figures-light-ledger.png",
+      "theme": "light",
+      "layout": "ledger",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".rs-money--emphasis"
+            ]
+          ]
+        }
+      ],
+      "passes": 48,
+      "pageErrors": []
+    },
+    {
+      "screen": "figures",
+      "title": "The shared components, the figures section brought to the top (dev showcase)",
+      "file": "figures-light-panels.png",
+      "theme": "light",
+      "layout": "panels",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".rs-money--emphasis"
+            ]
+          ]
+        }
+      ],
+      "passes": 48,
+      "pageErrors": []
+    },
+    {
+      "screen": "figures",
+      "title": "The shared components, the figures section brought to the top (dev showcase)",
+      "file": "figures-dark-cards.png",
+      "theme": "dark",
+      "layout": "cards",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".rs-money--emphasis"
+            ]
+          ]
+        }
+      ],
+      "passes": 48,
+      "pageErrors": []
+    },
+    {
+      "screen": "figures",
+      "title": "The shared components, the figures section brought to the top (dev showcase)",
+      "file": "figures-dark-ledger.png",
+      "theme": "dark",
+      "layout": "ledger",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".rs-money--emphasis"
+            ]
+          ]
+        }
+      ],
+      "passes": 48,
+      "pageErrors": []
+    },
+    {
+      "screen": "figures",
+      "title": "The shared components, the figures section brought to the top (dev showcase)",
+      "file": "figures-dark-panels.png",
+      "theme": "dark",
+      "layout": "panels",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".rs-money--emphasis"
+            ]
+          ]
+        }
+      ],
+      "passes": 48,
+      "pageErrors": []
+    },
+    {
+      "screen": "palette",
+      "title": "The search palette with a query (shell component)",
+      "file": "palette-light-cards.png",
+      "theme": "light",
+      "layout": "cards",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".wordmark > .wordmark-text"
+            ],
+            [
+              ".wordmark > .wordmark-text > em"
+            ],
+            [
+              ".wordmark-sub"
+            ],
+            [
+              ".quick-find-text"
+            ],
+            [
+              ".nav-shortcut"
+            ],
+            [
+              ".nav-group:nth-child(1) > .nav-group-label"
+            ],
+            [
+              "a[href$=\"search\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"screener\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"alch\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"shops\"] > .nav-text"
+            ],
+            [
+              ".nav-group:nth-child(2) > .nav-group-label"
+            ],
+            [
+              "a[href$=\"methods\"]:nth-child(2) > .nav-text"
+            ],
+            [
+              "a[href$=\"guides\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"calculators\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"my-methods\"] > .nav-text"
+            ],
+            [
+              ".nav-group:nth-child(3) > .nav-group-label"
+            ],
+            [
+              "a[href$=\"saved\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"frequent\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"collections\"] > .nav-text"
+            ],
+            [
+              ".nav-group:nth-child(4) > .nav-group-label"
+            ],
+            [
+              "a[href$=\"mockups\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"components\"] > .nav-text"
+            ],
+            [
+              ".rs-data-status-text"
+            ],
+            [
+              "a[aria-current=\"page\"] > .nav-text"
+            ],
+            [
+              ".theme-toggle > .nav-text"
+            ],
+            [
+              "span:nth-child(1) > kbd:nth-child(1)"
+            ],
+            [
+              "kbd:nth-child(2)"
+            ]
+          ]
+        }
+      ],
+      "passes": 41,
+      "pageErrors": []
+    },
+    {
+      "screen": "palette",
+      "title": "The search palette with a query (shell component)",
+      "file": "palette-dark-cards.png",
+      "theme": "dark",
+      "layout": "cards",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".wordmark > .wordmark-text"
+            ],
+            [
+              ".wordmark > .wordmark-text > em"
+            ],
+            [
+              ".wordmark-sub"
+            ],
+            [
+              ".quick-find-text"
+            ],
+            [
+              ".nav-shortcut"
+            ],
+            [
+              ".nav-group:nth-child(1) > .nav-group-label"
+            ],
+            [
+              "a[href$=\"search\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"screener\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"alch\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"shops\"] > .nav-text"
+            ],
+            [
+              ".nav-group:nth-child(2) > .nav-group-label"
+            ],
+            [
+              "a[href$=\"methods\"]:nth-child(2) > .nav-text"
+            ],
+            [
+              "a[href$=\"guides\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"calculators\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"my-methods\"] > .nav-text"
+            ],
+            [
+              ".nav-group:nth-child(3) > .nav-group-label"
+            ],
+            [
+              "a[href$=\"saved\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"frequent\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"collections\"] > .nav-text"
+            ],
+            [
+              ".nav-group:nth-child(4) > .nav-group-label"
+            ],
+            [
+              "a[href$=\"mockups\"] > .nav-text"
+            ],
+            [
+              "a[href$=\"components\"] > .nav-text"
+            ],
+            [
+              ".rs-data-status-text"
+            ],
+            [
+              "a[aria-current=\"page\"] > .nav-text"
+            ],
+            [
+              ".theme-toggle > .nav-text"
+            ],
+            [
+              "span:nth-child(1) > kbd:nth-child(1)"
+            ],
+            [
+              "kbd:nth-child(2)"
+            ]
+          ]
+        }
+      ],
+      "passes": 41,
+      "pageErrors": []
+    },
+    {
+      "screen": "high-alch",
+      "title": "High Alch, whose older widgets moved file (meant to look unchanged)",
+      "file": "high-alch-light-ledger.png",
+      "theme": "light",
+      "layout": "ledger",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "aria-prohibited-attr",
+          "nodes": [
+            [
+              ".rune-strip"
+            ]
+          ]
+        },
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".rune-stat:nth-child(1) > .rune-label"
+            ],
+            [
+              ".rune-stat:nth-child(1) > .rune-value"
+            ],
+            [
+              ".rune-stat:nth-child(2) > .rune-label"
+            ],
+            [
+              ".rune-stat:nth-child(2) > .rune-value"
+            ],
+            [
+              "label[for=\"fire-runes-input\"]"
+            ],
+            [
+              "button[aria-label=\"Decrease fire runes\"]"
+            ],
+            [
+              "#fire-runes-input"
+            ],
+            [
+              ".rune-hint"
+            ],
+            [
+              ".sort-chip-arrow"
+            ],
+            [
+              ".is-sorted > .th-sort-button"
+            ],
+            [
+              ".sort-badge"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "nodes": [
+            [
+              "button[aria-label=\"Decrease fire runes\"]"
+            ],
+            [
+              "button[aria-label=\"Increase fire runes\"]"
+            ]
+          ]
+        }
+      ],
+      "passes": 41,
+      "pageErrors": []
+    },
+    {
+      "screen": "high-alch",
+      "title": "High Alch, whose older widgets moved file (meant to look unchanged)",
+      "file": "high-alch-dark-ledger.png",
+      "theme": "dark",
+      "layout": "ledger",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "aria-prohibited-attr",
+          "nodes": [
+            [
+              ".rune-strip"
+            ]
+          ]
+        },
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".rune-stat:nth-child(1) > .rune-label"
+            ],
+            [
+              ".rune-stat:nth-child(1) > .rune-value"
+            ],
+            [
+              ".rune-stat:nth-child(2) > .rune-label"
+            ],
+            [
+              ".rune-stat:nth-child(2) > .rune-value"
+            ],
+            [
+              "label[for=\"fire-runes-input\"]"
+            ],
+            [
+              "button[aria-label=\"Decrease fire runes\"]"
+            ],
+            [
+              "#fire-runes-input"
+            ],
+            [
+              ".rune-hint"
+            ],
+            [
+              ".sort-chip-arrow"
+            ],
+            [
+              ".is-sorted > .th-sort-button"
+            ],
+            [
+              ".sort-badge"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "nodes": [
+            [
+              "button[aria-label=\"Decrease fire runes\"]"
+            ],
+            [
+              "button[aria-label=\"Increase fire runes\"]"
+            ]
+          ]
+        }
+      ],
+      "passes": 41,
+      "pageErrors": []
+    },
+    {
+      "screen": "shop-deals",
+      "title": "Shop Deals, whose older widgets moved file (meant to look unchanged)",
+      "file": "shop-deals-light-ledger.png",
+      "theme": "light",
+      "layout": "ledger",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [],
+      "passes": 34,
+      "pageErrors": []
+    },
+    {
+      "screen": "shop-deals",
+      "title": "Shop Deals, whose older widgets moved file (meant to look unchanged)",
+      "file": "shop-deals-dark-ledger.png",
+      "theme": "dark",
+      "layout": "ledger",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [],
+      "passes": 34,
+      "pageErrors": []
+    },
+    {
+      "screen": "screener-drawer",
+      "title": "The Screener with an item drawer open (Ledger)",
+      "file": "screener-drawer-light-ledger.png",
+      "theme": "light",
+      "layout": "ledger",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".sort-chip-arrow"
+            ],
+            [
+              ".sort-badge"
+            ],
+            [
+              "text[y=\"142\"]"
+            ],
+            [
+              "text[y=\"116.4\"]"
+            ],
+            [
+              "text[y=\"90.8\"]"
+            ],
+            [
+              "text[y=\"65.2\"]"
+            ],
+            [
+              "text[y=\"39.599999999999994\"]"
+            ],
+            [
+              "text[y=\"14\"]"
+            ],
+            [
+              "text[x=\"48\"]"
+            ],
+            [
+              "text[x=\"199.1011235955056\"]"
+            ],
+            [
+              "text[x=\"309.66292134831457\"]"
+            ],
+            [
+              "text[x=\"376\"]"
+            ]
+          ]
+        }
+      ],
+      "passes": 53,
+      "pageErrors": []
+    },
+    {
+      "screen": "screener-drawer",
+      "title": "The Screener with an item drawer open (Ledger)",
+      "file": "screener-drawer-dark-ledger.png",
+      "theme": "dark",
+      "layout": "ledger",
+      "blocking": [],
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".sort-chip-arrow"
+            ],
+            [
+              ".sort-badge"
+            ],
+            [
+              "text[y=\"142\"]"
+            ],
+            [
+              "text[y=\"116.4\"]"
+            ],
+            [
+              "text[y=\"90.8\"]"
+            ],
+            [
+              "text[y=\"65.2\"]"
+            ],
+            [
+              "text[y=\"39.599999999999994\"]"
+            ],
+            [
+              "text[y=\"14\"]"
+            ],
+            [
+              "text[x=\"48\"]"
+            ],
+            [
+              "text[x=\"199.1011235955056\"]"
+            ],
+            [
+              "text[x=\"309.66292134831457\"]"
+            ],
+            [
+              "text[x=\"376\"]"
+            ]
+          ]
+        }
+      ],
+      "passes": 53,
+      "pageErrors": []
+    },
+    {
+      "screen": "footer-chip",
+      "state": "live",
+      "title": "Footer chip: live",
+      "file": "footer-chip-live-light.png",
+      "theme": "light",
+      "chipText": "Live · updated 16:24"
+    },
+    {
+      "screen": "footer-chip",
+      "state": "stale",
+      "title": "Footer chip: stale",
+      "file": "footer-chip-stale-light.png",
+      "theme": "light",
+      "chipText": "Stale · 3 days"
+    },
+    {
+      "screen": "footer-chip",
+      "state": "failed",
+      "title": "Footer chip: failed",
+      "file": "footer-chip-failed-light.png",
+      "theme": "light",
+      "chipText": "Refresh failed · 1 hr old"
+    },
+    {
+      "screen": "footer-chip",
+      "state": "none",
+      "title": "Footer chip: none",
+      "file": "footer-chip-none-light.png",
+      "theme": "light",
+      "chipText": "No data yet"
+    },
+    {
+      "screen": "footer-chip",
+      "state": "unavailable",
+      "title": "Footer chip: unavailable",
+      "file": "footer-chip-unavailable-light.png",
+      "theme": "light",
+      "chipText": "Status unavailable"
+    },
+    {
+      "screen": "footer-chip",
+      "state": "live",
+      "title": "Footer chip: live",
+      "file": "footer-chip-live-dark.png",
+      "theme": "dark",
+      "chipText": "Live · updated 16:24"
+    },
+    {
+      "screen": "footer-chip",
+      "state": "stale",
+      "title": "Footer chip: stale",
+      "file": "footer-chip-stale-dark.png",
+      "theme": "dark",
+      "chipText": "Stale · 3 days"
+    },
+    {
+      "screen": "footer-chip",
+      "state": "failed",
+      "title": "Footer chip: failed",
+      "file": "footer-chip-failed-dark.png",
+      "theme": "dark",
+      "chipText": "Refresh failed · 1 hr old"
+    },
+    {
+      "screen": "footer-chip",
+      "state": "none",
+      "title": "Footer chip: none",
+      "file": "footer-chip-none-dark.png",
+      "theme": "dark",
+      "chipText": "No data yet"
+    },
+    {
+      "screen": "footer-chip",
+      "state": "unavailable",
+      "title": "Footer chip: unavailable",
+      "file": "footer-chip-unavailable-dark.png",
+      "theme": "dark",
+      "chipText": "Status unavailable"
+    }
+  ],
+  "summary": {
+    "most_active": [
+      {
+        "id": 53,
+        "name": "Headless shaft",
+        "icon": "https://runescape.wiki/w/Special:FilePath/Headless_shaft.png",
+        "wiki_url": "https://runescape.wiki/w/Headless%20shaft",
+        "price": 60,
+        "volume": 13892226,
+        "highalch": 0,
+        "limit": 25000,
+        "members": false,
+        "avg7d": null,
+        "avg30d": null,
+        "deviation7dPct": null,
+        "deviation30dPct": null,
+        "alchSpread": null
+      },
+      {
+        "id": 40,
+        "name": "Iron arrowheads",
+        "icon": "https://runescape.wiki/w/Special:FilePath/Iron_arrowheads.png",
+        "wiki_url": "https://runescape.wiki/w/Iron%20arrowheads",
+        "price": 8,
+        "volume": 489065,
+        "highalch": 0,
+        "limit": 25000,
+        "members": false,
+        "avg7d": null,
+        "avg30d": null,
+        "deviation7dPct": null,
+        "deviation30dPct": null,
+        "alchSpread": null
+      },
+      {
+        "id": 884,
+        "name": "Iron arrow",
+        "icon": "https://runescape.wiki/w/Special:FilePath/Iron_arrow.png",
+        "wiki_url": "https://runescape.wiki/w/Iron%20arrow",
+        "price": 45,
+        "volume": 128657,
+        "highalch": 1,
+        "limit": 25000,
+        "members": false,
+        "avg7d": null,
+        "avg30d": null,
+        "deviation7dPct": null,
+        "deviation30dPct": null,
+        "alchSpread": null
+      },
+      {
+        "id": 4151,
+        "name": "Abyssal whip",
+        "icon": "https://runescape.wiki/w/Special:FilePath/Abyssal_whip.png",
+        "wiki_url": "https://runescape.wiki/w/Abyssal%20whip",
+        "price": 1523456,
+        "volume": 1234,
+        "highalch": 72000,
+        "limit": 4,
+        "members": true,
+        "avg7d": 218864.43,
+        "avg30d": 52111.03,
+        "deviation7dPct": 596.07,
+        "deviation30dPct": 2823.48,
+        "alchSpread": null
+      },
+      {
+        "id": 52,
+        "name": "Shaft",
+        "icon": "https://runescape.wiki/w/Special:FilePath/Shaft.png",
+        "wiki_url": "https://runescape.wiki/w/Shaft",
+        "price": 25,
+        "volume": 0,
+        "highalch": 0,
+        "limit": 25000,
+        "members": false,
+        "avg7d": null,
+        "avg30d": null,
+        "deviation7dPct": null,
+        "deviation30dPct": null,
+        "alchSpread": null
+      }
+    ],
+    "potential_deals": [
+      {
+        "id": 4151,
+        "name": "Abyssal whip",
+        "icon": "https://runescape.wiki/w/Special:FilePath/Abyssal_whip.png",
+        "wiki_url": "https://runescape.wiki/w/Abyssal%20whip",
+        "price": 1523456,
+        "volume": 1234,
+        "highalch": 72000,
+        "limit": 4,
+        "members": true,
+        "avg7d": 218864.43,
+        "avg30d": 52111.03,
+        "deviation7dPct": 596.07,
+        "deviation30dPct": 2823.48,
+        "alchSpread": null
+      }
+    ],
+    "refresh": "2026-12-19T21:28:36.449Z",
+    "backfill": {
+      "state": "incomplete",
+      "done": 3,
+      "total": 3
+    }
+  },
+  "finishedAt": "2026-12-19T21:29:47.192Z",
+  "blockingTotal": 0
+}
