@@ -69,14 +69,97 @@ function contrast(c1, c2) {
 
 const textTokens = [
   '--text-primary', '--text-secondary', '--text-muted',
-  '--accent-color', '--accent-hover',
+  '--accent-color', '--accent-hover', '--accent-text',
   '--success-color', '--error-color', '--error-hover',
   '--warning-color',
   '--trend-positive', '--trend-negative', '--trend-neutral',
   '--gold-text', '--focus-ring',
 ];
 
-const surfaces = ['--bg-primary', '--bg-secondary', '--bg-tertiary'];
+const surfaces = [
+  // The three every page styles from, and the three the direction added: the
+  // canvas the navigation sits on, the work area behind the cards, and what
+  // floats above the page.
+  '--bg-primary', '--bg-secondary', '--bg-tertiary',
+  '--bg-canvas', '--bg-page', '--bg-elevated',
+];
+
+describe('design tokens: the direction', () => {
+  // docs/design/direction.md: the surface ladder, the control outline, the
+  // pill, the sans voice and the retired effects, in both themes.
+  const css = readFileSync(tokensPath, 'utf8');
+
+  function themeBlock(selector) {
+    // The light block runs from its selector to the dark block; the dark block
+    // runs to the end of the file (a comment may name the other selector).
+    const darkStart = css.indexOf("[data-theme='dark'] {");
+    expect(darkStart).toBeGreaterThan(0);
+    const start = css.indexOf(`${selector} {`);
+    expect(start).toBeGreaterThanOrEqual(0);
+    return selector === ':root' ? css.slice(start, darkStart) : css.slice(darkStart);
+  }
+
+  // Colours: one value per theme.
+  const colourTokens = [
+    '--bg-canvas', '--bg-page', '--bg-elevated',
+    '--border-control', '--gold-border',
+    '--shadow-gold', '--scrollbar-thumb',
+    '--trend-positive-soft', '--trend-negative-soft',
+  ];
+  // Shape, type and the shell: the same in both themes, so defined once (the
+  // hover thumb is the theme's own gold, through a variable).
+  const sharedTokens = [
+    '--radius-pill', '--radius-pop',
+    '--tracking-tight', '--tracking-label',
+    '--sidebar-width', '--page-gutter-x', '--page-gutter-y',
+    '--motion-slow', '--scrollbar-thumb-hover',
+  ];
+
+  it('defines the colour tokens of the direction once per theme', () => {
+    for (const selector of [':root', "[data-theme='dark']"]) {
+      const block = themeBlock(selector);
+      for (const token of colourTokens) {
+        expect(block, `${selector} lacks ${token}`).toMatch(new RegExp(`${token}\\s*:`));
+      }
+    }
+  });
+
+  it('defines the shape, type and shell tokens of the direction once, for both themes', () => {
+    const root = themeBlock(':root');
+    const dark = themeBlock("[data-theme='dark']");
+    for (const token of sharedTokens) {
+      expect(root, `:root lacks ${token}`).toMatch(new RegExp(`${token}\\s*:`));
+      expect(dark, `the dark block redefines ${token}`).not.toMatch(new RegExp(`${token}\\s*:`));
+    }
+  });
+
+  it('sets headings in the sans voice: a serif family is neither shipped nor named', () => {
+    // `sans-serif` is the last fallback; a bare `serif` (Palatino, Georgia) is out.
+    expect(css).not.toMatch(/(?<!sans-)serif/i);
+    expect(css).toMatch(/--font-display:\s*'Segoe UI Variable Display'/);
+    expect(css).toMatch(/--font-mono:\s*'Cascadia Mono'/);
+  });
+
+  it('gives every heading level the display voice', () => {
+    // h1 to h6, so no level is left to the browser's default bold in the body face.
+    const base = readFileSync(join(__dirname, '..', 'styles', 'index.css'), 'utf8');
+    expect(base).toMatch(
+      /h1,\s*h2,\s*h3,\s*h4,\s*h5,\s*h6\s*\{[^}]*font-family:\s*var\(--font-display\);[^}]*font-weight:\s*600;/
+    );
+  });
+
+  it('keeps the retired effects neutral, so an older page style computes to no glow or bevel', () => {
+    const root = themeBlock(':root');
+    expect(root).toMatch(/--glow-gold:\s*0 0 0 0 rgba\([^)]*,\s*0\)/);
+    expect(root).toMatch(/--glow-ambient:\s*rgba\([^)]*,\s*0\)/);
+    expect(root).toMatch(/--edge-highlight:\s*rgba\([^)]*,\s*0\)/);
+    // The dark block inherits them: it does not redefine any of the three.
+    const dark = themeBlock("[data-theme='dark']");
+    for (const token of ['--glow-gold', '--glow-ambient', '--edge-highlight']) {
+      expect(dark).not.toMatch(new RegExp(`${token}\\s*:`));
+    }
+  });
+});
 
 describe('design tokens: AA contrast', () => {
   const css = readFileSync(tokensPath, 'utf8');
@@ -114,5 +197,17 @@ describe('design tokens: AA contrast', () => {
         expect(contrast(parseColor(vars[ink]), parseColor(vars[fill]))).toBeGreaterThanOrEqual(4.5);
       });
     }
+  }
+
+  // WCAG 1.4.11 (non-text contrast): the one line that on its own outlines a
+  // text control or a checkbox reaches 3:1 on every surface a control sits on.
+  for (const [theme, vars] of [['light', lightVars], ['dark', darkVars]]) {
+    it(`${theme}: --border-control reaches 3:1 on the control surfaces`, () => {
+      const line = parseColor(vars['--border-control']);
+      expect(line).not.toBeNull();
+      for (const surf of ['--bg-primary', '--bg-secondary', '--bg-tertiary', '--bg-elevated']) {
+        expect(contrast(line, parseColor(vars[surf])), `${surf}`).toBeGreaterThanOrEqual(3);
+      }
+    });
   }
 });

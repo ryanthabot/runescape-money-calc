@@ -2,7 +2,9 @@
    Every selector is scoped to this component so no page stylesheet and no
    other shared component shares one; pages drop their own table styles when
    they adopt it. What an app layout changes (denser rows in Ledger) lives in
-   styles/layouts/<layout>/data-table.css. */
+   styles/layouts/<layout>/data-table.css. The look it renders — the frame,
+   the tracked header, the mono figures, the pill chips, the selected state —
+   is decided in docs/design/direction.md, section 2.3. */
 
 .data-table {
   display: flex;
@@ -69,8 +71,8 @@
   gap: var(--space-1);
   min-height: var(--space-6);
   padding: var(--space-1) var(--space-2);
-  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
-  border-radius: var(--radius-chip);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-pill);
   background-color: var(--gold-soft);
   color: var(--gold-text);
   font-size: var(--font-size-xs);
@@ -80,18 +82,17 @@
   transition:
     border-color var(--motion-fast),
     background-color var(--motion-fast),
-    box-shadow var(--motion-fast);
+    transform var(--motion-fast) var(--ease-out-soft);
 }
 
 .data-table .sort-chip:hover {
   border-color: var(--gold);
-  background-color: color-mix(in srgb, var(--gold) 24%, transparent);
-  box-shadow: var(--glow-gold);
+  background-color: color-mix(in srgb, var(--gold) 22%, transparent);
 }
 
 .data-table .sort-chip:active {
   background-color: color-mix(in srgb, var(--gold) 32%, transparent);
-  box-shadow: none;
+  transform: scale(0.97);
 }
 
 .data-table .sort-chip:focus-visible {
@@ -177,7 +178,7 @@
   min-height: var(--space-6);
   padding: var(--space-1) var(--space-2);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-chip);
+  border-radius: var(--radius-pill);
   background-color: transparent;
   color: var(--text-secondary);
   font: inherit;
@@ -198,7 +199,7 @@
 }
 
 .data-table-sort-button.is-sorted {
-  border-color: color-mix(in srgb, var(--gold) 45%, transparent);
+  border-color: var(--gold-border);
   background-color: var(--gold-soft);
   color: var(--gold-text);
   font-weight: 600;
@@ -206,7 +207,7 @@
 
 .data-table-sort-button.is-sorted:hover {
   border-color: var(--gold);
-  background-color: color-mix(in srgb, var(--gold) 24%, transparent);
+  background-color: color-mix(in srgb, var(--gold) 22%, transparent);
 }
 
 .data-table-sort-button:focus-visible {
@@ -350,12 +351,12 @@
   background-color: var(--glass-bg);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  color: var(--text-secondary);
-  font-weight: 500;
+  color: var(--text-muted);
+  font-weight: 600;
   font-size: var(--font-size-xs);
   line-height: var(--line-height-xs);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--tracking-label);
   user-select: none;
   box-shadow:
     inset 0 -1px 0 var(--border-strong),
@@ -575,13 +576,13 @@
   cursor: pointer;
 }
 
-/* A card lifts a pixel and lights its edge; a card containing the focus
+/* A card lifts two pixels and lights its edge; a card containing the focus
    (its link or details button) reads the same way. */
 .data-table-card.is-clickable:hover,
 .data-table-card.is-clickable:focus-within {
-  border-color: var(--gold);
+  border-color: var(--gold-border);
   box-shadow: var(--shadow-raised);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 .data-table-card.is-clickable:active {

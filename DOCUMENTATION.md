@@ -90,7 +90,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   into `…/share#RS3M1.<payload>` URLs (versioned, validated, utf8-safe) — zero server
   involvement; `/share` page decodes and saves. The codec suite is
   `backend/test/codec.test.js`, run by `npm test --prefix backend`.
-- **UI overhaul** (audit top-10 all fixed): gold-on-navy RuneScape identity (OSRS gold
+- **UI overhaul** (audit top-10 all fixed; its gold-on-navy identity with serif titles was
+  replaced on 2026-12-19 by the design direction below, its parts remain): gold-on-navy
+  RuneScape identity (OSRS gold
   #C8A24B accent, mono tabular numerals for all money, serif titles), hand-rolled SVG
   icon set (no emoji), hamburger drawer sidebar ≤1024px with aria-labels, shared
   ConfirmModal (danger-styled) in all 6 delete flows, EmptyState component on 10 pages,
@@ -111,6 +113,24 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   inline script in `frontend/index.html` sets `data-layout` before the first paint, and the
   arrangement CSS lives in `frontend/src/styles/layouts/<layout>/`: the default is in the
   initial bundle, the other two load on demand through `import.meta.glob`.
+- **Design direction** (`docs/design/direction.md`, 2026-12-19): the look takes after
+  pricecheck.gg — a warm charcoal surface ladder in dark (`--bg-canvas`, `--bg-page`,
+  `--bg-primary`, `--bg-secondary`, `--bg-tertiary`, `--bg-elevated`) and the same ladder in
+  warm paper in light; system sans for reading and headings (`--font-body`, `--font-display`),
+  `Cascadia Mono` for every figure (`--font-mono`); 12px panels, 8px controls, pill chips;
+  flat shadows with no bevels (the old `--edge-highlight` and glow tokens are kept at zero so
+  page styles still compute); green and red only for change and profit; one gold accent. All
+  of it is in `frontend/src/styles/tokens.css`, the only file that defines a colour
+  (`designTokens.test.js`), and every text token reaches 4.5:1 on every surface
+  (`contrast.test.js`). The shell (`Dashboard.js`) groups the navigation by the vision's three
+  questions — Market (Search, Screener, High Alch, Shop Deals), Money making (Methods, Guides,
+  Calculators, My Methods), Yours (Saved, Frequent, Collections) — under a field-shaped Quick
+  find, and offers a skip link as the first tab stop; `e2e/shell.spec.js` scans the whole
+  document with axe (the other specs scan one page root each) and walks the skip link. The
+  shared `DataTable` runs at 35px rows (28px in Ledger) with mono figures and pill sort chips;
+  the chart's overlay chips each carry a dash of their line's colour and its legend is a row
+  of readout pills. Pages move to the look through the tokens and shared parts; each page's
+  own slice is listed in the direction's page plan.
 - **Wiki links & attribution**: item names in tables, lists and chips (screener rows and
   pulse chips, high alch, shop deals, saved items, frequent items, collections and the
   collection picker) render through `ItemName`, which turns the name into the shared

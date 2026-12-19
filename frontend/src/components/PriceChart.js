@@ -649,6 +649,7 @@ function PriceHistoryChart({ points, overlays, daysStored }) {
               disabled={!ready[overlay.key]}
               onClick={() => toggle(overlay.key)}
             >
+              <span className="chart-toggle-swatch" style={{ '--chart-series': overlay.color }} aria-hidden="true" />
               {overlay.label}
             </button>
           ))}
