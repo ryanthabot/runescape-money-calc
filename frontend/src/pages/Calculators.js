@@ -32,7 +32,10 @@ import '../styles/Calculators.css';
 // the way they do in every other money field; this page only applies the
 // bounds the backend enforces.
 const MAX_CHARGE_COST = 1000000000;
-const CHARGE_COST_LIMITS = 'Enter a charge cost from 0 to 1b gp, like 20 or 19.5.';
+// The page's answer to a figure the backend would refuse. It takes the same
+// message line as the control's own parse message, so it ends the same way:
+// no full stop.
+const CHARGE_COST_LIMITS = 'Enter a charge cost from 0 to 1b gp, like 20 or 19.5';
 // Typing an assumption applies after a short pause, like the search box.
 const CHARGE_DEBOUNCE_MS = 300;
 
@@ -454,6 +457,18 @@ function Calculators() {
 
   const busy = calc.loading && Boolean(result);
 
+  // The field's own marks follow what is in it now. A valid figure of the
+  // player's wears the gold edge of a chosen row; a wrong one carries only
+  // the control's error. The reset action is offered while the field holds
+  // something of the player's, not once it is back on the wiki's figure.
+  const chargeIsSet = readChargeCost(chargeDraft).kind === 'value';
+  const chargeIsDirty = chargeDraft !== null && chargeDraft.status !== 'empty';
+  // The wiki's figure is shown as ghost text, where a typed one goes, so the
+  // assumed and the typed are told apart by the box itself. The first answer
+  // names it; until then the field can only say whose figure it will be.
+  const chargePlaceholder =
+    calc.defaultCost == null ? 'wiki default' : `${formatNumber(calc.defaultCost)} (wiki default)`;
+
   let chargeHint;
   if (applied.kind === 'value') {
     chargeHint = <>Using your assumption of {formatNumber(applied.value)} gp per charge.</>;
@@ -545,8 +560,16 @@ function Calculators() {
         </Section>
 
         <Section title="Assumptions" className="calc-assumptions-block">
-          <div className="calc-field">
-            <label className="calc-label" htmlFor="charge-cost">
+          {/* The one assumption the player can change, in the shared field
+              anatomy (components.css: the field, its label and its hint) with
+              the shared money control, which reports its own error. The page
+              adds only the row that holds the control and the action that
+              returns to the wiki's figure, and the mark of a figure the
+              player set. While an entry is wrong the control's message takes
+              the hint's line and the hint, which would name a figure that is
+              not in use, is not rendered. */}
+          <div className="ds-field">
+            <label className="ds-field-label-text" htmlFor="charge-cost">
               Machine charge cost (gp per charge)
             </label>
             <div className="calc-control-row">
@@ -554,21 +577,21 @@ function Calculators() {
                 key={fieldEpoch}
                 ref={chargeInputRef}
                 id="charge-cost"
-                className={`calc-input calc-charge-input${chargeDraft === null ? '' : ' calc-input--set'}`}
-                placeholder="wiki default"
+                className={`ds-input calc-charge-input${chargeIsSet ? ' calc-charge-input--set' : ''}`}
+                placeholder={chargePlaceholder}
                 allowDecimals
                 errorText={chargeInvalid && applied.reason === 'bounds' ? CHARGE_COST_LIMITS : null}
                 aria-describedby={chargeInvalid ? undefined : hintId}
                 onValueChange={handleChargeChange}
               />
-              {chargeDraft !== null && (
-                <button type="button" className="calc-reset-button" onClick={resetAssumption}>
+              {chargeIsDirty && (
+                <button type="button" className="ds-btn" onClick={resetAssumption}>
                   Reset to wiki default
                 </button>
               )}
             </div>
             {!chargeInvalid && (
-              <p className="calc-hint" id={hintId}>
+              <p className="ds-field-hint" id={hintId}>
                 {chargeHint}
                 {result && (
                   <>

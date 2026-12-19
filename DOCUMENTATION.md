@@ -204,13 +204,17 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   validates `itemId` (400/404/422) before pricing. The page reads in three beats — Item,
   Assumptions, Result — as a shared Card, Panel or dense section by layout: the answer is
   the item's two profit figures, the working is one ledger whose every line carries its
-  operator, kind and age. The charge-cost field is the shared `MoneyInput`, so it reads the
-  short money forms (`500k`, `2.5m`) and decimals like any money field in the app: emptied it
-  uses the wiki's default, which the hint names; an entry the backend would refuse (negative
-  or over its 1b cap) is answered at the field and the calculation pauses, keeping the last
-  answer with a note. It links the Alchemiser page, attributes
-  the wiki, and states what it does not cover (mk II, boosts, junk chance, charge-drain
-  variance).
+  operator, kind and age. The charge-cost field is the shared `MoneyInput` in the shared
+  field anatomy (`Field`'s label and hint shapes, the `ds-input` control and a `.ds-btn`
+  action), so it reads the short money forms (`500k`, `2.5m`) and decimals like any money
+  field in the app. Empty, it shows the wiki's default as ghost text (`20 (wiki default)`)
+  and the hint under it states the figure in use; a figure of the player's own is typed in
+  primary ink, carries the gold edge of a chosen row and offers Reset to wiki default, which
+  returns the focus to the field. An entry the backend would refuse (negative or over its 1b
+  cap), or one the control cannot read, is answered in the control's message line in place of
+  the hint, and the calculation pauses, keeping the last answer with a note. It links the
+  Alchemiser page, attributes the wiki, and states what it does not cover (mk II, boosts,
+  junk chance, charge-drain variance).
 - **Auto-update, the updater module** (`desktop/updater.js`): the shell's update policy around electron-updater's `autoUpdater`, which the wiring (a protected-area change that follows) creates and passes in. `createUpdater({ autoUpdater, version, log, notify, onChange })` turns on background download and install-on-quit, allows prereleases only when the running version is one (a `2.0.0-beta.x` build receives beta builds), maps events to two notifications ("A new version is downloading", "Restart to update"), and installs on the spot only through `quitAndInstall()`, on an explicit request. `check()` never throws or rejects and nothing touches the network before it; the feed is the `latest.yml` electron-builder publishes to this repository's GitHub Releases. Unit-tested with a fake `autoUpdater` in `backend/test/desktop-updater.test.js`; how updates work is in `desktop/README.md`.
 - **Auto-update, the portable build** (`desktop/portable-updater.js`): the portable exe is an NSIS launcher that unpacks the app under `%TEMP%`, so electron-updater cannot update the player's own file; this module does. `createPortableUpdater({ currentVersion, launcherPath, log, notify, onChange })` — the same plain-module shape, with `fetch`, the file system and `spawn` injected — reads this repository's GitHub release list (cached for four hours per app run; the tray's "Check for updates" asks again), puts the newest published release that is newer than the running version (a beta takes betas and finals, a final takes finals) and carries `RuneScape-Money-Calc-<version>.exe` on offer, and on an explicit "Download update" streams that asset into the launcher's folder and checks its SHA-256 against the release's `digest` (no digest or a mismatch: the file is deleted and nothing is installed). On "Restart to update", or on quit with a verified download waiting, it renames the launcher to `.old`, moves the download into its name and starts a detached helper that relaunches the app about two seconds later; where the folder cannot be written, it offers the release page instead. `check()` and `download()` never reject; it is off unless `PORTABLE_EXECUTABLE_FILE` is an absolute `.exe` path. Unit-tested with fakes in `backend/test/desktop-portable-updater.test.js`; its wiring is in `desktop/main.js` (a protected area) and the details are in `desktop/README.md`.
 
