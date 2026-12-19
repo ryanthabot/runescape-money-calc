@@ -77,9 +77,15 @@ function normalizePoint(point) {
   return { day: utcDay(new Date(ts)), price, volume: Number.isFinite(volume) ? volume : 0 };
 }
 
+// Items with a backfill in flight in this process. The persisted marker only
+// exists after a successful pull now, so it can't be what keeps two
+// concurrent calls from hammering the same item.
+const inFlight = new Set();
+
 // If an item has almost no stored history (< 5 rows), pull its 90-day
 // upstream series and insert the missing days (never overwriting our own
-// snapshots). Rate-limited to one pull per item per 6 hours via market_meta.
+// snapshots). Rate-limited to one successful pull per item per 6 hours via
+// market_meta: a failed pull writes no marker, so it keeps its retry window.
 async function backfillItem(db, itemId) {
   const stored = countStoredDays(db, itemId);
   if (stored >= BACKFILL_MIN_ROWS) return false;
@@ -89,25 +95,32 @@ async function backfillItem(db, itemId) {
   if (last && Date.now() - Date.parse(last.value) < BACKFILL_RATE_LIMIT_MS) {
     return false;
   }
-  // Mark before fetching so concurrent calls can't hammer the same item.
-  db.prepare('INSERT OR REPLACE INTO market_meta (key, value) VALUES (?, ?)')
-    .run(metaKey, new Date().toISOString());
+  if (inFlight.has(itemId)) return false;
 
-  const points = await weirdgloop.getLast90d(itemId);
-  if (!Array.isArray(points)) return false;
+  inFlight.add(itemId);
+  try {
+    const points = await weirdgloop.getLast90d(itemId);
+    if (!Array.isArray(points)) return false;
 
-  const insert = db.prepare(
-    'INSERT OR IGNORE INTO price_history (item_id, day, price, volume) VALUES (?, ?, ?, ?)'
-  );
-  db.transaction(() => {
-    for (const point of points) {
-      const normalized = normalizePoint(point);
-      if (normalized) {
-        insert.run(itemId, normalized.day, normalized.price, normalized.volume);
+    const insert = db.prepare(
+      'INSERT OR IGNORE INTO price_history (item_id, day, price, volume) VALUES (?, ?, ?, ?)'
+    );
+    db.transaction(() => {
+      for (const point of points) {
+        const normalized = normalizePoint(point);
+        if (normalized) {
+          insert.run(itemId, normalized.day, normalized.price, normalized.volume);
+        }
       }
-    }
-  })();
-  return true;
+    })();
+    // Mark only once the series is stored: a marker for a pull that never
+    // happened would forfeit this item's next 6 hours of retries.
+    db.prepare('INSERT OR REPLACE INTO market_meta (key, value) VALUES (?, ?)')
+      .run(metaKey, new Date().toISOString());
+    return true;
+  } finally {
+    inFlight.delete(itemId);
+  }
 }
 
 // Statistics over an ascending {day, price} series: averages, 30d range and

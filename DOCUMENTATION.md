@@ -37,7 +37,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   gold-coin app icon). Build: `npm run build:desktop`.
 - **Market data engine** (`backend/src/services/marketStore.js` + `poller.js`, schema
   `002_market.sql`): hourly full-market snapshots of all traded RS3 items (7.3k) in one
-  transaction; per-item 90-day backfill (6h rate-limit); deviation stats. Endpoints under
+  transaction; per-item 90-day backfill (the 6h rate-limit marker is written only after a
+  successful pull, so a failed fetch keeps its retry window; a pass that leaves items sparse
+  retries them and ends `incomplete` with the remaining count in `backfill_sparse`, never
+  `done`); deviation stats. Endpoints under
   `/api/market`: `screener` (sortable deviation/volume/alch-spread ranking + filters),
   `alch` (profit = highalch − price − rune cost; nature 562 / fire 554 prices cached),
   `history/:id` (last 90 stored points plus `days_stored` — the true stored-day count for the item, not the chart window — and `overlays` with 30/90/200-day moving averages and the 90-day median), `summary` (top movers), and `indexes` (the six wiki Grand Exchange market

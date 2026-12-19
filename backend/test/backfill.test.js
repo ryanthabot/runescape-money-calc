@@ -123,8 +123,9 @@ describe('backfill service', () => {
   });
 
   it('resumes from the persisted cursor and list after a restart', async () => {
+    seedHistory(7001, 10); // 7001 already done before the restart
     setMeta('backfill_ids', JSON.stringify([7001, 7002, 7003]));
-    setMeta('backfill_cursor', '1'); // 7001 already done before the restart
+    setMeta('backfill_cursor', '1');
     setMeta('backfill_state', 'running');
     weirdgloop.getLast90d.mockResolvedValue(tenDaySeries());
 
@@ -188,10 +189,58 @@ describe('backfill service', () => {
 
       await waitFor(() => getMeta('backfill_state') === 'done');
 
-      expect(countSpy.mock.calls.map((call) => call[1])).toEqual([510, 511]); // shared helper consulted per item
+      // The pass consults the shared helper per item (the end-of-pass
+      // sparseness accounting may consult it again).
+      expect(countSpy.mock.calls.slice(0, 2).map((call) => call[1])).toEqual([510, 511]);
       expect(weirdgloop.getLast90d.mock.calls.map((call) => call[0])).toEqual([511]); // the skip itself still works
     } finally {
       countSpy.mockRestore();
     }
+  });
+
+  it('retries an item whose upstream fetch failed instead of declaring done', async () => {
+    weirdgloop.getItemMapping.mockResolvedValueOnce([
+      { id: 7101, volume: 2 },
+      { id: 7102, volume: 1 }
+    ]);
+    weirdgloop.getLast90d
+      .mockRejectedValueOnce(new Error('transient blip'))
+      .mockResolvedValue(tenDaySeries());
+
+    backfill.notifySnapshotComplete();
+
+    await waitFor(() => getMeta('backfill_state') === 'done');
+
+    expect(storedDays(7101)).toBe(10); // the failed item was swept again
+    expect(storedDays(7102)).toBe(10);
+    expect(getMeta('backfill_sparse')).toBe('0');
+  });
+
+  it('does not declare done while items stay sparse, and reports them', async () => {
+    weirdgloop.getItemMapping.mockResolvedValueOnce([{ id: 7201, volume: 5 }]);
+    weirdgloop.getLast90d.mockRejectedValue(new Error('upstream down'));
+
+    backfill.notifySnapshotComplete();
+
+    await waitFor(() => getMeta('backfill_state') === 'incomplete', 1500);
+
+    expect(storedDays(7201)).toBe(0);
+    expect(getMeta('backfill_sparse')).toBe('1'); // holes are recorded, not silently done
+  });
+
+  it('retries an incomplete pass on the next snapshot signal', async () => {
+    weirdgloop.getItemMapping.mockResolvedValueOnce([{ id: 7301, volume: 5 }]);
+    weirdgloop.getLast90d.mockRejectedValue(new Error('upstream down'));
+
+    backfill.notifySnapshotComplete();
+    await waitFor(() => getMeta('backfill_state') === 'incomplete', 1500);
+
+    weirdgloop.getLast90d.mockResolvedValue(tenDaySeries());
+    backfill.notifySnapshotComplete(); // the next scheduled snapshot
+
+    await waitFor(() => getMeta('backfill_state') === 'done');
+    expect(storedDays(7301)).toBe(10);
+    expect(getMeta('backfill_sparse')).toBe('0');
+    expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(1); // the persisted list is reused
   });
 });

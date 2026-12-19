@@ -9,18 +9,22 @@ const marketStore = require('./marketStore');
 // 90-day series) at a polite one-item-per-1.5s pace. The id list and cursor
 // live in market_meta (backfill_ids / backfill_cursor / backfill_state) so
 // a restart resumes where the previous run left off instead of restarting.
+// A pass that leaves items sparse is never called done: it retries them a
+// few times in the same run, then records 'incomplete' (with the remaining
+// count in backfill_sparse) and the next scheduled snapshot sweeps again.
 
 const TOP_ITEMS = 500;
 const START_DELAY_MS = 10 * 1000; // after the first snapshot completes
 const DEFAULT_ITEM_INTERVAL_MS = 1500;
 const PROGRESS_LOG_EVERY = 50;
 const MIN_STORED_DAYS = 5; // same threshold as marketStore.backfillItem
+const MAX_RETRY_ROUNDS = 2; // in-run retries before waiting for the next snapshot
 
 let timings = { startDelayMs: START_DELAY_MS, itemIntervalMs: DEFAULT_ITEM_INTERVAL_MS };
 let startTimer = null;
 let itemTimer = null;
 let running = false;
-let snapshotSeen = false;
+let retryRound = 0;
 
 function readMeta(db, key) {
   const row = db.prepare('SELECT value FROM market_meta WHERE key = ?').get(key);
@@ -61,12 +65,12 @@ async function computeTopItems(limit) {
     .map((item) => item.id);
 }
 
-// The poller calls this after every successful snapshot; only the first one
-// matters — it starts the backfill START_DELAY_MS later, giving the catalogue
-// cache time to settle before the per-item history requests begin.
+// The poller calls this after every successful snapshot. The first call starts
+// the backfill START_DELAY_MS later, giving the catalogue cache time to settle;
+// later calls let a pass that ended 'incomplete' sweep its remaining items
+// again on the next scheduled snapshot. begin() itself ignores a finished pass.
 function notifySnapshotComplete() {
-  if (snapshotSeen || startTimer || running) return;
-  snapshotSeen = true;
+  if (startTimer || running) return;
   startTimer = setTimeout(() => {
     startTimer = null;
     begin();
@@ -79,18 +83,24 @@ async function begin() {
   running = true;
   try {
     const db = getDatabase();
-    let ids = readIds(db);
-    if (readMeta(db, 'backfill_state') !== 'done') {
-      if (ids.length === 0) {
-        ids = await computeTopItems(TOP_ITEMS);
-        writeMeta(db, 'backfill_ids', JSON.stringify(ids));
-      }
-      writeMeta(db, 'backfill_state', 'running');
-      console.log(`[backfill] starting 90-day history for top ${ids.length} items`);
-      scheduleNextTick();
-    } else {
+    const state = readMeta(db, 'backfill_state');
+    if (state === 'done') {
       running = false;
+      return;
     }
+    let ids = readIds(db);
+    if (ids.length === 0) {
+      ids = await computeTopItems(TOP_ITEMS);
+      writeMeta(db, 'backfill_ids', JSON.stringify(ids));
+    }
+    if (state === 'incomplete') {
+      // A previous pass stopped with holes: sweep the persisted sparse list again.
+      writeMeta(db, 'backfill_cursor', 0);
+    }
+    retryRound = 0;
+    writeMeta(db, 'backfill_state', 'running');
+    console.log(`[backfill] starting 90-day history for ${ids.length} items`);
+    scheduleNextTick();
   } catch (err) {
     running = false;
     console.error('[backfill] could not start:', err.message);
@@ -102,15 +112,49 @@ function scheduleNextTick() {
   itemTimer.unref();
 }
 
+// End of one walk over the id list. Items still below the stored-day threshold
+// are either retried (a few rounds, so a transient upstream blip converges in
+// this run) or left as a visible 'incomplete' pass for the next snapshot. They
+// are never swallowed by a 'done'.
+function finishPass(db, ids) {
+  const sparse = ids.filter((id) => marketStore.countStoredDays(db, id) < MIN_STORED_DAYS);
+  writeMeta(db, 'backfill_sparse', sparse.length);
+
+  if (sparse.length === 0) {
+    writeMeta(db, 'backfill_state', 'done');
+    running = false;
+    retryRound = 0;
+    console.log(`[backfill] complete: ${ids.length} items`);
+    return;
+  }
+
+  if (retryRound < MAX_RETRY_ROUNDS) {
+    retryRound += 1;
+    // Retry only the holes; each successful item drops out of the next list.
+    writeMeta(db, 'backfill_ids', JSON.stringify(sparse));
+    writeMeta(db, 'backfill_cursor', 0);
+    console.log(
+      `[backfill] ${sparse.length} items still sparse; retry ${retryRound}/${MAX_RETRY_ROUNDS}`
+    );
+    scheduleNextTick();
+    return;
+  }
+
+  writeMeta(db, 'backfill_state', 'incomplete');
+  running = false;
+  retryRound = 0;
+  console.log(
+    `[backfill] pass ended with ${sparse.length} sparse items; retrying on the next snapshot`
+  );
+}
+
 async function tick() {
   const db = getDatabase();
   const ids = readIds(db);
   let cursor = Number(readMeta(db, 'backfill_cursor')) || 0;
 
   if (cursor >= ids.length) {
-    writeMeta(db, 'backfill_state', 'done');
-    running = false;
-    console.log(`[backfill] complete: ${ids.length} items`);
+    finishPass(db, ids);
     return;
   }
 
@@ -149,7 +193,7 @@ function stopBackfill() {
     itemTimer = null;
   }
   running = false;
-  snapshotSeen = false;
+  retryRound = 0;
 }
 
 module.exports = { startBackfill, stopBackfill, notifySnapshotComplete, getProgress };
