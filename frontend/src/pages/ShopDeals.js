@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { getShopDeals, getShopsHarvestStatus, getApiErrorMessage, harvestShops } from '../api';
 import { MISSING, formatGp, formatGpSigned, formatNumber, formatPercent } from '../money';
-import { ItemHistoryChart } from '../components/PriceChart';
+import { trendClass } from '../trendClass';
+import DetailDrawer from '../components/DetailDrawer';
 import ItemIcon from '../components/ItemIcon';
 import ItemName from '../components/ItemName';
 import WikiLink from '../components/WikiLink';
@@ -29,11 +30,6 @@ function formatShopPrice(value, currency, { compact = false } = {}) {
   }
   const number = formatNumber(value, { compact });
   return number === MISSING ? MISSING : `${number} ${currency}`;
-}
-
-function percentClass(value) {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value === 0) return 'trend-neutral';
-  return value > 0 ? 'trend-positive' : 'trend-negative';
 }
 
 function formatDateTime(iso) {
@@ -215,35 +211,9 @@ function ShopDeals() {
     }
   }, []);
 
-  const closeRef = useRef(null);
-  const openerRef = useRef(null);
-
-  // A row opens its deal from the row itself or from its details button. The
-  // button is the keyboard's way in, and it is where focus returns after.
-  const openDeal = useCallback((item) => {
-    const { activeElement } = document;
-    openerRef.current =
-      activeElement instanceof HTMLElement && activeElement !== document.body
-        ? activeElement
-        : null;
-    setSelected(item);
-  }, []);
-
-  // While the drawer is open: Escape closes it, focus lives inside it (a
-  // keyboard user would otherwise tab on through rows behind the backdrop)
-  // and goes back to the button that opened it.
-  useEffect(() => {
-    if (!selected) return undefined;
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') setSelected(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    closeRef.current?.focus();
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      openerRef.current?.focus();
-    };
-  }, [selected]);
+  // A row opens its deal from the row itself or from its details button; the
+  // drawer moves focus in and hands it back (components/DetailDrawer.js).
+  const openDeal = useCallback((item) => setSelected(item), []);
 
   const hasActiveFilters = Boolean(search) || minProfit !== null || members !== 'all';
 
@@ -301,7 +271,7 @@ function ShopDeals() {
       sortable: true,
       card: 'emphasis',
       render: (item) => formatGpSigned(item.profit_per_unit, { compact: true }),
-      className: (item) => percentClass(item.profit_per_unit)
+      className: (item) => trendClass(item.profit_per_unit)
     },
     {
       key: 'margin_pct',
@@ -310,7 +280,7 @@ function ShopDeals() {
       sortable: true,
       card: 'line',
       render: (item) => formatPercent(item.margin_pct),
-      className: (item) => percentClass(item.margin_pct)
+      className: (item) => trendClass(item.margin_pct)
     },
     {
       key: 'profit_per_stock',
@@ -319,7 +289,7 @@ function ShopDeals() {
       sortable: true,
       card: 'line',
       render: (item) => formatGp(item.profit_per_stock, { compact: true }),
-      className: (item) => percentClass(item.profit_per_stock)
+      className: (item) => trendClass(item.profit_per_stock)
     },
     {
       key: 'stock',
@@ -465,73 +435,54 @@ function ShopDeals() {
       )}
 
       {selected && (
-        <>
-          <div className="drawer-backdrop" onClick={() => setSelected(null)}></div>
-          <aside className="detail-drawer" role="dialog" aria-label={`${selected.name} shop deal`}>
-            <button
-              type="button"
-              className="drawer-close"
-              ref={closeRef}
-              onClick={() => setSelected(null)}
-              aria-label="Close details"
-            >
-              ×
-            </button>
-            <div className="drawer-header">
-              <ItemIcon src={selected.icon} name={selected.name} className="drawer-icon" />
-              <div>
-                <h3 className="drawer-name">{selected.name}</h3>
-                <span className="drawer-shop-name">{selected.shop_page || 'Shop'}</span>
-              </div>
-            </div>
-            <dl className="drawer-stats">
-              <div className="stat-row">
-                <dt>Shop price</dt>
-                <dd>{formatShopPrice(selected.shop_price, selected.currency)}</dd>
-              </div>
-              <div className="stat-row">
-                <dt>GE price</dt>
-                <dd>{formatGp(selected.ge_price)}</dd>
-              </div>
-              <div className="stat-row">
-                <dt>Profit per unit</dt>
-                <dd className={percentClass(selected.profit_per_unit)}>
-                  {formatGpSigned(selected.profit_per_unit)}
-                </dd>
-              </div>
-              <div className="stat-row">
-                <dt>Margin</dt>
-                <dd className={percentClass(selected.margin_pct)}>{formatPercent(selected.margin_pct)}</dd>
-              </div>
-              <div className="stat-row">
-                <dt>Stock</dt>
-                <dd>{selected.stock_infinite ? 'Infinite' : formatNumber(selected.stock)}</dd>
-              </div>
-              <div className="stat-row">
-                <dt>Profit per full stock</dt>
-                <dd className={percentClass(selected.profit_per_stock)}>
-                  {formatGp(selected.profit_per_stock)}
-                </dd>
-              </div>
-              {selected.currency && selected.currency !== 'gp' && selected.currency !== 'coins' && (
-                <div className="stat-row">
-                  <dt>Currency</dt>
-                  <dd>{selected.currency}</dd>
-                </div>
-              )}
-            </dl>
-            <p className="drawer-note">
+        <DetailDrawer
+          item={selected}
+          label={`${selected.name} shop deal`}
+          onClose={() => setSelected(null)}
+          subtitle={<span className="drawer-shop-name">{selected.shop_page || 'Shop'}</span>}
+          stats={[
+            { label: 'Shop price', value: formatShopPrice(selected.shop_price, selected.currency) },
+            { label: 'GE price', value: formatGp(selected.ge_price) },
+            {
+              label: 'Profit per unit',
+              value: formatGpSigned(selected.profit_per_unit),
+              className: trendClass(selected.profit_per_unit)
+            },
+            {
+              label: 'Margin',
+              value: formatPercent(selected.margin_pct),
+              className: trendClass(selected.margin_pct)
+            },
+            {
+              label: 'Stock',
+              value: selected.stock_infinite ? 'Infinite' : formatNumber(selected.stock)
+            },
+            {
+              label: 'Profit per full stock',
+              value: formatGp(selected.profit_per_stock),
+              className: trendClass(selected.profit_per_stock)
+            },
+            // A non-coin currency is worth naming; coins are the gp the GE
+            // column counts, so they read as gp already.
+            ...(selected.currency && selected.currency !== 'gp' && selected.currency !== 'coins'
+              ? [{ label: 'Currency', value: selected.currency }]
+              : [])
+          ]}
+          note={
+            <>
               Finite stock numbers show the shop&apos;s restock per 4 hours; infinite stock never
               runs out.
-            </p>
+            </>
+          }
+          links={
             <div className="drawer-links">
               <WikiLink href={selected.wiki_url} />
               <WikiLink href={selected.shop_wiki_url} label="View this shop on wiki" />
             </div>
-            <h4 className="drawer-section-title">GE price history (last 90 days)</h4>
-            <ItemHistoryChart itemId={selected.item_id} />
-          </aside>
-        </>
+          }
+          historyTitle="GE price history (last 90 days)"
+          historyItemId={selected.item_id}
+        />
       )}
     </div>
   );

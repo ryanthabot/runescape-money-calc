@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { getScreener, getMarketSummary, getApiErrorMessage } from '../api';
 import { formatGp, formatNumber, formatPercent } from '../money';
+import { trendClass } from '../trendClass';
+import DetailDrawer from '../components/DetailDrawer';
 import ItemIcon from '../components/ItemIcon';
 import ItemName from '../components/ItemName';
 import WikiLink from '../components/WikiLink';
@@ -11,7 +13,6 @@ import SkeletonList from '../components/SkeletonList';
 import MarketIndexes from '../components/MarketIndexes';
 import { SearchXIcon } from '../components/icons';
 import '../styles/Screener.css';
-import { ItemHistoryChart } from '../components/PriceChart';
 
 // The backend caps `limit` at 200 — fetch full chunks and append them with
 // infinite scroll instead of paginating.
@@ -33,11 +34,6 @@ const SORTABLE_COLUMNS = {
   deviation30dPct: 'deviation_30d',
   alchSpread: 'alch_spread'
 };
-
-function percentClass(value) {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value === 0) return 'trend-neutral';
-  return value > 0 ? 'trend-positive' : 'trend-negative';
-}
 
 function formatSnapshot(isoString) {
   const date = new Date(isoString);
@@ -198,16 +194,6 @@ function Screener() {
     setOffset(items.length);
   }, [sentinelVisible, loading, loadingMore, error, items, total]);
 
-  // Close the detail drawer with Escape.
-  useEffect(() => {
-    if (!selected) return undefined;
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') setSelected(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selected]);
-
   const applySort = (columnKey) => {
     const sortValue = SORTABLE_COLUMNS[columnKey];
     if (!sortValue) return;
@@ -301,7 +287,7 @@ function Screener() {
                       <ItemIcon src={item.icon} name={item.name} className="pulse-chip-icon" />
                     )}
                     <ItemName className="pulse-chip-name" name={item.name} wikiUrl={item.wiki_url} />
-                    <span className={`pulse-chip-meta ${percentClass(item.deviation30dPct)}`}>
+                    <span className={`pulse-chip-meta ${trendClass(item.deviation30dPct)}`}>
                       {formatPercent(item.deviation30dPct)}
                     </span>
                   </span>
@@ -465,10 +451,10 @@ function Screener() {
                     <td className={`col-num${sort === 'price' ? ' sorted-col' : ''}`}>{formatGp(item.price, { compact: true })}</td>
                     <td className={`col-num${sort === 'volume' ? ' sorted-col' : ''}`}>{formatNumber(item.volume, { compact: true })}</td>
                     <td className="col-num">{formatGp(item.avg7d, { compact: true })}</td>
-                    <td className={`col-num ${percentClass(item.deviation7dPct)}${sort === 'deviation_7d' ? ' sorted-col' : ''}`}>
+                    <td className={`col-num ${trendClass(item.deviation7dPct)}${sort === 'deviation_7d' ? ' sorted-col' : ''}`}>
                       {formatPercent(item.deviation7dPct)}
                     </td>
-                    <td className={`col-num ${percentClass(item.deviation30dPct)}${sort === 'deviation_30d' ? ' sorted-col' : ''}`}>
+                    <td className={`col-num ${trendClass(item.deviation30dPct)}${sort === 'deviation_30d' ? ' sorted-col' : ''}`}>
                       {formatPercent(item.deviation30dPct)}
                     </td>
                     <td className={`col-num${sort === 'alch_spread' ? ' sorted-col' : ''}`}>{formatGp(item.alchSpread, { compact: true })}</td>
@@ -494,77 +480,39 @@ function Screener() {
       )}
 
       {selected && (
-        <>
-          <div className="drawer-backdrop" onClick={() => setSelected(null)}></div>
-          <aside className="detail-drawer" role="dialog" aria-label={`${selected.name} details`}>
-            <button
-              type="button"
-              className="drawer-close"
-              onClick={() => setSelected(null)}
-              aria-label="Close details"
-            >
-              ×
-            </button>
-            <div className="drawer-header">
-              <ItemIcon src={selected.icon} name={selected.name} className="drawer-icon" />
-              <div>
-                <h3 className="drawer-name">{selected.name}</h3>
-                <span className={`members-badge ${selected.members ? 'is-members' : 'is-f2p'}`}>
-                  {selected.members ? 'Members' : 'F2P'}
-                </span>
-              </div>
-            </div>
-            <dl className="drawer-stats">
-              <div className="stat-row">
-                <dt>GE price</dt>
-                <dd>{formatGp(selected.price)}</dd>
-              </div>
-              <div className="stat-row">
-                <dt>Volume</dt>
-                <dd>{formatNumber(selected.volume)}</dd>
-              </div>
-              <div className="stat-row">
-                <dt>Avg price (7d)</dt>
-                <dd>{formatGp(selected.avg7d)}</dd>
-              </div>
-              <div className="stat-row">
-                <dt>Deviation (7d)</dt>
-                <dd className={percentClass(selected.deviation7dPct)}>
-                  {formatPercent(selected.deviation7dPct)}
-                </dd>
-              </div>
-              <div className="stat-row">
-                <dt>Avg price (30d)</dt>
-                <dd>{formatGp(selected.avg30d)}</dd>
-              </div>
-              <div className="stat-row">
-                <dt>Deviation (30d)</dt>
-                <dd className={percentClass(selected.deviation30dPct)}>
-                  {formatPercent(selected.deviation30dPct)}
-                </dd>
-              </div>
-              <div className="stat-row">
-                <dt>High Alch value</dt>
-                <dd>{formatGp(selected.highalch)}</dd>
-              </div>
-              <div className="stat-row">
-                <dt>Alch spread</dt>
-                <dd>{formatGp(selected.alchSpread)}</dd>
-              </div>
-              <div className="stat-row">
-                <dt>Buy limit</dt>
-                <dd>{formatNumber(selected.limit)}</dd>
-              </div>
-              <div className="stat-row">
-                <dt>Members</dt>
-                <dd>{selected.members ? 'Yes' : 'No'}</dd>
-              </div>
-            </dl>
-            <WikiLink href={selected.wiki_url} />
-            <h4 className="drawer-section-title">Price history (last 90 days)</h4>
-            <ItemHistoryChart itemId={selected.id} />
-          </aside>
-        </>
+        <DetailDrawer
+          item={selected}
+          label={`${selected.name} details`}
+          onClose={() => setSelected(null)}
+          subtitle={
+            <span className={`members-badge ${selected.members ? 'is-members' : 'is-f2p'}`}>
+              {selected.members ? 'Members' : 'F2P'}
+            </span>
+          }
+          stats={[
+            { label: 'GE price', value: formatGp(selected.price) },
+            { label: 'Volume', value: formatNumber(selected.volume) },
+            { label: 'Avg price (7d)', value: formatGp(selected.avg7d) },
+            {
+              label: 'Deviation (7d)',
+              value: formatPercent(selected.deviation7dPct),
+              className: trendClass(selected.deviation7dPct)
+            },
+            { label: 'Avg price (30d)', value: formatGp(selected.avg30d) },
+            {
+              label: 'Deviation (30d)',
+              value: formatPercent(selected.deviation30dPct),
+              className: trendClass(selected.deviation30dPct)
+            },
+            { label: 'High Alch value', value: formatGp(selected.highalch) },
+            { label: 'Alch spread', value: formatGp(selected.alchSpread) },
+            { label: 'Buy limit', value: formatNumber(selected.limit) },
+            { label: 'Members', value: selected.members ? 'Yes' : 'No' }
+          ]}
+          links={<WikiLink href={selected.wiki_url} />}
+          historyTitle="Price history (last 90 days)"
+          historyItemId={selected.id}
+        />
       )}
     </div>
   );
