@@ -484,7 +484,7 @@
 .intensity-badge {
   padding: 0.1rem 0.55rem;
   background-color: var(--accent-soft);
-  color: var(--accent-color);
+  color: var(--accent-text);
   border: 1px solid var(--accent-color);
   border-radius: 999px;
   font-size: 0.72rem;
@@ -524,7 +524,7 @@
 /* Wiki-harvested provenance ("wiki recipe" / "wiki guide") — outlined accent
    chip: reads distinctly next to the gold skill chip without shouting */
 .source-tag-wiki {
-  color: var(--accent-color);
+  color: var(--accent-text);
   background-color: var(--accent-soft);
   border: 1px solid var(--accent-color);
   font-weight: 600;

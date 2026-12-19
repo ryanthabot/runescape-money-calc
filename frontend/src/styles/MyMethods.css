@@ -499,7 +499,7 @@
 .intensity-badge {
   padding: 0.1rem 0.55rem;
   background-color: var(--accent-soft);
-  color: var(--accent-color);
+  color: var(--accent-text);
   border: 1px solid var(--accent-color);
   border-radius: 999px;
   font-size: 0.72rem;
