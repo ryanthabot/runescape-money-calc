@@ -165,7 +165,9 @@ function MyMethods() {
   const fetchMethods = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await getMethods({ limit: 1000 });
+      // limit 200 is the server's page cap (middleware/queryParams.js); the
+      // list answers with everything up to it — a larger ask is a 422 now.
+      const response = await getMethods({ limit: 200 });
       setMethods((response.data.methods || []).filter((m) => m.source === 'custom'));
       setError(null);
     } catch (err) {

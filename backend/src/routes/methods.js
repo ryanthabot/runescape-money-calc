@@ -10,6 +10,7 @@ const {
   parseBoolean,
   NAME_MAX
 } = require('../middleware/validate');
+const { parseIdParam, parsePagination } = require('../middleware/queryParams');
 const { getItemMapping } = require('../services/weirdgloop');
 const { pageUrl } = require('../services/wiki');
 const { ensureSeeded } = require('../services/methodsSeed');
@@ -29,8 +30,6 @@ const MAX_DESCRIPTION_CHARS = 5000;
 // Wiki guides label effort Low/Medium/High, but free text stays editable.
 const MAX_INTENSITY_CHARS = 50;
 const REQUIREMENT_LABEL_MAX = 300;
-const DEFAULT_LIMIT = 50;
-const MAX_LIMIT = 200;
 const SEED_READONLY_MESSAGE = 'Seed methods are read-only — duplicate it first';
 const WIKI_READONLY_MESSAGE = 'Wiki-imported methods are read-only — duplicate it first to customise';
 // Seeds and wiki-harvested rows ship read-only; only custom methods mutate.
@@ -47,10 +46,6 @@ const ORIGIN_WHERE = {
   custom: "source = 'custom'",
   wiki: WIKI_SOURCE_SQL
 };
-
-function parseIdParam(raw) {
-  return /^\d+$/.test(raw) ? Number(raw) : null;
-}
 
 // --- Decoration -----------------------------------------------------------
 
@@ -383,12 +378,16 @@ function copyName(name) {
 // ?skill=&category=&search=&members=(all|f2p|members)&sort=(profit_hr|profit_iter|xp_hr|name)&direction=&limit=&offset=&origin=(all|seed|custom|wiki)
 router.get('/', async (req, res, next) => {
   try {
+    // Malformed limit/offset answer 422 like the guides list does; valid
+    // params fall back to 50/0 inside parsePagination.
+    const pagination = parsePagination(req.query);
+    if (!pagination.ok) {
+      return res.status(422).json(validationMessage(pagination.message));
+    }
+    const { limit, offset } = pagination.value;
+
     await ensureSeeded();
     const { skill, category, search, members, sort, direction } = req.query;
-    const limitRaw = parseInt(req.query.limit, 10);
-    const offsetRaw = parseInt(req.query.offset, 10);
-    const limit = Number.isInteger(limitRaw) ? Math.min(Math.max(limitRaw, 1), MAX_LIMIT) : DEFAULT_LIMIT;
-    const offset = Number.isInteger(offsetRaw) && offsetRaw > 0 ? offsetRaw : 0;
 
     const originRaw = req.query.origin === undefined ? 'all' : String(req.query.origin);
     const origin = Object.prototype.hasOwnProperty.call(ORIGIN_WHERE, originRaw) ? originRaw : 'all';
