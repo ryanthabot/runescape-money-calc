@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { getMarketIndexes, getApiErrorMessage } from '../api';
 import { formatNumber, formatPercent } from '../money';
 import { formatTimeAgo } from '../timeAgo';
+import { trendClass } from '../trendClass';
 import WikiLink from './WikiLink';
 import '../styles/Screener.css';
 
@@ -12,11 +13,6 @@ function signedNumber(value) {
   const text = formatNumber(Math.abs(value));
   if (value === 0) return text;
   return `${value > 0 ? '+' : '-'}${text}`;
-}
-
-function changeClass(value) {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value === 0) return 'trend-neutral';
-  return value > 0 ? 'trend-positive' : 'trend-negative';
 }
 
 // The six wiki Grand Exchange market indexes as a strip of tiles: value,
@@ -89,7 +85,7 @@ function MarketIndexes() {
               <li className="market-index-tile" key={index.id}>
                 <span className="market-index-name">{index.name}</span>
                 <span className="market-index-value">{formatNumber(index.price)}</span>
-                <span className={`market-index-change ${changeClass(index.change)}`}>
+                <span className={`market-index-change ${trendClass(index.change)}`}>
                   {signedNumber(index.change)} ({formatPercent(index.change_pct)})
                 </span>
                 <span className="market-index-age">{age ? `updated ${age}` : 'age unknown'}</span>
