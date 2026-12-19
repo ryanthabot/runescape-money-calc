@@ -1,0 +1,37 @@
+parsed skill rows: 30 (actual endpoint rows: 30)
+totalLevel=3232 totalXp=5709998811
+
+row | stored label        | actual skill      | verdict
+----+---------------------+-------------------+---------
+  0 | Overall             | Overall           | ok
+  1 | Attack              | Attack            | ok
+  2 | Defence             | Defence           | ok
+  3 | Strength            | Strength          | ok
+  4 | Constitution        | Constitution      | ok
+  5 | Ranged              | Ranged            | ok
+  6 | Prayer              | Prayer            | ok
+  7 | Magic               | Magic             | ok
+  8 | Cooking             | Cooking           | ok
+  9 | Woodcutting         | Woodcutting       | ok
+ 10 | Fletching           | Fletching         | ok
+ 11 | Fishing             | Fishing           | ok
+ 12 | Firemaking          | Firemaking        | ok
+ 13 | Crafting            | Crafting          | ok
+ 14 | Smithing            | Smithing          | ok
+ 15 | Mining              | Mining            | ok
+ 16 | Herblore            | Herblore          | ok
+ 17 | Agility             | Agility           | ok
+ 18 | Thieving            | Thieving          | ok
+ 19 | Slayer              | Slayer            | ok
+ 20 | Farming             | Farming           | ok
+ 21 | Runecrafting        | Runecrafting      | ok
+ 22 | Hunter              | Hunter            | ok
+ 23 | Divination          | Construction      | MISLABELED
+ 24 | Invention           | Summoning         | MISLABELED
+ 25 | Archaeology         | Dungeoneering     | MISLABELED
+ 26 | Necromancy          | Divination        | MISLABELED
+ 27 | Skill 27            | Invention         | MISLABELED
+ 28 | Skill 28            | Archaeology       | MISLABELED
+ 29 | Skill 29            | Necromancy        | MISLABELED
+
+7 of 30 rows mislabeled
