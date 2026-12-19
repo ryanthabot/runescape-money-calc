@@ -191,7 +191,7 @@ function Search() {
                       </span>
                     </div>
                     {item.current?.trend && (
-                      <span className={`item-trend trend-${item.current.trend}`}>
+                      <span className={`item-trend trend-${item.current.trend}`} aria-hidden="true">
                         {item.current.trend === 'up' ? '↑' : item.current.trend === 'down' ? '↓' : '→'}
                       </span>
                     )}
