@@ -10,6 +10,7 @@ import ConfirmModal from '../components/ConfirmModal';
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/SkeletonList';
 import ItemIcon, { itemIconUrl } from '../components/ItemIcon';
+import ItemName from '../components/ItemName';
 import WikiLink from '../components/WikiLink';
 import WikiAttribution from '../components/WikiAttribution';
 import { ChevronUpIcon, ChevronDownIcon, CoinsIcon, ArrowLeftIcon, InboxIcon } from '../components/icons';
