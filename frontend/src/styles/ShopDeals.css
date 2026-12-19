@@ -1,21 +1,37 @@
-/* Shop Deals page styles. Imports HighAlch.css for the clickable multi-sort
-   header + sort-chip widgets (which in turn pull the shared market widgets —
-   filters toolbar, results table, infinite-scroll progress, detail drawer —
-   from Screener.css), so this page is styled standalone in dev too; the
-   history chart brings its own styles from PriceChart.css. */
-@import './HighAlch.css';
+/* Shop Deals page styles. The page's table is the shared DataTable and brings
+   its own stylesheet; the shared market widgets this page still uses — the
+   filters toolbar, the loaded-count line, the detail drawer, the item icon
+   and name, the page subtitle — live in Screener.css, imported here so the
+   page is styled standalone in dev too. What each app layout arranges lives
+   in styles/layouts/<layout>/shop-deals.css. */
+@import './Screener.css';
 
 .shop-deals-page {
   max-width: 1200px;
 }
 
+/* --- Page head: title, attribution, what this is, how many deals ----------- */
+
+.deals-head {
+  margin-bottom: var(--space-4);
+}
+
+.deals-head .page-title {
+  margin-bottom: var(--space-2);
+}
+
 .deals-explanation {
   color: var(--text-secondary);
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--space-1);
 }
 
 .deals-explanation strong {
   color: var(--text-primary);
+}
+
+/* The count closes the head: the gap under it is the head's, not its own. */
+.shop-deals-page .page-subtitle {
+  margin-bottom: 0;
 }
 
 /* Shop price harvest progress — reported while a harvest runs */
@@ -54,26 +70,123 @@
   margin-bottom: 1rem;
 }
 
-/* Shop column — wiki link, kept out of the numeric alignment */
-.col-shop {
-  max-width: 220px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+/* --- Filters: the shared market toolbar, every field one height ------------ */
+
+.shop-deals-page .filters-toolbar {
+  margin-bottom: var(--space-4);
 }
 
-.col-shop a {
+.shop-deals-page .filters-toolbar input,
+.shop-deals-page .filters-toolbar select {
+  height: var(--space-8);
+  padding: 0 var(--space-3);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  background-color: var(--bg-primary);
+  border-radius: var(--radius-chip);
+}
+
+.shop-deals-page .filter-input::placeholder {
+  color: var(--text-muted);
+}
+
+/* Keyboard focus is the app's ring on every field, not a gold halo. */
+.shop-deals-page .filter-input:focus-visible,
+.shop-deals-page .filters-toolbar input:focus-visible,
+.shop-deals-page .filters-toolbar select:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+
+/* --- Rows and cards: the item is the subject, the shop its quieter link ---- */
+
+.deals-item-name {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+/* In a row the sprite sits in the title cell's own gap, a touch smaller than
+   the 28px list sprite so the row stays close to its text. */
+.shop-deals-page .data-table-table .item-icon {
+  width: 24px;
+  height: 24px;
+  margin-right: 0;
+}
+
+/* Shop column — wiki link, kept out of the numeric alignment. In the table the
+   column has a fixed width so one long shop name never widens the row:
+   the link fills it and truncates. */
+.shop-deals-page .data-table-table .col-shop {
+  min-width: 12rem;
+  max-width: 12rem;
+}
+
+.shop-deals-page .data-table-table .shop-link {
+  display: block;
+  width: 0;
+  min-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.shop-link {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* In a card the name and the shop wrap under themselves instead of clipping,
+   and the sprite sits in the title's own gap. */
+.shop-deals-page .data-table-card-title .item-icon {
+  margin-right: 0;
+}
+
+.shop-deals-page .data-table-card-title .deals-item-name {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+
+.shop-deals-page .data-table-card-line .shop-link {
+  display: inline;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+
+/* The loaded-count line is the table's footer: quiet, under its left edge. */
+.shop-deals-page .list-progress {
+  margin-top: var(--space-1);
+  text-align: left;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-muted);
+}
+
+/* --- Detail drawer ---------------------------------------------------------- */
 
 /* Drawer extras under the item name */
 .drawer-shop-name {
   display: inline-block;
-  font-size: 0.8rem;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
   color: var(--text-secondary);
 }
 
 .drawer-note {
-  font-size: 0.82rem;
-  color: var(--text-muted);
-  margin-bottom: 1rem;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  color: var(--text-secondary);
+  margin-bottom: var(--space-4);
+}
+
+/* The two wiki links leave as a row, each with room to show it is a link */
+.drawer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-4);
 }

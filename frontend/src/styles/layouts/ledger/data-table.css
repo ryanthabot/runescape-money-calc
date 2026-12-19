@@ -1,0 +1,7 @@
+/* Ledger layout: the shared data table at its densest — every row on one
+   line. The header button follows the same measure, so the whole header cell
+   stays its hit target. */
+
+html[data-layout='ledger'] .data-table-table {
+  --data-table-cell-y: var(--space-1);
+}

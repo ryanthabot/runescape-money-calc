@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import * as api from '../api';
+import { LayoutProvider, LAYOUT_STORAGE_KEY } from '../context/LayoutContext';
 
 vi.mock('../api', async (importOriginal) => {
   const { mockApi } = await import('../test/apiMock');
@@ -34,6 +35,16 @@ function expectAttribution() {
 // Pages that read URL parameters (deep links) need a router around them.
 function renderInRouter(ui) {
   return render(<MemoryRouter>{ui}</MemoryRouter>);
+}
+
+// Shop deals reads the app layout: Ledger reads as a table, so its rows exist.
+function renderShopDeals() {
+  localStorage.setItem(LAYOUT_STORAGE_KEY, 'ledger');
+  return render(
+    <LayoutProvider>
+      <ShopDeals />
+    </LayoutProvider>
+  );
 }
 
 beforeEach(() => {
@@ -171,7 +182,7 @@ describe('item detail drawers', () => {
         total: 1
       }
     });
-    render(<ShopDeals />);
+    renderShopDeals();
 
     // The name is its own wiki link now (and stops the row click), so open
     // the drawer from the row itself.

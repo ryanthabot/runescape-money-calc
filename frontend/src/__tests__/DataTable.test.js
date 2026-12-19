@@ -3,7 +3,7 @@ import { render, screen, within, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
-import DataTable from '../components/DataTable';
+import DataTable, { arrangementForLayout } from '../components/DataTable';
 
 const COLUMNS = [
   { key: 'name', label: 'Item', sortable: true, card: 'title' },
@@ -216,6 +216,28 @@ describe('DataTable', () => {
     expect(screen.getByRole('row', { name: /Abyssal whip/ })).toHaveAttribute('aria-current', 'true');
   });
 
+  it('gives every row a details button: the keyboard way in, named by its row', async () => {
+    const onRowClick = vi.fn();
+    renderTable({ onRowClick });
+    const firstRow = screen.getByRole('row', { name: /Abyssal whip/ });
+    const details = within(firstRow).getByRole('button', { name: 'View details' });
+
+    expect(details).toHaveAccessibleDescription('Abyssal whip');
+    // The header names the column for screen readers without showing text.
+    expect(within(screen.getAllByRole('columnheader').at(-1)).getByText('Details')).toBeInTheDocument();
+
+    await user.click(details);
+    expect(onRowClick).toHaveBeenCalledTimes(1); // no double fire from the row
+  });
+
+  it('marks the sorted column down the body and the emphasis column', () => {
+    renderTable();
+    const cells = within(screen.getByRole('row', { name: /Abyssal whip/ })).getAllByRole('cell');
+    expect(cells[0]).toHaveClass('is-sorted'); // name is the default sort
+    expect(cells[1]).toHaveClass('data-table-emphasis'); // card: 'emphasis'
+    expect(cells[2]).not.toHaveClass('is-sorted');
+  });
+
   it('renders the cards arrangement with the same controls and row click', async () => {
     const onRowClick = vi.fn();
     const onSortChange = vi.fn();
@@ -227,6 +249,8 @@ describe('DataTable', () => {
 
     const first = cards[0];
     expect(within(first).getByRole('heading', { level: 3, name: 'Abyssal whip' })).toBeInTheDocument();
+    // The emphasis figure carries its column's label above it.
+    expect(within(first).getByText('Price')).toBeInTheDocument();
     expect(within(first).getByText('142350 gp')).toBeInTheDocument();
     expect(within(first).getByText('Volume')).toBeInTheDocument();
     expect(within(first).getByText('1240')).toBeInTheDocument();
@@ -234,11 +258,19 @@ describe('DataTable', () => {
 
     await user.click(first);
     expect(onRowClick).toHaveBeenCalledWith(ROWS[0]);
-    await user.click(within(first).getByRole('button', { name: 'Abyssal whip' }));
-    expect(onRowClick).toHaveBeenCalledTimes(2); // no double fire from the card
+
+    // A card's title may hold a link, so it is never itself a button: the
+    // details button opens the card and does not double fire.
+    expect(within(first).queryByRole('button', { name: 'Abyssal whip' })).not.toBeInTheDocument();
+    const details = within(first).getByRole('button', { name: 'View details' });
+    expect(details).toHaveAccessibleDescription('Abyssal whip');
+    await user.click(details);
+    expect(onRowClick).toHaveBeenCalledTimes(2);
 
     const toolbar = screen.getByRole('group', { name: 'Sort columns' });
-    await user.click(within(toolbar).getByRole('button', { name: /^Volume/ }));
+    const volume = within(toolbar).getByRole('button', { name: /^Volume/ });
+    expect(volume).toHaveAttribute('aria-pressed', 'false');
+    await user.click(volume);
     expect(onSortChange).toHaveBeenLastCalledWith(
       [
         { name: 'volume', direction: 'desc' },
@@ -246,16 +278,79 @@ describe('DataTable', () => {
       ],
       'volume,-name'
     );
+    expect(within(toolbar).getByRole('button', { name: /^Volume/ })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    await user.click(within(toolbar).getByRole('button', { name: 'Reset' }));
+    expect(onSortChange).toHaveBeenLastCalledWith([{ name: 'name', direction: 'asc' }], '-name');
   });
 
-  it('shows the loading skeleton and the empty node', () => {
-    const { rerender } = renderTable({ loading: true });
-    expect(screen.getByRole('status', { name: 'Loading data' })).toBeInTheDocument();
+  it('shows the loading skeleton under the page\'s label, shaped like the arrangement', () => {
+    const { rerender } = renderTable({ loading: true, loadingLabel: 'Loading deals' });
+    expect(screen.getByRole('status', { name: 'Loading deals' })).toBeInTheDocument();
+    // One bar per column: the table's shape, without a table role.
+    expect(document.querySelectorAll('.data-table-skeleton-bar').length % COLUMNS.length).toBe(0);
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
+
+    rerender(<DataTable {...tableProps({ loading: true, arrangement: 'cards' })} />);
+    expect(screen.getByRole('status', { name: 'Loading data' })).toBeInTheDocument();
+    expect(document.querySelectorAll('.data-table-skeleton-card')).toHaveLength(6);
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  it('shows the error node instead of rows or the empty state, without the sort controls', () => {
+    const { rerender } = renderTable({
+      rows: [],
+      error: <p role="alert">Upstream unavailable</p>,
+    });
+    expect(screen.getByRole('alert')).toHaveTextContent('Upstream unavailable');
+    expect(screen.queryByText('Nothing to show')).not.toBeInTheDocument();
+    expect(screen.queryByText('Sorted by')).not.toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+
+    // A retry in flight is a load again: the skeleton replaces the error.
+    rerender(
+      <DataTable
+        {...tableProps({
+          rows: [],
+          loading: true,
+          error: <p role="alert">Upstream unavailable</p>,
+        })}
+      />
+    );
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'Loading data' })).toBeInTheDocument();
+  });
+
+  it('keeps the sort controls through a re-query but drops them over an empty table', () => {
+    const { rerender } = renderTable({ rows: [], loading: true });
+    expect(screen.getByText('Sorted by')).toBeInTheDocument();
 
     rerender(<DataTable {...tableProps({ rows: [], empty: <p>No items found</p> })} />);
     expect(screen.getByText('No items found')).toBeInTheDocument();
+    expect(screen.queryByText('Sorted by')).not.toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  it('offers a Table | Cards switch only to a page that listens for it', async () => {
+    const onArrangementChange = vi.fn();
+    const { rerender } = renderTable();
+    expect(screen.queryByRole('group', { name: 'View' })).not.toBeInTheDocument();
+
+    rerender(<DataTable {...tableProps({ onArrangementChange })} />);
+    const view = screen.getByRole('group', { name: 'View' });
+    expect(within(view).getByRole('radio', { name: 'Table' })).toBeChecked();
+    expect(within(view).getByRole('radio', { name: 'Cards' })).not.toBeChecked();
+
+    await user.click(within(view).getByRole('radio', { name: 'Cards' }));
+    expect(onArrangementChange).toHaveBeenCalledWith('cards');
+  });
+
+  it('reads the app layout as an arrangement: Cards a card grid, the others a table', () => {
+    expect(arrangementForLayout('cards')).toBe('cards');
+    expect(arrangementForLayout('ledger')).toBe('table');
+    expect(arrangementForLayout('panels')).toBe('table');
   });
 
   it('observes the sentinel only with onEndReached and calls it when visible', () => {

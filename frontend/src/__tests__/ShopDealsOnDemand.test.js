@@ -9,7 +9,18 @@ vi.mock('../api', async (importOriginal) => ({
   harvestShops: vi.fn(),
 }));
 
+import { LayoutProvider } from '../context/LayoutContext';
 import ShopDeals from '../pages/ShopDeals';
+
+// The page opens on its app layout's own arrangement, so it renders inside the
+// layout provider, as it does in the app (Cards, the default).
+function renderPage() {
+  return render(
+    <LayoutProvider>
+      <ShopDeals />
+    </LayoutProvider>
+  );
+}
 
 describe('ShopDeals on-demand harvest', () => {
   beforeEach(() => {
@@ -25,7 +36,7 @@ describe('ShopDeals on-demand harvest', () => {
 
   it('reads the list once on mount and not again in fifteen seconds, showing the new empty state with its button', async () => {
     vi.useFakeTimers();
-    render(<ShopDeals />);
+    renderPage();
     await act(async () => {
       await vi.runAllTimersAsync();
     });
@@ -42,7 +53,7 @@ describe('ShopDeals on-demand harvest', () => {
 
   it('posts the harvest, disables the button and shows the progress line', async () => {
     vi.useFakeTimers();
-    render(<ShopDeals />);
+    renderPage();
     await act(async () => {
       await vi.runAllTimersAsync();
     });
@@ -62,7 +73,7 @@ describe('ShopDeals on-demand harvest', () => {
 
   it('reloads the list once and re-enables the button when the harvest ends in done', async () => {
     vi.useFakeTimers();
-    render(<ShopDeals />);
+    renderPage();
     await act(async () => {
       await vi.runAllTimersAsync();
     });
@@ -101,7 +112,7 @@ describe('ShopDeals on-demand harvest', () => {
       .mockResolvedValueOnce({ data: { status: 'idle', imported: 0 } })
       .mockResolvedValueOnce({ data: { status: 'running', imported: 7 } });
 
-    const { container } = render(<ShopDeals />);
+    const { container } = renderPage();
     await act(async () => {
       await vi.runAllTimersAsync();
     });

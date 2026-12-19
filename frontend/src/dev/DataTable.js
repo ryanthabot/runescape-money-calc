@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import DataTable from '../components/DataTable';
 import EmptyState from '../components/EmptyState';
+import ErrorState from '../components/ErrorState';
 import { SearchXIcon } from '../components/icons';
 import { formatGp, formatNumber } from '../money';
 import { SAMPLE_ITEMS } from '../mockups/sampleData';
@@ -58,18 +59,24 @@ export default function DevDataTable() {
   const [selectedKey, setSelectedKey] = useState(null);
   const onRowClick = (item) => setSelectedKey((current) => (current === item.id ? null : item.id));
 
+  // The first table shows the view switch a page gets when it listens for
+  // the player's choice; the other sections pin one arrangement each.
+  const [arrangement, setArrangement] = useState('table');
+
   return (
     <div className="dev-components">
       <h1>Shared data table</h1>
 
       <section aria-labelledby="data-table-table-heading">
-        <h2 id="data-table-table-heading">Table arrangement</h2>
+        <h2 id="data-table-table-heading">With the view switch</h2>
         <DataTable
           columns={COLUMNS}
           rows={SAMPLE_ITEMS}
           rowKey={rowKey}
           caption="Sample items"
           defaultSort={DEFAULT_SORT}
+          arrangement={arrangement}
+          onArrangementChange={setArrangement}
           selectedKey={selectedKey}
           onRowClick={onRowClick}
         />
@@ -116,6 +123,18 @@ export default function DevDataTable() {
               hint="The sample data is empty in this state."
             />
           }
+        />
+      </section>
+
+      <section aria-labelledby="data-table-error-heading">
+        <h2 id="data-table-error-heading">Error state</h2>
+        <DataTable
+          columns={COLUMNS}
+          rows={[]}
+          rowKey={rowKey}
+          caption="Sample items"
+          defaultSort={DEFAULT_SORT}
+          error={<ErrorState message="The sample items could not be loaded." onRetry={() => {}} />}
         />
       </section>
     </div>

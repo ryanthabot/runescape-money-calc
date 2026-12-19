@@ -141,13 +141,24 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   memory as it does today. Columns declare their table cell (`render`, `numeric`,
   `sortable`, `className(row)`) and their card role (`title`, `emphasis`, `line`
   or `none`), so `arrangement="table"` (the default) renders a sticky-header
-  table and `arrangement="cards"` the same rows as a card grid with the same sort
-  controls. It owns row click and the open row (`selectedKey`, `aria-current`),
-  the loading skeleton, the caller's empty node and, when `onEndReached` is
-  given, the scroll container and sentinel for infinite scroll. Its scroll
-  container is the one thing a page tunes: override the
-  `--data-table-max-height` CSS variable on an ancestor to change its maximum
-  height (default `70vh`). The dev showcase is `/components/data-table`.
+  table and `arrangement="cards"` the same rows as a card grid (title, the
+  emphasis figure under its label, the rest as label/value lines) with the same
+  sort controls. With `onArrangementChange` the table shows a Table | Cards
+  switch and reports the player's choice; `arrangementForLayout(layout)` is the
+  arrangement a page opens on in each app layout (Cards: the grid; Ledger and
+  Panels: the table). It owns row click and the open row (`selectedKey`,
+  `aria-current`) and gives every row and card a details button — the keyboard's
+  way in, described by the row's title — so a title may hold a link. It owns the
+  loading skeleton (`loadingLabel`; shaped like the arrangement), the caller's
+  empty node, the caller's `error` node (shown with its Retry instead of rows,
+  skeleton or empty state) and, when `onEndReached` is given, the scroll
+  container and sentinel for infinite scroll. Its scroll container is the one
+  thing a page tunes: override the `--data-table-max-height` CSS variable on an
+  ancestor to change its maximum height (default `70vh`). The sort controls and
+  the switch show only over rows (they stay through a re-query so the control
+  just used does not jump). A table wider than the page scrolls inside its own
+  frame. Shop deals (`/shops`) is the first page on it. The dev showcase is
+  `/components/data-table`.
 - **Saved items watchlist**: the Saved page prices every saved item from the batch
   `GET /api/prices` endpoint (chunks of 100 ids, all chunks at once, once per visit).
   Each row names its figure's kind — "Guide price (daily)" — beside the line total
