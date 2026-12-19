@@ -447,16 +447,15 @@ router.get('/summary', async (req, res, next) => {
 });
 
 // GET /api/market/indexes - the six wiki Grand Exchange market indexes with
-// their day change. Answered from the cache the poller keeps warm; a cold or
-// only partly warmed cache — a refresh still landing, or an index the last
-// refresh never filled — waits for one shared refresh first, so the answer
-// is either complete or the refresh's failure mapped to 502/504, never
-// partial data presented as final.
+// their day change. Answered from the cache the poller keeps warm. The
+// service refreshes only what is due (a cold cache, a missing price, a series
+// past its TTL or back-off), and a read landing mid-refresh waits for it, so
+// a read never starts a second refresh. One degraded series marks that index
+// stale instead of failing the whole answer: only an empty cache can turn a
+// refresh failure into 502/504.
 router.get('/indexes', async (req, res, next) => {
   try {
-    if (!marketIndexes.hasCompleteIndexes()) {
-      await marketIndexes.refreshIndexes();
-    }
+    await marketIndexes.refreshIndexes();
     const data = marketIndexes.getCachedIndexes();
     res.json({
       source: 'RuneScape Wiki: Grand Exchange Market Watch',
