@@ -45,6 +45,12 @@ const { fetchAllRows } = require('../src/services/wikiBucket');
 const weirdgloop = require('../src/services/weirdgloop');
 const { REFRESH_MAX_AGE_MS } = require('../src/services/wikiRefresh');
 const { getOne, run } = require('../src/models/database');
+const wikiTitles = require('../src/services/wikiTitles');
+
+// The startup refresh's harvests and syncs schedule the debounced
+// pending-titles pass; cancel it so no pass fires after Jest tears the
+// environment down.
+afterAll(() => wikiTitles.cancelPendingTitlesResolution());
 
 // --- Fixtures ----------------------------------------------------------------
 

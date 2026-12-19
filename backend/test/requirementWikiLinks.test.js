@@ -22,6 +22,12 @@ jest.mock('../src/services/wiki', () => ({
 
 const request = require('supertest');
 const app = require('../src/index');
+const wikiTitles = require('../src/services/wikiTitles');
+
+// Creating a method schedules the debounced pending-titles pass; cancel it so
+// no pass fires after Jest tears the environment down.
+afterAll(() => wikiTitles.cancelPendingTitlesResolution());
+
 describe('requirement wiki links (positive)', () => {
   it('attaches wiki from the cache on the three read endpoints', async () => {
     const { run: dbRun } = require('../src/models/database');

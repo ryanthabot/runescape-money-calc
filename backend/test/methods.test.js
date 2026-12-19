@@ -19,6 +19,11 @@ jest.mock('axios', () => {
 
 const request = require('supertest');
 const app = require('../src/index');
+const wikiTitles = require('../src/services/wikiTitles');
+
+// Method writes schedule the debounced pending-titles pass; cancel it so no
+// pass fires after Jest tears the environment down.
+afterAll(() => wikiTitles.cancelPendingTitlesResolution());
 
 // Mock prices (test/weirdgloopMock.js) make seed economics deterministic:
 // steel bar = 1324 - (iron ore 545 + 2x coal 167) = 445/iteration.
