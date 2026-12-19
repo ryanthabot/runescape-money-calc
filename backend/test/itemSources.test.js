@@ -1,6 +1,13 @@
 const { useThrowawayDataDir } = require('./setup');
 useThrowawayDataDir();
 jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+// Saving a method triggers a background pending-titles pass through the real
+// wiki client - answer it from this stub instead of the network.
+jest.mock('axios', () => {
+  const get = jest.fn().mockResolvedValue({ data: { query: { pages: [] } } });
+  const client = { get };
+  return { __esModule: true, default: { get, create: () => client }, get, create: () => client };
+});
 
 const request = require('supertest');
 const app = require('../src/index');
@@ -10,8 +17,7 @@ const { seedMethods } = require('../src/services/methodsSeed');
 const wikiTitles = require('../src/services/wikiTitles');
 
 // The custom-method save below schedules the debounced pending-titles pass;
-// cancel it so no pass fires after Jest tears the environment down (this suite
-// has no wiki stub, so the leaked pass would even attempt a live upstream call).
+// cancel it so no pass fires after Jest tears the environment down.
 afterAll(() => wikiTitles.cancelPendingTitlesResolution());
 
 // GET /api/items/:itemId/sources joins the app's own harvested tables for the
