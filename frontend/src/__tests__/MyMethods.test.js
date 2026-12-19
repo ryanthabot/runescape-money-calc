@@ -294,6 +294,31 @@ describe('MyMethods editor dialog', () => {
   });
 });
 
+describe('MyMethods list load', () => {
+  let consoleError;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    getMethods.mockResolvedValue({ data: { methods: [] } });
+    consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    consoleError.mockRestore();
+  });
+
+  // Regression (#264): the load used to ask for limit 1000, which the old
+  // backend silently clamped to its 200 cap and the strict query parser now
+  // answers 422 — the page rendered empty. It must ask for the cap itself.
+  it('asks for the server page cap of 200', async () => {
+    // The list reads the app layout, so the page sits in its provider; on
+    // any layout the header's "New Method" is there once the page has drawn.
+    renderPage();
+    await screen.findAllByRole('button', { name: 'New Method' });
+    expect(getMethods).toHaveBeenCalledWith({ limit: 200 });
+  });
+});
+
 describe('MyMethods wiki_url', () => {
   let consoleError;
 

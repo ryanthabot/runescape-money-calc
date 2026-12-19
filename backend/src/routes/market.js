@@ -9,6 +9,12 @@ const marketIndexes = require('../services/marketIndexes');
 const livePrices = require('../services/livePrices');
 const poller = require('../services/poller');
 const { pageUrl } = require('../services/wiki');
+const {
+  badRequest,
+  parseIntParam,
+  parsePagination,
+  parseMembersFilter
+} = require('../middleware/queryParams');
 
 // Market-data endpoints on top of the daily price_history snapshots: a
 // full-market screener (deviation/trend signals), a high-alch profit
@@ -19,9 +25,6 @@ const FIRE_RUNE_ID = 554;
 const RUNE_PRICE_TTL = 5 * 60 * 1000;
 
 const SCREENER_SORTS = ['deviation_7d', 'deviation_30d', 'volume', 'price', 'alch_spread'];
-const MEMBERS_FILTERS = ['all', 'f2p', 'members'];
-const DEFAULT_LIMIT = 50;
-const MAX_LIMIT = 200;
 
 // Item icon URL: the catalogue's icon filename when present, else the item
 // name (same rule as routes/search.js).
@@ -37,58 +40,8 @@ function getIconUrl(iconName, itemName) {
   return null;
 }
 
-function badRequest(res, message) {
-  return res.status(400).json({ error: { message, status: 400 } });
-}
-
 function round2(value) {
   return value === null || value === undefined ? null : Math.round(value * 100) / 100;
-}
-
-// Whole-number query param. Returns {ok, value} where value is undefined
-// when the param was absent. Floats and junk strings are rejected.
-function parseIntParam(raw, fieldName, { min, max, allowNegative = false } = {}) {
-  if (raw === undefined) return { ok: true, value: undefined };
-  const str = String(raw).trim();
-  const pattern = allowNegative ? /^-?\d+$/ : /^\d+$/;
-  if (!pattern.test(str)) {
-    return { ok: false, message: `${fieldName} must be a whole number` };
-  }
-  const value = Number(str);
-  if (min !== undefined && value < min) {
-    return { ok: false, message: `${fieldName} must be at least ${min}` };
-  }
-  if (max !== undefined && value > max) {
-    return { ok: false, message: `${fieldName} must be at most ${max}` };
-  }
-  return { ok: true, value };
-}
-
-// limit/offset pair shared by every list endpoint.
-function parsePagination(query, res) {
-  const limit = parseIntParam(query.limit, 'limit', { min: 1, max: MAX_LIMIT });
-  if (!limit.ok) {
-    badRequest(res, limit.message);
-    return null;
-  }
-  const offset = parseIntParam(query.offset, 'offset', { min: 0 });
-  if (!offset.ok) {
-    badRequest(res, offset.message);
-    return null;
-  }
-  return {
-    limit: limit.value === undefined ? DEFAULT_LIMIT : limit.value,
-    offset: offset.value === undefined ? 0 : offset.value
-  };
-}
-
-function parseMembersFilter(query, res) {
-  const value = query.members === undefined ? 'all' : String(query.members);
-  if (!MEMBERS_FILTERS.includes(value)) {
-    badRequest(res, `members must be one of ${MEMBERS_FILTERS.join('|')}`);
-    return null;
-  }
-  return value;
 }
 
 // Rune prices for the alch cost model, resolved from the item catalogue and
@@ -249,15 +202,16 @@ router.get('/screener', async (req, res, next) => {
     if (direction !== 'asc' && direction !== 'desc') {
       return badRequest(res, 'direction must be asc or desc');
     }
-    const membersFilter = parseMembersFilter(req.query, res);
-    if (!membersFilter) return;
+    const membersFilter = parseMembersFilter(req.query);
+    if (!membersFilter.ok) return badRequest(res, membersFilter.message);
 
     const minVolume = parseIntParam(req.query.min_volume, 'min_volume', { min: 0 });
     if (!minVolume.ok) return badRequest(res, minVolume.message);
     const maxPrice = parseIntParam(req.query.max_price, 'max_price', { min: 1 });
     if (!maxPrice.ok) return badRequest(res, maxPrice.message);
-    const pagination = parsePagination(req.query, res);
-    if (!pagination) return;
+    const pagination = parsePagination(req.query);
+    if (!pagination.ok) return badRequest(res, pagination.message);
+    const { limit, offset } = pagination.value;
 
     const search =
       typeof req.query.search === 'string' && req.query.search.trim() !== ''
@@ -283,8 +237,8 @@ router.get('/screener', async (req, res, next) => {
       const price = item.price || 0;
       if (maxPrice.value !== undefined && price > maxPrice.value) continue;
       if (search && !item.name.toLowerCase().includes(search)) continue;
-      if (membersFilter === 'f2p' && item.members) continue;
-      if (membersFilter === 'members' && !item.members) continue;
+      if (membersFilter.value === 'f2p' && item.members) continue;
+      if (membersFilter.value === 'members' && !item.members) continue;
       const stats = statsMap.get(item.id);
       records.push({ id: item.id, item, stats, key: screenerSortKey(sort, item, stats, runes) });
     }
@@ -294,11 +248,11 @@ router.get('/screener', async (req, res, next) => {
     const coverage = db.prepare('SELECT COUNT(DISTINCT day) AS n FROM price_history').get().n;
     res.json({
       items: records
-        .slice(pagination.offset, pagination.offset + pagination.limit)
+        .slice(offset, offset + limit)
         .map((record) => buildItemView(record.item, record.stats, runes)),
       total: records.length,
-      limit: pagination.limit,
-      offset: pagination.offset,
+      limit,
+      offset,
       history_coverage: coverage
     });
   } catch (error) {
@@ -365,10 +319,11 @@ router.get('/alch', async (req, res, next) => {
     if (!minProfit.ok) return badRequest(res, minProfit.message);
     const minVolume = parseIntParam(req.query.min_volume, 'min_volume', { min: 0 });
     if (!minVolume.ok) return badRequest(res, minVolume.message);
-    const membersFilter = parseMembersFilter(req.query, res);
-    if (!membersFilter) return;
-    const pagination = parsePagination(req.query, res);
-    if (!pagination) return;
+    const membersFilter = parseMembersFilter(req.query);
+    if (!membersFilter.ok) return badRequest(res, membersFilter.message);
+    const pagination = parsePagination(req.query);
+    if (!pagination.ok) return badRequest(res, pagination.message);
+    const { limit, offset } = pagination.value;
 
     const search =
       typeof req.query.search === 'string' && req.query.search.trim() !== ''
@@ -391,8 +346,8 @@ router.get('/alch', async (req, res, next) => {
       const volume = item.volume || 0;
       if (volume < volumeFloor) continue;
       if (search && !item.name.toLowerCase().includes(search)) continue;
-      if (membersFilter === 'f2p' && item.members) continue;
-      if (membersFilter === 'members' && !item.members) continue;
+      if (membersFilter.value === 'f2p' && item.members) continue;
+      if (membersFilter.value === 'members' && !item.members) continue;
 
       const hasPrice = price > 0;
       const profit = hasPrice ? item.highalch - price - runeCost : null;
@@ -413,7 +368,7 @@ router.get('/alch', async (req, res, next) => {
 
     res.json({
       items: items
-        .slice(pagination.offset, pagination.offset + pagination.limit)
+        .slice(offset, offset + limit)
         .map((record) => buildAlchView(record.item, runeCost, record.profit)),
       natureRunePrice: runes.nature,
       fireRunePrice: runes.fire,
@@ -421,8 +376,8 @@ router.get('/alch', async (req, res, next) => {
       sort: sortNames.join(','),
       direction: globalDirection,
       total: items.length,
-      limit: pagination.limit,
-      offset: pagination.offset
+      limit,
+      offset
     });
   } catch (error) {
     next(error);

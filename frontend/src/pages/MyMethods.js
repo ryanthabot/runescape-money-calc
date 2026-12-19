@@ -125,7 +125,9 @@ function MyMethods() {
   const listKey = list.key;
   useEffect(() => {
     let cancelled = false;
-    getMethods({ limit: 1000 }).then(
+    // limit 200 is the server's page cap (middleware/queryParams.js); the
+    // list answers with everything up to it — a larger ask is a 422 now.
+    getMethods({ limit: 200 }).then(
       (response) => {
         if (cancelled) return;
         setList({
