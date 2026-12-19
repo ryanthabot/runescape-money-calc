@@ -269,7 +269,9 @@ The pipeline as far as this part builds it. The release workflow and the updater
 protected-area pull requests for the owner.
 
 - **Version.** `package.json` is `2.0.0-beta.1`: the beta line. The backend and frontend
-  packages keep `2.0.0`; nothing in the app reads a version at run time yet.
+  packages keep `2.0.0`; the updaters read the running version through `app.getVersion()`
+  in `desktop/main.js` (line 227 for the installed updater, line 248 for the portable
+  updater), which returns the root `package.json`'s `version` in the packaged app.
 - **Build.** `npm run build:desktop` is `scripts/build-desktop.js`: five steps, each started
   only when the one before it succeeded, so the first failure ends the build with that step's
   exit code — `build:frontend`, `build:backend`, `rebuild:native`,
@@ -311,8 +313,10 @@ protected-area pull requests for the owner.
 - **Updater.** `electron-updater` (`^6.8.12`, the line its maintainers publish for
   electron-builder 26) is a runtime dependency, so it ships inside the app.
   `desktop/updater.js`, the updater module described under *Auto-update* above, wraps it;
-  nothing requires it from the shell yet, as its wiring into `desktop/main.js` follows (a
-  protected-area change).
+  `startUpdater()` in `desktop/main.js` (line 207) wires it — it runs at launch (line 267)
+  and creates exactly one of the two updaters per build: the portable self-updater
+  (`desktop/portable-updater.js`) when `PORTABLE_EXECUTABLE_FILE` is an absolute `.exe`
+  path, otherwise the installed updater (`desktop/updater.js`) around `electron-updater`.
 
 ## The packaged app: the native module, the missing folder and the smoke test
 
