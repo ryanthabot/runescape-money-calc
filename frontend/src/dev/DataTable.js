@@ -137,6 +137,26 @@ export default function DevDataTable() {
           error={<ErrorState message="The sample items could not be loaded." onRetry={() => {}} />}
         />
       </section>
+
+      <section aria-labelledby="data-table-max-height-heading">
+        <h2 id="data-table-max-height-heading">
+          Scroll container height (--data-table-max-height, default 70vh)
+        </h2>
+        <p>
+          The scroll container is sized by the <code>--data-table-max-height</code> CSS
+          variable (default <code>70vh</code>). Override it on any ancestor; here it is
+          set to a short <code>120px</code> so the table scrolls.
+        </p>
+        <div style={{ '--data-table-max-height': '120px' }}>
+          <DataTable
+            columns={COLUMNS}
+            rows={SAMPLE_ITEMS}
+            rowKey={rowKey}
+            caption="--data-table-max-height (default 70vh)"
+            defaultSort={DEFAULT_SORT}
+          />
+        </div>
+      </section>
     </div>
   );
 }
