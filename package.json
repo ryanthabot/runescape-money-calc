@@ -1,6 +1,6 @@
 {
   "name": "runescape-money-calc",
-  "version": "2.0.0-beta.1",
+  "version": "2.0.0-beta.2",
   "private": true,
   "description": "RuneScape money-making calculator desktop app (Electron shell around the Express backend + React UI)",
   "author": "Getworken",
