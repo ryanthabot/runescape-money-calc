@@ -18,7 +18,7 @@ market screener, high-alch table, shop deals, custom methods with share links.
 ## Layout
 
 - `backend/src/index.js` - Express app: CORS allow-list, routes, 404 and error handlers, `startServer()`.
-- `backend/src/routes/` - one router per API area (`search`, `prices`, `savedItems`, `frequentItems`, `collections`, `methods`, `guides`, `shops`, `market`, `trades`, `itemSources`, `calculators`).
+- `backend/src/routes/` - one router per API area (`search`, `prices`, `savedItems`, `frequentItems`, `collections`, `methods`, `guides`, `shops`, `market`, `trades`, `itemSources`, `calculators`, `buyPlan`).
 - `backend/src/services/` - upstream clients (`weirdgloop.js`, `wiki.js`, `wikiBucket.js`, `livePrices.js`) sharing one politeness budget (`upstreamLimiter.js`); catalogue parsing and merging (`itemData.js`); market history (`marketStore.js`, `poller.js`, `backfill.js`); seeding and harvests (`methodsSeed.js`, `wikiHarvest.js`, `guideSync.js`, `wikiRefresh.js`, `shopHarvest.js`); requirement title resolution (`wikiTitles.js`).
 - `backend/src/schema/` - numbered, additive `.sql` migrations (`001_core.sql` to `008_trades.sql`), applied in filename order.
 - `backend/src/middleware/validate.js` - input validation helpers for write endpoints.
