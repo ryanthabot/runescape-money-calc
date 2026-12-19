@@ -1,9 +1,10 @@
 /* Shop Deals page styles. The page's table is the shared DataTable and brings
    its own stylesheet; the shared market widgets this page still uses — the
-   filters toolbar, the loaded-count line, the detail drawer, the item icon
-   and name, the page subtitle — live in Screener.css, imported here so the
-   page is styled standalone in dev too. What each app layout arranges lives
-   in styles/layouts/<layout>/shop-deals.css. */
+   filters toolbar, the loaded-count line, the item icon and name, the page
+   subtitle — live in Screener.css, imported here so the page is styled
+   standalone in dev too, and the detail drawer's travel with
+   components/DetailDrawer.css. What each app layout arranges lives in
+   styles/layouts/<layout>/shop-deals.css. */
 @import './Screener.css';
 
 .shop-deals-page {
@@ -164,29 +165,4 @@
   font-size: var(--font-size-xs);
   line-height: var(--line-height-xs);
   color: var(--text-muted);
-}
-
-/* --- Detail drawer ---------------------------------------------------------- */
-
-/* Drawer extras under the item name */
-.drawer-shop-name {
-  display: inline-block;
-  font-size: var(--font-size-xs);
-  line-height: var(--line-height-xs);
-  color: var(--text-secondary);
-}
-
-.drawer-note {
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-sm);
-  color: var(--text-secondary);
-  margin-bottom: var(--space-4);
-}
-
-/* The two wiki links leave as a row, each with room to show it is a link */
-.drawer-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-  margin-bottom: var(--space-4);
 }

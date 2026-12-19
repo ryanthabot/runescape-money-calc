@@ -1,7 +1,8 @@
-/* Screener page styles + the market widgets shared with HighAlch.js:
-   .filters-toolbar, .market-table, .list-progress and .detail-drawer.
-   HighAlch.css imports this file for those sections; the shared history
-   chart's styles live in PriceChart.css next to the component. */
+/* Screener page styles + the market widgets shared with HighAlch.js and
+   ShopDeals.js: .filters-toolbar, .market-table and .list-progress.
+   HighAlch.css and ShopDeals.css import this file for those sections; the
+   detail drawer's styles travel with components/DetailDrawer.css, the shared
+   history chart's with PriceChart.css. */
 
 .screener-page {
   max-width: 1200px;
@@ -534,147 +535,6 @@
   height: 1px;
 }
 
-/* --- Detail drawer (shared) ------------------------------------------------ */
-
-.drawer-backdrop {
-  position: fixed;
-  inset: 0;
-  background-color: var(--backdrop);
-  z-index: 40;
-  animation: drawer-backdrop-in 0.2s ease-out;
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
-}
-
-.detail-drawer {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 440px;
-  max-width: 94vw;
-  background-color: var(--bg-primary);
-  border-left: 2px solid var(--gold);
-  box-shadow: var(--shadow-drawer);
-  z-index: 50;
-  padding: 1.5rem;
-  overflow-y: auto;
-  animation: drawer-in 0.24s var(--ease-out-soft);
-}
-
-@keyframes drawer-in {
-  from {
-    opacity: 0;
-    transform: translateX(26px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes drawer-backdrop-in {
-  from {
-    opacity: 0;
-  }
-}
-
-.drawer-close {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  background-color: var(--bg-secondary);
-  color: var(--text-primary);
-  font-size: 1.2rem;
-  line-height: 1;
-}
-
-.drawer-close:hover {
-  background-color: var(--bg-tertiary);
-}
-
-.drawer-header {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding-bottom: 1rem;
-  margin-bottom: 1rem;
-  border-bottom: 1px solid var(--border-color);
-  padding-right: 2.5rem;
-}
-
-.drawer-icon {
-  width: 48px;
-  height: 48px;
-}
-
-.drawer-name {
-  font-size: 1.15rem;
-  margin-bottom: 0.25rem;
-}
-
-.members-badge {
-  display: inline-block;
-  font-size: 0.75rem;
-  padding: 0.1rem 0.5rem;
-  border-radius: 999px;
-  border: 1px solid var(--border-color);
-  color: var(--text-secondary);
-}
-
-.members-badge.is-members {
-  color: var(--gold-text);
-  border-color: var(--gold);
-}
-
-.members-badge.is-f2p {
-  color: var(--success-color);
-  border-color: var(--success-color);
-}
-
-.drawer-stats {
-  margin-bottom: 1.5rem;
-}
-
-.stat-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.45rem 0;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.stat-row dt {
-  color: var(--text-secondary);
-}
-
-.stat-row dd {
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-.drawer-section-title {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.95rem;
-  color: var(--text-secondary);
-  margin-bottom: 0.75rem;
-}
-
-.drawer-section-title::before {
-  content: '';
-  width: 12px;
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--gold), color-mix(in srgb, var(--gold) 20%, transparent));
-}
-
 /* --- Responsive ------------------------------------------------------------ */
 
 @media (max-width: 640px) {
@@ -686,10 +546,5 @@
   .filter-field input,
   .filter-field select {
     width: 100%;
-  }
-
-  .detail-drawer {
-    width: 100%;
-    max-width: 100%;
   }
 }
