@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within, fireEvent } from '@testing-library/react';
 
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import * as api from '../api';
@@ -76,5 +76,57 @@ describe('CollectionDetail prices', () => {
     await screen.findByText('Abyssal whip');
     await waitFor(() => expect(screen.queryByText('Loading…')).not.toBeInTheDocument());
     expect(screen.getByText('2 of 3 items priced')).toBeInTheDocument();
+  });
+
+  it('retries a failed price fetch and renders the complete total', async () => {
+    api.getPrices.mockRejectedValueOnce(new Error('boom'));
+    renderPage();
+    await screen.findByText('Test collection');
+    const retry = await screen.findByRole('button', { name: 'Retry' });
+    expect(api.getPrices).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(retry);
+    await waitFor(() => expect(screen.queryByText('boom')).not.toBeInTheDocument());
+    expect(api.getPrices).toHaveBeenCalledTimes(2);
+    await screen.findByText('1.6m gp ea');
+    await waitFor(() => expect(screen.queryByText('Loading…')).not.toBeInTheDocument());
+    expect(screen.getByText('3,215,000 gp')).toBeInTheDocument();
+  });
+
+  it('omits the incomplete note when every item is priced', async () => {
+    api.getPrices.mockResolvedValue(
+      pricesAnswer([['4151', 1600000], ['536', 5000], ['9999', 500]])
+    );
+    renderPage();
+    await screen.findByText('Unknown item');
+    await waitFor(() => expect(screen.queryByText('Loading…')).not.toBeInTheDocument());
+    expect(screen.queryByText(/items priced/)).not.toBeInTheDocument();
+    expect(screen.getByText('3,215,500 gp')).toBeInTheDocument();
+  });
+
+  it('renders 0 gp for a real zero price and em-dashes for an unknown id', async () => {
+    api.getCollection.mockResolvedValue({
+      data: {
+        ...COLLECTION,
+        items: [
+          { id: 10, item_name: 'Abyssal whip', api_item_id: '4151', quantity: 1 },
+          { id: 11, item_name: 'Unknown item', api_item_id: '9999', quantity: 1 }
+        ]
+      }
+    });
+    api.getPrices.mockResolvedValue(pricesAnswer([['4151', 0]]));
+    renderPage();
+    await screen.findByText('Abyssal whip');
+    await waitFor(() => expect(screen.queryByText('Loading…')).not.toBeInTheDocument());
+
+    // A real 0 gp price renders `0 gp` in both cells with no em-dash.
+    const zeroRow = screen.getByText('Abyssal whip').closest('li');
+    expect(within(zeroRow).getAllByText('0 gp').length).toBe(2);
+    expect(within(zeroRow).queryByText('—')).not.toBeInTheDocument();
+
+    // An id absent from the price response renders the em-dash in both cells.
+    const unknownRow = screen.getByText('Unknown item').closest('li');
+    expect(within(unknownRow).getAllByText('—').length).toBe(2);
+    expect(within(unknownRow).queryByText('0 gp')).not.toBeInTheDocument();
   });
 });
