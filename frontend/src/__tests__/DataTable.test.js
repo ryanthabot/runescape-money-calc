@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import DataTable, { arrangementForLayout } from '../components/DataTable';
+import { MockIntersectionObserver } from '../test/intersectionObserverMock';
 
 const COLUMNS = [
   { key: 'name', label: 'Item', sortable: true, card: 'title' },
@@ -82,22 +83,6 @@ function selectorsOf(css) {
     }
   }
   return selectors;
-}
-
-class MockIntersectionObserver {
-  static instances = [];
-
-  constructor(callback, options) {
-    this.callback = callback;
-    this.options = options;
-    this.observed = [];
-    this.disconnect = vi.fn();
-    MockIntersectionObserver.instances.push(this);
-  }
-
-  observe(target) {
-    this.observed.push(target);
-  }
 }
 
 describe('DataTable', () => {
