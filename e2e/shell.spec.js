@@ -2,6 +2,12 @@ const { test, expect } = require('./fixtures');
 
 const root = (page) => page.locator('html');
 
+// The footer's status chip shimmers while the status is read, and a route
+// rises as it mounts; axe reads computed styles, so every scan below must
+// read settled colours. The app's own prefers-reduced-motion rule collapses
+// each transition to 0.01ms.
+test.use({ reducedMotion: 'reduce' });
+
 // Routes mount with a short rise (Dashboard.css `page-rise`); axe must read
 // the settled colours, not a frame of the animation.
 function settle(page) {
@@ -51,4 +57,91 @@ test('the first tab stop is a skip link that hands the focus to the page content
   await page.keyboard.press('Enter');
   await expect(page.locator('#main-content')).toBeFocused();
   expect(new URL(page.url()).hash).toBe('#main-content');
+});
+
+// The footer's data-status chip (components/DataStatus.js): the shell reads
+// GET /api/market/status and every page carries the answer. The endpoint is
+// answered here with a fixed status, so the chip's wording is exact in each
+// of its states; the dot is amber for anything that needs the player's eye.
+const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+const ago = (ms) => new Date(Date.now() - ms).toISOString();
+const json = (status, body) => ({ status, contentType: 'application/json', body: JSON.stringify(body) });
+
+const CHIP_STATES = [
+  {
+    name: 'live',
+    status: {
+      last_snapshot: ago(4 * MINUTE),
+      last_live_prices: ago(70 * MINUTE),
+      last_guide_prices: ago(9 * MINUTE),
+      last_refresh_failed: false
+    },
+    text: /^Live · updated \d{2}:\d{2}$/,
+    state: 'live',
+    tone: 'neutral'
+  },
+  {
+    name: 'stale',
+    status: {
+      last_snapshot: ago(3 * DAY + 5 * HOUR),
+      last_live_prices: ago(3 * DAY),
+      last_guide_prices: ago(3 * DAY),
+      last_refresh_failed: false
+    },
+    text: /^Stale · 3 days$/,
+    state: 'stale',
+    tone: 'warning'
+  },
+  {
+    name: 'failed',
+    status: {
+      last_snapshot: ago(62 * MINUTE),
+      last_live_prices: ago(63 * MINUTE),
+      last_guide_prices: ago(61 * MINUTE),
+      last_refresh_failed: true
+    },
+    text: /^Refresh failed · 1 hr old$/,
+    state: 'failed',
+    tone: 'warning'
+  }
+];
+
+test('the data-status chip renders in the footer, above Settings, in both themes', async ({ page }) => {
+  expect(
+    await page.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  ).toBe(true);
+
+  for (const chip of CHIP_STATES) {
+    // The last route registered wins, so each state replaces the one before.
+    await page.route('**/api/market/status', (route) => route.fulfill(json(200, chip.status)));
+
+    for (const theme of ['light', 'dark']) {
+      await page.goto('/');
+      await page.evaluate((value) => {
+        window.localStorage.setItem('runescape-calc-theme', value);
+      }, theme);
+      await page.goto('/settings');
+      await expect(root(page)).toHaveAttribute('data-theme', theme);
+      await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+      await settle(page);
+
+      const footer = page.locator('.sidebar-footer');
+      const status = footer.locator('.rs-data-status');
+      await expect(status).toHaveText(chip.text);
+      await expect(status).toHaveAttribute('data-state', chip.state);
+      await expect(status).toHaveClass(new RegExp(`rs-data-status--${chip.tone}`));
+      // The dot is decoration; the words carry the state.
+      await expect(status.locator('.rs-data-status-dot')).toHaveAttribute('aria-hidden', 'true');
+
+      // Above Settings: the footer's first element is the chip's slot, and
+      // the Settings link follows it.
+      await expect(footer.locator(':scope > *').first()).toHaveClass(/sidebar-status/);
+      await expect(footer.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
+
+      // The whole document, chip included, on every page's shell.
+      expect(await scanDocument(page), `${chip.name}, ${theme}: axe violations`).toEqual([]);
+    }
+  }
 });
