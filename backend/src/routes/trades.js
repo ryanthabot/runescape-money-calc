@@ -76,6 +76,85 @@ function parseItemIdFilter(value) {
   return { ok: true, value: trimmed };
 }
 
+// RFC 4180 field escaper: quote when the value contains a comma, double quote,
+// CR or LF; double any embedded double quotes.
+function csvField(value) {
+  if (value === null || value === undefined) return '';
+  const str = String(value);
+  if (/[",\r\n]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+const CSV_COLUMNS = [
+  'id',
+  'api_item_id',
+  'item_name',
+  'direction',
+  'quantity',
+  'price_each',
+  'traded_at',
+  'note',
+  'created_at',
+  'updated_at'
+];
+
+// Export the whole filtered trade set as RFC 4180 CSV (no pagination).
+// ?api_item_id=&from=&to=  (same filters and validators as the list route)
+router.get('/export.csv', (req, res, next) => {
+  try {
+    const itemId = parseItemIdFilter(req.query.api_item_id);
+    if (!itemId.ok) return res.status(422).json(validationMessage(itemId.message));
+
+    const from = parseTradedAt(req.query.from, 'from');
+    if (!from.ok) return res.status(422).json(validationMessage(from.message));
+
+    const to = parseTradedAt(req.query.to, 'to');
+    if (!to.ok) return res.status(422).json(validationMessage(to.message));
+
+    const where = [];
+    const params = [];
+    if (itemId.value !== null) {
+      where.push('api_item_id = ?');
+      params.push(itemId.value);
+    }
+    if (from.value !== null) {
+      where.push('traded_at >= ?');
+      params.push(from.value);
+    }
+    if (to.value !== null) {
+      if (DATE_ONLY.test(to.value)) {
+        where.push("traded_at < date(?, '+1 day')");
+      } else {
+        where.push('traded_at <= ?');
+      }
+      params.push(to.value);
+    }
+    const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+
+    const trades = getAll(
+      `SELECT id, api_item_id, item_name, direction, quantity, price_each, traded_at, note, created_at, updated_at
+       FROM trades
+       ${whereSql}
+       ORDER BY traded_at DESC, id DESC`,
+      params
+    );
+
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="trades.csv"');
+
+    res.write(CSV_COLUMNS.join(',') + '\r\n');
+    for (const trade of trades) {
+      const row = CSV_COLUMNS.map((col) => csvField(trade[col])).join(',');
+      res.write(row + '\r\n');
+    }
+    res.end();
+  } catch (error) {
+    next(error);
+  }
+});
+
 // List trades, newest first, as one bounded page.
 // ?api_item_id=&from=&to=&limit=&offset=
 // from/to are an inclusive traded_at range; a date-only `to` covers that whole
