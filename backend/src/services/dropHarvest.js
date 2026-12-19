@@ -1,0 +1,348 @@
+// Harvests the wiki's structured `dropsline` and `infobox_monster` buckets
+// into monster_drops and monsters, joined against the RS3 item catalogue.
+// This is the substrate for Goal 7's PvM calculators: it stores what the wiki
+// knows, it prices nothing (prices are computed live by the later routes).
+//
+// Field shapes verified live against the Bucket API (2026-12-19):
+// - drop_json arrives as a JSON STRING; its numbers are already numbers;
+// - Rarity is free text: "Always", a fraction like "1/130" or "1/570,653.61",
+//   or a word like "Rare"; Alt Rarities may carry exact fractions of its own;
+// - rare_drop_table is a BOOLEAN serialized as '' when true (false omits it);
+// - infobox_monster repeats a page once per version (version_anchor) and
+//   omits is_members_only when false; slayer_category is an array.
+//
+// Status/counters live in harvest_meta under drops_* keys; runs are
+// fire-and-forget safe (errors are logged and recorded, never thrown), and
+// the store is only touched after both buckets have been fetched whole.
+
+const crypto = require('crypto');
+const { fetchAllRows } = require('./wikiBucket');
+const weirdgloop = require('./weirdgloop');
+const { getDatabase } = require('../models/database');
+
+const MONSTER_SELECT = [
+  'page_name',
+  'version_anchor',
+  'name',
+  'combat_level',
+  'life_points',
+  'slayer_category',
+  'slayer_level',
+  'is_members_only'
+];
+
+const DROPS_SELECT = [
+  'page_name',
+  'item_name',
+  'drop_json',
+  'rare_drop_table',
+  'needs_exact_rarity'
+];
+
+let currentRun = null;
+
+function setMeta(db, key, value) {
+  db.prepare('INSERT OR REPLACE INTO harvest_meta (key, value) VALUES (?, ?)').run(key, String(value));
+}
+
+function getMetaValue(db, key) {
+  const row = db.prepare('SELECT value FROM harvest_meta WHERE key = ?').get(key);
+  return row ? row.value : null;
+}
+
+function getMetaInt(db, key) {
+  const parsed = Number(getMetaValue(db, key));
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+// Catalogue names and bucket names disagree on casing/whitespace; compare on a
+// collapsed lowercase form.
+function normalizeName(name) {
+  return String(name).trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+// Bucket booleans serialize true as '' and omit the key when false.
+function isTrue(raw) {
+  if (raw === undefined || raw === null || raw === false) return false;
+  const s = String(raw).trim().toLowerCase();
+  return s === '' || s === 'true' || s === 'yes' || s === '1';
+}
+
+// Bucket numbers arrive as numbers or strings; free text becomes null.
+function toNumberOrNull(raw) {
+  if (raw === null || raw === undefined) return null;
+  const s = String(raw).replace(/,/g, '').trim();
+  if (s === '') return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+}
+
+function parseJsonColumn(raw) {
+  if (raw == null) return null;
+  if (typeof raw === 'object') return raw;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+// "1/130" and "1/570,653.61" are exact statements; "Always" is certainty.
+// A word rarity ("Common", "Rare") states no exact chance, so it stays null
+// rather than being guessed.
+const RARITY_FRACTION = /^1\s*\/\s*([\d,]+(?:\.\d+)?)$/;
+
+function parseRarityFraction(raw) {
+  if (raw === null || raw === undefined) return null;
+  const text = String(raw).trim();
+  if (text === '') return null;
+  if (/^always$/i.test(text)) return 1;
+  const match = text.match(RARITY_FRACTION);
+  if (!match) return null;
+  const denominator = Number(match[1].replace(/,/g, ''));
+  return Number.isFinite(denominator) && denominator > 0 ? 1 / denominator : null;
+}
+
+function monsterFromRow(row) {
+  const pageName = row.page_name ? String(row.page_name).trim() : '';
+  if (!pageName) return null;
+  const version = row.version_anchor == null ? '' : String(row.version_anchor).trim();
+  const categories = Array.isArray(row.slayer_category)
+    ? row.slayer_category
+    : row.slayer_category
+      ? [row.slayer_category]
+      : null;
+  return {
+    page_name: pageName,
+    version_anchor: version,
+    name: row.name == null ? null : String(row.name),
+    combat_level: toNumberOrNull(row.combat_level),
+    life_points: toNumberOrNull(row.life_points),
+    slayer_category: categories && categories.length ? JSON.stringify(categories) : null,
+    slayer_level: toNumberOrNull(row.slayer_level),
+    is_members_only: isTrue(row.is_members_only) ? 1 : 0
+  };
+}
+
+// Returns { line } for a usable row, { skipped: true } for one the store
+// cannot represent. An item the catalogue does not know is still stored:
+// item_id stays null and the caller counts it.
+function dropFromRow(row, catalogByName) {
+  const pageName = row.page_name ? String(row.page_name).trim() : '';
+  const data = parseJsonColumn(row.drop_json);
+  if (!pageName || !data || typeof data !== 'object') return { skipped: true };
+  const itemName = row.item_name
+    ? String(row.item_name).trim()
+    : data['Dropped item']
+      ? String(data['Dropped item']).trim()
+      : '';
+  if (!itemName) return { skipped: true };
+
+  const item = catalogByName.get(normalizeName(itemName));
+  const rawLine = typeof row.drop_json === 'string' ? row.drop_json : JSON.stringify(row.drop_json);
+  const rarityRaw = data.Rarity == null ? null : String(data.Rarity);
+  const needsExact = row.needs_exact_rarity == null ? '' : String(row.needs_exact_rarity).trim();
+
+  return {
+    line: {
+      page_name: pageName,
+      dropped_from: data['Dropped from'] == null ? null : String(data['Dropped from']),
+      line_key: crypto.createHash('sha1').update(rawLine).digest('hex'),
+      item_name: itemName,
+      item_id: item ? Number(item.id) : null,
+      quantity_low: toNumberOrNull(data['Quantity Low']),
+      quantity_high: toNumberOrNull(data['Quantity High']),
+      rolls: toNumberOrNull(data.Rolls),
+      rarity_raw: rarityRaw,
+      rarity_fraction: parseRarityFraction(rarityRaw),
+      rare_drop_table: isTrue(row.rare_drop_table) ? 1 : 0,
+      needs_exact_rarity: needsExact === '' ? null : needsExact
+    },
+    resolved: Boolean(item)
+  };
+}
+
+// Sweep rows whose identity is absent from this sweep, then upsert the rest.
+// ON CONFLICT keeps each surviving row's id (and therefore its identity).
+function replaceStore(db, monsters, drops) {
+  db.transaction(() => {
+    const deleteMonster = db.prepare('DELETE FROM monsters WHERE id = ?');
+    const monsterKeys = new Set(monsters.keys());
+    for (const row of db.prepare('SELECT id, page_name, version_anchor FROM monsters').all()) {
+      if (!monsterKeys.has(`${row.page_name}\u0000${row.version_anchor}`)) {
+        deleteMonster.run(row.id);
+      }
+    }
+
+    const deleteDrop = db.prepare('DELETE FROM monster_drops WHERE id = ?');
+    const dropKeys = new Set(drops.keys());
+    for (const row of db.prepare('SELECT id, page_name, line_key FROM monster_drops').all()) {
+      if (!dropKeys.has(`${row.page_name}\u0000${row.line_key}`)) {
+        deleteDrop.run(row.id);
+      }
+    }
+
+    const upsertMonster = db.prepare(
+      `INSERT INTO monsters
+         (page_name, version_anchor, name, combat_level, life_points,
+          slayer_category, slayer_level, is_members_only)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(page_name, version_anchor) DO UPDATE SET
+         name = excluded.name,
+         combat_level = excluded.combat_level,
+         life_points = excluded.life_points,
+         slayer_category = excluded.slayer_category,
+         slayer_level = excluded.slayer_level,
+         is_members_only = excluded.is_members_only`
+    );
+    for (const m of monsters.values()) {
+      upsertMonster.run(
+        m.page_name,
+        m.version_anchor,
+        m.name,
+        m.combat_level,
+        m.life_points,
+        m.slayer_category,
+        m.slayer_level,
+        m.is_members_only
+      );
+    }
+
+    const upsertDrop = db.prepare(
+      `INSERT INTO monster_drops
+         (page_name, dropped_from, line_key, item_name, item_id, quantity_low,
+          quantity_high, rolls, rarity_raw, rarity_fraction, rare_drop_table,
+          needs_exact_rarity)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(page_name, line_key) DO UPDATE SET
+         dropped_from = excluded.dropped_from,
+         item_name = excluded.item_name,
+         item_id = excluded.item_id,
+         quantity_low = excluded.quantity_low,
+         quantity_high = excluded.quantity_high,
+         rolls = excluded.rolls,
+         rarity_raw = excluded.rarity_raw,
+         rarity_fraction = excluded.rarity_fraction,
+         rare_drop_table = excluded.rare_drop_table,
+         needs_exact_rarity = excluded.needs_exact_rarity`
+    );
+    for (const d of drops.values()) {
+      upsertDrop.run(
+        d.page_name,
+        d.dropped_from,
+        d.line_key,
+        d.item_name,
+        d.item_id,
+        d.quantity_low,
+        d.quantity_high,
+        d.rolls,
+        d.rarity_raw,
+        d.rarity_fraction,
+        d.rare_drop_table,
+        d.needs_exact_rarity
+      );
+    }
+  })();
+}
+
+async function performHarvest() {
+  const db = getDatabase();
+  setMeta(db, 'drops_status', 'running');
+  setMeta(db, 'drops_monsters_progress', 0);
+  setMeta(db, 'drops_progress', 0);
+
+  // Both buckets are fetched whole before anything is written: a failure
+  // part-way leaves the previous store untouched.
+  const monsterRows = await fetchAllRows('infobox_monster', MONSTER_SELECT, {}, (done) => {
+    setMeta(db, 'drops_monsters_progress', done);
+  });
+  const dropRows = await fetchAllRows('dropsline', DROPS_SELECT, {}, (done) => {
+    setMeta(db, 'drops_progress', done);
+  });
+
+  const mapping = await weirdgloop.getItemMapping();
+  const catalogByName = new Map();
+  for (const item of mapping) {
+    if (item && item.name) catalogByName.set(normalizeName(item.name), item);
+  }
+
+  const monsters = new Map();
+  for (const row of monsterRows) {
+    const monster = monsterFromRow(row);
+    if (monster) monsters.set(`${monster.page_name}\u0000${monster.version_anchor}`, monster);
+  }
+
+  const drops = new Map();
+  let skipped = 0;
+  let unresolved = 0;
+  for (const row of dropRows) {
+    const parsed = dropFromRow(row, catalogByName);
+    if (!parsed.line) {
+      skipped++;
+      continue;
+    }
+    if (!parsed.resolved) unresolved++;
+    drops.set(`${parsed.line.page_name}\u0000${parsed.line.line_key}`, parsed.line);
+  }
+
+  replaceStore(db, monsters, drops);
+
+  setMeta(db, 'drops_monsters', monsters.size);
+  setMeta(db, 'drops_imported', drops.size);
+  setMeta(db, 'drops_unresolved', unresolved);
+  setMeta(db, 'drops_skipped', skipped);
+  setMeta(db, 'drops_last_harvest', new Date().toISOString());
+  setMeta(db, 'drops_status', 'done');
+}
+
+// Kicks (or joins) the single in-flight run. The returned promise always
+// resolves — failures are logged and recorded as status 'error'.
+function runDropHarvest() {
+  if (currentRun) return currentRun;
+  currentRun = performHarvest()
+    .catch((error) => {
+      console.error('Drop harvest failed:', error && error.message);
+      try {
+        setMeta(getDatabase(), 'drops_status', 'error');
+      } catch (metaError) {
+        console.error('Drop harvest status update failed:', metaError && metaError.message);
+      }
+    })
+    .finally(() => {
+      currentRun = null;
+    });
+  return currentRun;
+}
+
+function isRunning() {
+  return currentRun !== null;
+}
+
+function getDropsHarvestStatus() {
+  const db = getDatabase();
+  let status = getMetaValue(db, 'drops_status') || 'idle';
+  // 'running' in storage without a live in-process run means the process died
+  // mid-harvest — report it as the error it is.
+  if (status === 'running' && !currentRun) status = 'error';
+  if (currentRun) status = 'running';
+  return {
+    status,
+    monsters: getMetaInt(db, 'drops_monsters'),
+    imported: getMetaInt(db, 'drops_imported'),
+    unresolved: getMetaInt(db, 'drops_unresolved'),
+    skipped: getMetaInt(db, 'drops_skipped'),
+    progress: {
+      monsters: getMetaInt(db, 'drops_monsters_progress'),
+      drops: getMetaInt(db, 'drops_progress')
+    },
+    last_harvest: getMetaValue(db, 'drops_last_harvest')
+  };
+}
+
+module.exports = {
+  runDropHarvest,
+  isRunning,
+  getDropsHarvestStatus,
+  // Parsing helpers are pure; the tests pin them directly.
+  parseRarityFraction
+};

@@ -120,7 +120,12 @@ function primeUpstream() {
     }))
   );
   mockFetchGuidePage.mockImplementation((key) => Promise.resolve(guidePage(key)));
-  fetchAllRows.mockImplementation(async (table) => (table === 'recipe' ? RECIPE_ROWS : MMG_ROWS));
+  fetchAllRows.mockImplementation(async (table) => {
+    if (table === 'recipe') return RECIPE_ROWS;
+    // The drop harvest's two buckets: empty keeps this suite about refresh timing.
+    if (table === 'infobox_monster' || table === 'dropsline') return [];
+    return MMG_ROWS;
+  });
 }
 
 // --- Startup-seeding helpers ---------------------------------------------------
@@ -222,10 +227,12 @@ describe('startup wiki refresh', () => {
     expect(sync.last_sync).toBeTruthy();
     const shop = await waitForStatus('/api/shops/harvest-status', 'done');
     expect(shop.last_harvest).toBeTruthy();
+    const drops = await waitForStatus('/api/drops/harvest-status', 'done');
+    expect(drops.last_harvest).toBeTruthy();
 
     // One methods harvest (one item-index build), one guides sync (one index
-    // fetch) and one shop harvest (one item-index build).
-    expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(2);
+    // fetch), one shop harvest and one drop harvest (one item-index build each).
+    expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(3);
     expect(mockFetchGuideIndex).toHaveBeenCalledTimes(1);
 
     // Rows landed.
@@ -242,6 +249,8 @@ describe('startup wiki refresh', () => {
     seedSyncValue('sync_status', 'done');
     seedMeta('shops_last_harvest', recentIso());
     seedMeta('shops_status', 'done');
+    seedMeta('drops_last_harvest', recentIso());
+    seedMeta('drops_status', 'done');
     await startApp();
 
     // Both kicks happen synchronously inside startServer, so a short settle
@@ -255,6 +264,7 @@ describe('startup wiki refresh', () => {
     expect((await request(app).get('/api/methods/harvest-status')).body.status).toBe('done');
     expect((await request(app).get('/api/guides/sync-status')).body.status).toBe('done');
     expect((await request(app).get('/api/shops/harvest-status')).body.status).toBe('done');
+    expect((await request(app).get('/api/drops/harvest-status')).body.status).toBe('done');
   });
 
   test('a last harvest/sync just outside the threshold starts exactly one of each', async () => {
@@ -265,19 +275,23 @@ describe('startup wiki refresh', () => {
     seedSyncValue('sync_status', 'done');
     seedMeta('shops_last_harvest', staleIso());
     seedMeta('shops_status', 'done');
+    seedMeta('drops_last_harvest', staleIso());
+    seedMeta('drops_status', 'done');
     await startApp();
 
     await waitForStatus('/api/methods/harvest-status', 'done');
     await waitForStatus('/api/guides/sync-status', 'done');
     await waitForStatus('/api/shops/harvest-status', 'done');
+    await waitForStatus('/api/drops/harvest-status', 'done');
 
-    expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(2);
+    expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(3);
     expect(mockFetchGuideIndex).toHaveBeenCalledTimes(1);
 
     // Both timestamps were re-stamped by the fresh runs.
     expect(Date.now() - Date.parse(getMetaValue('methods_last_harvest'))).toBeLessThan(60 * 1000);
     expect(Date.now() - Date.parse(getSyncValue('last_sync'))).toBeLessThan(60 * 1000);
     expect(Date.now() - Date.parse(getMetaValue('shops_last_harvest'))).toBeLessThan(60 * 1000);
+    expect(Date.now() - Date.parse(getMetaValue('drops_last_harvest'))).toBeLessThan(60 * 1000);
   });
 
   test('a stored syncing status with no live sync reports error and does not restart by itself', async () => {
@@ -285,6 +299,8 @@ describe('startup wiki refresh', () => {
     seedMeta('methods_status', 'done');
     seedMeta('shops_last_harvest', recentIso());
     seedMeta('shops_status', 'done');
+    seedMeta('drops_last_harvest', recentIso());
+    seedMeta('drops_status', 'done');
     // What an app kill mid-pass leaves behind (audit §7.12: syncing, cursor
     // 81/590, the anchor beside it). last_sync is fresh, so startup must not
     // auto-restart the sync.
@@ -310,6 +326,8 @@ describe('startup wiki refresh', () => {
     seedMeta('methods_status', 'done');
     seedMeta('shops_last_harvest', recentIso());
     seedMeta('shops_status', 'done');
+    seedMeta('drops_last_harvest', recentIso());
+    seedMeta('drops_status', 'done');
     seedSyncValue('sync_status', 'syncing');
     seedSyncValue('sync_cursor', '2');
     // The anchor a killed pass writes beside the cursor: with it, the stored
@@ -344,6 +362,8 @@ describe('startup wiki refresh', () => {
     seedSyncValue('sync_cursor', '0');
     seedMeta('shops_last_harvest', staleIso());
     seedMeta('shops_status', 'done');
+    seedMeta('drops_last_harvest', staleIso());
+    seedMeta('drops_status', 'done');
     fetchAllRows.mockRejectedValue(new Error('upstream down'));
     mockFetchGuideIndex.mockRejectedValue(new Error('upstream down'));
 
@@ -352,6 +372,7 @@ describe('startup wiki refresh', () => {
 
     await waitForStatus('/api/methods/harvest-status', 'error');
     await waitForStatus('/api/guides/sync-status', 'error');
+    await waitForStatus('/api/drops/harvest-status', 'error');
 
     // Still serving after both background runs failed. An unhandled rejection
     // from the fire-and-forget runs would fail this test run outright; the
@@ -365,6 +386,8 @@ describe('startup wiki refresh', () => {
     seedMeta('methods_status', 'done');
     seedSyncValue('last_sync', recentIso());
     seedSyncValue('sync_status', 'done');
+    seedMeta('drops_last_harvest', recentIso());
+    seedMeta('drops_status', 'done');
     await startApp();
 
     const shop = await waitForStatus('/api/shops/harvest-status', 'done');
@@ -381,6 +404,8 @@ describe('startup wiki refresh', () => {
     seedSyncValue('sync_status', 'done');
     seedMeta('shops_last_harvest', staleIso());
     seedMeta('shops_status', 'done');
+    seedMeta('drops_last_harvest', recentIso());
+    seedMeta('drops_status', 'done');
     await startApp();
 
     await waitForStatus('/api/shops/harvest-status', 'done');
@@ -396,6 +421,8 @@ describe('startup wiki refresh', () => {
     seedSyncValue('sync_status', 'done');
     seedMeta('shops_last_harvest', recentIso());
     seedMeta('shops_status', 'done');
+    seedMeta('drops_last_harvest', recentIso());
+    seedMeta('drops_status', 'done');
     await startApp();
     await new Promise((resolve) => setTimeout(resolve, 300));
 
@@ -404,11 +431,13 @@ describe('startup wiki refresh', () => {
   });
 
   test('a shop harvest already in flight is not restarted by a second server start', async () => {
-    // Only the shop pass can be stale: methods and guides are fresh.
+    // Only the shop pass can be stale: methods, guides and drops are fresh.
     seedMeta('methods_last_harvest', recentIso());
     seedMeta('methods_status', 'done');
     seedSyncValue('last_sync', recentIso());
     seedSyncValue('sync_status', 'done');
+    seedMeta('drops_last_harvest', recentIso());
+    seedMeta('drops_status', 'done');
     seedMeta('shops_last_harvest', staleIso());
     seedMeta('shops_status', 'done');
 

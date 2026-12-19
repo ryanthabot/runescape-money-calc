@@ -86,6 +86,17 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   into `shop_lines` on the same startup refresh when `harvest_meta.shops_last_harvest` is
   missing or older than `REFRESH_MAX_AGE_MS`, and on demand via `POST /api/shops/harvest`;
   `GET /api/shops/deals` only serves what is on disk and never starts a harvest.
+- **Drop tables** (`services/dropHarvest.js`): the wiki's `dropsline` and
+  `infobox_monster` buckets are harvested into `monster_drops` and `monsters` on the same
+  startup refresh when `harvest_meta.drops_last_harvest` is missing or older than
+  `REFRESH_MAX_AGE_MS`, and on demand via `POST /api/drops/harvest`; the status read is
+  `GET /api/drops/harvest-status`. Each drop line is parsed out of its `drop_json`
+  (quantity range, rolls, the rarity text and its exact fraction when the text is one) and
+  joined to the item catalogue by normalized name; an item the catalogue does not know
+  keeps a null `item_id` and is counted in `drops_unresolved`. The store is only replaced
+  after both buckets have downloaded whole, and rows keep their identity
+  (`page_name` + a hash of the raw line) across harvests. No route serves this data yet:
+  the PvM calculators come with the next part of Goal 7.
 - **Share links** (`shared/methodCodec.js`): isomorphic base64url codec; methods encode
   into `…/share#RS3M1.<payload>` URLs (versioned, validated, utf8-safe) — zero server
   involvement; `/share` page decodes and saves. The codec suite is
@@ -253,7 +264,8 @@ address and its stock (`null` when infinite); the methods that make it come from
 output's quantity and an "is yours" flag for custom methods. One cached catalogue read
 (`getItemMapping()`) resolves the item — an unknown id is a 404 and a failing catalogue maps to
 502/504 — and the route seeds the shipped methods (`ensureSeeded()`, local file) first. It
-starts no harvest; drops and the other wiki sources are Goal 7's harvest.
+starts no harvest; drops are harvested into the local drop store
+(`services/dropHarvest.js`) but no route serves them yet.
 
 The panel is one outlined box in the item card, like the live-prices box above it, with a
 header row per group — its label and the label of the figure column ("store price (wiki)",
