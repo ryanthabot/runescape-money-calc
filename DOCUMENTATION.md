@@ -141,6 +141,16 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   figures (`2.5m gp`); once the rounded value reaches 1e12 the compact form falls back to the full form with thousands separators (no unit beyond `b`). `parseGp` reads `500k`, `2.5m`, `1b` and the shared
   `MoneyInput` uses it for price filters, so the API always receives a plain
   number and never a truncated `parseInt`.
+- **Date & time formatting** (`frontend/src/dateTime.js`): one set of rules on
+  every page instead of seven hand-rolled formatters. The locale is pinned to
+  `en-US` for the same reason money is — the game and the wiki are English, so
+  a timestamp never changes shape between machines; the timezone is the
+  player's clock, while the chart day/month helpers keep `timeZone: 'UTC'`
+  because a chart's day boundaries are data. Missing input renders nothing (the
+  caller decides whether to show a dash) and an unparseable value falls back to
+  the raw string. `moneyGuard` fails any page, component or mockup whose
+  `toLocale*` calls omit or `undefined` the locale, so the formatters stay in
+  the one module.
 - **Shared data table** (`frontend/src/components/DataTable.js`,
   `frontend/src/styles/DataTable.css`): one table for every list page, built on
   `useMultiSort`'s multi-key sort (header buttons and the chips row) but never

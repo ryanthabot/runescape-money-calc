@@ -3,6 +3,7 @@ import { render, screen, fireEvent, within } from '@testing-library/react';
 import * as api from '../api';
 import { ItemHistoryChart, OVERLAY_DASH } from '../components/PriceChart';
 import { formatNumber } from '../money';
+import { formatChartDay, formatChartMonth } from '../dateTime';
 
 vi.mock('../api', async (importOriginal) => {
   const { mockApi } = await import('../test/apiMock');
@@ -27,10 +28,8 @@ const allOnOverlays = {
 
 const ALL_LABELS = ['30-day MA', '90-day MA', '200-day MA', '90-day median'];
 
-// The chart's own date formatting, so the assertions do not depend on the
-// runner's locale.
-const dayLabel = (day, options) =>
-  new Date(`${day}T00:00:00Z`).toLocaleDateString(undefined, { ...options, timeZone: 'UTC' });
+// The chart labels render through the shared en-US formatters, so the
+// expectations hold no matter which locale the runner has.
 
 // A 90-day series ending 2026-12-18, with every overlay defined.
 function quarter() {
@@ -231,7 +230,7 @@ describe('PriceChart', () => {
     expect(live).toHaveTextContent('');
 
     // Focusing puts the crosshair on the latest day.
-    const day = (date) => dayLabel(date, { month: 'short', day: 'numeric' });
+    const day = (date) => formatChartDay(date);
     fireEvent.focus(chart);
     expect(container.querySelector('.chart-crosshair')).not.toBeNull();
     expect(tag()).toHaveTextContent(day('2026-01-06'));
@@ -291,7 +290,7 @@ describe('PriceChart', () => {
     api.getItemHistory.mockResolvedValue({ data: { points: data.points, overlays: data.overlays } });
     const { container } = render(<ItemHistoryChart itemId={4151} />);
     await screen.findByRole('img');
-    const monthLabel = (day) => dayLabel(day, { month: 'short' });
+    const monthLabel = (day) => formatChartMonth(day);
     const labels = () =>
       Array.from(container.querySelectorAll('.history-chart-svg text.chart-text-dim[text-anchor="middle"]')).map(
         (el) => el.textContent
@@ -310,7 +309,7 @@ describe('PriceChart', () => {
     fireEvent.keyDown(chart, { key: 'Home' });
     for (let i = 0; i < 42; i += 1) fireEvent.keyDown(chart, { key: 'ArrowRight' });
     expect(container.querySelector('.chart-date-text')).toHaveTextContent(
-      dayLabel('2026-11-01', { month: 'short', day: 'numeric' })
+      formatChartDay('2026-11-01')
     );
     expect(labels()).toEqual([monthLabel('2026-10-01'), monthLabel('2026-12-01')]);
     // The hairlines stay; only the names step aside.

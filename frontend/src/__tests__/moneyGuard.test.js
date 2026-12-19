@@ -26,17 +26,13 @@ const LOCAL_FORMATTER =
 const pagesDir = path.join(srcDir, 'pages');
 const pageFiles = fs.readdirSync(pagesDir).filter((name) => name.endsWith('.js'));
 
-// A bare `.toLocaleString()` with no arguments is a local money formatter under
-// another name: it uses the OS locale and skips the shared module's rules. The
-// four date formatters below are the only allowed exceptions, and only because
-// their receiver is named `date`.
-const DATE_EXCEPTION_FILES = new Set([
-  'FrequentItems.js',
-  'Guides.js',
-  'Methods.js',
-  'ShopDeals.js',
-]);
-const BARE_TO_LOCALE_STRING = /\.\s*toLocaleString\s*\(\s*\)/g;
+// A locale-dependent date call is how the app ended up with seven hand-rolled
+// date formatters: dates floated with the host OS while money stayed pinned.
+// `frontend/src/dateTime.js` is the only place they may live (like money.js it
+// sits outside the scanned directories). Every `toLocale*` call must name its
+// locale — a bare call or an `undefined` one uses the OS locale.
+const UNPINNED_TO_LOCALE =
+  /\.\s*toLocale(?:String|DateString|TimeString)\s*\(\s*(?:undefined\s*)?[),]/g;
 
 describe('money formatters stay in the shared module', () => {
   it('checks the page sources', () => {
@@ -52,21 +48,16 @@ describe('money formatters stay in the shared module', () => {
   }
 });
 
-describe('no bare toLocaleString() outside the shared module', () => {
+describe('no locale-dependent toLocale* call outside the shared module', () => {
   it('scans pages, components and mockups', () => {
     expect(allFiles.length).toBeGreaterThan(0);
   });
 
   for (const file of allFiles) {
     const rel = path.relative(srcDir, file);
-    it(`${rel} has no bare toLocaleString()`, () => {
-      let source = fs.readFileSync(file, 'utf8');
-      const base = path.basename(file);
-      if (DATE_EXCEPTION_FILES.has(base)) {
-        // Allow the date formatter: `date.toLocaleString()`.
-        source = source.replace(/date\s*\.\s*toLocaleString\s*\(\s*\)/g, '');
-      }
-      const matches = source.match(BARE_TO_LOCALE_STRING);
+    it(`${rel} names a locale on every toLocale* call`, () => {
+      const source = fs.readFileSync(file, 'utf8');
+      const matches = source.match(UNPINNED_TO_LOCALE);
       expect(matches).toBeNull();
     });
   }

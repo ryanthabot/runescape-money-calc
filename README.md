@@ -241,6 +241,7 @@ detail GET.
 ├── frontend/       # Vite + React SPA
 │   └── src/
 │       ├── money.js    # the one money formatter: gp, compact k/m/b, parseGp
+│       ├── dateTime.js  # the one date/time formatter: en-US pinned, chart days in UTC
 │       ├── components/ # shared shell and controls (MoneyInput, EmptyState, …)
 │       └── pages/      # Search, Saved, Frequent, Collections, Methods, Guides,
 │                       # Screener, HighAlch, Calculators, MyMethods, ShareImport

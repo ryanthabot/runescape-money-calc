@@ -10,6 +10,7 @@ import '../../../shared/methodCodec.js';
 
 const MethodCodec = typeof self !== 'undefined' ? self.MethodCodec : undefined;
 import { formatGp, formatNumber } from '../money';
+import { formatDateTime } from '../dateTime';
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/SkeletonList';
 import WikiLink from '../components/WikiLink';
@@ -58,12 +59,6 @@ const STAGE_LABELS = {
   mmg: 'money-making guides',
   complete: 'complete'
 };
-
-function formatDateTime(iso) {
-  if (!iso) return null;
-  const date = new Date(iso);
-  return isNaN(date.getTime()) ? iso : date.toLocaleString();
-}
 
 const SORT_OPTIONS = [
   { value: 'profit_hr', label: 'Profit / hour' },
