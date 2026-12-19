@@ -70,7 +70,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   blocks server readiness and never crashes the process on failure. An interrupted pass
   repairs itself: a stored `syncing`/`running` with no live in-process run is reported as
   `error` by the status endpoints, and the next sync resumes from the stored cursor instead
-  of restarting.
+  of restarting — the cursor is only trusted when the freshly fetched index still has the
+  anchor entry (`guides_sync.sync_cursor_anchor`) at the cursor position, so a wiki index
+  that changed between passes restarts the pass rather than skipping a page.
 - **Shop prices** (`services/shopHarvest.js`): the wiki's `storeline` bucket is harvested
   into `shop_lines` on the same startup refresh when `harvest_meta.shops_last_harvest` is
   missing or older than `REFRESH_MAX_AGE_MS`, and on demand via `POST /api/shops/harvest`;
