@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import {
@@ -9,26 +9,35 @@ import {
 import GlobalSearch from './GlobalSearch';
 import '../styles/Dashboard.css';
 
+// The navigation, grouped by the question a player brings with them — the
+// vision's three: what is it worth, how do I make money, how am I doing. Each
+// group is one line of work; the label is small, so the items carry the width.
+// A layout never reorders or renames these (docs/design/direction.md).
 const NAV_SECTIONS = [
   {
-    label: null,
+    label: 'Market',
     items: [
       { to: '/search', text: 'Search', Icon: SearchIcon },
-      { to: '/saved', text: 'Saved', Icon: StarIcon },
-      { to: '/frequent', text: 'Frequent', Icon: ClockIcon },
-      { to: '/collections', text: 'Collections', Icon: FolderIcon },
+      { to: '/screener', text: 'Screener', Icon: TrendIcon },
+      { to: '/alch', text: 'High Alch', Icon: SparkleIcon },
+      { to: '/shops', text: 'Shop Deals', Icon: InboxIcon },
     ],
   },
   {
-    label: 'Money Making',
+    label: 'Money making',
     items: [
       { to: '/methods', text: 'Methods', Icon: CoinsIcon },
       { to: '/guides', text: 'Guides', Icon: BookIcon },
-      { to: '/screener', text: 'Screener', Icon: TrendIcon },
-      { to: '/alch', text: 'High Alch', Icon: SparkleIcon },
       { to: '/calculators', text: 'Calculators', Icon: CalculatorIcon },
-      { to: '/shops', text: 'Shop Deals', Icon: InboxIcon },
       { to: '/my-methods', text: 'My Methods', Icon: EditIcon },
+    ],
+  },
+  {
+    label: 'Yours',
+    items: [
+      { to: '/saved', text: 'Saved', Icon: StarIcon },
+      { to: '/frequent', text: 'Frequent', Icon: ClockIcon },
+      { to: '/collections', text: 'Collections', Icon: FolderIcon },
     ],
   },
 ];
@@ -58,8 +67,16 @@ function Dashboard({ children }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [drawerOpen]);
 
+  // The dark theme is on, so the button offers the light one, and the reverse.
+  const nextThemeLabel = theme === 'light' ? 'Dark Mode' : 'Light Mode';
+
   return (
     <div className={`dashboard${drawerOpen ? ' drawer-open' : ''}`}>
+      {/* Keyboard users jump past the navigation in one stop. */}
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
+
       {/* Mobile top bar — visible at narrow widths where the sidebar is a drawer */}
       <header className="mobile-topbar">
         <button
@@ -73,7 +90,9 @@ function Dashboard({ children }) {
           {drawerOpen ? <XIcon size={20} /> : <MenuIcon size={20} />}
         </button>
         <span className="mobile-wordmark">
-          <CoinsIcon size={18} className="wordmark-icon" />
+          <span className="wordmark-mark" aria-hidden="true">
+            <CoinsIcon size={16} />
+          </span>
           <span className="wordmark-text">
             RS <em>Calc</em>
           </span>
@@ -93,7 +112,9 @@ function Dashboard({ children }) {
       <aside className="sidebar" id="app-sidebar">
         <div className="sidebar-header">
           <span className="wordmark">
-            <CoinsIcon size={26} className="wordmark-icon" />
+            <span className="wordmark-mark" aria-hidden="true">
+              <CoinsIcon size={18} />
+            </span>
             <span className="wordmark-text">
               RS <em>Calc</em>
             </span>
@@ -101,67 +122,69 @@ function Dashboard({ children }) {
           <span className="wordmark-sub">RuneScape money tools</span>
         </div>
 
-        <nav className="sidebar-nav" aria-label="Main navigation">
+        <div className="sidebar-quick-find">
           <button
             type="button"
-            className="nav-item global-search-trigger"
+            className="quick-find"
             onClick={() => setGlobalSearchOpen(true)}
-            aria-label="Quick find"
+            title="Search items, methods and guides"
             aria-keyshortcuts="Control+K"
           >
-            <span className="nav-icon">
-              <SearchIcon size={20} />
-            </span>
-            <span className="nav-text">Quick find</span>
+            <SearchIcon size={16} className="quick-find-icon" />
+            <span className="quick-find-text">Quick find</span>
             <kbd className="nav-shortcut" aria-hidden="true">Ctrl K</kbd>
           </button>
-          {NAV_SECTIONS.map((section, sectionIndex) => (
-            <React.Fragment key={sectionIndex}>
-              {section.label && (
-                <div className="nav-group-label" aria-hidden="true">
-                  {section.label}
-                </div>
-              )}
+        </div>
+
+        <nav className="sidebar-nav" aria-label="Main navigation">
+          {NAV_SECTIONS.map((section) => (
+            <div className="nav-group" key={section.label}>
+              <div className="nav-group-label">{section.label}</div>
               {section.items.map(({ to, text, Icon }) => (
                 <NavLink
                   key={to}
                   to={to}
-                  aria-label={text}
                   className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}
                   onClick={() => setDrawerOpen(false)}
                 >
                   <span className="nav-icon">
-                    <Icon size={20} />
+                    <Icon size={18} />
                   </span>
                   <span className="nav-text">{text}</span>
                 </NavLink>
               ))}
-            </React.Fragment>
+            </div>
           ))}
         </nav>
 
         <div className="sidebar-footer">
           <NavLink
             to="/settings"
-            className={({ isActive }) => `settings-link${isActive ? ' active' : ''}`}
+            className={({ isActive }) => `nav-item nav-item--footer${isActive ? ' active' : ''}`}
             onClick={() => setDrawerOpen(false)}
           >
-            <span className="settings-icon"><SettingsIcon size={18} /></span>
-            <span className="settings-text">Settings</span>
+            <span className="nav-icon">
+              <SettingsIcon size={18} />
+            </span>
+            <span className="nav-text">Settings</span>
           </NavLink>
           <button
             type="button"
-            className="theme-toggle"
+            className="nav-item nav-item--footer theme-toggle"
             onClick={toggleTheme}
             aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
           >
-            <span className="theme-icon">{theme === 'light' ? <MoonIcon size={18} /> : <SunIcon size={18} />}</span>
-            <span className="theme-text">{theme === 'light' ? 'Dark Mode' : 'Light Mode'}</span>
+            <span className="nav-icon">
+              {theme === 'light' ? <MoonIcon size={18} /> : <SunIcon size={18} />}
+            </span>
+            <span className="nav-text">{nextThemeLabel}</span>
           </button>
         </div>
       </aside>
 
-      <main className="main-content">{children}</main>
+      <main className="main-content" id="main-content" tabIndex={-1}>
+        {children}
+      </main>
 
       <GlobalSearch open={globalSearchOpen} onOpenChange={setGlobalSearchOpen} />
     </div>

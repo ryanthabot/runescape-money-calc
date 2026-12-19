@@ -127,10 +127,14 @@ export function formatPercent(value) {
  * Parse a player-typed gp amount: `500`, `1,234,567`, `500k`, `2.5m`, `1b`,
  * `500k gp`, ` 1b `, `-500k`, `500 k` (spaces around the suffix are fine).
  *
- * Returns a whole number of gp, or `null` for empty text. Anything else throws
- * an Error with a player-readable message; it never returns NaN.
+ * Returns a whole number of gp — a fractional amount rounds to the nearest gp,
+ * halves away from zero, because a gp amount is whole. Callers taking a rate
+ * or an assumption rather than an amount of coins pass `{ decimals: true }`
+ * and keep the fraction they typed (`19.5` stays `19.5`). Returns `null` for
+ * empty text. Anything else throws an Error with a player-readable message;
+ * it never returns NaN.
  */
-export function parseGp(text) {
+export function parseGp(text, { decimals = false } = {}) {
   if (text === null || text === undefined) return null;
   const input = String(text).trim();
   if (input === '') return null;
@@ -141,10 +145,11 @@ export function parseGp(text) {
   const [, sign, whole, fraction = '', suffix = ''] = match;
   const base = Number(`${whole.replace(/,/g, '')}.${fraction || '0'}`);
   const multiplier = GP_SUFFIX_MULTIPLIERS[suffix.toLowerCase()] || 1;
-  const gp = roundGp((sign === '-' ? -base : base) * multiplier);
+  const parsed = (sign === '-' ? -base : base) * multiplier;
+  const gp = decimals ? parsed : roundGp(parsed);
 
   // A gp amount must stay exactly representable; beyond that the number would
   // silently lose precision, which is worse than refusing it.
-  if (!Number.isFinite(gp) || !Number.isSafeInteger(gp)) throw new Error(GP_ERROR);
+  if (!Number.isFinite(gp) || Math.abs(gp) > Number.MAX_SAFE_INTEGER) throw new Error(GP_ERROR);
   return gp;
 }

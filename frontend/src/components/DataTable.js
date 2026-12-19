@@ -23,7 +23,12 @@ import '../styles/DataTable.css';
 //   reports the player's choice; the page owns the value
 // - defaultSort: module-level [{ name, direction }] for useMultiSort
 // - onRowClick(row), selectedKey: the open row, marked aria-current="true".
-//   Every row also gets a details button, so the keyboard can open it.
+//   Every row also gets a details button, so the keyboard can open it;
+//   rowActionLabel names that button and rowActionHeader its column when the
+//   row does something other than open details (a picker picks its item).
+// - sortable (default true): false for a table whose order is the page's — a
+//   ledger, a list being edited — which then shows no sort controls and no
+//   sort buttons in its headers, whatever the columns say.
 // - loading, loadingLabel, empty, error: the skeleton state, the node shown
 //   when there are no rows, and the node (with its Retry) shown instead of
 //   everything when the owner's request failed
@@ -173,6 +178,9 @@ function DataTable({
   onSortChange,
   onRowClick,
   selectedKey,
+  rowActionLabel = 'View details',
+  rowActionHeader = 'Details',
+  sortable = true,
   loading = false,
   loadingLabel = 'Loading data',
   error,
@@ -235,8 +243,8 @@ function DataTable({
   const titleColumn = columns.find((column) => column.card === 'title');
   const emphasisColumn = columns.find((column) => column.card === 'emphasis');
   const lineColumns = columns.filter((column) => column.card === 'line');
-  // The page sorts by the primary key, so only that column is marked.
-  const sortedKey = sort.sortKeys[0]?.name;
+  // The sorted column's wash only means something where the table sorts.
+  const sortedKey = sortable ? sort.sortKeys[0]?.name : undefined;
 
   // The owner's own classes (a profit's tone, a column's width) go wherever
   // the value is shown; the alignment and figure classes are per arrangement.
@@ -260,7 +268,7 @@ function DataTable({
     <button
       type="button"
       className="data-table-details"
-      aria-label="View details"
+      aria-label={rowActionLabel}
       aria-describedby={titleColumn ? titleId(index) : undefined}
       onClick={(event) => {
         event.stopPropagation();
@@ -282,7 +290,7 @@ function DataTable({
         <thead>
           <tr>
             {columns.map((column) =>
-              column.sortable ? (
+              sortable && column.sortable ? (
                 <SortableTh
                   key={column.key}
                   columnKey={column.key}
@@ -302,7 +310,7 @@ function DataTable({
             )}
             {onRowClick && (
               <th scope="col" className="data-table-row-action">
-                <span className="data-table-visually-hidden">Details</span>
+                <span className="data-table-visually-hidden">{rowActionHeader}</span>
               </th>
             )}
           </tr>
@@ -400,9 +408,10 @@ function DataTable({
     </div>
   );
 
-  // The sort controls and the view switch only make sense over rows; they
-  // also stay through a re-query so the control just used does not jump.
-  const hasControls = !error && (loading || rows.length > 0);
+  // The sort controls and the view switch only make sense over rows (and
+  // where the table sorts); they also stay through a re-query so the control
+  // just used does not jump.
+  const hasControls = sortable && !error && (loading || rows.length > 0);
   const switchable = typeof onArrangementChange === 'function';
 
   return (

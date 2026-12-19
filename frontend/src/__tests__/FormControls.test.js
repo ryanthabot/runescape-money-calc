@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Field, TextInput, Select, Checkbox } from '../components/FormControls';
+import { Field, TextInput, TextArea, Select, Checkbox, Fieldset } from '../components/FormControls';
 import MoneyInput from '../components/MoneyInput';
 
 describe('FormControls', () => {
@@ -161,5 +161,126 @@ describe('FormControls', () => {
       </Field>
     );
     expect(screen.getByLabelText('Min price')).toBeInTheDocument();
+  });
+});
+
+describe('FormControls: the field row, the meta chip, the textarea and the fieldset', () => {
+  it('ties the label to the control by its id, with the action beside the control and outside the label', async () => {
+    const onAction = vi.fn();
+    const { container } = render(
+      <Field
+        label="Share link"
+        action={
+          <button type="button" onClick={onAction}>
+            Copy
+          </button>
+        }
+      >
+        <TextInput defaultValue="rs" onChange={() => {}} readOnly />
+      </Field>
+    );
+    const input = screen.getByLabelText('Share link');
+    expect(input).toHaveAccessibleName('Share link');
+    const label = screen.getByText('Share link');
+    expect(label).toHaveAttribute('for', input.id);
+    expect(label.tagName).toBe('LABEL');
+
+    const action = screen.getByRole('button', { name: 'Copy' });
+    expect(label).not.toContainElement(action);
+    expect(action.closest('.ds-field-row')).toBe(input.closest('.ds-field-row'));
+    expect(screen.queryByRole('alert')).toBeNull();
+    await userEvent.click(action);
+    expect(onAction).toHaveBeenCalledTimes(1);
+    expect(container.querySelector('label button')).toBeNull();
+  });
+
+  it('a meta chip sits at the end of the label row and is no part of the control’s name', () => {
+    render(
+      <Field label="Charge cost" meta={<span>user-entered</span>}>
+        <TextInput value="" onChange={() => {}} />
+      </Field>
+    );
+    expect(screen.getByLabelText('Charge cost')).toHaveAccessibleName('Charge cost');
+    expect(screen.getByText('user-entered').closest('.ds-field-meta')).not.toBeNull();
+    expect(screen.getByText('Charge cost')).not.toContainElement(screen.getByText('user-entered'));
+  });
+
+  it('an id names the control, so a page can tie its own things to it', () => {
+    render(
+      <Field id="charge-cost" label="Charge cost" hint="Like 20.">
+        <TextInput value="" onChange={() => {}} />
+      </Field>
+    );
+    const input = screen.getByLabelText('Charge cost');
+    expect(input).toHaveAttribute('id', 'charge-cost');
+    expect(input).toHaveAttribute('aria-describedby', 'charge-cost-hint');
+  });
+
+  it('TextArea is a multi-line control with the same wiring as TextInput', () => {
+    const onChange = vi.fn();
+    render(
+      <Field label="Description" hint="Optional.">
+        <TextArea value="a" onChange={onChange} rows={4} maxLength={50} />
+      </Field>
+    );
+    const area = screen.getByLabelText('Description');
+    expect(area.tagName).toBe('TEXTAREA');
+    expect(area).toHaveClass('ds-input', 'ds-textarea');
+    expect(area).toHaveAttribute('rows', '4');
+    expect(area).toHaveAttribute('maxlength', '50');
+    expect(area).toHaveAttribute('aria-describedby', screen.getByText('Optional.').id);
+  });
+
+  it('MoneyInput inside a Field takes the field’s id and hint, and its own message never joins its name', async () => {
+    render(
+      <Field label="Charge cost" hint="Like 20.">
+        <MoneyInput onValueChange={() => {}} allowDecimals />
+      </Field>
+    );
+    const input = screen.getByLabelText('Charge cost');
+    expect(input.id).toBe(screen.getByText('Charge cost').getAttribute('for'));
+    expect(input).toHaveAttribute('aria-describedby', screen.getByText('Like 20.').id);
+
+    await userEvent.type(input, 'x');
+    // The message is an alert of its own and the control's only description;
+    // the label still names the control, and nothing else does.
+    expect(screen.getByRole('alert')).toHaveTextContent(/500, 500k or 2\.5m/i);
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('Charge cost')).toBe(input);
+    expect(input.getAttribute('aria-describedby')).toMatch(/-error$/);
+  });
+
+  it('a Field error marks a MoneyInput too', () => {
+    render(
+      <Field label="Charge cost" error="Out of range.">
+        <MoneyInput onValueChange={() => {}} />
+      </Field>
+    );
+    expect(screen.getByLabelText('Charge cost')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('alert')).toHaveTextContent('Out of range.');
+  });
+
+  it('Fieldset names the group by its label alone, with its action beside the label', () => {
+    const onAction = vi.fn();
+    render(
+      <Fieldset
+        label="Inputs (2)"
+        hint="What one iteration consumes."
+        action={
+          <button type="button" onClick={onAction}>
+            Add item
+          </button>
+        }
+      >
+        <Field label="Quantity">
+          <TextInput value="" onChange={() => {}} />
+        </Field>
+      </Fieldset>
+    );
+    const group = screen.getByRole('group', { name: 'Inputs (2)' });
+    const add = screen.getByRole('button', { name: 'Add item' });
+    expect(group).toContainElement(add);
+    expect(screen.getByText('Inputs (2)')).not.toContainElement(add);
+    expect(within(group).getByText('What one iteration consumes.')).toBeInTheDocument();
   });
 });

@@ -1,51 +1,63 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getAlchemiserCalc, searchItems, getApiErrorMessage } from '../api';
-import { formatGp, formatGpSigned, formatNumber } from '../money';
+import { getAlchemiserCalc, getApiErrorMessage } from '../api';
+import { formatGp, formatNumber, MISSING } from '../money';
+import { trendClass } from '../trendClass';
 import formatTimeAgo from '../timeAgo';
-import { useLayout } from '../context/LayoutContext';
+import PageHeader from '../components/PageHeader';
+import Section from '../components/Section';
+import DataTable from '../components/DataTable';
+import ItemPicker from '../components/ItemPicker';
 import ItemIcon from '../components/ItemIcon';
 import ItemName from '../components/ItemName';
+import MoneyInput from '../components/MoneyInput';
 import WikiLink from '../components/WikiLink';
-import WikiAttribution from '../components/WikiAttribution';
 import EmptyState from '../components/EmptyState';
 import ErrorState from '../components/ErrorState';
-import SkeletonList from '../components/SkeletonList';
-import Card from '../components/Card';
-import Panel from '../components/Panel';
+import SkeletonStats from '../components/SkeletonStats';
+import Stat from '../components/Stat';
 import Badge from '../components/Badge';
-import { AlertIcon, CheckIcon, CoinsIcon, SearchIcon, SearchXIcon } from '../components/icons';
+import { Field, Fieldset } from '../components/FormControls';
+import { AlertIcon, CoinsIcon } from '../components/icons';
+import GpFigure from '../gpFigure';
 import '../styles/Calculators.css';
 
 // A machine's economics, not a money-making method: the same numbers as the
 // High Alch table, after Invention charges and the machine's runes. The
 // Methods page keeps the methods, and this page says so.
 //
-// The pattern for a calculator page, in three beats: the Item and the
-// Assumptions (what is calculated, and what the numbers take for granted),
-// then the Result with its working, its sources and its limits. Every figure
-// carries its kind and, when it is a price, its age.
+// The machine is one shared Section: a form on the shared form controls at the
+// left (the item, then the assumptions, each labelled with its kind), a result
+// strip of Stats at the right, the per-item working as the shared DataTable
+// under them, and the page's sources and limits last. Every figure carries its
+// kind and, when it is a price, its age; a figure the page does not have is an
+// em dash, never 0.
 
-// The same rule as the backend's charge_cost: a non-negative number of gp.
-const CHARGE_COST_PATTERN = /^\d+(\.\d+)?$/;
+// The same rule as the backend's charge_cost: a non-negative number of gp, at
+// most 1b. The field itself is the shared MoneyInput, so 500k and 2.5m read
+// the way they do in every other money field; this page only applies the
+// bounds the backend enforces.
 const MAX_CHARGE_COST = 1000000000;
+// The page's answer to a figure the backend would refuse. It takes the same
+// message line as the control's own parse message, so it ends the same way:
+// no full stop.
+const CHARGE_COST_LIMITS = 'Enter a charge cost from 0 to 1b gp, like 20 or 19.5';
 // Typing an assumption applies after a short pause, like the search box.
 const CHARGE_DEBOUNCE_MS = 300;
 
 // A price older than this is stale (the vision's 48 hours).
 const STALE_AFTER_SECONDS = 48 * 60 * 60;
 
-// What the player typed, read as an assumption: `null` or blank means the
-// wiki's default; a valid number is the player's own; anything else is invalid
-// and is never sent.
-function readChargeCost(text) {
-  if (text == null) return { kind: 'default' };
-  const trimmed = text.trim();
-  if (trimmed === '') return { kind: 'default' };
-  if (CHARGE_COST_PATTERN.test(trimmed) && Number(trimmed) <= MAX_CHARGE_COST) {
-    return { kind: 'value', value: trimmed };
-  }
-  return { kind: 'invalid' };
+// What the player typed, read as an assumption from the MoneyInput's parse:
+// nothing or an emptied field means the wiki's default; a valid parse within
+// the bounds is the player's own; anything else — unparseable text, a
+// negative number, one past the cap — is invalid and is never sent.
+function readChargeCost(report) {
+  if (report == null || report.status === 'empty') return { kind: 'default' };
+  if (report.status !== 'valid') return { kind: 'invalid', reason: 'format' };
+  const { gp } = report;
+  if (gp < 0 || gp > MAX_CHARGE_COST) return { kind: 'invalid', reason: 'bounds' };
+  return { kind: 'value', value: gp };
 }
 
 // The age of a price in the app's shared wording ("5 min ago"); a snapshot
@@ -63,11 +75,6 @@ function priceMeta(figure) {
   return `${figure.kind} · ${ageOf(figure)}`;
 }
 
-function trendClass(value) {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value === 0) return 'trend-neutral';
-  return value > 0 ? 'trend-positive' : 'trend-negative';
-}
-
 // The backend writes plain numbers ("500000 gp"); the app writes thousands
 // separators everywhere, so a warning is shown the same way.
 function formatGpIn(text) {
@@ -81,610 +88,535 @@ const OPERATORS = {
   times: { symbol: '×', spoken: 'Times' },
 };
 
-// The working, top to bottom. Without a result it is drawn as a quiet outline
-// of the same lines, so the page shows its shape before anything is picked.
-const WORKING_SHAPE = [
-  { key: 'high-alch', op: 'plus', name: 'High Alch value' },
-  { key: 'item', op: 'minus', name: 'Item at Grand Exchange price' },
-  { key: 'nature', op: 'minus', name: 'Nature rune' },
-  { key: 'fire', op: 'minus', name: 'Fire runes' },
-  { key: 'charges', op: 'minus', name: 'Machine charges' },
-  { key: 'per-item', op: 'equals', name: 'Profit per item', total: true },
-  { key: 'per-hour-rate', op: 'times', name: 'Items per hour' },
-  { key: 'per-hour', op: 'equals', name: 'Profit per hour', total: true, grand: true },
-];
-
-function workingLines(result) {
-  if (!result) {
-    return WORKING_SHAPE.map((line) => ({ ...line, amount: '—', ghost: true }));
-  }
+// The working, top to bottom: what High Alch brings in, less what the item,
+// its runes and the machine's charges cost, then the two answers. Each line
+// carries its figures raw (`amount` in gp, `profit` signed, `count` a plain
+// number); the table's render writes them through the money seam. The
+// operator is sighted-only; its word is what a screen reader says, so each
+// line reads as the sum it is. `meta` is the line's kind and age.
+function workingRows(result) {
+  if (!result) return [];
   const { charges, costs, assumptions } = result;
   const perHour = formatNumber(charges.items_per_hour);
   return [
     {
-      ...WORKING_SHAPE[0],
+      key: 'high-alch',
+      op: 'plus',
+      name: 'High Alch value',
       meta: result.high_alch.kind,
-      amount: formatGp(result.high_alch.value),
+      amount: result.high_alch.value
     },
     {
-      ...WORKING_SHAPE[1],
+      key: 'item',
+      op: 'minus',
+      name: 'Item at Grand Exchange price',
       meta: priceMeta(result.ge_price),
-      amount: formatGp(costs.item),
+      amount: costs.item
     },
     {
-      ...WORKING_SHAPE[2],
+      key: 'nature',
+      op: 'minus',
+      name: 'Nature rune',
       meta: priceMeta(result.nature_rune),
-      amount: formatGp(costs.nature),
+      amount: costs.nature
     },
     {
-      ...WORKING_SHAPE[3],
+      key: 'fire',
+      op: 'minus',
       name: `Fire runes (${formatNumber(assumptions.fire_runes_per_item)})`,
       meta: priceMeta(result.fire_rune),
-      amount: formatGp(costs.fire),
+      amount: costs.fire
     },
     {
-      ...WORKING_SHAPE[4],
+      key: 'charges',
+      op: 'minus',
       name: `Machine charges (${formatNumber(charges.per_item)})`,
       meta: `${charges.cost_kind} · ${formatNumber(assumptions.charge_cost_gp)} gp per charge`,
-      amount: formatGp(costs.charges),
+      amount: costs.charges
     },
     {
-      ...WORKING_SHAPE[5],
+      key: 'per-item',
+      op: 'equals',
+      name: 'Profit per item',
       meta: result.profit_kind,
-      amount: formatGpSigned(result.profit_per_item),
-      trend: trendClass(result.profit_per_item),
+      profit: result.profit_per_item,
+      total: true
     },
     {
-      ...WORKING_SHAPE[6],
+      key: 'per-hour-rate',
+      op: 'times',
+      name: 'Items per hour',
       meta: 'wiki-stated',
-      amount: perHour,
+      count: charges.items_per_hour
     },
     {
-      ...WORKING_SHAPE[7],
+      key: 'per-hour',
+      op: 'equals',
+      name: 'Profit per hour',
       meta: `${result.profit_kind} · ${perHour} items an hour`,
-      amount: formatGpSigned(result.profit_per_hour),
-      trend: trendClass(result.profit_per_hour),
-    },
+      profit: result.profit_per_hour,
+      total: true
+    }
   ];
 }
 
-// What a picker row shows about an item: the two figures this calculator
-// turns on, so an item with no High Alch value is visible before it is picked.
-function pickerMeta(item) {
-  const price = item.current?.price;
-  const ge = Number.isFinite(price) ? `GE ${formatGp(price, { compact: true })}` : null;
-  const alch = item.highAlch > 0 ? `Alch ${formatGp(item.highAlch, { compact: true })}` : 'No High Alch';
-  return [alch, ge].filter(Boolean).join(' · ');
-}
-
-// One content block, rendered as the layout's own shared component: a Card in
-// the Cards layout, a Panel in the Panels layout, and a dense section in the
-// Ledger layout. The content inside never changes between layouts. `emphasis`
-// marks the answer, which each layout makes its own hero.
-function Section({ title, children, className = '', emphasis = false, busy = false }) {
-  const { layout } = useLayout();
-  const classes = `calc-block${emphasis ? ' calc-block--emphasis' : ''}${className ? ` ${className}` : ''}`;
-  const content = (
-    <div className="calc-block-content" aria-busy={busy || undefined}>
-      {children}
-    </div>
-  );
-
-  if (layout === 'cards') {
-    return (
-      <Card title={title} hero={emphasis} className={classes}>
-        {content}
-      </Card>
-    );
-  }
-  if (layout === 'panels') {
-    return (
-      <Panel title={title} className={classes}>
-        {content}
-      </Panel>
-    );
-  }
-  return (
-    <section className={`calc-block--ledger ${classes}`.trim()}>
-      {title != null && <h3 className="calc-block-title">{title}</h3>}
-      {content}
-    </section>
-  );
-}
-
-// One line of the working: the operator, what the line is, its kind and age,
-// and the amount. The operator is sighted-only; its word is what a screen
-// reader says, so the line reads as the sum it is.
-function LedgerLine({ op, name, meta, amount, trend, total = false, grand = false, ghost = false }) {
-  const operator = OPERATORS[op];
-  const className = [
-    'calc-line',
-    total ? 'calc-line--total' : '',
-    grand ? 'calc-line--grand' : '',
-    ghost ? 'calc-line--ghost' : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
-  return (
-    <div className={className}>
-      <dt className="calc-line-term">
+const WORKING_COLUMNS = [
+  {
+    key: 'name',
+    label: 'Line',
+    card: 'title',
+    render: (row) => (
+      <>
         <span className="calc-line-op" aria-hidden="true">
-          {operator.symbol}
+          {OPERATORS[row.op].symbol}
         </span>
         <span className="calc-line-name">
-          <span className="calc-sr-only">{operator.spoken} </span>
-          {name}
+          <span className="calc-sr-only">{OPERATORS[row.op].spoken} </span>
+          {row.name}
         </span>
-      </dt>
-      {meta ? (
-        <dd className="calc-line-meta">{meta}</dd>
-      ) : (
-        <dd className="calc-line-meta" aria-hidden="true" />
-      )}
-      <dd className={`calc-line-amount${trend ? ` ${trend}` : ''}`}>{amount}</dd>
-    </div>
-  );
-}
+      </>
+    )
+  },
+  {
+    key: 'meta',
+    label: 'Kind · age',
+    card: 'line',
+    render: (row) => row.meta || MISSING
+  },
+  {
+    key: 'amount',
+    label: 'Amount',
+    numeric: true,
+    card: 'emphasis',
+    // The two answers are set in the semibold of a total; a profit carries
+    // its sign and its colour.
+    className: (row) =>
+      [row.total ? 'calc-line-total' : '', row.profit != null ? trendClass(row.profit) : '']
+        .filter(Boolean)
+        .join(' ') || undefined,
+    render: (row) => {
+      if (row.profit != null) return <GpFigure signed value={row.profit} />;
+      if (row.count != null) return formatNumber(row.count);
+      return <GpFigure value={row.amount} />;
+    }
+  }
+];
 
-// The answer: the item as its heading, any warning first, then the two figures
-// the page exists to give, each with its kind. A price snapshot past its
-// stale mark says so, and so does an answer kept while the field holds
-// something that is not a number.
-function Answer({ result, staleEntry = false }) {
-  const stale = [result.ge_price, result.nature_rune, result.fire_rune].some(
-    (figure) => Number.isFinite(figure?.age_seconds) && figure.age_seconds >= STALE_AFTER_SECONDS
-  );
+const PICKER_COLUMNS = [
+  {
+    key: 'highAlch',
+    label: 'High Alch',
+    numeric: true,
+    sortable: true,
+    value: (item) => (item.highAlch > 0 ? item.highAlch : null),
+    render: (item) => (item.highAlch > 0 ? formatGp(item.highAlch, { compact: true }) : 'No High Alch')
+  },
+  {
+    key: 'ge',
+    label: 'GE price',
+    numeric: true,
+    sortable: true,
+    value: (item) => (Number.isFinite(item.current?.price) ? item.current.price : null),
+    render: (item) =>
+      Number.isFinite(item.current?.price) ? formatGp(item.current.price, { compact: true }) : MISSING
+  }
+];
 
-  return (
-    <>
-      {!result.machine_usable && (
-        <p className="calc-warning" role="alert">
-          <Badge variant="warning">Cannot process</Badge>
-          <span>
-            {formatGpIn(result.warnings.join(' '))} The figures below show what it would pay if it
-            accepted the item.
-          </span>
-        </p>
-      )}
-
-      <h3 className="calc-answer-title">
-        <ItemIcon src={result.item.icon} name={result.item.name} className="item-icon" />
-        <ItemName name={result.item.name} wikiUrl={result.item.wiki_url} />
-      </h3>
-
-      <dl className="calc-figures" aria-live="polite">
-        <div className="calc-figure calc-figure--primary">
-          <dt className="calc-figure-label">Profit per hour</dt>
-          <dd className={`calc-figure-value ${trendClass(result.profit_per_hour)}`}>
-            {formatGpSigned(result.profit_per_hour)}
-          </dd>
-          <dd className="calc-figure-meta">
-            {result.profit_kind} · {formatNumber(result.charges.items_per_hour)} items an hour
-          </dd>
-        </div>
-        <div className="calc-figure">
-          <dt className="calc-figure-label">Profit per item</dt>
-          <dd className={`calc-figure-value ${trendClass(result.profit_per_item)}`}>
-            {formatGpSigned(result.profit_per_item)}
-          </dd>
-          <dd className="calc-figure-meta">{result.profit_kind}</dd>
-        </div>
-      </dl>
-
-      {(stale || staleEntry) && (
-        <div className="calc-answer-notes">
-          {stale && (
-            <p className="calc-notice">
-              Prices are stale: the item catalogue was last fetched {ageOf(result.ge_price)}.
-            </p>
-          )}
-          {staleEntry && (
-            <p className="calc-notice">
-              <AlertIcon size={18} className="calc-notice-icon" />
-              <span>
-                These figures use {formatNumber(result.assumptions.charge_cost_gp)} gp per charge,
-                from the last answer the page received.
-              </span>
-            </p>
-          )}
-        </div>
-      )}
-    </>
-  );
-}
-
-const IDLE_CALC = {
-  itemId: null,
-  result: null,
-  defaultCost: null,
-  constants: null,
-  loading: false,
-  invalid: false,
-  error: null,
-};
+// The last answer the page received: `key` is the request it answered, so a
+// key that no longer matches the form means a new answer is on its way while
+// this one stays on screen. `constants` are the machine's own figures, the
+// same for every item, so they survive a failed answer.
+const IDLE_ANSWER = { key: null, status: 'idle', result: null, error: null, defaultCost: null, constants: null };
 
 function Calculators() {
   const chargeInputRef = useRef(null);
-  const requestRef = useRef(0);
-  const hintId = useId();
-  const errorId = useId();
 
-  // Item picker (the Search page's pattern)
-  const [query, setQuery] = useState('');
-  const [results, setResults] = useState([]);
-  const [searching, setSearching] = useState(false);
-  const [searched, setSearched] = useState(false);
-  const [searchError, setSearchError] = useState(null);
   const [selected, setSelected] = useState(null);
 
-  // The charge-cost assumption: `null` is the wiki's default; a string is
-  // what the player typed (blank falls back to the default too).
+  // The charge-cost assumption: `null` is the wiki's default; a MoneyInput
+  // report is what the player typed (an emptied field falls back to the
+  // default too).
   const [chargeDraft, setChargeDraft] = useState(null);
   const [appliedDraft, setAppliedDraft] = useState(null);
-
-  // The calculation for the chosen item. The result is kept while an edited
-  // assumption is recomputed, and dropped when the item changes.
-  const [calc, setCalc] = useState(IDLE_CALC);
+  // Reset remounts the field (its text is the control's own), so this epoch
+  // is the remount's key — and the signal to put focus back on the fresh one.
+  const [fieldEpoch, setFieldEpoch] = useState(0);
+  // Retry asks again for the same item and assumption: a new attempt is a new
+  // request.
+  const [attempt, setAttempt] = useState(0);
+  const [answer, setAnswer] = useState(IDLE_ANSWER);
 
   useEffect(() => {
     const timer = setTimeout(() => setAppliedDraft(chargeDraft), CHARGE_DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [chargeDraft]);
 
+  useEffect(() => {
+    if (fieldEpoch > 0) chargeInputRef.current?.focus();
+  }, [fieldEpoch]);
+
+  // The calculation for the chosen item, keyed by what it depends on. An
+  // entry that is not a number is answered at the field, never sent.
   const applied = readChargeCost(appliedDraft);
   const chargeInvalid = applied.kind === 'invalid';
-
-  const runSearch = async (event) => {
-    event?.preventDefault();
-    const term = query.trim();
-    if (!term) return;
-    setSearching(true);
-    setSearchError(null);
-    setSearched(true);
-    try {
-      const response = await searchItems(term);
-      setResults(response.data.items || []);
-    } catch (err) {
-      setSearchError(getApiErrorMessage(err, 'Unable to search items.'));
-      setResults([]);
-    } finally {
-      setSearching(false);
-    }
-  };
-
-  const loadCalculation = useCallback((itemId, chargeText) => {
-    const cost = readChargeCost(chargeText);
-    // Whatever was in flight no longer matches the field.
-    const requestId = ++requestRef.current;
-    const invalid = cost.kind === 'invalid';
-    setCalc((prev) => ({
-      itemId,
-      result: prev.itemId === itemId ? prev.result : null,
-      defaultCost: prev.defaultCost,
-      constants: prev.constants,
-      loading: !invalid,
-      invalid,
-      error: null,
-    }));
-    // An entry that is not a number is answered at the field, never sent.
-    if (invalid) return;
-
-    const params = { itemId };
-    if (cost.kind === 'value') params.charge_cost = cost.value;
-    getAlchemiserCalc(params)
-      .then((response) => {
-        if (requestId !== requestRef.current) return;
-        setCalc({
-          itemId,
-          result: response.data,
-          defaultCost: response.data.charges.cost_default,
-          constants: response.data,
-          loading: false,
-          invalid: false,
-          error: null,
-        });
-      })
-      .catch((err) => {
-        if (requestId !== requestRef.current) return;
-        setCalc((prev) => ({
-          itemId,
-          // A failed recalculation leaves the last answer on screen, under the
-          // error, so the player keeps their place.
-          result: prev.itemId === itemId ? prev.result : null,
-          defaultCost: prev.defaultCost,
-          constants: prev.constants,
-          loading: false,
-          invalid: false,
-          error: {
-            message: getApiErrorMessage(err, 'Unable to calculate alchemiser profit.'),
-            status: err?.response?.status,
-          },
-        }));
-      });
-  }, []);
+  const chargeValue = applied.kind === 'value' ? applied.value : null;
+  const requestKey =
+    selected && !chargeInvalid ? `${selected.id}|${chargeValue ?? ''}|${attempt}` : null;
 
   useEffect(() => {
-    if (!selected) return;
-    loadCalculation(selected.id, appliedDraft);
-  }, [selected, appliedDraft, loadCalculation]);
+    if (!selected || chargeInvalid) return undefined;
+    let cancelled = false;
+    const params = { itemId: selected.id };
+    if (chargeValue !== null) params.charge_cost = chargeValue;
+    getAlchemiserCalc(params).then(
+      (response) => {
+        if (cancelled) return;
+        const data = response.data;
+        setAnswer({
+          key: requestKey,
+          status: 'ready',
+          result: data,
+          error: null,
+          defaultCost: data.charges.cost_default,
+          constants: data
+        });
+      },
+      (err) => {
+        if (cancelled) return;
+        setAnswer((prev) => ({
+          key: requestKey,
+          status: 'error',
+          // A failed recalculation leaves the last answer on screen, under the
+          // error, so the player keeps their place; another item's failure
+          // has no answer to keep.
+          result: prev.result && prev.result.item.id === selected.id ? prev.result : null,
+          error: {
+            message: getApiErrorMessage(err, 'Unable to calculate alchemiser profit.'),
+            status: err?.response?.status
+          },
+          defaultCost: prev.defaultCost,
+          constants: prev.constants
+        }));
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [requestKey, selected, chargeInvalid, chargeValue]);
 
-  const chooseItem = (item) => {
-    setSelected(item);
-    // The effect above runs the calculation; this keeps the result block
-    // from flashing its empty state for the frame in between.
-    const invalid = readChargeCost(appliedDraft).kind === 'invalid';
-    setCalc((prev) => ({
-      itemId: item.id,
-      result: null,
-      defaultCost: prev.defaultCost,
-      constants: prev.constants,
-      loading: !invalid,
-      invalid,
-      error: null,
-    }));
-  };
+  // What is on screen, derived from the answer on hand and the request the
+  // form asks for now.
+  const result = selected && answer.result && answer.result.item.id === selected.id ? answer.result : null;
+  const settled = answer.key === requestKey;
+  const failed = settled && answer.status === 'error';
+  // A request is out (the effect above sends it) and its answer has not landed.
+  const inFlight = Boolean(selected) && !chargeInvalid && !settled;
+  const busy = inFlight && Boolean(result);
+  const loading = Boolean(selected) && inFlight && !result;
+  const paused = Boolean(selected) && chargeInvalid;
+  // An answer kept under a refused entry or a failure names the charge cost it
+  // was computed with, since that is no longer what the field holds.
+  const kept = (paused || failed) && Boolean(result);
+
+  const retry = () => setAttempt((value) => value + 1);
+
+  const chooseItem = (item) => setSelected(item);
 
   const resetAssumption = () => {
     setChargeDraft(null);
     setAppliedDraft(null);
-    // The Reset button leaves with the edit, so focus returns to the field.
-    chargeInputRef.current?.focus();
+    setFieldEpoch((epoch) => epoch + 1);
   };
 
-  const result = selected && calc.itemId === selected.id ? calc.result : null;
-
-  let resultState = 'empty';
-  if (selected) {
-    if (calc.error) resultState = 'error';
-    else if (result) resultState = 'ready';
-    else if (calc.invalid) resultState = 'paused';
-    else resultState = 'loading';
-  }
-
-  const defaultCostText = calc.defaultCost == null ? '' : String(calc.defaultCost);
-  const chargeValue = chargeDraft === null ? defaultCostText : chargeDraft;
-  const busy = calc.loading && Boolean(result);
+  // The field's own marks follow what is in it now. A valid figure of the
+  // player's wears the gold edge of a chosen row; a wrong one carries only the
+  // control's error. The reset action is offered while the field holds
+  // something of the player's, not once it is back on the wiki's figure.
+  const chargeIsSet = readChargeCost(chargeDraft).kind === 'value';
+  const chargeIsDirty = chargeDraft !== null && chargeDraft.status !== 'empty';
+  // The wiki's figure is shown as ghost text, where a typed one goes, so the
+  // assumed and the typed are told apart by the box itself. The first answer
+  // names it; until then the field can only say whose figure it will be.
+  const defaultCost = answer.defaultCost;
+  const chargePlaceholder =
+    defaultCost == null ? 'wiki default' : `${formatNumber(defaultCost)} (wiki default)`;
+  const chargeKind = chargeValue !== null ? 'user-entered' : 'wiki-stated';
 
   let chargeHint;
-  if (applied.kind === 'value') {
-    chargeHint = <>Using your assumption of {applied.value} gp per charge.</>;
-  } else if (calc.defaultCost != null) {
-    chargeHint = <>Using the wiki-stated estimate of {formatNumber(calc.defaultCost)} gp per charge.</>;
+  if (chargeValue !== null) {
+    chargeHint = <>Using your assumption of {formatNumber(chargeValue)} gp per charge.</>;
+  } else if (defaultCost != null) {
+    chargeHint = <>Using the wiki-stated estimate of {formatNumber(defaultCost)} gp per charge.</>;
   } else {
     chargeHint = <>The wiki&rsquo;s estimate is used until you enter your own.</>;
   }
 
-  const itemError = calc.error?.status >= 400 && calc.error?.status < 500;
-  const lines = workingLines(result);
-  // The machine's constants are the wiki's for every item, so the last answer
-  // that carried them can stand in while another item is being calculated.
-  const constants = calc.constants;
+  const constants = answer.constants;
+  const itemError = failed && answer.error.status >= 400 && answer.error.status < 500;
+  // The backend's warning ends without a full stop; the sentence after it
+  // needs one.
+  const machineWarning = result ? formatGpIn(result.warnings.join(' ')).replace(/([^.])$/, '$1.') : '';
+  const stale =
+    result &&
+    [result.ge_price, result.nature_rune, result.fire_rune].some(
+      (figure) => Number.isFinite(figure?.age_seconds) && figure.age_seconds >= STALE_AFTER_SECONDS
+    );
+  const wikiUrl = result?.wiki.url || null;
 
   return (
     <div className="calculators-page">
-      <header className="calc-header">
-        {/* h2, like every page title: the shared Card and Panel headings are h3. */}
-        <h2 className="page-title">Calculators</h2>
-        <p className="calc-lede">
-          <strong>Invention alchemiser:</strong> what an item nets once its runes and machine charges
-          are paid for, at live prices. Money-making methods live in <Link to="/methods">Methods</Link>.
-        </p>
-        <WikiAttribution />
-      </header>
+      <PageHeader
+        title="Calculators"
+        subtitle={
+          <>
+            What an item nets through an Invention machine, at live Grand Exchange prices.
+            Money-making methods live in <Link to="/methods">Methods</Link>.
+          </>
+        }
+        attribution
+      />
 
-      <section className="calc-grid" aria-label="Invention alchemiser calculator">
-        <Section title="Item" className="calc-item-block">
-          <form className="calc-search-form" role="search" onSubmit={runSearch}>
-            <div className="calc-search-field">
-              <SearchIcon size={16} className="calc-search-icon" />
-              <input
-                type="text"
-                className="calc-input calc-search-input"
-                placeholder="Search for an item…"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                aria-label="Search items"
+      <Section
+        title="Invention alchemiser"
+        className="calc-machine"
+        action={
+          wikiUrl && (
+            <WikiLink className="ds-btn ds-btn--sm" href={wikiUrl} label="The Alchemiser on the RuneScape Wiki" />
+          )
+        }
+      >
+        <div className="calc-machine-top">
+          <div className="calc-machine-form">
+            <Fieldset label="Item">
+              <ItemPicker
+                onPick={chooseItem}
+                selectedId={selected ? selected.id : null}
+                label="Search items"
+                columns={PICKER_COLUMNS}
               />
-            </div>
-            <button
-              type="submit"
-              className="btn-gold calc-search-button"
-              disabled={searching || !query.trim()}
-            >
-              {searching ? 'Searching…' : 'Search'}
-            </button>
-          </form>
+            </Fieldset>
 
-          {searchError && <ErrorState message={searchError} onRetry={runSearch} />}
-          {searching && (
-            <div className="calc-skeleton">
-              <SkeletonList rows={3} label="Searching items" />
-            </div>
-          )}
-          {!searching && searched && results.length === 0 && !searchError && (
-            <EmptyState
-              icon={SearchXIcon}
-              title={`No items found for “${query.trim()}”`}
-              hint="Check the spelling or try a broader term."
-            />
-          )}
-          {!searching && results.length > 0 && (
-            <ul className="calc-picker-results" aria-label="Search results">
-              {results.map((item) => {
-                const isSelected = Boolean(selected && selected.id === item.id);
-                return (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      className={`calc-picker-result${isSelected ? ' is-selected' : ''}`}
-                      onClick={() => chooseItem(item)}
-                      aria-pressed={isSelected}
-                    >
-                      <ItemIcon src={item.icon} name={item.name} className="item-icon" />
-                      <span className="calc-picker-name">{item.name}</span>
-                      <span className="calc-picker-meta">{pickerMeta(item)}</span>
-                      {/* The slot is always there, so every row's figures line up. */}
-                      <span className="calc-picker-check" aria-hidden="true">
-                        {isSelected && <CheckIcon size={16} />}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </Section>
-
-        <Section title="Assumptions" className="calc-assumptions-block">
-          <div className="calc-field">
-            <label className="calc-label" htmlFor="charge-cost">
-              Machine charge cost (gp per charge)
-            </label>
-            <div className="calc-control-row">
-              <input
-                ref={chargeInputRef}
+            <Fieldset label="Assumptions">
+              {/* The one assumption the player can change: the shared field
+                  with the shared money control, which reports its own error.
+                  While an entry is wrong the control's message takes the
+                  hint's line and the hint, which would name a figure that is
+                  not in use, is not rendered. The chip at the end of the
+                  label names the kind of the figure in use. */}
+              <Field
                 id="charge-cost"
-                type="text"
-                inputMode="decimal"
-                autoComplete="off"
-                spellCheck={false}
-                className={`calc-input calc-charge-input${chargeDraft === null ? '' : ' calc-input--set'}`}
-                placeholder="wiki default"
-                value={chargeValue}
-                onChange={(event) => setChargeDraft(event.target.value)}
-                onFocus={(event) => {
-                  // The wiki's default is replaced by typing, not added to.
-                  if (chargeDraft === null) event.target.select();
-                }}
-                aria-invalid={chargeInvalid ? 'true' : undefined}
-                aria-describedby={chargeInvalid ? errorId : hintId}
-              />
-              {chargeDraft !== null && (
-                <button type="button" className="calc-reset-button" onClick={resetAssumption}>
-                  Reset to wiki default
-                </button>
+                label="Machine charge cost (gp per charge)"
+                meta={
+                  <Badge variant={chargeKind === 'user-entered' ? 'gold' : 'neutral'}>{chargeKind}</Badge>
+                }
+                hint={
+                  chargeInvalid ? null : (
+                    <>
+                      {chargeHint}
+                      {result && (
+                        <>
+                          {' '}
+                          The wiki&rsquo;s own figure is about{' '}
+                          {formatGp(result.charges.wiki_stated_cost_per_item)} per item in charges.
+                        </>
+                      )}
+                    </>
+                  )
+                }
+                action={
+                  chargeIsDirty && (
+                    <button type="button" className="ds-btn" onClick={resetAssumption}>
+                      Reset to wiki default
+                    </button>
+                  )
+                }
+              >
+                <MoneyInput
+                  key={fieldEpoch}
+                  ref={chargeInputRef}
+                  id="charge-cost"
+                  className={`ds-input calc-charge-input${chargeIsSet ? ' calc-charge-input--set' : ''}`}
+                  placeholder={chargePlaceholder}
+                  allowDecimals
+                  errorText={chargeInvalid && applied.reason === 'bounds' ? CHARGE_COST_LIMITS : null}
+                  onValueChange={(gp, status) => setChargeDraft({ gp, status })}
+                />
+              </Field>
+
+              {/* The machine's constants are the wiki's for every item. */}
+              {constants && (
+                <Fieldset
+                  className="calc-constants"
+                  label="Fixed by the wiki"
+                  action={<Badge>wiki-stated</Badge>}
+                >
+                  <dl className="calc-constants-list">
+                    <div>
+                      <dt>Items per hour</dt>
+                      <dd>
+                        <span className="gp-figure">{formatNumber(constants.charges.items_per_hour)}</span>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Machine charges</dt>
+                      <dd>
+                        <span className="gp-figure">
+                          {formatNumber(constants.charges.per_hour)} an hour ·{' '}
+                          {formatNumber(constants.charges.per_item)} per item
+                        </span>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Runes per item</dt>
+                      <dd>
+                        <span className="gp-figure">
+                          {formatNumber(constants.assumptions.nature_runes_per_item)} nature ·{' '}
+                          {formatNumber(constants.assumptions.fire_runes_per_item)} fire
+                        </span>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Grand Exchange price cap</dt>
+                      <dd>
+                        <GpFigure value={constants.assumptions.max_ge_price} />
+                      </dd>
+                    </div>
+                  </dl>
+                </Fieldset>
               )}
-            </div>
-            {chargeInvalid ? (
-              <p className="calc-field-error" id={errorId} role="alert">
-                Enter a number of gp, 0 or more, like 20 or 19.5.
-              </p>
-            ) : (
-              <p className="calc-hint" id={hintId}>
-                {chargeHint}
-                {result && (
-                  <>
-                    {' '}
-                    The wiki&rsquo;s own figure is about{' '}
-                    {formatGp(result.charges.wiki_stated_cost_per_item)} per item in charges.
-                  </>
-                )}
-              </p>
-            )}
+            </Fieldset>
           </div>
 
-          {constants && (
-            <div className="calc-constants-block">
-              <h4 className="calc-subheading">Fixed by the wiki</h4>
-              <dl className="calc-constants">
-                <div>
-                  <dt>Items per hour</dt>
-                  <dd>{formatNumber(constants.charges.items_per_hour)}</dd>
-                </div>
-                <div>
-                  <dt>Machine charges</dt>
-                  <dd>
-                    {formatNumber(constants.charges.per_hour)} an hour ·{' '}
-                    {formatNumber(constants.charges.per_item)} per item
-                  </dd>
-                </div>
-                <div>
-                  <dt>Runes per item</dt>
-                  <dd>
-                    {formatNumber(constants.assumptions.nature_runes_per_item)} nature ·{' '}
-                    {formatNumber(constants.assumptions.fire_runes_per_item)} fire
-                  </dd>
-                </div>
-                <div>
-                  <dt>Grand Exchange price cap</dt>
-                  <dd>{formatGp(constants.assumptions.max_ge_price)}</dd>
-                </div>
-              </dl>
-            </div>
-          )}
-        </Section>
+          {/* The result strip. Empty, it teaches the next action; while the
+              first answer is calculated a strip of stat-shaped skeletons holds
+              its place; an answer stays on screen while it is recomputed. */}
+          <section className="calc-result" aria-label="Result" aria-busy={busy || undefined}>
+            {!selected && (
+              <EmptyState
+                icon={CoinsIcon}
+                title="Pick an item to alchemise"
+                hint="Search for an item, then choose it. Its profit per hour and per item appear here, with every figure's kind and age."
+              />
+            )}
 
-        {/* The block only becomes the hero once it has an answer to show. */}
-        <Section className="calc-answer-block" emphasis={Boolean(result)} busy={busy}>
-          {resultState === 'empty' && (
-            <EmptyState
-              icon={CoinsIcon}
-              title="Pick an item to alchemise"
-              hint="Search for an item, then choose it. Its profit per hour and per item appear here, with every figure's kind and age."
-            />
-          )}
-          {resultState === 'loading' && (
-            <div className="calc-skeleton">
-              <SkeletonList rows={2} label="Calculating alchemiser profit" />
-            </div>
-          )}
-          {resultState === 'paused' && (
-            <p className="calc-notice">
-              <AlertIcon size={18} className="calc-notice-icon" />
-              <span>Enter a valid charge cost under Assumptions to see this item&rsquo;s result.</span>
+            {result && (
+              <h4 className="calc-result-title">
+                <ItemIcon src={result.item.icon} name={result.item.name} className="item-icon" />
+                <ItemName name={result.item.name} wikiUrl={result.item.wiki_url} />
+              </h4>
+            )}
+
+            {failed && (
+              <ErrorState message={answer.error.message} onRetry={retry}>
+                {itemError && <p className="calc-hint">Or pick a different item.</p>}
+              </ErrorState>
+            )}
+
+            {result && !result.machine_usable && (
+              <p className="calc-warning" role="alert">
+                <Badge variant="warning">Cannot process</Badge>
+                <span>
+                  {machineWarning} The figures below show what it would pay if it accepted the item.
+                </span>
+              </p>
+            )}
+
+            {result ? (
+              <div className="calc-stats" aria-live="polite">
+                <Stat
+                  className="calc-stat-lead"
+                  label="Profit per hour"
+                  value={
+                    <GpFigure
+                      signed
+                      value={result.profit_per_hour}
+                      className={trendClass(result.profit_per_hour)}
+                    />
+                  }
+                  hint={`${result.profit_kind} · ${formatNumber(result.charges.items_per_hour)} items an hour`}
+                />
+                <Stat
+                  label="Profit per item"
+                  value={
+                    <GpFigure
+                      signed
+                      value={result.profit_per_item}
+                      className={trendClass(result.profit_per_item)}
+                    />
+                  }
+                  hint={result.profit_kind}
+                />
+              </div>
+            ) : (
+              loading && <SkeletonStats label="Calculating alchemiser profit" />
+            )}
+
+            {paused && !result && (
+              <p className="calc-notice">
+                <AlertIcon size={18} className="calc-notice-icon" />
+                <span>Enter a valid charge cost under Assumptions to see this item&rsquo;s result.</span>
+              </p>
+            )}
+
+            {result && (stale || kept) && (
+              <div className="calc-answer-notes">
+                {stale && (
+                  <p className="calc-notice">
+                    Prices are stale: the item catalogue was last fetched {ageOf(result.ge_price)}.
+                  </p>
+                )}
+                {kept && (
+                  <p className="calc-notice">
+                    <AlertIcon size={18} className="calc-notice-icon" />
+                    <span>
+                      These figures use {formatNumber(result.assumptions.charge_cost_gp)} gp per charge,
+                      from the last answer the page received.
+                    </span>
+                  </p>
+                )}
+              </div>
+            )}
+          </section>
+        </div>
+
+        {/* The per-item working: the shared table, each line with its kind
+            and age. It appears with the item's first answer. */}
+        {selected && (loading || result) && (
+          <div className="calc-working">
+            <h4 className="calc-subheading">How it is worked out</h4>
+            <p className="calc-caption">
+              Each line is per item, in gp: what High Alch brings in, less what the item, its runes and
+              the machine&rsquo;s charges cost.
             </p>
-          )}
-          {resultState === 'error' && (
-            <ErrorState message={calc.error.message} onRetry={() => loadCalculation(selected.id, appliedDraft)}>
-              {itemError && <p className="calc-hint">Or pick a different item.</p>}
-            </ErrorState>
-          )}
-          {result && (
-            <div className="calc-reveal calc-answer" key={result.item.id}>
-              <Answer result={result} staleEntry={chargeInvalid || Boolean(calc.error)} />
-            </div>
-          )}
-        </Section>
+            <DataTable
+              sortable={false}
+              columns={WORKING_COLUMNS}
+              rows={workingRows(result)}
+              rowKey={(row) => row.key}
+              caption="How the alchemiser's profit is worked out"
+              loading={loading}
+              loadingLabel="Calculating alchemiser profit"
+            />
+          </div>
+        )}
 
-        <Section title="How it is worked out" className="calc-working-block" busy={busy}>
-          <p className="calc-caption">
-            Each line is per item, in gp: what High Alch brings in, less what the item, its runes and
-            the machine&rsquo;s charges cost.
-          </p>
-          {resultState === 'loading' ? (
-            <div className="calc-skeleton">
-              <SkeletonList rows={5} label="Calculating alchemiser profit" />
-            </div>
-          ) : (
-            <dl
-              className="calc-ledger calc-reveal"
-              key={result ? result.item.id : 'outline'}
-              aria-hidden={result ? undefined : 'true'}
-            >
-              {lines.map(({ key, ...line }) => (
-                <LedgerLine key={key} {...line} />
-              ))}
-            </dl>
-          )}
-        </Section>
-
-        <Section title="Sources and limits" className="calc-notes-block">
-          {result && (
-            <div className="calc-notes-group calc-reveal" key={result.item.id}>
-              <h4 className="calc-subheading">Sources</h4>
-              <WikiLink href={result.wiki.url} label="The Alchemiser on the RuneScape Wiki" />
-              <p className="calc-note">
-                Items per hour, machine charges, runes and the price cap are the wiki&rsquo;s figures
-                for the mk. I alchemiser, read on {result.wiki.accessed}.
-              </p>
-              <p className="calc-note">
-                Prices are Grand Exchange guide prices (daily); the age on each line is the item
-                catalogue&rsquo;s last fetch.
-              </p>
-            </div>
-          )}
+        <div className="calc-notes">
+          <h4 className="calc-subheading">Sources and limits</h4>
           <div className="calc-notes-group">
-            <h4 className="calc-subheading">What this does not cover</h4>
+            {result && (
+              <>
+                <h5 className="calc-subheading">Sources</h5>
+                <p className="calc-note">
+                  Items per hour, machine charges, runes and the price cap are the wiki&rsquo;s figures
+                  for the mk. I alchemiser, read on {result.wiki.accessed}.
+                </p>
+                <p className="calc-note">
+                  Prices are Grand Exchange guide prices (daily); the age on each line is the item
+                  catalogue&rsquo;s last fetch.
+                </p>
+              </>
+            )}
+            <h5 className="calc-subheading">What this does not cover</h5>
             <ul className="calc-exclusions">
               <li>Alchemiser mk. II (108 Invention, no fire runes, a different charge cost).</li>
               <li>Boosts, perks or Invention level requirements.</li>
@@ -693,8 +625,8 @@ function Calculators() {
               <li>Rune or charge costs beyond the ones shown; the charge cost is your assumption.</li>
             </ul>
           </div>
-        </Section>
-      </section>
+        </div>
+      </Section>
     </div>
   );
 }
