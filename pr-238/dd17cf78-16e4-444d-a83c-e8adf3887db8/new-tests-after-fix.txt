@@ -1,0 +1,42 @@
+PASS test/wikiBucketShapes.test.js
+  wikiBucket response-shape classification
+    ΓêÜ an array bucket resolves its rows (20 ms)
+    ΓêÜ an empty bucket is a valid empty page answered by one request (1 ms)
+    ΓêÜ an error body rejects with the Bucket query error (8 ms)
+    ΓêÜ an empty object rejects as an unexpected Bucket response shape (1 ms)
+    ΓêÜ JSON without a bucket key (a proxy answering JSON) rejects as an unexpected Bucket response shape (1 ms)
+    ΓêÜ a non-array bucket value rejects as an unexpected Bucket response shape
+    ΓêÜ an HTML body rejects as an unexpected Bucket response shape (1 ms)
+    ΓêÜ a null body rejects as an unexpected Bucket response shape (1 ms)
+    ΓêÜ no body at all rejects as an unexpected Bucket response shape (1 ms)
+    ΓêÜ an unexpected shape propagates out of fetchAllRows (the harvest catch path sees it)
+
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-G622ix\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+  console.error
+    Methods harvest failed: Unexpected Bucket response shape for bucket 'recipe' at offset 0 (expected {bucket: [...]}): {}
+
+    [0m [90m 676 |[39m     })
+     [90m 677 |[39m     [33m.[39m[36mcatch[39m((error) [33m=>[39m {
+    [31m[1m>[22m[39m[90m 678 |[39m       console[33m.[39merror([32m'Methods harvest failed:'[39m[33m,[39m error [33m&&[39m error[33m.[39mmessage)[33m;[39m
+     [90m     |[39m               [31m[1m^[22m[39m
+     [90m 679 |[39m       [36mtry[39m {
+     [90m 680 |[39m         setMeta(getDatabase()[33m,[39m [32m'methods_status'[39m[33m,[39m [32m'error'[39m)[33m;[39m
+     [90m 681 |[39m       } [36mcatch[39m (metaError) {[0m
+
+      at error (src/services/wikiHarvest.js:678:15)
+
+PASS test/methodsHarvestBadResponse.test.js
+  harvest consequences of unreadable Bucket responses (issue #224)
+    ΓêÜ a successful harvest stores wiki rows from valid bucket pages (328 ms)
+    ΓêÜ a 200 response without an array bucket is an error, not an empty page: every stored wiki method survives (187 ms)
+    ΓêÜ a genuine empty bucket still ends pagination and sweeps as today (411 ms)
+
+Test Suites: 2 passed, 2 total
+Tests:       13 passed, 13 total
+Snapshots:   0 total
+Time:        2.458 s
+Ran all test suites matching /test\\wikiBucketShapes.test.js|test\\methodsHarvestBadResponse.test.js/i.
