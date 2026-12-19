@@ -10,6 +10,13 @@ const {
 } = require('../middleware/validate');
 
 const VALID_DIRECTIONS = ['buy', 'sell'];
+// Same list conventions as methods.js and guides.js: one bounded page by
+// default, capped on request.
+const DEFAULT_LIMIT = 50;
+const MAX_LIMIT = 200;
+const MAX_OFFSET = 1000000;
+const ITEM_ID_MAX = 64;
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
 function parseDirection(value, fieldName) {
   if (typeof value !== 'string') {
@@ -39,19 +46,98 @@ function parseTradedAt(value, fieldName) {
   return { ok: true, value: trimmed };
 }
 
-// List all trades, newest first.
+// Whole-number query param. Returns {ok, value}; value is the fallback when
+// the param is absent, and repeated (?limit=1&limit=2) params are rejected.
+function parseIntegerQuery(raw, fieldName, { min, max, fallback }) {
+  if (raw === undefined || raw === '') return { ok: true, value: fallback };
+  if (typeof raw !== 'string' || !/^\d+$/.test(raw.trim())) {
+    return { ok: false, message: `${fieldName} must be a whole number` };
+  }
+  const value = Number(raw.trim());
+  if (value < min || value > max) {
+    return { ok: false, message: `${fieldName} must be between ${min} and ${max}` };
+  }
+  return { ok: true, value };
+}
+
+// api_item_id is stored as TEXT, so the filter is an exact string match.
+function parseItemIdFilter(value) {
+  if (value === undefined) return { ok: true, value: null };
+  if (typeof value !== 'string') {
+    return { ok: false, message: 'api_item_id must be a single value' };
+  }
+  const trimmed = value.trim();
+  if (trimmed.length === 0) {
+    return { ok: false, message: 'api_item_id must not be empty' };
+  }
+  if (trimmed.length > ITEM_ID_MAX) {
+    return { ok: false, message: `api_item_id must be at most ${ITEM_ID_MAX} characters` };
+  }
+  return { ok: true, value: trimmed };
+}
+
+// List trades, newest first, as one bounded page.
+// ?api_item_id=&from=&to=&limit=&offset=
+// from/to are an inclusive traded_at range; a date-only `to` covers that whole
+// day. `count` is the filter-matching total so a pager can size itself.
 router.get('/', (req, res, next) => {
   try {
-    const trades = getAll(`
-      SELECT id, api_item_id, item_name, direction, quantity, price_each, traded_at, note, created_at, updated_at
-      FROM trades
-      ORDER BY traded_at DESC, id DESC
-    `);
-
-    res.json({
-      count: trades.length,
-      trades: trades
+    const limit = parseIntegerQuery(req.query.limit, 'limit', {
+      min: 1,
+      max: MAX_LIMIT,
+      fallback: DEFAULT_LIMIT
     });
+    if (!limit.ok) return res.status(422).json(validationMessage(limit.message));
+
+    const offset = parseIntegerQuery(req.query.offset, 'offset', {
+      min: 0,
+      max: MAX_OFFSET,
+      fallback: 0
+    });
+    if (!offset.ok) return res.status(422).json(validationMessage(offset.message));
+
+    const itemId = parseItemIdFilter(req.query.api_item_id);
+    if (!itemId.ok) return res.status(422).json(validationMessage(itemId.message));
+
+    const from = parseTradedAt(req.query.from, 'from');
+    if (!from.ok) return res.status(422).json(validationMessage(from.message));
+
+    const to = parseTradedAt(req.query.to, 'to');
+    if (!to.ok) return res.status(422).json(validationMessage(to.message));
+
+    const where = [];
+    const params = [];
+    if (itemId.value !== null) {
+      where.push('api_item_id = ?');
+      params.push(itemId.value);
+    }
+    if (from.value !== null) {
+      where.push('traded_at >= ?');
+      params.push(from.value);
+    }
+    if (to.value !== null) {
+      // A date-only end is inclusive of the whole day: the stored value may
+      // carry a time (and 'T' separator) that sorts after the bare date.
+      if (DATE_ONLY.test(to.value)) {
+        where.push("traded_at < date(?, '+1 day')");
+      } else {
+        where.push('traded_at <= ?');
+      }
+      params.push(to.value);
+    }
+    const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+
+    const { count } = getOne(`SELECT COUNT(*) AS count FROM trades ${whereSql}`, params);
+    const trades = getAll(
+      `SELECT id, api_item_id, item_name, direction, quantity, price_each, traded_at, note, created_at, updated_at
+       FROM trades
+       ${whereSql}
+       ORDER BY traded_at DESC, id DESC
+       LIMIT ? OFFSET ?`,
+      [...params, limit.value, offset.value]
+    );
+
+    res.json({ count, trades });
   } catch (error) {
     next(error);
   }
