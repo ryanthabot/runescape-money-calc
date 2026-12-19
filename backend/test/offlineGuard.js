@@ -33,9 +33,12 @@
 // rejection. Where undici builds its sockets is an undici-internal detail
 // that varies with the Node version - its connector sits below the net entry
 // points on some versions and reaches them on others - so the guard does not
-// depend on it. Not covered: code importing the npm undici package directly
-// and calling its own fetch; the app's only outbound transport is axios over
-// the core http/https modules (services/weirdgloop.js, services/wiki.js,
+// depend on it. Not covered at runtime: code importing the npm undici package
+// directly and calling its own fetch. That blind spot is closed structurally
+// instead: findDirectUndiciImports below scans the guarded source trees, and
+// offlineGuard.test.js fails on any direct undici import (with a planted
+// import proving the scan fires). The app's only outbound transport is axios
+// over the core http/https modules (services/weirdgloop.js, services/wiki.js,
 // services/wikiBucket.js, services/livePrices.js), so keep tests on those
 // clients too.
 //
@@ -44,6 +47,9 @@
 // everything): the per-file teardown sweep
 // (offlineGuard.sweepBlockedConnectionsOnTeardown) fails the file if any
 // attempt was blocked during it, handled or not.
+
+const fs = require('fs');
+const path = require('path');
 
 const GUARD_CODE = 'ERS_CALC_OFFLINE_GUARD';
 
@@ -148,6 +154,52 @@ function offlineSweepResult() {
   );
 }
 
+// The structural half of the undici rule: the runtime patch cannot see a
+// direct import of the npm undici package (see the note above), so the
+// guarded source trees are scanned as text instead. offlineGuard.test.js runs
+// this over backend/src and backend/test, and plants imports in a temp tree to
+// prove the scan fires. Pure: reads files, never loads them.
+//
+// Matches a require or dynamic import of undici, a static import from it, a
+// side-effect import, and undici subpaths (undici/lib/...). Look-alikes such
+// as ./undici or undici-mock do not match.
+const IMPORT_SPECIFIER = /\b(?:require\s*\(\s*|import\s*\(\s*|from\s+|import\s+)(['"])([^'"]+)\1/g;
+
+function isDirectUndiciSpecifier(specifier) {
+  return specifier === 'undici' || specifier.startsWith('undici/');
+}
+
+function walkJs(dir, out = []) {
+  if (!fs.existsSync(dir)) return out;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === 'node_modules') continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) walkJs(full, out);
+    else if (entry.name.endsWith('.js')) out.push(full);
+  }
+  return out;
+}
+
+// Every direct undici import under the given roots, as
+// { file, line, specifier } with file relative to its root.
+function findDirectUndiciImports(roots) {
+  const findings = [];
+  for (const root of roots) {
+    for (const file of walkJs(root)) {
+      const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
+      lines.forEach((line, index) => {
+        for (const match of line.matchAll(IMPORT_SPECIFIER)) {
+          const specifier = match[2];
+          if (isDirectUndiciSpecifier(specifier)) {
+            findings.push({ file: path.relative(root, file), line: index + 1, specifier });
+          }
+        }
+      });
+    }
+  }
+  return findings;
+}
+
 const installed = { value: false };
 
 // Idempotent: jest workers run many files in one process, so the patch is
@@ -229,6 +281,8 @@ module.exports = {
   blockedConnectionsCount,
   resetOfflineGuardViolations,
   offlineSweepResult,
+  isDirectUndiciSpecifier,
+  findDirectUndiciImports,
   installOfflineGuard,
   sweepBlockedConnectionsOnTeardown
 };

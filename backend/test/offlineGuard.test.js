@@ -4,16 +4,19 @@
 // clear offline-guard error instead of reaching the network, while loopback
 // (what supertest uses to answer the app in-process) stays open.
 //
-// No test here contacts a live host, even if the guard itself stopped
-// working: every client-level test (axios, fetch, raw sockets) aims at
-// 192.0.2.1 (RFC 5737 TEST-NET-1), a reserved unroutable IP literal that
-// needs no DNS, and the guard rejects before any TCP attempt - so no packet
-// leaves the machine and no DNS query is made in any outcome. The live
-// upstream hostnames appear only in the pure classifier tables below, where
-// they are named, never handed to a client.
+// No test here aims at a live host: every client-level test (axios, fetch,
+// raw sockets) targets 192.0.2.1 (RFC 5737 TEST-NET-1), a reserved
+// unroutable IP literal that needs no DNS query. While the guard works it
+// rejects before any TCP attempt. If the guard itself regressed - the very
+// thing these tests exist to catch - the attempt would emit a SYN toward
+// 192.0.2.1 before failing, so the reserved address bounds the harm
+// (unroutable, no answer, no DNS) rather than eliminating it in every
+// outcome. The live upstream hostnames appear only in the pure classifier
+// tables below, where they are named, never handed to a client.
 
 const net = require('net');
 const http = require('http');
+const os = require('os');
 const axios = require('axios').default;
 const fs = require('fs');
 const path = require('path');
@@ -226,6 +229,51 @@ describe('loopback stays open', () => {
       expect(await response.text()).toBe('loopback-fetch-ok');
     } finally {
       await new Promise((resolve) => server.close(resolve));
+    }
+  });
+});
+
+// The runtime guard cannot see code that imports the npm undici package
+// directly and calls its own fetch (see the note in offlineGuard.js). This
+// source scan is that rule's structural half: a future direct import in the
+// guarded code fails a test instead of relying on someone remembering a
+// comment. Specifiers are built from pieces so this file does not match the
+// scan it runs over backend/test.
+const UNDICI = 'undici';
+
+function plantedSource(specifier, form) {
+  if (form === 'require') return `const client = require('${specifier}');\n`;
+  if (form === 'dynamic') return `const client = import('${specifier}');\n`;
+  return `import { fetch } from '${specifier}';\n`;
+}
+
+describe('the undici blind spot is enforced structurally', () => {
+  it('backend/src and backend/test contain no direct undici import', () => {
+    expect(guard.findDirectUndiciImports([path.join(__dirname, '..', 'src'), __dirname])).toEqual([]);
+  });
+
+  it('the scan fires on a planted require, dynamic import, static import and subpath', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'undici-scan-'));
+    try {
+      fs.writeFileSync(path.join(dir, 'require.js'), plantedSource(UNDICI, 'require'));
+      fs.writeFileSync(path.join(dir, 'dynamic.js'), plantedSource(UNDICI, 'dynamic'));
+      fs.writeFileSync(path.join(dir, 'static.js'), plantedSource(UNDICI, 'static'));
+      fs.writeFileSync(path.join(dir, 'subpath.js'), plantedSource(`${UNDICI}/lib/fetch`, 'require'));
+      fs.writeFileSync(path.join(dir, 'allowed.js'), [
+        "const axios = require('axios');",
+        `const local = require('./${UNDICI}');`,
+        `const mock = require('${UNDICI}-mock');`
+      ].join('\n'));
+
+      const found = guard.findDirectUndiciImports([dir]);
+      expect(found.map((hit) => hit.file).sort()).toEqual([
+        'dynamic.js', 'require.js', 'static.js', 'subpath.js'
+      ]);
+      expect(found.map((hit) => hit.specifier)).toEqual(
+        expect.arrayContaining([UNDICI, `${UNDICI}/lib/fetch`])
+      );
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
     }
   });
 });
