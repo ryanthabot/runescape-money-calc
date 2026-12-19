@@ -29,12 +29,14 @@ function settle(page) {
   );
 }
 
-const answer = (page) => page.locator('.calc-answer-block');
+// The machine's result strip: the region named for its answer.
+const answer = (page) => page.getByRole('region', { name: 'Result' });
 
 async function pickAbyssalWhip(page) {
-  await page.getByLabel('Search items').fill('Abyssal whip');
+  await page.getByRole('textbox', { name: 'Search items' }).fill('Abyssal whip');
   await page.getByRole('button', { name: 'Search', exact: true }).click();
-  await page.locator('.calc-picker-result', { hasText: 'Abyssal whip' }).click();
+  // The picker is the shared table: its row picks the item.
+  await page.getByRole('row', { name: /Abyssal whip/ }).click();
   await expect(answer(page).getByText('Profit per hour')).toBeVisible();
   await settle(page);
 }
@@ -52,30 +54,42 @@ test('the alchemiser calculator prices an item and follows the charge assumption
 
   await pickAbyssalWhip(page);
 
-  // The answer is the item's: its name heads the block and links to its wiki page.
+  // The answer is the item's: its name heads the result and links to its wiki page.
   await expect(answer(page).getByRole('heading', { name: 'Abyssal whip' })).toBeVisible();
   await expect(answer(page).getByRole('link', { name: 'Abyssal whip' })).toHaveAttribute(
     'href',
     /^https:\/\/runescape\.wiki\/w\/Abyssal(%20|_)whip$/
   );
 
-  // Figures carry their kind and age, not a bare number.
+  // The result is a strip of two figures, each with its kind.
+  await expect(answer(page).getByText('Profit per item')).toBeVisible();
+  await expect(answer(page).getByText('live-computed', { exact: true })).toBeVisible();
+
+  // Figures carry their kind and age, not a bare number: on the per-item
+  // table's every line.
+  const working = page.getByRole('table', { name: /How the alchemiser/ });
+  await expect(working.getByRole('row')).toHaveCount(9);
   await expect(page.getByText('wiki-stated', { exact: true }).first()).toBeVisible();
   await expect(page.getByText(/guide price \(daily\)/).first()).toBeVisible();
-  await expect(page.getByText('live-computed').first()).toBeVisible();
 
   // Over the machine's GE cap: warned, not silently priced, in the app's number format.
   await expect(page.getByRole('alert')).toContainText('500,000 gp');
 
   // The editable assumption starts empty on the wiki's default: the figure is
-  // the field's ghost text and the hint states it; a short money form applies
-  // like anywhere else.
+  // the field's ghost text, the hint states it, and the chip beside the label
+  // names its kind.
   const chargeInput = page.getByLabel('Machine charge cost (gp per charge)');
+  const kindChip = page.locator('.ds-field', { has: chargeInput }).locator('.ds-field-meta');
   await expect(chargeInput).toHaveValue('');
   await expect(chargeInput).toHaveAttribute('placeholder', '20 (wiki default)');
   await expect(page.getByText(/Using the wiki-stated estimate/)).toBeVisible();
+  await expect(kindChip).toHaveText('wiki-stated');
+  await expect(page.getByRole('group', { name: 'Assumptions' })).toBeVisible();
+
+  // A short money form applies like anywhere else, and the kind follows it.
   await chargeInput.fill('500k');
   await expect(page.getByText('Using your assumption of 500,000 gp per charge')).toBeVisible();
+  await expect(kindChip).toHaveText('user-entered');
   await page.getByRole('button', { name: 'Reset to wiki default' }).click();
   await expect(page.getByText(/Using the wiki-stated estimate/)).toBeVisible();
   await expect(chargeInput).toHaveValue('');
