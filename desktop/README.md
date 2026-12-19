@@ -81,10 +81,10 @@ succeeded; the first failure ends the build with that step's exit code:
    `npm run smoke:packaged -- --dist <dir> --timeout <seconds>` overrides the
    defaults.
 
-Output in `dist-desktop/`: the NSIS installer (`RuneScape Money Calc Setup
-<version>.exe`) with its `.blockmap`, the portable single exe
-(`RuneScape Money Calc <version>.exe`), `latest.yml` (the update feed) and
-`win-unpacked/`, the unpacked app both are made from. In it,
+Output in `dist-desktop/`: the NSIS installer
+(`RuneScape-Money-Calc-Setup-<version>.exe`) with its `.blockmap`, the
+portable single exe (`RuneScape-Money-Calc-<version>.exe`), `latest.yml` (the
+update feed) and `win-unpacked/`, the unpacked app both are made from. In it,
 `ATTRIBUTION.md` sits beside the executable (`build.extraFiles`) and
 `resources/app-update.yml` tells `electron-updater` where the feed is.
 
@@ -107,11 +107,12 @@ Two things to know:
 ## Auto-update
 
 `desktop/updater.js` is the shell's update policy, around
-[electron-updater](https://www.electron.build/auto-update.html). It is a plain
-module — it imports neither Electron nor `electron-updater` — so it is
-unit-tested from the backend's Jest setup with a fake `autoUpdater`
-(`backend/test/desktop-updater.test.js`). Nothing uses it yet: wiring it into
-`desktop/main.js` is a protected-area change that follows.
+[electron-updater](https://www.electron.build/auto-update.html), for the
+installed app. It is a plain module — it imports neither Electron nor
+`electron-updater` — so it is unit-tested from the backend's Jest setup with
+a fake `autoUpdater` (`backend/test/desktop-updater.test.js`). The wiring is
+in `desktop/main.js` (a protected area): it checks at startup and from the
+tray menu. The portable exe has an updater of its own, below.
 
 ### The contract
 
@@ -176,10 +177,11 @@ The feed is this repository's GitHub Releases, and nothing else:
   `latest.yml` from the release it picks, and downloads the installer that
   file names from the same release, checking its SHA-512.
 - The portable `.exe` is not in `latest.yml`: electron-builder lists the NSIS
-  installer only. A portable copy therefore has no feed of its own — were it
-  to check, it would download and run the installer. The portable launcher
-  sets `PORTABLE_EXECUTABLE_DIR`, which the wiring can test to skip checks
-  there.
+  installer only, so the installed app's updater cannot update the portable
+  file — were it to check, it would download and run the installer. The
+  portable launcher sets `PORTABLE_EXECUTABLE_DIR` and
+  `PORTABLE_EXECUTABLE_FILE`, and the portable app updates itself through
+  `desktop/portable-updater.js` (below).
 - An unpackaged app (`npm run dev:desktop`) does not check at all:
   electron-updater answers `null` without touching the network.
 - Builds are unsigned until the owner provides a certificate, so for now an
@@ -226,10 +228,122 @@ things the release workflow must see to:
 
 ### Left to the wiring
 
-The protected-area pull request that wires the module into `desktop/main.js`
-decides when to check (at startup, and on what timer), how a notification is
-shown (`notifyFirstHide()` there has the `Notification`-or-tray-balloon
-pattern), and whether the portable build checks at all.
+The wiring in `desktop/main.js` (a protected area) decides when to check (at
+startup, and on what timer), how a notification is shown (`notifyFirstHide()`
+there has the `Notification`-or-tray-balloon pattern), and which of the two
+updaters runs: the installed one, or the portable one when
+`PORTABLE_EXECUTABLE_FILE` is set.
+
+## The portable app updates itself
+
+The portable exe is one file the player puts anywhere, so it replaces itself:
+`desktop/portable-updater.js`. Like `updater.js` it is a plain module — no
+Electron, no electron-updater — that takes its collaborators as parameters
+(`fetch`, the file system and `spawn` included), so it is unit-tested from
+the backend's Jest setup with fakes for all three
+(`backend/test/desktop-portable-updater.test.js`); nothing in those tests
+starts a process. Its wiring is in `desktop/main.js` (a protected area).
+
+### How the portable file works
+
+The portable exe is an NSIS launcher (`app-builder-lib`'s `portable.nsi`). It
+unpacks the app under `%TEMP%` and runs it from there, so the running
+`process.execPath` is not the player's file. The launcher puts two variables
+in the environment: `PORTABLE_EXECUTABLE_FILE`, the player's file, and
+`PORTABLE_EXECUTABLE_DIR`, its folder.
+
+### The contract
+
+```js
+const updater = createPortableUpdater({
+  currentVersion, // required: the running version, app.getVersion()
+  launcherPath,   // required: PORTABLE_EXECUTABLE_FILE
+  log,            // optional: { info, warn, error }; defaults to console
+  notify,         // optional: ({ type, version, title, body, url }) => void
+  onChange,       // optional: (state) => void
+});
+```
+
+| Member | Behaviour |
+|---|---|
+| `cleanup()` | At start: removes a leftover `<launcher>.old` and an unfinished `<launcher>.download`, best-effort. Never throws. |
+| `check()` | Reads the release list and puts the newest usable release on offer. Returns a promise that **always resolves**, to `updater.state`. At most one check every four hours per app run; `check({ force: true })` is the tray's explicit **Check for updates**. |
+| `download()` | Downloads the release on offer into the launcher's folder and verifies it. **Always resolves.** The wiring calls it only for an explicit **Download update**. |
+| `swap()` | Replaces the launcher with the verified download and starts the helper that relaunches the app; `swap({ restart: false })` replaces it and starts nothing, for a plain quit. Returns `true` when the swap happened, and the wiring quits the app then. Synchronous, so `before-quit` can call it. |
+| `state` | `{ status, version, updateVersion, error, releaseUrl }`, with `status` one of `idle`, `checking`, `available`, `downloading`, `ready`, `swapped`, `up-to-date` and `error`. |
+
+The tray shows **Download update** while the status is `available` and
+**Restart to update** while it is `ready`. Without a semantic
+`currentVersion`, without an absolute `launcherPath` ending in `.exe`
+(`isSafeLauncherPath` is exported for the wiring) or without `fetch`, the
+updater is off: every method is a logged no-op. Creating it touches nothing.
+
+### What counts as an update
+
+`check()` reads
+`https://api.github.com/repos/ryanthabot/runescape-money-calc/releases?per_page=20`
+— the owner and the repository are constants, never configuration — with
+`Accept: application/vnd.github+json` and the User-Agent
+`RuneScape-Money-Calc/<version> (https://github.com/ryanthabot/runescape-money-calc)`.
+A release is taken when it is published (never a draft), newer than the
+running version by semantic version precedence, and carries an asset named
+`RuneScape-Money-Calc-<version>.exe`; the newest such release wins, whatever
+the list order. A prerelease build (`2.0.0-beta.1`) takes prereleases and
+finals — a final sorts above its own betas — and a final build takes finals
+only.
+
+### What is verified
+
+Nothing downloads until the player asks. `download()` then fetches
+`https://api.github.com/repos/ryanthabot/runescape-money-calc/releases/assets/<id>`
+with `Accept: application/octet-stream` — GitHub answers with a redirect to a
+storage host — following redirects by hand, so only `https` is ever followed.
+The bytes stream into `<launcher>.download` in the launcher's own folder (the
+same volume, so the swap is a rename) while their SHA-256 is computed, and it
+must equal the `digest` the release lists for the asset (`sha256:<hex>`); the
+size must match too. No digest, a malformed digest, a different digest or a
+different size: the file is deleted, the tray keeps **Download update**, and
+a notification says what happened. Nothing is ever run or swapped unverified.
+A download that fails on the way, or delivers nothing for a minute, is
+deleted the same way.
+
+### The swap
+
+Windows lets a running program be renamed but not overwritten, so the swap is
+two renames, made only while the app is about to exit:
+
+1. The launcher is renamed to `<launcher>.old`.
+2. The verified download is renamed into the launcher's name — the name the
+   player gave the file, whatever the version in it.
+3. Unless `restart` is false, a detached helper is started:
+   `cmd.exe /d /s /c "ping -n 3 127.0.0.1 >nul & start "" "<launcher>""`,
+   with no stdio and a hidden window: a grace period of about two seconds —
+   `desktop/main.js` forces `app.exit(0)` 1.5 seconds after `will-quit` —
+   then the new file, once. (`ping`, not `timeout`: `timeout` exits at once
+   when its standard input is redirected, as it is in a process with no
+   console.)
+
+Every failure leaves the current file as it was and is logged. If the
+launcher cannot be renamed, the download is removed and nothing else changes.
+If the download cannot be moved into place, the launcher gets its name back.
+If the helper cannot be started, both files are put back and the verified
+download waits for a retry. The next start's `cleanup()` removes the `.old`
+file.
+
+**A folder that cannot be written to.** Creating the download file is the
+write test. Where that fails — a read-only folder, a write-protected stick,
+a full disk — nothing is downloaded, a notification says a new version is
+available and gives the release page, the tray keeps **Download update**, and
+the swap is never attempted.
+
+### What needs a real build
+
+The tests replace `fetch`, the file system and `spawn` with fakes, so they
+cannot show the real renames of a running launcher on Windows, the helper's
+real `cmd.exe` run, or a download against GitHub's asset redirect. The first
+release built with the wiring should be tried by hand: **Download update**
+and **Restart to update** from the tray of the previous portable build, then
+confirm the new version runs and the `.old` file is gone at the next start.
 
 ## Icon
 

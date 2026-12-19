@@ -173,6 +173,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   the wiki, and states what it does not cover (mk II, boosts, junk chance, charge-drain
   variance).
 - **Auto-update, the updater module** (`desktop/updater.js`): the shell's update policy around electron-updater's `autoUpdater`, which the wiring (a protected-area change that follows) creates and passes in. `createUpdater({ autoUpdater, version, log, notify, onChange })` turns on background download and install-on-quit, allows prereleases only when the running version is one (a `2.0.0-beta.x` build receives beta builds), maps events to two notifications ("A new version is downloading", "Restart to update"), and installs on the spot only through `quitAndInstall()`, on an explicit request. `check()` never throws or rejects and nothing touches the network before it; the feed is the `latest.yml` electron-builder publishes to this repository's GitHub Releases. Unit-tested with a fake `autoUpdater` in `backend/test/desktop-updater.test.js`; how updates work is in `desktop/README.md`.
+- **Auto-update, the portable build** (`desktop/portable-updater.js`): the portable exe is an NSIS launcher that unpacks the app under `%TEMP%`, so electron-updater cannot update the player's own file; this module does. `createPortableUpdater({ currentVersion, launcherPath, log, notify, onChange })` — the same plain-module shape, with `fetch`, the file system and `spawn` injected — reads this repository's GitHub release list (cached for four hours per app run; the tray's "Check for updates" asks again), puts the newest published release that is newer than the running version (a beta takes betas and finals, a final takes finals) and carries `RuneScape-Money-Calc-<version>.exe` on offer, and on an explicit "Download update" streams that asset into the launcher's folder and checks its SHA-256 against the release's `digest` (no digest or a mismatch: the file is deleted and nothing is installed). On "Restart to update", or on quit with a verified download waiting, it renames the launcher to `.old`, moves the download into its name and starts a detached helper that relaunches the app about two seconds later; where the folder cannot be written, it offers the release page instead. `check()` and `download()` never reject; it is off unless `PORTABLE_EXECUTABLE_FILE` is an absolute `.exe` path. Unit-tested with fakes in `backend/test/desktop-portable-updater.test.js`; its wiring is in `desktop/main.js` (a protected area) and the details are in `desktop/README.md`.
 
 ## Data sources (current)
 
@@ -270,8 +271,8 @@ protected-area pull requests for the owner.
   `npm run build:desktop -- --dry-run` prints the policy and the five commands.
   `rebuild:native` and `smoke:packaged` are described under *The packaged app* below. Output
   in `dist-desktop/`:
-  - `RuneScape Money Calc Setup 2.0.0-beta.1.exe` (NSIS, one click, per user) with its
-    `.blockmap`, and `RuneScape Money Calc 2.0.0-beta.1.exe` (portable);
+  - `RuneScape-Money-Calc-Setup-2.0.0-beta.1.exe` (NSIS, one click, per user)
+    with its `.blockmap`, and `RuneScape-Money-Calc-2.0.0-beta.1.exe` (portable);
   - `latest.yml`, the update feed, written because `publish` is configured;
   - `win-unpacked/`, the unpacked app both are made from. In it
     `ATTRIBUTION.md` sits beside the executable, and `resources/app-update.yml`
