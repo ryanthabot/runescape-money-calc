@@ -50,7 +50,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
 - **Methods engine** (schema `003_methods.sql`, `routes/methods.js`, seeds in
   `src/data/seed-methods.json` + `services/methodsSeed.js`): 25 built-in seed skilling methods (plus wiki-harvested guides), every
   item id verified against the live item catalogue (`npm run verify:seeds`); live profit/iteration,
-  profit/hr, xp/hr; seeds read-only (403), custom CRUD (422-validated), duplication.
+  profit/hr, xp/hr; a method with any unpriced entry (item missing from the catalogue or no live
+  price, and no wiki fixed cost) answers `prices_known: false` with null profit figures instead of
+  folding the unknown in as 0, and sorts last on the profit keys; seeds read-only (403), custom
+  CRUD (422-validated), duplication.
 - **Wiki guides** (schema `004_guides.sql`, `services/wiki.js`, `services/guideSync.js`,
   `routes/guides.js`): discovers 590 structured money-making guide pages on runescape.wiki
   via template `embeddedin`, parses wikitext+HTML (requirements/category/members/stated

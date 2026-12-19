@@ -73,10 +73,17 @@ function decorateMethod(row, itemsById) {
 
   const inputs = decorateList(JSON.parse(row.inputs));
   const outputs = decorateList(JSON.parse(row.outputs));
-  const profitPerIteration = Math.round(
-    outputs.reduce((sum, e) => sum + (e.total || 0), 0) -
-      inputs.reduce((sum, e) => sum + (e.total || 0), 0)
-  );
+  // A null total means the entry's price is unknown: the item is missing
+  // from the catalogue or unpriced upstream. Folding it in as 0 would
+  // present an invented exact profit, so the economics stay null and
+  // prices_known: false signals the gap; complete prices stay exact.
+  const pricesKnown = [...inputs, ...outputs].every((e) => e.total != null);
+  const profitPerIteration = pricesKnown
+    ? Math.round(
+        outputs.reduce((sum, e) => sum + e.total, 0) -
+          inputs.reduce((sum, e) => sum + e.total, 0)
+      )
+    : null;
   const rate = row.iterations_per_hour;
 
   return {
@@ -97,8 +104,11 @@ function decorateMethod(row, itemsById) {
     stated_profit: row.stated_profit != null ? Number(row.stated_profit) : null,
     inputs,
     outputs,
+    prices_known: pricesKnown,
     profitPerIteration,
-    profitPerHour: rate == null ? null : profitPerIteration * rate,
+    // Unknown prices leave the economics null; the null * rate coercion of
+    // JS must not turn that into 0.
+    profitPerHour: rate == null || profitPerIteration == null ? null : profitPerIteration * rate,
     xpPerHour: rate == null ? null : row.base_xp * rate,
     base_xp: row.base_xp,
     iterations_per_hour: rate == null ? null : rate
