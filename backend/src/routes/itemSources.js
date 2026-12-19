@@ -4,6 +4,7 @@ const weirdgloop = require('../services/weirdgloop');
 const { pageUrl } = require('../services/wiki');
 const { getDatabase } = require('../models/database');
 const { ensureSeeded } = require('../services/methodsSeed');
+const { parseIdParam } = require('../middleware/queryParams');
 
 // Where an item comes from, part 1: the shops that sell it and the methods
 // that make it, read from the app's own harvested data — shop_lines from the
@@ -15,10 +16,6 @@ const { ensureSeeded } = require('../services/methodsSeed');
 // Same rows GET /api/methods lists by default: custom methods plus visible
 // seeds (wiki-imported rows ship visible) and never hidden ones.
 const CHEAPEST_SHOPS_LIMIT = 25;
-
-function parseIdParam(raw) {
-  return /^\d+$/.test(raw) ? Number(raw) : null;
-}
 
 // Cheapest shop first; id breaks ties deterministically. Rows without a sell
 // price are not purchases, so they never list.

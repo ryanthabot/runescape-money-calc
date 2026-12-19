@@ -1,0 +1,89 @@
+// Query-param helpers for GET list routes. One copy of what market.js and
+// shops.js used to carry byte-identical, plus the id path-param parser and
+// the shared 400 responder. Like middleware/validate.js's parsers, the parse
+// helpers are pure ({ok, value} | {ok: false, message}) and the route picks
+// its own status: list screeners answer 400 through badRequest, the
+// guides/methods 422 family formats validationMessage itself.
+
+const DEFAULT_LIMIT = 50;
+const MAX_LIMIT = 200;
+
+const MEMBERS_FILTERS = ['all', 'f2p', 'members'];
+
+function badRequest(res, message) {
+  return res.status(400).json({ error: { message, status: 400 } });
+}
+
+// Whole-number query param. Returns {ok, value} where value is undefined
+// when the param was absent. Floats and junk strings are rejected.
+function parseIntParam(raw, fieldName, { min, max, allowNegative = false } = {}) {
+  if (raw === undefined) return { ok: true, value: undefined };
+  const str = String(raw).trim();
+  const pattern = allowNegative ? /^-?\d+$/ : /^\d+$/;
+  if (!pattern.test(str)) {
+    return { ok: false, message: `${fieldName} must be a whole number` };
+  }
+  const value = Number(str);
+  if (min !== undefined && value < min) {
+    return { ok: false, message: `${fieldName} must be at least ${min}` };
+  }
+  if (max !== undefined && value > max) {
+    return { ok: false, message: `${fieldName} must be at most ${max}` };
+  }
+  return { ok: true, value };
+}
+
+// Optional whole number with a fallback for absent or blank params, answered
+// 422 by the guides/methods family. The guides message names the whole
+// range at once instead of one bound at a time.
+function parseIntegerParam(value, fieldName, { min, max, fallback }) {
+  if (value === undefined || value === '') {
+    return { ok: true, value: fallback };
+  }
+  const parsed = parseIntParam(value, fieldName, { min, max });
+  if (!parsed.ok) {
+    return { ok: false, message: `${fieldName} must be a whole number between ${min} and ${max}` };
+  }
+  return parsed;
+}
+
+// limit/offset pair shared by every list endpoint: limit defaults to
+// DEFAULT_LIMIT (min 1), offset to 0. Pure: the caller formats the error.
+function parsePagination(query) {
+  const limit = parseIntParam(query.limit, 'limit', { min: 1, max: MAX_LIMIT });
+  if (!limit.ok) return limit;
+  const offset = parseIntParam(query.offset, 'offset', { min: 0 });
+  if (!offset.ok) return offset;
+  return {
+    ok: true,
+    value: {
+      limit: limit.value === undefined ? DEFAULT_LIMIT : limit.value,
+      offset: offset.value === undefined ? 0 : offset.value
+    }
+  };
+}
+
+// ?members=(all|f2p|members), 'all' when absent.
+function parseMembersFilter(query) {
+  const value = query.members === undefined ? 'all' : String(query.members);
+  if (!MEMBERS_FILTERS.includes(value)) {
+    return { ok: false, message: `members must be one of ${MEMBERS_FILTERS.join('|')}` };
+  }
+  return { ok: true, value };
+}
+
+// Numeric path param (item/method id): digits only, else null.
+function parseIdParam(raw) {
+  return /^\d+$/.test(raw) ? Number(raw) : null;
+}
+
+module.exports = {
+  DEFAULT_LIMIT,
+  MAX_LIMIT,
+  badRequest,
+  parseIntParam,
+  parseIntegerParam,
+  parsePagination,
+  parseMembersFilter,
+  parseIdParam
+};

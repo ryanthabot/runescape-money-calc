@@ -12,12 +12,11 @@ const {
 } = require('../services/guideSync');
 const { getAll, getOne, run } = require('../models/database');
 const { validationMessage, parseName, parseOptionalText, NAME_MAX } = require('../middleware/validate');
+const { parseIntegerParam, DEFAULT_LIMIT, MAX_LIMIT } = require('../middleware/queryParams');
 
 // The background sync machinery (state machine, cursor resume, upserts)
 // lives in services/guideSync.js; the router only maps HTTP onto it.
 
-const DEFAULT_LIMIT = 50;
-const MAX_LIMIT = 200;
 const DESCRIPTION_MAX = 10000;
 const REQUIREMENTS_MAX = 100;
 const SORTS = {
@@ -109,17 +108,6 @@ function parseProfitInput(value) {
     return { ok: false, message: 'profit_per_hour_stated must be a number or null' };
   }
   return { ok: true, value };
-}
-
-function parseIntegerParam(value, fieldName, { min, max, fallback }) {
-  if (value === undefined || value === '') {
-    return { ok: true, value: fallback };
-  }
-  const num = Number(value);
-  if (!Number.isInteger(num) || num < min || num > max) {
-    return { ok: false, message: `${fieldName} must be a whole number between ${min} and ${max}` };
-  }
-  return { ok: true, value: num };
 }
 
 // ---------------------------------------------------------------------------
