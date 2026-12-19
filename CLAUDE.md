@@ -46,6 +46,9 @@ market screener, high-alch table, shop deals, custom methods with share links.
 - `eslint.config.js` - ESLint flat config for `backend/src`, `backend/test`, `frontend/src`, `shared` and `scripts`.
 - `.github/workflows/ci.yml` - CI: backend tests, frontend tests and build, lint, end-to-end, on every pull request and push to `master`.
 - `docs/audits/` - dated audit notes.
+- `backend/src/services/marketArchive.js` - the hourly change-only capture of the live reported-trade feed into `live_price_archive`, its 400-day retention and the `last_archive_capture` marker.
+- `backend/src/routes/marketArchive.js` - `GET /api/market/archive/:itemId?from=&to=`, the read side of that archive (kind and age on every point).
+- `backend/src/schema/013_live_price_archive.sql` - the archive table (the migration range now extends past `008_trades.sql`).
 
 Frontend files use `.js` with JSX; `frontend/vite.config.js` routes them through the JSX loader.
 

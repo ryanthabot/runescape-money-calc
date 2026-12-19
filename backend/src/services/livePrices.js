@@ -164,6 +164,17 @@ async function getSnapshot(kind) {
   }
 }
 
+// The last snapshot already fetched for an endpoint, WITHOUT ever refreshing:
+// null until the first successful fetch. The live-price archive capture uses
+// this so it can ride the scheduled refresh without causing an upstream call
+// of its own.
+function peekSnapshot(kind) {
+  if (!Object.prototype.hasOwnProperty.call(PATHS, kind)) {
+    throw new Error(`Unknown live prices endpoint: ${kind}`);
+  }
+  return slots[kind].snapshot;
+}
+
 // Latest instant-buy/instant-sell prices with their trade times:
 // { fetchedAt, items: { "<id>": { buy, buyTime, sell, sellTime } } }.
 async function getLatest() {
@@ -218,6 +229,7 @@ function stopLiveRefresh() {
 module.exports = {
   getLatest,
   getAverages,
+  peekSnapshot,
   startLiveRefresh,
   stopLiveRefresh,
   REFRESH_INTERVAL_MS,

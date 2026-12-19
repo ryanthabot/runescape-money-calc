@@ -242,6 +242,34 @@ fabricated 0 labelled as a dump price; and a cold-catalogue outage answers 502 f
 request inside the 5-minute negative-cache window ("Item data unavailable (upstream failed
 recently)"), not a bare 500.
 
+## The live-price archive (`GET /api/market/archive/:itemId?from=&to=`)
+
+The app keeps its own archive of the live reported-trade feed so history outlives the wiki's
+window (`live_price_archive`, migration `013_live_price_archive.sql`,
+`services/marketArchive.js`, route `routes/marketArchive.js`). On the same hourly poller tick
+as the daily snapshot it reads the `/1h` snapshot `services/livePrices.js` already holds in
+memory (`peekSnapshot`, which never refreshes) and makes no upstream call of its own. One row
+is `(item_id, hour, price, volume)`: `hour` is the UTC hour of the tick (ISO-8601), `price` is
+the 1-hour average instant-buy price and `volume` the instant-buy volume of that block. An
+item with no buy price in the block writes nothing rather than a fabricated price.
+
+Storage is change-only, which is the compression: a row is written only when the item's price
+differs from its last stored row, so an item whose price holds costs no space however long the
+app runs. Volume-only changes are skipped on purpose: volume travels with the price it belongs
+to, it is not archived on its own. A gap in the series therefore means "the price did not
+change (or the item did not trade) in that hour", never lost data. Retention keeps 400 days
+(the wiki's longest series is a year) and prunes older rows in one bounded `DELETE` on the
+same tick; a prune failure is logged and never stops the capture. `market_meta` records the
+last successful capture time under `last_archive_capture`.
+
+The read route answers one item's stored points ascending, each `{hour, price, volume, kind:
+'live-computed archive', age_seconds}` (the `#257` kind-and-age policy; `age_seconds` follows
+the calculators' wording). `from`/`to` are optional inclusive bounds, a date-only `to`
+covering its whole day; a malformed or reversed range is a 422 `{error:{message}}`, an
+unknown item a 404. The read only touches the warm catalogue cache and the local table: it
+starts no harvest, sync or refresh. The daily `price_history` table is untouched and keeps
+its own behaviour.
+
 ## Where an item comes from (`GET /api/items/:itemId/sources`)
 
 The item page's "Where it comes from" panel (`frontend/src/components/ItemSourcesPanel.js`)
