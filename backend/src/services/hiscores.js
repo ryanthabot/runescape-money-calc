@@ -17,11 +17,11 @@ const CACHE_TTL_MS = 5 * 60 * 1000;
 
 // RS3 skill order as returned by index_lite.ws (Overall first).
 const SKILLS = [
-  'Overall', 'Attack', 'Defence', 'Strength', 'Constitution', 'Ranged',
-  'Prayer', 'Magic', 'Cooking', 'Woodcutting', 'Fletching', 'Fishing',
-  'Firemaking', 'Crafting', 'Smithing', 'Mining', 'Herblore', 'Agility',
-  'Thieving', 'Slayer', 'Farming', 'Runecrafting', 'Hunter', 'Divination',
-  'Invention', 'Archaeology', 'Necromancy'
+  'Overall', 'Attack', 'Strength', 'Defence', 'Ranged', 'Prayer', 'Magic',
+  'Runecrafting', 'Hitpoints', 'Crafting', 'Mining', 'Smithing', 'Fishing',
+  'Cooking', 'Firemaking', 'Woodcutting', 'Agility', 'Herblore', 'Thieving',
+  'Fletching', 'Slayer', 'Farming', 'Construction', 'Hunter', 'Summoning',
+  'Dungeoneering', 'Divination', 'Invention', 'Archaeology', 'Necromancy'
 ];
 
 // In-memory response cache keyed by the lower-cased name.
@@ -127,4 +127,3 @@ module.exports = {
   clearCache,
   BASE_URL
 };
-module.exports.default = module.exports;
