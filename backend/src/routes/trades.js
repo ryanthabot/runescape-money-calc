@@ -1,0 +1,251 @@
+const express = require('express');
+const router = express.Router();
+const { run, getAll, getOne } = require('../models/database');
+const {
+  validationMessage,
+  parsePositiveInteger,
+  parseName,
+  parseOptionalText,
+  NOTES_MAX
+} = require('../middleware/validate');
+
+const VALID_DIRECTIONS = ['buy', 'sell'];
+
+function parseDirection(value, fieldName) {
+  if (typeof value !== 'string') {
+    return { ok: false, message: `${fieldName} must be "buy" or "sell"` };
+  }
+  const trimmed = value.trim().toLowerCase();
+  if (!VALID_DIRECTIONS.includes(trimmed)) {
+    return { ok: false, message: `${fieldName} must be "buy" or "sell"` };
+  }
+  return { ok: true, value: trimmed };
+}
+
+function parseTradedAt(value, fieldName) {
+  if (value === undefined || value === null) {
+    return { ok: true, value: null };
+  }
+  if (typeof value !== 'string') {
+    return { ok: false, message: `${fieldName} must be a string` };
+  }
+  const trimmed = value.trim();
+  if (trimmed.length === 0) {
+    return { ok: false, message: `${fieldName} must not be empty` };
+  }
+  if (trimmed.length > 64) {
+    return { ok: false, message: `${fieldName} must be at most 64 characters` };
+  }
+  return { ok: true, value: trimmed };
+}
+
+// List all trades, newest first.
+router.get('/', (req, res, next) => {
+  try {
+    const trades = getAll(`
+      SELECT id, api_item_id, item_name, direction, quantity, price_each, traded_at, note, created_at, updated_at
+      FROM trades
+      ORDER BY traded_at DESC, id DESC
+    `);
+
+    res.json({
+      count: trades.length,
+      trades: trades
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Record a new trade.
+router.post('/', (req, res, next) => {
+  try {
+    const {
+      item_name,
+      api_item_id,
+      direction,
+      quantity = 1,
+      price_each,
+      traded_at,
+      note = null
+    } = req.body;
+
+    if (!api_item_id) {
+      return res.status(400).json({
+        error: {
+          message: 'item_name and api_item_id are required',
+          status: 400
+        }
+      });
+    }
+    if (price_each === undefined || price_each === null) {
+      return res.status(400).json({
+        error: {
+          message: 'price_each is required',
+          status: 400
+        }
+      });
+    }
+
+    const name = parseName(item_name, 'item_name');
+    if (!name.ok) return res.status(422).json(validationMessage(name.message));
+
+    const dir = parseDirection(direction, 'direction');
+    if (!dir.ok) return res.status(422).json(validationMessage(dir.message));
+
+    const qty = parsePositiveInteger(quantity, 'quantity');
+    if (!qty.ok) return res.status(422).json(validationMessage(qty.message));
+
+    const price = parsePositiveInteger(price_each, 'price_each');
+    if (!price.ok) return res.status(422).json(validationMessage(price.message));
+
+    const when = parseTradedAt(traded_at, 'traded_at');
+    if (!when.ok) return res.status(422).json(validationMessage(when.message));
+
+    const noteParsed = parseOptionalText(note, 'note', NOTES_MAX);
+    if (!noteParsed.ok) return res.status(422).json(validationMessage(noteParsed.message));
+
+    const result = run(
+      `INSERT INTO trades (item_name, api_item_id, direction, quantity, price_each, traded_at, note)
+       VALUES (?, ?, ?, ?, ?, COALESCE(?, CURRENT_TIMESTAMP), ?)`,
+      [name.value, api_item_id.toString(), dir.value, qty.value, price.value, when.value, noteParsed.value]
+    );
+
+    const newTrade = getOne('SELECT * FROM trades WHERE id = ?', [Number(result.lastInsertRowid)]);
+
+    res.status(201).json({
+      message: 'Trade recorded successfully',
+      trade: newTrade
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Update a trade.
+router.put('/:id', (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { item_name, api_item_id, direction, quantity, price_each, traded_at, note } = req.body;
+
+    const existing = getOne('SELECT * FROM trades WHERE id = ?', [parseInt(id)]);
+
+    if (!existing) {
+      return res.status(404).json({
+        error: {
+          message: 'Trade not found',
+          status: 404
+        }
+      });
+    }
+
+    const updates = [];
+    const params = [];
+
+    if (item_name !== undefined) {
+      const name = parseName(item_name, 'item_name');
+      if (!name.ok) return res.status(422).json(validationMessage(name.message));
+      updates.push('item_name = ?');
+      params.push(name.value);
+    }
+
+    if (api_item_id !== undefined) {
+      if (!api_item_id) {
+        return res.status(400).json({
+          error: { message: 'api_item_id is required', status: 400 }
+        });
+      }
+      updates.push('api_item_id = ?');
+      params.push(api_item_id.toString());
+    }
+
+    if (direction !== undefined) {
+      const dir = parseDirection(direction, 'direction');
+      if (!dir.ok) return res.status(422).json(validationMessage(dir.message));
+      updates.push('direction = ?');
+      params.push(dir.value);
+    }
+
+    if (quantity !== undefined) {
+      const qty = parsePositiveInteger(quantity, 'quantity');
+      if (!qty.ok) return res.status(422).json(validationMessage(qty.message));
+      updates.push('quantity = ?');
+      params.push(qty.value);
+    }
+
+    if (price_each !== undefined) {
+      const price = parsePositiveInteger(price_each, 'price_each');
+      if (!price.ok) return res.status(422).json(validationMessage(price.message));
+      updates.push('price_each = ?');
+      params.push(price.value);
+    }
+
+    if (traded_at !== undefined) {
+      const when = parseTradedAt(traded_at, 'traded_at');
+      if (!when.ok) return res.status(422).json(validationMessage(when.message));
+      if (when.value !== null) {
+        updates.push('traded_at = ?');
+        params.push(when.value);
+      }
+    }
+
+    if (note !== undefined) {
+      const noteParsed = parseOptionalText(note, 'note', NOTES_MAX);
+      if (!noteParsed.ok) return res.status(422).json(validationMessage(noteParsed.message));
+      updates.push('note = ?');
+      params.push(noteParsed.value);
+    }
+
+    if (updates.length === 0) {
+      return res.status(400).json({
+        error: {
+          message: 'No fields to update',
+          status: 400
+        }
+      });
+    }
+
+    updates.push('updated_at = CURRENT_TIMESTAMP');
+    params.push(parseInt(id));
+
+    run(`UPDATE trades SET ${updates.join(', ')} WHERE id = ?`, params);
+
+    const updatedTrade = getOne('SELECT * FROM trades WHERE id = ?', [parseInt(id)]);
+
+    res.json({
+      message: 'Trade updated successfully',
+      trade: updatedTrade
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Delete a trade.
+router.delete('/:id', (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    const existing = getOne('SELECT * FROM trades WHERE id = ?', [parseInt(id)]);
+
+    if (!existing) {
+      return res.status(404).json({
+        error: {
+          message: 'Trade not found',
+          status: 404
+        }
+      });
+    }
+
+    run('DELETE FROM trades WHERE id = ?', [parseInt(id)]);
+
+    res.json({
+      message: 'Trade deleted successfully',
+      id: parseInt(id)
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+module.exports = router;
