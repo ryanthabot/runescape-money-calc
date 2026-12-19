@@ -6,6 +6,7 @@ const {
   parsePriceModule,
   parseVolumeModule,
   parseJsonDocument,
+  describeBody,
   mergeItemData
 } = require('./itemData');
 
@@ -106,6 +107,20 @@ async function fetchNumericModule(title, parse) {
 async function fetchCatalog() {
   const mappingResponse = await politeGet(MAPPING_URL);
   const items = parseMapping(mappingResponse.data);
+  // A 200 whose body parses to zero usable items (an HTML error page, an
+  // envelope object, entries without ids) is UNREADABLE, not an empty
+  // catalogue: caching [] here would read as a successful refresh for the
+  // full TTL, and wikiHarvest's replace sweep would then delete every stored
+  // wiki-sourced method. Reject into getItemMapping's failure path instead —
+  // serve stale, or rethrow when nothing is cached — the same treatment
+  // wikiBucket gives a non-array Bucket body. Checked before the bulk-module
+  // downloads, so an unreadable mapping triggers no further upstream traffic.
+  if (items.length === 0) {
+    throw new Error(
+      `Unexpected item-mapping response shape from ${MAPPING_URL} ` +
+        `(expected an array of items with numeric ids): ${describeBody(mappingResponse.data)}`
+    );
+  }
   const pricesById = await fetchNumericModule(PRICE_MODULE, parsePriceModule);
   const volumesByName = await fetchNumericModule(VOLUME_MODULE, parseVolumeModule);
 

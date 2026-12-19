@@ -106,6 +106,19 @@ function parseJsonDocument(raw) {
   }
 }
 
+// Short readable preview of a response body for error messages: clients
+// annotate unreadable upstream answers with it (see weirdgloop.fetchCatalog,
+// wikiBucket.fetchPage).
+function describeBody(data) {
+  let text;
+  try {
+    text = typeof data === 'string' ? data : JSON.stringify(data);
+  } catch {
+    text = null;
+  }
+  return text == null ? String(data) : String(text).slice(0, 200);
+}
+
 // First value that is a real number (0 is valid, null/undefined are skipped).
 function firstNumber(...values) {
   for (const value of values) {
@@ -152,5 +165,6 @@ module.exports = {
   parsePriceModule,
   parseVolumeModule,
   parseJsonDocument,
+  describeBody,
   mergeItemData
 };
