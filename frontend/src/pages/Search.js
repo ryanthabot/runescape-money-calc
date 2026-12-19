@@ -183,7 +183,7 @@ function Search() {
                     className={`result-item ${selectedItem?.id === item.id ? 'selected' : ''}`}
                     onClick={() => handleSelectItem(item)}
                   >
-                    <ItemIcon src={item.icon} name={item.name} className="item-icon" alt={item.name} />
+                    <ItemIcon src={item.icon} name={item.name} className="item-icon" alt="" />
                     <div className="item-info">
                       <span className="item-name">{item.name}</span>
                       <span className="item-price">

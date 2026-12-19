@@ -10,7 +10,7 @@ import ConfirmModal from '../components/ConfirmModal';
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/SkeletonList';
 import ItemIcon, { itemIconUrl } from '../components/ItemIcon';
-import ItemName from '../components/ItemName';
+import WikiLink from '../components/WikiLink';
 import WikiAttribution from '../components/WikiAttribution';
 import { ChevronUpIcon, ChevronDownIcon, CoinsIcon, ArrowLeftIcon, InboxIcon } from '../components/icons';
 import '../styles/CollectionDetail.css';
@@ -373,10 +373,18 @@ function CollectionDetail() {
                       className="search-result-button"
                       onClick={() => setSelectedItem(item)}
                     >
-                      <ItemIcon src={item.icon} name={item.name} className="item-icon" />
+                      <ItemIcon src={item.icon} name={item.name} className="item-icon" alt="" />
                       <span className="search-result-name">{item.name}</span>
                     </button>
-                    <ItemName name={item.name} wikiUrl={item.wiki_url} />
+                    {item.wiki_url && (
+                      <WikiLink
+                        href={item.wiki_url}
+                        label="wiki ↗"
+                        className="search-result-wiki-link"
+                        showIcon={false}
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                    )}
                   </li>
                 ))}
               </ul>
