@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import Guides from '../pages/Guides';
-import { getGuides, getGuide, duplicateGuide, getApiErrorMessage } from '../api';
+import { getGuides, getGuide, duplicateGuide } from '../api';
 
 vi.mock('../api', async (importOriginal) => {
   const { mockApi } = await import('../test/apiMock');
