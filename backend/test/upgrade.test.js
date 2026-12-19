@@ -343,7 +343,9 @@ describe('upgrade: previous-release database opens without data loss', () => {
       'guides_sync',
       'shop_lines',
       'harvest_meta',
-      'wiki_titles'
+      'wiki_titles',
+      'player_profiles',
+      'player_profile_skills'
     ]) {
       expect(tables).toContain(t);
     }
