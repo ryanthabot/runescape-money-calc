@@ -225,10 +225,10 @@ function SavedItems() {
         )}
       </div>
 
-      {error && <div className="error-message">{error}</div>}
+      {error && <div className="error-message" role="alert" aria-live="assertive">{error}</div>}
 
       {pricesError && (
-        <div className="error-message price-error">
+        <div className="error-message price-error" role="alert" aria-live="assertive">
           <span>{pricesError}</span>
           <button
             type="button"

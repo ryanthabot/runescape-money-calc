@@ -48,5 +48,58 @@ describe('ShareImport', () => {
     await waitFor(() =>
       expect(createMethod).toHaveBeenCalledWith(expect.objectContaining({ wiki_url: '' }))
     );
+    await waitFor(() => {
+      const n = screen.getByText(/is now in My Methods\./);
+      expect(n).toHaveAttribute('role', 'status');
+    });
+  });
+
+  it('announces a failed save with role=alert', async () => {
+    createMethod.mockRejectedValue(new Error('boom'));
+    const code = MethodCodec.encodeMethod({
+      name: 'Bad wiki method',
+      wiki_url: 'https://runescape.wiki/w/Foo',
+      inputs: [],
+      outputs: [],
+    });
+    render(
+      <MemoryRouter>
+        <ShareImport />
+      </MemoryRouter>
+    );
+    const textarea = screen.getByPlaceholderText('http://.../share#RS3M1... or RS3M1...');
+    await userEvent.type(textarea, code);
+    await userEvent.click(screen.getByRole('button', { name: 'Import' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save to My Methods' }));
+    await waitFor(() => {
+      const n = screen.getByText(/Failed to save method|boom/i);
+      expect(n).toHaveAttribute('role', 'alert');
+    });
+  });
+
+  it('announces Copied! with role=status', async () => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: vi.fn().mockResolvedValue(undefined) },
+      configurable: true,
+    });
+    const code = MethodCodec.encodeMethod({
+      name: 'Copy method',
+      wiki_url: 'https://runescape.wiki/w/Foo',
+      inputs: [],
+      outputs: [],
+    });
+    render(
+      <MemoryRouter>
+        <ShareImport />
+      </MemoryRouter>
+    );
+    const textarea = screen.getByPlaceholderText('http://.../share#RS3M1... or RS3M1...');
+    await userEvent.type(textarea, code);
+    await userEvent.click(screen.getByRole('button', { name: 'Import' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Share onward' }));
+    await waitFor(() => {
+      const n = screen.getByText('Copied!');
+      expect(n).toHaveAttribute('role', 'status');
+    });
   });
 });

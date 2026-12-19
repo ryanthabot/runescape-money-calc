@@ -182,6 +182,7 @@ describe('MyMethods item picker', () => {
     await waitFor(() => expect(createMethod).toHaveBeenCalledTimes(1));
     expect(createMethod).toHaveBeenCalledWith(expect.objectContaining({ name: 'E2E arrows' }));
     await screen.findByText('Created "E2E arrows".');
+    expect(screen.getByRole('status')).toHaveTextContent('Created "E2E arrows".');
     expect(searchItems).not.toHaveBeenCalled();
   });
 });
@@ -220,6 +221,8 @@ describe('MyMethods wiki_url', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Create Method' }));
 
     await screen.findByText('wiki_url must be a runescape.wiki page address, like https://runescape.wiki/w/Fletching');
+    const node = screen.getByText('wiki_url must be a runescape.wiki page address, like https://runescape.wiki/w/Fletching');
+    expect(node).toHaveAttribute('role', 'alert');
   });
 
   it('imports a shared method with a non-wiki wiki_url and reports it', async () => {
@@ -264,5 +267,32 @@ describe('MyMethods wiki_url', () => {
     expect(
       screen.queryByText(/The wiki address in this link is not a runescape.wiki page, so it was not imported/)
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('MyMethods copied flag role', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    getMethods.mockResolvedValue({ data: { methods: [{
+      id: 7, name: 'M', source: 'custom', skill: '', category: '', members: true,
+      intensity: '', description: '', requirements: [], inputs: [], outputs: [],
+      base_xp: 0, iterations_per_hour: 0, wiki_url: '', profitPerIteration: null, profitPerHour: null,
+    }] } });
+  });
+
+  it('announces Copied! with role=status', async () => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: vi.fn().mockResolvedValue(undefined) },
+      configurable: true,
+    });
+    render(<MyMethods />);
+    await screen.findByText('M');
+    await userEvent.click(screen.getByRole('button', { name: 'Share' }));
+    const copyBtn = await screen.findByRole('button', { name: 'Copy' });
+    await userEvent.click(copyBtn);
+    await waitFor(() => {
+      const n = screen.getByText('Copied!');
+      expect(n).toHaveAttribute('role', 'status');
+    });
   });
 });

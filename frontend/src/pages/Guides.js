@@ -401,12 +401,12 @@ function Guides() {
           </span>
         </div>
       )}
-      {syncError && <div className="error-message">{syncError}</div>}
+      {syncError && <div className="error-message" role="alert" aria-live="assertive">{syncError}</div>}
       {!syncActive && lastSync && (
         <p className="sync-meta">Last synced: {formatDateTime(lastSync)}</p>
       )}
 
-      {error && <div className="error-message">{error}</div>}
+      {error && <div className="error-message" role="alert" aria-live="assertive">{error}</div>}
 
       <div className="guides-toolbar">
         <input
@@ -522,7 +522,7 @@ function Guides() {
               <span>Loading guide...</span>
             </div>
           ) : detailError ? (
-            <div className="error-message">{detailError}</div>
+            <div className="error-message" role="alert" aria-live="assertive">{detailError}</div>
           ) : !detail ? (
             <div className="guide-detail-placeholder">
               <BookIcon size={28} />
@@ -541,7 +541,7 @@ function Guides() {
                 </p>
               )}
 
-              {actionError && <div className="error-message">{actionError}</div>}
+              {actionError && <div className="error-message" role="alert" aria-live="assertive">{actionError}</div>}
 
               <div className="edit-form">
                 <label className="edit-field">
@@ -659,15 +659,15 @@ function Guides() {
               </div>
 
               {lastCopy && (
-                <div className="success-message">
+                <div className="success-message" role="status" aria-live="polite">
                   Duplicated as “{lastCopy.name}”.{' '}
                   <button className="link-button" onClick={() => openGuide(lastCopy.id)}>
                     Open copy
                   </button>
                 </div>
               )}
-              {!lastCopy && actionSuccess && <div className="success-message">{actionSuccess}</div>}
-              {actionError && <div className="error-message">{actionError}</div>}
+              {!lastCopy && actionSuccess && <div className="success-message" role="status" aria-live="polite">{actionSuccess}</div>}
+              {actionError && <div className="error-message" role="alert" aria-live="assertive">{actionError}</div>}
 
               <div className="detail-facts">
                 <div className="fact-row">

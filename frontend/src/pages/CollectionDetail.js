@@ -276,7 +276,7 @@ function CollectionDetail() {
   if (error && !collection) {
     return (
       <div className="collection-detail-page">
-        <div className="error-message">{error}</div>
+        <div className="error-message" role="alert" aria-live="assertive">{error}</div>
         <button onClick={() => navigate('/collections')} className="back-button">
           Back to Collections
         </button>
@@ -298,7 +298,7 @@ function CollectionDetail() {
 
       <WikiAttribution />
 
-      {error && <div className="error-message">{error}</div>}
+      {error && <div className="error-message" role="alert" aria-live="assertive">{error}</div>}
 
       <div className="notes-section">
         <h3>Notes</h3>

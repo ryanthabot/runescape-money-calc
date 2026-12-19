@@ -375,7 +375,7 @@ function ShopDeals() {
           </span>
         </div>
       )}
-      {harvestError && <div className="error-message">{harvestError}</div>}
+      {harvestError && <div className="error-message" role="alert" aria-live="assertive">{harvestError}</div>}
       {/* The stamp and the on-demand harvest button share one row; with no
           stamp there is no row, so Panels never frames an empty panel. */}
       {lastHarvest && (
