@@ -131,6 +131,26 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   the chart's overlay chips each carry a dash of their line's colour and its legend is a row
   of readout pills. Pages move to the look through the tokens and shared parts; each page's
   own slice is listed in the direction's page plan.
+- **Data status and the shared figures** (2026-12-19, the direction's second slice;
+  `docs/design/direction.md`, section 6): `GET /api/market/status` answers, read-only,
+  `last_snapshot` (from `market_meta`), `last_live_prices`, `last_guide_prices` (the item
+  catalogue's last successful fetch) and `last_refresh_failed`, through accessors that never
+  fetch (`livePrices.getStatus()`, `weirdgloop.getCatalogueState()`, `poller.getStatus()` —
+  the poller now records the outcome of its last tick — and `marketStore.getLastSnapshot()`,
+  which also replaced `/summary`'s inline query), so a read never starts a refresh however
+  cold or expired the caches are. The shell reads it once, every five minutes, when the
+  window becomes visible and when a page reports fresh figures (`MarketStatusProvider` in
+  `components/DataStatus.js`), and shows the chip in the footer above Settings: "Live ·
+  updated 12:04", "Stale · 3 days" from 48 hours, "Refresh failed · 2 hr old", "No data
+  yet" or "Status unavailable", with a dot that turns amber for stale and failed. A page
+  whose own figures are older than the shell's shows the same chip in its header with a label
+  naming them. The shared figures are `Change` (a sign and a percent, in the mono face, in
+  the colour of its sign; a part that rounds to zero is flat and has neither),
+  `Money` (`money.js`'s formats; the unit in the column header when the column is narrow)
+  and `Note`, with the stat strip, the pill and the toolbar in `components.css`, a `summary`
+  slot on the shared `DataTable`, and the Screener rebuilt from them (`e2e/screener.spec.js`);
+  the older market widgets High Alch and Shop Deals still draw moved unchanged to
+  `styles/MarketLegacy.css` until their own slices.
 - **Wiki links & attribution**: item names in tables, lists and chips (screener rows and
   pulse chips, high alch, shop deals, saved items, frequent items, collections and the
   collection picker) render through `ItemName`, which turns the name into the shared

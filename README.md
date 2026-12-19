@@ -70,6 +70,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   the legend reads the latest day, or any day under the pointer (arrow keys once the chart has focus).
   The page opens with the six wiki Grand Exchange market indexes (value, day change, age of
   the figure), served by `GET /api/market/indexes` from a cache the hourly poller keeps warm.
+  Above the list, **Most traded** and **Potential deals** are two panels, and the list filters
+  by name, a minimum volume, a maximum price (`500k`, `2.5m`) and members; a failed load
+  offers a Retry, and an empty screen shows the way out.
 - **High Alch** — every alchable item ranked by `high alch value − GE price − rune cost`,
   with buy limits and volumes.
 - **Calculators** — the Invention alchemiser at live prices: pick an item and see its
@@ -105,7 +108,7 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   is saved on this machine and applied app-wide, with non-default layouts loaded on demand.
   A data page (Shop deals) opens on its layout's own arrangement - the dense table in Ledger
   and Panels, the card grid in Cards - and a Table | Cards switch beside its sort controls
-  flips it.
+  flips it. The Screener opens the same way.
 
 ### Look and feel
 - The look takes after pricecheck.gg: warm charcoal surfaces in the dark theme and warm paper
@@ -115,6 +118,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   page-by-page plan are in [docs/design/direction.md](docs/design/direction.md).
 - The navigation is grouped by the question you bring — **Market**, **Money making**, **Yours**
   — with **Quick find** (`Ctrl K`) at its top, and `Tab` once gives **Skip to content**.
+- The sidebar's footer says how fresh the app's prices are — **Live · updated 12:04**,
+  **Stale · 3 days** once they are 48 hours old, or **Refresh failed** with the age of the
+  figures still on screen. A page whose own figures are older says so in its header. An
+  unknown figure is a dash, never a zero.
 
 ### Wiki links & attribution
 - Every item name in a table, list or chip links to its runescape.wiki page (detail views
