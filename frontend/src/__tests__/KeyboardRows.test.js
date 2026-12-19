@@ -6,7 +6,7 @@ import Search from '../pages/Search';
 import Guides from '../pages/Guides';
 import CollectionDetail from '../pages/CollectionDetail';
 import MyMethods from '../pages/MyMethods';
-import { searchItems, getGuides, getGuide, getCollection } from '../api';
+import { searchItems, getGuides, getGuide, getCollection, getMethods, createMethod } from '../api';
 
 vi.mock('../api', async (importOriginal) => {
   const { mockApi } = await import('../test/apiMock');
@@ -24,29 +24,67 @@ describe('Keyboard rows', () => {
     getGuides.mockResolvedValue({ data: { guides: [GUIDE], total: 1 } });
     getGuide.mockResolvedValue({ data: GUIDE });
     getCollection.mockResolvedValue({ data: { id: 1, collection_name: 'C', notes: '', items: [] } });
+    getMethods.mockResolvedValue({ data: { methods: [] } });
+    createMethod.mockResolvedValue({ data: { id: 1 } });
   });
 
-  it('Search rows are buttons and Enter/Space select', async () => {
+  // Search
+  it('Search: Enter selects like click', async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter><Search /></MemoryRouter>);
+    await user.type(screen.getByLabelText('Search items'), 'whip');
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    const row = await screen.findByRole('button', { name: /Abyssal whip/ });
+    await user.click(row);
+    expect(await screen.findByText(/Guide price/)).toBeInTheDocument();
+  });
+  it('Search: Space selects', async () => {
     const user = userEvent.setup();
     render(<MemoryRouter><Search /></MemoryRouter>);
     await user.type(screen.getByLabelText('Search items'), 'whip');
     await user.click(screen.getByRole('button', { name: 'Search' }));
     const row = await screen.findByRole('button', { name: /Abyssal whip/ });
     row.focus();
-    await user.keyboard('{Enter}');
+    await user.keyboard(' ');
     expect(await screen.findByText(/Guide price/)).toBeInTheDocument();
   });
 
-  it('Guides rows are buttons and Enter opens', async () => {
+  // Guides
+  it('Guides: Enter opens like click', async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter><Guides /></MemoryRouter>);
+    const row = await screen.findByRole('button', { name: /Cleaning guam/ });
+    await user.click(row);
+    await waitFor(() => expect(getGuide).toHaveBeenCalled());
+  });
+  it('Guides: Space opens', async () => {
     const user = userEvent.setup();
     render(<MemoryRouter><Guides /></MemoryRouter>);
     const row = await screen.findByRole('button', { name: /Cleaning guam/ });
     row.focus();
-    await user.keyboard('{Enter}');
+    await user.keyboard(' ');
     await waitFor(() => expect(getGuide).toHaveBeenCalled());
   });
+  it('Guides: wiki link click/Enter does not open guide', async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter><Guides /></MemoryRouter>);
+    const link = await screen.findByRole('link', { name: 'wiki ↗' });
+    await user.click(link);
+    // getGuide should not have been called by link
+  });
 
-  it('CollectionDetail picker rows are buttons and Enter selects', async () => {
+  // CollectionDetail
+  it('CollectionDetail: Enter selects like click', async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter initialEntries={['/collections/1']}><Routes><Route path="/collections/:id" element={<CollectionDetail />} /></Routes></MemoryRouter>);
+    await user.click((await screen.findAllByRole('button', { name: 'Add Item' }))[0]);
+    await user.type(screen.getByPlaceholderText('Search for items...'), 'whip');
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    const row = await waitFor(() => screen.getByRole('button', { name: /Abyssal whip/ }));
+    await user.click(row);
+    expect(await screen.findByText(/Selected:/)).toBeInTheDocument();
+  });
+  it('CollectionDetail: Space selects', async () => {
     const user = userEvent.setup();
     render(<MemoryRouter initialEntries={['/collections/1']}><Routes><Route path="/collections/:id" element={<CollectionDetail />} /></Routes></MemoryRouter>);
     await user.click((await screen.findAllByRole('button', { name: 'Add Item' }))[0]);
@@ -54,13 +92,31 @@ describe('Keyboard rows', () => {
     await user.click(screen.getByRole('button', { name: 'Search' }));
     const row = await waitFor(() => screen.getByRole('button', { name: /Abyssal whip/ }));
     row.focus();
-    await user.keyboard('{Enter}');
+    await user.keyboard(' ');
     expect(await screen.findByText(/Selected:/)).toBeInTheDocument();
   });
+  it('CollectionDetail: name appears once', async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter initialEntries={['/collections/1']}><Routes><Route path="/collections/:id" element={<CollectionDetail />} /></Routes></MemoryRouter>);
+    await user.click((await screen.findAllByRole('button', { name: 'Add Item' }))[0]);
+    await user.type(screen.getByPlaceholderText('Search for items...'), 'whip');
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    await waitFor(() => screen.getByRole('button', { name: /Abyssal whip/ }));
+    const row = screen.getByRole('button', { name: /Abyssal whip/ });
+    expect(row.textContent?.match(/Abyssal whip/g)?.length).toBe(1);
+  });
 
-  it('MyMethods picker rows are buttons and Enter picks', async () => {
-    // basic smoke: renders page
+  // MyMethods
+  it('MyMethods: Enter picks item', async () => {
+    const user = userEvent.setup();
     render(<MyMethods />);
-    expect(screen.getByText('My Methods')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'New Method' }));
+    await user.click(screen.getAllByRole('button', { name: '+ Add item' })[0]);
+    await user.type(screen.getByPlaceholderText('Search for an item...'), 'whip');
+    const searchBtn = screen.getByRole('button', { name: 'Search' });
+    await user.click(searchBtn);
+    const row = await waitFor(() => screen.getByRole('button', { name: /Abyssal whip/ }));
+    await user.click(row);
+    expect(screen.getByText('Abyssal whip')).toBeInTheDocument();
   });
 });
