@@ -235,6 +235,39 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   the hint, and the calculation pauses, keeping the last answer with a note. It links the
   Alchemiser page, attributes the wiki, and states what it does not cover (mk II, boosts,
   junk chance, charge-drain variance).
+- **My Methods, Share import and the Calculators in the design direction** (slices 7 and 10
+  of `docs/design/direction.md`, 2026-12-19; its section 6 holds every decision): the three
+  pages are composed from the shared parts and their stylesheets keep only layout. **My
+  Methods** is the direction's page header (title, subtitle, licence line, "Import from link"
+  and one primary "New Method") over the shared `DataTable` (cards in Cards, the table in
+  Ledger and Panels, the Table | Cards switch), opening on profit per hour with a method whose
+  profit is unknown last and shown as an em dash with a line saying why. A row's actions are
+  Edit, Share and a delete behind `ConfirmModal`. **The editor is a dialog** (`Modal
+  size="lg"`) whose fields are the shared form controls and whose three lists (Inputs, Outputs,
+  Requirements) are tabs, each the shared `DataTable`; the item picker is the shared table
+  (`ItemPicker`: search, then a row or its pick button picks, Enter searches and submits
+  nothing). Under the lists, three `Stat`s give the inputs total, the outputs total and the
+  estimated profit per iteration at pick-time guide prices; the profit is recomputed live on
+  save. **Share** is a dialog with the link in a field and a Copy action: "Copied!" is a
+  status, a clipboard that could not be reached is the field's error. **The import page is the
+  same form read-only** (`MethodForm` with `readOnly`: every control disabled, the same tabs)
+  with "Save to My Methods" as its one primary action and "Share onward" opening the same
+  share dialog; a wiki address in the link that is not a runescape.wiki page is the Wiki URL
+  field's error. **The Calculators page** is one machine as one shared `Section`: the item
+  picker and the assumptions at the left, a result strip of two `Stat`s at the right (profit
+  per hour on the raised plate, profit per item beside it, each signed, coloured and named
+  `live-computed`), the per-item working as the shared `DataTable` (line with its operator,
+  kind and age, amount in gp; the page's order, so no sort controls) under them, and the
+  sources and limits last. The charge-cost field is the shared `MoneyInput` in a shared `Field`
+  with a chip naming the kind in use (`wiki-stated`, or gold `user-entered` once the player's
+  figure applies); the machine's constants are grouped as "Fixed by the wiki". Before an item
+  is picked the result is an `EmptyState`; while the first answer is calculated
+  `SkeletonStats` holds the strip's shape; an answer stays on screen while it is recomputed.
+  **FormControls** gained `TextArea` and `Fieldset`, and `Field` now ties its label to the
+  control by id (it no longer wraps the control) with optional `id`, `action` and `meta`;
+  `DataTable` gained `sortable={false}` and `rowActionLabel` / `rowActionHeader`; `Modal`
+  gained `size="lg"`. Money figures on these pages go through one seam, `frontend/src/gpFigure.js`,
+  until the shared `Money` figure lands.
 - **Auto-update, the updater module** (`desktop/updater.js`): the shell's update policy around electron-updater's `autoUpdater`, which the wiring (a protected-area change that follows) creates and passes in. `createUpdater({ autoUpdater, version, log, notify, onChange })` turns on background download and install-on-quit, allows prereleases only when the running version is one (a `2.0.0-beta.x` build receives beta builds), maps events to two notifications ("A new version is downloading", "Restart to update"), and installs on the spot only through `quitAndInstall()`, on an explicit request. `check()` never throws or rejects and nothing touches the network before it; the feed is the `latest.yml` electron-builder publishes to this repository's GitHub Releases. Unit-tested with a fake `autoUpdater` in `backend/test/desktop-updater.test.js`; how updates work is in `desktop/README.md`.
 - **Auto-update, the portable build** (`desktop/portable-updater.js`): the portable exe is an NSIS launcher that unpacks the app under `%TEMP%`, so electron-updater cannot update the player's own file; this module does. `createPortableUpdater({ currentVersion, launcherPath, log, notify, onChange })` — the same plain-module shape, with `fetch`, the file system and `spawn` injected — reads this repository's GitHub release list (cached for four hours per app run; the tray's "Check for updates" asks again), puts the newest published release that is newer than the running version (a beta takes betas and finals, a final takes finals) and carries `RuneScape-Money-Calc-<version>.exe` on offer, and on an explicit "Download update" streams that asset into the launcher's folder and checks its SHA-256 against the release's `digest` (no digest or a mismatch: the file is deleted and nothing is installed). On "Restart to update", or on quit with a verified download waiting, it renames the launcher to `.old`, moves the download into its name and starts a detached helper that relaunches the app about two seconds later; where the folder cannot be written, it offers the release page instead. `check()` and `download()` never reject; it is off unless `PORTABLE_EXECUTABLE_FILE` is an absolute `.exe` path. Unit-tested with fakes in `backend/test/desktop-portable-updater.test.js`; its wiring is in `desktop/main.js` (a protected area) and the details are in `desktop/README.md`.
 

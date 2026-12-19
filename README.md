@@ -88,6 +88,8 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   method. Anyone using this app can open that link and save the method. No server involved.
   The Wiki URL field takes runescape.wiki page addresses only; a share link whose
   address is not one is left out when importing.
+  The list is a table (or cards) of your methods with the profit each makes an hour at live
+  prices; the editor opens as a dialog, and a share link is copied from a dialog with one click.
 
 ### Core calculator
 - **Search** - live RS3 item search with icons, alch values, buy limits, price history. Opening
