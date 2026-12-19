@@ -4,7 +4,7 @@
     "width": 1440,
     "height": 900
   },
-  "startedAt": "2026-12-19T21:28:26.090Z",
+  "startedAt": "2026-12-19T22:53:36.839Z",
   "captures": [
     {
       "screen": "screener",
@@ -959,12 +959,156 @@
       "pageErrors": []
     },
     {
+      "screen": "screener-toolbar",
+      "title": "The Screener’s filter bar with a Max price the control cannot read",
+      "file": "screener-toolbar-light-cards.png",
+      "detailFile": "screener-toolbar-light-cards-detail.png",
+      "theme": "light",
+      "layout": "cards",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".sort-badge"
+            ]
+          ]
+        }
+      ],
+      "passes": 45,
+      "pageErrors": []
+    },
+    {
+      "screen": "screener-toolbar",
+      "title": "The Screener’s filter bar with a Max price the control cannot read",
+      "file": "screener-toolbar-dark-cards.png",
+      "detailFile": "screener-toolbar-dark-cards-detail.png",
+      "theme": "dark",
+      "layout": "cards",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".sort-badge"
+            ]
+          ]
+        }
+      ],
+      "passes": 45,
+      "pageErrors": []
+    },
+    {
+      "screen": "calculators-field",
+      "title": "A Calculators field: the charge cost as the player entered it",
+      "file": "calculators-field-light-cards.png",
+      "detailFile": "calculators-field-light-cards-detail.png",
+      "theme": "light",
+      "layout": "cards",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              "#charge-cost"
+            ]
+          ]
+        }
+      ],
+      "passes": 40,
+      "pageErrors": []
+    },
+    {
+      "screen": "calculators-field",
+      "title": "A Calculators field: the charge cost as the player entered it",
+      "file": "calculators-field-dark-cards.png",
+      "detailFile": "calculators-field-dark-cards-detail.png",
+      "theme": "dark",
+      "layout": "cards",
+      "blocking": [],
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              "#charge-cost"
+            ]
+          ]
+        }
+      ],
+      "passes": 40,
+      "pageErrors": []
+    },
+    {
       "screen": "footer-chip",
       "state": "live",
       "title": "Footer chip: live",
       "file": "footer-chip-live-light.png",
       "theme": "light",
-      "chipText": "Live · updated 16:24"
+      "chipText": "Live · updated 17:49"
     },
     {
       "screen": "footer-chip",
@@ -1004,7 +1148,7 @@
       "title": "Footer chip: live",
       "file": "footer-chip-live-dark.png",
       "theme": "dark",
-      "chipText": "Live · updated 16:24"
+      "chipText": "Live · updated 17:49"
     },
     {
       "screen": "footer-chip",
@@ -1140,13 +1284,13 @@
         "alchSpread": null
       }
     ],
-    "refresh": "2026-12-19T21:28:36.449Z",
+    "refresh": "2026-12-19T22:53:47.437Z",
     "backfill": {
       "state": "incomplete",
       "done": 3,
       "total": 3
     }
   },
-  "finishedAt": "2026-12-19T21:29:47.192Z",
+  "finishedAt": "2026-12-19T22:55:12.407Z",
   "blockingTotal": 0
 }

@@ -1,0 +1,17 @@
+ESLint with react-hooks/set-state-in-effect at error, over frontend/src
+exit code 1
+
+16 site(s) in 11 file(s):
+   1  frontend/src/components/ItemSourcesPanel.js
+   1  frontend/src/components/LivePricesPanel.js
+   2  frontend/src/pages/CollectionDetail.js
+   1  frontend/src/pages/Collections.js
+   1  frontend/src/pages/FrequentItems.js
+   2  frontend/src/pages/Guides.js
+   2  frontend/src/pages/HighAlch.js
+   3  frontend/src/pages/Methods.js
+   1  frontend/src/pages/SavedItems.js
+   1  frontend/src/pages/Search.js
+   1  frontend/src/pages/ShopDeals.js
+
+Other ESLint messages (any rule): 0

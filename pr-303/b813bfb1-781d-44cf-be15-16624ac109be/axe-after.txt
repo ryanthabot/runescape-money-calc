@@ -1,0 +1,68 @@
+== after: violations ==
+
+[moderate] page-has-heading-one — Page should contain a level-one heading
+  on 14 capture(s): screener/light/cards, screener/light/ledger, screener/light/panels, screener/dark/cards…
+  - ["html"] :: Fix all of the following: Page must have a level-one heading
+
+== after: needs review (incomplete) ==
+
+color-contrast — on 22 capture(s)
+  - [".sort-badge"]
+  - [".sort-chip-arrow"]
+  - [".rs-money--emphasis"]
+  - [".wordmark > .wordmark-text"]
+  - [".wordmark > .wordmark-text > em"]
+  - [".wordmark-sub"]
+  - [".quick-find-text"]
+  - [".nav-shortcut"]
+  - [".nav-group:nth-child(1) > .nav-group-label"]
+  - ["a[href$=\"search\"] > .nav-text"]
+  - ["a[href$=\"screener\"] > .nav-text"]
+  - ["a[href$=\"alch\"] > .nav-text"]
+  - ["a[href$=\"shops\"] > .nav-text"]
+  - [".nav-group:nth-child(2) > .nav-group-label"]
+  - ["a[href$=\"methods\"]:nth-child(2) > .nav-text"]
+  - ["a[href$=\"guides\"] > .nav-text"]
+  - ["a[href$=\"calculators\"] > .nav-text"]
+  - ["a[href$=\"my-methods\"] > .nav-text"]
+  - [".nav-group:nth-child(3) > .nav-group-label"]
+  - ["a[href$=\"saved\"] > .nav-text"]
+  - ["a[href$=\"frequent\"] > .nav-text"]
+  - ["a[href$=\"collections\"] > .nav-text"]
+  - [".nav-group:nth-child(4) > .nav-group-label"]
+  - ["a[href$=\"mockups\"] > .nav-text"]
+  - ["a[href$=\"components\"] > .nav-text"]
+  - [".rs-data-status-text"]
+  - ["a[aria-current=\"page\"] > .nav-text"]
+  - [".theme-toggle > .nav-text"]
+  - ["span:nth-child(1) > kbd:nth-child(1)"]
+  - ["kbd:nth-child(2)"]
+  - [".rune-stat:nth-child(1) > .rune-label"]
+  - [".rune-stat:nth-child(1) > .rune-value"]
+  - [".rune-stat:nth-child(2) > .rune-label"]
+  - [".rune-stat:nth-child(2) > .rune-value"]
+  - ["label[for=\"fire-runes-input\"]"]
+  - ["button[aria-label=\"Decrease fire runes\"]"]
+  - ["#fire-runes-input"]
+  - [".rune-hint"]
+  - [".is-sorted > .th-sort-button"]
+  - ["text[y=\"142\"]"]
+  - ["text[y=\"116.4\"]"]
+  - ["text[y=\"90.8\"]"]
+  - ["text[y=\"65.2\"]"]
+  - ["text[y=\"39.599999999999994\"]"]
+  - ["text[y=\"14\"]"]
+  - ["text[x=\"48\"]"]
+  - ["text[x=\"199.1011235955056\"]"]
+  - ["text[x=\"309.66292134831457\"]"]
+  - ["text[x=\"376\"]"]
+  - ["#charge-cost"]
+
+aria-prohibited-attr — on 2 capture(s)
+  - [".rune-strip"]
+
+label-content-name-mismatch — on 2 capture(s)
+  - ["button[aria-label=\"Decrease fire runes\"]"]
+  - ["button[aria-label=\"Increase fire runes\"]"]
+
+== after: page errors == (none)
