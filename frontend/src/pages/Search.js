@@ -181,6 +181,14 @@ function Search() {
                   key={item.id}
                   className={`result-item ${selectedItem?.id === item.id ? 'selected' : ''}`}
                   onClick={() => handleSelectItem(item)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleSelectItem(item);
+                    }
+                  }}
                 >
                   <ItemIcon src={item.icon} name={item.name} className="item-icon" alt={item.name} />
                   <div className="item-info">

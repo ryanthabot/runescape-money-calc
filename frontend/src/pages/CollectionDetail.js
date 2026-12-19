@@ -368,6 +368,14 @@ function CollectionDetail() {
                     key={item.id}
                     className={`search-result ${selectedItem?.id === item.id ? 'selected' : ''}`}
                     onClick={() => setSelectedItem(item)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedItem(item);
+                      }
+                    }}
                   >
                     <ItemIcon src={item.icon} name={item.name} className="item-icon" />
                     <ItemName name={item.name} wikiUrl={item.wiki_url} />

@@ -470,6 +470,14 @@ function Guides() {
                   key={guide.id}
                   className={`guide-card ${selectedId === guide.id ? 'selected' : ''}`}
                   onClick={() => openGuide(guide.id)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      openGuide(guide.id);
+                    }
+                  }}
                 >
                   <div className="guide-card-main">
                     <span className="guide-name">{guide.name}</span>

@@ -419,6 +419,14 @@ function MyMethods() {
               key={item.id}
               className="picker-result"
               onClick={() => pickItem(item)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  pickItem(item);
+                }
+              }}
               title={
                 item.current?.price !== undefined
                   ? `${formatGp(item.current.price, { compact: true })} each`
