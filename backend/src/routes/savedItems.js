@@ -63,6 +63,9 @@ router.post('/', (req, res, next) => {
     const name = parseName(item_name, 'item_name');
     if (!name.ok) return res.status(422).json(validationMessage(name.message));
 
+    const itemId = parsePositiveInteger(api_item_id, 'api_item_id');
+    if (!itemId.ok) return res.status(422).json(validationMessage(itemId.message));
+
     const qty = parsePositiveInteger(quantity, 'quantity');
     if (!qty.ok) return res.status(422).json(validationMessage(qty.message));
 
@@ -71,7 +74,7 @@ router.post('/', (req, res, next) => {
 
     const result = run(
       'INSERT INTO saved_items (item_name, api_item_id, quantity, group_name) VALUES (?, ?, ?, ?)',
-      [name.value, api_item_id.toString(), qty.value, group.value]
+      [name.value, itemId.value.toString(), qty.value, group.value]
     );
 
     const newItem = getOne('SELECT * FROM saved_items WHERE id = ?', [Number(result.lastInsertRowid)]);

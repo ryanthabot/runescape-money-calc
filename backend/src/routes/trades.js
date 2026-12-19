@@ -36,6 +36,10 @@ function parseTradedAt(value, fieldName) {
   if (trimmed.length > 64) {
     return { ok: false, message: `${fieldName} must be at most 64 characters` };
   }
+  const parsed = Date.parse(trimmed);
+  if (Number.isNaN(parsed)) {
+    return { ok: false, message: `${fieldName} must be an ISO-8601 date-time` };
+  }
   return { ok: true, value: trimmed };
 }
 
@@ -90,6 +94,9 @@ router.post('/', (req, res, next) => {
     const name = parseName(item_name, 'item_name');
     if (!name.ok) return res.status(422).json(validationMessage(name.message));
 
+    const itemId = parsePositiveInteger(api_item_id, 'api_item_id');
+    if (!itemId.ok) return res.status(422).json(validationMessage(itemId.message));
+
     const dir = parseDirection(direction, 'direction');
     if (!dir.ok) return res.status(422).json(validationMessage(dir.message));
 
@@ -108,7 +115,7 @@ router.post('/', (req, res, next) => {
     const result = run(
       `INSERT INTO trades (item_name, api_item_id, direction, quantity, price_each, traded_at, note)
        VALUES (?, ?, ?, ?, ?, COALESCE(?, CURRENT_TIMESTAMP), ?)`,
-      [name.value, api_item_id.toString(), dir.value, qty.value, price.value, when.value, noteParsed.value]
+      [name.value, itemId.value.toString(), dir.value, qty.value, price.value, when.value, noteParsed.value]
     );
 
     const newTrade = getOne('SELECT * FROM trades WHERE id = ?', [Number(result.lastInsertRowid)]);
@@ -150,13 +157,10 @@ router.put('/:id', (req, res, next) => {
     }
 
     if (api_item_id !== undefined) {
-      if (!api_item_id) {
-        return res.status(400).json({
-          error: { message: 'api_item_id is required', status: 400 }
-        });
-      }
+      const itemId = parsePositiveInteger(api_item_id, 'api_item_id');
+      if (!itemId.ok) return res.status(422).json(validationMessage(itemId.message));
       updates.push('api_item_id = ?');
-      params.push(api_item_id.toString());
+      params.push(itemId.value.toString());
     }
 
     if (direction !== undefined) {
