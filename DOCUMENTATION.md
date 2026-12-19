@@ -167,7 +167,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   (price × quantity), and the header shows the guide-price total of the rows the group
   filter currently shows, recomputed from the loaded prices. An id the catalogue no
   longer knows is labelled "Not in the catalogue" and counts nothing toward the total;
-  a failed price request keeps the list with one inline error and a Retry.
+  an item the catalogue knows but prices nowhere (`price: null`, `source: 'unknown'`)
+  renders the unknown marker, never a fabricated 0 gp; a failed price request keeps
+  the list with one inline error and a Retry.
 - **Calculators: the Invention alchemiser** (`backend/src/routes/calculators.js`,
   constants in `backend/src/data/invention-machines.json` through
   `services/inventionMachines.js`, page `frontend/src/pages/Calculators.js`):
@@ -214,7 +216,12 @@ parallel. `services/itemData.js` does the parsing and merging (`mergeItemData`),
 wins over the bulk modules. Each reported-trade endpoint (`/latest`, `/5m`, `/1h`) refreshes at
 most once per 15 minutes, one bulk request shared by concurrent callers and the scheduled
 tick alike, and a failed refresh keeps serving the previous snapshot with its own `fetchedAt`. `getItemMapping()` keeps its old
-returned shape, so routes, harvests and the market poller are unchanged.
+returned shape, so routes, harvests and the market poller are unchanged. Two honesty rules
+hold on the price path: an item no source prices — no `/latest` entry, no catalogue price, no
+value — answers `price: null` with `source: 'unknown'` from `GET /api/prices`, never a
+fabricated 0 labelled as a dump price; and a cold-catalogue outage answers 502 for every
+request inside the 5-minute negative-cache window ("Item data unavailable (upstream failed
+recently)"), not a bare 500.
 
 ## Where an item comes from (`GET /api/items/:itemId/sources`)
 

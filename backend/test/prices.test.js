@@ -41,6 +41,33 @@ describe('GET /api/prices', () => {
     expect(res.body.prices['4151']).toBeDefined();
   });
 
+  it('answers price null and source unknown for a catalogued item priced nowhere', async () => {
+    // The unpriced relic is in the catalogue but no source has a number: no
+    // /latest entry, no dump price and no value. A fabricated 0 labelled
+    // 'dump' would defeat the unknown-vs-zero distinction the frontend builds on.
+    const res = await request(app).get('/api/prices').query({ ids: '901' });
+    expect(res.status).toBe(200);
+    const relic = res.body.prices['901'];
+    expect(relic).toBeDefined();
+    expect(relic.price).toBeNull();
+    expect(relic.source).toBe('unknown');
+    expect(relic.name).toBe('Unpriced relic');
+    expect(relic.highalch).toBe(0);
+    expect(relic.limit).toBeNull();
+  });
+
+  it('keeps the dump label for an item the catalogue prices by value alone', async () => {
+    // value-only fallback is still the dump fallback, not 'unknown'.
+    jest.spyOn(require('./weirdgloopMock'), 'getItemMapping').mockResolvedValueOnce([
+      { id: 902, name: 'Valued trinket', examine: null, members: false, icon: null, highalch: 1, lowalch: 0, limit: null, value: 42, price: null, volume: null }
+    ]);
+    const res = await request(app).get('/api/prices').query({ ids: '902' });
+    expect(res.status).toBe(200);
+    const trinket = res.body.prices['902'];
+    expect(trinket.price).toBe(42);
+    expect(trinket.source).toBe('dump');
+  });
+
   it('returns 400 when ids is missing', async () => {
     const res = await request(app).get('/api/prices');
     expect(res.status).toBe(400);
