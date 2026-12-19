@@ -157,6 +157,12 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   `GET /api/calculators/alchemiser`.
 - The app stores its own market history: hourly snapshots of every traded item, so trend
   and deviation analytics improve the longer it runs (leave it in the tray!).
+- The app also keeps its own hourly archive of the live reported-trade feed: the 1-hour
+  average instant-buy price (with that side's volume) per item, stored only when it changed
+  since the item's last stored row, so a quiet item costs no space. It is pruned to the last
+  400 days on every capture (the wiki's longest price series is a year) and read back for one
+  item by `GET /api/market/archive/:itemId?from=&to=`. A gap in the series means the price
+  did not change, not that data was lost.
 
 `getItemMapping()` merges the sources into one item shape in
 `backend/src/services/itemData.js` (`mergeItemData`): the mapping supplies everything except

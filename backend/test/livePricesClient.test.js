@@ -637,3 +637,21 @@ describe('startLiveRefresh', () => {
     expect(axiosMock.get).toHaveBeenCalledTimes(0);
   });
 });
+
+describe('peekSnapshot', () => {
+  test('returns the last fetched snapshot without making a request', async () => {
+    const { service, axiosMock } = setup();
+
+    expect(service.peekSnapshot('latest')).toBeNull(); // nothing fetched yet
+    const fetched = await service.getLatest();
+    axiosMock.get.mockClear();
+
+    expect(service.peekSnapshot('latest')).toBe(fetched);
+    expect(axiosMock.get).toHaveBeenCalledTimes(0);
+  });
+
+  test('rejects an unknown endpoint', () => {
+    const { service } = setup();
+    expect(() => service.peekSnapshot('nope')).toThrow('Unknown live prices endpoint');
+  });
+});

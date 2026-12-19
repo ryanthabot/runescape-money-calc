@@ -2,6 +2,7 @@ const { getDatabase } = require('../models/database');
 const { snapshotMarket } = require('./marketStore');
 const backfill = require('./backfill');
 const marketIndexes = require('./marketIndexes');
+const marketArchive = require('./marketArchive');
 
 // Background market poller: snapshots the full item catalogue shortly after boot
 // (giving the 1h catalogue cache time to warm on early requests) and then hourly,
@@ -37,6 +38,14 @@ async function runSnapshot() {
       await marketIndexes.refreshIndexes();
     } catch (err) {
       console.error('[poller] market index refresh failed:', err.message);
+    }
+    // The same tick archives the live feed snapshot already in memory (no
+    // upstream call) and prunes it. Its own guard: the capture never throws,
+    // but a failure here must never stop the next tick either.
+    try {
+      await marketArchive.captureLiveArchive(getDatabase());
+    } catch (err) {
+      console.error('[poller] live price archive failed:', err.message);
     }
   } finally {
     snapshotInFlight = false;
