@@ -155,6 +155,15 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   cap, and the wiki's ~161.9 gp charge cost per item), stored attributed in
   `backend/src/data/invention-machines.json` (read 2026-12-18) and served by
   `GET /api/calculators/alchemiser`.
+- [Plank maker (machine)](https://runescape.wiki/w/Plank_maker_(machine)),
+  [Automatic hide tanner](https://runescape.wiki/w/Automatic_hide_tanner) and
+  [Partial potion producer](https://runescape.wiki/w/Partial_potion_producer) — their
+  documented constants (Invention 99/93/90, 13/45/13 items per hour, 225/225/75 machine
+  charges per hour, 344.8/99.6/114.9 gp charge cost per item, and the producer's vial of
+  water per herb) and every log→plank, hide→leather and herb→unfinished-potion pair,
+  stored attributed in `backend/src/data/invention-machines.json` (read 2026-12-19) and
+  served by `GET /api/calculators/machines/:machine` (`plank-maker`, `hide-tanner`,
+  `potion-producer`), priced at live catalogue prices and ranked by profit per hour.
 - The app stores its own market history: hourly snapshots of every traded item, so trend
   and deviation analytics improve the longer it runs (leave it in the tray!).
 
