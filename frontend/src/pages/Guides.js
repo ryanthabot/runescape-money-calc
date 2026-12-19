@@ -6,6 +6,7 @@ import {
   getApiErrorMessage
 } from '../api';
 import { formatGp } from '../money';
+import { formatDateTime } from '../dateTime';
 import ConfirmModal from '../components/ConfirmModal';
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/SkeletonList';
@@ -15,12 +16,6 @@ import { BookIcon, SearchXIcon } from '../components/icons';
 import '../styles/Guides.css';
 
 const PAGE_SIZE = 20;
-
-function formatDateTime(iso) {
-  if (!iso) return null;
-  const date = new Date(iso);
-  return isNaN(date.getTime()) ? iso : date.toLocaleString();
-}
 
 function membersLabel(members) {
   if (members === null || members === undefined) return 'Unknown';

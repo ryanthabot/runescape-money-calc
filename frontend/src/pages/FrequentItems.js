@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { getFrequentItems, togglePin, deleteFrequentItem, getApiErrorMessage } from '../api';
+import { formatDateTime } from '../dateTime';
 import ConfirmModal from '../components/ConfirmModal';
 import EmptyState from '../components/EmptyState';
 import ItemName from '../components/ItemName';
@@ -61,11 +62,6 @@ function FrequentItems() {
     }
   };
 
-  const formatDate = (dateStr) => {
-    const date = new Date(dateStr);
-    return date.toLocaleString();
-  };
-
   if (loading) {
     return (
       <div className="frequent-items-page">
@@ -101,7 +97,7 @@ function FrequentItems() {
                   <ItemName className="item-name" name={item.item_name} wikiUrl={item.wiki_url} />
                 </div>
                 <span className="item-meta">
-                  Last searched: {formatDate(item.last_searched)}
+                  Last searched: {formatDateTime(item.last_searched)}
                 </span>
                 <span className="item-meta">
                   Search count: {item.search_count}
