@@ -175,8 +175,10 @@ function Methods() {
   const [duplicatingId, setDuplicatingId] = useState(null);
   const [actionMessage, setActionMessage] = useState(null);
 
-  // Wiki harvest: the backend auto-starts it when wiki methods are missing —
-  // the UI only tracks progress and refreshes the list when it lands.
+  // Wiki harvest: it runs only when POST /api/methods/harvest starts it (the
+  // button below; the backend's startup refresh is the other trigger) — reads
+  // never start one. The UI tracks progress and refreshes the list when it
+  // lands.
   const [harvestRunning, setHarvestRunning] = useState(false);
   const [harvestProgress, setHarvestProgress] = useState(null);
   const [harvestError, setHarvestError] = useState(null);
