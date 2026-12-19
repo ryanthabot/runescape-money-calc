@@ -1,7 +1,7 @@
 $ node npm test --prefix frontend
 $ cwd: C:\Users\ourde\.codeden\wt\runescape-calc\b813bfb1
-$ started: 2026-12-19T21:27:24.332Z
-$ finished: 2026-12-19T21:27:50.125Z
+$ started: 2026-12-19T22:56:15.044Z
+$ finished: 2026-12-19T22:57:01.980Z
 $ exit code: 0
 
 
@@ -34,12 +34,12 @@ Error: useLayout must be used within a LayoutProvider
     at invokeEventListeners (C:\Users\ourde\.codeden\wt\runescape-calc\b813bfb1\frontend\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:347:3)
     at HTMLUnknownElementImpl._dispatch (C:\Users\ourde\.codeden\wt\runescape-calc\b813bfb1\frontend\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:296:9)
 
- Test Files  67 passed (67)
-      Tests  722 passed (722)
-   Start at  16:27:25
-   Duration  24.75s (environment 59%, tests 20%, setup 12%, import 8%, worker 1%)
+ Test Files  70 passed (70)
+      Tests  860 passed (860)
+   Start at  17:56:16
+   Duration  45.29s (environment 63%, tests 14%, setup 13%, import 9%, worker 1%)
 
-Environment  jsdom was created 67 times · 194.30s total, 59% of tracked time
+Environment  jsdom was created 70 times · 382.20s total, 63% of tracked time
              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
              learn more: https://vitest.dev/guide/improving-performance#test-environments
 
