@@ -126,6 +126,29 @@ describe('saved items prices', () => {
     expect(total().getByText('3,200,000 gp')).toBeInTheDocument();
   });
 
+  it('renders a null price (source unknown) as the unknown marker, never 0 gp', async () => {
+    // GET /api/prices answers price: null, source: 'unknown' when no source
+    // has a number — the row must not read as a real 0 gp.
+    api.getPrices.mockResolvedValue({
+      data: {
+        prices: {
+          4151: { price: 1600000, source: 'latest' },
+          536: { price: null, source: 'unknown' }
+        }
+      }
+    });
+
+    renderPage();
+
+    await screen.findByText('Abyssal whip');
+    expect(await screen.findByText('1,600,000 gp')).toBeInTheDocument();
+    // The unknown marker twice: Dragon bones' price cell and its line total.
+    expect(screen.getAllByText('—')).toHaveLength(2);
+    expect(screen.queryByText('0 gp')).not.toBeInTheDocument();
+    // Only the priced row counts toward the header total (1,600,000 × 2).
+    expect(total().getByText('3,200,000 gp')).toBeInTheDocument();
+  });
+
   it('shows a placeholder while prices load, never a fake 0', async () => {
     let resolvePrices;
     api.getPrices.mockImplementation(

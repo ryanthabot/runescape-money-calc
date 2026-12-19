@@ -63,7 +63,10 @@ const FIXTURE_ITEMS = [
   { id: 20268, name: 'Infernal ashes', examine: 'A heap of infernal ashes.', members: true, icon: null, highalch: 120, lowalch: 80, limit: 25000, value: 200, price: 305, volume: 504898 },
   { id: 47698, name: 'Infernal magic incense sticks', examine: 'A bundle of ashy incense sticks (Magic).', members: true, icon: null, highalch: 600, lowalch: 400, limit: 5000, value: 1000, price: 8494, volume: 16375 },
   { id: 29320, name: 'Lustrous energy', examine: 'A chunk of tier 7 divination energy.', members: true, icon: null, highalch: 2, lowalch: 1, limit: 25000, value: 3, price: 157, volume: 443019 },
-  { id: 29253, name: 'Portent of restoration VIII', examine: 'Automatically heals you when you fall below half health.', members: true, icon: null, highalch: 600, lowalch: 400, limit: 500, value: 1000, price: 3854, volume: 5449 }
+  { id: 29253, name: 'Portent of restoration VIII', examine: 'Automatically heals you when you fall below half health.', members: true, icon: null, highalch: 600, lowalch: 400, limit: 500, value: 1000, price: 3854, volume: 5449 },
+  // Catalogued but priced nowhere: no /latest entry, no dump price and no
+  // value — the never-traded case GET /api/prices must not answer 0 for.
+  { id: 901, name: 'Unpriced relic', examine: 'Nobody has ever traded this.', members: true, icon: null, highalch: 0, lowalch: 0, limit: null, value: null, price: null, volume: null }
 ];
 
 // Only the whip has a live /latest price; everything else exercises the

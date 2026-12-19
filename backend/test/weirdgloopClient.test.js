@@ -110,7 +110,12 @@ describe('getItemMapping', () => {
     await expect(service.getItemMapping()).rejects.toThrow('upstream down');
 
     const callsAfterFailure = axiosMock.get.mock.calls.length;
-    await expect(service.getItemMapping()).rejects.toThrow('Item data unavailable');
+    const err = await service.getItemMapping().catch((e) => e);
+    expect(err.message).toContain('Item data unavailable');
+    // The negative cache carries status 502 so the shared classifier answers
+    // upstream-unavailable for every request inside the failure TTL — a plain
+    // Error would land as 500 'Internal server error'.
+    expect(err.status).toBe(502);
     expect(axiosMock.get).toHaveBeenCalledTimes(callsAfterFailure);
   });
 

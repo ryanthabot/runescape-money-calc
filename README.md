@@ -164,6 +164,11 @@ price and volume. Price is the per-item `/latest` price first (cached five minut
 wins for items looked up recently) and the wiki's bulk price module second; volume is `/latest`,
 then the last `/last90d` point, then the bulk volume module. The item's `value` is not part of
 that merge: the routes use it as the last resort for a price (`backend/src/routes/search.js`).
+An item no source prices — no `/latest` entry, no catalogue price, no value — gets `price: null`
+with `source: 'unknown'` from the batch price endpoint (`GET /api/prices`), never a fabricated
+0 gp. When the catalogue fetch fails and nothing is cached, the negative cache answers 502
+"Item data unavailable (upstream failed recently)" for the next 5 minutes instead of retrying
+on every request.
 `backend/test/itemData.test.js` pins this precedence.
 
 ## Development

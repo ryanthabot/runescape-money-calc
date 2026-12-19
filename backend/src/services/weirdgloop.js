@@ -134,9 +134,11 @@ async function fetchCatalog() {
 }
 
 // Full RS3 item catalogue, cached 1 hour. On fetch failure, negative-cache
-// for 5 minutes: serve the stale catalogue if we have one, otherwise rethrow
-// so the caller can map it to a 5xx without every request waiting out the
-// timeout. Concurrent callers share one refresh.
+// for 5 minutes: serve the stale catalogue if we have one, otherwise throw a
+// 502-class error so the shared classifier answers upstream-unavailable with
+// this message — a plain Error would land as 500 'Internal server error'
+// without every request waiting out the timeout. Concurrent callers share one
+// refresh.
 async function getItemMapping() {
   const now = Date.now();
   if (catalogCache && now - catalogFetchedAt < CATALOG_TTL) {
@@ -144,7 +146,7 @@ async function getItemMapping() {
   }
   if (now - catalogFailedAt < CATALOG_FAILURE_TTL) {
     if (catalogCache) return catalogCache;
-    throw new Error('Item data unavailable (upstream failed recently)');
+    throw Object.assign(new Error('Item data unavailable (upstream failed recently)'), { status: 502 });
   }
 
   if (!catalogInFlight) {

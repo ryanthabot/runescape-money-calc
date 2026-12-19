@@ -27,7 +27,10 @@ function parseIds(req) {
 // Returns {prices: {itemId: {price, highalch, lowalch, limit, volume, name, source}}}
 // where price prefers the cached /latest value and falls back to the catalogue,
 // with `source` saying which (`dump` is the historical label for the catalogue
-// price). Ids not present in the item catalogue are omitted.
+// price, `latest` the cached /latest value). An item no source prices — no
+// /latest entry, no catalogue price and no value — answers `price: null,
+// source: 'unknown'`, never a fabricated 0. Ids not present in the item
+// catalogue are omitted.
 router.get('/', async (req, res, next) => {
   try {
     const parsed = parseIds(req);
@@ -48,14 +51,18 @@ router.get('/', async (req, res, next) => {
 
       const live = latest[id];
       const hasLive = typeof live === 'number';
+      // The catalogue price falls back to the mapping's value; when neither
+      // has a number the honest answer is null/'unknown' — the dump supplied
+      // nothing, so it must not be reported as having supplied 0 gp.
+      const dumpPrice = item.price || item.value || null;
       prices[id] = {
-        price: hasLive ? live : (item.price || item.value || 0),
+        price: hasLive ? live : dumpPrice,
         highalch: item.highalch || 0,
         lowalch: item.lowalch || 0,
         limit: item.limit || null,
         volume: item.volume || null,
         name: item.name,
-        source: hasLive ? 'latest' : 'dump'
+        source: hasLive ? 'latest' : (dumpPrice === null ? 'unknown' : 'dump')
       };
     }
 
