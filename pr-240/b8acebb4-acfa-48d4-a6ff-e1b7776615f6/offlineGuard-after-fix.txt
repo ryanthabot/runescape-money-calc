@@ -1,0 +1,54 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest --runTestsByPath test/offlineGuard.test.js
+
+PASS test/offlineGuard.test.js
+  pure connect-target classifier
+    ΓêÜ isLoopbackHost("localhost") is true (2 ms)
+    ΓêÜ isLoopbackHost("LOCALHOST") is true
+    ΓêÜ isLoopbackHost("127.0.0.1") is true
+    ΓêÜ isLoopbackHost("127.255.254.253") is true
+    ΓêÜ isLoopbackHost("::1") is true (1 ms)
+    ΓêÜ isLoopbackHost("::ffff:127.0.0.1") is true
+    ΓêÜ isLoopbackHost(undefined) is true
+    ΓêÜ isLoopbackHost("prices.runescape.wiki") is false
+    ΓêÜ isLoopbackHost("api.weirdgloop.org") is false
+    ΓêÜ isLoopbackHost("runescape.wiki") is false
+    ΓêÜ isLoopbackHost("192.0.2.1") is false
+    ΓêÜ isLoopbackHost("192.168.1.10") is false
+    ΓêÜ isLoopbackHost("::2") is false (2 ms)
+    ΓêÜ isLoopbackHost("::ffff:8.8.8.8") is false
+    ΓêÜ isAllowedConnectTarget({"host":"localhost","port":3003}) is true
+    ΓêÜ isAllowedConnectTarget({"host":"127.0.0.1","port":3003}) is true
+    ΓêÜ isAllowedConnectTarget({"port":3003}) is true (1 ms)
+    ΓêÜ isAllowedConnectTarget({"path":"\\\\.\\pipe\\rscalc"}) is true
+    ΓêÜ isAllowedConnectTarget({"host":"prices.runescape.wiki","port":443}) is false
+    ΓêÜ isAllowedConnectTarget({"host":"140.238.10.21","port":80}) is false
+    ΓêÜ reads every net.connect call shape (1 ms)
+    ΓêÜ reads every global fetch input shape (1 ms)
+    ΓêÜ describeTarget names the host and port a leak aimed at
+  installed guard (this suite runs with it, like every suite)
+    ΓêÜ an unstubbed axios call (https) fails with the offline-guard error, not the network (69 ms)
+    ΓêÜ an unstubbed axios call (http) is blocked the same way (2 ms)
+    ΓêÜ an unstubbed global fetch (http) is rejected with the offline-guard error before any socket (1 ms)
+    ΓêÜ an unstubbed global fetch (https) is rejected the same way
+    ΓêÜ a URL object and a Request input are classified like a string (1 ms)
+    ΓêÜ a swallowed fetch rejection still feeds the teardown sweep, which names the target (1 ms)
+    ΓêÜ a raw net.connect to a non-loopback address is rejected before any TCP
+    ΓêÜ the net.connect(port, host) call shape is guarded too
+    ΓêÜ a blocked attempt feeds the teardown sweep, which names the target (1 ms)
+  loopback stays open
+    ΓêÜ a real HTTP request to a 127.0.0.1 server succeeds (31 ms)
+    ΓêÜ a real HTTP request to a localhost server succeeds (10 ms)
+    ΓêÜ a real global fetch to a 127.0.0.1 server succeeds (19 ms)
+  the undici blind spot is enforced structurally
+    ΓêÜ backend/src and backend/test contain no direct undici import (61 ms)
+    ΓêÜ the scan fires on a planted require, dynamic import, static import and subpath (9 ms)
+  the guard is wired for every suite
+    ΓêÜ backend/jest.config.js runs test/offlineGuard.setup.js before every file
+
+Test Suites: 1 passed, 1 total
+Tests:       38 passed, 38 total
+Snapshots:   0 total
+Time:        0.861 s, estimated 1 s
+Ran all test suites within paths "test/offlineGuard.test.js".
