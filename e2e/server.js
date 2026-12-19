@@ -60,6 +60,9 @@ nock('https://runescape.wiki')
       return [200, { query: { embeddedin: [] } }];
     }
     if (action === 'parse') return [200, { parse: { wikitext: '', text: '' } }];
+    if (action === 'query' && url.searchParams.get('titles')) {
+      return [200, { query: { pages: [] } }];
+    }
     return [200, {}];
   });
 

@@ -88,6 +88,15 @@ async function fetchRawPage(title) {
   return (data && data.parse && data.parse.wikitext) || '';
 }
 
+function describeBody(data) {
+  let text;
+  try {
+    text = typeof data === 'string' ? data : JSON.stringify(data);
+  } catch {
+    text = null;
+  }
+  return text == null ? String(data) : String(text).slice(0, 200);
+}
 function pageUrl(title) {
   return PAGE_URL_BASE + title.split('/').map(encodeURIComponent).join('/').replace(/%3A/g, ':');
 }
@@ -109,7 +118,21 @@ async function fetchGuideIndex() {
         eilimit: 500,
         ...continueParams
       });
-      for (const page of data.query.embeddedin || []) {
+      if (
+        !data ||
+        typeof data !== 'object' ||
+        !data.query ||
+        typeof data.query !== 'object' ||
+        !Array.isArray(data.query.embeddedin)
+      ) {
+        throw Object.assign(
+          new Error(
+            `Unexpected embeddedin response shape (wiki query): ${describeBody(data)}`
+          ),
+          { status: 502 }
+        );
+      }
+      for (const page of data.query.embeddedin) {
         titles.add(page.title);
       }
       continueParams = data.continue || null;
@@ -396,9 +419,41 @@ async function resolveTitles(inputTitles) {
     const batch = unique.slice(i, i + TITLE_BATCH_SIZE);
     const data = await apiGet({ action: 'query', titles: batch.join('|'), redirects: 1 });
 
-    const normalized = (data && data.query && data.query.normalized) || [];
-    const redirects = (data && data.query && data.query.redirects) || [];
-    const pages = (data && data.query && data.query.pages) || [];
+    if (
+      !data ||
+      typeof data !== 'object' ||
+      !data.query ||
+      typeof data.query !== 'object'
+    ) {
+      throw Object.assign(
+        new Error(`Unexpected titles response shape (wiki query): ${describeBody(data)}`),
+        { status: 502 }
+      );
+    }
+    const normalizedRaw = data.query.normalized;
+    const redirectsRaw = data.query.redirects;
+    const pagesRaw = data.query.pages;
+    if (normalizedRaw != null && !Array.isArray(normalizedRaw)) {
+      throw Object.assign(
+        new Error(`Unexpected titles response shape (wiki query): ${describeBody(data)}`),
+        { status: 502 }
+      );
+    }
+    if (redirectsRaw != null && !Array.isArray(redirectsRaw)) {
+      throw Object.assign(
+        new Error(`Unexpected titles response shape (wiki query): ${describeBody(data)}`),
+        { status: 502 }
+      );
+    }
+    if (!Array.isArray(pagesRaw)) {
+      throw Object.assign(
+        new Error(`Unexpected titles response shape (wiki query): ${describeBody(data)}`),
+        { status: 502 }
+      );
+    }
+    const normalized = normalizedRaw || [];
+    const redirects = redirectsRaw || [];
+    const pages = pagesRaw;
 
     const normMap = new Map();
     for (const n of normalized) normMap.set(n.from, n.to);
@@ -460,6 +515,7 @@ module.exports = {
   pageUrl,
   apiRequest,
   apiGet,
+  describeBody,
   resolveTitles,
   resolveTitle,
   TITLE_BATCH_SIZE,
