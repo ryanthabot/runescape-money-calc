@@ -1,0 +1,38 @@
+[
+  {
+    "nickname": "ags",
+    "item_name": "Armadyl godsword"
+  },
+  {
+    "nickname": "bgs",
+    "item_name": "Bandos godsword"
+  },
+  {
+    "nickname": "dfs",
+    "item_name": "Dragonfire shield"
+  },
+  {
+    "nickname": "ezk",
+    "item_name": "Ek-ZekKil"
+  },
+  {
+    "nickname": "fsoa",
+    "item_name": "Fractured staff of Armadyl"
+  },
+  {
+    "nickname": "sgb",
+    "item_name": "Seren godbow"
+  },
+  {
+    "nickname": "sgs",
+    "item_name": "Saradomin godsword"
+  },
+  {
+    "nickname": "whip",
+    "item_name": "Abyssal whip"
+  },
+  {
+    "nickname": "zgs",
+    "item_name": "Zamorak godsword"
+  }
+]

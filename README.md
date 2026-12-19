@@ -95,6 +95,13 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   harvested wiki storeline stock) and the methods that make it (shipped seeds, wiki-harvested
   recipes and your own custom methods), each row deep-linking into the method. Served by
   `GET /api/items/:itemId/sources` from the app's own tables — no extra upstream traffic.
+- **Item nicknames** - the community's short names (`sgs`, `fsoa`, `ezk`, `whip`, ...) ship in
+  `backend/src/data/item-nicknames.json` and are checked against the live catalogue by
+  `npm run verify:nicknames --prefix backend`; your own names live in the local
+  `item_nicknames` table through `GET`/`POST /api/nicknames` and
+  `DELETE /api/nicknames/:nicknameId`. Search resolves both: an exact nickname answers
+  first, then name matches, then nickname prefixes, and a nickname-backed entry carries
+  `matched_by: 'nickname'`.
 - **Global search (Ctrl+K)** - one palette from any page over items, methods and guides;
   arrow keys move, Enter opens the result, and the resulting URL (`?item=`, `?method=`,
   `?guide=`) can be refreshed or shared.
@@ -201,6 +208,9 @@ npm run test:e2e
 # Verify seed methods against the live item catalogue
 npm run verify:seeds --prefix backend
 
+# Verify the shipped community nicknames against the live item catalogue
+npm run verify:nicknames --prefix backend
+
 # Desktop dev (needs backend + vite running)
 npm run dev:desktop
 ```
@@ -234,7 +244,7 @@ detail GET.
 ├── desktop/        # Electron main process, tray, packaging, app icon
 ├── backend/        # Express API
 │   └── src/
-│       ├── routes/     # search, prices, market, methods, guides, saved, frequent, collections, calculators
+│       ├── routes/     # search, prices, market, methods, guides, saved, frequent, collections, calculators, nicknames
 │       ├── services/   # weirdgloop client, market store + poller, wiki client, seeds
 │       ├── schema/     # numbered .sql files (modular migrations)
 │       └── middleware/ # input validation (422s)
