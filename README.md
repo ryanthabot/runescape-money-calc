@@ -57,7 +57,8 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 - **Methods** — 25 built-in seed skilling methods (fletching, herblore, crafting,
   summoning, smithing, runecrafting, cooking, firemaking, divination, gathering) plus
   wiki-harvested money-making guides, ranked by **live profit per hour**, with full
-  input/output price breakdowns, XP rates, and requirements.
+  input/output price breakdowns, XP rates, and requirements. A method with any unpriced
+  entry shows no profit figure (—) rather than one built on a guessed zero.
 - **Guides** — money-making guides synced straight from runescape.wiki (a full pass over the
   index on first sync, refreshable). Modify any guide (the original is snapshotted), reset it back to the
   wiki version, or duplicate it into an independent copy. Wiki content never goes silently

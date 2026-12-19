@@ -12,6 +12,7 @@ const FIXTURE_ITEMS = [
   { id: 554, name: 'Fire rune', examine: 'One of the 4 basic elemental runes.', members: false, icon: null, highalch: 2, lowalch: 1, limit: 25000, value: 4, price: 4, volume: 9000 },
   // Extra items referenced by the seeded money-making methods (src/data/seed-methods.json).
   // Coal (453) and Magic logs (1513) above intentionally keep their original prices.
+  { id: 314, name: 'Feather', examine: 'Used with fly fishing and fletching.', members: false, icon: null, highalch: 1, lowalch: 0, limit: 8000, value: 2, price: 4, volume: 9765625 },
   { id: 52, name: 'Shaft', examine: 'A wooden arrow shaft.', members: false, icon: null, highalch: 0, lowalch: 0, limit: 25000, value: 1, price: 25, volume: 13205757 },
   { id: 53, name: 'Headless shaft', examine: 'A wooden arrow shaft with flights attached.', members: false, icon: null, highalch: 0, lowalch: 0, limit: 25000, value: 1, price: 60, volume: 13892226 },
   { id: 40, name: 'Iron arrowheads', examine: 'Could be fired from a bow.', members: false, icon: null, highalch: 0, lowalch: 0, limit: 25000, value: 1, price: 8, volume: 489065 },

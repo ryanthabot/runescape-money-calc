@@ -134,9 +134,19 @@ const profitClass = (value) =>
       ? 'trend-positive'
       : 'trend-negative';
 
-const lineTotal = (item) => item.total ?? (item.price || 0) * (item.quantity || 0);
+// A line total exists only when the backend priced the entry; an unknown
+// price stays missing (—) rather than folding in as 0 gp (issue 243).
+const lineTotal = (item) => (item.total != null ? item.total : null);
 
-const listTotal = (items) => (items || []).reduce((sum, item) => sum + lineTotal(item), 0);
+// Sum over known line totals; null when any entry is unpriced, so list
+// totals and the detail math inherit the missing marker instead of a
+// folded sum.
+const listTotal = (items) => {
+  const entries = items || [];
+  return entries.some((item) => lineTotal(item) == null)
+    ? null
+    : entries.reduce((sum, item) => sum + lineTotal(item), 0);
+};
 
 function Methods() {
   const [searchParams] = useSearchParams();
@@ -482,7 +492,10 @@ function Methods() {
   const renderDetail = (method) => {
     const inputsTotal = listTotal(method.inputs);
     const outputsTotal = listTotal(method.outputs);
-    const perIteration = outputsTotal - inputsTotal;
+    // Missing on either side stays missing: null - null is 0 in JS, which
+    // would present an exact profit built on unknown prices.
+    const perIteration =
+      outputsTotal != null && inputsTotal != null ? outputsTotal - inputsTotal : null;
 
   return (
     <div className="method-detail" key={method.id}>
@@ -523,8 +536,10 @@ function Methods() {
           {method.iterations_per_hour ? (
             <div className="math-row">
               <span>× {formatNumber(method.iterations_per_hour)} iterations/hr:</span>
-              <span className={profitClass(method.profitPerHour ?? perIteration * method.iterations_per_hour)}>
-                {formatGp(method.profitPerHour ?? perIteration * method.iterations_per_hour)}/hr
+              {/* The backend figure only: recomputing from the entries would
+                  fold unknown prices in as 0 and show an exact lie. */}
+              <span className={profitClass(method.profitPerHour)}>
+                {formatGp(method.profitPerHour)}/hr
               </span>
             </div>
           ) : (
