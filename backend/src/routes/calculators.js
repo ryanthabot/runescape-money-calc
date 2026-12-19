@@ -3,6 +3,7 @@ const router = express.Router();
 const weirdgloop = require('../services/weirdgloop');
 const inventionMachines = require('../services/inventionMachines');
 const { pageUrl } = require('../services/wiki');
+const { badRequest } = require('../middleware/queryParams');
 
 // Machine calculators: what an item nets when a player feeds it through an
 // Invention machine, as opposed to the plain per-cast High Alch table
@@ -29,10 +30,6 @@ function getIconUrl(iconName, itemName) {
     return `${RS3_WIKI_ICON_BASE}/${itemName.replace(/ /g, '_')}.png`;
   }
   return null;
-}
-
-function badRequest(res, message) {
-  return res.status(400).json({ error: { message, status: 400 } });
 }
 
 function notFound(res, message) {
