@@ -286,9 +286,11 @@ describe('startup wiki refresh', () => {
     seedMeta('shops_last_harvest', recentIso());
     seedMeta('shops_status', 'done');
     // What an app kill mid-pass leaves behind (audit §7.12: syncing, cursor
-    // 81/590). last_sync is fresh, so startup must not auto-restart the sync.
+    // 81/590, the anchor beside it). last_sync is fresh, so startup must not
+    // auto-restart the sync.
     seedSyncValue('sync_status', 'syncing');
     seedSyncValue('sync_cursor', '2');
+    seedSyncValue('sync_cursor_anchor', GUIDE_KEYS[2]);
     seedSyncValue('sync_progress', JSON.stringify({ synced: 2, total: 5, errors: [] }));
     const lastSync = recentIso();
     seedSyncValue('last_sync', lastSync);
@@ -310,6 +312,10 @@ describe('startup wiki refresh', () => {
     seedMeta('shops_status', 'done');
     seedSyncValue('sync_status', 'syncing');
     seedSyncValue('sync_cursor', '2');
+    // The anchor a killed pass writes beside the cursor: with it, the stored
+    // position is verifiable against the unchanged index and the sync really
+    // resumes from the suffix instead of refetching every page.
+    seedSyncValue('sync_cursor_anchor', GUIDE_KEYS[2]);
     seedSyncValue('sync_progress', JSON.stringify({ synced: 2, total: 5, errors: [] }));
     seedSyncValue('last_sync', recentIso());
     await startApp();
