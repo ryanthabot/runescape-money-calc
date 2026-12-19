@@ -1,0 +1,89 @@
+const { useThrowawayDataDir } = require('./setup');
+useThrowawayDataDir();
+jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+
+const request = require('supertest');
+const app = require('../src/index');
+const { run } = require('../src/models/database');
+
+function addTrade({ itemId = '1', tradedAt, name = 'Test item', note = null } = {}) {
+  run(
+    `INSERT INTO trades (item_name, api_item_id, direction, quantity, price_each, traded_at, note)
+     VALUES (?, ?, 'buy', 2, 100, ?, ?)`,
+    [name, String(itemId), tradedAt, note]
+  );
+}
+
+addTrade({ itemId: '1', tradedAt: '2026-04-04T10:00:00Z', name: 'Alpha', note: 'plain' });
+addTrade({ itemId: '1', tradedAt: '2026-04-03T10:00:00Z', name: 'Beta', note: 'has,comma' });
+addTrade({ itemId: '1', tradedAt: '2026-04-02T10:00:00Z', name: 'Gamma', note: 'has"quote' });
+addTrade({ itemId: '1', tradedAt: '2026-04-01T10:00:00Z', name: 'Delta', note: 'line1\nline2' });
+addTrade({ itemId: '2', tradedAt: '2026-02-01T10:00:00Z', name: 'Epsilon', note: null });
+
+describe('GET /api/trades/export.csv', () => {
+  it('sets content type and attachment disposition', async () => {
+    const res = await request(app).get('/api/trades/export.csv');
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toBe('text/csv; charset=utf-8');
+    expect(res.headers['content-disposition']).toMatch(/attachment/i);
+    expect(res.headers['content-disposition']).toMatch(/filename=/i);
+  });
+
+  it('emits the list route columns as the header row', async () => {
+    const res = await request(app).get('/api/trades/export.csv');
+    const firstLine = res.text.split('\r\n')[0];
+    expect(firstLine).toBe('id,api_item_id,item_name,direction,quantity,price_each,traded_at,note,created_at,updated_at');
+  });
+
+  it('uses CRLF record separators', async () => {
+    const res = await request(app).get('/api/trades/export.csv?api_item_id=2');
+    expect(res.text.endsWith('\r\n')).toBe(true);
+    expect(res.text).toMatch(/\r\n/);
+  });
+
+  it('exports the whole filtered set newest first with no pagination', async () => {
+    const res = await request(app).get('/api/trades/export.csv?api_item_id=1');
+    const lines = res.text.trimEnd().split('\r\n');
+    // header + 4 rows
+    expect(lines).toHaveLength(5);
+    // newest first: traded_at desc
+    expect(lines[1]).toContain('2026-04-04T10:00:00Z');
+    expect(lines[4]).toContain('2026-04-01T10:00:00Z');
+  });
+
+  it('quotes fields with commas, quotes and newlines per RFC 4180', async () => {
+    const res = await request(app).get('/api/trades/export.csv?api_item_id=1');
+    expect(res.text).toContain('"has,comma"');
+    expect(res.text).toContain('"has""quote"');
+    expect(res.text).toContain('"line1\nline2"');
+  });
+
+  it('renders null as an empty field', async () => {
+    const res = await request(app).get('/api/trades/export.csv?api_item_id=2');
+    const dataLine = res.text.split('\r\n')[1];
+    // note is the 8th column -> empty
+    expect(dataLine.split(',').length).toBeGreaterThanOrEqual(8);
+  });
+
+  it('returns header only when filtered set is empty', async () => {
+    const res = await request(app).get('/api/trades/export.csv?api_item_id=999999');
+    expect(res.text).toBe('id,api_item_id,item_name,direction,quantity,price_each,traded_at,note,created_at,updated_at\r\n');
+  });
+
+  it('filters by from/to with date-only to as whole day', async () => {
+    const res = await request(app).get('/api/trades/export.csv?api_item_id=1&from=2026-04-02&to=2026-04-03');
+    const lines = res.text.trimEnd().split('\r\n');
+    expect(lines).toHaveLength(3); // header + 2 rows
+  });
+
+  it.each([
+    ['api_item_id=', /api_item_id/],
+    ['api_item_id=1&api_item_id=2', /api_item_id/],
+    ['from=2026-01-01&from=2026-02-01', /from/],
+    ['to=', /to/]
+  ])('rejects %s with 422', async (query, field) => {
+    const res = await request(app).get(`/api/trades/export.csv?${query}`);
+    expect(res.status).toBe(422);
+    expect(res.body.error.message).toMatch(field);
+  });
+});
