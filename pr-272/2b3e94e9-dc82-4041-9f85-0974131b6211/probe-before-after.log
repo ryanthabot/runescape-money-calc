@@ -1,0 +1,18 @@
+Master b526631, 40,002-item catalogue (before fix):
+   147.0 ms  200  screener default          82.6 ms  200  alch default
+    61.9 ms  200  screener dev7 asc          88.8 ms  200  alch pct asc (110.0 ms in first run)
+    61.2 ms  200  screener dev30 desc        80.6 ms  200  alch price desc
+    65.5 ms  200  screener volume desc       55.8 ms  200  summary default
+    68.0 ms  200  screener price desc
+  55 responses, 2426 ms total
+
+This branch (after fix):
+    53.2 ms  200  screener default           27.4 ms  200  alch default
+    18.0 ms  200  screener dev7 asc          31.0 ms  200  alch pct asc
+    11.4 ms  200  screener dev30 desc        57.3 ms  200  alch price desc (numeric sort itself remains)
+    14.2 ms  200  screener volume desc        8.6 ms  200  summary default
+    16.4 ms  200  screener price desc
+  55 responses, 779 ms total
+
+Byte identity: golden-master.json and golden-fixed.json compared byte-for-byte:
+BYTE-IDENTICAL: all 55 responses match master exactly (1125558 bytes)

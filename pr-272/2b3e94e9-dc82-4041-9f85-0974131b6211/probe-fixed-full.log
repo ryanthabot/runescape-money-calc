@@ -1,0 +1,58 @@
+Database initialized at C:\Users\ourde\AppData\Local\Temp\opencode\probe261\data-fixed-55096\runescape_calc.db
+    53.2 ms  200  screener default
+    18.0 ms  200  screener dev7 asc
+    11.4 ms  200  screener dev30 desc
+    11.9 ms  200  screener dev30 asc
+    14.2 ms  200  screener volume desc
+    15.6 ms  200  screener volume asc
+    16.4 ms  200  screener price desc
+    17.2 ms  200  screener price asc
+    16.7 ms  200  screener spread desc
+    16.9 ms  200  screener spread asc
+    12.9 ms  200  screener ties dev7 desc
+     5.2 ms  200  screener ties dev7 asc
+     4.8 ms  200  screener ties dev30 desc
+     7.5 ms  200  screener ties dev30 asc
+     9.8 ms  200  screener ties spread desc
+     4.1 ms  200  screener ties spread asc
+     3.8 ms  200  screener ties volume asc
+     5.4 ms  200  screener ties price desc
+     4.4 ms  200  screener min_volume
+     5.6 ms  200  screener max_price
+     5.7 ms  200  screener members f2p
+     4.2 ms  200  screener members
+     5.1 ms  200  screener page2
+     3.2 ms  200  screener combo
+     5.6 ms  200  screener search
+    27.4 ms  200  alch default
+    21.8 ms  200  alch profit asc
+    32.2 ms  200  alch highalch desc
+    23.1 ms  200  alch highalch asc
+    57.3 ms  200  alch price desc
+    29.1 ms  200  alch price asc
+    34.7 ms  200  alch pct desc
+    31.0 ms  200  alch pct asc
+    17.5 ms  200  alch volume desc
+    11.7 ms  200  alch limit desc
+     6.2 ms  200  alch limit asc
+    26.5 ms  200  alch compound
+    26.8 ms  200  alch compound flip
+    20.6 ms  200  alch minus profit
+    18.0 ms  200  alch fire 1
+     8.3 ms  200  alch min_profit 0
+    10.8 ms  200  alch min_profit 1000
+     4.9 ms  200  alch min_volume
+     4.7 ms  200  alch ties default
+     4.3 ms  200  alch ties pct desc
+     4.1 ms  200  alch ties pct asc
+     4.7 ms  200  alch ties price desc
+     3.9 ms  200  alch ties price asc
+     3.8 ms  200  alch ties limit asc
+     7.5 ms  200  alch ties profit asc
+     3.9 ms  200  alch ties highalch
+     3.9 ms  200  alch ties compound
+    24.0 ms  200  alch page
+    19.4 ms  200  alch limit 200
+     8.6 ms  200  summary default
+
+55 responses, 779 ms total -> C:\Users\ourde\AppData\Local\Temp\opencode\probe261\golden-fixed.json
