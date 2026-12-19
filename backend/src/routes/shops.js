@@ -5,6 +5,12 @@ const weirdgloop = require('../services/weirdgloop');
 const shopHarvest = require('../services/shopHarvest');
 const { pageUrl } = require('../services/wiki');
 const { getDatabase } = require('../models/database');
+const {
+  badRequest,
+  parseIntParam,
+  parsePagination,
+  parseMembersFilter
+} = require('../middleware/queryParams');
 
 // Shop-deals screener over the harvested storeline stock: buy from an NPC
 // shop, sell on the GE. shop_lines stores what the wiki knows; the item
@@ -12,60 +18,8 @@ const { getDatabase } = require('../models/database');
 
 const RS3_WIKI_ICON_BASE = 'https://runescape.wiki/w/Special:FilePath';
 
-const DEFAULT_LIMIT = 50;
-const MAX_LIMIT = 200;
 const DEFAULT_MIN_PROFIT = 1;
 const DEAL_SORTS = ['profit_per_unit', 'profit_per_stock', 'margin_pct', 'ge_price', 'shop_price'];
-const MEMBERS_FILTERS = ['all', 'f2p', 'members'];
-
-function badRequest(res, message) {
-  return res.status(400).json({ error: { message, status: 400 } });
-}
-
-// Whole-number query param. Returns {ok, value}; value is undefined when
-// absent. Floats and junk strings are rejected.
-function parseIntParam(raw, fieldName, { min, max, allowNegative = false } = {}) {
-  if (raw === undefined) return { ok: true, value: undefined };
-  const str = String(raw).trim();
-  const pattern = allowNegative ? /^-?\d+$/ : /^\d+$/;
-  if (!pattern.test(str)) {
-    return { ok: false, message: `${fieldName} must be a whole number` };
-  }
-  const value = Number(str);
-  if (min !== undefined && value < min) {
-    return { ok: false, message: `${fieldName} must be at least ${min}` };
-  }
-  if (max !== undefined && value > max) {
-    return { ok: false, message: `${fieldName} must be at most ${max}` };
-  }
-  return { ok: true, value };
-}
-
-function parsePagination(query, res) {
-  const limit = parseIntParam(query.limit, 'limit', { min: 1, max: MAX_LIMIT });
-  if (!limit.ok) {
-    badRequest(res, limit.message);
-    return null;
-  }
-  const offset = parseIntParam(query.offset, 'offset', { min: 0 });
-  if (!offset.ok) {
-    badRequest(res, offset.message);
-    return null;
-  }
-  return {
-    limit: limit.value === undefined ? DEFAULT_LIMIT : limit.value,
-    offset: offset.value === undefined ? 0 : offset.value
-  };
-}
-
-function parseMembersFilter(query, res) {
-  const value = query.members === undefined ? 'all' : String(query.members);
-  if (!MEMBERS_FILTERS.includes(value)) {
-    badRequest(res, `members must be one of ${MEMBERS_FILTERS.join('|')}`);
-    return null;
-  }
-  return value;
-}
 
 function round1(value) {
   return value === null || value === undefined ? null : Math.round(value * 10) / 10;
@@ -113,8 +67,8 @@ router.get('/deals', async (req, res, next) => {
     if (direction !== 'asc' && direction !== 'desc') {
       return badRequest(res, 'direction must be asc or desc');
     }
-    const membersFilter = parseMembersFilter(req.query, res);
-    if (!membersFilter) return;
+    const membersFilter = parseMembersFilter(req.query);
+    if (!membersFilter.ok) return badRequest(res, membersFilter.message);
     const minProfit = parseIntParam(req.query.min_profit, 'min_profit', {
       min: -1000000000,
       allowNegative: true
@@ -122,8 +76,9 @@ router.get('/deals', async (req, res, next) => {
     if (!minProfit.ok) return badRequest(res, minProfit.message);
     const minPrice = parseIntParam(req.query.min_price, 'min_price', { min: 0 });
     if (!minPrice.ok) return badRequest(res, minPrice.message);
-    const pagination = parsePagination(req.query, res);
-    if (!pagination) return;
+    const pagination = parsePagination(req.query);
+    if (!pagination.ok) return badRequest(res, pagination.message);
+    const { limit, offset } = pagination.value;
 
     const search =
       typeof req.query.search === 'string' && req.query.search.trim() !== ''
@@ -145,8 +100,8 @@ router.get('/deals', async (req, res, next) => {
     for (const line of lines) {
       const item = itemById.get(line.item_id);
       if (!item || !item.name) continue; // item vanished from the catalogue: unpriceable
-      if (membersFilter === 'f2p' && item.members) continue;
-      if (membersFilter === 'members' && !item.members) continue;
+      if (membersFilter.value === 'f2p' && item.members) continue;
+      if (membersFilter.value === 'members' && !item.members) continue;
       const shopPage = line.shop_page || '';
       if (search && !item.name.toLowerCase().includes(search) && !shopPage.toLowerCase().includes(search)) {
         continue;
@@ -183,10 +138,10 @@ router.get('/deals', async (req, res, next) => {
     sortByKey(items, sort, direction);
 
     const response = {
-      items: items.slice(pagination.offset, pagination.offset + pagination.limit),
+      items: items.slice(offset, offset + limit),
       total: items.length,
-      limit: pagination.limit,
-      offset: pagination.offset
+      limit,
+      offset
     };
     res.json(response);
   } catch (error) {

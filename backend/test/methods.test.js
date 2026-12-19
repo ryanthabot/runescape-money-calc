@@ -169,6 +169,32 @@ describe('GET /api/methods (filters, sorting, pagination)', () => {
       full.body.methods.slice(0, 5).map((m) => m.id)
     );
   });
+
+  it('applies the 50/0 defaults when limit/offset are absent', async () => {
+    const res = await listMethods('');
+    expect(res.status).toBe(200);
+    expect(res.body.limit).toBe(50);
+    expect(res.body.offset).toBe(0);
+  });
+
+  // Regression for #264: malformed limit/offset used to be silently clamped
+  // (bare parseInt + clamp); they now answer 422 like the guides list does.
+  it('rejects malformed limit/offset with 422 instead of clamping', async () => {
+    for (const bad of [
+      { limit: 'abc' },
+      { limit: '50abc' },
+      { limit: 0 },
+      { limit: 201 },
+      { limit: 1.5 },
+      { offset: -1 },
+      { offset: 'nope' }
+    ]) {
+      const res = await request(app).get('/api/methods').query(bad);
+      expect(res.status).toBe(422);
+      expect(res.body.error.status).toBe(422);
+      expect(typeof res.body.error.message).toBe('string');
+    }
+  });
 });
 
 describe('GET /api/methods/:id', () => {

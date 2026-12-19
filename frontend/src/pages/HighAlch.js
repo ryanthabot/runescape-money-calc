@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { getAlch, getApiErrorMessage } from '../api';
 import { formatGp, formatGpSigned, formatNumber, formatPercent } from '../money';
-import { ItemHistoryChart } from '../components/PriceChart';
+import { trendClass } from '../trendClass';
+import DetailDrawer from '../components/DetailDrawer';
 import ItemIcon from '../components/ItemIcon';
 import ItemName from '../components/ItemName';
 import WikiLink from '../components/WikiLink';
@@ -30,11 +31,6 @@ const SORTABLE_COLUMNS = [
 // row, so sorting by it is meaningless; insert it after High Alch.
 const RUNE_COST_POSITION = 2;
 const DEFAULT_SORT = [{ name: 'profit', direction: 'desc' }];
-
-function percentClass(value) {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value === 0) return 'trend-neutral';
-  return value > 0 ? 'trend-positive' : 'trend-negative';
-}
 
 function HighAlch() {
   const [searchInput, setSearchInput] = useState('');
@@ -155,16 +151,6 @@ function HighAlch() {
     if (items.length >= total) return;
     setOffset(items.length);
   }, [sentinelVisible, loading, loadingMore, error, items, total]);
-
-  // Close the detail drawer with Escape.
-  useEffect(() => {
-    if (!selected) return undefined;
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') setSelected(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selected]);
 
   const stepFireRunes = (delta) => {
     setFireRunes((count) => Math.max(0, count + delta));
@@ -322,10 +308,10 @@ function HighAlch() {
                         <td className={`col-num${sort.sortKeys[0].name === 'price' ? ' sorted-col' : ''}`}>{formatGp(item.price, { compact: true })}</td>
                         <td className={`col-num${sort.sortKeys[0].name === 'highalch' ? ' sorted-col' : ''}`}>{formatGp(item.highalch, { compact: true })}</td>
                         <td className="col-num">{formatGp(item.runeCost, { compact: true })}</td>
-                        <td className={`col-num profit-cell ${percentClass(item.profit)}${sort.sortKeys[0].name === 'profit' ? ' sorted-col' : ''}`}>
+                        <td className={`col-num profit-cell ${trendClass(item.profit)}${sort.sortKeys[0].name === 'profit' ? ' sorted-col' : ''}`}>
                           {formatGpSigned(item.profit, { compact: true })}
                         </td>
-                        <td className={`col-num ${percentClass(item.profitPct)}${sort.sortKeys[0].name === 'profit_pct' ? ' sorted-col' : ''}`}>
+                        <td className={`col-num ${trendClass(item.profitPct)}${sort.sortKeys[0].name === 'profit_pct' ? ' sorted-col' : ''}`}>
                           {formatPercent(item.profitPct)}
                         </td>
                         <td className={`col-num${sort.sortKeys[0].name === 'volume' ? ' sorted-col' : ''}`}>{formatNumber(item.volume, { compact: true })}</td>
@@ -352,67 +338,37 @@ function HighAlch() {
       )}
 
       {selected && (
-        <>
-          <div className="drawer-backdrop" onClick={() => setSelected(null)}></div>
-          <aside className="detail-drawer" role="dialog" aria-label={`${selected.name} details`}>
-            <button
-              type="button"
-              className="drawer-close"
-              onClick={() => setSelected(null)}
-              aria-label="Close details"
-            >
-              ×
-            </button>
-            <div className="drawer-header">
-              <ItemIcon src={selected.icon} name={selected.name} className="drawer-icon" />
-              <div>
-                <h3 className="drawer-name">{selected.name}</h3>
-                <span className={`members-badge ${selected.members ? 'is-members' : 'is-f2p'}`}>
-                  {selected.members ? 'Members' : 'F2P'}
-                </span>
-              </div>
-            </div>
-            <dl className="drawer-stats">
-              <div className="stat-row">
-                <dt>GE price</dt>
-                <dd>{formatGp(selected.price)}</dd>
-              </div>
-              <div className="stat-row">
-                <dt>High Alch value</dt>
-                <dd>{formatGp(selected.highalch)}</dd>
-              </div>
-              <div className="stat-row">
-                <dt>Rune cost per cast</dt>
-                <dd>{formatGp(selected.runeCost)}</dd>
-              </div>
-              <div className="stat-row">
-                <dt>Profit per cast</dt>
-                <dd className={percentClass(selected.profit)}>{formatGpSigned(selected.profit)}</dd>
-              </div>
-              <div className="stat-row">
-                <dt>Profit margin</dt>
-                <dd className={percentClass(selected.profitPct)}>
-                  {formatPercent(selected.profitPct)}
-                </dd>
-              </div>
-              <div className="stat-row">
-                <dt>Volume</dt>
-                <dd>{formatNumber(selected.volume)}</dd>
-              </div>
-              <div className="stat-row">
-                <dt>Buy limit</dt>
-                <dd>{formatNumber(selected.limit)}</dd>
-              </div>
-              <div className="stat-row">
-                <dt>Members</dt>
-                <dd>{selected.members ? 'Yes' : 'No'}</dd>
-              </div>
-            </dl>
-            <WikiLink href={selected.wiki_url} />
-            <h4 className="drawer-section-title">Price history (last 90 days)</h4>
-            <ItemHistoryChart itemId={selected.id} />
-          </aside>
-        </>
+        <DetailDrawer
+          item={selected}
+          label={`${selected.name} details`}
+          onClose={() => setSelected(null)}
+          subtitle={
+            <span className={`members-badge ${selected.members ? 'is-members' : 'is-f2p'}`}>
+              {selected.members ? 'Members' : 'F2P'}
+            </span>
+          }
+          stats={[
+            { label: 'GE price', value: formatGp(selected.price) },
+            { label: 'High Alch value', value: formatGp(selected.highalch) },
+            { label: 'Rune cost per cast', value: formatGp(selected.runeCost) },
+            {
+              label: 'Profit per cast',
+              value: formatGpSigned(selected.profit),
+              className: trendClass(selected.profit)
+            },
+            {
+              label: 'Profit margin',
+              value: formatPercent(selected.profitPct),
+              className: trendClass(selected.profitPct)
+            },
+            { label: 'Volume', value: formatNumber(selected.volume) },
+            { label: 'Buy limit', value: formatNumber(selected.limit) },
+            { label: 'Members', value: selected.members ? 'Yes' : 'No' }
+          ]}
+          links={<WikiLink href={selected.wiki_url} />}
+          historyTitle="Price history (last 90 days)"
+          historyItemId={selected.id}
+        />
       )}
     </div>
   );
