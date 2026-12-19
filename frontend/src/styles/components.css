@@ -359,11 +359,14 @@
   border-width: 2px;
 }
 
-/* ---- Toolbar: a filter bar of small fields on one row ----------------------- */
+/* ---- Toolbar: a filter bar of small fields on one row -----------------------
+   Aligned to the top: every label sits on one line and every control on the
+   next, and a field that grows (a MoneyInput's own message under its control)
+   extends the row downward without moving the fields beside it. */
 .ds-toolbar {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: var(--space-3);
   min-width: 0;
 }
@@ -754,11 +757,14 @@
 }
 
 /* MoneyInput reports its own error; inside a Field it reads like the others
-   and may use the field's whole width (on a page it stays 14rem wide). */
+   and may use the field's whole width (on a page it stays 14rem wide). The
+   label no longer wraps the control, so the message is the field's own last
+   line: the field's gap sets it where a hint or an error sits, and it adds no
+   margin of its own. */
 .ds-field .money-input-error {
   display: block;
   max-width: none;
-  margin-top: var(--space-1);
+  margin-top: 0;
   font-size: var(--font-size-xs);
   line-height: var(--line-height-xs);
   font-weight: 500;

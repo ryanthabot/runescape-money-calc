@@ -587,8 +587,9 @@ decisions of slices 7 and 10, and the parts they added.
 - **`Note`** is a quiet line for what is happening — a first-run explanation, a progress
   line. The secondary surface and a hairline; it is not an error and not an empty state, and
   it spends no colour.
-- **`.ds-toolbar`** is a filter bar of `size="sm"` fields on one row; `.ds-toolbar-grow` is
-  the field that takes the free width.
+- **`.ds-toolbar`** is a filter bar of `size="sm"` fields on one row, aligned to the top so
+  a field that grows (a `MoneyInput`'s own message) extends the row downward without moving
+  the fields beside it; `.ds-toolbar-grow` is the field that takes the free width.
 - **`DataTable` gained a `summary`**: a node at the end of its toolbar, shown over rows
   only — where a page says how many rows there are instead of spending a row of its own. It
   also sizes the item sprite in its title cells itself (24px, 20px in Ledger), so no page
