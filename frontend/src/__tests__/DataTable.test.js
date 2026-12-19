@@ -318,6 +318,40 @@ describe('DataTable', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
+  it('a table in the page’s order (sortable false) has no sort controls and plain headers', async () => {
+    renderTable({ sortable: false });
+    expect(screen.queryByText('Sorted by')).not.toBeInTheDocument();
+    expect(screen.queryByText('Sort by')).not.toBeInTheDocument();
+    // Whatever the columns say: no header button, no aria-sort.
+    expect(within(screen.getByRole('table')).queryByRole('button')).not.toBeInTheDocument();
+    for (const header of screen.getAllByRole('columnheader')) {
+      expect(header).not.toHaveAttribute('aria-sort');
+    }
+    expect(within(screen.getByRole('table')).getByRole('columnheader', { name: 'Volume' })).toBeInTheDocument();
+
+    // The rows stay in the order the page gave, and nothing is marked sorted.
+    const rows = within(screen.getByRole('table')).getAllByRole('row').slice(1);
+    expect(rows.map((row) => within(row).getAllByRole('cell')[0].textContent)).toEqual(ROWS.map((row) => row.name));
+    expect(document.querySelector('.is-sorted')).toBeNull();
+    // The state is not even kept through a load: a skeleton has no toolbar.
+    const { rerender } = renderTable({ sortable: false, loading: true });
+    expect(screen.getByRole('status', { name: 'Loading data' })).toBeInTheDocument();
+    expect(screen.queryByText('Sorted by')).not.toBeInTheDocument();
+    rerender(<DataTable {...tableProps({ sortable: false, arrangement: 'cards' })} />);
+    expect(screen.queryByRole('group', { name: 'Sort columns' })).not.toBeInTheDocument();
+  });
+
+  it('rowActionLabel names each row’s button and rowActionHeader its column', async () => {
+    const onRowClick = vi.fn();
+    renderTable({ onRowClick, rowActionLabel: 'Pick this item', rowActionHeader: 'Pick' });
+    const firstRow = screen.getByRole('row', { name: /Abyssal whip/ });
+    const pick = within(firstRow).getByRole('button', { name: 'Pick this item' });
+    expect(pick).toHaveAccessibleDescription('Abyssal whip');
+    expect(within(screen.getAllByRole('columnheader').at(-1)).getByText('Pick')).toBeInTheDocument();
+    await user.click(pick);
+    expect(onRowClick).toHaveBeenCalledWith(ROWS[0]);
+  });
+
   it('offers a Table | Cards switch only to a page that listens for it', async () => {
     const onArrangementChange = vi.fn();
     const { rerender } = renderTable();

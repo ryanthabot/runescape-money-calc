@@ -43,8 +43,13 @@ No page stylesheet was edited: every page moved through the tokens and the share
   `react-hooks/set-state-in-effect` (8 sites; section 4.3).
 - The tokens the first slice's review left open (section 6.1).
 
-**Not done yet** (each is a slice in section 3): every page's own slice except the
-Screener; the lint gate of section 4.3.
+**Done in slices 7 and 10**: `/my-methods`, `/share` and `/calculators`, with the shared parts
+they needed. Their decisions, and the parts they added to the design system for the slices
+after them, are in section 6.
+
+**Not done yet** (each is a slice in section 3): the other pages' own slices — `/alch` and
+`/shops` (3 and 4), the item detail (5), Methods and Guides (6), Saved, Frequent and
+Collections (8 and 9) and Settings (11); and the lint gate of section 4.3.
 
 **Left for the owner or for later** (section 5): bundled fonts, the desktop icon, the two
 remaining non-text-contrast gaps, and anything a slice discovers.
@@ -329,7 +334,7 @@ the shell's own components clean under the lint rule: `GlobalSearch.js` (3 sites
 | Page | Slice | What it does |
 |------|-------|--------------|
 | `/methods`, `/guides` | 6 | The list is the shared `DataTable` (name, skill, profit per hour as `Money`, the wiki's stated figure beside it, a source badge); the compare panel is a `Panel` whose open tabs are `Tabs`; the detail drawer's header carries the wiki link; harvest status as a chip. `Methods.js` (3), `Guides.js` (2). |
-| `/my-methods`, `/share` | 7 | The editor is a dialog of `Field`s on `FormControls` with the item picker as a `DataTable`; the share box is a field with a Copy action; the import page is the same form read-only with one primary action. `MyMethods.js` (1), `ShareImport.js` (1). |
+| `/my-methods`, `/share` | 7 | The editor is a dialog of `Field`s on `FormControls` with the item picker as a `DataTable`; the share box is a field with a Copy action; the import page is the same form read-only with one primary action. `MyMethods.js` (1), `ShareImport.js` (1). **Done** (section 6.11). |
 
 ### Family: personal tools
 
@@ -343,7 +348,7 @@ the shell's own components clean under the lint rule: `GlobalSearch.js` (3 sites
 
 | Page | Slice | What it does |
 |------|-------|--------------|
-| `/calculators` | 10 | Each machine is a `Panel` with a form on `FormControls` at the left and a result strip of `Stat`s at the right; assumptions are labelled with their kind (wiki-stated, user-entered); the per-item table is the shared `DataTable`. `Calculators.js` (1). |
+| `/calculators` | 10 | Each machine is a `Panel` with a form on `FormControls` at the left and a result strip of `Stat`s at the right; assumptions are labelled with their kind (wiki-stated, user-entered); the per-item table is the shared `DataTable`. `Calculators.js` (1). **Done** (section 6.12). |
 
 ### Family: settings
 
@@ -433,20 +438,30 @@ started from):
 | `components/ItemSourcesPanel.js` | 1 | 5 |
 | `pages/Methods.js` | 3 | 6 |
 | `pages/Guides.js` | 2 | 6 |
-| `pages/MyMethods.js` | 1 | 7 |
-| `pages/ShareImport.js` | 1 | 7 |
+| `pages/MyMethods.js` | 0, clean since slice 7 | 7 |
+| `pages/ShareImport.js` | 0, clean since slice 7 | 7 |
 | `pages/SavedItems.js` | 1 | 8 |
 | `pages/FrequentItems.js` | 1 | 8 |
 | `pages/Collections.js` | 1 | 9 |
 | `pages/CollectionDetail.js` | 2 | 9 |
-| `pages/Calculators.js` | 1 | 10 |
+| `pages/Calculators.js` | 0, clean since slice 10 | 10 |
 
 **Clean since the second slice** (the rule at `error` finds nothing in them): the five files of
 slices 1 and 2 — `components/GlobalSearch.js` (3 sites), `components/ItemIcon.js` (1),
 `components/MarketIndexes.js` (1), `components/PriceChart.js` (1) and `pages/Screener.js` (2)
-— 8 of the 27 sites, leaving 19 in 14 files. The same files' new companions
-(`Change.js`, `Money.js`, `DataStatus.js`, `Note.js`) and everything a later slice adds must
-stay clean. How each site was reworked is in section 6.6.
+— 8 of the 27 sites. The same files' new companions (`Change.js`, `Money.js`,
+`DataStatus.js`, `Note.js`) and everything a later slice adds must stay clean. How the second
+slice reworked each of its sites is in section 6.6.
+
+Slices 7 and 10 closed their three sites: the list is fetched by an effect that only sets state
+when its answer lands, the share fragment is read once as a state initialiser, and a calculation
+is keyed by what it asks for, its loading state derived from the key rather than set.
+
+Together that is 11 of the 27 sites closed in 8 files. What remains is 16 sites in 11 files
+(counted again with the rule at `error` on the tree that holds both slices): `HighAlch.js` (2),
+`ShopDeals.js` (1), `Search.js` (1), `LivePricesPanel.js` (1), `ItemSourcesPanel.js` (1),
+`Methods.js` (3), `Guides.js` (2), `SavedItems.js` (1), `FrequentItems.js` (1),
+`Collections.js` (1) and `CollectionDetail.js` (2).
 
 `Dashboard.js`, `DataTable.js`, `Settings.js` and every other component are already clean.
 The patterns are React's "You Might Not Need an Effect": request state keyed by the request
@@ -466,14 +481,29 @@ moves the setter into its callback.
 - **Two non-text-contrast gaps** outside this slice: page-level controls drawn by older
   page styles use `--border-strong` (about 1.9:1 light, 2.3:1 dark) rather than
   `--border-control`; each closes as its page adopts `FormControls` (section 3).
+  Closed for `/my-methods`, `/share` and `/calculators`: their controls are `FormControls`
+  now (section 6.10), and their page stylesheets no longer paint a card or a control.
+- **Money figures on these three pages** go through one seam, `frontend/src/gpFigure.js`
+  (`money.js`'s format in the mono face), so the shared `Money` of slice 1 replaces them by
+  changing one import. The seam retires with that change.
+- **The production build loses the shared UMD globals** (found while taking evidence, not
+  fixed here: it is a build matter outside this slice). In `frontend/dist` as built today
+  the whole app chunk is wrapped as one CommonJS module, so `shared/methodCodec.js` and
+  `shared/wikiUrl.js` see a truthy `module` and never set `self.MethodCodec` or
+  `self.WikiUrl`: in the packaged app a share link does not decode and no `WikiLink` renders.
+  The Vite dev server, where the end-to-end suite runs, is unaffected, so CI cannot see it.
+  Reproduce with `npm run build --prefix frontend`, serve `dist` from the backend and read
+  `typeof self.WikiUrl` in the console. Tracked as #309.
 - **Naming.** The navigation keeps the pages' current names (Search, Screener, High Alch…).
   Renaming a page is wording, which a layout never touches and a slice changes only with its
   tests; "Search" becoming "Items" or "Market" is a slice-5 decision inside the direction.
 
-## 6. Decisions of the second slice
+## 6. Decisions of the slices
 
-What slices 1 and 2 decided where this document left a choice, written so the slices after
-them follow it. Where a later slice has a better answer it changes it here, with its reason.
+What each slice built so far decided where this document left a choice, written so the slices
+after it follow it. Where a later slice has a better answer it changes it here, with its
+reason. Sections 6.1 to 6.8 are the second slice's (slices 1 and 2); 6.9 to 6.13 are the
+decisions of slices 7 and 10, and the parts they added.
 
 ### 6.1 Tokens: the three open risks, and the scale
 
@@ -566,8 +596,11 @@ them follow it. Where a later slice has a better answer it changes it here, with
 - **An empty state inside a panel draws no second plate**: the panel is already the plate.
   Only the icon tile, the title and the hint remain.
 - **`Panel` takes a `label`** for a panel with no visible title (the Screener's filter bar).
-- **A `MoneyInput` inside a `Field` is named by the field's label alone.** The label wraps
-  the control, so its own inline message used to become part of its name while it showed.
+- **A `MoneyInput` inside a `Field` is named by the field's label alone.** While its own
+  inline message shows, that message is its description and never part of its name. (The
+  second slice won that with an `aria-labelledby` while the label still wrapped the control;
+  slices 7 and 10 moved the label above it, tied by its id — section 6.10 — and that is the
+  mechanism now.)
 - **Skeleton parts** for the shapes the figures load as: `.rs-skeleton-pill`, `-label`,
   `-value`, `-hint`, and the chip's `.rs-data-status-skeleton`. `.rs-visually-hidden` is for
   text only a screen reader needs.
@@ -677,3 +710,133 @@ critical violation. A later slice writes its own in the same shape.
   tint axe cannot resolve). They are the first slice's, and the contrast tests cover their
   tokens.
 - **`MarketLegacy.css`** goes when slice 4 has moved Shop Deals onto the shared parts.
+
+### 6.9 The parts slices 7 and 10 added
+
+Slices 7 (`/my-methods`, `/share`) and 10 (`/calculators`) were built on sections 1 to 4, as
+the second slice was. What follows records what they decided where the direction left a choice,
+and the parts they added to the design system for the slices after them. A later slice composes
+these before it draws.
+
+| Part | Where | What it is for |
+|------|-------|----------------|
+| `PageHeader` | `components/PageHeader.js`, `styles/PageHeader.css` | The page header of section 2.2 as one component: the title, a one-line subtitle (`.page-lede`) saying what the page answers, the licence line under it, and the page's actions at the right (`.page-actions`, one primary at most). A link inside the subtitle is underlined: axe's `link-in-text-block` is serious. |
+| `Section` | `components/Section.js`, `styles/Section.css` | One region of a page in its layout's own container: a `Card` in Cards, a `Panel` in Panels, a flat sheet (`.section--ledger`, no shadow, half the air) in Ledger. The content never changes between layouts. |
+| `Field` (changed), `TextArea`, `Fieldset` | `components/FormControls.js`, `styles/components.css` | See 6.10. |
+| `ItemPicker` | `components/ItemPicker.js`, `styles/ItemPicker.css` | An item picker: a labelled search field with Search (and Cancel when it opens inside something) and the catalogue's answers as the shared `DataTable`. A row, or its pick button, picks the item. `columns` add a picker's own figures, each with `value(row)` to sort by. Enter searches and never submits a form around it. |
+| `MethodForm` | `components/MethodForm.js`, `styles/MethodForm.css` | A method's fields, drawn once for the editor (with `onChange`) and the import page (`readOnly`). |
+| `ShareLinkField`, `ShareLinkDialog` | `components/MethodShare.js` | A share link as a field with a Copy action. |
+| `SkeletonStats` | `components/SkeletonStats.js`, `styles/SkeletonStats.css` | Loading shaped like a strip of `Stat`s: one block per figure, a label bar, a tall figure bar, a short hint bar, on the shared shimmer. |
+| `sortRows` | `frontend/src/sortRows.js` | In-memory sorting by a `DataTable` sort stack; a missing figure stays last either way. |
+| `copyText`, `isWikiPage` | `frontend/src/clipboard.js`, `frontend/src/isWikiPage.js` | The one clipboard helper and the frontend's one read of the shared wiki guard. (`pages/Methods.js` still carries its own copy of the clipboard helper; slice 6 retires it.) |
+| `GpFigure` | `frontend/src/gpFigure.js`, `styles/gpFigure.css` | The money seam of section 5: it retires when these pages take the shared `Money` of section 2.3. |
+| `DataTable` props | `components/DataTable.js` | `sortable={false}`: a table whose order is the page's (a sum, a list being edited) shows no sort controls and no header buttons. `rowActionLabel` and `rowActionHeader`: what a row's button does and names its column when it is not "View details" (a picker's "Pick this item"). |
+| `Modal` prop | `components/Modal.js` | `size="lg"`: the wide frame (`--dialog-width-lg`, 44rem) for a form with tables in it. |
+| Icons | `components/icons.js` | `PlusIcon`, `CopyIcon`, `LinkIcon`. |
+
+### 6.10 The form controls
+
+- **The label sits above the control and is tied to it by its id**, never wrapping it. Nothing
+  that shares the control's row can join the label's name: a control's own message
+  (`MoneyInput`), an `action` beside the control or a `meta` chip at the end of the label row.
+  `Field` takes `id` when a page ties its own things to the control.
+- **A field with an action** is the pattern for Copy and Reset: the control and the action on
+  one row (`action`), the action dropping under the control when they do not fit, and a
+  `MoneyInput`'s message always taking the whole line under both, where the hint otherwise
+  sits. An action is never inside the label: a button inside a label is invalid and a click on
+  it would also fire the label's control.
+- **A chip at the end of the label row** (`meta`) labels an assumption with its kind. It is
+  outside the label, so the control's name stays "Machine charge cost (gp per charge)".
+- **Kinds are chips**: `wiki-stated` and `live-computed` are the neutral `Badge`; a figure of
+  the player's own (`user-entered`) is the gold `Badge`, the colour of a selection. Colour only
+  for meaning: gold says "this one is yours".
+- **`Fieldset`** groups controls under a tracked label with an optional action at the right of
+  the same row (an Add button, a kind chip). The group's name is the label alone.
+- **`TextArea`** is the text control with more than one row, same shape, same wiring.
+- **A required field** shows the asterisk in its label for the eye and hides it from assistive
+  technology; the control is `required` and the form `noValidate`, so the page's own error
+  takes the hint's line instead of the browser's bubble.
+- **A dialog's action row is outside its form.** The save button reaches the form by the
+  `form` attribute, and Enter in a single-line field saves through that button (the form says
+  so itself, so it holds where a browser's default-button lookup does not cross the `form`
+  attribute). A field that handles Enter itself (a picker's search) prevents the event.
+
+### 6.11 My Methods and Share
+
+- **The list is the shared `DataTable`**: cards in Cards, the table in Ledger and Panels, with
+  the Table | Cards switch. It opens on profit per hour, best first; a method whose profit is
+  unknown stays last on every profit key and shows an em dash, with a line under the table
+  saying why — never 0.
+- **Profit carries its sign** (`+303k gp`, `-1.52m gp`) in the colour of a gain or a loss; the
+  colour is the cell's and the sign is the figure's.
+- **A method that cites a wiki page links there by its name**, as an item row does. The row's
+  own actions are three small outline buttons at the trailing edge: Edit, Share, and a delete
+  that is an icon button named "Delete method …". Delete stays quiet in the list; the red is
+  `ConfirmModal`'s, where the destroying happens.
+- **The skill is a gold `Badge`** beside the name. Intensity and access (Members, F2P) are
+  facts, not meaning: they are columns of the table and lines of the card's receipt, in plain
+  ink.
+- **The editor is a dialog** (`Modal size="lg"`, icon tile, "New Method" or "Edit: …"), its
+  fields on `FormControls`, its one primary action in the footer. Its three lists — Inputs,
+  Outputs, Requirements — are `Tabs`, each one the shared `DataTable` (the page's order, so
+  `sortable={false}`), so a long method never makes the form taller than its longest list.
+- **The item picker is the shared table** (`ItemPicker`): search, then a row picks. Picking an
+  item already in the list bumps its quantity.
+- **Under the lists, three `Stat`s**: the inputs total, the outputs total and the estimated
+  profit per iteration, each saying what its prices are (Grand Exchange guide prices, daily,
+  as at picking). The profit is worked out again, live, on save. An item without a price shows
+  an em dash and makes its total unknown.
+- **The share link is a field with a Copy action** in a dialog named for the method. The
+  field selects itself when focused, so Ctrl+C works too. "Copied!" is a status in the hint's
+  place; a clipboard that could not be reached is the field's error, never a copy that
+  silently did not happen.
+- **Importing from a link is a dialog too**: one field for the link or the bare code, Import as
+  its primary action, and a code that does not decode answered inside the dialog, which stays
+  open with a Retry.
+- **The import page is the same form, read-only**: the same component with every control
+  disabled, the same tabs. The header holds the one primary action, Save to My Methods (then
+  View in My Methods), and Share onward, which opens the same share dialog. A wiki address in
+  the link that is not a runescape.wiki page is the Wiki URL field's error. Nothing on the page
+  is wiki-derived, so it carries no licence line; My Methods does, because its profit is
+  computed from the wiki's prices.
+- **Errors sit where they happened**: a failed load is the list's `ErrorState` with Retry; a
+  failed save is an `ErrorState` inside the dialog with Retry, the edit kept; a success is the
+  shared status line under the header.
+
+### 6.12 The Calculators
+
+- **One machine is one `Section`** (a `Card`, a `Panel` or the Ledger's sheet) titled for the
+  machine, with its wiki page as an outline button in the head once an answer has named it.
+- **Two columns**: the form at the left (the item, then the assumptions), the result strip at
+  the right; one column when the machine is narrower than 52rem. Under them the per-item
+  working, then the sources and limits.
+- **The form**: the item picker (`ItemPicker`, with High Alch and GE price as its columns), and
+  under "Assumptions" the charge-cost field — the shared `MoneyInput` in a shared `Field` with
+  the chip naming the kind in use — and the machine's constants grouped as "Fixed by the wiki"
+  with one `wiki-stated` chip for the group. The field's behaviour is the one #197 shipped:
+  short money forms, decimals, the wiki's figure as ghost text, Reset to wiki default, and the
+  paused state that keeps the last answer.
+- **The result strip is two `Stat`s**: profit per hour on the raised plate (the secondary
+  surface), profit per item beside it, each a signed mono figure in the colour of its sign,
+  its kind under it. The item's name heads the strip and links to its wiki page.
+- **The working is the shared `DataTable`**, in the page's order: the line (with its operator,
+  sighted-only, spoken as its word), its kind and age, and its amount in gp. The two answers
+  are set in semibold. It appears with the item's first answer; before that the page asks for
+  the item and does not pretend to have figures.
+- **The regions' states**: before an item, the result strip is an `EmptyState` that teaches the
+  pick. While the first answer is calculated, `SkeletonStats` holds the strip's shape and the
+  table's own skeleton the working's. An answer stays on screen while it is recomputed, the
+  region marked busy; a failed recalculation shows one `ErrorState` with Retry above the kept
+  answer and a notice naming the charge cost that answer used.
+- **A warning is words and a `Badge`**: the "Cannot process" plate the page used to paint is a
+  warning `Badge` and a sentence; the page stylesheet lays them out and paints nothing.
+- **Only Ledger keeps an arrangement file** for this page: the result strip becomes one line,
+  each figure beside its label with no plate. Cards and Panels are the base composition.
+
+### 6.13 What slices 7 and 10 retired
+
+The page stylesheets of the three pages keep only layout: the cards they painted on the page
+background, the controls they drew with `--border-strong` or `--border-color`, their own
+badges, their own stat tiles and their own picker rows are gone, replaced by the shared parts.
+`styles/layouts/cards/calculators.css` and `styles/layouts/panels/calculators.css` were
+deleted: they arranged classes that no longer exist, and the base composition serves both.

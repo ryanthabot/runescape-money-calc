@@ -202,9 +202,10 @@
   /* Native form widgets (a select's list) follow the theme. */
   --color-scheme: light;
 
-  /* Dialogs: a form is wide, a question is narrow. */
+  /* Dialogs: a form is wide, a question is narrow, a form with tables is wider. */
   --dialog-width: 30rem;
   --dialog-width-sm: 24rem;
+  --dialog-width-lg: 44rem;
 }
 
 [data-theme='dark'] {

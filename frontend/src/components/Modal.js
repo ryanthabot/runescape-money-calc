@@ -16,6 +16,9 @@ const FOCUSABLE =
 // transform after its entrance animation (Dashboard.css, page-rise), and a
 // transformed ancestor is the containing block of anything fixed inside it,
 // which would pin the backdrop to the page box instead of the window.
+//
+// `size` picks the frame's width: `md` (the default) is a form, `sm` a
+// question (ConfirmModal's), `lg` a form with tables in it.
 function Modal({
   title,
   children,
@@ -28,6 +31,7 @@ function Modal({
   describedBy,
   closeButton = true,
   closeLabel = 'Close',
+  size = 'md',
 }) {
   const titleId = useId();
   const dialogRef = useRef(null);
@@ -98,7 +102,9 @@ function Modal({
         aria-describedby={describedBy}
         aria-busy={busy || undefined}
         tabIndex={-1}
-        className={`modal-dialog ${className}`.trim()}
+        className={['modal-dialog', size !== 'md' && `modal-dialog--${size}`, className]
+          .filter(Boolean)
+          .join(' ')}
       >
         <div className="modal-head">
           {icon != null && <span className="modal-icon">{icon}</span>}

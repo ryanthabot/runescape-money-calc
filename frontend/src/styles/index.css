@@ -594,6 +594,11 @@ select {
   border-top: 0;
 }
 
+/* The wide frame: a form with tables in it (the method editor). */
+.modal-dialog--lg {
+  --dialog-width: var(--dialog-width-lg);
+}
+
 @keyframes modal-fade {
   from {
     opacity: 0;
