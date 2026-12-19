@@ -276,7 +276,6 @@
 
 .paste-row textarea:focus {
   border-color: var(--gold);
-  outline: none;
 }
 
 @media (max-width: 600px) {

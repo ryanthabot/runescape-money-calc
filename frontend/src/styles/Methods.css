@@ -85,8 +85,8 @@
 
 .methods-toolbar .toolbar-search:focus {
   border-color: var(--gold);
-  outline: none;
-  box-shadow: 0 0 0 2px var(--gold-soft);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .methods-toolbar select {

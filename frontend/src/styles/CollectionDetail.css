@@ -80,7 +80,6 @@
 
 .notes-edit textarea:focus {
   border-color: var(--gold);
-  outline: none;
 }
 
 .notes-actions {
@@ -150,7 +149,6 @@
 
 .add-item-form .search-input:focus {
   border-color: var(--gold);
-  outline: none;
 }
 
 .add-item-form button {
