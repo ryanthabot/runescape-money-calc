@@ -189,4 +189,56 @@ describe('marketStore.backfillItem', () => {
     expect(weirdgloop.getLast90d.mock.calls.length).toBe(callsBefore);
     expect(storedRows(700)).toHaveLength(5);
   });
+
+  it('does not spend the 6-hour window on a failed fetch', async () => {
+    seedHistory(620, [100]);
+    const callsBefore = weirdgloop.getLast90d.mock.calls.length;
+    weirdgloop.getLast90d.mockRejectedValueOnce(new Error('upstream down'));
+
+    await expect(marketStore.backfillItem(getDatabase(), 620)).rejects.toThrow('upstream down');
+    const marker = getDatabase()
+      .prepare("SELECT value FROM market_meta WHERE key = 'backfill:620'")
+      .get();
+    expect(marker).toBeUndefined(); // nothing stored, so nothing may count as backfilled
+
+    // The very next call retries instead of being rate-limited for 6 hours.
+    weirdgloop.getLast90d.mockResolvedValueOnce([[tsDaysAgo(2), 42, 3]]);
+    await marketStore.backfillItem(getDatabase(), 620);
+
+    expect(weirdgloop.getLast90d.mock.calls.length).toBe(callsBefore + 2);
+    expect(storedRows(620).map((r) => r.price)).toContain(42);
+  });
+
+  it('does not mark a non-array upstream answer as backfilled', async () => {
+    seedHistory(621, [100]);
+    const callsBefore = weirdgloop.getLast90d.mock.calls.length;
+    weirdgloop.getLast90d.mockResolvedValueOnce({ error: 'not a series' });
+
+    expect(await marketStore.backfillItem(getDatabase(), 621)).toBe(false);
+    const marker = getDatabase()
+      .prepare("SELECT value FROM market_meta WHERE key = 'backfill:621'")
+      .get();
+    expect(marker).toBeUndefined();
+
+    weirdgloop.getLast90d.mockResolvedValueOnce([[tsDaysAgo(2), 43, 3]]);
+    expect(await marketStore.backfillItem(getDatabase(), 621)).toBe(true);
+    expect(weirdgloop.getLast90d.mock.calls.length).toBe(callsBefore + 2);
+  });
+
+  it('fetches an item once when two calls race before any marker is written', async () => {
+    seedHistory(622, [100]);
+    const callsBefore = weirdgloop.getLast90d.mock.calls.length;
+    let resolveFetch;
+    weirdgloop.getLast90d.mockImplementationOnce(
+      () => new Promise((resolve) => { resolveFetch = resolve; })
+    );
+
+    const first = marketStore.backfillItem(getDatabase(), 622);
+    const second = marketStore.backfillItem(getDatabase(), 622);
+    expect(await second).toBe(false); // in flight: skipped, not a second request
+    resolveFetch([[tsDaysAgo(2), 44, 3]]);
+    expect(await first).toBe(true);
+
+    expect(weirdgloop.getLast90d.mock.calls.length).toBe(callsBefore + 1);
+  });
 });
