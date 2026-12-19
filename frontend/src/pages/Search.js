@@ -177,31 +177,25 @@ function Search() {
           {!loading && results.length > 0 && (
             <ul className="results-list">
               {results.map((item) => (
-                <li
-                  key={item.id}
-                  className={`result-item ${selectedItem?.id === item.id ? 'selected' : ''}`}
-                  onClick={() => handleSelectItem(item)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleSelectItem(item);
-                    }
-                  }}
-                >
-                  <ItemIcon src={item.icon} name={item.name} className="item-icon" alt={item.name} />
-                  <div className="item-info">
-                    <span className="item-name">{item.name}</span>
-                    <span className="item-price">
-                      {formatGp(item.current?.price, { compact: true })}
-                    </span>
-                  </div>
-                  {item.current?.trend && (
-                    <span className={`item-trend trend-${item.current.trend}`}>
-                      {item.current.trend === 'up' ? '↑' : item.current.trend === 'down' ? '↓' : '→'}
-                    </span>
-                  )}
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    className={`result-item ${selectedItem?.id === item.id ? 'selected' : ''}`}
+                    onClick={() => handleSelectItem(item)}
+                  >
+                    <ItemIcon src={item.icon} name={item.name} className="item-icon" alt={item.name} />
+                    <div className="item-info">
+                      <span className="item-name">{item.name}</span>
+                      <span className="item-price">
+                        {formatGp(item.current?.price, { compact: true })}
+                      </span>
+                    </div>
+                    {item.current?.trend && (
+                      <span className={`item-trend trend-${item.current.trend}`}>
+                        {item.current.trend === 'up' ? '↑' : item.current.trend === 'down' ? '↓' : '→'}
+                      </span>
+                    )}
+                  </button>
                 </li>
               ))}
             </ul>
