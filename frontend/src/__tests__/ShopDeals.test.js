@@ -1,7 +1,8 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, waitFor, within, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as api from '../api';
+import { MockIntersectionObserver } from '../test/intersectionObserverMock';
 import { LayoutProvider, LAYOUT_STORAGE_KEY } from '../context/LayoutContext';
 
 vi.mock('../api', async (importOriginal) => {
@@ -42,6 +43,17 @@ const WHIP = {
   ge_price: 142350,
   profit_per_unit: 142000,
   profit_per_stock: 1420000
+};
+
+// The third deal: the chunk the sentinel's follow-up fetch appends.
+const DRAGON_SCIMITAR = {
+  ...SNAPE,
+  item_id: 1305,
+  name: 'Dragon scimitar',
+  wiki_url: 'https://runescape.wiki/w/Dragon_scimitar',
+  ge_price: 98000,
+  profit_per_unit: 97000,
+  profit_per_stock: 485000
 };
 
 // The page reads the app layout, so it renders inside the provider. Ledger
@@ -240,5 +252,122 @@ describe('Shop deals on the shared DataTable', () => {
 
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+// The page's half of the infinite-scroll contract (DataTable's own is pinned
+// in its test): onEndReached fetches the next chunk at offset = items.length,
+// appends it, holds to one fetch while a chunk loads and stops at total.
+describe('Shop deals load more', () => {
+  beforeEach(() => {
+    // jsdom has no IntersectionObserver: stand the mock in, then fire the
+    // sentinel the way a real scroll would deliver it.
+    MockIntersectionObserver.instances = [];
+    vi.stubGlobal('IntersectionObserver', MockIntersectionObserver);
+    api.getShopDeals.mockImplementation(({ offset } = {}) =>
+      Promise.resolve({
+        data: {
+          items: offset === 0 ? [SNAPE, WHIP] : [DRAGON_SCIMITAR],
+          total: 3
+        }
+      })
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('appends the next chunk through one follow-up fetch at offset = items.length', async () => {
+    renderPage();
+    await screen.findByText('Snape grass');
+    // The page hands DataTable a handler, so the sentinel under the first
+    // chunk is observed.
+    expect(MockIntersectionObserver.instances).toHaveLength(1);
+    expect(screen.getByText('Showing 2 of 3 deals')).toBeInTheDocument();
+
+    act(() => MockIntersectionObserver.instances[0].callback([{ isIntersecting: true }]));
+
+    await screen.findByText('Dragon scimitar');
+    expect(api.getShopDeals).toHaveBeenCalledTimes(2);
+    expect(api.getShopDeals).toHaveBeenLastCalledWith({
+      limit: 200,
+      offset: 2,
+      sort: 'profit_per_unit',
+      direction: 'desc'
+    });
+    // Appended, never replacing the first chunk.
+    expect(screen.getByText('Snape grass')).toBeInTheDocument();
+    expect(screen.getByText('Abyssal whip')).toBeInTheDocument();
+    // The whole list is on screen: nothing left to load or announce.
+    expect(screen.queryByText(/^Showing /)).not.toBeInTheDocument();
+  });
+
+  it('fetches one chunk at a time: sentinel hits while loadingMore load nothing', async () => {
+    let releaseAppend = () => {};
+    api.getShopDeals.mockImplementation(({ offset } = {}) => {
+      if (offset === 0) {
+        return Promise.resolve({ data: { items: [SNAPE, WHIP], total: 3 } });
+      }
+      // The append hangs until the test releases it.
+      return new Promise((resolve) => {
+        releaseAppend = () => resolve({ data: { items: [DRAGON_SCIMITAR], total: 3 } });
+      });
+    });
+    renderPage();
+    await screen.findByText('Snape grass');
+    const observer = MockIntersectionObserver.instances[0];
+
+    act(() => observer.callback([{ isIntersecting: true }]));
+    // The append is in flight: its status shows and the fraction line stays.
+    expect(screen.getByRole('status')).toHaveTextContent('Loading more');
+    expect(screen.getByText('Showing 2 of 3 deals')).toBeInTheDocument();
+
+    // The sentinel is still on screen while the chunk loads — a real scroll
+    // keeps reporting it. The loadingMore guard must hold that to one fetch.
+    act(() => observer.callback([{ isIntersecting: true }]));
+    act(() => observer.callback([{ isIntersecting: true }]));
+
+    releaseAppend();
+    await screen.findByText('Dragon scimitar');
+    expect(api.getShopDeals).toHaveBeenCalledTimes(2);
+    expect(api.getShopDeals).toHaveBeenLastCalledWith(expect.objectContaining({ offset: 2 }));
+    expect(screen.queryByText(/^Showing /)).not.toBeInTheDocument();
+  });
+
+  it('gives the sentinel nothing to fire while the first chunk loads', async () => {
+    let releaseFirst = () => {};
+    api.getShopDeals.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          releaseFirst = () => resolve({ data: { items: [SNAPE, WHIP], total: 3 } });
+        })
+    );
+    renderPage();
+    expect(screen.getByRole('status', { name: 'Loading shop deals' })).toBeInTheDocument();
+    // While loading, DataTable renders the skeleton and no sentinel exists:
+    // nothing can call onEndReached, so the loading guard is never needed.
+    expect(MockIntersectionObserver.instances).toHaveLength(0);
+
+    releaseFirst();
+    await screen.findByText('Snape grass');
+    // Rows in: the sentinel is observed and the load-more path is live.
+    expect(MockIntersectionObserver.instances).toHaveLength(1);
+    expect(api.getShopDeals).toHaveBeenCalledTimes(1);
+  });
+
+  it('loads nothing once every deal is on screen', async () => {
+    renderPage();
+    await screen.findByText('Snape grass');
+    const observer = MockIntersectionObserver.instances[0];
+
+    act(() => observer.callback([{ isIntersecting: true }]));
+    await screen.findByText('Dragon scimitar');
+    expect(api.getShopDeals).toHaveBeenCalledTimes(2);
+
+    // All three deals are loaded: further sentinel hits fetch nothing.
+    act(() => observer.callback([{ isIntersecting: true }]));
+    act(() => observer.callback([{ isIntersecting: true }]));
+    expect(api.getShopDeals).toHaveBeenCalledTimes(2);
   });
 });
