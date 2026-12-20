@@ -1,6 +1,8 @@
 /* Panels layout: the three summaries share one row — the indexes, the most
-   traded, the deals — then the filters, the count and the results each take
-   the full width, the list being the wide panel the page is for. */
+   traded, the deals — then the band of movers and anomalies in its own row
+   of three, on the page grid's own columns and gaps, then the filters, the
+   count and the results each take the full width, the list being the wide
+   panel the page is for. */
 
 html[data-layout='panels'] .screener-page {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -19,9 +21,10 @@ html[data-layout='panels'] .screener-page > .screener-panel-deals {
   grid-column: 3;
 }
 
-/* The span of the stored data belongs to the two pulse panels beside it. */
-html[data-layout='panels'] .screener-page > .pulse-since {
-  grid-column: 2 / -1;
+/* The band of movers: three columns on the page grid's own gaps, so its
+   panels line up with the row above them. */
+html[data-layout='panels'] .screener-page .market-movers {
+  gap: var(--space-5);
 }
 
 /* One column: the summaries stack above the rest. */
@@ -32,8 +35,7 @@ html[data-layout='panels'] .screener-page > .pulse-since {
 
   html[data-layout='panels'] .screener-page > .market-indexes,
   html[data-layout='panels'] .screener-page > .screener-panel-most,
-  html[data-layout='panels'] .screener-page > .screener-panel-deals,
-  html[data-layout='panels'] .screener-page > .pulse-since {
+  html[data-layout='panels'] .screener-page > .screener-panel-deals {
     grid-column: 1;
   }
 }

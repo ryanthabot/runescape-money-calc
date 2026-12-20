@@ -13,10 +13,10 @@ import '../styles/DataTable.css';
 // through onSortChange(sortKeys, sortKeysToString(sortKeys)).
 //
 // columns: [{ key, label, numeric, sortable, render(row),
-//             card: 'title' | 'emphasis' | 'line' | 'none', className(row) }]
+//             card: 'title' | 'emphasis' | 'line' | 'actions' | 'none', className(row) }]
 // `card` puts a column in the card arrangement: one title heading, one
-// emphasis figure (its label above it), the rest as label/value lines, and
-// 'none' keeps a column in the table only.
+// emphasis figure (its label above it), the rest as label/value lines, the
+// row's actions at the foot, and 'none' keeps a column in the table only.
 //
 // - arrangement: 'table' (default) or 'cards'
 // - onArrangementChange: with it the table shows a Table | Cards switch and
@@ -28,18 +28,36 @@ import '../styles/DataTable.css';
 //   row does something other than open details (a picker picks its item).
 // - sortable (default true): false for a table whose order is the page's — a
 //   ledger, a list being edited — which then shows no sort controls and no
-//   sort buttons in its headers, whatever the columns say.
+//   sort buttons in its headers, whatever the columns say. The toolbar stays
+//   when the table has something else to hold: the view switch, or a summary.
+// - maxSortKeys: how many columns may sort at once (the default is the
+//   multi-key stack's four). A route that sorts by one key only takes `1`: a
+//   new key then replaces the one before it, and the hint says so.
 // - loading, loadingLabel, empty, error: the skeleton state, the node shown
 //   when there are no rows, and the node (with its Retry) shown instead of
 //   everything when the owner's request failed
 // - summary: a node the page shows at the end of the toolbar, over rows only —
 //   how many rows there are, say (a page makes it a live region itself)
+// - footer: a node under the rows — the totals of a working (a `tfoot` in the
+//   table, a line after the cards), never sorted and never clicked
 // - onEndReached, loadingMore: with a handler the component owns the scroll
 //   container and the sentinel that calls it
+//
+// A column's `card` role (section 6.18 for the last one):
+// - 'title': the card's heading (one column)
+// - 'emphasis': the figure the card leads with, its label above (one column)
+// - 'line': a line of the card's receipt, the column's label then its value
+// - 'none': the table only
+// - 'actions': the row's own controls — at the trailing edge of the table
+//   row, and at the foot of the card with no label over them. The page puts
+//   its small buttons in a `.rs-row-actions`; while a row is edited the same
+//   place holds its Save and Cancel.
 
 const FALLBACK_SORT = [{ name: 'name', direction: 'asc' }];
 const TABLE_SORT_HINT = 'Click a column to sort — click several to combine';
+const SINGLE_TABLE_SORT_HINT = 'Click a column to sort — click again to reverse';
 const CARDS_SORT_HINT = 'Click to sort — click several to combine';
+const SINGLE_CARDS_SORT_HINT = 'Click to sort — click again to reverse';
 
 // The arrangement a data page opens on in each app layout (vision, Goal 4):
 // Ledger and Panels read as dense tables, Cards as a card grid.
@@ -145,8 +163,9 @@ function TableSkeleton({ columns, rows = 10, label }) {
 }
 
 // Loading state shaped like the card grid it replaces: one line for each of
-// the columns the cards list.
-function CardSkeleton({ lines = 4, label }) {
+// the columns the cards list, and the bar of the row's actions at the foot
+// when the cards carry them.
+function CardSkeleton({ lines = 4, actions = false, label }) {
   return (
     <div className="data-table-skeleton" role="status" aria-label={label}>
       <div className="data-table-skeleton-cards" aria-hidden="true">
@@ -162,6 +181,7 @@ function CardSkeleton({ lines = 4, label }) {
                 className={`skeleton-line data-table-skeleton-short${line % 2 ? ' is-short' : ''}`}
               />
             ))}
+            {actions && <span className="skeleton-line data-table-skeleton-actions" />}
           </div>
         ))}
       </div>
@@ -190,11 +210,14 @@ function DataTable({
   onEndReached,
   loadingMore = false,
   summary = null,
+  footer = null,
+  maxSortKeys,
   className = '',
 }) {
   const isCards = arrangement === 'cards';
   const initialSort = Array.isArray(defaultSort) && defaultSort.length > 0 ? defaultSort : FALLBACK_SORT;
-  const sort = useMultiSort(initialSort);
+  const singleKey = maxSortKeys === 1;
+  const sort = useMultiSort(initialSort, undefined, { maxKeys: maxSortKeys });
   const baseId = useId();
 
   // Report real sort changes (never the mount) with the stack and its
@@ -246,6 +269,7 @@ function DataTable({
   const titleColumn = columns.find((column) => column.card === 'title');
   const emphasisColumn = columns.find((column) => column.card === 'emphasis');
   const lineColumns = columns.filter((column) => column.card === 'line');
+  const actionsColumn = columns.find((column) => column.card === 'actions');
   // The sorted column's wash only means something where the table sorts.
   const sortedKey = sortable ? sort.sortKeys[0]?.name : undefined;
 
@@ -259,6 +283,7 @@ function DataTable({
     joined(
       column.numeric ? 'data-table-num' : null,
       column === emphasisColumn ? 'data-table-emphasis' : null,
+      column === actionsColumn ? 'data-table-actions' : null,
       column.key === sortedKey ? 'is-sorted' : null,
       ownClasses(column, row)
     );
@@ -347,6 +372,7 @@ function DataTable({
             );
           })}
         </tbody>
+        {footer != null && <tfoot>{footer}</tfoot>}
       </table>
       {loadingMore && <LoadingMore />}
       {hasOnEndReached && <div ref={sentinelRef} className="data-table-sentinel" aria-hidden="true" />}
@@ -401,11 +427,15 @@ function DataTable({
                     ))}
                   </dl>
                 )}
+                {actionsColumn && (
+                  <div className="data-table-card-actions">{renderCell(actionsColumn, row)}</div>
+                )}
               </article>
             </li>
           );
         })}
       </ul>
+      {footer != null && <div className="data-table-cards-footer">{footer}</div>}
       {loadingMore && <LoadingMore />}
       {hasOnEndReached && <div ref={sentinelRef} className="data-table-sentinel" aria-hidden="true" />}
     </div>
@@ -414,20 +444,43 @@ function DataTable({
   // The sort controls and the view switch only make sense over rows (and
   // where the table sorts); they also stay through a re-query so the control
   // just used does not jump.
-  const hasControls = sortable && !error && (loading || rows.length > 0);
+  // The toolbar holds the sort controls, the page's summary and the view
+  // switch. The sort controls and the switch only make sense over rows (and
+  // the sort controls only where the table sorts); they also stay through a
+  // re-query so the control just used does not jump. A table that does not
+  // sort but switches arrangement still gets the toolbar, for the switch.
   const switchable = typeof onArrangementChange === 'function';
+  const hasToolbar =
+    !error &&
+    (loading || rows.length > 0) &&
+    (sortable || switchable || summary != null);
 
   return (
     <div className={`data-table data-table--${isCards ? 'cards' : 'table'} ${className}`.trim()}>
-      {hasControls && (
+      {hasToolbar && (
         <div className="data-table-toolbar">
-          <div className="data-table-toolbar-start">
-            {isCards ? (
-              <SortButtons columns={columns} sort={sort} hint={CARDS_SORT_HINT} />
-            ) : (
-              <SortChips columns={columns} sort={sort} hint={TABLE_SORT_HINT} />
-            )}
-          </div>
+          {/* Without sort controls an empty start slot still takes the free
+              width, so the switch keeps its place at the end. */}
+          {!sortable && (
+            <div className="data-table-toolbar-start" aria-hidden="true" />
+          )}
+          {sortable && (
+            <div className="data-table-toolbar-start">
+              {isCards ? (
+                <SortButtons
+                  columns={columns}
+                  sort={sort}
+                  hint={singleKey ? SINGLE_CARDS_SORT_HINT : CARDS_SORT_HINT}
+                />
+              ) : (
+                <SortChips
+                  columns={columns}
+                  sort={sort}
+                  hint={singleKey ? SINGLE_TABLE_SORT_HINT : TABLE_SORT_HINT}
+                />
+              )}
+            </div>
+          )}
           {summary != null && <div className="data-table-summary">{summary}</div>}
           {switchable && (
             <ViewSwitch name={`${baseId}-view`} value={arrangement} onChange={onArrangementChange} />
@@ -436,7 +489,11 @@ function DataTable({
       )}
       {loading ? (
         isCards ? (
-          <CardSkeleton lines={lineColumns.length} label={loadingLabel} />
+          <CardSkeleton
+            lines={lineColumns.length}
+            actions={actionsColumn != null}
+            label={loadingLabel}
+          />
         ) : (
           <TableSkeleton columns={columns} label={loadingLabel} />
         )

@@ -1,0 +1,7 @@
+/* Ledger: a ranked row takes the table's own density — 24px, where a row is
+   28px in the other layouts — so a band of three lists stays a band. The
+   same shared part, one step denser (components/RankedList.js). */
+
+html[data-layout='ledger'] .rs-ranked-row {
+  min-height: var(--space-6);
+}

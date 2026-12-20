@@ -27,19 +27,27 @@ export function toMilliseconds(value) {
   return null;
 }
 
-export function formatTimeAgo(value, now = Date.now()) {
-  const time = toMilliseconds(value);
-  if (time === null) return '';
-  const diff = now - time;
-  if (diff < 0) return 'just now';
-  const seconds = Math.floor(diff / 1000);
-  if (seconds < 60) return `${seconds} sec ago`;
-  const minutes = Math.floor(seconds / 60);
+// An age in seconds, in the same words formatTimeAgo uses: `45 sec ago`,
+// `5 min ago`. '' for an age that is not known. Exported for a figure that
+// carries its age as a number (the offer hint's `age_seconds`).
+export function formatAge(seconds) {
+  if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds < 0) return '';
+  const s = Math.floor(seconds);
+  if (s < 60) return `${s} sec ago`;
+  const minutes = Math.floor(s / 60);
   if (minutes < 60) return `${minutes} min ago`;
   const hours = Math.floor(minutes / 60);
   if (hours < 24) return `${hours} hr ago`;
   const days = Math.floor(hours / 24);
   return `${days} day${days === 1 ? '' : 's'} ago`;
+}
+
+export function formatTimeAgo(value, now = Date.now()) {
+  const time = toMilliseconds(value);
+  if (time === null) return '';
+  const diff = now - time;
+  if (diff < 0) return 'just now';
+  return formatAge(diff / 1000);
 }
 
 // One fixed clock for block times and the like, independent of the operating
@@ -62,6 +70,23 @@ export function formatClock(value, now = Date.now()) {
     && date.getDate() === nowDate.getDate();
   const hhmm = `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
   return sameDay ? hhmm : `${date.getDate()} ${MONTHS[date.getMonth()]}, ${hhmm}`;
+}
+
+// A day in words: `20 Dec`. A bare `YYYY-MM-DD` is a stored UTC day (the
+// backend's price_history day), so it is read on its own calendar — never
+// through the local clock's view of its midnight, which is the day before
+// west of UTC; anything else (a Date, a timestamp, an ISO time) is the
+// player's own day, like formatClock. `—` for none.
+const BARE_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+export function formatDay(value) {
+  const time = toMilliseconds(value);
+  if (time === null) return '—';
+  const bare = typeof value === 'string' && BARE_DAY.test(value.trim());
+  const date = new Date(time);
+  const day = bare ? date.getUTCDate() : date.getDate();
+  const month = bare ? date.getUTCMonth() : date.getMonth();
+  return `${day} ${MONTHS[month]}`;
 }
 
 export default formatTimeAgo;

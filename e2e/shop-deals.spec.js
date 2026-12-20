@@ -148,15 +148,15 @@ test('the table re-queries the server from the first chunk on every sort change'
   });
 
   // The header button: before it is sorted no chip repeats its name.
-  await page.getByRole('button', { name: 'GE Price', exact: true }).click();
+  await page.getByRole('button', { name: 'GE price (gp)', exact: true }).click();
   await expect
     .poll(() => requests.at(-1))
     .toMatchObject({ offset: '0', sort: 'ge_price', direction: 'desc' });
-  await expect(page.getByRole('columnheader', { name: /GE Price/ })).toHaveAttribute(
+  await expect(page.getByRole('columnheader', { name: /GE price \(gp\)/ })).toHaveAttribute(
     'aria-sort',
     'descending'
   );
-  await expect(page.getByRole('columnheader', { name: /Profit\/unit/ })).toHaveAttribute(
+  await expect(page.getByRole('columnheader', { name: /Profit per unit \(gp\)/ })).toHaveAttribute(
     'aria-sort',
     'descending'
   );
@@ -230,6 +230,26 @@ test('every layout opens on its own arrangement and the view switch flips it', a
     await expect(firstDeal(page, other)).toContainText('Snape grass');
     await expect(view(page).getByRole('radio', { name: other === 'cards' ? 'Cards' : 'Table' })).toBeChecked();
   }
+});
+
+test('the header ages the shop prices, counts the deals and offers the harvest once', async ({ page }) => {
+  await answerShops(page);
+  await setPreference(page, 'runescape-calc-layout', 'ledger');
+  await page.goto('/shops');
+  await expect(rows(page)).toHaveCount(DEALS.length);
+
+  // The stamp of the last harvest ages the shop prices in the one age chip
+  // (the fixture's stamp is two days old or more whenever this runs).
+  const chip = page.locator('.page-meta .rs-data-status');
+  await expect(chip).toContainText('Shop prices');
+  await expect(chip).toHaveAttribute('data-state', 'stale');
+  await expect(page.locator('.deals-count')).toHaveText(`${DEALS.length} profitable shop deals`);
+  await expect(page.locator('.deals-count')).toHaveAttribute('aria-live', 'polite');
+
+  // One way to harvest on a screen with deals: the header's action.
+  await expect(page.getByRole('button', { name: 'Harvest shop prices' })).toHaveCount(1);
+  await expect(page.locator('.page-actions').getByRole('button', { name: 'Harvest shop prices' })).toBeVisible();
+  await expect(page.getByText(/^Last harvested:/)).toHaveCount(0);
 });
 
 test('a failed load is an error with a Retry, never "no matches"', async ({ page }) => {
@@ -323,15 +343,16 @@ test('shop deals serve the empty state from disk, poll nothing and harvest on de
   // The button flow: one post, the progress line, then the status poll sees
   // the run done, reloads the list exactly once and brings the button back.
   const beforeFlow = { ...counts };
+  const progress = page.getByRole('status').filter({ hasText: 'Harvesting shop prices' });
   await harvestButton.click();
-  await expect(page.locator('.harvest-progress')).toBeVisible();
-  await expect(page.locator('.harvest-progress')).toContainText('Harvesting shop prices');
+  await expect(progress).toBeVisible();
+  await expect(progress).toContainText('imported');
   expect(counts.harvest - beforeFlow.harvest).toBe(1);
 
   await expect
     .poll(() => counts.deals, { timeout: 10_000 })
     .toBe(beforeFlow.deals + 1); // exactly one reload, not a loop
-  await expect(page.locator('.harvest-progress')).toHaveCount(0);
+  await expect(progress).toHaveCount(0);
   await expect(harvestButton).toBeEnabled();
   expect(counts.harvest - beforeFlow.harvest).toBe(1);
 

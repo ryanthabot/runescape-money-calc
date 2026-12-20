@@ -5,26 +5,34 @@ const { test, expect } = require('./fixtures');
 const SCREENSHOT_DIR = path.join(__dirname, '..', 'test-results', 'item-live-prices');
 fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
 
+// The item page starts its regions' reads at mount now, so an answer can land
+// while the page is still rising in (a 280ms opacity animation). Every
+// transition collapses to 0.01ms under reduced motion, so the scans below read
+// settled colours (see table-row-links.spec.js).
+test.use({ reducedMotion: 'reduce' });
+
 test('item page shows both sides of the live market', async ({ page }) => {
   await page.goto('/search?item=4151');
 
   const detail = page.locator('.item-detail');
   await expect(detail.getByRole('heading', { name: 'Abyssal whip' })).toBeVisible();
 
-  await expect(page.getByText('Instant buy')).toBeVisible();
-  await expect(page.getByText('Instant sell')).toBeVisible();
+  // The two sides of the market lead the page as hero tiles.
+  await expect(detail.getByRole('heading', { name: 'Instant buy', exact: true })).toBeVisible();
+  await expect(detail.getByRole('heading', { name: 'Instant sell', exact: true })).toBeVisible();
   await expect(detail.locator('.live-prices-value', { hasText: '69,841 gp' })).toBeVisible();
   await expect(detail.locator('.live-prices-value', { hasText: '75,000 gp' })).toBeVisible();
   await expect(page.getByText('Guide price (daily)')).toBeVisible();
 
   // The caption carries the snapshot's age ("fetched just now" right after a
-  // refresh, "… ago" shortly after); the two block lines render the fixed
-  // clock (HH:MM for a block today, "D Mon, HH:MM" otherwise — the fixtures
-  // carry fixed block times, so either form may appear).
+  // refresh, "… ago" shortly after); the block lines render the fixed clock
+  // (HH:MM for a block today, "D Mon, HH:MM" otherwise — the fixtures carry
+  // fixed block times, so either form may appear). One block line per
+  // average tile: each window's buy and sell tile.
   const caption = detail.locator('.live-prices-caption');
   await expect(caption).toHaveText(/^Live prices — reported trades · fetched /);
   const blocks = detail.locator('time.live-prices-block');
-  await expect(blocks).toHaveCount(2);
+  await expect(blocks).toHaveCount(4);
   await expect(blocks.first()).toHaveText(/^Block started (\d{2}:\d{2}|[1-3]?\d [A-Za-z]{3}, \d{2}:\d{2})$/);
 });
 
@@ -81,7 +89,8 @@ test('a stale snapshot says so and offers Refresh, in both themes', async ({ pag
     await page.goto('/search?item=4151');
 
     const panel = page.locator('.live-prices-panel');
-    await expect(panel.locator('.live-prices-stale')).toHaveText(' — may be out of date');
+    // A stale snapshot is the warning badge beside the caption, with its Refresh.
+    await expect(panel.locator('.live-prices-stale')).toHaveText('May be out of date');
     await expect(panel.getByRole('button', { name: 'Refresh' })).toBeVisible();
 
     await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });

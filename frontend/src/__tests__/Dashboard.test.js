@@ -14,7 +14,7 @@ vi.mock('../api', async (importOriginal) => {
 });
 
 const NAV_LINKS = [
-  'Search', 'Saved', 'Frequent', 'Collections',
+  'Search', 'Saved', 'Watchlist', 'Frequent', 'Collections',
   'Methods', 'Guides', 'Screener', 'High Alch', 'Shop Deals', 'My Methods', 'Calculators',
 ];
 
@@ -23,7 +23,7 @@ const NAV_LINKS = [
 const NAV_GROUPS = [
   ['Market', ['Search', 'Screener', 'High Alch', 'Shop Deals']],
   ['Money making', ['Methods', 'Guides', 'Calculators', 'My Methods']],
-  ['Yours', ['Saved', 'Frequent', 'Collections']],
+  ['Yours', ['Saved', 'Watchlist', 'Frequent', 'Collections']],
 ];
 
 function renderDashboard(route = '/search') {

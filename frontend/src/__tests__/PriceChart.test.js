@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import * as api from '../api';
-import { ItemHistoryChart, OVERLAY_DASH } from '../components/PriceChart';
+import { ItemHistoryChart, OVERLAY_DASH, CHART_RANGES } from '../components/PriceChart';
 import { formatNumber } from '../money';
 import { formatChartDay, formatChartMonth } from '../dateTime';
 
@@ -416,5 +416,71 @@ describe('PriceChart', () => {
     expect(
       await screen.findByText('Collecting history… — only 3 days recorded so far.', {}, { timeout: 4000 })
     ).toBeInTheDocument();
+  });
+
+  it('loading is the shape of the chart, hidden from assistive technology behind one status', () => {
+    api.getItemHistory.mockReturnValue(new Promise(() => {}));
+    const { container } = render(<ItemHistoryChart itemId={4151} />);
+    const status = screen.getByRole('status', { name: 'Loading price history' });
+    expect(status).toHaveTextContent('Loading price history…');
+    expect(container.querySelector('.chart-skeleton')).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('.chart-skeleton-plot')).not.toBeNull();
+  });
+
+  it('a chart without ranges shows no range chips and draws the last 90 days', async () => {
+    const data = quarter();
+    api.getItemHistory.mockResolvedValue({ data: { points: data.points, overlays: data.overlays } });
+    const { container } = render(<ItemHistoryChart itemId={4151} />);
+    await screen.findByRole('img');
+    expect(screen.queryByRole('group', { name: 'Chart range' })).not.toBeInTheDocument();
+    expect(container.querySelectorAll('.history-vol-bar').length).toBe(90);
+    expect(screen.getByRole('img')).toHaveAccessibleName(/last 90 days/);
+  });
+
+  it('offers a range chip per range, draws the longest until another is pressed, and reads once for all of them', async () => {
+    const data = quarter();
+    api.getItemHistory.mockResolvedValue({ data: { points: data.points, overlays: data.overlays } });
+    const { container } = render(<ItemHistoryChart itemId={4151} ranges={CHART_RANGES} />);
+    await screen.findByRole('img');
+    const group = () => screen.getByRole('group', { name: 'Chart range' });
+    expect(within(group()).getAllByRole('button')).toHaveLength(3);
+    expect(within(group()).getByRole('button', { name: '3M' })).toHaveAttribute('aria-pressed', 'true');
+    expect(container.querySelectorAll('.history-vol-bar').length).toBe(90);
+    expect(screen.getByRole('img')).toHaveAccessibleName(/last 90 days/);
+
+    fireEvent.click(within(group()).getByRole('button', { name: '7D' }));
+    expect(container.querySelectorAll('.history-vol-bar').length).toBe(7);
+    expect(within(group()).getByRole('button', { name: '7D' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(group()).getByRole('button', { name: '3M' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('img')).toHaveAccessibleName(/last 7 days/);
+
+    fireEvent.click(within(group()).getByRole('button', { name: '1M' }));
+    expect(container.querySelectorAll('.history-vol-bar').length).toBe(30);
+    expect(api.getItemHistory).toHaveBeenCalledTimes(1);
+  });
+
+  it('the overlay lines are cut to the drawn range, so they stay aligned with the points', async () => {
+    const data = quarter();
+    api.getItemHistory.mockResolvedValue({ data: { points: data.points, overlays: data.overlays } });
+    const { container } = render(<ItemHistoryChart itemId={4151} ranges={CHART_RANGES} />);
+    fireEvent.click(await screen.findByRole('button', { name: '30-day MA' }));
+    fireEvent.click(within(screen.getByRole('group', { name: 'Chart range' })).getByRole('button', { name: '1M' }));
+    // The latest day is the 90th; its 30-day average is the 90th value, which
+    // over the 30-day window is the index-30 series' last point, not the 30th.
+    const entry = Array.from(container.querySelectorAll('.legend-item')).find((el) =>
+      el.textContent.includes('30-day MA')
+    );
+    expect(entry).toHaveTextContent(`30-day MA${formatNumber(89, { compact: true })}`);
+  });
+
+  it('opens on the caller’s default range when it gives one', async () => {
+    const data = quarter();
+    api.getItemHistory.mockResolvedValue({ data: { points: data.points, overlays: data.overlays } });
+    const { container } = render(<ItemHistoryChart itemId={4151} ranges={CHART_RANGES} defaultRange="1m" />);
+    await screen.findByRole('img');
+    expect(container.querySelectorAll('.history-vol-bar').length).toBe(30);
+    expect(
+      within(screen.getByRole('group', { name: 'Chart range' })).getByRole('button', { name: '1M' })
+    ).toHaveAttribute('aria-pressed', 'true');
   });
 });

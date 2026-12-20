@@ -3,7 +3,7 @@ import { Component } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
-  LayoutProvider, useLayout, LAYOUTS, LAYOUT_STORAGE_KEY, normaliseLayout,
+  LayoutProvider, useLayout, useAppLayout, LAYOUTS, LAYOUT_STORAGE_KEY, normaliseLayout,
 } from '../context/LayoutContext';
 
 function LayoutProbe() {
@@ -20,6 +20,11 @@ function LayoutProbe() {
       <button type="button" onClick={() => setLayout('bogus')}>Use bogus</button>
     </div>
   );
+}
+
+function AppLayoutProbe() {
+  const layout = useAppLayout();
+  return <span data-testid="app-layout">{layout}</span>;
 }
 
 function OutsideProbe() {
@@ -104,5 +109,20 @@ describe('LayoutContext', () => {
     );
     expect(screen.getByTestId('error')).toHaveTextContent('useLayout must be used within a LayoutProvider');
     consoleError.mockRestore();
+  });
+
+  it('useAppLayout answers the shell’s layout, and the default outside the shell', () => {
+    localStorage.setItem(LAYOUT_STORAGE_KEY, 'ledger');
+    const { unmount } = render(
+      <LayoutProvider>
+        <AppLayoutProbe />
+      </LayoutProvider>
+    );
+    expect(screen.getByTestId('app-layout')).toHaveTextContent('ledger');
+    unmount();
+
+    // A shared part rendered on its own (a component test) is in the default.
+    render(<AppLayoutProbe />);
+    expect(screen.getByTestId('app-layout')).toHaveTextContent('cards');
   });
 });

@@ -22,6 +22,20 @@ const OVERLAYS = [
 
 const SHOW_NONE = { ma30: false, ma90: false, ma200: false, median: false };
 
+// The ranges a chart may offer, shortest first: the days of recorded history
+// each draws. The history route answers the last 90 stored days, so a range
+// is a window onto those points (a longer one waits for the route to answer
+// more); one that asks for more than is recorded draws what is there. A
+// chart takes them as `ranges` and shows one pill per range.
+export const CHART_RANGES = Object.freeze([
+  { key: '7d', label: '7D', days: 7 },
+  { key: '1m', label: '1M', days: 30 },
+  { key: '3m', label: '3M', days: 90 }
+]);
+
+// What a chart draws without ranges: the last 90 days, as the drawers do.
+const DEFAULT_WINDOW = 90;
+
 // The chart is drawn in CSS pixels: the viewBox follows the width of the
 // chart's container, so a label keeps its true size in a 390px drawer and on a
 // full-width page alike.
@@ -517,8 +531,14 @@ const NO_HISTORY = Object.freeze({
   error: null
 });
 
-export function ItemHistoryChart({ itemId }) {
+export function ItemHistoryChart({ itemId, ranges = null, defaultRange = null }) {
   const [history, setHistory] = useState(NO_HISTORY);
+  // The range shown: the caller's default, else the longest offered. A
+  // change is the player's click on a range chip, so it is set in that
+  // handler and never from an effect.
+  const [rangeKey, setRangeKey] = useState(
+    () => defaultRange ?? (ranges && ranges.length > 0 ? ranges[ranges.length - 1].key : null)
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -570,9 +590,16 @@ export function ItemHistoryChart({ itemId }) {
 
   if (current.status === 'loading') {
     return (
-      <div className="history-chart history-chart-loading">
-        <div className="loading-spinner"></div>
-        <span>Loading price history…</span>
+      <div className="history-chart history-chart-loading" role="status" aria-label="Loading price history">
+        <span className="rs-visually-hidden">Loading price history…</span>
+        {/* The shape of the chart: its chip rows, then the plot. */}
+        <div className="chart-skeleton" aria-hidden="true">
+          <span className="skeleton-line chart-skeleton-chip" />
+          <span className="skeleton-line chart-skeleton-chip" />
+          <span className="skeleton-line chart-skeleton-chip" />
+          <span className="skeleton-line chart-skeleton-plot" />
+          <span className="skeleton-line chart-skeleton-legend" />
+        </div>
       </div>
     );
   }
@@ -594,11 +621,14 @@ export function ItemHistoryChart({ itemId }) {
       points={current.points}
       overlays={current.overlays}
       daysStored={current.daysStored}
+      ranges={ranges}
+      rangeKey={rangeKey}
+      onRangeChange={setRangeKey}
     />
   );
 }
 
-function PriceHistoryChart({ points, overlays, daysStored }) {
+function PriceHistoryChart({ points, overlays, daysStored, ranges = null, rangeKey = null, onRangeChange = null }) {
   const [show, setShow] = useState(SHOW_NONE);
   const [probe, setProbe] = useState(null);
   const gradientId = useId();
@@ -606,9 +636,13 @@ function PriceHistoryChart({ points, overlays, daysStored }) {
   const liveId = useId();
   const [plotRef, width] = useContainerWidth();
 
-  // The last 90 days are drawn; every overlay is cut by the same offset so the
-  // arrays stay index-aligned with the drawn points.
-  const shown = points.slice(-90);
+  // The range's window is drawn (90 days when no ranges are offered); every
+  // overlay is cut by the same offset so the arrays stay index-aligned with
+  // the drawn points.
+  const offered = ranges && ranges.length > 0 ? ranges : null;
+  const range = offered?.find((entry) => entry.key === rangeKey) ?? offered?.[offered.length - 1];
+  const window = range ? range.days : DEFAULT_WINDOW;
+  const shown = points.slice(-window);
   const offset = points.length - shown.length;
   const series = {};
   for (const overlay of OVERLAYS) {
@@ -662,6 +696,25 @@ function PriceHistoryChart({ points, overlays, daysStored }) {
         </p>
       )}
       <div className="chart-controls">
+        {/* The range chips: one pill per range offered, the drawn one pressed
+            (the app's selected state). A chart without `ranges` (a drawer's)
+            shows none and draws the default window. */}
+        {offered && (
+          <div className="chart-ranges" role="group" aria-label="Chart range">
+            {offered.map((entry) => (
+              <button
+                key={entry.key}
+                type="button"
+                className={`chart-toggle${range && range.key === entry.key ? ' is-pressed' : ''}`}
+                aria-pressed={range && range.key === entry.key}
+                title={`Last ${entry.days} days`}
+                onClick={() => onRangeChange?.(entry.key)}
+              >
+                {entry.label}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="chart-overlays" role="group" aria-label="Chart overlays">
           {OVERLAYS.map((overlay) => (
             <button

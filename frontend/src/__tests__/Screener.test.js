@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import * as api from '../api';
 import { LayoutProvider, LAYOUT_STORAGE_KEY } from '../context/LayoutContext';
 import { MarketStatusProvider } from '../components/DataStatus';
@@ -38,12 +39,18 @@ function item(overrides = {}) {
     deviation7dPct: 8.82,
     deviation30dPct: 17.19,
     alchSpread: -1452274,
+    // The route decorates every row with its signals; none flagged here.
+    signals: [],
     ...overrides
   };
 }
 
+// The labels the route names on every answer, so the Signal filter has its
+// choices wherever an answer lands.
+const SIGNAL_LABELS = ['surge', 'dump', 'accumulation', 'wide_spread', 'thin', 'alch', 'overpriced'];
+
 const page = (items, overrides = {}) => ({
-  data: { items, total: items.length, limit: 200, offset: 0, history_coverage: 12, ...overrides }
+  data: { items, total: items.length, limit: 200, offset: 0, history_coverage: 12, signal_labels: SIGNAL_LABELS, ...overrides }
 });
 
 const summaryOf = (overrides = {}) => ({
@@ -59,13 +66,16 @@ const STATUS = Object.freeze({
 
 // The Screener reads the app layout (Ledger: the table arrangement, so its
 // rows exist). With `status` it also has the shell's data status to compare
-// its own figures with.
+// its own figures with. It renders links into the app (a mover's row opens
+// the item page), so it sits in a router.
 function renderScreener({ layout = 'ledger', status = null } = {}) {
   localStorage.setItem(LAYOUT_STORAGE_KEY, layout);
   const page_ = (
-    <LayoutProvider>
-      <Screener />
-    </LayoutProvider>
+    <MemoryRouter>
+      <LayoutProvider>
+        <Screener />
+      </LayoutProvider>
+    </MemoryRouter>
   );
   return status
     ? render(<MarketStatusProvider>{page_}</MarketStatusProvider>)
@@ -129,7 +139,10 @@ describe('Screener page header', () => {
       return node;
     });
     expect(chip).toHaveTextContent(/^Guide pricesLive · updated \d{2}:\d{2}$/);
-    expect(container.querySelectorAll('.rs-data-status')).toHaveLength(1);
+    // The page's own chip is the one in its header, once; beside it, each
+    // stored list ages itself with the same chip (section 6.17).
+    expect(container.querySelectorAll('.page-heading .rs-data-status')).toHaveLength(1);
+    expect(container.querySelectorAll('.screener-panel-most .rs-data-status, .screener-panel-deals .rs-data-status')).toHaveLength(2);
   });
 
   it('asks the shell to re-read its status once a fresh query has read the catalogue', async () => {
@@ -155,6 +168,7 @@ describe('Screener results: the shared DataTable with the shared figures', () =>
       '7d deviation',
       '30d deviation',
       'Alch spread (gp)',
+      'Signals',
       'Details'
     ]);
 
@@ -353,6 +367,9 @@ describe('Screener results: the shared DataTable with the shared figures', () =>
     expect(within(card).getByText('+8.8%')).toHaveClass('rs-change');
     // The averages and the alch spread stay in the table.
     expect(within(card).queryByText('Avg 7d (gp)')).toBeNull();
+    // The receipt closes with the row's signals (section 6.17).
+    expect(within(card).getByText('Signals')).toBeInTheDocument();
+    expect(within(card).getByText('None')).toHaveClass('rs-signals-none');
   });
 });
 
@@ -432,9 +449,13 @@ describe('Screener filters: the shared FormControls at the small size', () => {
 describe('Screener market pulse: two panels of pills', () => {
   const deals = item({ id: 257, name: 'Clean ranarr', price: 14310, volume: 52281, deviation30dPct: -12.34, avg30d: 16325 });
 
-  it('are panels: Most traded with the volume, Potential deals with the deviation as a Change', async () => {
+  it('are panels: Most traded with the volume, Potential deals with the deviation as a Change, each aged by the chip in its head', async () => {
     api.getMarketSummary.mockResolvedValue(
-      summaryOf({ most_active: [item()], potential_deals: [deals], refresh: '2026-12-18T10:00:00Z' })
+      summaryOf({
+        most_active: [item()],
+        potential_deals: [deals],
+        refresh: new Date(Date.now() - HOUR).toISOString()
+      })
     );
     const { container } = renderScreener();
     await screen.findByText('Abyssal whip', { selector: '.pulse-chip-name' });
@@ -453,7 +474,16 @@ describe('Screener market pulse: two panels of pills', () => {
     expect(within(dealPill).getByText('-12.3%')).toHaveClass('rs-change', 'trend-negative', 'rs-pill-meta');
     expect(dealPill).toHaveAttribute('title', 'Clean ranarr — 14,310 gp (30d avg 16,325 gp)');
 
-    expect(container.querySelector('.pulse-since')).toHaveTextContent(/^Data since Dec 18, 2026, \d{1,2}:\d{2} [AP]M$/);
+    // The span of the stored data is said once per list, as the shared age
+    // chip in its head (section 6.17): the chip ages by the last snapshot.
+    for (const panel of [most, dealPanel]) {
+      const chip = panel.querySelector('.panel-head .rs-data-status');
+      expect(chip).toHaveTextContent(/^Live · updated /);
+      expect(chip).toHaveAttribute('data-state', 'live');
+    }
+    // The old caption under the panels is gone: one grammar, not two.
+    expect(container.querySelector('.pulse-since')).toBeNull();
+    expect(screen.queryByText(/^Data since /)).toBeNull();
   });
 
   it('load as the shape of a panel of pills, and say so', () => {
@@ -465,6 +495,9 @@ describe('Screener market pulse: two panels of pills', () => {
       expect(group.querySelectorAll('.rs-skeleton-pill')).toHaveLength(5);
     }
     expect(screen.getByText('Loading most traded…')).toHaveClass('rs-visually-hidden');
+    // Each chip keeps its place in the head, so the chip lands without a jump.
+    const placeholders = document.querySelectorAll('.panel-head .rs-data-status--loading[aria-hidden="true"]');
+    expect(placeholders.length).toBeGreaterThanOrEqual(2);
   });
 
   it('teach what an empty panel is waiting for', async () => {
@@ -473,7 +506,9 @@ describe('Screener market pulse: two panels of pills', () => {
     expect(screen.getByText(/busiest items appear after the first market snapshot/)).toBeInTheDocument();
     expect(screen.getByText('No deals to show yet')).toBeInTheDocument();
     expect(screen.getByText(/Deviations unlock once history builds up/)).toBeInTheDocument();
-    expect(await screen.findByText('Waiting for the first market snapshot…')).toBeInTheDocument();
+    // Nothing has been snapshotted yet: the stored lists say so, never a
+    // made-up age.
+    expect(screen.getAllByText('No data yet').length).toBeGreaterThanOrEqual(2);
   });
 
   it('offer a Retry when the summary fails, without touching the table', async () => {

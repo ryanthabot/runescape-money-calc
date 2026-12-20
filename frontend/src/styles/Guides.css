@@ -1,647 +1,206 @@
+/* Guides page layout — and nothing else. Every part on the page is a shared
+   one (the page header with its chip and action, the Panel holding the
+   FormControls toolbar, the DataTable with the Money figure and the Badges,
+   the stat strip, the Requirement chips, the Note and the ErrorState of a
+   sync, the Section of the reading pane, the editor as the shared Modal over
+   the form controls); this file only arranges them: the page's rows, the
+   list and the reading pane beside it, the detail's header and blocks, the
+   pager, the editor's two columns and its requirement rows, and its quiet
+   captions. Built from tokens. What changes per app layout lives in
+   styles/layouts/<layout>/guides.css. */
+
 .guides-page {
-  max-width: 1200px;
-}
+  /* Twenty rows a page scroll with the page, not inside the table's frame. */
+  --data-table-max-height: none;
 
-/* Header / sync status — .sync-button inherits the gold button system from index.css */
-
-.sync-progress {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  margin-bottom: 1rem;
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-left: 3px solid var(--gold);
-  border-radius: var(--radius-chip);
-  color: var(--text-secondary);
-  font-size: 0.9rem;
-}
-
-.sync-spinner {
-  width: 18px;
-  height: 18px;
-  border-width: 2px;
-  flex-shrink: 0;
-}
-
-.sync-meta {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  margin-bottom: 1rem;
-}
-
-/* Toolbar */
-
-.guides-toolbar {
-  display: flex;
-  gap: 0.75rem;
-  margin-bottom: 1.5rem;
-}
-
-.guides-toolbar .toolbar-search {
-  flex: 1;
+  flex-direction: column;
+  gap: var(--space-4);
   min-width: 0;
-  max-width: 480px;
-  padding: 0.55rem 0.8rem;
-  font-size: 0.9rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-chip);
-  background-color: var(--bg-secondary);
-  color: var(--text-primary);
-  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.guides-toolbar .toolbar-search:focus {
-  border-color: var(--gold);
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+/* The page header closes with the column's own gap. */
+.guides-page > .page-header {
+  margin-bottom: 0;
 }
 
-.guides-toolbar .toolbar-search::placeholder {
+/* Two quiet captions: how many guides there are, and which page is shown. */
+.guides-count,
+.guides-caption {
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-secondary);
+}
+
+.guides-caption {
   color: var(--text-muted);
 }
 
-.guides-toolbar select {
-  padding: 0.55rem 0.8rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-chip);
-  background-color: var(--bg-secondary);
-  color: var(--text-primary);
-  font-size: 0.9rem;
-  cursor: pointer;
+/* The name and its badges: one row that wraps, so in a card a long name
+   keeps its line and the badges drop under it. */
+.guides-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
 }
 
-.guides-toolbar select:focus {
-  border-color: var(--gold);
-}
-
-/* Master-detail layout */
-
+/* The list at the left, the open guide at the right; the list keeps a little
+   more of the row for its three columns. One column when the page is narrow. */
 .guides-content {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1.5rem;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: var(--space-4);
   align-items: start;
 }
 
-/* List column */
+/* With nothing to pick, the list has the row to itself. */
+.guides-content.is-list-only {
+  grid-template-columns: minmax(0, 1fr);
+}
 
-.guides-list {
-  list-style: none;
+.guides-list-col {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-}
-
-.guide-card {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  transition:
-    border-color var(--motion-fast),
-    background-color var(--motion-fast),
-    box-shadow var(--motion-fast);
-}
-
-.guide-card-button {
-  flex: 1;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.75rem;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-}
-
-.guide-card:hover {
-  border-color: var(--gold);
-  box-shadow: var(--shadow-raised);
-}
-
-.guide-card.selected {
-  border-color: var(--gold);
-  background-color: var(--gold-soft);
-  box-shadow: inset 0 1px 0 var(--edge-highlight), var(--glow-gold);
-}
-
-.guide-card-main {
+  gap: var(--space-3);
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
 }
-
-.guide-name {
-  font-weight: 500;
-  color: var(--text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.guide-card-side {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.35rem;
-  flex-shrink: 0;
-}
-
-.guide-profit {
-  font-weight: 700;
-  color: var(--text-primary);
-  font-size: 0.95rem;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.guide-profit-label {
-  font-size: 0.7rem;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.guide-wiki-link {
-  font-size: 0.75rem;
-  font-weight: 600;
-  /* small text needs the brighter link tone, not the body accent */
-  color: var(--accent-hover);
-  white-space: nowrap;
-  margin-top: 0.1rem;
-}
-
-/* Badges */
-
-.guide-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
-}
-
-.badge {
-  display: inline-block;
-  padding: 0.1rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 500;
-  border: 1px solid var(--border-color);
-  color: var(--text-secondary);
-  background-color: var(--bg-primary);
-  white-space: nowrap;
-}
-
-.badge-members {
-  border-color: var(--gold);
-  color: var(--gold-text);
-}
-
-.badge-free {
-  border-color: var(--success-color);
-  color: var(--success-color);
-}
-
-.badge-modified {
-  border-color: var(--warning-color);
-  color: var(--warning-color);
-}
-
-.badge-copy {
-  border-color: var(--trend-neutral);
-  color: var(--trend-neutral);
-}
-
-/* Pagination */
 
 .guides-pagination {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
-  margin-top: 1rem;
+  justify-content: center;
+  gap: var(--space-3);
 }
 
-.guides-pagination button {
-  padding: 0.4rem 0.9rem;
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  background-color: var(--bg-secondary);
-  color: var(--text-primary);
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.guides-pagination button:hover:not(:disabled) {
-  background-color: var(--bg-tertiary);
-}
-
-.guides-pagination button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.pagination-info {
-  font-size: 0.8rem;
-  color: var(--text-secondary);
-}
-
-/* Detail column */
-
+/* The reading pane stays in view, as tall as the window allows, while the
+   list scrolls past it; its body is what scrolls (Section `scroll`). */
 .guides-detail-col {
+  position: sticky;
+  top: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - var(--space-4));
   min-width: 0;
 }
 
-.guide-detail-placeholder {
-  padding: 2rem 1rem;
-  text-align: center;
-  color: var(--text-muted);
-  border: 1px dashed var(--border-color);
-  border-radius: 8px;
-  font-size: 0.9rem;
-}
+/* ---- The open guide --------------------------------------------------------- */
 
 .guide-detail {
-  position: relative;
-  overflow: hidden;
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-top: 2px solid var(--gold);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  padding: 1.5rem;
-}
-
-/* Gold light spilling down from the header hairline */
-.guide-detail::before {
-  content: '';
-  position: absolute;
-  top: -2px;
-  left: 0;
-  right: 0;
-  height: 16px;
-  pointer-events: none;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 12%, transparent), transparent);
-}
-
-.detail-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.detail-name {
-  font-size: 1.25rem;
-  margin-bottom: 0.4rem;
-  color: var(--text-primary);
-}
-
-.detail-header .guide-tags {
-  margin-top: 0.25rem;
-}
-
-.detail-profit {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 0.2rem;
-  flex-shrink: 0;
+  gap: var(--space-4);
+  /* The pane scrolls: a step at the foot keeps a focused action's ring
+     inside the scroll. */
+  padding-bottom: var(--space-2);
 }
 
-.link-button {
-  background: none;
-  border: none;
-  padding: 0;
-  color: var(--accent-color);
-  font-size: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.link-button:hover {
-  color: var(--accent-hover);
-}
-
-.detail-facts {
-  margin-bottom: 1.25rem;
-}
-
-.fact-row {
+/* The guide's header: the name, what it is and the age of its page at the
+   left, its wiki link at the right. */
+.guide-header {
   display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.4rem 0;
-  border-bottom: 1px solid var(--border-color);
-  font-size: 0.9rem;
+  gap: var(--space-3);
 }
 
-.fact-row:last-child {
-  border-bottom: none;
+.guide-header-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
 }
 
-.fact-label {
-  color: var(--text-secondary);
-  flex-shrink: 0;
-}
-
-.fact-value {
-  color: var(--text-primary);
-  text-align: right;
+.guide-detail .detail-name {
+  margin: 0;
   overflow-wrap: anywhere;
 }
 
-.detail-section {
-  margin-bottom: 1.25rem;
-}
-
-.detail-section h4 {
+.guide-badges {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.95rem;
-  color: var(--text-primary);
-  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
-/* The same gold section tick used across the app's detail panes */
-.detail-section h4::before {
-  content: '';
-  width: 12px;
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--gold), color-mix(in srgb, var(--gold) 20%, transparent));
-  flex-shrink: 0;
-}
-
-.detail-muted {
-  color: var(--text-muted);
-  font-size: 0.9rem;
-}
-
-.requirements-list {
-  list-style: none;
+.guide-block {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: var(--space-2);
 }
 
-.requirements-list li {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.9rem;
+.guide-section-title {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
   color: var(--text-primary);
 }
 
-.req-type {
-  padding: 0.05rem 0.45rem;
-  border-radius: 4px;
-  background-color: var(--bg-tertiary);
-  color: var(--text-secondary);
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+.guide-muted {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  color: var(--text-muted);
 }
 
 .guide-description {
-  font-size: 0.9rem;
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
   color: var(--text-secondary);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-/* Actions */
-
-.detail-actions {
+.guide-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
   align-items: center;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border-color);
+  gap: var(--space-2);
 }
 
-.action-button {
-  padding: 0.45rem 0.9rem;
-  background-color: var(--bg-tertiary);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-chip);
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
-}
+/* ---- The editor ------------------------------------------------------------- */
 
-.action-button:hover:not(:disabled) {
-  border-color: var(--gold);
-  color: var(--gold-text);
-}
-
-.action-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.detail-actions .delete-btn {
-  padding: 0.45rem 0.9rem;
-  background-color: transparent;
-  color: var(--error-color);
-  border: 1px solid var(--error-color);
-  border-radius: var(--radius-chip);
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: background-color 0.15s, color 0.15s;
-}
-
-.detail-actions .delete-btn:hover {
-  background-color: var(--error-color);
-  color: white;
-}
-
-/* Edit form */
-
-.edit-note {
-  padding: 0.6rem 0.9rem;
-  margin-bottom: 1rem;
-  background-color: color-mix(in srgb, var(--warning-color) 10%, transparent);
-  border-left: 3px solid var(--warning-color);
-  border-radius: 4px;
-  color: var(--text-secondary);
-  font-size: 0.85rem;
-}
-
-.edit-form {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.edit-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-}
-
-.edit-row {
+/* Two columns of fields; the description and the requirements take the row. */
+.guide-edit-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
 }
 
-.edit-form input,
-.edit-form select,
-.edit-form textarea {
-  padding: 0.55rem 0.75rem;
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  font-size: 0.9rem;
+.guide-edit-description {
+  grid-column: 1 / -1;
 }
 
-.edit-form input:focus,
-.edit-form select:focus,
-.edit-form textarea:focus {
-  border-color: var(--gold);
-}
-
-.edit-form textarea {
-  resize: vertical;
-}
-
-.edit-requirements {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.edit-requirements-label {
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-}
-
-.req-row {
+/* One requirement: its type, its label, and the way to remove it. */
+.guide-requirement-row {
   display: grid;
-  grid-template-columns: 1fr 2fr auto;
-  gap: 0.5rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  gap: var(--space-2);
   align-items: center;
 }
 
-.req-remove {
-  padding: 0.4rem 0.6rem;
-  background-color: transparent;
-  color: var(--error-color);
-  border: 1px solid var(--error-color);
-  border-radius: 4px;
-  font-size: 0.8rem;
-  cursor: pointer;
-  transition: background-color 0.2s, color 0.2s;
-}
-
-.req-remove:hover {
-  background-color: var(--error-color);
-  color: white;
-}
-
-.req-add {
-  align-self: flex-start;
-  padding: 0.4rem 0.9rem;
-  background-color: transparent;
-  color: var(--gold-text);
-  border: 1px dashed var(--gold);
-  border-radius: var(--radius-chip);
-  font-size: 0.8rem;
-  cursor: pointer;
-}
-
-.req-add:hover {
-  background-color: var(--bg-tertiary);
-}
-
-.edit-form .form-actions {
-  display: flex;
-  gap: 0.75rem;
-}
-
-.edit-form .submit-btn {
-  padding: 0.5rem 1.5rem;
-  background-color: var(--success-color);
-  color: white;
-  border: none;
-  border-radius: 4px;
-  font-size: 0.875rem;
-  cursor: pointer;
-}
-
-.edit-form .submit-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.edit-form .cancel-btn {
-  padding: 0.5rem 1.5rem;
-  background-color: var(--bg-tertiary);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  font-size: 0.875rem;
-  cursor: pointer;
-}
-
-/* Responsive */
-
-@media (max-width: 900px) {
+@media (max-width: 70rem) {
   .guides-content {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* One under the other: the pane is a row again. */
+  .guides-detail-col {
+    position: static;
+    max-height: none;
   }
 }
 
-@media (max-width: 600px) {
-  .guides-toolbar {
-    flex-direction: column;
+@media (max-width: 40rem) {
+  .guide-edit-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .guide-card {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .guide-card-side {
-    flex-direction: row;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .edit-row {
-    grid-template-columns: 1fr;
-  }
-
-  .req-row {
-    grid-template-columns: 1fr;
-  }
-
-  .detail-header {
-    flex-direction: column;
-  }
-
-  .detail-profit {
-    align-items: flex-start;
+  .guide-requirement-row {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

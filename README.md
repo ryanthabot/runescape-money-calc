@@ -78,27 +78,50 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   entry shows no profit figure (—) rather than one built on a guessed zero. Grand Exchange
   outputs also carry the sale tax (2% per item, rounded down; items below 50 gp and bonds
   exempt) and their total after tax, and every method reports its profit per iteration and
-  per hour after tax beside the before-tax figures. `GET /api/methods?profile=<name>&can_do=1`
-  narrows the list to what a stored character can do (see Player profile).
+  per hour after tax beside the before-tax figures. The list is a table (or cards): profit
+  per hour after tax beside the before-tax figure and the figure the wiki states, each
+  labelled with its kind, sortable by profit, profit per iteration, XP or name, filtered
+  by source, skill and members. Open methods into the **Compare** panel — up to eight as
+  tabs, flipped with the arrow keys, closed with its one Close button or Escape — which
+  stays pinned over the foot of the page while the list scrolls on above it; each open
+  method shows its figures with their kind (live-computed or wiki-stated), its inputs and
+  outputs with the tax each sale pays, its requirements as chips linking to the wiki, and
+  Duplicate / Share actions. `GET /api/methods?profile=<name>&can_do=1` narrows the list
+  to what a stored character can do (see Player profile).
 - **Guides** — money-making guides synced straight from runescape.wiki (a full pass over the
   index on first sync, refreshable). Modify any guide (the original is snapshotted), reset it back to the
-  wiki version, or duplicate it into an independent copy. Wiki content never goes silently
+  wiki version, or duplicate it into an independent copy. The list is a table (or cards) of
+  the wiki's stated profit per hour, labelled as the wiki's own figure, with an em dash
+  where a guide states none; picking a guide opens it in a reading pane beside the list and
+  names it in the address (`/guides?guide=<id>`), so a refresh keeps it. The editor is a
+  dialog on the app's form controls: the stated profit accepts the short forms (`500k`,
+  `1.5m`), requirements are added and removed in place, and a failed save keeps the edit
+  with a Retry. Wiki content never goes silently
   stale: on startup the app re-runs the methods harvest and guides sync that are older than
   7 days, and an interrupted sync resumes from where it stopped.
 - **Screener** — every tradeable RS3 item with price, volume, and — as the app keeps
   running — 7/30-day deviation stats that flag potential deals, plus per-item market
   signals (surge, dump, accumulation, wide spread, thin, alch, overpriced) that each state
-  the figure that triggered them with its kind and age; `signal=` narrows the list to
-  items carrying at least one of the requested labels. Click any item for a
+  the figure that triggered them with its kind and age. Every row shows its signals as
+  badges, and the toolbar's **Signals** chips narrow the list to items carrying any chosen
+  signal (`signal=`); each badge's tooltip, and the item's details, say what triggered it.
+  Click any item for a
   90-day price/volume chart with 30/90/200-day moving averages and the 90-day median as toggles;
   the legend reads the latest day, or any day under the pointer (arrow keys once the chart has focus).
   The page opens with the six wiki Grand Exchange market indexes (value, day change, age of
   the figure), served by `GET /api/market/indexes` from a cache the hourly poller keeps warm.
-  Above the list, **Most traded** and **Potential deals** are two panels, and the list filters
+  Above the list, **Most traded** and **Potential deals** are two panels, then three more:
+  **Guide price movers** (the largest moves over each item's stored history, with the two
+  prices), **Live trade movers** (the 5-minute against the 1-hour reported average) and
+  **Volume anomalies** (the last hour's trades against the stored average an hour) — each
+  entry opens the item's own page, and each panel's chip says how old its figures are. The
+  list filters
   by name, a minimum volume, a maximum price (`500k`, `2.5m`) and members; a failed load
   offers a Retry, and an empty screen shows the way out.
 - **High Alch** — every alchable item ranked by `high alch value − GE price − rune cost`,
-  with buy limits and volumes.
+  with buy limits and volumes. The nature and fire rune prices head the page, and the one
+  assumption — fire runes per cast (0 with a fire staff) — is a stepper: every row's rune
+  cost and profit follow it. An item without a Grand Exchange price shows dashes, never a 0.
 - **Calculators** — Invention machine calculators at live prices: the alchemiser
   (`GET /api/calculators/alchemiser`) plus plank maker, automatic hide tanner and
   partial potion producer (`GET /api/calculators/machines/:machine`), each pricing
@@ -194,7 +217,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   price. It also answers `margin` (suggested sell minus suggested buy) and
   `margin_after_tax` (that margin less the Grand Exchange sale tax on the suggested sell),
   each `profit_kind: live-computed` with the older of the two sides' ages, and both null
-  while either side is. No screen yet.
+  while either side is. The item page shows it as **What to offer**: the two offers, and
+  the margin and the margin after tax from the fields the margin change adds to the route
+  (`margin`, `margin_after_tax`) — while the route answers null for them, both read as the
+  em dash with "No margin yet".
 - **Flip finder (backend)** — `GET /api/market/flips` ranks the catalogue by after-tax
   profit per 4-hour buy-limit window: buy at the instant-sell price, sell at the
   instant-buy price, the Grand Exchange sale tax off the sale, quantity = the item's
@@ -206,7 +232,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 - **Shop deals** — every profitable shop line from the wiki (buy from an NPC shop, sell on the
   Grand Exchange): profit per unit, margin and profit per restock, sorted on the server; the
   item's and the shop's names link to the wiki and a row's details button opens the deal with
-  a 90-day price chart. A failed load offers a Retry.
+  a 90-day price chart. The page header says how old the shop prices are (the harvest's stamp,
+  amber once stale or after a failed harvest) and offers **Harvest shop prices**; a line sold
+  for another currency names it. A failed load offers a Retry, and filters that match nothing
+  offer Clear filters.
 - **My Methods + Share links** — build your own methods (any inputs → any outputs),
   then share them: one click produces a link (`…/share#RS3M1.…`) that encodes the entire
   method. Anyone using this app can open that link and save the method. No server involved.
@@ -216,16 +245,23 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   prices; the editor opens as a dialog, and a share link is copied from a dialog with one click.
 
 ### Core calculator
-- **Search** - live RS3 item search with icons, alch values, buy limits, price history. Search
-  matches nicknames too: the community's short names (`sgs`, `fsoa`, `ezk`, …) ship in
-  `backend/src/data/item-nicknames.json` (checked against the live catalogue with
+- **Search** - the market home and the item page. The home searches the Grand Exchange;
+  search matches nicknames too: the community's short names (`sgs`, `fsoa`, `ezk`, …) ship
+  in `backend/src/data/item-nicknames.json` (checked against the live catalogue with
   `npm run verify:nicknames --prefix backend`), the short names you add yourself are stored
   locally through `POST /api/item_nicknames`, and each result says how it matched
-  (`matched_by: 'nickname' | 'name'`). Opening an item shows **Where it comes from**: the
-  shops that sell it (cheapest first, from the harvested wiki storeline stock) and the methods
-  that make it (shipped seeds, wiki-harvested recipes and your own custom methods), each row
-  deep-linking into the method. Served by `GET /api/items/:itemId/sources` from the app's own
-  tables — no extra upstream traffic.
+  (`matched_by: 'nickname' | 'name'`). A result opens the item's own page
+  (`/search?item=<id>`): both sides of the live market with their trade ages, the margin
+  after tax and what to offer, the 90-day price chart with 7D / 1M / 3M ranges, the facts
+  (guide price, High Alch, Low Alch, buy limit, members), a quantity or budget calculator,
+  and **Where it comes from**: the shops that sell the item (cheapest first, from the
+  harvested wiki storeline stock) and the methods that make it (shipped seeds,
+  wiki-harvested recipes and your own custom methods), each row deep-linking into the
+  method. Served by `GET /api/items/:itemId/sources` from the app's own tables — no extra
+  upstream traffic. Beside the search sit the curated price tables — rares, dyes, each
+  boss's drops and each collection the app has harvested, and Jagex's Grand Exchange
+  categories — as chips over the shared table, priced live from the catalogue
+  (`GET /api/market/tables`); a row opens its item.
 - **Equipment stats** - an item's equipment bonuses as the RuneScape Wiki states them
   (combat class, slot and type, weapon damage/accuracy/style/speed and range, armour, life
   points, style bonuses, tier and the rest), served by `GET /api/items/:itemId/bonuses`
@@ -234,15 +270,22 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 - **Global search (Ctrl+K)** - one palette from any page over items, methods and guides, with
   items found by name or nickname; arrow keys move, Enter opens the result, and the resulting
   URL (`?item=`, `?method=`, `?guide=`) can be refreshed or shared.
-- **Saved items / Collections** - the watchlist: every saved item priced at its daily
-  guide price with a line total and a total for the current group filter; group items,
-  set quantities, export. An unpriced item's figures are the em dash in the muted ink,
-  never 0.
+- **Saved items** - the items you saved side by side: each at its guide price with a line
+  total, the guide price total of the rows the group filter shows, and how many of them have
+  a price. Filter by group, edit a row's quantity and group in place, export. An unpriced
+  item's figures are the em dash in the muted ink, never 0.
+- **Watchlist** - the items you track, in the order you choose: add them through the item
+  search, move a row up or down, keep a note on each, and read every price with its kind and
+  its age. The item's name opens its item page; the link beside it opens the wiki page.
+- **Frequent items** - the items you looked at most recently, pinned ones first, each at its
+  guide price. Pin, remove, or clear everything that is not pinned.
+- **Collections** - items grouped into a named collection (a gear set, a quest kit) and
+  totalled in one figure.
 - **Settings** - switch between the Cards (default), Ledger and Panels layouts; the choice
   is saved on this machine and applied app-wide, with non-default layouts loaded on demand.
-  A data page (Shop deals) opens on its layout's own arrangement - the dense table in Ledger
-  and Panels, the card grid in Cards - and a Table | Cards switch beside its sort controls
-  flips it. The Screener opens the same way.
+  A data page (Shop deals, High Alch, Saved, Frequent, the Watchlist) opens on its layout's own
+  arrangement - the dense table in Ledger and Panels, the card grid in Cards - and a
+  Table | Cards switch beside its sort controls flips it. The Screener opens the same way.
 
 ### Look and feel
 - The look takes after pricecheck.gg: warm charcoal surfaces in the dark theme and warm paper
@@ -267,9 +310,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 ### Wiki links & attribution
 - Every item name in a table, list or chip links to its runescape.wiki page (detail views
   too), built from the official item mapping's exact name (never a guessed slug). Saved
-  items, frequent items and collections get the link from the server, which resolves each
-  stored item id against the catalogue. In Shop deals the shop's name is a link to its
-  page too. Every view showing wiki-derived data carries the
+  items, frequent items, the watchlist and collections get the link from the server, which
+  resolves each stored item id against the catalogue. In Shop deals the shop's name is a link
+  to its page too. On the Watchlist the item's name opens the item's own page and the link
+  beside it the wiki page. Every view showing wiki-derived data carries the
   "Data from the RuneScape Wiki" line its CC BY-NC-SA 3.0 licence requires.
 - Method and guide detail views: input and output item names are wiki links built from the
   catalogue's name, and any requirement the API has resolved (`wiki`) links to its canonical
@@ -574,7 +618,7 @@ detail GET.
 │       ├── money.js    # the one money formatter: gp, compact k/m/b, parseGp
 │       ├── dateTime.js  # the one date/time formatter: en-US pinned, chart days in UTC
 │       ├── components/ # shared shell and controls (MoneyInput, EmptyState, …)
-│       └── pages/      # Search, Saved, Frequent, Collections, Methods, Guides,
+│       └── pages/      # Search, Saved, Watchlist, Frequent, Collections, Methods, Guides,
 │                       # Screener, HighAlch, Calculators, MyMethods, ShareImport
 └── shared/         # isomorphic method share codec (used by frontend + tests)
 ```

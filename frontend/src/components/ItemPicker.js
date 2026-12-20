@@ -12,6 +12,8 @@ import '../styles/ItemPicker.css';
 
 const NAME_SORT = [{ name: 'name', direction: 'asc' }];
 
+const NO_REQUEST = Object.freeze({ term: '', status: 'idle', items: [], error: null });
+
 // An item picker: a search field and the catalogue's answers as the shared
 // DataTable. A row, or its pick button, picks the item (`onPick`). `columns`
 // are the figures a picker shows beside the item (each may carry `value(row)`,
@@ -21,6 +23,15 @@ const NAME_SORT = [{ name: 'name', direction: 'asc' }];
 //
 // Enter in the field searches and never submits a form around the picker: the
 // field belongs to no form of its own and the Search button is a plain button.
+//
+// `request` makes the picker controlled: the owner keeps the request state —
+// so it survives the picker unmounting, as the market home's does while an
+// item page is open — and hears every change through `onRequestChange`. The
+// field opens on the request's term.
+//
+// `arrangement` and `onArrangementChange` reach the table (the layout's own
+// arrangement and the Table | Cards switch); without them the picker is a
+// table, as a picker in a dialog is.
 function ItemPicker({
   onPick,
   onClose,
@@ -31,11 +42,17 @@ function ItemPicker({
   placeholder = 'Search for an item…',
   intro,
   busyLabel = 'Searching items',
+  request: controlledRequest = null,
+  onRequestChange,
+  className = '',
+  arrangement,
+  onArrangementChange,
 }) {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(() => (controlledRequest && controlledRequest.term) || '');
+  const [ownRequest, setOwnRequest] = useState(NO_REQUEST);
+  const request = controlledRequest ?? ownRequest;
+  const setRequest = onRequestChange ?? setOwnRequest;
   const [sortKeys, setSortKeys] = useState(NAME_SORT);
-  // The request's state, keyed by the term it asked for.
-  const [request, setRequest] = useState({ term: '', status: 'idle', items: [], error: null });
   const sequence = useRef(0);
 
   const search = (term) => {
@@ -101,8 +118,10 @@ function ItemPicker({
   const rows = sortRows(request.items, sortKeys, getters);
 
   return (
-    <div className="item-picker">
-      <div role="search" aria-label={label}>
+    <div className={`item-picker ${className}`.trim()}>
+      {/* The search landmark is not named after the field inside it: the
+          field's own label is the one name a player (and a query) reaches. */}
+      <div role="search">
         <Field
           label={label}
           action={
@@ -156,6 +175,8 @@ function ItemPicker({
         selectedKey={selectedId}
         rowActionLabel={pickLabel}
         rowActionHeader="Pick"
+        arrangement={arrangement}
+        onArrangementChange={onArrangementChange}
       />
     </div>
   );
