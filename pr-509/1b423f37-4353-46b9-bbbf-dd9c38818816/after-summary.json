@@ -1,0 +1,662 @@
+{
+  "label": "after",
+  "generatedAt": "2026-12-20T17:11:28.008Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "reducedMotion": "reduce",
+  "axe": "axe.run(document), default rules",
+  "screens": 66,
+  "blockingScreens": 0,
+  "results": [
+    {
+      "name": "methods-list",
+      "layout": "cards",
+      "theme": "light",
+      "file": "methods-list-cards-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-list-switched",
+      "layout": "cards",
+      "theme": "light",
+      "file": "methods-list-switched-cards-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-compare",
+      "layout": "cards",
+      "theme": "light",
+      "file": "methods-compare-cards-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-empty",
+      "layout": "cards",
+      "theme": "light",
+      "file": "methods-empty-cards-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-error",
+      "layout": "cards",
+      "theme": "light",
+      "file": "methods-error-cards-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-list",
+      "layout": "cards",
+      "theme": "light",
+      "file": "guides-list-cards-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-list-switched",
+      "layout": "cards",
+      "theme": "light",
+      "file": "guides-list-switched-cards-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-detail",
+      "layout": "cards",
+      "theme": "light",
+      "file": "guides-detail-cards-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-edit",
+      "layout": "cards",
+      "theme": "light",
+      "file": "guides-edit-cards-light.png",
+      "byImpact": {},
+      "blocking": []
+    },
+    {
+      "name": "guides-empty",
+      "layout": "cards",
+      "theme": "light",
+      "file": "guides-empty-cards-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-error",
+      "layout": "cards",
+      "theme": "light",
+      "file": "guides-error-cards-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-list",
+      "layout": "cards",
+      "theme": "dark",
+      "file": "methods-list-cards-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-list-switched",
+      "layout": "cards",
+      "theme": "dark",
+      "file": "methods-list-switched-cards-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-compare",
+      "layout": "cards",
+      "theme": "dark",
+      "file": "methods-compare-cards-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-empty",
+      "layout": "cards",
+      "theme": "dark",
+      "file": "methods-empty-cards-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-error",
+      "layout": "cards",
+      "theme": "dark",
+      "file": "methods-error-cards-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-list",
+      "layout": "cards",
+      "theme": "dark",
+      "file": "guides-list-cards-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-list-switched",
+      "layout": "cards",
+      "theme": "dark",
+      "file": "guides-list-switched-cards-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-detail",
+      "layout": "cards",
+      "theme": "dark",
+      "file": "guides-detail-cards-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-edit",
+      "layout": "cards",
+      "theme": "dark",
+      "file": "guides-edit-cards-dark.png",
+      "byImpact": {},
+      "blocking": []
+    },
+    {
+      "name": "guides-empty",
+      "layout": "cards",
+      "theme": "dark",
+      "file": "guides-empty-cards-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-error",
+      "layout": "cards",
+      "theme": "dark",
+      "file": "guides-error-cards-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-list",
+      "layout": "ledger",
+      "theme": "light",
+      "file": "methods-list-ledger-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-list-switched",
+      "layout": "ledger",
+      "theme": "light",
+      "file": "methods-list-switched-ledger-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-compare",
+      "layout": "ledger",
+      "theme": "light",
+      "file": "methods-compare-ledger-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-empty",
+      "layout": "ledger",
+      "theme": "light",
+      "file": "methods-empty-ledger-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-error",
+      "layout": "ledger",
+      "theme": "light",
+      "file": "methods-error-ledger-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-list",
+      "layout": "ledger",
+      "theme": "light",
+      "file": "guides-list-ledger-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-list-switched",
+      "layout": "ledger",
+      "theme": "light",
+      "file": "guides-list-switched-ledger-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-detail",
+      "layout": "ledger",
+      "theme": "light",
+      "file": "guides-detail-ledger-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-edit",
+      "layout": "ledger",
+      "theme": "light",
+      "file": "guides-edit-ledger-light.png",
+      "byImpact": {},
+      "blocking": []
+    },
+    {
+      "name": "guides-empty",
+      "layout": "ledger",
+      "theme": "light",
+      "file": "guides-empty-ledger-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-error",
+      "layout": "ledger",
+      "theme": "light",
+      "file": "guides-error-ledger-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-list",
+      "layout": "ledger",
+      "theme": "dark",
+      "file": "methods-list-ledger-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-list-switched",
+      "layout": "ledger",
+      "theme": "dark",
+      "file": "methods-list-switched-ledger-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-compare",
+      "layout": "ledger",
+      "theme": "dark",
+      "file": "methods-compare-ledger-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-empty",
+      "layout": "ledger",
+      "theme": "dark",
+      "file": "methods-empty-ledger-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-error",
+      "layout": "ledger",
+      "theme": "dark",
+      "file": "methods-error-ledger-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-list",
+      "layout": "ledger",
+      "theme": "dark",
+      "file": "guides-list-ledger-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-list-switched",
+      "layout": "ledger",
+      "theme": "dark",
+      "file": "guides-list-switched-ledger-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-detail",
+      "layout": "ledger",
+      "theme": "dark",
+      "file": "guides-detail-ledger-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-edit",
+      "layout": "ledger",
+      "theme": "dark",
+      "file": "guides-edit-ledger-dark.png",
+      "byImpact": {},
+      "blocking": []
+    },
+    {
+      "name": "guides-empty",
+      "layout": "ledger",
+      "theme": "dark",
+      "file": "guides-empty-ledger-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-error",
+      "layout": "ledger",
+      "theme": "dark",
+      "file": "guides-error-ledger-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-list",
+      "layout": "panels",
+      "theme": "light",
+      "file": "methods-list-panels-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-list-switched",
+      "layout": "panels",
+      "theme": "light",
+      "file": "methods-list-switched-panels-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-compare",
+      "layout": "panels",
+      "theme": "light",
+      "file": "methods-compare-panels-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-empty",
+      "layout": "panels",
+      "theme": "light",
+      "file": "methods-empty-panels-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-error",
+      "layout": "panels",
+      "theme": "light",
+      "file": "methods-error-panels-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-list",
+      "layout": "panels",
+      "theme": "light",
+      "file": "guides-list-panels-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-list-switched",
+      "layout": "panels",
+      "theme": "light",
+      "file": "guides-list-switched-panels-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-detail",
+      "layout": "panels",
+      "theme": "light",
+      "file": "guides-detail-panels-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-edit",
+      "layout": "panels",
+      "theme": "light",
+      "file": "guides-edit-panels-light.png",
+      "byImpact": {},
+      "blocking": []
+    },
+    {
+      "name": "guides-empty",
+      "layout": "panels",
+      "theme": "light",
+      "file": "guides-empty-panels-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-error",
+      "layout": "panels",
+      "theme": "light",
+      "file": "guides-error-panels-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-list",
+      "layout": "panels",
+      "theme": "dark",
+      "file": "methods-list-panels-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-list-switched",
+      "layout": "panels",
+      "theme": "dark",
+      "file": "methods-list-switched-panels-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-compare",
+      "layout": "panels",
+      "theme": "dark",
+      "file": "methods-compare-panels-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-empty",
+      "layout": "panels",
+      "theme": "dark",
+      "file": "methods-empty-panels-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "methods-error",
+      "layout": "panels",
+      "theme": "dark",
+      "file": "methods-error-panels-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-list",
+      "layout": "panels",
+      "theme": "dark",
+      "file": "guides-list-panels-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-list-switched",
+      "layout": "panels",
+      "theme": "dark",
+      "file": "guides-list-switched-panels-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-detail",
+      "layout": "panels",
+      "theme": "dark",
+      "file": "guides-detail-panels-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-edit",
+      "layout": "panels",
+      "theme": "dark",
+      "file": "guides-edit-panels-dark.png",
+      "byImpact": {},
+      "blocking": []
+    },
+    {
+      "name": "guides-empty",
+      "layout": "panels",
+      "theme": "dark",
+      "file": "guides-empty-panels-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "guides-error",
+      "layout": "panels",
+      "theme": "dark",
+      "file": "guides-error-panels-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "blocking": []
+    }
+  ]
+}
