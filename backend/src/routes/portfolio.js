@@ -127,8 +127,8 @@ router.get('/', async (req, res, next) => {
 // GET /api/portfolio/networth?from=&to=
 //
 // - from/to: optional UTC dates (YYYY-MM-DD). Defaults serve the stored
-//   window ΓÇö the earliest stored day (first trade or first stored price of a
-//   traded item) through today, UTC ΓÇö clamped to the newest
+//   window — the earliest stored day (first trade or first stored price of a
+//   traded item) through today, UTC — clamped to the newest
 //   POINT_CAP days when nothing else bounds it; an explicit from whose served
 //   window exceeds POINT_CAP days answers 422 naming the cap, so a too-wide
 //   request is narrowed rather than silently truncated.
@@ -139,7 +139,7 @@ router.get('/', async (req, res, next) => {
 //   held item carries the last stored price forward, with price_age_days
 //   (0 = priced that day) labelling the oldest price used. A holding never
 //   priced at or before a day makes that day's unrealized and net_worth null
-//   with prices_known: false ΓÇö invested and realized stay numeric, they are
+//   with prices_known: false — invested and realized stay numeric, they are
 //   trade-derived. Nothing held means no price is needed: unrealized 0,
 //   prices_known true.
 // - Rows whose traded_at is not strict ISO-8601 (legacy loose spellings)
@@ -210,7 +210,7 @@ router.get('/networth', (req, res, next) => {
       tradesByDay.get(day).push(trade);
     }
     // Within a day: chronological (two spellings of one instant keep id
-    // order), then id ΓÇö record order wins ties.
+    // order), then id — record order wins ties.
     for (const dayTrades of tradesByDay.values()) {
       dayTrades.sort((a, b) => {
         const diff = Date.parse(a.traded_at) - Date.parse(b.traded_at);
@@ -281,8 +281,8 @@ router.get('/networth', (req, res, next) => {
     }
 
     // Replay day by day through the shared position logic. Trades before the
-    // window still count ΓÇö the first served day must carry the holdings and
-    // the cumulative realized P/L built up before it ΓÇö so they are replayed
+    // window still count — the first served day must carry the holdings and
+    // the cumulative realized P/L built up before it — so they are replayed
     // first, then the loop advances one UTC day at a time.
     const statesByItem = new Map();
     const applyAll = (dayTrades) => {
