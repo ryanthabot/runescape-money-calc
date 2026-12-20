@@ -9,16 +9,77 @@
 
 const SOURCE_OFFER_READER = 'offer_reader';
 
+// Strict ISO-8601 calendar grammar for trade timestamps (issue #384): a date
+// ('YYYY-MM-DD') or a date-time ('YYYY-MM-DDTHH:MM:SS'), each with optional
+// fractional seconds and an optional offset ('Z' or '+HH:MM'/'-HH:MM').
+// Deliberately stricter than Date.parse, whose host-locale parsing accepted
+// 'December 19, 2026' and the ambiguous '01/02/2026': SQLite's date() reads
+// neither, so a row stored with such a spelling fell silently out of every
+// from/to range, and a locale-dependent spelling would make the offer dedupe
+// key nondeterministic. The component checks also reject calendar-invalid
+// spellings that Date.parse silently rolls over ('2026-02-30' parses as
+// March 2, hour 24 as the next day) and SQLite then reads as the shifted day.
+// With every component in range, Date.parse is finite.
+const ISO8601_TRADED_AT_RE =
+  /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|[+-]\d{2}:\d{2})?)?$/;
+
+function daysInMonth(year, month) {
+  switch (month) {
+    case 1:
+    case 3:
+    case 5:
+    case 7:
+    case 8:
+    case 10:
+    case 12:
+      return 31;
+    case 4:
+    case 6:
+    case 9:
+    case 11:
+      return 30;
+    case 2:
+      return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0 ? 29 : 28;
+    default:
+      return 0;
+  }
+}
+
+// True when the value is a strict ISO-8601 date or date-time: the shape above,
+// a real calendar day (month 1-12, day within its month, leap years right),
+// and in-range time and offset components (00-23, 00-59, seconds required).
+function isIso8601Timestamp(value) {
+  if (typeof value !== 'string') return false;
+  const match = ISO8601_TRADED_AT_RE.exec(value);
+  if (!match) return false;
+  const [, year, month, day, hour, minute, second, offset] = match;
+  const monthNumber = Number(month);
+  if (monthNumber < 1 || monthNumber > 12) return false;
+  const dayNumber = Number(day);
+  if (dayNumber < 1 || dayNumber > daysInMonth(Number(year), monthNumber)) return false;
+  if (hour !== undefined) {
+    if (Number(hour) > 23 || Number(minute) > 59 || Number(second) > 59) return false;
+    if (offset !== undefined && offset !== 'Z') {
+      const [offsetHours, offsetMinutes] = offset.slice(1).split(':').map(Number);
+      if (offsetHours > 23 || offsetMinutes > 59) return false;
+    }
+  }
+  return true;
+}
+
 // Deterministic identity of one parsed Grand Exchange offer: item, side,
-// quantity, price and the instant the offer was placed. Timestamps are reduced
-// to epoch milliseconds first, so two spellings of the same instant
-// ('2026-01-01T00:00:00Z' and '2026-01-01T01:00:00+01:00') dedupe together,
-// while a changed price or quantity is a distinct offer.
+// quantity, price and the instant the offer was placed. The instant must
+// already be a strict ISO-8601 spelling (isIso8601Timestamp below), and it is
+// reduced to epoch milliseconds first, so two spellings of the same instant
+// ('2026-01-01T00:00:00Z' and '2026-01-01T01:00:00+01:00') dedupe together
+// without the key ever depending on the runtime's locale, while a changed
+// price or quantity is a distinct offer.
 function offerDedupeKey({ api_item_id, direction, quantity, price_each, offer_placed_at }) {
-  const epochMs = Date.parse(offer_placed_at);
-  if (!Number.isFinite(epochMs)) {
+  if (!isIso8601Timestamp(offer_placed_at)) {
     throw new TypeError('offer_placed_at must be an ISO-8601 date or date-time');
   }
+  // Every component is in range, so the parse cannot fail.
+  const epochMs = Date.parse(offer_placed_at);
   return [
     SOURCE_OFFER_READER,
     String(api_item_id),
@@ -49,5 +110,6 @@ function ensureTradeIngestColumns(db) {
 module.exports = {
   SOURCE_OFFER_READER,
   offerDedupeKey,
+  isIso8601Timestamp,
   ensureTradeIngestColumns
 };
