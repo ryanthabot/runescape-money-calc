@@ -1,0 +1,90 @@
+PR #379 re-review: mutation probes (each regression applied to backend/src/routes/calculators.js one at a time, then restored byte-identically; hash verified 15cf59a9c02fc33a67b40c4744f7fff4204e3fb0 == HEAD)
+
+=== Probe 1: route reverted to origin/master (the original bug) ===
+Result: 2 failed, 17 passed - the new regression tests bite:
+lculator.test.js:298:31)
+
+  ΓùÅ GET /api/calculators/drops expected value ΓÇ║ treats a stored drop_value of 0 as no wiki-stated value
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+    -   "drop_value": null,
+    -   "drop_value_kind": "not stated (wiki sentinel)",
+    +   "drop_value": 0,
+    +   "drop_value_kind": "wiki-stated",
+        "included": true,
+    -   "wiki_stated_value": null,
+    +   "wiki_stated_value": 0,
+ 
+red monster stats (6 ms)
+
+  ΓùÅ GET /api/calculators/drops expected value ΓÇ║ answers a null cross-check when no line carries a Drop Value
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "drop_value": null,
+    -   "drop_value_kind": null,
+    +   "drop_value_kind": "wiki-stated",
+        "wiki_stated_value": null,
+      }
+
+      296 |
+      297 |     expect(res.body.wiki_stated_value_per_kill).toBeNull();
+    > 298
+
+=== Probe 2: one-bound quantity branch regressed (expectedQuantity returns null/null) ===
+Result: 1 failed, 18 passed:
+ster stats (6 ms)
+
+  ΓùÅ GET /api/calculators/drops expected value ΓÇ║ prices a line storing only one quantity bound using that bound
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "included": true,
+    +   "included": false,
+        "quantity": Object {
+    -     "expected": 2,
+    +     "expected": null,
+          "high": null,
+          "low": 2,
+        },
+      }
+
+      326 |     const res = await calc({ mon
+
+=== Probe 3: quantity-unknown exclusion removed (fold-in-as-0 regression) ===
+Result: 1 failed, 18 passed:
+er stats (5 ms)
+
+  ΓùÅ GET /api/calculators/drops expected value ΓÇ║ excludes a line with no quantity bounds and never folds it in as 0
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+    -   "excluded_reason": "quantity unknown",
+    -   "expected_value": null,
+    -   "included": false,
+    +   "excluded_reason": null,
+    +   "expected_value": 0,
+    +   "included": true,
+        "wiki_stated_value": null,
+      }
+
+    
+
+=== After each restore: dropsCalculator suite green again (19/19), git status clean, blob hash matches HEAD ===
