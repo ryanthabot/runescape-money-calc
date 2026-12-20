@@ -130,6 +130,17 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   affected figures null with `prices_known: false` and names the price. Predetermined-yield
   crops are answered as not covered with the reason and the store's wiki-stated yield. It
   complements Methods and never duplicates a Methods row. Data from the RuneScape Wiki.
+- **Skill XP calculator** — `GET /api/calculators/xp?skill=&from=&to=` answers what
+  reaching a level range in one skill costs and how long it takes. It takes a skill and
+  a level range, converts it to XP with the shared XP curve, and ranks that skill's
+  methods by cost per XP (negative when the method pays you to train) with hours to
+  target and the estimated total cost. Every figure carries its kind (XP rate
+  wiki-stated or user-entered by source; profit live-computed from daily guide prices)
+  and the price snapshot's age; wiki-harvested methods also carry the wiki's own stated
+  profit and XP per hour as a cross-check. A method whose prices or XP rate are unknown
+  is excluded with its reason and never folded in as 0. It states what it does not
+  cover (boosts and bonus XP, wastage, Grand Exchange tax, requirements) and leaves each
+  method's own assumptions on that method. No screen yet.
 - **Buy planner** — `GET /api/buy_plan?itemId=&quantity=` splits a target purchase
   across the item's 4-hour Grand Exchange buy-limit windows: what to buy now, how many
   windows it takes, the last window's size and the estimated cost at the current guide
