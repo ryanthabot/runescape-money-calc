@@ -67,7 +67,19 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
    5-minute buy average, suggested sell = the higher of the instant-sell price and the
    5-minute sell average, so neither crosses its block average. Every figure carries its
    kind and age; a stale or missing side answers null with a stated reason, never a guessed
-   price.
+   price. `GET /api/market/flips` is the flip finder (Goal 6, part 1, `services/
+   flipFinder.js`): it ranks the catalogue by after-tax profit per 4-hour buy-limit window —
+   buy at the instant-sell price, sell at the instant-buy price, the Grand Exchange sale tax
+   (services/geTax.js) off the sale, quantity = the item's wiki-stated buy limit, window
+   profit = margin × limit — with a fill-time estimate per side from the reported-trade
+   5m/1h per-side volumes and `thin`/`erratic`/`stale` risk labels at pinned thresholds
+   (fill over 4 hours or unknown; a block average over 20% off the instant quote; a side
+   older than 15 minutes). Items without a stored buy limit, a quote side or a positive
+   price are excluded with a labelled reason (`no_limit`, `no_buy_quote`, `no_sell_quote`,
+   `no_known_price`; exact counts, the list capped at 50 names). `sort=`
+   window_profit|margin|margin_pct, `direction`, `members` and `limit`/`offset`; the
+   response carries the snapshots' `fetchedAt`/`stale` and both block times. Backend only:
+   no screen yet.
 
 - **Methods engine** (schema `003_methods.sql`, `routes/methods.js`, seeds in
   `src/data/seed-methods.json` + `services/methodsSeed.js`): 25 built-in seed skilling methods (plus wiki-harvested guides), every
@@ -450,7 +462,7 @@ from documented RuneScape Wiki sources
 | volume | `/latest` volume, then the last `/last90d` point, then `Module:GEVolumes/data.json` |
 | latest price, 90-day history | `https://api.weirdgloop.org/exchange/history/rs/{latest,last90d}` (5 min / 30 min cache) |
 | the six wiki market indexes (value, day change) | the exchange API's index ids (`GE Common Trade Index`, `GE Food Index`, `GE Herb Index`, `GE Log Index`, `GE Metal Index`, `GE Rune Index`): one `/latest` request for all six plus each index's `/last90d` series, cached in `services/marketIndexes.js`, refreshed on the hourly poller tick, served by `GET /api/market/indexes` — a read refreshes only what is due (30-minute series TTL, 5-to-30-minute failure back-off, 5-minute hold after a failed `/latest`), so one failing series stays marked stale without failing the endpoint |
-| live instant-buy/sell prices with trade times, 5m/1h averages with per-side volumes | `https://prices.runescape.wiki/api/v2/rs/{latest,5m,1h}` (`services/livePrices.js`, one bulk request per endpoint per 15 min snapshot via `startLiveRefresh()` on an unref'd timer started from `startServer()`; `GET /api/prices/live` answers `fetchedAt` and a `stale` flag once the snapshot is a full interval old; consumed by the item detail's `LivePricesPanel`, whose Refresh keeps the current figures on screen until the next snapshot arrives) |
+| live instant-buy/sell prices with trade times, 5m/1h averages with per-side volumes | `https://prices.runescape.wiki/api/v2/rs/{latest,5m,1h}` (`services/livePrices.js`, one bulk request per endpoint per 15 min snapshot via `startLiveRefresh()` on an unref'd timer started from `startServer()`; `GET /api/prices/live` answers `fetchedAt` and a `stale` flag once the snapshot is a full interval old; consumed by the item detail's `LivePricesPanel`, whose Refresh keeps the current figures on screen until the next snapshot arrives, by `GET /api/market/offer_hint`, and ranked across the whole catalogue by the flip finder `GET /api/market/flips`) |
 | stored market history | hourly `price_history` snapshots written from the merged catalogue |
 | GE catalogue category membership (the curated price tables) | `https://secure.runescape.com/m=itemdb_rs/api/catalogue/` (`category.json` per-letter item counts, `items.json` 12-item pages; read 2026-12-20): only the numeric game id, name and members flag per item — the echoed `type` and prices are ignored (GEDB reports "Miscellaneous" for categories 42-50). The 51 category ids and names ship as the wiki-documented constants in `backend/src/data/geCatalogueCategories.js` because the bare `catalogue.json` list path answers 404; harvested into `ge_category_items` by `services/geCatalogueHarvest.js` (~3.4k one-at-a-time page requests) and served by `GET /api/market/tables(/:categoryId)` priced live from the item catalogue |
 | Invention machine constants | `https://runescape.wiki/w/Alchemiser`, `/w/Plank_maker_(machine)`, `/w/Automatic_hide_tanner`, partial potion producer (read 2026-12-19): alchemiser, plank maker, hide tanner, partial potion producer; stored in `backend/src/data/invention-machines.json`, served by `GET /api/calculators/alchemiser` and `GET /api/calculators/machines/:machine` |
