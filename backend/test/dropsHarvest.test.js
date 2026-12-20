@@ -56,6 +56,20 @@ const DROP_ROWS = [
   { page_name: 'Some monster', item_name: 'Broken', drop_json: 'not json' }
 ];
 
+// Real rows recorded from the wiki's dropsline bucket for King Black Dragon
+// (fixtures/dropsline-kbd.json): three "7/100" rune lines and the gloves whose
+// main 1/100 carries a luck-tier Alt Rarities 1/99.
+const KBD_ROWS = require('./fixtures/dropsline-kbd.json');
+
+// The catalogue rows those lines join to, with round prices so the exact
+// contributions are easy to state.
+const KBD_ITEMS = [
+  { id: 563, name: 'Law rune', members: true, price: 100 },
+  { id: 560, name: 'Death rune', members: true, price: 200 },
+  { id: 565, name: 'Blood rune', members: true, price: 300 },
+  { id: 30300, name: 'Dragon Rider gloves', members: true, price: 1000 }
+];
+
 function clearStore() {
   const db = getDatabase();
   db.exec('DELETE FROM monster_drops; DELETE FROM monsters; DELETE FROM harvest_meta;');
@@ -77,15 +91,43 @@ function primeBuckets(drops = DROP_ROWS, monsters = MONSTER_ROWS) {
 }
 
 describe('rarity parsing', () => {
-  it('parses exact fractions, treats Always as certainty and leaves words unknown', () => {
-    expect(dropHarvest.parseRarityFraction('1/130')).toBeCloseTo(1 / 130, 12);
-    expect(dropHarvest.parseRarityFraction('1/570,653.61')).toBeCloseTo(1 / 570653.61, 12);
-    expect(dropHarvest.parseRarityFraction('Always')).toBe(1);
-    expect(dropHarvest.parseRarityFraction('always')).toBe(1);
-    expect(dropHarvest.parseRarityFraction('Rare')).toBeNull();
-    expect(dropHarvest.parseRarityFraction('Common')).toBeNull();
-    expect(dropHarvest.parseRarityFraction('')).toBeNull();
+  // Every accepted shape: the wiki's certainty, its 1/N (decimal denominator
+  // included) and the common-table N/M integers.
+  it.each([
+    ['Always', 1],
+    ['always', 1],
+    ['1/130', 1 / 130],
+    ['1/570,653.61', 1 / 570653.61],
+    ['7/100', 0.07],
+    ['2/128', 2 / 128],
+    ['3/128', 3 / 128],
+    ['2/2', 1],
+    [' 5 / 100 ', 0.05]
+  ])('parses %p as an exact chance', (raw, expected) => {
+    expect(dropHarvest.parseRarityFraction(raw)).toBeCloseTo(expected, 12);
+  });
+
+  // Every rejected shape stays null: never a guessed chance.
+  it.each([
+    '3/2',
+    '0/128',
+    '2.5/128',
+    '~1/100',
+    '1/128 (listed)',
+    '2/128.5',
+    '01/100',
+    '1/0',
+    'Rare',
+    'Common',
+    '',
+    '   '
+  ])('leaves %p unknown', (raw) => {
+    expect(dropHarvest.parseRarityFraction(raw)).toBeNull();
+  });
+
+  it('leaves a missing rarity unknown', () => {
     expect(dropHarvest.parseRarityFraction(null)).toBeNull();
+    expect(dropHarvest.parseRarityFraction(undefined)).toBeNull();
   });
 });
 
@@ -216,6 +258,87 @@ describe('drop harvest store rules', () => {
       progress: { monsters: MONSTER_ROWS.length, drops: DROP_ROWS.length }
     });
     expect(typeof dropHarvest.getDropsHarvestStatus().last_harvest).toBe('string');
+  });
+
+  it('parses N/M rarities and uses Alt Rarities only when the main rarity has no fraction', async () => {
+    primeBuckets(
+      [
+        dropRow(
+          { page_name: 'Boss', item_name: 'Bones' },
+          { Rarity: '7/100', Rolls: 2, 'Quantity Low': 1, 'Quantity High': 1 }
+        ),
+        // A word rarity with the wiki's exact statement beside it: the alt is
+        // read through the same parser.
+        dropRow(
+          { page_name: 'Boss', item_name: 'Raw chicken' },
+          { Rarity: 'Rare', 'Alt Rarities': [{ value: 0.0078125, text: '1/128' }], Rolls: 1, 'Quantity Low': 1, 'Quantity High': 1 }
+        ),
+        // An exact main always wins over the luck-conditional alt.
+        dropRow(
+          { page_name: 'Boss', item_name: 'Crystal key' },
+          { Rarity: '1/100', 'Alt Rarities': [{ value: 0.010101010101010102, text: '1/99' }], Rolls: 1, 'Quantity Low': 1, 'Quantity High': 1 }
+        ),
+        // The first alt entry that parses wins; an unparseable one is skipped
+        // and the alt's numeric value is never used on its own.
+        dropRow(
+          { page_name: 'Boss', item_name: 'Grimy tarromin' },
+          { Rarity: 'Rare', 'Alt Rarities': [{ value: 0.9, text: 'Rare' }, { value: 0.9, text: '1/2' }], Rolls: 1, 'Quantity Low': 1, 'Quantity High': 1 }
+        )
+      ],
+      []
+    );
+    await dropHarvest.runDropHarvest();
+
+    const rows = getDatabase().prepare('SELECT * FROM monster_drops').all();
+    const byName = Object.fromEntries(rows.map((row) => [row.item_name, row]));
+
+    expect(byName.Bones.rarity_raw).toBe('7/100');
+    expect(byName.Bones.rarity_fraction).toBeCloseTo(0.07, 12);
+    expect(byName.Bones.rolls).toBe(2);
+
+    expect(byName['Raw chicken']).toMatchObject({ rarity_raw: 'Rare' });
+    expect(byName['Raw chicken'].rarity_fraction).toBeCloseTo(1 / 128, 12);
+
+    expect(byName['Crystal key']).toMatchObject({ rarity_raw: '1/100' });
+    expect(byName['Crystal key'].rarity_fraction).toBeCloseTo(0.01, 12);
+
+    expect(byName['Grimy tarromin'].rarity_fraction).toBeCloseTo(0.5, 12);
+  });
+
+  it('prices the harvested N/M rune lines exactly through the drop calculator', async () => {
+    weirdgloop.getItemMapping.mockResolvedValue(KBD_ITEMS);
+    primeBuckets(KBD_ROWS, []);
+    await dropHarvest.runDropHarvest();
+
+    const rows = getDatabase().prepare('SELECT * FROM monster_drops').all();
+    const gloves = rows.find((row) => row.item_name === 'Dragon Rider gloves');
+    expect(gloves.rarity_raw).toBe('1/100');
+    expect(gloves.rarity_fraction).toBeCloseTo(0.01, 12);
+
+    const res = await request(app)
+      .get('/api/calculators/drops')
+      .query({ monster: 'King Black Dragon', kills_per_hour: 60 });
+    expect(res.status).toBe(200);
+
+    // Law: 7/100 x 50 x 100 = 350; Death: 7/100 x 50 x 200 = 700;
+    // Blood: 7/100 x midpoint(30..40)=35 x 300 = 735; gloves: 1/100 x 1 x 1000 = 10.
+    expect(res.body.value_per_kill.value).toBe(1795);
+    expect(res.body.value_per_hour).toEqual({
+      value: 1795 * 60,
+      kills_per_hour: 60,
+      kind: 'user-entered assumption'
+    });
+    expect(res.body.value_per_kill.coverage).toEqual({
+      lines: KBD_ROWS.length,
+      included: KBD_ROWS.length,
+      excluded: 0,
+      excluded_by_reason: {}
+    });
+    for (const name of ['Law rune', 'Death rune', 'Blood rune']) {
+      const line = res.body.drops.find((drop) => drop.item_name === name);
+      expect(line).toMatchObject({ included: true, excluded_reason: null });
+      expect(line.rarity.fraction).toBeCloseTo(0.07, 12);
+    }
   });
 
   it('counts an unresolved dropped item without dropping its row', async () => {

@@ -1,0 +1,30 @@
+[
+  {
+    "page_name": "King Black Dragon",
+    "item_name": "Law rune",
+    "rare_drop_table": null,
+    "needs_exact_rarity": null,
+    "drop_json": "{\"Name Notes\":\"\",\"Rarity Notes\":[],\"Drop GEMW\":true,\"Name NotesP\":[],\"Drop Value\":75,\"Alt Rarities\":[],\"Rolls\":1,\"Rarity\":\"7/100\",\"League region\":\"Asgarnia,Wilderness\",\"Alt Rarity Dash\":\"\",\"Drop level\":[[276],[1]],\"Drop type\":[\"combat\",\"slayer\"],\"Drop Quantity\":\"50\",\"Drop Alch\":true,\"Approx\":false,\"Quantity High\":50,\"Dropped from\":\"King Black Dragon#Members\",\"Alt Rarity\":\"\",\"Quantity Notes\":[],\"Quantity Low\":50,\"Dropped item\":\"Law rune\"}"
+  },
+  {
+    "page_name": "King Black Dragon",
+    "item_name": "Death rune",
+    "rare_drop_table": null,
+    "needs_exact_rarity": null,
+    "drop_json": "{\"Name Notes\":\"\",\"Rarity Notes\":[],\"Drop GEMW\":true,\"Name NotesP\":[],\"Drop Value\":62,\"Alt Rarities\":[],\"Rolls\":1,\"Rarity\":\"7/100\",\"League region\":\"Asgarnia,Wilderness\",\"Alt Rarity Dash\":\"\",\"Drop level\":[[276],[1]],\"Drop type\":[\"combat\",\"slayer\"],\"Drop Quantity\":\"50\",\"Drop Alch\":true,\"Approx\":false,\"Quantity High\":50,\"Dropped from\":\"King Black Dragon#Members\",\"Alt Rarity\":\"\",\"Quantity Notes\":[],\"Quantity Low\":50,\"Dropped item\":\"Death rune\"}"
+  },
+  {
+    "page_name": "King Black Dragon",
+    "item_name": "Blood rune",
+    "rare_drop_table": null,
+    "needs_exact_rarity": null,
+    "drop_json": "{\"Name Notes\":\"\",\"Rarity Notes\":[],\"Drop GEMW\":true,\"Name NotesP\":[],\"Drop Value\":110,\"Alt Rarities\":[],\"Rolls\":1,\"Rarity\":\"7/100\",\"League region\":\"Asgarnia,Wilderness\",\"Alt Rarity Dash\":\"\",\"Drop level\":[[276],[1]],\"Drop type\":[\"combat\",\"slayer\"],\"Drop Quantity\":\"30–40\",\"Drop Alch\":true,\"Approx\":false,\"Quantity High\":40,\"Dropped from\":\"King Black Dragon#Members\",\"Alt Rarity\":\"\",\"Quantity Notes\":[],\"Quantity Low\":30,\"Dropped item\":\"Blood rune\"}"
+  },
+  {
+    "page_name": "King Black Dragon",
+    "item_name": "Dragon Rider gloves",
+    "rare_drop_table": null,
+    "needs_exact_rarity": null,
+    "drop_json": "{\"Name Notes\":\"\",\"Rarity Notes\":[{\"content\":\"1/99 with tier 2 [[luck]] or higher.\",\"name\":\"t2luck\"}],\"Drop GEMW\":true,\"Name NotesP\":[],\"Drop Value\":7200,\"Alt Rarities\":[{\"value\":0.010101010101010102,\"text\":\"1/99\"}],\"Rolls\":1,\"Rarity\":\"1/100\",\"League region\":\"Asgarnia,Wilderness\",\"Alt Rarity Dash\":\"\",\"Drop level\":[[276],[1]],\"Drop type\":[\"combat\",\"slayer\"],\"Drop Quantity\":\"1\",\"Drop Alch\":true,\"Approx\":false,\"Quantity High\":1,\"Dropped from\":\"King Black Dragon#Members\",\"Alt Rarity\":\"1/99\",\"Quantity Notes\":[],\"Quantity Low\":1,\"Dropped item\":\"Dragon Rider gloves\"}"
+  }
+]

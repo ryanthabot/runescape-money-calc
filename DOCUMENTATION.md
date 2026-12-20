@@ -123,7 +123,8 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   startup refresh when `harvest_meta.drops_last_harvest` is missing or older than
   `REFRESH_MAX_AGE_MS`, and on demand via `POST /api/drops/harvest`; the status read is
   `GET /api/drops/harvest-status`. Each drop line is parsed out of its `drop_json`
-  (quantity range, rolls, the rarity text and its exact fraction when the text is one) and
+  (quantity range, rolls, the rarity text and its exact fraction when the text is one,
+  `N/M` integers included, else the first exact statement in `Alt Rarities`) and
   joined to the item catalogue by normalized name; an item the catalogue does not know
   keeps a null `item_id` and is counted in `drops_unresolved`. The store is only replaced
   after both buckets have downloaded whole, and rows keep their identity
@@ -548,8 +549,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   high-alchemy value is treated as an altvalue (a non-coin currency such as tokkul or
   zemomark, whose currency the data does not record): it is labelled
   `wiki-stated (non-coin currency)` and kept out of the cross-check too. It states what it does not cover: supply and death costs,
-  per-version drop tables (the store keys drops by page), `N/M` rarities the store cannot
-  parse, and the rare drop table's inner table. Unknown monsters answer 404; a missing
+  per-version drop tables (the store keys drops by page), rarities the wiki states
+  only as a word with no exact `Alt Rarities` statement, and the rare drop table's
+  inner table. Unknown monsters answer 404; a missing
   monster or a malformed `kills_per_hour` answers 400.
 - **Calculators: skill XP** (`backend/src/routes/calculators.js`, arithmetic in
   `services/xpCalculator.js`, XP-to-target from `shared/xpCurve.js`):
