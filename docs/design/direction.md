@@ -71,8 +71,9 @@ under the lint rule. Its decisions are in section 6.17.
 
 **Done in slice 8**: the player's own pages — `/saved`, `/frequent` and the new `/watchlist`
 (issue #459) — on the shared parts, in all three layouts, with `SavedItems.test.js`,
-`FrequentItems.test.js`, `Watchlist.test.js`, `e2e/watchlist.spec.js` and the Saved specs
-following their page onto the shared table; the lint rule closed in `SavedItems.js` (1 site)
+`FrequentItems.test.js`, `Watchlist.test.js`, `e2e/watchlist.spec.js`, the Saved specs
+following their page onto the shared table, and `e2e/yours-arrangements.spec.js` pinning the
+pages' Ledger and Panels arrangement; the lint rule closed in `SavedItems.js` (1 site)
 and `FrequentItems.js` (1 site). Their decisions are in section 6.18.
 
 **Not done yet** (each is a slice in section 3): the other pages' own slices — Collections
@@ -402,7 +403,13 @@ A page may:
   `SkeletonList`, and the figures of slice 1 (`Money`, `Change`, `DataStatus`);
 - set `--data-table-max-height` on its own root, and nothing else that another file reads;
 - keep a stylesheet for its own layout (grid, columns, the order of its panels) built from
-  `--space-*`, `--font-size-*`, `--line-height-*`, `--radius-*` and the tokens of section 2.1.
+  `--space-*`, `--font-size-*`, `--line-height-*`, `--radius-*` and the tokens of section 2.1;
+- arrange per layout in `styles/layouts/<layout>/<page>.css`, every rule scoped under the
+  page's own root class when it touches an element a shared arrangement also styles (a stat
+  strip, a card, a panel): a layout's arrangement files are fetched on first use and land in
+  the document in no fixed order, so a rule at a shared rule's own weight is won by whichever
+  file loaded last. `e2e/yours-arrangements.spec.js` forces each of a layout's files last in
+  turn and holds the Yours pages' arrangement through it (section 6.18).
 
 A page may not:
 
@@ -1780,10 +1787,21 @@ decided where the direction left a choice.
 - **Ledger** (`layouts/ledger/yours.css`): the three pages' regions sit edge to edge with 8px
   gaps; Saved's three tiles keep one band of two-line stats, each filling its third (the
   shared strip would wrap the third alone), and the table is the shared table's own density.
+  The strip's rules are scoped under the page's root (`.saved-page .saved-summary`), as
+  every page's strip rules are. *Found by the review of the first captures:* the band was
+  first written on `.saved-summary` alone, which has the same weight as the shared strip's
+  own column rule (`html[data-layout='ledger'] .stat-strip`), and the strip carries both
+  classes — so whichever of the two stylesheets the browser loaded last won, and a layout's
+  arrangement files are fetched on first use and injected in no fixed order: one capture
+  showed the band, the next the third tile wrapped alone at half the width. `e2e/
+  yours-arrangements.spec.js` now pins the computed track list at 1440×900 and forces each
+  of the layout's other arrangement files last in turn (section 4.1).
 - **Panels** (`layouts/panels/yours.css`): 20px gaps, as the Screener's and High Alch's; Saved's
-  strip is the page's one summary panel, its tiles lying flat on it as tinted plates, as High
-  Alch's rune strip does. Frequent and the Watchlist have no summary of their own, so they
-  arrange nothing beyond the gaps.
+  strip is the page's one summary panel (its own padding, border and shadow), its tiles lying
+  flat on it as tinted plates, as High Alch's rune strip does. Its rules are scoped under the
+  page's root for the same reason, though no shared rule of that layout touches the strip
+  today. Frequent and the Watchlist have no summary of their own, so they arrange nothing
+  beyond the gaps.
 
 **What the slice retired.** Saved's hand-drawn rows, its filter plate and select, its own
 buttons (Edit Group, Delete, Save, Cancel), its gold total in the header and its 820px page;
@@ -1797,7 +1815,16 @@ the word "watchlist" for the Saved page, which is now the Watchlist's own.
 `.rs-none` (a known empty); `PendingFigure`; `frontend/src/priceKind.js` (the kinds in words,
 `cataloguePrice`, `watchlistPrice`, `pricesFetchedAt`); `useCataloguePrices` (a list's guide
 prices, keyed by the ids); `useEditFocus`; `dateTime.js`'s `formatDateWords` and
-`fromStoredUtc`; `EyeIcon`; and the Ledger and Panels arrangement `yours.css`.
+`fromStoredUtc`; `EyeIcon`; and the Ledger and Panels arrangement `yours.css`, its strip
+rules scoped under the page (4.1).
+
+**Found and fixed by the review of the first captures.**
+
+- **A page's arrangement rule must out-weigh the shared rule it overrides** (4.1, and the
+  Ledger note above): Saved's band was first written at the shared strip's own weight, so it
+  showed in one run and not the next. The rule is scoped under the page now and pinned by
+  `e2e/yours-arrangements.spec.js`; the other pages' arrangement files were read for the same
+  fault and already scope their strip rules under their page or region.
 
 **Found and left open.**
 
@@ -1834,6 +1861,8 @@ Saved's prices failing, its edit in place and its delete question, Frequent's cl
 and the Watchlist's failed read, the add dialog with answers, the duplicate 409, the
 catalogue's 404, the note edited in place, the remove question and a row moved — 19 screens
 before (the Watchlist had none: one shows its route answering "Page not found") and 46 after.
+The after run was taken again on the final tree after the Ledger fix above, the twelve Ledger
+and Panels screens included, under the same names.
 Before: the six Frequent screens each carried one serious `color-contrast` violation; after:
 zero serious or critical violations on every screen. One after-screen is supplied by the
 script and named so (`watchlist-add-item-not-found-404-*`): every item the picker finds is in

@@ -561,7 +561,12 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   (`dateTime.js`'s `fromStoredUtc`). The shared parts the slice added are in the direction's
   section 6.18 (`DataTable`'s `actions` card role, `PendingFigure`, `.rs-row-actions`,
   `.rs-icon-link`, `useCataloguePrices`, `useEditFocus`), and its files are clean under
-  `react-hooks/set-state-in-effect`.
+  `react-hooks/set-state-in-effect`. `e2e/yours-arrangements.spec.js` pins the three pages'
+  Ledger and Panels arrangement (the gaps, and Saved's summary strip: one band of three tiles
+  in Ledger, the framed summary panel in Panels) by computed style at 1440×900, and forces
+  each of the layout's other arrangement stylesheets last in turn, because those files land
+  in no fixed order and a page's rule at a shared rule's own weight is won by whichever
+  loaded last.
 - **Saved items and frequent items prices**: the Saved and Frequent pages price every row
   from the batch `GET /api/prices` endpoint (chunks of 100 ids, all chunks at once, once per
   visit, keyed by the ids — `frontend/src/useCataloguePrices.js`). Each row names its
