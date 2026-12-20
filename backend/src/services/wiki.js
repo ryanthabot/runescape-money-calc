@@ -152,6 +152,17 @@ function isExcluded(title) {
 // Single-page fetch + parse
 // ---------------------------------------------------------------------------
 
+// A 200 whose body has no parse object is UNREADABLE, not a table-less
+// legacy page: reading it as '' makes the sync upsert null fields over a
+// stored guide. Reject into the caller's error path instead (see #224/#252).
+class UnreadableGuideResponse extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'UnreadableGuideResponse';
+    this.status = 502;
+  }
+}
+
 async function fetchGuidePage(key) {
   const data = await apiGet({
     action: 'parse',
@@ -159,8 +170,13 @@ async function fetchGuidePage(key) {
     prop: 'wikitext|text',
     redirects: 1
   });
-  const wikitext = (data.parse && data.parse.wikitext) || '';
-  const html = (data.parse && data.parse.text) || '';
+  if (!data || typeof data !== 'object' || !data.parse || typeof data.parse !== 'object') {
+    throw new UnreadableGuideResponse(
+      `Unexpected parse response shape (wiki parse): ${describeBody(data)}`
+    );
+  }
+  const wikitext = typeof data.parse.wikitext === 'string' ? data.parse.wikitext : '';
+  const html = typeof data.parse.text === 'string' ? data.parse.text : '';
 
   const params = extractTemplateParams(wikitext);
   const hasTable = Object.keys(params).length > 0;
@@ -518,6 +534,7 @@ module.exports = {
   describeBody,
   resolveTitles,
   resolveTitle,
+  UnreadableGuideResponse,
   TITLE_BATCH_SIZE,
   MAX_CONCURRENT
 };

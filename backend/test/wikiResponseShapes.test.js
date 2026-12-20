@@ -61,8 +61,45 @@ describe('wiki response-shape classification', () => {
   test('resolveTitles accepts a well-shaped body', async () => {
     const { wiki, axiosMock } = setup();
     axiosMock.get.mockResolvedValue({ data: { query: { pages: [{ pageid: 1, title: 'A' }] } } });
-
     const res = await wiki.resolveTitles(['A']);
     expect(res.get('A')).toMatchObject({ missing: false, title: 'A' });
+  });
+});
+
+describe('fetchGuidePage response-shape classification', () => {
+  test('rejects a 200 body without parse', async () => {
+    const { wiki, axiosMock } = setup();
+    axiosMock.get.mockResolvedValue({ data: {} });
+
+    await expect(wiki.fetchGuidePage('Money making guide/X')).rejects.toMatchObject({ status: 502 });
+    await expect(wiki.fetchGuidePage('Money making guide/X')).rejects.toThrow(/response shape/i);
+  });
+
+  test('rejects a non-object parse', async () => {
+    const { wiki, axiosMock } = setup();
+    axiosMock.get.mockResolvedValue({ data: { parse: null } });
+
+    await expect(wiki.fetchGuidePage('Money making guide/X')).rejects.toMatchObject({ status: 502 });
+  });
+
+  test('accepts a table-less legacy page', async () => {
+    const { wiki, axiosMock } = setup();
+    axiosMock.get.mockResolvedValue({
+      data: { parse: { wikitext: 'some legacy wikitext', text: '' } }
+    });
+    const page = await wiki.fetchGuidePage('Money making guide/Agility');
+    expect(page.name).toBe('Agility');
+    expect(page.profitPerHourStated).toBeNull();
+    expect(page.rawWikitext).toBe('some legacy wikitext');
+  });
+
+  test('accepts a full mmg page', async () => {
+    const { wiki, axiosMock } = setup();
+    axiosMock.get.mockResolvedValue({
+      data: { parse: { wikitext: '{{Mmgtable|Activity=Foo}}', text: '<th>Profit</th><td>123</td>' } }
+    });
+    const page = await wiki.fetchGuidePage('Money making guide/Foo');
+    expect(page.name).toBe('Foo');
+    expect(page.rawWikitext).toBe('{{Mmgtable|Activity=Foo}}');
   });
 });
