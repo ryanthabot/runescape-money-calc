@@ -155,8 +155,8 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   is due (a cold cache, a missing price, a series past its 30-minute TTL or failure
   back-off), so one unavailable index series is marked stale instead of re-running the whole
   refresh on every read; only an empty cache turns an upstream failure into a 502/504.
-- [runescape.wiki](https://runescape.wiki) MediaWiki API for the money-making guides, shops and
-  drop tables.
+- [runescape.wiki](https://runescape.wiki) MediaWiki API for the money-making guides, shops,
+  drop tables and equipment stats.
 - [Alchemiser](https://runescape.wiki/w/Alchemiser) — the Mk I machine's documented constants
   (8 items/hour, 65 machine charges/hour, 1 nature + 5 fire runes per item, the 500,000 gp GE
   cap, and the wiki's ~161.9 gp charge cost per item), stored attributed in

@@ -97,6 +97,20 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   after both buckets have downloaded whole, and rows keep their identity
   (`page_name` + a hash of the raw line) across harvests. No route serves this data yet:
   the PvM calculators come with the next part of Goal 7.
+- **Equipment stats** (`services/bonusesHarvest.js`, schema `016_equipment_stats.sql`): the
+  wiki's `infobox_bonuses` bucket is harvested into `equipment_bonuses` on the same startup
+  refresh when `harvest_meta.bonuses_last_harvest` is missing or older than
+  `REFRESH_MAX_AGE_MS`, and on demand via `POST /api/bonuses/harvest`; the status read is
+  `GET /api/bonuses/harvest-status`. Each row keeps the bucket's identity
+  (`page_name` + `page_name_sub`, which distinguishes charged or degraded versions), the
+  equipment fields it states (slot, type, combat class, weapon damage/accuracy/style/speed
+  and range, armour, life points, style bonuses, tier, degradation charges, invention tier,
+  PvM/PvP damage reduction) parsed to numbers, and the raw `json` verbatim. `api_item_id` is
+  the RS3 catalogue id resolved from `page_name` by normalized name; a page the catalogue
+  does not know keeps a null id and is counted in `bonuses_unresolved`. The store is only
+  replaced after the bucket has downloaded whole, and rows keep their identity across
+  harvests. No route serves this data yet: item-page stats and comparisons come with later
+  parts of Goal 5.
 - **Share links** (`shared/methodCodec.js`): isomorphic base64url codec; methods encode
   into `…/share#RS3M1.<payload>` URLs (versioned, validated, utf8-safe) — zero server
   involvement; `/share` page decodes and saves. The codec suite is

@@ -345,6 +345,7 @@ describe('upgrade: previous-release database opens without data loss', () => {
       'harvest_meta',
       'monsters',
       'monster_drops',
+      'equipment_bonuses',
       'wiki_titles',
       'trades'
     ]) {
