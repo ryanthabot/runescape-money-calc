@@ -39,19 +39,19 @@ function dropRow(overrides, data) {
 
 // drop_json mirrors the live fields the harvest reads.
 const DROP_ROWS = [
-  dropRow({ item_name: 'Bones' }, { Rarity: 'Always', Rolls: 1, 'Quantity Low': 1, 'Quantity High': 1, 'Dropped from': 'Chicken', 'Dropped item': 'Bones' }),
+  dropRow({ item_name: 'Bones' }, { Rarity: 'Always', Rolls: 1, 'Quantity Low': 1, 'Quantity High': 1, 'Dropped from': 'Chicken', 'Dropped item': 'Bones', 'Drop Value': 15 }),
   // Normalized-name join: casing/whitespace must not block the catalogue match.
-  dropRow({ item_name: 'raw  chicken' }, { Rarity: 'Always', Rolls: 1, 'Quantity Low': 1, 'Quantity High': 1, 'Dropped from': 'Chicken', 'Dropped item': 'Raw chicken' }),
+  dropRow({ item_name: 'raw  chicken' }, { Rarity: 'Always', Rolls: 1, 'Quantity Low': 1, 'Quantity High': 1, 'Dropped from': 'Chicken', 'Dropped item': 'Raw chicken', 'Drop Value': 36 }),
   dropRow(
     { page_name: 'Hobgoblin', item_name: 'Grimy tarromin' },
-    { Rarity: '1/130', Rolls: 2, 'Quantity Low': 1, 'Quantity High': 3, 'Dropped from': 'Hobgoblin#Level 15' }
+    { Rarity: '1/130', Rolls: 2, 'Quantity Low': 1, 'Quantity High': 3, 'Dropped from': 'Hobgoblin#Level 15', 'Drop Value': 300 }
   ),
   dropRow(
     { page_name: 'Locust ranger', item_name: 'Crystal key', rare_drop_table: '', needs_exact_rarity: 'yes' },
-    { Rarity: '1/570,653.61', Rolls: 2, 'Quantity Low': 9, 'Quantity High': 11, 'Dropped from': 'Locust ranger' }
+    { Rarity: '1/570,653.61', Rolls: 2, 'Quantity Low': 9, 'Quantity High': 11, 'Dropped from': 'Locust ranger', 'Drop Value': 20000 }
   ),
   // Not in the catalogue: stored with item_id null and counted unresolved.
-  dropRow({ page_name: 'Some monster', item_name: 'Unknown item' }, { Rarity: 'Rare', Rolls: 1, 'Quantity Low': 1, 'Quantity High': 1 }),
+  dropRow({ page_name: 'Some monster', item_name: 'Unknown item' }, { Rarity: 'Rare', Rolls: 1, 'Quantity Low': 1, 'Quantity High': 1, 'Drop Value': 1 }),
   // Unparseable drop_json: skipped, never stored.
   { page_name: 'Some monster', item_name: 'Broken', drop_json: 'not json' }
 ];
@@ -180,7 +180,8 @@ describe('drop harvest store rules', () => {
       rarity_raw: 'Always',
       rarity_fraction: 1,
       rare_drop_table: 0,
-      needs_exact_rarity: null
+      needs_exact_rarity: null,
+      drop_value: 15
     });
 
     const chicken = drops.find((d) => d.item_name === 'raw  chicken');
@@ -241,6 +242,37 @@ describe('drop harvest store rules', () => {
     expect(db.prepare('SELECT id, page_name, version_anchor FROM monsters ORDER BY id').all()).toEqual(before.monsters);
     expect(db.prepare('SELECT id, page_name, line_key FROM monster_drops ORDER BY id').all()).toEqual(before.drops);
     expect(db.prepare('SELECT COUNT(*) AS n FROM monster_drops').get().n).toBe(5);
+  });
+
+  it('stores Drop Value and refreshes it on a later harvest', async () => {
+    primeBuckets();
+    await dropHarvest.runDropHarvest();
+    const db = getDatabase();
+    expect(db.prepare("SELECT drop_value FROM monster_drops WHERE item_name = 'Bones'").get().drop_value).toBe(15);
+
+    // The wiki edits Bones' stated value. The line identity is the raw line
+    // hash, so the edited line is a new row and the old one is swept; what
+    // matters here is that the Value column exists once and carries the new
+    // number after the harvest.
+    const edited = DROP_ROWS.map((row, index) => {
+      if (index !== 0) return row;
+      const data = { ...JSON.parse(row.drop_json), 'Drop Value': 16 };
+      return { ...row, drop_json: JSON.stringify(data) };
+    });
+    primeBuckets(edited);
+    await dropHarvest.runDropHarvest();
+
+    expect(db.prepare("SELECT drop_value FROM monster_drops WHERE item_name = 'Bones'").get().drop_value).toBe(16);
+    expect(db.prepare('SELECT COUNT(*) AS n FROM monster_drops').get().n).toBe(5);
+    const columns = db.prepare('PRAGMA table_info(monster_drops)').all().filter((c) => c.name === 'drop_value');
+    expect(columns).toHaveLength(1);
+  });
+
+  it('adds the Drop Value column idempotently', () => {
+    const db = getDatabase();
+    dropHarvest.ensureDropValueColumn(db);
+    dropHarvest.ensureDropValueColumn(db);
+    expect(db.prepare('PRAGMA table_info(monster_drops)').all().filter((c) => c.name === 'drop_value')).toHaveLength(1);
   });
 
   it('sweeps rows absent from a later successful harvest', async () => {

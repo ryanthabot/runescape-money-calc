@@ -166,12 +166,32 @@ async function syncWorker(queue, progress, markProcessed) {
   }
 }
 
+function mergeNullFields(page, stored) {
+  const merged = { ...page };
+  if (merged.name == null && stored.name != null) merged.name = stored.name;
+  if (merged.category == null && stored.category != null) merged.category = stored.category;
+  if (merged.members == null) {
+    if (stored.members === 1) merged.members = true;
+    else if (stored.members === 0) merged.members = false;
+  }
+  if (merged.profitPerHourStated == null && stored.profit_per_hour_stated != null) {
+    merged.profitPerHourStated = stored.profit_per_hour_stated;
+  }
+  if (merged.description == null && stored.description != null) merged.description = stored.description;
+  if (merged.wikiUrl == null && stored.wiki_url != null) merged.wikiUrl = stored.wiki_url;
+  return merged;
+}
+
 function upsertWikiGuide(key, page) {
-  const existing = getOne('SELECT id, is_modified FROM guides WHERE wiki_key = ?', [key]);
+  // A readable page always carries wikitext; an empty parse is an unreadable
+  // shape that slipped through (or a transient null result) and must never
+  // overwrite a stored guide with null fields.
+  if (!page || !page.rawWikitext) return;
+  const existing = getOne('SELECT * FROM guides WHERE wiki_key = ?', [key]);
   const fetchedAt = new Date().toISOString();
-  const requirementsJson = JSON.stringify(page.requirements || []);
 
   if (!existing) {
+    const requirementsJson = JSON.stringify(page.requirements || []);
     run(
       `INSERT INTO guides (wiki_key, origin, name, category, members, profit_per_hour_stated,
         requirements, description, wiki_url, raw_wikitext, wiki_fetched_at)
@@ -189,12 +209,18 @@ function upsertWikiGuide(key, page) {
         fetchedAt
       ]
     );
-  } else if (existing.is_modified) {
+    return;
+  }
+
+  const merged = mergeNullFields(page, existing);
+  const requirementsJson = JSON.stringify(merged.requirements || []);
+
+  if (existing.is_modified) {
     // User edits win; refresh the stored original and the wikitext anchor.
     run(
       `UPDATE guides SET original_snapshot = ?, raw_wikitext = ?, wiki_fetched_at = ?,
         updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-      [snapshotOf(page), page.rawWikitext, fetchedAt, existing.id]
+      [snapshotOf(merged), page.rawWikitext, fetchedAt, existing.id]
     );
   } else {
     run(
@@ -202,13 +228,13 @@ function upsertWikiGuide(key, page) {
         requirements = ?, description = ?, wiki_url = ?, raw_wikitext = ?, wiki_fetched_at = ?,
         updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
       [
-        page.name,
-        page.category,
-        normalizeMembers(page.members),
-        page.profitPerHourStated,
+        merged.name,
+        merged.category,
+        normalizeMembers(merged.members),
+        merged.profitPerHourStated,
         requirementsJson,
-        page.description,
-        page.wikiUrl,
+        merged.description,
+        merged.wikiUrl,
         page.rawWikitext,
         fetchedAt,
         existing.id
@@ -261,5 +287,6 @@ module.exports = {
   getLastSync,
   normalizeMembers,
   snapshotOf,
-  safeParseRequirements
+  safeParseRequirements,
+  mergeNullFields
 };

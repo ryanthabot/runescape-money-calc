@@ -95,22 +95,41 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   joined to the item catalogue by normalized name; an item the catalogue does not know
   keeps a null `item_id` and is counted in `drops_unresolved`. The store is only replaced
   after both buckets have downloaded whole, and rows keep their identity
-  (`page_name` + a hash of the raw line) across harvests. No route serves this data yet:
-  the PvM calculators come with the next part of Goal 7.
-- **Archaeology collections** (`services/archaeologyHarvest.js`): the wiki's
-  `infobox_collection`, `infobox_collection_artefacts`, `recipe` and `infobox_artefact`
-  buckets are harvested into `archaeology_collections`, `archaeology_collection_artefacts`,
-  `archaeology_artefacts` and `archaeology_artefact_materials` on the same startup refresh
-  when `harvest_meta.archaeology_last_harvest` is missing or older than
-  `REFRESH_MAX_AGE_MS`, and on demand via `POST /api/archaeology/harvest`; the status read is
-  `GET /api/archaeology/harvest-status`. It mirrors the wiki's own collection-cost module:
-  `Museum - Training Weapons` and pages in `Category:Recurring content` are excluded, each
-  artefact's damaged input is not counted as a material, and chronotes join on the recipe's
-  page name. Artefact and material names resolve to catalogue item ids where possible (an
-  unresolved name keeps a null id and is counted); collection names stay wiki page names.
-  The store is only replaced after every bucket and the catalogue have downloaded whole,
-  and rows keep their identity (page names) across harvests. No route serves this data yet:
-  the collection calculator is the next part of Goal 7.
+  (`page_name` + a hash of the raw line) across harvests. `drop_json`'s wiki-stated
+  `Drop Value` is stored per line in `monster_drops.drop_value`, a PRAGMA-guarded column
+  (`ensureDropValueColumn`, recorded by `015_drop_values.sql` because SQLite has no
+  `ADD COLUMN IF NOT EXISTS`). `GET /api/calculators/drops` serves the store (see
+  Calculators below).
+- **Archaeology collections** (`services/archaeologyHarvest.js`, schema `017_archaeology.sql`):
+  the wiki's `infobox_collection`, `infobox_collection_artefacts`, `recipe` and
+  `infobox_artefact` buckets are harvested into `archaeology_collections`,
+  `archaeology_collection_artefacts`, `archaeology_artefacts` and
+  `archaeology_artefact_materials` on the same startup refresh when
+  `harvest_meta.archaeology_last_harvest` is missing or older than `REFRESH_MAX_AGE_MS`,
+  and on demand via `POST /api/archaeology/harvest`; the status read is
+  `GET /api/archaeology/harvest-status`. It mirrors the wiki's own collection-cost
+  module: `Museum - Training Weapons` and pages in `Category:Recurring content` are
+  excluded, each artefact's damaged input is not counted as a material, and chronotes
+  join on the recipe's page name. Artefact and material names resolve to catalogue item
+  ids where possible (an unresolved name keeps a null id and is counted); collection
+  names stay wiki page names. The store is only replaced after every bucket and the
+  catalogue have downloaded whole, and rows keep their identity (page names) across
+  harvests. No route serves this data yet: the collection calculator is the next part
+  of Goal 7.
+- **Equipment stats** (`services/bonusesHarvest.js`, schema `016_equipment_stats.sql`): the
+  wiki's `infobox_bonuses` bucket is harvested into `equipment_bonuses` on the same startup
+  refresh when `harvest_meta.bonuses_last_harvest` is missing or older than
+  `REFRESH_MAX_AGE_MS`, and on demand via `POST /api/bonuses/harvest`; the status read is
+  `GET /api/bonuses/harvest-status`. Each row keeps the bucket's identity
+  (`page_name` + `page_name_sub`, which distinguishes charged or degraded versions), the
+  equipment fields it states (slot, type, combat class, weapon damage/accuracy/style/speed
+  and range, armour, life points, style bonuses, tier, degradation charges, invention tier,
+  PvM/PvP damage reduction) parsed to numbers, and the raw `json` verbatim. `api_item_id` is
+  the RS3 catalogue id resolved from `page_name` by normalized name; a page the catalogue
+  does not know keeps a null id and is counted in `bonuses_unresolved`. The store is only
+  replaced after the bucket has downloaded whole, and rows keep their identity across
+  harvests. No route serves this data yet: item-page stats and comparisons come with later
+  parts of Goal 5.
 - **Share links** (`shared/methodCodec.js`): isomorphic base64url codec; methods encode
   into `…/share#RS3M1.<payload>` URLs (versioned, validated, utf8-safe) — zero server
   involvement; `/share` page decodes and saves. The codec suite is
@@ -240,6 +259,39 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   the hint, and the calculation pauses, keeping the last answer with a note. It links the
   Alchemiser page, attributes the wiki, and states what it does not cover (mk II, boosts,
   junk chance, charge-drain variance).
+- **Farming yield formulation** (`backend/src/services/farmingYield.js`): the RuneScape Wiki
+  Farming page's full yield formulation and its three tables — harvest lives (3 base lives;
+  compost/super/ultra +1/+2/+3; plant power 1/2/4/7/10 seeds), the low/high pair bonuses
+  (magic secateurs +10% both floored, amulet of nature +8% high only, ring of whispers +1%
+  additive, amulet and secateurs never stacking), and the outfit saves (crop farmer 5%,
+  master farmer 10%) — as one pure module with no I/O. It answers the stat roll
+  (each /98 term floored individually, the level capped at 99, per the wiki's own calculator
+  source), the chance to save ((stat roll + 1)/256) and the expected yield per patch as an
+  exact reduced fraction; the page's worked example (level 50 potatoes, pair 101/180, on
+  supercompost: 1280/115 — 1280/101 with magic secateurs) is pinned to the digit in
+  `backend/test/farmingYield.test.js`. It covers harvest-lives crops only (herb, allotment,
+  hops, cave nightshade): a seed with no base lives, junk inputs, and yields with no finite
+  expectation (a stat roll of 255+) answer null or Infinity, never a folded 0. It serves no
+  route yet — the Farming money-maker, a later piece, builds `GET /api/calculators/farming`
+  on it over the wiki seed harvest's store; that money-maker complements Methods and never
+  duplicates a Methods row, and carries the calculators area's kind-and-age labelling.
+- **Calculators: PvM drop value** (`backend/src/routes/calculators.js`):
+  `GET /api/calculators/drops?monster=&kills_per_hour=` serves one monster page's stored
+  stats (every `monsters` version) and every stored drop line (`monster_drops`), each
+  priced through the same path as `GET /api/prices`: the latest reported trade, then the
+  catalogue price, then the item's value, then an honest unknown — never a fabricated 0 —
+  with its kind and the catalogue snapshot's age. Expected value per kill = Σ(rolls ×
+  rarity fraction × expected quantity × price) over exactly-known lines; the quantity is
+  the midpoint of the wiki's low..high when they differ (labelled), and a missing rolls
+  value counts as one roll (labelled). A line that cannot contribute exactly (a
+  non-fraction rarity, an item not in the catalogue, an unknown price, an unknown
+  quantity) is still listed with its reason and is never folded in as 0; the answer
+  carries its coverage counts. `kills_per_hour` is the player's own assumption and adds a
+  labelled value per hour. The wiki's per-line `Drop Value` rides along as a `wiki-stated`
+  cross-check sum. It states what it does not cover: supply and death costs,
+  per-version drop tables (the store keys drops by page), `N/M` rarities the store cannot
+  parse, and the rare drop table's inner table. Unknown monsters answer 404; a missing
+  monster or a malformed `kills_per_hour` answers 400.
 - **Buy planner** (`backend/src/routes/buyPlan.js`):
   `GET /api/buy_plan?itemId=&quantity=` splits one target purchase across the item's
   4-hour Grand Exchange buy-limit windows from the catalogue alone (no upstream work
@@ -275,6 +327,7 @@ from documented RuneScape Wiki sources
 | live instant-buy/sell prices with trade times, 5m/1h averages with per-side volumes | `https://prices.runescape.wiki/api/v2/rs/{latest,5m,1h}` (`services/livePrices.js`, one bulk request per endpoint per 15 min snapshot via `startLiveRefresh()` on an unref'd timer started from `startServer()`; `GET /api/prices/live` answers `fetchedAt` and a `stale` flag once the snapshot is a full interval old; consumed by the item detail's `LivePricesPanel`, whose Refresh keeps the current figures on screen until the next snapshot arrives) |
 | stored market history | hourly `price_history` snapshots written from the merged catalogue |
 | Invention alchemiser constants | `https://runescape.wiki/w/Alchemiser` (read 2026-12-18): 8 items/hour, 65 machine charges/hour, 1 nature + 5 fire runes per item, the 500,000 gp GE cap and ~161.9 gp charge cost per item; stored in `backend/src/data/invention-machines.json`, served by `GET /api/calculators/alchemiser` |
+| Farming yield formulation | `https://runescape.wiki/w/Farming` (read 2026-12-20): the full formulation (StatRandom, ChanceToSave, ExpectedYield) and its three tables — harvest lives, low/high pair bonuses, outfit saves — transcribed in `services/farmingYield.js` and pinned to the page's worked example in `backend/test/farmingYield.test.js`; no route yet (the Farming money-maker is a later issue) |
 
 All requests carry the descriptive `User-Agent`, are cached, and draw their starts from one
 process-wide politeness budget (`upstreamLimiter.js`): at most 5 requests per second per install

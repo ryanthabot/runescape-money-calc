@@ -4,6 +4,7 @@ const { run, getAll, getOne } = require('../models/database');
 const {
   validationMessage,
   parsePositiveInteger,
+  parseApiItemId,
   parseName,
   parseOptionalText,
   NOTES_MAX
@@ -42,6 +43,9 @@ function parseTradedAt(value, fieldName) {
   }
   if (trimmed.length > 64) {
     return { ok: false, message: `${fieldName} must be at most 64 characters` };
+  }
+  if (Number.isNaN(Date.parse(trimmed))) {
+    return { ok: false, message: `${fieldName} must be an ISO-8601 date or date-time` };
   }
   return { ok: true, value: trimmed };
 }
@@ -252,7 +256,7 @@ router.post('/', (req, res, next) => {
       note = null
     } = req.body;
 
-    if (!api_item_id) {
+    if (api_item_id === undefined || api_item_id === null) {
       return res.status(400).json({
         error: {
           message: 'item_name and api_item_id are required',
@@ -272,6 +276,9 @@ router.post('/', (req, res, next) => {
     const name = parseName(item_name, 'item_name');
     if (!name.ok) return res.status(422).json(validationMessage(name.message));
 
+    const apiItemId = parseApiItemId(api_item_id, 'api_item_id');
+    if (!apiItemId.ok) return res.status(422).json(validationMessage(apiItemId.message));
+
     const dir = parseDirection(direction, 'direction');
     if (!dir.ok) return res.status(422).json(validationMessage(dir.message));
 
@@ -290,7 +297,7 @@ router.post('/', (req, res, next) => {
     const result = run(
       `INSERT INTO trades (item_name, api_item_id, direction, quantity, price_each, traded_at, note)
        VALUES (?, ?, ?, ?, ?, COALESCE(?, CURRENT_TIMESTAMP), ?)`,
-      [name.value, api_item_id.toString(), dir.value, qty.value, price.value, when.value, noteParsed.value]
+      [name.value, apiItemId.value.toString(), dir.value, qty.value, price.value, when.value, noteParsed.value]
     );
 
     const newTrade = getOne('SELECT * FROM trades WHERE id = ?', [Number(result.lastInsertRowid)]);
@@ -332,13 +339,15 @@ router.put('/:id', (req, res, next) => {
     }
 
     if (api_item_id !== undefined) {
-      if (!api_item_id) {
+      if (api_item_id === null) {
         return res.status(400).json({
           error: { message: 'api_item_id is required', status: 400 }
         });
       }
+      const parsedApiItemId = parseApiItemId(api_item_id, 'api_item_id');
+      if (!parsedApiItemId.ok) return res.status(422).json(validationMessage(parsedApiItemId.message));
       updates.push('api_item_id = ?');
-      params.push(api_item_id.toString());
+      params.push(parsedApiItemId.value.toString());
     }
 
     if (direction !== undefined) {

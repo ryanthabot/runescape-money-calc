@@ -83,6 +83,12 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   65 charges/hour, 1 nature + 5 fire runes per item, the 500,000 gp cap) live in
   `backend/src/data/invention-machines.json` with the wiki link and access date. This is
   the machine's economics; money-making methods stay on Methods.
+- **PvM drop value** — `GET /api/calculators/drops?monster=&kills_per_hour=` prices a
+  monster page's harvested drop table at live prices: expected value per kill over the
+  exactly-known lines, and value per hour at the player's own kill rate. Each line
+  carries its price kind and age; a line it cannot price exactly (a word rarity, an
+  unknown item, no price) is listed with its reason and never counted as 0, and the
+  wiki's own Drop Value rides along as a wiki-stated cross-check. No screen yet.
 - **Buy planner** — `GET /api/buy_plan?itemId=&quantity=` splits a target purchase
   across the item's 4-hour Grand Exchange buy-limit windows: what to buy now, how many
   windows it takes, the last window's size and the estimated cost at the current guide
@@ -159,15 +165,28 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   is due (a cold cache, a missing price, a series past its 30-minute TTL or failure
   back-off), so one unavailable index series is marked stale instead of re-running the whole
   refresh on every read; only an empty cache turns an upstream failure into a 502/504.
-- [runescape.wiki](https://runescape.wiki) MediaWiki API for the money-making guides, shops and
-  drop tables.
+- [runescape.wiki](https://runescape.wiki) MediaWiki API for the money-making guides, shops,
+  drop tables, equipment stats and Archaeology collections.
 - [Alchemiser](https://runescape.wiki/w/Alchemiser) — the Mk I machine's documented constants
   (8 items/hour, 65 machine charges/hour, 1 nature + 5 fire runes per item, the 500,000 gp GE
   cap, and the wiki's ~161.9 gp charge cost per item), stored attributed in
   `backend/src/data/invention-machines.json` (read 2026-12-18) and served by
   `GET /api/calculators/alchemiser`.
+- [Farming](https://runescape.wiki/w/Farming) — the skill page's harvest-yield formulation
+  and its tables (harvest lives, low/high pair bonuses, outfit saves), transcribed as a pure
+  module in `backend/src/services/farmingYield.js` (read 2026-12-20) and pinned to the page's
+  own worked example in `backend/test/farmingYield.test.js`; the Farming money-maker built on
+  it is a later issue.
 - The app stores its own market history: hourly snapshots of every traded item, so trend
   and deviation analytics improve the longer it runs (leave it in the tray!).
+- Wiki harvests are stored locally too. Archaeology collections fill
+  `archaeology_collections`, `archaeology_collection_artefacts`, `archaeology_artefacts`
+  and `archaeology_artefact_materials` with each collection's chronotes, level, collector
+  and repeated fields, its ordered artefacts, and each artefact's chronotes, Archaeology
+  level/XP and materials, joined to the item catalogue by name. `POST /api/archaeology/harvest`
+  re-harvests them and `GET /api/archaeology/harvest-status` reports progress; the startup
+  refresh runs it when the stored stamp is older than 7 days. No route serves the stored
+  collections yet: the collection calculator comes next.
 
 `getItemMapping()` merges the sources into one item shape in
 `backend/src/services/itemData.js` (`mergeItemData`): the mapping supplies everything except
@@ -245,7 +264,7 @@ detail GET.
 ├── desktop/        # Electron main process, tray, packaging, app icon
 ├── backend/        # Express API
 │   └── src/
-│       ├── routes/     # search, prices, market, methods, guides, saved, frequent, collections, calculators
+│       ├── routes/     # search, prices, market, methods, guides, saved, frequent, collections, archaeology, calculators
 │       ├── services/   # weirdgloop client, market store + poller, wiki client, seeds
 │       ├── schema/     # numbered .sql files (modular migrations)
 │       └── middleware/ # input validation (422s)

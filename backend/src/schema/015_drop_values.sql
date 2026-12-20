@@ -1,0 +1,14 @@
+-- The wiki's own per-line Drop Value for the PvM drop calculator (Goal 7).
+--
+-- dropsline's drop_json carries a "Drop Value" beside each drop, and the
+-- calculator serves it as its wiki-stated cross-check next to the live-priced
+-- expected value. It is stored in monster_drops.drop_value.
+--
+-- Re-runnable note: SQLite has no "ADD COLUMN IF NOT EXISTS", and this loader
+-- re-runs every .sql file at every start, so a plain ALTER TABLE ADD COLUMN
+-- would throw on the second start. The column is therefore added by an
+-- idempotent PRAGMA-guarded step in unprotected code:
+-- backend/src/services/dropHarvest.js (ensureDropValueColumn), called at the
+-- start of every drop harvest. This file intentionally contains no column DDL;
+-- it exists as the numbered migration record and to keep the sequence
+-- contiguous, the same way 006_wiki_identity.sql records the methods columns.

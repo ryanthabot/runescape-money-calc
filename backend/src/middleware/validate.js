@@ -111,9 +111,16 @@ function parseItemOrders(itemOrders) {
   return { ok: true, value: parsed };
 }
 
+// Whole-number parser for game item ids (api_item_id). Same rules as
+// parsePositiveInteger; exported under a domain name so routes read clearly.
+function parseApiItemId(value, fieldName = 'api_item_id') {
+  return parsePositiveInteger(value, fieldName);
+}
+
 module.exports = {
   validationMessage,
   parsePositiveInteger,
+  parseApiItemId,
   parseName,
   parseOptionalText,
   parseWikiUrl,

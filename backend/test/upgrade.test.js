@@ -345,8 +345,13 @@ describe('upgrade: previous-release database opens without data loss', () => {
       'harvest_meta',
       'monsters',
       'monster_drops',
+      'equipment_bonuses',
       'wiki_titles',
-      'trades'
+      'trades',
+      'archaeology_collections',
+      'archaeology_collection_artefacts',
+      'archaeology_artefacts',
+      'archaeology_artefact_materials'
     ]) {
       expect(tables).toContain(t);
     }

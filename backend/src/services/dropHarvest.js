@@ -14,6 +14,10 @@
 // Status/counters live in harvest_meta under drops_* keys; runs are
 // fire-and-forget safe (errors are logged and recorded, never thrown), and
 // the store is only touched after both buckets have been fetched whole.
+//
+// drop_json also carries the wiki's own "Drop Value" per line, which the PvM
+// calculator serves as its wiki-stated cross-check. It lives in
+// monster_drops.drop_value, added by ensureDropValueColumn below.
 
 const crypto = require('crypto');
 const { fetchAllRows } = require('./wikiBucket');
@@ -40,6 +44,17 @@ const DROPS_SELECT = [
 ];
 
 let currentRun = null;
+
+// SQLite has no "ADD COLUMN IF NOT EXISTS" and every schema file re-runs at
+// every start, so the column is added here behind a PRAGMA check, exactly like
+// methodsSeed.ensureMethodColumns (see 006_wiki_identity.sql and
+// 015_drop_values.sql). Idempotent: a second call finds the column.
+function ensureDropValueColumn(db) {
+  const columns = db.prepare('PRAGMA table_info(monster_drops)').all().map((c) => c.name);
+  if (!columns.includes('drop_value')) {
+    db.exec('ALTER TABLE monster_drops ADD COLUMN drop_value INTEGER');
+  }
+}
 
 function setMeta(db, key, value) {
   db.prepare('INSERT OR REPLACE INTO harvest_meta (key, value) VALUES (?, ?)').run(key, String(value));
@@ -156,7 +171,8 @@ function dropFromRow(row, catalogByName) {
       rarity_raw: rarityRaw,
       rarity_fraction: parseRarityFraction(rarityRaw),
       rare_drop_table: isTrue(row.rare_drop_table) ? 1 : 0,
-      needs_exact_rarity: needsExact === '' ? null : needsExact
+      needs_exact_rarity: needsExact === '' ? null : needsExact,
+      drop_value: toNumberOrNull(data['Drop Value'])
     },
     resolved: Boolean(item)
   };
@@ -212,8 +228,8 @@ function replaceStore(db, monsters, drops) {
       `INSERT INTO monster_drops
          (page_name, dropped_from, line_key, item_name, item_id, quantity_low,
           quantity_high, rolls, rarity_raw, rarity_fraction, rare_drop_table,
-          needs_exact_rarity)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          needs_exact_rarity, drop_value)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(page_name, line_key) DO UPDATE SET
          dropped_from = excluded.dropped_from,
          item_name = excluded.item_name,
@@ -224,7 +240,8 @@ function replaceStore(db, monsters, drops) {
          rarity_raw = excluded.rarity_raw,
          rarity_fraction = excluded.rarity_fraction,
          rare_drop_table = excluded.rare_drop_table,
-         needs_exact_rarity = excluded.needs_exact_rarity`
+         needs_exact_rarity = excluded.needs_exact_rarity,
+         drop_value = excluded.drop_value`
     );
     for (const d of drops.values()) {
       upsertDrop.run(
@@ -239,7 +256,8 @@ function replaceStore(db, monsters, drops) {
         d.rarity_raw,
         d.rarity_fraction,
         d.rare_drop_table,
-        d.needs_exact_rarity
+        d.needs_exact_rarity,
+        d.drop_value
       );
     }
   })();
@@ -247,6 +265,9 @@ function replaceStore(db, monsters, drops) {
 
 async function performHarvest() {
   const db = getDatabase();
+  // Before any read or write of drop_value: an upgraded database gains the
+  // column here even if this run later fails.
+  ensureDropValueColumn(db);
   setMeta(db, 'drops_status', 'running');
   setMeta(db, 'drops_monsters_progress', 0);
   setMeta(db, 'drops_progress', 0);
@@ -345,6 +366,7 @@ module.exports = {
   runDropHarvest,
   isRunning,
   getDropsHarvestStatus,
+  ensureDropValueColumn,
   // Parsing helper is pure; the tests pin it directly.
   parseRarityFraction
 };

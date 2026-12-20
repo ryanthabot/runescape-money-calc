@@ -5,6 +5,7 @@ const { withItemWikiUrls } = require('../services/itemWikiLinks');
 const {
   validationMessage,
   parsePositiveInteger,
+  parseApiItemId,
   parseName,
   parseOptionalText,
   NAME_MAX
@@ -51,7 +52,7 @@ router.post('/', (req, res, next) => {
   try {
     const { item_name, api_item_id, quantity = 1, group_name = null } = req.body;
 
-    if (!api_item_id) {
+    if (api_item_id === undefined || api_item_id === null) {
       return res.status(400).json({
         error: {
           message: 'item_name and api_item_id are required',
@@ -63,6 +64,9 @@ router.post('/', (req, res, next) => {
     const name = parseName(item_name, 'item_name');
     if (!name.ok) return res.status(422).json(validationMessage(name.message));
 
+    const apiItemId = parseApiItemId(api_item_id, 'api_item_id');
+    if (!apiItemId.ok) return res.status(422).json(validationMessage(apiItemId.message));
+
     const qty = parsePositiveInteger(quantity, 'quantity');
     if (!qty.ok) return res.status(422).json(validationMessage(qty.message));
 
@@ -71,7 +75,7 @@ router.post('/', (req, res, next) => {
 
     const result = run(
       'INSERT INTO saved_items (item_name, api_item_id, quantity, group_name) VALUES (?, ?, ?, ?)',
-      [name.value, api_item_id.toString(), qty.value, group.value]
+      [name.value, apiItemId.value.toString(), qty.value, group.value]
     );
 
     const newItem = getOne('SELECT * FROM saved_items WHERE id = ?', [Number(result.lastInsertRowid)]);
