@@ -1,18 +1,26 @@
 const machines = require('../data/invention-machines.json');
 
-// Attributed, wiki-documented constants for the Invention machines.
-// backend/src/data/invention-machines.json carries the source page and the
-// date it was read; nothing here is guessed.
+function normalize(name) {
+  return String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
 
-// The Mk I alchemiser's constants, with the per-item charge cost derived from
-// the hourly budget so the two can never disagree.
-function getAlchemiser() {
-  const machine = machines.alchemiser;
-  if (!machine) throw new Error('Alchemiser constants are missing');
+function getMachine(name) {
+  const key = Object.keys(machines).find((k) => normalize(k) === normalize(name));
+  if (!key) throw new Error(`Unknown invention machine: ${name}`);
+  const machine = machines[key];
   return {
     ...machine,
+    key,
     chargesPerItem: machine.machineChargesPerHour / machine.itemsPerHour
   };
 }
 
-module.exports = { getAlchemiser };
+function getAlchemiser() {
+  return getMachine('alchemiser');
+}
+
+function listMachines() {
+  return Object.keys(machines);
+}
+
+module.exports = { getMachine, getAlchemiser, listMachines, normalize };
