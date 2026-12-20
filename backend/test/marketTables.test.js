@@ -220,6 +220,51 @@ describe('GET /api/market/tables rares/dyes/bosses', () => {
     db.exec("DELETE FROM monster_drops WHERE page_name='TestBoss'; DELETE FROM monsters WHERE page_name='TestBoss';");
   });
 
+  it('lists one boss table per page even when the page has several versions', async () => {
+    const db = getDatabase();
+    const insertMonster = db.prepare(
+      'INSERT INTO monsters (page_name, version_anchor, name) VALUES (?, ?, ?)'
+    );
+    // One page, three infobox versions with different display names: schema
+    // 010 stores one row per (page_name, version_anchor), so Chicken is
+    // several rows — the tables list still answers one entry per page.
+    insertMonster.run('Chicken', '', 'Chicken');
+    insertMonster.run('Chicken', 'Blooming Burrow', 'Blooming chicken');
+    insertMonster.run('Chicken', 'Brown', 'Brown chicken');
+    // A single-version page beside it: its entry is untouched by the dedupe.
+    insertMonster.run('TestBoss', '', 'TestBoss');
+    const insertDrop = db.prepare(
+      'INSERT INTO monster_drops (page_name, line_key, item_name, item_id) VALUES (?, ?, ?, ?)'
+    );
+    insertDrop.run('Chicken', 'c1', 'Raw chicken', null);
+    insertDrop.run('Chicken', 'c2', 'Feather', null);
+    insertDrop.run('TestBoss', 'k1', 'Abyssal whip', 4151);
+
+    try {
+      const res = await request(app).get('/api/market/tables');
+      expect(res.status).toBe(200);
+      const chicken = res.body.tables.filter((t) => t.id === 'boss:chicken');
+      expect(chicken).toHaveLength(1);
+      // One deterministic display name per page: the bare page title.
+      expect(chicken[0]).toEqual({ id: 'boss:chicken', name: 'Chicken', item_count: 2 });
+      expect(res.body.tables.filter((t) => t.id === 'boss:testboss')).toEqual([
+        { id: 'boss:testboss', name: 'TestBoss', item_count: 1 }
+      ]);
+      // The deduped id still resolves through the by-slug lookup.
+      for (const path of ['/api/market/tables/boss:chicken', '/api/market/tables/chicken']) {
+        const detail = await request(app).get(path);
+        expect(detail.status).toBe(200);
+        expect(detail.body.table).toMatchObject({ id: 'boss:chicken', kind: 'boss' });
+        expect(detail.body.items).toHaveLength(2);
+      }
+    } finally {
+      db.exec(
+        "DELETE FROM monster_drops WHERE page_name IN ('Chicken','TestBoss');" +
+          " DELETE FROM monsters WHERE page_name IN ('Chicken','TestBoss');"
+      );
+    }
+  });
+
   it('answers 404 for unknown slug', async () => {
     expect((await request(app).get('/api/market/tables/nope-slug')).status).toBe(404);
   });
