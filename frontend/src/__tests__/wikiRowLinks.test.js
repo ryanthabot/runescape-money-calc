@@ -263,12 +263,21 @@ describe('wiki links on item names', () => {
         ]
       }
     });
-    const { container } = render(<FrequentItems />);
+    // The page now teaches its next action (a route of its own), so it reads
+    // inside a router.
+    const { container } = render(
+      <MemoryRouter>
+        <FrequentItems />
+      </MemoryRouter>
+    );
 
-    const row = (await screen.findByText('Abyssal whip')).closest('li');
-    expectWikiAnchor(within(row).getByRole('link', { name: 'Abyssal whip' }), WIKI_URL);
-    expect(row.querySelectorAll('a[href]')).toHaveLength(1);
-    expect(screen.getByText('Coal').closest('li').querySelectorAll('a[href]')).toHaveLength(0);
+    // The list is the shared table: the item's name is its wiki link, and an
+    // item without one stays text.
+    const link = await screen.findByRole('link', { name: 'Abyssal whip' });
+    expectWikiAnchor(link, WIKI_URL);
+    expect(link.closest('.data-table-card, .data-table-row')).not.toBeNull();
+    expect(screen.queryByRole('link', { name: 'Coal' })).not.toBeInTheDocument();
+    expect(screen.getByText('Coal').closest('.data-table-card, .data-table-row')).not.toBeNull();
     expectCanonicalWikiLinks(container, [WIKI_URL]);
   });
 
