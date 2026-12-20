@@ -402,6 +402,25 @@ describe('GET /api/market/alch', () => {
     expect(byMembers.body.items.map((i) => i.id)).toEqual([205, 202]);
   });
 
+  it('rejects Object.prototype names in every sort position', async () => {
+    // The allow-list was checked with `in`, so inherited names passed and the
+    // route answered 200 (or threw) instead of naming the allowed sorts.
+    for (const bad of [
+      'constructor',
+      'toString',
+      'hasOwnProperty',
+      'valueOf',
+      'isPrototypeOf',
+      'profit,constructor',
+      'toString,profit',
+      'highalch,-valueOf',
+      '__proto__'
+    ]) {
+      const res = await request(app).get('/api/market/alch').query({ sort: bad });
+      expect(res.status).toBe(400);
+    }
+  });
+
   it('rejects invalid params with 400', async () => {
     // Invalid params are rejected before the upstream service is called —
     // do NOT queue service mocks here, unconsumed once-mocks leak into the

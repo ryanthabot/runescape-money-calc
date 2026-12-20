@@ -1470,17 +1470,13 @@ router.get('/disassembly', async (req, res, next) => {
     const levelRaw = req.query.invention_level !== undefined
       ? req.query.invention_level
       : (req.query.inventionLevel !== undefined ? req.query.inventionLevel : req.query.level);
-    // Validate the level. The default is 1 (no junk-reduction research), so a
-    // call without a level answers the wiki calculator's own base numbers;
-    // pass the player's Invention level to apply the research tiers.
-    let inventionLevel = 1;
-    if (levelRaw !== undefined) {
-      const s = String(levelRaw).trim();
-      if (!/^\d+$/.test(s)) return badRequest(res, 'invention_level must be a whole number');
-      const n = Number(s);
-      if (n < 1 || n > 120) return badRequest(res, 'invention_level must be between 1 and 120');
-      inventionLevel = n;
-    }
+    // Validate the level with the shared query-param parser. The default is 1
+    // (no junk-reduction research), so a call without a level answers the wiki
+    // calculator's own base numbers; pass the player's Invention level to
+    // apply the research tiers.
+    const parsedLevel = parseIntParam(levelRaw, 'invention_level', { min: 1, max: 120 });
+    if (!parsedLevel.ok) return badRequest(res, parsedLevel.message);
+    const inventionLevel = parsedLevel.value === undefined ? 1 : parsedLevel.value;
 
     const db = getDatabase();
     const rows = db.prepare('SELECT * FROM disassembly_items').all();

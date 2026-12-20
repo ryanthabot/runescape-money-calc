@@ -174,9 +174,14 @@ describe('GET /api/calculators/disassembly', () => {
     await get({ component: '   ' }).expect(400);
   });
 
-  it('answers 400 for an out-of-range or junk level', async () => {
-    await get({ component: 'Base parts', invention_level: 'abc' }).expect(400);
-    await get({ component: 'Base parts', invention_level: '0' }).expect(400);
-    await get({ component: 'Base parts', invention_level: '121' }).expect(400);
+  it('answers 400 for an out-of-range or junk level through the shared parser', async () => {
+    const junk = await get({ component: 'Base parts', invention_level: 'abc' }).expect(400);
+    expect(junk.body.error.message).toBe('invention_level must be a whole number');
+    const zero = await get({ component: 'Base parts', invention_level: '0' }).expect(400);
+    expect(zero.body.error.message).toBe('invention_level must be at least 1');
+    const tooHigh = await get({ component: 'Base parts', invention_level: '121' }).expect(400);
+    expect(tooHigh.body.error.message).toBe('invention_level must be at most 120');
+    const float = await get({ component: 'Base parts', invention_level: '1.5' }).expect(400);
+    expect(float.body.error.message).toBe('invention_level must be a whole number');
   });
 });
