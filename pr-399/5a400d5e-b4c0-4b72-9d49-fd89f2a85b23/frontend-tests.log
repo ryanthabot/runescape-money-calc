@@ -1,0 +1,45 @@
+$ npm test --prefix frontend
+(cwd: <repo>)
+(started: 2026-12-20T09:17:12.885Z)
+
+
+> runescape-calc-frontend@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <repo>/frontend
+
+Error: useLayout must be used within a LayoutProvider
+    at useLayout (<repo>/frontend/src/context/LayoutContext.js:85:11)
+    at OutsideProbe (<repo>/frontend/src/__tests__/LayoutContext.test.js:26:3)
+    at renderWithHooks (<repo>\frontend\node_modules\react-dom\cjs\react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (<repo>\frontend\node_modules\react-dom\cjs\react-dom.development.js:20103:13)
+    at beginWork (<repo>\frontend\node_modules\react-dom\cjs\react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (<repo>\frontend\node_modules\react-dom\cjs\react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (<repo>\frontend\node_modules\jsdom\lib\generated\idl\EventListener.js:26:30)
+    at innerInvokeEventListeners (<repo>\frontend\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:402:16)
+    at invokeEventListeners (<repo>\frontend\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:347:3)
+    at HTMLUnknownElementImpl._dispatch (<repo>\frontend\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:296:9)
+Error: useLayout must be used within a LayoutProvider
+    at useLayout (<repo>/frontend/src/context/LayoutContext.js:85:11)
+    at OutsideProbe (<repo>/frontend/src/__tests__/LayoutContext.test.js:26:3)
+    at renderWithHooks (<repo>\frontend\node_modules\react-dom\cjs\react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (<repo>\frontend\node_modules\react-dom\cjs\react-dom.development.js:20103:13)
+    at beginWork (<repo>\frontend\node_modules\react-dom\cjs\react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (<repo>\frontend\node_modules\react-dom\cjs\react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (<repo>\frontend\node_modules\jsdom\lib\generated\idl\EventListener.js:26:30)
+    at innerInvokeEventListeners (<repo>\frontend\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:402:16)
+    at invokeEventListeners (<repo>\frontend\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:347:3)
+    at HTMLUnknownElementImpl._dispatch (<repo>\frontend\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:296:9)
+
+ Test Files  70 passed (70)
+      Tests  860 passed (860)
+   Start at  04:17:14
+   Duration  33.60s (environment 62%, tests 19%, setup 11%, import 7%, worker 1%)
+
+Environment  jsdom was created 70 times · 280.70s total, 62% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+
+(exit code: 0, signal: null, finished: 2026-12-20T09:17:47.760Z)
