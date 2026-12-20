@@ -67,7 +67,16 @@ describe('GET /api/methods (seeding + decoration)', () => {
       { id: 453, name: 'Coal', quantity: 2, price: 167, total: 334, wiki_url: 'https://runescape.wiki/w/Coal' }
     ]);
     expect(steel.outputs).toEqual([
-      { id: 2353, name: 'Steel bar', quantity: 1, price: 1324, total: 1324, wiki_url: 'https://runescape.wiki/w/Steel%20bar' }
+      {
+        id: 2353,
+        name: 'Steel bar',
+        quantity: 1,
+        price: 1324,
+        total: 1324,
+        wiki_url: 'https://runescape.wiki/w/Steel%20bar',
+        tax: 26,
+        totalAfterTax: 1298
+      }
     ]);
     expect(steel.profitPerIteration).toBe(STEEL.profitPerIteration);
     expect(steel.profitPerHour).toBe(STEEL.profitPerHour);
