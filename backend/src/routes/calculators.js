@@ -285,7 +285,7 @@ const DROP_NOT_COVERED = [
   'Drop lines are summed across the whole monster page; the store keeps no per-version drop identity.',
   'Rarities the store cannot parse as an exact fraction (it parses N/M integers, 1/N and Always) are excluded and listed with their reason.',
   'The rare drop table is priced as the wiki states each line; its inner table is not expanded.',
-  "The wiki attribution line's Drop Value is the item's per-unit high-alchemy value (from Module:GEHighAlchs/data.json, then exchange._highalch, then infobox_item.high_alchemy_value); a stored non-positive value means the item cannot be alchemised and carries no wiki-stated value.",
+  "The wiki's per-line Drop Value is the item's per-unit high-alchemy value (from Module:GEHighAlchs/data.json, then exchange._highalch, then infobox_item.high_alchemy_value); a stored non-positive value means the item cannot be alchemised and carries no wiki-stated value.",
   "Lines whose Drop Value is an altvalue (their item has no high-alchemy value and is not Coins, which the wiki pins at 1 gp) are labelled 'wiki-stated (non-coin currency)' and kept out of the gp cross-check; the currency itself is not recorded.",
   "A Drop Value on an item absent from the catalogue is labelled 'unverifiable (item absent from catalogue)': no currency is asserted, because the item may be an ordinary alchemisable item the catalogue lacks."
 ];
@@ -436,10 +436,10 @@ router.get('/drops', async (req, res, next) => {
         excludedByReason[excludedReason] = (excludedByReason[excludedReason] || 0) + 1;
       }
 
-      // The wiki attribution line's Drop Value is the item's per-unit
-      // high-alchemy value. The wiki emits a non-positive value (in practice
-      // 0 or -1) when the item cannot be alchemised, so any stored value <= 0
-      // is the wiki's "no value" sentinel, not a stated gp amount (#375, #388).
+      // The wiki's per-line Drop Value is the item's per-unit high-alchemy
+      // value. The wiki emits a non-positive value (in practice 0 or -1)
+      // when the item cannot be alchemised, so any stored value <= 0 is the
+      // wiki's "no value" sentinel, not a stated gp amount (#375, #388).
       const rawDropValue = Number.isFinite(line.drop_value) ? line.drop_value : null;
       const isSentinel = rawDropValue !== null && rawDropValue <= 0;
       const dropValue = isSentinel ? null : rawDropValue;
