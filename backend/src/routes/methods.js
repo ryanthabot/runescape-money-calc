@@ -376,34 +376,40 @@ router.get('/', async (req, res, next) => {
     const originRaw = req.query.origin === undefined ? 'all' : String(req.query.origin);
     const origin = Object.prototype.hasOwnProperty.call(ORIGIN_WHERE, originRaw) ? originRaw : 'all';
 
-    const rows = getAll(
+    let rows = getAll(
       origin === 'all'
         ? 'SELECT * FROM methods WHERE source = \'custom\' OR is_seed_visible = 1'
         : `SELECT * FROM methods WHERE ${ORIGIN_WHERE[origin]}`
     );
 
-    // A read never starts wiki work (the local API guard waves every GET
-    // through): harvesting happens on POST /harvest and in the startup refresh.
-    const itemsById = await loadItemIndex();
-    let methods = rows.map((row) => decorateMethod(row, itemsById));
-
+    // The filters read fields decoration copies verbatim off the row (skill,
+    // category, name, members), so prune the raw rows before decorating: a
+    // filtered page costs its own rows' decoration, not the whole table's.
     if (skill) {
       const wanted = String(skill).toLowerCase();
-      methods = methods.filter((m) => (m.skill || '').toLowerCase() === wanted);
+      rows = rows.filter((row) => (row.skill || '').toLowerCase() === wanted);
     }
     if (category) {
       const wanted = String(category).toLowerCase();
-      methods = methods.filter((m) => (m.category || '') === wanted);
+      rows = rows.filter((row) => (row.category || '') === wanted);
     }
     if (search) {
       const needle = String(search).toLowerCase();
-      methods = methods.filter((m) => m.name.toLowerCase().includes(needle));
+      rows = rows.filter((row) => row.name.toLowerCase().includes(needle));
     }
     if (members === 'f2p') {
-      methods = methods.filter((m) => !m.members);
+      rows = rows.filter((row) => !row.members);
     } else if (members === 'members') {
-      methods = methods.filter((m) => m.members);
+      rows = rows.filter((row) => !!row.members);
     }
+
+    // A read never starts wiki work (the local API guard waves every GET
+    // through): harvesting happens on POST /harvest and in the startup refresh.
+    // The wiki_titles cache is read once per request and handed to decoration;
+    // per-requirement point queries here used to dominate the list's latency.
+    const itemsById = await loadItemIndex();
+    const titlesByInput = wikiTitles.getCachedAll();
+    let methods = rows.map((row) => decorateMethod(row, itemsById, titlesByInput));
 
     if (profile) {
       methods = methods.map((method) => ({
