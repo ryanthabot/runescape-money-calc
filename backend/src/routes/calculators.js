@@ -258,13 +258,35 @@ const EXCLUSION = {
   price: 'no price'
 };
 
+// What a line's Drop Value says, and why a wiki-stated value did or did not
+// enter the cross-check. A line's item may simply be absent from the
+// catalogue: that is its own kind, never an assertion of an alternative
+// currency, because the item could equally be an ordinary alchemisable item
+// the catalogue lacks.
+const DROP_VALUE_KIND = {
+  stated: 'wiki-stated',
+  sentinel: 'not stated (wiki sentinel)',
+  nonCoin: 'wiki-stated (non-coin currency)',
+  unresolvable: 'unverifiable (item absent from catalogue)'
+};
+
+const WIKI_STATED_EXCLUSION = {
+  none: 'no Drop Value',
+  sentinel: DROP_VALUE_KIND.sentinel,
+  unresolvable: DROP_VALUE_KIND.unresolvable,
+  nonCoin: 'unverifiable (non-coin currency)',
+  rarity: EXCLUSION.rarity,
+  quantity: EXCLUSION.quantity
+};
+
 const DROP_NOT_COVERED = [
   'Supply and death costs are not subtracted.',
   'Drop lines are summed across the whole monster page; the store keeps no per-version drop identity.',
   'Rarities the store cannot parse as an exact fraction (it parses N/M integers, 1/N and Always) are excluded and listed with their reason.',
   'The rare drop table is priced as the wiki states each line; its inner table is not expanded.',
-  "The wiki's per-line Drop Value is the item's per-unit high-alchemy value (from Module:GEHighAlchs/data.json, then exchange._highalch, then infobox_item.high_alchemy_value); a stored non-positive value means the item cannot be alchemised and carries no wiki-stated value.",
-  "Lines whose Drop Value is an altvalue (their item has no high-alchemy value and is not Coins, which the wiki pins at 1 gp) are labelled 'wiki-stated (non-coin currency)' and kept out of the gp cross-check; the currency itself is not recorded."
+  "The wiki attribution line's Drop Value is the item's per-unit high-alchemy value (from Module:GEHighAlchs/data.json, then exchange._highalch, then infobox_item.high_alchemy_value); a stored non-positive value means the item cannot be alchemised and carries no wiki-stated value.",
+  "Lines whose Drop Value is an altvalue (their item has no high-alchemy value and is not Coins, which the wiki pins at 1 gp) are labelled 'wiki-stated (non-coin currency)' and kept out of the gp cross-check; the currency itself is not recorded.",
+  "A Drop Value on an item absent from the catalogue is labelled 'unverifiable (item absent from catalogue)': no currency is asserted, because the item may be an ordinary alchemisable item the catalogue lacks."
 ];
 
 function parseMonster(raw) {
@@ -383,7 +405,8 @@ router.get('/drops', async (req, res, next) => {
     let valuePerKill = 0;
     let included = 0;
     let wikiStatedTotal = 0;
-    let wikiStatedLines = 0;
+    let wikiStatedIncluded = 0;
+    const wikiStatedExcludedByReason = {};
 
     const drops = lines.map((line) => {
       const key = Number.isFinite(line.item_id) ? String(line.item_id) : null;
@@ -412,10 +435,10 @@ router.get('/drops', async (req, res, next) => {
         excludedByReason[excludedReason] = (excludedByReason[excludedReason] || 0) + 1;
       }
 
-      // The wiki's per-line Drop Value is the item's per-unit high-alchemy
-      // value. The wiki emits a non-positive value (in practice 0 or -1)
-      // when the item cannot be alchemised, so any stored value <= 0 is the
-      // wiki's "no value" sentinel, not a stated gp amount (#375, #388).
+      // The wiki attribution line's Drop Value is the item's per-unit
+      // high-alchemy value. The wiki emits a non-positive value (in practice
+      // 0 or -1) when the item cannot be alchemised, so any stored value <= 0
+      // is the wiki's "no value" sentinel, not a stated gp amount (#375, #388).
       const rawDropValue = Number.isFinite(line.drop_value) ? line.drop_value : null;
       const isSentinel = rawDropValue !== null && rawDropValue <= 0;
       const dropValue = isSentinel ? null : rawDropValue;
@@ -425,23 +448,39 @@ router.get('/drops', async (req, res, next) => {
       // coins have no alch value (schema 015), so a coin line is genuine gp.
       // Any other Drop Value whose item has no positive catalogue highalch
       // carries an unverifiable currency (tokkul, zemomark, ...) and must not
-      // enter the gp cross-check.
+      // enter the gp cross-check. An item the catalogue does not resolve at
+      // all is a different, weaker fact: say only that it is unresolvable.
       const isCoins = Boolean(item) && String(item.id) === '995';
       const verifiableGp = Boolean(item && (item.highalch > 0 || isCoins));
       const dropValueKind = isSentinel
-          ? 'not stated (wiki sentinel)'
-          : dropValue === null
+        ? DROP_VALUE_KIND.sentinel
+        : dropValue === null
           ? null
-          : verifiableGp
-          ? 'wiki-stated'
-          : 'wiki-stated (non-coin currency)';
+          : !item
+            ? DROP_VALUE_KIND.unresolvable
+            : verifiableGp
+              ? DROP_VALUE_KIND.stated
+              : DROP_VALUE_KIND.nonCoin;
+
+      // The wiki-stated cross-check's own coverage: every drop line is either
+      // counted or listed with the reason it was not, so a count smaller than
+      // the drop lines is self-explaining (same shape as the live coverage).
+      let wikiStatedExclusion = null;
+      if (isSentinel) wikiStatedExclusion = WIKI_STATED_EXCLUSION.sentinel;
+      else if (dropValue === null) wikiStatedExclusion = WIKI_STATED_EXCLUSION.none;
+      else if (!item) wikiStatedExclusion = WIKI_STATED_EXCLUSION.unresolvable;
+      else if (!verifiableGp) wikiStatedExclusion = WIKI_STATED_EXCLUSION.nonCoin;
+      else if (rarity === null) wikiStatedExclusion = WIKI_STATED_EXCLUSION.rarity;
+      else if (quantity.value === null) wikiStatedExclusion = WIKI_STATED_EXCLUSION.quantity;
+
       const wikiStatedValue =
-        dropValue !== null && verifiableGp && rarity !== null && quantity.value !== null
-          ? rolls * rarity * quantity.value * dropValue
-          : null;
+        wikiStatedExclusion === null ? rolls * rarity * quantity.value * dropValue : null;
       if (wikiStatedValue !== null) {
         wikiStatedTotal += wikiStatedValue;
-        wikiStatedLines++;
+        wikiStatedIncluded++;
+      } else {
+        wikiStatedExcludedByReason[wikiStatedExclusion] =
+          (wikiStatedExcludedByReason[wikiStatedExclusion] || 0) + 1;
       }
 
       return {
@@ -508,12 +547,19 @@ router.get('/drops', async (req, res, next) => {
         kind: 'user-entered assumption'
       },
       wiki_stated_value_per_kill:
-        wikiStatedLines === 0
+        wikiStatedIncluded === 0
           ? null
           : {
               value: round2(wikiStatedTotal),
               kind: 'wiki-stated',
-              coverage: { lines: wikiStatedLines }
+              coverage: {
+                // `lines` is every drop line considered; `included` is the
+                // count that entered the sum, not the other way round.
+                lines: lines.length,
+                included: wikiStatedIncluded,
+                excluded: lines.length - wikiStatedIncluded,
+                excluded_by_reason: wikiStatedExcludedByReason
+              }
             },
       assumptions: [...assumptions],
       not_covered: DROP_NOT_COVERED
