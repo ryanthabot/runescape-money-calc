@@ -1,0 +1,31 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest tradesExportInjection
+
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-sWybJc\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/tradesExportInjection.test.js
+  GET /api/trades/export.csv formula-injection guard
+    ΓêÜ prefixes a note starting with = so it cannot evaluate as a formula (32 ms)
+    ΓêÜ prefixes a note starting with + so it cannot evaluate as a formula (4 ms)
+    ΓêÜ prefixes a note starting with - so it cannot evaluate as a formula (3 ms)
+    ΓêÜ prefixes a note starting with @ so it cannot evaluate as a formula (3 ms)
+    ΓêÜ prefixes a note starting with tab so it cannot evaluate as a formula (3 ms)
+    ΓêÜ prefixes a fixture-catalogue item name starting with = so it cannot evaluate (2 ms)
+    ΓêÜ prefixes a fixture-catalogue item name starting with + so it cannot evaluate (2 ms)
+    ΓêÜ prefixes a fixture-catalogue item name starting with - so it cannot evaluate (2 ms)
+    ΓêÜ prefixes a fixture-catalogue item name starting with @ so it cannot evaluate (4 ms)
+    ΓêÜ neutralizes before quoting when the cell also needs RFC 4180 quoting (4 ms)
+    ΓêÜ still quotes a tab-leading cell that carries a comma, apostrophe first (3 ms)
+    ΓêÜ prefixes a carriage-return-plus-formula composite, quoting it with the apostrophe first (3 ms)
+    ΓêÜ leaves ordinary cells untouched (2 ms)
+    ΓêÜ exports no field that a spreadsheet would read as a formula (8 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       14 passed, 14 total
+Snapshots:   0 total
+Time:        1.156 s, estimated 2 s
+Ran all test suites matching /tradesExportInjection/i.

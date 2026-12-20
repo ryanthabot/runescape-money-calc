@@ -1,0 +1,107 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest tradesExportInjection
+
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-5X9tuh\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+FAIL test/tradesExportInjection.test.js
+  GET /api/trades/export.csv formula-injection guard
+    ΓêÜ prefixes a note starting with = so it cannot evaluate as a formula (35 ms)
+    ΓêÜ prefixes a note starting with + so it cannot evaluate as a formula (5 ms)
+    ΓêÜ prefixes a note starting with - so it cannot evaluate as a formula (3 ms)
+    ΓêÜ prefixes a note starting with @ so it cannot evaluate as a formula (6 ms)
+    ├ù prefixes a note starting with tab so it cannot evaluate as a formula (6 ms)
+    ΓêÜ prefixes a fixture-catalogue item name starting with = so it cannot evaluate (3 ms)
+    ΓêÜ prefixes a fixture-catalogue item name starting with + so it cannot evaluate (3 ms)
+    ΓêÜ prefixes a fixture-catalogue item name starting with - so it cannot evaluate (3 ms)
+    ΓêÜ prefixes a fixture-catalogue item name starting with @ so it cannot evaluate (3 ms)
+    ΓêÜ neutralizes before quoting when the cell also needs RFC 4180 quoting (3 ms)
+    ├ù still quotes a tab-leading cell that carries a comma, apostrophe first (2 ms)
+    ├ù prefixes a carriage-return-plus-formula composite, quoting it with the apostrophe first (2 ms)
+    ΓêÜ leaves ordinary cells untouched (2 ms)
+    ├ù exports no field that a spreadsheet would read as a formula (3 ms)
+
+  ΓùÅ GET /api/trades/export.csv formula-injection guard ΓÇ║ prefixes a note starting with tab so it cannot evaluate as a formula
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: ",'	=SUM(A1),"
+    Received string:    "id,api_item_id,item_name,direction,quantity,price_each,traded_at,note,created_at,updated_at┬╖
+    5,9105,Plain,buy,2,100,2026-05-01T10:00:00Z,	=SUM(A1),2026-12-20 16:21:29,2026-12-20 16:21:29┬╖
+    "
+
+       98 |       expect(res.status).toBe(200);
+       99 |       // Byte-exact: the cell carries the neutralizing prefix...
+    > 100 |       expect(res.text).toContain(`,'${payload},`);
+          |                        ^
+      101 |       // ...and the raw, executable form is gone.
+      102 |       expect(res.text).not.toContain(`,${payload},`);
+      103 |     }
+
+      at toContain (test/tradesExportInjection.test.js:100:24)
+
+  ΓùÅ GET /api/trades/export.csv formula-injection guard ΓÇ║ still quotes a tab-leading cell that carries a comma, apostrophe first
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: ",\"'	=1+1,2\""
+    Received string:    "id,api_item_id,item_name,direction,quantity,price_each,traded_at,note,created_at,updated_at┬╖
+    11,9302,Plain,buy,2,100,2026-05-03T10:00:00Z,\"	=1+1,2\",2026-12-20 16:21:29,2026-12-20 16:21:29┬╖
+    "
+
+      124 |     const res = await request(app).get('/api/trades/export.csv?api_item_id=9302');
+      125 |     expect(res.status).toBe(200);
+    > 126 |     expect(res.text).toContain(`,"'\t=1+1,2"`);
+          |                      ^
+      127 |     expect(res.text).not.toContain(`,"\t=1+1,2"`);
+      128 |   });
+      129 |
+
+      at Object.toContain (test/tradesExportInjection.test.js:126:22)
+
+  ΓùÅ GET /api/trades/export.csv formula-injection guard ΓÇ║ prefixes a carriage-return-plus-formula composite, quoting it with the apostrophe first
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: ",\"'
+    =SUM(A1)\","
+    Received string:    "id,api_item_id,item_name,direction,quantity,price_each,traded_at,note,created_at,updated_at┬╖
+    12,9106,Plain,buy,2,100,2026-05-01T10:00:00Z,\"
+    =SUM(A1)\",2026-12-20 16:21:29,2026-12-20 16:21:29┬╖
+    "
+
+      133 |     // The CR puts the cell under RFC 4180 quoting either way; the guard is
+      134 |     // the apostrophe landing inside the quotes, ahead of the CR.
+    > 135 |     expect(res.text).toContain(`,"'\r=SUM(A1)",`);
+          |                      ^
+      136 |     expect(res.text).not.toContain(`,"\r=SUM(A1)"`);
+      137 |   });
+      138 |
+
+      at Object.toContain (test/tradesExportInjection.test.js:135:22)
+
+  ΓùÅ GET /api/trades/export.csv formula-injection guard ΓÇ║ exports no field that a spreadsheet would read as a formula
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /^[\t\r=+@-]/
+    Received string:      "	=1+1,2"
+
+      150 |     for (const row of rows) {
+      151 |       for (const field of csvFields(row)) {
+    > 152 |         expect(field).not.toMatch(/^[\t\r=+@-]/);
+          |                           ^
+      153 |       }
+      154 |     }
+      155 |   });
+
+      at Object.toMatch (test/tradesExportInjection.test.js:152:27)
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 10 passed, 14 total
+Snapshots:   0 total
+Time:        1.39 s, estimated 4 s
+Ran all test suites matching /tradesExportInjection/i.
