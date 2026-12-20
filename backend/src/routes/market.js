@@ -6,7 +6,6 @@ const marketStore = require('../services/marketStore');
 const chartStats = require('../services/chartStats');
 const backfill = require('../services/backfill');
 const marketIndexes = require('../services/marketIndexes');
-const liveArchive = require('../services/liveArchive');
 const { pageUrl } = require('../services/wiki');
 const {
   badRequest,
@@ -17,8 +16,7 @@ const {
 
 // Market-data endpoints on top of the daily price_history snapshots: a
 // full-market screener (deviation/trend signals), a high-alch profit
-// ranking, per-item stored history, the captured live-price archive, and a
-// dashboard summary.
+// ranking, per-item stored history, and a dashboard summary.
 
 const NATURE_RUNE_ID = 562;
 const FIRE_RUNE_ID = 554;
@@ -422,53 +420,6 @@ router.get('/history/:itemId', async (req, res, next) => {
       points,
       days_stored: daysStored,
       overlays
-    });
-  } catch (error) {
-    next(error);
-  }
-});
-
-// GET /api/market/live_archive/:itemId — one item's captured live-price
-// series: the hourly change-only archive of the wiki's reported-trade feed
-// (services/liveArchive.js, schema 013) — the intraday half of the market
-// history the daily price_history rows do not keep. Read-only: it serves
-// stored rows and starts no upstream work. Every point carries its kind (the
-// feed endpoint the figures came from) and the per-side ages the feed itself
-// reported (buyTime/sellTime), plus capturedAt — when this app stored the row.
-// limit defaults to 720 (~30 days of worst-case hourly changes) and caps at
-// 2000; a known item with no archived rows answers an empty series, not 404.
-const LIVE_ARCHIVE_DEFAULT_LIMIT = 720;
-const LIVE_ARCHIVE_MAX_LIMIT = 2000;
-
-router.get('/live_archive/:itemId', async (req, res, next) => {
-  try {
-    const itemId = parseInt(req.params.itemId, 10);
-    if (!Number.isInteger(itemId) || itemId <= 0) {
-      return res.status(404).json({ error: { message: 'Item not found', status: 404 } });
-    }
-    const limit = parseIntParam(req.query.limit, 'limit', {
-      min: 1,
-      max: LIVE_ARCHIVE_MAX_LIMIT
-    });
-    if (!limit.ok) return badRequest(res, limit.message);
-
-    const mapping = await weirdgloop.getItemMapping();
-    const item = mapping.find((i) => i.id === itemId);
-    if (!item) {
-      return res.status(404).json({ error: { message: 'Item not found', status: 404 } });
-    }
-
-    const points = liveArchive.getSeries(
-      getDatabase(),
-      itemId,
-      limit.value === undefined ? LIVE_ARCHIVE_DEFAULT_LIMIT : limit.value
-    );
-    res.json({
-      itemId: item.id,
-      name: item.name,
-      source: 'RuneScape Wiki reported-trade feed (/latest), captured locally',
-      count: points.length,
-      points
     });
   } catch (error) {
     next(error);

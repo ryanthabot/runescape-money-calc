@@ -59,11 +59,11 @@ beforeEach(() => {
   getDatabase().prepare('DELETE FROM live_price_archive').run();
 });
 
-describe('GET /api/market/live_archive/:itemId', () => {
+describe('GET /api/market/archive/:itemId', () => {
   test('serves one item’s stored series ascending, kind and ages on every figure', async () => {
     seedArchive(4151, WHIP_ROWS);
 
-    const res = await request(app).get('/api/market/live_archive/4151');
+    const res = await request(app).get('/api/market/archive/4151');
     expect(res.status).toBe(200);
     expect(res.body.itemId).toBe(4151);
     expect(res.body.name).toBe('Abyssal whip');
@@ -110,7 +110,7 @@ describe('GET /api/market/live_archive/:itemId', () => {
       }
     ]);
 
-    const res = await request(app).get('/api/market/live_archive/1513');
+    const res = await request(app).get('/api/market/archive/1513');
     expect(res.status).toBe(200);
     expect(res.body.points[0]).toMatchObject({ buy: null, buyTime: null, sell: 721 });
   });
@@ -118,44 +118,86 @@ describe('GET /api/market/live_archive/:itemId', () => {
   test('limit returns the newest rows, still ascending', async () => {
     seedArchive(4151, WHIP_ROWS);
 
-    const res = await request(app).get('/api/market/live_archive/4151?limit=2');
+    const res = await request(app).get('/api/market/archive/4151?limit=2');
     expect(res.status).toBe(200);
     expect(res.body.count).toBe(2);
     expect(res.body.points.map((p) => p.buy)).toEqual([70000, 71000]);
   });
 
+  test('from and to bound the window by captured_at, inclusive on both ends', async () => {
+    seedArchive(4151, WHIP_ROWS);
+
+    const res = await request(app).get(
+      '/api/market/archive/4151?from=2026-12-20T11:00:00.000Z&to=2026-12-20T12:00:00.000Z'
+    );
+    expect(res.status).toBe(200);
+    expect(res.body.count).toBe(2);
+    expect(res.body.points.map((p) => p.buy)).toEqual([69841, 70000]);
+  });
+
+  test('a date-only from/to works, and empty values count as absent', async () => {
+    seedArchive(4151, WHIP_ROWS);
+
+    // Date-only `from` includes everything on that UTC date from midnight.
+    const fromDay = await request(app).get('/api/market/archive/4151?from=2026-12-20');
+    expect(fromDay.status).toBe(200);
+    expect(fromDay.body.count).toBe(3);
+
+    // The documented ?from=&to= shape (blank values) answers the unbounded
+    // default window.
+    const blank = await request(app).get('/api/market/archive/4151?from=&to=');
+    expect(blank.status).toBe(200);
+    expect(blank.body.count).toBe(3);
+  });
+
+  test('a junk from or to answers 400, and from after to answers 400', async () => {
+    const junkFrom = await request(app).get('/api/market/archive/4151?from=not-a-time');
+    expect(junkFrom.status).toBe(400);
+    expect(junkFrom.body.error.message).toBe('from must be an ISO 8601 date or timestamp');
+
+    const junkTo = await request(app).get('/api/market/archive/4151?to=yesterday');
+    expect(junkTo.status).toBe(400);
+    expect(junkTo.body.error.message).toBe('to must be an ISO 8601 date or timestamp');
+
+    const inverted = await request(app).get(
+      '/api/market/archive/4151?from=2026-12-20T13:00:00.000Z&to=2026-12-20T11:00:00.000Z'
+    );
+    expect(inverted.status).toBe(400);
+    expect(inverted.body.error.message).toBe('from must not be after to');
+  });
+
   test('a junk limit answers 400', async () => {
-    const res = await request(app).get('/api/market/live_archive/4151?limit=yesterday');
+    const res = await request(app).get('/api/market/archive/4151?limit=yesterday');
     expect(res.status).toBe(400);
     expect(res.body.error.message).toBe('limit must be a whole number');
   });
 
   test('a limit past the 2000 cap answers 400', async () => {
-    const res = await request(app).get('/api/market/live_archive/4151?limit=2001');
+    const res = await request(app).get('/api/market/archive/4151?limit=2001');
     expect(res.status).toBe(400);
     expect(res.body.error.message).toBe('limit must be at most 2000');
   });
 
   test('a limit below 1 answers 400', async () => {
-    const res = await request(app).get('/api/market/live_archive/4151?limit=0');
+    const res = await request(app).get('/api/market/archive/4151?limit=0');
     expect(res.status).toBe(400);
     expect(res.body.error.message).toBe('limit must be at least 1');
   });
 
   test('a non-numeric id answers 404', async () => {
-    const res = await request(app).get('/api/market/live_archive/whip');
+    const res = await request(app).get('/api/market/archive/whip');
     expect(res.status).toBe(404);
     expect(res.body.error.message).toBe('Item not found');
   });
 
   test('an id the catalogue does not know answers 404', async () => {
-    const res = await request(app).get('/api/market/live_archive/999999');
+    const res = await request(app).get('/api/market/archive/999999');
     expect(res.status).toBe(404);
     expect(res.body.error.message).toBe('Item not found');
   });
 
   test('a known item with no archived rows answers an empty series, not 404', async () => {
-    const res = await request(app).get('/api/market/live_archive/1513');
+    const res = await request(app).get('/api/market/archive/1513');
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ itemId: 1513, name: 'Magic logs', count: 0, points: [] });
   });

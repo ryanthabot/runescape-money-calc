@@ -18,7 +18,7 @@ market screener, high-alch table, shop deals, custom methods with share links.
 ## Layout
 
 - `backend/src/index.js` - Express app: CORS allow-list, routes, 404 and error handlers, `startServer()`.
-- `backend/src/routes/` - one router per API area (`search`, `prices`, `savedItems`, `frequentItems`, `collections`, `methods`, `guides`, `shops`, `drops`, `market`, `trades`, `itemSources`, `calculators`, `buyPlan`, `watchlist`).
+- `backend/src/routes/` - one router per API area (`search`, `prices`, `savedItems`, `frequentItems`, `collections`, `methods`, `guides`, `shops`, `drops`, `market`, `marketArchive` (the live-price archive read route, mounted at `/api/market/archive`), `trades`, `itemSources`, `calculators`, `buyPlan`, `watchlist`).
 - `backend/src/services/` - upstream clients (`weirdgloop.js`, `wiki.js`, `wikiBucket.js`, `livePrices.js`) sharing one politeness budget (`upstreamLimiter.js`); catalogue parsing and merging (`itemData.js`); market history (`marketStore.js`, `poller.js`, `backfill.js`, `liveArchive.js` — the liveArchive captures the hourly live feed change-only into the `live_price_archive` table, schema 013); seeding and harvests (`methodsSeed.js`, `wikiHarvest.js`, `guideSync.js`, `wikiRefresh.js`, `shopHarvest.js`, `dropHarvest.js`); requirement title resolution (`wikiTitles.js`).
 - `backend/src/schema/` - numbered, additive `.sql` migrations (`001_core.sql` to `013_live_price_archive.sql`; `009` remains assigned to parallel in-flight work), applied in filename order.
 - `backend/src/middleware/validate.js` - input validation helpers for write endpoints.

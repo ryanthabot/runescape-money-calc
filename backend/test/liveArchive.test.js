@@ -279,7 +279,7 @@ describe('liveArchive.getSeries', () => {
     });
     await liveArchive.capture(db);
 
-    const series = liveArchive.getSeries(db, 4151, 10);
+    const series = liveArchive.getSeries(db, 4151, { limit: 10 });
     expect(series).toHaveLength(2);
     expect(series[0].buy).toBe(69841);
     expect(series[1].buy).toBe(70000);
@@ -293,11 +293,44 @@ describe('liveArchive.getSeries', () => {
     }
 
     // The limit takes the newest rows and they stay ascending.
-    const lastOne = liveArchive.getSeries(db, 4151, 1);
+    const lastOne = liveArchive.getSeries(db, 4151, { limit: 1 });
     expect(lastOne.map((p) => p.buy)).toEqual([70000]);
   });
 
+  test('from and to bound the window by captured_at, inclusive on both ends', async () => {
+    const db = getDatabase();
+    await liveArchive.capture(db);
+    jest.setSystemTime(BASE_TIME + HOUR);
+    livePrices.getLatest.mockResolvedValueOnce({
+      fetchedAt: '2026-12-17T23:00:00.000Z',
+      items: {
+        ...livePrices.LATEST_ITEMS,
+        '4151': { ...livePrices.LATEST_ITEMS['4151'], buy: 70000, buyTime: '2026-12-17T22:30:00.000Z' }
+      }
+    });
+    await liveArchive.capture(db);
+
+    const base = new Date(BASE_TIME).toISOString();
+    const hourLater = new Date(BASE_TIME + HOUR).toISOString();
+    expect(
+      liveArchive.getSeries(db, 4151, { from: base, to: base, limit: 10 }).map((p) => p.buy)
+    ).toEqual([69841]); // the inclusive boundary point
+    expect(
+      liveArchive.getSeries(db, 4151, { from: hourLater, limit: 10 }).map((p) => p.buy)
+    ).toEqual([70000]);
+    expect(liveArchive.getSeries(db, 4151, { to: base, limit: 10 }).map((p) => p.buy)).toEqual([
+      69841
+    ]);
+    // A window before any capture answers an empty series, not an error.
+    expect(
+      liveArchive.getSeries(db, 4151, {
+        from: '2020-01-01T00:00:00.000Z',
+        to: '2020-01-02T00:00:00.000Z'
+      })
+    ).toEqual([]);
+  });
+
   test('an item with no stored rows answers an empty series', () => {
-    expect(liveArchive.getSeries(getDatabase(), 1513, 10)).toEqual([]);
+    expect(liveArchive.getSeries(getDatabase(), 1513, { limit: 10 })).toEqual([]);
   });
 });

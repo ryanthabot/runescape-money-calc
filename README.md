@@ -168,7 +168,7 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   captured **change-only** into a compressed local store (`live_price_archive`, schema 013,
   400-day retention — beyond the wiki's longest series), so intraday history accumulates
   past the wiki's own window; one item's series is served by
-  `GET /api/market/live_archive/:itemId` with the kind and age of every figure.
+  `GET /api/market/archive/:itemId` with the kind and age of every figure.
 
 `getItemMapping()` merges the sources into one item shape in
 `backend/src/services/itemData.js` (`mergeItemData`): the mapping supplies everything except

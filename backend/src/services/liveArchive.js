@@ -79,15 +79,31 @@ async function capture(db) {
   return written;
 }
 
-// One item's stored series, ascending by captured_at, newest `limit` rows.
+// One item's stored series, ascending, the newest `limit` rows of the window.
 // Every point carries its kind (the feed endpoint the figures came from) and
-// the per-side ages the feed itself reported — never a bare number.
-function getSeries(db, itemId, limit) {
-  const rows = db
-    .prepare(
-      'SELECT captured_at, kind, buy, buy_time, sell, sell_time FROM live_price_archive WHERE item_id = ? ORDER BY captured_at DESC LIMIT ?'
-    )
-    .all(itemId, limit);
+// the per-side ages the feed itself reported — never a bare number. from/to
+// (optional, normalized UTC ISO) bound the window by captured_at, inclusive on
+// both ends; the window applies first and the limit takes the newest rows of
+// what remains. Comparison is lexicographic on the stored ISO strings, which
+// is chronological for this one format.
+function getSeries(db, itemId, { from, to, limit } = {}) {
+  let sql =
+    'SELECT captured_at, kind, buy, buy_time, sell, sell_time FROM live_price_archive WHERE item_id = ?';
+  const params = [itemId];
+  if (from !== undefined) {
+    sql += ' AND captured_at >= ?';
+    params.push(from);
+  }
+  if (to !== undefined) {
+    sql += ' AND captured_at <= ?';
+    params.push(to);
+  }
+  sql += ' ORDER BY captured_at DESC';
+  if (limit !== undefined) {
+    sql += ' LIMIT ?';
+    params.push(limit);
+  }
+  const rows = db.prepare(sql).all(...params);
   return rows.reverse().map((row) => ({
     capturedAt: row.captured_at,
     kind: row.kind,

@@ -47,6 +47,25 @@ function parseIntegerParam(value, fieldName, { min, max, fallback }) {
   return parsed;
 }
 
+// Optional ISO 8601 date or timestamp ("2026-12-20" or
+// "2026-12-20T13:00:00Z"), answered by the route that asks for it. Returns
+// {ok, value} with the value normalized to UTC ISO for string comparison
+// against stored ISO timestamps; undefined when the param was absent or blank.
+function parseTimestampParam(raw, fieldName) {
+  if (raw === undefined || String(raw).trim() === '') {
+    return { ok: true, value: undefined };
+  }
+  const str = String(raw).trim();
+  if (!/^\d{4}-\d{2}-\d{2}($|T)/.test(str)) {
+    return { ok: false, message: `${fieldName} must be an ISO 8601 date or timestamp` };
+  }
+  const ms = Date.parse(str);
+  if (Number.isNaN(ms)) {
+    return { ok: false, message: `${fieldName} must be an ISO 8601 date or timestamp` };
+  }
+  return { ok: true, value: new Date(ms).toISOString() };
+}
+
 // limit/offset pair shared by every list endpoint: limit defaults to
 // DEFAULT_LIMIT (min 1), offset to 0. Pure: the caller formats the error.
 function parsePagination(query) {
@@ -83,6 +102,7 @@ module.exports = {
   badRequest,
   parseIntParam,
   parseIntegerParam,
+  parseTimestampParam,
   parsePagination,
   parseMembersFilter,
   parseIdParam
