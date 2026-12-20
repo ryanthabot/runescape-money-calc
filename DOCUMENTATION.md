@@ -1240,10 +1240,13 @@ Runescape-Calc/
 ### 3.4 Endpoint inventory (all verified live 2026-10-06)
 
 **Search**
-- `GET /api/search?query=` — case-insensitive substring match on item name, **capped at 50 results**
-  (search.js:89), empty→`{count:0}`. **Side effect: every search with results upserts
-  `frequent_items` for `items[0]` ONLY** (first substring match in dump order, NOT the item the
-  user clicked — search.js:123-147) and writes the whole DB to disk. A GET that writes.
+- `GET /api/search?query=` — read-only: exact nickname matches first, then nickname prefixes,
+  then case-insensitive substring matches on the catalogue item name, **capped at 50 results**
+  (search.js:114); empty query → 400. It writes nothing. (The v1 route upserted `frequent_items`
+  for `items[0]` ONLY — the first substring match in dump order, NOT the item the user clicked —
+  and wrote the whole DB to disk on every search with results; a GET that wrote. The rebuild
+  removed that write: the item view is recorded by `POST /api/frequent_items/:itemId/view` —
+  see "Local API guard", Part A.)
 - `GET /api/search/all?query=` — global search behind Ctrl+K: `{query, items, methods, guides}`,
   at most 8 of each, case-insensitive substring on the name. Items come from the cached
   catalogue, methods from the same rows `GET /api/methods` lists (visible seeds, custom and
