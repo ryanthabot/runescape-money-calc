@@ -16,11 +16,11 @@
 const wikiHarvest = require('./wikiHarvest');
 const guideSync = require('./guideSync');
 const shopHarvest = require('./shopHarvest');
+const dropHarvest = require('./dropHarvest');
 const wikiTitles = require('./wikiTitles');
 
-// One threshold for both the methods harvest and the guides sync. Wiki
-// content changes slowly; a week-old snapshot is still trustworthy context,
-// and every restart re-checks.
+// One threshold for every harvest and sync. Wiki content changes slowly; a
+// week-old snapshot is still trustworthy context, and every restart re-checks.
 const REFRESH_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 // Missing, unparseable, or older than the threshold all count as stale — a
@@ -62,7 +62,17 @@ function refreshShops() {
   return true;
 }
 
-// Kick both refreshes in the background. Never throws: a failure to even
+// Harvest drop tables when the last run is missing or older than the
+// threshold and no run is in flight. Returns true when a harvest started.
+function refreshDrops() {
+  if (dropHarvest.isRunning()) return false;
+  if (!isStale(dropHarvest.getDropsHarvestStatus().last_harvest)) return false;
+  console.log('[wiki-refresh] drop harvest is stale or missing — starting background harvest');
+  dropHarvest.runDropHarvest(); // fire-and-forget; failures land in drops_status
+  return true;
+}
+
+// Kick every refresh in the background. Never throws: a failure to even
 // decide (e.g. an unreadable database) is logged, and the run functions
 // record their own failures into the status endpoints.
 function startWikiRefresh() {
@@ -81,6 +91,11 @@ function startWikiRefresh() {
   } catch (err) {
     console.error('[wiki-refresh] shop refresh could not start:', err.message);
   }
+  try {
+    refreshDrops();
+  } catch (err) {
+    console.error('[wiki-refresh] drop refresh could not start:', err.message);
+  }
   // Resolve requirement labels to canonical wiki pages in the background.
   // Never blocks readiness; failures are logged and retried next time.
   try {
@@ -96,4 +111,4 @@ function startWikiRefresh() {
   }
 }
 
-module.exports = { REFRESH_MAX_AGE_MS, startWikiRefresh, refreshShops };
+module.exports = { REFRESH_MAX_AGE_MS, startWikiRefresh, refreshShops, refreshDrops };
