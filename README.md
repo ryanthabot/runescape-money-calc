@@ -383,7 +383,11 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 - Seasonal patterns are measured, not tipped. The Double XP and holiday event calendar ships
   as attributed game data (`backend/src/data/seasonal-events.json`, from the RuneScape Wiki),
   and `GET /api/market/seasonal` lists the current and upcoming windows with their wiki
-  links. With `api_item_id` it adds that item's track record from the app's own archive:
+  links. `POST /api/market/seasonal/refresh` re-reads the event types' wiki listings and
+  stores the windows it finds, merged under the shipped file and never replacing or
+  deleting it, so the calendar keeps rolling past the file's last window; a failed refresh
+  answers 502 (504 on a timeout) and leaves the calendar as it was. With `api_item_id` it
+  adds that item's track record from the app's own archive:
   for every observed occurrence the pre-window run-up, the during-window move and the
   post-window drift, each figure with its kind and age; occurrences the archive does not
   cover are listed as unobserved, never as 0. Each event type is labelled `holding`,
@@ -469,7 +473,13 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   `GET /api/news/harvest-status` reports progress. The startup refresh runs it when the stored
   stamp is older than the feed's own `<ttl>` (30 minutes by default). The store only
   accumulates: an announcement that drops off the feed's recent window keeps its row.
-- **Update warnings** — the wiki's Update index (`update` bucket, every wiki Update page back
+  `GET /api/news/:id/impact` measures how one stored announcement moved prices: a 7-day
+  pre-window (the run-up) and a 7-day post-window (the actual move) over the app's own
+  live-price archive and daily price store, ranked by absolute post-window move with item
+  id breaking ties. It answers `impact_unavailable` while the post window has not elapsed
+  (a Future Update) and `insufficient_coverage` with the covered range named when the
+  announcement falls outside the stored history, never a fabricated figure.
+- **Update warnings** - the wiki's Update index (`update` bucket, every wiki Update page back
   to 2004) harvests into `wiki_updates` (schema 024); each stored announcement joins to its
   wiki Update page by exact match on the official news post address (the feed's
   `secure.runescape.com/m=news/<slug>` and the page's `rs.runescape.com/news/<id>-<slug>` are
@@ -480,7 +490,7 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   with the announcement and the wiki Update page linked; announcements with no joined page
   surface as unjoined, never guessed. The harvest starts on
   `POST /api/news/updates/harvest` (`GET /api/news/updates/harvest-status` reports progress)
-  and the startup refresh (older than 7 days) — never on a GET. No UI yet.
+  and the startup refresh (older than 7 days) - never on a GET. No UI yet.
 
 `getItemMapping()` merges the sources into one item shape in
 `backend/src/services/itemData.js` (`mergeItemData`): the mapping supplies everything except
