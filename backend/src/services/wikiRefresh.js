@@ -21,6 +21,7 @@ const archaeologyHarvest = require('./archaeologyHarvest');
 const disassemblyHarvest = require('./disassemblyHarvest');
 const bonusesHarvest = require('./bonusesHarvest');
 const geCatalogueHarvest = require('./geCatalogueHarvest');
+const newsHarvest = require('./newsHarvest');
 const wikiTitles = require('./wikiTitles');
 
 // One threshold for every harvest and sync. Wiki content changes slowly; a
@@ -98,6 +99,18 @@ function refreshBonuses() {
   return true;
 }
 
+// Harvest Jagex news when the last run is missing or older than the feed's
+// own ttl (with a sane default) and no run is in flight. Returns true when a
+// harvest started.
+function refreshNews() {
+  if (newsHarvest.isRunning()) return false;
+  const status = newsHarvest.getNewsHarvestStatus();
+  if (!newsHarvest.isStale(status.last_harvest, status.ttl_minutes)) return false;
+  console.log('[wiki-refresh] news harvest is stale or missing - starting background harvest');
+  newsHarvest.runNewsHarvest(); // fire-and-forget; failures land in news_status
+  return true;
+}
+
 // Harvest Invention disassembly profiles when the last run is missing or
 // older than the threshold and no run is in flight. Returns true when a
 // harvest started.
@@ -164,6 +177,11 @@ function startWikiRefresh() {
   } catch (err) {
     console.error('[wiki-refresh] GE catalogue refresh could not start:', err.message);
   }
+  try {
+    refreshNews();
+  } catch (err) {
+    console.error('[wiki-refresh] news refresh could not start:', err.message);
+  }
   // Resolve requirement labels to canonical wiki pages in the background.
   // Never blocks readiness; failures are logged and retried next time.
   try {
@@ -179,4 +197,4 @@ function startWikiRefresh() {
   }
 }
 
-module.exports = { REFRESH_MAX_AGE_MS, startWikiRefresh, refreshShops, refreshDrops, refreshArchaeology, refreshBonuses, refreshDisassembly, refreshGeCatalogue };
+module.exports = { REFRESH_MAX_AGE_MS, startWikiRefresh, refreshShops, refreshDrops, refreshArchaeology, refreshBonuses, refreshDisassembly, refreshGeCatalogue, refreshNews };
