@@ -127,9 +127,11 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   unknown item, no price) is listed with its reason and never counted as 0, and the
   wiki's own Drop Value rides along as a wiki-stated cross-check (a stored non-positive value means
   the item cannot be alchemised, so no stated value; Coins are the wiki's pinned 1 gp exception,
-  and any other positive Drop Value whose item has no positive catalogue high-alchemy value is
-  treated as an altvalue in a currency the data does not record, labelled non-coin and kept out
-  of the cross-check). No screen yet.
+  and any other positive Drop Value whose item resolves in the catalogue but has no positive
+  high-alchemy value is treated as an altvalue in a currency the data does not record, labelled
+  non-coin and kept out of the cross-check; an item the catalogue does not resolve is labelled
+  `unverifiable (item absent from catalogue)` instead). Its coverage names the lines considered,
+  the included count and every exclusion reason. No screen yet.
 - **Farming money-maker** — `GET /api/calculators/farming?seed=&level=&compost=&seeds_planted=&secateurs=&amulet=&ring_of_whispers=&outfit=`
   prices one seed from the harvested `farming_seeds` store through the wiki's harvest-lives
   yield formulation: expected yield per patch, profit per patch-run and profit per hour. Seed,

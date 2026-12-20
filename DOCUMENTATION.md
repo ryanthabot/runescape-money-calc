@@ -656,16 +656,23 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   quantity) is still listed with its reason and is never folded in as 0; the answer
   carries its coverage counts. `kills_per_hour` is the player's own assumption and adds a
   labelled value per hour. The wiki's per-line `Drop Value` rides along as a `wiki-stated`
-  cross-check sum. That value is the item's per-unit high-alchemy value (from
+  cross-check sum with its own coverage: `lines` (every drop line considered), `included`
+  (the lines that entered the sum), `excluded` and `excluded_by_reason` (no Drop Value,
+  the wiki's sentinel, an unresolvable item, a non-coin currency, a non-exact rarity, an
+  unknown quantity), so a count smaller than the drop lines says why. That value is the
+  item's per-unit high-alchemy value (from
   Module:GEHighAlchs/data.json, then exchange._highalch, then
   infobox_item.high_alchemy_value), and the wiki emits a non-positive value (in
   practice 0 or -1) when the item cannot be alchemised, so a stored value <= 0
   means "no wiki-stated value" and is not counted. Coins are the wiki's documented
   exception: DropsLine pins their Drop Value at 1 because coins have no alch value, so a
-  coin line counts. Any other positive Drop Value whose item has no positive catalogue
-  high-alchemy value is treated as an altvalue (a non-coin currency such as tokkul or
-  zemomark, whose currency the data does not record): it is labelled
-  `wiki-stated (non-coin currency)` and kept out of the cross-check too. It states what it does not cover: supply and death costs,
+  coin line counts. Any other positive Drop Value whose item resolves in the catalogue,
+  is not Coins and has no positive high-alchemy value is treated as an altvalue (a
+  non-coin currency such as tokkul or zemomark, whose currency the data does not
+  record): it is labelled `wiki-stated (non-coin currency)` and kept out of the
+  cross-check too. A Drop Value on an item the catalogue does not resolve is labelled
+  `unverifiable (item absent from catalogue)` instead: no currency is asserted, because
+  it may be an ordinary alchemisable item the catalogue lacks. It states what it does not cover: supply and death costs,
   per-version drop tables (the store keys drops by page), rarities the wiki states
   only as a word with no exact `Alt Rarities` statement, and the rare drop table's
   inner table. Unknown monsters answer 404; a missing
