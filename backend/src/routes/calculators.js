@@ -4,7 +4,11 @@ const weirdgloop = require('../services/weirdgloop');
 const inventionMachines = require('../services/inventionMachines');
 const { getAll } = require('../models/database');
 const { pageUrl } = require('../services/wiki');
-const { badRequest } = require('../middleware/queryParams');
+const { badRequest, parseIntParam } = require('../middleware/queryParams');
+const { ensureSeeded } = require('../services/methodsSeed');
+const { decorateMethod, loadItemIndex } = require('../services/methodView');
+const { buildXpPlan } = require('../services/xpCalculator');
+const xpCurve = require('../../../shared/xpCurve');
 
 // Machine calculators: what an item nets when a player feeds it through an
 // Invention machine, as opposed to the plain per-cast High Alch table
@@ -74,6 +78,29 @@ function parseChargeCost(raw) {
     return { ok: false, message: `charge_cost must be at most ${MAX_CHARGE_COST}` };
   }
   return { ok: true, value };
+}
+
+// Skill name for the XP calculator: required, trimmed, at most the methods'
+// own skill column length.
+function parseSkill(raw) {
+  if (raw === undefined || raw === null) {
+    return { ok: false, message: 'skill is required' };
+  }
+  const value = String(raw).trim();
+  if (!value) return { ok: false, message: 'skill is required' };
+  if (value.length > 100) {
+    return { ok: false, message: 'skill must be at most 100 characters' };
+  }
+  return { ok: true, value };
+}
+
+// Optional level, clamped into the XP curve's 1..MAX_LEVEL range (a valid
+// whole number outside it is clamped, malformed input is rejected).
+function parseLevel(raw, fieldName) {
+  const parsed = parseIntParam(raw, fieldName);
+  if (!parsed.ok) return parsed;
+  if (parsed.value === undefined) return parsed;
+  return { ok: true, value: Math.min(Math.max(parsed.value, 1), xpCurve.MAX_LEVEL) };
 }
 
 // A guide price's kind and age. The catalogue is the app's existing price
@@ -461,6 +488,47 @@ router.get('/drops', async (req, res, next) => {
       assumptions: [...assumptions],
       not_covered: DROP_NOT_COVERED
     });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// GET /api/calculators/xp?skill=Smithing&from=1&to=99
+// Cost per XP and XP per hour per method of the skill, ranked cheapest first,
+// with XP-to-target from the shared curve. A profitable method's cost per XP
+// is negative: it pays you to train. No boost, wastage or tax assumptions -
+// not_covered says so, and each method's own assumptions live on the method.
+router.get('/xp', async (req, res, next) => {
+  try {
+    const skill = parseSkill(req.query.skill);
+    if (!skill.ok) return badRequest(res, skill.message);
+    const from = parseLevel(req.query.from, 'from');
+    if (!from.ok) return badRequest(res, from.message);
+    const to = parseLevel(req.query.to, 'to');
+    if (!to.ok) return badRequest(res, to.message);
+
+    const fromLevel = from.value === undefined ? 1 : from.value;
+    const toLevel = to.value === undefined ? xpCurve.MAX_LEVEL : to.value;
+    if (toLevel < fromLevel) return badRequest(res, 'to must be at least from');
+
+    await ensureSeeded();
+    const rows = getAll(
+      "SELECT * FROM methods WHERE source = 'custom' OR is_seed_visible = 1"
+    );
+    const itemsById = await loadItemIndex();
+    const methods = rows.map((row) => decorateMethod(row, itemsById));
+
+    res.json(
+      buildXpPlan({
+        skill: skill.value,
+        from: fromLevel,
+        to: toLevel,
+        methods,
+        curve: xpCurve,
+        priceMeta: priceMeta(weirdgloop.getCatalogueFetchedAt()),
+        now: Date.now()
+      })
+    );
   } catch (error) {
     next(error);
   }
