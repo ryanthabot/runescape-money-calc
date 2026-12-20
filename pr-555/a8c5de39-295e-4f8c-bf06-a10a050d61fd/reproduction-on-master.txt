@@ -1,0 +1,263 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest --runTestsByPath test/profile.test.js test/hiscores.test.js
+
+FAIL test/hiscores.test.js
+  ΓùÅ official skill names (RS3) ΓÇ║ labels lite-ws slot 4 with RS3ΓÇÖs official Constitution, not Hitpoints
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Constitution"
+    Received: "Hitpoints"
+
+      94 |     // methods' profile filtering (#293) matches requirement labels against,
+      95 |     // so it carries the official name before consumers lock it in.
+    > 96 |     expect(SKILLS[4]).toBe('Constitution');
+         |                       ^
+      97 |     expect(SKILLS).not.toContain('Hitpoints');
+      98 |   });
+      99 | });
+
+      at Object.toBe (test/hiscores.test.js:96:23)
+
+  ΓùÅ hiscores response cache ΓÇ║ evicts the oldest entries so the cache stays bounded
+
+    TypeError: hiscores.cacheSize is not a function
+
+      124 |       await hiscores.fetchProfile(`CacheFill ${i}`);
+      125 |     }
+    > 126 |     expect(hiscores.cacheSize()).toBeLessThanOrEqual(hiscores.CACHE_MAX_ENTRIES);
+          |                     ^
+      127 |
+      128 |     const callsAfterFill = axiosMock().get.mock.calls.length;
+      129 |     await hiscores.fetchProfile('CacheFill 0');
+
+      at Object.cacheSize (test/hiscores.test.js:126:21)
+
+  ΓùÅ hiscores response cache ΓÇ║ drops entries past the TTL when the cache is swept
+
+    TypeError: hiscores.evictCache is not a function
+
+      137 |     // The sweep the client runs on every fetch, called with a now past the
+      138 |     // TTL so the entry is expired without waiting five minutes.
+    > 139 |     hiscores.evictCache(Date.now() + hiscores.CACHE_TTL_MS + 1);
+          |              ^
+      140 |     expect(hiscores.cacheSize()).toBe(0);
+      141 |
+      142 |     await hiscores.fetchProfile('TtlChar');
+
+      at Object.evictCache (test/hiscores.test.js:139:14)
+
+FAIL test/profile.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-1zPOjr\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+    console.error
+      Error: Error: Character not found
+          at Object.fetchProfile (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\src\services\hiscores.js:65:24)
+          at processTicksAndRejections (node:internal/process/task_queues:104:5)
+          at C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\src\routes\profile.js:142:21 {
+        status: 404
+      }
+
+      166 | // eslint-disable-next-line no-unused-vars -- Express only treats a four-argument handler as an error handler.
+      167 | app.use((err, req, res, next) => {
+    > 168 |   console.error('Error:', err);
+          |           ^
+      169 |
+      170 |   let status = err.status;
+      171 |   let message;
+
+      at error (src/index.js:168:11)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:71:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at node_modules/express/lib/router/index.js:646:15
+      at next (node_modules/express/lib/router/index.js:265:14)
+      at next (node_modules/express/lib/router/route.js:141:14)
+      at next (src/routes/profile.js:148:5)
+
+    console.error
+      Error: URIError: URI malformed
+          at decodeURIComponent (<anonymous>)
+          at decodeURIComponent (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\src\routes\profile.js:166:18)
+          at Layer.handle [as handle_request] (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\layer.js:95:5)
+          at next (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\route.js:149:13)
+          at Route.dispatch (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\route.js:119:3)
+          at Layer.handle [as handle_request] (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\layer.js:95:5)
+          at C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:284:15
+          at param (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:365:14)
+          at param (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:376:14)
+          at router.process_params (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:421:3)
+          at next (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:280:10)
+          at router.handle (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:175:3)
+          at router (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:47:12)
+          at Layer.handle [as handle_request] (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\layer.js:95:5)
+          at trim_prefix (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:328:13)
+          at C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:286:9
+          at router.process_params (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:346:12)
+          at next (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:280:10)
+          at jsonParser (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\body-parser\lib\types\json.js:113:7)
+          at Layer.handle [as handle_request] (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\layer.js:95:5)
+          at trim_prefix (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:328:13)
+          at C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:286:9
+          at router.process_params (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:346:12)
+          at next (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:280:10)
+          at cors (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\cors\lib\index.js:188:7)
+          at C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\cors\lib\index.js:224:17
+          at originCallback (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\cors\lib\index.js:214:15)
+          at C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\cors\lib\index.js:219:13
+          at optionsCallback (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\cors\lib\index.js:199:9)
+          at corsMiddleware (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\cors\lib\index.js:204:7)
+          at Layer.handle [as handle_request] (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\layer.js:95:5)
+          at trim_prefix (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:328:13)
+          at C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:286:9
+          at router.process_params (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:346:12)
+          at next (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:280:10)
+          at next (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\src\index.js:101:3)
+          at Layer.handle [as handle_request] (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\layer.js:95:5)
+          at trim_prefix (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:328:13)
+          at C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:286:9
+          at router.process_params (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:346:12)
+          at next (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:280:10)
+          at expressInit (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\middleware\init.js:40:5)
+          at Layer.handle [as handle_request] (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\layer.js:95:5)
+          at trim_prefix (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:328:13)
+          at C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:286:9
+          at router.process_params (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:346:12)
+          at next (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:280:10)
+          at query (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\middleware\query.js:45:5)
+          at Layer.handle [as handle_request] (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\layer.js:95:5)
+          at trim_prefix (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:328:13)
+          at C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:286:9
+          at router.process_params (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:346:12)
+          at next (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:280:10)
+          at router.handle (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\router\index.js:175:3)
+          at app.handle (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\application.js:181:10)
+          at Server.app (C:\Users\ourde\.codeden\wt\runescape-calc\a8c5de39\backend\node_modules\express\lib\express.js:39:9)
+          at Server.emit (node:events:514:28)
+          at parserOnIncoming (node:_http_server:1293:12)
+          at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)
+
+      166 | // eslint-disable-next-line no-unused-vars -- Express only treats a four-argument handler as an error handler.
+      167 | app.use((err, req, res, next) => {
+    > 168 |   console.error('Error:', err);
+          |           ^
+      169 |
+      170 |   let status = err.status;
+      171 |   let message;
+
+      at error (src/index.js:168:11)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:71:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at Immediate.next (node_modules/express/lib/router/index.js:280:10)
+      at Immediate._onImmediate (node_modules/express/lib/router/index.js:646:15)
+
+  ΓùÅ GET /api/profile/:name: names containing a percent ΓÇ║ answers 404 (never 500) for a name containing an encoded percent
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 404
+    Received: 500
+
+      148 |     // An unstored name is simply "no such profile".
+      149 |     const res = await request(app).get('/api/profile/100%25');
+    > 150 |     expect(res.status).toBe(404);
+          |                        ^
+      151 |     expect(res.body.error.message).toBe('Profile not found');
+      152 |   });
+      153 |
+
+      at Object.toBe (test/profile.test.js:150:24)
+
+  ΓùÅ GET /api/profile/:name: names containing a percent ΓÇ║ serves a stored profile whose name contains a literal percent
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+      172 |     // ("%10" is a valid escape) and answers 404 for a stored profile.
+      173 |     const res = await request(app).get(`/api/profile/${encodeURIComponent('Zez%100')}`);
+    > 174 |     expect(res.status).toBe(200);
+          |                        ^
+      175 |     expect(res.body.profile.name).toBe('Zez%100');
+      176 |   });
+      177 | });
+
+      at Object.toBe (test/profile.test.js:174:24)
+
+  ΓùÅ POST /api/profile: re-importing an existing profile ΓÇ║ keeps the original imported_at and bumps only refreshed_at
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "2026-01-01 00:00:00"
+    Received: "2026-12-20 20:23:05"
+
+      220 |     ).get('ReImportChar');
+      221 |     // The first-import time survives; only the refresh moves.
+    > 222 |     expect(row.imported_at).toBe('2026-01-01 00:00:00');
+          |                             ^
+      223 |     expect(row.refreshed_at).not.toBe('2026-01-01 00:00:00');
+      224 |     expect(second.body.profile.imported_at).toBe('2026-01-01 00:00:00');
+      225 |   });
+
+      at Object.toBe (test/profile.test.js:222:29)
+
+  ΓùÅ GET /api/profile/:name: profiles imported before the slot-order fix (#472) ΓÇ║ serves a pre-#472 profile with correctly labelled skills, without a re-import
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 3
+    Received: 4
+
+      276 |     // protocol order calls that slot Defence. Slot 8's values (level 9):
+      277 |     // old label Hitpoints, really Cooking.
+    > 278 |     expect(byName.Defence).toBe(3);
+          |                            ^
+      279 |     expect(byName.Strength).toBe(4);
+      280 |     expect(byName.Cooking).toBe(9);
+      281 |     // Slot 4's values (level 5) are the HP skill, under RS3's official name.
+
+      at Object.toBe (test/profile.test.js:278:28)
+
+  ΓùÅ GET /api/profile/:name: profiles imported before the slot-order fix (#472) ΓÇ║ serves slot-4 rows stored under the old Hitpoints label as Constitution
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 5
+    Received: undefined
+
+      294 |     expect(res.status).toBe(200);
+      295 |     const byName = Object.fromEntries(res.body.profile.skills.map((s) => [s.skill, s.level]));
+    > 296 |     expect(byName.Constitution).toBe(5);
+          |                                 ^
+      297 |     expect(res.body.profile.skills.some((s) => s.skill === 'Hitpoints')).toBe(false);
+      298 |   });
+      299 | });
+
+      at Object.toBe (test/profile.test.js:296:33)
+
+Test Suites: 2 failed, 2 total
+Tests:       8 failed, 14 passed, 22 total
+Snapshots:   0 total
+Time:        1.485 s, estimated 2 s
+Ran all test suites within paths "test/profile.test.js", "test/hiscores.test.js".
