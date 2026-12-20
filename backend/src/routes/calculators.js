@@ -513,7 +513,6 @@ router.get('/machines/:machine', async (req, res, next) => {
         if (sec && Number.isFinite(sec.price) && sec.price > 0) {
           secondaryCost = machine.secondaryInputPerItem * sec.price;
           secondaryView = runeView(sec, fetchedAt);
-          // secondaryKnown updated below
         }
       }
 
@@ -525,7 +524,9 @@ router.get('/machines/:machine', async (req, res, next) => {
       const totalCost =
         inputPrice === null ? null : inputPrice + secondaryCost + chargesCost + outputTax;
       const profitPerItem =
-        outputPrice === null || totalCost === null ? null : outputPrice - totalCost;
+        outputPrice === null || totalCost === null || !pricesKnown
+          ? null
+          : outputPrice - totalCost;
       const profitPerHour =
         profitPerItem === null ? null : profitPerItem * machine.itemsPerHour;
 

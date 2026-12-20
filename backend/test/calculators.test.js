@@ -198,10 +198,15 @@ describe('GET /api/calculators/machines/:machine', () => {
     expect(res.body.secondary_input).toBe('Vial of water');
   });
   it('ranks conversions by profit_per_hour with unknowns last', async () => {
-    const res = await request(app).get('/api/calculators/machines/plank-maker').expect(200);
+    const res = await request(app).get('/api/calculators/machines/partial-potion-producer').expect(200);
     const profits = res.body.conversions.map((c) => c.profit_per_hour);
     const known = profits.filter((p) => p !== null);
+    expect(known.length).toBeGreaterThan(0);
     expect(known).toEqual([...known].sort((a, b) => b - a));
+    const firstNull = profits.findIndex((p) => p === null);
+    if (firstNull !== -1) {
+      expect(profits.slice(firstNull).every((p) => p === null)).toBe(true);
+    }
   });
   it('validates charge_cost', async () => {
     const supplied = await request(app)
@@ -217,6 +222,21 @@ describe('GET /api/calculators/machines/:machine', () => {
   });
   it('answers 404 for an unknown machine', async () => {
     await request(app).get('/api/calculators/machines/nope').expect(404);
+  });
+
+  it('nulls profit when the secondary input is unpriced', async () => {
+    weirdgloopMock.getItemMapping.mockResolvedValueOnce(
+      weirdgloopMock.FIXTURE_ITEMS.map((item) =>
+        item.id === 227 ? { ...item, price: null } : item
+      )
+    );
+    const res = await request(app)
+      .get('/api/calculators/machines/partial-potion-producer')
+      .expect(200);
+    const guam = res.body.conversions.find((c) => c.input && c.input.name === 'Clean guam');
+    expect(guam.prices_known).toBe(false);
+    expect(guam.profit_per_item).toBeNull();
+    expect(guam.profit_per_hour).toBeNull();
   });
   it('maps an upstream failure to 502', async () => {
     weirdgloopMock.getItemMapping.mockRejectedValueOnce(Object.assign(new Error('upstream down'), { request: {} }));
