@@ -176,3 +176,71 @@ describe('GET /api/calculators/alchemiser', () => {
     expect(machine.accessed).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });
+
+describe('GET /api/calculators/machines/:machine', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.spyOn(Date, 'now').mockReturnValue(NOW);
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it('returns 11 conversions for plank-maker', async () => {
+    const res = await request(app).get('/api/calculators/machines/plank-maker').expect(200);
+    expect(res.body.conversions).toHaveLength(11);
+  });
+  it('returns 11 conversions for hide-tanner', async () => {
+    const res = await request(app).get('/api/calculators/machines/hide-tanner').expect(200);
+    expect(res.body.conversions).toHaveLength(11);
+  });
+  it('returns 19 conversions for partial-potion-producer with vial of water', async () => {
+    const res = await request(app).get('/api/calculators/machines/partial-potion-producer').expect(200);
+    expect(res.body.conversions).toHaveLength(19);
+    expect(res.body.secondary_input).toBe('Vial of water');
+  });
+  it('ranks conversions by profit_per_hour with unknowns last', async () => {
+    const res = await request(app).get('/api/calculators/machines/partial-potion-producer').expect(200);
+    const profits = res.body.conversions.map((c) => c.profit_per_hour);
+    const known = profits.filter((p) => p !== null);
+    expect(known.length).toBeGreaterThan(0);
+    expect(known).toEqual([...known].sort((a, b) => b - a));
+    const firstNull = profits.findIndex((p) => p === null);
+    if (firstNull !== -1) {
+      expect(profits.slice(firstNull).every((p) => p === null)).toBe(true);
+    }
+  });
+  it('validates charge_cost', async () => {
+    const supplied = await request(app)
+      .get('/api/calculators/machines/plank-maker')
+      .query({ charge_cost: '0' })
+      .expect(200);
+    expect(supplied.body.conversions[0].charges.cost_kind).toBe('user-entered');
+    const bad = await request(app)
+      .get('/api/calculators/machines/plank-maker')
+      .query({ charge_cost: 'abc' })
+      .expect(400);
+    expect(bad.body.error.status).toBe(400);
+  });
+  it('answers 404 for an unknown machine', async () => {
+    await request(app).get('/api/calculators/machines/nope').expect(404);
+  });
+
+  it('nulls profit when the secondary input is unpriced', async () => {
+    weirdgloopMock.getItemMapping.mockResolvedValueOnce(
+      weirdgloopMock.FIXTURE_ITEMS.map((item) =>
+        item.id === 227 ? { ...item, price: null } : item
+      )
+    );
+    const res = await request(app)
+      .get('/api/calculators/machines/partial-potion-producer')
+      .expect(200);
+    const guam = res.body.conversions.find((c) => c.input && c.input.name === 'Clean guam');
+    expect(guam.prices_known).toBe(false);
+    expect(guam.profit_per_item).toBeNull();
+    expect(guam.profit_per_hour).toBeNull();
+  });
+  it('maps an upstream failure to 502', async () => {
+    weirdgloopMock.getItemMapping.mockRejectedValueOnce(Object.assign(new Error('upstream down'), { request: {} }));
+    const res = await request(app).get('/api/calculators/machines/plank-maker').expect(502);
+    expect(res.body.error.status).toBe(502);
+  });
+});
