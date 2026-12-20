@@ -273,7 +273,13 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   own worked example in `backend/test/farmingYield.test.js`; the Farming money-maker built on
   it is a later issue.
 - The app stores its own market history: hourly snapshots of every traded item, so trend
-  and deviation analytics improve the longer it runs (leave it in the tray!). The live
+- The app stores its own market history: hourly snapshots of every traded item, so trend
+  and deviation analytics improve the longer it runs (leave it in the tray!).
+  `GET /api/market/summary` turns it into a dashboard digest: the busiest items, potential
+  deals, the 100 most traded from the stored daily volume, the biggest guide-price movers
+  over the stored window, the biggest live-average movers, and volume anomalies (live 1h
+  volume at least twice the stored daily average per hour) — every figure with its kind
+  and age, and items without enough history never flagged. The live
   reported-trade feed is archived too: every hour the feed's instant buy/sell prices are
   captured **change-only** into a compressed local store (`live_price_archive`, schema 013,
   400-day retention — beyond the wiki's longest series), so intraday history accumulates
