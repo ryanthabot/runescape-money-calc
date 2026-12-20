@@ -579,7 +579,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   price is 422, an unknown item 404, and malformed ids or quantities 400. The assumptions
   state that the limit is the wiki's and that no Grand Exchange tax applies to buys (the
   tax is on sales).
-- **Portfolio** (`backend/src/routes/portfolio.js`):
+- **Portfolio** (`backend/src/routes/portfolio.js`, replay in `backend/src/services/positions.js`):
   GET /api/portfolio computes per-item positions from the stored trades and the same
   catalogue price path: quantity held (buys minus sells), average cost basis from the buys,
   realized P/L per sell (proceeds minus the Grand Exchange sale tax from geTax.js, minus
@@ -587,7 +587,29 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   age, and a break-even sale price after tax; plus totals (invested, realized, unrealized,
   net worth). An item with an unknown price answers prices_known: false with null
   price-dependent figures. Read-only GET; no harvest or upstream work beyond the normal
-  price path.
+  price path. Both portfolio routes replay through the one position logic in
+  services/positions.js (average-cost buys, tax-aware sells), so the snapshot and the
+  series cannot drift apart on the conventions.
+- **Net worth over time** (`backend/src/routes/portfolio.js`):
+  `GET /api/portfolio/networth?from=&to=` replays the recorded trades day by day through
+  the same shared position logic and values each day's holdings at the stored daily
+  price_history price — one point per UTC day with invested, realized (cumulative),
+  unrealized, net worth, prices_known and price_age_days. `from`/`to` are optional UTC
+  dates (YYYY-MM-DD): the default serves the stored window (the earliest stored day —
+  first trade or first stored price of a traded item — through today, UTC) clamped to the
+  newest 366 days; an explicit window wider than that 366-point cap answers 422 naming
+  the cap, and malformed or calendar-invalid dates, or `from` after `to`, answer 422. A
+  window starting mid-history still replays everything before it, so its first day
+  carries the holdings and realized P/L built up earlier. A day with no stored price for
+  a held item carries the last stored price forward, with price_age_days labelling the
+  oldest price used (0 = priced that day); a holding never priced at or before a day
+  makes that day's unrealized and net worth null with prices_known: false, while
+  invested and realized stay numeric (they are trade-derived). Trades join the UTC day of
+  their instant (a timestamp without an offset reads as the machine's local time, as
+  Date.parse reads it; within a day, chronological then record id); rows whose traded_at
+  is not strict ISO-8601 cannot sit on a day — they are excluded from the replay and
+  counted in non_iso_count, like the trades list. Read-only and stored-only: the route
+  makes no upstream call. The chart that draws the series waits for the design lead.
 - **Trade log and its CSV export** (`backend/src/routes/trades.js`):
   `GET /api/trades` serves one bounded page of trades, newest first, with an inclusive
   `from`/`to` `traded_at` range (a date-only `to` covers the whole day) and an
