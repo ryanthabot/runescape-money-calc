@@ -1,8 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const weirdgloop = require('../services/weirdgloop');
+const exchangeStatus = require('../services/exchangeStatus');
 const { pageUrl } = require('../services/wiki');
-const { getAll } = require('../models/database');
+const { getAll, getDatabase } = require('../models/database');
 const { ensureSeeded } = require('../services/methodsSeed');
 
 // Global search (Ctrl+K) returns a short preview of each kind; the pages hold
@@ -28,7 +29,7 @@ function getIconUrl(iconName, itemName) {
   return null;
 }
 
-function toSearchResult(item) {
+function toSearchResult(item, statusMap) {
   return {
     id: item.id,
     name: item.name,
@@ -46,7 +47,12 @@ function toSearchResult(item) {
     highAlch: item.highalch || 0,
     lowAlch: item.lowalch || 0,
     buyLimit: item.limit || null,
-    volume: item.volume || null
+    volume: item.volume || null,
+    // Additive: the item's GE exchange status from the catalogue membership
+    // walk (services/exchangeStatus.js) — 'active' or 'removed' with the
+    // sweep's timestamp and stated reason, null when no successful sweep
+    // ever covered the item. Says the item left the EXCHANGE, not the game.
+    exchange_status: exchangeStatus.view(statusMap && statusMap.get(item.id))
   };
 }
 
@@ -68,10 +74,14 @@ router.get('/', async (req, res, next) => {
     const searchTerm = query.trim().toLowerCase();
     const mapping = await weirdgloop.getItemMapping();
 
-    const items = mapping
+    const matches = mapping
       .filter((item) => item.name && item.name.toLowerCase().includes(searchTerm))
-      .slice(0, 50) // Limit to 50 results
-      .map(toSearchResult);
+      .slice(0, 50); // Limit to 50 results
+    const statusMap = exchangeStatus.getStatusMap(
+      getDatabase(),
+      matches.map((item) => item.id)
+    );
+    const items = matches.map((item) => toSearchResult(item, statusMap));
 
     res.json({
       query: query.trim(),
@@ -178,6 +188,8 @@ router.get('/:itemId', async (req, res, next) => {
       // Price history is optional
     }
 
+    const statusMap = exchangeStatus.getStatusMap(getDatabase(), [item.id]);
+
     res.json({
       id: item.id,
       name: item.name,
@@ -193,7 +205,9 @@ router.get('/:itemId', async (req, res, next) => {
       lowAlch: item.lowalch || 0,
       buyLimit: item.limit || null,
       volume: item.volume || null,
-      priceHistory: priceHistory
+      priceHistory: priceHistory,
+      // Additive, same labelling as the list view (services/exchangeStatus.js).
+      exchange_status: exchangeStatus.view(statusMap.get(item.id))
     });
   } catch (error) {
     next(error);

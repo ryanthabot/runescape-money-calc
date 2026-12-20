@@ -9,6 +9,7 @@ const request = require('supertest');
 const app = require('../src/index');
 const geCatalogue = require('../src/services/geCatalogue');
 const geCatalogueHarvest = require('../src/services/geCatalogueHarvest');
+const weirdgloop = require('../src/services/weirdgloop');
 const { getDatabase } = require('../src/models/database');
 
 // The client's rows: category_id/item_id/name/members exactly as the walk
@@ -25,7 +26,13 @@ function primeSweep(rows = SWEEP_ROWS, requests = 7, skipped = 0) {
 
 function clearStore() {
   const db = getDatabase();
-  db.exec('DELETE FROM ge_category_items; DELETE FROM harvest_meta;');
+  db.exec('DELETE FROM ge_category_items; DELETE FROM item_exchange_status; DELETE FROM harvest_meta;');
+}
+
+function storedStatuses() {
+  return getDatabase()
+    .prepare('SELECT item_id, status, reason, sweep_at FROM item_exchange_status ORDER BY item_id')
+    .all();
 }
 
 beforeEach(() => {
@@ -175,6 +182,77 @@ describe('GE catalogue harvest store rules', () => {
     const db = getDatabase();
     expect(geCatalogueHarvest.getGeCatalogueHarvestStatus().status).toBe('error');
     expect(db.prepare('SELECT COUNT(*) AS n FROM ge_category_items').get().n).toBe(SWEEP_ROWS.length);
+  });
+});
+
+describe('GE catalogue removal labelling (exchange_status)', () => {
+  // The mocked catalogue (weirdgloopMock.FIXTURE_ITEMS) holds 4151, 1342,
+  // 995, ... — a sweep containing only 4151 makes it 'active' and the rest
+  // 'removed'.
+  const WHIP_PRESENT = [{ category_id: 1, item_id: 4151, name: 'Abyssal whip', members: true }];
+
+  it("labels catalogue items the fresh membership lacks 'removed' and keeps present ones 'active' at the sweep's age", async () => {
+    primeSweep(WHIP_PRESENT);
+    await geCatalogueHarvest.runGeCatalogueHarvest();
+
+    const lastHarvest = geCatalogueHarvest.getGeCatalogueHarvestStatus().last_harvest;
+    const rows = storedStatuses();
+    // One row per catalogue item: 4151 present, every other fixture item absent.
+    expect(rows.filter((row) => row.status === 'active').map((row) => row.item_id)).toEqual([4151]);
+    const removed = rows.filter((row) => row.status === 'removed');
+    expect(removed.map((row) => row.item_id)).toContain(1342);
+    expect(removed.map((row) => row.item_id)).toContain(995);
+    for (const row of removed) {
+      expect(row.reason).toBe(`absent from Jagex's catalogue walk of ${lastHarvest}`);
+    }
+    // Every row's age is the sweep itself — the same stamp the status
+    // endpoint reports as last_harvest.
+    for (const row of rows) expect(row.sweep_at).toBe(lastHarvest);
+  });
+
+  it('a failed walk writes nothing: old statuses keep their original sweep age', async () => {
+    primeSweep(WHIP_PRESENT);
+    await geCatalogueHarvest.runGeCatalogueHarvest();
+    const before = storedStatuses();
+    expect(before.length).toBeGreaterThan(0);
+
+    geCatalogue.fetchWholeCatalogue.mockRejectedValue(new Error('walk down'));
+    await geCatalogueHarvest.runGeCatalogueHarvest();
+
+    expect(geCatalogueHarvest.getGeCatalogueHarvestStatus().status).toBe('error');
+    expect(storedStatuses()).toEqual(before);
+  });
+
+  it('a good walk with a failing catalogue read stores the membership but skips the labelling', async () => {
+    primeSweep(WHIP_PRESENT);
+    await geCatalogueHarvest.runGeCatalogueHarvest();
+    const statusesBefore = storedStatuses();
+
+    weirdgloop.getItemMapping.mockRejectedValueOnce(new Error('catalogue down'));
+    primeSweep([{ category_id: 1, item_id: 810, name: 'Adamant dart', members: false }]);
+    await geCatalogueHarvest.runGeCatalogueHarvest();
+
+    // The walk's data is good regardless: the membership store moved and
+    // the harvest reads done — but the labelling was skipped, so the
+    // status table keeps its previous ages untouched.
+    expect(geCatalogueHarvest.getGeCatalogueHarvestStatus().status).toBe('done');
+    expect(
+      getDatabase().prepare('SELECT item_id FROM ge_category_items').all()
+    ).toEqual([{ item_id: 810 }]);
+    expect(storedStatuses()).toEqual(statusesBefore);
+  });
+
+  it('an item returning to the walk flips removed back to active at the new sweep age', async () => {
+    primeSweep([{ category_id: 1, item_id: 810, name: 'Adamant dart', members: false }]);
+    await geCatalogueHarvest.runGeCatalogueHarvest();
+    expect(storedStatuses().find((row) => row.item_id === 4151).status).toBe('removed');
+
+    primeSweep(WHIP_PRESENT);
+    await geCatalogueHarvest.runGeCatalogueHarvest();
+    const whip = storedStatuses().find((row) => row.item_id === 4151);
+    expect(whip.status).toBe('active');
+    expect(whip.reason).toBeNull();
+    expect(whip.sweep_at).toBe(geCatalogueHarvest.getGeCatalogueHarvestStatus().last_harvest);
   });
 });
 

@@ -569,3 +569,57 @@ describe('GET /api/market/summary', () => {
     expect(res.body.backfill).toEqual({ state: 'running', done: 2, total: 3 });
   });
 });
+
+describe('market item views exchange_status labelling', () => {
+  const SWEEP_AT = '2026-12-19T00:00:00.000Z';
+
+  beforeEach(() => {
+    const db = getDatabase();
+    db.exec('DELETE FROM item_exchange_status;');
+    const insert = db.prepare(
+      'INSERT INTO item_exchange_status (item_id, status, reason, sweep_at) VALUES (?, ?, ?, ?)'
+    );
+    insert.run(102, 'removed', `absent from Jagex's catalogue walk of ${SWEEP_AT}`, SWEEP_AT);
+    insert.run(201, 'active', null, SWEEP_AT);
+    insert.run(301, 'removed', `absent from Jagex's catalogue walk of ${SWEEP_AT}`, SWEEP_AT);
+  });
+
+  it('screener items carry their stored status; uncovered items answer null', async () => {
+    weirdgloop.getItemMapping.mockResolvedValueOnce(SCREENER_ITEMS);
+    const res = await request(app).get('/api/market/screener');
+    expect(res.status).toBe(200);
+    const byId = new Map(res.body.items.map((item) => [item.id, item]));
+    expect(byId.get(102).exchange_status).toEqual({
+      status: 'removed',
+      reason: `absent from Jagex's catalogue walk of ${SWEEP_AT}`,
+      sweep_at: SWEEP_AT
+    });
+    expect(byId.get(101).exchange_status).toBeNull();
+  });
+
+  it('alch rows carry the same additive field', async () => {
+    weirdgloop.getItemMapping.mockResolvedValueOnce(ALCH_ITEMS);
+    const res = await request(app).get('/api/market/alch');
+    expect(res.status).toBe(200);
+    const byId = new Map(res.body.items.map((item) => [item.id, item]));
+    expect(byId.get(201).exchange_status).toEqual({
+      status: 'active',
+      reason: null,
+      sweep_at: SWEEP_AT
+    });
+    expect(byId.get(202).exchange_status).toBeNull();
+  });
+
+  it('summary lists carry it on both most_active and potential_deals', async () => {
+    weirdgloop.getItemMapping.mockResolvedValueOnce(SUMMARY_ITEMS);
+    const res = await request(app).get('/api/market/summary');
+    expect(res.status).toBe(200);
+    expect(res.body.most_active.find((i) => i.id === 301).exchange_status).toEqual({
+      status: 'removed',
+      reason: `absent from Jagex's catalogue walk of ${SWEEP_AT}`,
+      sweep_at: SWEEP_AT
+    });
+    expect(res.body.most_active.find((i) => i.id === 302).exchange_status).toBeNull();
+    expect(res.body.potential_deals.find((i) => i.id === 301).exchange_status.status).toBe('removed');
+  });
+});
