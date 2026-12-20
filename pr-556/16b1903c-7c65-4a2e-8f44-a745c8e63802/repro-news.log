@@ -1,0 +1,182 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest --runInBand --testPathPattern newsHarvest
+
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-Y02v2t\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+  console.error
+    News harvest failed: feed down
+
+    [0m [90m 142 |[39m   currentRun [33m=[39m performHarvest()
+     [90m 143 |[39m     [33m.[39m[36mcatch[39m((error) [33m=>[39m {
+    [31m[1m>[22m[39m[90m 144 |[39m       console[33m.[39merror([32m'News harvest failed:'[39m[33m,[39m error [33m&&[39m error[33m.[39mmessage)[33m;[39m
+     [90m     |[39m               [31m[1m^[22m[39m
+     [90m 145 |[39m       [36mtry[39m {
+     [90m 146 |[39m         setMeta(getDatabase()[33m,[39m [32m'news_status'[39m[33m,[39m [32m'error'[39m)[33m;[39m
+     [90m 147 |[39m       } [36mcatch[39m (metaError) {[0m
+
+      at error (src/services/newsHarvest.js:144:15)
+      at Object.<anonymous> (test/newsHarvest.test.js:188:5)
+
+  console.error
+    News harvest failed: News feed response is not an RSS document
+
+    [0m [90m 142 |[39m   currentRun [33m=[39m performHarvest()
+     [90m 143 |[39m     [33m.[39m[36mcatch[39m((error) [33m=>[39m {
+    [31m[1m>[22m[39m[90m 144 |[39m       console[33m.[39merror([32m'News harvest failed:'[39m[33m,[39m error [33m&&[39m error[33m.[39mmessage)[33m;[39m
+     [90m     |[39m               [31m[1m^[22m[39m
+     [90m 145 |[39m       [36mtry[39m {
+     [90m 146 |[39m         setMeta(getDatabase()[33m,[39m [32m'news_status'[39m[33m,[39m [32m'error'[39m)[33m;[39m
+     [90m 147 |[39m       } [36mcatch[39m (metaError) {[0m
+
+      at error (src/services/newsHarvest.js:144:15)
+      at test/newsHarvest.test.js:209:5
+
+  console.error
+    News harvest failed: News feed response contained no items
+
+    [0m [90m 142 |[39m   currentRun [33m=[39m performHarvest()
+     [90m 143 |[39m     [33m.[39m[36mcatch[39m((error) [33m=>[39m {
+    [31m[1m>[22m[39m[90m 144 |[39m       console[33m.[39merror([32m'News harvest failed:'[39m[33m,[39m error [33m&&[39m error[33m.[39mmessage)[33m;[39m
+     [90m     |[39m               [31m[1m^[22m[39m
+     [90m 145 |[39m       [36mtry[39m {
+     [90m 146 |[39m         setMeta(getDatabase()[33m,[39m [32m'news_status'[39m[33m,[39m [32m'error'[39m)[33m;[39m
+     [90m 147 |[39m       } [36mcatch[39m (metaError) {[0m
+
+      at error (src/services/newsHarvest.js:144:15)
+      at test/newsHarvest.test.js:209:5
+
+FAIL test/newsHarvest.test.js
+  news harvest lifecycle
+    ΓêÜ starts idle with no counters and the default ttl (104 ms)
+    ΓêÜ reports a stored 'running' with no live run as 'error' (crash restart) (2 ms)
+    ΓêÜ does not start a harvest when the status is read (64 ms)
+    ΓêÜ accepts a start (202), answers 409 while one is running, then completes (23 ms)
+  news harvest store rules
+    ΓêÜ parses the recorded feed into rows with categories, dates, links and enclosure images (3 ms)
+    ΓêÜ re-harvests by guid: an edited item updates in place instead of duplicating (4 ms)
+    ΓêÜ only accumulates: an item that drops off the feed keeps its stored row (5 ms)
+    ΓêÜ keeps the store and records an error when the feed request fails (11 ms)
+    ΓêÜ keeps the store and records an error on a malformed 200 body (an HTML error page) (6 ms)
+    ΓêÜ keeps the store and records an error on a malformed 200 body (a truncated RSS document) (6 ms)
+  GET /api/news
+    ΓêÜ lists announcements newest first with the store's own fetched-at stamp (6 ms)
+    ΓêÜ filters by category (6 ms)
+    ΓêÜ answers 400 for an unknown category (6 ms)
+    ΓêÜ filters by from/to dates (inclusive) (6 ms)
+    ├ù answers 400 for a junk from date (not-a-date) (5 ms)
+    ├ù answers 400 for a junk to date (not-a-date) (4 ms)
+    ├ù answers 400 for a junk from date (2026-13-40) (7 ms)
+    ├ù answers 400 for a junk to date (2026-13-40) (7 ms)
+    ├ù accepts an ISO date-only from/to and filters on the whole days (8 ms)
+    ΓêÜ paginates with limit and offset (6 ms)
+    ΓêÜ answers 400 for an invalid limit (5 ms)
+    ΓêÜ starts no upstream call (7 ms)
+  newsHarvest.isStale
+    ΓêÜ treats a missing date (null) as stale (1 ms)
+    ΓêÜ treats a missing date (undefined) as stale (1 ms)
+    ΓêÜ treats a missing date (an empty string) as stale (1 ms)
+    ΓêÜ treats an unparseable date as stale (1 ms)
+    ΓêÜ treats a date inside a custom ttl as fresh
+    ΓêÜ treats a date older than a custom ttl as stale (1 ms)
+    ΓêÜ reads the ttl it is given, not a fixed one (1 ms)
+    ΓêÜ falls back to the default ttl when none is given (1 ms)
+
+  ΓùÅ GET /api/news ΓÇ║ answers 400 for a junk from date (not-a-date)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 200
+
+      308 |   ])('answers 400 for a junk %s date (%s)', async (field, value) => {
+      309 |     const res = await request(app).get('/api/news').query({ [field]: value });
+    > 310 |     expect(res.status).toBe(400);
+          |                        ^
+      311 |     expect(res.body.error.status).toBe(400);
+      312 |     expect(res.body.error.message).toBe(`${field} must be an ISO 8601 date or timestamp`);
+      313 |   });
+
+      at toBe (test/newsHarvest.test.js:310:24)
+
+  ΓùÅ GET /api/news ΓÇ║ answers 400 for a junk to date (not-a-date)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 200
+
+      308 |   ])('answers 400 for a junk %s date (%s)', async (field, value) => {
+      309 |     const res = await request(app).get('/api/news').query({ [field]: value });
+    > 310 |     expect(res.status).toBe(400);
+          |                        ^
+      311 |     expect(res.body.error.status).toBe(400);
+      312 |     expect(res.body.error.message).toBe(`${field} must be an ISO 8601 date or timestamp`);
+      313 |   });
+
+      at toBe (test/newsHarvest.test.js:310:24)
+
+  ΓùÅ GET /api/news ΓÇ║ answers 400 for a junk from date (2026-13-40)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 200
+
+      308 |   ])('answers 400 for a junk %s date (%s)', async (field, value) => {
+      309 |     const res = await request(app).get('/api/news').query({ [field]: value });
+    > 310 |     expect(res.status).toBe(400);
+          |                        ^
+      311 |     expect(res.body.error.status).toBe(400);
+      312 |     expect(res.body.error.message).toBe(`${field} must be an ISO 8601 date or timestamp`);
+      313 |   });
+
+      at toBe (test/newsHarvest.test.js:310:24)
+
+  ΓùÅ GET /api/news ΓÇ║ answers 400 for a junk to date (2026-13-40)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 200
+
+      308 |   ])('answers 400 for a junk %s date (%s)', async (field, value) => {
+      309 |     const res = await request(app).get('/api/news').query({ [field]: value });
+    > 310 |     expect(res.status).toBe(400);
+          |                        ^
+      311 |     expect(res.body.error.status).toBe(400);
+      312 |     expect(res.body.error.message).toBe(`${field} must be an ISO 8601 date or timestamp`);
+      313 |   });
+
+      at toBe (test/newsHarvest.test.js:310:24)
+
+  ΓùÅ GET /api/news ΓÇ║ accepts an ISO date-only from/to and filters on the whole days
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   "Middle announcement",
+    - ]
+    + Array []
+
+      316 |     const res = await request(app).get('/api/news').query({ from: '2026-12-15', to: '2026-12-15' });
+      317 |     expect(res.status).toBe(200);
+    > 318 |     expect(res.body.news.map((row) => row.title)).toEqual(['Middle announcement']);
+          |                                                   ^
+      319 |     expect(res.body.total).toBe(1);
+      320 |   });
+      321 |
+
+      at Object.toEqual (test/newsHarvest.test.js:318:51)
+
+Test Suites: 1 failed, 1 total
+Tests:       5 failed, 25 passed, 30 total
+Snapshots:   0 total
+Time:        1.65 s, estimated 2 s
+Ran all test suites matching /newsHarvest/i.
