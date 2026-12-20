@@ -129,6 +129,11 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   price. The price carries its kind and age, and the assumptions say the limit is the
   wiki's stated one and that no tax applies to buys. An item with no stored limit answers
   an explicit unknown-limit error instead of a guessed plan.
+- **Player profile** — `POST /api/profile` imports a character by name from Jagex's
+  documented hiscores API, fetching skill levels and XP and storing them locally; `GET
+  /api/profile` and `GET /api/profile/:name` serve the stored rows only (reads stay
+  read-only). Only the name leaves the machine. Quests and method filtering follow in
+  later increments.
 - **What to offer** — `GET /api/market/offer_hint?itemId=` turns the live feed into a
   placement hint: the suggested buy is the lower of the instant-buy price and the
   5-minute buy average, the suggested sell the higher of the instant-sell price and the
