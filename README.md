@@ -40,7 +40,11 @@ and nothing else.
   version in the background and installs it when the app quits, or at once from the tray's
   **Restart to update**.
 
-Your data (database) lives at `%APPDATA%\runescape-calc\data\`.
+Your data (database) lives at `%APPDATA%\runescape-calc\data\`. The trade log's
+spreadsheet export (`GET /api/trades/export.csv`) prefixes any cell beginning with
+`=`, `+`, `-` or `@` with an apostrophe so it cannot run as a formula in Excel or
+LibreOffice; a neutralized cell carries that apostrophe if you import the file
+somewhere else.
 
 ### Build it yourself
 
