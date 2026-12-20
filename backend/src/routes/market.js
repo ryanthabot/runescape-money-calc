@@ -1021,26 +1021,36 @@ router.get('/indexes', async (req, res, next) => {
 //                      successfully;
 // - last_guide_prices: when the item catalogue — the wiki's guide prices —
 //                      was last fetched successfully;
+// - last_archive_capture_attempt / last_archive_capture: when the hourly
+//                      live-price archive capture last started and last
+//                      succeeded (services/liveArchive.js);
+// - archive_capture_failed_at: when that capture last failed, cleared by its
+//                      next success;
 // - last_refresh_failed: the latest attempt of any of them failed and
 //                      nothing has succeeded since.
 // A read never starts a refresh (the vision: reads stay read-only): it goes
-// nowhere near getItemMapping, getSnapshot or refreshIndexes, so it makes no
-// upstream call however cold or stale the caches are.
+// nowhere near getItemMapping, getSnapshot, refreshIndexes or the archive
+// capture, so it makes no upstream call however cold or stale the caches are.
 router.get('/status', (req, res, next) => {
   try {
     const live = livePrices.getStatus();
     const catalogue = weirdgloop.getCatalogueState();
     const pollerStatus = poller.getStatus();
+    const archive = liveArchive.getStatus();
     res.json({
       last_snapshot: marketStore.getLastSnapshot(getDatabase()),
       last_live_prices: live.lastFetchAt,
       last_guide_prices:
         catalogue.fetchedAt === null ? null : new Date(catalogue.fetchedAt).toISOString(),
+      last_archive_capture_attempt: archive.lastAttemptAt,
+      last_archive_capture: archive.lastSuccessAt,
+      archive_capture_failed_at: archive.failedAt,
       last_refresh_failed:
         live.failed.length > 0 ||
         catalogue.failed ||
         pollerStatus.snapshot_failed_at !== null ||
-        pollerStatus.indexes_failed_at !== null
+        pollerStatus.indexes_failed_at !== null ||
+        archive.failedAt !== null
     });
   } catch (error) {
     next(error);

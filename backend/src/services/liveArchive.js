@@ -21,6 +21,18 @@ const livePrices = require('./livePrices');
 // is a year; 400 days outlives it with headroom.
 const RETENTION_DAYS = 400;
 
+// What the last capture did, for the read-only status endpoint
+// (GET /api/market/status). A failure stays recorded until the next success
+// clears it, so a read between the two can say the capture is dead instead of
+// quietly showing an old success. Like the poller's own outcome this is this
+// process's memory: a restart begins a fresh capture ten seconds in, so nothing
+// from the previous run is worth keeping here.
+const outcome = {
+  lastAttemptAt: null,
+  lastSuccessAt: null,
+  failedAt: null
+};
+
 function pruneCutoff(now = Date.now()) {
   return new Date(now - RETENTION_DAYS * 86400000).toISOString();
 }
@@ -29,6 +41,16 @@ function pruneCutoff(now = Date.now()) {
 // feed read fails — the caller (the poller tick) logs and moves on; nothing
 // here swallows the error, so callers and tests see the failure.
 async function capture(db) {
+  outcome.lastAttemptAt = new Date().toISOString();
+  try {
+    return await captureOnce(db);
+  } catch (err) {
+    outcome.failedAt = new Date().toISOString();
+    throw err;
+  }
+}
+
+async function captureOnce(db) {
   const snapshot = await livePrices.getLatest();
   const entries = (snapshot && snapshot.items) || {};
 
@@ -76,7 +98,19 @@ async function capture(db) {
     }
   })();
 
+  outcome.lastSuccessAt = new Date().toISOString();
+  outcome.failedAt = null;
   return written;
+}
+
+// A plain read of the outcome above: it never captures, reads the feed or
+// touches the database.
+function getStatus() {
+  return {
+    lastAttemptAt: outcome.lastAttemptAt,
+    lastSuccessAt: outcome.lastSuccessAt,
+    failedAt: outcome.failedAt
+  };
 }
 
 // The series row a reader returns: the stored figures verbatim, camelCased.
@@ -163,4 +197,12 @@ function hasRows(db, itemId) {
   );
 }
 
-module.exports = { capture, getSeries, getSeriesPerDay, hasRows, pruneCutoff, RETENTION_DAYS };
+module.exports = {
+  capture,
+  getStatus,
+  getSeries,
+  getSeriesPerDay,
+  hasRows,
+  pruneCutoff,
+  RETENTION_DAYS
+};

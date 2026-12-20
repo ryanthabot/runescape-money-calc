@@ -389,9 +389,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
 - **Data status and the shared figures** (2026-12-19, the direction's second slice;
   `docs/design/direction.md`, section 6): `GET /api/market/status` answers, read-only,
   `last_snapshot` (from `market_meta`), `last_live_prices`, `last_guide_prices` (the item
-  catalogue's last successful fetch) and `last_refresh_failed`, through accessors that never
+  catalogue's last successful fetch), the live-price archive capture's
+  `last_archive_capture_attempt`, `last_archive_capture` and `archive_capture_failed_at`
+  (cleared by the capture's next success), and `last_refresh_failed`, which also covers a
+  failed archive capture, through accessors that never
   fetch (`livePrices.getStatus()`, `weirdgloop.getCatalogueState()`, `poller.getStatus()` —
-  the poller now records the outcome of its last tick — and `marketStore.getLastSnapshot()`,
+  the poller now records the outcome of its last tick — `liveArchive.getStatus()` and
+  `marketStore.getLastSnapshot()`,
   which also replaced `/summary`'s inline query), so a read never starts a refresh however
   cold or expired the caches are. The shell reads it once, every five minutes, when the
   window becomes visible and when a page reports fresh figures (`MarketStatusProvider` in

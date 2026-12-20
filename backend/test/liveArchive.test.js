@@ -226,6 +226,79 @@ describe('liveArchive.capture — change-only storage', () => {
   });
 });
 
+// The outcome GET /api/market/status reports: each test loads its own module
+// instance so one test's capture never leaks into the next test's reading.
+describe('liveArchive.getStatus — the last capture outcome', () => {
+  function freshArchive() {
+    let archive;
+    let prices;
+    jest.isolateModules(() => {
+      prices = require('../src/services/livePrices');
+      archive = require('../src/services/liveArchive');
+    });
+    return { archive, prices };
+  }
+
+  test('a module that never captured reports three nulls', () => {
+    const { archive } = freshArchive();
+    expect(archive.getStatus()).toEqual({
+      lastAttemptAt: null,
+      lastSuccessAt: null,
+      failedAt: null
+    });
+  });
+
+  test('a successful capture fills the attempt and success times and leaves no failure', async () => {
+    const { archive, prices } = freshArchive();
+    prices.getLatest.mockResolvedValue({ items: {} });
+
+    await archive.capture(getDatabase());
+
+    const now = new Date(BASE_TIME).toISOString();
+    expect(archive.getStatus()).toEqual({
+      lastAttemptAt: now,
+      lastSuccessAt: now,
+      failedAt: null
+    });
+  });
+
+  test('a failed capture stamps the failure and keeps the last success', async () => {
+    const { archive, prices } = freshArchive();
+    prices.getLatest.mockResolvedValue({ items: {} });
+    await archive.capture(getDatabase());
+
+    jest.setSystemTime(BASE_TIME + HOUR);
+    prices.getLatest.mockRejectedValueOnce(new Error('upstream down'));
+    await expect(archive.capture(getDatabase())).rejects.toThrow('upstream down');
+
+    expect(archive.getStatus()).toEqual({
+      lastAttemptAt: new Date(BASE_TIME + HOUR).toISOString(),
+      lastSuccessAt: new Date(BASE_TIME).toISOString(),
+      failedAt: new Date(BASE_TIME + HOUR).toISOString()
+    });
+  });
+
+  test('a failure before any success leaves the success null, and the next success clears it', async () => {
+    const { archive, prices } = freshArchive();
+    prices.getLatest.mockRejectedValueOnce(new Error('upstream down'));
+    await expect(archive.capture(getDatabase())).rejects.toThrow('upstream down');
+    expect(archive.getStatus()).toEqual({
+      lastAttemptAt: new Date(BASE_TIME).toISOString(),
+      lastSuccessAt: null,
+      failedAt: new Date(BASE_TIME).toISOString()
+    });
+
+    jest.setSystemTime(BASE_TIME + HOUR);
+    prices.getLatest.mockResolvedValue({ items: {} });
+    await archive.capture(getDatabase());
+    expect(archive.getStatus()).toEqual({
+      lastAttemptAt: new Date(BASE_TIME + HOUR).toISOString(),
+      lastSuccessAt: new Date(BASE_TIME + HOUR).toISOString(),
+      failedAt: null
+    });
+  });
+});
+
 describe('liveArchive.capture — retention', () => {
   test('rows older than 400 days are pruned, newer rows survive', async () => {
     const db = getDatabase();

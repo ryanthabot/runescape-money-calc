@@ -11,7 +11,10 @@ jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
 // drive through its own door. Stub the capture so a tick records no live
 // client failures of its own: this suite pins the status flag per source, and
 // which door set that source is the poller suite's business (poller.test.js).
-jest.mock('../src/services/liveArchive', () => ({ capture: jest.fn() }));
+jest.mock('../src/services/liveArchive', () => ({
+  capture: jest.fn(),
+  getStatus: jest.fn(() => ({ lastAttemptAt: null, lastSuccessAt: null, failedAt: null }))
+}));
 // The live client calls axios.get; the app's other clients build an instance
 // with axios.create at load, so the mock answers both with the same spy.
 jest.mock('axios', () => {
@@ -67,7 +70,8 @@ function watchRefreshDoors(context) {
     getLatest: jest.spyOn(context.livePrices, 'getLatest'),
     getAverages: jest.spyOn(context.livePrices, 'getAverages'),
     refreshIndexes: jest.spyOn(context.marketIndexes, 'refreshIndexes'),
-    snapshotMarket: jest.spyOn(context.marketStore, 'snapshotMarket')
+    snapshotMarket: jest.spyOn(context.marketStore, 'snapshotMarket'),
+    archiveCapture: context.liveArchive.capture
   };
 }
 
@@ -88,6 +92,7 @@ function setup() {
     context.axiosMock = require('axios').default;
     context.weirdgloop = require('../src/services/weirdgloop');
     context.livePrices = require('../src/services/livePrices');
+    context.liveArchive = require('../src/services/liveArchive');
     context.poller = require('../src/services/poller');
     context.marketIndexes = require('../src/services/marketIndexes');
     context.marketStore = require('../src/services/marketStore');
@@ -127,6 +132,9 @@ describe('GET /api/market/status', () => {
       last_snapshot: null,
       last_live_prices: null,
       last_guide_prices: null,
+      last_archive_capture_attempt: null,
+      last_archive_capture: null,
+      archive_capture_failed_at: null,
       last_refresh_failed: false
     });
     // Nothing was fetched to answer: every cache is still cold.
@@ -150,6 +158,9 @@ describe('GET /api/market/status', () => {
       last_snapshot: context.marketStore.getLastSnapshot(context.getDatabase()),
       last_live_prices: live.fetchedAt,
       last_guide_prices: GUIDE_PRICES_AT,
+      last_archive_capture_attempt: null,
+      last_archive_capture: null,
+      archive_capture_failed_at: null,
       last_refresh_failed: false
     });
     // Each time is an ISO moment a client can age.
@@ -281,6 +292,50 @@ describe('GET /api/market/status', () => {
       logSpy.mockRestore();
       errorSpy.mockRestore();
     }
+  });
+
+  it("reports the archive capture's last outcome, folding its failure into the failed flag until a later success", async () => {
+    const context = setup();
+    const firstSuccess = '2026-12-18T01:00:02.000Z';
+    const failure = '2026-12-18T02:00:02.000Z';
+    const recovery = '2026-12-18T03:00:02.000Z';
+
+    context.liveArchive.getStatus.mockReturnValueOnce({
+      lastAttemptAt: firstSuccess,
+      lastSuccessAt: firstSuccess,
+      failedAt: null
+    });
+    const healthy = await request(context.app).get('/api/market/status');
+    expect(healthy.body.last_archive_capture_attempt).toBe(firstSuccess);
+    expect(healthy.body.last_archive_capture).toBe(firstSuccess);
+    expect(healthy.body.archive_capture_failed_at).toBeNull();
+    expect(healthy.body.last_refresh_failed).toBe(false);
+
+    // A dead capture: the attempt and the failure move, the last success stays.
+    context.liveArchive.getStatus.mockReturnValueOnce({
+      lastAttemptAt: failure,
+      lastSuccessAt: firstSuccess,
+      failedAt: failure
+    });
+    const broken = await request(context.app).get('/api/market/status');
+    expect(broken.body.last_archive_capture_attempt).toBe(failure);
+    expect(broken.body.last_archive_capture).toBe(firstSuccess);
+    expect(broken.body.archive_capture_failed_at).toBe(failure);
+    expect(broken.body.last_refresh_failed).toBe(true);
+
+    // The next capture succeeds and clears the failure stamp.
+    context.liveArchive.getStatus.mockReturnValueOnce({
+      lastAttemptAt: recovery,
+      lastSuccessAt: recovery,
+      failedAt: null
+    });
+    const recovered = await request(context.app).get('/api/market/status');
+    expect(recovered.body.last_archive_capture_attempt).toBe(recovery);
+    expect(recovered.body.last_archive_capture).toBe(recovery);
+    expect(recovered.body.archive_capture_failed_at).toBeNull();
+    expect(recovered.body.last_refresh_failed).toBe(false);
+    // Reading the status never runs a capture.
+    expect(context.liveArchive.capture).not.toHaveBeenCalled();
   });
 
   it('passes an error to the shared handler, which answers the fixed 500', async () => {
