@@ -2,6 +2,7 @@ const { getDatabase } = require('../models/database');
 const { snapshotMarket } = require('./marketStore');
 const backfill = require('./backfill');
 const marketIndexes = require('./marketIndexes');
+const liveArchive = require('./liveArchive');
 
 // Background market poller: snapshots the full item catalogue shortly after boot
 // (giving the 1h catalogue cache time to warm on early requests) and then hourly,
@@ -45,6 +46,17 @@ async function runSnapshot() {
     } catch (err) {
       console.error('[poller] market snapshot failed:', err.message);
       outcome.snapshotFailedAt = new Date().toISOString();
+    }
+    // The same hourly tick captures the live reported-trade feed into the
+    // change-only archive (Vision Goal 9). Its own guard: a failing capture
+    // must never stop the snapshot or the indexes.
+    try {
+      const stored = await liveArchive.capture(getDatabase());
+      if (stored > 0) {
+        console.log(`[poller] live-price archive stored ${stored} changed items`);
+      }
+    } catch (err) {
+      console.error('[poller] live-price archive capture failed:', err.message);
     }
     // The same hourly tick keeps the market indexes warm. It has its own
     // guard: a failing index refresh must never stop the snapshot.
