@@ -348,6 +348,7 @@ describe('upgrade: previous-release database opens without data loss', () => {
       'monsters',
       'monster_drops',
       'equipment_bonuses',
+      'farming_seeds',
       'wiki_titles',
       'trades',
       'archaeology_collections',

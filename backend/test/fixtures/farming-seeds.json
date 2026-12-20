@@ -1,0 +1,31 @@
+{
+  "note": "The two infobox_seed rows sampled live for issue #298 (2026-12-19), re-read from runescape.wiki's Bucket API on 2026-12-20. Field names and shapes are the bucket's; omitted keys were not stated by the wiki for that page.",
+  "rows": [
+    {
+      "page_name": "Acorn",
+      "check_experience": 467.5,
+      "crop_json": "[{\"name\":\"None\"}]",
+      "protections_json": "[{\"price\":\"gemw\",\"type\":\"payment\",\"name\":\"Tomatoes (5)\",\"amount\":1}]",
+      "cycle_length": 40,
+      "cycle": 4,
+      "patch": ["Tree patch"],
+      "seed": "Acorn",
+      "level": 15,
+      "seed_amount": 1,
+      "plant_experience": 14
+    },
+    {
+      "page_name": "Potato seed",
+      "protections_json": "[{\"price\":\"gemw\",\"type\":\"payment\",\"name\":\"Compost\",\"amount\":2},{\"name\":\"Marigold (Farming)\",\"type\":\"flower\"},{\"name\":\"Lily (Farming)\",\"type\":\"flower\"},{\"name\":\"Starbloom flower plant\",\"type\":\"flower\"}]",
+      "crop_json": "[{\"name\":\"Raw potato\"}]",
+      "cycle_length": 10,
+      "cycle": 4,
+      "patch": ["Allotment patch"],
+      "seed": "Potato seed",
+      "harvest_experience": 9,
+      "level": 1,
+      "seed_amount": 3,
+      "plant_experience": 8
+    }
+  ]
+}

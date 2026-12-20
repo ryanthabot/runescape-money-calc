@@ -241,7 +241,8 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   back-off), so one unavailable index series is marked stale instead of re-running the whole
   refresh on every read; only an empty cache turns an upstream failure into a 502/504.
 - [runescape.wiki](https://runescape.wiki) MediaWiki API for the money-making guides, shops,
-  drop tables, equipment stats, Archaeology collections and Invention disassembly.
+  drop tables, equipment stats, Farming seed data, Archaeology collections and Invention
+  disassembly.
 - [Jagex's Grand Exchange catalogue](https://runescape.wiki/w/Application_programming_interface#Catalogue)
   — the documented taxonomy of the GE Database (RS3): `catalogue/category.json`'s per-letter
   item counts and `catalogue/items.json`'s 12-item pages per (category, letter). The 51
@@ -300,6 +301,15 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   is stored attributed in `backend/src/data/disassembly-chances.json` (read 2026-12-20) and
   derived by `backend/src/services/disassemblyChances.js`. No route serves the store yet:
   the cost-per-component calculator comes next.
+- Farming seed data fills `farming_seeds` from the wiki's `infobox_seed` bucket: each seed
+  page's level, patch list, seed amount, growth cycles and their length, the wiki-stated
+  yield text, experience, the harvested crop names resolved to item-catalogue ids where
+  possible (an unresolved crop keeps a null id and is counted, never dropped), and the
+  wiki's raw `protections_json`/`crop_json` verbatim (payments with their gemw marker,
+  flower protections and crops). `POST /api/farming/harvest` re-harvests it and
+  `GET /api/farming/harvest-status` reports progress; the startup refresh runs it when the
+  stored stamp is older than 7 days. No route serves the store yet: the Farming money-maker
+  comes next. Data from the RuneScape Wiki.
 - Curated price tables (Goal 5): Jagex's own GE category taxonomy fills `ge_category_items` —
   every tradeable item's membership in exactly one of the 51 documented categories —
   harvested from the Grand Exchange catalogue when the startup refresh finds the stored

@@ -145,6 +145,7 @@ function primeUpstream() {
     }
     if (table === 'disassembly') return [];
     if (table === 'infobox_bonuses') return [];
+    if (table === 'infobox_seed') return [];
     return MMG_ROWS;
   });
 }
@@ -258,14 +259,16 @@ describe('startup wiki refresh', () => {
     expect(disassembly.last_harvest).toBeTruthy();
     const geTables = await waitForStatus('/api/market/tables/harvest-status', 'done');
     expect(geTables.last_harvest).toBeTruthy();
+    const farmingSeeds = await waitForStatus('/api/farming/harvest-status', 'done');
+    expect(farmingSeeds.last_harvest).toBeTruthy();
 
     // One methods harvest (one item-index build), one guides sync (one index
-    // fetch), one shop, drop, archaeology, equipment bonuses and disassembly
-    // harvest (one item-index build each). The GE catalogue walk fetches no
-    // item index — its rows carry the ids the read route joins with — but
-    // its removal labelling reads the catalogue once (diff against the
-    // fresh membership).
-    expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(7);
+    // fetch), one shop, drop, archaeology, equipment bonuses, disassembly and
+    // farming seed harvest (one item-index build each). The GE catalogue walk
+    // fetches no item index — its rows carry the ids the read route joins
+    // with — but its removal labelling reads the catalogue once (diff against
+    // the fresh membership).
+    expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(8);
     expect(mockFetchGuideIndex).toHaveBeenCalledTimes(1);
     expect(geCatalogue.fetchWholeCatalogue).toHaveBeenCalledTimes(1);
 
@@ -289,6 +292,8 @@ describe('startup wiki refresh', () => {
     seedMeta('archaeology_status', 'done');
     seedMeta('bonuses_last_harvest', recentIso());
     seedMeta('bonuses_status', 'done');
+    seedMeta('farming_seeds_last_harvest', recentIso());
+    seedMeta('farming_seeds_status', 'done');
     seedMeta('disassembly_last_harvest', recentIso());
     seedMeta('disassembly_status', 'done');
     seedMeta('ge_catalogue_last_harvest', recentIso());
@@ -312,6 +317,7 @@ describe('startup wiki refresh', () => {
     expect((await request(app).get('/api/bonuses/harvest-status')).body.status).toBe('done');
     expect((await request(app).get('/api/disassembly/harvest-status')).body.status).toBe('done');
     expect((await request(app).get('/api/market/tables/harvest-status')).body.status).toBe('done');
+    expect((await request(app).get('/api/farming/harvest-status')).body.status).toBe('done');
   });
 
   test('a last harvest/sync just outside the threshold starts exactly one of each', async () => {
@@ -328,6 +334,8 @@ describe('startup wiki refresh', () => {
     seedMeta('archaeology_status', 'done');
     seedMeta('bonuses_last_harvest', staleIso());
     seedMeta('bonuses_status', 'done');
+    seedMeta('farming_seeds_last_harvest', staleIso());
+    seedMeta('farming_seeds_status', 'done');
     seedMeta('disassembly_last_harvest', staleIso());
     seedMeta('disassembly_status', 'done');
     seedMeta('ge_catalogue_last_harvest', staleIso());
@@ -342,12 +350,13 @@ describe('startup wiki refresh', () => {
     await waitForStatus('/api/bonuses/harvest-status', 'done');
     await waitForStatus('/api/disassembly/harvest-status', 'done');
     await waitForStatus('/api/market/tables/harvest-status', 'done');
+    await waitForStatus('/api/farming/harvest-status', 'done');
 
-    // Six harvest/sync passes read the catalogue (methods, shops, drops,
-    // archaeology, bonuses, disassembly — guides reads its index instead),
-    // and the GE catalogue harvest's removal labelling reads it once more
-    // (diff the catalogue against the fresh membership).
-    expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(7);
+    // Seven harvest/sync passes read the catalogue (methods, shops, drops,
+    // archaeology, bonuses, disassembly, farming — guides reads its index
+    // instead), and the GE catalogue harvest's removal labelling reads it
+    // once more (diff the catalogue against the fresh membership).
+    expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(8);
     expect(mockFetchGuideIndex).toHaveBeenCalledTimes(1);
     expect(geCatalogue.fetchWholeCatalogue).toHaveBeenCalledTimes(1);
 
@@ -360,6 +369,7 @@ describe('startup wiki refresh', () => {
     expect(Date.now() - Date.parse(getMetaValue('bonuses_last_harvest'))).toBeLessThan(60 * 1000);
     expect(Date.now() - Date.parse(getMetaValue('disassembly_last_harvest'))).toBeLessThan(60 * 1000);
     expect(Date.now() - Date.parse(getMetaValue('ge_catalogue_last_harvest'))).toBeLessThan(60 * 1000);
+    expect(Date.now() - Date.parse(getMetaValue('farming_seeds_last_harvest'))).toBeLessThan(60 * 1000);
   });
 
   test('a stored syncing status with no live sync reports error and does not restart by itself', async () => {
@@ -376,6 +386,8 @@ describe('startup wiki refresh', () => {
     seedMeta('archaeology_status', 'done');
     seedMeta('bonuses_last_harvest', recentIso());
     seedMeta('bonuses_status', 'done');
+    seedMeta('farming_seeds_last_harvest', recentIso());
+    seedMeta('farming_seeds_status', 'done');
     seedMeta('disassembly_last_harvest', recentIso());
     seedMeta('disassembly_status', 'done');
     seedMeta('ge_catalogue_last_harvest', recentIso());
@@ -408,6 +420,8 @@ describe('startup wiki refresh', () => {
     seedMeta('archaeology_status', 'done');
     seedMeta('bonuses_last_harvest', recentIso());
     seedMeta('bonuses_status', 'done');
+    seedMeta('farming_seeds_last_harvest', recentIso());
+    seedMeta('farming_seeds_status', 'done');
     seedMeta('disassembly_last_harvest', recentIso());
     seedMeta('disassembly_status', 'done');
     seedMeta('ge_catalogue_last_harvest', recentIso());
@@ -452,6 +466,8 @@ describe('startup wiki refresh', () => {
     seedMeta('archaeology_status', 'done');
     seedMeta('bonuses_last_harvest', staleIso());
     seedMeta('bonuses_status', 'done');
+    seedMeta('farming_seeds_last_harvest', staleIso());
+    seedMeta('farming_seeds_status', 'done');
     seedMeta('disassembly_last_harvest', staleIso());
     seedMeta('disassembly_status', 'done');
     seedMeta('ge_catalogue_last_harvest', staleIso());
@@ -469,6 +485,7 @@ describe('startup wiki refresh', () => {
     await waitForStatus('/api/bonuses/harvest-status', 'error');
     await waitForStatus('/api/disassembly/harvest-status', 'error');
     await waitForStatus('/api/market/tables/harvest-status', 'error');
+    await waitForStatus('/api/farming/harvest-status', 'error');
 
     // Still serving after both background runs failed. An unhandled rejection
     // from the fire-and-forget runs would fail this test run outright; the
@@ -488,6 +505,8 @@ describe('startup wiki refresh', () => {
     seedMeta('archaeology_status', 'done');
     seedMeta('bonuses_last_harvest', recentIso());
     seedMeta('bonuses_status', 'done');
+    seedMeta('farming_seeds_last_harvest', recentIso());
+    seedMeta('farming_seeds_status', 'done');
     seedMeta('disassembly_last_harvest', recentIso());
     seedMeta('disassembly_status', 'done');
     seedMeta('ge_catalogue_last_harvest', recentIso());
@@ -512,6 +531,8 @@ describe('startup wiki refresh', () => {
     seedMeta('archaeology_status', 'done');
     seedMeta('bonuses_last_harvest', recentIso());
     seedMeta('bonuses_status', 'done');
+    seedMeta('farming_seeds_last_harvest', recentIso());
+    seedMeta('farming_seeds_status', 'done');
     seedMeta('disassembly_last_harvest', recentIso());
     seedMeta('disassembly_status', 'done');
     seedMeta('ge_catalogue_last_harvest', recentIso());
@@ -537,6 +558,8 @@ describe('startup wiki refresh', () => {
     seedMeta('archaeology_status', 'done');
     seedMeta('bonuses_last_harvest', recentIso());
     seedMeta('bonuses_status', 'done');
+    seedMeta('farming_seeds_last_harvest', recentIso());
+    seedMeta('farming_seeds_status', 'done');
     seedMeta('disassembly_last_harvest', recentIso());
     seedMeta('disassembly_status', 'done');
     seedMeta('ge_catalogue_last_harvest', recentIso());
@@ -562,6 +585,8 @@ describe('startup wiki refresh', () => {
     seedMeta('archaeology_status', 'done');
     seedMeta('bonuses_last_harvest', recentIso());
     seedMeta('bonuses_status', 'done');
+    seedMeta('farming_seeds_last_harvest', recentIso());
+    seedMeta('farming_seeds_status', 'done');
     seedMeta('disassembly_last_harvest', recentIso());
     seedMeta('disassembly_status', 'done');
     seedMeta('ge_catalogue_last_harvest', recentIso());
@@ -625,6 +650,8 @@ describe('startup wiki refresh', () => {
     seedMeta('archaeology_status', 'done');
     seedMeta('bonuses_last_harvest', recentIso());
     seedMeta('bonuses_status', 'done');
+    seedMeta('farming_seeds_last_harvest', recentIso());
+    seedMeta('farming_seeds_status', 'done');
     seedMeta('disassembly_last_harvest', recentIso());
     seedMeta('disassembly_status', 'done');
     seedMeta('ge_catalogue_last_harvest', recentIso());
@@ -685,6 +712,8 @@ describe('startup wiki refresh', () => {
     seedMeta('drops_status', 'done');
     seedMeta('bonuses_last_harvest', recentIso());
     seedMeta('bonuses_status', 'done');
+    seedMeta('farming_seeds_last_harvest', recentIso());
+    seedMeta('farming_seeds_status', 'done');
     seedMeta('disassembly_last_harvest', recentIso());
     seedMeta('disassembly_status', 'done');
     seedMeta('ge_catalogue_last_harvest', recentIso());
@@ -746,6 +775,8 @@ describe('startup wiki refresh', () => {
     seedMeta('archaeology_status', 'done');
     seedMeta('bonuses_last_harvest', recentIso());
     seedMeta('bonuses_status', 'done');
+    seedMeta('farming_seeds_last_harvest', recentIso());
+    seedMeta('farming_seeds_status', 'done');
     seedMeta('disassembly_last_harvest', staleIso());
     seedMeta('disassembly_status', 'done');
     seedMeta('ge_catalogue_last_harvest', recentIso());
@@ -810,6 +841,8 @@ describe('startup wiki refresh', () => {
     seedMeta('disassembly_status', 'done');
     seedMeta('ge_catalogue_last_harvest', staleIso());
     seedMeta('ge_catalogue_status', 'done');
+    seedMeta('farming_seeds_last_harvest', recentIso());
+    seedMeta('farming_seeds_status', 'done');
 
     // The whole-catalogue walk hangs until the test releases it, so the
     // first server's GE harvest stays in flight below.
@@ -840,6 +873,68 @@ describe('startup wiki refresh', () => {
       const geTables = await waitForStatus('/api/market/tables/harvest-status', 'done');
       expect(geTables.last_harvest).toBeTruthy();
       expect(geCatalogue.fetchWholeCatalogue).toHaveBeenCalledTimes(1);
+    } finally {
+      logSpy.mockRestore();
+    }
+  });
+
+  test('a farming seed harvest already in flight is not restarted by a second server start', async () => {
+    // Only the farming seed pass can be stale: the others are fresh.
+    seedMeta('methods_last_harvest', recentIso());
+    seedMeta('methods_status', 'done');
+    seedSyncValue('last_sync', recentIso());
+    seedSyncValue('sync_status', 'done');
+    seedMeta('shops_last_harvest', recentIso());
+    seedMeta('shops_status', 'done');
+    seedMeta('drops_last_harvest', recentIso());
+    seedMeta('drops_status', 'done');
+    seedMeta('archaeology_last_harvest', recentIso());
+    seedMeta('archaeology_status', 'done');
+    seedMeta('bonuses_last_harvest', recentIso());
+    seedMeta('bonuses_status', 'done');
+    seedMeta('disassembly_last_harvest', recentIso());
+    seedMeta('disassembly_status', 'done');
+    seedMeta('ge_catalogue_last_harvest', recentIso());
+    seedMeta('ge_catalogue_status', 'done');
+    seedMeta('farming_seeds_last_harvest', staleIso());
+    seedMeta('farming_seeds_status', 'done');
+
+    // The seed bucket hangs until the test releases it, so the first server's
+    // farming seed harvest stays in flight below.
+    let releaseSeeds;
+    const gate = new Promise((resolve) => {
+      releaseSeeds = resolve;
+    });
+    fetchAllRows.mockReset();
+    fetchAllRows.mockImplementation((table) => {
+      if (table === 'infobox_seed') return gate.then(() => []);
+      return Promise.resolve([]);
+    });
+
+    await startApp();
+    expect((await request(app).get('/api/farming/harvest-status')).body.status).toBe('running');
+
+    // A second start runs startWikiRefresh() again; it must see the in-flight
+    // run and start nothing. runFarmingSeedHarvest() joins an existing run
+    // rather than fetching again, so the fetch count alone would hide a
+    // redundant kick - the refresh log line is where one would show.
+    const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      secondServer = await startServer({ port: 0 });
+
+      const bucketCalls = fetchAllRows.mock.calls.filter((call) => call[0] === 'infobox_seed');
+      expect(bucketCalls).toHaveLength(1);
+      const kicks = logSpy.mock.calls.filter((args) =>
+        String(args[0]).includes('[wiki-refresh] farming seed harvest')
+      );
+      expect(kicks).toEqual([]);
+
+      releaseSeeds();
+      const seeds = await waitForStatus('/api/farming/harvest-status', 'done');
+      expect(seeds.last_harvest).toBeTruthy();
+      expect(fetchAllRows.mock.calls.filter((call) => call[0] === 'infobox_seed')).toHaveLength(1);
+      // Exactly one farming seed harvest ran to the end: one item-catalogue build.
+      expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(1);
     } finally {
       logSpy.mockRestore();
     }
