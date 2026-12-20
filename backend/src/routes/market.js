@@ -8,13 +8,16 @@ const livePrices = require('../services/livePrices');
 const chartStats = require('../services/chartStats');
 const backfill = require('../services/backfill');
 const marketIndexes = require('../services/marketIndexes');
+const geCatalogueHarvest = require('../services/geCatalogueHarvest');
+const geCatalogueCategories = require('../data/geCatalogueCategories');
 const poller = require('../services/poller');
 const { pageUrl } = require('../services/wiki');
 const {
   badRequest,
   parseIntParam,
   parsePagination,
-  parseMembersFilter
+  parseMembersFilter,
+  parseIdParam
 } = require('../middleware/queryParams');
 
 // Market-data endpoints on top of the daily price_history snapshots: a
@@ -574,6 +577,144 @@ router.get('/status', (req, res, next) => {
         catalogue.failed ||
         pollerStatus.snapshot_failed_at !== null ||
         pollerStatus.indexes_failed_at !== null
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// --- Curated price tables (Goal 5, part 1) ---------------------------------
+//
+// Jagex's Grand Exchange catalogue categories as a membership store: the
+// harvest (geCatalogueHarvest, started only on POST /api/market/tables/
+// harvest and in the startup refresh) walks every documented category and
+// stores one (category_id, item_id, name, members) row per membership. The
+// routes below serve what is on disk and join the item catalogue's prices
+// per request — prices are never stored.
+
+// A guide price's kind and age (same decoration as routes/calculators.js):
+// the catalogue is the app's existing price source; its fetch time is the
+// age of the snapshot, and the wiki's guide prices themselves are daily.
+function priceMeta(fetchedAt) {
+  const fetched = Number.isFinite(fetchedAt) ? fetchedAt : null;
+  return {
+    kind: 'guide price (daily)',
+    fetched_at: fetched === null ? null : new Date(fetched).toISOString(),
+    age_seconds: fetched === null ? null : Math.max(0, Math.round((Date.now() - fetched) / 1000))
+  };
+}
+
+// GET /api/market/tables — every documented GE catalogue category with the
+// count its membership store holds and the harvest's lifecycle. Serves
+// stored rows only; a category the harvest has not covered answers count 0.
+router.get('/tables', (req, res) => {
+  const db = getDatabase();
+  const counts = new Map(
+    db
+      .prepare('SELECT category_id, COUNT(*) AS n FROM ge_category_items GROUP BY category_id')
+      .all()
+      .map((row) => [row.category_id, row.n])
+  );
+  const status = geCatalogueHarvest.getGeCatalogueHarvestStatus();
+  res.json({
+    tables: geCatalogueCategories.map((category) => ({
+      id: category.id,
+      name: category.name,
+      item_count: counts.get(category.id) || 0
+    })),
+    harvest: { status: status.status, last_harvest: status.last_harvest }
+  });
+});
+
+// POST /api/market/tables/harvest — kick a background re-harvest of the
+// whole catalogue (~3.4k page requests, one at a time under the politeness
+// budget: minutes, not seconds).
+router.post('/tables/harvest', (req, res) => {
+  if (geCatalogueHarvest.isRunning()) {
+    return res
+      .status(409)
+      .json({ error: { message: 'Catalogue tables harvest already running', status: 409 } });
+  }
+  geCatalogueHarvest.runGeCatalogueHarvest();
+  return res.status(202).json({ status: 'running' });
+});
+
+// GET /api/market/tables/harvest-status — lifecycle + counters of the last run.
+router.get('/tables/harvest-status', (req, res) => {
+  res.json(geCatalogueHarvest.getGeCatalogueHarvestStatus());
+});
+
+// GET /api/market/tables/:categoryId — the category's members priced live
+// from the app's own catalogue, ordered by name. Every price carries its
+// kind and age once in the response's `price` (identical for every row of
+// the page — one shared snapshot, not one per row), and a member the
+// catalogue cannot price is listed with prices_known: false rather than
+// folded in as 0. The members flag is the harvested GE membership — the
+// table is about Jagex's own taxonomy.
+router.get('/tables/:categoryId', async (req, res, next) => {
+  try {
+    const categoryId = parseIdParam(req.params.categoryId);
+    const category =
+      categoryId === null
+        ? null
+        : geCatalogueCategories.find((entry) => entry.id === categoryId);
+    if (!category) {
+      return res.status(404).json({ error: { message: 'Category not found', status: 404 } });
+    }
+    const membersFilter = parseMembersFilter(req.query);
+    if (!membersFilter.ok) return badRequest(res, membersFilter.message);
+    const pagination = parsePagination(req.query);
+    if (!pagination.ok) return badRequest(res, pagination.message);
+    const { limit, offset } = pagination.value;
+
+    const db = getDatabase();
+    const stored = db
+      .prepare(
+        `SELECT item_id, name, members FROM ge_category_items
+         WHERE category_id = ?
+         ORDER BY item_id`
+      )
+      .all(categoryId);
+
+    const mapping = await weirdgloop.getItemMapping();
+    const itemById = new Map(mapping.map((item) => [item.id, item]));
+
+    const members = [];
+    for (const row of stored) {
+      if (membersFilter.value === 'f2p' && row.members) continue;
+      if (membersFilter.value === 'members' && !row.members) continue;
+      const item = itemById.get(row.item_id);
+      const name = item && item.name ? item.name : row.name;
+      // Same rule as routes/prices.js: no /latest overlay here — the
+      // catalogue's guide price is the daily reference this table prices
+      // with, and its age is the catalogue snapshot's (kind + age above).
+      const price = item ? item.price || item.value || null : null;
+      members.push({
+        item_id: row.item_id,
+        name,
+        icon: getIconUrl(item ? item.icon : null, name),
+        wiki_url: name ? pageUrl(name) : null,
+        members: Boolean(row.members),
+        price,
+        prices_known: price !== null
+      });
+    }
+
+    // Order by the SERVED name (the catalogue's name when joined, the
+    // harvested one otherwise), so the alphabetical page the caller sees
+    // holds no matter which spelling the store row kept; item_id breaks ties.
+    members.sort(
+      (a, b) =>
+        a.name.toLowerCase().localeCompare(b.name.toLowerCase()) || a.item_id - b.item_id
+    );
+
+    res.json({
+      category: { id: category.id, name: category.name },
+      total: members.length,
+      limit,
+      offset,
+      price: priceMeta(weirdgloop.getCatalogueFetchedAt()),
+      items: members.slice(offset, offset + limit)
     });
   } catch (error) {
     next(error);
