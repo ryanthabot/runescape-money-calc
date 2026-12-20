@@ -1,0 +1,82 @@
+FAIL test/wikiClient.test.js
+  ΓùÅ fetchRawPage ΓÇ║ rejects a parse object with no wikitext key
+
+    expect(received).rejects.toMatchObject()
+
+    Received promise resolved instead of rejected
+    Resolved to value: ""
+
+      93 |     const { wiki, axiosMock } = setup();
+      94 |     axiosMock.get.mockResolvedValue({ data: { parse: {} } });
+    > 95 |     await expect(wiki.fetchRawPage('Module:GEPricesByIDs/data.json')).rejects.toMatchObject({
+         |           ^
+      96 |       name: 'UnreadableGuideResponse',
+      97 |       status: 502
+      98 |     });
+
+      at expect (node_modules/expect/build/index.js:113:15)
+      at Object.expect (test/wikiClient.test.js:95:11)
+
+PASS test/weirdgloopClient.test.js
+FAIL test/catalogAbsentWikitext.test.js
+  ΓùÅ a bulk-module parse body with no wikitext key (issue #603) ΓÇ║ cannot cache a price-stripped catalogue: the rejection reaches the stale-with-real-prices path
+
+    expect(received).toBe(expected) // Object.is equality
+
+    - Expected  - 3
+    + Received  + 3
+
+    @@ -6,11 +6,11 @@
+          "id": 4151,
+          "limit": 4,
+          "lowalch": 48000,
+          "members": true,
+          "name": "Abyssal whip",
+    -     "price": 1523456,
+    +     "price": null,
+          "value": 120001,
+          "volume": 1234,
+        },
+        Object {
+          "examine": "A razor sharp sword.",
+    @@ -19,11 +19,11 @@
+          "id": 1342,
+          "limit": 70,
+          "lowalch": 8320,
+          "members": false,
+          "name": "Rune sword",
+    -     "price": 18724,
+    +     "price": null,
+          "value": 20800,
+          "volume": 812,
+        },
+        Object {
+          "examine": "Lovely money!",
+    @@ -32,10 +32,10 @@
+          "id": 995,
+          "limit": 0,
+          "lowalch": 0,
+          "members": false,
+          "name": "Coins",
+    -     "price": 1,
+    +     "price": null,
+          "value": 1,
+          "volume": null,
+        },
+      ]
+
+      81 |       // The old catalogue object is served on, with its real prices ΓÇö not a
+      82 |       // fresh merge whose price module degraded to {}.
+    > 83 |       expect(stale).toBe(first);
+         |                     ^
+      84 |       expect(stale.find((item) => item.id === 4151).price).toBe(1523456);
+      85 |       expect(stale.find((item) => item.id === 4151).volume).toBe(1234);
+      86 |       // The refresh is stamped failed at the last success's age ΓÇö the empty
+
+      at Object.toBe (test/catalogAbsentWikitext.test.js:83:21)
+
+Test Suites: 2 failed, 1 passed, 3 total
+Tests:       2 failed, 36 passed, 38 total
+Snapshots:   0 total
+Time:        2.411 s
+Ran all test suites matching /test\\wikiClient.test.js|test\\catalogAbsentWikitext.test.js|test\\weirdgloopClient.test.js/i.
