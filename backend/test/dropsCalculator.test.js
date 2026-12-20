@@ -285,7 +285,7 @@ describe('GET /api/calculators/drops expected value', () => {
     expect(res.body.wiki_stated_value_per_kill).toEqual({
       value: 51,
       kind: 'wiki-stated',
-      coverage: { lines: 2 }
+      coverage: { lines: 2, included: 2, excluded: 0, excluded_by_reason: {} }
     });
     expect(res.body.drops[0]).toMatchObject({ drop_value: 15, drop_value_kind: 'wiki-stated' });
   });
@@ -317,7 +317,12 @@ describe('GET /api/calculators/drops expected value', () => {
     expect(res.body.wiki_stated_value_per_kill).toEqual({
       value: 36,
       kind: 'wiki-stated',
-      coverage: { lines: 1 }
+      coverage: {
+        lines: 2,
+        included: 1,
+        excluded: 1,
+        excluded_by_reason: { 'not stated (wiki sentinel)': 1 }
+      }
     });
   });
 
@@ -338,7 +343,12 @@ describe('GET /api/calculators/drops expected value', () => {
     expect(res.body.wiki_stated_value_per_kill).toEqual({
       value: 36,
       kind: 'wiki-stated',
-      coverage: { lines: 1 }
+      coverage: {
+        lines: 2,
+        included: 1,
+        excluded: 1,
+        excluded_by_reason: { 'not stated (wiki sentinel)': 1 }
+      }
     });
   });
 
@@ -357,7 +367,7 @@ describe('GET /api/calculators/drops expected value', () => {
     expect(res.body.wiki_stated_value_per_kill).toEqual({
       value: 30,
       kind: 'wiki-stated',
-      coverage: { lines: 1 }
+      coverage: { lines: 1, included: 1, excluded: 0, excluded_by_reason: {} }
     });
   });
 
@@ -420,7 +430,12 @@ describe('GET /api/calculators/drops wiki-stated alt-currency exclusion', () => 
     expect(res.body.wiki_stated_value_per_kill).toEqual({
       value: 15,
       kind: 'wiki-stated',
-      coverage: { lines: 1 }
+      coverage: {
+        lines: 2,
+        included: 1,
+        excluded: 1,
+        excluded_by_reason: { 'unverifiable (non-coin currency)': 1 }
+      }
     });
   });
 
@@ -436,7 +451,7 @@ describe('GET /api/calculators/drops wiki-stated alt-currency exclusion', () => 
     expect(res.body.wiki_stated_value_per_kill).toEqual({
       value: 40,
       kind: 'wiki-stated',
-      coverage: { lines: 2 }
+      coverage: { lines: 2, included: 2, excluded: 0, excluded_by_reason: {} }
     });
   });
 
@@ -449,6 +464,69 @@ describe('GET /api/calculators/drops wiki-stated alt-currency exclusion', () => 
     const counted = res.body.drops.filter((d) => d.wiki_stated_value !== null);
     const sum = counted.reduce((acc, d) => acc + d.wiki_stated_value, 0);
     expect(res.body.wiki_stated_value_per_kill.value).toBeCloseTo(sum, 5);
-    expect(res.body.wiki_stated_value_per_kill.coverage.lines).toBe(counted.length);
+    expect(res.body.wiki_stated_value_per_kill.coverage.included).toBe(counted.length);
+  });
+});
+
+describe('GET /api/calculators/drops wiki-stated kinds and coverage', () => {
+  it('labels a Drop Value on an item absent from the catalogue as unverifiable, never a non-coin currency', async () => {
+    addMonster();
+    // One line with no item id at all, one with an id no catalogue row matches.
+    addDrop({ item_name: 'Mystery item', item_id: null, drop_value: 50 });
+    addDrop({ item_name: 'Unknown relic', item_id: 424242, drop_value: 70 });
+
+    const res = await calc({ monster: 'Chicken' }).expect(200);
+    const byName = Object.fromEntries(res.body.drops.map((drop) => [drop.item_name, drop]));
+
+    for (const name of ['Mystery item', 'Unknown relic']) {
+      expect(byName[name].drop_value_kind).toBe('unverifiable (item absent from catalogue)');
+      expect(byName[name].drop_value_kind).not.toBe('wiki-stated (non-coin currency)');
+      expect(byName[name].wiki_stated_value).toBeNull();
+    }
+  });
+
+  it('keeps the non-coin-currency kind for a catalogued item with no positive highalch (tokkul-style)', async () => {
+    addMonster();
+    // Unpriced relic is in the catalogue with highalch 0 and is not Coins.
+    addDrop({ item_name: 'Unpriced relic', item_id: 901, drop_value: 50 });
+
+    const res = await calc({ monster: 'Chicken' }).expect(200);
+    const relic = res.body.drops.find((drop) => drop.item_name === 'Unpriced relic');
+
+    expect(relic).toMatchObject({
+      drop_value: 50,
+      drop_value_kind: 'wiki-stated (non-coin currency)',
+      wiki_stated_value: null
+    });
+  });
+
+  it('reports the wiki-stated coverage with an honest included count and every exclusion reason', async () => {
+    addMonster();
+    addDrop({ item_name: 'Bones', item_id: 526, drop_value: 15 }); // included
+    addDrop({ item_name: 'Feather', item_id: 314, drop_value: 4 }); // included
+    addDrop({ item_name: 'Raw chicken', item_id: 2138, drop_value: 0 }); // sentinel
+    addDrop({ item_name: 'Mystery item', item_id: null, drop_value: 50 }); // absent
+    addDrop({ item_name: 'Unpriced relic', item_id: 901, drop_value: 50 }); // non-coin
+
+    const res = await calc({ monster: 'Chicken' }).expect(200);
+
+    expect(res.body.wiki_stated_value_per_kill).toEqual({
+      value: 19,
+      kind: 'wiki-stated',
+      coverage: {
+        lines: 5,
+        included: 2,
+        excluded: 3,
+        excluded_by_reason: {
+          'not stated (wiki sentinel)': 1,
+          'unverifiable (item absent from catalogue)': 1,
+          'unverifiable (non-coin currency)': 1
+        }
+      }
+    });
+    // `lines` is the number of drop lines considered, never the included count.
+    expect(res.body.wiki_stated_value_per_kill.coverage.lines).not.toBe(
+      res.body.wiki_stated_value_per_kill.coverage.included
+    );
   });
 });
