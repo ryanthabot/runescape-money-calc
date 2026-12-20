@@ -1017,9 +1017,24 @@ function normaliseStaticEntry(entry) {
 }
 
 function listBossTables(db) {
-  const rows = db
-    .prepare('SELECT DISTINCT page_name, name FROM monsters ORDER BY page_name')
-    .all();
+  // monsters holds one row per infobox version (schema 010: identity is
+  // (page_name, version_anchor)), so a multi-version page yields several
+  // DISTINCT (page_name, name) pairs that would all map to the same
+  // boss:<slug> id. One entry per page: dedupe by page_name, keeping one
+  // deterministic display name — the bare page title when a version carries
+  // it, else the first version by version_anchor.
+  const seen = new Map();
+  for (const row of db
+    .prepare(
+      'SELECT page_name, name, version_anchor FROM monsters ORDER BY page_name, version_anchor'
+    )
+    .all()) {
+    const kept = seen.get(row.page_name);
+    if (!kept || (kept.name !== kept.page_name && row.name === row.page_name)) {
+      seen.set(row.page_name, row);
+    }
+  }
+  const rows = [...seen.values()];
   const pages =
     rows.length > 0
       ? rows
