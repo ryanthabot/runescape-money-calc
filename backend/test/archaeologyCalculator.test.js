@@ -45,7 +45,9 @@ const FIXTURE_ARTEFACTS = [
   { page_name: 'Ancient globe', item_id: 91004, chronotes: 1174, level: 118, experience: 43333.3 },
   { page_name: 'Battle plans', item_id: 91005, chronotes: 1174, level: 118, experience: 43333.3 },
   { page_name: "'Prima Legio' painting", item_id: 91006, chronotes: 1174, level: 118, experience: 43333.3 },
-  { page_name: 'Unpriced artefact', item_id: 91007, chronotes: 50, level: 50, experience: 1000 }
+  { page_name: 'Unpriced artefact', item_id: 91007, chronotes: 50, level: 50, experience: 1000 },
+  { page_name: 'Unpriced artefact II', item_id: 91008, chronotes: 60, level: 60, experience: 2000 },
+  { page_name: 'Tie artefact', item_id: 91009, chronotes: 100, level: 70, experience: 1000 }
 ];
 
 // artefact page name -> [material, item id, quantity]
@@ -88,7 +90,12 @@ const FIXTURE_MATERIALS = {
   'Unpriced artefact': [
     ['Death rune', 90004, 10],
     ['Ghost ink', null, 5] // priced nowhere: the collection's gp figures answer null
-  ]
+  ],
+  'Unpriced artefact II': [
+    ['Death rune', 90004, 4],
+    ['Ghost dye', null, 7] // a second unpriced material: a second null ranking row
+  ],
+  'Tie artefact': [['Death rune', 90004, 10]]
 };
 
 function addCollection(row) {
@@ -144,6 +151,29 @@ function seedFixture() {
     chronotes: 100,
     collector: 'Nobody'
   });
+  addCollection({
+    page_name: 'Fixture Unpriced II',
+    name: 'Fixture Unpriced II',
+    level: 60,
+    chronotes: 50,
+    collector: 'Nobody'
+  });
+  // An exact tie: identical artefact, materials and chronotes, so both rank
+  // on the same profit_per_xp and the ordering must fall to the name.
+  addCollection({
+    page_name: 'Tie Alpha',
+    name: 'Tie Alpha',
+    level: 70,
+    chronotes: 100,
+    collector: 'Nobody'
+  });
+  addCollection({
+    page_name: 'Tie Beta',
+    name: 'Tie Beta',
+    level: 70,
+    chronotes: 100,
+    collector: 'Nobody'
+  });
 
   const db = getDatabase();
   const artefactStmt = db.prepare(
@@ -165,20 +195,32 @@ function seedFixture() {
   }
 
   // Both Zarosian IV collections hold the same six artefacts, in the wiki's
-  // membership order; the unpriced collection holds its own single artefact.
+  // membership order; the unpriced collections and the tie pair hold their
+  // own single artefacts (the tie pair shares one, like museum siblings do).
   const membershipStmt = db.prepare(
     `INSERT INTO archaeology_collection_artefacts
        (collection_page_name, artefact_page_name, position, item_id)
      VALUES (?, ?, ?, ?)`
   );
+  const zarosianArtefacts = [
+    'Praetorian hood',
+    'Praetorian robes',
+    'Praetorian staff',
+    'Ancient globe',
+    'Battle plans',
+    "'Prima Legio' painting"
+  ];
   ['Zarosian IV', 'Museum - Zarosian IV'].forEach((collection) => {
-    FIXTURE_ARTEFACTS.filter((a) => a.page_name !== 'Unpriced artefact').forEach(
+    FIXTURE_ARTEFACTS.filter((a) => zarosianArtefacts.includes(a.page_name)).forEach(
       (artefact, index) => {
         membershipStmt.run(collection, artefact.page_name, index + 1, artefact.item_id);
       }
     );
   });
   membershipStmt.run('Fixture Unpriced', 'Unpriced artefact', 1, 91007);
+  membershipStmt.run('Fixture Unpriced II', 'Unpriced artefact II', 1, 91008);
+  membershipStmt.run('Tie Alpha', 'Tie artefact', 1, 91009);
+  membershipStmt.run('Tie Beta', 'Tie artefact', 1, 91009);
 }
 
 function calc(query = {}) {
@@ -270,15 +312,26 @@ describe('GET /api/calculators/archaeology over the recorded fixture', () => {
     expect(row.materials_cost.value).toBe(2749880);
   });
 
-  it('ranks by profit per XP with the unpriced collection last', async () => {
+  it('ranks by profit per XP: ties by name, nulls last — with no 500 on null pairs', async () => {
     const res = await calc().expect(200);
     expect(res.body.ranked_by).toBe('profit_per_xp');
-    expect(res.body.count).toBe(3);
+    expect(res.body.count).toBe(6);
+    // 52.3 (the exact tie, alphabetical), 6.18, 3.31, then the two null
+    // profit_per_xp rows last, themselves ordered by name. Two null rows
+    // reach the comparator's tie-break: a regression here used to 500.
     expect(res.body.collections.map((row) => row.collection.name)).toEqual([
+      'Tie Alpha',
+      'Tie Beta',
       'Museum - Zarosian IV', // 6.18
       'Zarosian IV', // 3.31
-      'Fixture Unpriced' // no computable figure: last
+      'Fixture Unpriced',
+      'Fixture Unpriced II'
     ]);
+    const ties = res.body.collections.filter((row) => row.collection.name.startsWith('Tie '));
+    expect(ties[0].profit_per_xp.value).toBe(52.3);
+    expect(ties[1].profit_per_xp.value).toBe(52.3);
+    const nulls = res.body.collections.slice(4);
+    expect(nulls.every((row) => row.profit_per_xp.value === null)).toBe(true);
   });
 
   it('answers null figures with prices_known false for an unpriced material', async () => {

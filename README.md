@@ -140,7 +140,7 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   never a 0. It states what it does not cover (disassembly is a separate money-maker, no
   Methods row duplicates it, the Grand Exchange tax and the donation bin's 40% are not
   subtracted, only the outfit's flat XP buff). No screen yet. Data from the RuneScape Wiki.
-- **Skill XP calculator** - `GET /api/calculators/xp?skill=&from=&to=` answers what
+- **Skill XP calculator** — `GET /api/calculators/xp?skill=&from=&to=` answers what
   reaching a level range in one skill costs and how long it takes. It takes a skill and
   a level range, converts it to XP with the shared XP curve, and ranks that skill's
   methods by cost per XP (negative when the method pays you to train) with hours to

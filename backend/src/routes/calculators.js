@@ -1102,9 +1102,9 @@ router.get('/archaeology', async (req, res, next) => {
         ? collParsed.recurring_quantity
         : [];
 
-      // rankCollections reads the raw number; the decorated row rides beside
-      // it so the ranking can happen before the response objects exist.
-      const rank = { name: coll.name, profit_per_xp: totals.profitPerXp };
+      // rankCollections reads the raw number and tie-breaks on the
+      // collection's name, per its documented row shape.
+      const rank = { collection: { name: coll.name }, profit_per_xp: totals.profitPerXp };
 
       const row = {
         collection: {
