@@ -272,6 +272,10 @@ describe('expectedYieldFor (the whole formulation in one call)', () => {
     expect(expectedYieldFor({ ...EXAMPLE, baseLives: 0 })).toBeNull();
   });
 
+  it('guards a positional null options object (never throws on null.x)', () => {
+    expect(expectedYieldFor(null)).toBeNull();
+  });
+
   it('answers null for outfits, composts, seed counts or levels it does not know', () => {
     expect(expectedYieldFor({ ...EXAMPLE, outfit: 'tree' })).toBeNull();
     expect(expectedYieldFor({ ...EXAMPLE, compost: 'broadcast' })).toBeNull();

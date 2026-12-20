@@ -123,6 +123,13 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   and any other positive Drop Value whose item has no positive catalogue high-alchemy value is
   treated as an altvalue in a currency the data does not record, labelled non-coin and kept out
   of the cross-check). No screen yet.
+- **Farming money-maker** — `GET /api/calculators/farming?seed=&level=&compost=&seeds_planted=&secateurs=&amulet=&ring_of_whispers=&outfit=`
+  prices one seed from the harvested `farming_seeds` store through the wiki's harvest-lives
+  yield formulation: expected yield per patch, profit per patch-run and profit per hour. Seed,
+  crop and every protection payment carry their price kind and age; an unknown price makes the
+  affected figures null with `prices_known: false` and names the price. Predetermined-yield
+  crops are answered as not covered with the reason and the store's wiki-stated yield. It
+  complements Methods and never duplicates a Methods row. Data from the RuneScape Wiki.
 - **Buy planner** — `GET /api/buy_plan?itemId=&quantity=` splits a target purchase
   across the item's 4-hour Grand Exchange buy-limit windows: what to buy now, how many
   windows it takes, the last window's size and the estimated cost at the current guide
@@ -270,8 +277,11 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 - [Farming](https://runescape.wiki/w/Farming) — the skill page's harvest-yield formulation
   and its tables (harvest lives, low/high pair bonuses, outfit saves), transcribed as a pure
   module in `backend/src/services/farmingYield.js` (read 2026-12-20) and pinned to the page's
-  own worked example in `backend/test/farmingYield.test.js`; the Farming money-maker built on
-  it is a later issue.
+  own worked example in `backend/test/farmingYield.test.js`. The per-seed low/high stat pair
+  comes from the wiki's own calculator table,
+  [Module:SkillUtils/SeedData](https://runescape.wiki/w/Module:SkillUtils/SeedData) (read
+  2026-12-20), stored attributed in `backend/src/data/farming-seed-yields.json`; the Farming
+  money-maker `GET /api/calculators/farming` composes both over the seed store.
 - The app stores its own market history: hourly snapshots of every traded item, so trend
 - The app stores its own market history: hourly snapshots of every traded item, so trend
   and deviation analytics improve the longer it runs (leave it in the tray!).
@@ -314,8 +324,8 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   wiki's raw `protections_json`/`crop_json` verbatim (payments with their gemw marker,
   flower protections and crops). `POST /api/farming/harvest` re-harvests it and
   `GET /api/farming/harvest-status` reports progress; the startup refresh runs it when the
-  stored stamp is older than 7 days. No route serves the store yet: the Farming money-maker
-  comes next. Data from the RuneScape Wiki.
+  stored stamp is older than 7 days. `GET /api/calculators/farming` serves the store (it
+  reads it only, never starting a harvest). Data from the RuneScape Wiki.
 - Curated price tables (Goal 5): Jagex's own GE category taxonomy fills `ge_category_items` —
   every tradeable item's membership in exactly one of the 51 documented categories —
   harvested from the Grand Exchange catalogue when the startup refresh finds the stored
