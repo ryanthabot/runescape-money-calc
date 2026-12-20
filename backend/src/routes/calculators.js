@@ -2,11 +2,8 @@ const express = require('express');
 const router = express.Router();
 const weirdgloop = require('../services/weirdgloop');
 const inventionMachines = require('../services/inventionMachines');
-<<<<<<< HEAD
 const smithingProfit = require('../services/smithingProfit');
-=======
 const disassemblyCost = require('../services/disassemblyCost');
->>>>>>> dcc2212 (feat: Invention disassembly cost per component calculator (backend))
 const { getAll, getDatabase } = require('../models/database');
 const { pageUrl } = require('../services/wiki');
 const { badRequest } = require('../middleware/queryParams');
