@@ -396,3 +396,41 @@ describe('GET /api/calculators/drops expected value', () => {
     expect(res.body.value_per_kill.value).toBe(15);
   });
 });
+
+
+describe('GET /api/calculators/drops wiki-stated alt-currency exclusion', () => {
+  it('excludes an altvalue-shaped row (positive Drop Value, item without highalch) from the gp cross-check', async () => {
+    addMonster();
+    // Genuine gp line: Bones has a positive catalogue highalch.
+    addDrop({ item_name: 'Bones', item_id: 526, drop_value: 15 });
+    // Alt-currency-shaped line: Unpriced relic has no positive highalch.
+    addDrop({ item_name: 'Unpriced relic', item_id: 901, drop_value: 50 });
+
+    const res = await calc({ monster: 'Chicken' }).expect(200);
+
+    const bones = res.body.drops.find((d) => d.item_name === 'Bones');
+    const relic = res.body.drops.find((d) => d.item_name === 'Unpriced relic');
+
+    expect(bones).toMatchObject({ drop_value: 15, drop_value_kind: 'wiki-stated', wiki_stated_value: 15 });
+    expect(relic).toMatchObject({ drop_value: 50, drop_value_kind: 'wiki-stated (non-coin currency)', wiki_stated_value: null });
+
+    // Only the genuine gp line counts into the cross-check.
+    expect(res.body.wiki_stated_value_per_kill).toEqual({
+      value: 15,
+      kind: 'wiki-stated',
+      coverage: { lines: 1 }
+    });
+  });
+
+  it('keeps the total equal to the sum of counted lines', async () => {
+    addMonster();
+    addDrop({ item_name: 'Bones', item_id: 526, drop_value: 15 });
+    addDrop({ item_name: 'Feather', item_id: 314, drop_value: 4 });
+
+    const res = await calc({ monster: 'Chicken' }).expect(200);
+    const counted = res.body.drops.filter((d) => d.wiki_stated_value !== null);
+    const sum = counted.reduce((acc, d) => acc + d.wiki_stated_value, 0);
+    expect(res.body.wiki_stated_value_per_kill.value).toBeCloseTo(sum, 5);
+    expect(res.body.wiki_stated_value_per_kill.coverage.lines).toBe(counted.length);
+  });
+});
