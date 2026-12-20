@@ -5,6 +5,8 @@ const { getDatabase } = require('../models/database');
 const marketStore = require('../services/marketStore');
 const marketSignals = require('../services/marketSignals');
 const livePrices = require('../services/livePrices');
+const liveArchive = require('../services/liveArchive');
+const marketHistory = require('../services/marketHistory');
 const chartStats = require('../services/chartStats');
 const backfill = require('../services/backfill');
 const marketIndexes = require('../services/marketIndexes');
@@ -589,6 +591,14 @@ router.get('/flips', async (req, res, next) => {
 // GET /api/market/history/:itemId — stored daily points. Triggers an
 // opportunistic 90d backfill fire-and-forget; the response reflects what is
 // already stored.
+//
+// ?days=N (1..400) asks for a range instead of the legacy last-90 view: the
+// served series is the app's own history over the last N UTC days, hourly
+// archive rows where part 1 captured them (services/liveArchive.js's reader),
+// daily rows for the days it did not (inside the wiki's 90-day window the
+// backfill can fill those from upstream), and an explicit gap label for days
+// with neither. Each point carries its kind and age; the overlays run over
+// the served series through the unchanged chart statistics.
 router.get('/history/:itemId', async (req, res, next) => {
   try {
     const itemId = parseInt(req.params.itemId, 10);
@@ -602,28 +612,68 @@ router.get('/history/:itemId', async (req, res, next) => {
       return res.status(404).json({ error: { message: 'Item not found', status: 404 } });
     }
 
+    const days = parseIntParam(req.query.days, 'days', {
+      min: 1,
+      max: marketHistory.RANGE_MAX_DAYS
+    });
+    if (!days.ok) return badRequest(res, days.message);
+
     marketStore.backfillItem(getDatabase(), itemId).catch(() => {
       // Backfill is best-effort; the stored series is served either way.
     });
 
     const db = getDatabase();
-    const series = marketStore.getHistory(db, itemId, 289);
-    const daysStored = marketStore.countStoredDays(db, itemId);
-    const points = series.slice(-90);
-    const overlaysRaw = chartStats.buildOverlays(series);
-    const overlays = {
-      ma30: overlaysRaw.ma30.slice(-points.length),
-      ma90: overlaysRaw.ma90.slice(-points.length),
-      ma200: overlaysRaw.ma200.slice(-points.length),
-      median90: overlaysRaw.median90.slice(-points.length)
-    };
-    res.json({
+
+    if (days.value === undefined) {
+      const series = marketStore.getHistory(db, itemId, 289);
+      const daysStored = marketStore.countStoredDays(db, itemId);
+      const points = series.slice(-90);
+      const overlaysRaw = chartStats.buildOverlays(series);
+      const overlays = {
+        ma30: overlaysRaw.ma30.slice(-points.length),
+        ma90: overlaysRaw.ma90.slice(-points.length),
+        ma200: overlaysRaw.ma200.slice(-points.length),
+        median90: overlaysRaw.median90.slice(-points.length)
+      };
+      return res.json({
+        itemId: item.id,
+        name: item.name,
+        days: points.length,
+        points,
+        days_stored: daysStored,
+        overlays
+      });
+    }
+
+    const now = Date.now();
+    const toDay = new Date(now).toISOString().slice(0, 10);
+    const fromDay = new Date(now - (days.value - 1) * 86400000).toISOString().slice(0, 10);
+    const from = `${fromDay}T00:00:00.000Z`;
+    const to = new Date(now).toISOString();
+
+    // The daily rows of the window: getHistory takes the newest rows, and one
+    // row per day means `days + 1` newest rows always cover the whole window.
+    const dailyRows = marketStore
+      .getHistory(db, itemId, days.value + 1)
+      .filter((row) => row.day >= fromDay && row.day <= toDay);
+    const archiveRows = liveArchive.getSeries(db, itemId, { from, to });
+    const { points, gaps } = marketHistory.buildRange({
+      dailyRows,
+      archiveRows,
+      fromDay,
+      toDay,
+      now
+    });
+
+    return res.json({
       itemId: item.id,
       name: item.name,
-      days: points.length,
+      range: { days: days.value, from, to },
       points,
-      days_stored: daysStored,
-      overlays
+      days_stored: marketStore.countStoredDays(db, itemId),
+      overlays: chartStats.buildOverlays(points),
+      gaps,
+      sources: marketHistory.describeSources(points, { fromDay, toDay })
     });
   } catch (error) {
     next(error);

@@ -344,6 +344,14 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   400-day retention — beyond the wiki's longest series), so intraday history accumulates
   past the wiki's own window; one item's series is served by
   `GET /api/market/archive/:itemId` with the kind and age of every figure.
+  The history path reads it back: `GET /api/market/history/:itemId?days=N` (1 to 400,
+  the archive's retention) serves the last N UTC days from the app's own stores — per
+  day the archive's hourly captured rows when it has any, else that day's daily row
+  (inside the wiki's 90-day window the backfill can fill those from upstream), with
+  `gaps` labelling uncovered spans as `no stored data` rather than interpolating or
+  0-filling them. Every point carries its kind and age, and the chart overlays are
+  recomputed over the served series unchanged. Without `days` the response is the
+  legacy last-90 view; no UI uses the ranged read yet.
 - Wiki harvests are stored locally too. Archaeology collections fill
   `archaeology_collections`, `archaeology_collection_artefacts`, `archaeology_artefacts`
   and `archaeology_artefact_materials` with each collection's chronotes, level, collector
