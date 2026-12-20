@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const weirdgloop = require('../services/weirdgloop');
 const inventionMachines = require('../services/inventionMachines');
+const { getAll } = require('../models/database');
 const { pageUrl } = require('../services/wiki');
 const { badRequest } = require('../middleware/queryParams');
 
@@ -194,6 +195,271 @@ router.get('/alchemiser', async (req, res, next) => {
         url: machine.wikiUrl,
         accessed: machine.accessed
       }
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// --- PvM drop calculator --------------------------------------------------
+//
+// Expected value per kill from the harvested drop tables (010_drops.sql,
+// services/dropHarvest.js). The drop lines are priced through the same path
+// as GET /api/prices and the watchlist: /latest first, then the catalogue
+// price, then the item's value, then an honest unknown (never a fabricated
+// 0). A line that cannot contribute exactly is still listed, with its
+// reason, and is never folded into the sum as 0 (#256 convention).
+
+const MAX_KILLS_PER_HOUR = 1000000;
+const PRICE_AGE_NOTE =
+  "A price's age is the item catalogue snapshot's; a latest reported trade is at most five minutes newer.";
+const QUANTITY_MIDPOINT = "Quantity is the midpoint of the wiki's low..high range when they differ.";
+const QUANTITY_ONE_BOUND = 'Quantity uses the only bound the wiki states.';
+const ROLLS_ASSUMED = 'A drop line with no rolls is treated as one roll.';
+const KILLS_ASSUMED = "Kills per hour is the player's own assumption, not a measured rate.";
+
+const EXCLUSION = {
+  item: 'item not in catalogue',
+  rarity: 'rarity not exact',
+  quantity: 'quantity unknown',
+  price: 'no price'
+};
+
+const DROP_NOT_COVERED = [
+  'Supply and death costs are not subtracted.',
+  'Drop lines are summed across the whole monster page; the store keeps no per-version drop identity.',
+  'Rarities the store cannot parse as an exact fraction (it parses 1/N and Always) are excluded and listed with their reason.',
+  'The rare drop table is priced as the wiki states each line; its inner table is not expanded.'
+];
+
+function parseMonster(raw) {
+  if (raw === undefined || raw === null) {
+    return { ok: false, message: 'monster is required' };
+  }
+  const value = String(raw).trim();
+  if (!value) return { ok: false, message: 'monster is required' };
+  if (value.length > 200) return { ok: false, message: 'monster must be at most 200 characters' };
+  return { ok: true, value };
+}
+
+// Optional kills-per-hour assumption: a positive number (decimals are a real
+// assumption, like the methods' actions per hour). Absent means no per-hour
+// figure at all.
+function parseKillsPerHour(raw) {
+  if (raw === undefined) return { ok: true, value: undefined };
+  const str = String(raw).trim();
+  if (!/^\d+(\.\d+)?$/.test(str)) {
+    return { ok: false, message: 'kills_per_hour must be a positive number' };
+  }
+  const value = Number(str);
+  if (!Number.isFinite(value) || value <= 0 || value > MAX_KILLS_PER_HOUR) {
+    return {
+      ok: false,
+      message: `kills_per_hour must be greater than 0 and at most ${MAX_KILLS_PER_HOUR}`
+    };
+  }
+  return { ok: true, value };
+}
+
+// Quantity the wiki states: exact when low and high agree, the midpoint when
+// they differ (labelled), the one known bound when only one is stored.
+function expectedQuantity(low, high) {
+  const lo = Number.isFinite(low) ? low : null;
+  const hi = Number.isFinite(high) ? high : null;
+  if (lo === null && hi === null) return { value: null, assumption: null };
+  if (lo !== null && hi !== null) {
+    return lo === hi
+      ? { value: lo, assumption: null }
+      : { value: (lo + hi) / 2, assumption: QUANTITY_MIDPOINT };
+  }
+  return { value: lo === null ? hi : lo, assumption: QUANTITY_ONE_BOUND };
+}
+
+function priceView(item, latestEntry, fetchedAt) {
+  // priceMeta carries the alchemiser's guide-price kind; a drop line's kind
+  // says which source actually answered, so it is spread first and overridden.
+  const meta = priceMeta(fetchedAt);
+  if (!item) return { ...meta, value: null, kind: 'unknown' };
+  if (typeof latestEntry === 'number') return { ...meta, value: latestEntry, kind: 'latest' };
+  const dumpPrice = item.price || item.value || null;
+  if (dumpPrice === null) return { ...meta, value: null, kind: 'unknown' };
+  return { ...meta, value: dumpPrice, kind: 'dump' };
+}
+
+function parseCategory(raw) {
+  if (raw == null) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+// GET /api/calculators/drops?monster=Chicken&kills_per_hour=120
+// The monster's stored stats, every stored drop line priced with kind and
+// age, the expected value per kill over exactly-known lines, and - when the
+// player supplies kills per hour - a labelled value per hour. The wiki's own
+// Drop Value rides along as a wiki-stated cross-check.
+router.get('/drops', async (req, res, next) => {
+  try {
+    const monster = parseMonster(req.query.monster);
+    if (!monster.ok) return badRequest(res, monster.message);
+    const killsPerHour = parseKillsPerHour(req.query.kills_per_hour);
+    if (!killsPerHour.ok) return badRequest(res, killsPerHour.message);
+
+    const versions = getAll(
+      `SELECT page_name, version_anchor, name, combat_level, life_points,
+              slayer_category, slayer_level, is_members_only
+       FROM monsters
+       WHERE page_name = ? COLLATE NOCASE
+       ORDER BY version_anchor`,
+      [monster.value]
+    );
+    // SELECT *: an upgraded database may not have drop_value until the next
+    // harvest adds it, and the cross-check then reads as absent, not an error.
+    const lines = getAll(
+      'SELECT * FROM monster_drops WHERE page_name = ? COLLATE NOCASE ORDER BY id',
+      [monster.value]
+    );
+
+    if (versions.length === 0 && lines.length === 0) {
+      return notFound(res, `Monster not found: ${monster.value}`);
+    }
+
+    const pageName = (versions[0] && versions[0].page_name) || lines[0].page_name;
+    const ids = [
+      ...new Set(
+        lines
+          .map((line) => line.item_id)
+          .filter((id) => Number.isFinite(id))
+          .map((id) => String(id))
+      )
+    ];
+    const [mapping, latest] = await Promise.all([
+      weirdgloop.getItemMapping(),
+      weirdgloop.getLatestPrices(ids)
+    ]);
+    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+    const byId = new Map(mapping.map((item) => [String(item.id), item]));
+
+    const assumptions = new Set([PRICE_AGE_NOTE]);
+    const excludedByReason = {};
+    let valuePerKill = 0;
+    let included = 0;
+    let wikiStatedTotal = 0;
+    let wikiStatedLines = 0;
+
+    const drops = lines.map((line) => {
+      const key = Number.isFinite(line.item_id) ? String(line.item_id) : null;
+      const item = key === null ? null : byId.get(key);
+      const price = priceView(item, key === null ? undefined : latest[key], fetchedAt);
+      const quantity = expectedQuantity(line.quantity_low, line.quantity_high);
+
+      const rollsAssumed = !Number.isFinite(line.rolls);
+      const rolls = rollsAssumed ? 1 : line.rolls;
+      if (rollsAssumed) assumptions.add(ROLLS_ASSUMED);
+      if (quantity.assumption) assumptions.add(quantity.assumption);
+
+      const rarity = Number.isFinite(line.rarity_fraction) ? line.rarity_fraction : null;
+      let excludedReason = null;
+      if (!item) excludedReason = EXCLUSION.item;
+      else if (rarity === null) excludedReason = EXCLUSION.rarity;
+      else if (quantity.value === null) excludedReason = EXCLUSION.quantity;
+      else if (price.value === null) excludedReason = EXCLUSION.price;
+
+      const expectedValue =
+        excludedReason === null ? rolls * rarity * quantity.value * price.value : null;
+      if (excludedReason === null) {
+        valuePerKill += expectedValue;
+        included++;
+      } else {
+        excludedByReason[excludedReason] = (excludedByReason[excludedReason] || 0) + 1;
+      }
+
+      const dropValue = Number.isFinite(line.drop_value) ? line.drop_value : null;
+      const wikiStatedValue =
+        dropValue !== null && rarity !== null && quantity.value !== null
+          ? rolls * rarity * quantity.value * dropValue
+          : null;
+      if (wikiStatedValue !== null) {
+        wikiStatedTotal += wikiStatedValue;
+        wikiStatedLines++;
+      }
+
+      return {
+        item_name: line.item_name,
+        item_id: line.item_id == null ? null : line.item_id,
+        icon: getIconUrl(item && item.icon, line.item_name),
+        wiki_url: pageUrl(line.item_name),
+        dropped_from: line.dropped_from,
+        rarity: { raw: line.rarity_raw, fraction: rarity },
+        rolls,
+        rolls_assumed: rollsAssumed,
+        quantity: {
+          low: line.quantity_low,
+          high: line.quantity_high,
+          expected: quantity.value,
+          assumption: quantity.assumption
+        },
+        price,
+        drop_value: dropValue,
+        drop_value_kind: 'wiki-stated',
+        wiki_stated_value: wikiStatedValue === null ? null : round2(wikiStatedValue),
+        expected_value: expectedValue === null ? null : round2(expectedValue),
+        included: excludedReason === null,
+        excluded_reason: excludedReason
+      };
+    });
+
+    if (killsPerHour.value !== undefined) assumptions.add(KILLS_ASSUMED);
+
+    res.json({
+      monster: {
+        page_name: pageName,
+        name: (versions.find((version) => version.name) || {}).name || pageName,
+        wiki_url: pageUrl(pageName),
+        versions: versions.map((version) => ({
+          version_anchor: version.version_anchor,
+          name: version.name,
+          combat_level: version.combat_level,
+          life_points: version.life_points,
+          slayer_category: parseCategory(version.slayer_category),
+          slayer_level: version.slayer_level,
+          members_only: Boolean(version.is_members_only)
+        }))
+      },
+      drops,
+      value_per_kill: {
+        // Null, not 0, when nothing could be priced exactly (#256): the
+        // coverage below says why. A real 0 from stated prices stays 0.
+        value: included === 0 ? null : round2(valuePerKill),
+        kind: 'live-computed',
+        coverage: {
+          lines: lines.length,
+          included,
+          excluded: lines.length - included,
+          excluded_by_reason: excludedByReason
+        }
+      },
+      value_per_hour: {
+        value:
+          included === 0 || killsPerHour.value === undefined
+            ? null
+            : round2(valuePerKill * killsPerHour.value),
+        kills_per_hour: killsPerHour.value === undefined ? null : killsPerHour.value,
+        kind: 'user-entered assumption'
+      },
+      wiki_stated_value_per_kill:
+        wikiStatedLines === 0
+          ? null
+          : {
+              value: round2(wikiStatedTotal),
+              kind: 'wiki-stated',
+              coverage: { lines: wikiStatedLines }
+            },
+      assumptions: [...assumptions],
+      not_covered: DROP_NOT_COVERED
     });
   } catch (error) {
     next(error);
