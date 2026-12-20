@@ -113,4 +113,50 @@ router.get('/:itemId/sources', async (req, res, next) => {
   }
 });
 
+// GET /api/items/:itemId/bonuses - the equipment stats the wiki states for
+// this item, read straight from the equipment_bonuses store. No upstream
+// call beyond the shared catalogue lookup that resolves the item, and no
+// harvest is ever started here (reads stay read-only). Missing data answers a
+// clean empty; nothing is fabricated.
+router.get('/:itemId/bonuses', async (req, res, next) => {
+  try {
+    const itemId = parseIdParam(req.params.itemId);
+    const mapping = await weirdgloop.getItemMapping();
+    const item = itemId === null ? undefined : mapping.find((i) => i.id === itemId);
+
+    if (!item) {
+      return res.status(404).json({
+        error: {
+          message: 'Item not found',
+          status: 404
+        }
+      });
+    }
+
+    const db = getDatabase();
+    const rows = db
+      .prepare('SELECT * FROM equipment_bonuses WHERE api_item_id = ? ORDER BY id ASC')
+      .all(String(item.id));
+
+    const harvestAt = db
+      .prepare("SELECT value FROM harvest_meta WHERE key = 'bonuses_last_harvest'")
+      .get();
+
+    const harvestedAt = harvestAt ? harvestAt.value : null;
+
+    res.json({
+      item_id: item.id,
+      name: item.name,
+      kind: 'wiki-stated',
+      bonuses_kind: 'wiki-stated',
+      harvested_at: harvestedAt,
+      bonuses_harvested_at: harvestedAt,
+      bonuses: rows,
+      bonus: rows.length ? rows[0] : null
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
 module.exports = router;
