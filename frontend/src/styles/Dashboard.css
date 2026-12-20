@@ -1,9 +1,35 @@
-/* Dashboard shell: fixed sidebar (>=1025px), off-canvas drawer + top bar below.
-   The active nav item is the brand moment — solid gold with dark ink. */
+/* Dashboard shell: a fixed left navigation (>=1025px), an off-canvas drawer
+   with a top bar below it, and the page frame every page renders into.
+
+   The navigation sits on the canvas, the deepest (dark) or greyest (light)
+   surface, one hairline away from the work area. Gold appears exactly three
+   times in the shell: the brand mark, the active item, and nothing else. */
 
 .dashboard {
   display: flex;
   min-height: 100vh;
+}
+
+/* ---- Skip link --------------------------------------------------------------
+   The first tab stop: it stays out of sight until it has the focus. */
+
+.skip-link {
+  position: fixed;
+  top: var(--space-2);
+  left: calc(var(--sidebar-width) + var(--space-4));
+  z-index: 90;
+  padding: var(--space-2) var(--space-3);
+  transform: translateY(calc(-100% - var(--space-4)));
+  background-color: var(--gold);
+  color: var(--on-gold);
+  border-radius: var(--radius-chip);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus-visible {
+  transform: none;
 }
 
 /* ---- Mobile top bar (hidden on desktop) ---------------------------------- */
@@ -15,229 +41,248 @@
 /* ---- Sidebar --------------------------------------------------------------- */
 
 .sidebar {
-  width: 240px;
-  background-color: var(--bg-secondary);
-  background-image: linear-gradient(180deg, color-mix(in srgb, var(--gold) 4.5%, transparent), transparent 180px);
-  border-right: 1px solid var(--border-strong);
-  display: flex;
-  flex-direction: column;
   position: fixed;
   top: 0;
   left: 0;
-  height: 100vh;
+  bottom: 0;
   z-index: 60;
-  transition: transform var(--motion-med) var(--ease-out-soft), background-color 0.3s, border-color 0.3s;
+  display: flex;
+  flex-direction: column;
+  width: var(--sidebar-width);
+  background-color: var(--bg-canvas);
+  border-right: 1px solid var(--border-color);
+  transition:
+    transform var(--motion-med) var(--ease-out-soft),
+    background-color var(--motion-med),
+    border-color var(--motion-med);
 }
 
 .sidebar-header {
-  padding: 1.25rem 1.5rem 1rem;
-  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-4) var(--space-3);
 }
 
-/* Wordmark: coin glyph on a lit gold plate + serif "RS" with an italic gold "Calc". */
+/* Wordmark: the coin glyph on a flat gold tile, a sans "RS" with a gold "Calc". */
 .wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: var(--space-2);
 }
 
-.wordmark-icon {
-  color: var(--gold);
-}
-
-.sidebar-header .wordmark-icon,
-.mobile-wordmark .wordmark-icon {
-  padding: 4px;
-  background-color: var(--gold-soft);
-  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+.wordmark-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
   border-radius: var(--radius-chip);
-  box-shadow: var(--glow-gold);
+  background-color: var(--gold);
+  color: var(--on-gold);
+  box-shadow: var(--shadow-gold);
 }
 
 .wordmark-text {
   font-family: var(--font-display);
-  font-size: 1.45rem;
+  font-size: 1.0625rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.1;
   color: var(--text-primary);
-  line-height: 1;
   white-space: nowrap;
 }
 
 .wordmark-text em {
-  font-style: italic;
+  font-style: normal;
   color: var(--gold-text);
 }
 
 .wordmark-sub {
-  display: block;
-  margin-top: 0.3rem;
-  padding-left: 2.5rem;
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
+  padding-left: calc(28px + var(--space-2));
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
   color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
   white-space: nowrap;
 }
 
+/* ---- Quick find -------------------------------------------------------------
+   The search entry of the shell, shaped like a field: icon, name, shortcut. */
+
+.sidebar-quick-find {
+  padding: var(--space-1) var(--space-3) var(--space-3);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.quick-find {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: var(--control-h);
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-chip);
+  background-color: var(--bg-primary);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  line-height: 1;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast),
+    background-color var(--motion-fast),
+    color var(--motion-fast);
+}
+
+.quick-find:hover {
+  border-color: var(--border-control);
+  color: var(--text-primary);
+}
+
+.quick-find:active {
+  background-color: var(--bg-tertiary);
+}
+
+.quick-find-icon {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.quick-find-text {
+  flex: 1 1 auto;
+}
+
+.quick-find .nav-shortcut {
+  margin-left: auto;
+}
+
+/* ---- Navigation ------------------------------------------------------------- */
+
 .sidebar-nav {
   flex: 1;
-  padding: 0.75rem 0;
+  padding: var(--space-2) var(--space-3);
   display: flex;
   flex-direction: column;
   overflow-y: auto;
+}
+
+.nav-group + .nav-group {
+  margin-top: var(--space-2);
+}
+
+.nav-group-label {
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  white-space: nowrap;
 }
 
 .nav-item {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  margin: 0 0.6rem;
-  padding: 0.62rem 0.85rem;
+  gap: var(--space-2);
+  height: 34px;
+  padding: 0 var(--space-3);
+  border: 0;
   border-radius: var(--radius-chip);
+  background: transparent;
   color: var(--text-secondary);
+  font: inherit;
+  text-align: left;
   text-decoration: none;
+  cursor: pointer;
   transition:
     background-color var(--motion-fast),
-    color var(--motion-fast),
-    box-shadow var(--motion-fast);
+    color var(--motion-fast);
 }
 
-/* A quiet gold hairline grows on the leading edge while hovering */
+.nav-group .nav-item + .nav-item {
+  margin-top: 2px;
+}
+
+/* A short gold rule on the leading edge marks the item under the pointer. */
 .nav-item::before {
   content: '';
   position: absolute;
-  left: -0.6rem;
+  left: 0;
   top: 50%;
+  width: 2px;
   height: 0;
-  width: 4px;
-  border-radius: 0 3px 3px 0;
+  border-radius: 0 2px 2px 0;
   background-color: var(--gold);
   transform: translateY(-50%);
-  transition: height var(--motion-med) var(--ease-out-soft);
+  transition: height var(--motion-fast) var(--ease-out-soft);
 }
 
 .nav-item:hover {
-  background-color: var(--bg-tertiary);
+  background-color: var(--bg-secondary);
   color: var(--text-primary);
   text-decoration: none;
 }
 
 .nav-item:hover::before {
-  height: 55%;
+  height: 14px;
 }
 
-/* Active nav: the brand moment — gold indicator bar + lit fill + soft glow */
+/* The active item is the brand moment of the navigation: gold ink on a gold
+   wash, with the full-height rule. */
 .nav-item.active {
-  background-color: color-mix(in srgb, var(--gold) 16%, transparent);
+  background-color: var(--gold-soft);
   color: var(--gold-text);
   font-weight: 600;
-  box-shadow: inset 0 1px 0 var(--edge-highlight), var(--glow-gold);
 }
 
 .nav-item.active::before {
-  height: 100%;
-  box-shadow: var(--glow-gold);
-}
-
-.nav-item.active .nav-icon {
-  color: var(--gold);
+  height: 18px;
 }
 
 .nav-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  flex-shrink: 0;
+  flex: none;
+  width: 18px;
+  color: var(--text-muted);
+}
+
+.nav-item.active .nav-icon {
+  color: var(--gold);
 }
 
 .nav-text {
-  font-size: 0.92rem;
+  font-size: var(--font-size-sm);
+  line-height: 1;
 }
 
-.nav-group-label {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 1.45rem 1.5rem 0.4rem;
-  font-size: 0.68rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
-/* Label rule: a hairline trailing the group name, fading toward the edge */
-.nav-group-label::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, var(--border-color), transparent);
-}
+/* ---- Footer: the data status, Settings and the theme ------------------------ */
 
 .sidebar-footer {
-  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3) var(--space-3);
   border-top: 1px solid var(--border-color);
 }
 
-.theme-toggle {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  width: 100%;
-  padding: 0.6rem 0.85rem;
-  background: transparent;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-chip);
-  color: var(--text-secondary);
-  transition: border-color 0.15s, color 0.15s;
+/* The slot of the shell's data-status chip, above Settings: the chip itself
+   is the shared DataStatus (components.css); this only seats it in the
+   column and lets a long status end in an ellipsis instead of wrapping. */
+.sidebar-status {
+  padding: var(--space-1) var(--space-2) var(--space-2);
 }
 
-.theme-toggle:hover {
-  border-color: var(--gold);
-  color: var(--text-primary);
-}
-
-.settings-link {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  width: 100%;
-  padding: 0.6rem 0.85rem;
-  margin-bottom: 0.5rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-chip);
-  color: var(--text-secondary);
-  text-decoration: none;
-  transition: border-color 0.15s, color 0.15s;
-}
-
-.settings-link:hover,
-.settings-link.active {
-  border-color: var(--gold);
-  color: var(--text-primary);
-  text-decoration: none;
-}
-
-.settings-icon {
-  display: inline-flex;
-  color: var(--gold-text);
-}
-
-.settings-text {
-  font-size: 0.88rem;
-}
-
-.theme-icon {
-  display: inline-flex;
-  color: var(--gold-text);
-}
-
-.theme-text {
-  font-size: 0.88rem;
+.sidebar-status .rs-data-status {
+  max-width: 100%;
 }
 
 /* ---- Sidebar drawer state (<=1024px) --------------------------------------- */
@@ -246,86 +291,115 @@
   display: none;
 }
 
-/* ---- Main content ------------------------------------------------------------ */
+/* ---- Main content: the page frame -------------------------------------------- */
 
 .main-content {
   flex: 1;
-  margin-left: 240px;
-  padding: 2rem 2.25rem 3rem;
+  min-width: 0;
   min-height: 100vh;
-  background-color: var(--bg-primary);
+  margin-left: var(--sidebar-width);
+  padding: var(--page-gutter-y) var(--page-gutter-x) var(--space-12);
+  background-color: var(--bg-page);
   position: relative;
+  /* When the skip link hands it the focus, the global gold ring shows around
+     it (index.css); no rule here hides it (focusRingGuard.test.js). */
 }
 
-/* The ledger light: a fixed, faint gold wash hovering over the work area.
-   Purely atmospheric (a few % alpha), never under the user's data. */
-.main-content::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(1100px 520px at 28% -12%, var(--glow-ambient), transparent 62%),
-    radial-gradient(900px 700px at 108% 112%, var(--glow-ambient), transparent 60%);
-}
-
+/* Each route arrives with a small rise — once, then still */
 .main-content > * {
   position: relative;
   z-index: 1;
-  /* Each route arrives with a small rise — once, 260ms, then still */
-  animation: page-rise 0.26s var(--ease-out-soft) both;
+  animation: page-rise var(--motion-slow) var(--ease-out-soft) both;
 }
 
 @keyframes page-rise {
   from {
     opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: translateY(4px);
   }
 }
 
-/* Page title — serif display, with a gold tick that carries a lit edge */
+/* Page title: the sans display voice, 22px semibold, tightly set. No rule
+   under it — the heading is the landmark. */
 .page-title {
-  position: relative;
-  font-size: 1.8rem;
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--font-size-title);
   font-weight: 600;
-  letter-spacing: 0.005em;
-  margin-bottom: 1.4rem;
-  padding-bottom: 0.65rem;
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--line-height-title);
   color: var(--text-primary);
 }
 
-.page-title::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 46px;
-  height: 3px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--gold), color-mix(in srgb, var(--gold) 25%, transparent));
-  box-shadow: var(--glow-gold);
-}
-
+/* The page header: the title on the left, what the player can do on the right. */
 .page-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
 }
 
 .page-header .page-title {
   margin-bottom: 0;
 }
 
+/* The heading block of the direction's page header (section 2.2): the title,
+   the wiki attribution directly under it as the page's source, a one-line
+   subtitle that says what the page answers, and the page's own data-status
+   chip when its figures are older than the shell's. Each line closes up to
+   the one above it. */
+.page-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.page-heading > .page-title {
+  margin-bottom: 0;
+}
+
+.page-heading > .wiki-attribution {
+  margin: 0;
+}
+
+/* A one-line subtitle that says what the page answers: 13px, secondary ink.
+   Standing alone under a title it closes with a step; inside the heading
+   block below it closes up to the lines around it. */
+.page-subtitle {
+  margin: 0 0 var(--space-4);
+  max-width: 72ch;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  color: var(--text-secondary);
+}
+
+.page-heading > .page-subtitle {
+  margin: var(--space-1) 0 0;
+}
+
+.page-heading > .rs-data-status {
+  margin-top: var(--space-1);
+}
+
+/* The page's actions, at the right of its header: one primary at most. */
+.page-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 /* ---- Responsive -------------------------------------------------------------- */
 
 @media (max-width: 1024px) {
+  .skip-link {
+    left: var(--space-4);
+  }
+
   .mobile-topbar {
     position: fixed;
     top: 0;
@@ -334,9 +408,9 @@
     z-index: 70;
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--space-3);
     height: 52px;
-    padding: 0 0.9rem;
+    padding: 0 var(--space-3);
     background-color: var(--glass-bg);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
@@ -347,8 +421,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
     background: transparent;
     border: 1px solid var(--border-color);
     border-radius: var(--radius-chip);
@@ -356,15 +430,23 @@
   }
 
   .menu-toggle:hover {
-    border-color: var(--gold);
+    border-color: var(--border-control);
+  }
+
+  .mobile-wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .mobile-topbar .wordmark-mark {
+    width: 24px;
+    height: 24px;
+    box-shadow: none;
   }
 
   .mobile-topbar .wordmark-text {
-    font-size: 1.2rem;
-  }
-
-  .mobile-topbar .wordmark-icon {
-    color: var(--gold);
+    font-size: var(--font-size-md);
   }
 
   .sidebar {
@@ -382,25 +464,25 @@
     inset: 0;
     z-index: 55;
     background-color: var(--backdrop);
-    animation: backdrop-fade 0.2s ease-out;
+    animation: backdrop-fade var(--motion-fast) ease-out;
   }
 
   .main-content {
     margin-left: 0;
-    padding: 4.5rem 1.25rem 2.5rem;
     /* flex item min-width:auto would otherwise lock content to its
        min-content width and force horizontal scroll on narrow screens */
     min-width: 0;
+    padding: 4.5rem var(--space-4) var(--space-8);
   }
 }
 
 @media (max-width: 480px) {
   .main-content {
-    padding: 4.25rem 0.9rem 2rem;
+    padding: 4.25rem var(--space-3) var(--space-6);
   }
 
   .page-title {
-    font-size: 1.45rem;
+    font-size: var(--font-size-lg);
   }
 
   .page-header {

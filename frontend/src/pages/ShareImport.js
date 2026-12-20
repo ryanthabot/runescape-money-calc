@@ -1,21 +1,25 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createMethod, getApiErrorMessage } from '../api';
 // The shared codec is a UMD module (CJS + browser global). Vite only converts
 // CJS inside node_modules, so this import is for the side effect of evaluating
 // it — in the browser it registers itself on `self` as MethodCodec.
 import '../../../shared/methodCodec.js';
-import '../../../shared/wikiUrl.js';
-
-const MethodCodec = typeof self !== 'undefined' ? self.MethodCodec : undefined;
-const _WikiUrl = typeof self !== 'undefined' ? self.WikiUrl : undefined;
-const isWikiPageUrl = (value) => (_WikiUrl ? _WikiUrl.isWikiPageUrl(value) : false);
-import WikiLink from '../components/WikiLink';
-import { formatNumber } from '../money';
+import MethodForm, { CATEGORY_OPTIONS, INTENSITY_OPTIONS } from '../components/MethodForm';
+import PageHeader from '../components/PageHeader';
+import Section from '../components/Section';
+import { ShareLinkDialog } from '../components/MethodShare';
+import { Field, TextArea } from '../components/FormControls';
+import { LinkIcon } from '../components/icons';
+import { isWikiPageUrl } from '../isWikiPage';
 import '../styles/ShareImport.css';
 
-// Decoded share methods use compact item keys ({id, n, q}); map them to the
-// friendly field names the create endpoint expects.
+const MethodCodec = typeof self !== 'undefined' ? self.MethodCodec : undefined;
+
+const NOT_WIKI = 'The wiki address in this link is not a runescape.wiki page, so it was not imported';
+
+// Decoded share methods use compact item keys ({id, n, q}); map them back to
+// the friendly field names the create endpoint expects.
 function decodedToPayload(decoded) {
   return {
     name: decoded.name,
@@ -33,56 +37,48 @@ function decodedToPayload(decoded) {
   };
 }
 
-// navigator.clipboard first, legacy execCommand fallback for older/insecure contexts
-async function copyToClipboard(text) {
+// The decoded method in the form's own shape, for the read-only form. A share
+// link carries quantities only: there is no price to show until it is saved.
+function decodedToForm(decoded) {
+  const items = (list) => (list || []).map((i) => ({ id: i.id, name: i.n, quantity: i.q, price: null }));
+  return {
+    name: decoded.name || '',
+    skill: decoded.skill || '',
+    category: CATEGORY_OPTIONS.includes(decoded.category) ? decoded.category : 'other',
+    members: !!decoded.members,
+    intensity: INTENSITY_OPTIONS.includes(decoded.intensity) ? decoded.intensity : '',
+    description: decoded.description || '',
+    base_xp: decoded.base_xp ?? '',
+    iterations_per_hour: decoded.iterations_per_hour ?? '',
+    wiki_url: decoded.wiki_url || '',
+    inputs: items(decoded.inputs),
+    outputs: items(decoded.outputs),
+    requirements: (decoded.requirements || []).map((r) => ({ type: r.type, label: r.label }))
+  };
+}
+
+// A share link lands on /share#RS3M1... — decode the fragment, once, before
+// the first render: the share route always arrives fresh via a link.
+function readFragment(hash) {
+  if (!hash || hash.length <= 1 || !MethodCodec) return { method: null, error: null };
   try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
+    return { method: MethodCodec.decodeMethod(hash), error: null };
   } catch (err) {
-    console.warn('Clipboard API failed, falling back:', err);
-  }
-  try {
-    const el = document.createElement('textarea');
-    el.value = text;
-    el.style.position = 'fixed';
-    el.style.opacity = '0';
-    document.body.appendChild(el);
-    el.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(el);
-    return ok;
-  } catch (err) {
-    console.error('Copy failed:', err);
-    return false;
+    console.error('Decode error:', err);
+    return { method: null, error: err.message || 'This share link is invalid or corrupted.' };
   }
 }
 
 function ShareImport() {
-  const [method, setMethod] = useState(null); // decoded share payload
-  const [decodeError, setDecodeError] = useState(null);
-  const [saveState, setSaveState] = useState(null); // {type, text}
+  // share: { method (the decoded payload, null until one is read), error }.
+  const [share, setShare] = useState(() => readFragment(window.location.hash));
   const [saved, setSaved] = useState(false);
+  const [saveState, setSaveState] = useState(null); // { type, text }
   const [saving, setSaving] = useState(false);
   const [pasteText, setPasteText] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [sharing, setSharing] = useState(null);
 
-  // Share links land on /share#RS3M1... — decode the hash once on mount.
-  useEffect(() => {
-    const hash = window.location.hash;
-    if (hash && hash.length > 1) {
-      try {
-        setMethod(MethodCodec.decodeMethod(hash));
-        setDecodeError(null);
-      } catch (err) {
-        console.error('Decode error:', err);
-        setMethod(null);
-        setDecodeError(err.message || 'This share link is invalid or corrupted.');
-      }
-    }
-    // Runs once on mount; the share route always arrives fresh via a link.
-  }, []);
+  const method = share.method;
 
   const handleSave = async () => {
     if (!method || saving) return;
@@ -101,19 +97,9 @@ function ShareImport() {
   };
 
   // Share onward: the decoded payload re-encodes as-is (compact keys accepted).
-  const handleShareOnward = async () => {
-    if (!method) return;
-    setCopied(false);
+  const handleShareOnward = () => {
     try {
-      const url = MethodCodec.buildShareUrl(method, window.location.origin);
-      const ok = await copyToClipboard(url);
-      setCopied(ok);
-      if (!ok) {
-        setSaveState({
-          type: 'error',
-          text: 'Could not access the clipboard — copy the link manually below.'
-        });
-      }
+      setSharing({ name: method.name, url: MethodCodec.buildShareUrl(method, window.location.origin) });
     } catch (err) {
       console.error('Share encode error:', err);
       setSaveState({ type: 'error', text: err.message || 'Failed to rebuild the share link' });
@@ -123,155 +109,109 @@ function ShareImport() {
   const handlePasteImport = () => {
     const raw = pasteText.trim();
     if (!raw) return;
-    try {
-      const decoded = MethodCodec.decodeMethod(raw);
-      setMethod(decoded);
-      setDecodeError(null);
+    const next = readFragment(raw);
+    setPasteText('');
+    setShare(next);
+    if (next.method) {
       setSaved(false);
       setSaveState(null);
-      setPasteText('');
-      setCopied(false);
-    } catch (err) {
-      console.error('Paste decode error:', err);
-      setMethod(null);
-      setDecodeError(err.message || 'Not a valid method share code.');
     }
   };
 
-  const renderPasteBox = () => (
-    <div className="paste-box">
-      <h3>Import a shared method</h3>
-      <p>
-        Money-making methods can be shared as links or codes that look like{' '}
-        <code>RS3M1.xxxx...</code> — the whole method travels inside the link, no
-        server involved. Paste one below to preview and save it.
-      </p>
-      <div className="paste-row">
-        <textarea
-          value={pasteText}
-          onChange={(e) => setPasteText(e.target.value)}
-          placeholder="http://.../share#RS3M1... or RS3M1..."
-          rows={2}
-        />
-        <button
-          className="secondary-btn"
-          onClick={handlePasteImport}
-          disabled={!pasteText.trim()}
-        >
-          Import
-        </button>
-      </div>
-    </div>
-  );
-
-  const renderItemList = (label, items) => (
-    <div className="preview-io">
-      <h4>{label} ({items.length})</h4>
-      {items.length === 0 ? (
-        <p className="preview-empty">None</p>
-      ) : (
-        <ul>
-          {items.map((item) => (
-            <li key={item.id}>
-              <span className="preview-item-name">{item.n}</span>
-              <span className="preview-item-qty">×{formatNumber(item.q)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
+  const wikiProblem = Boolean(method?.wiki_url) && !isWikiPageUrl(method.wiki_url);
 
   return (
     <div className="share-import-page">
-      <h2 className="page-title">Import Shared Method</h2>
+      <PageHeader
+        title="Import Shared Method"
+        subtitle="Check a method someone shared with you, then save it to My Methods."
+        actions={
+          method ? (
+            <>
+              <button type="button" className="ds-btn" onClick={handleShareOnward}>
+                <LinkIcon size={16} />
+                Share onward
+              </button>
+              {saved ? (
+                <Link to="/my-methods" className="ds-btn ds-btn--primary">
+                  View in My Methods
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  className="ds-btn ds-btn--primary"
+                  onClick={handleSave}
+                  disabled={saving}
+                >
+                  {saving && <span className="ds-btn-spinner" aria-hidden="true" />}
+                  {saving ? 'Saving…' : 'Save to My Methods'}
+                </button>
+              )}
+            </>
+          ) : null
+        }
+      />
 
       {method ? (
-        <div className="share-preview">
-          <div className="preview-header">
-            <h3 className="preview-name">{method.name}</h3>
-            {method.skill && <span className="skill-badge">{method.skill}</span>}
-            {method.intensity && (
-              <span className="intensity-badge">Intensity: {method.intensity}</span>
-            )}
-            <span className={`access-tag ${method.members ? 'members' : 'f2p'}`}>
-              {method.members ? 'Members' : 'F2P'}
-            </span>
-          </div>
-
-          {method.description && (
-            <p className="preview-description">{method.description}</p>
-          )}
-
-          {(method.requirements || []).length > 0 && (
-            <div className="preview-section">
-              <h4>Requirements</h4>
-              <div className="requirement-chips">
-                {method.requirements.map((req, index) => (
-                  <span key={index} className="requirement-chip">
-                    <span className="requirement-type">{req.type}</span> {req.label}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div className="preview-columns">
-            {renderItemList('Inputs', method.inputs || [])}
-            {renderItemList('Outputs', method.outputs || [])}
-          </div>
-
-          <p className="preview-note">Quantities only — prices are recalculated from the live market when you save.</p>
-
-          {(method.base_xp > 0 || method.iterations_per_hour > 0) && (
-            <div className="preview-stats">
-              {method.base_xp > 0 && (
-                <span>{formatNumber(method.base_xp)} base xp/iter</span>
-              )}
-              {method.iterations_per_hour > 0 && (
-                <span>{formatNumber(method.iterations_per_hour)} iterations/hr</span>
-              )}
-            </div>
-          )}
-
-          {method.wiki_url && (
-            isWikiPageUrl(method.wiki_url)
-              ? <WikiLink href={method.wiki_url} className="preview-wiki-link" />
-              : <p className="preview-note">The wiki address in this link is not a runescape.wiki page, so it was not imported</p>
-          )}
-
+        <Section title="Shared method">
+          <MethodForm
+            form={decodedToForm(method)}
+            readOnly
+            errors={wikiProblem ? { wiki_url: NOT_WIKI } : {}}
+          >
+            <p className="share-import-note">
+              Quantities only — prices are recalculated from the live market when you save.
+            </p>
+          </MethodForm>
           {saveState && (
-            <div className={saveState.type === 'success' ? 'success-message' : 'error-message'} role={saveState.type === 'success' ? 'status' : 'alert'} aria-live={saveState.type === 'success' ? 'polite' : 'assertive'}>
+            <div
+              className={saveState.type === 'success' ? 'success-message' : 'error-message'}
+              role={saveState.type === 'success' ? 'status' : 'alert'}
+              aria-live={saveState.type === 'success' ? 'polite' : 'assertive'}
+            >
               {saveState.text}
             </div>
           )}
-
-          <div className="share-actions">
-            {!saved ? (
-              <button className="primary-btn" onClick={handleSave} disabled={saving}>
-                {saving ? 'Saving...' : 'Save to My Methods'}
-              </button>
-            ) : (
-              <Link to="/my-methods" className="primary-btn link-btn">
-                View in My Methods
-              </Link>
-            )}
-            <button className="secondary-btn" onClick={handleShareOnward}>
-              Share onward
-            </button>
-            {copied && <span className="copied-flag" role="status" aria-live="polite">Copied!</span>}
-          </div>
-        </div>
-      ) : decodeError ? (
-        <>
-          <div className="error-message" role="alert" aria-live="assertive">
-            {decodeError} — you can paste the share code manually below.
-          </div>
-          {renderPasteBox()}
-        </>
+        </Section>
       ) : (
-        renderPasteBox()
+        <Section title="Import a shared method">
+          {share.error && (
+            <div className="error-message" role="alert">
+              {share.error} — you can paste the share code manually below.
+            </div>
+          )}
+          <Field
+            label="Share link or code"
+            hint={
+              <>
+                Money-making methods can be shared as links or codes that look like RS3M1.xxxx... —
+                the whole method travels inside the link, no server involved. Paste one below to
+                preview and save it.
+              </>
+            }
+            action={
+              <button
+                type="button"
+                className="ds-btn"
+                onClick={handlePasteImport}
+                disabled={!pasteText.trim()}
+              >
+                Import
+              </button>
+            }
+          >
+            <TextArea
+              rows={2}
+              value={pasteText}
+              onChange={(event) => setPasteText(event.target.value)}
+              placeholder="http://.../share#RS3M1... or RS3M1..."
+              spellCheck={false}
+            />
+          </Field>
+        </Section>
       )}
+
+      {sharing && <ShareLinkDialog name={sharing.name} url={sharing.url} onClose={() => setSharing(null)} />}
     </div>
   );
 }

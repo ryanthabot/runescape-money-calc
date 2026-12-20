@@ -47,6 +47,16 @@ function renderShopDeals() {
   );
 }
 
+// The Screener reads the app layout the same way (its rows exist in Ledger).
+function renderScreener() {
+  localStorage.setItem(LAYOUT_STORAGE_KEY, 'ledger');
+  return render(
+    <LayoutProvider>
+      <Screener />
+    </LayoutProvider>
+  );
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   // Every page polls a status endpoint on mount; idle is the quiet answer.
@@ -148,7 +158,7 @@ describe('item detail drawers', () => {
         history_coverage: 3
       }
     });
-    render(<Screener />);
+    renderScreener();
 
     // The name is its own wiki link now (and stops the row click), so open
     // the drawer from the row itself.
@@ -259,7 +269,12 @@ describe('method and guide detail views', () => {
         ]
       }
     });
-    render(<MyMethods />);
+    // The list reads the app layout; the editor opens as a dialog.
+    render(
+      <LayoutProvider>
+        <MyMethods />
+      </LayoutProvider>
+    );
 
     await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
 
@@ -276,7 +291,11 @@ describe('method and guide detail views', () => {
     });
     window.location.hash = `#${code}`;
 
-    render(<ShareImport />);
+    render(
+      <LayoutProvider>
+        <ShareImport />
+      </LayoutProvider>
+    );
 
     expectWikiLink();
     window.location.hash = '';

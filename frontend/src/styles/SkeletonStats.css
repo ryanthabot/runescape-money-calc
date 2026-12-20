@@ -1,0 +1,37 @@
+/* Loading state shaped like a strip of Stats (SkeletonStats.js). The shimmer
+   itself is the shared skeleton line (styles/index.css); these only size and
+   place it like the label, figure and hint of a Stat. Built only on
+   tokens.css. */
+
+.skeleton-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.skeleton-stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-primary);
+  box-shadow: var(--shadow-card);
+}
+
+.skeleton-stat-label {
+  width: 45%;
+}
+
+/* Scoped under the block so each bar's size outranks the shared skeleton
+   line's own, wherever index.css lands in the bundle. */
+.skeleton-stat .skeleton-stat-figure {
+  width: 72%;
+  height: var(--font-size-xl);
+}
+
+.skeleton-stat-hint {
+  width: 36%;
+}

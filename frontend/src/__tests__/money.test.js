@@ -147,11 +147,25 @@ describe('parseGp', () => {
     expect(parseGp(null)).toBeNull();
   });
 
+  it('rounds a fractional amount to whole gp unless the caller allows decimals', () => {
+    // An amount of coins is whole; the default rounds half away from zero.
+    expect(parseGp('19.5')).toBe(20);
+    expect(parseGp('19.4')).toBe(19);
+    // A rate or an assumption keeps the fraction the player typed.
+    expect(parseGp('19.5', { decimals: true })).toBe(19.5);
+    expect(parseGp('-19.5', { decimals: true })).toBe(-19.5);
+    expect(parseGp('1,234.5', { decimals: true })).toBe(1234.5);
+    // Suffixes still multiply, and whole results are unaffected.
+    expect(parseGp('19.5k', { decimals: true })).toBe(19500);
+    expect(parseGp('500k', { decimals: true })).toBe(500000);
+  });
+
   it('signals an error for anything else, never NaN', () => {
     for (const bad of ['abc', '1.2.3', '1,2,3', '1e3', '500kg', 'kb', '+500']) {
       expect(() => parseGp(bad)).toThrow();
     }
     expect(() => parseGp('999999999999999b')).toThrow(); // beyond exact integers
+    expect(() => parseGp('999999999999999b', { decimals: true })).toThrow(); // decimals too
     for (const input of ['500k', 'abc', '', '2.5m']) {
       let result;
       try {

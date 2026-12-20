@@ -231,6 +231,76 @@ describe('unreadable item-mapping responses (issue #241)', () => {
   });
 });
 
+describe('getCatalogueState', () => {
+  test('is unfetched before the first refresh, and reading it makes no request', () => {
+    const { service, axiosMock, wikiMock } = setup();
+    expect(service.getCatalogueState()).toEqual({ fetchedAt: null, failed: false });
+    expect(axiosMock.get).not.toHaveBeenCalled();
+    expect(wikiMock.fetchRawPage).not.toHaveBeenCalled();
+  });
+
+  test('is the time of the last successful refresh', async () => {
+    const clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service } = setup();
+      await service.getItemMapping();
+      expect(service.getCatalogueState()).toEqual({ fetchedAt: clock, failed: false });
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+
+  test('says failed while a refresh has failed since the last success, and not after the next success', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service, axiosMock } = setup();
+      await service.getItemMapping();
+      const fetchedAt = clock;
+
+      clock += 60 * 60 * 1000 + 1; // expire the catalogue TTL
+      axiosMock.get.mockRejectedValueOnce(new Error('upstream down'));
+      await service.getItemMapping(); // the stale catalogue is served
+      // The stale catalogue keeps being served: the age stays the last
+      // success's, and the failure is on record.
+      expect(service.getCatalogueState()).toEqual({ fetchedAt, failed: true });
+
+      clock += 5 * 60 * 1000; // past the failure TTL
+      await service.getItemMapping(); // succeeds
+      expect(service.getCatalogueState()).toEqual({ fetchedAt: clock, failed: false });
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+
+  test('says failed, with no fetch time, when the very first refresh fails', async () => {
+    const { service, axiosMock } = setup();
+    axiosMock.get.mockRejectedValueOnce(new Error('upstream down'));
+    await expect(service.getItemMapping()).rejects.toThrow('upstream down');
+    expect(service.getCatalogueState()).toEqual({ fetchedAt: null, failed: true });
+  });
+
+  test('never refreshes: an expired catalogue is not fetched by a status read', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service, axiosMock, wikiMock } = setup();
+      await service.getItemMapping();
+      clock += 7 * 24 * 60 * 60 * 1000; // a week past the TTL
+      const reads = [service.getCatalogueState(), service.getCatalogueState()];
+      expect(reads).toEqual([
+        { fetchedAt: clock - 7 * 24 * 60 * 60 * 1000, failed: false },
+        { fetchedAt: clock - 7 * 24 * 60 * 60 * 1000, failed: false }
+      ]);
+      expect(axiosMock.get).toHaveBeenCalledTimes(1); // only the first refresh
+      expect(wikiMock.fetchRawPage).toHaveBeenCalledTimes(2);
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+});
+
 describe('getLatestEntries', () => {
   const INDEX_IDS = [
     'GE Common Trade Index',

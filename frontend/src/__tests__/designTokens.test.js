@@ -49,3 +49,34 @@ describe('design tokens: no colour literals outside tokens.css', () => {
     expect(offenders).toEqual([]);
   });
 });
+
+// The second slice folded the literals the first slice's review found into the
+// scale (docs/design/direction.md, section 6). Each is defined once, for both
+// themes, like the other shape, type and motion tokens.
+describe('design tokens: the values the second slice added to the scale', () => {
+  const css = readFileSync(join(stylesDir, 'tokens.css'), 'utf8');
+  const darkStart = css.indexOf("[data-theme='dark'] {");
+  const root = css.slice(css.indexOf(':root {'), darkStart);
+  const dark = css.slice(darkStart);
+
+  const added = [
+    '--radius-kbd',
+    '--font-size-title',
+    '--line-height-title',
+    '--motion-spinner',
+    '--motion-skeleton',
+  ];
+
+  it('defines each one in :root and does not redefine it in the dark block', () => {
+    for (const token of added) {
+      expect(root, `:root lacks ${token}`).toMatch(new RegExp(`${token}\\s*:`));
+      expect(dark, `the dark block redefines ${token}`).not.toMatch(new RegExp(`${token}\\s*:`));
+    }
+  });
+
+  it('gives the page title its own step between lg and xl', () => {
+    const size = (name) => parseFloat(root.match(new RegExp(`${name}:\\s*([\\d.]+)rem`))[1]);
+    expect(size('--font-size-title')).toBeGreaterThan(size('--font-size-lg'));
+    expect(size('--font-size-title')).toBeLessThan(size('--font-size-xl'));
+  });
+});

@@ -11,6 +11,7 @@ vi.mock('../api', async (importOriginal) => {
 });
 
 import Screener from '../pages/Screener';
+import { LayoutProvider } from '../context/LayoutContext';
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -22,9 +23,14 @@ beforeEach(() => {
 
 describe('api automock probe', () => {
   it('renders the Screener without stubbing every api function it calls', async () => {
-    // getMarketIndexes is deliberately left unstubbed: the bare automock
-    // answers it with undefined, as it did in wikiRowLinks.test.js on 8208c98.
-    render(<Screener />);
+    // getMarketIndexes and getMarketStatus are deliberately left unstubbed: the
+    // bare automock answers them with undefined, as it did in
+    // wikiRowLinks.test.js on 8208c98.
+    render(
+      <LayoutProvider>
+        <Screener />
+      </LayoutProvider>
+    );
     expect(await screen.findByText('Market Screener')).toBeInTheDocument();
   });
 });

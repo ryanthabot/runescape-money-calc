@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 // Wiki sprite URL synthesized from an item name — mirrors the backend's
 // getIconUrl(): https://runescape.wiki/w/Special:FilePath/<Item_name>.png
@@ -14,15 +14,17 @@ export function itemIconUrl(name) {
 // swap in a gold-tinted letter tile so rows never show broken-image glyphs.
 // The img gets `image-rendering: pixelated` (via .item-icon styles in
 // index.css) so sprites stay crisp when upscaled.
+//
+// A failure is recorded against the src that failed. When the src prop moves
+// on, that record no longer applies, so the new image is tried: the state is
+// adjusted during render rather than reset from an effect.
 function ItemIcon({ src, name = '', className = 'item-icon', alt = '' }) {
-  const [failed, setFailed] = useState(false);
+  const [outcome, setOutcome] = useState(() => ({ src, failed: false }));
+  if (outcome.src !== src) {
+    setOutcome({ src, failed: false });
+  }
 
-  // A different src (new search results, drawer item) resets the fallback.
-  useEffect(() => {
-    setFailed(false);
-  }, [src]);
-
-  if (!src || failed) {
+  if (!src || outcome.failed) {
     return (
       <span className={`${className} item-icon-fallback`} aria-hidden="true">
         {(name || '?').charAt(0).toUpperCase()}
@@ -36,7 +38,7 @@ function ItemIcon({ src, name = '', className = 'item-icon', alt = '' }) {
       alt={alt}
       loading="lazy"
       className={`${className} item-icon-img`}
-      onError={() => setFailed(true)}
+      onError={() => setOutcome({ src, failed: true })}
     />
   );
 }

@@ -6,6 +6,8 @@ const marketStore = require('../services/marketStore');
 const chartStats = require('../services/chartStats');
 const backfill = require('../services/backfill');
 const marketIndexes = require('../services/marketIndexes');
+const livePrices = require('../services/livePrices');
+const poller = require('../services/poller');
 const { pageUrl } = require('../services/wiki');
 const {
   badRequest,
@@ -454,14 +456,12 @@ router.get('/summary', async (req, res, next) => {
       .slice(0, 5)
       .map((deal) => deal.item);
 
-    const meta = db
-      .prepare("SELECT value FROM market_meta WHERE key = 'last_snapshot'")
-      .get();
+    const refresh = marketStore.getLastSnapshot(db);
 
     res.json({
       most_active: mostActive.map((item) => buildItemView(item, statsMap.get(item.id))),
       potential_deals: potentialDeals.map((item) => buildItemView(item, statsMap.get(item.id))),
-      refresh: meta ? meta.value : null,
+      refresh,
       backfill: backfill.getProgress(db)
     });
   } catch (error) {
@@ -485,6 +485,41 @@ router.get('/indexes', async (req, res, next) => {
       kind: 'wiki index (daily guide prices)',
       fetched_at: data ? data.fetched_at : null,
       indexes: data ? data.indexes : []
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// GET /api/market/status - how fresh the app's prices are, for the status
+// chip in the shell's footer (and a page's own chip when its figures are
+// older). Three facts, each a plain read of what is already recorded:
+// - last_snapshot:     when the hourly market snapshot last stored rows
+//                      (market_meta, so it survives a restart);
+// - last_live_prices:  when the reported-trade feed was last fetched
+//                      successfully;
+// - last_guide_prices: when the item catalogue — the wiki's guide prices —
+//                      was last fetched successfully;
+// - last_refresh_failed: the latest attempt of any of them failed and
+//                      nothing has succeeded since.
+// A read never starts a refresh (the vision: reads stay read-only): it goes
+// nowhere near getItemMapping, getSnapshot or refreshIndexes, so it makes no
+// upstream call however cold or stale the caches are.
+router.get('/status', (req, res, next) => {
+  try {
+    const live = livePrices.getStatus();
+    const catalogue = weirdgloop.getCatalogueState();
+    const pollerStatus = poller.getStatus();
+    res.json({
+      last_snapshot: marketStore.getLastSnapshot(getDatabase()),
+      last_live_prices: live.lastFetchAt,
+      last_guide_prices:
+        catalogue.fetchedAt === null ? null : new Date(catalogue.fetchedAt).toISOString(),
+      last_refresh_failed:
+        live.failed.length > 0 ||
+        catalogue.failed ||
+        pollerStatus.snapshot_failed_at !== null ||
+        pollerStatus.indexes_failed_at !== null
     });
   } catch (error) {
     next(error);

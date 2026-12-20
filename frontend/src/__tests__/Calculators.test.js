@@ -96,11 +96,20 @@ function renderPage() {
 async function searchAndPick() {
   await userEvent.type(screen.getByRole('textbox', { name: /search items/i }), 'rune sword');
   await userEvent.click(screen.getByRole('button', { name: /^search$/i }));
-  await userEvent.click(await screen.findByRole('button', { name: /Rune sword/ }));
+  await userEvent.click(await screen.findByRole('row', { name: /Rune sword/ }));
 }
 
-// The answer block: the one whose heading is the chosen item.
-const answerBlock = () => screen.getByRole('heading', { level: 3, name: 'Rune sword' }).closest('section');
+// The result region: the one whose heading is the chosen item.
+const answerBlock = () => screen.getByRole('heading', { level: 4, name: 'Rune sword' }).closest('section');
+
+// The per-item working: the shared table under the result.
+const workingTable = () => screen.getByRole('table', { name: /How the alchemiser/ });
+
+// The chip at the end of the charge-cost field's label: the kind in use.
+const chargeKind = () =>
+  within(screen.getByText('Machine charge cost (gp per charge)').parentElement).getByText(
+    /^(wiki-stated|user-entered)$/
+  );
 
 describe('Calculators (alchemiser)', () => {
   beforeEach(() => {
@@ -136,8 +145,9 @@ describe('Calculators (alchemiser)', () => {
     expect(within(answerBlock()).getByText('Profit per item')).toBeInTheDocument();
     expect(api.getAlchemiserCalc).toHaveBeenCalledWith({ itemId: 1342 });
 
-    // The answer is the item's own: its name heads the block and links to its page.
-    expect(screen.getByRole('link', { name: 'Rune sword' })).toHaveAttribute(
+    // The answer is the item's own: its name heads the result and links to
+    // its page (the picker row links too, so scope to the result).
+    expect(within(answerBlock()).getByRole('link', { name: 'Rune sword' })).toHaveAttribute(
       'href',
       'https://runescape.wiki/w/Rune_sword'
     );
@@ -151,26 +161,124 @@ describe('Calculators (alchemiser)', () => {
     expect(screen.getByText(/65 an hour · 8\.125 per item/)).toBeInTheDocument();
     expect(screen.getByText(/wiki.s own figure is about 162 gp per item in charges/)).toBeInTheDocument();
 
-    // The picker row shows the two figures the calculator turns on.
-    expect(screen.getByText('Alch 12.5k gp · GE 18.7k gp')).toBeInTheDocument();
+    // The picker row shows the two figures this calculator turns on, each in
+    // its own column with its unit.
+    const pickerRow = screen.getByRole('row', { name: /Rune sword/ });
+    expect(within(pickerRow).getByText('12.5k gp')).toBeInTheDocument();
+    expect(within(pickerRow).getByText('18.7k gp')).toBeInTheDocument();
   });
 
-  it('shows the wiki default as the charge cost in use, applies an edit and resets', async () => {
+  it('answers in a result strip of two Stats: each figure with its kind', async () => {
     renderPage();
     await searchAndPick();
     await screen.findAllByText('Profit per hour');
 
-    // On the wiki's default the field holds that value, and nothing offers a reset.
+    // The strip: a Stat per answer, its label above the mono figure and its
+    // kind under it. The per-hour figure is the lead, on the raised plate.
+    const strip = within(answerBlock()).getByText('Profit per hour').closest('.calc-stats');
+    expect(strip).toHaveAttribute('aria-live', 'polite');
+    const tiles = within(strip).getAllByText(/^(Profit per hour|Profit per item)$/).map((label) => label.closest('.stat'));
+    expect(tiles).toHaveLength(2);
+    expect(tiles[0]).toHaveClass('calc-stat-lead');
+    expect(within(tiles[0]).getByText('-53,124 gp')).toHaveClass('gp-figure', 'trend-negative');
+    expect(within(tiles[0]).getByText('live-computed · 8 items an hour')).toBeInTheDocument();
+    expect(within(tiles[1]).getByText('-6,641 gp')).toHaveClass('gp-figure', 'trend-negative');
+    expect(within(tiles[1]).getByText('live-computed')).toBeInTheDocument();
+  });
+
+  it('labels each assumption with its kind: the wiki’s, then the player’s own', async () => {
+    renderPage();
+    await searchAndPick();
+    await screen.findAllByText('Profit per hour');
+
+    // The field is empty, so the wiki’s figure is in use.
+    expect(chargeKind()).toHaveTextContent('wiki-stated');
+    expect(chargeKind()).toHaveClass('rs-badge--neutral');
+    // The chip sits beside the label; it is never part of the control's name.
+    expect(screen.getByLabelText(/^machine charge cost/i)).toHaveAccessibleName(
+      'Machine charge cost (gp per charge)'
+    );
+    // The constants the wiki fixes are named as a group, with their kind.
+    const constants = screen.getByText('Fixed by the wiki').closest('[role="group"]');
+    expect(within(constants).getByText('wiki-stated')).toHaveClass('rs-badge');
+
+    // A figure of the player’s own is in use once it is applied.
+    await userEvent.type(screen.getByLabelText(/machine charge cost/i), '19.5');
+    await waitFor(() => expect(chargeKind()).toHaveTextContent('user-entered'));
+    expect(chargeKind()).toHaveClass('rs-badge--gold');
+  });
+
+  it('works the answer out in the shared table, each line with its kind and age', async () => {
+    renderPage();
+    await searchAndPick();
+    await screen.findAllByText('Profit per hour');
+
+    const table = workingTable();
+    // No sort controls: the working is a sum, its order is the page's (the
+    // picker above still sorts, so scope to this table's own frame).
+    expect(table.closest('.data-table').querySelector('.data-table-toolbar')).toBeNull();
+    expect(within(table).queryByRole('button')).not.toBeInTheDocument();
+    const rows = within(table).getAllByRole('row');
+    expect(rows).toHaveLength(9); // the header and the eight lines
+
+    const highAlch = within(table).getByRole('row', { name: /High Alch value/ });
+    expect(within(highAlch).getByText('wiki-stated')).toBeInTheDocument();
+    expect(within(highAlch).getByText('12,480 gp')).toHaveClass('gp-figure');
+
+    const charges = within(table).getByRole('row', { name: /Machine charges \(8\.125\)/ });
+    expect(within(charges).getByText('wiki-stated · 20 gp per charge')).toBeInTheDocument();
+
+    // The operator is sighted-only and spoken as its word.
+    expect(within(highAlch).getByText('+')).toHaveAttribute('aria-hidden', 'true');
+    expect(within(highAlch).getByText(/Plus/)).toHaveClass('calc-sr-only');
+
+    // The two answers are totals, signed, and coloured with their sign.
+    const perItem = within(table).getByRole('row', { name: /Profit per item/ });
+    const perItemFigure = within(perItem).getByText('-6,641 gp');
+    expect(perItemFigure).toHaveClass('gp-figure');
+    expect(perItemFigure.closest('td')).toHaveClass('calc-line-total', 'trend-negative');
+    expect(within(table).getByRole('row', { name: /Items per hour/ })).toHaveTextContent('wiki-stated8');
+  });
+
+  it('holds the result’s shape with a stat skeleton while the first answer is calculated', async () => {
+    api.getAlchemiserCalc.mockReturnValueOnce(new Promise(() => {}));
+    renderPage();
+    await userEvent.type(screen.getByRole('textbox', { name: /search items/i }), 'rune sword');
+    await userEvent.click(screen.getByRole('button', { name: /^search$/i }));
+    await userEvent.click(await screen.findByRole('row', { name: /Rune sword/ }));
+
+    // The strip's shape: one block per answer, inside the result region.
+    const region = screen.getByRole('region', { name: 'Result' });
+    expect(within(region).getByRole('status', { name: 'Calculating alchemiser profit' })).toBeInTheDocument();
+    expect(document.querySelectorAll('.skeleton-stat')).toHaveLength(2);
+    expect(screen.queryByText('Pick an item to alchemise')).not.toBeInTheDocument();
+    // The working is a table skeleton of the same shape, outside it: one of
+    // each, each under the page's own label.
+    const skeletons = screen.getAllByRole('status', { name: 'Calculating alchemiser profit' });
+    expect(skeletons.filter((node) => node.matches('.data-table-skeleton'))).toHaveLength(1);
+    expect(skeletons.filter((node) => node.matches('.skeleton-stats'))).toHaveLength(1);
+    expect(screen.queryByText('Profit per hour')).not.toBeInTheDocument();
+  });
+
+  it('starts on the wiki default named in the hint, applies an edit and resets', async () => {
+    renderPage();
+    await searchAndPick();
+    await screen.findAllByText('Profit per hour');
+
+    // On the wiki's default the field is empty and shows the figure as ghost
+    // text, where a typed one goes; the hint states the same figure, and
+    // nothing offers a reset.
     const input = screen.getByLabelText(/machine charge cost/i);
-    expect(input).toHaveValue('20');
+    expect(input).toHaveValue('');
+    expect(input).toHaveAttribute('placeholder', '20 (wiki default)');
     expect(screen.queryByRole('button', { name: /reset to wiki default/i })).not.toBeInTheDocument();
     expect(screen.getByText(/Using the wiki-stated estimate of 20 gp per charge/)).toBeInTheDocument();
 
-    await userEvent.clear(input);
+    // A decimal assumption stays decimal: 19.5 is sent, never the rounded 20.
     await userEvent.type(input, '19.5');
 
     await waitFor(
-      () => expect(api.getAlchemiserCalc).toHaveBeenLastCalledWith({ itemId: 1342, charge_cost: '19.5' }),
+      () => expect(api.getAlchemiserCalc).toHaveBeenLastCalledWith({ itemId: 1342, charge_cost: 19.5 }),
       { timeout: 2000 }
     );
     expect(screen.getByText(/Using your assumption of 19\.5 gp per charge/)).toBeInTheDocument();
@@ -181,8 +289,144 @@ describe('Calculators (alchemiser)', () => {
       () => expect(api.getAlchemiserCalc).toHaveBeenLastCalledWith({ itemId: 1342 }),
       { timeout: 2000 }
     );
-    expect(input).toHaveValue('20');
-    expect(input).toHaveFocus();
+    // Reset remounts the field to clear its text, so the old node is gone; the
+    // new one holds the wiki's figure as ghost text again and takes the focus.
+    const resetField = screen.getByLabelText(/machine charge cost/i);
+    expect(resetField).toHaveValue('');
+    expect(resetField).toHaveAttribute('placeholder', '20 (wiki default)');
+    expect(resetField).toHaveFocus();
+    expect(screen.getByText(/Using the wiki-stated estimate of 20 gp per charge/)).toBeInTheDocument();
+  });
+
+  it('wears the shared field anatomy and marks only a figure of the player’s own', async () => {
+    renderPage();
+    await searchAndPick();
+    await screen.findAllByText('Profit per hour');
+
+    // The label is the shared Field label, tied to the control by its id (not
+    // wrapping it, so the control's own message never becomes part of its
+    // name), and the control is the shared form control.
+    const input = screen.getByLabelText(/machine charge cost/i);
+    const label = screen.getByText('Machine charge cost (gp per charge)');
+    expect(label).toHaveClass('ds-field-label-text');
+    expect(label).toHaveAttribute('for', 'charge-cost');
+    expect(label.closest('.ds-field')).not.toBeNull();
+    expect(input).toHaveClass('ds-input', 'calc-charge-input');
+    expect(input).not.toHaveClass('calc-input');
+
+    // The default: the wiki's figure is the field's ghost text, the hint under
+    // it names the figure in use, and nothing is marked as the player's.
+    const hint = screen.getByText(/Using the wiki-stated estimate of 20 gp per charge/);
+    expect(hint).toHaveClass('ds-field-hint');
+    expect(input).toHaveAttribute('aria-describedby', hint.id);
+    expect(input).not.toHaveClass('calc-charge-input--set');
+
+    // A valid figure of the player's is marked, and the action beside the
+    // control is the one button family, in the control's row.
+    await userEvent.type(input, '19.5');
+    expect(input).toHaveClass('calc-charge-input--set');
+    const reset = screen.getByRole('button', { name: /reset to wiki default/i });
+    expect(reset).toHaveClass('ds-btn');
+    // The row is the shared field row, and the action is outside the label.
+    expect(reset.closest('.ds-field-row')).toBe(input.closest('.ds-field-row'));
+    expect(reset.closest('label')).toBeNull();
+
+    // A figure the backend would refuse is not the player's in use, so it
+    // carries the error alone; the action stays, since there is text to clear.
+    await userEvent.clear(input);
+    await userEvent.type(input, '2b');
+    await waitFor(() => expect(input).toHaveAttribute('aria-invalid', 'true'), { timeout: 2000 });
+    expect(input).not.toHaveClass('calc-charge-input--set');
+    expect(screen.getByRole('button', { name: /reset to wiki default/i })).toBeInTheDocument();
+
+    // Emptied, the field is back on the wiki's figure: nothing is marked and
+    // there is nothing left to reset. The hint naming that figure returns once
+    // the emptied field has been applied.
+    await userEvent.clear(input);
+    expect(input).not.toHaveClass('calc-charge-input--set');
+    expect(screen.queryByRole('button', { name: /reset to wiki default/i })).not.toBeInTheDocument();
+    expect(await screen.findByText(/Using the wiki-stated estimate of 20 gp per charge/)).toBeInTheDocument();
+  });
+
+  it.each([
+    ['500k', 500000],
+    ['2.5m', 2500000],
+    ['1,234,567', 1234567],
+    ['1b', 1e9]
+  ])('accepts the short money form %s as %d gp per charge', async (text, value) => {
+    renderPage();
+    await searchAndPick();
+    await screen.findAllByText('Profit per hour');
+
+    const input = screen.getByLabelText(/machine charge cost/i);
+    await userEvent.type(input, text);
+
+    await waitFor(
+      () => expect(api.getAlchemiserCalc).toHaveBeenLastCalledWith({ itemId: 1342, charge_cost: value }),
+      { timeout: 2000 }
+    );
+    // The hint speaks the app's money format, not the typed shorthand; it
+    // shares its line with the wiki's own per-item figure.
+    expect(
+      screen.getByText(
+        new RegExp(`Using your assumption of ${value.toLocaleString('en-US')} gp per charge`)
+      )
+    ).toBeInTheDocument();
+    expect(input).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('returns to the wiki default when the field is emptied', async () => {
+    renderPage();
+    await searchAndPick();
+    await screen.findAllByText('Profit per hour');
+
+    const input = screen.getByLabelText(/machine charge cost/i);
+    await userEvent.type(input, '25');
+    await waitFor(
+      () => expect(api.getAlchemiserCalc).toHaveBeenLastCalledWith({ itemId: 1342, charge_cost: 25 }),
+      { timeout: 2000 }
+    );
+
+    await userEvent.clear(input);
+    await waitFor(
+      () => expect(api.getAlchemiserCalc).toHaveBeenLastCalledWith({ itemId: 1342 }),
+      { timeout: 2000 }
+    );
+    expect(screen.getByText(/Using the wiki-stated estimate of 20 gp per charge/)).toBeInTheDocument();
+    expect(input).not.toHaveAttribute('aria-invalid');
+  });
+
+  it.each([
+    ['-500k'],
+    ['2b']
+  ])('refuses %s at the field and sends nothing', async (text) => {
+    renderPage();
+    await searchAndPick();
+    await screen.findAllByText('Profit per hour');
+
+    const input = screen.getByLabelText(/machine charge cost/i);
+    await userEvent.type(input, text);
+
+    await waitFor(() => expect(input).toHaveAttribute('aria-invalid', 'true'), { timeout: 2000 });
+    // The bounds message names the accepted range, in the control's own
+    // message line under the control's row; the shared field's parse message
+    // covers the formats. It is the control's only description while the
+    // entry is wrong: the hint, which would name a figure not in use, is gone.
+    const message = screen.getByRole('alert');
+    expect(message).toHaveTextContent('from 0 to 1b gp');
+    expect(message).toHaveClass('money-input-error');
+    expect(message.closest('.ds-field-row')).toBe(input.closest('.ds-field-row'));
+    expect(input).toHaveAttribute('aria-describedby', 'charge-cost-error');
+    expect(screen.queryByText(/Using (your assumption|the wiki-stated estimate)/)).not.toBeInTheDocument();
+    // The last request is still the one for the default.
+    expect(api.getAlchemiserCalc).toHaveBeenLastCalledWith({ itemId: 1342 });
+    // What was computed for that default stays on screen, and says which entry
+    // it used. The field flags the entry at once; the debounce applies it, so
+    // the notice follows a beat later.
+    expect(within(answerBlock()).getByText('Profit per hour')).toBeInTheDocument();
+    expect(
+      await screen.findByText(/These figures use 20 gp per charge, from the last answer the page received/)
+    ).toBeInTheDocument();
   });
 
   it('answers an entry that is not a number at the field and never sends it', async () => {
@@ -191,17 +435,18 @@ describe('Calculators (alchemiser)', () => {
     await screen.findAllByText('Profit per hour');
 
     const input = screen.getByLabelText(/machine charge cost/i);
-    await userEvent.clear(input);
     await userEvent.type(input, 'free');
 
     await waitFor(() => expect(input).toHaveAttribute('aria-invalid', 'true'), { timeout: 2000 });
-    expect(screen.getByRole('alert')).toHaveTextContent('Enter a number of gp');
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter gp as a number');
     // The last request is still the one for the default.
     expect(api.getAlchemiserCalc).toHaveBeenLastCalledWith({ itemId: 1342 });
-    // What was computed for that default stays on screen, and says which entry it used.
+    // What was computed for that default stays on screen, and says which entry
+    // it used. The field flags the entry at once; the debounce applies it, so
+    // the notice follows a beat later.
     expect(within(answerBlock()).getByText('Profit per hour')).toBeInTheDocument();
     expect(
-      screen.getByText(/These figures use 20 gp per charge, from the last answer the page received/)
+      await screen.findByText(/These figures use 20 gp per charge, from the last answer the page received/)
     ).toBeInTheDocument();
   });
 
@@ -217,10 +462,11 @@ describe('Calculators (alchemiser)', () => {
     await userEvent.type(input, '0');
 
     await waitFor(
-      () => expect(api.getAlchemiserCalc).toHaveBeenLastCalledWith({ itemId: 1342, charge_cost: '0' }),
+      () => expect(api.getAlchemiserCalc).toHaveBeenLastCalledWith({ itemId: 1342, charge_cost: 0 }),
       { timeout: 2000 }
     );
-    expect(answerBlock().querySelector('.calc-block-content')).toHaveAttribute('aria-busy', 'true');
+    // The result region says it is busy while its answer is replaced.
+    expect(answerBlock()).toHaveAttribute('aria-busy', 'true');
     expect(within(answerBlock()).getByText('-6,641 gp')).toBeInTheDocument();
     expect(screen.queryByText('Pick an item to alchemise')).not.toBeInTheDocument();
   });
@@ -231,7 +477,7 @@ describe('Calculators (alchemiser)', () => {
     await searchAndPick();
 
     await waitFor(
-      () => expect(api.getAlchemiserCalc).toHaveBeenLastCalledWith({ itemId: 1342, charge_cost: '15' }),
+      () => expect(api.getAlchemiserCalc).toHaveBeenLastCalledWith({ itemId: 1342, charge_cost: 15 }),
       { timeout: 2000 }
     );
   });
@@ -251,7 +497,7 @@ describe('Calculators (alchemiser)', () => {
     await userEvent.clear(search);
     await userEvent.type(search, 'iron arrow');
     await userEvent.click(screen.getByRole('button', { name: /^search$/i }));
-    await userEvent.click(await screen.findByRole('button', { name: /Iron arrow/ }));
+    await userEvent.click(await screen.findByRole('row', { name: /Iron arrow/ }));
 
     expect(await screen.findByText('No Grand Exchange price for this item')).toBeInTheDocument();
     // The machine's figures are the wiki's whatever the item, so they stay put.
@@ -346,23 +592,33 @@ describe('Calculators (alchemiser)', () => {
     expect(screen.getByText('Pick an item to alchemise')).toBeInTheDocument();
     expect(api.getAlchemiserCalc).not.toHaveBeenCalled();
 
-    // The working is drawn as an outline and hidden from assistive technology:
-    // there are no figures yet to read.
-    expect(screen.getByText('High Alch value').closest('dl')).toHaveAttribute('aria-hidden', 'true');
-    expect(screen.getAllByText('—', { selector: '.calc-line-amount' })).toHaveLength(8);
+    // Nothing is calculated, so there is no working to show and no figure
+    // anywhere: no ledger of lines, no total, and no zero standing in.
+    expect(screen.queryByText('High Alch value')).not.toBeInTheDocument();
+    expect(screen.queryByRole('table', { name: /How the alchemiser/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(/ gp$/)).not.toBeInTheDocument();
+    expect(screen.queryByText('Profit per hour')).not.toBeInTheDocument();
+
+    // The picker teaches its own next action.
+    expect(screen.getByText('Search for an item')).toBeInTheDocument();
+    // The page still says where its numbers come from and what it leaves out.
+    expect(screen.getByText('What this does not cover')).toBeInTheDocument();
   });
 
   it.each([
     ['cards', '.card'],
-    ['ledger', '.calc-block--ledger'],
+    ['ledger', '.section--ledger'],
     ['panels', '.panel']
-  ])('renders the %s layout through shared components', (layout, selector) => {
+  ])('renders the %s layout through shared components', async (layout, selector) => {
     localStorage.setItem(LAYOUT_STORAGE_KEY, layout);
     const { container } = renderPage();
     expect(container.querySelector(selector)).not.toBeNull();
-    expect(within(container).getByText('Item')).toBeInTheDocument();
-    expect(within(container).getByText('Assumptions')).toBeInTheDocument();
-    expect(within(container).getByText('How it is worked out')).toBeInTheDocument();
+    expect(within(container).getByRole('group', { name: 'Item' })).toBeInTheDocument();
+    expect(within(container).getByRole('group', { name: 'Assumptions' })).toBeInTheDocument();
     expect(within(container).getByText('Sources and limits')).toBeInTheDocument();
+
+    await searchAndPick();
+    await screen.findAllByText('Profit per hour');
+    expect(within(container).getByText('How it is worked out')).toBeInTheDocument();
   });
 });
