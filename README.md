@@ -139,7 +139,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   5-minute buy average, the suggested sell the higher of the instant-sell price and the
   5-minute sell average, so neither crosses its block average. Every figure carries its
   kind and age; a stale or missing side answers null with the reason, never a guessed
-  price. No screen yet.
+  price. It also answers `margin` (suggested sell minus suggested buy) and
+  `margin_after_tax` (that margin less the Grand Exchange sale tax on the suggested sell),
+  each `profit_kind: live-computed` with the older of the two sides' ages, and both null
+  while either side is. No screen yet.
 - **Flip finder (backend)** — `GET /api/market/flips` ranks the catalogue by after-tax
   profit per 4-hour buy-limit window: buy at the instant-sell price, sell at the
   instant-buy price, the Grand Exchange sale tax off the sale, quantity = the item's
