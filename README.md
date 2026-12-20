@@ -209,6 +209,14 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   is stored attributed in `backend/src/data/disassembly-chances.json` (read 2026-12-20) and
   derived by `backend/src/services/disassemblyChances.js`. No route serves the store yet:
   the cost-per-component calculator comes next.
+- [Jagex's official RuneScape news feed](https://secure.runescape.com/m=news/latest_news.rss)
+  (RSS 2.0) fills `news_items` with each announcement's `guid` (the feed sets it equal to the
+  canonical news page link), title, category, summary, link, RFC-822 publication date and
+  enclosure image. `GET /api/news` serves them newest first with category and from/to date
+  filters and pagination; `POST /api/news/harvest` re-harvests and
+  `GET /api/news/harvest-status` reports progress. The startup refresh runs it when the stored
+  stamp is older than the feed's own `<ttl>` (30 minutes by default). The store only
+  accumulates: an announcement that drops off the feed's recent window keeps its row.
 
 `getItemMapping()` merges the sources into one item shape in
 `backend/src/services/itemData.js` (`mergeItemData`): the mapping supplies everything except

@@ -101,7 +101,16 @@ async function performHarvest() {
 
   const response = await politeGet(NEWS_FEED_URL);
   const xml = typeof response.data === 'string' ? response.data : String(response.data || '');
+  // A 200 is not proof of a feed: an error page or a truncated body parses to
+  // no items. Reject it into the failure path so the store keeps its rows and
+  // the status records the error instead of a fake empty harvest.
+  if (!/<rss\b/i.test(xml) || !/<channel\b/i.test(xml)) {
+    throw new Error('News feed response is not an RSS document');
+  }
   const items = parseItems(xml);
+  if (items.length === 0) {
+    throw new Error('News feed response contained no items');
+  }
   const ttlMinutes = parseTtl(xml);
 
   const upsert = db.prepare(

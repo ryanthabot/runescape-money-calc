@@ -14,8 +14,13 @@ router.get('/', (req, res, next) => {
     const where = [];
     const params = [];
     if (req.query.category && String(req.query.category).trim()) {
+      const category = String(req.query.category).trim();
+      // The feed supplies the category names, so the store is the only list of
+      // what is known: an unknown one is a bad request, not an empty page.
+      const known = getOne('SELECT 1 AS found FROM news_items WHERE category = ? LIMIT 1', [category]);
+      if (!known) return badRequest(res, `category must be one of the stored categories`);
       where.push('category = ?');
-      params.push(String(req.query.category).trim());
+      params.push(category);
     }
     if (req.query.from && String(req.query.from).trim()) {
       where.push('pub_date >= ?');

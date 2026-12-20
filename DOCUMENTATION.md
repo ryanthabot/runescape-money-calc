@@ -153,6 +153,21 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   replaced after the bucket has downloaded whole, and rows keep their identity across
   harvests. No route serves this data yet: item-page stats and comparisons come with later
   parts of Goal 5.
+- **Jagex news feed** (`services/newsHarvest.js`, schema `019_news.sql`, `routes/news.js`):
+  Jagex's official RuneScape news RSS
+  (`https://secure.runescape.com/m=news/latest_news.rss`, RSS 2.0) is harvested into
+  `news_items`, keyed by the item's `guid` (the feed sets it equal to the canonical news page
+  link). Each row keeps the title, category, summary, link, the RFC-822 `pubDate` as an ISO
+  `pub_date`, the enclosure image URL and `created_at`, the store's own fetched-at stamp. The
+  harvest runs on the startup refresh when `harvest_meta.news_last_harvest` is missing or
+  older than the feed's own `<ttl>` (default 30 minutes) and on demand via
+  `POST /api/news/harvest`; `GET /api/news/harvest-status` reports the run and its counters
+  (`news_status`, `news_imported`, `news_progress`, `news_ttl` in `harvest_meta`).
+  `GET /api/news` serves the store newest first with `category`, `from`/`to` date filters and
+  `limit`/`offset` pagination, and starts no upstream call. The store only accumulates
+  (upsert by `guid`, no deletion sweep), so an announcement that drops off the feed's recent
+  window keeps its row. A malformed 200 body is a failed run: nothing is written and
+  `news_status` records the error. No UI yet.
 - **Share links** (`shared/methodCodec.js`): isomorphic base64url codec; methods encode
   into `…/share#RS3M1.<payload>` URLs (versioned, validated, utf8-safe) — zero server
   involvement; `/share` page decodes and saves. The codec suite is
