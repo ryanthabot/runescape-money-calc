@@ -2,6 +2,9 @@ const data = require('../data/smithing-profit.json');
 
 const SCROLL_MODIFIER = data.scrollModifier || 0.02;
 const HIGH_ALCH_MULTIPLIER = data.highAlchMultiplier || 0.6;
+// Kind of the fallback figure: the High Alch value a row derives from the
+// item's store value when the catalogue states no highalch of its own.
+const DERIVED_HIGH_ALCH_KIND = `derived floor(value × ${HIGH_ALCH_MULTIPLIER})`;
 
 function metals() {
   return Object.keys(data.metals || {});
@@ -69,10 +72,26 @@ function computeRows(metal, getItem) {
       profitPerXpScroll = profitPerItemScroll / r.xp;
     }
 
-    const highAlchValue =
+    // High Alch truth: the catalogue's own wiki-stated value when it states a
+    // positive one (the figure routes/market.js and the alchemiser price with),
+    // the derived floor(value × multiplier) only as the labelled fallback when
+    // it states none.
+    const statedHighAlch =
+      item && Number.isFinite(item.highalch) && item.highalch > 0
+        ? item.highalch
+        : null;
+    const derivedHighAlch =
       item && Number.isFinite(item.value)
         ? Math.floor(item.value * HIGH_ALCH_MULTIPLIER)
         : null;
+    const highAlchValue =
+      statedHighAlch !== null ? statedHighAlch : derivedHighAlch;
+    const highAlchKind =
+      statedHighAlch !== null
+        ? 'wiki-stated'
+        : derivedHighAlch !== null
+          ? DERIVED_HIGH_ALCH_KIND
+          : null;
     const highAlchProfit =
       highAlchValue !== null && itemPrice !== null
         ? highAlchValue - itemPrice
@@ -97,16 +116,18 @@ function computeRows(metal, getItem) {
       profit_per_xp_scroll: profitPerXpScroll,
       scroll_modifier: SCROLL_MODIFIER,
       high_alch_value: highAlchValue,
+      high_alch_kind: highAlchKind,
       high_alch_profit: highAlchProfit,
       high_alch_multiplier: HIGH_ALCH_MULTIPLIER
     };
   });
 
-  // Rank by profit per XP ascending; unpriced last.
+  // Rank best-first by profit per XP (the money-maker lists' convention,
+  // descending); unpriced last.
   computed.sort((a, b) => {
     if (a.prices_known !== b.prices_known) return a.prices_known ? -1 : 1;
     if (!a.prices_known) return 0;
-    return a.profit_per_xp - b.profit_per_xp;
+    return b.profit_per_xp - a.profit_per_xp;
   });
 
   return {

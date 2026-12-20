@@ -1237,6 +1237,7 @@ router.get('/smithing', async (req, res, next) => {
       scroll_modifier: result.scroll_modifier,
       high_alch_multiplier: result.high_alch_multiplier,
       rows: result.rows,
+      ranked_by: 'profit_per_xp',
       not_covered: result.not_covered,
       wiki: {
         page: 'Module:Smithing profit calculator',
