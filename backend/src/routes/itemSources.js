@@ -113,4 +113,47 @@ router.get('/:itemId/sources', async (req, res, next) => {
   }
 });
 
+// GET /api/items/:itemId/bonuses - the stored equipment-bonuses row(s) for one
+// item (equipment_bonuses, keyed by api_item_id), read straight from the
+// local store. No upstream call and no harvest is started here: the catalogue
+// is not even consulted, so a missing entry answers a clean empty rather than
+// a 404. The harvest's kind (wiki-stated) and age ride along on the whole
+// row so the honest-numbers rule holds without annotating every field.
+router.get('/:itemId/bonuses', (req, res, next) => {
+  try {
+    const itemId = parseIdParam(req.params.itemId);
+    if (itemId === null) {
+      return res.status(404).json({ error: { message: 'Item not found', status: 404 } });
+    }
+
+    const db = getDatabase();
+    const rows = db
+      .prepare('SELECT * FROM equipment_bonuses WHERE api_item_id = ? ORDER BY id ASC')
+      .all(String(itemId));
+
+    const harvestRow = db
+      .prepare("SELECT value FROM harvest_meta WHERE key = 'bonuses_last_harvest'")
+      .get();
+    const harvestedAt = harvestRow ? harvestRow.value : null;
+    const fetched = harvestedAt ? Date.parse(harvestedAt) : NaN;
+    const ageSeconds = Number.isFinite(fetched)
+      ? Math.max(0, Math.round((Date.now() - fetched) / 1000))
+      : null;
+
+    res.json({
+      item_id: itemId,
+      kind: 'wiki-stated',
+      bonuses_kind: 'wiki-stated',
+      harvested_at: harvestedAt,
+      bonuses_harvested_at: harvestedAt,
+      age_seconds: ageSeconds,
+      bonuses_age_seconds: ageSeconds,
+      harvest_age_seconds: ageSeconds,
+      bonuses: rows
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
 module.exports = router;
