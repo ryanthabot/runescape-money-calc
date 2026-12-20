@@ -153,8 +153,9 @@
   pointer-events: none;
 }
 
-/* One input shape for the page: the height is a hit target to ship, and the
-   Search button beside it is matched to it. */
+/* The item search's input shape: the height is a hit target to ship, and the
+   Search button beside it is matched to it. The charge-cost field is a shared
+   form control instead (see Assumptions). */
 .calc-input {
   width: 100%;
   min-height: var(--space-10);
@@ -188,10 +189,6 @@
 .calc-input:focus {
   border-color: var(--gold);
   box-shadow: 0 0 0 2px var(--gold-soft);
-}
-
-.calc-input[aria-invalid='true'] {
-  border-color: var(--error-color);
 }
 
 .calc-search-button {
@@ -308,66 +305,50 @@
 
 /* ---- Assumptions ---- */
 
-.calc-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+/* The charge-cost field is the shared form control wearing the shared field
+   anatomy (components.css: `ds-field`, `ds-field-label-text`, `ds-input`,
+   `ds-field-hint`); the shared money control reports its own error in the
+   same message line. All of that comes from components.css. The page adds
+   three things: the control's width, the row that holds it and the action
+   that returns to the wiki's figure, and the mark of a figure the player
+   set. The control keeps the design system's one height in every layout. */
+
+/* Room for the wiki's figure as ghost text and for any typed form. */
+.ds-input.calc-charge-input {
+  width: calc(var(--space-10) * 4);
 }
 
-.calc-label {
-  font-size: var(--font-size-xs);
-  line-height: var(--line-height-xs);
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
+/* The control and its action share a line wherever both fit; in a narrow
+   block the action drops under the control. */
 .calc-control-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  column-gap: var(--space-2);
+  row-gap: var(--space-2);
 }
 
-.calc-charge-input {
-  width: calc(var(--space-10) * 4);
+/* The control's message (a form it cannot read, or a figure the backend would
+   refuse) always takes the whole line under the control and its action, where
+   the hint otherwise sits: it takes the hint's gap, not a dropped action's,
+   and comes after the action however the row wrapped. The hint itself is not
+   rendered while the entry is wrong. */
+.ds-field .calc-control-row > .money-input-error {
+  order: 1;
+  flex: 1 1 100%;
+  margin-top: calc(var(--space-1) - var(--space-2));
 }
 
-/* The player's own value carries the same gold edge as a chosen row. */
-.calc-input--set {
-  box-shadow: inset 3px 0 0 var(--gold);
-}
-
-.calc-input--set:focus {
-  box-shadow:
-    inset 3px 0 0 var(--gold),
-    0 0 0 2px var(--gold-soft);
-}
-
-/* A utility action: quiet, like the app's other secondary buttons. */
-.calc-reset-button {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--space-10);
-  padding: 0 var(--space-4);
-  background-color: var(--bg-secondary);
-  color: var(--text-primary);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-chip);
-  font-weight: 500;
-  font-size: var(--font-size-sm);
-  transition:
-    border-color var(--motion-fast),
-    color var(--motion-fast);
-}
-
-.calc-reset-button:hover {
-  border-color: var(--gold);
-  color: var(--gold-text);
+/* A figure of the player's own carries the same gold edge as a chosen row. It
+   is drawn in the control's background so it never competes with the focus
+   and error halos components.css gives the control. */
+.calc-charge-input--set {
+  background-image: linear-gradient(var(--gold), var(--gold));
+  background-size: 3px 100%;
+  background-repeat: no-repeat;
 }
 
 .calc-hint,
-.calc-field-error,
 .calc-figure-meta,
 .calc-line-meta {
   font-size: var(--font-size-xs);

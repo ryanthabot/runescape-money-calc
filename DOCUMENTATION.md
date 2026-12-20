@@ -153,8 +153,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   (never `0` or `NaN`), zero is a value (`0 gp`), gp is whole, full form has
   thousands separators and compact form uses `k`/`m`/`b` with three significant
   figures (`2.5m gp`); once the rounded value reaches 1e12 the compact form falls back to the full form with thousands separators (no unit beyond `b`). `parseGp` reads `500k`, `2.5m`, `1b` and the shared
-  `MoneyInput` uses it for price filters, so the API always receives a plain
-  number and never a truncated `parseInt`.
+  `MoneyInput` uses it for price filters and the alchemiser's charge-cost assumption, so the API
+  always receives a plain number and never a truncated `parseInt`; an amount rounds to whole gp
+  unless the caller passes `decimals` (a rate or an assumption keeps the fraction it typed,
+  `19.5` stays `19.5`).
 - **Date & time formatting** (`frontend/src/dateTime.js`): one set of rules on
   every page instead of seven hand-rolled formatters. The locale is pinned to
   `en-US` for the same reason money is — the game and the wiki are English, so
@@ -213,10 +215,17 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   validates `itemId` (400/404/422) before pricing. The page reads in three beats — Item,
   Assumptions, Result — as a shared Card, Panel or dense section by layout: the answer is
   the item's two profit figures, the working is one ledger whose every line carries its
-  operator, kind and age, and the charge cost is shown as the value in use (the wiki's
-  default until the player enters their own). It links the Alchemiser page, attributes
-  the wiki, and states what it does not cover (mk II, boosts, junk chance, charge-drain
-  variance).
+  operator, kind and age. The charge-cost field is the shared `MoneyInput` in the shared
+  field anatomy (`Field`'s label and hint shapes, the `ds-input` control and a `.ds-btn`
+  action), so it reads the short money forms (`500k`, `2.5m`) and decimals like any money
+  field in the app. Empty, it shows the wiki's default as ghost text (`20 (wiki default)`)
+  and the hint under it states the figure in use; a figure of the player's own is typed in
+  primary ink, carries the gold edge of a chosen row and offers Reset to wiki default, which
+  returns the focus to the field. An entry the backend would refuse (negative or over its 1b
+  cap), or one the control cannot read, is answered in the control's message line in place of
+  the hint, and the calculation pauses, keeping the last answer with a note. It links the
+  Alchemiser page, attributes the wiki, and states what it does not cover (mk II, boosts,
+  junk chance, charge-drain variance).
 - **Buy planner** (`backend/src/routes/buyPlan.js`):
   `GET /api/buy_plan?itemId=&quantity=` splits one target purchase across the item's
   4-hour Grand Exchange buy-limit windows from the catalogue alone (no upstream work
