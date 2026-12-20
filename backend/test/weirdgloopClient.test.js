@@ -386,6 +386,64 @@ describe('getCatalogueState', () => {
   });
 });
 
+describe('getItemIndexCached', () => {
+  test('is null before the first fetch, and reading it makes no request', () => {
+    const { service, axiosMock, wikiMock } = setup();
+    expect(service.getItemIndexCached()).toBeNull();
+    expect(axiosMock.get).not.toHaveBeenCalled();
+    expect(wikiMock.fetchRawPage).not.toHaveBeenCalled();
+  });
+
+  test('is built once with the catalogue and shared by every later read', async () => {
+    const { service } = setup();
+    const items = await service.getItemMapping();
+    const index = service.getItemIndexCached();
+
+    expect(index.byId.get(4151)).toBe(items.find((item) => item.id === 4151));
+
+    await service.getItemMapping();
+    expect(service.getItemIndexCached()).toBe(index);
+  });
+
+  test('is replaced together with a refreshed catalogue', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service } = setup();
+      await service.getItemMapping();
+      const first = service.getItemIndexCached();
+
+      clock += 60 * 60 * 1000 + 1; // expire the catalogue TTL
+      await service.getItemMapping();
+      const second = service.getItemIndexCached();
+
+      expect(second).not.toBe(first);
+      expect(second.byId.size).toBe(first.byId.size);
+      expect(second.byId.get(4151)).not.toBe(first.byId.get(4151));
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+
+  test('is kept when a failed refresh serves the stale catalogue', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service, axiosMock } = setup();
+      await service.getItemMapping();
+      const index = service.getItemIndexCached();
+
+      clock += 60 * 60 * 1000 + 1; // expire the catalogue TTL
+      axiosMock.get.mockRejectedValueOnce(new Error('upstream down'));
+      await service.getItemMapping();
+
+      expect(service.getItemIndexCached()).toBe(index);
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+});
+
 describe('getLatestEntries', () => {
   const INDEX_IDS = [
     'GE Common Trade Index',

@@ -29,14 +29,32 @@ const HISTORY_TTL = 30 * 60 * 1000; // per-item /last90d history
 const LATEST_BATCH_SIZE = 100; // WeirdGloop /latest accepts up to 100 ids per call
 
 let catalogCache = null;
+// Lookup structures derived from catalogCache, built when it is replaced and
+// dropped with it: id -> item for the nickname matcher and every route that
+// resolves an item id. Never rebuilt per call or per keystroke.
+let catalogIndex = null;
 let catalogFetchedAt = 0;
 let catalogFailedAt = 0;
 let catalogInFlight = null;
+
+function buildItemIndex(items) {
+  const byId = new Map();
+  for (const item of Array.isArray(items) ? items : []) {
+    if (item && item.id != null) byId.set(Number(item.id), item);
+  }
+  return { byId };
+}
 
 // Warm-or-nothing accessor: returns the cached catalogue without ever
 // starting an upstream fetch. Cold (no cached catalogue) yields null.
 function getItemMappingCached() {
   return catalogCache || null;
+}
+
+// The shared index for the cached catalogue, or null before the first fetch.
+// Built with the catalogue (see getItemMapping) and read here; never fetches.
+function getItemIndexCached() {
+  return catalogIndex;
 }
 
 // itemId (string) -> { price, volume, fetchedAt }
@@ -131,6 +149,7 @@ async function getItemMapping() {
     catalogInFlight = (async () => {
       try {
         catalogCache = await fetchCatalog();
+        catalogIndex = buildItemIndex(catalogCache);
         catalogFetchedAt = Date.now();
         return catalogCache;
       } catch (err) {
@@ -264,6 +283,7 @@ async function getLast90d(id) {
 module.exports = {
   getItemMapping,
   getItemMappingCached,
+  getItemIndexCached,
   getCatalogueFetchedAt,
   getCatalogueState,
   getLatestPrices,

@@ -77,6 +77,14 @@ const HISTORY_POINTS = [{ price: 100 }, { price: 110 }, { price: 120 }];
 
 const getItemMapping = jest.fn().mockResolvedValue(FIXTURE_ITEMS);
 const getItemMappingCached = jest.fn().mockReturnValue(null);
+// The shared catalogue index (services/weirdgloop.js), built once from the
+// fixture catalogue exactly as the service builds it with its own catalogue.
+const FIXTURE_INDEX = {
+  byId: new Map(
+    FIXTURE_ITEMS.filter((item) => item && item.id != null).map((item) => [Number(item.id), item])
+  )
+};
+const getItemIndexCached = jest.fn(() => FIXTURE_INDEX);
 
 const getLatestPrices = jest.fn().mockImplementation(async (ids) => {
   const out = {};
@@ -104,12 +112,14 @@ const getLatestEntries = jest.fn().mockResolvedValue({});
 module.exports = {
   getItemMapping,
   getItemMappingCached,
+  getItemIndexCached,
   getCatalogueFetchedAt,
   getCatalogueState,
   getLatestPrices,
   getLatestEntries,
   getLast90d,
   FIXTURE_ITEMS,
+  FIXTURE_INDEX,
   LATEST_PRICES,
   HISTORY_POINTS,
   CATALOG_FETCHED_AT
