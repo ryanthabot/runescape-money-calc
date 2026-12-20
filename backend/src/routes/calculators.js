@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const weirdgloop = require('../services/weirdgloop');
 const inventionMachines = require('../services/inventionMachines');
+const smithingProfit = require('../services/smithingProfit');
 const { getAll } = require('../models/database');
 const { pageUrl } = require('../services/wiki');
 const { badRequest } = require('../middleware/queryParams');
@@ -599,6 +600,46 @@ router.get('/machines/:machine', async (req, res, next) => {
         url: machine.wikiUrl,
         accessed: machine.accessed
       }
+// GET /api/calculators/smithing?metal=bronze
+// The wiki's own Smithing profit calculator transcribed: profit per item and
+// per XP for every row in Module:Smithing profit calculator/Data, priced live
+// from the catalogue. Rows are ranked by profit per XP ascending; unpriced
+// rows stay listed with prices_known: false.
+router.get('/smithing', async (req, res, next) => {
+  try {
+    const metalRaw = req.query.metal;
+    if (metalRaw === undefined || metalRaw === null || String(metalRaw).trim() === '') {
+      return badRequest(res, 'metal is required');
+    }
+    const metal = String(metalRaw).trim().toLowerCase();
+    if (!smithingProfit.metals().includes(metal)) {
+      return badRequest(res, 'metal must be one of ' + smithingProfit.metals().join('|'));
+    }
+
+    const mapping = await weirdgloop.getItemMapping();
+    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+    const byName = new Map(mapping.map((entry) => [String(entry.name).toLowerCase(), entry]));
+
+    const result = smithingProfit.computeRows(metal, (name) => byName.get(String(name).toLowerCase()), fetchedAt);
+    if (!result) return badRequest(res, 'metal must be one of ' + smithingProfit.metals().join('|'));
+
+    const priceMeta = {
+      kind: 'guide price (daily)',
+      fetched_at: Number.isFinite(fetchedAt) ? new Date(fetchedAt).toISOString() : null,
+      age_seconds: Number.isFinite(fetchedAt)
+        ? Math.max(0, Math.round((Date.now() - fetchedAt) / 1000))
+        : null
+    };
+
+    res.json({
+      metal: result.metal,
+      bar_name: result.bar_name,
+      bar_price: result.bar_price,
+      ...priceMeta,
+      scroll_modifier: result.scroll_modifier,
+      high_alch_multiplier: result.high_alch_multiplier,
+      rows: result.rows,
+      not_covered: result.not_covered
     });
   } catch (error) {
     next(error);
@@ -606,3 +647,5 @@ router.get('/machines/:machine', async (req, res, next) => {
 });
 
 module.exports = router;
+
+
