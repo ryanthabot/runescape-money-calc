@@ -6,6 +6,12 @@
 const { useThrowawayDataDir } = require('./setup');
 useThrowawayDataDir();
 jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+// The poller tick also captures the live feed into the change-only archive
+// (services/liveArchive.js) through the same shared live client these tests
+// drive through its own door. Stub the capture so a tick records no live
+// client failures of its own: this suite pins the status flag per source, and
+// which door set that source is the poller suite's business (poller.test.js).
+jest.mock('../src/services/liveArchive', () => ({ capture: jest.fn() }));
 // The live client calls axios.get; the app's other clients build an instance
 // with axios.create at load, so the mock answers both with the same spy.
 jest.mock('axios', () => {
