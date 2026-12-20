@@ -8,8 +8,11 @@ const { pageUrl } = require('./wiki');
 const wikiTitles = require('./wikiTitles');
 const { taxOnSale } = require('./geTax');
 
-// Attach live-catalogue economics to a stored method row.
-function decorateMethod(row, itemsById) {
+// Attach live-catalogue economics to a stored method row. titlesByInput is an
+// optional wikiTitles.getCachedAll() map: list routes read the wiki_titles
+// cache once per request and pass it down, so decoration does no per-requirement
+// point query. Callers without the map keep the per-title getCached() lookup.
+function decorateMethod(row, itemsById, titlesByInput) {
   const decorateList = (raw, { afterTax = false } = {}) =>
     (raw || []).map((entry) => {
       const item = itemsById.get(Number(entry.id));
@@ -74,7 +77,7 @@ function decorateMethod(row, itemsById) {
     category: row.category,
     members: !!row.members,
     description: row.description,
-    requirements: wikiTitles.attachWiki(JSON.parse(row.requirements || '[]'), itemsById),
+    requirements: wikiTitles.attachWiki(JSON.parse(row.requirements || '[]'), itemsById, titlesByInput),
     wiki_url: row.wiki_url,
     wiki_page: row.wiki_page || null,
     variant_key: row.variant_key || null,

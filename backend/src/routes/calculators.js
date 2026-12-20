@@ -13,6 +13,7 @@ const { taxOnSale } = require('../services/geTax');
 const archaeologyCost = require('../services/archaeologyCost');
 const { ensureSeeded } = require('../services/methodsSeed');
 const { decorateMethod, loadItemIndex } = require('../services/methodView');
+const wikiTitles = require('../services/wikiTitles');
 const { buildXpPlan } = require('../services/xpCalculator');
 const xpCurve = require('../../../shared/xpCurve');
 
@@ -1423,11 +1424,18 @@ router.get('/xp', async (req, res, next) => {
     if (toLevel < fromLevel) return badRequest(res, 'to must be at least from');
 
     await ensureSeeded();
+    // buildXpPlan ranks only the requested skill and every decorated skill is
+    // the stored row's own, so prune the raw rows before decorating: the plan
+    // costs its skill's rows' decoration, not the whole table's.
+    const wanted = String(skill.value).toLowerCase();
     const rows = getAll(
       "SELECT * FROM methods WHERE source = 'custom' OR is_seed_visible = 1"
-    );
+    ).filter((row) => String(row.skill || '').toLowerCase() === wanted);
+    // The wiki_titles cache is read once per request and handed to decoration;
+    // per-requirement point queries here used to dominate the route's latency.
     const itemsById = await loadItemIndex();
-    const methods = rows.map((row) => decorateMethod(row, itemsById));
+    const titlesByInput = wikiTitles.getCachedAll();
+    const methods = rows.map((row) => decorateMethod(row, itemsById, titlesByInput));
 
     res.json(
       buildXpPlan({
