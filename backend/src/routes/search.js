@@ -74,7 +74,7 @@ async function findItemsByQuery(query, limit) {
   const playerRows = getAll('SELECT api_item_id, nickname FROM item_nicknames');
   const { exact, prefix } = resolveNicknameMatches(
     query,
-    mapping,
+    weirdgloop.getItemIndexCached(),
     loadCommunityNicknames(),
     playerRows
   );

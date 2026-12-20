@@ -14,9 +14,17 @@ const NICKNAME_ITEMS = [
 
 jest.mock('../src/services/weirdgloop', () => {
   const mock = require('./weirdgloopMock');
+  const items = [...mock.FIXTURE_ITEMS, ...NICKNAME_ITEMS];
   return {
     ...mock,
-    getItemMapping: jest.fn().mockResolvedValue([...mock.FIXTURE_ITEMS, ...NICKNAME_ITEMS])
+    getItemMapping: jest.fn().mockResolvedValue(items),
+    // The shared catalogue index must cover the items this suite adds: the
+    // matcher resolves nicknames through it, never by re-indexing the mapping.
+    getItemIndexCached: jest.fn(() => ({
+      byId: new Map(
+        items.filter((item) => item && item.id != null).map((item) => [Number(item.id), item])
+      )
+    }))
   };
 });
 

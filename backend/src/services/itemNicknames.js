@@ -30,13 +30,12 @@ function loadCommunityNicknames() {
 // - prefix: a nickname starts with the query ("fso" -> fsoa's item).
 // Both lists hold catalogue items in ascending item-id order with no
 // duplicates, so callers rank exact before prefix and stay deterministic.
-function resolveNicknameMatches(searchTerm, mapping, communityEntries, playerRows) {
+// `index` is the catalogue's shared lookup ({ byId }), built once with the
+// catalogue in services/weirdgloop.js: this never re-indexes 40k entries.
+const EMPTY_INDEX = new Map();
+function resolveNicknameMatches(searchTerm, index, communityEntries, playerRows) {
   const needle = normalizeNickname(searchTerm);
-  const byId = new Map(
-    (Array.isArray(mapping) ? mapping : [])
-      .filter((item) => item && item.id != null)
-      .map((item) => [Number(item.id), item])
-  );
+  const byId = (index && index.byId) || EMPTY_INDEX;
 
   const exactIds = new Set();
   const prefixIds = new Set();
