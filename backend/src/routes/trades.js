@@ -16,6 +16,7 @@ const {
   parseOptionalText,
   NOTES_MAX
 } = require('../middleware/validate');
+const { csvField } = require('../services/csv');
 
 const VALID_DIRECTIONS = ['buy', 'sell'];
 // Same list conventions as methods.js and guides.js: one bounded page by
@@ -152,39 +153,6 @@ function readTrades({ itemId, from, to }) {
     ? iso.filter((row) => withinTradedAtRange(row.traded_at, from, to))
     : [...iso, ...nonIso];
   return { visible, nonIsoCount: nonIso.length, excludedNonIso: hasDateFilter ? nonIso.length : 0 };
-}
-
-// RFC 4180 field escaper: quote when the value contains a comma, double quote,
-// CR or LF; double any embedded double quotes.
-//
-// Formula-injection guard: a cell whose text begins with =, +, -, @, a tab
-// (0x09) or a carriage return (0x0D) is evaluated as a formula when the
-// export opens in Excel or LibreOffice, and those characters reach this
-// writer from player-entered notes and from wiki-sourced item names
-// (upstream-controlled catalogue text). Any such cell is prefixed with a
-// single quote — Excel's own text-prefix character, the standard remedy for
-// OWASP's CSV-injection class — so it imports as plain text and cannot
-// execute. The write validators trim leading whitespace today, so no current
-// writer stores a tab- or CR-leading value, but this guard is the exported
-// file's last line of defence and must not depend on every current and
-// future writer trimming correctly. The trade-off: a neutralized cell
-// carries that leading apostrophe if the file is imported or read by a tool
-// that does not hide the prefix character; re-parsing an export strips
-// nothing. The numeric and timestamp columns are never affected: quantity,
-// price_each and id are validated positive integers and the timestamps
-// begin with the year.
-const FORMULA_PREFIX = /^[\t\r=+@-]/;
-
-function csvField(value) {
-  if (value === null || value === undefined) return '';
-  let str = String(value);
-  if (FORMULA_PREFIX.test(str)) {
-    str = `'${str}`;
-  }
-  if (/[",\r\n]/.test(str)) {
-    return `"${str.replace(/"/g, '""')}"`;
-  }
-  return str;
 }
 
 const CSV_COLUMNS = [
