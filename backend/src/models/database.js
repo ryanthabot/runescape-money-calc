@@ -1,9 +1,23 @@
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const Database = require('better-sqlite3');
 
 const DB_FILENAME = 'runescape_calc.db';
 const SCHEMA_DIR = path.join(__dirname, '..', 'schema');
+
+// The migration ledger: one row per schema file this database has had.
+// `name` is the file name, `checksum` the SHA-256 of its bytes as they were
+// when it was applied, `applied_at` a UTC timestamp from SQLite's own clock.
+const SCHEMA_MIGRATIONS_SQL = `CREATE TABLE IF NOT EXISTS schema_migrations (
+  name TEXT PRIMARY KEY,
+  checksum TEXT NOT NULL,
+  applied_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+`;
+
+const RECORD_MIGRATION_SQL = 'INSERT INTO schema_migrations (name, checksum) VALUES (?, ?)';
+
 // Pre-rebuild location of the sql.js database (inside the OneDrive-synced repo).
 const LEGACY_DB_PATH = path.join(__dirname, '..', '..', 'data', DB_FILENAME);
 
@@ -46,16 +60,61 @@ function migrateLegacyDatabase(dataDir, dbPath) {
   }
 }
 
-// Apply every schema file in filename order. Later phases add new numbered
-// .sql files (e.g. 002_money_making.sql) without touching this loader.
-function loadSchema(database) {
+// Apply the schema files in filename order, each exactly once per database:
+// a file without a row in schema_migrations runs, a file with one does not.
+// Later phases add new numbered .sql files without touching this runner.
+//
+// Each file runs inside one transaction together with the insert that
+// records it, so it either applies completely and is recorded, or applies
+// nothing, is not recorded, and its error is thrown (which stops the run, as
+// it always has). The runner owns the transaction: a file must not open one
+// of its own.
+//
+// A database from before the ledger existed has no rows. There is nothing to
+// detect and nothing to sniff: its files are simply the unrecorded ones, so
+// they run once more and are recorded. Every file is re-runnable (CREATE ...
+// IF NOT EXISTS), so on a database that already has its tables that is a
+// no-op which touches no data.
+//
+// A recorded file whose checksum no longer matches its row was edited after
+// it was applied. It is not re-run (that could change or destroy data); the
+// mismatch is logged and the database still opens. A fix is a new numbered
+// file, never an edit.
+function loadSchema(database, schemaDir = SCHEMA_DIR) {
+  database.exec(SCHEMA_MIGRATIONS_SQL);
+
+  const applied = new Map(
+    database
+      .prepare('SELECT name, checksum FROM schema_migrations')
+      .all()
+      .map((row) => [row.name, row.checksum])
+  );
+  const record = database.prepare(RECORD_MIGRATION_SQL);
+
   const files = fs
-    .readdirSync(SCHEMA_DIR)
+    .readdirSync(schemaDir)
     .filter((f) => f.endsWith('.sql'))
     .sort();
   for (const file of files) {
-    const sql = fs.readFileSync(path.join(SCHEMA_DIR, file), 'utf8');
-    database.exec(sql);
+    const bytes = fs.readFileSync(path.join(schemaDir, file));
+    const checksum = crypto.createHash('sha256').update(bytes).digest('hex');
+    const recorded = applied.get(file);
+
+    if (recorded !== undefined) {
+      if (recorded !== checksum) {
+        console.error(
+          `Schema file ${file} was edited after it was applied ` +
+            `(checksum ${recorded.slice(0, 12)} on record, ${checksum.slice(0, 12)} on disk) ` +
+            'and was not re-run: an applied migration is immutable, so add a new numbered file instead.'
+        );
+      }
+      continue;
+    }
+
+    database.transaction(() => {
+      database.exec(bytes.toString('utf8'));
+      record.run(file, checksum);
+    })();
   }
 }
 
@@ -103,6 +162,7 @@ module.exports = {
   getDatabase,
   initializeDatabase,
   getDbPath,
+  loadSchema,
   run,
   getAll,
   getOne
