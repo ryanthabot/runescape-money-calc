@@ -46,7 +46,7 @@ item, side, quantity, price and placement time, so re-reading the same open offe
 reading it again after a restart) answers the existing entry instead of counting it
 twice. It takes parsed fields only - the offer reader's screenshot is never saved or
 sent. The spreadsheet exports (the trade log's `GET /api/trades/export.csv` and
-the portfolio's `GET /api/portfolio/export`) prefix any cell beginning with
+the portfolio's `GET /api/portfolio/export`) prefix any text cell beginning with
 `=`, `+`, `-`, `@`, a tab or a carriage return with an apostrophe so it cannot run as a formula in Excel or
 LibreOffice; a neutralized cell carries that apostrophe if you import the file
 somewhere else.
@@ -220,7 +220,8 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   URL (`?item=`, `?method=`, `?guide=`) can be refreshed or shared.
 - **Saved items / Collections** - the watchlist: every saved item priced at its daily
   guide price with a line total and a total for the current group filter; group items,
-  set quantities, export.
+  set quantities, export. An unpriced item's figures are the em dash in the muted ink,
+  never 0.
 - **Settings** - switch between the Cards (default), Ledger and Panels layouts; the choice
   is saved on this machine and applied app-wide, with non-default layouts loaded on demand.
   A data page (Shop deals) opens on its layout's own arrangement - the dense table in Ledger
@@ -331,7 +332,6 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   [Module:SkillUtils/SeedData](https://runescape.wiki/w/Module:SkillUtils/SeedData) (read
   2026-12-20), stored attributed in `backend/src/data/farming-seed-yields.json`; the Farming
   money-maker `GET /api/calculators/farming` composes both over the seed store.
-- The app stores its own market history: hourly snapshots of every traded item, so trend
 - The app stores its own market history: hourly snapshots of every traded item, so trend
   and deviation analytics improve the longer it runs (leave it in the tray!).
   `GET /api/market/summary` turns it into a dashboard digest: the busiest items, potential
