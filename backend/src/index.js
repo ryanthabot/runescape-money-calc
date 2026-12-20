@@ -22,6 +22,7 @@ const itemSourcesRoutes = require('./routes/itemSources');
 const calculatorsRoutes = require('./routes/calculators');
 const buyPlanRoutes = require('./routes/buyPlan');
 const watchlistRoutes = require('./routes/watchlist');
+const profileRoutes = require('./routes/profile');
 const { startPoller } = require('./services/poller');
 const { startBackfill } = require('./services/backfill');
 const { startWikiRefresh } = require('./services/wikiRefresh');
@@ -120,6 +121,7 @@ app.use('/api/market', marketRoutes);
 app.use('/api/calculators', calculatorsRoutes);
 app.use('/api/buy_plan', buyPlanRoutes);
 app.use('/api/watchlist', watchlistRoutes);
+app.use('/api/profile', profileRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

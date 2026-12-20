@@ -106,6 +106,11 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   price. The price carries its kind and age, and the assumptions say the limit is the
   wiki's stated one and that no tax applies to buys. An item with no stored limit answers
   an explicit unknown-limit error instead of a guessed plan.
+- **Player profile** — `POST /api/profile` imports a character by name from Jagex's
+  documented hiscores API, fetching skill levels and XP and storing them locally; `GET
+  /api/profile` and `GET /api/profile/:name` serve the stored rows only (reads stay
+  read-only). Only the name leaves the machine. Quests and method filtering follow in
+  later increments.
 - **Shop deals** — every profitable shop line from the wiki (buy from an NPC shop, sell on the
   Grand Exchange): profit per unit, margin and profit per restock, sorted on the server; the
   item's and the shop's names link to the wiki and a row's details button opens the deal with
