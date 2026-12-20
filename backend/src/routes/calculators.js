@@ -5,7 +5,8 @@ const inventionMachines = require('../services/inventionMachines');
 const smithingProfit = require('../services/smithingProfit');
 const farmingYield = require('../services/farmingYield');
 const seedYields = require('../data/farming-seed-yields.json');
-const { getAll, getOne } = require('../models/database');
+const disassemblyCost = require('../services/disassemblyCost');
+const { getAll, getOne, getDatabase } = require('../models/database');
 const { pageUrl } = require('../services/wiki');
 const { badRequest, parseIntParam } = require('../middleware/queryParams');
 const { taxOnSale } = require('../services/geTax');
@@ -1103,4 +1104,193 @@ router.get('/xp', async (req, res, next) => {
     next(error);
   }
 });
+// --- Invention disassembly: cost per component at the player's level -------
+//
+// GET /api/calculators/disassembly?component=Simple+components&invention_level=90
+// Ranks every item that disassembles into the component by cost per material.
+
+function parseArr(s) {
+  if (!s) return [];
+  try {
+    const p = JSON.parse(s);
+    return Array.isArray(p) ? p : [p];
+  } catch {
+    return [];
+  }
+}
+
+
+router.get('/disassembly', async (req, res, next) => {
+  try {
+    const component = req.query.component;
+    if (component === undefined || component === null || String(component).trim() === '') {
+      return badRequest(res, 'component is required');
+    }
+    const comp = String(component).trim();
+    const levelRaw = req.query.invention_level !== undefined
+      ? req.query.invention_level
+      : (req.query.inventionLevel !== undefined ? req.query.inventionLevel : req.query.level);
+    // Validate the level. The default is 1 (no junk-reduction research), so a
+    // call without a level answers the wiki calculator's own base numbers;
+    // pass the player's Invention level to apply the research tiers.
+    let inventionLevel = 1;
+    if (levelRaw !== undefined) {
+      const s = String(levelRaw).trim();
+      if (!/^\d+$/.test(s)) return badRequest(res, 'invention_level must be a whole number');
+      const n = Number(s);
+      if (n < 1 || n > 120) return badRequest(res, 'invention_level must be between 1 and 120');
+      inventionLevel = n;
+    }
+
+    const db = getDatabase();
+    const rows = db.prepare('SELECT * FROM disassembly_items').all();
+    const mapping = await weirdgloop.getItemMapping();
+    const byId = new Map(mapping.map((e) => [e.id, e]));
+    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+    const priceMeta = {
+      kind: 'guide price (daily)',
+      fetched_at: Number.isFinite(fetchedAt) ? new Date(fetchedAt).toISOString() : null,
+      age_seconds: Number.isFinite(fetchedAt) ? Math.max(0, Math.round((Date.now() - fetchedAt) / 1000)) : null
+    };
+
+    const short = disassemblyCost.stripComponentName(comp);
+    const results = [];
+
+    for (const row of rows) {
+      const normal = parseArr(row.normal_materials).map((x) => String(x));
+      const special = parseArr(row.special_materials).map((x) => String(x));
+      const isSpecial = special.some((m) => disassemblyCost.stripComponentName(m) === short);
+      const isNormal = normal.some((m) => disassemblyCost.stripComponentName(m) === short);
+      if (!isSpecial && !isNormal) continue;
+
+      const raw = (() => {
+        try { return row.raw_json ? JSON.parse(row.raw_json) : null; } catch { return null; }
+      })();
+      const item = row.item_id != null ? byId.get(row.item_id) : null;
+      // use catalogue price or value as last resort, matching search.js:
+      let resolvedPrice = null;
+      if (item) {
+        if (item.price != null && item.price > 0) resolvedPrice = item.price;
+        else if (item.value != null && item.value > 0) resolvedPrice = item.value;
+      }
+      const itemQty = row.required_quantity != null ? row.required_quantity : (raw && raw.item_quantity != null ? raw.item_quantity : 1);
+      const augmented = row.augmented === 1;
+
+      let entry;
+      if (isSpecial) {
+        let qty = 1;
+        let fraction = null;
+        let numerator = null;
+        let denominator = null;
+        if (raw && raw.special) {
+          const parsed = disassemblyCost.parseSpecialEntry(raw.special, comp);
+          if (parsed) {
+            qty = parsed.quantity || 1;
+            numerator = parsed.numerator;
+            denominator = parsed.denominator;
+            fraction = parsed.fraction;
+          }
+        }
+        if (augmented) qty = qty * 4;
+        const junk = 0;
+        const expected = disassemblyCost.expectedMaterials({ junk, chance: fraction != null ? fraction : 0, quantity: qty });
+        // if fraction unknown, expected 0 -> unknown
+        const expectedVal = fraction == null ? null : expected;
+        const cost = (fraction == null || resolvedPrice == null)
+          ? null
+          : disassemblyCost.costPerMaterial({ price: resolvedPrice, itemQuantity: itemQty, expected: expectedVal });
+        // An unpriced row answers no figures: null means unknown, never 0.
+        const mph = (fraction == null || resolvedPrice == null)
+          ? null
+          : disassemblyCost.materialsPerHour(expectedVal);
+        entry = {
+          item: item ? { id: item.id, name: item.name, icon: null, members: item.members } : { id: row.item_id, name: row.name },
+          profile: { name: row.name, level: row.level, category: row.category, augmented },
+          kind: 'special',
+          special_chance: fraction == null ? null : { numerator, denominator },
+          quantity: qty,
+          junk: 0,
+          price: resolvedPrice != null ? { value: resolvedPrice, ...priceMeta } : { value: null, ...priceMeta },
+          buy_limit: item ? item.limit : null,
+          expected_materials_per_disassembly: expectedVal,
+          master_modified_chance: null,
+          cost_per_material: cost,
+          materials_per_hour: mph,
+          prices_known: resolvedPrice != null
+        };
+      } else {
+        const normalQtyBase = row.normal_material_quantity != null
+          ? row.normal_material_quantity
+          : (raw && raw.mat_quantity != null ? raw.mat_quantity : 1);
+        let normalQty = normalQtyBase;
+        if (augmented) normalQty = normalQty * 4;
+        const junk = disassemblyCost.junkAtLevel(raw && raw.junk, inventionLevel, { augmented, itemLevel: row.level });
+        const chanceFraction = disassemblyCost.chanceForCategory(row.category, short, raw && raw.materials);
+        const masterMod = disassemblyCost.masterModifierForCategory(row.category, raw && raw.mastermod);
+        const rare = disassemblyCost.isRareUncommonAncient(short);
+        const masterModified = chanceFraction == null ? null : disassemblyCost.masterModifiedChance(chanceFraction, { isRareUncommonAncient: rare, masterModifier: masterMod });
+        const expected = chanceFraction == null ? null : disassemblyCost.expectedMaterials({ junk, chance: chanceFraction, quantity: normalQty });
+        const cost = (chanceFraction == null || resolvedPrice == null || expected == null)
+          ? null
+          : disassemblyCost.costPerMaterial({ price: resolvedPrice, itemQuantity: itemQty, expected });
+        // An unpriced row answers no figures: null means unknown, never 0.
+        const mph = (expected == null || resolvedPrice == null)
+          ? null
+          : disassemblyCost.materialsPerHour(expected);
+        entry = {
+          item: item ? { id: item.id, name: item.name, icon: null, members: item.members } : { id: row.item_id, name: row.name },
+          profile: { name: row.name, level: row.level, category: row.category, augmented },
+          kind: 'normal',
+          raw_chance: chanceFraction,
+          master_modified_chance: masterModified,
+          quantity: normalQty,
+          junk: junk,
+          price: resolvedPrice != null ? { value: resolvedPrice, ...priceMeta } : { value: null, ...priceMeta },
+          buy_limit: item ? item.limit : null,
+          expected_materials_per_disassembly: expected,
+          cost_per_material: cost,
+          materials_per_hour: mph,
+          prices_known: resolvedPrice != null
+        };
+      }
+
+      results.push(entry);
+    }
+
+    // rank by cost per material ascending; unknowns last
+    results.sort((a, b) => {
+      const ca = a.cost_per_material;
+      const cb = b.cost_per_material;
+      if (ca == null && cb == null) return 0;
+      if (ca == null) return 1;
+      if (cb == null) return -1;
+      return ca - cb;
+    });
+
+    // No stored profile gives this component: an unknown component name, not
+    // an empty answer.
+    if (results.length === 0) {
+      return badRequest(res, `no disassembly profile gives ${comp}`);
+    }
+
+    const allKnown = results.every((r) => r.prices_known);
+
+    res.json({
+      component: comp,
+      invention_level: inventionLevel,
+      count: results.length,
+      prices_known: allKnown,
+      results,
+      not_covered: [
+        'Disassembly XP is not computed.',
+        'Augmented item levels beyond the x4 materials rule are not modelled.',
+        'Machine specials are not covered.',
+        'A special material\'s materials per hour extrapolates the wiki module\'s 3000 disassemblies an hour.'
+      ]
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
 module.exports = router;

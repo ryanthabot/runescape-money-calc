@@ -346,8 +346,17 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   The wiki's per-category chance table
   ([Module:Disassembly material calculator/data](https://runescape.wiki/w/Module:Disassembly_material_calculator/data))
   is stored attributed in `backend/src/data/disassembly-chances.json` (read 2026-12-20) and
-  derived by `backend/src/services/disassemblyChances.js`. No route serves the store yet:
-  the cost-per-component calculator comes next.
+  derived by `backend/src/services/disassemblyChances.js`. `GET /api/calculators/disassembly?component=&invention_level=`
+  serves the store: every stored profile that gives the component is ranked by cost per material
+  (unknowns last) with its expected materials, cost per material and materials per hour. Junk is
+  the row's own junk table at the tier the player's Invention level unlocks, so the default (level 1,
+  no research) answers the wiki calculator's base numbers and a higher level applies the research
+  tiers; augmented items have no junk and four times the materials. A special material reads the
+  bucket's chance object. Each row carries its price with kind and age and `prices_known`; an
+  unknown price leaves the figures null (never 0), and an unknown component or an out-of-range level
+  is a 400. It covers neither disassembly XP, augmented item levels beyond the ×4 rule, machine
+  specials, nor a special's materials per hour beyond the wiki module's 3000 disassemblies an hour.
+  Data from the RuneScape Wiki.
 - Farming seed data fills `farming_seeds` from the wiki's `infobox_seed` bucket: each seed
   page's level, patch list, seed amount, growth cycles and their length, the wiki-stated
   yield text, experience, the harvested crop names resolved to item-catalogue ids where

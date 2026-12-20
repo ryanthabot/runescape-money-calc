@@ -456,6 +456,24 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   the hint, and the calculation pauses, keeping the last answer with a note. It links the
   Alchemiser page, attributes the wiki, and states what it does not cover (mk II, boosts,
   junk chance, charge-drain variance).
+- **Calculators: Invention disassembly** (`backend/src/routes/calculators.js`, arithmetic in
+  the pure `services/disassemblyCost.js`): `GET /api/calculators/disassembly?component=&invention_level=`
+  answers the cost per component and materials per hour for every stored `disassembly_items`
+  profile that gives the component, ranked by cost per material ascending with unknowns last.
+  The junk chance is the row's own `raw_json.junk` entry at the tier the player's Invention
+  level unlocks (thresholds 34/49/64/69/78/83/91/95/105): tier 0 is the wiki calculator's base
+  numbers, which the default level 1 answers, and augmented items keep junk 0 with four times
+  the materials. Expected materials = (1 − junk/100) × chance × quantity, cost per material =
+  price × items per disassembly / expected, materials per hour = 3000 × expected, and the
+  master-modified chance is shown beside the raw one. A special material reads the bucket's
+  object (`{"Knightly components": {"chance": 100, "quantity": 1}}`, chance in percent),
+  keeping the template-string parser for the string form. Each row carries its price with kind
+  and age and `prices_known`; an unknown price answers null figures (never 0), and an unknown
+  component or an out-of-range level is a 400 `{ error: { message } }`. It reads the store and
+  the cached catalogue only, starting no wiki work. It does not cover disassembly XP, augmented
+  item levels beyond the ×4 rule, machine specials, or a special's materials per hour beyond
+  the wiki module's 3000 disassemblies an hour; its wiki sources are in the attribution table
+  and the store keeps the wiki attribution line.
 - **My Methods, Share import and the Calculators in the design direction** (slices 7 and 10
   of `docs/design/direction.md`, 2026-12-19; its section 6 holds every decision): the three
   pages are composed from the shared parts and their stylesheets keep only layout. **My
@@ -683,6 +701,7 @@ from documented RuneScape Wiki sources
 | Invention machine constants | `https://runescape.wiki/w/Alchemiser`, `/w/Plank_maker_(machine)`, `/w/Automatic_hide_tanner`, partial potion producer (read 2026-12-19): alchemiser, plank maker, hide tanner, partial potion producer; stored in `backend/src/data/invention-machines.json`, served by `GET /api/calculators/alchemiser` and `GET /api/calculators/machines/:machine` |
 | Smithing profit calculator | `https://runescape.wiki/w/Module:Smithing_profit_calculator` and `/Data` (read 2026-12-20): per-metal tables; stored in `backend/src/data/smithing-profit.json`, served by `GET /api/calculators/smithing?metal=` |
 | Farming yield formulation | `https://runescape.wiki/w/Farming` (read 2026-12-20): the full formulation (StatRandom, ChanceToSave, ExpectedYield) and its three tables — harvest lives, low/high pair bonuses, outfit saves — transcribed in `services/farmingYield.js` and pinned to the page's worked example in `backend/test/farmingYield.test.js`; the per-seed low/high pair from `Module:SkillUtils/SeedData` (read 2026-12-20) in `backend/src/data/farming-seed-yields.json`; served by `GET /api/calculators/farming` over the `infobox_seed` store |
+| Invention disassembly calculator | `https://runescape.wiki/w/Module:Disassembly_material_calculator` and `/data` plus `Module:Disassemble/matinfo` (read 2026-12-20): the junk table, expected materials, cost per material, materials per hour and special-material parsing transcribed in `services/disassemblyCost.js`, the per-category chance table in `backend/src/data/disassembly-chances.json`; served by `GET /api/calculators/disassembly` over the `disassembly_items` store |
 | community item nicknames | repository data, not an upstream call: `backend/src/data/item-nicknames.json` (item id + exact catalogue name + canonical nicknames + wiki page address per entry), verified against the live catalogue by `npm run verify:nicknames --prefix backend`; the player's own nicknames are stored locally in the `item_nicknames` table (schema `012_item_nicknames.sql`) and never leave the machine |
 
 All requests carry the descriptive `User-Agent`, are cached, and draw their starts from one
