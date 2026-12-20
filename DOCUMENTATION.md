@@ -55,35 +55,35 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   poller tick. A read refreshes only what is due (a cold cache, a missing price, a series
   past its 30-minute TTL or failure back-off), so one unavailable series is marked stale
   instead of re-running the whole refresh on every read; only an empty cache turns an
-   upstream failure into a 502/504), and `tables` (the curated price tables over Jagex's GE
-   catalogue categories: `tables` lists the 51 documented categories with their stored
-   counts, `tables/:categoryId` serves a category's members priced live from the item
-   catalogue — see Curated price tables below). The `screener`, `alch` and `summary` item
-   views (and the search routes' item views) carry the additive `exchange_status` field —
-   items Jagex removes from the exchange, labelled from the GE catalogue membership walk;
-   see Curated price tables below. `GET /api/market/offer_hint?itemId=` (its own
-   `routes/offerHint.js`, mounted at `/api/market/offer_hint`) reads only the reported-trade
-   feed the app already holds: suggested buy = the lower of the instant-buy price and the
-   5-minute buy average, suggested sell = the higher of the instant-sell price and the
-   5-minute sell average, so neither crosses its block average. Every figure carries its
-   kind and age; a stale or missing side answers null with a stated reason, never a guessed
-   price. It also answers `margin` (suggested sell minus suggested buy) and
-   `margin_after_tax` (the margin less the one-unit Grand Exchange sale tax on the
-   suggested sell, from `services/geTax.js`), each labelled `profit_kind: live-computed`
-   with the older of the two sides' ages, and both null while either side is.
-   `GET /api/market/flips` is the flip finder (Goal 6, part 1, `services/
-   flipFinder.js`): it ranks the catalogue by after-tax profit per 4-hour buy-limit window —
-   buy at the instant-sell price, sell at the instant-buy price, the Grand Exchange sale tax
-   (services/geTax.js) off the sale, quantity = the item's wiki-stated buy limit, window
-   profit = margin × limit — with a fill-time estimate per side from the reported-trade
-   5m/1h per-side volumes and `thin`/`erratic`/`stale` risk labels at pinned thresholds
-   (fill over 4 hours or unknown; a block average over 20% off the instant quote; a side
-   older than 15 minutes). Items without a stored buy limit, a quote side or a positive
-   price are excluded with a labelled reason (`no_limit`, `no_buy_quote`, `no_sell_quote`,
-   `no_known_price`; exact counts, the list capped at 50 names). `sort=`
-   window_profit|margin|margin_pct, `direction`, `members` and `limit`/`offset`; the
-   response carries the snapshots' `fetchedAt`/`stale` and both block times. Backend only:
-   no screen yet.
+  upstream failure into a 502/504), and `tables` (the curated price tables over Jagex's GE
+  catalogue categories: `tables` lists the 51 documented categories with their stored
+  counts, `tables/:categoryId` serves a category's members priced live from the item
+  catalogue — see Curated price tables below). The `screener`, `alch` and `summary` item
+  views (and the search routes' item views) carry the additive `exchange_status` field —
+  items Jagex removes from the exchange, labelled from the GE catalogue membership walk;
+  see Curated price tables below. `GET /api/market/offer_hint?itemId=` (its own
+  `routes/offerHint.js`, mounted at `/api/market/offer_hint`) reads only the reported-trade
+  feed the app already holds: suggested buy = the lower of the instant-buy price and the
+  5-minute buy average, suggested sell = the higher of the instant-sell price and the
+  5-minute sell average, so neither crosses its block average. Every figure carries its
+  kind and age; a stale or missing side answers null with a stated reason, never a guessed
+  price. It also answers `margin` (suggested sell minus suggested buy) and
+  `margin_after_tax` (the margin less the one-unit Grand Exchange sale tax on the
+  suggested sell, from `services/geTax.js`), each labelled `profit_kind: live-computed`
+  with the older of the two sides' ages, and both null while either side is.
+  `GET /api/market/flips` is the flip finder (Goal 6, part 1, `services/
+  flipFinder.js`): it ranks the catalogue by after-tax profit per 4-hour buy-limit window —
+  buy at the instant-sell price, sell at the instant-buy price, the Grand Exchange sale tax
+  (services/geTax.js) off the sale, quantity = the item's wiki-stated buy limit, window
+  profit = margin × limit — with a fill-time estimate per side from the reported-trade
+  5m/1h per-side volumes and `thin`/`erratic`/`stale` risk labels at pinned thresholds
+  (fill over 4 hours or unknown; a block average over 20% off the instant quote; a side
+  older than 15 minutes). Items without a stored buy limit, a quote side or a positive
+  price are excluded with a labelled reason (`no_limit`, `no_buy_quote`, `no_sell_quote`,
+  `no_known_price`; exact counts, the list capped at 50 names). `sort=`
+  window_profit|margin|margin_pct, `direction`, `members` and `limit`/`offset`; the
+  response carries the snapshots' `fetchedAt`/`stale` and both block times. Backend only:
+  no screen yet.
 
 - **Methods engine** (schema `003_methods.sql`, `routes/methods.js`, seeds in
   `src/data/seed-methods.json` + `services/methodsSeed.js`): 25 built-in seed skilling methods (plus wiki-harvested guides), every
