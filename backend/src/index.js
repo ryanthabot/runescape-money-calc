@@ -24,6 +24,10 @@ const itemSourcesRoutes = require('./routes/itemSources');
 const calculatorsRoutes = require('./routes/calculators');
 const buyPlanRoutes = require('./routes/buyPlan');
 const watchlistRoutes = require('./routes/watchlist');
+<<<<<<< HEAD
+=======
+const profileRoutes = require('./routes/profile');
+>>>>>>> 37ece42 (test: portfolio backend)
 const portfolioRoutes = require('./routes/portfolio');
 const { startPoller } = require('./services/poller');
 const { startBackfill } = require('./services/backfill');
@@ -125,6 +129,10 @@ app.use('/api/market', marketRoutes);
 app.use('/api/calculators', calculatorsRoutes);
 app.use('/api/buy_plan', buyPlanRoutes);
 app.use('/api/watchlist', watchlistRoutes);
+<<<<<<< HEAD
+=======
+app.use('/api/profile', profileRoutes);
+>>>>>>> 37ece42 (test: portfolio backend)
 app.use('/api/portfolio', portfolioRoutes);
 
 // Health check endpoint
@@ -215,4 +223,10 @@ module.exports.startServer = startServer;
 
 
 
+
+<<<<<<< HEAD
+=======
+
+
+>>>>>>> 37ece42 (test: portfolio backend)
 
