@@ -351,7 +351,8 @@ describe('upgrade: previous-release database opens without data loss', () => {
       'archaeology_collections',
       'archaeology_collection_artefacts',
       'archaeology_artefacts',
-      'archaeology_artefact_materials'
+      'archaeology_artefact_materials',
+      'disassembly_items'
     ]) {
       expect(tables).toContain(t);
     }

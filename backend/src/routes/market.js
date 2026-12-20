@@ -3,6 +3,8 @@ const router = express.Router();
 const weirdgloop = require('../services/weirdgloop');
 const { getDatabase } = require('../models/database');
 const marketStore = require('../services/marketStore');
+const marketSignals = require('../services/marketSignals');
+const livePrices = require('../services/livePrices');
 const chartStats = require('../services/chartStats');
 const backfill = require('../services/backfill');
 const marketIndexes = require('../services/marketIndexes');
@@ -23,6 +25,25 @@ const FIRE_RUNE_ID = 554;
 const RUNE_PRICE_TTL = 5 * 60 * 1000;
 
 const SCREENER_SORTS = ['deviation_7d', 'deviation_30d', 'volume', 'price', 'alch_spread'];
+
+// signal= is a comma-separated list of market-signal labels; an item passes
+// when it carries at least one of them (OR). Empty means no filter.
+function parseSignalFilter(value) {
+  if (value === undefined || value === '') return { ok: true, value: [] };
+  if (typeof value !== 'string') {
+    return { ok: false, message: `signal must be one or more of ${marketSignals.SIGNAL_LABELS.join('|')}` };
+  }
+  const labels = [];
+  for (const part of value.split(',')) {
+    const label = part.trim();
+    if (!label) continue;
+    if (!marketSignals.SIGNAL_LABELS.includes(label)) {
+      return { ok: false, message: `signal must be one or more of ${marketSignals.SIGNAL_LABELS.join('|')}` };
+    }
+    if (!labels.includes(label)) labels.push(label);
+  }
+  return { ok: true, value: labels };
+}
 
 // Item icon URL: the catalogue's icon filename when present, else the item
 // name (same rule as routes/search.js).
@@ -189,7 +210,9 @@ const ALCH_KEY_OF = {
 };
 
 // GET /api/market/screener — rank the whole market by price deviation,
-// volume, price or alch spread, decorated with stored-history statistics.
+// volume, price or alch spread, decorated with stored-history statistics and
+// per-item market signals (services/marketSignals.js). signal= keeps items
+// carrying at least one requested label, before the sort.
 router.get('/screener', async (req, res, next) => {
   try {
     const sort = req.query.sort === undefined ? 'deviation_7d' : String(req.query.sort);
@@ -202,6 +225,8 @@ router.get('/screener', async (req, res, next) => {
     }
     const membersFilter = parseMembersFilter(req.query);
     if (!membersFilter.ok) return badRequest(res, membersFilter.message);
+    const signalFilter = parseSignalFilter(req.query.signal);
+    if (!signalFilter.ok) return badRequest(res, signalFilter.message);
 
     const minVolume = parseIntParam(req.query.min_volume, 'min_volume', { min: 0 });
     if (!minVolume.ok) return badRequest(res, minVolume.message);
@@ -221,6 +246,19 @@ router.get('/screener', async (req, res, next) => {
     const statsMap = marketStore.buildStatsMap(db); // one aggregate scan, not per-item queries
     const runes = resolveRunePrices(mapping);
 
+    // Live quotes feed the spread signal; they are best-effort, so an
+    // unavailable feed means no live-derived signal, never a failed screener.
+    let liveItems = null;
+    try {
+      liveItems = (await livePrices.getLatest()).items;
+    } catch {
+      liveItems = null;
+    }
+    const snapshotMeta = db
+      .prepare("SELECT value FROM market_meta WHERE key = 'last_snapshot'")
+      .get();
+    const priceAge = snapshotMeta ? snapshotMeta.value : null;
+
     // Filter first, keeping raw items plus their view-equivalent sort key;
     // sorting these lightweight records costs a fraction of building a full
     // response view per catalogue item, and the views are then built only
@@ -238,7 +276,21 @@ router.get('/screener', async (req, res, next) => {
       if (membersFilter.value === 'f2p' && item.members) continue;
       if (membersFilter.value === 'members' && !item.members) continue;
       const stats = statsMap.get(item.id);
-      records.push({ id: item.id, item, stats, key: screenerSortKey(sort, item, stats, runes) });
+      const signals = marketSignals.computeSignals({
+        price,
+        stats,
+        live: liveItems ? liveItems[item.id] || null : null,
+        highalch: item.highalch,
+        natureRunePrice: runes.nature,
+        priceAge
+      });
+      if (
+        signalFilter.value.length > 0 &&
+        !marketSignals.matchesSignalFilter(signals, signalFilter.value)
+      ) {
+        continue;
+      }
+      records.push({ id: item.id, item, stats, key: screenerSortKey(sort, item, stats, runes), signals });
     }
 
     sortByKey(records, 'key', direction);
@@ -247,7 +299,10 @@ router.get('/screener', async (req, res, next) => {
     res.json({
       items: records
         .slice(offset, offset + limit)
-        .map((record) => buildItemView(record.item, record.stats, runes)),
+        .map((record) => ({
+          ...buildItemView(record.item, record.stats, runes),
+          signals: record.signals
+        })),
       total: records.length,
       limit,
       offset,
