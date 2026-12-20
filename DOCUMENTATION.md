@@ -67,7 +67,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
    5-minute buy average, suggested sell = the higher of the instant-sell price and the
    5-minute sell average, so neither crosses its block average. Every figure carries its
    kind and age; a stale or missing side answers null with a stated reason, never a guessed
-   price. `GET /api/market/flips` is the flip finder (Goal 6, part 1, `services/
+   price. It also answers `margin` (suggested sell minus suggested buy) and
+   `margin_after_tax` (the margin less the one-unit Grand Exchange sale tax on the
+   suggested sell, from `services/geTax.js`), each labelled `profit_kind: live-computed`
+   with the older of the two sides' ages, and both null while either side is.
+   `GET /api/market/flips` is the flip finder (Goal 6, part 1, `services/
    flipFinder.js`): it ranks the catalogue by after-tax profit per 4-hour buy-limit window —
    buy at the instant-sell price, sell at the instant-buy price, the Grand Exchange sale tax
    (services/geTax.js) off the sale, quantity = the item's wiki-stated buy limit, window
