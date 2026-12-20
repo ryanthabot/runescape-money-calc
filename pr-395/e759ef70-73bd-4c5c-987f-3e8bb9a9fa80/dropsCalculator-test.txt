@@ -1,0 +1,37 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest dropsCalculator
+
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-dDAVjn\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/dropsCalculator.test.js
+  GET /api/calculators/drops validation
+    ΓêÜ requires a monster and answers 404 for one it does not know (103 ms)
+    ΓêÜ rejects kills_per_hour=0 (9 ms)
+    ΓêÜ rejects kills_per_hour=-5 (6 ms)
+    ΓêÜ rejects kills_per_hour=abc (7 ms)
+    ΓêÜ rejects kills_per_hour=1e3 (7 ms)
+  GET /api/calculators/drops expected value
+    ΓêÜ answers exactly 51 gp per kill for a chicken at mocked 15/36 prices (10 ms)
+    ΓêÜ returns the monster stats and matches the page name case-insensitively (10 ms)
+    ΓêÜ lists a word-rarity line with its reason and never folds it in as 0 (8 ms)
+    ΓêÜ gives an unresolved item and an unpriced item distinct reasons (8 ms)
+    ΓêÜ uses the quantity midpoint and treats a missing rolls value as one roll, labelled (9 ms)
+    ΓêÜ turns the player's kills per hour into a labelled value per hour (10 ms)
+    ΓêÜ prices latest first, then the catalogue price, then value, then unknown - with kind and age (13 ms)
+    ΓêÜ serves the wiki Drop Value as a wiki-stated cross-check independent of live prices (11 ms)
+    ΓêÜ answers a null cross-check when no line carries a Drop Value (9 ms)
+    ΓêÜ treats a stored drop_value of 0 as no wiki-stated value (13 ms)
+    ΓêÜ prices a line storing only one quantity bound using that bound (11 ms)
+    ΓêÜ excludes a line with no quantity bounds and never folds it in as 0 (10 ms)
+    ΓêÜ answers a null value per kill when no line can be priced exactly (11 ms)
+    ΓêÜ still answers drops for a page with no stored monster stats (10 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       19 passed, 19 total
+Snapshots:   0 total
+Time:        1.392 s, estimated 2 s
+Ran all test suites matching /dropsCalculator/i.
