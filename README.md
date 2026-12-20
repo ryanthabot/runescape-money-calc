@@ -157,6 +157,7 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   reported volume, `thin`/`erratic`/`stale` risk labels at stated thresholds, and items
   it cannot rank honestly (no stored limit, a missing quote side, a non-positive price)
   are excluded with a labelled reason. No screen yet.
+- **Portfolio (backend)** - GET /api/portfolio computes per-item holdings from the trade log: quantity held (buys minus sells), average cost basis from the buys, realized P/L per sell (proceeds minus the Grand Exchange sale tax from `geTax.js`, minus cost basis at the average), unrealized value at the current guide price with its kind and age, and a break-even sale price after tax; plus totals (invested, realized, unrealized, net worth). An item with an unknown price answers `prices_known: false` with null price-dependent figures. Read-only GET; no harvest. No screen yet.
 - **Shop deals** — every profitable shop line from the wiki (buy from an NPC shop, sell on the
   Grand Exchange): profit per unit, margin and profit per restock, sorted on the server; the
   item's and the shop's names link to the wiki and a row's details button opens the deal with
@@ -479,3 +480,6 @@ Item and price data come from the RuneScape Wiki (WeirdGloop) APIs. Content deri
 ## License
 
 MIT
+
+
+

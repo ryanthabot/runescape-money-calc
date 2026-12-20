@@ -549,6 +549,15 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   price is 422, an unknown item 404, and malformed ids or quantities 400. The assumptions
   state that the limit is the wiki's and that no Grand Exchange tax applies to buys (the
   tax is on sales).
+- **Portfolio** (`backend/src/routes/portfolio.js`):
+  GET /api/portfolio computes per-item positions from the stored trades and the same
+  catalogue price path: quantity held (buys minus sells), average cost basis from the buys,
+  realized P/L per sell (proceeds minus the Grand Exchange sale tax from geTax.js, minus
+  cost basis at the average), unrealized value at the current guide price with its kind and
+  age, and a break-even sale price after tax; plus totals (invested, realized, unrealized,
+  net worth). An item with an unknown price answers prices_known: false with null
+  price-dependent figures. Read-only GET; no harvest or upstream work beyond the normal
+  price path.
 - **Trade log and its CSV export** (`backend/src/routes/trades.js`):
   `GET /api/trades` serves one bounded page of trades, newest first, with an inclusive
   `from`/`to` `traded_at` range (a date-only `to` covers the whole day) and an
@@ -1170,3 +1179,4 @@ icon set, delete modal, empty states, elevated totals, RuneScape visual identity
 3. **Foundation-first or feature-first?** Recommended: foundation first (~items F1-F6).
 4. **Deployment target?** Local personal tool vs hosted public app — affects auth, DB choice,
    API-key etiquette (real contact in User-Agent), and rate-limit strategy.
+
