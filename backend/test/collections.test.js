@@ -166,3 +166,40 @@ describe('collections CRUD', () => {
     expect(res.status).toBe(404);
   });
 });
+
+describe('collection item api_item_id validation', () => {
+  let cid;
+  beforeAll(async () => {
+    const res = await request(app).post('/api/collections').send({ collection_name: 'Api id test' });
+    cid = res.body.collection.id;
+  });
+
+  for (const bad of [{}, [], 2.7, -5, '12abc']) {
+    it(`rejects ${JSON.stringify(bad)} with 422`, async () => {
+      const res = await request(app)
+        .post(`/api/collections/${cid}/items`)
+        .send({ item_name: 'Coal', api_item_id: bad });
+      expect(res.status).toBe(422);
+    });
+  }
+  it('rejects 0 with 422', async () => {
+    const res = await request(app)
+      .post(`/api/collections/${cid}/items`)
+      .send({ item_name: 'Coal', api_item_id: 0 });
+    expect(res.status).toBe(422);
+  });
+  it('accepts number and stores string', async () => {
+    const res = await request(app)
+      .post(`/api/collections/${cid}/items`)
+      .send({ item_name: 'Coal', api_item_id: 453 });
+    expect(res.status).toBe(201);
+    expect(res.body.item.api_item_id).toBe('453');
+  });
+  it('accepts numeric string', async () => {
+    const res = await request(app)
+      .post(`/api/collections/${cid}/items`)
+      .send({ item_name: 'Coal', api_item_id: '453' });
+    expect(res.status).toBe(201);
+    expect(res.body.item.api_item_id).toBe('453');
+  });
+});

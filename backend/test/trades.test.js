@@ -113,6 +113,79 @@ describe('DELETE /api/trades/:id', () => {
   });
 });
 
+describe('POST /api/trades api_item_id validation', () => {
+  for (const bad of [{}, [], 2.7, -5, '12abc']) {
+    it(`rejects ${JSON.stringify(bad)} with 422`, async () => {
+      const res = await postTrade({ item_name: 'Coal', api_item_id: bad, direction: 'buy', price_each: 100 });
+      expect(res.status).toBe(422);
+    });
+  }
+  it('rejects 0 with 422', async () => {
+    const res = await postTrade({ item_name: 'Coal', api_item_id: 0, direction: 'buy', price_each: 100 });
+    expect(res.status).toBe(422);
+  });
+  it('accepts number and stores string', async () => {
+    const res = await postTrade({ item_name: 'Coal', api_item_id: 453, direction: 'buy', price_each: 100 });
+    expect(res.status).toBe(201);
+    expect(res.body.trade.api_item_id).toBe('453');
+  });
+  it('accepts numeric string', async () => {
+    const res = await postTrade({ item_name: 'Coal', api_item_id: '453', direction: 'buy', price_each: 100 });
+    expect(res.status).toBe(201);
+    expect(res.body.trade.api_item_id).toBe('453');
+  });
+});
+
+describe('POST /api/trades traded_at validation', () => {
+  it('accepts ISO string', async () => {
+    const res = await postTrade({ item_name: 'Coal', api_item_id: 453, direction: 'buy', price_each: 100, traded_at: '2026-01-01T00:00:00Z' });
+    expect(res.status).toBe(201);
+    expect(res.body.trade.traded_at).toBe('2026-01-01T00:00:00Z');
+  });
+  it('defaults null to now', async () => {
+    const res = await postTrade({ item_name: 'Coal', api_item_id: 453, direction: 'buy', price_each: 100, traded_at: null });
+    expect(res.status).toBe(201);
+    expect(res.body.trade.traded_at).toBeTruthy();
+  });
+  it('rejects junk string', async () => {
+    const res = await postTrade({ item_name: 'Coal', api_item_id: 453, direction: 'buy', price_each: 100, traded_at: 'junk' });
+    expect(res.status).toBe(422);
+  });
+});
+
+describe('PUT /api/trades traded_at and api_item_id validation', () => {
+  it('rejects bad api_item_id', async () => {
+    const t = await postTrade({ item_name: 'Coal', api_item_id: 453, direction: 'buy', price_each: 100 });
+    const res = await request(app).put(`/api/trades/${t.body.trade.id}`).send({ api_item_id: {} });
+    expect(res.status).toBe(422);
+  });
+  it('rejects 0 api_item_id with 422', async () => {
+    const t = await postTrade({ item_name: 'Coal', api_item_id: 453, direction: 'buy', price_each: 100 });
+    const res = await request(app).put(`/api/trades/${t.body.trade.id}`).send({ api_item_id: 0 });
+    expect(res.status).toBe(422);
+  });
+  it('accepts ISO traded_at on PUT', async () => {
+    const t = await postTrade({ item_name: 'Coal', api_item_id: 453, direction: 'buy', price_each: 100 });
+    const res = await request(app).put(`/api/trades/${t.body.trade.id}`).send({ traded_at: '2025-06-01T12:00:00Z' });
+    expect(res.status).toBe(200);
+    expect(res.body.trade.traded_at).toBe('2025-06-01T12:00:00Z');
+  });
+  it('rejects junk traded_at on PUT', async () => {
+    const t = await postTrade({ item_name: 'Coal', api_item_id: 453, direction: 'buy', price_each: 100 });
+    const res = await request(app).put(`/api/trades/${t.body.trade.id}`).send({ traded_at: 'junk' });
+    expect(res.status).toBe(422);
+  });
+  it('orders by traded_at DESC, id DESC', async () => {
+    await postTrade({ item_name: 'Coal', api_item_id: 453, direction: 'buy', price_each: 100, traded_at: '2020-01-01T00:00:00Z' });
+    await postTrade({ item_name: 'Coal', api_item_id: 453, direction: 'buy', price_each: 100, traded_at: '2024-01-01T00:00:00Z' });
+    const res = await request(app).get('/api/trades');
+    expect(res.status).toBe(200);
+    const dates = res.body.trades.map((t) => t.traded_at);
+    const sorted = [...dates].sort().reverse();
+    expect(dates).toEqual(sorted);
+  });
+});
+
 describe('no upstream', () => {
   it('does not call weirdgloop', () => {
     const weirdgloop = require('../src/services/weirdgloop');

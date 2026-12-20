@@ -121,8 +121,6 @@ module.exports = {
   validationMessage,
   parsePositiveInteger,
   parseApiItemId,
-  parseItemId: parseApiItemId,
-  parseWholeNumber: parsePositiveInteger,
   parseName,
   parseOptionalText,
   parseWikiUrl,

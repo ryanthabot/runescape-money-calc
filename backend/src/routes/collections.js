@@ -209,7 +209,7 @@ router.post('/:id/items', (req, res, next) => {
     const { id } = req.params;
     const { item_name, api_item_id, quantity = 1 } = req.body;
 
-    if (!api_item_id) {
+    if (api_item_id === undefined || api_item_id === null) {
       return res.status(400).json({
         error: {
           message: 'item_name and api_item_id are required',

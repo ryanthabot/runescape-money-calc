@@ -239,7 +239,7 @@ router.post('/', (req, res, next) => {
       note = null
     } = req.body;
 
-    if (!api_item_id) {
+    if (api_item_id === undefined || api_item_id === null) {
       return res.status(400).json({
         error: {
           message: 'item_name and api_item_id are required',
@@ -322,7 +322,7 @@ router.put('/:id', (req, res, next) => {
     }
 
     if (api_item_id !== undefined) {
-      if (!api_item_id) {
+      if (api_item_id === null) {
         return res.status(400).json({
           error: { message: 'api_item_id is required', status: 400 }
         });
