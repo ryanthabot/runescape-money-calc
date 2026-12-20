@@ -1,0 +1,21 @@
+/* Ledger layout: the Yours pages (Saved, Frequent, the Watchlist) sit edge to
+   edge with the layout's 8px gaps. Their panels are flat (surfaces.css) and
+   their tables are the shared table's own Ledger density (data-table.css in
+   this folder). Saved's three summary tiles keep one band of two-line stats:
+   scoped under the page, since the shared strip's own column rule has the
+   same weight and is loaded after this file. */
+
+html[data-layout='ledger'] .saved-page,
+html[data-layout='ledger'] .frequent-page,
+html[data-layout='ledger'] .watchlist-page {
+  gap: var(--space-2);
+}
+
+html[data-layout='ledger'] .saved-summary {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Each tile fills its third of the band, so the three sit edge to edge. */
+html[data-layout='ledger'] .saved-summary > li > .stat {
+  flex: 1 1 auto;
+}
