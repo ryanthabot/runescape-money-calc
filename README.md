@@ -106,6 +106,13 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   figure that depends on it are null with `prices_known: false`, never a fabricated 0.
   The documented constants live
   in `backend/src/data/invention-machines.json` with the wiki link and access date.
+- **Smithing profit** - `GET /api/calculators/smithing?metal=` transcribes the wiki's
+  own Smithing profit calculator: profit per item and per XP for every row in
+  `Module:Smithing profit calculator/Data`, priced live from the catalogue, with a
+  scroll-of-efficiency variant (2% bars saved) and a high-alch cross-check. Rows are
+  ranked by profit per XP ascending; unpriced rows stay listed with `prices_known: false`.
+  The table lives in `backend/src/data/smithing-profit.json` with the wiki link and
+  access date. No screen yet.
 - **PvM drop value** — `GET /api/calculators/drops?monster=&kills_per_hour=` prices a
   monster page's harvested drop table at live prices: expected value per kill over the
   exactly-known lines, and value per hour at the player's own kill rate. Each line
@@ -404,3 +411,5 @@ Item and price data come from the RuneScape Wiki (WeirdGloop) APIs. Content deri
 ## License
 
 MIT
+
+
