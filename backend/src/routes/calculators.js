@@ -386,13 +386,20 @@ router.get('/drops', async (req, res, next) => {
       const rawDropValue = Number.isFinite(line.drop_value) ? line.drop_value : null;
       const isSentinel = rawDropValue !== null && rawDropValue <= 0;
       const dropValue = isSentinel ? null : rawDropValue;
+      // The module substitutes the altvalue for the alch value only when the
+      // item has no alch value anywhere, so a Drop Value whose item has no
+      // positive catalogue highalch carries an unverifiable currency (tokkul,
+      // zemomark, ...) and must not enter the gp cross-check.
+      const verifiableGp = Boolean(item && item.highalch > 0);
       const dropValueKind = isSentinel
-          ? 'not stated (wiki sentinel)'
-          : dropValue === null
-          ? null
-          : 'wiki-stated';
+        ? 'not stated (wiki sentinel)'
+        : dropValue === null
+        ? null
+        : verifiableGp
+        ? 'wiki-stated'
+        : 'wiki-stated (non-coin currency)';
       const wikiStatedValue =
-        dropValue !== null && rarity !== null && quantity.value !== null
+        dropValue !== null && verifiableGp && rarity !== null && quantity.value !== null
           ? rolls * rarity * quantity.value * dropValue
           : null;
       if (wikiStatedValue !== null) {
