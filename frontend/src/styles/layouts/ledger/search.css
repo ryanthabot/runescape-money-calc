@@ -1,0 +1,47 @@
+/* Ledger layout: the page's regions sit edge to edge with the layout's 8px
+   gaps, on both views. The strips are the shared two-line stats
+   (stat-strip.css in this folder), the tables are the shared table's own
+   Ledger density (data-table.css), and the hero row is one band: each figure
+   beside its name on one line, flat like every sheet. */
+
+html[data-layout='ledger'] .search-page,
+html[data-layout='ledger'] .item-page,
+html[data-layout='ledger'] .market-home {
+  gap: var(--space-2);
+}
+
+html[data-layout='ledger'] .item-page .live-prices-quote > .section--ledger {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+
+html[data-layout='ledger'] .item-page .live-prices-quote > .section--ledger .section-body {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+
+html[data-layout='ledger'] .item-page .live-prices-quote .rs-money--hero {
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-lg);
+}
+
+/* Every strip on the page is one band: its tiles fill the row two-line stats
+   (stat-strip.css), as many as fit at a table's width, each filling its
+   share of the band. Scoped under the page, since the shared strip's own
+   column rule has the same weight and is loaded after this file. */
+html[data-layout='ledger'] .item-page .stat-strip {
+  grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+}
+
+html[data-layout='ledger'] .item-page .stat-strip > li > .stat {
+  flex: 1 1 auto;
+}
+
+html[data-layout='ledger'] .search-page .item-header-icon {
+  width: var(--space-10);
+  height: var(--space-10);
+}
