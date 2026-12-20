@@ -1,403 +1,551 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getShopDeals, getShopsHarvestStatus, getApiErrorMessage, harvestShops } from '../api';
-import { MISSING, formatGp, formatGpSigned, formatNumber, formatPercent } from '../money';
-import { formatDateTime } from '../dateTime';
-import { trendClass } from '../trendClass';
+import { formatNumber } from '../money';
+import { useLayout } from '../context/LayoutContext';
+import Change from '../components/Change';
+import DataTable, { arrangementForLayout } from '../components/DataTable';
+import DataStatus from '../components/DataStatus';
 import DetailDrawer from '../components/DetailDrawer';
-import ItemIcon from '../components/ItemIcon';
-import ItemName from '../components/ItemName';
-import WikiLink from '../components/WikiLink';
-import WikiAttribution from '../components/WikiAttribution';
 import EmptyState from '../components/EmptyState';
 import ErrorState from '../components/ErrorState';
+import { Field, Select, TextInput } from '../components/FormControls';
+import ItemIcon from '../components/ItemIcon';
+import ItemName from '../components/ItemName';
+import Money from '../components/Money';
 import MoneyInput from '../components/MoneyInput';
-import DataTable, { arrangementForLayout } from '../components/DataTable';
-import { SearchXIcon, InboxIcon } from '../components/icons';
-import { useLayout } from '../context/LayoutContext';
+import Note from '../components/Note';
+import PageHeader from '../components/PageHeader';
+import Panel from '../components/Panel';
+import UnknownFigure from '../components/UnknownFigure';
+import WikiLink from '../components/WikiLink';
+import { InboxIcon, RefreshIcon, SearchIcon, SearchXIcon } from '../components/icons';
 import '../styles/ShopDeals.css';
+
+// Shop deals: buy from an NPC shop, sell on the Grand Exchange — every shop
+// line the wiki's harvest stored, priced at the catalogue's guide prices. The
+// page is composed from the shared parts (docs/design/direction.md, section
+// 6.14): the page header with the harvest's age as a chip and the count, the
+// filters as the shared toolbar, the results as the shared DataTable with the
+// shared figures, and the shared drawer with its chart. An unknown figure is
+// an em dash, never 0.
 
 // The backend caps `limit` at 200 — fetch full chunks and append them with
 // infinite scroll instead of paginating.
 const CHUNK_SIZE = 200;
 
+// The key is the server's own sort name, so the table's header clicks are
+// sent as they are.
 const DEFAULT_SORT = [{ name: 'profit_per_unit', direction: 'desc' }];
 
-// Shop lines can be priced in non-gp currencies (tokens, etc.) — gp stays bare.
-// The harvest stores the coin currency as "coins": the same money the GE
-// column counts, so it reads as gp too.
-function formatShopPrice(value, currency, { compact = false } = {}) {
-  if (!currency || currency === 'gp' || currency === 'coins') {
-    return formatGp(value, { compact });
-  }
-  const number = formatNumber(value, { compact });
-  return number === MISSING ? MISSING : `${number} ${currency}`;
-}
+const MEMBERS_OPTIONS = [
+  { value: 'all', label: 'All items' },
+  { value: 'f2p', label: 'Free-to-play' },
+  { value: 'members', label: 'Members' }
+];
+
+// Poll harvest-status this often while a harvest runs; on completion the list
+// is read again so the deals appear without a manual refresh.
+const HARVEST_POLL_MS = 5000;
+
+const HARVEST_FAILED_MESSAGE = 'Shop price harvest failed — try again in a moment.';
+
+// A list answer belongs to one query and one attempt: an answer to anything
+// older is kept but never shown, so a new query, a retry, or a newer chunk
+// reads as loading until its own answer lands.
+const NO_LIST = Object.freeze({
+  key: null,
+  attempt: null,
+  status: 'idle',
+  items: [],
+  total: 0,
+  loaded: 0,
+  message: null
+});
+
+// The harvest: whether one runs, its progress, the error of the last attempt,
+// and when the last one finished (the age of the shop prices on screen).
+const NO_HARVEST = Object.freeze({ running: false, progress: null, error: null, lastHarvest: null });
+
+// A Grand Exchange price is never really zero: the catalogue's 0 is an unknown
+// price and is shown as one.
+const priced = (value) => (typeof value === 'number' && value > 0 ? value : null);
+
+// Shop lines can be priced in non-gp currencies (tokens, etc.). The harvest
+// stores the coin currency as "coins": the same money the GE column counts, so
+// it reads as gp too; any other currency is named beside its figure.
+const currencyOf = (item) =>
+  !item.currency || item.currency === 'gp' || item.currency === 'coins' ? 'gp' : item.currency;
 
 const rowKey = (item) => `${item.item_id}-${item.shop_page || ''}`;
 
+const itemName = (item) => (
+  <>
+    <ItemIcon src={item.icon} name={item.name} className="item-icon" />
+    <ItemName className="item-name" name={item.name} wikiUrl={item.wiki_url} />
+  </>
+);
+
+// Table column -> the server's sort key. The unit is in each gp column's
+// header, so the cells carry the bare figure (a line sold for another
+// currency names it); a profit carries its sign in the colour of that sign,
+// and the margin is a Change. In a card the profit per unit leads and the
+// rest follow as a receipt.
+const COLUMNS = [
+  { key: 'item', label: 'Item', card: 'title', render: itemName },
+  {
+    key: 'shop_price',
+    label: 'Shop price (gp)',
+    numeric: true,
+    sortable: true,
+    card: 'line',
+    render: (item) => (
+      <Money value={item.shop_price} unit={currencyOf(item)} compact showUnit={false} />
+    )
+  },
+  {
+    key: 'ge_price',
+    label: 'GE price (gp)',
+    numeric: true,
+    sortable: true,
+    card: 'line',
+    render: (item) => <Money value={priced(item.ge_price)} compact showUnit={false} />
+  },
+  {
+    key: 'profit_per_unit',
+    label: 'Profit per unit (gp)',
+    numeric: true,
+    sortable: true,
+    card: 'emphasis',
+    render: (item) => <Money value={item.profit_per_unit} signed compact showUnit={false} />
+  },
+  {
+    key: 'margin_pct',
+    label: 'Margin',
+    numeric: true,
+    sortable: true,
+    card: 'line',
+    render: (item) => <Change percent={item.margin_pct} />
+  },
+  {
+    key: 'profit_per_stock',
+    label: 'Profit per stock (gp)',
+    numeric: true,
+    sortable: true,
+    card: 'line',
+    render: (item) => <Money value={item.profit_per_stock} signed compact showUnit={false} />
+  },
+  {
+    key: 'stock',
+    label: 'Stock',
+    numeric: true,
+    card: 'line',
+    render: (item) =>
+      item.stock_infinite ? '∞' : item.stock == null ? <UnknownFigure /> : formatNumber(item.stock, { compact: true })
+  },
+  {
+    key: 'shop',
+    label: 'Shop',
+    card: 'line',
+    className: () => 'col-shop',
+    // The shop links to its wiki page like the item does; without a
+    // resolved page it stays text.
+    render: (item) =>
+      item.shop_wiki_url ? (
+        <WikiLink
+          href={item.shop_wiki_url}
+          label={item.shop_page}
+          showIcon={false}
+          className="shop-link"
+          onClick={(event) => event.stopPropagation()}
+        />
+      ) : item.shop_page ? (
+        item.shop_page
+      ) : (
+        <UnknownFigure />
+      )
+  }
+];
+
+// --- Shop Deals page ----------------------------------------------------------
+
 function ShopDeals() {
+  // The layout sets the arrangement the page opens on (Cards: a card grid;
+  // Ledger and Panels: the table); the view switch overrides it for this visit.
+  const { layout } = useLayout();
+  const [view, setView] = useState(null);
+  const arrangement = view ?? arrangementForLayout(layout);
+
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
   const [members, setMembers] = useState('all');
   const [minProfit, setMinProfit] = useState(null);
 
-  const [items, setItems] = useState([]);
-  const [total, setTotal] = useState(0);
-  // Offset of the chunk currently being fetched; 0 means a fresh query.
-  const [offset, setOffset] = useState(0);
-  const [loading, setLoading] = useState(true); // first chunk of a query
-  const [loadingMore, setLoadingMore] = useState(false); // appended chunks
-  const [error, setError] = useState(null);
-
-  const [harvestRunning, setHarvestRunning] = useState(false);
-  const [harvestProgress, setHarvestProgress] = useState(null);
-  const [harvestError, setHarvestError] = useState(null);
-  const [lastHarvest, setLastHarvest] = useState(null);
-
-  const [selected, setSelected] = useState(null);
-
-  // Sort is owned by DataTable; we mirror the active keys here so the fetch
-  // (server-side sort) can follow them.
+  // Sort is owned by DataTable; the primary key is mirrored here so the fetch
+  // (a server-side sort) can follow it.
   const [sortKeys, setSortKeys] = useState(DEFAULT_SORT);
-
-  // The layout sets the arrangement the page opens on (Cards: a card grid;
-  // Ledger and Panels: the dense table); the view switch overrides it for
-  // this visit.
-  const { layout } = useLayout();
-  const [view, setView] = useState(null);
-  const arrangement = view ?? arrangementForLayout(layout);
-
+  // Offset of the chunk being fetched; 0 means a fresh query.
+  const [offset, setOffset] = useState(0);
+  // Bumped by Retry, and once when a harvest ends: the same query asked again.
+  const [attempt, setAttempt] = useState(0);
+  const [list, setList] = useState(NO_LIST);
   const fetchRef = useRef(0);
 
+  const [harvest, setHarvest] = useState(NO_HARVEST);
+  const [selected, setSelected] = useState(null);
+  // Remounts the price box, which keeps its own text, when filters are cleared.
+  const [filtersEpoch, setFiltersEpoch] = useState(0);
+
   // Debounce the search box by 300ms into the fetch-effective `search` value.
+  // Only text that changes the query starts a timer: the one that fires on
+  // mount must never reset a list that has already moved on.
+  const searchTerm = searchInput.trim();
   useEffect(() => {
+    if (searchTerm === search) return undefined;
     const timer = setTimeout(() => {
-      setSearch(searchInput.trim());
+      setSearch(searchTerm);
       setOffset(0);
     }, 300);
     return () => clearTimeout(timer);
-  }, [searchInput]);
+  }, [searchTerm, search]);
 
+  // The filters as the request sends them. Computed in render, so the effect
+  // below and the key its answer carries read the same values.
   const primarySort = sortKeys[0] || DEFAULT_SORT[0];
-
-  const fetchDeals = useCallback(async () => {
-    // Declared outside the try so catch/finally can compare against it.
-    const requestId = ++fetchRef.current;
-    const freshQuery = offset === 0;
-    try {
-      setError(null);
-      if (freshQuery) {
-        // New filters/sort/search: drop the old rows.
-        setItems([]);
-        setTotal(0);
-        setLoadingMore(false);
-        setLoading(true);
-      } else {
-        setLoadingMore(true);
-      }
-
-      const params = {
-        limit: CHUNK_SIZE,
-        offset,
-        sort: primarySort.name,
-        direction: primarySort.direction
-      };
-      if (search) params.search = search;
-      if (minProfit !== null) params.min_profit = minProfit;
-      if (members !== 'all') params.members = members;
-
-      const response = await getShopDeals(params);
-      if (requestId !== fetchRef.current) return; // stale response, ignore
-      const chunk = response.data.items || [];
-      setItems((prev) => (freshQuery ? chunk : [...prev, ...chunk]));
-      setTotal(response.data.total || 0);
-    } catch (err) {
-      if (requestId === fetchRef.current) {
-        console.error('Shop deals error:', err);
-        setError(getApiErrorMessage(err, 'Unable to load shop deals.'));
-        setItems([]);
-        setTotal(0);
-      }
-    } finally {
-      if (requestId === fetchRef.current) {
-        if (freshQuery) setLoading(false);
-        else setLoadingMore(false);
-      }
-    }
-  }, [search, members, minProfit, offset, primarySort]);
+  const searchFilter = search || null;
+  const membersFilter = members !== 'all' ? members : null;
+  const listKey = JSON.stringify([
+    primarySort.name,
+    primarySort.direction,
+    searchFilter,
+    minProfit,
+    membersFilter
+  ]);
+  const hasActiveFilters = Boolean(searchFilter) || minProfit !== null || membersFilter !== null;
 
   useEffect(() => {
-    fetchDeals();
-  }, [fetchDeals]);
+    const fresh = offset === 0;
+    const requestId = fetchRef.current + 1;
+    fetchRef.current = requestId;
 
-  // On mount, pick up an already-running harvest (and the last stamp).
+    const params = {
+      limit: CHUNK_SIZE,
+      offset,
+      sort: primarySort.name,
+      direction: primarySort.direction
+    };
+    if (searchFilter) params.search = searchFilter;
+    if (minProfit !== null) params.min_profit = minProfit;
+    if (membersFilter) params.members = membersFilter;
+
+    getShopDeals(params)
+      .then((response) => {
+        if (requestId !== fetchRef.current) return; // a newer request owns the list
+        const data = response.data || {};
+        const chunk = data.items || [];
+        setList((previous) => ({
+          key: listKey,
+          attempt,
+          status: 'ready',
+          items: fresh ? chunk : [...(previous.key === listKey ? previous.items : []), ...chunk],
+          total: data.total || 0,
+          loaded: offset,
+          message: null
+        }));
+      })
+      .catch((err) => {
+        if (requestId !== fetchRef.current) return;
+        console.error('Shop deals error:', err);
+        setList({
+          ...NO_LIST,
+          key: listKey,
+          attempt,
+          status: 'error',
+          message: getApiErrorMessage(err, 'Unable to load shop deals.')
+        });
+      });
+    return () => {
+      // A request still out when its effect is left belongs to no one.
+      fetchRef.current += 1;
+    };
+  }, [listKey, offset, attempt, primarySort.name, primarySort.direction, searchFilter, minProfit, membersFilter]);
+
+  // The answer shown is the one to the latest request. Everything about the
+  // list's state follows from that: no answer yet is loading, an answer whose
+  // chunk is still out is loading more.
+  const current = list.key === listKey && list.attempt === attempt ? list : NO_LIST;
+  const loading = current.status === 'idle';
+  const loadingMore = current.status === 'ready' && offset > current.loaded;
+  const items = current.status === 'ready' ? current.items : [];
+  const total = current.total;
+
+  // On mount, read the last run's outcome: a harvest already running is
+  // followed, its failure is shown, and its stamp ages the prices on screen.
+  // The list itself is read above; a read never starts a harvest.
   useEffect(() => {
     let cancelled = false;
     getShopsHarvestStatus()
       .then((response) => {
         if (cancelled) return;
         const status = response.data || {};
-        if (status.last_harvest) setLastHarvest(status.last_harvest);
-        if (status.status === 'running') {
-          setHarvestProgress(status);
-          setHarvestRunning(true);
-        }
+        setHarvest((previous) => ({
+          ...previous,
+          running: status.status === 'running',
+          progress: status,
+          error: status.status === 'error' ? HARVEST_FAILED_MESSAGE : null,
+          lastHarvest: status.last_harvest || previous.lastHarvest
+        }));
       })
-      .catch(() => { /* progress is cosmetic; ignore transient failures */ });
-    return () => { cancelled = true; };
+      .catch(() => {
+        /* progress is cosmetic; ignore transient failures */
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  // Poll harvest-status every 5s while a harvest runs; on completion, reload
-  // the list once so the deals appear without a manual refresh.
+  // Poll harvest-status while a harvest runs. When it ends, the list is asked
+  // again from its first chunk — once, not on a loop — whether it ended well
+  // or badly.
   useEffect(() => {
-    if (!harvestRunning) return undefined;
-    const interval = setInterval(async () => {
-      try {
-        const response = await getShopsHarvestStatus();
-        const status = response.data || {};
-        setHarvestProgress(status);
-        if (status.status === 'running') return;
-        setHarvestRunning(false);
-        setHarvestError(
-          status.status === 'error' ? 'Shop price harvest failed — try again in a moment.' : null
-        );
-        if (status.last_harvest) setLastHarvest(status.last_harvest);
-        if (offset !== 0) {
+    if (!harvest.running) return undefined;
+    const interval = setInterval(() => {
+      getShopsHarvestStatus()
+        .then((response) => {
+          const status = response.data || {};
+          if (status.status === 'running') {
+            setHarvest((previous) => ({
+              ...previous,
+              progress: status,
+              lastHarvest: status.last_harvest || previous.lastHarvest
+            }));
+            return;
+          }
+          setHarvest((previous) => ({
+            running: false,
+            progress: status,
+            error: status.status === 'error' ? HARVEST_FAILED_MESSAGE : null,
+            lastHarvest: status.last_harvest || previous.lastHarvest
+          }));
           setOffset(0);
-        } else {
-          fetchDeals();
-        }
-      } catch {
-        // Keep polling; a single failed status check isn't fatal.
-      }
-    }, 5000);
+          setAttempt((n) => n + 1);
+        })
+        .catch(() => {
+          // Keep polling; a single failed status check isn't fatal.
+        });
+    }, HARVEST_POLL_MS);
     return () => clearInterval(interval);
-  }, [harvestRunning, fetchDeals, offset]);
+  }, [harvest.running]);
 
-  // A failed load restarts from the first chunk: a failed append has already
-  // emptied the list, so its offset is no longer where the list begins.
-  const retryDeals = useCallback(() => {
-    if (offset !== 0) {
-      setOffset(0);
-    } else {
-      fetchDeals();
-    }
-  }, [offset, fetchDeals]);
+  const retryList = () => {
+    setAttempt((n) => n + 1);
+    setOffset(0);
+  };
 
-  const handleHarvestShops = useCallback(async () => {
-    setHarvestError(null);
-    try {
-      await harvestShops();
-      setHarvestRunning(true);
-    } catch (err) {
-      if (err?.response?.status === 409) {
-        setHarvestRunning(true);
-      } else {
-        setHarvestError(getApiErrorMessage(err, 'Failed to start shop price harvest.'));
-      }
+  const changeMinProfit = (gp) => {
+    setMinProfit(gp);
+    setOffset(0);
+  };
+  const changeMembers = (event) => {
+    setMembers(event.target.value);
+    setOffset(0);
+  };
+  const clearFilters = () => {
+    setSearchInput('');
+    setSearch('');
+    setMinProfit(null);
+    setMembers('all');
+    setOffset(0);
+    setFiltersEpoch((n) => n + 1);
+  };
+  const loadMore = () => {
+    if (current.status === 'ready' && !loadingMore && items.length < total) {
+      setOffset(items.length);
     }
-    try {
-      const response = await getShopsHarvestStatus();
-      const status = response.data || {};
-      setHarvestProgress(status);
-      if (status.last_harvest) setLastHarvest(status.last_harvest);
-    } catch {
-      // progress is cosmetic; ignore transient failures
-    }
-  }, []);
+  };
+
+  const handleHarvestShops = () => {
+    setHarvest((previous) => ({ ...previous, error: null }));
+    harvestShops()
+      .then(
+        () => {
+          setHarvest((previous) => ({ ...previous, running: true }));
+        },
+        (err) => {
+          if (err?.response?.status === 409) {
+            // Already running (it started elsewhere): follow its progress.
+            setHarvest((previous) => ({ ...previous, running: true }));
+          } else {
+            setHarvest((previous) => ({
+              ...previous,
+              error: getApiErrorMessage(err, 'Failed to start shop price harvest.')
+            }));
+          }
+        }
+      )
+      .then(() => getShopsHarvestStatus())
+      .then((response) => {
+        const status = response.data || {};
+        setHarvest((previous) => ({
+          ...previous,
+          progress: status,
+          lastHarvest: status.last_harvest || previous.lastHarvest
+        }));
+      })
+      .catch(() => {
+        // progress is cosmetic; ignore transient failures
+      });
+  };
 
   // A row opens its deal from the row itself or from its details button; the
   // drawer moves focus in and hands it back (components/DetailDrawer.js).
-  const openDeal = useCallback((item) => setSelected(item), []);
+  const openDeal = (item) => setSelected(item);
 
-  const hasActiveFilters = Boolean(search) || minProfit !== null || members !== 'all';
+  // The harvest action is offered once on a screen: here while there are
+  // deals to read (or filters that hide them), in the empty state when there
+  // is nothing yet, and as the Retry when the last attempt failed. It needs a
+  // stamp to sit beside: with none there is no row of the header to hold it.
+  const showHarvestAction =
+    harvest.lastHarvest !== null &&
+    harvest.error === null &&
+    (items.length > 0 || hasActiveFilters);
 
-  const selectedKey = selected ? rowKey(selected) : null;
+  const countText = loading
+    ? 'Loading shop deals…'
+    : hasActiveFilters
+      ? `${formatNumber(total)} ${total === 1 ? 'shop deal matches' : 'shop deals match'} the current filters`
+      : `${formatNumber(total)} profitable ${total === 1 ? 'shop deal' : 'shop deals'}`;
 
-  const emptyNode = !hasActiveFilters && items.length === 0 ? (
+  const emptyNode = !hasActiveFilters ? (
     <EmptyState
       icon={InboxIcon}
       title="No shop prices yet"
       hint="The wiki's shop prices are harvested at startup and from the Harvest shop prices button."
-      actionLabel="Harvest shop prices"
-      onAction={handleHarvestShops}
-      actionDisabled={harvestRunning}
+      actionLabel={harvest.error === null ? 'Harvest shop prices' : undefined}
+      onAction={harvest.error === null ? handleHarvestShops : undefined}
+      actionDisabled={harvest.running}
     />
   ) : (
     <EmptyState
       icon={SearchXIcon}
       title="No shop deals match these filters"
       hint="Lower the minimum profit or clear the search box."
+      actionLabel="Clear filters"
+      onAction={clearFilters}
     />
   );
 
-  const columns = [
-    {
-      key: 'item',
-      label: 'Item',
-      card: 'title',
-      render: (item) => (
-        <>
-          <ItemIcon src={item.icon} name={item.name} className="item-icon" />
-          <ItemName className="item-name deals-item-name" name={item.name} wikiUrl={item.wiki_url} />
-        </>
-      )
-    },
-    {
-      key: 'shop_price',
-      label: 'Shop Price',
-      numeric: true,
-      sortable: true,
-      card: 'line',
-      render: (item) => formatShopPrice(item.shop_price, item.currency, { compact: true })
-    },
-    {
-      key: 'ge_price',
-      label: 'GE Price',
-      numeric: true,
-      sortable: true,
-      card: 'line',
-      render: (item) => formatGp(item.ge_price, { compact: true })
-    },
-    {
-      key: 'profit_per_unit',
-      label: 'Profit/unit',
-      numeric: true,
-      sortable: true,
-      card: 'emphasis',
-      render: (item) => formatGpSigned(item.profit_per_unit, { compact: true }),
-      className: (item) => trendClass(item.profit_per_unit)
-    },
-    {
-      key: 'margin_pct',
-      label: 'Margin %',
-      numeric: true,
-      sortable: true,
-      card: 'line',
-      render: (item) => formatPercent(item.margin_pct),
-      className: (item) => trendClass(item.margin_pct)
-    },
-    {
-      key: 'profit_per_stock',
-      label: 'Profit/stock',
-      numeric: true,
-      sortable: true,
-      card: 'line',
-      render: (item) => formatGp(item.profit_per_stock, { compact: true }),
-      className: (item) => trendClass(item.profit_per_stock)
-    },
-    {
-      key: 'stock',
-      label: 'Stock',
-      numeric: true,
-      card: 'line',
-      render: (item) => (item.stock_infinite ? '∞' : formatNumber(item.stock, { compact: true }))
-    },
-    {
-      key: 'shop',
-      label: 'Shop',
-      card: 'line',
-      className: () => 'col-shop',
-      // The shop links to its wiki page like the item does; without a
-      // resolved page it stays text.
-      render: (item) =>
-        item.shop_wiki_url ? (
-          <WikiLink
-            href={item.shop_wiki_url}
-            label={item.shop_page}
-            showIcon={false}
-            className="shop-link"
-            onClick={(event) => event.stopPropagation()}
-          />
-        ) : (
-          item.shop_page || '—'
-        )
-    }
-  ];
+  const selectedKey = selected ? rowKey(selected) : null;
+
+  const drawerStats = selected
+    ? [
+        {
+          label: 'Shop price',
+          value: <Money value={selected.shop_price} unit={currencyOf(selected)} />
+        },
+        { label: 'GE price', value: <Money value={priced(selected.ge_price)} /> },
+        {
+          label: 'Profit per unit',
+          value: <Money value={selected.profit_per_unit} signed />
+        },
+        { label: 'Margin', value: <Change percent={selected.margin_pct} /> },
+        {
+          label: 'Stock',
+          value:
+            selected.stock_infinite ? 'Infinite' : selected.stock == null ? <UnknownFigure /> : formatNumber(selected.stock)
+        },
+        {
+          label: 'Profit per full stock',
+          value: <Money value={selected.profit_per_stock} signed />
+        },
+        // A non-coin currency is worth naming; coins are the gp the GE
+        // column counts, so they read as gp already.
+        ...(currencyOf(selected) !== 'gp' ? [{ label: 'Currency', value: selected.currency }] : [])
+      ]
+    : [];
 
   return (
     <div className="shop-deals-page">
-      <header className="deals-head">
-        <h2 className="page-title">Shop Deals</h2>
-        <WikiAttribution />
-        <p className="deals-explanation">
-          Buy from in-game shops, sell on the Grand Exchange — every shop line from the wiki.
-        </p>
-        <p className="page-subtitle" aria-live="polite">
-          {loading
-            ? 'Loading shop deals…'
-            : hasActiveFilters
-              ? `${formatNumber(total)} shop deals match the current filters`
-              : `${formatNumber(total)} profitable shop deals`}
-        </p>
-      </header>
-
-      {harvestRunning && (
-        <div className="harvest-progress" role="status">
-          <div className="loading-spinner harvest-spinner"></div>
-          <span>
-            Harvesting shop prices… {formatNumber(harvestProgress?.imported || 0)} imported
-          </span>
-        </div>
-      )}
-      {harvestError && <div className="error-message" role="alert" aria-live="assertive">{harvestError}</div>}
-      {/* The stamp and the on-demand harvest button share one row; with no
-          stamp there is no row, so Panels never frames an empty panel. */}
-      {lastHarvest && (
-        <div className="deals-harvest-row">
-          {!harvestRunning && lastHarvest && (
-            <p className="deals-last-harvest">Last harvested: {formatDateTime(lastHarvest)}</p>
-          )}
-          {lastHarvest && (items.length > 0 || hasActiveFilters) && (
+      <PageHeader
+        title="Shop Deals"
+        subtitle="Buy from in-game shops, sell on the Grand Exchange — every shop line from the wiki."
+        attribution
+        meta={
+          <>
+            {/* The age of the shop prices on screen, and the harvest's own
+                failure when its last attempt failed. */}
+            <DataStatus
+              updatedAt={harvest.lastHarvest}
+              failed={harvest.error !== null}
+              label="Shop prices"
+            />
+            <span className="deals-count" aria-live="polite">
+              {countText}
+            </span>
+          </>
+        }
+        actions={
+          showHarvestAction ? (
             <button
               type="button"
-              className="secondary-btn harvest-refresh"
+              className="ds-btn"
               onClick={handleHarvestShops}
-              disabled={harvestRunning}
+              disabled={harvest.running}
             >
+              <RefreshIcon size={16} />
               Harvest shop prices
+            </button>
+          ) : null
+        }
+      />
+
+      {harvest.running && (
+        <Note
+          className="deals-harvest"
+          role="status"
+          icon={<span className="loading-spinner" aria-hidden="true" />}
+        >
+          Harvesting shop prices… {formatNumber(harvest.progress?.imported || 0)} imported
+        </Note>
+      )}
+
+      {harvest.error !== null && (
+        <ErrorState message={harvest.error} onRetry={handleHarvestShops} />
+      )}
+
+      <Panel label="Filters" className="deals-toolbar">
+        <div className="ds-toolbar">
+          <Field label="Search items or shops" className="ds-toolbar-grow">
+            <TextInput
+              size="sm"
+              icon={<SearchIcon size={14} />}
+              placeholder="e.g. Snape grass, Nardah"
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+            />
+          </Field>
+          <Field label="Min profit (gp)">
+            <MoneyInput
+              key={filtersEpoch}
+              className="ds-input ds-sm"
+              placeholder="any"
+              onValueChange={changeMinProfit}
+            />
+          </Field>
+          <Field label="Members">
+            <Select size="sm" value={members} onChange={changeMembers} options={MEMBERS_OPTIONS} />
+          </Field>
+          {/* With nothing to show, the empty state carries this action itself
+              (after an error there is only the Retry, so it stays here). */}
+          {hasActiveFilters && (items.length > 0 || current.status === 'error') && (
+            <button type="button" className="ds-btn ds-btn--sm" onClick={clearFilters}>
+              Clear filters
             </button>
           )}
         </div>
-      )}
-
-      <div className="filters-toolbar">
-        <input
-          type="text"
-          className="filter-input filter-search"
-          placeholder="Search items or shops…"
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-          aria-label="Search items or shops"
-        />
-        <label className="filter-field">
-          <span className="filter-label">Min profit (gp)</span>
-          <MoneyInput
-            placeholder="any"
-            onValueChange={(gp) => {
-              setMinProfit(gp);
-              setOffset(0);
-            }}
-          />
-        </label>
-        <label className="filter-field">
-          <span className="filter-label">Members</span>
-          <select
-            value={members}
-            onChange={(e) => {
-              setMembers(e.target.value);
-              setOffset(0);
-            }}
-          >
-            <option value="all">All items</option>
-            <option value="f2p">Free-to-play</option>
-            <option value="members">Members</option>
-          </select>
-        </label>
-      </div>
+      </Panel>
 
       <DataTable
-        columns={columns}
+        columns={COLUMNS}
         rows={items}
         rowKey={rowKey}
         caption="Shop deals"
@@ -408,13 +556,9 @@ function ShopDeals() {
         onRowClick={openDeal}
         loading={loading}
         loadingLabel="Loading shop deals"
-        error={error ? <ErrorState message={error} onRetry={retryDeals} /> : null}
+        error={current.status === 'error' ? <ErrorState message={current.message} onRetry={retryList} /> : null}
         empty={emptyNode}
-        onEndReached={() => {
-          if (!loading && !loadingMore && items.length < total) {
-            setOffset(items.length);
-          }
-        }}
+        onEndReached={loadMore}
         loadingMore={loadingMore}
         onSortChange={(keys) => {
           setSortKeys(keys);
@@ -423,8 +567,8 @@ function ShopDeals() {
       />
 
       {/* How far the list has loaded: worth saying only while more remains. */}
-      {!loading && !error && items.length > 0 && items.length < total && (
-        <p className="list-progress" aria-live="polite">
+      {!loading && current.status === 'ready' && items.length > 0 && items.length < total && (
+        <p className="deals-caption list-progress" aria-live="polite">
           Showing {formatNumber(items.length)} of {formatNumber(total)} deals
         </p>
       )}
@@ -435,34 +579,7 @@ function ShopDeals() {
           label={`${selected.name} shop deal`}
           onClose={() => setSelected(null)}
           subtitle={<span className="drawer-shop-name">{selected.shop_page || 'Shop'}</span>}
-          stats={[
-            { label: 'Shop price', value: formatShopPrice(selected.shop_price, selected.currency) },
-            { label: 'GE price', value: formatGp(selected.ge_price) },
-            {
-              label: 'Profit per unit',
-              value: formatGpSigned(selected.profit_per_unit),
-              className: trendClass(selected.profit_per_unit)
-            },
-            {
-              label: 'Margin',
-              value: formatPercent(selected.margin_pct),
-              className: trendClass(selected.margin_pct)
-            },
-            {
-              label: 'Stock',
-              value: selected.stock_infinite ? 'Infinite' : formatNumber(selected.stock)
-            },
-            {
-              label: 'Profit per full stock',
-              value: formatGp(selected.profit_per_stock),
-              className: trendClass(selected.profit_per_stock)
-            },
-            // A non-coin currency is worth naming; coins are the gp the GE
-            // column counts, so they read as gp already.
-            ...(selected.currency && selected.currency !== 'gp' && selected.currency !== 'coins'
-              ? [{ label: 'Currency', value: selected.currency }]
-              : [])
-          ]}
+          stats={drawerStats}
           note={
             <>
               Finite stock numbers show the shop&apos;s restock per 4 hours; infinite stock never

@@ -1,338 +1,516 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getAlch, getApiErrorMessage } from '../api';
-import { formatGp, formatGpSigned, formatNumber, formatPercent } from '../money';
-import { trendClass } from '../trendClass';
+import { formatGp, formatNumber } from '../money';
+import { useLayout } from '../context/LayoutContext';
+import Change from '../components/Change';
+import DataTable, { arrangementForLayout } from '../components/DataTable';
+import { PageDataStatus, guidePricesUpdatedAt, useMarketStatus } from '../components/DataStatus';
 import DetailDrawer from '../components/DetailDrawer';
+import EmptyState from '../components/EmptyState';
+import ErrorState from '../components/ErrorState';
+import { Field, Select, TextInput } from '../components/FormControls';
 import ItemIcon from '../components/ItemIcon';
 import ItemName from '../components/ItemName';
-import WikiLink from '../components/WikiLink';
-import WikiAttribution from '../components/WikiAttribution';
-import EmptyState from '../components/EmptyState';
+import Money from '../components/Money';
 import MoneyInput from '../components/MoneyInput';
-import SkeletonList from '../components/SkeletonList';
-import { SearchXIcon } from '../components/icons';
-import { useMultiSort, SortableTh, SortChips, sortKeysToString } from '../components/useMultiSort';
+import PageHeader from '../components/PageHeader';
+import Panel from '../components/Panel';
+import SkeletonStats from '../components/SkeletonStats';
+import Stat from '../components/Stat';
+import UnknownFigure from '../components/UnknownFigure';
+import WikiLink from '../components/WikiLink';
+import { MinusIcon, PlusIcon, SearchIcon, SearchXIcon, SparkleIcon } from '../components/icons';
+import { sortKeysToString } from '../components/useMultiSort';
 import '../styles/HighAlch.css';
+
+// Every item with a High Alch value, ranked by what a cast nets: the High Alch
+// value less the Grand Exchange price and the runes. The page is composed from
+// the shared parts (docs/design/direction.md, section 6.14): the page header,
+// the rune strip as a strip of Stats (the two rune prices, and the one
+// assumption the player sets, the fire runes a cast takes), the filters as the
+// shared toolbar, the results as the shared DataTable with the shared figures,
+// and the shared drawer with its chart. An unknown figure is an em dash,
+// never 0.
 
 // The backend caps `limit` at 200 — fetch full chunks and append them with
 // infinite scroll instead of paginating.
 const CHUNK_SIZE = 200;
 
-// Sortable table-header columns (multi-sort lives in useMultiSort).
-const SORTABLE_COLUMNS = [
-  { key: 'price', label: 'GE Price' },
-  { key: 'highalch', label: 'High Alch' },
-  { key: 'profit', label: 'Profit' },
-  { key: 'profit_pct', label: 'Profit %' },
-  { key: 'volume', label: 'Volume' },
-  { key: 'limit', label: 'Buy Limit' }
-];
-// Rune Cost stays a plain (non-sortable) column — it's identical on every
-// row, so sorting by it is meaningless; insert it after High Alch.
-const RUNE_COST_POSITION = 2;
+// The key is the server's own sort name, so the table's header clicks are
+// sent as they are.
 const DEFAULT_SORT = [{ name: 'profit', direction: 'desc' }];
 
+const MEMBERS_OPTIONS = [
+  { value: 'all', label: 'All items' },
+  { value: 'f2p', label: 'Free-to-play' },
+  { value: 'members', label: 'Members' }
+];
+
+// A list answer belongs to one query and one attempt: an answer to anything
+// older is kept but never shown, so a new query, a retry, or a newer chunk
+// reads as loading until its own answer lands.
+const NO_LIST = Object.freeze({
+  key: null,
+  attempt: null,
+  status: 'idle',
+  items: [],
+  total: 0,
+  loaded: 0,
+  message: null
+});
+
+// A Grand Exchange price is never really zero: the catalogue's 0 is an unknown
+// price and is shown as one.
+const priced = (value) => (typeof value === 'number' && value > 0 ? value : null);
+
+const itemName = (item) => (
+  <>
+    <ItemIcon src={item.icon} name={item.name} className="item-icon" />
+    <ItemName className="item-name" name={item.name} wikiUrl={item.wiki_url} />
+  </>
+);
+
+// Table column -> the server's sort key. The unit is in each gp column's
+// header, so the cells carry the bare figure; the profit carries its sign in
+// the colour of that sign, and the margin is a Change. In a card the profit
+// leads and the figures that differ per item follow as a receipt; the rune
+// cost is the same on every row (the strip says it), so it stays in the table.
+const columns = ({ runeCostKnown }) => [
+  { key: 'item', label: 'Item', card: 'title', render: itemName },
+  {
+    key: 'price',
+    label: 'GE Price (gp)',
+    numeric: true,
+    sortable: true,
+    card: 'line',
+    render: (item) => <Money value={priced(item.price)} compact showUnit={false} />
+  },
+  {
+    key: 'highalch',
+    label: 'High Alch (gp)',
+    numeric: true,
+    sortable: true,
+    card: 'line',
+    render: (item) => <Money value={priced(item.highalch)} compact showUnit={false} />
+  },
+  {
+    key: 'runeCost',
+    label: 'Rune Cost (gp)',
+    numeric: true,
+    card: 'none',
+    render: (item) => <Money value={runeCostKnown ? item.runeCost : null} compact showUnit={false} />
+  },
+  {
+    key: 'profit',
+    label: 'Profit (gp)',
+    numeric: true,
+    sortable: true,
+    card: 'emphasis',
+    render: (item) => (
+      <Money value={runeCostKnown ? item.profit : null} signed compact showUnit={false} />
+    )
+  },
+  {
+    key: 'profit_pct',
+    label: 'Profit %',
+    numeric: true,
+    sortable: true,
+    card: 'line',
+    render: (item) => <Change percent={runeCostKnown ? item.profitPct : null} />
+  },
+  {
+    key: 'volume',
+    label: 'Volume',
+    numeric: true,
+    sortable: true,
+    card: 'line',
+    render: (item) => formatNumber(item.volume, { compact: true })
+  },
+  {
+    key: 'limit',
+    label: 'Buy Limit',
+    numeric: true,
+    sortable: true,
+    card: 'line',
+    render: (item) => (item.limit ? formatNumber(item.limit, { compact: true }) : <UnknownFigure />)
+  }
+];
+
+const rowKey = (item) => item.id;
+
+// --- High Alch page -----------------------------------------------------------
+
 function HighAlch() {
+  // The layout sets the arrangement the page opens on (Cards: a card grid;
+  // Ledger and Panels: the table); the view switch overrides it for this visit.
+  const { layout } = useLayout();
+  const [view, setView] = useState(null);
+  const arrangement = view ?? arrangementForLayout(layout);
+
+  // The shell's data status: the page's own chip ages its figures against it,
+  // and the page tells the shell when a fresh query has just re-read them.
+  const { status, refresh: refreshStatus } = useMarketStatus();
+
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
   const [minProfit, setMinProfit] = useState(null);
   const [minVolume, setMinVolume] = useState('');
   const [members, setMembers] = useState('all');
+  // The one assumption: fire runes a cast takes (0 with a fire staff).
   const [fireRunes, setFireRunes] = useState(0);
 
-  const [items, setItems] = useState([]);
-  const [total, setTotal] = useState(0);
-  // Offset of the chunk currently being fetched; 0 means a fresh query.
+  // Sort is owned by DataTable; the stack as the server spells it is mirrored
+  // here so the fetch (a server-side sort) can follow it.
+  const [sortQuery, setSortQuery] = useState(() => sortKeysToString(DEFAULT_SORT));
+  // Offset of the chunk being fetched; 0 means a fresh query.
   const [offset, setOffset] = useState(0);
-  const [natureRunePrice, setNatureRunePrice] = useState(null);
-  const [fireRunePrice, setFireRunePrice] = useState(null);
-  const [loading, setLoading] = useState(true); // first chunk of a query
-  const [loadingMore, setLoadingMore] = useState(false); // appended chunks
-  const [error, setError] = useState(null);
-
-  const [selected, setSelected] = useState(null);
-
-  // Infinite-scroll plumbing: the table's own scroll container plus a 1px
-  // sentinel trailing the tbody.
-  const scrollRef = useRef(null);
-  const sentinelRef = useRef(null);
-  const [sentinelVisible, setSentinelVisible] = useState(false);
-
-  // Every sort change restarts the list from the first chunk.
-  const sort = useMultiSort(DEFAULT_SORT, () => setOffset(0));
-
+  // Bumped by Retry: the same query asked again.
+  const [attempt, setAttempt] = useState(0);
+  const [list, setList] = useState(NO_LIST);
+  // The rune prices, as the answers name them: null until the first one.
+  const [runes, setRunes] = useState(null);
   const fetchRef = useRef(0);
 
+  const [selected, setSelected] = useState(null);
+  // Remounts the price box, which keeps its own text, when filters are cleared.
+  const [filtersEpoch, setFiltersEpoch] = useState(0);
+
   // Debounce the search box by 300ms into the fetch-effective `search` value.
+  // Only text that changes the query starts a timer: the one that fires on
+  // mount must never reset a list that has already moved on.
+  const searchTerm = searchInput.trim();
   useEffect(() => {
+    if (searchTerm === search) return undefined;
     const timer = setTimeout(() => {
-      setSearch(searchInput.trim());
+      setSearch(searchTerm);
       setOffset(0);
     }, 300);
     return () => clearTimeout(timer);
-  }, [searchInput]);
+  }, [searchTerm, search]);
+
+  // The filters as the request sends them. Computed in render, so the effect
+  // below and the key its answer carries read the same values.
+  const searchFilter = search || null;
+  const minVolumeFilter = Math.max(0, parseInt(minVolume, 10) || 0);
+  const membersFilter = members !== 'all' ? members : null;
+  const listKey = JSON.stringify([
+    sortQuery,
+    searchFilter,
+    minProfit,
+    minVolumeFilter,
+    membersFilter,
+    fireRunes
+  ]);
+  const hasActiveFilters =
+    Boolean(searchFilter) || minProfit !== null || minVolumeFilter > 0 || membersFilter !== null;
 
   useEffect(() => {
-    const requestId = ++fetchRef.current;
-    const freshQuery = offset === 0;
-    setError(null);
-    if (freshQuery) {
-      // New filters/sort/search: drop the old rows and pin the scroll to the
-      // top before the first chunk lands.
-      setItems([]);
-      setTotal(0);
-      setLoadingMore(false);
-      setLoading(true);
-      if (scrollRef.current) scrollRef.current.scrollTop = 0;
-    } else {
-      setLoadingMore(true);
-    }
+    const fresh = offset === 0;
+    const requestId = fetchRef.current + 1;
+    fetchRef.current = requestId;
 
+    // No default profit floor: an empty box is every alchable item, and a
+    // typed one (negative allowed) is sent as it is. A volume is sent only
+    // when it filters something.
     const params = {
       limit: CHUNK_SIZE,
       offset,
       fire_runes: fireRunes,
-      sort: sortKeysToString(sort.sortKeys)
+      sort: sortQuery
     };
-    if (search) params.search = search;
-    if (minProfit !== null) params.min_profit = minProfit; // negatives allowed
-    const volume = parseInt(minVolume, 10);
-    if (!isNaN(volume) && volume >= 0) params.min_volume = volume;
-    if (members !== 'all') params.members = members;
+    if (searchFilter) params.search = searchFilter;
+    if (minProfit !== null) params.min_profit = minProfit;
+    if (minVolumeFilter > 0) params.min_volume = minVolumeFilter;
+    if (membersFilter) params.members = membersFilter;
 
     getAlch(params)
       .then((response) => {
-        if (requestId !== fetchRef.current) return; // stale response, ignore
-        const chunk = response.data.items || [];
-        setItems((prev) => (freshQuery ? chunk : [...prev, ...chunk]));
-        setTotal(response.data.total || 0);
-        setNatureRunePrice(response.data.natureRunePrice);
-        setFireRunePrice(response.data.fireRunePrice);
+        if (requestId !== fetchRef.current) return; // a newer request owns the list
+        const data = response.data || {};
+        const chunk = data.items || [];
+        setList((previous) => ({
+          key: listKey,
+          attempt,
+          status: 'ready',
+          items: fresh ? chunk : [...(previous.key === listKey ? previous.items : []), ...chunk],
+          total: data.total || 0,
+          loaded: offset,
+          message: null
+        }));
+        // The rune prices come with every answer; the first one names them.
+        setRunes({ nature: priced(data.natureRunePrice), fire: priced(data.fireRunePrice) });
+        // This query has just re-read the catalogue: the shell's status can
+        // age the page's figures from now.
+        if (fresh) refreshStatus();
       })
       .catch((err) => {
         if (requestId !== fetchRef.current) return;
         console.error('Alch error:', err);
-        setError(getApiErrorMessage(err, 'Unable to load high-alch results.'));
-        setItems([]);
-        setTotal(0);
-      })
-      .finally(() => {
-        if (requestId !== fetchRef.current) return;
-        if (freshQuery) setLoading(false);
-        else setLoadingMore(false);
+        setList({
+          ...NO_LIST,
+          key: listKey,
+          attempt,
+          status: 'error',
+          message: getApiErrorMessage(err, 'Unable to load high-alch results.')
+        });
+        // A failed answer names no price: the strip says so with its dashes.
+        setRunes((previous) => previous ?? { nature: null, fire: null });
       });
-  }, [search, sort.sortKeys, minProfit, minVolume, members, fireRunes, offset]);
+    return () => {
+      // A request still out when its effect is left belongs to no one.
+      fetchRef.current += 1;
+    };
+  }, [listKey, offset, attempt, refreshStatus, sortQuery, searchFilter, minProfit, minVolumeFilter, membersFilter, fireRunes]);
 
-  // The table (and its sentinel) only exist once the first chunk has landed.
-  const tableShown = !loading && !error && items.length > 0;
+  // The answer shown is the one to the latest request. Everything about the
+  // list's state follows from that: no answer yet is loading, an answer whose
+  // chunk is still out is loading more.
+  const current = list.key === listKey && list.attempt === attempt ? list : NO_LIST;
+  const loading = current.status === 'idle';
+  const loadingMore = current.status === 'ready' && offset > current.loaded;
+  const items = current.status === 'ready' ? current.items : [];
+  const total = current.total;
 
-  // Watch the sentinel against the table's scroll container so scrolling
-  // inside the table (not the window) drives the next fetch.
-  useEffect(() => {
-    if (!tableShown) return undefined;
-    const sentinel = sentinelRef.current;
-    const root = scrollRef.current;
-    if (!sentinel || !root || typeof IntersectionObserver === 'undefined') return undefined;
-    // Drop any stale visibility from the previous mount; the observer reports
-    // the real state immediately after observe().
-    setSentinelVisible(false);
-    const observer = new IntersectionObserver(
-      (entries) => setSentinelVisible(entries.some((entry) => entry.isIntersecting)),
-      { root, rootMargin: '600px' }
-    );
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [tableShown]);
+  // The rune cost every row subtracts is known only when the prices it is
+  // built from are: one nature rune, and the fire runes when there are any.
+  // Until then the cost, and every profit that depends on it, is unknown —
+  // never the figure the server works out from a missing price.
+  const runeCostKnown =
+    runes !== null && runes.nature !== null && (fireRunes === 0 || runes.fire !== null);
 
-  // The observer only fires on enter/leave, so re-check after every chunk
-  // lands: while the sentinel stays visible, keep loading the next offset.
-  useEffect(() => {
-    if (!sentinelVisible || loading || loadingMore || error) return;
-    if (items.length >= total) return;
-    setOffset(items.length);
-  }, [sentinelVisible, loading, loadingMore, error, items, total]);
-
-  const stepFireRunes = (delta) => {
-    setFireRunes((count) => Math.max(0, count + delta));
+  const retryList = () => {
+    setAttempt((n) => n + 1);
     setOffset(0);
   };
 
-  const handleFireRunesChange = (e) => {
-    const value = parseInt(e.target.value, 10);
-    setFireRunes(isNaN(value) || value < 0 ? 0 : value);
+  const changeMinProfit = (gp) => {
+    setMinProfit(gp);
     setOffset(0);
   };
+  const changeMinVolume = (event) => {
+    setMinVolume(event.target.value);
+    setOffset(0);
+  };
+  const changeMembers = (event) => {
+    setMembers(event.target.value);
+    setOffset(0);
+  };
+  // A cast never takes a negative count; an emptied box is none.
+  const changeFireRunes = (count) => {
+    setFireRunes(Number.isNaN(count) || count < 0 ? 0 : count);
+    setOffset(0);
+  };
+  const clearFilters = () => {
+    setSearchInput('');
+    setSearch('');
+    setMinProfit(null);
+    setMinVolume('');
+    setMembers('all');
+    setOffset(0);
+    setFiltersEpoch((n) => n + 1);
+  };
+  const loadMore = () => {
+    if (current.status === 'ready' && !loadingMore && items.length < total) {
+      setOffset(items.length);
+    }
+  };
 
-  const hasActiveFilters =
-    search || minProfit !== null || minVolume !== '' || members !== 'all';
+  // How wide the screen is, said once the rows are there to count.
+  const countText = hasActiveFilters
+    ? `${formatNumber(total)} ${total === 1 ? 'item matches' : 'items match'} the current filters`
+    : `Every item with a High Alch value — ${formatNumber(total)} items`;
+
+  let fireHint;
+  if (runes === null) fireHint = null;
+  else if (fireRunes === 0) fireHint = 'Not used: a fire staff supplies it';
+  else if (runes.fire === null) fireHint = `${formatNumber(fireRunes)} per cast: price unknown`;
+  else fireHint = `${formatNumber(fireRunes)} per cast`;
+
+  const drawerStats = selected
+    ? [
+        { label: 'GE price', value: <Money value={priced(selected.price)} /> },
+        { label: 'High Alch value', value: <Money value={priced(selected.highalch)} /> },
+        {
+          label: 'Rune cost per cast',
+          value: <Money value={runeCostKnown ? selected.runeCost : null} />
+        },
+        {
+          label: 'Profit per cast',
+          value: <Money value={runeCostKnown ? selected.profit : null} signed />
+        },
+        { label: 'Profit margin', value: <Change percent={runeCostKnown ? selected.profitPct : null} /> },
+        { label: 'Volume', value: formatNumber(selected.volume) },
+        { label: 'Buy limit', value: selected.limit ? formatNumber(selected.limit) : <UnknownFigure /> },
+        { label: 'Members', value: selected.members ? 'Yes' : 'No' }
+      ]
+    : [];
 
   return (
     <div className="high-alch-page">
-      <h2 className="page-title">High Alch Calculator</h2>
-      <WikiAttribution />
-      <p className="alch-explanation">
-        Profit per cast = <strong>High Alch value − GE price − rune cost</strong>. Rune cost is one
-        nature rune plus your fire runes per cast.
-      </p>
-      <p className="page-subtitle" aria-live="polite">
-        {hasActiveFilters
-          ? `${formatNumber(total)} items match the current filters`
-          : `Every item with a High Alch value — ${formatNumber(total)} items`}
-      </p>
+      <PageHeader
+        title="High Alch Calculator"
+        subtitle="Profit per cast = High Alch value − GE price − rune cost."
+        attribution
+        meta={<PageDataStatus updatedAt={guidePricesUpdatedAt(status)} label="Guide prices" />}
+      />
 
-      <div className="rune-strip" aria-label="Rune prices and cost settings">
-        <div className="rune-stat">
-          <span className="rune-label">Nature rune</span>
-          <span className="rune-value">{formatGp(natureRunePrice)}</span>
-        </div>
-        <div className="rune-stat">
-          <span className="rune-label">Fire rune</span>
-          <span className="rune-value">{formatGp(fireRunePrice)}</span>
-        </div>
-        <div className="rune-stat rune-stepper">
-          <label className="rune-label" htmlFor="fire-runes-input">
-            Fire runes per cast
-          </label>
-          <div className="stepper">
-            <button type="button" onClick={() => stepFireRunes(-1)} aria-label="Decrease fire runes">
-              −
-            </button>
-            <input
-              id="fire-runes-input"
-              type="number"
-              min="0"
-              value={fireRunes}
-              onChange={handleFireRunesChange}
-              aria-label="Fire runes per cast"
-            />
-            <button type="button" onClick={() => stepFireRunes(1)} aria-label="Increase fire runes">
-              +
-            </button>
-          </div>
-          <span className="rune-hint">
-            {fireRunes === 0
-              ? '0 assumes a fire staff equipped'
-              : `Adds ${formatNumber((fireRunePrice || 0) * fireRunes)} gp to each cast`}
-          </span>
-        </div>
-      </div>
-
-      <div className="filters-toolbar">
-        <input
-          type="text"
-          className="filter-input filter-search"
-          placeholder="Search items…"
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-          aria-label="Search items"
-        />
-        <label className="filter-field">
-          <span className="filter-label">Min profit (gp)</span>
-          <MoneyInput
-            placeholder="any"
-            onValueChange={(gp) => {
-              setMinProfit(gp);
-              setOffset(0);
-            }}
-          />
-        </label>
-        <label className="filter-field">
-          <span className="filter-label">Min volume</span>
-          <input
-            type="number"
-            min="0"
-            value={minVolume}
-            placeholder="any"
-            onChange={(e) => {
-              setMinVolume(e.target.value);
-              setOffset(0);
-            }}
-          />
-        </label>
-        <label className="filter-field">
-          <span className="filter-label">Members</span>
-          <select
-            value={members}
-            onChange={(e) => {
-              setMembers(e.target.value);
-              setOffset(0);
-            }}
-          >
-            <option value="all">All items</option>
-            <option value="f2p">Free-to-play</option>
-            <option value="members">Members</option>
-          </select>
-        </label>
-      </div>
-
-      {error && <div className="error-message" role="alert" aria-live="assertive">{error}</div>}
-
-      <SortChips columns={SORTABLE_COLUMNS} sort={sort} />
-
-      {loading ? (
-        <SkeletonList rows={8} label="Loading high-alch results" />
-      ) : items.length === 0 && !error ? (
-        <EmptyState
-          icon={SearchXIcon}
-          title="No items match these filters"
-          hint="Lower the minimum profit or volume, or clear the search box."
-        />
+      {/* The rune strip: the two prices every cast is charged, and the one
+          assumption the player sets. It appears with the first answer and
+          stays while the list is re-asked, so the stepper keeps its place. */}
+      {runes === null ? (
+        <SkeletonStats count={3} label="Loading rune prices" />
       ) : (
-        !error && (
-          <div className="table-scroll" ref={scrollRef}>
-            <table className="market-table">
-              <thead>
-                <tr>
-                  <th scope="col" className="col-item">Item</th>
-                  {SORTABLE_COLUMNS.map((column, index) => (
-                    <React.Fragment key={column.key}>
-                      <SortableTh columnKey={column.key} label={column.label} sort={sort} />
-                      {index === RUNE_COST_POSITION - 1 && (
-                        <th scope="col" className="col-num">Rune Cost</th>
-                      )}
-                    </React.Fragment>
-                  ))}
-                </tr>
-              </thead>
-                  <tbody>
-                    {items.map((item) => (
-                      <tr
-                        key={item.id}
-                        className={selected && selected.id === item.id ? 'selected' : ''}
-                        onClick={() => setSelected(item)}
-                      >
-                        <td className="col-item">
-                          <ItemIcon src={item.icon} name={item.name} className="item-icon" />
-                          <ItemName className="item-name" name={item.name} wikiUrl={item.wiki_url} />
-                        </td>
-                        <td className={`col-num${sort.sortKeys[0].name === 'price' ? ' sorted-col' : ''}`}>{formatGp(item.price, { compact: true })}</td>
-                        <td className={`col-num${sort.sortKeys[0].name === 'highalch' ? ' sorted-col' : ''}`}>{formatGp(item.highalch, { compact: true })}</td>
-                        <td className="col-num">{formatGp(item.runeCost, { compact: true })}</td>
-                        <td className={`col-num profit-cell ${trendClass(item.profit)}${sort.sortKeys[0].name === 'profit' ? ' sorted-col' : ''}`}>
-                          {formatGpSigned(item.profit, { compact: true })}
-                        </td>
-                        <td className={`col-num ${trendClass(item.profitPct)}${sort.sortKeys[0].name === 'profit_pct' ? ' sorted-col' : ''}`}>
-                          {formatPercent(item.profitPct)}
-                        </td>
-                        <td className={`col-num${sort.sortKeys[0].name === 'volume' ? ' sorted-col' : ''}`}>{formatNumber(item.volume, { compact: true })}</td>
-                        <td className={`col-num${sort.sortKeys[0].name === 'limit' ? ' sorted-col' : ''}`}>{formatNumber(item.limit, { compact: true })}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-            </table>
-            {loadingMore && (
-              <div className="load-more-row" role="status">
-                <div className="loading-spinner"></div>
-                <span>Loading more items…</span>
-              </div>
-            )}
-            <div ref={sentinelRef} className="scroll-sentinel" aria-hidden="true"></div>
-          </div>
-        )
+        <ul className="stat-strip alch-runes" aria-label="Rune prices and cost settings">
+          <li>
+            <Stat
+              label="Nature rune"
+              value={<Money value={runes.nature} />}
+              hint={runes.nature === null ? 'No Grand Exchange price yet' : 'One per cast'}
+            />
+          </li>
+          <li>
+            <Stat label="Fire rune" value={<Money value={runes.fire} />} hint={fireHint} />
+          </li>
+          <li className="alch-rune-assumption">
+            <Stat
+              label={<label htmlFor="fire-runes-input">Fire runes per cast</label>}
+              value={
+                <span className="alch-stepper">
+                  <button
+                    type="button"
+                    className="ds-btn ds-btn--sm alch-step"
+                    onClick={() => changeFireRunes(fireRunes - 1)}
+                    aria-label="Decrease fire runes"
+                  >
+                    <MinusIcon size={14} />
+                  </button>
+                  <TextInput
+                    id="fire-runes-input"
+                    size="sm"
+                    type="number"
+                    min={0}
+                    className="alch-step-input"
+                    value={String(fireRunes)}
+                    onChange={(event) => changeFireRunes(parseInt(event.target.value, 10))}
+                  />
+                  <button
+                    type="button"
+                    className="ds-btn ds-btn--sm alch-step"
+                    onClick={() => changeFireRunes(fireRunes + 1)}
+                    aria-label="Increase fire runes"
+                  >
+                    <PlusIcon size={14} />
+                  </button>
+                </span>
+              }
+              hint={
+                fireRunes === 0
+                  ? '0 assumes a fire staff equipped'
+                  : `Adds ${formatGp((runes.fire || 0) * fireRunes)} to each cast`
+              }
+            />
+          </li>
+        </ul>
       )}
 
-      {!loading && !error && total > 0 && (
-        <p className="list-progress" aria-live="polite">
+      <Panel label="Filters" className="alch-toolbar">
+        <div className="ds-toolbar">
+          <Field label="Search items" className="ds-toolbar-grow">
+            <TextInput
+              size="sm"
+              icon={<SearchIcon size={14} />}
+              placeholder="e.g. Abyssal whip"
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+            />
+          </Field>
+          <Field label="Min profit (gp)">
+            <MoneyInput
+              key={filtersEpoch}
+              className="ds-input ds-sm"
+              placeholder="any"
+              onValueChange={changeMinProfit}
+            />
+          </Field>
+          <Field label="Min volume">
+            <TextInput
+              size="sm"
+              type="number"
+              min={0}
+              placeholder="any"
+              value={minVolume}
+              onChange={changeMinVolume}
+            />
+          </Field>
+          <Field label="Members">
+            <Select size="sm" value={members} onChange={changeMembers} options={MEMBERS_OPTIONS} />
+          </Field>
+          {/* With nothing to show, the empty state carries this action itself
+              (after an error there is only the Retry, so it stays here). */}
+          {hasActiveFilters && (items.length > 0 || current.status === 'error') && (
+            <button type="button" className="ds-btn ds-btn--sm" onClick={clearFilters}>
+              Clear filters
+            </button>
+          )}
+        </div>
+      </Panel>
+
+      <DataTable
+        className="alch-results"
+        columns={columns({ runeCostKnown })}
+        rows={items}
+        rowKey={rowKey}
+        caption="High Alch results"
+        defaultSort={DEFAULT_SORT}
+        // How wide the screen is, said once the rows are there to count.
+        summary={
+          !loading && current.status === 'ready' ? (
+            <span className="alch-count alch-caption" aria-live="polite">
+              {countText}
+            </span>
+          ) : null
+        }
+        onSortChange={(keys, serialized) => {
+          setSortQuery(serialized);
+          setOffset(0);
+        }}
+        onRowClick={setSelected}
+        selectedKey={selected ? selected.id : null}
+        arrangement={arrangement}
+        onArrangementChange={setView}
+        loading={loading}
+        loadingLabel="Loading high-alch results"
+        error={
+          current.status === 'error' ? (
+            <ErrorState message={current.message} onRetry={retryList} />
+          ) : null
+        }
+        empty={
+          hasActiveFilters ? (
+            <EmptyState
+              icon={SearchXIcon}
+              title="No items match these filters"
+              hint="Lower the minimum profit or volume, or clear the search box."
+              actionLabel="Clear filters"
+              onAction={clearFilters}
+            />
+          ) : (
+            <EmptyState
+              icon={SparkleIcon}
+              title="Nothing to alchemise yet"
+              hint="Every item with a High Alch value is read from the item catalogue when the app starts. If this stays empty, the wiki did not answer."
+              actionLabel="Retry"
+              onAction={retryList}
+            />
+          )
+        }
+        onEndReached={loadMore}
+        loadingMore={loadingMore}
+      />
+
+      {/* How far the list has loaded: worth saying only while more remains. */}
+      {!loading && current.status === 'ready' && items.length > 0 && items.length < total && (
+        <p className="alch-caption list-progress" aria-live="polite">
           Showing {formatNumber(items.length)} of {formatNumber(total)} items
         </p>
       )}
@@ -347,24 +525,7 @@ function HighAlch() {
               {selected.members ? 'Members' : 'F2P'}
             </span>
           }
-          stats={[
-            { label: 'GE price', value: formatGp(selected.price) },
-            { label: 'High Alch value', value: formatGp(selected.highalch) },
-            { label: 'Rune cost per cast', value: formatGp(selected.runeCost) },
-            {
-              label: 'Profit per cast',
-              value: formatGpSigned(selected.profit),
-              className: trendClass(selected.profit)
-            },
-            {
-              label: 'Profit margin',
-              value: formatPercent(selected.profitPct),
-              className: trendClass(selected.profitPct)
-            },
-            { label: 'Volume', value: formatNumber(selected.volume) },
-            { label: 'Buy limit', value: formatNumber(selected.limit) },
-            { label: 'Members', value: selected.members ? 'Yes' : 'No' }
-          ]}
+          stats={drawerStats}
           links={<WikiLink href={selected.wiki_url} />}
           historyTitle="Price history (last 90 days)"
           historyItemId={selected.id}

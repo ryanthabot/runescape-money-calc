@@ -113,7 +113,9 @@
 
 /* Each tile lends its three rows (label, value, hint) to the strip — through
    the list item when there is one — so every value in a row starts on the
-   same line however a label wraps. */
+   same line however a label wraps. A value centres in its row when a tile
+   beside it holds a control there (a stepper is a control's height, not a
+   figure's). */
 .stat-strip > li,
 .stat-strip > .stat,
 .stat-strip li > .stat {
@@ -122,6 +124,11 @@
   grid-template-rows: subgrid;
   row-gap: var(--space-1);
   min-width: 0;
+}
+
+.stat-strip .stat-value {
+  display: flex;
+  align-items: center;
 }
 
 /* ---- The figures (Change, Money, DataStatus) --------------------------------

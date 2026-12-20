@@ -57,6 +57,17 @@ function renderScreener() {
   );
 }
 
+// High Alch reads the app layout too (Ledger: the table arrangement, so its
+// rows exist), as the Screener does.
+function renderHighAlch() {
+  localStorage.setItem(LAYOUT_STORAGE_KEY, 'ledger');
+  return render(
+    <LayoutProvider>
+      <HighAlch />
+    </LayoutProvider>
+  );
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   // Every page polls a status endpoint on mount; idle is the quiet answer.
@@ -124,7 +135,7 @@ describe('item detail drawers', () => {
         fireRunePrice: 1
       }
     });
-    render(<HighAlch />);
+    renderHighAlch();
 
     // The name is its own wiki link now (and stops the row click), so open
     // the drawer from the row itself.
