@@ -3,7 +3,9 @@ const router = express.Router();
 const weirdgloop = require('../services/weirdgloop');
 const inventionMachines = require('../services/inventionMachines');
 const smithingProfit = require('../services/smithingProfit');
-const { getAll } = require('../models/database');
+const farmingYield = require('../services/farmingYield');
+const seedYields = require('../data/farming-seed-yields.json');
+const { getAll, getOne } = require('../models/database');
 const { pageUrl } = require('../services/wiki');
 const { badRequest } = require('../middleware/queryParams');
 const { taxOnSale } = require('../services/geTax');
@@ -486,6 +488,356 @@ router.get('/drops', async (req, res, next) => {
             },
       assumptions: [...assumptions],
       not_covered: DROP_NOT_COVERED
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// --- Farming money-maker --------------------------------------------------
+//
+// GET /api/calculators/farming?seed=Potato%20seed&level=50&compost=supercompost
+//
+// One seed from the harvested farming_seeds store (schema 014, the wiki's
+// infobox_seed bucket) run through the wiki's harvest-lives yield formulation
+// (services/farmingYield.js) and priced through the drops calculator's path.
+// It complements Methods - a wiki money-making guide's stated row - and never
+// duplicates one: this is a per-patch figure the wiki's formula computes at
+// live prices. The low/high stat pair is transcribed from the wiki's own
+// Module:SkillUtils/SeedData (data/farming-seed-yields.json): a seed absent
+// there is a predetermined-yield crop the lives formulation does not cover.
+
+const FARMING_WIKI = {
+  page: 'Farming',
+  url: 'https://runescape.wiki/w/Farming',
+  seed_bucket: 'https://runescape.wiki/w/Bucket:Infobox_seed',
+  accessed: '2026-12-20'
+};
+
+const COMPOSTS = ['none', 'compost', 'supercompost', 'ultracompost'];
+const SEED_COUNTS = [1, 2, 4, 7, 10];
+const OUTFITS = ['none', 'crop', 'master'];
+const BASE_LIVES = 3;
+const SEED_NAME_MAX = 200;
+
+const FARMING_ASSUMPTIONS = [
+  "cycle_length is the wiki infobox_seed bucket's growth-cycle length, in minutes.",
+  'Runs per hour = 60 / cycle_length, assuming back-to-back replanting with no planting or digging time.',
+  'Every figure is for one patch, not multiplied by the number of patches.',
+  'Protection cost counts the wiki payment entries only; flower protections are planted, not bought, so they are not costed.',
+  'Only the first harvested crop is priced.',
+  'The Grand Exchange sale tax is not subtracted.'
+];
+
+const FARMING_NOT_COVERED = [
+  'Disease, death and junk chance are not modelled.',
+  'Harvest buffs outside magic secateurs, amulet of nature, ring of whispers and the crop/master farmer outfits are not modelled.',
+  'Predetermined-yield crops (bushes, fruit trees, flowers, cactus, mushrooms) are outside the lives formulation.'
+];
+
+function normalizeSeedKey(name) {
+  return String(name === null || name === undefined ? '' : name)
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '_');
+}
+
+function parseJsonArray(raw) {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function parseFarmingSeed(raw) {
+  if (raw === undefined || raw === null) {
+    return { ok: false, message: 'seed is required' };
+  }
+  if (typeof raw !== 'string') {
+    return { ok: false, message: 'seed must be a single value' };
+  }
+  const value = raw.trim();
+  if (!value) return { ok: false, message: 'seed is required' };
+  if (value.length > SEED_NAME_MAX) {
+    return { ok: false, message: `seed must be at most ${SEED_NAME_MAX} characters` };
+  }
+  return { ok: true, value };
+}
+
+function parseFarmingLevel(raw) {
+  if (raw === undefined) return { ok: true, value: undefined };
+  const str = String(raw).trim();
+  if (!/^\d+$/.test(str)) return { ok: false, message: 'level must be a whole number' };
+  const value = Number(str);
+  if (value < 1 || value > 120) return { ok: false, message: 'level must be between 1 and 120' };
+  return { ok: true, value };
+}
+
+function parseFarmingChoice(raw, allowed, fieldName) {
+  if (raw === undefined) return { ok: true, value: undefined };
+  const value = String(raw).trim();
+  if (!allowed.includes(value)) {
+    return { ok: false, message: `${fieldName} must be one of ${allowed.join('|')}` };
+  }
+  return { ok: true, value };
+}
+
+function parseSeedsPlanted(raw) {
+  if (raw === undefined) return { ok: true, value: undefined };
+  const str = String(raw).trim();
+  if (!/^\d+$/.test(str) || !SEED_COUNTS.includes(Number(str))) {
+    return { ok: false, message: `seeds_planted must be one of ${SEED_COUNTS.join('|')}` };
+  }
+  return { ok: true, value: Number(str) };
+}
+
+function parseFarmingToggle(raw, fieldName) {
+  if (raw === undefined) return { ok: true, value: undefined };
+  const value = String(raw).trim().toLowerCase();
+  if (value === 'true' || value === '1') return { ok: true, value: true };
+  if (value === 'false' || value === '0') return { ok: true, value: false };
+  return { ok: false, message: `${fieldName} must be true or false` };
+}
+
+// A payment entry is the wiki's {name, amount, price} note. A trailing "(N)"
+// in the name is its stack note ("Tomatoes (5)"): the lookup uses the base
+// name and the amount is multiplied by N.
+function paymentNameAndAmount(entry) {
+  const amount = Number.isFinite(Number(entry.amount)) ? Number(entry.amount) : 1;
+  const rawName = entry.name === null || entry.name === undefined ? '' : String(entry.name).trim();
+  const match = rawName.match(/^(.*?)\s*\((\d+)\)$/);
+  if (!match) return { name: rawName, amount };
+  return { name: match[1].trim(), amount: amount * Number(match[2]) };
+}
+
+function numericOrText(raw) {
+  const str = String(raw).trim();
+  return /^-?\d+(\.\d+)?$/.test(str) ? Number(str) : str;
+}
+
+// The drops calculator's one price path, shaped for a named farming figure:
+// cached /latest first, then the catalogue price, then the item's value, then
+// an honest unknown (never 0), with the kind and the snapshot's age.
+function farmingPrice(role, item, name, latestById, fetchedAt) {
+  const key = item && item.id !== null && item.id !== undefined ? String(item.id) : null;
+  const view = priceView(item, key === null ? undefined : latestById[key], fetchedAt);
+  return {
+    role,
+    id: item ? item.id : null,
+    name: item ? item.name : name === null || name === undefined ? null : String(name),
+    price: view.value,
+    kind: view.kind,
+    fetched_at: view.fetched_at,
+    age_seconds: view.age_seconds
+  };
+}
+
+router.get('/farming', async (req, res, next) => {
+  try {
+    const seed = parseFarmingSeed(req.query.seed);
+    if (!seed.ok) return badRequest(res, seed.message);
+    const levelParam = parseFarmingLevel(req.query.level);
+    if (!levelParam.ok) return badRequest(res, levelParam.message);
+    const compost = parseFarmingChoice(req.query.compost, COMPOSTS, 'compost');
+    if (!compost.ok) return badRequest(res, compost.message);
+    const seedsPlanted = parseSeedsPlanted(req.query.seeds_planted);
+    if (!seedsPlanted.ok) return badRequest(res, seedsPlanted.message);
+    const secateurs = parseFarmingToggle(req.query.secateurs, 'secateurs');
+    if (!secateurs.ok) return badRequest(res, secateurs.message);
+    const amulet = parseFarmingToggle(req.query.amulet, 'amulet');
+    if (!amulet.ok) return badRequest(res, amulet.message);
+    const ring = parseFarmingToggle(req.query.ring_of_whispers, 'ring_of_whispers');
+    if (!ring.ok) return badRequest(res, ring.message);
+    const outfit = parseFarmingChoice(req.query.outfit, OUTFITS, 'outfit');
+    if (!outfit.ok) return badRequest(res, outfit.message);
+
+    const row = getOne('SELECT * FROM farming_seeds WHERE page_name = ? COLLATE NOCASE', [seed.value]);
+    if (!row) return notFound(res, `Farming seed not found: ${seed.value}`);
+
+    const level =
+      levelParam.value === undefined
+        ? Number.isInteger(row.level)
+          ? row.level
+          : 1
+        : levelParam.value;
+
+    // Resolve every item this run needs against the catalogue, then price
+    // them all in one cached /latest call (the drops calculator's path).
+    const mapping = await weirdgloop.getItemMapping();
+    const byName = new Map();
+    const byId = new Map();
+    for (const item of mapping) {
+      if (!item) continue;
+      if (item.name) byName.set(String(item.name).trim().toLowerCase(), item);
+      if (item.id !== null && item.id !== undefined) byId.set(String(item.id), item);
+    }
+    const lookup = (name) => (name ? byName.get(String(name).trim().toLowerCase()) || null : null);
+
+    const cropNames = parseJsonArray(row.crop_names_json);
+    const cropIds = parseJsonArray(row.crop_item_ids_json);
+    const cropName = cropNames.length ? String(cropNames[0]) : null;
+    const cropId = cropIds.length && cropIds[0] !== null && cropIds[0] !== undefined ? String(cropIds[0]) : null;
+    const cropItem = (cropId === null ? null : byId.get(cropId)) || lookup(cropName);
+
+    const seedItem = lookup(row.seed_name);
+    const payments = parseJsonArray(row.protections_json)
+      .filter((entry) => entry && entry.type === 'payment')
+      .map((entry) => {
+        const parsed = paymentNameAndAmount(entry);
+        return { ...parsed, item: lookup(parsed.name) };
+      });
+
+    const priceIds = [
+      ...new Set(
+        [seedItem, cropItem, ...payments.map((payment) => payment.item)]
+          .filter(Boolean)
+          .map((item) => String(item.id))
+      )
+    ];
+    const latestById = await weirdgloop.getLatestPrices(priceIds);
+    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+
+    const seedPrice = farmingPrice('seed', seedItem, row.seed_name, latestById, fetchedAt);
+    const cropPrice = farmingPrice('crop', cropItem, cropName, latestById, fetchedAt);
+    const protectionViews = payments.map((payment) => {
+      const view = farmingPrice('protection', payment.item, payment.name, latestById, fetchedAt);
+      return {
+        ...view,
+        amount: payment.amount,
+        cost: view.price === null ? null : payment.amount * view.price
+      };
+    });
+
+    const unknownPrices = [];
+    if (seedPrice.price === null) unknownPrices.push(`seed "${seedPrice.name || 'unknown'}"`);
+    if (cropPrice.price === null) unknownPrices.push(`crop "${cropPrice.name || 'unknown'}"`);
+    for (const view of protectionViews) {
+      if (view.price === null) unknownPrices.push(`protection "${view.name || 'unknown'}"`);
+    }
+    const pricesKnown = unknownPrices.length === 0;
+
+    const stats = seedYields.seeds[normalizeSeedKey(row.seed_name || row.page_name)] || null;
+    // A seed absent from the wiki's lives table is a predetermined-yield crop:
+    // base lives 0 is the module's own branch point and answers null. Never a
+    // positional null options object - the guard in farmingYield pins that.
+    const yieldAnswer = farmingYield.expectedYieldFor({
+      low: stats ? stats.low : undefined,
+      high: stats ? stats.high : undefined,
+      level,
+      compost: compost.value === undefined ? 'none' : compost.value,
+      seedsPlanted: seedsPlanted.value === undefined ? 1 : seedsPlanted.value,
+      baseLives: stats ? BASE_LIVES : 0,
+      secateurs: secateurs.value === undefined ? false : secateurs.value,
+      amulet: amulet.value === undefined ? false : amulet.value,
+      ringOfWhispers: ring.value === undefined ? false : ring.value,
+      outfit: outfit.value === undefined ? 'none' : outfit.value
+    });
+
+    const covered = yieldAnswer !== null;
+    const expectedYield = covered ? yieldAnswer.expectedYield : null;
+    const boundedYield = covered && Number.isFinite(expectedYield) ? expectedYield : null;
+
+    const seedCost =
+      seedPrice.price === null || !Number.isFinite(row.seed_amount)
+        ? null
+        : row.seed_amount * seedPrice.price;
+    const protectionCost =
+      protectionViews.length === 0
+        ? 0
+        : protectionViews.every((view) => view.cost !== null)
+          ? protectionViews.reduce((sum, view) => sum + view.cost, 0)
+          : null;
+    const cropValue =
+      boundedYield === null || cropPrice.price === null ? null : boundedYield * cropPrice.price;
+    const profitPerRun =
+      cropValue === null || seedCost === null || protectionCost === null
+        ? null
+        : cropValue - seedCost - protectionCost;
+
+    const cycleMinutes =
+      Number.isFinite(row.cycle_minutes) && row.cycle_minutes > 0 ? row.cycle_minutes : null;
+    const runsPerHour = cycleMinutes === null ? null : 60 / cycleMinutes;
+    const profitPerHour = profitPerRun === null || runsPerHour === null ? null : profitPerRun * runsPerHour;
+
+    const notCovered = [];
+    if (!covered) {
+      notCovered.push(
+        'Predetermined-yield crop: the wiki lives formulation does not cover it (the store has no harvest-life low/high pair for this seed).'
+      );
+    } else if (!Number.isFinite(expectedYield)) {
+      notCovered.push('The expected yield is unbounded at these inputs, so no profit figure is stated.');
+    }
+    if (cycleMinutes === null) {
+      notCovered.push('The store has no growth-cycle length for this seed, so no per-hour figure is stated.');
+    }
+
+    res.json({
+      seed: {
+        page_name: row.page_name,
+        seed_name: row.seed_name,
+        level_requirement: row.level,
+        patches: parseJsonArray(row.patches_json),
+        seed_amount: row.seed_amount,
+        growth_cycles: row.growth_cycles,
+        cycle_length: { value: row.cycle_minutes, unit: 'minutes', kind: 'wiki-stated' },
+        crop_names: cropNames
+      },
+      inputs: {
+        level,
+        level_kind: levelParam.value === undefined ? 'wiki-stated (seed requirement)' : 'user-entered',
+        compost: compost.value === undefined ? 'none' : compost.value,
+        seeds_planted: seedsPlanted.value === undefined ? 1 : seedsPlanted.value,
+        secateurs: secateurs.value === undefined ? false : secateurs.value,
+        amulet: amulet.value === undefined ? false : amulet.value,
+        ring_of_whispers: ring.value === undefined ? false : ring.value,
+        outfit: outfit.value === undefined ? 'none' : outfit.value
+      },
+      yield: {
+        covered,
+        kind: 'wiki-formula',
+        expected: covered ? expectedYield : null,
+        exact: covered ? yieldAnswer.expectedYieldExact : null,
+        lives: covered ? yieldAnswer.lives : null,
+        stat_roll: covered ? yieldAnswer.statRoll : null,
+        chance_to_save: covered ? yieldAnswer.chanceToSave : null,
+        unbounded: covered ? yieldAnswer.unbounded : null,
+        low: stats ? stats.low : null,
+        high: stats ? stats.high : null,
+        base_lives: stats ? BASE_LIVES : null
+      },
+      wiki_stated_yield:
+        row.yield_per_harvest_raw === null || row.yield_per_harvest_raw === undefined
+          ? null
+          : {
+              value: numericOrText(row.yield_per_harvest_raw),
+              raw: row.yield_per_harvest_raw,
+              kind: 'wiki-stated'
+            },
+      prices: {
+        known: pricesKnown,
+        unknown: unknownPrices,
+        seed: seedPrice,
+        crop: cropPrice,
+        protections: protectionViews
+      },
+      costs: {
+        seed: round2(seedCost),
+        protection: round2(protectionCost),
+        total: seedCost === null || protectionCost === null ? null : round2(seedCost + protectionCost)
+      },
+      profit_per_run: { value: round2(profitPerRun), kind: 'live-computed' },
+      profit_per_hour: {
+        value: round2(profitPerHour),
+        kind: 'live-computed (assumed runs per hour)',
+        runs_per_hour: round2(runsPerHour)
+      },
+      prices_known: pricesKnown,
+      assumptions: [...FARMING_ASSUMPTIONS, PRICE_AGE_NOTE],
+      not_covered: [...notCovered, ...FARMING_NOT_COVERED],
+      wiki: FARMING_WIKI
     });
   } catch (error) {
     next(error);
