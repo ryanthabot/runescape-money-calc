@@ -125,5 +125,24 @@ describe('smithingProfit.computeRows (unit)', () => {
       expect(lastKnownIdx).toBeLessThan(firstUnknownIdx);
     }
   });
+
+  it('ranks priced rows before unpriced and ascending by profit_per_xp (exact order)', () => {
+    const getItem = (name) => {
+      if (name === 'Bronze bar') return { price: 100, value: 200 };
+      if (name === 'Bronze full helm') return { price: 500, value: 300 };
+      if (name === 'Bronze sword') return { price: 800, value: 500 };
+      return null;
+    };
+    const result = smithingProfit.computeRows('bronze', getItem);
+    expect(result).not.toBeNull();
+    const fullHelmIdx = result.rows.findIndex((r) => r.name === 'Bronze full helm');
+    const swordIdx = result.rows.findIndex((r) => r.name === 'Bronze sword');
+    const medHelmIdx = result.rows.findIndex((r) => r.name === 'Bronze med helm');
+    expect(fullHelmIdx).toBeLessThan(swordIdx);
+    expect(swordIdx).toBeLessThan(medHelmIdx);
+    const fullHelm = result.rows[fullHelmIdx];
+    const sword = result.rows[swordIdx];
+    expect(fullHelm.profit_per_xp).toBeLessThan(sword.profit_per_xp);
+  });
 });
 

@@ -24,7 +24,8 @@ const NOT_COVERED = [
   'Boosts and other XP modifiers are not covered.',
   'Blast-furnace variants are not covered.',
   'Only the metals and rows transcribed from Module:Smithing profit calculator/Data are included.',
-  'The bane metal table omits the Elder rune (level 90) and Primal (level 100) rows that share the bane key in Module:Smithing profit calculator/Data; transcribing them needs a per-row bar name and is tracked separately.',
+  "The bane metal table omits the Elder rune (level 90) and Primal (level 100) metals: they are separate ['elder rune'] (69 rows) and 'primal' (50 rows) keys in Module:Smithing profit calculator/Data, left out of this issue's nine metals.",
+  "The module's mis-named \"Necronium pickaxe + 2\" row (xp 1000, bars 2, name_before \"Necronium pickaxe + 1\") is transcribed as \"Necronium pickaxe + 1\".",
   'High-alch profit is computed per item (high-alch value minus the single item price); the wiki module multiplies the item price by amount for multi-output rows.'
 ];
 
