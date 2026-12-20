@@ -232,7 +232,7 @@ const DROP_NOT_COVERED = [
   'Rarities the store cannot parse as an exact fraction (it parses 1/N and Always) are excluded and listed with their reason.',
   'The rare drop table is priced as the wiki states each line; its inner table is not expanded.',
   "The wiki's per-line Drop Value is the item's per-unit high-alchemy value (from Module:GEHighAlchs/data.json, then exchange._highalch, then infobox_item.high_alchemy_value); a stored non-positive value means the item cannot be alchemised and carries no wiki-stated value.",
-  "Lines whose Drop Value is an altvalue (their item has no high-alchemy value) are labelled 'wiki-stated (non-coin currency)' and kept out of the gp cross-check; the currency itself is not recorded."
+  "Lines whose Drop Value is an altvalue (their item has no high-alchemy value and is not Coins, which the wiki pins at 1 gp) are labelled 'wiki-stated (non-coin currency)' and kept out of the gp cross-check; the currency itself is not recorded."
 ];
 
 function parseMonster(raw) {
@@ -388,10 +388,14 @@ router.get('/drops', async (req, res, next) => {
       const isSentinel = rawDropValue !== null && rawDropValue <= 0;
       const dropValue = isSentinel ? null : rawDropValue;
       // The module substitutes the altvalue for the alch value only when the
-      // item has no alch value anywhere, so a Drop Value whose item has no
-      // positive catalogue highalch carries an unverifiable currency (tokkul,
-      // zemomark, ...) and must not enter the gp cross-check.
-      const verifiableGp = Boolean(item && item.highalch > 0);
+      // item has no alch value anywhere. Coins are the wiki's documented
+      // exception: DropsLine pins their Drop Value at 1 precisely because
+      // coins have no alch value (schema 015), so a coin line is genuine gp.
+      // Any other Drop Value whose item has no positive catalogue highalch
+      // carries an unverifiable currency (tokkul, zemomark, ...) and must not
+      // enter the gp cross-check.
+      const isCoins = Boolean(item) && String(item.id) === '995';
+      const verifiableGp = Boolean(item && (item.highalch > 0 || isCoins));
       const dropValueKind = isSentinel
           ? 'not stated (wiki sentinel)'
           : dropValue === null

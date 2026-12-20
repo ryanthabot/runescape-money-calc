@@ -465,9 +465,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   Module:GEHighAlchs/data.json, then exchange._highalch, then
   infobox_item.high_alchemy_value), and the wiki emits a non-positive value (in
   practice 0 or -1) when the item cannot be alchemised, so a stored value <= 0
-  means "no wiki-stated value" and is not counted. A positive Drop Value whose item has
-  no positive catalogue high-alchemy value is an altvalue (a non-coin currency such as
-  tokkul or zemomark, whose currency the data does not record): it is labelled
+  means "no wiki-stated value" and is not counted. Coins are the wiki's documented
+  exception: DropsLine pins their Drop Value at 1 because coins have no alch value, so a
+  coin line counts. Any other positive Drop Value whose item has no positive catalogue
+  high-alchemy value is treated as an altvalue (a non-coin currency such as tokkul or
+  zemomark, whose currency the data does not record): it is labelled
   `wiki-stated (non-coin currency)` and kept out of the cross-check too. It states what it does not cover: supply and death costs,
   per-version drop tables (the store keys drops by page), `N/M` rarities the store cannot
   parse, and the rare drop table's inner table. Unknown monsters answer 404; a missing

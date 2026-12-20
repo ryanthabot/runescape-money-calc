@@ -112,9 +112,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   carries its price kind and age; a line it cannot price exactly (a word rarity, an
   unknown item, no price) is listed with its reason and never counted as 0, and the
   wiki's own Drop Value rides along as a wiki-stated cross-check (a stored non-positive value means
-  the item cannot be alchemised, so no stated value; a positive Drop Value whose item has no
-  positive catalogue high-alchemy value is an altvalue in a currency the data does not record,
-  so it is labelled non-coin and not counted either). No screen yet.
+  the item cannot be alchemised, so no stated value; Coins are the wiki's pinned 1 gp exception,
+  and any other positive Drop Value whose item has no positive catalogue high-alchemy value is
+  treated as an altvalue in a currency the data does not record, labelled non-coin and kept out
+  of the cross-check). No screen yet.
 - **Buy planner** — `GET /api/buy_plan?itemId=&quantity=` splits a target purchase
   across the item's 4-hour Grand Exchange buy-limit windows: what to buy now, how many
   windows it takes, the last window's size and the estimated cost at the current guide

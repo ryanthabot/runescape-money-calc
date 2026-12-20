@@ -18,8 +18,10 @@ const CATALOGUE_FETCHED_AT = Date.parse('2026-12-18T00:00:00Z');
 
 // The mocked catalogue. Bones and Raw chicken carry the issue's 15/36 prices;
 // Feather has a plain price; Unpriced relic is catalogued but priced nowhere;
-// Value only has no price but a value (the last-resort price).
+// Value only has no price but a value (the last-resort price); Coins is the
+// recorded rs-mapping.json row (id 995, highalch 0) with its exchange price.
 const CATALOGUE = [
+  { id: 995, name: 'Coins', members: false, icon: null, highalch: 0, lowalch: 0, limit: 0, value: 1, price: 1, volume: null },
   { id: 526, name: 'Bones', members: false, icon: 'Bones.png', highalch: 1, lowalch: 0, limit: 10000, value: 1, price: 15, volume: 100 },
   { id: 2138, name: 'Raw chicken', members: false, icon: null, highalch: 1, lowalch: 0, limit: 10000, value: 1, price: 36, volume: 100 },
   { id: 314, name: 'Feather', members: false, icon: null, highalch: 1, lowalch: 0, limit: 8000, value: 2, price: 4, volume: 100 },
@@ -419,6 +421,22 @@ describe('GET /api/calculators/drops wiki-stated alt-currency exclusion', () => 
       value: 15,
       kind: 'wiki-stated',
       coverage: { lines: 1 }
+    });
+  });
+
+  it('counts a Coins line despite its zero highalch (the wiki pins its Drop Value at 1 gp)', async () => {
+    addMonster();
+    addDrop({ item_name: 'Bones', item_id: 526, drop_value: 15 });
+    addDrop({ item_name: 'Coins', item_id: 995, quantity_low: 25, quantity_high: 25, drop_value: 1 });
+
+    const res = await calc({ monster: 'Chicken' }).expect(200);
+
+    const coins = res.body.drops.find((d) => d.item_name === 'Coins');
+    expect(coins).toMatchObject({ drop_value: 1, drop_value_kind: 'wiki-stated', wiki_stated_value: 25 });
+    expect(res.body.wiki_stated_value_per_kill).toEqual({
+      value: 40,
+      kind: 'wiki-stated',
+      coverage: { lines: 2 }
     });
   });
 
