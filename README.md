@@ -233,8 +233,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   stamp older than `RS_CALC_GE_CATALOGUE_MAX_AGE_MS` (default 7 days; invalid values fall
   back), and on demand via `POST /api/market/tables/harvest` (202, or 409 while running);
   `GET /api/market/tables/harvest-status` reports progress. `GET /api/market/tables` lists
-  every documented category with its stored count, and `GET /api/market/tables/:categoryId`
-  serves that category's members priced live from the item catalogue — every price carrying
+  every documented category plus rares, dyes and one table per boss in the drop store, each
+  with its stored count, and `GET /api/market/tables/:slug`
+  serves that table's members priced live from the item catalogue — every price carrying
   its kind and age (a shared `guide price (daily)` object with the catalogue snapshot's
   `fetched_at` and `age_seconds`), unpriced members listed with `prices_known: false`.
   No UI yet: the tables' visual waits for the design lead.
