@@ -1,6 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
+import Card from '../components/Card';
 import Chip from '../components/Chip';
+import { DataStatusPlaceholder } from '../components/DataStatus';
+import { Fieldset } from '../components/FormControls';
+import Panel from '../components/Panel';
 import Region from '../components/Region';
 import RequirementChips from '../components/Requirements';
 import Section from '../components/Section';
@@ -11,8 +15,8 @@ import GpFigure from '../gpFigure';
 import { copyText } from '../clipboard';
 import { LayoutProvider, LAYOUT_STORAGE_KEY } from '../context/LayoutContext';
 
-// The shared parts of design slices 7 and 10: one shape each, so every page
-// that takes them reads the same.
+// The shared parts of the design direction's slices: one shape each, so every
+// page that takes them reads the same.
 
 describe('Section', () => {
   beforeEach(() => localStorage.clear());
@@ -279,6 +283,107 @@ describe('UnknownFigure', () => {
     const dash = container.querySelector('.rs-figure--unknown');
     expect(dash).not.toBeNull();
     expect(dash).toHaveTextContent(/^—$/);
+  });
+});
+
+// The parts of slice 6b (docs/design/direction.md, section 6.17): a caption
+// under a region's title, the inline fieldset, and the silent chip shape.
+describe('Panel and Card caption', () => {
+  it('is one quiet line under the title, in the head beside the action, and never part of the heading\'s name', () => {
+    const { container } = render(
+      <Panel title="Live trade movers" caption="1-hour to 5-minute average" action={<span>the chip</span>}>
+        <p>The rows</p>
+      </Panel>
+    );
+    expect(screen.getByRole('heading', { level: 3, name: 'Live trade movers' })).toHaveClass('panel-title');
+    expect(container.querySelector('.panel-head .panel-caption')).toHaveTextContent('1-hour to 5-minute average');
+    expect(within(container.querySelector('.panel-head')).getByText('the chip')).toBeInTheDocument();
+    expect(within(container.querySelector('.panel-body')).getByText('The rows')).toBeInTheDocument();
+  });
+
+  it('a card carries the same line in its own head', () => {
+    const { container } = render(
+      <Card title="Guide price movers" caption="First to latest stored guide price">
+        <p>The rows</p>
+      </Card>
+    );
+    expect(container.querySelector('.card-head .card-caption')).toHaveTextContent('First to latest stored guide price');
+    expect(screen.getByRole('heading', { level: 3, name: 'Guide price movers' })).toBeInTheDocument();
+  });
+
+  it('draws no caption, and no heading wrapper, without one', () => {
+    const { container } = render(
+      <Panel title="Most traded">
+        <p>The pills</p>
+      </Panel>
+    );
+    expect(container.querySelector('.panel-caption')).toBeNull();
+    expect(container.querySelector('.panel-head .panel-title')).toBeInTheDocument();
+  });
+});
+
+describe('Section caption', () => {
+  beforeEach(() => localStorage.clear());
+
+  it.each([
+    ['cards', '.card-caption'],
+    ['panels', '.panel-caption'],
+    ['ledger', '.section-ledger-caption']
+  ])('is the same line under the title in %s, inside the region', (layout, selector) => {
+    localStorage.setItem(LAYOUT_STORAGE_KEY, layout);
+    const { container } = render(
+      <LayoutProvider>
+        <Section title="Volume anomalies" caption="Last hour's trades vs the usual hour">
+          <p>The rows</p>
+        </Section>
+      </LayoutProvider>
+    );
+    expect(container.querySelector(selector)).toHaveTextContent("Last hour's trades vs the usual hour");
+    expect(screen.getByRole('heading', { level: 3, name: 'Volume anomalies' })).toBeInTheDocument();
+    expect(within(container.querySelector('.section-body')).getByText('The rows')).toBeInTheDocument();
+  });
+});
+
+describe('Fieldset inline', () => {
+  it('leads the row of controls with its label, which names the group, and closes with its hint', () => {
+    const { container } = render(
+      <Fieldset inline label="Signals (any chosen)" hint="An item shows when it carries any chosen signal.">
+        <button type="button">Surge</button>
+        <button type="button">Dump</button>
+      </Fieldset>
+    );
+    const group = screen.getByRole('group', { name: 'Signals (any chosen)' });
+    expect(group).toHaveClass('ds-fieldset', 'ds-fieldset--inline');
+    expect(container.querySelector('.ds-fieldset-head')).toBeNull();
+    const children = [...group.children];
+    expect(children[0]).toHaveClass('ds-fieldset-label');
+    expect(children[0]).toHaveTextContent('Signals (any chosen)');
+    expect(children.slice(1, 3).map((child) => child.textContent)).toEqual(['Surge', 'Dump']);
+    expect(children[3]).toHaveClass('ds-fieldset-hint');
+  });
+
+  it('stands over its controls, with its action at the right, unless asked', () => {
+    const { container } = render(
+      <Fieldset label="Assumptions" action={<span>user-entered</span>}>
+        <input aria-label="a control" />
+      </Fieldset>
+    );
+    const group = screen.getByRole('group', { name: 'Assumptions' });
+    expect(group).not.toHaveClass('ds-fieldset--inline');
+    expect(within(container.querySelector('.ds-fieldset-head')).getByText('Assumptions')).toHaveClass('ds-fieldset-label');
+    expect(within(container.querySelector('.ds-fieldset-action')).getByText('user-entered')).toBeInTheDocument();
+    expect(within(group).getByRole('textbox')).toBeInTheDocument();
+  });
+});
+
+describe('DataStatusPlaceholder', () => {
+  it('is the chip\'s shape and says nothing: no status, no text', () => {
+    const { container } = render(<DataStatusPlaceholder />);
+    const placeholder = container.querySelector('.rs-data-status.rs-data-status--loading[aria-hidden="true"]');
+    expect(placeholder).not.toBeNull();
+    expect(placeholder).toHaveTextContent('');
+    expect(placeholder.querySelector('.rs-data-status-skeleton')).not.toBeNull();
+    expect(screen.queryByRole('status')).toBeNull();
   });
 });
 

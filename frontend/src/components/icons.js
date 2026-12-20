@@ -74,6 +74,15 @@ export const TrendIcon = (props) => (
   </Svg>
 );
 
+// Trading volume: three bars, as a volume chart draws it.
+export const BarsIcon = (props) => (
+  <Svg {...props}>
+    <path d="M12 20v-8" />
+    <path d="M18 20V4" />
+    <path d="M6 20v-4" />
+  </Svg>
+);
+
 export const SparkleIcon = (props) => (
   <Svg {...props}>
     <path d="M12 3l1.9 5.3L19.2 10l-5.3 1.7L12 17l-1.9-5.3L4.8 10l5.3-1.7L12 3z" />

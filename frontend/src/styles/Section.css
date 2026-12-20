@@ -50,6 +50,22 @@
   color: var(--text-secondary);
 }
 
+/* The title and its caption (Section's `caption`): the same quiet line under
+   the name that a card's and a panel's head carry. */
+.section-ledger-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.section-ledger-caption {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-muted);
+}
+
 /* `fill` (Section.js): the region takes the height its parent gives it and
    its body fills what is left of it, through whichever container the layout
    wraps it in, so something inside the body can keep a head of its own over
