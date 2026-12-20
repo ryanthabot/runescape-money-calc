@@ -1,0 +1,5 @@
+
+> runescape-calc-backend@2.0.0 verify:nicknames
+> node scripts/verify-nicknames.js
+
+verify:nicknames OK - 6 items, 6 nicknames all valid in the live item catalogue.
