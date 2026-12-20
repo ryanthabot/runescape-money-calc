@@ -244,3 +244,162 @@ describe('trackRecord labels', () => {
     expect(record.means.pre_window_run_up.value).toBe(0);
   });
 });
+
+// The harvesting half: the wiki listing text to the shipped file's occurrence
+// shape, and the merge that keeps the curated calendar authoritative.
+describe('parseEventTable', () => {
+  // A slice in the Double XP page's own shape: announcement, start, end, notes.
+  const DOUBLE_XP = `==Events==
+All times are in UTC.
+{| class="wikitable sortable"
+! Announcement date
+! Start date
+! End date
+! Notes
+|-
+! colspan="4" | 2027
+|-
+| [[2 January]] [[2027]]
+| [[8 January]] [[2027]] (12:00)
+| [[18 January]] [[2027]] (12:00)
+| First 2027 event, see [[Some page]].
+|-
+| [[1 March]] [[2027]]
+| [[5 March]] [[2027]] (12:00)
+| ''Unknown''
+| Missing end.
+|}`;
+
+  test('reads a dated row into announcement, start, end and plain notes', () => {
+    expect(seasonalPatterns.parseEventTable(DOUBLE_XP)).toEqual([
+      {
+        announcement: '2027-01-02',
+        start: '2027-01-08',
+        end: '2027-01-18',
+        notes: 'First 2027 event, see Some page.'
+      }
+    ]);
+  });
+
+  test('a holiday table without an announcement column keeps its event page link', () => {
+    const CHRISTMAS = `{| class="wikitable"
+! Event !! Start date !! End date
+|-
+| [[2026 Christmas event]] || [[8 December]] [[2026]] || [[3 January]] [[2027]]
+|-
+| colspan="3" | ''[[2003]] did not have a Christmas event.''
+|}`;
+    expect(seasonalPatterns.parseEventTable(CHRISTMAS)).toEqual([
+      {
+        announcement: null,
+        start: '2026-12-08',
+        end: '2027-01-03',
+        notes: '',
+        wiki_url: 'https://runescape.wiki/w/2026_Christmas_event'
+      }
+    ]);
+  });
+
+  test('a nested table inside a notes cell is not read as event rows', () => {
+    const NESTED = `{| class="wikitable"
+|-
+| [[5 May]] [[2027]]
+| [[10 May]] [[2027]]
+| [[20 May]] [[2027]]
+| Notes
+{|
+|-
+| 1 January 1999
+| 2 January 1999
+|}
+|}`;
+    const parsed = seasonalPatterns.parseEventTable(NESTED);
+    expect(parsed).toHaveLength(1);
+    expect(parsed[0]).toMatchObject({ start: '2027-05-10', end: '2027-05-20' });
+  });
+
+  test('the month-first spelling and a single date link both parse', () => {
+    const MIXED = `{| class="wikitable"
+|-
+| [[January 2, 2027]]
+| [[8 January 2027]]
+| [[January 18, 2027]]
+|}`;
+    expect(seasonalPatterns.parseEventTable(MIXED)[0]).toMatchObject({
+      announcement: '2027-01-02',
+      start: '2027-01-08',
+      end: '2027-01-18'
+    });
+  });
+
+  test('an impossible date, a reversed window and a duplicate are dropped', () => {
+    const BAD = `{| class="wikitable"
+|-
+| [[30 February]] [[2027]]
+| [[5 March]] [[2027]]
+|-
+| [[10 March]] [[2027]]
+| [[1 March]] [[2027]]
+|-
+| [[1 April]] [[2027]]
+| [[5 April]] [[2027]]
+|-
+| [[1 April]] [[2027]]
+| [[5 April]] [[2027]]
+|}`;
+    const parsed = seasonalPatterns.parseEventTable(BAD);
+    expect(parsed).toHaveLength(1);
+    expect(parsed[0]).toMatchObject({ start: '2027-04-01', end: '2027-04-05' });
+  });
+
+  test('a non-table body parses to nothing', () => {
+    expect(seasonalPatterns.parseEventTable('Just prose about [[8 December]] [[2026]].')).toEqual([]);
+    expect(seasonalPatterns.parseEventTable('')).toEqual([]);
+    expect(seasonalPatterns.parseEventTable(null)).toEqual([]);
+  });
+});
+
+describe('mergeEventTypes', () => {
+  test('the file wins on a shared window and stored rows add new ones', () => {
+    const types = [eventType([occurrence('2026-11-06', '2026-11-16', { notes: 'curated' })])];
+    const stored = [
+      {
+        event_type_id: 'test-event',
+        start: '2026-11-06',
+        end: '2026-11-16',
+        announcement: null,
+        notes: 'harvested duplicate'
+      },
+      {
+        event_type_id: 'test-event',
+        start: '2027-01-08',
+        end: '2027-01-18',
+        announcement: '2027-01-02',
+        notes: 'harvested',
+        wiki_url: 'https://runescape.wiki/w/2027_Double_XP'
+      },
+      // Not a day, and a type the file does not know: both ignored.
+      { event_type_id: 'test-event', start: 'soon', end: '2027-01-01', notes: '' },
+      { event_type_id: 'gone-type', start: '2027-01-01', end: '2027-01-02', notes: '' }
+    ];
+
+    const merged = seasonalPatterns.mergeEventTypes(types, stored);
+    expect(merged).toHaveLength(1);
+    expect(merged[0].occurrences).toHaveLength(2);
+    const duplicate = merged[0].occurrences.find((entry) => entry.start === '2026-11-06');
+    expect(duplicate.notes).toBe('curated');
+    expect(merged[0].occurrences.find((entry) => entry.start === '2027-01-08')).toEqual({
+      announcement: '2027-01-02',
+      start: '2027-01-08',
+      end: '2027-01-18',
+      notes: 'harvested',
+      wiki_url: 'https://runescape.wiki/w/2027_Double_XP'
+    });
+  });
+
+  test('nothing stored leaves the calendar untouched', () => {
+    const types = [eventType([occurrence('2026-11-06', '2026-11-16')])];
+    expect(seasonalPatterns.mergeEventTypes(types, [])).toEqual(types);
+    expect(seasonalPatterns.mergeEventTypes(types, null)).toEqual(types);
+  });
+});
