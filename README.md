@@ -207,7 +207,16 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   numeric game id, name and members flag per item (roughly 3.4k page requests, one at a time
   under the politeness budget), and the harvest (`backend/src/services/geCatalogueHarvest.js`,
   schema `021_ge_catalogue.sql`) stores one membership row per (category, item); prices are
-  never stored — the tables routes join the item catalogue per request.
+  never stored — the tables routes join the item catalogue per request. The same harvest
+  labels what the exchange lost: after each full successful sweep the app's wiki catalogue
+  is diffed against the fresh membership (`backend/src/services/exchangeStatus.js`, schema
+  `022_exchange_status.sql`) — an item the walk lacked is stored `removed` in
+  `item_exchange_status` with the stated reason and the sweep timestamp as its age, a
+  present item `active`; the search and market item views carry it as the additive
+  `exchange_status` field (`{status, reason, sweep_at}` or null). A failed sweep writes
+  nothing (stored labels keep their ages), an item no successful sweep ever covered
+  carries no status at all, and the label is about the exchange, not the game — items can
+  return.
 - [Alchemiser](https://runescape.wiki/w/Alchemiser) — the Mk I machine's documented constants
   (8 items/hour, 65 machine charges/hour, 1 nature + 5 fire runes per item, the 500,000 gp GE
   cap, and the wiki's ~161.9 gp charge cost per item), stored attributed in
