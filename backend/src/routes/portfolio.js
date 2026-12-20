@@ -1,134 +1,120 @@
 const express = require('express');
 const router = express.Router();
-const weirdgloop = require('../services/weirdgloop');
-const { taxOnSale } = require('../services/geTax');
 const positions = require('../services/positions');
 const { getAll } = require('../models/database');
-const { pageUrl } = require('../services/wiki');
 const { isIso8601Timestamp } = require('../services/tradeIngest');
 const { validationMessage } = require('../middleware/validate');
 const { parseDayParam } = require('../middleware/queryParams');
+const { buildPortfolioSnapshot } = require('../services/portfolioSnapshot');
+const { csvField, csvNumber } = require('../services/csv');
 
 const TRADES_SELECT = `SELECT id, api_item_id, item_name, direction, quantity, price_each, traded_at
  FROM trades`;
 
-function priceMeta(fetchedAt) {
-  const fetched = Number.isFinite(fetchedAt) ? fetchedAt : null;
-  return {
-    kind: 'guide price (daily)',
-    fetched_at: fetched === null ? null : new Date(fetched).toISOString(),
-    age_seconds: fetched === null ? null : Math.max(0, Math.round((Date.now() - fetched) / 1000))
-  };
+// The export is the snapshot's own figures, one row per position and a final
+// totals row. The four totals columns are empty on position rows; the totals
+// row fills only them. Columns match the JSON field names so a reader can map
+// a cell back to GET /api/portfolio without a second table.
+const CSV_HEADER = [
+  'row_type',
+  'api_item_id',
+  'item_name',
+  'quantity_held',
+  'average_cost_basis',
+  'realized_pnl',
+  'unrealized_value',
+  'unrealized_pnl',
+  'break_even_price',
+  'price',
+  'price_kind',
+  'price_age_seconds',
+  'prices_known',
+  'invested',
+  'realized',
+  'unrealized',
+  'net_worth'
+];
+
+function positionRow(position) {
+  return [
+    'position',
+    position.api_item_id,
+    position.item_name,
+    position.quantity_held,
+    position.average_cost_basis,
+    position.realized_pnl,
+    position.unrealized_value,
+    position.unrealized_pnl,
+    position.break_even_price,
+    position.price,
+    position.current_price.kind,
+    position.current_price.age_seconds,
+    position.prices_known,
+    '',
+    '',
+    '',
+    ''
+  ];
 }
 
-function currentPriceView(item, latestEntry, fetchedAt) {
-  const meta = priceMeta(fetchedAt);
-  if (!item) return { value: null, kind: 'unknown', ...meta };
-  if (typeof latestEntry === 'number') return { value: latestEntry, kind: 'latest', ...meta };
-  const dumpPrice = item.price || item.value || null;
-  if (dumpPrice === null) return { value: null, kind: 'unknown', ...meta };
-  return { value: dumpPrice, kind: 'dump', ...meta };
+function totalsRow(totals) {
+  return [
+    'totals',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    totals.invested,
+    totals.realized,
+    totals.unrealized,
+    totals.net_worth
+  ];
 }
 
-// Minimal integer sale price that clears the held cost basis after GE tax.
-function breakEvenPrice(avgCost, itemName) {
-  if (!Number.isFinite(avgCost) || avgCost <= 0) return avgCost <= 0 ? 0 : null;
-  // Exempt sales (under 50 gp or bonds): no tax, so cost itself.
-  // Taxable: find smallest integer P with (P - tax) * 1 >= avgCost.
-  let p = Math.floor(avgCost);
-  // guard: scan upward a bounded amount.
-  const limit = Math.ceil(avgCost * 2) + 100;
-  while (p <= limit) {
-    const sale = taxOnSale({ unitPrice: p, quantity: 1, name: itemName });
-    const netPerUnit = sale.net == null ? p : sale.net;
-    if (netPerUnit >= avgCost) return p;
-    p += 1;
+// Numbers are the figures themselves (a P/L can be negative, and a minus is a
+// sign, not a formula), so they take the guard-free numeric path; text (the
+// item name, the price kind) takes the formula-injection guard. Booleans and
+// the string item id are text that never starts with a formula character.
+function csvLine(cells) {
+  return `${cells
+    .map((value) => (typeof value === 'number' ? csvNumber(value) : csvField(value)))
+    .join(',')}\r\n`;
+}
+
+// The whole portfolio snapshot as RFC 4180 CSV, attached as portfolio.csv.
+// It shares buildPortfolioSnapshot with GET /api/portfolio, so every figure is
+// the JSON route's figure: an unknown price leaves the price-dependent cells
+// empty with prices_known false, never a 0.
+router.get('/export', async (req, res, next) => {
+  try {
+    const snapshot = await buildPortfolioSnapshot();
+
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="portfolio.csv"');
+
+    res.write(`${CSV_HEADER.join(',')}\r\n`);
+    for (const position of snapshot.positions) {
+      res.write(csvLine(positionRow(position)));
+    }
+    res.write(csvLine(totalsRow(snapshot.totals)));
+    res.end();
+  } catch (error) {
+    next(error);
   }
-  return null;
-}
+});
 
-// Live snapshot: per-item positions from the stored trades, valued at the
-// current catalogue price, through the shared replay (services/positions.js).
+// The portfolio JSON: positions and totals from the stored trades.
 router.get('/', async (req, res, next) => {
   try {
-    const trades = getAll(TRADES_SELECT, []);
-
-    // Group trades by item.
-    const byItem = new Map();
-    for (const t of trades) {
-      const key = String(t.api_item_id);
-      if (!byItem.has(key)) byItem.set(key, { name: t.item_name, trades: [] });
-      byItem.get(key).trades.push(t);
-      if (t.item_name) byItem.get(key).name = t.item_name;
-    }
-
-    const mapping = await weirdgloop.getItemMapping();
-    const byId = new Map(mapping.map((item) => [String(item.id), item]));
-    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
-    const ids = [...byItem.keys()];
-    const latest = await weirdgloop.getLatestPrices(ids);
-
-    const positionsOut = [];
-    let totalInvested = 0;
-    let totalRealized = 0;
-    let totalUnrealized = 0;
-
-    for (const [itemId, info] of byItem) {
-      const itemTrades = [...info.trades].sort(positions.byTradedAt);
-      const state = positions.replayTrades(itemTrades, info.name);
-
-      const heldQty = state.heldQty;
-      const avgCost = state.avgCost;
-      const invested = positions.investedOf(state);
-      const realizedPnl = state.realizedPnl;
-
-      const item = byId.get(itemId);
-      const cp = currentPriceView(item, latest[itemId], fetchedAt);
-      const priceKnown = cp.value !== null;
-      const unrealizedValue = priceKnown && heldQty !== 0 ? heldQty * cp.value : (heldQty === 0 ? 0 : null);
-      const unrealizedPnl = priceKnown && heldQty !== 0 ? unrealizedValue - invested : (heldQty === 0 ? 0 : null);
-      const be = heldQty > 0 ? breakEvenPrice(avgCost, info.name) : null;
-
-      const pricesKnown = priceKnown || heldQty === 0;
-
-      if (heldQty !== 0) {
-        totalInvested += invested;
-        if (priceKnown) totalUnrealized += (unrealizedValue - invested);
-      }
-      totalRealized += realizedPnl;
-
-      positionsOut.push({
-        api_item_id: itemId,
-        item_name: info.name || (item && item.name) || itemId,
-        wiki_url: item && item.name ? pageUrl(item.name) : (info.name ? pageUrl(info.name) : null),
-        quantity_held: heldQty,
-        average_cost_basis: avgCost,
-        cost_basis: invested,
-        realized_pnl: realizedPnl,
-        price: cp.value,
-        current_price: cp,
-        prices_known: pricesKnown,
-        unrealized_value: priceKnown ? (heldQty === 0 ? 0 : unrealizedValue) : (heldQty === 0 ? 0 : null),
-        unrealized_pnl: priceKnown ? (heldQty === 0 ? 0 : unrealizedPnl) : (heldQty === 0 ? 0 : null),
-        break_even_price: priceKnown ? be : (heldQty === 0 ? null : null)
-      });
-      // break-even depends on cost, not price; but unknown price => null per spec
-      if (!priceKnown && heldQty > 0) positionsOut[positionsOut.length - 1].break_even_price = null;
-    }
-
-    // If no held position but unknown price? prices_known true.
-    const totalNetWorth = totalRealized + totalUnrealized;
-
-    res.json({
-      positions: positionsOut,
-      price: priceMeta(fetchedAt),
-      totals: {
-        invested: totalInvested,
-        realized: totalRealized,
-        unrealized: totalUnrealized,
-        net_worth: totalNetWorth
-      }
-    });
+    res.json(await buildPortfolioSnapshot());
   } catch (error) {
     next(error);
   }
@@ -140,8 +126,8 @@ router.get('/', async (req, res, next) => {
 // GET /api/portfolio/networth?from=&to=
 //
 // - from/to: optional UTC dates (YYYY-MM-DD). Defaults serve the stored
-//   window — the earliest stored day (first trade or first stored price of a
-//   traded item) through today, UTC — clamped to the newest
+//   window ΓÇö the earliest stored day (first trade or first stored price of a
+//   traded item) through today, UTC ΓÇö clamped to the newest
 //   POINT_CAP days when nothing else bounds it; an explicit from whose served
 //   window exceeds POINT_CAP days answers 422 naming the cap, so a too-wide
 //   request is narrowed rather than silently truncated.
@@ -152,7 +138,7 @@ router.get('/', async (req, res, next) => {
 //   held item carries the last stored price forward, with price_age_days
 //   (0 = priced that day) labelling the oldest price used. A holding never
 //   priced at or before a day makes that day's unrealized and net_worth null
-//   with prices_known: false — invested and realized stay numeric, they are
+//   with prices_known: false ΓÇö invested and realized stay numeric, they are
 //   trade-derived. Nothing held means no price is needed: unrealized 0,
 //   prices_known true.
 // - Rows whose traded_at is not strict ISO-8601 (legacy loose spellings)
@@ -223,7 +209,7 @@ router.get('/networth', (req, res, next) => {
       tradesByDay.get(day).push(trade);
     }
     // Within a day: chronological (two spellings of one instant keep id
-    // order), then id — record order wins ties.
+    // order), then id ΓÇö record order wins ties.
     for (const dayTrades of tradesByDay.values()) {
       dayTrades.sort((a, b) => {
         const diff = Date.parse(a.traded_at) - Date.parse(b.traded_at);
@@ -294,8 +280,8 @@ router.get('/networth', (req, res, next) => {
     }
 
     // Replay day by day through the shared position logic. Trades before the
-    // window still count — the first served day must carry the holdings and
-    // the cumulative realized P/L built up before it — so they are replayed
+    // window still count ΓÇö the first served day must carry the holdings and
+    // the cumulative realized P/L built up before it ΓÇö so they are replayed
     // first, then the loop advances one UTC day at a time.
     const statesByItem = new Map();
     const applyAll = (dayTrades) => {

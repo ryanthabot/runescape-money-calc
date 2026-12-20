@@ -590,6 +590,21 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   price path. Both portfolio routes replay through the one position logic in
   services/positions.js (average-cost buys, tax-aware sells), so the snapshot and the
   series cannot drift apart on the conventions.
+- **Portfolio CSV export** (`backend/src/routes/portfolio.js`, `backend/src/services/portfolioSnapshot.js`):
+  `GET /api/portfolio/export` answers the snapshot `GET /api/portfolio` computes - both
+  routes call the one `buildPortfolioSnapshot`, which replays through the same
+  services/positions.js - as `text/csv` attached as `portfolio.csv`, RFC 4180 records
+  separated by CRLF. Columns: `row_type` (`position` or `totals`), `api_item_id`,
+  `item_name`, `quantity_held`, `average_cost_basis`, `realized_pnl`, `unrealized_value`,
+  `unrealized_pnl`, `break_even_price`, `price`, `price_kind`, `price_age_seconds`,
+  `prices_known`, then the totals row's `invested`, `realized`, `unrealized` and
+  `net_worth` (empty on position rows). A holding with an unknown price leaves its
+  price-dependent cells empty with `prices_known` false, never a 0. Text cells go through
+  the shared CSV writer (`services/csv.js`) the trade log's export uses too, so a text
+  cell beginning with `=`, `+`, `-`, `@`, a tab or a carriage return is prefixed with a
+  single quote; cells the route knows are numeric are written unguarded, so a negative P/L
+  stays a number a spreadsheet can sum. Read-only GET; no harvest or upstream work beyond
+  the normal price path.
 - **Net worth over time** (`backend/src/routes/portfolio.js`):
   `GET /api/portfolio/networth?from=&to=` replays the recorded trades day by day through
   the same shared position logic and values each day's holdings at the stored daily
