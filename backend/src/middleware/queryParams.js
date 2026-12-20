@@ -66,6 +66,26 @@ function parseTimestampParam(raw, fieldName) {
   return { ok: true, value: new Date(ms).toISOString() };
 }
 
+// Optional UTC calendar-day query param ("2026-12-20"), answered by the route
+// that asks for it. Strict shape and a real calendar day — Date.parse of the
+// midnight spelling must round-trip to the same text, so '2026-02-30' is
+// rejected instead of silently rolling over to March. Returns {ok, value}
+// with the value undefined when the param was absent or blank.
+function parseDayParam(raw, fieldName) {
+  if (raw === undefined || String(raw).trim() === '') {
+    return { ok: true, value: undefined };
+  }
+  const str = String(raw).trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+    return { ok: false, message: `${fieldName} must be a UTC date (YYYY-MM-DD)` };
+  }
+  const ms = Date.parse(`${str}T00:00:00Z`);
+  if (Number.isNaN(ms) || new Date(ms).toISOString().slice(0, 10) !== str) {
+    return { ok: false, message: `${fieldName} must be a UTC date (YYYY-MM-DD)` };
+  }
+  return { ok: true, value: str };
+}
+
 // limit/offset pair shared by every list endpoint: limit defaults to
 // DEFAULT_LIMIT (min 1), offset to 0. Pure: the caller formats the error.
 function parsePagination(query) {
@@ -103,6 +123,7 @@ module.exports = {
   parseIntParam,
   parseIntegerParam,
   parseTimestampParam,
+  parseDayParam,
   parsePagination,
   parseMembersFilter,
   parseIdParam
