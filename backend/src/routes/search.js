@@ -151,16 +151,21 @@ router.get('/all', async (req, res, next) => {
     const searchTerm = query.trim();
     const needle = searchTerm.toLowerCase();
 
-    const results = await findItemsByQuery(searchTerm, GLOBAL_SEARCH_LIMIT);
+    // The catalogue read and the shipped methods seed (local file, no
+    // network) share no data, so run them together instead of paying both
+    // costs back-to-back on every palette open. The seed still settles before
+    // the methods and guides queries below, so the palette finds the seeds
+    // before /methods has ever been visited.
+    const [results] = await Promise.all([
+      findItemsByQuery(searchTerm, GLOBAL_SEARCH_LIMIT),
+      ensureSeeded()
+    ]);
+
     const items = results.map((result) => ({
       id: result.item.id,
       name: result.item.name,
       matched_by: result.matched_by
     }));
-
-    // The shipped methods seed (local file, no network) on first use so the
-    // palette finds them before /methods has ever been visited.
-    await ensureSeeded();
 
     // Same rows GET /api/methods lists by default: custom methods plus visible
     // seeds (wiki-imported rows ship visible) and never hidden ones.

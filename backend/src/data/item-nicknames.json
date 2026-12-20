@@ -1,5 +1,59 @@
 [
   {
+    "id": 139,
+    "name": "Prayer potion (3)",
+    "nicknames": ["prayer pot", "ppot"],
+    "wiki_url": "https://runescape.wiki/w/Prayer_potion_(3)"
+  },
+  {
+    "id": 536,
+    "name": "Dragon bones",
+    "nicknames": ["dbones"],
+    "wiki_url": "https://runescape.wiki/w/Dragon_bones"
+  },
+  {
+    "id": 1050,
+    "name": "Santa hat",
+    "nicknames": ["santa"],
+    "wiki_url": "https://runescape.wiki/w/Santa_hat"
+  },
+  {
+    "id": 3026,
+    "name": "Super restore (3)",
+    "nicknames": ["restore"],
+    "wiki_url": "https://runescape.wiki/w/Super_restore_(3)"
+  },
+  {
+    "id": 4151,
+    "name": "Abyssal whip",
+    "nicknames": ["abby whip"],
+    "wiki_url": "https://runescape.wiki/w/Abyssal_whip"
+  },
+  {
+    "id": 4153,
+    "name": "Granite maul",
+    "nicknames": ["gmaul"],
+    "wiki_url": "https://runescape.wiki/w/Granite_maul"
+  },
+  {
+    "id": 6687,
+    "name": "Saradomin brew (3)",
+    "nicknames": ["sara brew"],
+    "wiki_url": "https://runescape.wiki/w/Saradomin_brew_(3)"
+  },
+  {
+    "id": 11235,
+    "name": "Dark bow",
+    "nicknames": ["dbow"],
+    "wiki_url": "https://runescape.wiki/w/Dark_bow"
+  },
+  {
+    "id": 11284,
+    "name": "Dragonfire shield",
+    "nicknames": ["dfs"],
+    "wiki_url": "https://runescape.wiki/w/Dragonfire_shield"
+  },
+  {
     "id": 11694,
     "name": "Armadyl godsword",
     "nicknames": ["ags"],
@@ -22,6 +76,186 @@
     "name": "Zamorak godsword",
     "nicknames": ["zgs"],
     "wiki_url": "https://runescape.wiki/w/Zamorak_godsword"
+  },
+  {
+    "id": 11720,
+    "name": "Armadyl chestplate",
+    "nicknames": ["acp"],
+    "wiki_url": "https://runescape.wiki/w/Armadyl_chestplate"
+  },
+  {
+    "id": 11724,
+    "name": "Bandos chestplate",
+    "nicknames": ["bcp"],
+    "wiki_url": "https://runescape.wiki/w/Bandos_chestplate"
+  },
+  {
+    "id": 11726,
+    "name": "Bandos tassets",
+    "nicknames": ["tassets"],
+    "wiki_url": "https://runescape.wiki/w/Bandos_tassets"
+  },
+  {
+    "id": 13902,
+    "name": "Statius's warhammer",
+    "nicknames": ["swh"],
+    "wiki_url": "https://runescape.wiki/w/Statius's_warhammer"
+  },
+  {
+    "id": 14484,
+    "name": "Dragon claw",
+    "nicknames": ["dclaws"],
+    "wiki_url": "https://runescape.wiki/w/Dragon_claw"
+  },
+  {
+    "id": 18832,
+    "name": "Frost dragon bones",
+    "nicknames": ["frost bones"],
+    "wiki_url": "https://runescape.wiki/w/Frost_dragon_bones"
+  },
+  {
+    "id": 20171,
+    "name": "Zaryte bow",
+    "nicknames": ["zbow"],
+    "wiki_url": "https://runescape.wiki/w/Zaryte_bow"
+  },
+  {
+    "id": 28437,
+    "name": "Ascension crossbow",
+    "nicknames": ["asc", "ascs"],
+    "wiki_url": "https://runescape.wiki/w/Ascension_crossbow"
+  },
+  {
+    "id": 28617,
+    "name": "Seismic wand",
+    "nicknames": ["seis"],
+    "wiki_url": "https://runescape.wiki/w/Seismic_wand"
+  },
+  {
+    "id": 31725,
+    "name": "Noxious scythe",
+    "nicknames": ["nox scythe", "scythe"],
+    "wiki_url": "https://runescape.wiki/w/Noxious_scythe"
+  },
+  {
+    "id": 31729,
+    "name": "Noxious staff",
+    "nicknames": ["nox staff"],
+    "wiki_url": "https://runescape.wiki/w/Noxious_staff"
+  },
+  {
+    "id": 31733,
+    "name": "Noxious longbow",
+    "nicknames": ["nox bow"],
+    "wiki_url": "https://runescape.wiki/w/Noxious_longbow"
+  },
+  {
+    "id": 31869,
+    "name": "Ring of death",
+    "nicknames": ["rod"],
+    "wiki_url": "https://runescape.wiki/w/Ring_of_death"
+  },
+  {
+    "id": 31872,
+    "name": "Reaper necklace",
+    "nicknames": ["reaper"],
+    "wiki_url": "https://runescape.wiki/w/Reaper_necklace"
+  },
+  {
+    "id": 31875,
+    "name": "Amulet of souls",
+    "nicknames": ["aos"],
+    "wiki_url": "https://runescape.wiki/w/Amulet_of_souls"
+  },
+  {
+    "id": 37632,
+    "name": "Seren godbow",
+    "nicknames": ["sgb"],
+    "wiki_url": "https://runescape.wiki/w/Seren_godbow"
+  },
+  {
+    "id": 37636,
+    "name": "Staff of Sliske",
+    "nicknames": ["sos"],
+    "wiki_url": "https://runescape.wiki/w/Staff_of_Sliske"
+  },
+  {
+    "id": 39049,
+    "name": "Annihilation",
+    "nicknames": ["anni"],
+    "wiki_url": "https://runescape.wiki/w/Annihilation"
+  },
+  {
+    "id": 39053,
+    "name": "Decimation",
+    "nicknames": ["deci"],
+    "wiki_url": "https://runescape.wiki/w/Decimation"
+  },
+  {
+    "id": 39057,
+    "name": "Obliteration",
+    "nicknames": ["oblit"],
+    "wiki_url": "https://runescape.wiki/w/Obliteration"
+  },
+  {
+    "id": 39812,
+    "name": "Luck of the Dwarves",
+    "nicknames": ["lotd"],
+    "wiki_url": "https://runescape.wiki/w/Luck_of_the_Dwarves"
+  },
+  {
+    "id": 39814,
+    "name": "Hazelmere's signet ring",
+    "nicknames": ["hsr"],
+    "wiki_url": "https://runescape.wiki/w/Hazelmere's_signet_ring"
+  },
+  {
+    "id": 40655,
+    "name": "Khopesh of Tumeken",
+    "nicknames": ["khop"],
+    "wiki_url": "https://runescape.wiki/w/Khopesh_of_Tumeken"
+  },
+  {
+    "id": 40659,
+    "name": "Khopesh of Elidinis",
+    "nicknames": ["off khop"],
+    "wiki_url": "https://runescape.wiki/w/Khopesh_of_Elidinis"
+  },
+  {
+    "id": 41106,
+    "name": "Cinderbane gloves",
+    "nicknames": ["cinderbanes"],
+    "wiki_url": "https://runescape.wiki/w/Cinderbane_gloves"
+  },
+  {
+    "id": 41582,
+    "name": "Hexhunter bow",
+    "nicknames": ["hex"],
+    "wiki_url": "https://runescape.wiki/w/Hexhunter_bow"
+  },
+  {
+    "id": 44548,
+    "name": "Grace of the elves",
+    "nicknames": ["gote"],
+    "wiki_url": "https://runescape.wiki/w/Grace_of_the_elves"
+  },
+  {
+    "id": 48007,
+    "name": "Terrasaur maul",
+    "nicknames": ["terra"],
+    "wiki_url": "https://runescape.wiki/w/Terrasaur_maul"
+  },
+  {
+    "id": 49982,
+    "name": "Inquisitor staff",
+    "nicknames": ["inq"],
+    "wiki_url": "https://runescape.wiki/w/Inquisitor_staff"
+  },
+  {
+    "id": 50465,
+    "name": "Essence of Finality amulet",
+    "nicknames": ["eof"],
+    "wiki_url": "https://runescape.wiki/w/Essence_of_Finality_amulet"
   },
   {
     "id": 51772,
