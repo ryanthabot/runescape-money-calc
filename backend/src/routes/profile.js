@@ -102,19 +102,41 @@ function storeProfile(profile, quests) {
 // Skill labels move with the data, not the rows: (1) a profile imported
 // before the protocol-order fix (#472) stored lite-ws slot i's values under
 // the website display order's name — the rows' rowid order still carries the
-// slot order, so rows matching hiscores.LEGACY_DISPLAY_SKILLS position for
-// position are relabelled to the protocol name at the same slot; (2) any row
+// slot order, so rows whose labels are the legacy display sequence in order
+// are relabelled to the protocol name at the matched slot; (2) any row
 // still carrying the pre-2026-12 label Hitpoints (a profile imported between
-// the two fixes) maps to RS3's official name Constitution. The values are
-// never touched, and nothing is written back: the stored rows keep their
-// shape, every read serves the labels the rest of the app expects.
+// the two fixes) maps to RS3's official name Constitution. The legacy
+// sequence is matched as a subsequence of the stored rows, not position for
+// position: legacy code skipped a malformed upstream CSV row, so one missing
+// label must shift the match rather than cancel it (a clean profile's labels
+// are the same sequence without gaps and relabel identically). Every legacy
+// label is distinct, so each stored row's slot is unambiguous: an in-order
+// match of every row against LEGACY_DISPLAY_SKILLS is exactly that sequence
+// with gaps, and nothing else (a protocol-order profile's Defence/Strength
+// and Hunter/Construction pairs leave it) relabels. The values are never
+// touched, and nothing is written back: the stored rows keep their shape,
+// every read serves the labels the rest of the app expects.
+function legacySlotAlignment(rows) {
+  if (rows.length === 0 || rows.length > hiscores.LEGACY_DISPLAY_SKILLS.length) {
+    return null;
+  }
+  const slots = [];
+  let previous = -1;
+  for (const row of rows) {
+    const slot = hiscores.LEGACY_DISPLAY_SKILLS.indexOf(row.skill);
+    // Not a legacy label at all (-1 fails every comparison), or the labels
+    // leave the legacy sequence's order: not a legacy profile, no relabel.
+    if (slot <= previous) return null;
+    slots.push(slot);
+    previous = slot;
+  }
+  return slots;
+}
+
 function relabelSkills(rows) {
-  const isLegacyShape =
-    rows.length > 0 &&
-    rows.length <= hiscores.LEGACY_DISPLAY_SKILLS.length &&
-    rows.every((row, slot) => row.skill === hiscores.LEGACY_DISPLAY_SKILLS[slot]);
-  return rows.map((row, slot) => {
-    const skill = isLegacyShape ? hiscores.SKILLS[slot] : row.skill;
+  const slots = legacySlotAlignment(rows);
+  return rows.map((row, index) => {
+    const skill = slots ? hiscores.SKILLS[slots[index]] : row.skill;
     return { ...row, skill: skill === 'Hitpoints' ? 'Constitution' : skill };
   });
 }
