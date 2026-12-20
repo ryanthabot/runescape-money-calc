@@ -1,0 +1,5 @@
+
+> runescape-money-calc@2.0.0-beta.2 lint
+> eslint backend/src backend/test frontend/src shared scripts
+
+
