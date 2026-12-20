@@ -264,6 +264,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   into `…/share#RS3M1.<payload>` URLs (versioned, validated, utf8-safe) — zero server
   involvement; `/share` page decodes and saves. The codec suite is
   `backend/test/codec.test.js`, run by `npm test --prefix backend`.
+- **Experience curve** (`shared/xpCurve.js`): the one implementation of the RuneScape
+  XP curve (`levelForXp`, `xpForLevel`, `xpBetween`), pure and isomorphic with no I/O;
+  levels 1-99 and the virtual continuation above, summed exactly with BigInt. The wiki
+  table and the exact remainders are pinned by `backend/test/xpCurve.test.js`, and
+  `frontend/src/__tests__/xpCurve.test.js` loads the same module through Vite.
 - **UI overhaul** (audit top-10 all fixed; its gold-on-navy identity with serif titles was
   replaced on 2026-12-19 by the design direction below, its parts remain): gold-on-navy
   RuneScape identity (OSRS gold
