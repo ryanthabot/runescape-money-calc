@@ -109,6 +109,12 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   figure that depends on it are null with `prices_known: false`, never a fabricated 0.
   The documented constants live
   in `backend/src/data/invention-machines.json` with the wiki link and access date.
+  `GET /api/calculators/machines` lists every machine with its Invention level. All
+  three machine endpoints take `?profile=<name>` (see Player profile): each machine
+  then carries `requirements: { met, missing }`, a missing requirement naming the
+  skill (`Invention`), the level needed and the character's own, and `&can_do=1`
+  keeps only the machines the character can build (a single machine it cannot build
+  answers 404). An unknown profile is 404 and a malformed `profile`/`can_do` is 422.
 - **Smithing profit** - `GET /api/calculators/smithing?metal=` transcribes the wiki's
   own Smithing profit calculator: profit per item and per XP for every row in
   `Module:Smithing profit calculator/Data`, priced live from the catalogue, with a
