@@ -1,4399 +1,4406 @@
 {
-  "bronze": [
-    {
-      "name": "Bronze full helm",
-      "level": 1,
-      "xp": 30,
-      "bars": 2
-    },
-    {
-      "name": "Bronze med helm",
-      "level": 1,
-      "xp": 30,
-      "bars": 2
-    },
-    {
-      "name": "Bronze platelegs",
-      "level": 1,
-      "xp": 45,
-      "bars": 3
-    },
-    {
-      "name": "Bronze plateskirt",
-      "level": 1,
-      "xp": 45,
-      "bars": 3
-    },
-    {
-      "name": "Bronze platebody",
-      "level": 1,
-      "xp": 75,
-      "bars": 5
-    },
-    {
-      "name": "Bronze chainbody",
-      "level": 1,
-      "xp": 75,
-      "bars": 5
-    },
-    {
-      "name": "Bronze square shield",
-      "level": 1,
-      "xp": 30,
-      "bars": 2
-    },
-    {
-      "name": "Bronze kiteshield",
-      "level": 1,
-      "xp": 30,
-      "bars": 2
-    },
-    {
-      "name": "Bronze armoured boots",
-      "level": 1,
-      "xp": 15,
-      "bars": 1
-    },
-    {
-      "name": "Bronze gauntlets",
-      "level": 1,
-      "xp": 15,
-      "bars": 1
-    },
-    {
-      "name": "Bronze mace",
-      "level": 1,
-      "xp": 30,
-      "bars": 2
-    },
-    {
-      "name": "Bronze sword",
-      "level": 1,
-      "xp": 30,
-      "bars": 2
-    },
-    {
-      "name": "Bronze scimitar",
-      "level": 1,
-      "xp": 30,
-      "bars": 2
-    },
-    {
-      "name": "Bronze longsword",
-      "level": 1,
-      "xp": 30,
-      "bars": 2
-    },
-    {
-      "name": "Bronze warhammer",
-      "level": 1,
-      "xp": 30,
-      "bars": 2
-    },
-    {
-      "name": "Bronze battleaxe",
-      "level": 1,
-      "xp": 30,
-      "bars": 2
-    },
-    {
-      "name": "Bronze claws",
-      "level": 1,
-      "xp": 30,
-      "bars": 2
-    },
-    {
-      "name": "Bronze 2h sword",
-      "level": 1,
-      "xp": 60,
-      "bars": 4
-    },
-    {
-      "name": "Bronze hatchet",
-      "level": 1,
-      "xp": 15,
-      "bars": 1
-    },
-    {
-      "name": "Bronze hasta",
-      "level": 1,
-      "xp": 15,
-      "bars": 1
-    },
-    {
-      "name": "Bronze spear",
-      "level": 1,
-      "xp": 15,
-      "bars": 1
-    },
-    {
-      "name": "Bronze off hand dagger",
-      "level": 1,
-      "xp": 30,
-      "bars": 2
-    },
-    {
-      "name": "Bronze off hand mace",
-      "level": 1,
-      "xp": 30,
-      "bars": 2
-    },
-    {
-      "name": "Bronze off hand sword",
-      "level": 1,
-      "xp": 30,
-      "bars": 2
-    },
-    {
-      "name": "Bronze off hand scimitar",
-      "level": 1,
-      "xp": 30,
-      "bars": 2
-    },
-    {
-      "name": "Bronze off hand longsword",
-      "level": 1,
-      "xp": 30,
-      "bars": 2
-    },
-    {
-      "name": "Bronze off hand warhammer",
-      "level": 1,
-      "xp": 30,
-      "bars": 2
-    },
-    {
-      "name": "Bronze off hand battleaxe",
-      "level": 1,
-      "xp": 30,
-      "bars": 2
-    },
-    {
-      "name": "Bronze off hand claws",
-      "level": 1,
-      "xp": 30,
-      "bars": 2
-    },
-    {
-      "name": "Bronze arrowheads",
-      "level": 1,
-      "xp": 15,
-      "bars": 1,
-      "amount": 75
-    },
-    {
-      "name": "Bronze dart tip",
-      "level": 1,
-      "xp": 15,
-      "bars": 1,
-      "amount": 50
-    },
-    {
-      "name": "Bronze bolts (unf)",
-      "level": 1,
-      "xp": 15,
-      "bars": 1,
-      "amount": 50
-    },
-    {
-      "name": "Bronze limbs",
-      "level": 1,
-      "xp": 15,
-      "bars": 1
-    },
-    {
-      "name": "Bronze knife",
-      "level": 1,
-      "xp": 15,
-      "bars": 1,
-      "amount": 25
-    },
-    {
-      "name": "Off-hand bronze knife",
-      "level": 1,
-      "xp": 15,
-      "bars": 1,
-      "amount": 25
-    },
-    {
-      "name": "Bronze throwing axe",
-      "level": 1,
-      "xp": 15,
-      "bars": 1,
-      "amount": 25
-    },
-    {
-      "name": "Off-hand bronze throwing axe",
-      "level": 1,
-      "xp": 15,
-      "bars": 1,
-      "amount": 25
-    },
-    {
-      "name": "Bronze ore box",
-      "level": 1,
-      "xp": 30,
-      "bars": 2
-    },
-    {
-      "name": "Bronze nails",
-      "level": 1,
-      "xp": 15,
-      "bars": 1,
-      "amount": 75
-    },
-    {
-      "name": "Bronze wire",
-      "level": 1,
-      "xp": 15,
-      "bars": 1
-    },
-    {
-      "name": "Bronze pickaxe",
-      "level": 1,
-      "xp": 30,
-      "bars": 2
-    },
-    {
-      "name": "Bronze mattock",
-      "level": 1,
-      "xp": 30,
-      "bars": 2
-    }
-  ],
-  "iron": [
-    {
-      "name": "Iron full helm",
-      "level": 10,
-      "xp": 80,
-      "bars": 2
-    },
-    {
-      "name": "Iron med helm",
-      "level": 10,
-      "xp": 80,
-      "bars": 2
-    },
-    {
-      "name": "Iron platelegs",
-      "level": 10,
-      "xp": 120,
-      "bars": 3
-    },
-    {
-      "name": "Iron plateskirt",
-      "level": 10,
-      "xp": 120,
-      "bars": 3
-    },
-    {
-      "name": "Iron platebody",
-      "level": 10,
-      "xp": 200,
-      "bars": 5
-    },
-    {
-      "name": "Iron chainbody",
-      "level": 10,
-      "xp": 200,
-      "bars": 5
-    },
-    {
-      "name": "Iron square shield",
-      "level": 10,
-      "xp": 80,
-      "bars": 2
-    },
-    {
-      "name": "Iron kiteshield",
-      "level": 10,
-      "xp": 80,
-      "bars": 2
-    },
-    {
-      "name": "Iron armoured boots",
-      "level": 10,
-      "xp": 40,
-      "bars": 1
-    },
-    {
-      "name": "Iron gauntlets",
-      "level": 10,
-      "xp": 40,
-      "bars": 2
-    },
-    {
-      "name": "Iron dagger",
-      "level": 10,
-      "xp": 80,
-      "bars": 2
-    },
-    {
-      "name": "Iron mace",
-      "level": 10,
-      "xp": 80,
-      "bars": 2
-    },
-    {
-      "name": "Iron sword",
-      "level": 10,
-      "xp": 80,
-      "bars": 2
-    },
-    {
-      "name": "Iron scimitar",
-      "level": 10,
-      "xp": 80,
-      "bars": 2
-    },
-    {
-      "name": "Iron longsword",
-      "level": 10,
-      "xp": 80,
-      "bars": 2
-    },
-    {
-      "name": "Iron warhammer",
-      "level": 10,
-      "xp": 80,
-      "bars": 2
-    },
-    {
-      "name": "Iron battleaxe",
-      "level": 10,
-      "xp": 80,
-      "bars": 2
-    },
-    {
-      "name": "Iron claws",
-      "level": 10,
-      "xp": 80,
-      "bars": 2
-    },
-    {
-      "name": "Iron 2h sword",
-      "level": 10,
-      "xp": 160,
-      "bars": 4
-    },
-    {
-      "name": "Iron hatchet",
-      "level": 10,
-      "xp": 40,
-      "bars": 1
-    },
-    {
-      "name": "Iron hasta",
-      "level": 10,
-      "xp": 40,
-      "bars": 1
-    },
-    {
-      "name": "Iron spear",
-      "level": 10,
-      "xp": 40,
-      "bars": 1
-    },
-    {
-      "name": "Iron off hand dagger",
-      "level": 10,
-      "xp": 80,
-      "bars": 2
-    },
-    {
-      "name": "Iron off hand mace",
-      "level": 10,
-      "xp": 80,
-      "bars": 2
-    },
-    {
-      "name": "Iron off hand sword",
-      "level": 10,
-      "xp": 80,
-      "bars": 2
-    },
-    {
-      "name": "Iron off hand scimitar",
-      "level": 10,
-      "xp": 80,
-      "bars": 2
-    },
-    {
-      "name": "Iron off hand longsword",
-      "level": 10,
-      "xp": 80,
-      "bars": 2
-    },
-    {
-      "name": "Iron off hand warhammer",
-      "level": 10,
-      "xp": 80,
-      "bars": 2
-    },
-    {
-      "name": "Iron off hand battleaxe",
-      "level": 10,
-      "xp": 80,
-      "bars": 2
-    },
-    {
-      "name": "Iron off hand claws",
-      "level": 10,
-      "xp": 80,
-      "bars": 2
-    },
-    {
-      "name": "Iron arrowheads",
-      "level": 10,
-      "xp": 40,
-      "bars": 1,
-      "amount": 75
-    },
-    {
-      "name": "Iron dart tip",
-      "level": 10,
-      "xp": 40,
-      "bars": 1,
-      "amount": 50
-    },
-    {
-      "name": "Iron bolts (unf)",
-      "level": 10,
-      "xp": 40,
-      "bars": 1,
-      "amount": 50
-    },
-    {
-      "name": "Iron limbs",
-      "level": 10,
-      "xp": 40,
-      "bars": 1
-    },
-    {
-      "name": "Iron knife",
-      "level": 10,
-      "xp": 45,
-      "bars": 1,
-      "amount": 25
-    },
-    {
-      "name": "Off-hand iron knife",
-      "level": 10,
-      "xp": 45,
-      "bars": 1,
-      "amount": 25
-    },
-    {
-      "name": "Iron throwing axe",
-      "level": 10,
-      "xp": 45,
-      "bars": 1,
-      "amount": 25
-    },
-    {
-      "name": "Off-hand iron throwing axe",
-      "level": 10,
-      "xp": 45,
-      "bars": 1,
-      "amount": 25
-    },
-    {
-      "name": "Iron ore box",
-      "level": 10,
-      "xp": 80,
-      "bars": 2,
-      "name_before": "Bronze ore box"
-    },
-    {
-      "name": "Iron nails",
-      "level": 10,
-      "xp": 40,
-      "bars": 1,
-      "amount": 75
-    },
-    {
-      "name": "Oil lantern frame",
-      "level": 10,
-      "xp": 45,
-      "bars": 1
-    },
-    {
-      "name": "Iron spit",
-      "level": 10,
-      "xp": 40,
-      "bars": 1
-    },
-    {
-      "name": "Iron pickaxe",
-      "level": 10,
-      "xp": 80,
-      "bars": 2
-    },
-    {
-      "name": "Iron mattock",
-      "level": 10,
-      "xp": 80,
-      "bars": 2
-    },
-    {
-      "name": "Iron ingot",
-      "level": 10,
-      "xp": 4,
-      "bars": 5
-    },
-    {
-      "name": "Iron full helm + 1",
-      "level": 10,
-      "xp": 80,
-      "bars": 2,
-      "name_before": "Iron full helm"
-    },
-    {
-      "name": "Iron med helm + 1",
-      "level": 10,
-      "xp": 80,
-      "bars": 2,
-      "name_before": "Iron med helm"
-    },
-    {
-      "name": "Iron platelegs + 1",
-      "level": 10,
-      "xp": 120,
-      "bars": 3,
-      "name_before": "Iron platelegs"
-    },
-    {
-      "name": "Iron plateskirt + 1",
-      "level": 10,
-      "xp": 120,
-      "bars": 3,
-      "name_before": "Iron plateskirt"
-    },
-    {
-      "name": "Iron platebody + 1",
-      "level": 10,
-      "xp": 200,
-      "bars": 5,
-      "name_before": "Iron platebody"
-    },
-    {
-      "name": "Iron chainbody + 1",
-      "level": 10,
-      "xp": 200,
-      "bars": 5,
-      "name_before": "Iron chainbody"
-    },
-    {
-      "name": "Iron square shield + 1",
-      "level": 10,
-      "xp": 80,
-      "bars": 2,
-      "name_before": "Iron square shield"
-    },
-    {
-      "name": "Iron kiteshield + 1",
-      "level": 10,
-      "xp": 80,
-      "bars": 2,
-      "name_before": "Iron kiteshield"
-    },
-    {
-      "name": "Iron armoured boots + 1",
-      "level": 10,
-      "xp": 40,
-      "bars": 1,
-      "name_before": "Iron armoured boots"
-    },
-    {
-      "name": "Iron gauntlets + 1",
-      "level": 10,
-      "xp": 40,
-      "bars": 2,
-      "name_before": "Iron gauntlets"
-    },
-    {
-      "name": "Iron dagger + 1",
-      "level": 10,
-      "xp": 80,
-      "bars": 2,
-      "name_before": "Iron dagger"
-    },
-    {
-      "name": "Iron mace + 1",
-      "level": 10,
-      "xp": 80,
-      "bars": 2,
-      "name_before": "Iron mace"
-    },
-    {
-      "name": "Iron sword + 1",
-      "level": 10,
-      "xp": 80,
-      "bars": 2,
-      "name_before": "Iron sword"
-    },
-    {
-      "name": "Iron scimitar + 1",
-      "level": 10,
-      "xp": 80,
-      "bars": 2,
-      "name_before": "Iron scimitar"
-    },
-    {
-      "name": "Iron longsword + 1",
-      "level": 10,
-      "xp": 80,
-      "bars": 2,
-      "name_before": "Iron longsword"
-    },
-    {
-      "name": "Iron warhammer + 1",
-      "level": 10,
-      "xp": 80,
-      "bars": 2,
-      "name_before": "Iron warhammer"
-    },
-    {
-      "name": "Iron battleaxe + 1",
-      "level": 10,
-      "xp": 80,
-      "bars": 2,
-      "name_before": "Iron battleaxe"
-    },
-    {
-      "name": "Iron claws + 1",
-      "level": 10,
-      "xp": 80,
-      "bars": 2,
-      "name_before": "Iron claws"
-    },
-    {
-      "name": "Iron 2h sword + 1",
-      "level": 10,
-      "xp": 160,
-      "bars": 4,
-      "name_before": "Iron 2h sword"
-    },
-    {
-      "name": "Iron off hand dagger + 1",
-      "level": 10,
-      "xp": 80,
-      "bars": 2,
-      "name_before": "Iron off hand dagger"
-    },
-    {
-      "name": "Iron off hand mace + 1",
-      "level": 10,
-      "xp": 80,
-      "bars": 2,
-      "name_before": "Iron off hand mace"
-    },
-    {
-      "name": "Iron off hand sword + 1",
-      "level": 10,
-      "xp": 80,
-      "bars": 2,
-      "name_before": "Iron off hand sword"
-    },
-    {
-      "name": "Iron off hand scimitar + 1",
-      "level": 10,
-      "xp": 80,
-      "bars": 2,
-      "name_before": "Iron off hand scimitar"
-    },
-    {
-      "name": "Iron off hand longsword + 1",
-      "level": 10,
-      "xp": 80,
-      "bars": 2,
-      "name_before": "Iron off hand longsword"
-    },
-    {
-      "name": "Iron off hand warhammer + 1",
-      "level": 10,
-      "xp": 80,
-      "bars": 2,
-      "name_before": "Iron off hand warhammer"
-    },
-    {
-      "name": "Iron off hand battleaxe + 1",
-      "level": 10,
-      "xp": 80,
-      "bars": 2,
-      "name_before": "Iron off hand battleaxe"
-    },
-    {
-      "name": "Iron off hand claws + 1",
-      "level": 10,
-      "xp": 80,
-      "bars": 2,
-      "name_before": "Iron off hand claws"
-    },
-    {
-      "name": "Iron pickaxe + 1",
-      "level": 10,
-      "xp": 80,
-      "bars": 2,
-      "name_before": "Iron pickaxe"
-    }
-  ],
-  "steel": [
-    {
-      "name": "Steel full helm",
-      "level": 20,
-      "xp": 150,
-      "bars": 2
-    },
-    {
-      "name": "Steel med helm",
-      "level": 20,
-      "xp": 150,
-      "bars": 2
-    },
-    {
-      "name": "Steel platelegs",
-      "level": 20,
-      "xp": 225,
-      "bars": 3
-    },
-    {
-      "name": "Steel plateskirt",
-      "level": 20,
-      "xp": 225,
-      "bars": 3
-    },
-    {
-      "name": "Steel platebody",
-      "level": 20,
-      "xp": 375,
-      "bars": 5
-    },
-    {
-      "name": "Steel chainbody",
-      "level": 20,
-      "xp": 375,
-      "bars": 5
-    },
-    {
-      "name": "Steel square shield",
-      "level": 20,
-      "xp": 150,
-      "bars": 2
-    },
-    {
-      "name": "Steel kiteshield",
-      "level": 20,
-      "xp": 150,
-      "bars": 2
-    },
-    {
-      "name": "Steel armoured boots",
-      "level": 20,
-      "xp": 75,
-      "bars": 1
-    },
-    {
-      "name": "Steel gauntlets",
-      "level": 20,
-      "xp": 75,
-      "bars": 1
-    },
-    {
-      "name": "Steel dagger",
-      "level": 20,
-      "xp": 150,
-      "bars": 2
-    },
-    {
-      "name": "Steel mace",
-      "level": 20,
-      "xp": 150,
-      "bars": 2
-    },
-    {
-      "name": "Steel sword",
-      "level": 20,
-      "xp": 150,
-      "bars": 2
-    },
-    {
-      "name": "Steel scimitar",
-      "level": 20,
-      "xp": 150,
-      "bars": 2
-    },
-    {
-      "name": "Steel longsword",
-      "level": 20,
-      "xp": 150,
-      "bars": 2
-    },
-    {
-      "name": "Steel warhammer",
-      "level": 20,
-      "xp": 150,
-      "bars": 2
-    },
-    {
-      "name": "Steel battleaxe",
-      "level": 20,
-      "xp": 150,
-      "bars": 2
-    },
-    {
-      "name": "Steel claws",
-      "level": 20,
-      "xp": 150,
-      "bars": 2
-    },
-    {
-      "name": "Steel 2h sword",
-      "level": 20,
-      "xp": 300,
-      "bars": 4
-    },
-    {
-      "name": "Steel hatchet",
-      "level": 20,
-      "xp": 75,
-      "bars": 1
-    },
-    {
-      "name": "Steel hasta",
-      "level": 20,
-      "xp": 75,
-      "bars": 1
-    },
-    {
-      "name": "Steel spear",
-      "level": 20,
-      "xp": 75,
-      "bars": 1
-    },
-    {
-      "name": "Steel off hand dagger",
-      "level": 20,
-      "xp": 150,
-      "bars": 2
-    },
-    {
-      "name": "Steel off hand mace",
-      "level": 20,
-      "xp": 150,
-      "bars": 2
-    },
-    {
-      "name": "Steel off hand sword",
-      "level": 20,
-      "xp": 150,
-      "bars": 2
-    },
-    {
-      "name": "Steel off hand scimitar",
-      "level": 20,
-      "xp": 150,
-      "bars": 2
-    },
-    {
-      "name": "Steel off hand longsword",
-      "level": 20,
-      "xp": 150,
-      "bars": 2
-    },
-    {
-      "name": "Steel off hand warhammer",
-      "level": 20,
-      "xp": 150,
-      "bars": 2
-    },
-    {
-      "name": "Steel off hand battleaxe",
-      "level": 20,
-      "xp": 150,
-      "bars": 2
-    },
-    {
-      "name": "Steel off hand claws",
-      "level": 20,
-      "xp": 150,
-      "bars": 2
-    },
-    {
-      "name": "Steel arrowheads",
-      "level": 20,
-      "xp": 75,
-      "bars": 1,
-      "amount": 75
-    },
-    {
-      "name": "Steel dart tip",
-      "level": 20,
-      "xp": 75,
-      "bars": 1,
-      "amount": 50
-    },
-    {
-      "name": "Steel bolts (unf)",
-      "level": 20,
-      "xp": 75,
-      "bars": 1,
-      "amount": 50
-    },
-    {
-      "name": "Steel limbs",
-      "level": 20,
-      "xp": 75,
-      "bars": 1
-    },
-    {
-      "name": "Steel knife",
-      "level": 20,
-      "xp": 75,
-      "bars": 1,
-      "amount": 25
-    },
-    {
-      "name": "Off-hand steel knife",
-      "level": 20,
-      "xp": 75,
-      "bars": 1,
-      "amount": 25
-    },
-    {
-      "name": "Steel throwing axe",
-      "level": 20,
-      "xp": 75,
-      "bars": 1,
-      "amount": 25
-    },
-    {
-      "name": "Off-hand steel throwing axe",
-      "level": 20,
-      "xp": 75,
-      "bars": 1,
-      "amount": 25
-    },
-    {
-      "name": "Steel ore box",
-      "level": 20,
-      "xp": 150,
-      "bars": 2,
-      "name_before": "Iron ore box"
-    },
-    {
-      "name": "Steel nails",
-      "level": 20,
-      "xp": 75,
-      "bars": 1,
-      "amount": 75
-    },
-    {
-      "name": "Steel studs",
-      "level": 20,
-      "xp": 75,
-      "bars": 1
-    },
-    {
-      "name": "Steel pickaxe",
-      "level": 20,
-      "xp": 150,
-      "bars": 2
-    },
-    {
-      "name": "Cannonball",
-      "level": 20,
-      "xp": 25.6,
-      "bars": 1,
-      "amount": 4
-    },
-    {
-      "name": "Steel mattock",
-      "level": 20,
-      "xp": 150,
-      "bars": 2
-    },
-    {
-      "name": "Steel ingot",
-      "level": 20,
-      "xp": 5,
-      "bars": 5
-    },
-    {
-      "name": "Steel full helm + 1",
-      "level": 20,
-      "xp": 150,
-      "bars": 2,
-      "name_before": "Steel full helm"
-    },
-    {
-      "name": "Steel med helm + 1",
-      "level": 20,
-      "xp": 150,
-      "bars": 2,
-      "name_before": "Steel med helm"
-    },
-    {
-      "name": "Steel platelegs + 1",
-      "level": 20,
-      "xp": 225,
-      "bars": 3,
-      "name_before": "Steel platelegs"
-    },
-    {
-      "name": "Steel plateskirt + 1",
-      "level": 20,
-      "xp": 225,
-      "bars": 3,
-      "name_before": "Steel plateskirt"
-    },
-    {
-      "name": "Steel platebody + 1",
-      "level": 20,
-      "xp": 375,
-      "bars": 5,
-      "name_before": "Steel platebody"
-    },
-    {
-      "name": "Steel chainbody + 1",
-      "level": 20,
-      "xp": 375,
-      "bars": 5,
-      "name_before": "Steel chainbody"
-    },
-    {
-      "name": "Steel square shield + 1",
-      "level": 20,
-      "xp": 150,
-      "bars": 2,
-      "name_before": "Steel square shield"
-    },
-    {
-      "name": "Steel kiteshield + 1",
-      "level": 20,
-      "xp": 150,
-      "bars": 2,
-      "name_before": "Steel kiteshield"
-    },
-    {
-      "name": "Steel armoured boots + 1",
-      "level": 20,
-      "xp": 75,
-      "bars": 1,
-      "name_before": "Steel armoured boots"
-    },
-    {
-      "name": "Steel gauntlets + 1",
-      "level": 20,
-      "xp": 75,
-      "bars": 1,
-      "name_before": "Steel gauntlets"
-    },
-    {
-      "name": "Steel dagger + 1",
-      "level": 20,
-      "xp": 150,
-      "bars": 2,
-      "name_before": "Steel dagger"
-    },
-    {
-      "name": "Steel mace + 1",
-      "level": 20,
-      "xp": 150,
-      "bars": 2,
-      "name_before": "Steel mace"
-    },
-    {
-      "name": "Steel sword + 1",
-      "level": 20,
-      "xp": 150,
-      "bars": 2,
-      "name_before": "Steel sword"
-    },
-    {
-      "name": "Steel scimitar + 1",
-      "level": 20,
-      "xp": 150,
-      "bars": 2,
-      "name_before": "Steel scimitar"
-    },
-    {
-      "name": "Steel longsword + 1",
-      "level": 20,
-      "xp": 150,
-      "bars": 2,
-      "name_before": "Steel longsword"
-    },
-    {
-      "name": "Steel warhammer + 1",
-      "level": 20,
-      "xp": 150,
-      "bars": 2,
-      "name_before": "Steel warhammer"
-    },
-    {
-      "name": "Steel battleaxe + 1",
-      "level": 20,
-      "xp": 150,
-      "bars": 2,
-      "name_before": "Steel battleaxe"
-    },
-    {
-      "name": "Steel claws + 1",
-      "level": 20,
-      "xp": 150,
-      "bars": 2,
-      "name_before": "Steel claws"
-    },
-    {
-      "name": "Steel 2h sword + 1",
-      "level": 20,
-      "xp": 300,
-      "bars": 4,
-      "name_before": "Steel 2h sword"
-    },
-    {
-      "name": "Steel off hand dagger + 1",
-      "level": 20,
-      "xp": 150,
-      "bars": 2,
-      "name_before": "Steel off hand dagger"
-    },
-    {
-      "name": "Steel off hand mace + 1",
-      "level": 20,
-      "xp": 150,
-      "bars": 2,
-      "name_before": "Steel off hand mace"
-    },
-    {
-      "name": "Steel off hand sword + 1",
-      "level": 20,
-      "xp": 150,
-      "bars": 2,
-      "name_before": "Steel off hand sword"
-    },
-    {
-      "name": "Steel off hand scimitar + 1",
-      "level": 20,
-      "xp": 150,
-      "bars": 2,
-      "name_before": "Steel off hand scimitar"
-    },
-    {
-      "name": "Steel off hand longsword + 1",
-      "level": 20,
-      "xp": 150,
-      "bars": 2,
-      "name_before": "Steel off hand longsword"
-    },
-    {
-      "name": "Steel off hand warhammer + 1",
-      "level": 20,
-      "xp": 150,
-      "bars": 2,
-      "name_before": "Steel off hand warhammer"
-    },
-    {
-      "name": "Steel off hand battleaxe + 1",
-      "level": 20,
-      "xp": 150,
-      "bars": 2,
-      "name_before": "Steel off hand battleaxe"
-    },
-    {
-      "name": "Steel off hand claws + 1",
-      "level": 20,
-      "xp": 150,
-      "bars": 2,
-      "name_before": "Steel off hand claws"
-    },
-    {
-      "name": "Steel pickaxe + 1",
-      "level": 20,
-      "xp": 150,
-      "bars": 2,
-      "name_before": "Steel pickaxe"
-    }
-  ],
-  "mithril": [
-    {
-      "name": "Mithril full helm",
-      "level": 30,
-      "xp": 240,
-      "bars": 2
-    },
-    {
-      "name": "Mithril med helm",
-      "level": 30,
-      "xp": 240,
-      "bars": 2
-    },
-    {
-      "name": "Mithril platelegs",
-      "level": 30,
-      "xp": 360,
-      "bars": 3
-    },
-    {
-      "name": "Mithril plateskirt",
-      "level": 30,
-      "xp": 360,
-      "bars": 3
-    },
-    {
-      "name": "Mithril platebody",
-      "level": 30,
-      "xp": 600,
-      "bars": 5
-    },
-    {
-      "name": "Mithril chainbody",
-      "level": 30,
-      "xp": 600,
-      "bars": 5
-    },
-    {
-      "name": "Mithril square shield",
-      "level": 30,
-      "xp": 240,
-      "bars": 2
-    },
-    {
-      "name": "Mithril kiteshield",
-      "level": 30,
-      "xp": 240,
-      "bars": 2
-    },
-    {
-      "name": "Mithril armoured boots",
-      "level": 30,
-      "xp": 120,
-      "bars": 1
-    },
-    {
-      "name": "Mithril gauntlets",
-      "level": 30,
-      "xp": 120,
-      "bars": 1
-    },
-    {
-      "name": "Mithril dagger",
-      "level": 30,
-      "xp": 240,
-      "bars": 2
-    },
-    {
-      "name": "Mithril mace",
-      "level": 30,
-      "xp": 240,
-      "bars": 2
-    },
-    {
-      "name": "Mithril sword",
-      "level": 30,
-      "xp": 240,
-      "bars": 2
-    },
-    {
-      "name": "Mithril scimitar",
-      "level": 30,
-      "xp": 240,
-      "bars": 2
-    },
-    {
-      "name": "Mithril longsword",
-      "level": 30,
-      "xp": 240,
-      "bars": 2
-    },
-    {
-      "name": "Mithril warhammer",
-      "level": 30,
-      "xp": 240,
-      "bars": 2
-    },
-    {
-      "name": "Mithril battleaxe",
-      "level": 30,
-      "xp": 240,
-      "bars": 2
-    },
-    {
-      "name": "Mithril claws",
-      "level": 30,
-      "xp": 240,
-      "bars": 2
-    },
-    {
-      "name": "Mithril 2h sword",
-      "level": 30,
-      "xp": 480,
-      "bars": 4
-    },
-    {
-      "name": "Mithril hatchet",
-      "level": 30,
-      "xp": 120,
-      "bars": 1
-    },
-    {
-      "name": "Mithril hasta",
-      "level": 30,
-      "xp": 120,
-      "bars": 1
-    },
-    {
-      "name": "Mithril spear",
-      "level": 30,
-      "xp": 120,
-      "bars": 1
-    },
-    {
-      "name": "Mithril off hand dagger",
-      "level": 30,
-      "xp": 240,
-      "bars": 2
-    },
-    {
-      "name": "Mithril off hand mace",
-      "level": 30,
-      "xp": 240,
-      "bars": 2
-    },
-    {
-      "name": "Mithril off hand sword",
-      "level": 30,
-      "xp": 240,
-      "bars": 2
-    },
-    {
-      "name": "Mithril off hand scimitar",
-      "level": 30,
-      "xp": 240,
-      "bars": 2
-    },
-    {
-      "name": "Mithril off hand longsword",
-      "level": 30,
-      "xp": 240,
-      "bars": 2
-    },
-    {
-      "name": "Mithril off hand warhammer",
-      "level": 30,
-      "xp": 240,
-      "bars": 2
-    },
-    {
-      "name": "Mithril off hand battleaxe",
-      "level": 30,
-      "xp": 240,
-      "bars": 2
-    },
-    {
-      "name": "Mithril off hand claws",
-      "level": 30,
-      "xp": 240,
-      "bars": 2
-    },
-    {
-      "name": "Mithril arrowheads",
-      "level": 30,
-      "xp": 120,
-      "bars": 1,
-      "amount": 75
-    },
-    {
-      "name": "Mithril dart tip",
-      "level": 30,
-      "xp": 120,
-      "bars": 1,
-      "amount": 50
-    },
-    {
-      "name": "Mithril bolts (unf)",
-      "level": 30,
-      "xp": 120,
-      "bars": 1,
-      "amount": 50
-    },
-    {
-      "name": "Mithril limbs",
-      "level": 30,
-      "xp": 120,
-      "bars": 1
-    },
-    {
-      "name": "Mithril knife",
-      "level": 30,
-      "xp": 120,
-      "bars": 1,
-      "amount": 25
-    },
-    {
-      "name": "Off-hand mithril knife",
-      "level": 30,
-      "xp": 120,
-      "bars": 1,
-      "amount": 25
-    },
-    {
-      "name": "Mithril throwing axe",
-      "level": 30,
-      "xp": 120,
-      "bars": 1,
-      "amount": 25
-    },
-    {
-      "name": "Off-hand mithril throwing axe",
-      "level": 30,
-      "xp": 120,
-      "bars": 1,
-      "amount": 25
-    },
-    {
-      "name": "Mithril ore box",
-      "level": 30,
-      "xp": 240,
-      "bars": 2,
-      "name_before": "Steel ore box"
-    },
-    {
-      "name": "Mithril nails",
-      "level": 30,
-      "xp": 120,
-      "bars": 1,
-      "amount": 75
-    },
-    {
-      "name": "Mithril grapple tip",
-      "level": 30,
-      "xp": 120,
-      "bars": 1
-    },
-    {
-      "name": "Mithril pickaxe",
-      "level": 30,
-      "xp": 240,
-      "bars": 2
-    },
-    {
-      "name": "Mithril mattock",
-      "level": 30,
-      "xp": 240,
-      "bars": 2
-    },
-    {
-      "name": "Mithril full helm + 1",
-      "level": 30,
-      "xp": 240,
-      "bars": 2,
-      "name_before": "Mithril full helm"
-    },
-    {
-      "name": "Mithril med helm + 1",
-      "level": 30,
-      "xp": 240,
-      "bars": 2,
-      "name_before": "Mithril med helm"
-    },
-    {
-      "name": "Mithril platelegs + 1",
-      "level": 30,
-      "xp": 360,
-      "bars": 3,
-      "name_before": "Mithril platelegs"
-    },
-    {
-      "name": "Mithril plateskirt + 1",
-      "level": 30,
-      "xp": 360,
-      "bars": 3,
-      "name_before": "Mithril plateskirt"
-    },
-    {
-      "name": "Mithril platebody + 1",
-      "level": 30,
-      "xp": 600,
-      "bars": 5,
-      "name_before": "Mithril platebody"
-    },
-    {
-      "name": "Mithril chainbody + 1",
-      "level": 30,
-      "xp": 600,
-      "bars": 5,
-      "name_before": "Mithril chainbody"
-    },
-    {
-      "name": "Mithril square shield + 1",
-      "level": 30,
-      "xp": 240,
-      "bars": 2,
-      "name_before": "Mithril square shield"
-    },
-    {
-      "name": "Mithril kiteshield + 1",
-      "level": 30,
-      "xp": 240,
-      "bars": 2,
-      "name_before": "Mithril kiteshield"
-    },
-    {
-      "name": "Mithril armoured boots + 1",
-      "level": 30,
-      "xp": 120,
-      "bars": 1,
-      "name_before": "Mithril armoured boots"
-    },
-    {
-      "name": "Mithril gauntlets + 1",
-      "level": 30,
-      "xp": 120,
-      "bars": 1,
-      "name_before": "Mithril gauntlets"
-    },
-    {
-      "name": "Mithril dagger + 1",
-      "level": 30,
-      "xp": 240,
-      "bars": 2,
-      "name_before": "Mithril dagger"
-    },
-    {
-      "name": "Mithril mace + 1",
-      "level": 30,
-      "xp": 240,
-      "bars": 2,
-      "name_before": "Mithril mace"
-    },
-    {
-      "name": "Mithril sword + 1",
-      "level": 30,
-      "xp": 240,
-      "bars": 2,
-      "name_before": "Mithril sword"
-    },
-    {
-      "name": "Mithril scimitar + 1",
-      "level": 30,
-      "xp": 240,
-      "bars": 2,
-      "name_before": "Mithril scimitar"
-    },
-    {
-      "name": "Mithril longsword + 1",
-      "level": 30,
-      "xp": 240,
-      "bars": 2,
-      "name_before": "Mithril longsword"
-    },
-    {
-      "name": "Mithril warhammer + 1",
-      "level": 30,
-      "xp": 240,
-      "bars": 2,
-      "name_before": "Mithril warhammer"
-    },
-    {
-      "name": "Mithril battleaxe + 1",
-      "level": 30,
-      "xp": 240,
-      "bars": 2,
-      "name_before": "Mithril battleaxe"
-    },
-    {
-      "name": "Mithril claws + 1",
-      "level": 30,
-      "xp": 240,
-      "bars": 2,
-      "name_before": "Mithril claws"
-    },
-    {
-      "name": "Mithril 2h sword + 1",
-      "level": 30,
-      "xp": 480,
-      "bars": 4,
-      "name_before": "Mithril 2h sword"
-    },
-    {
-      "name": "Mithril off hand dagger + 1",
-      "level": 30,
-      "xp": 240,
-      "bars": 2,
-      "name_before": "Mithril off hand dagger"
-    },
-    {
-      "name": "Mithril off hand mace + 1",
-      "level": 30,
-      "xp": 240,
-      "bars": 2,
-      "name_before": "Mithril off hand mace"
-    },
-    {
-      "name": "Mithril off hand sword + 1",
-      "level": 30,
-      "xp": 240,
-      "bars": 2,
-      "name_before": "Mithril off hand sword"
-    },
-    {
-      "name": "Mithril off hand scimitar + 1",
-      "level": 30,
-      "xp": 240,
-      "bars": 2,
-      "name_before": "Mithril off hand scimitar"
-    },
-    {
-      "name": "Mithril off hand longsword + 1",
-      "level": 30,
-      "xp": 240,
-      "bars": 2,
-      "name_before": "Mithril off hand longsword"
-    },
-    {
-      "name": "Mithril off hand warhammer + 1",
-      "level": 30,
-      "xp": 240,
-      "bars": 2,
-      "name_before": "Mithril off hand warhammer"
-    },
-    {
-      "name": "Mithril off hand battleaxe + 1",
-      "level": 30,
-      "xp": 240,
-      "bars": 2,
-      "name_before": "Mithril off hand battleaxe"
-    },
-    {
-      "name": "Mithril off hand claws + 1",
-      "level": 30,
-      "xp": 240,
-      "bars": 2,
-      "name_before": "Mithril off hand claws"
-    },
-    {
-      "name": "Mithril pickaxe + 1",
-      "level": 30,
-      "xp": 240,
-      "bars": 2,
-      "name_before": "Mithril pickaxe"
-    },
-    {
-      "name": "Mithril full helm + 2",
-      "level": 30,
-      "xp": 480,
-      "bars": 4,
-      "name_before": "Mithril full helm + 1"
-    },
-    {
-      "name": "Mithril med helm + 2",
-      "level": 30,
-      "xp": 480,
-      "bars": 4,
-      "name_before": "Mithril med helm + 1"
-    },
-    {
-      "name": "Mithril platelegs + 2",
-      "level": 30,
-      "xp": 720,
-      "bars": 6,
-      "name_before": "Mithril platelegs + 1"
-    },
-    {
-      "name": "Mithril plateskirt + 2",
-      "level": 30,
-      "xp": 720,
-      "bars": 6,
-      "name_before": "Mithril plateskirt + 1"
-    },
-    {
-      "name": "Mithril platebody + 2",
-      "level": 30,
-      "xp": 1200,
-      "bars": 10,
-      "name_before": "Mithril platebody + 1"
-    },
-    {
-      "name": "Mithril chainbody + 2",
-      "level": 30,
-      "xp": 1200,
-      "bars": 10,
-      "name_before": "Mithril chainbody + 1"
-    },
-    {
-      "name": "Mithril square shield + 2",
-      "level": 30,
-      "xp": 480,
-      "bars": 4,
-      "name_before": "Mithril square shield + 1"
-    },
-    {
-      "name": "Mithril kiteshield + 2",
-      "level": 30,
-      "xp": 480,
-      "bars": 4,
-      "name_before": "Mithril kiteshield + 1"
-    },
-    {
-      "name": "Mithril armoured boots + 2",
-      "level": 30,
-      "xp": 120,
-      "bars": 2,
-      "name_before": "Mithril armoured boots + 1"
-    },
-    {
-      "name": "Mithril gauntlets + 2",
-      "level": 30,
-      "xp": 120,
-      "bars": 2,
-      "name_before": "Mithril gauntlets + 1"
-    },
-    {
-      "name": "Mithril dagger + 2",
-      "level": 30,
-      "xp": 480,
-      "bars": 4,
-      "name_before": "Mithril dagger + 1"
-    },
-    {
-      "name": "Mithril mace + 2",
-      "level": 30,
-      "xp": 480,
-      "bars": 4,
-      "name_before": "Mithril mace + 1"
-    },
-    {
-      "name": "Mithril sword + 2",
-      "level": 30,
-      "xp": 480,
-      "bars": 4,
-      "name_before": "Mithril sword + 1"
-    },
-    {
-      "name": "Mithril scimitar + 2",
-      "level": 30,
-      "xp": 480,
-      "bars": 4,
-      "name_before": "Mithril scimitar + 1"
-    },
-    {
-      "name": "Mithril longsword + 2",
-      "level": 30,
-      "xp": 480,
-      "bars": 4,
-      "name_before": "Mithril longsword + 1"
-    },
-    {
-      "name": "Mithril warhammer + 2",
-      "level": 30,
-      "xp": 480,
-      "bars": 4,
-      "name_before": "Mithril warhammer + 1"
-    },
-    {
-      "name": "Mithril battleaxe + 2",
-      "level": 30,
-      "xp": 480,
-      "bars": 4,
-      "name_before": "Mithril battleaxe + 1"
-    },
-    {
-      "name": "Mithril claws + 2",
-      "level": 30,
-      "xp": 480,
-      "bars": 4,
-      "name_before": "Mithril claws + 1"
-    },
-    {
-      "name": "Mithril 2h sword + 2",
-      "level": 30,
-      "xp": 960,
-      "bars": 8,
-      "name_before": "Mithril 2h sword + 1"
-    },
-    {
-      "name": "Mithril off hand dagger + 2",
-      "level": 30,
-      "xp": 480,
-      "bars": 4,
-      "name_before": "Mithril off hand dagger + 1"
-    },
-    {
-      "name": "Mithril off hand mace + 2",
-      "level": 30,
-      "xp": 480,
-      "bars": 4,
-      "name_before": "Mithril off hand mace + 1"
-    },
-    {
-      "name": "Mithril off hand sword + 2",
-      "level": 30,
-      "xp": 480,
-      "bars": 4,
-      "name_before": "Mithril off hand sword + 1"
-    },
-    {
-      "name": "Mithril off hand scimitar + 2",
-      "level": 30,
-      "xp": 480,
-      "bars": 4,
-      "name_before": "Mithril off hand scimitar + 1"
-    },
-    {
-      "name": "Mithril off hand longsword + 2",
-      "level": 30,
-      "xp": 480,
-      "bars": 4,
-      "name_before": "Mithril off hand longsword + 1"
-    },
-    {
-      "name": "Mithril off hand warhammer + 2",
-      "level": 30,
-      "xp": 480,
-      "bars": 4,
-      "name_before": "Mithril off hand warhammer + 1"
-    },
-    {
-      "name": "Mithril off hand battleaxe + 2",
-      "level": 30,
-      "xp": 480,
-      "bars": 4,
-      "name_before": "Mithril off hand battleaxe + 1"
-    },
-    {
-      "name": "Mithril off hand claws + 2",
-      "level": 30,
-      "xp": 480,
-      "bars": 4,
-      "name_before": "Mithril off hand claws + 1"
-    },
-    {
-      "name": "Mithril pickaxe + 2",
-      "level": 30,
-      "xp": 480,
-      "bars": 4,
-      "name_before": "Mithril pickaxe + 1"
-    }
-  ],
-  "adamant": [
-    {
-      "name": "Adamant full helm",
-      "level": 40,
-      "xp": 340,
-      "bars": 2
-    },
-    {
-      "name": "Adamant med helm",
-      "level": 40,
-      "xp": 340,
-      "bars": 2
-    },
-    {
-      "name": "Adamant platelegs",
-      "level": 40,
-      "xp": 510,
-      "bars": 3
-    },
-    {
-      "name": "Adamant plateskirt",
-      "level": 40,
-      "xp": 510,
-      "bars": 3
-    },
-    {
-      "name": "Adamant platebody",
-      "level": 40,
-      "xp": 850,
-      "bars": 5
-    },
-    {
-      "name": "Adamant chainbody",
-      "level": 40,
-      "xp": 850,
-      "bars": 5
-    },
-    {
-      "name": "Adamant square shield",
-      "level": 40,
-      "xp": 340,
-      "bars": 2
-    },
-    {
-      "name": "Adamant kiteshield",
-      "level": 40,
-      "xp": 340,
-      "bars": 2
-    },
-    {
-      "name": "Adamant armoured boots",
-      "level": 40,
-      "xp": 170,
-      "bars": 1
-    },
-    {
-      "name": "Adamant gauntlets",
-      "level": 40,
-      "xp": 170,
-      "bars": 1
-    },
-    {
-      "name": "Adamant dagger",
-      "level": 40,
-      "xp": 340,
-      "bars": 2
-    },
-    {
-      "name": "Adamant mace",
-      "level": 40,
-      "xp": 340,
-      "bars": 2
-    },
-    {
-      "name": "Adamant sword",
-      "level": 40,
-      "xp": 340,
-      "bars": 2
-    },
-    {
-      "name": "Adamant scimitar",
-      "level": 40,
-      "xp": 340,
-      "bars": 2
-    },
-    {
-      "name": "Adamant longsword",
-      "level": 40,
-      "xp": 340,
-      "bars": 2
-    },
-    {
-      "name": "Adamant warhammer",
-      "level": 40,
-      "xp": 340,
-      "bars": 2
-    },
-    {
-      "name": "Adamant battleaxe",
-      "level": 40,
-      "xp": 340,
-      "bars": 2
-    },
-    {
-      "name": "Adamant claws",
-      "level": 40,
-      "xp": 340,
-      "bars": 2
-    },
-    {
-      "name": "Adamant 2h sword",
-      "level": 40,
-      "xp": 680,
-      "bars": 4
-    },
-    {
-      "name": "Adamant hatchet",
-      "level": 40,
-      "xp": 170,
-      "bars": 1
-    },
-    {
-      "name": "Adamant hasta",
-      "level": 40,
-      "xp": 170,
-      "bars": 1
-    },
-    {
-      "name": "Adamant spear",
-      "level": 40,
-      "xp": 170,
-      "bars": 1
-    },
-    {
-      "name": "Adamant off hand dagger",
-      "level": 40,
-      "xp": 340,
-      "bars": 2
-    },
-    {
-      "name": "Adamant off hand mace",
-      "level": 40,
-      "xp": 340,
-      "bars": 2
-    },
-    {
-      "name": "Adamant off hand sword",
-      "level": 40,
-      "xp": 340,
-      "bars": 2
-    },
-    {
-      "name": "Adamant off hand scimitar",
-      "level": 40,
-      "xp": 340,
-      "bars": 2
-    },
-    {
-      "name": "Adamant off hand longsword",
-      "level": 40,
-      "xp": 340,
-      "bars": 2
-    },
-    {
-      "name": "Adamant off hand warhammer",
-      "level": 40,
-      "xp": 340,
-      "bars": 2
-    },
-    {
-      "name": "Adamant off hand battleaxe",
-      "level": 40,
-      "xp": 340,
-      "bars": 2
-    },
-    {
-      "name": "Adamant off hand claws",
-      "level": 40,
-      "xp": 340,
-      "bars": 2
-    },
-    {
-      "name": "Adamant arrowheads",
-      "level": 40,
-      "xp": 170,
-      "bars": 1,
-      "amount": 75
-    },
-    {
-      "name": "Adamant dart tip",
-      "level": 40,
-      "xp": 170,
-      "bars": 1,
-      "amount": 50
-    },
-    {
-      "name": "Adamant bolts (unf)",
-      "level": 40,
-      "xp": 170,
-      "bars": 1,
-      "amount": 50
-    },
-    {
-      "name": "Adamant limbs",
-      "level": 40,
-      "xp": 170,
-      "bars": 1
-    },
-    {
-      "name": "Adamant knife",
-      "level": 40,
-      "xp": 170,
-      "bars": 1,
-      "amount": 25
-    },
-    {
-      "name": "Off-hand adamant knife",
-      "level": 40,
-      "xp": 170,
-      "bars": 1,
-      "amount": 25
-    },
-    {
-      "name": "Adamant throwing axe",
-      "level": 40,
-      "xp": 170,
-      "bars": 1,
-      "amount": 25
-    },
-    {
-      "name": "Off-hand adamant throwing axe",
-      "level": 40,
-      "xp": 170,
-      "bars": 1,
-      "amount": 25
-    },
-    {
-      "name": "Adamant ore box",
-      "level": 40,
-      "xp": 340,
-      "bars": 2,
-      "name_before": "Mithril ore box"
-    },
-    {
-      "name": "Adamant nails",
-      "level": 40,
-      "xp": 170,
-      "bars": 1,
-      "amount": 75
-    },
-    {
-      "name": "Adamant pickaxe",
-      "level": 40,
-      "xp": 340,
-      "bars": 2
-    },
-    {
-      "name": "Adamant mattock",
-      "level": 40,
-      "xp": 340,
-      "bars": 2
-    },
-    {
-      "name": "Adamant full helm + 1",
-      "level": 40,
-      "xp": 340,
-      "bars": 2,
-      "name_before": "Adamant full helm"
-    },
-    {
-      "name": "Adamant med helm + 1",
-      "level": 40,
-      "xp": 340,
-      "bars": 2,
-      "name_before": "Adamant med helm"
-    },
-    {
-      "name": "Adamant platelegs + 1",
-      "level": 40,
-      "xp": 510,
-      "bars": 3,
-      "name_before": "Adamant platelegs"
-    },
-    {
-      "name": "Adamant plateskirt + 1",
-      "level": 40,
-      "xp": 510,
-      "bars": 3,
-      "name_before": "Adamant plateskirt"
-    },
-    {
-      "name": "Adamant platebody + 1",
-      "level": 40,
-      "xp": 850,
-      "bars": 5,
-      "name_before": "Adamant platebody"
-    },
-    {
-      "name": "Adamant chainbody + 1",
-      "level": 40,
-      "xp": 850,
-      "bars": 5,
-      "name_before": "Adamant chainbody"
-    },
-    {
-      "name": "Adamant square shield + 1",
-      "level": 40,
-      "xp": 340,
-      "bars": 2,
-      "name_before": "Adamant square shield"
-    },
-    {
-      "name": "Adamant kiteshield + 1",
-      "level": 40,
-      "xp": 340,
-      "bars": 2,
-      "name_before": "Adamant kiteshield"
-    },
-    {
-      "name": "Adamant armoured boots + 1",
-      "level": 40,
-      "xp": 170,
-      "bars": 1,
-      "name_before": "Adamant armoured boots"
-    },
-    {
-      "name": "Adamant gauntlets + 1",
-      "level": 40,
-      "xp": 170,
-      "bars": 1,
-      "name_before": "Adamant gauntlets"
-    },
-    {
-      "name": "Adamant dagger + 1",
-      "level": 40,
-      "xp": 340,
-      "bars": 2,
-      "name_before": "Adamant dagger"
-    },
-    {
-      "name": "Adamant mace + 1",
-      "level": 40,
-      "xp": 340,
-      "bars": 2,
-      "name_before": "Adamant mace"
-    },
-    {
-      "name": "Adamant sword + 1",
-      "level": 40,
-      "xp": 340,
-      "bars": 2,
-      "name_before": "Adamant sword"
-    },
-    {
-      "name": "Adamant scimitar + 1",
-      "level": 40,
-      "xp": 340,
-      "bars": 2,
-      "name_before": "Adamant scimitar"
-    },
-    {
-      "name": "Adamant longsword + 1",
-      "level": 40,
-      "xp": 340,
-      "bars": 2,
-      "name_before": "Adamant longsword"
-    },
-    {
-      "name": "Adamant warhammer + 1",
-      "level": 40,
-      "xp": 340,
-      "bars": 2,
-      "name_before": "Adamant warhammer"
-    },
-    {
-      "name": "Adamant battleaxe + 1",
-      "level": 40,
-      "xp": 340,
-      "bars": 2,
-      "name_before": "Adamant battleaxe"
-    },
-    {
-      "name": "Adamant claws + 1",
-      "level": 40,
-      "xp": 340,
-      "bars": 2,
-      "name_before": "Adamant claws"
-    },
-    {
-      "name": "Adamant 2h sword + 1",
-      "level": 40,
-      "xp": 300,
-      "bars": 4,
-      "name_before": "Adamant 2h sword"
-    },
-    {
-      "name": "Adamant off hand dagger + 1",
-      "level": 40,
-      "xp": 340,
-      "bars": 2,
-      "name_before": "Adamant off hand dagger"
-    },
-    {
-      "name": "Adamant off hand mace + 1",
-      "level": 40,
-      "xp": 340,
-      "bars": 2,
-      "name_before": "Adamant off hand mace"
-    },
-    {
-      "name": "Adamant off hand sword + 1",
-      "level": 40,
-      "xp": 340,
-      "bars": 2,
-      "name_before": "Adamant off hand sword"
-    },
-    {
-      "name": "Adamant off hand scimitar + 1",
-      "level": 40,
-      "xp": 340,
-      "bars": 2,
-      "name_before": "Adamant off hand scimitar"
-    },
-    {
-      "name": "Adamant off hand longsword + 1",
-      "level": 40,
-      "xp": 340,
-      "bars": 2,
-      "name_before": "Adamant off hand longsword"
-    },
-    {
-      "name": "Adamant off hand warhammer + 1",
-      "level": 40,
-      "xp": 340,
-      "bars": 2,
-      "name_before": "Adamant off hand warhammer"
-    },
-    {
-      "name": "Adamant off hand battleaxe + 1",
-      "level": 40,
-      "xp": 340,
-      "bars": 2,
-      "name_before": "Adamant off hand battleaxe"
-    },
-    {
-      "name": "Adamant off hand claws + 1",
-      "level": 40,
-      "xp": 340,
-      "bars": 2,
-      "name_before": "Adamant off hand claws"
-    },
-    {
-      "name": "Adamant pickaxe + 1",
-      "level": 40,
-      "xp": 340,
-      "bars": 2,
-      "name_before": "Adamant pickaxe"
-    },
-    {
-      "name": "Adamant full helm + 2",
-      "level": 40,
-      "xp": 680,
-      "bars": 4,
-      "name_before": "Adamant full helm + 1"
-    },
-    {
-      "name": "Adamant med helm + 2",
-      "level": 40,
-      "xp": 680,
-      "bars": 4,
-      "name_before": "Adamant med helm + 1"
-    },
-    {
-      "name": "Adamant platelegs + 2",
-      "level": 40,
-      "xp": 1020,
-      "bars": 6,
-      "name_before": "Adamant platelegs + 1"
-    },
-    {
-      "name": "Adamant plateskirt + 2",
-      "level": 40,
-      "xp": 1020,
-      "bars": 6,
-      "name_before": "Adamant plateskirt + 1"
-    },
-    {
-      "name": "Adamant platebody + 2",
-      "level": 40,
-      "xp": 1700,
-      "bars": 10,
-      "name_before": "Adamant platebody + 1"
-    },
-    {
-      "name": "Adamant chainbody + 2",
-      "level": 40,
-      "xp": 1700,
-      "bars": 10,
-      "name_before": "Adamant chainbody + 1"
-    },
-    {
-      "name": "Adamant square shield + 2",
-      "level": 40,
-      "xp": 680,
-      "bars": 4,
-      "name_before": "Adamant square shield + 1"
-    },
-    {
-      "name": "Adamant kiteshield + 2",
-      "level": 40,
-      "xp": 680,
-      "bars": 4,
-      "name_before": "Adamant kiteshield + 1"
-    },
-    {
-      "name": "Adamant armoured boots + 2",
-      "level": 40,
-      "xp": 340,
-      "bars": 2,
-      "name_before": "Adamant armoured boots + 1"
-    },
-    {
-      "name": "Adamant gauntlets + 2",
-      "level": 40,
-      "xp": 340,
-      "bars": 2,
-      "name_before": "Adamant gauntlets + 1"
-    },
-    {
-      "name": "Adamant dagger + 2",
-      "level": 40,
-      "xp": 680,
-      "bars": 4,
-      "name_before": "Adamant dagger + 1"
-    },
-    {
-      "name": "Adamant mace + 2",
-      "level": 40,
-      "xp": 680,
-      "bars": 4,
-      "name_before": "Adamant mace + 1"
-    },
-    {
-      "name": "Adamant sword + 2",
-      "level": 40,
-      "xp": 680,
-      "bars": 4,
-      "name_before": "Adamant sword + 1"
-    },
-    {
-      "name": "Adamant scimitar + 2",
-      "level": 40,
-      "xp": 680,
-      "bars": 4,
-      "name_before": "Adamant scimitar + 1"
-    },
-    {
-      "name": "Adamant longsword + 2",
-      "level": 40,
-      "xp": 680,
-      "bars": 4,
-      "name_before": "Adamant longsword + 1"
-    },
-    {
-      "name": "Adamant warhammer + 2",
-      "level": 40,
-      "xp": 680,
-      "bars": 4,
-      "name_before": "Adamant warhammer + 1"
-    },
-    {
-      "name": "Adamant battleaxe + 2",
-      "level": 40,
-      "xp": 680,
-      "bars": 4,
-      "name_before": "Adamant battleaxe + 1"
-    },
-    {
-      "name": "Adamant claws + 2",
-      "level": 40,
-      "xp": 680,
-      "bars": 4,
-      "name_before": "Adamant claws + 1"
-    },
-    {
-      "name": "Adamant 2h sword + 2",
-      "level": 40,
-      "xp": 300,
-      "bars": 8,
-      "name_before": "Adamant 2h sword + 1"
-    },
-    {
-      "name": "Adamant off hand dagger + 2",
-      "level": 40,
-      "xp": 680,
-      "bars": 4,
-      "name_before": "Adamant off hand dagger + 1"
-    },
-    {
-      "name": "Adamant off hand mace + 2",
-      "level": 40,
-      "xp": 680,
-      "bars": 4,
-      "name_before": "Adamant off hand mace + 1"
-    },
-    {
-      "name": "Adamant off hand sword + 2",
-      "level": 40,
-      "xp": 680,
-      "bars": 4,
-      "name_before": "Adamant off hand sword + 1"
-    },
-    {
-      "name": "Adamant off hand scimitar + 2",
-      "level": 40,
-      "xp": 680,
-      "bars": 4,
-      "name_before": "Adamant off hand scimitar + 1"
-    },
-    {
-      "name": "Adamant off hand longsword + 2",
-      "level": 40,
-      "xp": 680,
-      "bars": 4,
-      "name_before": "Adamant off hand longsword + 1"
-    },
-    {
-      "name": "Adamant off hand warhammer + 2",
-      "level": 40,
-      "xp": 680,
-      "bars": 4,
-      "name_before": "Adamant off hand warhammer + 1"
-    },
-    {
-      "name": "Adamant off hand battleaxe + 2",
-      "level": 40,
-      "xp": 680,
-      "bars": 4,
-      "name_before": "Adamant off hand battleaxe + 1"
-    },
-    {
-      "name": "Adamant off hand claws + 2",
-      "level": 40,
-      "xp": 680,
-      "bars": 4,
-      "name_before": "Adamant off hand claws + 1"
-    },
-    {
-      "name": "Adamant pickaxe + 2",
-      "level": 40,
-      "xp": 680,
-      "bars": 4,
-      "name_before": "Adamant pickaxe + 1"
-    }
-  ],
-  "rune": [
-    {
-      "name": "Rune full helm",
-      "level": 50,
-      "xp": 480,
-      "bars": 2
-    },
-    {
-      "name": "Rune med helm",
-      "level": 50,
-      "xp": 480,
-      "bars": 2
-    },
-    {
-      "name": "Rune platelegs",
-      "level": 50,
-      "xp": 720,
-      "bars": 3
-    },
-    {
-      "name": "Rune plateskirt",
-      "level": 50,
-      "xp": 720,
-      "bars": 3
-    },
-    {
-      "name": "Rune platebody",
-      "level": 50,
-      "xp": 1200,
-      "bars": 5
-    },
-    {
-      "name": "Rune chainbody",
-      "level": 50,
-      "xp": 1200,
-      "bars": 5
-    },
-    {
-      "name": "Rune square shield",
-      "level": 50,
-      "xp": 480,
-      "bars": 2
-    },
-    {
-      "name": "Rune kiteshield",
-      "level": 50,
-      "xp": 480,
-      "bars": 2
-    },
-    {
-      "name": "Rune armoured boots",
-      "level": 50,
-      "xp": 240,
-      "bars": 1
-    },
-    {
-      "name": "Rune gauntlets",
-      "level": 50,
-      "xp": 240,
-      "bars": 1
-    },
-    {
-      "name": "Rune dagger",
-      "level": 50,
-      "xp": 480,
-      "bars": 2
-    },
-    {
-      "name": "Rune mace",
-      "level": 50,
-      "xp": 480,
-      "bars": 2
-    },
-    {
-      "name": "Rune sword",
-      "level": 50,
-      "xp": 480,
-      "bars": 2
-    },
-    {
-      "name": "Rune scimitar",
-      "level": 50,
-      "xp": 480,
-      "bars": 2
-    },
-    {
-      "name": "Rune longsword",
-      "level": 50,
-      "xp": 480,
-      "bars": 2
-    },
-    {
-      "name": "Rune warhammer",
-      "level": 50,
-      "xp": 480,
-      "bars": 2
-    },
-    {
-      "name": "Rune battleaxe",
-      "level": 50,
-      "xp": 480,
-      "bars": 2
-    },
-    {
-      "name": "Rune claws",
-      "level": 50,
-      "xp": 480,
-      "bars": 2
-    },
-    {
-      "name": "Rune 2h sword",
-      "level": 50,
-      "xp": 960,
-      "bars": 4
-    },
-    {
-      "name": "Rune hatchet",
-      "level": 50,
-      "xp": 240,
-      "bars": 1
-    },
-    {
-      "name": "Rune hasta",
-      "level": 50,
-      "xp": 240,
-      "bars": 1
-    },
-    {
-      "name": "Rune spear",
-      "level": 50,
-      "xp": 240,
-      "bars": 1
-    },
-    {
-      "name": "Rune off hand dagger",
-      "level": 50,
-      "xp": 480,
-      "bars": 2
-    },
-    {
-      "name": "Rune off hand mace",
-      "level": 50,
-      "xp": 480,
-      "bars": 2
-    },
-    {
-      "name": "Rune off hand sword",
-      "level": 50,
-      "xp": 480,
-      "bars": 2
-    },
-    {
-      "name": "Rune off hand scimitar",
-      "level": 50,
-      "xp": 480,
-      "bars": 2
-    },
-    {
-      "name": "Rune off hand longsword",
-      "level": 50,
-      "xp": 480,
-      "bars": 2
-    },
-    {
-      "name": "Rune off hand warhammer",
-      "level": 50,
-      "xp": 480,
-      "bars": 2
-    },
-    {
-      "name": "Rune off hand battleaxe",
-      "level": 50,
-      "xp": 480,
-      "bars": 2
-    },
-    {
-      "name": "Rune off hand claws",
-      "level": 50,
-      "xp": 480,
-      "bars": 2
-    },
-    {
-      "name": "Rune arrowheads",
-      "level": 50,
-      "xp": 240,
-      "bars": 1,
-      "amount": 75
-    },
-    {
-      "name": "Rune dart tip",
-      "level": 50,
-      "xp": 240,
-      "bars": 1,
-      "amount": 50
-    },
-    {
-      "name": "Rune bolts (unf)",
-      "level": 50,
-      "xp": 240,
-      "bars": 1,
-      "amount": 50
-    },
-    {
-      "name": "Rune limbs",
-      "level": 50,
-      "xp": 240,
-      "bars": 1
-    },
-    {
-      "name": "Rune knife",
-      "level": 50,
-      "xp": 240,
-      "bars": 1,
-      "amount": 25
-    },
-    {
-      "name": "Off-hand rune knife",
-      "level": 50,
-      "xp": 240,
-      "bars": 1,
-      "amount": 25
-    },
-    {
-      "name": "Rune throwing axe",
-      "level": 50,
-      "xp": 240,
-      "bars": 1,
-      "amount": 25
-    },
-    {
-      "name": "Off-hand rune throwing axe",
-      "level": 50,
-      "xp": 240,
-      "bars": 1,
-      "amount": 25
-    },
-    {
-      "name": "Rune ore box",
-      "level": 50,
-      "xp": 480,
-      "bars": 2,
-      "name_before": "Adamant ore box"
-    },
-    {
-      "name": "Rune nails",
-      "level": 50,
-      "xp": 240,
-      "bars": 1,
-      "amount": 75
-    },
-    {
-      "name": "Rune pickaxe",
-      "level": 50,
-      "xp": 480,
-      "bars": 2
-    },
-    {
-      "name": "Rune mattock",
-      "level": 50,
-      "xp": 480,
-      "bars": 2
-    },
-    {
-      "name": "Rune full helm + 1",
-      "level": 50,
-      "xp": 480,
-      "bars": 2,
-      "name_before": "Rune full helm"
-    },
-    {
-      "name": "Rune med helm + 1",
-      "level": 50,
-      "xp": 480,
-      "bars": 2,
-      "name_before": "Rune med helm"
-    },
-    {
-      "name": "Rune platelegs + 1",
-      "level": 50,
-      "xp": 720,
-      "bars": 3,
-      "name_before": "Rune platelegs"
-    },
-    {
-      "name": "Rune plateskirt + 1",
-      "level": 50,
-      "xp": 720,
-      "bars": 3,
-      "name_before": "Rune plateskirt"
-    },
-    {
-      "name": "Rune platebody + 1",
-      "level": 50,
-      "xp": 1200,
-      "bars": 5,
-      "name_before": "Rune platebody"
-    },
-    {
-      "name": "Rune chainbody + 1",
-      "level": 50,
-      "xp": 1200,
-      "bars": 5,
-      "name_before": "Rune chainbody"
-    },
-    {
-      "name": "Rune square shield + 1",
-      "level": 50,
-      "xp": 480,
-      "bars": 2,
-      "name_before": "Rune square shield"
-    },
-    {
-      "name": "Rune kiteshield + 1",
-      "level": 50,
-      "xp": 480,
-      "bars": 2,
-      "name_before": "Rune kiteshield"
-    },
-    {
-      "name": "Rune armoured boots + 1",
-      "level": 50,
-      "xp": 240,
-      "bars": 1,
-      "name_before": "Rune armoured boots"
-    },
-    {
-      "name": "Rune gauntlets + 1",
-      "level": 50,
-      "xp": 240,
-      "bars": 1,
-      "name_before": "Rune gauntlets"
-    },
-    {
-      "name": "Rune dagger + 1",
-      "level": 50,
-      "xp": 480,
-      "bars": 2,
-      "name_before": "Rune dagger"
-    },
-    {
-      "name": "Rune mace + 1",
-      "level": 50,
-      "xp": 480,
-      "bars": 2,
-      "name_before": "Rune mace"
-    },
-    {
-      "name": "Rune sword + 1",
-      "level": 50,
-      "xp": 480,
-      "bars": 2,
-      "name_before": "Rune sword"
-    },
-    {
-      "name": "Rune scimitar + 1",
-      "level": 50,
-      "xp": 480,
-      "bars": 2,
-      "name_before": "Rune scimitar"
-    },
-    {
-      "name": "Rune longsword + 1",
-      "level": 50,
-      "xp": 480,
-      "bars": 2,
-      "name_before": "Rune longsword"
-    },
-    {
-      "name": "Rune warhammer + 1",
-      "level": 50,
-      "xp": 480,
-      "bars": 2,
-      "name_before": "Rune warhammer"
-    },
-    {
-      "name": "Rune battleaxe + 1",
-      "level": 50,
-      "xp": 480,
-      "bars": 2,
-      "name_before": "Rune battleaxe"
-    },
-    {
-      "name": "Rune claws + 1",
-      "level": 50,
-      "xp": 480,
-      "bars": 2,
-      "name_before": "Rune claws"
-    },
-    {
-      "name": "Rune 2h sword + 1",
-      "level": 50,
-      "xp": 960,
-      "bars": 4,
-      "name_before": "Rune 2h sword"
-    },
-    {
-      "name": "Rune off hand dagger + 1",
-      "level": 50,
-      "xp": 480,
-      "bars": 2,
-      "name_before": "Rune off hand dagger"
-    },
-    {
-      "name": "Rune off hand mace + 1",
-      "level": 50,
-      "xp": 480,
-      "bars": 2,
-      "name_before": "Rune off hand mace"
-    },
-    {
-      "name": "Rune off hand sword + 1",
-      "level": 50,
-      "xp": 480,
-      "bars": 2,
-      "name_before": "Rune off hand sword"
-    },
-    {
-      "name": "Rune off hand scimitar + 1",
-      "level": 50,
-      "xp": 480,
-      "bars": 2,
-      "name_before": "Rune off hand scimitar"
-    },
-    {
-      "name": "Rune off hand longsword + 1",
-      "level": 50,
-      "xp": 480,
-      "bars": 2,
-      "name_before": "Rune off hand longsword"
-    },
-    {
-      "name": "Rune off hand warhammer + 1",
-      "level": 50,
-      "xp": 480,
-      "bars": 2,
-      "name_before": "Rune off hand warhammer"
-    },
-    {
-      "name": "Rune off hand battleaxe + 1",
-      "level": 50,
-      "xp": 480,
-      "bars": 2,
-      "name_before": "Rune off hand battleaxe"
-    },
-    {
-      "name": "Rune off hand claws + 1",
-      "level": 50,
-      "xp": 480,
-      "bars": 2,
-      "name_before": "Rune off hand claws"
-    },
-    {
-      "name": "Rune pickaxe + 1",
-      "level": 50,
-      "xp": 480,
-      "bars": 2,
-      "name_before": "Rune pickaxe"
-    },
-    {
-      "name": "Rune full helm + 2",
-      "level": 50,
-      "xp": 960,
-      "bars": 4,
-      "name_before": "Rune full helm + 1"
-    },
-    {
-      "name": "Rune med helm + 2",
-      "level": 50,
-      "xp": 960,
-      "bars": 4,
-      "name_before": "Rune med helm + 1"
-    },
-    {
-      "name": "Rune platelegs + 2",
-      "level": 50,
-      "xp": 1440,
-      "bars": 6,
-      "name_before": "Rune platelegs + 1"
-    },
-    {
-      "name": "Rune plateskirt + 2",
-      "level": 50,
-      "xp": 1440,
-      "bars": 6,
-      "name_before": "Rune plateskirt + 1"
-    },
-    {
-      "name": "Rune platebody + 2",
-      "level": 50,
-      "xp": 2400,
-      "bars": 10,
-      "name_before": "Rune platebody + 1"
-    },
-    {
-      "name": "Rune chainbody + 2",
-      "level": 50,
-      "xp": 2400,
-      "bars": 10,
-      "name_before": "Rune chainbody + 1"
-    },
-    {
-      "name": "Rune square shield + 2",
-      "level": 50,
-      "xp": 960,
-      "bars": 4,
-      "name_before": "Rune square shield + 1"
-    },
-    {
-      "name": "Rune kiteshield + 2",
-      "level": 50,
-      "xp": 960,
-      "bars": 4,
-      "name_before": "Rune kiteshield + 1"
-    },
-    {
-      "name": "Rune armoured boots + 2",
-      "level": 50,
-      "xp": 480,
-      "bars": 2,
-      "name_before": "Rune armoured boots + 1"
-    },
-    {
-      "name": "Rune gauntlets + 2",
-      "level": 50,
-      "xp": 480,
-      "bars": 2,
-      "name_before": "Rune gauntlets + 1"
-    },
-    {
-      "name": "Rune dagger + 2",
-      "level": 50,
-      "xp": 960,
-      "bars": 4,
-      "name_before": "Rune dagger + 1"
-    },
-    {
-      "name": "Rune mace + 2",
-      "level": 50,
-      "xp": 960,
-      "bars": 4,
-      "name_before": "Rune mace + 1"
-    },
-    {
-      "name": "Rune sword + 2",
-      "level": 50,
-      "xp": 960,
-      "bars": 4,
-      "name_before": "Rune sword + 1"
-    },
-    {
-      "name": "Rune scimitar + 2",
-      "level": 50,
-      "xp": 960,
-      "bars": 4,
-      "name_before": "Rune scimitar + 1"
-    },
-    {
-      "name": "Rune longsword + 2",
-      "level": 50,
-      "xp": 960,
-      "bars": 4,
-      "name_before": "Rune longsword + 1"
-    },
-    {
-      "name": "Rune warhammer + 2",
-      "level": 50,
-      "xp": 960,
-      "bars": 4,
-      "name_before": "Rune warhammer + 1"
-    },
-    {
-      "name": "Rune battleaxe + 2",
-      "level": 50,
-      "xp": 960,
-      "bars": 4,
-      "name_before": "Rune battleaxe + 1"
-    },
-    {
-      "name": "Rune claws + 2",
-      "level": 50,
-      "xp": 960,
-      "bars": 4,
-      "name_before": "Rune claws + 1"
-    },
-    {
-      "name": "Rune 2h sword + 2",
-      "level": 50,
-      "xp": 1920,
-      "bars": 8,
-      "name_before": "Rune 2h sword + 1"
-    },
-    {
-      "name": "Rune off hand dagger + 2",
-      "level": 50,
-      "xp": 960,
-      "bars": 4,
-      "name_before": "Rune off hand dagger + 1"
-    },
-    {
-      "name": "Rune off hand mace + 2",
-      "level": 50,
-      "xp": 960,
-      "bars": 4,
-      "name_before": "Rune off hand mace + 1"
-    },
-    {
-      "name": "Rune off hand sword + 2",
-      "level": 50,
-      "xp": 960,
-      "bars": 4,
-      "name_before": "Rune off hand sword + 1"
-    },
-    {
-      "name": "Rune off hand scimitar + 2",
-      "level": 50,
-      "xp": 960,
-      "bars": 4,
-      "name_before": "Rune off hand scimitar + 1"
-    },
-    {
-      "name": "Rune off hand longsword + 2",
-      "level": 50,
-      "xp": 960,
-      "bars": 4,
-      "name_before": "Rune off hand longsword + 1"
-    },
-    {
-      "name": "Rune off hand warhammer + 2",
-      "level": 50,
-      "xp": 960,
-      "bars": 4,
-      "name_before": "Rune off hand warhammer + 1"
-    },
-    {
-      "name": "Rune off hand battleaxe + 2",
-      "level": 50,
-      "xp": 960,
-      "bars": 4,
-      "name_before": "Rune off hand battleaxe + 1"
-    },
-    {
-      "name": "Rune off hand claws + 2",
-      "level": 50,
-      "xp": 960,
-      "bars": 4,
-      "name_before": "Rune off hand claws + 1"
-    },
-    {
-      "name": "Rune pickaxe + 2",
-      "level": 50,
-      "xp": 960,
-      "bars": 4,
-      "name_before": "Rune pickaxe + 1"
-    },
-    {
-      "name": "Rune full helm + 3",
-      "level": 50,
-      "xp": 1920,
-      "bars": 8,
-      "name_before": "Rune full helm + 2"
-    },
-    {
-      "name": "Rune med helm + 3",
-      "level": 50,
-      "xp": 1920,
-      "bars": 8,
-      "name_before": "Rune med helm + 2"
-    },
-    {
-      "name": "Rune platelegs + 3",
-      "level": 50,
-      "xp": 2880,
-      "bars": 12,
-      "name_before": "Rune platelegs + 2"
-    },
-    {
-      "name": "Rune plateskirt + 3",
-      "level": 50,
-      "xp": 2880,
-      "bars": 12,
-      "name_before": "Rune plateskirt + 2"
-    },
-    {
-      "name": "Rune platebody + 3",
-      "level": 50,
-      "xp": 4800,
-      "bars": 20,
-      "name_before": "Rune platebody + 2"
-    },
-    {
-      "name": "Rune chainbody + 3",
-      "level": 50,
-      "xp": 4800,
-      "bars": 20,
-      "name_before": "Rune chainbody + 2"
-    },
-    {
-      "name": "Rune square shield + 3",
-      "level": 50,
-      "xp": 1920,
-      "bars": 8,
-      "name_before": "Rune square shield + 2"
-    },
-    {
-      "name": "Rune kiteshield + 3",
-      "level": 50,
-      "xp": 1920,
-      "bars": 8,
-      "name_before": "Rune kiteshield + 2"
-    },
-    {
-      "name": "Rune armoured boots + 3",
-      "level": 50,
-      "xp": 960,
-      "bars": 4,
-      "name_before": "Rune armoured boots + 2"
-    },
-    {
-      "name": "Rune gauntlets + 3",
-      "level": 50,
-      "xp": 960,
-      "bars": 4,
-      "name_before": "Rune gauntlets + 2"
-    },
-    {
-      "name": "Rune dagger + 3",
-      "level": 50,
-      "xp": 1920,
-      "bars": 8,
-      "name_before": "Rune dagger + 2"
-    },
-    {
-      "name": "Rune mace + 3",
-      "level": 50,
-      "xp": 1920,
-      "bars": 8,
-      "name_before": "Rune mace + 2"
-    },
-    {
-      "name": "Rune sword + 3",
-      "level": 50,
-      "xp": 1920,
-      "bars": 8,
-      "name_before": "Rune sword + 2"
-    },
-    {
-      "name": "Rune scimitar + 3",
-      "level": 50,
-      "xp": 1920,
-      "bars": 8,
-      "name_before": "Rune scimitar + 2"
-    },
-    {
-      "name": "Rune longsword + 3",
-      "level": 50,
-      "xp": 1920,
-      "bars": 8,
-      "name_before": "Rune longsword + 2"
-    },
-    {
-      "name": "Rune warhammer + 3",
-      "level": 50,
-      "xp": 1920,
-      "bars": 8,
-      "name_before": "Rune warhammer + 2"
-    },
-    {
-      "name": "Rune battleaxe + 3",
-      "level": 50,
-      "xp": 1920,
-      "bars": 8,
-      "name_before": "Rune battleaxe + 2"
-    },
-    {
-      "name": "Rune claws + 3",
-      "level": 50,
-      "xp": 1920,
-      "bars": 8,
-      "name_before": "Rune claws + 2"
-    },
-    {
-      "name": "Rune 2h sword + 3",
-      "level": 50,
-      "xp": 3840,
-      "bars": 16,
-      "name_before": "Rune 2h sword + 2"
-    },
-    {
-      "name": "Rune off hand dagger + 3",
-      "level": 50,
-      "xp": 1920,
-      "bars": 8,
-      "name_before": "Rune off hand dagger + 2"
-    },
-    {
-      "name": "Rune off hand mace + 3",
-      "level": 50,
-      "xp": 1920,
-      "bars": 8,
-      "name_before": "Rune off hand mace + 2"
-    },
-    {
-      "name": "Rune off hand sword + 3",
-      "level": 50,
-      "xp": 1920,
-      "bars": 8,
-      "name_before": "Rune off hand sword + 2"
-    },
-    {
-      "name": "Rune off hand scimitar + 3",
-      "level": 50,
-      "xp": 1920,
-      "bars": 8,
-      "name_before": "Rune off hand scimitar + 2"
-    },
-    {
-      "name": "Rune off hand longsword + 3",
-      "level": 50,
-      "xp": 1920,
-      "bars": 8,
-      "name_before": "Rune off hand longsword + 2"
-    },
-    {
-      "name": "Rune off hand warhammer + 3",
-      "level": 50,
-      "xp": 1920,
-      "bars": 8,
-      "name_before": "Rune off hand warhammer + 2"
-    },
-    {
-      "name": "Rune off hand battleaxe + 3",
-      "level": 50,
-      "xp": 1920,
-      "bars": 8,
-      "name_before": "Rune off hand battleaxe + 2"
-    },
-    {
-      "name": "Rune off hand claws + 3",
-      "level": 50,
-      "xp": 1920,
-      "bars": 8,
-      "name_before": "Rune off hand claws + 2"
-    },
-    {
-      "name": "Rune pickaxe + 3",
-      "level": 50,
-      "xp": 1920,
-      "bars": 8,
-      "name_before": "Rune pickaxe + 2"
-    }
-  ],
-  "orikalkum": [
-    {
-      "name": "Orikalkum full helm",
-      "level": 60,
-      "xp": 700,
-      "bars": 2
-    },
-    {
-      "name": "Orikalkum platelegs",
-      "level": 60,
-      "xp": 1050,
-      "bars": 3
-    },
-    {
-      "name": "Orikalkum platebody",
-      "level": 60,
-      "xp": 1750,
-      "bars": 5
-    },
-    {
-      "name": "Orikalkum kiteshield",
-      "level": 60,
-      "xp": 700,
-      "bars": 2
-    },
-    {
-      "name": "Orikalkum armoured boots",
-      "level": 60,
-      "xp": 350,
-      "bars": 1
-    },
-    {
-      "name": "Orikalkum gauntlets",
-      "level": 60,
-      "xp": 350,
-      "bars": 1
-    },
-    {
-      "name": "Orikalkum warhammer",
-      "level": 60,
-      "xp": 700,
-      "bars": 2
-    },
-    {
-      "name": "Orikalkum 2h warhammer",
-      "level": 60,
-      "xp": 1400,
-      "bars": 4
-    },
-    {
-      "name": "Orikalkum off hand warhammer",
-      "level": 60,
-      "xp": 700,
-      "bars": 2
-    },
-    {
-      "name": "Orikalkum ore box",
-      "level": 60,
-      "xp": 700,
-      "bars": 2,
-      "name_before": "Rune ore box"
-    },
-    {
-      "name": "Orikalkum pickaxe",
-      "level": 60,
-      "xp": 700,
-      "bars": 2
-    },
-    {
-      "name": "Orikalkum hatchet",
-      "level": 60,
-      "xp": 350,
-      "bars": 1
-    },
-    {
-      "name": "Orikalkum mattock",
-      "level": 60,
-      "xp": 700,
-      "bars": 2
-    },
-    {
-      "name": "Orikalkum full helm + 1",
-      "level": 60,
-      "xp": 700,
-      "bars": 2,
-      "name_before": "Orikalkum full helm"
-    },
-    {
-      "name": "Orikalkum platelegs + 1",
-      "level": 60,
-      "xp": 1050,
-      "bars": 3,
-      "name_before": "Orikalkum platelegs"
-    },
-    {
-      "name": "Orikalkum platebody + 1",
-      "level": 60,
-      "xp": 1750,
-      "bars": 5,
-      "name_before": "Orikalkum platebody"
-    },
-    {
-      "name": "Orikalkum kiteshield + 1",
-      "level": 60,
-      "xp": 700,
-      "bars": 2,
-      "name_before": "Orikalkum kiteshield"
-    },
-    {
-      "name": "Orikalkum armoured boots + 1",
-      "level": 60,
-      "xp": 350,
-      "bars": 1,
-      "name_before": "Orikalkum armoured boots"
-    },
-    {
-      "name": "Orikalkum gauntlets + 1",
-      "level": 60,
-      "xp": 350,
-      "bars": 1,
-      "name_before": "Orikalkum gauntlets"
-    },
-    {
-      "name": "Orikalkum warhammer + 1",
-      "level": 60,
-      "xp": 700,
-      "bars": 2,
-      "name_before": "Orikalkum warhammer"
-    },
-    {
-      "name": "Orikalkum 2h warhammer + 1",
-      "level": 60,
-      "xp": 1400,
-      "bars": 4,
-      "name_before": "Orikalkum 2h warhammer"
-    },
-    {
-      "name": "Orikalkum off hand warhammer + 1",
-      "level": 60,
-      "xp": 700,
-      "bars": 2,
-      "name_before": "Orikalkum off hand warhammer"
-    },
-    {
-      "name": "Orikalkum pickaxe + 1",
-      "level": 60,
-      "xp": 700,
-      "bars": 2,
-      "name_before": "Orikalkum pickaxe"
-    },
-    {
-      "name": "Orikalkum full helm + 2",
-      "level": 60,
-      "xp": 1400,
-      "bars": 4,
-      "name_before": "Orikalkum full helm + 1"
-    },
-    {
-      "name": "Orikalkum platelegs + 2",
-      "level": 60,
-      "xp": 2100,
-      "bars": 6,
-      "name_before": "Orikalkum platelegs + 1"
-    },
-    {
-      "name": "Orikalkum platebody + 2",
-      "level": 60,
-      "xp": 3500,
-      "bars": 10,
-      "name_before": "Orikalkum platebody + 1"
-    },
-    {
-      "name": "Orikalkum kiteshield + 2",
-      "level": 60,
-      "xp": 1400,
-      "bars": 4,
-      "name_before": "Orikalkum kiteshield + 1"
-    },
-    {
-      "name": "Orikalkum armoured boots + 2",
-      "level": 60,
-      "xp": 700,
-      "bars": 2,
-      "name_before": "Orikalkum armoured boots + 1"
-    },
-    {
-      "name": "Orikalkum gauntlets + 2",
-      "level": 60,
-      "xp": 700,
-      "bars": 2,
-      "name_before": "Orikalkum gauntlets + 1"
-    },
-    {
-      "name": "Orikalkum warhammer + 2",
-      "level": 60,
-      "xp": 1400,
-      "bars": 4,
-      "name_before": "Orikalkum warhammer + 1"
-    },
-    {
-      "name": "Orikalkum 2h warhammer + 2",
-      "level": 60,
-      "xp": 2800,
-      "bars": 8,
-      "name_before": "Orikalkum 2h warhammer + 1"
-    },
-    {
-      "name": "Orikalkum off hand warhammer + 2",
-      "level": 60,
-      "xp": 1400,
-      "bars": 4,
-      "name_before": "Orikalkum off hand warhammer + 1"
-    },
-    {
-      "name": "Orikalkum pickaxe + 2",
-      "level": 60,
-      "xp": 1400,
-      "bars": 4,
-      "name_before": "Orikalkum pickaxe + 1"
-    },
-    {
-      "name": "Orikalkum full helm + 3",
-      "level": 60,
-      "xp": 2800,
-      "bars": 8,
-      "name_before": "Orikalkum full helm + 2"
-    },
-    {
-      "name": "Orikalkum platelegs + 3",
-      "level": 60,
-      "xp": 4200,
-      "bars": 12,
-      "name_before": "Orikalkum platelegs + 2"
-    },
-    {
-      "name": "Orikalkum platebody + 3",
-      "level": 60,
-      "xp": 7000,
-      "bars": 20,
-      "name_before": "Orikalkum platebody + 2"
-    },
-    {
-      "name": "Orikalkum kiteshield + 3",
-      "level": 60,
-      "xp": 2800,
-      "bars": 8,
-      "name_before": "Orikalkum kiteshield + 2"
-    },
-    {
-      "name": "Orikalkum armoured boots + 3",
-      "level": 60,
-      "xp": 1400,
-      "bars": 4,
-      "name_before": "Orikalkum armoured boots + 2"
-    },
-    {
-      "name": "Orikalkum gauntlets + 3",
-      "level": 60,
-      "xp": 1400,
-      "bars": 4,
-      "name_before": "Orikalkum gauntlets + 2"
-    },
-    {
-      "name": "Orikalkum warhammer + 3",
-      "level": 60,
-      "xp": 2800,
-      "bars": 8,
-      "name_before": "Orikalkum warhammer + 2"
-    },
-    {
-      "name": "Orikalkum 2h warhammer + 3",
-      "level": 60,
-      "xp": 5600,
-      "bars": 16,
-      "name_before": "Orikalkum 2h warhammer + 2"
-    },
-    {
-      "name": "Orikalkum off hand warhammer + 3",
-      "level": 60,
-      "xp": 2800,
-      "bars": 8,
-      "name_before": "Orikalkum off hand warhammer + 2"
-    },
-    {
-      "name": "Orikalkum pickaxe + 3",
-      "level": 60,
-      "xp": 2800,
-      "bars": 8,
-      "name_before": "Orikalkum pickaxe + 2"
-    }
-  ],
-  "necronium": [
-    {
-      "name": "Necronium full helm",
-      "level": 70,
-      "xp": 1000,
-      "bars": 2
-    },
-    {
-      "name": "Necronium platelegs",
-      "level": 70,
-      "xp": 1500,
-      "bars": 3
-    },
-    {
-      "name": "Necronium platebody",
-      "level": 70,
-      "xp": 2500,
-      "bars": 5
-    },
-    {
-      "name": "Necronium kiteshield",
-      "level": 70,
-      "xp": 1000,
-      "bars": 2
-    },
-    {
-      "name": "Necronium armoured boots",
-      "level": 70,
-      "xp": 500,
-      "bars": 1
-    },
-    {
-      "name": "Necronium gauntlets",
-      "level": 70,
-      "xp": 500,
-      "bars": 1
-    },
-    {
-      "name": "Necronium battleaxe",
-      "level": 70,
-      "xp": 1000,
-      "bars": 2
-    },
-    {
-      "name": "Necronium 2h greataxe",
-      "level": 70,
-      "xp": 2000,
-      "bars": 4
-    },
-    {
-      "name": "Necronium off hand battleaxe",
-      "level": 70,
-      "xp": 1000,
-      "bars": 2
-    },
-    {
-      "name": "Necronium ore box",
-      "level": 70,
-      "xp": 1000,
-      "bars": 2,
-      "name_before": "Orikalkum ore box"
-    },
-    {
-      "name": "Necronium pickaxe",
-      "level": 70,
-      "xp": 1000,
-      "bars": 2
-    },
-    {
-      "name": "Necronium hatchet",
-      "level": 70,
-      "xp": 500,
-      "bars": 1
-    },
-    {
-      "name": "Necronium mattock",
-      "level": 70,
-      "xp": 1000,
-      "bars": 2
-    },
-    {
-      "name": "Necronium full helm + 1",
-      "level": 70,
-      "xp": 1000,
-      "bars": 2,
-      "name_before": "Necronium full helm"
-    },
-    {
-      "name": "Necronium platelegs + 1",
-      "level": 70,
-      "xp": 1500,
-      "bars": 3,
-      "name_before": "Necronium platelegs"
-    },
-    {
-      "name": "Necronium platebody + 1",
-      "level": 70,
-      "xp": 2500,
-      "bars": 5,
-      "name_before": "Necronium platebody"
-    },
-    {
-      "name": "Necronium kiteshield + 1",
-      "level": 70,
-      "xp": 1000,
-      "bars": 2,
-      "name_before": "Necronium kiteshield"
-    },
-    {
-      "name": "Necronium armoured boots + 1",
-      "level": 70,
-      "xp": 500,
-      "bars": 1,
-      "name_before": "Necronium armoured boots"
-    },
-    {
-      "name": "Necronium gauntlets + 1",
-      "level": 70,
-      "xp": 500,
-      "bars": 1,
-      "name_before": "Necronium gauntlets"
-    },
-    {
-      "name": "Necronium battleaxe + 1",
-      "level": 70,
-      "xp": 1000,
-      "bars": 2,
-      "name_before": "Necronium battleaxe"
-    },
-    {
-      "name": "Necronium 2h greataxe + 1",
-      "level": 70,
-      "xp": 2000,
-      "bars": 4,
-      "name_before": "Necronium 2h greataxe"
-    },
-    {
-      "name": "Necronium off hand battleaxe + 1",
-      "level": 70,
-      "xp": 1000,
-      "bars": 2,
-      "name_before": "Necronium off hand battleaxe"
-    },
-    {
-      "name": "Necronium pickaxe + 2",
-      "level": 70,
-      "xp": 1000,
-      "bars": 2,
-      "name_before": "Necronium pickaxe + 1"
-    },
-    {
-      "name": "Necronium full helm + 2",
-      "level": 70,
-      "xp": 2000,
-      "bars": 4,
-      "name_before": "Necronium full helm + 1"
-    },
-    {
-      "name": "Necronium platelegs + 2",
-      "level": 70,
-      "xp": 3000,
-      "bars": 6,
-      "name_before": "Necronium platelegs + 1"
-    },
-    {
-      "name": "Necronium platebody + 2",
-      "level": 70,
-      "xp": 5000,
-      "bars": 10,
-      "name_before": "Necronium platebody + 1"
-    },
-    {
-      "name": "Necronium kiteshield + 2",
-      "level": 70,
-      "xp": 2000,
-      "bars": 4,
-      "name_before": "Necronium kiteshield + 1"
-    },
-    {
-      "name": "Necronium armoured boots + 2",
-      "level": 70,
-      "xp": 1000,
-      "bars": 2,
-      "name_before": "Necronium armoured boots + 1"
-    },
-    {
-      "name": "Necronium gauntlets + 2",
-      "level": 70,
-      "xp": 1000,
-      "bars": 2,
-      "name_before": "Necronium gauntlets + 1"
-    },
-    {
-      "name": "Necronium battleaxe + 2",
-      "level": 70,
-      "xp": 2000,
-      "bars": 4,
-      "name_before": "Necronium battleaxe + 1"
-    },
-    {
-      "name": "Necronium 2h greataxe + 2",
-      "level": 70,
-      "xp": 4000,
-      "bars": 8,
-      "name_before": "Necronium 2h greataxe + 1"
-    },
-    {
-      "name": "Necronium off hand battleaxe + 2",
-      "level": 70,
-      "xp": 2000,
-      "bars": 4,
-      "name_before": "Necronium off hand battleaxe + 1"
-    },
-    {
-      "name": "Necronium pickaxe + 2",
-      "level": 70,
-      "xp": 2000,
-      "bars": 4,
-      "name_before": "Necronium pickaxe + 1"
-    },
-    {
-      "name": "Necronium full helm + 3",
-      "level": 70,
-      "xp": 4000,
-      "bars": 8,
-      "name_before": "Necronium full helm + 2"
-    },
-    {
-      "name": "Necronium platelegs + 3",
-      "level": 70,
-      "xp": 6000,
-      "bars": 12,
-      "name_before": "Necronium platelegs + 2"
-    },
-    {
-      "name": "Necronium platebody + 3",
-      "level": 70,
-      "xp": 10000,
-      "bars": 20,
-      "name_before": "Necronium platebody + 2"
-    },
-    {
-      "name": "Necronium kiteshield + 3",
-      "level": 70,
-      "xp": 4000,
-      "bars": 8,
-      "name_before": "Necronium kiteshield + 2"
-    },
-    {
-      "name": "Necronium armoured boots + 3",
-      "level": 70,
-      "xp": 2000,
-      "bars": 4,
-      "name_before": "Necronium armoured boots + 2"
-    },
-    {
-      "name": "Necronium gauntlets + 3",
-      "level": 70,
-      "xp": 2000,
-      "bars": 4,
-      "name_before": "Necronium gauntlets + 2"
-    },
-    {
-      "name": "Necronium battleaxe + 3",
-      "level": 70,
-      "xp": 4000,
-      "bars": 8,
-      "name_before": "Necronium battleaxe + 2"
-    },
-    {
-      "name": "Necronium 2h greataxe + 3",
-      "level": 70,
-      "xp": 8000,
-      "bars": 16,
-      "name_before": "Necronium 2h greataxe + 2"
-    },
-    {
-      "name": "Necronium off hand battleaxe + 3",
-      "level": 70,
-      "xp": 4000,
-      "bars": 8,
-      "name_before": "Necronium off hand battleaxe + 2"
-    },
-    {
-      "name": "Necronium pickaxe + 3",
-      "level": 70,
-      "xp": 4000,
-      "bars": 8,
-      "name_before": "Necronium pickaxe + 2"
-    },
-    {
-      "name": "Necronium full helm + 4",
-      "level": 70,
-      "xp": 8000,
-      "bars": 16,
-      "name_before": "Necronium full helm + 3"
-    },
-    {
-      "name": "Necronium platelegs + 4",
-      "level": 70,
-      "xp": 12000,
-      "bars": 24,
-      "name_before": "Necronium platelegs + 3"
-    },
-    {
-      "name": "Necronium platebody + 4",
-      "level": 70,
-      "xp": 20000,
-      "bars": 40,
-      "name_before": "Necronium platebody + 3"
-    },
-    {
-      "name": "Necronium kiteshield + 4",
-      "level": 70,
-      "xp": 8000,
-      "bars": 16,
-      "name_before": "Necronium kiteshield + 3"
-    },
-    {
-      "name": "Necronium armoured boots + 4",
-      "level": 70,
-      "xp": 4000,
-      "bars": 8,
-      "name_before": "Necronium armoured boots + 3"
-    },
-    {
-      "name": "Necronium gauntlets + 4",
-      "level": 70,
-      "xp": 4000,
-      "bars": 8,
-      "name_before": "Necronium gauntlets + 3"
-    },
-    {
-      "name": "Necronium battleaxe + 4",
-      "level": 70,
-      "xp": 8000,
-      "bars": 16,
-      "name_before": "Necronium battleaxe + 3"
-    },
-    {
-      "name": "Necronium 2h greataxe + 4",
-      "level": 70,
-      "xp": 16000,
-      "bars": 32,
-      "name_before": "Necronium 2h greataxe + 3"
-    },
-    {
-      "name": "Necronium off hand battleaxe + 4",
-      "level": 70,
-      "xp": 8000,
-      "bars": 16,
-      "name_before": "Necronium off hand battleaxe + 3"
-    },
-    {
-      "name": "Necronium pickaxe + 4",
-      "level": 70,
-      "xp": 8000,
-      "bars": 16,
-      "name_before": "Necronium pickaxe + 3"
-    }
-  ],
-  "bane": [
-    {
-      "name": "Bane full helm",
-      "level": 80,
-      "xp": 1400,
-      "bars": 2
-    },
-    {
-      "name": "Bane platelegs",
-      "level": 80,
-      "xp": 2100,
-      "bars": 3
-    },
-    {
-      "name": "Bane platebody",
-      "level": 80,
-      "xp": 3500,
-      "bars": 5
-    },
-    {
-      "name": "Bane square shield",
-      "level": 80,
-      "xp": 1400,
-      "bars": 2
-    },
-    {
-      "name": "Bane armoured boots",
-      "level": 80,
-      "xp": 700,
-      "bars": 1
-    },
-    {
-      "name": "Bane gauntlets",
-      "level": 80,
-      "xp": 700,
-      "bars": 1
-    },
-    {
-      "name": "Bane longsword",
-      "level": 80,
-      "xp": 1400,
-      "bars": 2
-    },
-    {
-      "name": "Bane 2h sword",
-      "level": 80,
-      "xp": 2800,
-      "bars": 4
-    },
-    {
-      "name": "Bane off hand longsword",
-      "level": 80,
-      "xp": 1400,
-      "bars": 2
-    },
-    {
-      "name": "Bane ore box",
-      "level": 80,
-      "xp": 1400,
-      "bars": 2,
-      "name_before": "Necronium ore box"
-    },
-    {
-      "name": "Bane pickaxe",
-      "level": 80,
-      "xp": 1400,
-      "bars": 2
-    },
-    {
-      "name": "Bane hatchet",
-      "level": 80,
-      "xp": 700,
-      "bars": 1
-    },
-    {
-      "name": "Bane mattock",
-      "level": 80,
-      "xp": 1400,
-      "bars": 2
-    },
-    {
-      "name": "Bane full helm + 1",
-      "level": 80,
-      "xp": 1400,
-      "bars": 2,
-      "name_before": "Bane full helm"
-    },
-    {
-      "name": "Bane platelegs + 1",
-      "level": 80,
-      "xp": 2100,
-      "bars": 3,
-      "name_before": "Bane platelegs"
-    },
-    {
-      "name": "Bane platebody + 1",
-      "level": 80,
-      "xp": 3500,
-      "bars": 5,
-      "name_before": "Bane platebody"
-    },
-    {
-      "name": "Bane square shield + 1",
-      "level": 80,
-      "xp": 1400,
-      "bars": 2,
-      "name_before": "Bane square shield"
-    },
-    {
-      "name": "Bane armoured boots + 1",
-      "level": 80,
-      "xp": 700,
-      "bars": 1,
-      "name_before": "Bane armoured boots"
-    },
-    {
-      "name": "Bane gauntlets + 1",
-      "level": 80,
-      "xp": 700,
-      "bars": 1,
-      "name_before": "Bane gauntlets"
-    },
-    {
-      "name": "Bane longsword + 1",
-      "level": 80,
-      "xp": 1400,
-      "bars": 2,
-      "name_before": "Bane longsword"
-    },
-    {
-      "name": "Bane 2h sword + 1",
-      "level": 80,
-      "xp": 2800,
-      "bars": 4,
-      "name_before": "Bane 2h sword"
-    },
-    {
-      "name": "Bane off hand longsword + 1",
-      "level": 80,
-      "xp": 1400,
-      "bars": 2,
-      "name_before": "Bane off hand longsword"
-    },
-    {
-      "name": "Bane pickaxe + 1",
-      "level": 80,
-      "xp": 1400,
-      "bars": 2,
-      "name_before": "Bane pickaxe"
-    },
-    {
-      "name": "Bane full helm + 2",
-      "level": 80,
-      "xp": 2800,
-      "bars": 4,
-      "name_before": "Bane full helm + 1"
-    },
-    {
-      "name": "Bane platelegs + 2",
-      "level": 80,
-      "xp": 4200,
-      "bars": 6,
-      "name_before": "Bane platelegs + 1"
-    },
-    {
-      "name": "Bane platebody + 2",
-      "level": 80,
-      "xp": 7000,
-      "bars": 10,
-      "name_before": "Bane platebody + 1"
-    },
-    {
-      "name": "Bane square shield + 2",
-      "level": 80,
-      "xp": 2800,
-      "bars": 4,
-      "name_before": "Bane square shield + 1"
-    },
-    {
-      "name": "Bane armoured boots + 2",
-      "level": 80,
-      "xp": 1400,
-      "bars": 2,
-      "name_before": "Bane armoured boots + 1"
-    },
-    {
-      "name": "Bane gauntlets + 2",
-      "level": 80,
-      "xp": 1400,
-      "bars": 2,
-      "name_before": "Bane gauntlets + 1"
-    },
-    {
-      "name": "Bane longsword + 2",
-      "level": 80,
-      "xp": 2800,
-      "bars": 4,
-      "name_before": "Bane longsword + 1"
-    },
-    {
-      "name": "Bane 2h sword + 2",
-      "level": 80,
-      "xp": 5600,
-      "bars": 8,
-      "name_before": "Bane 2h sword + 1"
-    },
-    {
-      "name": "Bane off hand longsword + 2",
-      "level": 80,
-      "xp": 2800,
-      "bars": 4,
-      "name_before": "Bane off hand longsword + 1"
-    },
-    {
-      "name": "Bane pickaxe + 2",
-      "level": 80,
-      "xp": 2800,
-      "bars": 4,
-      "name_before": "Bane pickaxe + 1"
-    },
-    {
-      "name": "Bane full helm + 3",
-      "level": 80,
-      "xp": 5600,
-      "bars": 8,
-      "name_before": "Bane full helm + 2"
-    },
-    {
-      "name": "Bane platelegs + 3",
-      "level": 80,
-      "xp": 8400,
-      "bars": 12,
-      "name_before": "Bane platelegs + 2"
-    },
-    {
-      "name": "Bane platebody + 3",
-      "level": 80,
-      "xp": 14000,
-      "bars": 20,
-      "name_before": "Bane platebody + 2"
-    },
-    {
-      "name": "Bane square shield + 3",
-      "level": 80,
-      "xp": 5600,
-      "bars": 8,
-      "name_before": "Bane square shield + 2"
-    },
-    {
-      "name": "Bane armoured boots + 3",
-      "level": 80,
-      "xp": 2800,
-      "bars": 4,
-      "name_before": "Bane armoured boots + 2"
-    },
-    {
-      "name": "Bane gauntlets + 3",
-      "level": 80,
-      "xp": 2800,
-      "bars": 4,
-      "name_before": "Bane gauntlets + 2"
-    },
-    {
-      "name": "Bane longsword + 3",
-      "level": 80,
-      "xp": 5600,
-      "bars": 8,
-      "name_before": "Bane longsword + 2"
-    },
-    {
-      "name": "Bane 2h sword + 3",
-      "level": 80,
-      "xp": 11200,
-      "bars": 16,
-      "name_before": "Bane 2h sword + 2"
-    },
-    {
-      "name": "Bane off hand longsword + 3",
-      "level": 80,
-      "xp": 5600,
-      "bars": 8,
-      "name_before": "Bane off hand longsword + 2"
-    },
-    {
-      "name": "Bane pickaxe + 3",
-      "level": 80,
-      "xp": 5600,
-      "bars": 8,
-      "name_before": "Bane pickaxe + 2"
-    },
-    {
-      "name": "Bane full helm + 4",
-      "level": 80,
-      "xp": 11200,
-      "bars": 16,
-      "name_before": "Bane full helm + 3"
-    },
-    {
-      "name": "Bane platelegs + 4",
-      "level": 80,
-      "xp": 16800,
-      "bars": 24,
-      "name_before": "Bane platelegs + 3"
-    },
-    {
-      "name": "Bane platebody + 4",
-      "level": 80,
-      "xp": 28000,
-      "bars": 40,
-      "name_before": "Bane platebody + 3"
-    },
-    {
-      "name": "Bane square shield + 4",
-      "level": 80,
-      "xp": 11200,
-      "bars": 16,
-      "name_before": "Bane square shield + 3"
-    },
-    {
-      "name": "Bane armoured boots + 4",
-      "level": 80,
-      "xp": 5600,
-      "bars": 8,
-      "name_before": "Bane armoured boots + 3"
-    },
-    {
-      "name": "Bane gauntlets + 4",
-      "level": 80,
-      "xp": 5600,
-      "bars": 8,
-      "name_before": "Bane gauntlets + 3"
-    },
-    {
-      "name": "Bane longsword + 4",
-      "level": 80,
-      "xp": 11200,
-      "bars": 16,
-      "name_before": "Bane longsword + 3"
-    },
-    {
-      "name": "Bane 2h sword + 4",
-      "level": 80,
-      "xp": 22400,
-      "bars": 32,
-      "name_before": "Bane 2h sword + 3"
-    },
-    {
-      "name": "Bane off hand longsword + 4",
-      "level": 80,
-      "xp": 11200,
-      "bars": 16,
-      "name_before": "Bane off hand longsword + 3"
-    },
-    {
-      "name": "Bane pickaxe + 4",
-      "level": 80,
-      "xp": 11200,
-      "bars": 16,
-      "name_before": "Bane pickaxe + 3"
-    }
-  ]
+  "source": "RuneScape Wiki Module:Smithing profit calculator/Data",
+  "wikiUrl": "https://runescape.wiki/w/Module:Smithing_profit_calculator/Data",
+  "accessed": "2026-12-20",
+  "scrollModifier": 0.02,
+  "highAlchMultiplier": 0.6,
+  "metals": {
+    "bronze": [
+      {
+        "name": "Bronze full helm",
+        "level": 1,
+        "xp": 30,
+        "bars": 2
+      },
+      {
+        "name": "Bronze med helm",
+        "level": 1,
+        "xp": 30,
+        "bars": 2
+      },
+      {
+        "name": "Bronze platelegs",
+        "level": 1,
+        "xp": 45,
+        "bars": 3
+      },
+      {
+        "name": "Bronze plateskirt",
+        "level": 1,
+        "xp": 45,
+        "bars": 3
+      },
+      {
+        "name": "Bronze platebody",
+        "level": 1,
+        "xp": 75,
+        "bars": 5
+      },
+      {
+        "name": "Bronze chainbody",
+        "level": 1,
+        "xp": 75,
+        "bars": 5
+      },
+      {
+        "name": "Bronze square shield",
+        "level": 1,
+        "xp": 30,
+        "bars": 2
+      },
+      {
+        "name": "Bronze kiteshield",
+        "level": 1,
+        "xp": 30,
+        "bars": 2
+      },
+      {
+        "name": "Bronze armoured boots",
+        "level": 1,
+        "xp": 15,
+        "bars": 1
+      },
+      {
+        "name": "Bronze gauntlets",
+        "level": 1,
+        "xp": 15,
+        "bars": 1
+      },
+      {
+        "name": "Bronze mace",
+        "level": 1,
+        "xp": 30,
+        "bars": 2
+      },
+      {
+        "name": "Bronze sword",
+        "level": 1,
+        "xp": 30,
+        "bars": 2
+      },
+      {
+        "name": "Bronze scimitar",
+        "level": 1,
+        "xp": 30,
+        "bars": 2
+      },
+      {
+        "name": "Bronze longsword",
+        "level": 1,
+        "xp": 30,
+        "bars": 2
+      },
+      {
+        "name": "Bronze warhammer",
+        "level": 1,
+        "xp": 30,
+        "bars": 2
+      },
+      {
+        "name": "Bronze battleaxe",
+        "level": 1,
+        "xp": 30,
+        "bars": 2
+      },
+      {
+        "name": "Bronze claws",
+        "level": 1,
+        "xp": 30,
+        "bars": 2
+      },
+      {
+        "name": "Bronze 2h sword",
+        "level": 1,
+        "xp": 60,
+        "bars": 4
+      },
+      {
+        "name": "Bronze hatchet",
+        "level": 1,
+        "xp": 15,
+        "bars": 1
+      },
+      {
+        "name": "Bronze hasta",
+        "level": 1,
+        "xp": 15,
+        "bars": 1
+      },
+      {
+        "name": "Bronze spear",
+        "level": 1,
+        "xp": 15,
+        "bars": 1
+      },
+      {
+        "name": "Bronze off hand dagger",
+        "level": 1,
+        "xp": 30,
+        "bars": 2
+      },
+      {
+        "name": "Bronze off hand mace",
+        "level": 1,
+        "xp": 30,
+        "bars": 2
+      },
+      {
+        "name": "Bronze off hand sword",
+        "level": 1,
+        "xp": 30,
+        "bars": 2
+      },
+      {
+        "name": "Bronze off hand scimitar",
+        "level": 1,
+        "xp": 30,
+        "bars": 2
+      },
+      {
+        "name": "Bronze off hand longsword",
+        "level": 1,
+        "xp": 30,
+        "bars": 2
+      },
+      {
+        "name": "Bronze off hand warhammer",
+        "level": 1,
+        "xp": 30,
+        "bars": 2
+      },
+      {
+        "name": "Bronze off hand battleaxe",
+        "level": 1,
+        "xp": 30,
+        "bars": 2
+      },
+      {
+        "name": "Bronze off hand claws",
+        "level": 1,
+        "xp": 30,
+        "bars": 2
+      },
+      {
+        "name": "Bronze arrowheads",
+        "level": 1,
+        "xp": 15,
+        "bars": 1,
+        "amount": 75
+      },
+      {
+        "name": "Bronze dart tip",
+        "level": 1,
+        "xp": 15,
+        "bars": 1,
+        "amount": 50
+      },
+      {
+        "name": "Bronze bolts (unf)",
+        "level": 1,
+        "xp": 15,
+        "bars": 1,
+        "amount": 50
+      },
+      {
+        "name": "Bronze limbs",
+        "level": 1,
+        "xp": 15,
+        "bars": 1
+      },
+      {
+        "name": "Bronze knife",
+        "level": 1,
+        "xp": 15,
+        "bars": 1,
+        "amount": 25
+      },
+      {
+        "name": "Off-hand bronze knife",
+        "level": 1,
+        "xp": 15,
+        "bars": 1,
+        "amount": 25
+      },
+      {
+        "name": "Bronze throwing axe",
+        "level": 1,
+        "xp": 15,
+        "bars": 1,
+        "amount": 25
+      },
+      {
+        "name": "Off-hand bronze throwing axe",
+        "level": 1,
+        "xp": 15,
+        "bars": 1,
+        "amount": 25
+      },
+      {
+        "name": "Bronze ore box",
+        "level": 1,
+        "xp": 30,
+        "bars": 2
+      },
+      {
+        "name": "Bronze nails",
+        "level": 1,
+        "xp": 15,
+        "bars": 1,
+        "amount": 75
+      },
+      {
+        "name": "Bronze wire",
+        "level": 1,
+        "xp": 15,
+        "bars": 1
+      },
+      {
+        "name": "Bronze pickaxe",
+        "level": 1,
+        "xp": 30,
+        "bars": 2
+      },
+      {
+        "name": "Bronze mattock",
+        "level": 1,
+        "xp": 30,
+        "bars": 2
+      }
+    ],
+    "iron": [
+      {
+        "name": "Iron full helm",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron med helm",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron platelegs",
+        "level": 10,
+        "xp": 120,
+        "bars": 3
+      },
+      {
+        "name": "Iron plateskirt",
+        "level": 10,
+        "xp": 120,
+        "bars": 3
+      },
+      {
+        "name": "Iron platebody",
+        "level": 10,
+        "xp": 200,
+        "bars": 5
+      },
+      {
+        "name": "Iron chainbody",
+        "level": 10,
+        "xp": 200,
+        "bars": 5
+      },
+      {
+        "name": "Iron square shield",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron kiteshield",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron armoured boots",
+        "level": 10,
+        "xp": 40,
+        "bars": 1
+      },
+      {
+        "name": "Iron gauntlets",
+        "level": 10,
+        "xp": 40,
+        "bars": 2
+      },
+      {
+        "name": "Iron dagger",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron mace",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron sword",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron scimitar",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron longsword",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron warhammer",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron battleaxe",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron claws",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron 2h sword",
+        "level": 10,
+        "xp": 160,
+        "bars": 4
+      },
+      {
+        "name": "Iron hatchet",
+        "level": 10,
+        "xp": 40,
+        "bars": 1
+      },
+      {
+        "name": "Iron hasta",
+        "level": 10,
+        "xp": 40,
+        "bars": 1
+      },
+      {
+        "name": "Iron spear",
+        "level": 10,
+        "xp": 40,
+        "bars": 1
+      },
+      {
+        "name": "Iron off hand dagger",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron off hand mace",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron off hand sword",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron off hand scimitar",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron off hand longsword",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron off hand warhammer",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron off hand battleaxe",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron off hand claws",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron arrowheads",
+        "level": 10,
+        "xp": 40,
+        "bars": 1,
+        "amount": 75
+      },
+      {
+        "name": "Iron dart tip",
+        "level": 10,
+        "xp": 40,
+        "bars": 1,
+        "amount": 50
+      },
+      {
+        "name": "Iron bolts (unf)",
+        "level": 10,
+        "xp": 40,
+        "bars": 1,
+        "amount": 50
+      },
+      {
+        "name": "Iron limbs",
+        "level": 10,
+        "xp": 40,
+        "bars": 1
+      },
+      {
+        "name": "Iron knife",
+        "level": 10,
+        "xp": 45,
+        "bars": 1,
+        "amount": 25
+      },
+      {
+        "name": "Off-hand iron knife",
+        "level": 10,
+        "xp": 45,
+        "bars": 1,
+        "amount": 25
+      },
+      {
+        "name": "Iron throwing axe",
+        "level": 10,
+        "xp": 45,
+        "bars": 1,
+        "amount": 25
+      },
+      {
+        "name": "Off-hand iron throwing axe",
+        "level": 10,
+        "xp": 45,
+        "bars": 1,
+        "amount": 25
+      },
+      {
+        "name": "Iron ore box",
+        "name_before": "Bronze ore box",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron nails",
+        "level": 10,
+        "xp": 40,
+        "bars": 1,
+        "amount": 75
+      },
+      {
+        "name": "Oil lantern frame",
+        "level": 10,
+        "xp": 45,
+        "bars": 1
+      },
+      {
+        "name": "Iron spit",
+        "level": 10,
+        "xp": 40,
+        "bars": 1
+      },
+      {
+        "name": "Iron pickaxe",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron mattock",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron ingot",
+        "level": 10,
+        "xp": 4,
+        "bars": 5
+      },
+      {
+        "name": "Iron full helm + 1",
+        "name_before": "Iron full helm",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron med helm + 1",
+        "name_before": "Iron med helm",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron platelegs + 1",
+        "name_before": "Iron platelegs",
+        "level": 10,
+        "xp": 120,
+        "bars": 3
+      },
+      {
+        "name": "Iron plateskirt + 1",
+        "name_before": "Iron plateskirt",
+        "level": 10,
+        "xp": 120,
+        "bars": 3
+      },
+      {
+        "name": "Iron platebody + 1",
+        "name_before": "Iron platebody",
+        "level": 10,
+        "xp": 200,
+        "bars": 5
+      },
+      {
+        "name": "Iron chainbody + 1",
+        "name_before": "Iron chainbody",
+        "level": 10,
+        "xp": 200,
+        "bars": 5
+      },
+      {
+        "name": "Iron square shield + 1",
+        "name_before": "Iron square shield",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron kiteshield + 1",
+        "name_before": "Iron kiteshield",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron armoured boots + 1",
+        "name_before": "Iron armoured boots",
+        "level": 10,
+        "xp": 40,
+        "bars": 1
+      },
+      {
+        "name": "Iron gauntlets + 1",
+        "name_before": "Iron gauntlets",
+        "level": 10,
+        "xp": 40,
+        "bars": 2
+      },
+      {
+        "name": "Iron dagger + 1",
+        "name_before": "Iron dagger",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron mace + 1",
+        "name_before": "Iron mace",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron sword + 1",
+        "name_before": "Iron sword",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron scimitar + 1",
+        "name_before": "Iron scimitar",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron longsword + 1",
+        "name_before": "Iron longsword",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron warhammer + 1",
+        "name_before": "Iron warhammer",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron battleaxe + 1",
+        "name_before": "Iron battleaxe",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron claws + 1",
+        "name_before": "Iron claws",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron 2h sword + 1",
+        "name_before": "Iron 2h sword",
+        "level": 10,
+        "xp": 160,
+        "bars": 4
+      },
+      {
+        "name": "Iron off hand dagger + 1",
+        "name_before": "Iron off hand dagger",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron off hand mace + 1",
+        "name_before": "Iron off hand mace",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron off hand sword + 1",
+        "name_before": "Iron off hand sword",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron off hand scimitar + 1",
+        "name_before": "Iron off hand scimitar",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron off hand longsword + 1",
+        "name_before": "Iron off hand longsword",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron off hand warhammer + 1",
+        "name_before": "Iron off hand warhammer",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron off hand battleaxe + 1",
+        "name_before": "Iron off hand battleaxe",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron off hand claws + 1",
+        "name_before": "Iron off hand claws",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      },
+      {
+        "name": "Iron pickaxe + 1",
+        "name_before": "Iron pickaxe",
+        "level": 10,
+        "xp": 80,
+        "bars": 2
+      }
+    ],
+    "steel": [
+      {
+        "name": "Steel full helm",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel med helm",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel platelegs",
+        "level": 20,
+        "xp": 225,
+        "bars": 3
+      },
+      {
+        "name": "Steel plateskirt",
+        "level": 20,
+        "xp": 225,
+        "bars": 3
+      },
+      {
+        "name": "Steel platebody",
+        "level": 20,
+        "xp": 375,
+        "bars": 5
+      },
+      {
+        "name": "Steel chainbody",
+        "level": 20,
+        "xp": 375,
+        "bars": 5
+      },
+      {
+        "name": "Steel square shield",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel kiteshield",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel armoured boots",
+        "level": 20,
+        "xp": 75,
+        "bars": 1
+      },
+      {
+        "name": "Steel gauntlets",
+        "level": 20,
+        "xp": 75,
+        "bars": 1
+      },
+      {
+        "name": "Steel dagger",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel mace",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel sword",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel scimitar",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel longsword",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel warhammer",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel battleaxe",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel claws",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel 2h sword",
+        "level": 20,
+        "xp": 300,
+        "bars": 4
+      },
+      {
+        "name": "Steel hatchet",
+        "level": 20,
+        "xp": 75,
+        "bars": 1
+      },
+      {
+        "name": "Steel hasta",
+        "level": 20,
+        "xp": 75,
+        "bars": 1
+      },
+      {
+        "name": "Steel spear",
+        "level": 20,
+        "xp": 75,
+        "bars": 1
+      },
+      {
+        "name": "Steel off hand dagger",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel off hand mace",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel off hand sword",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel off hand scimitar",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel off hand longsword",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel off hand warhammer",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel off hand battleaxe",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel off hand claws",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel arrowheads",
+        "level": 20,
+        "xp": 75,
+        "bars": 1,
+        "amount": 75
+      },
+      {
+        "name": "Steel dart tip",
+        "level": 20,
+        "xp": 75,
+        "bars": 1,
+        "amount": 50
+      },
+      {
+        "name": "Steel bolts (unf)",
+        "level": 20,
+        "xp": 75,
+        "bars": 1,
+        "amount": 50
+      },
+      {
+        "name": "Steel limbs",
+        "level": 20,
+        "xp": 75,
+        "bars": 1
+      },
+      {
+        "name": "Steel knife",
+        "level": 20,
+        "xp": 75,
+        "bars": 1,
+        "amount": 25
+      },
+      {
+        "name": "Off-hand steel knife",
+        "level": 20,
+        "xp": 75,
+        "bars": 1,
+        "amount": 25
+      },
+      {
+        "name": "Steel throwing axe",
+        "level": 20,
+        "xp": 75,
+        "bars": 1,
+        "amount": 25
+      },
+      {
+        "name": "Off-hand steel throwing axe",
+        "level": 20,
+        "xp": 75,
+        "bars": 1,
+        "amount": 25
+      },
+      {
+        "name": "Steel ore box",
+        "name_before": "Iron ore box",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel nails",
+        "level": 20,
+        "xp": 75,
+        "bars": 1,
+        "amount": 75
+      },
+      {
+        "name": "Steel studs",
+        "level": 20,
+        "xp": 75,
+        "bars": 1
+      },
+      {
+        "name": "Steel pickaxe",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Cannonball",
+        "level": 20,
+        "xp": 25.6,
+        "bars": 1,
+        "amount": 4
+      },
+      {
+        "name": "Steel mattock",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel ingot",
+        "level": 20,
+        "xp": 5,
+        "bars": 5
+      },
+      {
+        "name": "Steel full helm + 1",
+        "name_before": "Steel full helm",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel med helm + 1",
+        "name_before": "Steel med helm",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel platelegs + 1",
+        "name_before": "Steel platelegs",
+        "level": 20,
+        "xp": 225,
+        "bars": 3
+      },
+      {
+        "name": "Steel plateskirt + 1",
+        "name_before": "Steel plateskirt",
+        "level": 20,
+        "xp": 225,
+        "bars": 3
+      },
+      {
+        "name": "Steel platebody + 1",
+        "name_before": "Steel platebody",
+        "level": 20,
+        "xp": 375,
+        "bars": 5
+      },
+      {
+        "name": "Steel chainbody + 1",
+        "name_before": "Steel chainbody",
+        "level": 20,
+        "xp": 375,
+        "bars": 5
+      },
+      {
+        "name": "Steel square shield + 1",
+        "name_before": "Steel square shield",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel kiteshield + 1",
+        "name_before": "Steel kiteshield",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel armoured boots + 1",
+        "name_before": "Steel armoured boots",
+        "level": 20,
+        "xp": 75,
+        "bars": 1
+      },
+      {
+        "name": "Steel gauntlets + 1",
+        "name_before": "Steel gauntlets",
+        "level": 20,
+        "xp": 75,
+        "bars": 1
+      },
+      {
+        "name": "Steel dagger + 1",
+        "name_before": "Steel dagger",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel mace + 1",
+        "name_before": "Steel mace",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel sword + 1",
+        "name_before": "Steel sword",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel scimitar + 1",
+        "name_before": "Steel scimitar",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel longsword + 1",
+        "name_before": "Steel longsword",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel warhammer + 1",
+        "name_before": "Steel warhammer",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel battleaxe + 1",
+        "name_before": "Steel battleaxe",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel claws + 1",
+        "name_before": "Steel claws",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel 2h sword + 1",
+        "name_before": "Steel 2h sword",
+        "level": 20,
+        "xp": 300,
+        "bars": 4
+      },
+      {
+        "name": "Steel off hand dagger + 1",
+        "name_before": "Steel off hand dagger",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel off hand mace + 1",
+        "name_before": "Steel off hand mace",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel off hand sword + 1",
+        "name_before": "Steel off hand sword",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel off hand scimitar + 1",
+        "name_before": "Steel off hand scimitar",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel off hand longsword + 1",
+        "name_before": "Steel off hand longsword",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel off hand warhammer + 1",
+        "name_before": "Steel off hand warhammer",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel off hand battleaxe + 1",
+        "name_before": "Steel off hand battleaxe",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel off hand claws + 1",
+        "name_before": "Steel off hand claws",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      },
+      {
+        "name": "Steel pickaxe + 1",
+        "name_before": "Steel pickaxe",
+        "level": 20,
+        "xp": 150,
+        "bars": 2
+      }
+    ],
+    "mithril": [
+      {
+        "name": "Mithril full helm",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril med helm",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril platelegs",
+        "level": 30,
+        "xp": 360,
+        "bars": 3
+      },
+      {
+        "name": "Mithril plateskirt",
+        "level": 30,
+        "xp": 360,
+        "bars": 3
+      },
+      {
+        "name": "Mithril platebody",
+        "level": 30,
+        "xp": 600,
+        "bars": 5
+      },
+      {
+        "name": "Mithril chainbody",
+        "level": 30,
+        "xp": 600,
+        "bars": 5
+      },
+      {
+        "name": "Mithril square shield",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril kiteshield",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril armoured boots",
+        "level": 30,
+        "xp": 120,
+        "bars": 1
+      },
+      {
+        "name": "Mithril gauntlets",
+        "level": 30,
+        "xp": 120,
+        "bars": 1
+      },
+      {
+        "name": "Mithril dagger",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril mace",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril sword",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril scimitar",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril longsword",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril warhammer",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril battleaxe",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril claws",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril 2h sword",
+        "level": 30,
+        "xp": 480,
+        "bars": 4
+      },
+      {
+        "name": "Mithril hatchet",
+        "level": 30,
+        "xp": 120,
+        "bars": 1
+      },
+      {
+        "name": "Mithril hasta",
+        "level": 30,
+        "xp": 120,
+        "bars": 1
+      },
+      {
+        "name": "Mithril spear",
+        "level": 30,
+        "xp": 120,
+        "bars": 1
+      },
+      {
+        "name": "Mithril off hand dagger",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril off hand mace",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril off hand sword",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril off hand scimitar",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril off hand longsword",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril off hand warhammer",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril off hand battleaxe",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril off hand claws",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril arrowheads",
+        "level": 30,
+        "xp": 120,
+        "bars": 1,
+        "amount": 75
+      },
+      {
+        "name": "Mithril dart tip",
+        "level": 30,
+        "xp": 120,
+        "bars": 1,
+        "amount": 50
+      },
+      {
+        "name": "Mithril bolts (unf)",
+        "level": 30,
+        "xp": 120,
+        "bars": 1,
+        "amount": 50
+      },
+      {
+        "name": "Mithril limbs",
+        "level": 30,
+        "xp": 120,
+        "bars": 1
+      },
+      {
+        "name": "Mithril knife",
+        "level": 30,
+        "xp": 120,
+        "bars": 1,
+        "amount": 25
+      },
+      {
+        "name": "Off-hand mithril knife",
+        "level": 30,
+        "xp": 120,
+        "bars": 1,
+        "amount": 25
+      },
+      {
+        "name": "Mithril throwing axe",
+        "level": 30,
+        "xp": 120,
+        "bars": 1,
+        "amount": 25
+      },
+      {
+        "name": "Off-hand mithril throwing axe",
+        "level": 30,
+        "xp": 120,
+        "bars": 1,
+        "amount": 25
+      },
+      {
+        "name": "Mithril ore box",
+        "name_before": "Steel ore box",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril nails",
+        "level": 30,
+        "xp": 120,
+        "bars": 1,
+        "amount": 75
+      },
+      {
+        "name": "Mithril grapple tip",
+        "level": 30,
+        "xp": 120,
+        "bars": 1
+      },
+      {
+        "name": "Mithril pickaxe",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril mattock",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril full helm + 1",
+        "name_before": "Mithril full helm",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril med helm + 1",
+        "name_before": "Mithril med helm",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril platelegs + 1",
+        "name_before": "Mithril platelegs",
+        "level": 30,
+        "xp": 360,
+        "bars": 3
+      },
+      {
+        "name": "Mithril plateskirt + 1",
+        "name_before": "Mithril plateskirt",
+        "level": 30,
+        "xp": 360,
+        "bars": 3
+      },
+      {
+        "name": "Mithril platebody + 1",
+        "name_before": "Mithril platebody",
+        "level": 30,
+        "xp": 600,
+        "bars": 5
+      },
+      {
+        "name": "Mithril chainbody + 1",
+        "name_before": "Mithril chainbody",
+        "level": 30,
+        "xp": 600,
+        "bars": 5
+      },
+      {
+        "name": "Mithril square shield + 1",
+        "name_before": "Mithril square shield",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril kiteshield + 1",
+        "name_before": "Mithril kiteshield",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril armoured boots + 1",
+        "name_before": "Mithril armoured boots",
+        "level": 30,
+        "xp": 120,
+        "bars": 1
+      },
+      {
+        "name": "Mithril gauntlets + 1",
+        "name_before": "Mithril gauntlets",
+        "level": 30,
+        "xp": 120,
+        "bars": 1
+      },
+      {
+        "name": "Mithril dagger + 1",
+        "name_before": "Mithril dagger",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril mace + 1",
+        "name_before": "Mithril mace",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril sword + 1",
+        "name_before": "Mithril sword",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril scimitar + 1",
+        "name_before": "Mithril scimitar",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril longsword + 1",
+        "name_before": "Mithril longsword",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril warhammer + 1",
+        "name_before": "Mithril warhammer",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril battleaxe + 1",
+        "name_before": "Mithril battleaxe",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril claws + 1",
+        "name_before": "Mithril claws",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril 2h sword + 1",
+        "name_before": "Mithril 2h sword",
+        "level": 30,
+        "xp": 480,
+        "bars": 4
+      },
+      {
+        "name": "Mithril off hand dagger + 1",
+        "name_before": "Mithril off hand dagger",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril off hand mace + 1",
+        "name_before": "Mithril off hand mace",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril off hand sword + 1",
+        "name_before": "Mithril off hand sword",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril off hand scimitar + 1",
+        "name_before": "Mithril off hand scimitar",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril off hand longsword + 1",
+        "name_before": "Mithril off hand longsword",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril off hand warhammer + 1",
+        "name_before": "Mithril off hand warhammer",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril off hand battleaxe + 1",
+        "name_before": "Mithril off hand battleaxe",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril off hand claws + 1",
+        "name_before": "Mithril off hand claws",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril pickaxe + 1",
+        "name_before": "Mithril pickaxe",
+        "level": 30,
+        "xp": 240,
+        "bars": 2
+      },
+      {
+        "name": "Mithril full helm + 2",
+        "name_before": "Mithril full helm + 1",
+        "level": 30,
+        "xp": 480,
+        "bars": 4
+      },
+      {
+        "name": "Mithril med helm + 2",
+        "name_before": "Mithril med helm + 1",
+        "level": 30,
+        "xp": 480,
+        "bars": 4
+      },
+      {
+        "name": "Mithril platelegs + 2",
+        "name_before": "Mithril platelegs + 1",
+        "level": 30,
+        "xp": 720,
+        "bars": 6
+      },
+      {
+        "name": "Mithril plateskirt + 2",
+        "name_before": "Mithril plateskirt + 1",
+        "level": 30,
+        "xp": 720,
+        "bars": 6
+      },
+      {
+        "name": "Mithril platebody + 2",
+        "name_before": "Mithril platebody + 1",
+        "level": 30,
+        "xp": 1200,
+        "bars": 10
+      },
+      {
+        "name": "Mithril chainbody + 2",
+        "name_before": "Mithril chainbody + 1",
+        "level": 30,
+        "xp": 1200,
+        "bars": 10
+      },
+      {
+        "name": "Mithril square shield + 2",
+        "name_before": "Mithril square shield + 1",
+        "level": 30,
+        "xp": 480,
+        "bars": 4
+      },
+      {
+        "name": "Mithril kiteshield + 2",
+        "name_before": "Mithril kiteshield + 1",
+        "level": 30,
+        "xp": 480,
+        "bars": 4
+      },
+      {
+        "name": "Mithril armoured boots + 2",
+        "name_before": "Mithril armoured boots + 1",
+        "level": 30,
+        "xp": 120,
+        "bars": 2
+      },
+      {
+        "name": "Mithril gauntlets + 2",
+        "name_before": "Mithril gauntlets + 1",
+        "level": 30,
+        "xp": 120,
+        "bars": 2
+      },
+      {
+        "name": "Mithril dagger + 2",
+        "name_before": "Mithril dagger + 1",
+        "level": 30,
+        "xp": 480,
+        "bars": 4
+      },
+      {
+        "name": "Mithril mace + 2",
+        "name_before": "Mithril mace + 1",
+        "level": 30,
+        "xp": 480,
+        "bars": 4
+      },
+      {
+        "name": "Mithril sword + 2",
+        "name_before": "Mithril sword + 1",
+        "level": 30,
+        "xp": 480,
+        "bars": 4
+      },
+      {
+        "name": "Mithril scimitar + 2",
+        "name_before": "Mithril scimitar + 1",
+        "level": 30,
+        "xp": 480,
+        "bars": 4
+      },
+      {
+        "name": "Mithril longsword + 2",
+        "name_before": "Mithril longsword + 1",
+        "level": 30,
+        "xp": 480,
+        "bars": 4
+      },
+      {
+        "name": "Mithril warhammer + 2",
+        "name_before": "Mithril warhammer + 1",
+        "level": 30,
+        "xp": 480,
+        "bars": 4
+      },
+      {
+        "name": "Mithril battleaxe + 2",
+        "name_before": "Mithril battleaxe + 1",
+        "level": 30,
+        "xp": 480,
+        "bars": 4
+      },
+      {
+        "name": "Mithril claws + 2",
+        "name_before": "Mithril claws + 1",
+        "level": 30,
+        "xp": 480,
+        "bars": 4
+      },
+      {
+        "name": "Mithril 2h sword + 2",
+        "name_before": "Mithril 2h sword + 1",
+        "level": 30,
+        "xp": 960,
+        "bars": 8
+      },
+      {
+        "name": "Mithril off hand dagger + 2",
+        "name_before": "Mithril off hand dagger + 1",
+        "level": 30,
+        "xp": 480,
+        "bars": 4
+      },
+      {
+        "name": "Mithril off hand mace + 2",
+        "name_before": "Mithril off hand mace + 1",
+        "level": 30,
+        "xp": 480,
+        "bars": 4
+      },
+      {
+        "name": "Mithril off hand sword + 2",
+        "name_before": "Mithril off hand sword + 1",
+        "level": 30,
+        "xp": 480,
+        "bars": 4
+      },
+      {
+        "name": "Mithril off hand scimitar + 2",
+        "name_before": "Mithril off hand scimitar + 1",
+        "level": 30,
+        "xp": 480,
+        "bars": 4
+      },
+      {
+        "name": "Mithril off hand longsword + 2",
+        "name_before": "Mithril off hand longsword + 1",
+        "level": 30,
+        "xp": 480,
+        "bars": 4
+      },
+      {
+        "name": "Mithril off hand warhammer + 2",
+        "name_before": "Mithril off hand warhammer + 1",
+        "level": 30,
+        "xp": 480,
+        "bars": 4
+      },
+      {
+        "name": "Mithril off hand battleaxe + 2",
+        "name_before": "Mithril off hand battleaxe + 1",
+        "level": 30,
+        "xp": 480,
+        "bars": 4
+      },
+      {
+        "name": "Mithril off hand claws + 2",
+        "name_before": "Mithril off hand claws + 1",
+        "level": 30,
+        "xp": 480,
+        "bars": 4
+      },
+      {
+        "name": "Mithril pickaxe + 2",
+        "name_before": "Mithril pickaxe + 1",
+        "level": 30,
+        "xp": 480,
+        "bars": 4
+      }
+    ],
+    "adamant": [
+      {
+        "name": "Adamant full helm",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant med helm",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant platelegs",
+        "level": 40,
+        "xp": 510,
+        "bars": 3
+      },
+      {
+        "name": "Adamant plateskirt",
+        "level": 40,
+        "xp": 510,
+        "bars": 3
+      },
+      {
+        "name": "Adamant platebody",
+        "level": 40,
+        "xp": 850,
+        "bars": 5
+      },
+      {
+        "name": "Adamant chainbody",
+        "level": 40,
+        "xp": 850,
+        "bars": 5
+      },
+      {
+        "name": "Adamant square shield",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant kiteshield",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant armoured boots",
+        "level": 40,
+        "xp": 170,
+        "bars": 1
+      },
+      {
+        "name": "Adamant gauntlets",
+        "level": 40,
+        "xp": 170,
+        "bars": 1
+      },
+      {
+        "name": "Adamant dagger",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant mace",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant sword",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant scimitar",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant longsword",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant warhammer",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant battleaxe",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant claws",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant 2h sword",
+        "level": 40,
+        "xp": 680,
+        "bars": 4
+      },
+      {
+        "name": "Adamant hatchet",
+        "level": 40,
+        "xp": 170,
+        "bars": 1
+      },
+      {
+        "name": "Adamant hasta",
+        "level": 40,
+        "xp": 170,
+        "bars": 1
+      },
+      {
+        "name": "Adamant spear",
+        "level": 40,
+        "xp": 170,
+        "bars": 1
+      },
+      {
+        "name": "Adamant off hand dagger",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant off hand mace",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant off hand sword",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant off hand scimitar",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant off hand longsword",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant off hand warhammer",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant off hand battleaxe",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant off hand claws",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant arrowheads",
+        "level": 40,
+        "xp": 170,
+        "bars": 1,
+        "amount": 75
+      },
+      {
+        "name": "Adamant dart tip",
+        "level": 40,
+        "xp": 170,
+        "bars": 1,
+        "amount": 50
+      },
+      {
+        "name": "Adamant bolts (unf)",
+        "level": 40,
+        "xp": 170,
+        "bars": 1,
+        "amount": 50
+      },
+      {
+        "name": "Adamant limbs",
+        "level": 40,
+        "xp": 170,
+        "bars": 1
+      },
+      {
+        "name": "Adamant knife",
+        "level": 40,
+        "xp": 170,
+        "bars": 1,
+        "amount": 25
+      },
+      {
+        "name": "Off-hand adamant knife",
+        "level": 40,
+        "xp": 170,
+        "bars": 1,
+        "amount": 25
+      },
+      {
+        "name": "Adamant throwing axe",
+        "level": 40,
+        "xp": 170,
+        "bars": 1,
+        "amount": 25
+      },
+      {
+        "name": "Off-hand adamant throwing axe",
+        "level": 40,
+        "xp": 170,
+        "bars": 1,
+        "amount": 25
+      },
+      {
+        "name": "Adamant ore box",
+        "name_before": "Mithril ore box",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant nails",
+        "level": 40,
+        "xp": 170,
+        "bars": 1,
+        "amount": 75
+      },
+      {
+        "name": "Adamant pickaxe",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant mattock",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant full helm + 1",
+        "name_before": "Adamant full helm",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant med helm + 1",
+        "name_before": "Adamant med helm",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant platelegs + 1",
+        "name_before": "Adamant platelegs",
+        "level": 40,
+        "xp": 510,
+        "bars": 3
+      },
+      {
+        "name": "Adamant plateskirt + 1",
+        "name_before": "Adamant plateskirt",
+        "level": 40,
+        "xp": 510,
+        "bars": 3
+      },
+      {
+        "name": "Adamant platebody + 1",
+        "name_before": "Adamant platebody",
+        "level": 40,
+        "xp": 850,
+        "bars": 5
+      },
+      {
+        "name": "Adamant chainbody + 1",
+        "name_before": "Adamant chainbody",
+        "level": 40,
+        "xp": 850,
+        "bars": 5
+      },
+      {
+        "name": "Adamant square shield + 1",
+        "name_before": "Adamant square shield",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant kiteshield + 1",
+        "name_before": "Adamant kiteshield",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant armoured boots + 1",
+        "name_before": "Adamant armoured boots",
+        "level": 40,
+        "xp": 170,
+        "bars": 1
+      },
+      {
+        "name": "Adamant gauntlets + 1",
+        "name_before": "Adamant gauntlets",
+        "level": 40,
+        "xp": 170,
+        "bars": 1
+      },
+      {
+        "name": "Adamant dagger + 1",
+        "name_before": "Adamant dagger",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant mace + 1",
+        "name_before": "Adamant mace",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant sword + 1",
+        "name_before": "Adamant sword",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant scimitar + 1",
+        "name_before": "Adamant scimitar",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant longsword + 1",
+        "name_before": "Adamant longsword",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant warhammer + 1",
+        "name_before": "Adamant warhammer",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant battleaxe + 1",
+        "name_before": "Adamant battleaxe",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant claws + 1",
+        "name_before": "Adamant claws",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant 2h sword + 1",
+        "name_before": "Adamant 2h sword",
+        "level": 40,
+        "xp": 300,
+        "bars": 4
+      },
+      {
+        "name": "Adamant off hand dagger + 1",
+        "name_before": "Adamant off hand dagger",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant off hand mace + 1",
+        "name_before": "Adamant off hand mace",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant off hand sword + 1",
+        "name_before": "Adamant off hand sword",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant off hand scimitar + 1",
+        "name_before": "Adamant off hand scimitar",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant off hand longsword + 1",
+        "name_before": "Adamant off hand longsword",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant off hand warhammer + 1",
+        "name_before": "Adamant off hand warhammer",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant off hand battleaxe + 1",
+        "name_before": "Adamant off hand battleaxe",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant off hand claws + 1",
+        "name_before": "Adamant off hand claws",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant pickaxe + 1",
+        "name_before": "Adamant pickaxe",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant full helm + 2",
+        "name_before": "Adamant full helm + 1",
+        "level": 40,
+        "xp": 680,
+        "bars": 4
+      },
+      {
+        "name": "Adamant med helm + 2",
+        "name_before": "Adamant med helm + 1",
+        "level": 40,
+        "xp": 680,
+        "bars": 4
+      },
+      {
+        "name": "Adamant platelegs + 2",
+        "name_before": "Adamant platelegs + 1",
+        "level": 40,
+        "xp": 1020,
+        "bars": 6
+      },
+      {
+        "name": "Adamant plateskirt + 2",
+        "name_before": "Adamant plateskirt + 1",
+        "level": 40,
+        "xp": 1020,
+        "bars": 6
+      },
+      {
+        "name": "Adamant platebody + 2",
+        "name_before": "Adamant platebody + 1",
+        "level": 40,
+        "xp": 1700,
+        "bars": 10
+      },
+      {
+        "name": "Adamant chainbody + 2",
+        "name_before": "Adamant chainbody + 1",
+        "level": 40,
+        "xp": 1700,
+        "bars": 10
+      },
+      {
+        "name": "Adamant square shield + 2",
+        "name_before": "Adamant square shield + 1",
+        "level": 40,
+        "xp": 680,
+        "bars": 4
+      },
+      {
+        "name": "Adamant kiteshield + 2",
+        "name_before": "Adamant kiteshield + 1",
+        "level": 40,
+        "xp": 680,
+        "bars": 4
+      },
+      {
+        "name": "Adamant armoured boots + 2",
+        "name_before": "Adamant armoured boots + 1",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant gauntlets + 2",
+        "name_before": "Adamant gauntlets + 1",
+        "level": 40,
+        "xp": 340,
+        "bars": 2
+      },
+      {
+        "name": "Adamant dagger + 2",
+        "name_before": "Adamant dagger + 1",
+        "level": 40,
+        "xp": 680,
+        "bars": 4
+      },
+      {
+        "name": "Adamant mace + 2",
+        "name_before": "Adamant mace + 1",
+        "level": 40,
+        "xp": 680,
+        "bars": 4
+      },
+      {
+        "name": "Adamant sword + 2",
+        "name_before": "Adamant sword + 1",
+        "level": 40,
+        "xp": 680,
+        "bars": 4
+      },
+      {
+        "name": "Adamant scimitar + 2",
+        "name_before": "Adamant scimitar + 1",
+        "level": 40,
+        "xp": 680,
+        "bars": 4
+      },
+      {
+        "name": "Adamant longsword + 2",
+        "name_before": "Adamant longsword + 1",
+        "level": 40,
+        "xp": 680,
+        "bars": 4
+      },
+      {
+        "name": "Adamant warhammer + 2",
+        "name_before": "Adamant warhammer + 1",
+        "level": 40,
+        "xp": 680,
+        "bars": 4
+      },
+      {
+        "name": "Adamant battleaxe + 2",
+        "name_before": "Adamant battleaxe + 1",
+        "level": 40,
+        "xp": 680,
+        "bars": 4
+      },
+      {
+        "name": "Adamant claws + 2",
+        "name_before": "Adamant claws + 1",
+        "level": 40,
+        "xp": 680,
+        "bars": 4
+      },
+      {
+        "name": "Adamant 2h sword + 2",
+        "name_before": "Adamant 2h sword + 1",
+        "level": 40,
+        "xp": 300,
+        "bars": 8
+      },
+      {
+        "name": "Adamant off hand dagger + 2",
+        "name_before": "Adamant off hand dagger + 1",
+        "level": 40,
+        "xp": 680,
+        "bars": 4
+      },
+      {
+        "name": "Adamant off hand mace + 2",
+        "name_before": "Adamant off hand mace + 1",
+        "level": 40,
+        "xp": 680,
+        "bars": 4
+      },
+      {
+        "name": "Adamant off hand sword + 2",
+        "name_before": "Adamant off hand sword + 1",
+        "level": 40,
+        "xp": 680,
+        "bars": 4
+      },
+      {
+        "name": "Adamant off hand scimitar + 2",
+        "name_before": "Adamant off hand scimitar + 1",
+        "level": 40,
+        "xp": 680,
+        "bars": 4
+      },
+      {
+        "name": "Adamant off hand longsword + 2",
+        "name_before": "Adamant off hand longsword + 1",
+        "level": 40,
+        "xp": 680,
+        "bars": 4
+      },
+      {
+        "name": "Adamant off hand warhammer + 2",
+        "name_before": "Adamant off hand warhammer + 1",
+        "level": 40,
+        "xp": 680,
+        "bars": 4
+      },
+      {
+        "name": "Adamant off hand battleaxe + 2",
+        "name_before": "Adamant off hand battleaxe + 1",
+        "level": 40,
+        "xp": 680,
+        "bars": 4
+      },
+      {
+        "name": "Adamant off hand claws + 2",
+        "name_before": "Adamant off hand claws + 1",
+        "level": 40,
+        "xp": 680,
+        "bars": 4
+      },
+      {
+        "name": "Adamant pickaxe + 2",
+        "name_before": "Adamant pickaxe + 1",
+        "level": 40,
+        "xp": 680,
+        "bars": 4
+      }
+    ],
+    "rune": [
+      {
+        "name": "Rune full helm",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune med helm",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune platelegs",
+        "level": 50,
+        "xp": 720,
+        "bars": 3
+      },
+      {
+        "name": "Rune plateskirt",
+        "level": 50,
+        "xp": 720,
+        "bars": 3
+      },
+      {
+        "name": "Rune platebody",
+        "level": 50,
+        "xp": 1200,
+        "bars": 5
+      },
+      {
+        "name": "Rune chainbody",
+        "level": 50,
+        "xp": 1200,
+        "bars": 5
+      },
+      {
+        "name": "Rune square shield",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune kiteshield",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune armoured boots",
+        "level": 50,
+        "xp": 240,
+        "bars": 1
+      },
+      {
+        "name": "Rune gauntlets",
+        "level": 50,
+        "xp": 240,
+        "bars": 1
+      },
+      {
+        "name": "Rune dagger",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune mace",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune sword",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune scimitar",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune longsword",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune warhammer",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune battleaxe",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune claws",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune 2h sword",
+        "level": 50,
+        "xp": 960,
+        "bars": 4
+      },
+      {
+        "name": "Rune hatchet",
+        "level": 50,
+        "xp": 240,
+        "bars": 1
+      },
+      {
+        "name": "Rune hasta",
+        "level": 50,
+        "xp": 240,
+        "bars": 1
+      },
+      {
+        "name": "Rune spear",
+        "level": 50,
+        "xp": 240,
+        "bars": 1
+      },
+      {
+        "name": "Rune off hand dagger",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune off hand mace",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune off hand sword",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune off hand scimitar",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune off hand longsword",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune off hand warhammer",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune off hand battleaxe",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune off hand claws",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune arrowheads",
+        "level": 50,
+        "xp": 240,
+        "bars": 1,
+        "amount": 75
+      },
+      {
+        "name": "Rune dart tip",
+        "level": 50,
+        "xp": 240,
+        "bars": 1,
+        "amount": 50
+      },
+      {
+        "name": "Rune bolts (unf)",
+        "level": 50,
+        "xp": 240,
+        "bars": 1,
+        "amount": 50
+      },
+      {
+        "name": "Rune limbs",
+        "level": 50,
+        "xp": 240,
+        "bars": 1
+      },
+      {
+        "name": "Rune knife",
+        "level": 50,
+        "xp": 240,
+        "bars": 1,
+        "amount": 25
+      },
+      {
+        "name": "Off-hand rune knife",
+        "level": 50,
+        "xp": 240,
+        "bars": 1,
+        "amount": 25
+      },
+      {
+        "name": "Rune throwing axe",
+        "level": 50,
+        "xp": 240,
+        "bars": 1,
+        "amount": 25
+      },
+      {
+        "name": "Off-hand rune throwing axe",
+        "level": 50,
+        "xp": 240,
+        "bars": 1,
+        "amount": 25
+      },
+      {
+        "name": "Rune ore box",
+        "name_before": "Adamant ore box",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune nails",
+        "level": 50,
+        "xp": 240,
+        "bars": 1,
+        "amount": 75
+      },
+      {
+        "name": "Rune pickaxe",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune mattock",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune full helm + 1",
+        "name_before": "Rune full helm",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune med helm + 1",
+        "name_before": "Rune med helm",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune platelegs + 1",
+        "name_before": "Rune platelegs",
+        "level": 50,
+        "xp": 720,
+        "bars": 3
+      },
+      {
+        "name": "Rune plateskirt + 1",
+        "name_before": "Rune plateskirt",
+        "level": 50,
+        "xp": 720,
+        "bars": 3
+      },
+      {
+        "name": "Rune platebody + 1",
+        "name_before": "Rune platebody",
+        "level": 50,
+        "xp": 1200,
+        "bars": 5
+      },
+      {
+        "name": "Rune chainbody + 1",
+        "name_before": "Rune chainbody",
+        "level": 50,
+        "xp": 1200,
+        "bars": 5
+      },
+      {
+        "name": "Rune square shield + 1",
+        "name_before": "Rune square shield",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune kiteshield + 1",
+        "name_before": "Rune kiteshield",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune armoured boots + 1",
+        "name_before": "Rune armoured boots",
+        "level": 50,
+        "xp": 240,
+        "bars": 1
+      },
+      {
+        "name": "Rune gauntlets + 1",
+        "name_before": "Rune gauntlets",
+        "level": 50,
+        "xp": 240,
+        "bars": 1
+      },
+      {
+        "name": "Rune dagger + 1",
+        "name_before": "Rune dagger",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune mace + 1",
+        "name_before": "Rune mace",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune sword + 1",
+        "name_before": "Rune sword",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune scimitar + 1",
+        "name_before": "Rune scimitar",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune longsword + 1",
+        "name_before": "Rune longsword",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune warhammer + 1",
+        "name_before": "Rune warhammer",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune battleaxe + 1",
+        "name_before": "Rune battleaxe",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune claws + 1",
+        "name_before": "Rune claws",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune 2h sword + 1",
+        "name_before": "Rune 2h sword",
+        "level": 50,
+        "xp": 960,
+        "bars": 4
+      },
+      {
+        "name": "Rune off hand dagger + 1",
+        "name_before": "Rune off hand dagger",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune off hand mace + 1",
+        "name_before": "Rune off hand mace",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune off hand sword + 1",
+        "name_before": "Rune off hand sword",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune off hand scimitar + 1",
+        "name_before": "Rune off hand scimitar",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune off hand longsword + 1",
+        "name_before": "Rune off hand longsword",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune off hand warhammer + 1",
+        "name_before": "Rune off hand warhammer",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune off hand battleaxe + 1",
+        "name_before": "Rune off hand battleaxe",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune off hand claws + 1",
+        "name_before": "Rune off hand claws",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune pickaxe + 1",
+        "name_before": "Rune pickaxe",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune full helm + 2",
+        "name_before": "Rune full helm + 1",
+        "level": 50,
+        "xp": 960,
+        "bars": 4
+      },
+      {
+        "name": "Rune med helm + 2",
+        "name_before": "Rune med helm + 1",
+        "level": 50,
+        "xp": 960,
+        "bars": 4
+      },
+      {
+        "name": "Rune platelegs + 2",
+        "name_before": "Rune platelegs + 1",
+        "level": 50,
+        "xp": 1440,
+        "bars": 6
+      },
+      {
+        "name": "Rune plateskirt + 2",
+        "name_before": "Rune plateskirt + 1",
+        "level": 50,
+        "xp": 1440,
+        "bars": 6
+      },
+      {
+        "name": "Rune platebody + 2",
+        "name_before": "Rune platebody + 1",
+        "level": 50,
+        "xp": 2400,
+        "bars": 10
+      },
+      {
+        "name": "Rune chainbody + 2",
+        "name_before": "Rune chainbody + 1",
+        "level": 50,
+        "xp": 2400,
+        "bars": 10
+      },
+      {
+        "name": "Rune square shield + 2",
+        "name_before": "Rune square shield + 1",
+        "level": 50,
+        "xp": 960,
+        "bars": 4
+      },
+      {
+        "name": "Rune kiteshield + 2",
+        "name_before": "Rune kiteshield + 1",
+        "level": 50,
+        "xp": 960,
+        "bars": 4
+      },
+      {
+        "name": "Rune armoured boots + 2",
+        "name_before": "Rune armoured boots + 1",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune gauntlets + 2",
+        "name_before": "Rune gauntlets + 1",
+        "level": 50,
+        "xp": 480,
+        "bars": 2
+      },
+      {
+        "name": "Rune dagger + 2",
+        "name_before": "Rune dagger + 1",
+        "level": 50,
+        "xp": 960,
+        "bars": 4
+      },
+      {
+        "name": "Rune mace + 2",
+        "name_before": "Rune mace + 1",
+        "level": 50,
+        "xp": 960,
+        "bars": 4
+      },
+      {
+        "name": "Rune sword + 2",
+        "name_before": "Rune sword + 1",
+        "level": 50,
+        "xp": 960,
+        "bars": 4
+      },
+      {
+        "name": "Rune scimitar + 2",
+        "name_before": "Rune scimitar + 1",
+        "level": 50,
+        "xp": 960,
+        "bars": 4
+      },
+      {
+        "name": "Rune longsword + 2",
+        "name_before": "Rune longsword + 1",
+        "level": 50,
+        "xp": 960,
+        "bars": 4
+      },
+      {
+        "name": "Rune warhammer + 2",
+        "name_before": "Rune warhammer + 1",
+        "level": 50,
+        "xp": 960,
+        "bars": 4
+      },
+      {
+        "name": "Rune battleaxe + 2",
+        "name_before": "Rune battleaxe + 1",
+        "level": 50,
+        "xp": 960,
+        "bars": 4
+      },
+      {
+        "name": "Rune claws + 2",
+        "name_before": "Rune claws + 1",
+        "level": 50,
+        "xp": 960,
+        "bars": 4
+      },
+      {
+        "name": "Rune 2h sword + 2",
+        "name_before": "Rune 2h sword + 1",
+        "level": 50,
+        "xp": 1920,
+        "bars": 8
+      },
+      {
+        "name": "Rune off hand dagger + 2",
+        "name_before": "Rune off hand dagger + 1",
+        "level": 50,
+        "xp": 960,
+        "bars": 4
+      },
+      {
+        "name": "Rune off hand mace + 2",
+        "name_before": "Rune off hand mace + 1",
+        "level": 50,
+        "xp": 960,
+        "bars": 4
+      },
+      {
+        "name": "Rune off hand sword + 2",
+        "name_before": "Rune off hand sword + 1",
+        "level": 50,
+        "xp": 960,
+        "bars": 4
+      },
+      {
+        "name": "Rune off hand scimitar + 2",
+        "name_before": "Rune off hand scimitar + 1",
+        "level": 50,
+        "xp": 960,
+        "bars": 4
+      },
+      {
+        "name": "Rune off hand longsword + 2",
+        "name_before": "Rune off hand longsword + 1",
+        "level": 50,
+        "xp": 960,
+        "bars": 4
+      },
+      {
+        "name": "Rune off hand warhammer + 2",
+        "name_before": "Rune off hand warhammer + 1",
+        "level": 50,
+        "xp": 960,
+        "bars": 4
+      },
+      {
+        "name": "Rune off hand battleaxe + 2",
+        "name_before": "Rune off hand battleaxe + 1",
+        "level": 50,
+        "xp": 960,
+        "bars": 4
+      },
+      {
+        "name": "Rune off hand claws + 2",
+        "name_before": "Rune off hand claws + 1",
+        "level": 50,
+        "xp": 960,
+        "bars": 4
+      },
+      {
+        "name": "Rune pickaxe + 2",
+        "name_before": "Rune pickaxe + 1",
+        "level": 50,
+        "xp": 960,
+        "bars": 4
+      },
+      {
+        "name": "Rune full helm + 3",
+        "name_before": "Rune full helm + 2",
+        "level": 50,
+        "xp": 1920,
+        "bars": 8
+      },
+      {
+        "name": "Rune med helm + 3",
+        "name_before": "Rune med helm + 2",
+        "level": 50,
+        "xp": 1920,
+        "bars": 8
+      },
+      {
+        "name": "Rune platelegs + 3",
+        "name_before": "Rune platelegs + 2",
+        "level": 50,
+        "xp": 2880,
+        "bars": 12
+      },
+      {
+        "name": "Rune plateskirt + 3",
+        "name_before": "Rune plateskirt + 2",
+        "level": 50,
+        "xp": 2880,
+        "bars": 12
+      },
+      {
+        "name": "Rune platebody + 3",
+        "name_before": "Rune platebody + 2",
+        "level": 50,
+        "xp": 4800,
+        "bars": 20
+      },
+      {
+        "name": "Rune chainbody + 3",
+        "name_before": "Rune chainbody + 2",
+        "level": 50,
+        "xp": 4800,
+        "bars": 20
+      },
+      {
+        "name": "Rune square shield + 3",
+        "name_before": "Rune square shield + 2",
+        "level": 50,
+        "xp": 1920,
+        "bars": 8
+      },
+      {
+        "name": "Rune kiteshield + 3",
+        "name_before": "Rune kiteshield + 2",
+        "level": 50,
+        "xp": 1920,
+        "bars": 8
+      },
+      {
+        "name": "Rune armoured boots + 3",
+        "name_before": "Rune armoured boots + 2",
+        "level": 50,
+        "xp": 960,
+        "bars": 4
+      },
+      {
+        "name": "Rune gauntlets + 3",
+        "name_before": "Rune gauntlets + 2",
+        "level": 50,
+        "xp": 960,
+        "bars": 4
+      },
+      {
+        "name": "Rune dagger + 3",
+        "name_before": "Rune dagger + 2",
+        "level": 50,
+        "xp": 1920,
+        "bars": 8
+      },
+      {
+        "name": "Rune mace + 3",
+        "name_before": "Rune mace + 2",
+        "level": 50,
+        "xp": 1920,
+        "bars": 8
+      },
+      {
+        "name": "Rune sword + 3",
+        "name_before": "Rune sword + 2",
+        "level": 50,
+        "xp": 1920,
+        "bars": 8
+      },
+      {
+        "name": "Rune scimitar + 3",
+        "name_before": "Rune scimitar + 2",
+        "level": 50,
+        "xp": 1920,
+        "bars": 8
+      },
+      {
+        "name": "Rune longsword + 3",
+        "name_before": "Rune longsword + 2",
+        "level": 50,
+        "xp": 1920,
+        "bars": 8
+      },
+      {
+        "name": "Rune warhammer + 3",
+        "name_before": "Rune warhammer + 2",
+        "level": 50,
+        "xp": 1920,
+        "bars": 8
+      },
+      {
+        "name": "Rune battleaxe + 3",
+        "name_before": "Rune battleaxe + 2",
+        "level": 50,
+        "xp": 1920,
+        "bars": 8
+      },
+      {
+        "name": "Rune claws + 3",
+        "name_before": "Rune claws + 2",
+        "level": 50,
+        "xp": 1920,
+        "bars": 8
+      },
+      {
+        "name": "Rune 2h sword + 3",
+        "name_before": "Rune 2h sword + 2",
+        "level": 50,
+        "xp": 3840,
+        "bars": 16
+      },
+      {
+        "name": "Rune off hand dagger + 3",
+        "name_before": "Rune off hand dagger + 2",
+        "level": 50,
+        "xp": 1920,
+        "bars": 8
+      },
+      {
+        "name": "Rune off hand mace + 3",
+        "name_before": "Rune off hand mace + 2",
+        "level": 50,
+        "xp": 1920,
+        "bars": 8
+      },
+      {
+        "name": "Rune off hand sword + 3",
+        "name_before": "Rune off hand sword + 2",
+        "level": 50,
+        "xp": 1920,
+        "bars": 8
+      },
+      {
+        "name": "Rune off hand scimitar + 3",
+        "name_before": "Rune off hand scimitar + 2",
+        "level": 50,
+        "xp": 1920,
+        "bars": 8
+      },
+      {
+        "name": "Rune off hand longsword + 3",
+        "name_before": "Rune off hand longsword + 2",
+        "level": 50,
+        "xp": 1920,
+        "bars": 8
+      },
+      {
+        "name": "Rune off hand warhammer + 3",
+        "name_before": "Rune off hand warhammer + 2",
+        "level": 50,
+        "xp": 1920,
+        "bars": 8
+      },
+      {
+        "name": "Rune off hand battleaxe + 3",
+        "name_before": "Rune off hand battleaxe + 2",
+        "level": 50,
+        "xp": 1920,
+        "bars": 8
+      },
+      {
+        "name": "Rune off hand claws + 3",
+        "name_before": "Rune off hand claws + 2",
+        "level": 50,
+        "xp": 1920,
+        "bars": 8
+      },
+      {
+        "name": "Rune pickaxe + 3",
+        "name_before": "Rune pickaxe + 2",
+        "level": 50,
+        "xp": 1920,
+        "bars": 8
+      }
+    ],
+    "orikalkum": [
+      {
+        "name": "Orikalkum full helm",
+        "level": 60,
+        "xp": 700,
+        "bars": 2
+      },
+      {
+        "name": "Orikalkum platelegs",
+        "level": 60,
+        "xp": 1050,
+        "bars": 3
+      },
+      {
+        "name": "Orikalkum platebody",
+        "level": 60,
+        "xp": 1750,
+        "bars": 5
+      },
+      {
+        "name": "Orikalkum kiteshield",
+        "level": 60,
+        "xp": 700,
+        "bars": 2
+      },
+      {
+        "name": "Orikalkum armoured boots",
+        "level": 60,
+        "xp": 350,
+        "bars": 1
+      },
+      {
+        "name": "Orikalkum gauntlets",
+        "level": 60,
+        "xp": 350,
+        "bars": 1
+      },
+      {
+        "name": "Orikalkum warhammer",
+        "level": 60,
+        "xp": 700,
+        "bars": 2
+      },
+      {
+        "name": "Orikalkum 2h warhammer",
+        "level": 60,
+        "xp": 1400,
+        "bars": 4
+      },
+      {
+        "name": "Orikalkum off hand warhammer",
+        "level": 60,
+        "xp": 700,
+        "bars": 2
+      },
+      {
+        "name": "Orikalkum ore box",
+        "name_before": "Rune ore box",
+        "level": 60,
+        "xp": 700,
+        "bars": 2
+      },
+      {
+        "name": "Orikalkum pickaxe",
+        "level": 60,
+        "xp": 700,
+        "bars": 2
+      },
+      {
+        "name": "Orikalkum hatchet",
+        "level": 60,
+        "xp": 350,
+        "bars": 1
+      },
+      {
+        "name": "Orikalkum mattock",
+        "level": 60,
+        "xp": 700,
+        "bars": 2
+      },
+      {
+        "name": "Orikalkum full helm + 1",
+        "name_before": "Orikalkum full helm",
+        "level": 60,
+        "xp": 700,
+        "bars": 2
+      },
+      {
+        "name": "Orikalkum platelegs + 1",
+        "name_before": "Orikalkum platelegs",
+        "level": 60,
+        "xp": 1050,
+        "bars": 3
+      },
+      {
+        "name": "Orikalkum platebody + 1",
+        "name_before": "Orikalkum platebody",
+        "level": 60,
+        "xp": 1750,
+        "bars": 5
+      },
+      {
+        "name": "Orikalkum kiteshield + 1",
+        "name_before": "Orikalkum kiteshield",
+        "level": 60,
+        "xp": 700,
+        "bars": 2
+      },
+      {
+        "name": "Orikalkum armoured boots + 1",
+        "name_before": "Orikalkum armoured boots",
+        "level": 60,
+        "xp": 350,
+        "bars": 1
+      },
+      {
+        "name": "Orikalkum gauntlets + 1",
+        "name_before": "Orikalkum gauntlets",
+        "level": 60,
+        "xp": 350,
+        "bars": 1
+      },
+      {
+        "name": "Orikalkum warhammer + 1",
+        "name_before": "Orikalkum warhammer",
+        "level": 60,
+        "xp": 700,
+        "bars": 2
+      },
+      {
+        "name": "Orikalkum 2h warhammer + 1",
+        "name_before": "Orikalkum 2h warhammer",
+        "level": 60,
+        "xp": 1400,
+        "bars": 4
+      },
+      {
+        "name": "Orikalkum off hand warhammer + 1",
+        "name_before": "Orikalkum off hand warhammer",
+        "level": 60,
+        "xp": 700,
+        "bars": 2
+      },
+      {
+        "name": "Orikalkum pickaxe + 1",
+        "name_before": "Orikalkum pickaxe",
+        "level": 60,
+        "xp": 700,
+        "bars": 2
+      },
+      {
+        "name": "Orikalkum full helm + 2",
+        "name_before": "Orikalkum full helm + 1",
+        "level": 60,
+        "xp": 1400,
+        "bars": 4
+      },
+      {
+        "name": "Orikalkum platelegs + 2",
+        "name_before": "Orikalkum platelegs + 1",
+        "level": 60,
+        "xp": 2100,
+        "bars": 6
+      },
+      {
+        "name": "Orikalkum platebody + 2",
+        "name_before": "Orikalkum platebody + 1",
+        "level": 60,
+        "xp": 3500,
+        "bars": 10
+      },
+      {
+        "name": "Orikalkum kiteshield + 2",
+        "name_before": "Orikalkum kiteshield + 1",
+        "level": 60,
+        "xp": 1400,
+        "bars": 4
+      },
+      {
+        "name": "Orikalkum armoured boots + 2",
+        "name_before": "Orikalkum armoured boots + 1",
+        "level": 60,
+        "xp": 700,
+        "bars": 2
+      },
+      {
+        "name": "Orikalkum gauntlets + 2",
+        "name_before": "Orikalkum gauntlets + 1",
+        "level": 60,
+        "xp": 700,
+        "bars": 2
+      },
+      {
+        "name": "Orikalkum warhammer + 2",
+        "name_before": "Orikalkum warhammer + 1",
+        "level": 60,
+        "xp": 1400,
+        "bars": 4
+      },
+      {
+        "name": "Orikalkum 2h warhammer + 2",
+        "name_before": "Orikalkum 2h warhammer + 1",
+        "level": 60,
+        "xp": 2800,
+        "bars": 8
+      },
+      {
+        "name": "Orikalkum off hand warhammer + 2",
+        "name_before": "Orikalkum off hand warhammer + 1",
+        "level": 60,
+        "xp": 1400,
+        "bars": 4
+      },
+      {
+        "name": "Orikalkum pickaxe + 2",
+        "name_before": "Orikalkum pickaxe + 1",
+        "level": 60,
+        "xp": 1400,
+        "bars": 4
+      },
+      {
+        "name": "Orikalkum full helm + 3",
+        "name_before": "Orikalkum full helm + 2",
+        "level": 60,
+        "xp": 2800,
+        "bars": 8
+      },
+      {
+        "name": "Orikalkum platelegs + 3",
+        "name_before": "Orikalkum platelegs + 2",
+        "level": 60,
+        "xp": 4200,
+        "bars": 12
+      },
+      {
+        "name": "Orikalkum platebody + 3",
+        "name_before": "Orikalkum platebody + 2",
+        "level": 60,
+        "xp": 7000,
+        "bars": 20
+      },
+      {
+        "name": "Orikalkum kiteshield + 3",
+        "name_before": "Orikalkum kiteshield + 2",
+        "level": 60,
+        "xp": 2800,
+        "bars": 8
+      },
+      {
+        "name": "Orikalkum armoured boots + 3",
+        "name_before": "Orikalkum armoured boots + 2",
+        "level": 60,
+        "xp": 1400,
+        "bars": 4
+      },
+      {
+        "name": "Orikalkum gauntlets + 3",
+        "name_before": "Orikalkum gauntlets + 2",
+        "level": 60,
+        "xp": 1400,
+        "bars": 4
+      },
+      {
+        "name": "Orikalkum warhammer + 3",
+        "name_before": "Orikalkum warhammer + 2",
+        "level": 60,
+        "xp": 2800,
+        "bars": 8
+      },
+      {
+        "name": "Orikalkum 2h warhammer + 3",
+        "name_before": "Orikalkum 2h warhammer + 2",
+        "level": 60,
+        "xp": 5600,
+        "bars": 16
+      },
+      {
+        "name": "Orikalkum off hand warhammer + 3",
+        "name_before": "Orikalkum off hand warhammer + 2",
+        "level": 60,
+        "xp": 2800,
+        "bars": 8
+      },
+      {
+        "name": "Orikalkum pickaxe + 3",
+        "name_before": "Orikalkum pickaxe + 2",
+        "level": 60,
+        "xp": 2800,
+        "bars": 8
+      }
+    ],
+    "necronium": [
+      {
+        "name": "Necronium full helm",
+        "level": 70,
+        "xp": 1000,
+        "bars": 2
+      },
+      {
+        "name": "Necronium platelegs",
+        "level": 70,
+        "xp": 1500,
+        "bars": 3
+      },
+      {
+        "name": "Necronium platebody",
+        "level": 70,
+        "xp": 2500,
+        "bars": 5
+      },
+      {
+        "name": "Necronium kiteshield",
+        "level": 70,
+        "xp": 1000,
+        "bars": 2
+      },
+      {
+        "name": "Necronium armoured boots",
+        "level": 70,
+        "xp": 500,
+        "bars": 1
+      },
+      {
+        "name": "Necronium gauntlets",
+        "level": 70,
+        "xp": 500,
+        "bars": 1
+      },
+      {
+        "name": "Necronium battleaxe",
+        "level": 70,
+        "xp": 1000,
+        "bars": 2
+      },
+      {
+        "name": "Necronium 2h greataxe",
+        "level": 70,
+        "xp": 2000,
+        "bars": 4
+      },
+      {
+        "name": "Necronium off hand battleaxe",
+        "level": 70,
+        "xp": 1000,
+        "bars": 2
+      },
+      {
+        "name": "Necronium ore box",
+        "name_before": "Orikalkum ore box",
+        "level": 70,
+        "xp": 1000,
+        "bars": 2
+      },
+      {
+        "name": "Necronium pickaxe",
+        "level": 70,
+        "xp": 1000,
+        "bars": 2
+      },
+      {
+        "name": "Necronium hatchet",
+        "level": 70,
+        "xp": 500,
+        "bars": 1
+      },
+      {
+        "name": "Necronium mattock",
+        "level": 70,
+        "xp": 1000,
+        "bars": 2
+      },
+      {
+        "name": "Necronium full helm + 1",
+        "name_before": "Necronium full helm",
+        "level": 70,
+        "xp": 1000,
+        "bars": 2
+      },
+      {
+        "name": "Necronium platelegs + 1",
+        "name_before": "Necronium platelegs",
+        "level": 70,
+        "xp": 1500,
+        "bars": 3
+      },
+      {
+        "name": "Necronium platebody + 1",
+        "name_before": "Necronium platebody",
+        "level": 70,
+        "xp": 2500,
+        "bars": 5
+      },
+      {
+        "name": "Necronium kiteshield + 1",
+        "name_before": "Necronium kiteshield",
+        "level": 70,
+        "xp": 1000,
+        "bars": 2
+      },
+      {
+        "name": "Necronium armoured boots + 1",
+        "name_before": "Necronium armoured boots",
+        "level": 70,
+        "xp": 500,
+        "bars": 1
+      },
+      {
+        "name": "Necronium gauntlets + 1",
+        "name_before": "Necronium gauntlets",
+        "level": 70,
+        "xp": 500,
+        "bars": 1
+      },
+      {
+        "name": "Necronium battleaxe + 1",
+        "name_before": "Necronium battleaxe",
+        "level": 70,
+        "xp": 1000,
+        "bars": 2
+      },
+      {
+        "name": "Necronium 2h greataxe + 1",
+        "name_before": "Necronium 2h greataxe",
+        "level": 70,
+        "xp": 2000,
+        "bars": 4
+      },
+      {
+        "name": "Necronium off hand battleaxe + 1",
+        "name_before": "Necronium off hand battleaxe",
+        "level": 70,
+        "xp": 1000,
+        "bars": 2
+      },
+      {
+        "name": "Necronium pickaxe + 2",
+        "name_before": "Necronium pickaxe + 1",
+        "level": 70,
+        "xp": 1000,
+        "bars": 2
+      },
+      {
+        "name": "Necronium full helm + 2",
+        "name_before": "Necronium full helm + 1",
+        "level": 70,
+        "xp": 2000,
+        "bars": 4
+      },
+      {
+        "name": "Necronium platelegs + 2",
+        "name_before": "Necronium platelegs + 1",
+        "level": 70,
+        "xp": 3000,
+        "bars": 6
+      },
+      {
+        "name": "Necronium platebody + 2",
+        "name_before": "Necronium platebody + 1",
+        "level": 70,
+        "xp": 5000,
+        "bars": 10
+      },
+      {
+        "name": "Necronium kiteshield + 2",
+        "name_before": "Necronium kiteshield + 1",
+        "level": 70,
+        "xp": 2000,
+        "bars": 4
+      },
+      {
+        "name": "Necronium armoured boots + 2",
+        "name_before": "Necronium armoured boots + 1",
+        "level": 70,
+        "xp": 1000,
+        "bars": 2
+      },
+      {
+        "name": "Necronium gauntlets + 2",
+        "name_before": "Necronium gauntlets + 1",
+        "level": 70,
+        "xp": 1000,
+        "bars": 2
+      },
+      {
+        "name": "Necronium battleaxe + 2",
+        "name_before": "Necronium battleaxe + 1",
+        "level": 70,
+        "xp": 2000,
+        "bars": 4
+      },
+      {
+        "name": "Necronium 2h greataxe + 2",
+        "name_before": "Necronium 2h greataxe + 1",
+        "level": 70,
+        "xp": 4000,
+        "bars": 8
+      },
+      {
+        "name": "Necronium off hand battleaxe + 2",
+        "name_before": "Necronium off hand battleaxe + 1",
+        "level": 70,
+        "xp": 2000,
+        "bars": 4
+      },
+      {
+        "name": "Necronium pickaxe + 2",
+        "name_before": "Necronium pickaxe + 1",
+        "level": 70,
+        "xp": 2000,
+        "bars": 4
+      },
+      {
+        "name": "Necronium full helm + 3",
+        "name_before": "Necronium full helm + 2",
+        "level": 70,
+        "xp": 4000,
+        "bars": 8
+      },
+      {
+        "name": "Necronium platelegs + 3",
+        "name_before": "Necronium platelegs + 2",
+        "level": 70,
+        "xp": 6000,
+        "bars": 12
+      },
+      {
+        "name": "Necronium platebody + 3",
+        "name_before": "Necronium platebody + 2",
+        "level": 70,
+        "xp": 10000,
+        "bars": 20
+      },
+      {
+        "name": "Necronium kiteshield + 3",
+        "name_before": "Necronium kiteshield + 2",
+        "level": 70,
+        "xp": 4000,
+        "bars": 8
+      },
+      {
+        "name": "Necronium armoured boots + 3",
+        "name_before": "Necronium armoured boots + 2",
+        "level": 70,
+        "xp": 2000,
+        "bars": 4
+      },
+      {
+        "name": "Necronium gauntlets + 3",
+        "name_before": "Necronium gauntlets + 2",
+        "level": 70,
+        "xp": 2000,
+        "bars": 4
+      },
+      {
+        "name": "Necronium battleaxe + 3",
+        "name_before": "Necronium battleaxe + 2",
+        "level": 70,
+        "xp": 4000,
+        "bars": 8
+      },
+      {
+        "name": "Necronium 2h greataxe + 3",
+        "name_before": "Necronium 2h greataxe + 2",
+        "level": 70,
+        "xp": 8000,
+        "bars": 16
+      },
+      {
+        "name": "Necronium off hand battleaxe + 3",
+        "name_before": "Necronium off hand battleaxe + 2",
+        "level": 70,
+        "xp": 4000,
+        "bars": 8
+      },
+      {
+        "name": "Necronium pickaxe + 3",
+        "name_before": "Necronium pickaxe + 2",
+        "level": 70,
+        "xp": 4000,
+        "bars": 8
+      },
+      {
+        "name": "Necronium full helm + 4",
+        "name_before": "Necronium full helm + 3",
+        "level": 70,
+        "xp": 8000,
+        "bars": 16
+      },
+      {
+        "name": "Necronium platelegs + 4",
+        "name_before": "Necronium platelegs + 3",
+        "level": 70,
+        "xp": 12000,
+        "bars": 24
+      },
+      {
+        "name": "Necronium platebody + 4",
+        "name_before": "Necronium platebody + 3",
+        "level": 70,
+        "xp": 20000,
+        "bars": 40
+      },
+      {
+        "name": "Necronium kiteshield + 4",
+        "name_before": "Necronium kiteshield + 3",
+        "level": 70,
+        "xp": 8000,
+        "bars": 16
+      },
+      {
+        "name": "Necronium armoured boots + 4",
+        "name_before": "Necronium armoured boots + 3",
+        "level": 70,
+        "xp": 4000,
+        "bars": 8
+      },
+      {
+        "name": "Necronium gauntlets + 4",
+        "name_before": "Necronium gauntlets + 3",
+        "level": 70,
+        "xp": 4000,
+        "bars": 8
+      },
+      {
+        "name": "Necronium battleaxe + 4",
+        "name_before": "Necronium battleaxe + 3",
+        "level": 70,
+        "xp": 8000,
+        "bars": 16
+      },
+      {
+        "name": "Necronium 2h greataxe + 4",
+        "name_before": "Necronium 2h greataxe + 3",
+        "level": 70,
+        "xp": 16000,
+        "bars": 32
+      },
+      {
+        "name": "Necronium off hand battleaxe + 4",
+        "name_before": "Necronium off hand battleaxe + 3",
+        "level": 70,
+        "xp": 8000,
+        "bars": 16
+      },
+      {
+        "name": "Necronium pickaxe + 4",
+        "name_before": "Necronium pickaxe + 3",
+        "level": 70,
+        "xp": 8000,
+        "bars": 16
+      }
+    ],
+    "bane": [
+      {
+        "name": "Bane full helm",
+        "level": 80,
+        "xp": 1400,
+        "bars": 2
+      },
+      {
+        "name": "Bane platelegs",
+        "level": 80,
+        "xp": 2100,
+        "bars": 3
+      },
+      {
+        "name": "Bane platebody",
+        "level": 80,
+        "xp": 3500,
+        "bars": 5
+      },
+      {
+        "name": "Bane square shield",
+        "level": 80,
+        "xp": 1400,
+        "bars": 2
+      },
+      {
+        "name": "Bane armoured boots",
+        "level": 80,
+        "xp": 700,
+        "bars": 1
+      },
+      {
+        "name": "Bane gauntlets",
+        "level": 80,
+        "xp": 700,
+        "bars": 1
+      },
+      {
+        "name": "Bane longsword",
+        "level": 80,
+        "xp": 1400,
+        "bars": 2
+      },
+      {
+        "name": "Bane 2h sword",
+        "level": 80,
+        "xp": 2800,
+        "bars": 4
+      },
+      {
+        "name": "Bane off hand longsword",
+        "level": 80,
+        "xp": 1400,
+        "bars": 2
+      },
+      {
+        "name": "Bane ore box",
+        "name_before": "Necronium ore box",
+        "level": 80,
+        "xp": 1400,
+        "bars": 2
+      },
+      {
+        "name": "Bane pickaxe",
+        "level": 80,
+        "xp": 1400,
+        "bars": 2
+      },
+      {
+        "name": "Bane hatchet",
+        "level": 80,
+        "xp": 700,
+        "bars": 1
+      },
+      {
+        "name": "Bane mattock",
+        "level": 80,
+        "xp": 1400,
+        "bars": 2
+      },
+      {
+        "name": "Bane full helm + 1",
+        "name_before": "Bane full helm",
+        "level": 80,
+        "xp": 1400,
+        "bars": 2
+      },
+      {
+        "name": "Bane platelegs + 1",
+        "name_before": "Bane platelegs",
+        "level": 80,
+        "xp": 2100,
+        "bars": 3
+      },
+      {
+        "name": "Bane platebody + 1",
+        "name_before": "Bane platebody",
+        "level": 80,
+        "xp": 3500,
+        "bars": 5
+      },
+      {
+        "name": "Bane square shield + 1",
+        "name_before": "Bane square shield",
+        "level": 80,
+        "xp": 1400,
+        "bars": 2
+      },
+      {
+        "name": "Bane armoured boots + 1",
+        "name_before": "Bane armoured boots",
+        "level": 80,
+        "xp": 700,
+        "bars": 1
+      },
+      {
+        "name": "Bane gauntlets + 1",
+        "name_before": "Bane gauntlets",
+        "level": 80,
+        "xp": 700,
+        "bars": 1
+      },
+      {
+        "name": "Bane longsword + 1",
+        "name_before": "Bane longsword",
+        "level": 80,
+        "xp": 1400,
+        "bars": 2
+      },
+      {
+        "name": "Bane 2h sword + 1",
+        "name_before": "Bane 2h sword",
+        "level": 80,
+        "xp": 2800,
+        "bars": 4
+      },
+      {
+        "name": "Bane off hand longsword + 1",
+        "name_before": "Bane off hand longsword",
+        "level": 80,
+        "xp": 1400,
+        "bars": 2
+      },
+      {
+        "name": "Bane pickaxe + 1",
+        "name_before": "Bane pickaxe",
+        "level": 80,
+        "xp": 1400,
+        "bars": 2
+      },
+      {
+        "name": "Bane full helm + 2",
+        "name_before": "Bane full helm + 1",
+        "level": 80,
+        "xp": 2800,
+        "bars": 4
+      },
+      {
+        "name": "Bane platelegs + 2",
+        "name_before": "Bane platelegs + 1",
+        "level": 80,
+        "xp": 4200,
+        "bars": 6
+      },
+      {
+        "name": "Bane platebody + 2",
+        "name_before": "Bane platebody + 1",
+        "level": 80,
+        "xp": 7000,
+        "bars": 10
+      },
+      {
+        "name": "Bane square shield + 2",
+        "name_before": "Bane square shield + 1",
+        "level": 80,
+        "xp": 2800,
+        "bars": 4
+      },
+      {
+        "name": "Bane armoured boots + 2",
+        "name_before": "Bane armoured boots + 1",
+        "level": 80,
+        "xp": 1400,
+        "bars": 2
+      },
+      {
+        "name": "Bane gauntlets + 2",
+        "name_before": "Bane gauntlets + 1",
+        "level": 80,
+        "xp": 1400,
+        "bars": 2
+      },
+      {
+        "name": "Bane longsword + 2",
+        "name_before": "Bane longsword + 1",
+        "level": 80,
+        "xp": 2800,
+        "bars": 4
+      },
+      {
+        "name": "Bane 2h sword + 2",
+        "name_before": "Bane 2h sword + 1",
+        "level": 80,
+        "xp": 5600,
+        "bars": 8
+      },
+      {
+        "name": "Bane off hand longsword + 2",
+        "name_before": "Bane off hand longsword + 1",
+        "level": 80,
+        "xp": 2800,
+        "bars": 4
+      },
+      {
+        "name": "Bane pickaxe + 2",
+        "name_before": "Bane pickaxe + 1",
+        "level": 80,
+        "xp": 2800,
+        "bars": 4
+      },
+      {
+        "name": "Bane full helm + 3",
+        "name_before": "Bane full helm + 2",
+        "level": 80,
+        "xp": 5600,
+        "bars": 8
+      },
+      {
+        "name": "Bane platelegs + 3",
+        "name_before": "Bane platelegs + 2",
+        "level": 80,
+        "xp": 8400,
+        "bars": 12
+      },
+      {
+        "name": "Bane platebody + 3",
+        "name_before": "Bane platebody + 2",
+        "level": 80,
+        "xp": 14000,
+        "bars": 20
+      },
+      {
+        "name": "Bane square shield + 3",
+        "name_before": "Bane square shield + 2",
+        "level": 80,
+        "xp": 5600,
+        "bars": 8
+      },
+      {
+        "name": "Bane armoured boots + 3",
+        "name_before": "Bane armoured boots + 2",
+        "level": 80,
+        "xp": 2800,
+        "bars": 4
+      },
+      {
+        "name": "Bane gauntlets + 3",
+        "name_before": "Bane gauntlets + 2",
+        "level": 80,
+        "xp": 2800,
+        "bars": 4
+      },
+      {
+        "name": "Bane longsword + 3",
+        "name_before": "Bane longsword + 2",
+        "level": 80,
+        "xp": 5600,
+        "bars": 8
+      },
+      {
+        "name": "Bane 2h sword + 3",
+        "name_before": "Bane 2h sword + 2",
+        "level": 80,
+        "xp": 11200,
+        "bars": 16
+      },
+      {
+        "name": "Bane off hand longsword + 3",
+        "name_before": "Bane off hand longsword + 2",
+        "level": 80,
+        "xp": 5600,
+        "bars": 8
+      },
+      {
+        "name": "Bane pickaxe + 3",
+        "name_before": "Bane pickaxe + 2",
+        "level": 80,
+        "xp": 5600,
+        "bars": 8
+      },
+      {
+        "name": "Bane full helm + 4",
+        "name_before": "Bane full helm + 3",
+        "level": 80,
+        "xp": 11200,
+        "bars": 16
+      },
+      {
+        "name": "Bane platelegs + 4",
+        "name_before": "Bane platelegs + 3",
+        "level": 80,
+        "xp": 16800,
+        "bars": 24
+      },
+      {
+        "name": "Bane platebody + 4",
+        "name_before": "Bane platebody + 3",
+        "level": 80,
+        "xp": 28000,
+        "bars": 40
+      },
+      {
+        "name": "Bane square shield + 4",
+        "name_before": "Bane square shield + 3",
+        "level": 80,
+        "xp": 11200,
+        "bars": 16
+      },
+      {
+        "name": "Bane armoured boots + 4",
+        "name_before": "Bane armoured boots + 3",
+        "level": 80,
+        "xp": 5600,
+        "bars": 8
+      },
+      {
+        "name": "Bane gauntlets + 4",
+        "name_before": "Bane gauntlets + 3",
+        "level": 80,
+        "xp": 5600,
+        "bars": 8
+      },
+      {
+        "name": "Bane longsword + 4",
+        "name_before": "Bane longsword + 3",
+        "level": 80,
+        "xp": 11200,
+        "bars": 16
+      },
+      {
+        "name": "Bane 2h sword + 4",
+        "name_before": "Bane 2h sword + 3",
+        "level": 80,
+        "xp": 22400,
+        "bars": 32
+      },
+      {
+        "name": "Bane off hand longsword + 4",
+        "name_before": "Bane off hand longsword + 3",
+        "level": 80,
+        "xp": 11200,
+        "bars": 16
+      },
+      {
+        "name": "Bane pickaxe + 4",
+        "name_before": "Bane pickaxe + 3",
+        "level": 80,
+        "xp": 11200,
+        "bars": 16
+      }
+    ]
+  }
 }

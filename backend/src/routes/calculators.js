@@ -649,4 +649,50 @@ router.get('/machines/:machine', async (req, res, next) => {
   }
 });
 
+// GET /api/calculators/smithing?metal=bronze
+// The wiki's own Smithing profit calculator transcribed: profit per item and
+// per XP for every row in Module:Smithing profit calculator/Data, priced live
+// from the catalogue. Rows are ranked by profit per XP ascending; unpriced
+// rows stay listed with prices_known: false.
+router.get('/smithing', async (req, res, next) => {
+  try {
+    const metalRaw = req.query.metal;
+    if (metalRaw === undefined || metalRaw === null || String(metalRaw).trim() === '') {
+      return badRequest(res, 'metal is required');
+    }
+    const metal = String(metalRaw).trim().toLowerCase();
+    if (!smithingProfit.metals().includes(metal)) {
+      return badRequest(res, 'metal must be one of ' + smithingProfit.metals().join('|'));
+    }
+
+    const mapping = await weirdgloop.getItemMapping();
+    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+    const byName = new Map(mapping.map((entry) => [String(entry.name).toLowerCase(), entry]));
+
+    const result = smithingProfit.computeRows(metal, (name) => byName.get(String(name).toLowerCase()), fetchedAt);
+    if (!result) return badRequest(res, 'metal must be one of ' + smithingProfit.metals().join('|'));
+
+    res.json({
+      metal: result.metal,
+      bar_name: result.bar_name,
+      bar_price: result.bar_price,
+      ...priceMeta(fetchedAt),
+      scroll_modifier: result.scroll_modifier,
+      high_alch_multiplier: result.high_alch_multiplier,
+      rows: result.rows,
+      not_covered: result.not_covered,
+      wiki: {
+        page: 'Module:Smithing profit calculator',
+        url: 'https://runescape.wiki/w/Module:Smithing_profit_calculator',
+        data_url: 'https://runescape.wiki/w/Module:Smithing_profit_calculator/Data',
+        accessed: '2026-12-20'
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
 module.exports = router;
+
+

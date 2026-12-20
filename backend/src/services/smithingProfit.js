@@ -1,139 +1,131 @@
 const data = require('../data/smithing-profit.json');
 
-const WIKI_URL = 'https://runescape.wiki/w/Module:Smithing_profit_calculator';
-const DATA_URL = 'https://runescape.wiki/w/Module:Smithing_profit_calculator/Data';
-const ACCESSED = '2026-12-20';
-const SCROLL_MODIFIER = 0.02;
-const HIGH_ALCH_FACTOR = 0.6;
+const SCROLL_MODIFIER = data.scrollModifier || 0.02;
+const HIGH_ALCH_MULTIPLIER = data.highAlchMultiplier || 0.6;
 
 function metals() {
-  return Object.keys(data);
+  return Object.keys(data.metals || {});
 }
 
 function getRows(metal) {
-  return data[metal] || [];
+  if (!metal || !data.metals || !data.metals[metal]) return null;
+  return data.metals[metal];
 }
 
 function ucfirst(s) {
-  return s.charAt(0).toUpperCase() + s.slice(1);
+  if (!s) return s;
+  return String(s).charAt(0).toUpperCase() + String(s).slice(1);
 }
 
-function priceOf(item) {
-  if (!item) return null;
-  const p = item.price;
-  if (typeof p !== 'number' || !Number.isFinite(p)) return null;
-  return p;
-}
 
-function valueOf(item) {
-  if (!item) return null;
-  const v = item.value;
-  if (typeof v !== 'number' || !Number.isFinite(v)) return null;
-  // fall back to highalch? spec says catalogue value
-  return v;
-}
+const NOT_COVERED = [
+  'Smelting from ore is not covered (no verified source; the recipe bucket smelting rows are a separate later piece).',
+  'Per-hour rates are not covered (no actions-per-hour assumption is applied).',
+  'Boosts and other XP modifiers are not covered.',
+  'Blast-furnace variants are not covered.',
+  'Only the metals and rows transcribed from Module:Smithing profit calculator/Data are included.',
+  'The bane metal table omits the Elder rune (level 90) and Primal (level 100) rows that share the bane key in Module:Smithing profit calculator/Data; transcribing them needs a per-row bar name and is tracked separately.',
+  'High-alch profit is computed per item (high-alch value minus the single item price); the wiki module multiplies the item price by amount for multi-output rows.'
+];
 
-function computeRow(row, metal, getItem) {
-  const amount = row.amount || 1;
+function computeRows(metal, getItem) {
+  const metalRows = getRows(metal);
+  if (!metalRows) return null;
   const barName = ucfirst(metal) + ' bar';
-  const item = getItem ? getItem(row.name) : null;
-  const barItem = getItem ? getItem(barName) : null;
-  const beforeItem = row.name_before ? (getItem ? getItem(row.name_before) : null) : null;
+  const barItem = typeof getItem === 'function' ? getItem(barName) : null;
+  const barPrice =
+    barItem && Number.isFinite(barItem.price) ? barItem.price : null;
 
-  const itemPrice = priceOf(item);
-  const barPrice = priceOf(barItem);
-  const beforePrice = row.name_before ? priceOf(beforeItem) : 0;
+  const computed = metalRows.map((r) => {
+    const amount = Number.isFinite(r.amount) ? r.amount : 1;
+    const item = typeof getItem === 'function' ? getItem(r.name) : null;
+    const itemPrice =
+      item && Number.isFinite(item.price) ? item.price : null;
+    const beforeItem =
+      r.name_before && typeof getItem === 'function' ? getItem(r.name_before) : null;
+    const beforePrice =
+      beforeItem && Number.isFinite(beforeItem.price) ? beforeItem.price : null;
 
-  // Determine prices_known
-  let reason = null;
-  if (itemPrice === null) reason = 'item price unknown';
-  else if (barPrice === null) reason = 'bar price unknown';
-  else if (row.name_before && beforePrice === null) reason = 'upgrade base price unknown';
+    let unpricedReason = null;
+    if (itemPrice === null) unpricedReason = 'item price unknown';
+    else if (r.name_before && beforePrice === null)
+      unpricedReason = 'base item price unknown';
+    else if (barPrice === null) unpricedReason = 'bar price unknown';
 
-  const pricesKnown = reason === null;
+    const pricesKnown = unpricedReason === null;
 
-  // profit per item
-  let profitPerItem = null;
-  let profitPerXp = null;
-  let scrollProfitPerItem = null;
-  let scrollProfitPerXp = null;
-  let highAlchValue = null;
-  let highAlchProfit = null;
-
-  if (pricesKnown) {
-    const barsCost = barPrice * row.bars;
-    const beforeCost = row.name_before ? beforePrice * amount : 0;
-    profitPerItem = itemPrice * amount - beforeCost - barsCost;
-    profitPerXp = row.xp ? profitPerItem / row.xp : null;
-
-    const scrollBars = row.bars * (1 - SCROLL_MODIFIER);
-    scrollProfitPerItem = itemPrice * amount - beforeCost - barPrice * scrollBars;
-    scrollProfitPerXp = row.xp ? scrollProfitPerItem / row.xp : null;
-  }
-
-  const itemValue = valueOf(item);
-  if (itemValue !== null) {
-    highAlchValue = Math.floor(itemValue * HIGH_ALCH_FACTOR);
-    if (itemPrice !== null) {
-      highAlchProfit = highAlchValue - itemPrice;
+    let profitPerItem = null;
+    let profitPerXp = null;
+    let profitPerItemScroll = null;
+    let profitPerXpScroll = null;
+    if (pricesKnown) {
+      const beforeCost = r.name_before ? beforePrice * amount : 0;
+      profitPerItem = itemPrice * amount - beforeCost - barPrice * r.bars;
+      profitPerXp = profitPerItem / r.xp;
+      const scrollBars = r.bars * (1 - SCROLL_MODIFIER);
+      profitPerItemScroll =
+        itemPrice * amount - beforeCost - barPrice * scrollBars;
+      profitPerXpScroll = profitPerItemScroll / r.xp;
     }
-  }
+
+    const highAlchValue =
+      item && Number.isFinite(item.value)
+        ? Math.floor(item.value * HIGH_ALCH_MULTIPLIER)
+        : null;
+    const highAlchProfit =
+      highAlchValue !== null && itemPrice !== null
+        ? highAlchValue - itemPrice
+        : null;
+
+    return {
+      name: r.name,
+      level: r.level,
+      xp: r.xp,
+      bars: r.bars,
+      amount,
+      name_before: r.name_before || null,
+      prices_known: pricesKnown,
+      unpriced_reason: unpricedReason,
+      item_price: itemPrice,
+      before_price: r.name_before ? beforePrice : null,
+      bar_price: barPrice,
+      profit_per_item: profitPerItem,
+      profit_per_xp: profitPerXp,
+      profit_per_item_scroll: profitPerItemScroll,
+      profit_per_xp_scroll: profitPerXpScroll,
+      scroll_modifier: SCROLL_MODIFIER,
+      high_alch_value: highAlchValue,
+      high_alch_profit: highAlchProfit,
+      high_alch_multiplier: HIGH_ALCH_MULTIPLIER
+    };
+  });
+
+  // Rank by profit per XP ascending; unpriced last.
+  computed.sort((a, b) => {
+    if (a.prices_known !== b.prices_known) return a.prices_known ? -1 : 1;
+    if (!a.prices_known) return 0;
+    return a.profit_per_xp - b.profit_per_xp;
+  });
 
   return {
-    name: row.name,
-    level: row.level,
-    xp: row.xp,
-    bars: row.bars,
-    amount: amount,
-    name_before: row.name_before || null,
-    item_price: itemPrice,
+    metal,
     bar_name: barName,
     bar_price: barPrice,
-    name_before_price: row.name_before ? beforePrice : null,
-    profit_per_item: profitPerItem,
-    profit_per_xp: profitPerXp,
-    scroll_profit_per_item: scrollProfitPerItem,
-    scroll_profit_per_xp: scrollProfitPerXp,
-    scroll_bars: pricesKnown ? row.bars * (1 - SCROLL_MODIFIER) : row.bars * (1 - SCROLL_MODIFIER),
-    high_alch_value: highAlchValue,
-    high_alch_profit: highAlchProfit,
-    prices_known: pricesKnown,
-    price_reason: reason,
-    // nested convenience
-    scroll: {
-      profit_per_item: scrollProfitPerItem,
-      profit_per_xp: scrollProfitPerXp,
-      bars: row.bars * (1 - SCROLL_MODIFIER)
-    }
+    scroll_modifier: SCROLL_MODIFIER,
+    high_alch_multiplier: HIGH_ALCH_MULTIPLIER,
+    rows: computed,
+    not_covered: NOT_COVERED
   };
 }
 
-function computeRows(metal, getItem) {
-  const rows = getRows(metal).map((row) => computeRow(row, metal, getItem));
-  // rank by profit_per_xp ascending, unpriced last
-  rows.sort((a, b) => {
-    const aKnown = a.prices_known;
-    const bKnown = b.prices_known;
-    if (aKnown !== bKnown) return aKnown ? -1 : 1;
-    if (!aKnown) return 0;
-    const av = a.profit_per_xp;
-    const bv = b.profit_per_xp;
-    if (av === null && bv === null) return 0;
-    if (av === null) return 1;
-    if (bv === null) return -1;
-    return av - bv;
-  });
-  return rows;
-}
-
 module.exports = {
+  data,
   metals,
   getRows,
+  ucfirst,
   computeRows,
-  computeRow,
-  WIKI_URL,
-  DATA_URL,
-  ACCESSED,
+  NOT_COVERED,
   SCROLL_MODIFIER,
-  HIGH_ALCH_FACTOR
+  HIGH_ALCH_MULTIPLIER
 };
+
