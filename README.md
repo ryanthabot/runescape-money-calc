@@ -200,6 +200,11 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   it is a later issue.
 - The app stores its own market history: hourly snapshots of every traded item, so trend
   and deviation analytics improve the longer it runs (leave it in the tray!).
+  `GET /api/market/summary` turns it into a dashboard digest: the busiest items, potential
+  deals, the 100 most traded from the stored daily volume, the biggest guide-price movers
+  over the stored window, the biggest live-average movers, and volume anomalies (live 1h
+  volume at least twice the stored daily average per hour) — every figure with its kind
+  and age, and items without enough history never flagged.
 - Wiki harvests are stored locally too. Archaeology collections fill
   `archaeology_collections`, `archaeology_collection_artefacts`, `archaeology_artefacts`
   and `archaeology_artefact_materials` with each collection's chronotes, level, collector

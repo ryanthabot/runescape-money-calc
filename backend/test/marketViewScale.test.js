@@ -124,13 +124,22 @@ describe('market list routes build response views for the returned page only (#2
     expect(mockPageUrlCalls).toBe(res.body.items.length);
   });
 
-  it('GET /summary builds at most the 10 returned views, not per catalogue item', async () => {
+  it('GET /summary builds one view per returned row, not per catalogue item', async () => {
     weirdgloop.getItemMapping.mockResolvedValueOnce(buildCatalogue());
     mockPageUrlCalls = 0;
     const res = await request(app).get('/api/market/summary');
     expect(res.status).toBe(200);
     expect(res.body.most_active).toHaveLength(5);
     expect(res.body.potential_deals).toHaveLength(5);
-    expect(mockPageUrlCalls).toBeLessThanOrEqual(10);
+    const returnedRows = [
+      'most_active',
+      'potential_deals',
+      'most_traded',
+      'movers_guide',
+      'movers_live',
+      'volume_anomalies'
+    ].reduce((sum, key) => sum + res.body[key].length, 0);
+    expect(mockPageUrlCalls).toBe(returnedRows); // one identity view per returned row
+    expect(returnedRows).toBeLessThan(BULK_COUNT); // ...never one per catalogue item
   });
 });

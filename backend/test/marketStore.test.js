@@ -139,6 +139,11 @@ describe('marketStore.computeStats', () => {
       priorAvgVolume: null,
       latestVolume: null,
       latestDay: null,
+      days: 1,
+      totalVolume: null,
+      firstDay: null,
+      firstPrice: null,
+      lastPrice: null,
       daysStored: 1
     });
   });

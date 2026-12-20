@@ -153,7 +153,12 @@ function statsFromSeries(seriesAsc) {
     avgVolume: null,
     priorAvgVolume: null,
     latestVolume: null,
-    latestDay: null
+    latestDay: null,
+    days: seriesAsc.length,
+    totalVolume: null,
+    firstDay: null,
+    firstPrice: null,
+    lastPrice: null
   };
   if (seriesAsc.length < 2) return base;
 
@@ -177,7 +182,17 @@ function statsFromSeries(seriesAsc) {
     avgVolume: meanVolume(seriesAsc),
     priorAvgVolume: meanVolume(seriesAsc.slice(0, -1)),
     latestVolume: Number.isFinite(latest.volume) ? latest.volume : 0,
-    latestDay: latest.day || null
+    latestDay: latest.day || null,
+    // The stored window's ends and accumulated volume, for the summary's
+    // movers and most-traded lists: one scan already has the whole series.
+    days: seriesAsc.length,
+    totalVolume: seriesAsc.reduce(
+      (sum, row) => sum + (Number.isFinite(row.volume) ? row.volume : 0),
+      0
+    ),
+    firstDay: seriesAsc[0].day || null,
+    firstPrice: seriesAsc[0].price,
+    lastPrice: latest.price
   };
 }
 
