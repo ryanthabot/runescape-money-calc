@@ -1,0 +1,105 @@
+{
+  "attribution": "Data from the RuneScape Wiki",
+  "source_url": "https://runescape.wiki/w/Double_XP",
+  "accessed": "2026-12-20",
+  "note": "All dates are UTC calendar days (YYYY-MM-DD). The wiki's event tables give times of day for many events (usually 12:00 UTC); seasonal windows are analysed by day, so only the date is kept. Double XP occurrences come from the Events table on https://runescape.wiki/w/Double_XP; holiday occurrences come from each year's event page.",
+  "event_types": [
+    {
+      "id": "double-xp",
+      "name": "Double XP",
+      "wiki_url": "https://runescape.wiki/w/Double_XP",
+      "occurrences": [
+        { "announcement": "2026-11-02", "start": "2026-11-06", "end": "2026-11-16", "notes": "Final Double XP event before an MTX send-off event." },
+        { "announcement": "2026-04-23", "start": "2026-05-01", "end": "2026-05-11", "notes": "Final event where Double XP Tokens could be earned and spent." },
+        { "announcement": "2025-11-07", "start": "2025-11-14", "end": "2025-11-24", "notes": "" },
+        { "announcement": "2025-08-27", "start": "2025-09-08", "end": "2025-09-14", "notes": "12 hours of Double XP as compensation for network disruption." },
+        { "announcement": "2025-08-06", "start": "2025-08-15", "end": "2025-08-25", "notes": "" },
+        { "announcement": "2025-04-25", "start": "2025-05-16", "end": "2025-05-26", "notes": "" },
+        { "announcement": "2025-01-23", "start": "2025-02-21", "end": "2025-03-03", "notes": "" },
+        { "announcement": "2024-11-04", "start": "2024-11-15", "end": "2024-11-25", "notes": "" },
+        { "announcement": "2024-07-23", "start": "2024-08-02", "end": "2024-08-12", "notes": "" },
+        { "announcement": "2024-04-16", "start": "2024-05-17", "end": "2024-05-27", "notes": "Rebranded from Double XP Live to Double XP." },
+        { "announcement": "2024-02-01", "start": "2024-02-16", "end": "2024-02-26", "notes": "First Double XP Live event Necromancy could benefit from." },
+        { "announcement": "2023-10-27", "start": "2023-11-10", "end": "2023-11-20", "notes": "" },
+        { "announcement": "2023-06-29", "start": "2023-07-28", "end": "2023-08-07", "notes": "Event ahead of the Necromancy release." },
+        { "announcement": "2023-04-28", "start": "2023-05-19", "end": "2023-05-29", "notes": "" },
+        { "announcement": "2023-02-04", "start": "2023-02-17", "end": "2023-02-27", "notes": "" },
+        { "announcement": "2022-10-28", "start": "2022-11-11", "end": "2022-11-21", "notes": "" },
+        { "announcement": "2022-07-28", "start": "2022-08-12", "end": "2022-08-22", "notes": "" },
+        { "announcement": "2022-04-26", "start": "2022-05-20", "end": "2022-05-30", "notes": "" },
+        { "announcement": "2022-02-07", "start": "2022-02-18", "end": "2022-02-28", "notes": "" },
+        { "announcement": "2021-10-18", "start": "2021-11-05", "end": "2021-11-15", "notes": "" },
+        { "announcement": "2021-07-27", "start": "2021-08-06", "end": "2021-08-16", "notes": "" },
+        { "announcement": "2021-04-23", "start": "2021-05-03", "end": "2021-05-24", "notes": "Event lasted 21 days instead of 10." },
+        { "announcement": "2021-02-05", "start": "2021-02-19", "end": "2021-03-01", "notes": "" },
+        { "announcement": "2020-10-21", "start": "2020-11-06", "end": "2020-11-16", "notes": "Archaeology also boosted." },
+        { "announcement": "2020-07-17", "start": "2020-08-07", "end": "2020-08-17", "notes": "" },
+        { "announcement": "2020-04-15", "start": "2020-05-08", "end": "2020-05-18", "notes": "Rebranded as Double XP Live." },
+        { "announcement": "2020-01-24", "start": "2020-02-21", "end": "2020-03-02", "notes": "" },
+        { "announcement": "2019-11-01", "start": "2019-11-22", "end": "2019-12-02", "notes": "Spread over 10 days with 36 hours of double XP." },
+        { "announcement": "2019-07-02", "start": "2019-07-26", "end": "2019-07-29", "notes": "" },
+        { "announcement": "2018-12-28", "start": "2019-02-22", "end": "2019-02-25", "notes": "" },
+        { "announcement": "2018-10-29", "start": "2018-11-16", "end": "2018-11-19", "notes": "" },
+        { "announcement": "2018-08-03", "start": "2018-08-31", "end": "2018-09-03", "notes": "" },
+        { "announcement": "2018-01-05", "start": "2018-02-23", "end": "2018-02-26", "notes": "" },
+        { "announcement": "2017-08-15", "start": "2017-09-15", "end": "2017-09-18", "notes": "" },
+        { "announcement": "2017-04-25", "start": "2017-05-19", "end": "2017-05-22", "notes": "" },
+        { "announcement": "2017-01-08", "start": "2017-02-17", "end": "2017-02-20", "notes": "" },
+        { "announcement": "2016-12-29", "start": "2016-12-30", "end": "2017-01-04", "notes": "All activities gave 10% more experience." },
+        { "announcement": "2016-08-23", "start": "2016-09-23", "end": "2016-09-26", "notes": "First Double XP Weekend to include Invention." },
+        { "announcement": "2016-01-28", "start": "2016-02-26", "end": "2016-02-29", "notes": "" },
+        { "announcement": "2015-08-28", "start": "2015-09-25", "end": "2015-09-28", "notes": "" },
+        { "announcement": "2015-01-16", "start": "2015-02-20", "end": "2015-02-23", "notes": "" },
+        { "announcement": "2014-09-12", "start": "2014-10-31", "end": "2014-11-02", "notes": "" },
+        { "announcement": "2014-02-07", "start": "2014-02-21", "end": "2014-02-24", "notes": "GameBlast charity weekend." },
+        { "announcement": "2012-10-11", "start": "2012-10-27", "end": "2012-10-29", "notes": "First weekend with a stable 2x multiplier for members." },
+        { "announcement": "2012-03-01", "start": "2012-03-16", "end": "2012-03-19", "notes": "Final weekend with the decaying bonus experience boost." },
+        { "announcement": "2011-08-24", "start": "2011-09-09", "end": "2011-09-12", "notes": "" },
+        { "announcement": "2011-02-24", "start": "2011-03-11", "end": "2011-03-14", "notes": "" },
+        { "announcement": "2010-08-23", "start": "2010-09-03", "end": "2010-09-07", "notes": "" },
+        { "announcement": "2010-02-26", "start": "2010-03-12", "end": "2010-03-15", "notes": "The first Bonus XP Weekend." }
+      ]
+    },
+    {
+      "id": "christmas-event",
+      "name": "Christmas event",
+      "wiki_url": "https://runescape.wiki/w/Christmas_event",
+      "occurrences": [
+        { "announcement": null, "start": "2026-12-08", "end": "2027-01-03", "notes": "", "wiki_url": "https://runescape.wiki/w/2026_Christmas_event" },
+        { "announcement": null, "start": "2025-12-01", "end": "2026-01-04", "notes": "", "wiki_url": "https://runescape.wiki/w/2025_Christmas_event" },
+        { "announcement": null, "start": "2024-12-02", "end": "2025-01-05", "notes": "", "wiki_url": "https://runescape.wiki/w/2024_Christmas_event" },
+        { "announcement": null, "start": "2023-11-27", "end": "2024-01-08", "notes": "", "wiki_url": "https://runescape.wiki/w/2023_Christmas_event" },
+        { "announcement": null, "start": "2022-11-28", "end": "2023-01-29", "notes": "", "wiki_url": "https://runescape.wiki/w/2022_Christmas_event" },
+        { "announcement": null, "start": "2021-12-06", "end": "2022-01-03", "notes": "", "wiki_url": "https://runescape.wiki/w/2021_Christmas_event" },
+        { "announcement": null, "start": "2020-12-14", "end": "2021-01-05", "notes": "", "wiki_url": "https://runescape.wiki/w/2020_Christmas_event" },
+        { "announcement": null, "start": "2019-12-16", "end": "2020-01-06", "notes": "", "wiki_url": "https://runescape.wiki/w/2019_Christmas_event" }
+      ]
+    },
+    {
+      "id": "halloween-event",
+      "name": "Halloween event",
+      "wiki_url": "https://runescape.wiki/w/Halloween_event",
+      "occurrences": [
+        { "announcement": null, "start": "2026-10-12", "end": "2026-11-02", "notes": "", "wiki_url": "https://runescape.wiki/w/2026_Halloween_event" },
+        { "announcement": null, "start": "2025-10-13", "end": "2025-11-10", "notes": "", "wiki_url": "https://runescape.wiki/w/2025_Halloween_event" },
+        { "announcement": null, "start": "2024-10-14", "end": "2024-11-04", "notes": "", "wiki_url": "https://runescape.wiki/w/2024_Halloween_event" },
+        { "announcement": null, "start": "2023-10-16", "end": "2023-11-05", "notes": "", "wiki_url": "https://runescape.wiki/w/2023_Halloween_event" },
+        { "announcement": null, "start": "2022-10-24", "end": "2022-11-06", "notes": "", "wiki_url": "https://runescape.wiki/w/2022_Halloween_event" },
+        { "announcement": null, "start": "2021-10-18", "end": "2021-11-01", "notes": "", "wiki_url": "https://runescape.wiki/w/2021_Halloween_event" },
+        { "announcement": null, "start": "2020-10-26", "end": "2020-11-09", "notes": "", "wiki_url": "https://runescape.wiki/w/2020_Halloween_event" }
+      ]
+    },
+    {
+      "id": "easter-event",
+      "name": "Easter event",
+      "wiki_url": "https://runescape.wiki/w/Easter_event",
+      "occurrences": [
+        { "announcement": null, "start": "2026-03-30", "end": "2026-04-20", "notes": "", "wiki_url": "https://runescape.wiki/w/2026_Easter_event" },
+        { "announcement": null, "start": "2025-04-14", "end": "2025-05-06", "notes": "", "wiki_url": "https://runescape.wiki/w/2025_Easter_event" },
+        { "announcement": null, "start": "2024-03-18", "end": "2024-04-08", "notes": "", "wiki_url": "https://runescape.wiki/w/2024_Easter_event" },
+        { "announcement": null, "start": "2020-04-06", "end": "2020-04-15", "notes": "", "wiki_url": "https://runescape.wiki/w/2020_Easter_event" },
+        { "announcement": null, "start": "2019-04-15", "end": "2019-04-29", "notes": "", "wiki_url": "https://runescape.wiki/w/2019_Easter_event" }
+      ]
+    }
+  ]
+}

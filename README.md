@@ -356,6 +356,15 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   0-filling them. Every point carries its kind and age, and the chart overlays are
   recomputed over the served series unchanged. Without `days` the response is the
   legacy last-90 view; no UI uses the ranged read yet.
+- Seasonal patterns are measured, not tipped. The Double XP and holiday event calendar ships
+  as attributed game data (`backend/src/data/seasonal-events.json`, from the RuneScape Wiki),
+  and `GET /api/market/seasonal` lists the current and upcoming windows with their wiki
+  links. With `api_item_id` it adds that item's track record from the app's own archive:
+  for every observed occurrence the pre-window run-up, the during-window move and the
+  post-window drift, each figure with its kind and age; occurrences the archive does not
+  cover are listed as unobserved, never as 0. Each event type is labelled `holding`,
+  `broken` or `insufficient_history` (at least three observations, and a hold rate of 0.6
+  to hold) - a broken pattern is labelled and never recommended. No screen yet.
 - Wiki harvests are stored locally too. Archaeology collections fill
   `archaeology_collections`, `archaeology_collection_artefacts`, `archaeology_artefacts`
   and `archaeology_artefact_materials` with each collection's chronotes, level, collector

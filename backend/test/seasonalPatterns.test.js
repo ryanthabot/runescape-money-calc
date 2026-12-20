@@ -1,0 +1,246 @@
+const { useThrowawayDataDir } = require('./setup');
+useThrowawayDataDir();
+
+const seasonalPatterns = require('../src/services/seasonalPatterns');
+
+// The pure half of seasonal patterns (Vision Goal 9): the calendar from the
+// data file alone, and one item's track record from fixture archive rows. The
+// route is pinned in marketSeasonal.test.js; here the math and the label
+// boundaries are exact.
+
+const DAY = 86400000;
+const NOW = Date.parse('2026-06-01T00:00:00Z');
+
+function iso(ms) {
+  return new Date(ms).toISOString();
+}
+
+function dayMs(day) {
+  return Date.parse(`${day}T00:00:00Z`);
+}
+
+function occurrence(start, end, extra = {}) {
+  return { announcement: null, start, end, notes: '', ...extra };
+}
+
+function eventType(occurrences, extra = {}) {
+  return {
+    id: 'test-event',
+    name: 'Test event',
+    wiki_url: 'https://runescape.wiki/w/Test_event',
+    occurrences,
+    ...extra
+  };
+}
+
+function archiveRow(capturedAt, buy, sell = null) {
+  return { capturedAt, kind: 'latest', buy, buyTime: null, sell, sellTime: null };
+}
+
+// The four boundary rows of one occurrence's measured window: 7 days before
+// start, at start, the last instant of the window, and 7 days after the end.
+function windowRows(start, end, { pre, atStart, atEnd, post }) {
+  const startMs = dayMs(start);
+  const endMs = dayMs(end) + DAY;
+  return [
+    archiveRow(iso(startMs - 7 * DAY), pre),
+    archiveRow(iso(startMs), atStart),
+    archiveRow(iso(endMs - 1), atEnd),
+    archiveRow(iso(endMs + 7 * DAY), post)
+  ];
+}
+
+function mergedRows(list) {
+  return list.flat().sort((a, b) => a.capturedAt.localeCompare(b.capturedAt));
+}
+
+describe('listCalendar', () => {
+  const types = [
+    eventType(
+      [
+        occurrence('2026-06-01', '2026-06-03'),
+        occurrence('2026-06-10', '2026-06-12'),
+        occurrence('2026-06-20', '2026-06-22', { wiki_url: 'https://runescape.wiki/w/Own_page' })
+      ],
+      { id: 'test-event' }
+    ),
+    eventType([occurrence('2026-06-15', '2026-06-16')], {
+      id: 'other-event',
+      name: 'Other event',
+      wiki_url: 'https://runescape.wiki/w/Other_event'
+    })
+  ];
+
+  test('a past occurrence is absent, the running one is current and the later ones upcoming', () => {
+    const now = Date.parse('2026-06-11T12:00:00Z');
+    const calendar = seasonalPatterns.listCalendar(types, now);
+
+    expect(calendar.current).toHaveLength(1);
+    expect(calendar.current[0]).toMatchObject({
+      type_id: 'test-event',
+      type_name: 'Test event',
+      start: '2026-06-10',
+      end: '2026-06-12',
+      status: 'current',
+      wiki_url: 'https://runescape.wiki/w/Test_event'
+    });
+    expect(calendar.current[0].ends_in_seconds).toBe(
+      Math.round((dayMs('2026-06-13') - now) / 1000)
+    );
+
+    expect(calendar.upcoming.map((entry) => entry.start)).toEqual(['2026-06-15', '2026-06-20']);
+    expect(calendar.upcoming[1].wiki_url).toBe('https://runescape.wiki/w/Own_page');
+    expect(calendar.upcoming[0].starts_in_seconds).toBe(
+      Math.round((dayMs('2026-06-15') - now) / 1000)
+    );
+  });
+
+  test('nothing is current or upcoming before the first occurrence', () => {
+    const calendar = seasonalPatterns.listCalendar(types, Date.parse('2025-01-01T00:00:00Z'));
+    expect(calendar.current).toEqual([]);
+    expect(calendar.upcoming).toHaveLength(4);
+  });
+});
+
+describe('archiveRange', () => {
+  test('spans the oldest pre-window to the newest post-window end', () => {
+    const types = [
+      eventType([occurrence('2026-01-10', '2026-01-12'), occurrence('2026-02-10', '2026-02-12')])
+    ];
+    expect(seasonalPatterns.archiveRange(types)).toEqual({
+      from: '2026-01-03T00:00:00.000Z',
+      to: '2026-02-20T00:00:00.000Z'
+    });
+  });
+
+  test('an empty calendar has no range', () => {
+    expect(seasonalPatterns.archiveRange([])).toEqual({ from: null, to: null });
+  });
+});
+
+describe('trackRecord per-occurrence math', () => {
+  test('run-up, during-window move and post-window drift from stored prices', () => {
+    const types = [eventType([occurrence('2026-01-10', '2026-01-12')])];
+    const rows = windowRows('2026-01-10', '2026-01-12', {
+      pre: 100,
+      atStart: 120,
+      atEnd: 150,
+      post: 135
+    });
+
+    const [record] = seasonalPatterns.trackRecord(types, rows, NOW);
+    const [entry] = record.occurrences;
+
+    expect(entry.observed).toBe(true);
+    expect(entry.reason).toBeNull();
+    expect(entry.held).toBe(true);
+    expect(entry.figures.pre_window_run_up.value).toBe(0.2);
+    expect(entry.figures.during_window_move.value).toBe(0.25);
+    expect(entry.figures.post_window_drift.value).toBe(-0.1);
+
+    expect(entry.figures.pre_window_run_up.kind).toBe(
+      seasonalPatterns.FIGURE_KINDS.pre_window_run_up
+    );
+    expect(entry.figures.pre_window_run_up.age.at).toBe('2026-01-10T00:00:00.000Z');
+    expect(entry.figures.during_window_move.age.at).toBe('2026-01-12T23:59:59.999Z');
+    expect(entry.figures.post_window_drift.age.at).toBe('2026-01-20T00:00:00.000Z');
+    expect(entry.figures.pre_window_run_up.age.age_seconds).toBe(
+      Math.round((NOW - Date.parse('2026-01-10T00:00:00.000Z')) / 1000)
+    );
+  });
+
+  test('both stored sides are read at their midpoint', () => {
+    const types = [eventType([occurrence('2026-01-10', '2026-01-12')])];
+    const rows = [
+      archiveRow('2026-01-03T00:00:00.000Z', 100, 200),
+      archiveRow('2026-01-10T00:00:00.000Z', 200, 300),
+      archiveRow('2026-01-12T23:59:59.999Z', 200, 300),
+      archiveRow('2026-01-20T00:00:00.000Z', 200, 300)
+    ];
+    const [record] = seasonalPatterns.trackRecord(types, rows, NOW);
+    expect(record.occurrences[0].figures.pre_window_run_up.value).toBe(0.666667);
+  });
+
+  test('an occurrence the archive does not cover is unobserved, never 0', () => {
+    const types = [eventType([occurrence('2026-01-10', '2026-01-12')])];
+    // A row inside the window but nothing before it: the window is not covered.
+    const partial = [archiveRow('2026-01-11T00:00:00.000Z', 120)];
+
+    const [record] = seasonalPatterns.trackRecord(types, partial, NOW);
+    const [entry] = record.occurrences;
+    expect(entry.observed).toBe(false);
+    expect(entry.reason).toBe(seasonalPatterns.UNOBSERVED_OUTSIDE);
+    expect(entry.figures).toBeNull();
+    expect(entry.held).toBeNull();
+
+    const [empty] = seasonalPatterns.trackRecord(types, [], NOW);
+    expect(empty.occurrences[0].observed).toBe(false);
+    expect(empty.occurrences[0].figures).toBeNull();
+    expect(empty.observed_count).toBe(0);
+    expect(empty.label).toBe(seasonalPatterns.INSUFFICIENT_HISTORY);
+    expect(empty.hold_rate).toBeNull();
+  });
+});
+
+describe('trackRecord labels', () => {
+  const starts = ['2026-01-10', '2026-02-10', '2026-03-10', '2026-04-10', '2026-05-10'];
+  const ends = ['2026-01-12', '2026-02-12', '2026-03-12', '2026-04-12', '2026-05-12'];
+
+  function rowsFor(heldFlags) {
+    const rows = [];
+    heldFlags.forEach((held, index) => {
+      if (held === null) return; // no archive for this occurrence
+      rows.push(
+        ...windowRows(starts[index], ends[index], {
+          pre: 100,
+          atStart: 100,
+          atEnd: held ? 110 : 90,
+          post: 100
+        })
+      );
+    });
+    return mergedRows(rows);
+  }
+
+  test('at the hold-rate constant exactly the pattern holds', () => {
+    const types = [eventType(starts.map((start, i) => occurrence(start, ends[i])))];
+    const [record] = seasonalPatterns.trackRecord(types, rowsFor([true, true, true, false, false]), NOW);
+
+    expect(record.observed_count).toBe(5);
+    expect(record.held_count).toBe(3);
+    expect(record.hold_rate).toBe(seasonalPatterns.HOLD_RATE);
+    expect(record.label).toBe(seasonalPatterns.HOLDING);
+    expect(record.recommended).toBe(true);
+  });
+
+  test('just below the hold-rate constant the pattern is broken and not recommended', () => {
+    const types = [eventType(starts.map((start, i) => occurrence(start, ends[i])))];
+    const [record] = seasonalPatterns.trackRecord(types, rowsFor([true, true, false, false, false]), NOW);
+
+    expect(record.hold_rate).toBe(0.4);
+    expect(record.label).toBe(seasonalPatterns.BROKEN);
+    expect(record.recommended).toBe(false);
+  });
+
+  test('one observation short of the minimum is insufficient history', () => {
+    const types = [eventType(starts.map((start, i) => occurrence(start, ends[i])))];
+    const short = seasonalPatterns.trackRecord(types, rowsFor([true, true, null, null, null]), NOW)[0];
+    expect(short.observed_count).toBe(seasonalPatterns.MIN_OBSERVATIONS - 1);
+    expect(short.label).toBe(seasonalPatterns.INSUFFICIENT_HISTORY);
+    expect(short.recommended).toBe(false);
+
+    const enough = seasonalPatterns.trackRecord(types, rowsFor([true, true, false, null, null]), NOW)[0];
+    expect(enough.observed_count).toBe(seasonalPatterns.MIN_OBSERVATIONS);
+    expect(enough.label).toBe(seasonalPatterns.HOLDING);
+    expect(enough.recommended).toBe(true);
+  });
+
+  test('the type means average only observed occurrences', () => {
+    const types = [eventType(starts.map((start, i) => occurrence(start, ends[i])))];
+    const [record] = seasonalPatterns.trackRecord(types, rowsFor([true, false, null, null, null]), NOW);
+    expect(record.means.during_window_move.observations).toBe(2);
+    expect(record.means.during_window_move.kind).toBe(seasonalPatterns.MEAN_KIND);
+    expect(record.means.during_window_move.value).toBe(0);
+    expect(record.means.pre_window_run_up.value).toBe(0);
+  });
+});

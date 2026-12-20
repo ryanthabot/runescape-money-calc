@@ -85,6 +85,20 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   response carries the snapshots' `fetchedAt`/`stale` and both block times. Backend only:
   no screen yet.
 
+- **Seasonal patterns** (`src/data/seasonal-events.json`, `services/seasonalPatterns.js`,
+  `routes/marketSeasonal.js`, mounted at `/api/market/seasonal`): the Double XP and holiday
+  event calendar as static game history - event type id/name, wiki link, and occurrences
+  with announcement, start and end UTC days plus notes, carrying the wiki attribution line
+  (read 2026-12-20). `GET /api/market/seasonal` answers `current` and `upcoming` windows
+  with their wiki links from the data file alone, so it works before any history exists.
+  `?api_item_id=<id>` adds that item's track record per event type from the live-price
+  archive above: for each observed occurrence the 7-day pre-window run-up, the
+  during-window move and the 7-day post-window drift, each figure `{value, kind, age}`;
+  occurrences the archive does not cover list as unobserved with null figures, never 0;
+  a type needs `MIN_OBSERVATIONS` (3) observed occurrences before it is labelled
+  `holding` or `broken` by `HOLD_RATE` (0.6, `holding` at or above it), and `broken` is
+  never recommended. A malformed data entry fails the shape test, not startup. No UI yet.
+
 - **Methods engine** (schema `003_methods.sql`, `routes/methods.js`, seeds in
   `src/data/seed-methods.json` + `services/methodsSeed.js`): 25 built-in seed skilling methods (plus wiki-harvested guides), every
   item id verified against the live item catalogue (`npm run verify:seeds`); live profit/iteration,
@@ -775,6 +789,7 @@ from documented RuneScape Wiki sources
 | the six wiki market indexes (value, day change) | the exchange API's index ids (`GE Common Trade Index`, `GE Food Index`, `GE Herb Index`, `GE Log Index`, `GE Metal Index`, `GE Rune Index`): one `/latest` request for all six plus each index's `/last90d` series, cached in `services/marketIndexes.js`, refreshed on the hourly poller tick, served by `GET /api/market/indexes` — a read refreshes only what is due (30-minute series TTL, 5-to-30-minute failure back-off, 5-minute hold after a failed `/latest`), so one failing series stays marked stale without failing the endpoint |
 | live instant-buy/sell prices with trade times, 5m/1h averages with per-side volumes | `https://prices.runescape.wiki/api/v2/rs/{latest,5m,1h}` (`services/livePrices.js`, one bulk request per endpoint per 15 min snapshot via `startLiveRefresh()` on an unref'd timer started from `startServer()`; `GET /api/prices/live` answers `fetchedAt` and a `stale` flag once the snapshot is a full interval old; consumed by the item detail's `LivePricesPanel`, whose Refresh keeps the current figures on screen until the next snapshot arrives, by `GET /api/market/offer_hint`, and ranked across the whole catalogue by the flip finder `GET /api/market/flips`) |
 | stored market history | hourly `price_history` snapshots written from the merged catalogue (the daily half), plus a change-only hourly capture of the reported-trade feed's /latest prices into `live_price_archive` (schema 013, `services/liveArchive.js`, 400-day retention) on the same poller tick, served by `GET /api/market/archive/:itemId`; read back beyond the wiki's window by `GET /api/market/history/:itemId?days=` (Part A) |
+| seasonal event calendar (Double XP, holiday events) | `https://runescape.wiki/w/Double_XP` (its Events table) and each year's holiday event page (read 2026-12-20): the occurrence dates stored in `backend/src/data/seasonal-events.json`, attributed "Data from the RuneScape Wiki", served by `GET /api/market/seasonal` (current and upcoming windows with wiki links; `?api_item_id=` adds that item's track record from the archive above) |
 | GE catalogue category membership (the curated price tables) | `https://secure.runescape.com/m=itemdb_rs/api/catalogue/` (`category.json` per-letter item counts, `items.json` 12-item pages; read 2026-12-20): only the numeric game id, name and members flag per item — the echoed `type` and prices are ignored (GEDB reports "Miscellaneous" for categories 42-50). The 51 category ids and names ship as the wiki-documented constants in `backend/src/data/geCatalogueCategories.js` because the bare `catalogue.json` list path answers 404; harvested into `ge_category_items` by `services/geCatalogueHarvest.js` (~3.4k one-at-a-time page requests) and served by `GET /api/market/tables(/:slug)` priced live from the item catalogue |
 | Rares and dyes (curated price tables) | `https://runescape.wiki/w/Rares`, `https://runescape.wiki/w/Dye` (read 2026-12-20): the named collectible sets (partyhats, Santa hat, Black partyhat; the six dyes) as static game data, stored in `backend/src/data/rares.json` and `backend/src/data/dyes.json` (JS wrappers `rares.js`/`dyes.js`), attributed "Data from the RuneScape Wiki", served by `GET /api/market/tables/rares` and `GET /api/market/tables/dyes` priced live from the item catalogue |
 | Invention machine constants | `https://runescape.wiki/w/Alchemiser`, `/w/Plank_maker_(machine)`, `/w/Automatic_hide_tanner`, partial potion producer (read 2026-12-19): alchemiser, plank maker, hide tanner, partial potion producer; stored in `backend/src/data/invention-machines.json`, served by `GET /api/calculators/alchemiser` and `GET /api/calculators/machines/:machine` |
