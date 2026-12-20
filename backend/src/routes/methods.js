@@ -267,15 +267,21 @@ function parseProfileQuery(query) {
   return { ok: true, value: { name: profile.value, canDo } };
 }
 
-// The stored profile's skills, or null when no profile of that name exists
-// (matched case-insensitively, as the profile routes do).
-function loadProfileSkills(name) {
+// The stored profile's skills and quest snapshot, or null when no profile of
+// that name exists (matched case-insensitively, as the profile routes do).
+// A profile imported before the quest half has no quest rows: the filter then
+// reports quest requirements uncheckable, exactly as part 1 did.
+function loadProfile(name) {
   const row = getOne('SELECT name FROM player_profiles WHERE LOWER(name) = LOWER(?)', [name]);
   if (!row) return null;
   return {
     name: row.name,
     skills: getAll(
       'SELECT skill, level FROM player_profile_skills WHERE profile_name = ?',
+      [row.name]
+    ),
+    quests: getAll(
+      'SELECT quest_id, title, status FROM player_profile_quests WHERE profile_name = ? ORDER BY quest_id',
       [row.name]
     )
   };
@@ -366,7 +372,7 @@ router.get('/', async (req, res, next) => {
     // catalogue work, and a read never touches upstream.
     let profile = null;
     if (profileQuery.value) {
-      profile = loadProfileSkills(profileQuery.value.name);
+      profile = loadProfile(profileQuery.value.name);
       if (!profile) {
         return res.status(404).json({ error: { message: 'Profile not found', status: 404 } });
       }
@@ -376,10 +382,12 @@ router.get('/', async (req, res, next) => {
     const originRaw = req.query.origin === undefined ? 'all' : String(req.query.origin);
     const origin = Object.prototype.hasOwnProperty.call(ORIGIN_WHERE, originRaw) ? originRaw : 'all';
 
+    // ORDER BY id makes the pre-sort row order reproducible; the sort below
+    // falls back to id for rows whose sort key ties.
     let rows = getAll(
       origin === 'all'
-        ? 'SELECT * FROM methods WHERE source = \'custom\' OR is_seed_visible = 1'
-        : `SELECT * FROM methods WHERE ${ORIGIN_WHERE[origin]}`
+        ? 'SELECT * FROM methods WHERE source = \'custom\' OR is_seed_visible = 1 ORDER BY id'
+        : `SELECT * FROM methods WHERE ${ORIGIN_WHERE[origin]} ORDER BY id`
     );
 
     // The filters read fields decoration copies verbatim off the row (skill,
@@ -412,9 +420,11 @@ router.get('/', async (req, res, next) => {
     let methods = rows.map((row) => decorateMethod(row, itemsById, titlesByInput));
 
     if (profile) {
+      // The quest index is built once for the request, never per method.
+      const questIndex = requirementLevels.buildQuestIndex(profile.quests);
       methods = methods.map((method) => ({
         ...method,
-        ...requirementLevels.matchRequirements(method.requirements, profile.skills)
+        ...requirementLevels.matchRequirements(method.requirements, profile.skills, questIndex)
       }));
       if (profileQuery.value.canDo) {
         methods = methods.filter((method) => method.can_do);
@@ -438,6 +448,9 @@ router.get('/', async (req, res, next) => {
         cmp = String(a.name).localeCompare(String(b.name));
       }
       if (cmp === 0) cmp = String(a.name).localeCompare(String(b.name));
+      // A full tie falls back to id, always ascending, so the same rows come
+      // back in the same order whichever direction was asked for.
+      if (cmp === 0) return a.id - b.id;
       return dir === 'asc' ? cmp : -cmp;
     });
 

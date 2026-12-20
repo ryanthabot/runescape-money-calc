@@ -24,14 +24,18 @@ afterAll(() => wikiTitles.cancelPendingTitlesResolution());
 
 const PROFILE = 'Testy McTest';
 const PREFIX = 'Profile test ';
+// Part 2's profile: skills and a quest snapshot. Its methods use their own
+// prefix so the part-1 counts above stay untouched.
+const QUEST_PROFILE = 'Questy McQuestface';
+const QUEST_PREFIX = 'Quest filter test ';
 let slugCounter = 0;
 
-function addMethod(name, requirements) {
+function addMethod(name, requirements, prefix = PREFIX) {
   slugCounter += 1;
   const info = run(
     `INSERT INTO methods (slug, name, requirements, source)
      VALUES (?, ?, ?, 'custom')`,
-    [`profile-filter-${slugCounter}`, `${PREFIX}${name}`, JSON.stringify(requirements)]
+    [`profile-filter-${slugCounter}`, `${prefix}${name}`, JSON.stringify(requirements)]
   );
   return Number(info.lastInsertRowid);
 }
@@ -45,6 +49,16 @@ function seedProfile(name, skills) {
       [name, skill, level]
     );
   }
+}
+
+// One stored quest row, as POST /api/profile writes it from the Player Data
+// API: Jagex's internal id, its title (subquests as "Parent: Sub") and status.
+function seedQuest(questId, title, status) {
+  run(
+    `INSERT INTO player_profile_quests (profile_name, quest_id, title, status)
+     VALUES (?, ?, ?, ?)`,
+    [QUEST_PROFILE, questId, title, status]
+  );
 }
 
 const ids = {};
@@ -67,14 +81,32 @@ beforeAll(() => {
   ids.unknownSkill = addMethod('unknown skill', [{ type: 'skill', label: 'Combat 138' }]);
   ids.questOnly = addMethod('quest only', [{ type: 'quest', label: 'Family Crest' }]);
   ids.recommended = addMethod('recommended', [{ type: 'skill', label: 'Slayer 99 (recommended)' }]);
+
+  // A profile with stored quest data: an exact completed quest, a parent
+  // label spanning completed and started subquests, a leading "The" title
+  // that is not started, and a label no stored quest matches.
+  seedProfile(QUEST_PROFILE, { Attack: 70 });
+  seedQuest('100', 'Desert Treasure', 'COMPLETED');
+  seedQuest('200', 'Recipe for Disaster: Defeating the Culinaromancer', 'STARTED');
+  seedQuest('201', 'Recipe for Disaster: Freeing Sir Amik Varze', 'COMPLETED');
+  seedQuest('300', 'The Elder Kiln', 'NOT_STARTED');
+  ids.questCompleted = addMethod('completed quest', [{ type: 'quest', label: 'Desert Treasure' }], QUEST_PREFIX);
+  ids.questStarted = addMethod('started quest', [{ type: 'quest', label: 'Recipe for Disaster' }], QUEST_PREFIX);
+  ids.questNotStarted = addMethod('not started quest', [{ type: 'quest', label: 'Elder Kiln' }], QUEST_PREFIX);
+  ids.questUnmatched = addMethod('unmatched quest', [{ type: 'quest', label: 'Monkey Madness' }], QUEST_PREFIX);
+  ids.questRecommended = addMethod(
+    'recommended quest',
+    [{ type: 'quest', label: 'The Elder Kiln (recommended)' }],
+    QUEST_PREFIX
+  );
 });
 
 function list(query = {}) {
   return request(app).get('/api/methods').query({ search: PREFIX, limit: 200, ...query });
 }
 
-function byName(res, name) {
-  return res.body.methods.find((method) => method.name === `${PREFIX}${name}`);
+function byName(res, name, prefix = PREFIX) {
+  return res.body.methods.find((method) => method.name === `${prefix}${name}`);
 }
 
 describe('GET /api/methods without a profile', () => {
@@ -191,6 +223,108 @@ describe('GET /api/methods?profile=&can_do=1', () => {
     const res = await list({ profile: PROFILE, can_do: '0' });
     expect(res.status).toBe(200);
     expect(res.body.total).toBe(6);
+  });
+});
+
+describe('GET /api/methods?profile= with stored quests', () => {
+  // The profile's own methods only: part 1's prefix is a different search.
+  function questList(query = {}) {
+    return list({ search: QUEST_PREFIX, ...query });
+  }
+
+  it('keeps a COMPLETED quest and drops uncompleted ones under can_do=1', async () => {
+    const res = await questList({ profile: QUEST_PROFILE, can_do: '1' });
+    expect(res.status).toBe(200);
+    const names = res.body.methods.map((method) => method.name).sort();
+    expect(names).toEqual(
+      [
+        `${QUEST_PREFIX}completed quest`,
+        `${QUEST_PREFIX}recommended quest`,
+        `${QUEST_PREFIX}unmatched quest`
+      ].sort()
+    );
+    expect(byName(res, 'started quest', QUEST_PREFIX)).toBeUndefined();
+    expect(byName(res, 'not started quest', QUEST_PREFIX)).toBeUndefined();
+  });
+
+  it('names the uncompleted quest with its status when only annotating', async () => {
+    const res = await questList({ profile: QUEST_PROFILE });
+
+    const completed = byName(res, 'completed quest', QUEST_PREFIX);
+    expect(completed.can_do).toBe(true);
+    expect(completed.missing_requirements).toEqual([]);
+    expect(completed.uncheckable_requirements).toEqual([]);
+
+    // A parent label spans its subquests: the least advanced one decides, so
+    // the started subquest is named even though its sibling is completed.
+    const started = byName(res, 'started quest', QUEST_PREFIX);
+    expect(started.can_do).toBe(false);
+    expect(started.missing_requirements).toEqual([
+      {
+        type: 'quest',
+        label: 'Recipe for Disaster',
+        quest: 'Recipe for Disaster: Defeating the Culinaromancer',
+        status: 'STARTED',
+        recommended: false
+      }
+    ]);
+
+    // "Elder Kiln" matches the stored "The Elder Kiln".
+    const notStarted = byName(res, 'not started quest', QUEST_PREFIX);
+    expect(notStarted.can_do).toBe(false);
+    expect(notStarted.missing_requirements).toEqual([
+      {
+        type: 'quest',
+        label: 'Elder Kiln',
+        quest: 'The Elder Kiln',
+        status: 'NOT_STARTED',
+        recommended: false
+      }
+    ]);
+  });
+
+  it('keeps a label no stored quest matches uncheckable', async () => {
+    const res = await questList({ profile: QUEST_PROFILE });
+    const unmatched = byName(res, 'unmatched quest', QUEST_PREFIX);
+    expect(unmatched.can_do).toBe(true);
+    expect(unmatched.missing_requirements).toEqual([]);
+    expect(unmatched.uncheckable_requirements).toEqual([{ type: 'quest', label: 'Monkey Madness' }]);
+  });
+
+  it('reports a recommended quest without blocking the method', async () => {
+    const res = await questList({ profile: QUEST_PROFILE });
+    const recommended = byName(res, 'recommended quest', QUEST_PREFIX);
+    expect(recommended.can_do).toBe(true);
+    expect(recommended.missing_requirements).toEqual([
+      {
+        type: 'quest',
+        label: 'The Elder Kiln (recommended)',
+        quest: 'The Elder Kiln',
+        status: 'NOT_STARTED',
+        recommended: true
+      }
+    ]);
+  });
+});
+
+describe('GET /api/methods deterministic ordering', () => {
+  const ORDER_PREFIX = 'Order test ';
+  let tieIds;
+
+  beforeAll(() => {
+    // Identical names and economics: only the id can decide the order.
+    tieIds = [
+      addMethod('tie', [], ORDER_PREFIX),
+      addMethod('tie', [], ORDER_PREFIX)
+    ];
+  });
+
+  it('breaks an equal name and economics tie by id, in both directions', async () => {
+    for (const direction of ['asc', 'desc']) {
+      const res = await list({ search: ORDER_PREFIX, sort: 'name', direction });
+      expect(res.status).toBe(200);
+      expect(res.body.methods.map((method) => method.id)).toEqual(tieIds);
+    }
   });
 });
 
