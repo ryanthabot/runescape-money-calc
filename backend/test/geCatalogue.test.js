@@ -5,12 +5,19 @@ jest.mock('../src/services/upstreamPolite', () => ({ politeGet: jest.fn() }));
 const geCatalogue = require('../src/services/geCatalogue');
 const { politeGet } = require('../src/services/upstreamPolite');
 const recordedPage = require('./fixtures/ge-catalogue-items.json');
+const recordedCategoryPage = require('./fixtures/ge-catalogue-category.json');
 const UnreadableError = geCatalogue.UnreadableCatalogueResponse;
 
-// The recorded live page shape (category 1 / alpha a / page 1, recorded
-// 2026-12-20): total 89 is the whole category's count, the page carries the
-// letter's 6 items of which the fixture keeps 3, and members is the string
-// "true"/"false".
+// The recorded live page shapes (both recorded 2026-12-20, category 1 — the
+// sibling fixture of the items walk):
+// - ge-catalogue-category.json — category.json: the honest answer carries
+//   every documented letter ('#' first, then a-z) exactly once, zero-count
+//   letters included — 16 non-zero counts summing to the same 89 the items
+//   fixture's total carries — each entry exactly {letter, items} beside the
+//   empty `types` array;
+// - ge-catalogue-items.json — items.json (alpha a, page 1): total 89 is the
+//   whole category's count, the page carries the letter's 6 items of which
+//   the fixture keeps 3, and members is the string "true"/"false".
 
 beforeEach(() => {
   politeGet.mockReset();
@@ -18,10 +25,15 @@ beforeEach(() => {
 
 const DOCUMENTED_LETTERS = ['#', ...'abcdefghijklmnopqrstuvwxyz'.split('')];
 
-// The honest category.json answers every documented letter as an entry,
-// zero-count ones included; overrides set the non-zero counts.
+// The letter inventory the walk tests build on: the recorded live category
+// fixture (every documented letter as an entry, zero-count ones included —
+// the shape category.json must answer). Overrides set the non-zero counts a
+// test needs; every other letter walks as documented-empty.
 function documentedAlpha(overrides = {}) {
-  return DOCUMENTED_LETTERS.map((letter) => ({ letter, items: overrides[letter] || 0 }));
+  return recordedCategoryPage.alpha.map((entry) => ({
+    letter: entry.letter,
+    items: overrides[entry.letter] || 0
+  }));
 }
 
 function itemsUrlBody(pages) {
@@ -55,6 +67,24 @@ describe('geCatalogue URL builders', () => {
 });
 
 describe('geCatalogue parseCategoryPage', () => {
+  it('parses the recorded live category page', () => {
+    const parsed = geCatalogue.parseCategoryPage(recordedCategoryPage);
+    expect(parsed.ok).toBe(true);
+    // The live order is '#' first, then a-z.
+    expect(parsed.letters.map((entry) => entry.letter)).toEqual(DOCUMENTED_LETTERS);
+    for (const { count } of parsed.letters) {
+      expect(Number.isInteger(count)).toBe(true);
+      expect(count).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it('the recorded fixture itself carries the whole documented letter set, once each', () => {
+    // A re-recorded fixture that loses (or repeats) a letter fails here —
+    // independently of the parser — before any walk test builds on it.
+    const letters = recordedCategoryPage.alpha.map((entry) => entry.letter);
+    expect([...letters].sort()).toEqual([...DOCUMENTED_LETTERS].sort());
+  });
+
   it('parses the documented alpha counts, zero-count letters included', () => {
     const parsed = geCatalogue.parseCategoryPage({ types: [], alpha: documentedAlpha({ a: 6, b: 11 }) });
     expect(parsed).toEqual({
@@ -73,6 +103,21 @@ describe('geCatalogue parseCategoryPage', () => {
     expect(parsed.ok).toBe(false);
     expect(parsed.reason).toBe('alpha is missing letters: m, q');
   });
+
+  // The audit is pinned per letter over the whole documented set: omitting
+  // any one letter rejects, naming that letter. Generated from the
+  // documented set itself (not the fixture, which the completeness test
+  // above pins to the same set), so a bad re-record cannot shrink the pin.
+  it.each(DOCUMENTED_LETTERS)(
+    'rejects the page whose alpha omits %s and names that letter',
+    (letter) => {
+      const parsed = geCatalogue.parseCategoryPage({
+        alpha: documentedAlpha().filter((entry) => entry.letter !== letter)
+      });
+      expect(parsed.ok).toBe(false);
+      expect(parsed.reason).toBe(`alpha is missing letters: ${letter}`);
+    }
+  );
 
   it('rejects and names a repeated documented letter', () => {
     const parsed = geCatalogue.parseCategoryPage({
