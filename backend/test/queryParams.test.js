@@ -7,10 +7,44 @@ const {
   badRequest,
   parseIntParam,
   parseIntegerParam,
+  parseTimestampParam,
   parsePagination,
   parseMembersFilter,
   parseIdParam
 } = require('../src/middleware/queryParams');
+
+describe('parseTimestampParam', () => {
+  it('accepts date-only and full ISO timestamps, normalized to UTC ISO', () => {
+    expect(parseTimestampParam('2026-12-20', 'from')).toEqual({
+      ok: true,
+      value: '2026-12-20T00:00:00.000Z'
+    });
+    expect(parseTimestampParam('2026-12-20T13:00:00.000Z', 'from')).toEqual({
+      ok: true,
+      value: '2026-12-20T13:00:00.000Z'
+    });
+    // An offset input normalizes to UTC so string comparison stays chronological.
+    expect(parseTimestampParam('2026-12-20T15:30:00+02:00', 'to')).toEqual({
+      ok: true,
+      value: '2026-12-20T13:30:00.000Z'
+    });
+  });
+
+  it('treats absent and blank params as absent', () => {
+    expect(parseTimestampParam(undefined, 'from')).toEqual({ ok: true, value: undefined });
+    expect(parseTimestampParam('', 'from')).toEqual({ ok: true, value: undefined });
+    expect(parseTimestampParam('  ', 'to')).toEqual({ ok: true, value: undefined });
+  });
+
+  it('rejects junk and non-ISO date shapes', () => {
+    expect(parseTimestampParam('yesterday', 'from')).toEqual({
+      ok: false,
+      message: 'from must be an ISO 8601 date or timestamp'
+    });
+    expect(parseTimestampParam('20/12/2026', 'from').ok).toBe(false);
+    expect(parseTimestampParam('2026-13-45', 'to').ok).toBe(false); // ISO-shaped but not a date
+  });
+});
 
 describe('parseIntParam', () => {
   it('accepts whole numbers and trims whitespace', () => {
