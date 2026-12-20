@@ -31,6 +31,12 @@ jest.mock('../src/services/wikiBucket', () => ({
 // The GE catalogue walk: the client itself is under test elsewhere; here it
 // resolves to an empty sweep (or a rejection where a test asks for one).
 jest.mock('../src/services/geCatalogue', () => ({ fetchWholeCatalogue: jest.fn() }));
+jest.mock('../src/services/newsHarvest', () => ({
+  runNewsHarvest: jest.fn().mockResolvedValue(),
+  isRunning: jest.fn(() => false),
+  getNewsHarvestStatus: jest.fn(() => ({ status: 'idle', imported: 0, progress: 0, last_harvest: null, ttl_minutes: 30 })),
+  isStale: jest.fn(() => true)
+}));
 
 const mockFetchGuideIndex = jest.fn();
 const mockFetchGuidePage = jest.fn();
