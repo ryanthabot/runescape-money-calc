@@ -53,6 +53,7 @@ const { startServer } = app;
 const { fetchAllRows } = require('../src/services/wikiBucket');
 const geCatalogue = require('../src/services/geCatalogue');
 const weirdgloop = require('../src/services/weirdgloop');
+const newsHarvest = require('../src/services/newsHarvest');
 const { REFRESH_MAX_AGE_MS } = require('../src/services/wikiRefresh');
 const { getOne, run } = require('../src/models/database');
 const wikiTitles = require('../src/services/wikiTitles');
@@ -173,6 +174,27 @@ function getSyncValue(key) {
   return row ? row.value : null;
 }
 
+// Every harvest/sync except news is fresh, so a test can watch the news kick
+// alone.
+function seedEveryOtherRefreshFresh() {
+  const harvests = [
+    'methods',
+    'shops',
+    'drops',
+    'archaeology',
+    'bonuses',
+    'farming_seeds',
+    'disassembly',
+    'ge_catalogue'
+  ];
+  for (const name of harvests) {
+    seedMeta(`${name}_last_harvest`, recentIso());
+    seedMeta(`${name}_status`, 'done');
+  }
+  seedSyncValue('last_sync', recentIso());
+  seedSyncValue('sync_status', 'done');
+}
+
 // Timestamps relative to the real threshold constant — never a hard-coded
 // 7 days — so the constant can move without rewriting these tests.
 function recentIso() {
@@ -231,6 +253,9 @@ afterEach(async () => {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  // News is fresh/fresh-agnostic per test; the default is stale so the other
+  // tests keep the startup refresh's news kick they always had.
+  newsHarvest.isStale.mockReturnValue(true);
 });
 
 // --- Tests -------------------------------------------------------------------------
@@ -938,6 +963,27 @@ describe('startup wiki refresh', () => {
     } finally {
       logSpy.mockRestore();
     }
+  });
+
+  test('a stale news stamp starts the news harvest', async () => {
+    primeUpstream();
+    seedEveryOtherRefreshFresh();
+    newsHarvest.isStale.mockReturnValue(true);
+    await startApp();
+
+    expect(newsHarvest.isStale).toHaveBeenCalled();
+    expect(newsHarvest.runNewsHarvest).toHaveBeenCalledTimes(1);
+  });
+
+  test('a fresh news stamp starts no news harvest', async () => {
+    primeUpstream();
+    seedEveryOtherRefreshFresh();
+    newsHarvest.isStale.mockReturnValue(false);
+    await startApp();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    expect(newsHarvest.isStale).toHaveBeenCalled();
+    expect(newsHarvest.runNewsHarvest).not.toHaveBeenCalled();
   });
 
 });

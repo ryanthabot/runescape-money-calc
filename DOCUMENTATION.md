@@ -257,8 +257,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   older than the feed's own `<ttl>` (default 30 minutes) and on demand via
   `POST /api/news/harvest`; `GET /api/news/harvest-status` reports the run and its counters
   (`news_status`, `news_imported`, `news_progress`, `news_ttl` in `harvest_meta`).
-  `GET /api/news` serves the store newest first with `category`, `from`/`to` date filters and
-  `limit`/`offset` pagination, and starts no upstream call. The store only accumulates
+  `GET /api/news` serves the store newest first with `category`, `from`/`to` date filters
+  (ISO 8601 dates or timestamps, normalized to UTC; junk answers 400) and `limit`/`offset`
+  pagination, and starts no upstream call. The store only accumulates
   (upsert by `guid`, no deletion sweep), so an announcement that drops off the feed's recent
   window keeps its row. A malformed 200 body is a failed run: nothing is written and
   `news_status` records the error. No UI yet.
