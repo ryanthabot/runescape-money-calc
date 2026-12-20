@@ -17,9 +17,6 @@ function ucfirst(s) {
   return String(s).charAt(0).toUpperCase() + String(s).slice(1);
 }
 
-function round2(value) {
-  return value === null || value === undefined ? null : Math.round(value * 100) / 100;
-}
 
 const NOT_COVERED = [
   'Smelting from ore is not covered (no verified source; the recipe bucket smelting rows are a separate later piece).',
@@ -29,7 +26,7 @@ const NOT_COVERED = [
   'Only the metals and rows transcribed from Module:Smithing profit calculator/Data are included.'
 ];
 
-function computeRows(metal, getItem, fetchedAt) {
+function computeRows(metal, getItem) {
   const metalRows = getRows(metal);
   if (!metalRows) return null;
   const barName = ucfirst(metal) + ' bar';
