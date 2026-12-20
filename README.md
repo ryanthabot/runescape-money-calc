@@ -88,14 +88,18 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   partial potion producer (`GET /api/calculators/machines/:machine`), each pricing
   every conversion, ranked by profit per hour. The machine-charge cost is an editable
   assumption (defaulting to the wiki's estimate), profit is after the 2% Grand Exchange
-  sale tax, and every figure carries its kind and age. The documented constants live
+  sale tax, and every figure carries its kind and age. When a price a conversion needs
+  is unknown (its input, its secondary input or its output), the profit and every cost
+  figure that depends on it are null with `prices_known: false`, never a fabricated 0.
+  The documented constants live
   in `backend/src/data/invention-machines.json` with the wiki link and access date.
 - **PvM drop value** — `GET /api/calculators/drops?monster=&kills_per_hour=` prices a
   monster page's harvested drop table at live prices: expected value per kill over the
   exactly-known lines, and value per hour at the player's own kill rate. Each line
   carries its price kind and age; a line it cannot price exactly (a word rarity, an
   unknown item, no price) is listed with its reason and never counted as 0, and the
-  wiki's own Drop Value rides along as a wiki-stated cross-check. No screen yet.
+  wiki's own Drop Value rides along as a wiki-stated cross-check (a stored 0 means
+  the item cannot be alchemised, so no stated value). No screen yet.
 - **Buy planner** — `GET /api/buy_plan?itemId=&quantity=` splits a target purchase
   across the item's 4-hour Grand Exchange buy-limit windows: what to buy now, how many
   windows it takes, the last window's size and the estimated cost at the current guide

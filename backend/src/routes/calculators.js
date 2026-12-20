@@ -229,7 +229,9 @@ const DROP_NOT_COVERED = [
   'Supply and death costs are not subtracted.',
   'Drop lines are summed across the whole monster page; the store keeps no per-version drop identity.',
   'Rarities the store cannot parse as an exact fraction (it parses 1/N and Always) are excluded and listed with their reason.',
-  'The rare drop table is priced as the wiki states each line; its inner table is not expanded.'
+  'The rare drop table is priced as the wiki states each line; its inner table is not expanded.',
+  "The wiki's per-line Drop Value is the item's per-unit high-alchemy value (from Module:GEHighAlchs/data.json, then exchange._highalch, then infobox_item.high_alchemy_value); a stored 0 means the item cannot be alchemised and carries no wiki-stated value.",
+  "Lines whose Drop Value is an altvalue carry a distinct value whose currency drop_json never records, so those are not distinguished here."
 ];
 
 function parseMonster(raw) {
@@ -377,7 +379,18 @@ router.get('/drops', async (req, res, next) => {
         excludedByReason[excludedReason] = (excludedByReason[excludedReason] || 0) + 1;
       }
 
-      const dropValue = Number.isFinite(line.drop_value) ? line.drop_value : null;
+      // The wiki's per-line Drop Value is the item's per-unit high-alchemy
+      // value, and the module writes a literal 0 when the item cannot be
+      // alchemised, so a stored 0 is the wiki's "no value" sentinel, not a
+      // stated 0 gp (#375).
+      const rawDropValue = Number.isFinite(line.drop_value) ? line.drop_value : null;
+      const dropValue = rawDropValue === 0 ? null : rawDropValue;
+      const dropValueKind =
+        rawDropValue === 0
+          ? 'not stated (wiki sentinel)'
+          : dropValue === null
+          ? null
+          : 'wiki-stated';
       const wikiStatedValue =
         dropValue !== null && rarity !== null && quantity.value !== null
           ? rolls * rarity * quantity.value * dropValue
@@ -404,7 +417,7 @@ router.get('/drops', async (req, res, next) => {
         },
         price,
         drop_value: dropValue,
-        drop_value_kind: 'wiki-stated',
+        drop_value_kind: dropValueKind,
         wiki_stated_value: wikiStatedValue === null ? null : round2(wikiStatedValue),
         expected_value: expectedValue === null ? null : round2(expectedValue),
         included: excludedReason === null,
@@ -498,31 +511,43 @@ router.get('/machines/:machine', async (req, res, next) => {
       const outputPrice = output && Number.isFinite(output.price) ? output.price : null;
 
       // Grand Exchange tax: 2% of the output's sale, rounded down per item,
-      // exempt under 50 gp and for bonds.
+      // exempt under 50 gp and for bonds. With no output price there is no
+      // sale to tax, so the tax is an honest unknown, not 0.
+      const taxKnown = outputPrice !== null;
       const outputTax =
-        outputPrice === null
-          ? 0
+        !taxKnown
+          ? null
           : outputPrice < 50 || /bond/i.test(String(output && output.name))
           ? 0
           : Math.floor(outputPrice * 0.02);
 
+      // A secondary input the catalogue cannot price is an honest unknown
+      // (never a fabricated 0): the vial is not free, its price is unknown.
+      const secondaryRequired =
+        Boolean(machine.secondaryInput) && (machine.secondaryInputPerItem || 0) > 0;
       let secondaryCost = 0;
       let secondaryView = null;
-      if (machine.secondaryInput && (machine.secondaryInputPerItem || 0) > 0) {
+      let secondaryPricesKnown = true;
+      if (secondaryRequired) {
         const sec = byName.get(String(machine.secondaryInput).toLowerCase()) || null;
         if (sec && Number.isFinite(sec.price) && sec.price > 0) {
           secondaryCost = machine.secondaryInputPerItem * sec.price;
           secondaryView = runeView(sec, fetchedAt);
+        } else {
+          secondaryPricesKnown = false;
         }
       }
 
-      const secondaryPricesKnown = !machine.secondaryInput || secondaryView !== null;
       const pricesKnown =
         inputPrice !== null && outputPrice !== null && secondaryPricesKnown;
 
       const chargesCost = machine.chargesPerItem * chargeCost;
+      // The total is only a number when every component is known; a sum with
+      // an unknown folded in as 0 would misstate it (#256).
       const totalCost =
-        inputPrice === null ? null : inputPrice + secondaryCost + chargesCost + outputTax;
+        inputPrice === null || !secondaryPricesKnown || !taxKnown
+          ? null
+          : inputPrice + secondaryCost + chargesCost + outputTax;
       const profitPerItem =
         outputPrice === null || totalCost === null || !pricesKnown
           ? null
@@ -549,7 +574,7 @@ router.get('/machines/:machine', async (req, res, next) => {
         },
         costs: {
           input: inputPrice,
-          secondary: machine.secondaryInput ? round2(secondaryCost) : null,
+          secondary: machine.secondaryInput && secondaryPricesKnown ? round2(secondaryCost) : null,
           charges: round2(chargesCost),
           tax: round2(outputTax),
           total: totalCost === null ? null : round2(totalCost)

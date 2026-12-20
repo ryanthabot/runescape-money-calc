@@ -224,7 +224,10 @@ describe('GET /api/calculators/machines/:machine', () => {
     await request(app).get('/api/calculators/machines/nope').expect(404);
   });
 
-  it('nulls profit when the secondary input is unpriced', async () => {
+  // An unknown cost component is an honest unknown, never a fabricated 0
+  // folded into the total (#256, #377): the vial is not free, its price is
+  // unknown, so the secondary and total cost figures must not be numbers.
+  it('nulls profit, the secondary and total cost when the secondary input is unpriced', async () => {
     weirdgloopMock.getItemMapping.mockResolvedValueOnce(
       weirdgloopMock.FIXTURE_ITEMS.map((item) =>
         item.id === 227 ? { ...item, price: null } : item
@@ -237,6 +240,47 @@ describe('GET /api/calculators/machines/:machine', () => {
     expect(guam.prices_known).toBe(false);
     expect(guam.profit_per_item).toBeNull();
     expect(guam.profit_per_hour).toBeNull();
+    expect(guam.secondary_input).toBeNull();
+    expect(guam.costs.secondary).toBeNull();
+    expect(guam.costs.total).toBeNull();
+    // The input, charges and output sides are still known and stay figures.
+    expect(guam.costs.input).toBe(474);
+    expect(guam.costs.charges).toEqual(expect.any(Number));
+    expect(guam.costs.tax).toBe(17);
+  });
+
+  // The same fabrication with the output price unknown: the sale tax cannot be
+  // computed, so the tax and the total that includes it are unknown too.
+  it('nulls the tax and total cost when the output price is unknown', async () => {
+    weirdgloopMock.getItemMapping.mockResolvedValueOnce(
+      weirdgloopMock.FIXTURE_ITEMS.map((item) => (item.id === 91 ? { ...item, price: null } : item))
+    );
+    const res = await request(app)
+      .get('/api/calculators/machines/partial-potion-producer')
+      .expect(200);
+    const guam = res.body.conversions.find((c) => c.input && c.input.name === 'Clean guam');
+    expect(guam.prices_known).toBe(false);
+    expect(guam.costs.tax).toBeNull();
+    expect(guam.costs.total).toBeNull();
+    // Everything that does not depend on the output price is still a figure.
+    expect(guam.costs.input).toBe(474);
+    expect(guam.costs.secondary).toBe(20);
+    expect(guam.costs.charges).toEqual(expect.any(Number));
+  });
+
+  it('keeps a fully-priced conversion’s costs a complete, consistent sum', async () => {
+    const res = await request(app)
+      .get('/api/calculators/machines/partial-potion-producer')
+      .expect(200);
+    const guam = res.body.conversions.find((c) => c.input && c.input.name === 'Clean guam');
+    expect(guam.prices_known).toBe(true);
+    expect(guam.costs.input).toBe(474);
+    expect(guam.costs.secondary).toBe(20);
+    expect(guam.costs.tax).toBe(17); // 2% of 882, rounded down
+    expect(guam.costs.total).toBe(
+      guam.costs.input + guam.costs.secondary + guam.costs.charges + guam.costs.tax
+    );
+    expect(guam.profit_per_item).toBe(882 - guam.costs.total);
   });
   it('maps an upstream failure to 502', async () => {
     weirdgloopMock.getItemMapping.mockRejectedValueOnce(Object.assign(new Error('upstream down'), { request: {} }));
