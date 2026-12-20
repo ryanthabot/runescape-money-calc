@@ -1,6 +1,12 @@
 const express = require('express');
 const router = express.Router();
-const { run, getAll, getOne } = require('../models/database');
+const { run, getAll, getOne, getDatabase } = require('../models/database');
+const weirdgloop = require('../services/weirdgloop');
+const {
+  SOURCE_OFFER_READER,
+  offerDedupeKey,
+  ensureTradeIngestColumns
+} = require('../services/tradeIngest');
 const {
   validationMessage,
   parsePositiveInteger,
@@ -238,6 +244,115 @@ router.get('/', (req, res, next) => {
     );
 
     res.json({ count, trades });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Log a parsed Grand Exchange offer once. The offer reader's capture half runs
+// on the desktop and sends only these parsed fields - never the screenshot.
+// The deterministic dedupe key means re-reading an open offer, or reading it
+// again after a restart, answers the existing row instead of logging a second
+// trade; a changed price or quantity is a distinct offer and logs normally.
+router.post('/ingest', (req, res, next) => {
+  try {
+    const { api_item_id, direction, quantity, price_each, offer_placed_at, item_name } = req.body || {};
+
+    if (api_item_id === undefined || api_item_id === null) {
+      return res.status(400).json({
+        error: { message: 'api_item_id is required', status: 400 }
+      });
+    }
+    if (price_each === undefined || price_each === null) {
+      return res.status(400).json({
+        error: { message: 'price_each is required', status: 400 }
+      });
+    }
+    if (offer_placed_at === undefined || offer_placed_at === null) {
+      return res.status(400).json({
+        error: { message: 'offer_placed_at is required', status: 400 }
+      });
+    }
+
+    const apiItemId = parseApiItemId(api_item_id, 'api_item_id');
+    if (!apiItemId.ok) return res.status(422).json(validationMessage(apiItemId.message));
+
+    const dir = parseDirection(direction, 'direction');
+    if (!dir.ok) return res.status(422).json(validationMessage(dir.message));
+
+    const qty = parsePositiveInteger(quantity, 'quantity');
+    if (!qty.ok) return res.status(422).json(validationMessage(qty.message));
+
+    const price = parsePositiveInteger(price_each, 'price_each');
+    if (!price.ok) return res.status(422).json(validationMessage(price.message));
+
+    const when = parseTradedAt(offer_placed_at, 'offer_placed_at');
+    if (!when.ok) return res.status(422).json(validationMessage(when.message));
+
+    // One canonical spelling of the instant: it is both part of the key and
+    // what the trade shows.
+    const placedAt = new Date(Date.parse(when.value)).toISOString();
+
+    // The capture half may send the name it read; otherwise the warm catalogue
+    // is consulted without ever starting a fetch, and the item id stands in.
+    let itemName;
+    if (item_name !== undefined && item_name !== null) {
+      const name = parseName(item_name, 'item_name');
+      if (!name.ok) return res.status(422).json(validationMessage(name.message));
+      itemName = name.value;
+    } else {
+      const catalogue = weirdgloop.getItemMappingCached();
+      const known = Array.isArray(catalogue)
+        ? catalogue.find((item) => String(item.id) === apiItemId.value.toString())
+        : null;
+      itemName =
+        known && typeof known.name === 'string' && known.name.trim() !== ''
+          ? known.name.trim()
+          : apiItemId.value.toString();
+    }
+
+    const dedupeKey = offerDedupeKey({
+      api_item_id: apiItemId.value.toString(),
+      direction: dir.value,
+      quantity: qty.value,
+      price_each: price.value,
+      offer_placed_at: placedAt
+    });
+
+    ensureTradeIngestColumns(getDatabase());
+
+    const result = run(
+      `INSERT INTO trades (item_name, api_item_id, direction, quantity, price_each, traded_at, source, dedupe_key)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT DO NOTHING`,
+      [
+        itemName,
+        apiItemId.value.toString(),
+        dir.value,
+        qty.value,
+        price.value,
+        placedAt,
+        SOURCE_OFFER_READER,
+        dedupeKey
+      ]
+    );
+
+    if (result.changes === 0) {
+      const existing = getOne('SELECT * FROM trades WHERE dedupe_key = ?', [dedupeKey]);
+      return res.status(200).json({
+        message: 'Offer already recorded',
+        trade: existing,
+        duplicate: true
+      });
+    }
+
+    const newTrade = getOne('SELECT * FROM trades WHERE id = ?', [Number(result.lastInsertRowid)]);
+
+    res.status(201).json({
+      message: 'Offer recorded successfully',
+      trade: newTrade,
+      duplicate: false
+    });
   } catch (error) {
     next(error);
   }

@@ -1,0 +1,15 @@
+-- Offer-reader ingest (Vision Goal 9): a parsed Grand Exchange offer logs into
+-- the trade log exactly once.
+--
+-- The trades table (008_trades.sql) gains an additive `source` marker
+-- ('offer_reader') and a deterministic `dedupe_key`, guarded by a partial
+-- unique index so a NULL key (every hand-entered trade) is never constrained.
+--
+-- Re-runnable note: SQLite has no "ADD COLUMN IF NOT EXISTS", and this loader
+-- re-runs every .sql file at every start, so a plain ALTER TABLE ADD COLUMN
+-- would throw on the second start. The columns and the index are therefore
+-- added by an idempotent PRAGMA-guarded step in unprotected code:
+-- backend/src/services/tradeIngest.js (ensureTradeIngestColumns), called by
+-- POST /api/trades/ingest before its write. This file is the numbered
+-- migration record, the same way 006_wiki_identity.sql and 015_drop_values.sql
+-- record columns added elsewhere.
