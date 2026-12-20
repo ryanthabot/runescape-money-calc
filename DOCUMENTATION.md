@@ -226,6 +226,22 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   the hint, and the calculation pauses, keeping the last answer with a note. It links the
   Alchemiser page, attributes the wiki, and states what it does not cover (mk II, boosts,
   junk chance, charge-drain variance).
+- **Farming yield formulation** (`backend/src/services/farmingYield.js`): the RuneScape Wiki
+  Farming page's full yield formulation and its three tables — harvest lives (3 base lives;
+  compost/super/ultra +1/+2/+3; plant power 1/2/4/7/10 seeds), the low/high pair bonuses
+  (magic secateurs +10% both floored, amulet of nature +8% high only, ring of whispers +1%
+  additive, amulet and secateurs never stacking), and the outfit saves (crop farmer 5%,
+  master farmer 10%) — as one pure module with no I/O. It answers the stat roll
+  (each /98 term floored individually, the level capped at 99, per the wiki's own calculator
+  source), the chance to save ((stat roll + 1)/256) and the expected yield per patch as an
+  exact reduced fraction; the page's worked example (level 50 potatoes, pair 101/180, on
+  supercompost: 1280/115 — 1280/101 with magic secateurs) is pinned to the digit in
+  `backend/test/farmingYield.test.js`. It covers harvest-lives crops only (herb, allotment,
+  hops, cave nightshade): a seed with no base lives, junk inputs, and yields with no finite
+  expectation (a stat roll of 255+) answer null or Infinity, never a folded 0. It serves no
+  route yet — the Farming money-maker, a later piece, builds `GET /api/calculators/farming`
+  on it over the wiki seed harvest's store; that money-maker complements Methods and never
+  duplicates a Methods row, and carries the calculators area's kind-and-age labelling.
 - **Buy planner** (`backend/src/routes/buyPlan.js`):
   `GET /api/buy_plan?itemId=&quantity=` splits one target purchase across the item's
   4-hour Grand Exchange buy-limit windows from the catalogue alone (no upstream work
@@ -255,6 +271,7 @@ from documented RuneScape Wiki sources
 | live instant-buy/sell prices with trade times, 5m/1h averages with per-side volumes | `https://prices.runescape.wiki/api/v2/rs/{latest,5m,1h}` (`services/livePrices.js`, one bulk request per endpoint per 15 min snapshot via `startLiveRefresh()` on an unref'd timer started from `startServer()`; `GET /api/prices/live` answers `fetchedAt` and a `stale` flag once the snapshot is a full interval old; consumed by the item detail's `LivePricesPanel`, whose Refresh keeps the current figures on screen until the next snapshot arrives) |
 | stored market history | hourly `price_history` snapshots written from the merged catalogue |
 | Invention alchemiser constants | `https://runescape.wiki/w/Alchemiser` (read 2026-12-18): 8 items/hour, 65 machine charges/hour, 1 nature + 5 fire runes per item, the 500,000 gp GE cap and ~161.9 gp charge cost per item; stored in `backend/src/data/invention-machines.json`, served by `GET /api/calculators/alchemiser` |
+| Farming yield formulation | `https://runescape.wiki/w/Farming` (read 2026-12-20): the full formulation (StatRandom, ChanceToSave, ExpectedYield) and its three tables — harvest lives, low/high pair bonuses, outfit saves — transcribed in `services/farmingYield.js` and pinned to the page's worked example in `backend/test/farmingYield.test.js`; no route yet (the Farming money-maker is a later issue) |
 
 All requests carry the descriptive `User-Agent`, are cached, and draw their starts from one
 process-wide politeness budget (`upstreamLimiter.js`): at most 5 requests per second per install

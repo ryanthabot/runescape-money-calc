@@ -162,6 +162,11 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   cap, and the wiki's ~161.9 gp charge cost per item), stored attributed in
   `backend/src/data/invention-machines.json` (read 2026-12-18) and served by
   `GET /api/calculators/alchemiser`.
+- [Farming](https://runescape.wiki/w/Farming) — the skill page's harvest-yield formulation
+  and its tables (harvest lives, low/high pair bonuses, outfit saves), transcribed as a pure
+  module in `backend/src/services/farmingYield.js` (read 2026-12-20) and pinned to the page's
+  own worked example in `backend/test/farmingYield.test.js`; the Farming money-maker built on
+  it is a later issue.
 - The app stores its own market history: hourly snapshots of every traded item, so trend
   and deviation analytics improve the longer it runs (leave it in the tray!).
 
