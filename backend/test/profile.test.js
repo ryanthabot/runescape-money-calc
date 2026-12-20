@@ -15,10 +15,10 @@ jest.mock('../src/services/upstreamLimiter', () => ({
 const request = require('supertest');
 const app = require('../src/index');
 
-const { SKILLS } = require('../src/services/hiscores');
+const SKILL_COUNT = 30;
 
 function makeCsv(levels) {
-  return SKILLS.map((skill, i) => {
+  return Array.from({ length: SKILL_COUNT }, (_, i) => {
     const lvl = (levels && levels[i] != null) ? levels[i] : 1 + i;
     const xp = lvl * 1000;
     return `${i + 1},${lvl},${xp}`;
@@ -36,10 +36,23 @@ describe('POST /api/profile', () => {
     expect(res.status).toBe(201);
     expect(res.body.profile.name).toBe('TestChar');
     expect(Array.isArray(res.body.profile.skills)).toBe(true);
-    expect(res.body.profile.skills.length).toBe(SKILLS.length);
+    expect(res.body.profile.skills.length).toBe(SKILL_COUNT);
     const overall = res.body.profile.skills.find((s) => s.skill === 'Overall');
     expect(overall).toBeDefined();
     expect(overall.level).toBe(1);
+    // The lite-ws protocol order, pinned through the real store-and-serve path.
+    // On the old website display order this fails: it lists Strength before
+    // Defence, so Defence would get level 4 and Strength level 3.
+    const levelsByName = Object.fromEntries(
+      res.body.profile.skills.map((s) => [s.skill, s.level])
+    );
+    expect(levelsByName.Defence).toBe(3);
+    expect(levelsByName.Strength).toBe(4);
+    expect(levelsByName.Hitpoints).toBe(5);
+    expect(levelsByName.Cooking).toBe(9);
+    expect(levelsByName.Runecrafting).toBe(22);
+    expect(levelsByName.Hunter).toBe(23);
+    expect(levelsByName.Construction).toBe(24);
   });
 
   it('rejects missing name with 422', async () => {
@@ -72,6 +85,19 @@ describe('GET /api/profile/:name', () => {
     const res = await request(app).get('/api/profile/TestChar');
     expect(res.status).toBe(200);
     expect(res.body.profile.name).toBe('TestChar');
+    // This route orders rows by skill name, so compare per-skill values, never
+    // array positions. Same pin as the import above: the old display order
+    // would give Defence level 4 and Strength level 3.
+    const levelsByName = Object.fromEntries(
+      res.body.profile.skills.map((s) => [s.skill, s.level])
+    );
+    expect(levelsByName.Defence).toBe(3);
+    expect(levelsByName.Strength).toBe(4);
+    expect(levelsByName.Hitpoints).toBe(5);
+    expect(levelsByName.Cooking).toBe(9);
+    expect(levelsByName.Runecrafting).toBe(22);
+    expect(levelsByName.Hunter).toBe(23);
+    expect(levelsByName.Construction).toBe(24);
   });
 
   it('returns 404 for an unknown profile', async () => {
