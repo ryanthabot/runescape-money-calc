@@ -1,0 +1,536 @@
+# RuneScape Money Calc
+
+A self-contained **RS3 money-making calculator** for your desktop: live Grand Exchange
+prices, ranked skilling methods, wiki money-making guides, a market screener, a
+high-alch calculator, an Invention alchemiser calculator, and your own custom methods
+with one-click share links.
+
+The app is its own server: open the `.exe`, everything runs locally. Close the window
+and it minimizes to the **system tray**, where it keeps collecting market data hourly.
+Quit from the tray menu when you're done.
+
+## Getting the app
+
+### Releases
+
+Released builds are on [GitHub Releases](https://github.com/ryanthabot/runescape-money-calc/releases).
+Each release ships the same two files, where `<version>` is the release's version:
+
+| File | What it is |
+|---|---|
+| `RuneScape-Money-Calc-Setup-<version>.exe` | One-click installer (per-user, no admin) |
+| `RuneScape-Money-Calc-<version>.exe` | **Portable** — single exe, run from anywhere |
+
+The current line is a **beta**: expect rough edges, and for features to change between releases.
+
+The builds are unsigned until the owner provides a code-signing certificate, so Windows
+SmartScreen warns on first launch ("Windows protected your PC"): click **More info**, then
+**Run anyway**. The attribution and disclaimer that ships beside the executable are in
+[ATTRIBUTION.md](ATTRIBUTION.md).
+
+The app keeps itself current: it checks GitHub Releases for a newer version when it starts,
+and any time from the tray menu's **Check for updates** — that check reads GitHub Releases
+and nothing else.
+
+- **Portable** — a check only *finds* an update; nothing downloads until you pick
+  **Download update** in the tray menu. The download is verified against the release's
+  SHA-256 digest, and **Restart to update** swaps the new exe in (a verified download also
+  installs itself when the app quits).
+- **Installed** — electron-updater follows the release's `latest.yml` feed, downloads a new
+  version in the background and installs it when the app quits, or at once from the tray's
+  **Restart to update**.
+
+Your data (database) lives at `%APPDATA%\runescape-calc\data\`. The trade log takes
+parsed Grand Exchange offers at `POST /api/trades/ingest`: each offer is keyed on its
+item, side, quantity, price and placement time, so re-reading the same open offer (or
+reading it again after a restart) answers the existing entry instead of counting it
+twice. It takes parsed fields only - the offer reader's screenshot is never saved or
+sent. The spreadsheet exports (the trade log's `GET /api/trades/export.csv` and
+the portfolio's `GET /api/portfolio/export`) prefix any text cell beginning with
+`=`, `+`, `-`, `@`, a tab or a carriage return with an apostrophe so it cannot run as a formula in Excel or
+LibreOffice; a neutralized cell carries that apostrophe if you import the file
+somewhere else.
+
+Older trades can hold a timestamp in a looser spelling than the app now accepts
+(`December 19, 2026`, `01/02/2026`). They are never rewritten: `GET /api/trades`
+flags each one (`traded_at_iso`) and counts them (`non_iso_count`), and shows them
+after the dated trades. A `from`/`to` filter cannot place them, so it leaves them
+out and `non_iso_count` says how many; the CSV export names how many a date filter
+dropped in its `X-Trades-Excluded-Non-Iso` response header.
+
+### Build it yourself
+
+```bash
+npm install                # repo root — installs Electron tooling
+npm run build:desktop      # builds frontend + backend, checks the database driver under Electron, packages the exe, smoke-tests it
+```
+
+The same two files land in `dist-desktop/`, next to `latest.yml` (the update feed).
+
+## Features
+
+### Money making
+- **Methods** — 25 built-in seed skilling methods (fletching, herblore, crafting,
+  summoning, smithing, runecrafting, cooking, firemaking, divination, gathering) plus
+  wiki-harvested money-making guides, ranked by **live profit per hour**, with full
+  input/output price breakdowns, XP rates, and requirements. A method with any unpriced
+  entry shows no profit figure (—) rather than one built on a guessed zero. Grand Exchange
+  outputs also carry the sale tax (2% per item, rounded down; items below 50 gp and bonds
+  exempt) and their total after tax, and every method reports its profit per iteration and
+  per hour after tax beside the before-tax figures.
+- **Guides** — money-making guides synced straight from runescape.wiki (a full pass over the
+  index on first sync, refreshable). Modify any guide (the original is snapshotted), reset it back to the
+  wiki version, or duplicate it into an independent copy. Wiki content never goes silently
+  stale: on startup the app re-runs the methods harvest and guides sync that are older than
+  7 days, and an interrupted sync resumes from where it stopped.
+- **Screener** — every tradeable RS3 item with price, volume, and — as the app keeps
+  running — 7/30-day deviation stats that flag potential deals, plus per-item market
+  signals (surge, dump, accumulation, wide spread, thin, alch, overpriced) that each state
+  the figure that triggered them with its kind and age; `signal=` narrows the list to
+  items carrying at least one of the requested labels. Click any item for a
+  90-day price/volume chart with 30/90/200-day moving averages and the 90-day median as toggles;
+  the legend reads the latest day, or any day under the pointer (arrow keys once the chart has focus).
+  The page opens with the six wiki Grand Exchange market indexes (value, day change, age of
+  the figure), served by `GET /api/market/indexes` from a cache the hourly poller keeps warm.
+  Above the list, **Most traded** and **Potential deals** are two panels, and the list filters
+  by name, a minimum volume, a maximum price (`500k`, `2.5m`) and members; a failed load
+  offers a Retry, and an empty screen shows the way out.
+- **High Alch** — every alchable item ranked by `high alch value − GE price − rune cost`,
+  with buy limits and volumes.
+- **Calculators** — Invention machine calculators at live prices: the alchemiser
+  (`GET /api/calculators/alchemiser`) plus plank maker, automatic hide tanner and
+  partial potion producer (`GET /api/calculators/machines/:machine`), each pricing
+  every conversion, ranked by profit per hour. The machine-charge cost is an editable
+  assumption (defaulting to the wiki's estimate), profit is after the 2% Grand Exchange
+  sale tax, and every figure carries its kind and age. When a price a conversion needs
+  is unknown (its input, its secondary input or its output), the profit and every cost
+  figure that depends on it are null with `prices_known: false`, never a fabricated 0.
+  The documented constants live
+  in `backend/src/data/invention-machines.json` with the wiki link and access date.
+- **Smithing profit** - `GET /api/calculators/smithing?metal=` transcribes the wiki's
+  own Smithing profit calculator: profit per item and per XP for every row in
+  `Module:Smithing profit calculator/Data`, priced live from the catalogue, with a
+  scroll-of-efficiency variant (2% bars saved) and a high-alch cross-check. Rows are
+  ranked by profit per XP ascending; unpriced rows stay listed with `prices_known: false`.
+  The table lives in `backend/src/data/smithing-profit.json` with the wiki link and
+  access date. No screen yet.
+- **PvM drop value** — `GET /api/calculators/drops?monster=&kills_per_hour=` prices a
+  monster page's harvested drop table at live prices: expected value per kill over the
+  exactly-known lines, and value per hour at the player's own kill rate. Each line
+  carries its price kind and age; a line it cannot price exactly (a word rarity, an
+  unknown item, no price) is listed with its reason and never counted as 0, and the
+  wiki's own Drop Value rides along as a wiki-stated cross-check (a stored non-positive value means
+  the item cannot be alchemised, so no stated value; Coins are the wiki's pinned 1 gp exception,
+  and any other positive Drop Value whose item has no positive catalogue high-alchemy value is
+  treated as an altvalue in a currency the data does not record, labelled non-coin and kept out
+  of the cross-check). No screen yet.
+- **Farming money-maker** — `GET /api/calculators/farming?seed=&level=&compost=&seeds_planted=&secateurs=&amulet=&ring_of_whispers=&outfit=`
+  prices one seed from the harvested `farming_seeds` store through the wiki's harvest-lives
+  yield formulation: expected yield per patch, profit per patch-run and profit per hour. Seed,
+  crop and every protection payment carry their price kind and age; an unknown price makes the
+  affected figures null with `prices_known: false` and names the price. Predetermined-yield
+  crops are answered as not covered with the reason and the store's wiki-stated yield. It
+  complements Methods and never duplicates a Methods row. Data from the RuneScape Wiki.
+- **Archaeology collections** — `GET /api/calculators/archaeology?collection=` transcribes the
+  wiki's own collection-cost table (`Module:Archaeology collection costs`, the cost table on
+  the Chronotes page) over the harvested `archaeology_*` store: per collection the materials
+  cost, the total chronotes and its live value, the profit/loss, the XP with the
+  archaeologist's outfit, the cost per XP and the profit per XP, ranked by profit per XP. An
+  unknown collection name answers 400; every priced figure carries the catalogue snapshot's
+  kind and age; an unknown price answers `prices_known: false` for the figures it affects,
+  never a 0. It states what it does not cover (disassembly is a separate money-maker, no
+  Methods row duplicates it, the Grand Exchange tax and the donation bin's 40% are not
+  subtracted, only the outfit's flat XP buff). No screen yet. Data from the RuneScape Wiki.
+- **Skill XP calculator** — `GET /api/calculators/xp?skill=&from=&to=` answers what
+  reaching a level range in one skill costs and how long it takes. It takes a skill and
+  a level range, converts it to XP with the shared XP curve, and ranks that skill's
+  methods by cost per XP (negative when the method pays you to train) with hours to
+  target and the estimated total cost. Every figure carries its kind (XP rate
+  wiki-stated or user-entered by source; profit live-computed from daily guide prices)
+  and the price snapshot's age; wiki-harvested methods also carry the wiki's own stated
+  profit and XP per hour as a cross-check. A method whose prices or XP rate are unknown
+  is excluded with its reason and never folded in as 0. It states what it does not
+  cover (boosts and bonus XP, wastage, Grand Exchange tax, requirements) and leaves each
+  method's own assumptions on that method. No screen yet.
+- **Buy planner** — `GET /api/buy_plan?itemId=&quantity=` splits a target purchase
+  across the item's 4-hour Grand Exchange buy-limit windows: what to buy now, how many
+  windows it takes, the last window's size and the estimated cost at the current guide
+  price. The price carries its kind and age, and the assumptions say the limit is the
+  wiki's stated one and that no tax applies to buys. An item with no stored limit answers
+  an explicit unknown-limit error instead of a guessed plan.
+- **Player profile** — `POST /api/profile` imports a character by name from Jagex's
+  documented hiscores API, fetching skill levels and XP, and from Jagex's documented
+  Player Data API (the Adventurer's Log module) the quest snapshot: per-quest status
+  (`NOT_STARTED` / `STARTED` / `COMPLETED`), title, difficulty, members flag, quest
+  points and the `eligible` flag ("meets the requirements to do this quest"), beside
+  the API's top-level quest points (`qp` and `qp_max`, served from Jagex's own value,
+  never summed). `GET /api/profile` and `GET /api/profile/:name` serve the stored rows
+  only (reads stay read-only), each answer carrying the snapshot's age and the note
+  that the Adventurer's Log syncs on logout and caches responses up to ten minutes.
+  Only the name leaves the machine, and only on an explicit import. Method filtering
+  by the profile follows in a later increment; the profile's screen waits for the
+  design lead.
+- **What to offer** — `GET /api/market/offer_hint?itemId=` turns the live feed into a
+  placement hint: the suggested buy is the lower of the instant-buy price and the
+  5-minute buy average, the suggested sell the higher of the instant-sell price and the
+  5-minute sell average, so neither crosses its block average. Every figure carries its
+  kind and age; a stale or missing side answers null with the reason, never a guessed
+  price. It also answers `margin` (suggested sell minus suggested buy) and
+  `margin_after_tax` (that margin less the Grand Exchange sale tax on the suggested sell),
+  each `profit_kind: live-computed` with the older of the two sides' ages, and both null
+  while either side is. No screen yet.
+- **Flip finder (backend)** — `GET /api/market/flips` ranks the catalogue by after-tax
+  profit per 4-hour buy-limit window: buy at the instant-sell price, sell at the
+  instant-buy price, the Grand Exchange sale tax off the sale, quantity = the item's
+  wiki-stated buy limit. Each result carries a fill-time estimate per side from recent
+  reported volume, `thin`/`erratic`/`stale` risk labels at stated thresholds, and items
+  it cannot rank honestly (no stored limit, a missing quote side, a non-positive price)
+  are excluded with a labelled reason. No screen yet.
+- **Portfolio (backend)** - GET /api/portfolio computes per-item holdings from the trade log: quantity held (buys minus sells), average cost basis from the buys, realized P/L per sell (proceeds minus the Grand Exchange sale tax from `geTax.js`, minus cost basis at the average), unrealized value at the current guide price with its kind and age, and a break-even sale price after tax; plus totals (invested, realized, unrealized, net worth). An item with an unknown price answers `prices_known: false` with null price-dependent figures. Read-only GET; no harvest. Its spreadsheet export (`GET /api/portfolio/export`, attached as `portfolio.csv`) carries the same figures: one row per position with its item id and name, quantity held, average cost, realized P/L, unrealized value and P/L, break-even, price with its kind and age, and `prices_known`, then a totals row (invested, realized, unrealized, net worth). An unpriced holding leaves the price-dependent cells empty with `prices_known` false, never a 0; a signed figure stays a number, while a text cell beginning with a formula character is neutralized as in the trade log's export. GET /api/portfolio/networth?from=&to= replays the same trades day by day (one shared position logic, `services/positions.js`) over the stored daily price history: per-UTC-day invested, realized (cumulative), unrealized and net worth, with a carried-forward price labelled by its age in days and a never-priced holding answering null price-dependent figures with `prices_known: false`. Defaults serve the stored window (capped at 366 daily points; a wider explicit window answers 422). Stored data only — no upstream call. No screen yet.
+- **Shop deals** — every profitable shop line from the wiki (buy from an NPC shop, sell on the
+  Grand Exchange): profit per unit, margin and profit per restock, sorted on the server; the
+  item's and the shop's names link to the wiki and a row's details button opens the deal with
+  a 90-day price chart. A failed load offers a Retry.
+- **My Methods + Share links** — build your own methods (any inputs → any outputs),
+  then share them: one click produces a link (`…/share#RS3M1.…`) that encodes the entire
+  method. Anyone using this app can open that link and save the method. No server involved.
+  The Wiki URL field takes runescape.wiki page addresses only; a share link whose
+  address is not one is left out when importing.
+  The list is a table (or cards) of your methods with the profit each makes an hour at live
+  prices; the editor opens as a dialog, and a share link is copied from a dialog with one click.
+
+### Core calculator
+- **Search** - live RS3 item search with icons, alch values, buy limits, price history. Search
+  matches nicknames too: the community's short names (`sgs`, `fsoa`, `ezk`, …) ship in
+  `backend/src/data/item-nicknames.json` (checked against the live catalogue with
+  `npm run verify:nicknames --prefix backend`), the short names you add yourself are stored
+  locally through `POST /api/item_nicknames`, and each result says how it matched
+  (`matched_by: 'nickname' | 'name'`). Opening an item shows **Where it comes from**: the
+  shops that sell it (cheapest first, from the harvested wiki storeline stock) and the methods
+  that make it (shipped seeds, wiki-harvested recipes and your own custom methods), each row
+  deep-linking into the method. Served by `GET /api/items/:itemId/sources` from the app's own
+  tables — no extra upstream traffic.
+- **Equipment stats** - an item's equipment bonuses as the RuneScape Wiki states them
+  (combat class, slot and type, weapon damage/accuracy/style/speed and range, armour, life
+  points, style bonuses, tier and the rest), served by `GET /api/items/:itemId/bonuses`
+  from the harvested wiki store with the age of the harvest that supplied them. An item
+  with no stored bonuses answers an empty list, never zeros. No screen yet.
+- **Global search (Ctrl+K)** - one palette from any page over items, methods and guides, with
+  items found by name or nickname; arrow keys move, Enter opens the result, and the resulting
+  URL (`?item=`, `?method=`, `?guide=`) can be refreshed or shared.
+- **Saved items / Collections** - the watchlist: every saved item priced at its daily
+  guide price with a line total and a total for the current group filter; group items,
+  set quantities, export. An unpriced item's figures are the em dash in the muted ink,
+  never 0.
+- **Settings** - switch between the Cards (default), Ledger and Panels layouts; the choice
+  is saved on this machine and applied app-wide, with non-default layouts loaded on demand.
+  A data page (Shop deals) opens on its layout's own arrangement - the dense table in Ledger
+  and Panels, the card grid in Cards - and a Table | Cards switch beside its sort controls
+  flips it. The Screener opens the same way.
+
+### Look and feel
+- The look takes after pricecheck.gg: warm charcoal surfaces in the dark theme and warm paper
+  in the light one, a sans voice with small tracked labels, every figure in a mono face with
+  tabular numerals, and one gold accent for the brand, the selection and the primary action.
+  Green and red mean profit and loss only. The decisions, the rules pages follow and the
+  page-by-page plan are in [docs/design/direction.md](docs/design/direction.md).
+- The navigation is grouped by the question you bring — **Market**, **Money making**, **Yours**
+  — with **Quick find** (`Ctrl K`) at its top, and `Tab` once gives **Skip to content**.
+- The sidebar's footer says how fresh the app's prices are — **Live · updated 12:04**,
+  **Stale · 3 days** once they are 48 hours old, or **Refresh failed** with the age of the
+  figures still on screen — read from `GET /api/market/status`, a read that never starts a
+  refresh itself. A page whose own figures are older says so in its header. An
+  unknown figure is a dash, never a zero.
+
+### Experience curve
+- **XP and levels** - `shared/xpCurve.js` is the one implementation of RuneScape's
+  experience curve: level for an XP total, XP for a level (1-99 and the virtual levels
+  above), and exact XP between two points. The skill XP calculators read it; nothing
+  else computes the curve.
+
+### Wiki links & attribution
+- Every item name in a table, list or chip links to its runescape.wiki page (detail views
+  too), built from the official item mapping's exact name (never a guessed slug). Saved
+  items, frequent items and collections get the link from the server, which resolves each
+  stored item id against the catalogue. In Shop deals the shop's name is a link to its
+  page too. Every view showing wiki-derived data carries the
+  "Data from the RuneScape Wiki" line its CC BY-NC-SA 3.0 licence requires.
+- Method and guide detail views: input and output item names are wiki links built from the
+  catalogue's name, and any requirement the API has resolved (`wiki`) links to its canonical
+  page; unresolved requirements stay plain text.
+
+## Data sources
+
+- [RuneScape Wiki item mapping](https://prices.runescape.wiki/api/v2/rs/mapping) — the item
+  catalogue: id, name, examine, members, icon, high/low alch, buy limit, value (cached 1 hour).
+- [Grand Exchange](https://runescape.wiki/w/Grand_Exchange) (Trade tariff) — the sale tax
+  rule: 2% of each sale, paid by the seller, rounded down per item, with items traded below
+  50 gp and bonds exempt. Implemented as the pure module `backend/src/services/geTax.js`,
+  which the methods economics uses for its after-tax figures.
+- [RuneScape Wiki GE bulk data](https://runescape.wiki/w/RuneScape:Grand_Exchange_Market_Watch/Usage_and_APIs) —
+  `Module:GEPricesByIDs/data.json` (price) and `Module:GEVolumes/data.json` (daily volume),
+  the two fields the mapping does not carry.
+- [RuneScape Wiki reported-trade feed](https://prices.runescape.wiki/api/v2/rs) — the live
+  market: instant-buy and instant-sell prices with the time each side last traded (`/latest`)
+  and 5-minute/1-hour averages with per-side volumes (`/5m`, `/1h`). One bulk request per
+  endpoint per 15-minute refresh — on demand and on the unref'd 15-minute timer started
+  from `startServer()` (`startLiveRefresh()` / `stopLiveRefresh()` for tests), which walks
+  the same shared snapshot as a page view, so the two never duplicate a request — served by
+  `GET /api/prices/live` with the snapshot's `fetchedAt` and a `stale` flag once it is a
+  full interval old. The item detail page renders both sides of this market
+  in the `LivePricesPanel` (instant buy and instant sell with their trade ages,
+  5-minute and 1-hour averages with per-side volumes and block start times in one fixed
+  clock format), always shows the snapshot's age, and marks a stale snapshot "may be out
+  of date" with a Refresh button beside it, above the daily guide-price rows. A Refresh
+  keeps the current figures on screen until the next snapshot arrives, and tells assistive
+  technology what the refresh changed. Two more consumers read the same cached snapshots:
+  `GET /api/market/offer_hint` turns one item's quotes into a what-to-offer hint, and the
+  flip finder `GET /api/market/flips` ranks the catalogue by after-tax profit per 4-hour
+  buy-limit window with fill-time estimates and risk labels.
+- [WeirdGloop exchange history](https://api.weirdgloop.org/exchange/history/rs) — per-item
+  `/latest` prices and `/last90d` history (RS3's daily guide prices; the reported-trade feed
+  above is the live bid/ask-like view). Its index ids (`GE Common Trade Index`, `GE Food
+  Index`, `GE Herb Index`, `GE Log Index`, `GE Metal Index`, `GE Rune Index`) supply the six
+  market indexes the wiki's Market Watch shows: one `/latest` request for all six and each
+  index's `/last90d` series, cached in `backend/src/services/marketIndexes.js`, refreshed on
+  the hourly poller tick and served by `GET /api/market/indexes`. A read refreshes only what
+  is due (a cold cache, a missing price, a series past its 30-minute TTL or failure
+  back-off), so one unavailable index series is marked stale instead of re-running the whole
+  refresh on every read; only an empty cache turns an upstream failure into a 502/504.
+- [runescape.wiki](https://runescape.wiki) MediaWiki API for the money-making guides, shops,
+  drop tables, equipment stats, Farming seed data, Archaeology collections and Invention
+  disassembly.
+- [Jagex's Grand Exchange catalogue](https://runescape.wiki/w/Application_programming_interface#Catalogue)
+  — the documented taxonomy of the GE Database (RS3): `catalogue/category.json`'s per-letter
+  item counts and `catalogue/items.json`'s 12-item pages per (category, letter). The 51
+  category ids (0 Miscellaneous … 50 Skip tickets) ship as the wiki-documented constants in
+  `backend/src/data/geCatalogueCategories.js` — the bare `catalogue.json` list path answers
+  404, so nothing is guessed. The walk (`backend/src/services/geCatalogue.js`) reads only the
+  numeric game id, name and members flag per item (roughly 3.4k page requests, one at a time
+  under the politeness budget), and the harvest (`backend/src/services/geCatalogueHarvest.js`,
+  schema `021_ge_catalogue.sql`) stores one membership row per (category, item); prices are
+  never stored — the tables routes join the item catalogue per request. The same harvest
+  labels what the exchange lost: after each full successful sweep the app's wiki catalogue
+  is diffed against the fresh membership (`backend/src/services/exchangeStatus.js`, schema
+  `022_exchange_status.sql`) — an item the walk lacked is stored `removed` in
+  `item_exchange_status` with the stated reason and the sweep timestamp as its age, a
+  present item `active`; the search and market item views carry it as the additive
+  `exchange_status` field (`{status, reason, sweep_at}` or null). A failed sweep writes
+  nothing (stored labels keep their ages), an item no successful sweep ever covered
+  carries no status at all, and the label is about the exchange, not the game — items can
+  return.
+- [Alchemiser](https://runescape.wiki/w/Alchemiser) — the Mk I machine's documented constants
+  (8 items/hour, 65 machine charges/hour, 1 nature + 5 fire runes per item, the 500,000 gp GE
+  cap, and the wiki's ~161.9 gp charge cost per item), stored attributed in
+  `backend/src/data/invention-machines.json` (read 2026-12-18) and served by
+  `GET /api/calculators/alchemiser`.
+- [Farming](https://runescape.wiki/w/Farming) — the skill page's harvest-yield formulation
+  and its tables (harvest lives, low/high pair bonuses, outfit saves), transcribed as a pure
+  module in `backend/src/services/farmingYield.js` (read 2026-12-20) and pinned to the page's
+  own worked example in `backend/test/farmingYield.test.js`. The per-seed low/high stat pair
+  comes from the wiki's own calculator table,
+  [Module:SkillUtils/SeedData](https://runescape.wiki/w/Module:SkillUtils/SeedData) (read
+  2026-12-20), stored attributed in `backend/src/data/farming-seed-yields.json`; the Farming
+  money-maker `GET /api/calculators/farming` composes both over the seed store.
+- The app stores its own market history: hourly snapshots of every traded item, so trend
+  and deviation analytics improve the longer it runs (leave it in the tray!).
+  `GET /api/market/summary` turns it into a dashboard digest: the busiest items, potential
+  deals, the 100 most traded from the stored daily volume, the biggest guide-price movers
+  over the stored window, the biggest live-average movers, and volume anomalies (live 1h
+  volume at least twice the stored daily average per hour) — every figure with its kind
+  and age, and items without enough history never flagged. The live
+  reported-trade feed is archived too: every hour the feed's instant buy/sell prices are
+  captured **change-only** into a compressed local store (`live_price_archive`, schema 013,
+  400-day retention — beyond the wiki's longest series), so intraday history accumulates
+  past the wiki's own window; one item's series is served by
+  `GET /api/market/archive/:itemId` with the kind and age of every figure.
+  The history path reads it back: `GET /api/market/history/:itemId?days=N` (1 to 400,
+  the archive's retention) serves the last N UTC days from the app's own stores — per
+  day the archive's hourly captured rows when it has any, else that day's daily row
+  (inside the wiki's 90-day window the backfill can fill those from upstream), with
+  `gaps` labelling uncovered spans as `no stored data` rather than interpolating or
+  0-filling them. Every point carries its kind and age, and the chart overlays are
+  recomputed over the served series unchanged. Without `days` the response is the
+  legacy last-90 view; no UI uses the ranged read yet.
+- Wiki harvests are stored locally too. Archaeology collections fill
+  `archaeology_collections`, `archaeology_collection_artefacts`, `archaeology_artefacts`
+  and `archaeology_artefact_materials` with each collection's chronotes, level, collector
+  and repeated fields, its ordered artefacts, and each artefact's chronotes, Archaeology
+  level/XP and materials, joined to the item catalogue by name. `POST /api/archaeology/harvest`
+  re-harvests them and `GET /api/archaeology/harvest-status` reports progress; the startup
+  refresh runs it when the stored stamp is older than 7 days. The market tables routes serve
+  the store as curated price tables — one per collection, its artefacts priced live from the
+  item catalogue with their wiki-stated chronotes (unresolved or unpriced artefacts stay
+  listed with `prices_known: false`); the collection calculator comes next.
+- Invention disassembly profiles fill `disassembly_items` from the wiki's `disassembly`
+  bucket — every item's disassembly category, Invention level, material rolls and the
+  wiki's resolved profile (weights, master modifier, junk chances) as verbatim JSON, joined
+  to the item catalogue by name. One item can carry several profiles (level tiers,
+  categories), keyed by name + level + a content hash, so repeated bucket rows collapse.
+  `POST /api/disassembly/harvest` re-harvests it and `GET /api/disassembly/harvest-status`
+  reports progress; the startup refresh runs it when the stored stamp is older than 7 days.
+  The wiki's per-category chance table
+  ([Module:Disassembly material calculator/data](https://runescape.wiki/w/Module:Disassembly_material_calculator/data))
+  is stored attributed in `backend/src/data/disassembly-chances.json` (read 2026-12-20) and
+  derived by `backend/src/services/disassemblyChances.js`. `GET /api/calculators/disassembly?component=&invention_level=`
+  serves the store: every stored profile that gives the component is ranked by cost per material
+  (unknowns last) with its expected materials, cost per material and materials per hour. Junk is
+  the row's own junk table at the tier the player's Invention level unlocks, so the default (level 1,
+  no research) answers the wiki calculator's base numbers and a higher level applies the research
+  tiers; augmented items have no junk and four times the materials. A special material reads the
+  bucket's chance object. Each row carries its price with kind and age and `prices_known`; an
+  unknown price leaves the figures null (never 0), and an unknown component or an out-of-range level
+  is a 400. It covers neither disassembly XP, augmented item levels beyond the ×4 rule, machine
+  specials, nor a special's materials per hour beyond the wiki module's 3000 disassemblies an hour.
+  Data from the RuneScape Wiki.
+- Farming seed data fills `farming_seeds` from the wiki's `infobox_seed` bucket: each seed
+  page's level, patch list, seed amount, growth cycles and their length, the wiki-stated
+  yield text, experience, the harvested crop names resolved to item-catalogue ids where
+  possible (an unresolved crop keeps a null id and is counted, never dropped), and the
+  wiki's raw `protections_json`/`crop_json` verbatim (payments with their gemw marker,
+  flower protections and crops). `POST /api/farming/harvest` re-harvests it and
+  `GET /api/farming/harvest-status` reports progress; the startup refresh runs it when the
+  stored stamp is older than 7 days. `GET /api/calculators/farming` serves the store (it
+  reads it only, never starting a harvest). Data from the RuneScape Wiki.
+- Curated price tables (Goal 5): Jagex's own GE category taxonomy fills `ge_category_items` —
+  every tradeable item's membership in exactly one of the 51 documented categories —
+  harvested from the Grand Exchange catalogue when the startup refresh finds the stored
+  stamp older than `RS_CALC_GE_CATALOGUE_MAX_AGE_MS` (default 7 days; invalid values fall
+  back), and on demand via `POST /api/market/tables/harvest` (202, or 409 while running);
+  `GET /api/market/tables/harvest-status` reports progress. `GET /api/market/tables` lists
+  every documented category plus rares, dyes, one table per boss in the drop store and one
+  per Archaeology collection in the collection store, each
+  with its stored count, and `GET /api/market/tables/:slug`
+  serves that table's members priced live from the item catalogue — every price carrying
+  its kind and age (a shared `guide price (daily)` object with the catalogue snapshot's
+  `fetched_at` and `age_seconds`), unpriced members listed with `prices_known: false` (a
+  collection artefact whose item id never resolved or whose catalogue row is unpriced stays
+  listed), each collection row carrying the artefact's wiki-stated `chronotes`.
+  No UI yet: the tables' visual waits for the design lead.
+- Items Jagex removes from the exchange are labelled (Goal 5): after each full successful
+  catalogue sweep the app's wiki catalogue is diffed against the fresh membership
+  (`backend/src/services/exchangeStatus.js`, schema `022_exchange_status.sql`) — an item the
+  walk lacked is stored `removed` with the stated reason ("absent from Jagex's catalogue walk
+  of <sweep timestamp>") and the sweep timestamp as its age, a present item `active`; a failed
+  sweep writes nothing, so stored labels keep their original ages, and an item no successful
+  sweep ever covered carries no status at all. The search (`GET /api/search`,
+  `GET /api/search/:itemId`) and market (screener, alch, summary) item views expose it as the
+  additive `exchange_status` field (`{status, reason, sweep_at}` or null). The label is about
+  the EXCHANGE, not the game: it does not prove an item left the game — items can return, and
+  a later sweep containing the item flips the label back to `active`. No UI badge yet: it
+  waits for the design lead.
+- [Jagex's official RuneScape news feed](https://secure.runescape.com/m=news/latest_news.rss)
+  (RSS 2.0) fills `news_items` with each announcement's `guid` (the feed sets it equal to the
+  canonical news page link), title, category, summary, link, RFC-822 publication date and
+  enclosure image. `GET /api/news` serves them newest first with category and from/to date
+  filters and pagination; `POST /api/news/harvest` re-harvests and
+  `GET /api/news/harvest-status` reports progress. The startup refresh runs it when the stored
+  stamp is older than the feed's own `<ttl>` (30 minutes by default). The store only
+  accumulates: an announcement that drops off the feed's recent window keeps its row.
+
+`getItemMapping()` merges the sources into one item shape in
+`backend/src/services/itemData.js` (`mergeItemData`): the mapping supplies everything except
+price and volume. Price is the per-item `/latest` price first (cached five minutes, so it only
+wins for items looked up recently) and the wiki's bulk price module second; volume is `/latest`,
+then the last `/last90d` point, then the bulk volume module. The item's `value` is not part of
+that merge: the routes use it as the last resort for a price (`backend/src/routes/search.js`).
+An item no source prices — no `/latest` entry, no catalogue price, no value — gets `price: null`
+with `source: 'unknown'` from the batch price endpoint (`GET /api/prices`), never a fabricated
+0 gp. When the catalogue fetch fails and nothing is cached, the negative cache answers 502
+"Item data unavailable (upstream failed recently)" for the next 5 minutes instead of retrying
+on every request.
+`backend/test/itemData.test.js` pins this precedence.
+
+## Development
+
+```bash
+# Lint backend, frontend and shared code (ESLint flat config at the repo root)
+npm install        # once, at the repo root
+npm run lint
+
+# Backend (Express + better-sqlite3) — http://127.0.0.1:3003
+npm install --prefix backend
+npm run dev --prefix backend       # nodemon; or: npm start --prefix backend
+
+# Frontend (Vite + React 18) — http://127.0.0.1:5173
+npm install --prefix frontend
+npm run dev --prefix frontend
+
+# Tests (backend: routes, market math, wiki parser, share codec; upstream is
+# mocked, and an offline guard rejects any real outbound connection)
+npm test --prefix backend
+
+# Frontend component tests (Vitest + Testing Library, one pass)
+npm test --prefix frontend
+
+# End-to-end tests (Playwright drives the real UI against the real backend;
+# it starts both servers itself, on a throwaway database)
+npx playwright install chromium   # once per machine
+npm run test:e2e
+
+# Verify seed methods against the live item catalogue
+npm run verify:seeds --prefix backend
+
+# Desktop dev (needs backend + vite running)
+npm run dev:desktop
+```
+
+Useful env vars: `PORT`, `RS_CALC_HOST`, `RS_CALC_DATA_DIR` (database location),
+`RS_CALC_ALLOWED_ORIGIN`, `RS_CALC_CONTACT` (upstream API contact),
+`VITE_API_URL` (the backend the UI calls; unset, the dev server uses
+`http://127.0.0.1:3003` and a built app calls the origin that serves the page).
+
+## Local API
+
+The backend is a loopback-only server for this machine, and it checks who is calling
+before any route runs:
+
+- **Host** must be `127.0.0.1` or `localhost`, with any port. The packaged app moves
+  off port 3003 at launch when something else holds it, and its UI follows: a built app
+  calls the backend on the origin that served the page, never a fixed port. Any other
+  host is refused with `403`.
+- **Writes** (anything but GET, HEAD and OPTIONS) that carry an `Origin` header must come
+  from the app's own origin or an allow-listed origin; `RS_CALC_ALLOWED_ORIGIN` adds one.
+  Requests without `Origin` (tests, command-line tools) pass.
+
+So a web page open in the player's browser cannot post to the local API, even though
+browsers treat `127.0.0.1` as a secure address. Reads are read-only: opening an item
+records the view through `POST /api/frequent_items/:itemId/view`, never through the
+detail GET.
+
+## Project layout
+
+```
+├── desktop/        # Electron main process, tray, packaging, app icon
+├── backend/        # Express API
+│   └── src/
+│       ├── routes/     # search, prices, market, methods, guides, saved, frequent, collections, archaeology, calculators
+│       ├── services/   # weirdgloop client, market store + poller, wiki client, seeds
+│       ├── schema/     # numbered .sql files (modular migrations)
+│       └── middleware/ # input validation (422s)
+├── frontend/       # Vite + React SPA
+│   └── src/
+│       ├── money.js    # the one money formatter: gp, compact k/m/b, parseGp
+│       ├── dateTime.js  # the one date/time formatter: en-US pinned, chart days in UTC
+│       ├── components/ # shared shell and controls (MoneyInput, EmptyState, …)
+│       └── pages/      # Search, Saved, Frequent, Collections, Methods, Guides,
+│                       # Screener, HighAlch, Calculators, MyMethods, ShareImport
+└── shared/         # isomorphic method share codec (used by frontend + tests)
+```
+
+`DOCUMENTATION.md` has the full architecture breakdown and history.
+
+## Attribution & disclaimer
+
+This is an unofficial, fan-made app and is not affiliated with or endorsed by Jagex.
+
+Item and price data come from the RuneScape Wiki (WeirdGloop) APIs. Content derived from the RuneScape Wiki belongs to its editors and is used under the wiki's content licence, [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/) (Creative Commons Attribution-NonCommercial-ShareAlike 3.0).
+
+[ATTRIBUTION.md](ATTRIBUTION.md) is the copy of this page that ships inside the app, beside the executable.
+
+## License
+
+MIT
+
+
+
