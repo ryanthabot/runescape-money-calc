@@ -222,6 +222,57 @@ describe('GET /api/market/tables rares/dyes/bosses', () => {
     db.exec("DELETE FROM monster_drops WHERE page_name='TestBoss'; DELETE FROM monsters WHERE page_name='TestBoss';");
   });
 
+  it('resolves a multi-word boss by the request key slugified: space- and underscore-spelled as typed', async () => {
+    const db = getDatabase();
+    db.prepare('INSERT INTO monsters (page_name, version_anchor, name) VALUES (?, ?, ?)').run('Giant mole', '', 'Giant mole');
+    db.prepare('INSERT INTO monster_drops (page_name, line_key, item_name, item_id) VALUES (?, ?, ?, ?)').run('Giant mole', 'k1', 'Abyssal whip', 4151);
+    try {
+      // The slug itself keeps resolving (regression), and the player/UI
+      // spellings — space- or underscore-joined, any case, with or without
+      // the boss: prefix — slugify to the same key instead of 404ing.
+      for (const path of [
+        '/api/market/tables/giant-mole',
+        '/api/market/tables/Giant%20mole',
+        '/api/market/tables/giant%20mole',
+        '/api/market/tables/Giant_mole',
+        '/api/market/tables/boss:Giant%20mole',
+        '/api/market/tables/boss:giant_mole'
+      ]) {
+        const res = await request(app).get(path);
+        expect(res.status).toBe(200);
+        expect(res.body.table).toEqual({ id: 'boss:giant-mole', name: 'Giant mole', kind: 'boss' });
+        expect(res.body.items).toHaveLength(1);
+        expect(res.body.items[0]).toMatchObject({ item_id: 4151, prices_known: true });
+      }
+    } finally {
+      db.exec("DELETE FROM monster_drops WHERE page_name='Giant mole'; DELETE FROM monsters WHERE page_name='Giant mole';");
+    }
+  });
+
+  it('joins unjoined drop rows through one per-request name index: priced or prices_known false', async () => {
+    const db = getDatabase();
+    db.prepare('INSERT INTO monsters (page_name, version_anchor, name) VALUES (?, ?, ?)').run('NameJoinBoss', '', 'NameJoinBoss');
+    const insertDrop = db.prepare(
+      'INSERT INTO monster_drops (page_name, line_key, item_name, item_id) VALUES (?, ?, ?, ?)'
+    );
+    // item_id null: the row joins by name alone and prices from the
+    // catalogue (the fallback's priced outcome).
+    insertDrop.run('NameJoinBoss', 'k1', 'Abyssal whip', null);
+    // item_id null and the name unknown to the catalogue: listed under the
+    // stored name, never folded in as 0.
+    insertDrop.run('NameJoinBoss', 'k2', 'Ghost drop', null);
+    try {
+      const res = await request(app).get('/api/market/tables/namejoinboss');
+      expect(res.status).toBe(200);
+      const whip = res.body.items.find((i) => i.name === 'Abyssal whip');
+      expect(whip).toMatchObject({ item_id: 4151, price: 1523456, prices_known: true });
+      const ghost = res.body.items.find((i) => i.name === 'Ghost drop');
+      expect(ghost).toMatchObject({ item_id: null, price: null, prices_known: false });
+    } finally {
+      db.exec("DELETE FROM monster_drops WHERE page_name='NameJoinBoss'; DELETE FROM monsters WHERE page_name='NameJoinBoss';");
+    }
+  });
+
   it('lists one boss table per page even when the page has several versions', async () => {
     const db = getDatabase();
     const insertMonster = db.prepare(
@@ -361,6 +412,27 @@ describe('GET /api/market/tables collections (Archaeology)', () => {
       '/api/market/tables/test-dustheap',
       '/api/market/tables/collection:test-dustheap',
       '/api/market/tables/test-dustheap-ii'
+    ]) {
+      const res = await request(app).get(path);
+      expect(res.status).toBe(200);
+      expect(res.body.table).toEqual({
+        id: 'collection:test-dustheap',
+        name: 'Test dustheap II',
+        kind: 'collection'
+      });
+      expect(res.body.total).toBe(1);
+    }
+  });
+
+  it('resolves a multi-word collection by the request key slugified: space- and underscore-spelled as typed', async () => {
+    seedCollections();
+    // 'Test dustheap' is the multi-word page; the slug itself keeps
+    // resolving (regression) and the as-typed spellings slugify to it.
+    for (const path of [
+      '/api/market/tables/test-dustheap',
+      '/api/market/tables/Test%20dustheap',
+      '/api/market/tables/test_dustheap',
+      '/api/market/tables/collection:Test%20dustheap'
     ]) {
       const res = await request(app).get(path);
       expect(res.status).toBe(200);

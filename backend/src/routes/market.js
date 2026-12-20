@@ -1206,7 +1206,10 @@ router.get('/tables/harvest-status', (req, res) => {
 // falling back to the stored (harvested) flag for unjoined rows. Categories
 // resolve by numeric id, the named sets by rares/dyes, bosses by their drop
 // store's page name, and Archaeology collections by their collection store's
-// page name (`collection:` prefixed or bare).
+// page name (`collection:` prefixed or bare). The request key is slugified
+// the same way as the names and ids it is matched against, so the as-typed
+// spellings resolve too: 'Giant mole', 'Giant_mole' and 'giant-mole' are the
+// same key, with or without the `boss:`/`collection:` prefix.
 router.get('/tables/:slug', async (req, res, next) => {
   try {
     const raw = req.params.slug;
@@ -1228,7 +1231,12 @@ router.get('/tables/:slug', async (req, res, next) => {
       }
     }
     if (!table) {
-      const key = String(raw).trim().toLowerCase();
+      // One key, slugified exactly like the ids and page names it is matched
+      // against: the tables list publishes 'boss:giant-mole', and the
+      // prefixed spellings survive because the full ids are slugified for
+      // comparison too ('boss:Giant mole' and 'boss-giant-mole' both become
+      // 'boss-giant-mole').
+      const key = slugify(raw);
       if (key === 'rares' || key === 'rare') {
         table = { id: 'rares', name: 'Rares', kind: 'rares' };
         stored = raresData.map((e) => {
@@ -1245,8 +1253,7 @@ router.get('/tables/:slug', async (req, res, next) => {
         const bosses = listBossTables(db);
         const boss = bosses.find((b) => {
           return (
-            String(b.id).toLowerCase() === key ||
-            String(b.id).toLowerCase() === 'boss:' + key ||
+            slugify(b.id) === key ||
             slugify(b.name) === key ||
             slugify(b._page_name || b.name) === key
           );
@@ -1270,8 +1277,7 @@ router.get('/tables/:slug', async (req, res, next) => {
           const collections = listCollectionTables(db);
           const collection = collections.find((c) => {
             return (
-              String(c.id).toLowerCase() === key ||
-              String(c.id).toLowerCase() === 'collection:' + key ||
+              slugify(c.id) === key ||
               slugify(c.name) === key ||
               slugify(c._page_name) === key
             );
@@ -1320,12 +1326,23 @@ router.get('/tables/:slug', async (req, res, next) => {
 
     const mapping = await weirdgloop.getItemMapping();
     const itemById = new Map(mapping.map((item) => [item.id, item]));
+    // One lowercase-name index per request for the rows that join by name
+    // alone — the smithing/machines pattern in routes/calculators.js — not a
+    // catalogue rescan per unresolved row. First occurrence wins, matching
+    // the Array#find it replaces.
+    const itemByName = new Map();
+    for (const item of mapping) {
+      if (item.name) {
+        const lower = String(item.name).toLowerCase();
+        if (!itemByName.has(lower)) itemByName.set(lower, item);
+      }
+    }
 
     const members = [];
     for (const row of stored) {
       let item = row.item_id !== null && row.item_id !== undefined ? itemById.get(row.item_id) : null;
       if (!item && row.name) {
-        item = mapping.find((m) => m.name && m.name.toLowerCase() === String(row.name).toLowerCase());
+        item = itemByName.get(String(row.name).toLowerCase()) || null;
       }
       const isMembers = item ? Boolean(item.members) : Boolean(row.members);
       if (membersFilter.value === 'f2p' && isMembers) continue;
