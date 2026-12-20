@@ -1,0 +1,16 @@
+/* Ledger layout: the page's regions sit edge to edge with the layout's 8px
+   gaps. The pane is a flat sheet (surfaces.css), the stated figure is the
+   shared two-line stat (stat-strip.css) and the table is the shared table's
+   own Ledger density (data-table.css in this folder). */
+
+html[data-layout='ledger'] .guides-page {
+  gap: var(--space-2);
+}
+
+html[data-layout='ledger'] .guides-content {
+  gap: var(--space-2);
+}
+
+html[data-layout='ledger'] .guides-detail-col {
+  top: var(--space-1);
+}

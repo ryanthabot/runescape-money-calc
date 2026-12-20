@@ -7,3 +7,9 @@ html[data-layout='ledger'] .card,
 html[data-layout='ledger'] .stat {
   box-shadow: none;
 }
+
+/* An empty state inside a panel takes the air the Ledger sheet gives one
+   (Section.css): the panel is already the plate, and Ledger takes half. */
+html[data-layout='ledger'] .panel .empty-state {
+  padding: var(--space-4) var(--space-2);
+}

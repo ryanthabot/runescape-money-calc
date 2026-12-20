@@ -1,0 +1,26 @@
+/* Ledger layout: the page's regions sit edge to edge with the layout's 8px
+   gaps. The tiles are flat (surfaces.css) and the table's rows are the shared
+   table's own Ledger density (data-table.css in this folder). The strip's
+   three tiles keep one band (the shared strip would wrap the third alone):
+   scoped under the page, since the shared strip's own column rule has the
+   same weight and is loaded after this file. In the assumption's tile the
+   hint shares the stepper's line, so it centres on the control rather than
+   sitting on its top edge. */
+
+html[data-layout='ledger'] .high-alch-page {
+  gap: var(--space-2);
+}
+
+html[data-layout='ledger'] .high-alch-page .alch-runes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Each tile fills its third of the band, so the three sit edge to edge with
+   the layout's 8px gaps. */
+html[data-layout='ledger'] .high-alch-page .alch-runes > li > .stat {
+  flex: 1 1 auto;
+}
+
+html[data-layout='ledger'] .alch-rune-assumption .stat-hint {
+  align-self: center;
+}

@@ -114,6 +114,17 @@ function DataStatusSkeleton() {
   );
 }
 
+// The chip's shape with no status of its own, for a region that already says
+// it is loading (a panel whose list is): a second status would only repeat
+// it. The head keeps its height, so the chip lands without a jump.
+function DataStatusPlaceholder() {
+  return (
+    <span className="rs-data-status rs-data-status--loading" aria-hidden="true">
+      <span className="skeleton-line rs-data-status-skeleton" aria-hidden="true" />
+    </span>
+  );
+}
+
 const MarketStatusContext = createContext(null);
 
 // Reads the status on mount, then on the poll; a read that is in flight when a
@@ -176,4 +187,4 @@ export function PageDataStatus({ updatedAt, label }) {
 }
 
 export default DataStatus;
-export { DataStatus, DataStatusSkeleton };
+export { DataStatus, DataStatusSkeleton, DataStatusPlaceholder };

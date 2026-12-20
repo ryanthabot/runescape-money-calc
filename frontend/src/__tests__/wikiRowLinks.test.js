@@ -143,7 +143,12 @@ describe('wiki links on item names', () => {
     api.getAlch.mockResolvedValue({
       data: { items: [WHIP, UNLINKED], total: 2, natureRunePrice: 10, fireRunePrice: 1 }
     });
-    const { container } = render(<HighAlch />);
+    // The page reads the app layout (Ledger, set above: the table arrangement).
+    const { container } = render(
+      <LayoutProvider>
+        <HighAlch />
+      </LayoutProvider>
+    );
 
     await waitFor(() => expect(tableRows(container)).toHaveLength(2));
     const whipRow = tableRows(container).find((row) => row.textContent.includes('Abyssal whip'));
@@ -311,7 +316,7 @@ describe('wiki links on item names', () => {
     expectCanonicalWikiLinks(container, [WIKI_URL]);
   });
 
-  it('the guide card uses the shared WikiLink and does not open the guide', async () => {
+  it('the guide row links its name with the shared WikiLink and the link does not open the guide', async () => {
     const user = userEvent.setup();
     const guide = {
       id: 3,
@@ -329,13 +334,15 @@ describe('wiki links on item names', () => {
       </MemoryRouter>
     );
 
-    const link = await screen.findByRole('link', { name: 'wiki ↗' });
+    // The list is the shared table: the guide's name is the row's wiki link.
+    const link = await screen.findByRole('link', { name: 'Cleaning guam leaves' });
     expect(link).toHaveClass('wiki-link');
-    expect(link).toHaveClass('guide-wiki-link');
+    expect(link.closest('.data-table-card, .data-table-row')).not.toBeNull();
     expectWikiAnchor(link, WIKI_URL);
 
     await user.click(link);
     expect(api.getGuide).not.toHaveBeenCalled();
+    expect(container.querySelector('.guide-detail')).toBeNull();
     expectCanonicalWikiLinks(container, [WIKI_URL]);
   });
 });

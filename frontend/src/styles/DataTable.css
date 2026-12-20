@@ -437,6 +437,20 @@
   border-bottom: none;
 }
 
+/* A footer row (DataTable's `footer`: the totals of a working) closes the
+   table: no line under it inside the frame, the firm line of the header rule
+   above it, and the semibold of an answer. */
+.data-table-table tfoot th,
+.data-table-table tfoot td {
+  border-bottom: none;
+  border-top: 1px solid var(--border-strong);
+  font-weight: 600;
+}
+
+.data-table-table tfoot th {
+  text-align: left;
+}
+
 .data-table-table td.is-sorted {
   background-color: var(--sorted-col-bg);
 }
@@ -621,6 +635,16 @@
   overflow-wrap: anywhere;
 }
 
+/* A card's title wraps a long name rather than clipping it: whatever one-line
+   rule an item name inherits elsewhere (a page's `.item-name`), it stops at
+   the card. */
+.data-table-card-title .item-name {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+
 .data-table-card-head .data-table-details {
   flex: 0 0 auto;
   margin: calc(var(--space-1) * -1) calc(var(--space-1) * -1) 0 0;
@@ -694,6 +718,15 @@
 .data-table-card-line dd.data-table-figure {
   font-family: var(--font-mono);
   font-size: 0.92em;
+}
+
+/* The footer node after the cards: the same totals, as a line under the
+   grid's own leading rule. */
+.data-table-cards-footer {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-strong);
+  font-weight: 600;
 }
 
 /* --- Loading: shaped like what it replaces ---------------------------------- */

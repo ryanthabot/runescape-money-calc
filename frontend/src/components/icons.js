@@ -74,6 +74,15 @@ export const TrendIcon = (props) => (
   </Svg>
 );
 
+// Trading volume: three bars, as a volume chart draws it.
+export const BarsIcon = (props) => (
+  <Svg {...props}>
+    <path d="M12 20v-8" />
+    <path d="M18 20V4" />
+    <path d="M6 20v-4" />
+  </Svg>
+);
+
 export const SparkleIcon = (props) => (
   <Svg {...props}>
     <path d="M12 3l1.9 5.3L19.2 10l-5.3 1.7L12 17l-1.9-5.3L4.8 10l5.3-1.7L12 3z" />
@@ -135,6 +144,14 @@ export const ArrowLeftIcon = (props) => (
   <Svg {...props}>
     <path d="M19 12H5" />
     <path d="m12 19-7-7 7-7" />
+  </Svg>
+);
+
+// Forward one page (beside ArrowLeftIcon's back).
+export const ArrowRightIcon = (props) => (
+  <Svg {...props}>
+    <path d="M5 12h14" />
+    <path d="m12 5 7 7-7 7" />
   </Svg>
 );
 
@@ -207,6 +224,21 @@ export const CalculatorIcon = (props) => (
 export const PlusIcon = (props) => (
   <Svg {...props}>
     <path d="M12 5v14M5 12h14" />
+  </Svg>
+);
+
+// Take one away (a stepper's step down, beside PlusIcon's step up).
+export const MinusIcon = (props) => (
+  <Svg {...props}>
+    <path d="M5 12h14" />
+  </Svg>
+);
+
+// Read the data again (a harvest, a re-read of the wiki's pages).
+export const RefreshIcon = (props) => (
+  <Svg {...props}>
+    <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+    <path d="M21 3v6h-6" />
   </Svg>
 );
 

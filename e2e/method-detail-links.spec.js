@@ -36,12 +36,13 @@ test('method detail names are wiki links', async ({ page }) => {
   await form.getByRole('button', { name: 'Create Method' }).click();
   await expect(page.getByText(`Created "${NAME}".`)).toBeVisible();
 
-  // Open its detail on Methods.
+  // Open its detail on Methods. The list is the shared DataTable: its row
+  // button opens the method in the compare panel.
   await page.goto('/methods');
   await page.getByLabel('Search methods').fill(NAME);
-  const row = page.getByRole('button', { name: new RegExp(NAME) });
+  const row = page.locator('.data-table-card, .data-table-row', { hasText: NAME }).first();
   await expect(row).toBeVisible();
-  await row.click();
+  await row.getByRole('button', { name: 'Open this method' }).click();
 
   const detail = page.locator('.method-detail');
   await expect(detail.getByRole('link', { name: 'Headless shaft' })).toHaveAttribute(

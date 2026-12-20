@@ -1,0 +1,19 @@
+/* Panels layout: the list and the reading pane are two panels of a row at
+   20px gaps, as the Screener's regions are; the reading pane keeps a little
+   less of the row than the list. The stated figure's tile lies flat on the
+   pane as a tinted plate (the High Alch's rune strip does the same on its
+   panel): no frame inside a frame. */
+
+html[data-layout='panels'] .guides-page {
+  gap: var(--space-5);
+}
+
+html[data-layout='panels'] .guides-content {
+  gap: var(--space-5);
+}
+
+html[data-layout='panels'] .guides-detail .stat-strip .stat {
+  border-color: transparent;
+  background-color: var(--bg-secondary);
+  box-shadow: none;
+}

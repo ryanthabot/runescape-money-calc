@@ -16,6 +16,8 @@ import { AlertIcon, ChevronDownIcon } from './icons';
 //
 // Fieldset groups controls under one label with an optional action; the label
 // names the group for assistive technology and never includes the action.
+// `inline` puts that label at the head of the row of controls instead of
+// over it, for a dense toolbar's row of chips.
 //
 // `size="sm"` gives a control the short height for dense toolbars.
 
@@ -156,26 +158,39 @@ function Checkbox({ label, description, checked, onChange, className = '', ...re
   );
 }
 
-function Fieldset({ label, action, hint, children, className = '' }) {
+function Fieldset({ label, action, hint, inline = false, children, className = '' }) {
   const id = useId();
+  const labelText = label != null ? (
+    <span className="ds-fieldset-label" id={id}>
+      {label}
+    </span>
+  ) : null;
+  const actionNode = action != null ? <div className="ds-fieldset-action">{action}</div> : null;
   return (
     <div
-      className={`ds-fieldset ${className}`.trim()}
+      className={`ds-fieldset${inline ? ' ds-fieldset--inline' : ''} ${className}`.trim()}
       role="group"
       aria-labelledby={label != null ? id : undefined}
     >
-      {(label != null || action != null) && (
-        <div className="ds-fieldset-head">
-          {label != null && (
-            <span className="ds-fieldset-label" id={id}>
-              {label}
-            </span>
+      {inline ? (
+        <>
+          {labelText}
+          {children}
+          {actionNode}
+          {hint != null && <p className="ds-fieldset-hint">{hint}</p>}
+        </>
+      ) : (
+        <>
+          {(label != null || action != null) && (
+            <div className="ds-fieldset-head">
+              {labelText}
+              {actionNode}
+            </div>
           )}
-          {action != null && <div className="ds-fieldset-action">{action}</div>}
-        </div>
+          {hint != null && <p className="ds-fieldset-hint">{hint}</p>}
+          {children}
+        </>
       )}
-      {hint != null && <p className="ds-fieldset-hint">{hint}</p>}
-      {children}
     </div>
   );
 }

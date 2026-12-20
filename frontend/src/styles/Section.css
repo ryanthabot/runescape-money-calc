@@ -24,6 +24,14 @@
   line-height: var(--line-height-sm);
 }
 
+/* The sheet is the plate: an empty state inside it draws no second one, as in
+   a card or a panel (components.css). */
+.section--ledger .empty-state {
+  padding: var(--space-4) var(--space-2);
+  border: 0;
+  background-color: transparent;
+}
+
 .section-ledger-head {
   display: flex;
   align-items: center;
@@ -40,4 +48,50 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--text-secondary);
+}
+
+/* The title and its caption (Section's `caption`): the same quiet line under
+   the name that a card's and a panel's head carry. */
+.section-ledger-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.section-ledger-caption {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-muted);
+}
+
+/* `fill` (Section.js): the region takes the height its parent gives it and
+   its body fills what is left of it, through whichever container the layout
+   wraps it in, so something inside the body can keep a head of its own over
+   a part that scrolls. */
+.section--fill {
+  min-height: 0;
+}
+
+.section--fill > .card-body,
+.section--fill > .panel-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.section--fill > .section-body,
+.section--fill > .card-body > .section-body,
+.section--fill > .panel-body > .section-body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* `scroll` with `fill`: the body itself is the part that scrolls. */
+.section--fill.section--scroll > .section-body,
+.section--fill.section--scroll > .card-body > .section-body,
+.section--fill.section--scroll > .panel-body > .section-body {
+  overflow-y: auto;
 }

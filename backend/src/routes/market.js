@@ -327,7 +327,10 @@ router.get('/screener', async (req, res, next) => {
       total: records.length,
       limit,
       offset,
-      history_coverage: coverage
+      history_coverage: coverage,
+      // The labels signal= accepts, in the service's order, so a screen
+      // offers exactly the signals this server can filter by.
+      signal_labels: marketSignals.SIGNAL_LABELS
     });
   } catch (error) {
     next(error);

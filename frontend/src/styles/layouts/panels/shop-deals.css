@@ -1,67 +1,8 @@
-/* Panels layout: the filters and the freshness of the data are two panels
-   side by side above the results; the page head, a harvest banner, an error
-   and the results themselves span the full width. */
+/* Panels layout: the page head, a harvest's note or error, the filters, the
+   results and the loaded count each take the full width, at 20px gaps (as the
+   Screener's do). The page has no summary panels of its own: the age of its
+   shop prices is the chip in its header. */
 
 html[data-layout='panels'] .shop-deals-page {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(14rem, 2fr);
-  grid-auto-flow: row dense;
-  gap: var(--space-4);
-  align-items: stretch;
-}
-
-html[data-layout='panels'] .shop-deals-page > * {
-  min-width: 0;
-  margin-bottom: 0;
-}
-
-html[data-layout='panels'] .shop-deals-page > .deals-head,
-html[data-layout='panels'] .shop-deals-page > .harvest-progress,
-html[data-layout='panels'] .shop-deals-page > .error-message,
-html[data-layout='panels'] .shop-deals-page > .data-table,
-html[data-layout='panels'] .shop-deals-page > .list-progress {
-  grid-column: 1 / -1;
-}
-
-html[data-layout='panels'] .shop-deals-page > .filters-toolbar {
-  grid-column: 1;
-  align-content: center;
-}
-
-/* The harvest stamp — and the row an on-demand harvest button shares with it
-   — is the second panel: how fresh the data is, beside the filters. */
-html[data-layout='panels'] .shop-deals-page > .deals-last-harvest,
-html[data-layout='panels'] .shop-deals-page > .deals-harvest-row {
-  grid-column: 2;
-  display: flex;
-  flex-wrap: wrap;
-  align-content: center;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-  padding: var(--space-4);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-card);
-  background-color: var(--bg-secondary);
-  box-shadow: var(--shadow-card);
-}
-
-/* One column: the stamp goes back to being a line under the filters. */
-@media (max-width: 1100px) {
-  html[data-layout='panels'] .shop-deals-page {
-    grid-template-columns: 1fr;
-  }
-
-  html[data-layout='panels'] .shop-deals-page > .filters-toolbar,
-  html[data-layout='panels'] .shop-deals-page > .deals-last-harvest,
-  html[data-layout='panels'] .shop-deals-page > .deals-harvest-row {
-    grid-column: 1;
-  }
-
-  html[data-layout='panels'] .shop-deals-page > .deals-last-harvest,
-  html[data-layout='panels'] .shop-deals-page > .deals-harvest-row {
-    padding: 0;
-    border: 0;
-    background-color: transparent;
-    box-shadow: none;
-  }
+  gap: var(--space-5);
 }
