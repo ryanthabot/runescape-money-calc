@@ -600,6 +600,12 @@ router.get('/machines/:machine', async (req, res, next) => {
         url: machine.wikiUrl,
         accessed: machine.accessed
       }
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
 // GET /api/calculators/smithing?metal=bronze
 // The wiki's own Smithing profit calculator transcribed: profit per item and
 // per XP for every row in Module:Smithing profit calculator/Data, priced live
