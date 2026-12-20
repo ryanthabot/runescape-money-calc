@@ -124,6 +124,20 @@ describe('nickname resolution in GET /api/search/all (Ctrl+K)', () => {
     expect(res.body.guides).toEqual(expect.any(Array));
   });
 
+  it('resolves fsoa and ezk through the palette endpoint the same way', async () => {
+    const fsoa = await searchAll('fsoa');
+    expect(fsoa.status).toBe(200);
+    expect(fsoa.body.items).toEqual([
+      { id: 51772, name: 'Fractured Staff of Armadyl', matched_by: 'nickname' }
+    ]);
+
+    const ezk = await searchAll('ezk');
+    expect(ezk.status).toBe(200);
+    expect(ezk.body.items).toEqual([
+      { id: 52511, name: 'Ek-ZekKil', matched_by: 'nickname' }
+    ]);
+  });
+
   it('still finds items by name and labels them', async () => {
     const res = await searchAll('Abyssal whip');
     expect(res.status).toBe(200);
