@@ -48,7 +48,10 @@ async function clearSavedItems(page) {
   await page.goto('/saved');
   // Wait for the list to load: while it is the table's skeleton there are no
   // rows yet.
-  await expect(page.locator('.saved-page .data-table-skeleton, .saved-page .data-table-row, .saved-page .data-table-card, .saved-page .empty-state').first()).toBeVisible();
+  await expect(page.locator('.saved-page .data-table-skeleton')).toHaveCount(0);
+  await expect(
+    page.locator('.saved-page .data-table-row, .saved-page .data-table-card, .saved-page .empty-state').first()
+  ).toBeVisible();
   const deleteButtons = page
     .locator('.saved-page')
     .getByRole('button', { name: /^Delete / });
