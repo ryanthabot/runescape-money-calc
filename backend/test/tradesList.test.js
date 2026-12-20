@@ -126,6 +126,15 @@ describe('GET /api/trades filters', () => {
     expect(res.body.trades[0].traded_at).toBe('2026-03-01T10:00:00Z');
   });
 
+  it('pages a date-filtered set with limit and offset', async () => {
+    const res = await request(app).get(
+      '/api/trades?api_item_id=2002&from=2026-02-01&to=2026-03-01&limit=1&offset=1'
+    );
+    expect(res.status).toBe(200);
+    expect(res.body.count).toBe(3);
+    expect(res.body.trades.map((t) => t.traded_at)).toEqual(['2026-02-15T10:00:00Z']);
+  });
+
   it('rejects repeated from values with 422', async () => {
     const res = await request(app).get('/api/trades?from=2026-01-01&from=2026-02-01');
     expect(res.status).toBe(422);

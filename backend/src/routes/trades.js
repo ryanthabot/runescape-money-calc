@@ -6,6 +6,7 @@ const {
   SOURCE_OFFER_READER,
   offerDedupeKey,
   isIso8601Timestamp,
+  ISO_TRADED_AT_SQL,
   ensureTradeIngestColumns
 } = require('../services/tradeIngest');
 const {
@@ -97,62 +98,141 @@ function parseItemIdFilter(value) {
 // still hold Date.parse spellings SQLite cannot read ('December 19, 2026',
 // ambiguous '01/02/2026', rolled-over '2026-02-30'). They are never rewritten:
 // every read classifies them with the same strict grammar the write paths
-// enforce and reports them instead.
-function splitTradedAt(rows) {
-  const iso = [];
-  const nonIso = [];
-  for (const row of rows) {
-    if (isIso8601Timestamp(row.traded_at)) {
-      iso.push(row);
-    } else {
-      nonIso.push(row);
-    }
-  }
-  // A leading letter sorts above every digit, so text order scrambles these to
-  // the top; id order (newest first, like the default list) is honest.
-  nonIso.sort((a, b) => b.id - a.id);
-  return { iso, nonIso };
+// enforce (in SQL, ISO_TRADED_AT_SQL, which mirrors isIso8601Timestamp) and
+// reports them instead.
+//
+// Display order mixes grammars: strict ISO rows newest first, then legacy rows
+// appended by id (a leading letter sorts above every digit, so text order
+// scrambles them). SQL cannot order the two together meaningfully, so the read
+// counts each set, pages the ISO ones in SQL, and fetches the legacy slice
+// (bounded by the page size) only when no date filter is set.
+const TRADE_COLUMNS =
+  'id, api_item_id, item_name, direction, quantity, price_each, traded_at, note, created_at, updated_at';
+const ISO_ROW = `COALESCE((${ISO_TRADED_AT_SQL}), 0) = 1`;
+const NON_ISO_ROW = `COALESCE((${ISO_TRADED_AT_SQL}), 0) = 0`;
+
+function tradeWhere(itemId) {
+  return itemId === null
+    ? { sql: '', params: [] }
+    : { sql: ' AND api_item_id = ?', params: [itemId] };
 }
 
-// The same inclusive range the filtered SQL used: a date-only end covers that
-// whole day, so only its date part is compared.
-function withinTradedAtRange(tradedAt, from, to) {
-  if (from !== null && tradedAt < from) return false;
-  if (to !== null) {
-    if (DATE_ONLY.test(to)) {
-      if (tradedAt.slice(0, 10) > to) return false;
-    } else if (tradedAt > to) {
-      return false;
-    }
-  }
-  return true;
-}
-
-// The filtered trade set in display order: strict ISO rows newest first, then
-// (when no date filter is set) the non-ISO rows by id. A from/to filter cannot
-// place a non-ISO row, so it drops it; the caller reports how many.
-function readTrades({ itemId, from, to }) {
-  const where = [];
+// The same inclusive range the filtered SQL always used: a date-only end
+// covers that whole day, so only its date part is compared. It applies to ISO
+// rows only, since a legacy spelling cannot be placed in the range.
+function tradedAtRange(from, to) {
+  let sql = '';
   const params = [];
-  if (itemId !== null) {
-    where.push('api_item_id = ?');
-    params.push(itemId);
+  if (from !== null) {
+    sql += ' AND traded_at >= ?';
+    params.push(from);
   }
-  const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
-  const rows = getAll(
-    `SELECT id, api_item_id, item_name, direction, quantity, price_each, traded_at, note, created_at, updated_at
-     FROM trades
-     ${whereSql}
-     ORDER BY traded_at DESC, id DESC`,
-    params
-  );
+  if (to !== null) {
+    sql += DATE_ONLY.test(to) ? ' AND substr(traded_at, 1, 10) <= ?' : ' AND traded_at <= ?';
+    params.push(to);
+  }
+  return { sql, params };
+}
 
-  const { iso, nonIso } = splitTradedAt(rows);
+// Both grammars' totals in one pass. The range narrows only the ISO count.
+function countTrades({ itemId, from, to }) {
+  const where = tradeWhere(itemId);
+  const range = tradedAtRange(from, to);
+  const row = getOne(
+    `SELECT
+       COALESCE(SUM(CASE WHEN (${ISO_TRADED_AT_SQL})${range.sql} THEN 1 ELSE 0 END), 0) AS iso_count,
+       COALESCE(SUM(CASE WHEN (${ISO_TRADED_AT_SQL}) THEN 0 ELSE 1 END), 0) AS non_iso_count
+     FROM trades
+     WHERE 1 = 1${where.sql}`,
+    [...range.params, ...where.params]
+  );
+  return { isoCount: row.iso_count, nonIsoCount: row.non_iso_count };
+}
+
+// One page of the display order. The ISO page is limited in SQL; the legacy
+// slice is only read when the page runs past the ISO rows, and is bounded by
+// the page size.
+function readTradesPage({ itemId, from, to, limit, offset }) {
+  const where = tradeWhere(itemId);
+  const range = tradedAtRange(from, to);
   const hasDateFilter = from !== null || to !== null;
-  const visible = hasDateFilter
-    ? iso.filter((row) => withinTradedAtRange(row.traded_at, from, to))
-    : [...iso, ...nonIso];
-  return { visible, nonIsoCount: nonIso.length, excludedNonIso: hasDateFilter ? nonIso.length : 0 };
+  const { isoCount, nonIsoCount } = countTrades({ itemId, from, to });
+
+  if (hasDateFilter) {
+    const trades = getAll(
+      `SELECT ${TRADE_COLUMNS}
+       FROM trades
+       WHERE 1 = 1${where.sql} AND ${ISO_ROW}${range.sql}
+       ORDER BY traded_at DESC, id DESC
+       LIMIT ? OFFSET ?`,
+      [...where.params, ...range.params, limit, offset]
+    );
+    return { trades, count: isoCount, nonIsoCount };
+  }
+
+  const count = isoCount + nonIsoCount;
+  const trades = [];
+  if (offset < count) {
+    let remaining = limit;
+    let legacyOffset = 0;
+    if (offset < isoCount) {
+      const isoLimit = Math.min(remaining, isoCount - offset);
+      trades.push(
+        ...getAll(
+          `SELECT ${TRADE_COLUMNS}
+           FROM trades
+           WHERE 1 = 1${where.sql} AND ${ISO_ROW}
+           ORDER BY traded_at DESC, id DESC
+           LIMIT ? OFFSET ?`,
+          [...where.params, isoLimit, offset]
+        )
+      );
+      remaining -= isoLimit;
+    } else {
+      legacyOffset = offset - isoCount;
+    }
+    if (remaining > 0) {
+      trades.push(
+        ...getAll(
+          `SELECT ${TRADE_COLUMNS}
+           FROM trades
+           WHERE 1 = 1${where.sql} AND ${NON_ISO_ROW}
+           ORDER BY id DESC
+           LIMIT ? OFFSET ?`,
+          [...where.params, remaining, legacyOffset]
+        )
+      );
+    }
+  }
+  return { trades, count, nonIsoCount };
+}
+
+// The export is deliberately unbounded: the whole filtered set, in the same
+// display order, as RFC 4180 CSV.
+function readTradesForExport({ itemId, from, to }) {
+  const where = tradeWhere(itemId);
+  const range = tradedAtRange(from, to);
+  const hasDateFilter = from !== null || to !== null;
+  const { nonIsoCount } = countTrades({ itemId, from, to });
+
+  const iso = getAll(
+    `SELECT ${TRADE_COLUMNS}
+     FROM trades
+     WHERE 1 = 1${where.sql} AND ${ISO_ROW}${range.sql}
+     ORDER BY traded_at DESC, id DESC`,
+    [...where.params, ...range.params]
+  );
+  if (hasDateFilter) {
+    return { visible: iso, excludedNonIso: nonIsoCount };
+  }
+  const nonIso = getAll(
+    `SELECT ${TRADE_COLUMNS}
+     FROM trades
+     WHERE 1 = 1${where.sql} AND ${NON_ISO_ROW}
+     ORDER BY id DESC`,
+    where.params
+  );
+  return { visible: [...iso, ...nonIso], excludedNonIso: 0 };
 }
 
 const CSV_COLUMNS = [
@@ -184,7 +264,7 @@ router.get(['/export', '/export.csv'], (req, res, next) => {
     const to = parseTradedAt(req.query.to, 'to');
     if (!to.ok) return res.status(422).json(validationMessage(to.message));
 
-    const { visible: trades, excludedNonIso } = readTrades({
+    const { visible: trades, excludedNonIso } = readTradesForExport({
       itemId: itemId.value,
       from: from.value,
       to: to.value
@@ -236,22 +316,24 @@ router.get('/', (req, res, next) => {
     const to = parseTradedAt(req.query.to, 'to');
     if (!to.ok) return res.status(422).json(validationMessage(to.message));
 
-    const { visible, nonIsoCount } = readTrades({
+    const { trades: page, count, nonIsoCount } = readTradesPage({
       itemId: itemId.value,
       from: from.value,
-      to: to.value
+      to: to.value,
+      limit: limit.value,
+      offset: offset.value
     });
 
     // A from/to filter cannot place a non-ISO row, so it is excluded and
     // non_iso_count is how many were dropped that way; without a filter the
     // rows are served (flagged, after the ISO ones) and the same count says
     // how many there are.
-    const trades = visible.slice(offset.value, offset.value + limit.value).map((trade) => ({
+    const trades = page.map((trade) => ({
       ...trade,
       traded_at_iso: isIso8601Timestamp(trade.traded_at)
     }));
 
-    res.json({ count: visible.length, trades, non_iso_count: nonIsoCount });
+    res.json({ count, trades, non_iso_count: nonIsoCount });
   } catch (error) {
     next(error);
   }
