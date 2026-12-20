@@ -183,18 +183,23 @@ function expectedYield(inputs) {
 // composes. Answers { lives, statRoll, chanceToSave, expectedYield,
 // expectedYieldExact, unbounded } for one patch, or null when any input is
 // invalid or the crop is not a harvest-lives crop.
-function expectedYieldFor({
-  low,
-  high,
-  level,
-  compost = 'none',
-  seedsPlanted = 1,
-  baseLives = 3,
-  secateurs = false,
-  amulet = false,
-  ringOfWhispers = false,
-  outfit = 'none'
-} = {}) {
+function expectedYieldFor(options = {}) {
+  // The argument is an options object. A positional null is guarded here so a
+  // caller with a missing object gets the honest null answer instead of a
+  // TypeError on null.x (the route tests pin the guard).
+  if (options === null) return null;
+  const {
+    low,
+    high,
+    level,
+    compost = 'none',
+    seedsPlanted = 1,
+    baseLives = 3,
+    secateurs = false,
+    amulet = false,
+    ringOfWhispers = false,
+    outfit = 'none'
+  } = options;
   // A seed whose own base lives is 0 is a predetermined-yield crop — the
   // wiki's calculator branches away from this formulation there, and so
   // does the composed call.

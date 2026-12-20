@@ -5,8 +5,8 @@ const farmingSeedHarvest = require('../services/farmingSeedHarvest');
 
 // The Farming seed harvest lifecycle. Like the other harvests, wiki work
 // starts only on a POST (or in the startup refresh): the status read never
-// starts a run, and nothing here serves the harvested seeds yet (the Farming
-// calculator is a later part).
+// starts a run. The harvested seeds are served read-only by
+// GET /api/calculators/farming.
 
 // POST /api/farming/harvest - kick a background re-harvest of the bucket.
 router.post('/harvest', (req, res) => {
