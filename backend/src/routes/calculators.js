@@ -498,31 +498,43 @@ router.get('/machines/:machine', async (req, res, next) => {
       const outputPrice = output && Number.isFinite(output.price) ? output.price : null;
 
       // Grand Exchange tax: 2% of the output's sale, rounded down per item,
-      // exempt under 50 gp and for bonds.
+      // exempt under 50 gp and for bonds. With no output price there is no
+      // sale to tax, so the tax is an honest unknown, not 0.
+      const taxKnown = outputPrice !== null;
       const outputTax =
-        outputPrice === null
-          ? 0
+        !taxKnown
+          ? null
           : outputPrice < 50 || /bond/i.test(String(output && output.name))
           ? 0
           : Math.floor(outputPrice * 0.02);
 
+      // A secondary input the catalogue cannot price is an honest unknown
+      // (never a fabricated 0): the vial is not free, its price is unknown.
+      const secondaryRequired =
+        Boolean(machine.secondaryInput) && (machine.secondaryInputPerItem || 0) > 0;
       let secondaryCost = 0;
       let secondaryView = null;
-      if (machine.secondaryInput && (machine.secondaryInputPerItem || 0) > 0) {
+      let secondaryPricesKnown = true;
+      if (secondaryRequired) {
         const sec = byName.get(String(machine.secondaryInput).toLowerCase()) || null;
         if (sec && Number.isFinite(sec.price) && sec.price > 0) {
           secondaryCost = machine.secondaryInputPerItem * sec.price;
           secondaryView = runeView(sec, fetchedAt);
+        } else {
+          secondaryPricesKnown = false;
         }
       }
 
-      const secondaryPricesKnown = !machine.secondaryInput || secondaryView !== null;
       const pricesKnown =
         inputPrice !== null && outputPrice !== null && secondaryPricesKnown;
 
       const chargesCost = machine.chargesPerItem * chargeCost;
+      // The total is only a number when every component is known; a sum with
+      // an unknown folded in as 0 would misstate it (#256).
       const totalCost =
-        inputPrice === null ? null : inputPrice + secondaryCost + chargesCost + outputTax;
+        inputPrice === null || !secondaryPricesKnown || !taxKnown
+          ? null
+          : inputPrice + secondaryCost + chargesCost + outputTax;
       const profitPerItem =
         outputPrice === null || totalCost === null || !pricesKnown
           ? null
@@ -549,7 +561,7 @@ router.get('/machines/:machine', async (req, res, next) => {
         },
         costs: {
           input: inputPrice,
-          secondary: machine.secondaryInput ? round2(secondaryCost) : null,
+          secondary: machine.secondaryInput && secondaryPricesKnown ? round2(secondaryCost) : null,
           charges: round2(chargesCost),
           tax: round2(outputTax),
           total: totalCost === null ? null : round2(totalCost)
