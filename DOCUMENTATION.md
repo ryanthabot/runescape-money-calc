@@ -116,6 +116,26 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   catalogue have downloaded whole, and rows keep their identity (page names) across
   harvests. No route serves this data yet: the collection calculator is the next part
   of Goal 7.
+- **Invention disassembly** (`services/disassemblyHarvest.js`, schema `018_disassembly.sql`):
+  the wiki's `disassembly` bucket is harvested into `disassembly_items` on the same startup
+  refresh when `harvest_meta.disassembly_last_harvest` is missing or older than
+  `REFRESH_MAX_AGE_MS`, and on demand via `POST /api/disassembly/harvest`; the status read
+  is `GET /api/disassembly/harvest-status`. A bucket row's identity is its item name, its
+  Invention level and a content hash of the whole row (`profile_key`): one item can carry
+  several profiles (level tiers, a jewellery and an unstrung-jewellery profile of the Onyx
+  amulet), while the bucket repeats some byte-identical rows, which the hash collapses.
+  Names resolve to catalogue item ids by normalized name (an unresolved name keeps a null
+  id and is counted). The repeated material fields are kept as JSON arrays,
+  `estimated_cost`/`recurring_cost` stay the wiki's own text, and the bucket's `json`
+  column is kept verbatim in `raw_json` — it holds the item's resolved weights, the wiki's
+  own master modifier and its junk-chance array. The wiki's per-category chance table
+  (`Module:Disassembly material calculator/data` + the rarity map
+  `Module:Disassemble/matinfo`) is repository data beside the store,
+  `backend/src/data/disassembly-chances.json`, derived by the pure
+  `services/disassemblyChances.js`; tests pin its derived totals and master modifiers to
+  the `mastermod` values the harvested rows state. The store is only replaced after the
+  bucket and the catalogue have downloaded whole. No route serves this data yet: the
+  cost-per-component calculator is the next part of Goal 7.
 - **Equipment stats** (`services/bonusesHarvest.js`, schema `016_equipment_stats.sql`): the
   wiki's `infobox_bonuses` bucket is harvested into `equipment_bonuses` on the same startup
   refresh when `harvest_meta.bonuses_last_harvest` is missing or older than
