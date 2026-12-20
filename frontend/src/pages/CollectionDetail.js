@@ -78,10 +78,14 @@ function CollectionDetail() {
       const responses = await Promise.all(chunks.map((chunk) => getPrices(chunk)));
       const prices = {};
       responses.forEach((response) => {
-        // Backend returns { prices: { [itemId]: { price, ... } } }
+        // Backend returns { prices: { [itemId]: { price, source, ... } } }.
+        // Keep the whole entry: price: null (source 'unknown') is the honest
+        // answer for an item nothing prices and must stay distinguishable
+        // from a real 0 gp, so it never folds into the totals as zero
+        // (SavedItems.js keeps the entry for the same reason).
         const priceMap = response.data.prices || {};
         Object.keys(priceMap).forEach((id) => {
-          prices[id] = priceMap[id].price || 0;
+          prices[id] = priceMap[id];
         });
       });
       setItemPrices(prices);
@@ -243,22 +247,40 @@ function CollectionDetail() {
     URL.revokeObjectURL(url);
   };
 
-  // Get price for an item from cache
+  // The price entry the catalogue answered for a row, if any. An id the
+  // catalogue omitted has no entry either.
+  const priceEntry = (item) => itemPrices[String(item.api_item_id)];
+
+  // A row's unit price: a number when a source supplied one, null when the
+  // answer was price: null (source 'unknown') or the id was left out — the
+  // unknown marker renders, never a fabricated 0 gp.
   const getItemPrice = (item) => {
-    return itemPrices[item.api_item_id] || 0;
+    const entry = priceEntry(item);
+    return entry && Number.isFinite(entry.price) ? entry.price : null;
   };
 
-  // Calculate subtotal for an item
+  // A row's subtotal is price × quantity; null when its price is unknown, so
+  // an unpriced item can never quietly count as zero.
   const getItemSubtotal = (item) => {
     const price = getItemPrice(item);
-    return price * item.quantity;
+    return price === null ? null : price * item.quantity;
   };
 
-  // Calculate total cost of all items
+  // The grand total sums the priced rows; null when no row has a price, so a
+  // collection with nothing priced never reads as a real 0 gp. The unpriced
+  // rows are named by the total's annotation (unpricedCount).
   const calculateTotalCost = () => {
-    if (!collection?.items) return 0;
-    return collection.items.reduce((sum, item) => sum + getItemSubtotal(item), 0);
+    if (!collection?.items) return null;
+    const subtotals = collection.items.map(getItemSubtotal);
+    return subtotals.some((subtotal) => subtotal !== null)
+      ? subtotals.reduce((sum, subtotal) => sum + (subtotal ?? 0), 0)
+      : null;
   };
+
+  // How many rows have no price — the grand total's annotation names them.
+  const unpricedCount = collection?.items
+    ? collection.items.filter((item) => getItemSubtotal(item) === null).length
+    : 0;
 
   // Calculate total quantity of items
   const calculateTotalQuantity = () => {
@@ -434,8 +456,11 @@ function CollectionDetail() {
         ) : (
           <>
             <ul className="items-list">
-              {collection.items.map((item, index) => (
-                <li key={item.id} className="collection-item">
+              {collection.items.map((item, index) => {
+                const unitPrice = getItemPrice(item);
+                const subtotal = getItemSubtotal(item);
+                return (
+                  <li key={item.id} className="collection-item">
                   <div className="reorder-controls">
                     <button
                       onClick={() => handleMoveItem(index, 'up')}
@@ -459,9 +484,9 @@ function CollectionDetail() {
                     <span className="item-name" title={item.item_name}>
                       <ItemName name={item.item_name} wikiUrl={item.wiki_url} />
                     </span>
-                    <span className="item-unit-price">
-                      {loadingPrices ? 'Loading…' : formatGp(getItemPrice(item), { compact: true })}
-                      {!loadingPrices && getItemPrice(item) > 0 && ' ea'}
+                    <span className={`item-unit-price${!loadingPrices && unitPrice === null ? ' rs-figure--unknown' : ''}`}>
+                      {loadingPrices ? 'Loading…' : formatGp(unitPrice, { compact: true })}
+                      {!loadingPrices && unitPrice !== null && ' ea'}
                     </span>
                   </div>
 
@@ -492,8 +517,8 @@ function CollectionDetail() {
                     </button>
                   )}
 
-                  <span className="item-subtotal">
-                    {loadingPrices ? '…' : formatGp(getItemSubtotal(item), { compact: true })}
+                  <span className={`item-subtotal${!loadingPrices && subtotal === null ? ' rs-figure--unknown' : ''}`}>
+                    {loadingPrices ? '…' : formatGp(subtotal, { compact: true })}
                   </span>
 
                   <div className="item-actions">
@@ -506,7 +531,8 @@ function CollectionDetail() {
                     </button>
                   </div>
                 </li>
-              ))}
+                );
+              })}
             </ul>
 
             <div className="total-section">
@@ -519,10 +545,21 @@ function CollectionDetail() {
                   <CoinsIcon size={20} className="grand-total-coin" />
                   Total cost
                 </span>
-                <span className="total-value grand-total-value">
+                <span
+                  className={`total-value grand-total-value${
+                    !loadingPrices && calculateTotalCost() === null
+                      ? ' grand-total-unknown rs-figure--unknown'
+                      : ''
+                  }`}
+                >
                   {loadingPrices ? 'Calculating…' : formatGp(calculateTotalCost())}
                 </span>
               </div>
+              {!loadingPrices && unpricedCount > 0 && (
+                <p className="total-note rs-figure--unknown">
+                  {`${unpricedCount === 1 ? '1 item unpriced' : `${unpricedCount} items unpriced`} · not counted in the total`}
+                </p>
+              )}
             </div>
           </>
         )}

@@ -355,6 +355,14 @@
   white-space: nowrap;
 }
 
+/* Unknown prices (price: null, source 'unknown', or an id the catalogue
+   omits): the shared unknown-figure class carries the muted ink; these two
+   rules only let it win over the cells' own secondary and gold ink. */
+.collection-item .item-unit-price.rs-figure--unknown,
+.collection-item .item-subtotal.rs-figure--unknown {
+  color: var(--text-muted);
+}
+
 /* Reorder — quiet ghost chevrons, revealed on hover (pointer), always on touch */
 .reorder-controls {
   display: flex;
@@ -508,6 +516,21 @@
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+
+/* No priced item exists, so the grand total is the unknown marker: the sheen
+   would paint a fake gold figure over missing data, so it stands down and
+   rs-figure--unknown's muted ink shows through. */
+.grand-total-value.grand-total-unknown {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+/* Why the grand total can sit below the sum of its rows: the unpriced rows.
+   A quiet line under the total; the muted ink comes from rs-figure--unknown. */
+.total-note {
+  margin: 0.4rem 0 0;
+  font-size: 0.8rem;
 }
 
 /* Buttons */
