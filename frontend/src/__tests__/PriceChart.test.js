@@ -203,6 +203,35 @@ describe('PriceChart', () => {
     }
   });
 
+  it('each overlay chip carries a swatch in the colour of its line', async () => {
+    api.getItemHistory.mockResolvedValue({
+      data: { points: POINTS, days_stored: 6, overlays: allOnOverlays }
+    });
+    const { container } = render(<ItemHistoryChart itemId={4151} />);
+    await screen.findByRole('img');
+    // [chip label, chart line class]: the swatch is the key to the chart's line.
+    const cases = [
+      ['30-day MA', '.chart-overlay-ma30'],
+      ['90-day MA', '.chart-overlay-ma90'],
+      ['200-day MA', '.chart-overlay-ma200'],
+      ['90-day median', '.chart-overlay-median']
+    ];
+    for (const [label] of cases) {
+      const chip = screen.getByRole('button', { name: label });
+      const swatch = chip.querySelector('.chart-toggle-swatch');
+      expect(swatch, `swatch missing on ${label}`).not.toBeNull();
+      // Decoration for the eye only: it never becomes part of the chip's name.
+      expect(swatch).toHaveAttribute('aria-hidden', 'true');
+    }
+    for (const [label, lineClass] of cases) {
+      fireEvent.click(screen.getByRole('button', { name: label }));
+      const swatch = screen.getByRole('button', { name: label }).querySelector('.chart-toggle-swatch');
+      const line = container.querySelector(lineClass);
+      expect(line, `chart line ${lineClass} missing`).not.toBeNull();
+      expect(swatch.style.getPropertyValue('--chart-series')).toBe(line.getAttribute('stroke'));
+    }
+  });
+
   it('turning all four toggles on keeps a single getItemHistory call', async () => {
     api.getItemHistory.mockResolvedValue({
       data: { points: POINTS, days_stored: 6, overlays: allOnOverlays }

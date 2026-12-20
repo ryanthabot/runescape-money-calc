@@ -1,0 +1,48 @@
+/* The market index strip (components/MarketIndexes.js): a head row that names
+   the strip and the kind of its figures, then the strip of Stat tiles
+   (`.stat-strip`, components.css). Tokens only; how the tiles arrange in each
+   app layout lives in styles/layouts/<layout>/market-indexes.css. */
+
+.market-indexes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.market-indexes-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* The strip's name: a tracked label, not a heading in the display voice, so
+   the page's title and its panels' titles stay the headings of the page. */
+.market-indexes-title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+}
+
+.market-index-tile {
+  min-width: 0;
+}
+
+/* The age of the figure and the way out to its page: one quiet line. */
+.market-index-age {
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-muted);
+}
+
+.market-index-wiki {
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+}

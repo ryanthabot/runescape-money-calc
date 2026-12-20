@@ -68,11 +68,46 @@ describe('MarketIndexes', () => {
     render(<MarketIndexes />);
     await screen.findAllByRole('listitem');
 
-    expect(tile('Metal Index').querySelector('.market-index-change')).toHaveClass('trend-positive');
-    expect(tile('Herb Index').querySelector('.market-index-change')).toHaveClass('trend-negative');
-    expect(tile('Log Index').querySelector('.market-index-change')).toHaveClass('trend-neutral');
+    expect(tile('Metal Index').querySelector('.rs-change')).toHaveClass('trend-positive');
+    expect(tile('Herb Index').querySelector('.rs-change')).toHaveClass('trend-negative');
+    expect(tile('Log Index').querySelector('.rs-change')).toHaveClass('trend-neutral');
     // No previous point: a dash, no invented sign.
-    expect(tile('Rune Index').querySelector('.market-index-change')).toHaveTextContent('—');
+    expect(tile('Rune Index').querySelector('.rs-change')).toHaveTextContent('—');
+  });
+
+  it('is a strip of stats: a label, a figure, and the change with its age and a way out', async () => {
+    getMarketIndexes.mockResolvedValue({ data: { kind: 'wiki index (daily guide prices)', indexes: SIX } });
+    render(<MarketIndexes />);
+    await screen.findAllByRole('listitem');
+
+    const strip = screen.getByRole('heading', { name: 'Market indexes' }).closest('.market-indexes');
+    expect(strip.querySelector('ul').querySelectorAll('li .stat')).toHaveLength(6);
+    // Each index is one Stat: its name labels the tile, its value is the figure.
+    const metal = tile('Metal Index');
+    expect(metal.querySelector('.stat-label')).toHaveTextContent('Metal Index');
+    expect(metal.querySelector('.stat-value')).toHaveTextContent('298');
+    expect(metal.querySelector('.stat-value .rs-change')).toBeNull();
+    expect(metal.querySelector('.stat-hint .rs-change')).toHaveTextContent('+5 (+1.7%)');
+    expect(metal.querySelector('.stat-hint .market-index-age')).toHaveTextContent('updated 3 hr ago');
+    // The figures' kind is said once, beside the strip's name.
+    expect(strip.querySelector('.rs-badge')).toHaveTextContent('wiki index (daily guide prices)');
+  });
+
+  it('loads as the shape of the strip: a tile per index, named for assistive technology', () => {
+    getMarketIndexes.mockReturnValue(new Promise(() => {}));
+    render(<MarketIndexes />);
+    expect(screen.getByText('Loading market indexes…')).toBeInTheDocument();
+    const strip = document.querySelector('.market-indexes-grid[role="status"]');
+    expect(strip).toHaveAttribute('aria-label', 'Loading market indexes');
+    expect(strip.querySelectorAll('.stat')).toHaveLength(6);
+    expect(strip.querySelector('.rs-skeleton-value')).toBeInTheDocument();
+    expect(screen.queryAllByRole('listitem')).toHaveLength(0);
+  });
+
+  it('names the kind of its figures only once they are known', async () => {
+    getMarketIndexes.mockReturnValue(new Promise(() => {}));
+    const { container } = render(<MarketIndexes />);
+    expect(container.querySelector('.market-indexes .rs-badge')).toBeNull();
   });
 
   it('describes the age of a value with the shared helper', () => {

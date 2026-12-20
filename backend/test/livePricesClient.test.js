@@ -305,6 +305,81 @@ describe('getAverages', () => {
 });
 
 // ---------------------------------------------------------------------------
+// Status: the read-only view GET /api/market/status answers from. It reports
+// what the slots hold and never goes near the network, however stale.
+// ---------------------------------------------------------------------------
+
+describe('getStatus', () => {
+  test('is empty before any fetch, and reading it makes no request', () => {
+    const { service, axiosMock } = setup();
+    expect(service.getStatus()).toEqual({ lastFetchAt: null, failed: [] });
+    expect(axiosMock.get).not.toHaveBeenCalled();
+  });
+
+  test('is the newest successful fetch across the three endpoints', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service, axiosMock } = setup();
+      await service.getLatest();
+      clock += 60 * 1000;
+      await service.getAverages('5m');
+
+      const status = service.getStatus();
+      expect(status.lastFetchAt).toBe(new Date(clock).toISOString());
+      expect(status.failed).toEqual([]);
+      expect(axiosMock.get).toHaveBeenCalledTimes(2); // the status read added none
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+
+  test('names the endpoints whose latest attempt failed, until each succeeds again', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service, axiosMock } = setup();
+      const first = await service.getLatest();
+      await service.getAverages('5m');
+      await service.getAverages('1h');
+
+      clock += service.REFRESH_INTERVAL_MS + 1;
+      axiosMock.get.mockRejectedValueOnce(new Error('upstream down'));
+      await service.getLatest(); // fails; the previous snapshot keeps being served
+
+      // A failure is not a fetch: the time stays where the last success left it.
+      expect(service.getStatus()).toEqual({ lastFetchAt: first.fetchedAt, failed: ['latest'] });
+
+      clock += service.FAILURE_TTL_MS; // past the hold-off
+      await service.getLatest(); // succeeds, and clears the record
+      expect(service.getStatus().failed).toEqual([]);
+      expect(service.getStatus().lastFetchAt).not.toBe(first.fetchedAt);
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+
+  test('never refreshes: an expired snapshot is not fetched by a status read', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service, axiosMock } = setup();
+      await service.getLatest();
+      clock += service.REFRESH_INTERVAL_MS * 10; // long past the interval
+      axiosMock.get.mockClear();
+
+      const status = service.getStatus();
+      expect(status.failed).toEqual([]);
+      expect(axiosMock.get).not.toHaveBeenCalled(); // a read never starts a refresh
+      expect(service.getStatus()).toEqual(status);
+      expect(axiosMock.get).not.toHaveBeenCalled();
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Part B: the live client draws every request start from the one shared
 // politeness budget, proven cross-client with fake timers — the pattern of
 // upstreamLimiter.test.js.

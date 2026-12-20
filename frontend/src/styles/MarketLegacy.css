@@ -1,0 +1,274 @@
+/* The older market widgets that High Alch and Shop Deals still draw
+   themselves: the filters toolbar, the hand-drawn results table, the
+   loaded-count line, and the sprite and name inside their rows. HighAlch.css
+   and ShopDeals.css import this file so each page is styled standalone in dev.
+
+   These rules lived in Screener.css until the Screener was rebuilt on the
+   shared parts (docs/design/direction.md, slice 2): the FormControls toolbar,
+   the shared DataTable, the Money and Change figures. They are kept here
+   unchanged so those two pages look exactly as they did; slices 3 and 4 retire
+   this file as each of them adopts the shared parts too. Nothing new should
+   be added to it. */
+
+/* The gold header hairline of a strip casts a faint light downward (the High
+   Alch page's rune strip). */
+.rune-strip::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 0;
+  right: 0;
+  height: 14px;
+  pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 12%, transparent), transparent);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+/* --- Filters toolbar -------------------------------------------------------- */
+
+.filters-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-end;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.filter-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.filter-field select,
+.filter-field input {
+  padding: 0.5rem 0.6rem;
+  font-size: 0.9rem;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.filter-field select:focus,
+.filter-field input:focus,
+.filter-input:focus {
+  border-color: var(--gold);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--gold-soft);
+}
+
+.filter-field input {
+  width: 110px;
+}
+
+.filter-input {
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  transition: border-color 0.2s;
+}
+
+.filter-input::placeholder {
+  color: var(--text-muted);
+}
+
+.filter-search {
+  flex: 1 1 200px;
+  min-width: 180px;
+}
+
+/* --- Results table ---------------------------------------------------------- */
+
+/* Vertical scroll container for the whole result set: the page itself stays
+   short no matter how many chunks have been appended, and the sticky thead
+   below keeps working because it sticks to this container's top edge. */
+.table-scroll {
+  overflow: auto;
+  max-height: 70vh;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  background-color: var(--bg-primary);
+}
+
+.market-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  min-width: 720px;
+}
+
+.market-table th,
+.market-table td {
+  padding: 0.6rem 0.9rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.market-table thead th {
+  position: sticky;
+  top: 0;
+  background-color: var(--glass-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--text-secondary);
+  font-weight: 500;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  user-select: none;
+  /* border-collapse drops a sticky th's own border while scrolled in some
+     engines; the inset rule keeps the header line and the drop shadow makes
+     the floating header read as a raised surface over the rows */
+  box-shadow:
+    inset 0 -1px 0 var(--border-strong),
+    var(--shadow-sticky);
+  transition: color var(--motion-fast), background-color var(--motion-fast);
+}
+
+.market-table thead th.sortable {
+  cursor: pointer;
+}
+
+.market-table thead th.sortable:hover {
+  color: var(--text-primary);
+}
+
+.market-table thead th.sorted {
+  color: var(--gold-text);
+  font-weight: 600;
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--gold) 16%, transparent),
+    color-mix(in srgb, var(--gold) 4%, transparent)
+  );
+  box-shadow:
+    inset 0 -2px 0 var(--gold),
+    inset 0 2px 0 color-mix(in srgb, var(--gold) 30%, transparent),
+    var(--shadow-sticky);
+}
+
+.sort-indicator {
+  margin-left: 0.3rem;
+  font-size: 0.7rem;
+  opacity: 0.55;
+}
+
+.market-table thead th.sorted .sort-indicator {
+  opacity: 1;
+}
+
+/* The sorted column stays visible down the body — a faint gold tint per cell */
+.market-table td.sorted-col {
+  background-color: var(--sorted-col-bg);
+}
+
+/* Breathing room before the scrollbar gutter on the trailing column */
+.market-table th:last-child,
+.market-table td:last-child {
+  padding-right: 1.15rem;
+}
+
+.market-table tbody tr {
+  cursor: pointer;
+  transition: background-color 0.12s, box-shadow 0.12s;
+}
+
+/* Hover is a gold hairline on the leading edge — no lift on table rows */
+.market-table tbody tr:hover {
+  background-color: color-mix(in srgb, var(--gold) 5%, transparent);
+  box-shadow: inset 2px 0 0 var(--gold);
+}
+
+.market-table tbody tr.selected {
+  background-color: color-mix(in srgb, var(--gold) 13%, transparent);
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+.market-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.col-num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.col-item {
+  min-width: 200px;
+}
+
+.item-icon {
+  width: 28px;
+  height: 28px;
+  vertical-align: middle;
+  margin-right: 0.75rem;
+}
+
+.item-name {
+  vertical-align: middle;
+}
+
+/* --- Infinite-scroll progress ------------------------------------------------ */
+
+/* Slim loaded-count line under the scrolling table */
+.list-progress {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  margin-top: 0.75rem;
+}
+
+/* Subtle loading row at the bottom of the scroll container while the next
+   200-row chunk is fetched */
+.load-more-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.load-more-row .loading-spinner {
+  width: 16px;
+  height: 16px;
+  border-width: 2px;
+  flex-shrink: 0;
+}
+
+/* 1px observer target trailing the table body */
+.scroll-sentinel {
+  height: 1px;
+}
+
+/* --- Responsive ------------------------------------------------------------ */
+
+@media (max-width: 640px) {
+  .filters-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-field input,
+  .filter-field select {
+    width: 100%;
+  }
+}

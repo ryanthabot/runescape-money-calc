@@ -4,12 +4,14 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import Dashboard from '../components/Dashboard';
 import { ThemeProvider } from '../context/ThemeContext';
-import { searchAll } from '../api';
+import * as api from '../api';
 
-vi.mock('../api', async (importOriginal) => ({
-  ...(await importOriginal()),
-  searchAll: vi.fn()
-}));
+// Every api function is stubbed through the helper (the shell reads the data
+// status for its footer chip); this suite sets the one it drives.
+vi.mock('../api', async (importOriginal) => {
+  const { mockApi } = await import('../test/apiMock');
+  return mockApi(await importOriginal());
+});
 
 function LocationProbe() {
   const location = useLocation();
@@ -27,7 +29,6 @@ function renderApp() {
     </ThemeProvider>
   );
 }
-
 const THREE_GROUPS = {
   data: {
     query: 'whip',
@@ -42,7 +43,7 @@ describe('GlobalSearch', () => {
     vi.clearAllMocks();
     localStorage.clear();
     document.documentElement.removeAttribute('data-theme');
-    searchAll.mockResolvedValue(THREE_GROUPS);
+    api.searchAll.mockResolvedValue(THREE_GROUPS);
   });
 
   it('opens on Ctrl+K and closes on Escape', async () => {
@@ -81,8 +82,8 @@ describe('GlobalSearch', () => {
 
     await user.type(combobox, 'whip');
     // The debounce means nothing goes out on the keystroke itself.
-    expect(searchAll).not.toHaveBeenCalled();
-    await waitFor(() => expect(searchAll).toHaveBeenCalledWith('whip'));
+    expect(api.searchAll).not.toHaveBeenCalled();
+    await waitFor(() => expect(api.searchAll).toHaveBeenCalledWith('whip'));
 
     const options = await screen.findAllByRole('option');
     expect(options.map((option) => option.textContent)).toEqual([
@@ -119,7 +120,7 @@ describe('GlobalSearch', () => {
     await user.keyboard('{Enter}');
     expect(screen.getByTestId('location')).toHaveTextContent('/search?item=4151');
 
-    searchAll.mockClear();
+    api.searchAll.mockClear();
     await user.keyboard('{Control>}k{/Control}');
     await user.type(screen.getByRole('combobox'), 'whip');
     const options = await screen.findAllByRole('option');
@@ -177,7 +178,7 @@ describe('GlobalSearch', () => {
     const user = userEvent.setup();
     let resolveFirst;
     let resolveSecond;
-    searchAll
+    api.searchAll
       .mockImplementationOnce(() => new Promise((resolve) => { resolveFirst = resolve; }))
       .mockImplementationOnce(() => new Promise((resolve) => { resolveSecond = resolve; }));
 
@@ -186,9 +187,9 @@ describe('GlobalSearch', () => {
     const combobox = screen.getByRole('combobox');
 
     await user.type(combobox, 'a');
-    await waitFor(() => expect(searchAll).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(api.searchAll).toHaveBeenCalledTimes(1));
     await user.type(combobox, 'b');
-    await waitFor(() => expect(searchAll).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(api.searchAll).toHaveBeenCalledTimes(2));
 
     resolveSecond({
       data: { query: 'ab', items: [{ id: 2, name: 'Newer result' }], methods: [], guides: [] }

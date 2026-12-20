@@ -1,0 +1,843 @@
+# Design direction: the pricecheck.gg look
+
+The owner's instruction of 2026-12-19, in their words: *"The final look of the UI needs to
+look somewhat like pricecheck.gg and I want a GLM 5.4 max model to make the decisions on it
+and do the code."* This document is those decisions. It is written for the sessions that
+build the rest: it says what the look is, why, and how each page gets there by composing
+shared parts rather than by restyling.
+
+The vision's bar and principles stand unchanged: clean, dense, calm, data-first; one design
+system; colour only for meaning (profit green, loss red, RuneScape gold accent); light and
+dark with equal polish; WCAG 2.1 AA; full keyboard use with a visible focus; SVG icons, never
+emoji; one shared chart; designed loading, empty and error states; tabular numerals and one
+money format; no page-specific styling. Where this document and `.codeden/vision.md`
+disagree, the vision wins and this file gets the fix.
+
+## 0. Status
+
+**Done in the first slice** (the pull request that adds this file):
+
+- `frontend/src/styles/tokens.css`: the whole token set of section 2, both themes.
+- The shell: `frontend/src/components/Dashboard.js` and `styles/Dashboard.css` — the
+  navigation grouped by question, Quick find, the footer, the page frame, a skip link.
+- The base: `styles/index.css`, `styles/components.css`, `styles/App.css`,
+  `styles/GlobalSearch.css`.
+- The shared `DataTable` and the chart presentation: `styles/DataTable.css`,
+  `styles/PriceChart.css`, and the swatch on each chart chip.
+- The favicon (`frontend/public/favicon.svg`) on the new canvas.
+- Tests that follow, `e2e/shell.spec.js`, and the docs that describe the app.
+
+No page stylesheet was edited: every page moved through the tokens and the shared parts.
+
+**Done in the second slice** (slices 1 and 2 of section 3; the decisions it took are in section 6):
+
+- The shared figures: `components/Change.js`, `components/Money.js`,
+  `components/DataStatus.js`, and the small shared parts they needed — `Note`, the
+  stat strip, the pill, the toolbar (section 6.3).
+- The data status: the read-only `GET /api/market/status`, the shell's provider
+  (`MarketStatusProvider` in `DataStatus.js`), the chip in the footer above Settings,
+  and the page chip in a page's header.
+- The Screener (`/screener`) on the shared parts, in all three layouts, with
+  `e2e/screener.spec.js` and the footer chip checked in `e2e/shell.spec.js`.
+- The shell's own components and the Screener are clean under
+  `react-hooks/set-state-in-effect` (8 sites; section 4.3).
+- The tokens the first slice's review left open (section 6.1).
+
+**Done in slices 7 and 10**: `/my-methods`, `/share` and `/calculators`, with the shared parts
+they needed. Their decisions, and the parts they added to the design system for the slices
+after them, are in section 6.
+
+**Not done yet** (each is a slice in section 3): the other pages' own slices — `/alch` and
+`/shops` (3 and 4), the item detail (5), Methods and Guides (6), Saved, Frequent and
+Collections (8 and 9) and Settings (11); and the lint gate of section 4.3.
+
+**Left for the owner or for later** (section 5): bundled fonts, the desktop icon, the two
+remaining non-text-contrast gaps, and anything a slice discovers.
+
+## 1. What "somewhat like pricecheck.gg" means here
+
+### 1.1 What was studied
+
+`pricecheck.gg` was read, never copied from: its home page, help and FAQ (structure and
+language), the HTML shell of its market and portfolio pages (its navigation), and the one
+stylesheet it serves (palette, faces, radii, motion). Cloudflare's challenge blocked a
+rendered view of its item pages, so their layout is known from its own help page: a chart
+from a week to everything on record, the low, high and volume of the chosen range under it,
+and below that the facts people look up most (buy limit, high and low alchemy, members,
+release date). Its vocabulary — price, buy, sell, spread, last trade, change over 24 hours and
+7 days, volume — is already this app's (`LivePricesPanel` says the same things with the same
+words), which is the strongest sign the direction fits.
+
+### 1.2 Taken from it
+
+| # | Quality | Why |
+|---|---------|-----|
+| 1 | A warm, near-black surface ladder, each step one shade lighter and told apart by a hairline, never by a tint of colour | Data-first: nothing on the surface competes with the figures. |
+| 2 | A sans voice with a strong hierarchy: 22px semibold page titles, 14px reading, 13px tables, 11px tracked uppercase labels | Density with hierarchy; a stranger reads the page top-down without a legend. |
+| 3 | Every figure in a mono face with tabular numerals | Columns of prices line up and scan like a ledger. |
+| 4 | Density: 35px table rows (28px in Ledger), 32px controls, 16px panel padding | More rows per screen is the point of a desktop tool. |
+| 5 | Green and red only for change, profit and loss, always with the sign and the percent | A colour must answer a question ("did it go up?") on its own. |
+| 6 | Gold used sparingly and precisely: the brand mark, the selected item, the primary action, the emphasis figure | Scarcity keeps gold meaning "this one". |
+| 7 | The chart: one loud gold line with a wash under it, volume as a quiet haze in its own band, hairline grid, mono axis labels, pill chips for the overlays | One chart reading everywhere, on every page. |
+| 8 | Navigation grouped by what the player came for (there: partyhats, dyes, each boss), then the tools | A player arrives with a question, not with a page name. |
+| 9 | Soft geometry and quick motion: 12px panels, 8px controls, pill chips; 120–280ms; a card lifts two pixels, a button presses two percent smaller | Polish that never delays the answer. |
+
+### 1.3 Deliberately different
+
+| Difference | Why |
+|------------|-----|
+| Three layouts (Cards, Ledger, Panels) express the same language | The owner's decision of 2026-12-17. One of them (Ledger) is the closest to the reference's density; the others keep its surfaces, type and colour. |
+| A light theme with equal polish | A desktop app is used in daylight; the reference is dark only. The light theme is the same ladder in warm paper. |
+| System fonts only (Segoe UI, Cascadia Mono) | The app is local-first and offline-capable and holds a 250 kB gzipped budget; a downloaded face would cost bytes, a licence line and a flash of the wrong face. The hierarchy carries the look, not the typeface. |
+| Links stay blue | On these surfaces gold marks a figure and a selection; "go somewhere" needs a colour of its own, and blue is the convention every player already knows. |
+| No ticker, no rotating gold borders, no pulsing glow | Motion only answers an action; ambience is noise in a tool that is watched for minutes. |
+| Personal tools are local lists (Saved, Frequent, Collections, My Methods), not accounts, a Discord bot, an exchange or a forum | Local-first and private (vision); nothing leaves the machine. |
+| Wiki links and the "Data from the RuneScape Wiki" line on every detail | Wiki everywhere (vision, Goal 3). |
+
+## 2. The design system
+
+### 2.1 Tokens (`frontend/src/styles/tokens.css`)
+
+Every colour, size, radius, shadow and duration lives in that one file; no other stylesheet
+defines a colour (`designTokens.test.js`), and every text token reaches 4.5:1 on every
+surface (`contrast.test.js`).
+
+**Surfaces** — a five-step ladder. In dark each step up is lighter; in light each step up is
+whiter.
+
+| Token | Role | Dark | Light |
+|-------|------|------|-------|
+| `--bg-canvas` | The window; the navigation sits on it | `#0f0d0b` | `#e8e4dc` |
+| `--bg-page` | The work area behind the cards | `#151210` | `#f4f2ed` |
+| `--bg-primary` | A card, a table frame, a text control | `#1b1815` | `#fcfbf9` |
+| `--bg-secondary` | A tinted or raised plate: hero cards, dialogs' tinted rows, list rows | `#24201b` | `#f3f0ea` |
+| `--bg-tertiary` | A hover, a neutral chip, a skeleton, a well | `#2e2822` | `#e9e5dc` |
+| `--bg-elevated` | What floats above the page: the palette, a popover, a dialog | `#2a251f` | `#ffffff` |
+
+**Ink**: `--text-primary`, `--text-secondary`, `--text-muted` (labels, hints, the third line).
+
+**Lines**: `--border-color` (the hairline between surfaces), `--border-strong` (a firm line on
+a control that is also named by its label: a ghost button, a table's header rule), and
+`--border-control` (the line that on its own outlines a text control or a checkbox: 3:1 or
+better on every surface, WCAG 1.4.11).
+
+**Gold** (the brand): `--gold` and `--gold-hover` (fills; always with `--on-gold` ink),
+`--gold-text` (gold as writing, deepened on paper so it stays AA), `--gold-soft` (the
+selection wash, 12%), `--gold-border` (a line in gold, about 40%), `--gold-sheen` (the
+two-tone gold of a wealth total; a material, never animated).
+
+**Blue** (interactive): `--accent-color`, `--accent-hover`, `--accent-soft` — links, and the
+informational callouts pages already draw with it — and `--accent-text`, the accent tuned
+for writing on a soft chip (added on master by #253, used by My Methods; it reaches 4.5:1 on
+every surface and is under the contrast test with the others).
+
+**Meaning**: `--success-color` / `--trend-positive` (one green), `--error-color` /
+`--trend-negative` (one red), `--warning-color`, `--trend-neutral`. A change and a profit are
+the same green on purpose. Each has a soft surface to be read on (`--*-soft`,
+`--trend-positive-soft`, `--trend-negative-soft`) for chips and plates.
+
+**Chart**: `--chart-price` (the strong gold), `--chart-volume` / `-active` (a cool haze),
+`--chart-ma30` (blue), `--chart-ma90` (purple), `--chart-ma200` (teal), `--chart-median`
+(warm grey). Overlays are told apart by dash first (30 solid, 90 long dash, 200 dotted, the
+median a dashed reference) so the colours never carry the meaning alone.
+
+**Type**: `--font-body` and `--font-display` are the system UI sans (`Segoe UI Variable Text`
+and `Display`, then `Segoe UI`); `--font-mono` is `Cascadia Mono`, then Consolas. Scale:
+xs 11/1.35, sm 13/1.45, base 14/1.5, md 16/1.4, lg 20/1.3, xl 24/1.25, 2xl 32/1.15. Weights
+400/500/600/700; `--tracking-tight` (−0.01em, headings) and `--tracking-label` (0.06em, the
+uppercase label).
+
+**Spacing**: the 4px scale (`--space-1` to `--space-12`), unchanged.
+
+**Shape**: `--radius-card` 12px (panels, cards, table frames, empty plates), `--radius-chip`
+8px (controls, inputs, the brand tile), `--radius-pill` (badges, chips, legend entries),
+`--radius-pop` 14px (dialogs, the palette).
+
+**Elevation**: three flat levels — `--shadow-card`, `--shadow-raised`, `--shadow-pop` — plus
+`--shadow-sticky`, `--shadow-drawer` and `--shadow-gold` (under a hovered primary button and
+the brand mark). No bevels: `--edge-highlight`, `--glow-gold` and `--glow-ambient` are retired
+tokens kept at zero so an older page style still computes to nothing.
+
+**Motion**: `--motion-fast` 120ms, `--motion-med` 200ms, `--motion-slow` 280ms, one curve
+(`--ease-out-soft`). Transform and opacity only; a route rises 4px once; a card lifts 2px; a
+button presses to 98%. `prefers-reduced-motion` collapses all of it.
+
+**Shell**: `--sidebar-width` 232px; `--page-gutter-x` 24px; `--page-gutter-y` 20px.
+(232 + 48 stays under the old 240 + 72, so a page's own max-width, and the layout
+arrangements pinned in `e2e/layout-arrangements.js`, are unchanged.)
+
+### 2.2 The shell
+
+**Navigation** (`Dashboard.js`): a fixed left column on the canvas, one hairline from the work
+area, four parts top to bottom:
+
+1. The wordmark: a 28px gold tile with the coin glyph, "RS Calc" in the sans with a gold
+   "Calc", and "RuneScape money tools" as a tracked label. The only glow in the shell.
+2. Quick find: a field-shaped button (icon, "Quick find", the `Ctrl K` chip) that opens the
+   palette. Its accessible name is its visible text — an `aria-label` that left out the
+   visible "Ctrl K" failed axe on every page before this slice.
+3. Groups, each a tracked label and 34px items with an 18px icon: **Market** (Search,
+   Screener, High Alch, Shop Deals), **Money making** (Methods, Guides, Calculators, My
+   Methods), **Yours** (Saved, Frequent, Collections). They are the vision's three questions
+   in order: what is it worth, how do I make money, how am I doing. In development builds a
+   fourth group, Dev, holds the mockups and the component showcase.
+4. The footer: Settings, then the theme toggle, both shaped as navigation items.
+
+States: hover lifts the item to the secondary surface with a short gold rule on its leading
+edge; the current item is gold ink on the gold wash with an 18px rule. Exactly one item in the
+whole shell is active, the footer's included. Below 1025px the column becomes a drawer behind
+a top bar, as before.
+
+**Skip link**: the first tab stop, out of sight until focused, handing focus to
+`#main-content`, which then carries the global gold ring like any focused element.
+
+**Page frame** (every page renders into it): a 22px semibold title with no rule under it; the
+"Data from the RuneScape Wiki" line directly under it as the page's source (11px, muted);
+then the page. A page with actions wraps its title in `.page-header` (title left, actions
+right, one row).
+
+**Page header pattern for page slices**: title, an optional one-line subtitle (13px,
+secondary) that says what the page answers, and on the right the page's actions as `.ds-btn`
+(one primary at most). Under the title, the page's data-status chip ("Status of data" above).
+As built in the second slice the heading is one block, `.page-heading` (`Dashboard.css`), read
+top to bottom: the title, the attribution line directly under it, the subtitle, the page's
+chip; the actions, when a page has them, sit in `.page-actions` at the right of the same row.
+
+**Search**: Quick find in the shell (above) opens the palette (`GlobalSearch`), a field on the
+elevated surface with grouped results (Items, Methods, Guides) and a footer of key chips.
+
+**Status of data** (built in the second slice): a quiet chip that says how old the prices
+are — "Live · updated 12:04" or "Stale · 3 days" — with a neutral dot that turns amber
+past 48 hours. It reads the read-only `GET /api/market/status` (last snapshot, last
+live-price fetch, the catalogue's last fetch, whether the last refresh failed); a read
+never starts a refresh (vision: reads stay read-only), pinned by the route's tests. It goes
+in the shell's footer above Settings, so every page carries it, and a page whose figures
+are older than the global status shows its own chip in its header. What the chip ages,
+its wording and its states are decided in section 6.2.
+
+### 2.3 The language of surfaces
+
+**Tables** (`DataTable`): a bordered, rounded frame on the primary surface; a sticky header on
+the page's own glass (11px, uppercase, tracked, muted; 600 weight when sorted); rows 35px
+(28px in Ledger); figures right-aligned in the mono face at 0.92em; the sorted column carries
+a 2px gold rule in the header and a 5–7% gold wash down the body. Hover: a 2px gold rule on the
+row's leading edge and a 6% wash; the open row: a 3px rule and 12%. Item names are links that
+keep the row's ink with a dotted underline. A sort state is a row of gold pills (name, arrow,
+rank when several columns sort); the Table | Cards switch is a two-segment control.
+
+**Change and profit** (the reference's signature; the shared `Change` is
+`components/Change.js`, built in the second slice): always a sign and a percent —
+`+12.27 (+1.2%)` — in the mono face, green or red, or the neutral grey with `0.0%` when
+flat; a chip form puts the same text on the soft tint of its colour
+(`--trend-positive-soft`, `--trend-negative-soft`). Never an arrow without the number, never
+a colour without the sign. Flat means what the figure says: a part that rounds to zero is
+written without a sign and never coloured (section 6.3).
+
+**Money** (the shared `Money` is `components/Money.js`, built in the second slice): the mono
+face, tabular, `money.js`'s format (`1,042,371 gp` in a ledger column, `13.9m` where a column
+is narrow, the unit once in the column header otherwise). A total the player owns (a
+collection, a portfolio) may take the gold sheen; a price never does. An unknown price is an
+em dash in the muted ink.
+
+**Cards and panels** (`Card`, `Panel`): the primary surface, a hairline, the level-1 shadow,
+12px corners, 16px padding; a hero card takes the secondary surface and the level-2 shadow. A
+clickable card lifts 2px and lights its edge to `--gold-border`. A panel's head is one row:
+title (14px/600), optional count or status chip, actions at `size="sm"`.
+
+**Badges**: pills, 11px/600, a hairline of the same hue; neutral, success, warning, error and
+gold variants, each on its soft surface.
+
+**Charts** (`PriceChart`): one gold 2px line with a wash under it, volume as a haze in a band
+below, hairline grid, mono axis labels at 11px, a crosshair with a date tag, and a readout
+legend of pills (label, swatch, mono value) that follows the pointer or the arrow keys. The
+overlay chips are pills too, each carrying a 14px dash of its line's colour, so the key to the
+chart is on the chart. A pressed chip is the app's selected state: gold ink on the gold wash.
+A chart never draws its own frame: it sits on whatever panel holds it.
+
+**Forms** (`Field`, `TextInput`, `Select`, `Checkbox`, `MoneyInput`): a label over the control
+(11px, uppercase, tracked), a hint under it, the error taking the hint's line; controls 32px
+(28px with `ds-sm`), the chip radius, the primary surface inside `--border-control`; focus is
+a gold border with a 2px gold halo outside the box; invalid is red. Prices accept `500k`,
+`2.5m`, `1b`.
+
+**Buttons** (`.ds-btn`): one family. The default is an outline (primary surface, firm line);
+hover turns the line and the ink gold. Primary is the flat gold plate with dark ink, a soft
+gold shadow under the pointer. Danger is solid red. Small is 28px. A page gets one primary
+button per view.
+
+**Dialogs and drawers**: a dialog is the elevated surface, 14px corners, the pop shadow, a
+head (icon tile, title, close), a scrolling body and a right-aligned action row; a question is
+narrow and centred with its actions centred (`ConfirmModal`). A drawer (the screener's, the
+high-alch's) slides from the right on the elevated surface with `--shadow-drawer`, and keeps
+the page behind it still.
+
+**States**: loading is the shape of what it replaces — a table skeleton with a head row and
+numeric bars ending where the figures will, card skeletons, list skeletons — swept by one slow
+gold-tinted shimmer. Empty is a dashed plate with one icon tile, a title, a hint that teaches
+the next action, and the action itself when there is one. Error is the red plate: tint, left
+rule, the ink's message, and Retry as an ordinary outline button (red buttons destroy).
+
+**Icons**: the hand-rolled SVG set, 16–18px in the shell and controls, `currentColor`.
+
+**Wiki links**: inline links with the external glyph; every detail view's "View on wiki ↗" is
+an outline button; wiki-derived content shows the attribution line.
+
+### 2.4 The three layouts
+
+Layouts arrange; they never change tokens, wording or behaviour.
+
+- **Cards** (default): the reference's dashboard read. A page's summary is a hero card or a
+  row of `Stat`s, its list a grid of cards (`DataTable` in its cards arrangement: title, the
+  emphasis figure with its label, the rest as a receipt), padding 16px, gaps 12–16px.
+- **Ledger**: the reference's density and the closest to it. Every list is the table
+  arrangement with 28px rows, panels sit edge to edge with 8px gaps and no shadow between
+  them, stats become a one-line strip. A layout file may set `--control-h`, `--space-*` within
+  its own region and `--data-table-cell-y`, nothing else.
+- **Panels**: the reference's overview pages. A 12-column grid of panels, 16–24px gaps, a wide
+  panel (`panel--wide`) for the list, narrow ones for indexes, movers and deals; the same
+  table inside, at the default density.
+
+Each layout lives in `frontend/src/styles/layouts/<layout>/`, scoped to
+`html[data-layout='<layout>']`, loaded on demand except the default.
+
+## 3. The page plan
+
+Every page, by family, with the slice that brings it to the direction. Slices are in build
+order after the first slice; each is one pull request that leaves its files clean under
+`react-hooks/set-state-in-effect` (section 4.3), attaches light and dark screenshots of its
+screens in all three layouts, and updates this file's status line.
+
+### Slice 1 — The shared figures: `Change`, `Money`, `DataStatus` (no page) — done
+
+Done in the second slice. Components only: `Change` (sign + percent chip, section 2.3),
+`Money` (the mono figure with `money.js`'s formats), `DataStatus` (the age chip) with the
+backend's read-only `GET /api/market/status`, shown once in the shell's footer. Also made
+the shell's own components clean under the lint rule: `GlobalSearch.js` (3 sites),
+`ItemIcon.js` (1), `MarketIndexes.js` (1), `PriceChart.js` (1).
+
+### Family: market tables
+
+| Page | Slice | What it does |
+|------|-------|--------------|
+| `/screener` | 2 — done | Market indexes become a strip of `Stat`s with `Change`; Most traded and Potential deals become panels of pills; the filters toolbar uses `FormControls` at `ds-sm`; the results table is the shared `DataTable` (item, price, volume, 7d/30d deviation as `Change`); the drawer keeps the chart. `Screener.js` (2 sites). Built in the second slice; how it is composed and arranged is in sections 6.4 and 6.5. |
+| `/alch` | 3 | The rune strip becomes stats with `MoneyInput` steppers; the table is the shared `DataTable` (after #203 or with it); profit and profit % as `Money` and `Change`; the drawer's chart. `HighAlch.js` (2 sites). |
+| `/shops` | 4 | Already on the table: the page header with its subtitle and count, the harvest status as a chip in the header, the toolbar on `FormControls`, profit columns as `Money` / `Change`. `ShopDeals.js` (1 site). |
+
+### Family: item detail
+
+| Page | Slice | What it does |
+|------|-------|--------------|
+| `/search?item=<id>` (and the Search list) | 5 | The item page the reference has: an item header (sprite, name, members badge, "View on wiki ↗"), a hero row of two cards — Instant buy and Instant sell, each a `Money` figure with its trade age — then the margin after tax and a what-to-offer hint; the price chart with range chips; the facts grid (guide price, high alch, low alch, buy limit, members); "Where it comes from"; the quantity calculator on `MoneyInput`. The Search list becomes the market home with curated price tables (rares, dyes, per-boss drops: vision, Goal 5). `Search.js` (1), `LivePricesPanel.js` (1), `ItemSourcesPanel.js` (1). |
+
+### Family: methods and guides
+
+| Page | Slice | What it does |
+|------|-------|--------------|
+| `/methods`, `/guides` | 6 | The list is the shared `DataTable` (name, skill, profit per hour as `Money`, the wiki's stated figure beside it, a source badge); the compare panel is a `Panel` whose open tabs are `Tabs`; the detail drawer's header carries the wiki link; harvest status as a chip. `Methods.js` (3), `Guides.js` (2). |
+| `/my-methods`, `/share` | 7 | The editor is a dialog of `Field`s on `FormControls` with the item picker as a `DataTable`; the share box is a field with a Copy action; the import page is the same form read-only with one primary action. `MyMethods.js` (1), `ShareImport.js` (1). **Done** (section 6.11). |
+
+### Family: personal tools
+
+| Page | Slice | What it does |
+|------|-------|--------------|
+| `/saved` | 8 | The watchlist: the shared `DataTable` with a cards arrangement on the default layout, each row's value and change as `Money` and `Change`, the group heading as a panel head, a quantity `MoneyInput`, export as an outline button. `SavedItems.js` (1). |
+| `/frequent` | 8 | The same table with "last viewed" and a pin toggle; the clear action behind `ConfirmModal`. `FrequentItems.js` (1). |
+| `/collections`, `/collections/:id` | 9 | The list of collections as cards (name, item count, total value in the gold sheen); the detail page as a ledger with the total in a hero card and reorder handles that are keyboard-operable. `Collections.js` (1), `CollectionDetail.js` (2). |
+
+### Family: calculators
+
+| Page | Slice | What it does |
+|------|-------|--------------|
+| `/calculators` | 10 | Each machine is a `Panel` with a form on `FormControls` at the left and a result strip of `Stat`s at the right; assumptions are labelled with their kind (wiki-stated, user-entered); the per-item table is the shared `DataTable`. `Calculators.js` (1). **Done** (section 6.12). |
+
+### Family: settings
+
+| Page | Slice | What it does |
+|------|-------|--------------|
+| `/settings` | 11 | Sections as panels: Appearance (theme, layout with its three previews), Prices (refresh interval, price kind shown first), Data (the data status chip, "Refresh now" as the one primary action, the backup note). Already clean under the lint rule. |
+
+### Slice 12 — The lint gate
+
+When every file above is clean: switch `react-hooks/set-state-in-effect` on in
+`eslint.config.js` and make warnings fail (`--max-warnings=0`), in one small pull request
+that changes no component. It supersedes #105, which reworked 25 sites across 16 files in one
+change.
+
+## 4. Rules for later sessions
+
+### 4.1 What a page may and may not do
+
+A page may:
+
+- compose `Dashboard`'s frame, `Card`, `Panel`, `Stat`, `Badge`, `Tabs`, `DataTable`,
+  `PriceChart`, `FormControls`, `Modal` / `ConfirmModal`, `EmptyState`, `ErrorState`,
+  `SkeletonList`, and the figures of slice 1 (`Money`, `Change`, `DataStatus`);
+- set `--data-table-max-height` on its own root, and nothing else that another file reads;
+- keep a stylesheet for its own layout (grid, columns, the order of its panels) built from
+  `--space-*`, `--font-size-*`, `--line-height-*`, `--radius-*` and the tokens of section 2.1.
+
+A page may not:
+
+- define a colour (a hex, an `rgb()`, a named colour), in its stylesheet or inline in its JSX;
+  a new colour is a new token in `tokens.css`, with its contrast test extended;
+- set a font family, a font size in pixels, a radius, a shadow or a duration of its own: the
+  tokens are the whole vocabulary;
+- draw a table, a chart, a chip, a badge, a button or a field of its own when a shared part
+  renders it — adopt the shared part, and extend the shared part when it falls short;
+- add a second gold, a second green or a decorative colour; recolour a surface per page;
+- animate anything that is not a response to the player (the ticker rule);
+- put an emoji or a bitmap icon in place of an SVG from `icons.js`;
+- hide the focus ring: no `outline: none` anywhere except the design system's own
+  form-control rule, which replaces it with a ring in the same rule (`focusRingGuard.test.js`
+  fails any other, in a `:focus` rule or out of one);
+- show a price without its kind and age, or a number without its unit where the column header
+  does not carry it;
+- change wording or behaviour between layouts.
+
+### 4.2 How a new page is composed
+
+1. Say the question it answers; it decides the navigation group (section 2.2). A new
+   `NavLink` joins one group in `Dashboard.js`, with an icon from the set, and
+   `Dashboard.test.js`'s `NAV_GROUPS` learns it.
+2. Build the header: `.page-header` with the `.page-title`, the one-line subtitle, the actions
+   (one primary at most), and `WikiAttribution` when anything on the page is wiki-derived.
+3. Build the body from the shared parts: summary first (`Stat`s or a hero `Card`), then the
+   list (`DataTable` with a `Change` / `Money` render per figure column), each region a
+   `Card` or `Panel` with a one-row head.
+4. Give every region its three states: the skeleton shaped like the region, an `EmptyState`
+   whose hint teaches the next action, an `ErrorState` with a Retry.
+5. Arrange per layout only if the default composition does not already work in all three;
+   then add `styles/layouts/<layout>/<page>.css`, scoped to `html[data-layout]`.
+6. Evidence: Playwright headless at 1440x900, light and dark, Cards, Ledger and Panels, with
+   an axe scan of the whole document (zero serious or critical), attached to the pull request;
+   screenshots and reports stay outside the repository.
+7. Tests: a component test per behaviour, one end-to-end test for the page's flow, the page's
+   files clean under the lint rule below.
+
+### 4.3 The lint rule `react-hooks/set-state-in-effect`
+
+The rule is off in `eslint.config.js` today. PR #105 would turn it on after reworking every
+site at once. This direction takes the other road: **each slice makes its own files clean, and
+the rule is switched on globally in the last slice (12), when nothing is left to rework.** No
+slice may add a site, and no slice may close while one of its files still has one.
+
+The sites today (27, in 19 files; counted with the rule at `error` on the tree the first slice
+started from):
+
+| File | Sites | Slice |
+|------|-------|-------|
+| `components/GlobalSearch.js` | 3 | 1 |
+| `components/ItemIcon.js` | 1 | 1 |
+| `components/MarketIndexes.js` | 1 | 1 |
+| `components/PriceChart.js` | 1 | 1 |
+| `pages/Screener.js` | 2 | 2 |
+| `pages/HighAlch.js` | 2 | 3 |
+| `pages/ShopDeals.js` | 1 | 4 |
+| `pages/Search.js` | 1 | 5 |
+| `components/LivePricesPanel.js` | 1 | 5 |
+| `components/ItemSourcesPanel.js` | 1 | 5 |
+| `pages/Methods.js` | 3 | 6 |
+| `pages/Guides.js` | 2 | 6 |
+| `pages/MyMethods.js` | 0, clean since slice 7 | 7 |
+| `pages/ShareImport.js` | 0, clean since slice 7 | 7 |
+| `pages/SavedItems.js` | 1 | 8 |
+| `pages/FrequentItems.js` | 1 | 8 |
+| `pages/Collections.js` | 1 | 9 |
+| `pages/CollectionDetail.js` | 2 | 9 |
+| `pages/Calculators.js` | 0, clean since slice 10 | 10 |
+
+**Clean since the second slice** (the rule at `error` finds nothing in them): the five files of
+slices 1 and 2 — `components/GlobalSearch.js` (3 sites), `components/ItemIcon.js` (1),
+`components/MarketIndexes.js` (1), `components/PriceChart.js` (1) and `pages/Screener.js` (2)
+— 8 of the 27 sites. The same files' new companions (`Change.js`, `Money.js`,
+`DataStatus.js`, `Note.js`) and everything a later slice adds must stay clean. How the second
+slice reworked each of its sites is in section 6.6.
+
+Slices 7 and 10 closed their three sites: the list is fetched by an effect that only sets state
+when its answer lands, the share fragment is read once as a state initialiser, and a calculation
+is keyed by what it asks for, its loading state derived from the key rather than set.
+
+Together that is 11 of the 27 sites closed in 8 files. What remains is 16 sites in 11 files
+(counted again with the rule at `error` on the tree that holds both slices): `HighAlch.js` (2),
+`ShopDeals.js` (1), `Search.js` (1), `LivePricesPanel.js` (1), `ItemSourcesPanel.js` (1),
+`Methods.js` (3), `Guides.js` (2), `SavedItems.js` (1), `FrequentItems.js` (1),
+`Collections.js` (1) and `CollectionDetail.js` (2).
+
+`Dashboard.js`, `DataTable.js`, `Settings.js` and every other component are already clean.
+The patterns are React's "You Might Not Need an Effect": request state keyed by the request
+(loading, error and data reset during render when the key changes), setters in the callback
+that owns the event (a promise chain, an observer, a handler), and prop-owned state adjusted
+during render. A slice that must keep an effect for a subscription keeps the subscription and
+moves the setter into its callback.
+
+## 5. Left for the owner or for later
+
+- **Fonts.** The direction uses the system faces. Bundling a face (an open-licence grotesque
+  and mono) would cost about 40–60 kB gzipped of the 250 kB budget and add a licence line to
+  ship; it is the owner's call (a licence page is theirs), and the look does not depend on it.
+- **The desktop icon** (`desktop/build-icon.js`, `desktop/assets/icon.ico`) still shows the
+  coin on the old navy plate; the favicon now uses the charcoal canvas. Re-cutting the app
+  icon is a release artefact and waits for the next release cut.
+- **Two non-text-contrast gaps** outside this slice: page-level controls drawn by older
+  page styles use `--border-strong` (about 1.9:1 light, 2.3:1 dark) rather than
+  `--border-control`; each closes as its page adopts `FormControls` (section 3).
+  Closed for `/my-methods`, `/share` and `/calculators`: their controls are `FormControls`
+  now (section 6.10), and their page stylesheets no longer paint a card or a control.
+- **Money figures on these three pages** go through one seam, `frontend/src/gpFigure.js`
+  (`money.js`'s format in the mono face), so the shared `Money` of slice 1 replaces them by
+  changing one import. The seam retires with that change.
+- **The production build loses the shared UMD globals** (found while taking evidence, not
+  fixed here: it is a build matter outside this slice). In `frontend/dist` as built today
+  the whole app chunk is wrapped as one CommonJS module, so `shared/methodCodec.js` and
+  `shared/wikiUrl.js` see a truthy `module` and never set `self.MethodCodec` or
+  `self.WikiUrl`: in the packaged app a share link does not decode and no `WikiLink` renders.
+  The Vite dev server, where the end-to-end suite runs, is unaffected, so CI cannot see it.
+  Reproduce with `npm run build --prefix frontend`, serve `dist` from the backend and read
+  `typeof self.WikiUrl` in the console. Tracked as #309.
+- **Naming.** The navigation keeps the pages' current names (Search, Screener, High Alch…).
+  Renaming a page is wording, which a layout never touches and a slice changes only with its
+  tests; "Search" becoming "Items" or "Market" is a slice-5 decision inside the direction.
+
+## 6. Decisions of the slices
+
+What each slice built so far decided where this document left a choice, written so the slices
+after it follow it. Where a later slice has a better answer it changes it here, with its
+reason. Sections 6.1 to 6.8 are the second slice's (slices 1 and 2); 6.9 to 6.13 are the
+decisions of slices 7 and 10, and the parts they added.
+
+### 6.1 Tokens: the three open risks, and the scale
+
+- **`--border-control` keeps its 3:1, with room to spare.** It sat at 3.02:1 on the tertiary
+  surface in both themes — inside rounding of the floor. Light is `#80786c` (lowest 3.47:1)
+  and dark `#867a6c` (3.47:1). `contrast.test.js` now asks 3.3:1 of it on every control
+  surface, so a later surface tweak cannot walk it back to the edge.
+- **The gold sheen reads at text size.** Its light middle stop was the gold fill: 3.08:1 on a
+  card and 2.80:1 on a hero card, which suited the 20px bold totals that wore it and no
+  smaller figure. It is `#876312` now (5.3:1 and 4.8:1), and `contrast.test.js` holds every
+  stop of both themes to 4.5:1 on both surfaces. The dark sheen was already above 9:1.
+- **`--glass-bg` is written out in the dark block.** It used to inherit its value through
+  `--bg-primary-rgb` from `:root`, which is right only for as long as the theme attribute
+  sits on `<html>`. Both themes state it, and the test holds them to it.
+- **The scale gained what the review found missing:** `--radius-kbd` (5px, the key cap),
+  `--font-size-title` and `--line-height-title` (22px over 1.2, the page title, between lg
+  and xl), `--motion-spinner` (0.8s) and `--motion-skeleton` (1.4s), the loop periods of the
+  two waiting indicators. `designTokens.test.js` holds each defined once, for both themes.
+- **No new colour.** The status dot is `--text-muted` when neutral and `--warning-color`
+  when it needs the player's eye; a `Change` chip is the trend ink on its own soft tint.
+
+### 6.2 The data status
+
+- **The endpoint answers four facts** — `last_snapshot`, `last_live_prices`,
+  `last_guide_prices` and `last_refresh_failed` — from what the services already record:
+  `market_meta.last_snapshot`, the live client's slots, the catalogue's bookkeeping, and the
+  outcome of the poller's last tick (which the poller did not keep, and keeps now). Three
+  plain reads were added for it (`livePrices.getStatus()`, `weirdgloop.getCatalogueState()`,
+  `poller.getStatus()`) and `marketStore.getLastSnapshot(db)` also replaces the inline query
+  in `/summary`. None of them fetches, waits or refreshes, however cold or stale the caches
+  are; the route's tests pin that with every cache cold and again with every cache expired.
+- **`last_refresh_failed`** is true while the latest attempt of any refresh failed and
+  nothing has succeeded since: a live endpoint, the catalogue (the stale catalogue keeps
+  being served, so the app does not break), or the poller's snapshot or index refresh.
+- **The footer chip ages the app by the newer of the last snapshot and the last live-price
+  fetch**: the app's prices are as fresh as its latest successful refresh of either kind.
+  The older of the two was considered and set aside — it would have the chip report the
+  hourly guide prices while the 15-minute feed is current, which reads as a fault when
+  nothing is wrong. The page chip below is what tells a player whose page shows the slower
+  kind.
+- **One grammar, `<state> · <detail>`, and five states.** `Live · updated 12:04` (or
+  `updated 16 Dec, 09:05` when the fetch was not today); `Stale · 3 days` from 48 hours; 
+  `Refresh failed · 2 hr old` (the figures are still shown, with their age); `No data yet`;
+  `Status unavailable` when the status itself could not be read — never a made-up age. Stale
+  wins over failed. The dot is amber for stale and for failed, and for nothing else.
+- **The chip is not a live region.** In ordinary use its text changes every 15 minutes; a
+  screen reader should not be interrupted by each refresh. Its loading placeholder is
+  `Checking data status`, once.
+- **When the shell reads it:** on mount, every five minutes, when the window becomes visible
+  again, and when a page calls `refresh()` from `useMarketStatus()` after a fresh query has
+  re-read its figures — so a page's own chip is never minutes behind its own data.
+- **The page chip.** A page ages its figures by the moment they were fetched. For the
+  catalogue's guide prices that is `guidePricesUpdatedAt(status)`: the catalogue's last
+  fetch, falling back to the last snapshot before this run has fetched one. The chip shows
+  only when that moment is strictly older than the shell's; a tracked label names the
+  figures (`GUIDE PRICES`) and the chip's own text follows it. It carries no failure flag:
+  the footer carries that warning once, for the whole app.
+- **Known limit, left for later:** the snapshot time advances even when the catalogue refresh
+  failed and the stale catalogue was served, so `last_snapshot` alone cannot reveal a stale
+  catalogue. `last_guide_prices` and the failure flag can, which is why the page chip ages
+  by the catalogue's fetch.
+
+### 6.3 The shared figures, and the parts they needed
+
+- **`Change`** takes `value`, `percent`, `money`, `compact` and `chip`. A prop left out is not
+  part of the figure; one passed as `null` is unknown and is written `—` in its place
+  (`-5 (—)`). Flat is what the figure says: a percent that rounds to `0.0%`, or a value that
+  rounds to `0`, has no sign and the neutral grey, whichever side of zero the raw number fell
+  on. The tone follows the sign that is written, the value's before the percent's.
+- **`Money`** takes `compact`, `signed`, `showUnit={false}` (the column header carries the
+  unit) and `emphasis` (the sheen; never together with `signed`). The backend writes an item
+  with no price as `0`; a Grand Exchange price is never really zero, so the Screener shows
+  that zero as the unknown it is. Pages do the same until the routes answer `null`.
+- **A `Stat`'s value is a figure**, so it sets in the mono face; a hint may be a row of small
+  parts (a change, an age, a link).
+- **`.stat-strip`** is the row of stats, from one column up. Each tile lends its three rows
+  (label, value, hint) to the strip through nested subgrid, so every value in a row starts
+  on the same line however a label wraps.
+- **`.rs-pill`** is an item's chip: the sprite, the name (its wiki link, in the row-link
+  language the table uses), and a figure.
+- **`Note`** is a quiet line for what is happening — a first-run explanation, a progress
+  line. The secondary surface and a hairline; it is not an error and not an empty state, and
+  it spends no colour.
+- **`.ds-toolbar`** is a filter bar of `size="sm"` fields on one row, aligned to the top so
+  a field that grows (a `MoneyInput`'s own message) extends the row downward without moving
+  the fields beside it; `.ds-toolbar-grow` is the field that takes the free width.
+- **`DataTable` gained a `summary`**: a node at the end of its toolbar, shown over rows
+  only — where a page says how many rows there are instead of spending a row of its own. It
+  also sizes the item sprite in its title cells itself (24px, 20px in Ledger), so no page
+  has to.
+- **An empty state inside a panel draws no second plate**: the panel is already the plate.
+  Only the icon tile, the title and the hint remain.
+- **`Panel` takes a `label`** for a panel with no visible title (the Screener's filter bar).
+- **A `MoneyInput` inside a `Field` is named by the field's label alone.** While its own
+  inline message shows, that message is its description and never part of its name. (The
+  second slice won that with an `aria-labelledby` while the label still wrapped the control;
+  slices 7 and 10 moved the label above it, tied by its id — section 6.10 — and that is the
+  mechanism now.)
+- **Skeleton parts** for the shapes the figures load as: `.rs-skeleton-pill`, `-label`,
+  `-value`, `-hint`, and the chip's `.rs-data-status-skeleton`. `.rs-visually-hidden` is for
+  text only a screen reader needs.
+
+### 6.4 The Screener: how it is composed
+
+The order of its regions is the same DOM in every layout: the page header; the market
+indexes (six `Stat`s under a tracked label, with the figures' kind as a badge beside it);
+Most traded and Potential deals (two `Panel`s of pills, with the span of the stored data as
+a caption under them); the notes; the filters; the results.
+
+- **The header** is the title, the attribution, the subtitle "What is moving, what is trading
+  and what is cheap against its own average.", and the page chip. It offers no action: the
+  page has none, and a read must not start a refresh.
+- **The filters** are Search items, Min volume, Max price (short money accepted) and Members,
+  with "Clear filters" while a filter is active and there are rows. When the list is empty
+  with filters the empty state carries that action instead — never twice on one screen;
+  after an error it stays in the toolbar, beside the Retry.
+- **The count** ("Every tradeable RS3 item — 7,312 items", or "N items match the current
+  filters") is the table's `summary`, a live region. **The loaded count** ("Showing 400 of
+  7,312 items") is said under the table only while more remains.
+- **The columns** are Item (the sprite and the wiki-linked name), Price (gp), Volume, Avg 7d
+  (gp), 7d deviation, 30d deviation and Alch spread (gp). The unit is in each gp header and
+  the cell carries the compact bare figure; a deviation is a `Change`. In a card the price
+  is the emphasis figure with Volume and both deviations as lines; the averages and the alch
+  spread stay in the table. "7d deviation" rather than the old "7d Dev": a stranger should
+  not need a legend.
+- **Sorting is the table's own** — the header clicks, the chips above them, Reset — so a
+  column is sorted one way on every layout. The old toolbar's Sort by select and Desc | Asc
+  toggle went with it; the first sort key is what the server is asked for.
+- **Every region has its three states.** Loading is the shape (six stat tiles, two panels of
+  five pills, the table's or the cards' skeleton). Empty teaches: what each panel is waiting
+  for; with filters, one Clear filters; with none, "Nothing to screen yet" and a Retry. An
+  error is an `ErrorState` with Retry, never "no matches".
+- **Each answer is keyed by what it answers** (the list by its query and attempt, the summary
+  by its attempt) and shown only under that, so a retry or a new query reads as loading and
+  an answer to older text never lands on screen.
+- **Pages the slice touched without rebuilding them.** The older widgets High Alch and Shop
+  Deals still draw (their toolbar, table, loaded count and sprite) moved unchanged from
+  `Screener.css` to `styles/MarketLegacy.css`, which those two stylesheets import; slices 3
+  and 4 retire it, and nothing may be added to it. Both pages take the shared page subtitle
+  from `Dashboard.css`: its ink follows the direction and its bottom step is 16px (it was
+  24px). Shop Deals' cards take the 24px sprite its rows already had.
+
+### 6.5 The Screener in the three layouts
+
+- **Cards** (the default, `Screener.css`): a two-column page grid in which only the two pulse
+  panels share a row; six stat tiles in one row; the list a card grid. The page's stylesheet
+  holds layout only — the grid, which regions share a row, how the pills wrap, and its two
+  quiet captions.
+- **Ledger** (`layouts/ledger/screener.css`, `stat-strip.css`, `surfaces.css`): 8px gaps; a
+  stat reads as two lines — its label, then its figure with whatever qualifies it beside it —
+  so a strip is a band two tiles wide and every tile has the same shape; panels, cards and
+  stats lie flat, with no shadow between them; the table at its 28px rows with a 20px
+  sprite. At 1440×900 the first row is about 680px down; the page this one replaced put its
+  first row about 760px down.
+- **Panels** (`layouts/panels/screener.css`, `market-indexes.css`): the three summaries share
+  one row — the indexes as a panel whose tiles lie flat on it as tinted plates, Most traded,
+  Potential deals — and then the filters, the count and the results each take the full
+  width, at 20px gaps. Below 80rem the summaries stack.
+- The arrangement pins in `e2e/layout-arrangements.js` are untouched: they pin the Settings
+  page.
+
+### 6.6 The lint sites, and how each was reworked
+
+- **`ItemIcon`:** the failure is recorded against the src that failed; when the prop moves
+  on, the state is adjusted during render.
+- **`MarketIndexes` and the chart's `ItemHistoryChart`:** one answer per request (the
+  attempt, the item), kept but never shown once a newer request exists; loading is derived
+  from that, not set.
+- **`GlobalSearch`:** the palette is a component that exists only while it is open
+  (`GlobalSearchDialog`), so there is nothing to reset when it opens. The answer is keyed by
+  the text typed, so a new query reads as searching from its first keystroke and a slow
+  answer for older text can never replace newer results. The highlight is keyed by the
+  answer and starts again at the first option when a new one arrives, during render. One
+  change of behaviour fell out, deliberately kept: the previous query's results no longer
+  stay on screen under new text while the new query is being typed.
+- **`Screener`:** section 6.4; and its infinite scroll's own observer state went with the
+  shared table's `onEndReached`. A latent race closed with it: the search debounce used to
+  fire once on mount and reset the list, which threw away a chunk that had already been
+  appended; it now runs only when the text actually changes.
+- **The shared drawer** (from the item-detail-drawer pull request) took two one-line fixes
+  the Screener's axe scan asked for: a `div` carries its dialog role, as the shared `Modal`
+  does (`aside` has a role of its own), and its close button is the icon set's X, like the
+  Modal's, instead of a typographic one.
+
+### 6.7 Evidence
+
+The capture script lives outside the repository, as the vision asks (nothing
+evidence-related in git): a plain Node script that starts the e2e backend (`e2e/server.js`,
+every upstream call answered by nock) and Vite itself, drives headless Chromium at 1440×900,
+emulates reduced motion, answers item sprites locally, and runs axe over the whole document
+for each screen. It runs once on the tree a slice started from and once on the finished
+branch, writes a `summary.json` beside the screenshots, and exits 1 on any serious or
+critical violation. A later slice writes its own in the same shape.
+
+### 6.8 Left open, or for later
+
+- **One `h1` per page.** Every page title is an `h2` with its sections at `h3`, so axe's
+  "page-has-heading-one" (moderate) is on every page. Raising one page's title to `h1` only
+  trades it for "heading-order", because that page's sections are `h3`s. It is one decision
+  for the whole shell — every page's title becomes an `h1` and its sections `h2`s, in one
+  slice — and stays open until a slice takes it.
+- **"Data since …"** under the Screener's panels shows the time of the *last* snapshot, not
+  of the first. The wording predates this slice and is kept: wording changes with its tests.
+- **"Needs review" in axe** on the sort chips and the chart's axis labels (a colour over a
+  tint axe cannot resolve). They are the first slice's, and the contrast tests cover their
+  tokens.
+- **`MarketLegacy.css`** goes when slice 4 has moved Shop Deals onto the shared parts.
+
+### 6.9 The parts slices 7 and 10 added
+
+Slices 7 (`/my-methods`, `/share`) and 10 (`/calculators`) were built on sections 1 to 4, as
+the second slice was. What follows records what they decided where the direction left a choice,
+and the parts they added to the design system for the slices after them. A later slice composes
+these before it draws.
+
+| Part | Where | What it is for |
+|------|-------|----------------|
+| `PageHeader` | `components/PageHeader.js`, `styles/PageHeader.css` | The page header of section 2.2 as one component: the title, a one-line subtitle (`.page-lede`) saying what the page answers, the licence line under it, and the page's actions at the right (`.page-actions`, one primary at most). A link inside the subtitle is underlined: axe's `link-in-text-block` is serious. |
+| `Section` | `components/Section.js`, `styles/Section.css` | One region of a page in its layout's own container: a `Card` in Cards, a `Panel` in Panels, a flat sheet (`.section--ledger`, no shadow, half the air) in Ledger. The content never changes between layouts. |
+| `Field` (changed), `TextArea`, `Fieldset` | `components/FormControls.js`, `styles/components.css` | See 6.10. |
+| `ItemPicker` | `components/ItemPicker.js`, `styles/ItemPicker.css` | An item picker: a labelled search field with Search (and Cancel when it opens inside something) and the catalogue's answers as the shared `DataTable`. A row, or its pick button, picks the item. `columns` add a picker's own figures, each with `value(row)` to sort by. Enter searches and never submits a form around it. |
+| `MethodForm` | `components/MethodForm.js`, `styles/MethodForm.css` | A method's fields, drawn once for the editor (with `onChange`) and the import page (`readOnly`). |
+| `ShareLinkField`, `ShareLinkDialog` | `components/MethodShare.js` | A share link as a field with a Copy action. |
+| `SkeletonStats` | `components/SkeletonStats.js`, `styles/SkeletonStats.css` | Loading shaped like a strip of `Stat`s: one block per figure, a label bar, a tall figure bar, a short hint bar, on the shared shimmer. |
+| `sortRows` | `frontend/src/sortRows.js` | In-memory sorting by a `DataTable` sort stack; a missing figure stays last either way. |
+| `copyText`, `isWikiPage` | `frontend/src/clipboard.js`, `frontend/src/isWikiPage.js` | The one clipboard helper and the frontend's one read of the shared wiki guard. (`pages/Methods.js` still carries its own copy of the clipboard helper; slice 6 retires it.) |
+| `GpFigure` | `frontend/src/gpFigure.js`, `styles/gpFigure.css` | The money seam of section 5: it retires when these pages take the shared `Money` of section 2.3. |
+| `DataTable` props | `components/DataTable.js` | `sortable={false}`: a table whose order is the page's (a sum, a list being edited) shows no sort controls and no header buttons. `rowActionLabel` and `rowActionHeader`: what a row's button does and names its column when it is not "View details" (a picker's "Pick this item"). |
+| `Modal` prop | `components/Modal.js` | `size="lg"`: the wide frame (`--dialog-width-lg`, 44rem) for a form with tables in it. |
+| Icons | `components/icons.js` | `PlusIcon`, `CopyIcon`, `LinkIcon`. |
+
+### 6.10 The form controls
+
+- **The label sits above the control and is tied to it by its id**, never wrapping it. Nothing
+  that shares the control's row can join the label's name: a control's own message
+  (`MoneyInput`), an `action` beside the control or a `meta` chip at the end of the label row.
+  `Field` takes `id` when a page ties its own things to the control.
+- **A field with an action** is the pattern for Copy and Reset: the control and the action on
+  one row (`action`), the action dropping under the control when they do not fit, and a
+  `MoneyInput`'s message always taking the whole line under both, where the hint otherwise
+  sits. An action is never inside the label: a button inside a label is invalid and a click on
+  it would also fire the label's control.
+- **A chip at the end of the label row** (`meta`) labels an assumption with its kind. It is
+  outside the label, so the control's name stays "Machine charge cost (gp per charge)".
+- **Kinds are chips**: `wiki-stated` and `live-computed` are the neutral `Badge`; a figure of
+  the player's own (`user-entered`) is the gold `Badge`, the colour of a selection. Colour only
+  for meaning: gold says "this one is yours".
+- **`Fieldset`** groups controls under a tracked label with an optional action at the right of
+  the same row (an Add button, a kind chip). The group's name is the label alone.
+- **`TextArea`** is the text control with more than one row, same shape, same wiring.
+- **A required field** shows the asterisk in its label for the eye and hides it from assistive
+  technology; the control is `required` and the form `noValidate`, so the page's own error
+  takes the hint's line instead of the browser's bubble.
+- **A dialog's action row is outside its form.** The save button reaches the form by the
+  `form` attribute, and Enter in a single-line field saves through that button (the form says
+  so itself, so it holds where a browser's default-button lookup does not cross the `form`
+  attribute). A field that handles Enter itself (a picker's search) prevents the event.
+
+### 6.11 My Methods and Share
+
+- **The list is the shared `DataTable`**: cards in Cards, the table in Ledger and Panels, with
+  the Table | Cards switch. It opens on profit per hour, best first; a method whose profit is
+  unknown stays last on every profit key and shows an em dash, with a line under the table
+  saying why — never 0.
+- **Profit carries its sign** (`+303k gp`, `-1.52m gp`) in the colour of a gain or a loss; the
+  colour is the cell's and the sign is the figure's.
+- **A method that cites a wiki page links there by its name**, as an item row does. The row's
+  own actions are three small outline buttons at the trailing edge: Edit, Share, and a delete
+  that is an icon button named "Delete method …". Delete stays quiet in the list; the red is
+  `ConfirmModal`'s, where the destroying happens.
+- **The skill is a gold `Badge`** beside the name. Intensity and access (Members, F2P) are
+  facts, not meaning: they are columns of the table and lines of the card's receipt, in plain
+  ink.
+- **The editor is a dialog** (`Modal size="lg"`, icon tile, "New Method" or "Edit: …"), its
+  fields on `FormControls`, its one primary action in the footer. Its three lists — Inputs,
+  Outputs, Requirements — are `Tabs`, each one the shared `DataTable` (the page's order, so
+  `sortable={false}`), so a long method never makes the form taller than its longest list.
+- **The item picker is the shared table** (`ItemPicker`): search, then a row picks. Picking an
+  item already in the list bumps its quantity.
+- **Under the lists, three `Stat`s**: the inputs total, the outputs total and the estimated
+  profit per iteration, each saying what its prices are (Grand Exchange guide prices, daily,
+  as at picking). The profit is worked out again, live, on save. An item without a price shows
+  an em dash and makes its total unknown.
+- **The share link is a field with a Copy action** in a dialog named for the method. The
+  field selects itself when focused, so Ctrl+C works too. "Copied!" is a status in the hint's
+  place; a clipboard that could not be reached is the field's error, never a copy that
+  silently did not happen.
+- **Importing from a link is a dialog too**: one field for the link or the bare code, Import as
+  its primary action, and a code that does not decode answered inside the dialog, which stays
+  open with a Retry.
+- **The import page is the same form, read-only**: the same component with every control
+  disabled, the same tabs. The header holds the one primary action, Save to My Methods (then
+  View in My Methods), and Share onward, which opens the same share dialog. A wiki address in
+  the link that is not a runescape.wiki page is the Wiki URL field's error. Nothing on the page
+  is wiki-derived, so it carries no licence line; My Methods does, because its profit is
+  computed from the wiki's prices.
+- **Errors sit where they happened**: a failed load is the list's `ErrorState` with Retry; a
+  failed save is an `ErrorState` inside the dialog with Retry, the edit kept; a success is the
+  shared status line under the header.
+
+### 6.12 The Calculators
+
+- **One machine is one `Section`** (a `Card`, a `Panel` or the Ledger's sheet) titled for the
+  machine, with its wiki page as an outline button in the head once an answer has named it.
+- **Two columns**: the form at the left (the item, then the assumptions), the result strip at
+  the right; one column when the machine is narrower than 52rem. Under them the per-item
+  working, then the sources and limits.
+- **The form**: the item picker (`ItemPicker`, with High Alch and GE price as its columns), and
+  under "Assumptions" the charge-cost field — the shared `MoneyInput` in a shared `Field` with
+  the chip naming the kind in use — and the machine's constants grouped as "Fixed by the wiki"
+  with one `wiki-stated` chip for the group. The field's behaviour is the one #197 shipped:
+  short money forms, decimals, the wiki's figure as ghost text, Reset to wiki default, and the
+  paused state that keeps the last answer.
+- **The result strip is two `Stat`s**: profit per hour on the raised plate (the secondary
+  surface), profit per item beside it, each a signed mono figure in the colour of its sign,
+  its kind under it. The item's name heads the strip and links to its wiki page.
+- **The working is the shared `DataTable`**, in the page's order: the line (with its operator,
+  sighted-only, spoken as its word), its kind and age, and its amount in gp. The two answers
+  are set in semibold. It appears with the item's first answer; before that the page asks for
+  the item and does not pretend to have figures.
+- **The regions' states**: before an item, the result strip is an `EmptyState` that teaches the
+  pick. While the first answer is calculated, `SkeletonStats` holds the strip's shape and the
+  table's own skeleton the working's. An answer stays on screen while it is recomputed, the
+  region marked busy; a failed recalculation shows one `ErrorState` with Retry above the kept
+  answer and a notice naming the charge cost that answer used.
+- **A warning is words and a `Badge`**: the "Cannot process" plate the page used to paint is a
+  warning `Badge` and a sentence; the page stylesheet lays them out and paints nothing.
+- **Only Ledger keeps an arrangement file** for this page: the result strip becomes one line,
+  each figure beside its label with no plate. Cards and Panels are the base composition.
+
+### 6.13 What slices 7 and 10 retired
+
+The page stylesheets of the three pages keep only layout: the cards they painted on the page
+background, the controls they drew with `--border-strong` or `--border-color`, their own
+badges, their own stat tiles and their own picker rows are gone, replaced by the shared parts.
+`styles/layouts/cards/calculators.css` and `styles/layouts/panels/calculators.css` were
+deleted: they arranged classes that no longer exist, and the base composition serves both.

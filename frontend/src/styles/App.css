@@ -1,6 +1,6 @@
 .app {
   min-height: 100vh;
-  background-color: var(--bg-primary);
+  background-color: var(--bg-canvas);
   color: var(--text-primary);
   transition: background-color 0.3s, color 0.3s;
 }

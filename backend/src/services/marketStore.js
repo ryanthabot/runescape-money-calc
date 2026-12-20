@@ -48,6 +48,14 @@ async function snapshotMarket(db) {
   return rows.length;
 }
 
+// When the last snapshot was stored (an ISO time), or null before the first
+// one. A plain read of market_meta for the status endpoint
+// (GET /api/market/status): it never snapshots.
+function getLastSnapshot(db) {
+  const row = db.prepare("SELECT value FROM market_meta WHERE key = 'last_snapshot'").get();
+  return row ? row.value : null;
+}
+
 // True number of stored days for one item — a plain indexed COUNT(*) that
 // ignores any series window, so "how much history backs this chart" is the
 // real stored count, never the cap of a series read.
@@ -218,6 +226,7 @@ function buildStatsMap(db) {
 
 module.exports = {
   snapshotMarket,
+  getLastSnapshot,
   getHistory,
   countStoredDays,
   backfillItem,

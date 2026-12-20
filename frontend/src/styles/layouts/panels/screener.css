@@ -1,0 +1,39 @@
+/* Panels layout: the three summaries share one row — the indexes, the most
+   traded, the deals — then the filters, the count and the results each take
+   the full width, the list being the wide panel the page is for. */
+
+html[data-layout='panels'] .screener-page {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+html[data-layout='panels'] .screener-page > .market-indexes {
+  grid-column: 1;
+}
+
+html[data-layout='panels'] .screener-page > .screener-panel-most {
+  grid-column: 2;
+}
+
+html[data-layout='panels'] .screener-page > .screener-panel-deals {
+  grid-column: 3;
+}
+
+/* The span of the stored data belongs to the two pulse panels beside it. */
+html[data-layout='panels'] .screener-page > .pulse-since {
+  grid-column: 2 / -1;
+}
+
+/* One column: the summaries stack above the rest. */
+@media (max-width: 80rem) {
+  html[data-layout='panels'] .screener-page {
+    grid-template-columns: 1fr;
+  }
+
+  html[data-layout='panels'] .screener-page > .market-indexes,
+  html[data-layout='panels'] .screener-page > .screener-panel-most,
+  html[data-layout='panels'] .screener-page > .screener-panel-deals,
+  html[data-layout='panels'] .screener-page > .pulse-since {
+    grid-column: 1;
+  }
+}

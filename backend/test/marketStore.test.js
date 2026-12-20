@@ -39,6 +39,33 @@ const SNAPSHOT_DUMP = [
   { id: 500, name: 'Null price and volume', members: true, icon: null, highalch: 0, lowalch: 0, limit: null, value: 1, price: null, volume: null }
 ];
 
+// First in the file, so its "before the first snapshot" case really is: every
+// test here shares one database.
+describe('marketStore.getLastSnapshot', () => {
+  it('is null before the first snapshot of a database', () => {
+    expect(marketStore.getLastSnapshot(getDatabase())).toBeNull();
+  });
+
+  it('is the time of the latest snapshot, and reading it writes nothing', async () => {
+    weirdgloop.getItemMapping.mockResolvedValueOnce(SNAPSHOT_DUMP);
+    await marketStore.snapshotMarket(getDatabase());
+    const first = marketStore.getLastSnapshot(getDatabase());
+    expect(Number.isNaN(Date.parse(first))).toBe(false);
+
+    // A fresh registry starts from the stored value, not from memory.
+    jest.isolateModules(() => {
+      const store = require('../src/services/marketStore');
+      expect(store.getLastSnapshot(getDatabase())).toBe(first);
+    });
+
+    const callsBefore = weirdgloop.getItemMapping.mock.calls.length;
+    const rowsBefore = getDatabase().prepare('SELECT COUNT(*) AS n FROM price_history').get().n;
+    expect(marketStore.getLastSnapshot(getDatabase())).toBe(first);
+    expect(weirdgloop.getItemMapping.mock.calls.length).toBe(callsBefore); // the read fetched nothing
+    expect(getDatabase().prepare('SELECT COUNT(*) AS n FROM price_history').get().n).toBe(rowsBefore);
+  });
+});
+
 describe('marketStore.snapshotMarket', () => {
   it('writes a row per item with volume > 0 or price > 0 and skips fully-empty items', async () => {
     weirdgloop.getItemMapping.mockResolvedValueOnce(SNAPSHOT_DUMP);

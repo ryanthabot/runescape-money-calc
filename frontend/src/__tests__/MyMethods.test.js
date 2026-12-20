@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MyMethods from '../pages/MyMethods';
-import { getMethods, createMethod, updateMethod, searchItems, getApiErrorMessage } from '../api';
+import { getMethods, createMethod, updateMethod, deleteMethod, searchItems, getApiErrorMessage } from '../api';
+import { LayoutProvider, LAYOUT_STORAGE_KEY } from '../context/LayoutContext';
 import '../../../shared/methodCodec.js';
 const MethodCodec = typeof self !== 'undefined' ? self.MethodCodec : undefined;
 
@@ -39,36 +40,53 @@ const EDIT_METHOD = {
   profitPerHour: null,
 };
 
-// Render the page, open the create editor and type a name. The name matters:
-// if the picker submits the method form natively, the save fires and the
-// editor closes — the tests below fail on both.
-async function openCreateEditor() {
-  const view = render(<MyMethods />);
-  // Header button (always present) and the empty-state action share the name.
-  const newButtons = await screen.findAllByRole('button', { name: 'New Method' });
-  await userEvent.click(newButtons[0]);
-  await userEvent.type(screen.getByLabelText('Name *'), 'E2E arrows');
-  return view.container;
+// The list reads the app layout (Cards opens on cards, the others on the
+// table); the tests run on the table arrangement, where a row names its method.
+function renderPage() {
+  localStorage.setItem(LAYOUT_STORAGE_KEY, 'ledger');
+  return render(
+    <LayoutProvider>
+      <MyMethods />
+    </LayoutProvider>
+  );
 }
 
-// Open the item picker of the first (inputs, index 0) or second (outputs,
-// index 1) io editor and return its search field.
-async function openPicker(container, listIndex) {
-  const editor = container.querySelectorAll('.io-editor')[listIndex];
-  await userEvent.click(within(editor).getByRole('button', { name: '+ Add item' }));
-  return screen.getByPlaceholderText('Search for an item...');
+const dialog = () => screen.getByRole('dialog');
+
+// Open a list's tab in the editor and return its panel.
+async function openListTab(label) {
+  await userEvent.click(screen.getByRole('tab', { name: new RegExp(`^${label} \\(`) }));
+  return screen.getByRole('tabpanel', { name: new RegExp(`^${label} \\(`) });
 }
+
+// Render the page, open the create dialog and type a name. The name matters:
+// if the picker submitted the method form natively, the save fires and the
+// dialog closes — the tests below fail on both.
+async function openCreateEditor() {
+  renderPage();
+  // Header button (always present) and the empty state's action share the name.
+  const newButtons = await screen.findAllByRole('button', { name: 'New Method' });
+  await userEvent.click(newButtons[0]);
+  await screen.findByRole('dialog', { name: 'New Method' });
+  await userEvent.type(within(dialog()).getByLabelText(/^Name/), 'E2E arrows');
+}
+
+// Open the item picker of a list ('inputs' or 'outputs') and return its search field.
+async function openPicker(listName) {
+  const panel = await openListTab(listName === 'inputs' ? 'Inputs' : 'Outputs');
+  await userEvent.click(within(panel).getByRole('button', { name: 'Add item' }));
+  return screen.getByPlaceholderText('Search for an item…');
+}
+
+const pickerOf = (field) => field.closest('.item-picker');
 
 async function searchThroughPicker(pickerField) {
   await userEvent.type(pickerField, 'shaft');
-  await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+  await userEvent.click(within(pickerOf(pickerField)).getByRole('button', { name: 'Search' }));
   expect(searchItems).toHaveBeenCalledWith('shaft');
-  // The results render inside the picker panel, so the search really
-  // answered the picker. Scope to the panel: a picked row shows the same
-  // name in the io list.
-  const panel = pickerField.closest('.picker-panel');
-  await within(panel).findByText('Headless shaft');
-  return panel;
+  // The results render inside the picker, so the search really answered the
+  // picker. Scope to it: a picked row shows the same name in the list.
+  return within(pickerOf(pickerField)).findByRole('row', { name: /Headless shaft/ });
 }
 
 describe('MyMethods item picker', () => {
@@ -76,6 +94,7 @@ describe('MyMethods item picker', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
     getMethods.mockResolvedValue({ data: { methods: [] } });
     searchItems.mockResolvedValue({
       data: { query: 'shaft', count: 1, items: [SEARCH_RESULT] },
@@ -88,102 +107,190 @@ describe('MyMethods item picker', () => {
   });
 
   it('picker Search click: searches once without saving the method form or losing the edit', async () => {
-    const container = await openCreateEditor();
-    const pickerField = await openPicker(container, 0);
+    await openCreateEditor();
+    const pickerField = await openPicker('inputs');
     // Regression (#40): no <form> may appear inside the method <form>.
-    expect(container.querySelectorAll('form form')).toHaveLength(0);
+    expect(document.querySelectorAll('form form')).toHaveLength(0);
 
     await searchThroughPicker(pickerField);
 
     expect(createMethod).not.toHaveBeenCalled();
     expect(updateMethod).not.toHaveBeenCalled();
-    // The editor stays open and the typed name survives.
-    expect(screen.getByDisplayValue('E2E arrows')).toBeInTheDocument();
-    expect(container.querySelectorAll('form form')).toHaveLength(0);
+    // The dialog stays open and the typed name survives.
+    expect(within(dialog()).getByDisplayValue('E2E arrows')).toBeInTheDocument();
+    expect(document.querySelectorAll('form form')).toHaveLength(0);
   });
 
   it('picker field Enter: searches once without saving the method form or losing the edit', async () => {
-    const container = await openCreateEditor();
-    const pickerField = await openPicker(container, 0);
-    expect(container.querySelectorAll('form form')).toHaveLength(0);
+    await openCreateEditor();
+    const pickerField = await openPicker('inputs');
+    expect(document.querySelectorAll('form form')).toHaveLength(0);
 
     await userEvent.type(pickerField, 'shaft{Enter}');
     await waitFor(() => expect(searchItems).toHaveBeenCalledTimes(1));
     expect(searchItems).toHaveBeenCalledWith('shaft');
-    await screen.findByText('Headless shaft');
+    await within(pickerOf(pickerField)).findByRole('row', { name: /Headless shaft/ });
 
     // Enter must search, not implicitly submit the method form the field
     // lives in.
     expect(createMethod).not.toHaveBeenCalled();
     expect(updateMethod).not.toHaveBeenCalled();
-    expect(screen.getByDisplayValue('E2E arrows')).toBeInTheDocument();
+    expect(within(dialog()).getByDisplayValue('E2E arrows')).toBeInTheDocument();
   });
 
   it('editing an existing method: picker search never saves and keeps the edit', async () => {
     getMethods.mockResolvedValue({ data: { methods: [EDIT_METHOD] } });
-    const { container } = render(<MyMethods />);
-    await screen.findByText('Old method');
+    renderPage();
+    await screen.findByRole('row', { name: /Old method/ });
     await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
-    expect(screen.getByText('Edit: Old method')).toBeInTheDocument();
+    await screen.findByRole('dialog', { name: 'Edit: Old method' });
 
-    const pickerField = await openPicker(container, 0);
+    const pickerField = await openPicker('inputs');
     await searchThroughPicker(pickerField);
 
     expect(updateMethod).not.toHaveBeenCalled();
     expect(createMethod).not.toHaveBeenCalled();
-    expect(screen.getByDisplayValue('Old method')).toBeInTheDocument();
-    expect(container.querySelectorAll('form form')).toHaveLength(0);
+    expect(within(dialog()).getByDisplayValue('Old method')).toBeInTheDocument();
+    expect(document.querySelectorAll('form form')).toHaveLength(0);
   });
 
   it('picker Cancel closes the picker without searching or saving', async () => {
-    const container = await openCreateEditor();
-    const pickerField = await openPicker(container, 0);
-    const panel = pickerField.closest('.picker-panel');
+    await openCreateEditor();
+    const pickerField = await openPicker('inputs');
+    const picker = pickerOf(pickerField);
 
-    // The method form also has a Cancel (close the editor); the picker's own
-    // Cancel only closes the picker.
-    await userEvent.click(within(panel).getByRole('button', { name: 'Cancel' }));
+    // The dialog's footer also has a Cancel (close the editor); the picker's
+    // own Cancel only closes the picker.
+    await userEvent.click(within(picker).getByRole('button', { name: 'Cancel' }));
 
-    expect(screen.queryByPlaceholderText('Search for an item...')).not.toBeInTheDocument();
+    expect(screen.queryByPlaceholderText('Search for an item…')).not.toBeInTheDocument();
+    expect(dialog()).toHaveAccessibleName('New Method');
     expect(searchItems).not.toHaveBeenCalled();
     expect(createMethod).not.toHaveBeenCalled();
-    expect(screen.getByDisplayValue('E2E arrows')).toBeInTheDocument();
-    expect(container.querySelectorAll('form form')).toHaveLength(0);
+    expect(within(dialog()).getByDisplayValue('E2E arrows')).toBeInTheDocument();
+    expect(document.querySelectorAll('form form')).toHaveLength(0);
   });
 
   it('picking a result adds the input; picking the same result again bumps its quantity', async () => {
-    const container = await openCreateEditor();
-    const editor = container.querySelectorAll('.io-editor')[0];
+    await openCreateEditor();
 
-    let pickerField = await openPicker(container, 0);
-    let panel = await searchThroughPicker(pickerField);
-    await userEvent.click(within(panel).getByText('Headless shaft'));
-    expect(screen.queryByPlaceholderText('Search for an item...')).not.toBeInTheDocument();
-    expect(within(editor).getByText('Inputs (1)')).toBeInTheDocument();
-    expect(within(editor).getByDisplayValue('1')).toBeInTheDocument();
+    let pickerField = await openPicker('inputs');
+    let row = await searchThroughPicker(pickerField);
+    await userEvent.click(row);
+    expect(screen.queryByPlaceholderText('Search for an item…')).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Inputs (1)' })).toBeInTheDocument();
+    expect(within(dialog()).getByLabelText('Quantity of Headless shaft')).toHaveValue(1);
     expect(createMethod).not.toHaveBeenCalled();
 
     // A second pick of the same item bumps the quantity instead of
     // duplicating the row: still one row, quantity 2.
-    pickerField = await openPicker(container, 0);
-    panel = await searchThroughPicker(pickerField);
-    await userEvent.click(within(panel).getByText('Headless shaft'));
-    expect(within(editor).getByText('Inputs (1)')).toBeInTheDocument();
-    expect(within(editor).getByDisplayValue('2')).toBeInTheDocument();
-    // 2 gp each: the row total and the list sum both show 4 gp.
-    expect(within(editor).getAllByText('4 gp')).toHaveLength(2);
+    pickerField = await openPicker('inputs');
+    row = await searchThroughPicker(pickerField);
+    await userEvent.click(row);
+    expect(screen.getByRole('tab', { name: 'Inputs (1)' })).toBeInTheDocument();
+    expect(within(dialog()).getByLabelText('Quantity of Headless shaft')).toHaveValue(2);
+    // 2 gp each: the row's line total and the list's total both show 4 gp.
+    expect(within(dialog()).getAllByText('4 gp')).toHaveLength(2);
     expect(createMethod).not.toHaveBeenCalled();
   });
 
   it('Enter in the name field still saves the method form', async () => {
     await openCreateEditor();
 
-    await userEvent.type(screen.getByLabelText('Name *'), '{Enter}');
+    await userEvent.type(within(dialog()).getByLabelText(/^Name/), '{Enter}');
     await waitFor(() => expect(createMethod).toHaveBeenCalledTimes(1));
     expect(createMethod).toHaveBeenCalledWith(expect.objectContaining({ name: 'E2E arrows' }));
     await screen.findByText('Created "E2E arrows".');
     expect(screen.getByRole('status')).toHaveTextContent('Created "E2E arrows".');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(searchItems).not.toHaveBeenCalled();
+  });
+});
+
+describe('MyMethods editor dialog', () => {
+  let consoleError;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    getMethods.mockResolvedValue({ data: { methods: [] } });
+    consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    consoleError.mockRestore();
+  });
+
+  it('opens as a dialog named for what it edits, with its fields on the shared form controls', async () => {
+    getMethods.mockResolvedValue({ data: { methods: [EDIT_METHOD] } });
+    renderPage();
+    await screen.findByRole('row', { name: /Old method/ });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
+
+    const editor = await screen.findByRole('dialog', { name: 'Edit: Old method' });
+    expect(editor).toHaveAttribute('aria-modal', 'true');
+    // The whole form lives in the dialog, on the shared field anatomy.
+    const name = within(editor).getByLabelText(/^Name/);
+    expect(name).toHaveClass('ds-input');
+    expect(name.closest('.ds-field')).not.toBeNull();
+    expect(within(editor).getByRole('button', { name: 'Save Changes' })).toHaveClass('ds-btn--primary');
+  });
+
+  it('saves through its one primary action, closes and reports what it saved', async () => {
+    getMethods.mockResolvedValue({ data: { methods: [EDIT_METHOD] } });
+    renderPage();
+    await screen.findByRole('row', { name: /Old method/ });
+    await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    await screen.findByRole('dialog', { name: 'Edit: Old method' });
+
+    await userEvent.type(within(dialog()).getByLabelText(/^Name/), ' v2');
+    await userEvent.click(within(dialog()).getByRole('button', { name: 'Save Changes' }));
+
+    await waitFor(() =>
+      expect(updateMethod).toHaveBeenCalledWith(7, expect.objectContaining({ name: 'Old method v2' }))
+    );
+    await screen.findByText('Saved changes to "Old method v2".');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('cancels without saving: the Cancel button, Escape and the close button all close it', async () => {
+    getMethods.mockResolvedValue({ data: { methods: [EDIT_METHOD] } });
+    const { unmount } = renderPage();
+    await screen.findByRole('row', { name: /Old method/ });
+
+    for (const close of [
+      (editor) => within(editor).getByRole('button', { name: 'Cancel' }),
+      (editor) => within(editor).getByRole('button', { name: 'Close' }),
+      () => null // Escape
+    ]) {
+      await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
+      const editor = await screen.findByRole('dialog', { name: 'Edit: Old method' });
+      await userEvent.type(within(editor).getByLabelText(/^Name/), '!');
+      if (close(editor)) {
+        await userEvent.click(close(editor));
+      } else {
+        await userEvent.keyboard('{Escape}');
+      }
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    }
+
+    expect(updateMethod).not.toHaveBeenCalled();
+    expect(createMethod).not.toHaveBeenCalled();
+    unmount();
+  });
+
+  it('refuses an empty name in the field and sends nothing', async () => {
+    await openCreateEditor();
+    const name = within(dialog()).getByLabelText(/^Name/);
+    await userEvent.clear(name);
+    await userEvent.click(within(dialog()).getByRole('button', { name: 'Create Method' }));
+
+    const error = await within(dialog()).findByText('Method name is required');
+    expect(error.closest('[role="alert"]')).not.toBeNull();
+    expect(name).toHaveAttribute('aria-invalid', 'true');
+    expect(createMethod).not.toHaveBeenCalled();
   });
 });
 
@@ -204,8 +311,10 @@ describe('MyMethods list load', () => {
   // backend silently clamped to its 200 cap and the strict query parser now
   // answers 422 — the page rendered empty. It must ask for the cap itself.
   it('asks for the server page cap of 200', async () => {
-    render(<MyMethods />);
-    await screen.findByRole('button', { name: 'New Method' });
+    // The list reads the app layout, so the page sits in its provider; on
+    // any layout the header's "New Method" is there once the page has drawn.
+    renderPage();
+    await screen.findAllByRole('button', { name: 'New Method' });
     expect(getMethods).toHaveBeenCalledWith({ limit: 200 });
   });
 });
@@ -215,6 +324,7 @@ describe('MyMethods wiki_url', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
     getMethods.mockResolvedValue({ data: { methods: [] } });
     consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
   });
@@ -224,28 +334,32 @@ describe('MyMethods wiki_url', () => {
   });
 
   it('shows the hint instead of the preview link for a non-wiki Wiki URL', async () => {
-    const container = await openCreateEditor();
-    await userEvent.type(screen.getByPlaceholderText('https://runescape.wiki/w/...'), 'javascript:alert(1)');
+    await openCreateEditor();
+    await userEvent.type(within(dialog()).getByPlaceholderText('https://runescape.wiki/w/...'), 'javascript:alert(1)');
     expect(
-      screen.getByText('Enter a runescape.wiki page address, like https://runescape.wiki/w/…')
+      within(dialog()).getByText('Enter a runescape.wiki page address, like https://runescape.wiki/w/…')
     ).toBeInTheDocument();
-    expect(container.querySelector('a[href="javascript:alert(1)"]')).toBeNull();
+    expect(document.querySelector('a[href="javascript:alert(1)"]')).toBeNull();
   });
 
-  it('shows the API message when save fails with 422', async () => {
+  it('shows the API message when save fails with 422, and Retry saves again', async () => {
     createMethod.mockRejectedValue({
       response: { data: { error: { message: 'wiki_url must be a runescape.wiki page address, like https://runescape.wiki/w/Fletching' } } },
     });
     getApiErrorMessage.mockImplementation((err, fallback) => err?.response?.data?.error?.message || fallback);
 
     await openCreateEditor();
-    await userEvent.type(screen.getByLabelText('Name *'), 'Bad');
-    await userEvent.type(screen.getByPlaceholderText('https://runescape.wiki/w/...'), 'javascript:alert(1)');
-    await userEvent.click(screen.getByRole('button', { name: 'Create Method' }));
+    await userEvent.type(within(dialog()).getByPlaceholderText('https://runescape.wiki/w/...'), 'javascript:alert(1)');
+    await userEvent.click(within(dialog()).getByRole('button', { name: 'Create Method' }));
 
-    await screen.findByText('wiki_url must be a runescape.wiki page address, like https://runescape.wiki/w/Fletching');
-    const node = screen.getByText('wiki_url must be a runescape.wiki page address, like https://runescape.wiki/w/Fletching');
-    expect(node).toHaveAttribute('role', 'alert');
+    const node = await within(dialog()).findByText('wiki_url must be a runescape.wiki page address, like https://runescape.wiki/w/Fletching');
+    expect(node.closest('[role="alert"]')).not.toBeNull();
+    // The dialog stays open with the edit in it.
+    expect(within(dialog()).getByDisplayValue('E2E arrows')).toBeInTheDocument();
+
+    createMethod.mockResolvedValue({ data: { method: { id: 3, name: 'E2E arrows', source: 'custom' } } });
+    await userEvent.click(within(dialog()).getByRole('button', { name: 'Retry' }));
+    await waitFor(() => expect(createMethod).toHaveBeenCalledTimes(2));
   });
 
   it('imports a shared method with a non-wiki wiki_url and reports it', async () => {
@@ -257,17 +371,21 @@ describe('MyMethods wiki_url', () => {
     });
     createMethod.mockResolvedValue({ data: { method: { id: 1, name: 'Bad wiki method', source: 'custom' } } });
 
-    render(<MyMethods />);
+    renderPage();
     await screen.findByText('No custom methods yet');
 
-    const textarea = screen.getByPlaceholderText('http://.../share#RS3M1... or RS3M1...');
-    await userEvent.type(textarea, code);
-    await userEvent.click(screen.getByRole('button', { name: 'Import' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Import from link' }));
+    const importer = await screen.findByRole('dialog', { name: 'Import from share link' });
+    // A share code runs to hundreds of characters: it is pasted, not typed.
+    await userEvent.click(within(importer).getByPlaceholderText('http://.../share#RS3M1... or RS3M1...'));
+    await userEvent.paste(code);
+    await userEvent.click(within(importer).getByRole('button', { name: 'Import' }));
 
     await waitFor(() => expect(createMethod).toHaveBeenCalledWith(expect.objectContaining({ wiki_url: '' })));
     expect(
       screen.getByText(/The wiki address in this link is not a runescape.wiki page, so it was not imported/)
     ).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('imports a shared method with no wiki_url without the note', async () => {
@@ -278,12 +396,15 @@ describe('MyMethods wiki_url', () => {
     });
     createMethod.mockResolvedValue({ data: { method: { id: 2, name: 'No wiki method', source: 'custom' } } });
 
-    render(<MyMethods />);
+    renderPage();
     await screen.findByText('No custom methods yet');
 
-    const textarea = screen.getByPlaceholderText('http://.../share#RS3M1... or RS3M1...');
-    await userEvent.type(textarea, code);
-    await userEvent.click(screen.getByRole('button', { name: 'Import' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Import from link' }));
+    const importer = await screen.findByRole('dialog', { name: 'Import from share link' });
+    // A share code runs to hundreds of characters: it is pasted, not typed.
+    await userEvent.click(within(importer).getByPlaceholderText('http://.../share#RS3M1... or RS3M1...'));
+    await userEvent.paste(code);
+    await userEvent.click(within(importer).getByRole('button', { name: 'Import' }));
 
     await waitFor(() => expect(createMethod).toHaveBeenCalledWith(expect.objectContaining({ wiki_url: '' })));
     expect(screen.getByText('Imported "No wiki method" into My Methods.')).toBeInTheDocument();
@@ -291,31 +412,168 @@ describe('MyMethods wiki_url', () => {
       screen.queryByText(/The wiki address in this link is not a runescape.wiki page, so it was not imported/)
     ).not.toBeInTheDocument();
   });
+
+  it('a code that does not decode is answered in the dialog, which stays open', async () => {
+    renderPage();
+    await screen.findByText('No custom methods yet');
+    await userEvent.click(screen.getByRole('button', { name: 'Import from link' }));
+    const importer = await screen.findByRole('dialog', { name: 'Import from share link' });
+
+    await userEvent.type(within(importer).getByPlaceholderText('http://.../share#RS3M1... or RS3M1...'), 'RS3M1.not-a-code');
+    await userEvent.click(within(importer).getByRole('button', { name: 'Import' }));
+
+    const alert = await within(importer).findByRole('alert');
+    expect(alert).toHaveTextContent(/share code/i);
+    expect(createMethod).not.toHaveBeenCalled();
+    expect(within(importer).getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+  });
 });
 
-describe('MyMethods copied flag role', () => {
+const LIST_METHODS = [
+  {
+    id: 7, name: 'Priced method', source: 'custom', skill: 'Fletching', category: 'production', members: true,
+    intensity: 'Low', description: '', requirements: [], inputs: [], outputs: [],
+    base_xp: 0, iterations_per_hour: 500, wiki_url: 'https://runescape.wiki/w/Iron_arrow',
+    prices_known: true, profitPerIteration: 605, profitPerHour: 302500
+  },
+  {
+    id: 8, name: 'Unpriced method', source: 'custom', skill: '', category: '', members: false,
+    intensity: '', description: '', requirements: [], inputs: [], outputs: [],
+    base_xp: 0, iterations_per_hour: 0, wiki_url: '',
+    prices_known: false, profitPerIteration: null, profitPerHour: null
+  }
+];
+
+describe('MyMethods list', () => {
+  let consoleError;
+
   beforeEach(() => {
     vi.clearAllMocks();
-    getMethods.mockResolvedValue({ data: { methods: [{
-      id: 7, name: 'M', source: 'custom', skill: '', category: '', members: true,
-      intensity: '', description: '', requirements: [], inputs: [], outputs: [],
-      base_xp: 0, iterations_per_hour: 0, wiki_url: '', profitPerIteration: null, profitPerHour: null,
-    }] } });
+    localStorage.clear();
+    getMethods.mockResolvedValue({ data: { methods: LIST_METHODS } });
+    consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
-  it('announces Copied! with role=status', async () => {
+  afterEach(() => {
+    consoleError.mockRestore();
+  });
+
+  it('shows the skeleton while loading, then the methods with signed profit figures', async () => {
+    getMethods.mockReturnValue(new Promise(() => {}));
+    renderPage();
+    expect(screen.getByRole('status', { name: 'Loading your methods' })).toBeInTheDocument();
+  });
+
+  it('lists each method as a row: name, skill badge, profit per hour and per iteration, actions', async () => {
+    renderPage();
+    const row = await screen.findByRole('row', { name: /Priced method/ });
+    expect(within(row).getByRole('link', { name: 'Priced method' })).toHaveAttribute(
+      'href',
+      'https://runescape.wiki/w/Iron_arrow'
+    );
+    expect(within(row).getByText('Fletching')).toHaveClass('rs-badge--gold');
+    // The gain carries its sign; its cell wears the colour of a gain.
+    const perHour = within(row).getByText('+303k gp');
+    expect(perHour).toHaveClass('gp-figure');
+    expect(perHour.closest('td')).toHaveClass('data-table-num', 'trend-positive');
+    expect(within(row).getByText('+605 gp')).toBeInTheDocument();
+    expect(within(row).getByText('500')).toBeInTheDocument();
+    expect(within(row).getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+    expect(within(row).getByRole('button', { name: 'Share' })).toBeInTheDocument();
+    expect(within(row).getByRole('button', { name: 'Delete method Priced method' })).toBeInTheDocument();
+  });
+
+  it('shows an em dash for a profit it cannot compute, never 0, and says why', async () => {
+    renderPage();
+    const row = await screen.findByRole('row', { name: /Unpriced method/ });
+    expect(within(row).getAllByText('—').length).toBeGreaterThanOrEqual(2);
+    expect(within(row).queryByText(/0 gp/)).not.toBeInTheDocument();
+    expect(screen.getByText(/an item in the method has no Grand Exchange price/)).toBeInTheDocument();
+  });
+
+  it('a failed load shows the error state and Retry loads the list again', async () => {
+    getMethods.mockRejectedValueOnce(new Error('boom'));
+    renderPage();
+    const retry = await screen.findByRole('button', { name: 'Retry' });
+    expect(screen.getByText('Failed to load methods')).toBeInTheDocument();
+
+    await userEvent.click(retry);
+    await screen.findByRole('row', { name: /Priced method/ });
+    expect(getMethods).toHaveBeenCalledTimes(2);
+  });
+
+  it('delete asks for confirmation and then removes the method', async () => {
+    deleteMethod.mockResolvedValue({ data: {} });
+    renderPage();
+    const row = await screen.findByRole('row', { name: /Priced method/ });
+    await userEvent.click(within(row).getByRole('button', { name: 'Delete method Priced method' }));
+
+    const confirm = screen.getByRole('alertdialog');
+    expect(confirm).toHaveTextContent('"Priced method" will be permanently deleted.');
+    await userEvent.click(within(confirm).getByRole('button', { name: 'Delete method' }));
+
+    await waitFor(() => expect(deleteMethod).toHaveBeenCalledWith(7));
+    await screen.findByText('Deleted "Priced method".');
+  });
+});
+
+describe('MyMethods share dialog', () => {
+  let consoleError;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    getMethods.mockResolvedValue({
+      data: {
+        methods: [{
+          id: 7, name: 'M', source: 'custom', skill: '', category: '', members: true,
+          intensity: '', description: '', requirements: [], inputs: [], outputs: [],
+          base_xp: 0, iterations_per_hour: 0, wiki_url: '', profitPerIteration: null, profitPerHour: null,
+        }]
+      }
+    });
+    consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    consoleError.mockRestore();
+  });
+
+  it('puts the link in a field and Copy writes that link to the clipboard', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    renderPage();
+    await screen.findByRole('row', { name: /^M\b/ });
+    await userEvent.click(screen.getByRole('button', { name: 'Share' }));
+
+    const share = await screen.findByRole('dialog', { name: 'Share "M"' });
+    const url = within(share).getByLabelText('Share link').value;
+    expect(url).toMatch(/\/share#RS3M1\./);
+    // Copy is the view's one primary action.
+    const copy = within(share).getByRole('button', { name: 'Copy' });
+    expect(copy).toHaveClass('ds-btn--primary');
+    expect(within(share).getAllByRole('button', { name: /.*/ }).filter((b) => b.className.includes('ds-btn--primary'))).toHaveLength(1);
+
+    await userEvent.click(copy);
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(url));
+    const status = await within(share).findByText('Copied!');
+    expect(status).toHaveAttribute('role', 'status');
+  });
+
+  it('says so when the clipboard cannot be reached, instead of claiming a copy', async () => {
     Object.defineProperty(navigator, 'clipboard', {
-      value: { writeText: vi.fn().mockResolvedValue(undefined) },
+      value: { writeText: vi.fn().mockRejectedValue(new Error('denied')) },
       configurable: true,
     });
-    render(<MyMethods />);
-    await screen.findByText('M');
+    renderPage();
+    await screen.findByRole('row', { name: /^M\b/ });
     await userEvent.click(screen.getByRole('button', { name: 'Share' }));
-    const copyBtn = await screen.findByRole('button', { name: 'Copy' });
-    await userEvent.click(copyBtn);
-    await waitFor(() => {
-      const n = screen.getByText('Copied!');
-      expect(n).toHaveAttribute('role', 'status');
-    });
+
+    const share = await screen.findByRole('dialog', { name: 'Share "M"' });
+    await userEvent.click(within(share).getByRole('button', { name: 'Copy' }));
+
+    const alert = await within(share).findByRole('alert');
+    expect(alert).toHaveTextContent(/Could not access the clipboard/);
+    expect(within(share).queryByText('Copied!')).not.toBeInTheDocument();
   });
 });
