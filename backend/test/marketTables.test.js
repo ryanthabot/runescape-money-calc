@@ -22,7 +22,11 @@ const STORE_ROWS = [
 
 beforeEach(() => {
   const db = getDatabase();
-  db.exec('DELETE FROM ge_category_items; DELETE FROM harvest_meta;');
+  db.exec(
+    'DELETE FROM ge_category_items; DELETE FROM harvest_meta;' +
+      ' DELETE FROM archaeology_artefact_materials; DELETE FROM archaeology_artefacts;' +
+      ' DELETE FROM archaeology_collection_artefacts; DELETE FROM archaeology_collections;'
+  );
   const insert = db.prepare(
     'INSERT INTO ge_category_items (category_id, item_id, name, members) VALUES (?, ?, ?, ?)'
   );
@@ -218,5 +222,180 @@ describe('GET /api/market/tables rares/dyes/bosses', () => {
 
   it('answers 404 for unknown slug', async () => {
     expect((await request(app).get('/api/market/tables/nope-slug')).status).toBe(404);
+  });
+});
+
+// The Archaeology collection store (schema 017) as the harvest writes it:
+// membership with the catalogue resolution (item_id, or NULL when the
+// artefact's name never resolved) and per-artefact chronotes in
+// archaeology_artefacts. 'Ythris awakening' has no artefacts row at all, so
+// its chronotes are unknown.
+function seedCollections() {
+  const db = getDatabase();
+  const insertCollection = db.prepare(
+    'INSERT INTO archaeology_collections (page_name, name, level) VALUES (?, ?, ?)'
+  );
+  insertCollection.run('TestCollection', 'TestCollection', 42);
+  insertCollection.run('Test dustheap', 'Test dustheap II', 20);
+  const insertMember = db.prepare(
+    'INSERT INTO archaeology_collection_artefacts (collection_page_name, artefact_page_name, position, item_id) VALUES (?, ?, ?, ?)'
+  );
+  // Position order deliberately differs from name order: a curated table
+  // answers name-ordered like every other one.
+  insertMember.run('TestCollection', 'Unpriced relic', 1, 901);
+  insertMember.run('TestCollection', 'Ythris awakening', 2, null);
+  insertMember.run('TestCollection', 'Abyssal whip', 3, 4151);
+  insertMember.run('TestCollection', 'Rune sword', 4, 1342);
+  insertMember.run('Test dustheap', 'Abyssal whip', 1, 4151);
+  const insertArtefact = db.prepare(
+    'INSERT INTO archaeology_artefacts (page_name, item_id, chronotes) VALUES (?, ?, ?)'
+  );
+  insertArtefact.run('Abyssal whip', 4151, 120);
+  insertArtefact.run('Unpriced relic', 901, 80);
+}
+
+describe('GET /api/market/tables collections (Archaeology)', () => {
+  it('lists one table per stored collection after the boss tables, with its stored count', async () => {
+    seedCollections();
+    const res = await request(app).get('/api/market/tables');
+    expect(res.status).toBe(200);
+    // Nothing follows the collection entries: they are the list's last kind.
+    expect(TABLE_NAMES(res.body).slice(-2)).toEqual([
+      'collection:test-dustheap',
+      'collection:testcollection'
+    ]);
+    expect(res.body.tables[53]).toEqual({
+      id: 'collection:test-dustheap',
+      name: 'Test dustheap II',
+      item_count: 1
+    });
+    expect(res.body.tables[54]).toEqual({
+      id: 'collection:testcollection',
+      name: 'TestCollection',
+      item_count: 4
+    });
+  });
+
+  it('adds no collection tables when the store is unharvested', async () => {
+    const res = await request(app).get('/api/market/tables');
+    expect(res.body.tables.filter((t) => String(t.id).startsWith('collection:'))).toEqual([]);
+  });
+
+  it('serves a collection by collection:slug, bare slug and page name', async () => {
+    seedCollections();
+    for (const path of [
+      '/api/market/tables/collection:testcollection',
+      '/api/market/tables/testcollection',
+      '/api/market/tables/TestCollection'
+    ]) {
+      const res = await request(app).get(path);
+      expect(res.status).toBe(200);
+      expect(res.body.table).toEqual({
+        id: 'collection:testcollection',
+        name: 'TestCollection',
+        kind: 'collection'
+      });
+      expect(res.body.category).toEqual({ id: 'collection:testcollection', name: 'TestCollection' });
+      expect(res.body.total).toBe(4);
+      // Name-ordered like every other curated table, not the wiki's
+      // membership position order.
+      expect(res.body.items.map((item) => item.name)).toEqual([
+        'Abyssal whip',
+        'Rune sword',
+        'Unpriced relic',
+        'Ythris awakening'
+      ]);
+    }
+  });
+
+  it('resolves a collection by page-name slug and by name slug', async () => {
+    seedCollections();
+    for (const path of [
+      '/api/market/tables/test-dustheap',
+      '/api/market/tables/collection:test-dustheap',
+      '/api/market/tables/test-dustheap-ii'
+    ]) {
+      const res = await request(app).get(path);
+      expect(res.status).toBe(200);
+      expect(res.body.table).toEqual({
+        id: 'collection:test-dustheap',
+        name: 'Test dustheap II',
+        kind: 'collection'
+      });
+      expect(res.body.total).toBe(1);
+    }
+  });
+
+  it('prices members live from the catalogue and lists unpriced and unresolved artefacts unpriced', async () => {
+    seedCollections();
+    const res = await request(app).get('/api/market/tables/testcollection');
+    // Joined and priced: the catalogue price with the shared kind/age object.
+    const whip = res.body.items.find((item) => item.name === 'Abyssal whip');
+    expect(whip).toMatchObject({
+      item_id: 4151,
+      price: 1523456,
+      prices_known: true,
+      members: true,
+      chronotes: 120,
+      wiki_url: 'https://runescape.wiki/w/Abyssal%20whip',
+      icon: 'https://runescape.wiki/w/Special:FilePath/Abyssal_whip.png'
+    });
+    expect(res.body.price).toEqual({
+      kind: 'guide price (daily)',
+      fetched_at: '2026-12-18T00:00:00.000Z',
+      age_seconds: expect.any(Number)
+    });
+    // Catalogued but priced nowhere: listed, never folded in as 0.
+    const relic = res.body.items.find((item) => item.name === 'Unpriced relic');
+    expect(relic).toMatchObject({ item_id: 901, price: null, prices_known: false, chronotes: 80 });
+    // Never resolved at harvest (item_id NULL): listed under its stored
+    // artefact name, unpriced, members-only by default, chronotes unknown.
+    const unresolved = res.body.items.find((item) => item.name === 'Ythris awakening');
+    expect(unresolved).toMatchObject({
+      item_id: null,
+      price: null,
+      prices_known: false,
+      members: true,
+      chronotes: null
+    });
+  });
+
+  it('adds chronotes to collection rows only', async () => {
+    seedCollections();
+    const category = await request(app).get('/api/market/tables/1');
+    for (const item of category.body.items) expect('chronotes' in item).toBe(false);
+    const collection = await request(app).get('/api/market/tables/testcollection');
+    for (const item of collection.body.items) expect('chronotes' in item).toBe(true);
+  });
+
+  it('filters and paginates a collection against its own filtered total', async () => {
+    seedCollections();
+    const f2p = await request(app).get('/api/market/tables/testcollection?members=f2p');
+    expect(f2p.body.total).toBe(1);
+    expect(f2p.body.items.map((item) => item.name)).toEqual(['Rune sword']);
+    const members = await request(app).get('/api/market/tables/testcollection?members=members');
+    expect(members.body.total).toBe(3);
+    const page = await request(app).get('/api/market/tables/testcollection?limit=2&offset=1');
+    expect(page.body.total).toBe(4);
+    expect(page.body.limit).toBe(2);
+    expect(page.body.offset).toBe(1);
+    expect(page.body.items.map((item) => item.name)).toEqual(['Rune sword', 'Unpriced relic']);
+    const junk = await request(app).get('/api/market/tables/testcollection?members=everyone');
+    expect(junk.status).toBe(400);
+  });
+
+  it('answers 404 for an unknown collection slug', async () => {
+    seedCollections();
+    expect((await request(app).get('/api/market/tables/collection:nope')).status).toBe(404);
+  });
+
+  it('serves stored rows only: reading a collection never starts the archaeology harvest', async () => {
+    seedCollections();
+    await request(app).get('/api/market/tables');
+    await request(app).get('/api/market/tables/collection:testcollection');
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    const status = await request(app).get('/api/archaeology/harvest-status');
+    expect(status.status).toBe(200);
+    expect(status.body.status).toBe('idle');
   });
 });
