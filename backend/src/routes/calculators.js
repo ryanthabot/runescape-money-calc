@@ -1478,10 +1478,32 @@ router.get('/disassembly', async (req, res, next) => {
     if (!parsedLevel.ok) return badRequest(res, parsedLevel.message);
     const inventionLevel = parsedLevel.value === undefined ? 1 : parsedLevel.value;
 
+    const short = disassemblyCost.stripComponentName(comp);
     const db = getDatabase();
-    const rows = db.prepare('SELECT * FROM disassembly_items').all();
-    const mapping = await weirdgloop.getItemMapping();
-    const byId = new Map(mapping.map((e) => [e.id, e]));
+    // The component match below is textual: stripComponentName only lowercases
+    // and strips a trailing 'parts'/'components' word, so an entry that
+    // matches always contains the stripped query as a case-insensitive
+    // substring of the stored JSON array (the wiki's component vocabulary is
+    // ASCII, like the chances table it maps to). LIKE pre-filters the store so
+    // the scan JSON-parses candidates only, never one parse per stored row per
+    // request; the exact per-row match is unchanged and re-checks every
+    // candidate. The JSON-escaped needle keeps rows whose stored names carry
+    // escaped quotes or backslashes reachable; LIKE wildcards in the query are
+    // escaped so user input can only ever over-match, never under-match.
+    const likeEscape = (needle) => `%${needle.replace(/[\\%_]/g, '\\$&')}%`;
+    const plainNeedle = likeEscape(short);
+    const jsonNeedle = likeEscape(JSON.stringify(short).slice(1, -1));
+    const rows = db.prepare(`
+      SELECT * FROM disassembly_items
+      WHERE normal_materials LIKE ? ESCAPE '\\'
+         OR normal_materials LIKE ? ESCAPE '\\'
+         OR special_materials LIKE ? ESCAPE '\\'
+         OR special_materials LIKE ? ESCAPE '\\'
+    `).all(plainNeedle, jsonNeedle, plainNeedle, jsonNeedle);
+    // Warm the catalogue; the shared id -> item index below is built with it
+    // (services/weirdgloop.js), never per request.
+    await weirdgloop.getItemMapping();
+    const byId = weirdgloop.getItemIndexCached().byId;
     const fetchedAt = weirdgloop.getCatalogueFetchedAt();
     const priceMeta = {
       kind: 'guide price (daily)',
@@ -1489,7 +1511,6 @@ router.get('/disassembly', async (req, res, next) => {
       age_seconds: Number.isFinite(fetchedAt) ? Math.max(0, Math.round((Date.now() - fetchedAt) / 1000)) : null
     };
 
-    const short = disassemblyCost.stripComponentName(comp);
     const results = [];
 
     for (const row of rows) {
