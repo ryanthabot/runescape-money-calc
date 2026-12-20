@@ -4,6 +4,14 @@
 -- calculator serves it as its wiki-stated cross-check next to the live-priced
 -- expected value. It is stored in monster_drops.drop_value.
 --
+-- Semantics: Drop Value is the item's per-unit high-alchemy value, resolved
+-- from Module:GEHighAlchs/data.json, then exchange._highalch, then
+-- infobox_item.high_alchemy_value (Module:DropsLine, oldid 37334905). When the
+-- item cannot be alchemised the module writes a literal 0, so a stored 0 is the
+-- wiki's "no value" sentinel, not a stated 0 gp; the route maps it to no
+-- wiki-stated value. Coins are pinned at 1. Note that altvalue lines carry a
+-- distinct value whose currency drop_json never records.
+--
 -- Re-runnable note: SQLite has no "ADD COLUMN IF NOT EXISTS", and this loader
 -- re-runs every .sql file at every start, so a plain ALTER TABLE ADD COLUMN
 -- would throw on the second start. The column is therefore added by an
