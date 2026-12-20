@@ -621,6 +621,16 @@
   overflow-wrap: anywhere;
 }
 
+/* A card's title wraps a long name rather than clipping it: whatever one-line
+   rule an item name inherits elsewhere (a page's `.item-name`), it stops at
+   the card. */
+.data-table-card-title .item-name {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+
 .data-table-card-head .data-table-details {
   flex: 0 0 auto;
   margin: calc(var(--space-1) * -1) calc(var(--space-1) * -1) 0 0;

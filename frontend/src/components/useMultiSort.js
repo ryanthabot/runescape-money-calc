@@ -6,8 +6,9 @@ import { useCallback, useState } from 'react';
 // "highest volume, then highest profit". Clicking a secondary key promotes it
 // back to primary; an empty stack falls back to the page default.
 //
-// Header styles (.th-sortable, .sort-badge, .sort-chip…) live in HighAlch.css;
-// pages using this hook must import a stylesheet that pulls them in.
+// Header styles (.th-sortable, .sort-badge, .sort-chip…) live in DataTable.css,
+// scoped under .data-table: SortableTh and SortChips render only inside the
+// shared DataTable, which imports that stylesheet.
 
 const MAX_SORT_KEYS = 4;
 

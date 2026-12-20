@@ -95,7 +95,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   by name, a minimum volume, a maximum price (`500k`, `2.5m`) and members; a failed load
   offers a Retry, and an empty screen shows the way out.
 - **High Alch** — every alchable item ranked by `high alch value − GE price − rune cost`,
-  with buy limits and volumes.
+  with buy limits and volumes. The nature and fire rune prices head the page, and the one
+  assumption — fire runes per cast (0 with a fire staff) — is a stepper: every row's rune
+  cost and profit follow it. An item without a Grand Exchange price shows dashes, never a 0.
 - **Calculators** — Invention machine calculators at live prices: the alchemiser
   (`GET /api/calculators/alchemiser`) plus plank maker, automatic hide tanner and
   partial potion producer (`GET /api/calculators/machines/:machine`), each pricing
@@ -150,7 +152,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 - **Shop deals** — every profitable shop line from the wiki (buy from an NPC shop, sell on the
   Grand Exchange): profit per unit, margin and profit per restock, sorted on the server; the
   item's and the shop's names link to the wiki and a row's details button opens the deal with
-  a 90-day price chart. A failed load offers a Retry.
+  a 90-day price chart. The page header says how old the shop prices are (the harvest's stamp,
+  amber once stale or after a failed harvest) and offers **Harvest shop prices**; a line sold
+  for another currency names it. A failed load offers a Retry, and filters that match nothing
+  offer Clear filters.
 - **My Methods + Share links** — build your own methods (any inputs → any outputs),
   then share them: one click produces a link (`…/share#RS3M1.…`) that encodes the entire
   method. Anyone using this app can open that link and save the method. No server involved.
@@ -173,9 +178,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   set quantities, export.
 - **Settings** - switch between the Cards (default), Ledger and Panels layouts; the choice
   is saved on this machine and applied app-wide, with non-default layouts loaded on demand.
-  A data page (Shop deals) opens on its layout's own arrangement - the dense table in Ledger
-  and Panels, the card grid in Cards - and a Table | Cards switch beside its sort controls
-  flips it. The Screener opens the same way.
+  A data page (Shop deals, High Alch) opens on its layout's own arrangement - the dense table
+  in Ledger and Panels, the card grid in Cards - and a Table | Cards switch beside its sort
+  controls flips it. The Screener opens the same way.
 
 ### Look and feel
 - The look takes after pricecheck.gg: warm charcoal surfaces in the dark theme and warm paper

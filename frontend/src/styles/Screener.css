@@ -2,8 +2,7 @@
    one (the Stat strip, Panels, the FormControls toolbar, the DataTable, the
    Money and Change figures, the shared drawer); this file only arranges them:
    the page's rows, the one row two panels share, and its quiet captions.
-   Built from tokens. The older widgets High Alch and Shop Deals still draw
-   themselves moved to MarketLegacy.css; what changes per app layout lives in
+   Built from tokens. What changes per app layout lives in
    styles/layouts/<layout>/screener.css. */
 
 .screener-page {

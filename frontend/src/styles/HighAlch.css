@@ -1,243 +1,51 @@
-/* High Alch page styles. The shared market widgets this page still draws
-   itself (filters toolbar, results table, infinite-scroll progress) live in
-   MarketLegacy.css, which is imported here so this page is styled standalone
-   in dev too; the page subtitle is the shared page frame's (Dashboard.css),
-   the detail drawer's styles travel with components/DetailDrawer.css and the
-   history chart's with PriceChart.css. */
-@import './MarketLegacy.css';
+/* High Alch page layout — and nothing else. Every part on the page is a shared
+   one (the page header, the Stat strip, the Panel holding the FormControls
+   toolbar, the DataTable, the Money and Change figures, the shared drawer);
+   this file only arranges them: the page's rows, the fire-rune stepper's
+   three shared controls on one line, and its two quiet captions. Built from
+   tokens. What changes per app layout lives in
+   styles/layouts/<layout>/high-alch.css. */
 
 .high-alch-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
   max-width: 1200px;
 }
 
-.alch-explanation {
-  color: var(--text-secondary);
-  margin-bottom: 1.5rem;
+/* The page header closes with the column's own gap. */
+.high-alch-page > .page-header {
+  margin-bottom: 0;
 }
 
-.alch-explanation strong {
-  color: var(--text-primary);
-}
-
-/* --- Rune strip ------------------------------------------------------------- */
-
-.rune-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.25rem 2.75rem;
-  align-items: flex-start;
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-top: 2px solid var(--gold);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  padding: 1rem 1.35rem;
-  margin-bottom: 1.5rem;
-  position: relative;
-  overflow: hidden;
-}
-
-.rune-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.rune-label {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text-secondary);
-}
-
-.rune-value {
-  font-weight: 500;
-  font-size: 1.05rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.rune-stepper {
-  gap: 0.4rem;
-}
-
-.stepper {
+/* The fire-rune assumption is a stepper of shared controls: a step down, the
+   count, a step up, on one line and no wider than the count needs. Scoped
+   under the page so each size outranks the control's own wherever
+   components.css lands in the bundle. */
+.alch-stepper {
   display: inline-flex;
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  overflow: hidden;
-  width: fit-content;
+  align-items: center;
+  gap: var(--space-1);
 }
 
-.stepper button {
-  width: 34px;
-  padding: 0.35rem 0;
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  border: none;
-  font-size: 1.05rem;
-  line-height: 1;
-  transition: background-color var(--motion-fast), color var(--motion-fast);
-}
-
-.stepper button:hover {
-  background-color: var(--gold-soft);
-  color: var(--gold-text);
-}
-
-.stepper input {
-  width: 64px;
-  padding: 0.35rem 0.25rem;
-  border: none;
-  border-left: 1px solid var(--border-color);
-  border-right: 1px solid var(--border-color);
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  -moz-appearance: textfield;
-}
-
-.stepper input::-webkit-outer-spin-button,
-.stepper input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-.rune-hint {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
-/* --- Profit column ----------------------------------------------------------- */
-
-.profit-cell {
-  font-weight: 700;
-  font-size: 0.95rem;
-}
-
-/* --- Clickable multi-sort headers --------------------------------------------- */
-
-.market-table thead th.th-sortable {
-  cursor: pointer;
-}
-
-.market-table thead th.th-sortable:hover {
-  color: var(--text-primary);
-}
-
-.market-table thead th.th-sortable.is-sorted {
-  color: var(--gold-text);
-  font-weight: 600;
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--gold) 16%, transparent),
-    color-mix(in srgb, var(--gold) 4%, transparent)
-  );
-  box-shadow:
-    inset 0 -2px 0 var(--gold),
-    inset 0 2px 0 color-mix(in srgb, var(--gold) 30%, transparent),
-    var(--shadow-sticky);
-}
-
-.th-sort-button {
-  appearance: none;
-  background: none;
-  border: none;
+.high-alch-page .alch-step {
+  flex: none;
+  width: var(--control-h-sm);
   padding: 0;
+}
+
+.high-alch-page .alch-step-input {
+  flex: none;
+  width: calc(var(--control-h-sm) * 2.5);
+  text-align: center;
+}
+
+/* Two quiet captions: the count over the results, the loaded count under
+   them. */
+.alch-caption {
   margin: 0;
-  font: inherit;
-  color: inherit;
-  text-transform: inherit;
-  letter-spacing: inherit;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.th-sort-button:focus-visible {
-  outline: 2px solid var(--gold-text);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
-
-.sort-badge {
-  font-size: 0.7rem;
-  color: var(--gold-text);
-}
-
-/* Active sort summary chips above the table */
-.sort-status-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0.4rem 0 0.6rem;
-}
-
-.sort-status-label {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
-.sort-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.25rem 0.6rem;
-  border: 1px solid var(--gold-border, var(--border-color));
-  border-radius: 999px;
-  background: var(--gold-soft, transparent);
-  color: var(--text-primary);
-  font-size: 0.8rem;
-  cursor: pointer;
-  transition:
-    border-color var(--motion-fast),
-    box-shadow var(--motion-fast),
-    transform var(--motion-fast) var(--ease-out-soft);
-}
-
-.sort-chip:hover {
-  border-color: var(--gold-text);
-  box-shadow: var(--glow-gold);
-  transform: translateY(-1px);
-}
-
-.sort-chip-arrow {
-  color: var(--gold-text);
-  font-size: 0.7rem;
-}
-
-.sort-chip-rank {
-  background: var(--gold-text);
-  color: var(--bg-primary);
-  border-radius: 999px;
-  min-width: 1.1rem;
-  height: 1.1rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.7rem;
-  font-weight: 600;
-}
-
-.sort-reset {
-  appearance: none;
-  background: none;
-  border: none;
-  padding: 0.25rem 0.4rem;
-  color: var(--text-muted);
-  font-size: 0.8rem;
-  cursor: pointer;
-  text-decoration: underline;
-}
-
-.sort-reset:hover {
-  color: var(--text-primary);
-}
-
-.sort-hint {
-  margin-left: auto;
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
   color: var(--text-muted);
 }
