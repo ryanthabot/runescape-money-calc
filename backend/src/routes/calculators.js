@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const weirdgloop = require('../services/weirdgloop');
 const inventionMachines = require('../services/inventionMachines');
+const smithingProfit = require('../services/smithingProfit');
 const { getAll } = require('../models/database');
 const { pageUrl } = require('../services/wiki');
 const { badRequest } = require('../middleware/queryParams');
@@ -460,6 +461,50 @@ router.get('/drops', async (req, res, next) => {
             },
       assumptions: [...assumptions],
       not_covered: DROP_NOT_COVERED
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// GET /api/calculators/smithing?metal=bronze
+// The wiki's Smithing profit calculator transcribed: per-metal rows priced
+// live from the catalogue, ranked by profit per XP ascending. Unpriced items
+// stay listed with prices_known: false (never 0-folded).
+router.get('/smithing', async (req, res, next) => {
+  try {
+    const metal = (req.query.metal || '').toString().trim().toLowerCase();
+    if (!metal) {
+      return badRequest(res, 'metal is required');
+    }
+    if (!smithingProfit.metals().includes(metal)) {
+      return badRequest(res, `Unknown metal: ${metal}`);
+    }
+
+    const mapping = await weirdgloop.getItemMapping();
+    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+    const byName = new Map(mapping.map((entry) => [String(entry.name).toLowerCase(), entry]));
+    const getItem = (name) => (name ? byName.get(String(name).toLowerCase()) || null : null);
+
+    const rows = smithingProfit.computeRows(metal, getItem, fetchedAt);
+
+    res.json({
+      metal,
+      bar_name: metal.charAt(0).toUpperCase() + metal.slice(1) + ' bar',
+      rows,
+      kind: 'live-computed',
+      wiki: {
+        page: 'Module:Smithing profit calculator',
+        url: smithingProfit.WIKI_URL,
+        data_url: smithingProfit.DATA_URL,
+        accessed: smithingProfit.ACCESSED
+      },
+      not_covered: [
+        'smelting from ore (no verified source)',
+        'per-hour rates',
+        'boosts',
+        'blast-furnace variants'
+      ]
     });
   } catch (error) {
     next(error);
