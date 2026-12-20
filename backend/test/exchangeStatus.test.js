@@ -92,8 +92,8 @@ describe('exchangeStatus.applySweep', () => {
     // 995 and 1513 are gone with the catalogue that named them; 4151
     // flipped to removed, 1342 to active, both at the second sweep's age.
     expect(stored).toEqual([
-      { item_id: 4151, status: 'removed', sweep_at: newer },
-      { item_id: 1342, status: 'active', sweep_at: newer }
+      { item_id: 1342, status: 'active', sweep_at: newer },
+      { item_id: 4151, status: 'removed', sweep_at: newer }
     ]);
   });
 });
