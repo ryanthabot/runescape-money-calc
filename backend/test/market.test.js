@@ -1,10 +1,12 @@
 const { useThrowawayDataDir } = require('./setup');
 useThrowawayDataDir();
 jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+jest.mock('../src/services/livePrices', () => require('./livePricesMock'));
 
 const request = require('supertest');
 const app = require('../src/index');
 const weirdgloop = require('../src/services/weirdgloop');
+const livePricesMock = require('./livePricesMock');
 const { getDatabase } = require('../src/models/database');
 
 function dayOffset(n) {
@@ -174,6 +176,77 @@ describe('GET /api/market/screener', () => {
     expect(res.body.offset).toBe(1);
   });
 
+  it('decorates every row with its signals', async () => {
+    weirdgloop.getItemMapping.mockResolvedValueOnce(SCREENER_ITEMS);
+    const res = await request(app).get('/api/market/screener');
+    expect(res.status).toBe(200);
+
+    for (const row of res.body.items) {
+      expect(Array.isArray(row.signals)).toBe(true);
+    }
+    // 101: price 300 against a 166.67 average, on 10-volume days.
+    const beta = res.body.items.find((i) => i.id === 101);
+    expect(beta.signals.map((s) => s.label)).toEqual(['surge', 'thin']);
+    expect(beta.signals[0]).toMatchObject({
+      label: 'surge',
+      kind: 'stored-history',
+      figure: { name: 'deviation7dPct', threshold: 10 }
+    });
+    // Never traded, no price: no inputs, no signal.
+    expect(res.body.items.find((i) => i.id === 104).signals).toEqual([]);
+  });
+
+  it('filters by signal and composes with sort, direction and other filters', async () => {
+    weirdgloop.getItemMapping.mockResolvedValueOnce(SCREENER_ITEMS);
+    const sorted = await request(app)
+      .get('/api/market/screener')
+      .query({ signal: 'surge', sort: 'price', direction: 'asc' });
+    expect(sorted.status).toBe(200);
+    expect(sorted.body.items.map((i) => i.id)).toEqual([101, 102, 105]);
+
+    weirdgloop.getItemMapping.mockResolvedValueOnce(SCREENER_ITEMS);
+    const composed = await request(app)
+      .get('/api/market/screener')
+      .query({ signal: 'surge', members: 'members', sort: 'price' });
+    expect(composed.body.items.map((i) => i.id)).toEqual([102]); // only 102 is a member
+
+    // Comma-separated labels are an OR: no item is alchable here, three are thin.
+    weirdgloop.getItemMapping.mockResolvedValueOnce(SCREENER_ITEMS);
+    const or = await request(app).get('/api/market/screener').query({ signal: 'alch,thin' });
+    expect(or.body.items.map((i) => i.id).sort((a, b) => a - b)).toEqual([101, 102, 105]);
+  });
+
+  it('derives wide_spread from live quotes and drops live signals when the feed fails', async () => {
+    livePricesMock.getLatest.mockResolvedValueOnce({
+      fetchedAt: '2026-12-20T03:00:00.000Z',
+      items: {
+        '101': {
+          buy: 120,
+          buyTime: '2026-12-20T02:00:00.000Z',
+          sell: 80,
+          sellTime: '2026-12-20T01:00:00.000Z'
+        }
+      }
+    });
+    weirdgloop.getItemMapping.mockResolvedValueOnce(SCREENER_ITEMS);
+    const spread = await request(app).get('/api/market/screener').query({ signal: 'wide_spread' });
+    expect(spread.status).toBe(200);
+    expect(spread.body.items.map((i) => i.id)).toEqual([101]);
+    expect(spread.body.items[0].signals.find((s) => s.label === 'wide_spread')).toMatchObject({
+      kind: 'reported-trades',
+      age: '2026-12-20T01:00:00.000Z', // the older side
+      figure: { name: 'spreadPct', value: 40, threshold: 5 }
+    });
+
+    livePricesMock.getLatest.mockRejectedValueOnce(new Error('upstream down'));
+    weirdgloop.getItemMapping.mockResolvedValueOnce(SCREENER_ITEMS);
+    const failed = await request(app).get('/api/market/screener');
+    expect(failed.status).toBe(200);
+    expect(
+      failed.body.items.every((i) => !i.signals.some((s) => s.label === 'wide_spread'))
+    ).toBe(true);
+  });
+
   it('rejects invalid params with 400', async () => {
     for (const bad of [
       { sort: 'nope' },
@@ -183,7 +256,9 @@ describe('GET /api/market/screener', () => {
       { offset: -1 },
       { min_volume: 'abc' },
       { max_price: '-5' },
-      { members: 'pwotp' }
+      { members: 'pwotp' },
+      { signal: 'nope' },
+      { signal: 'surge,nope' }
     ]) {
       const res = await request(app).get('/api/market/screener').query(bad);
       expect(res.status).toBe(400);

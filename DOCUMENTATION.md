@@ -40,11 +40,14 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   transaction; per-item 90-day backfill (the 6h rate-limit marker is written only after a
   successful pull, so a failed fetch keeps its retry window; a pass that leaves items sparse
   retries them and ends `incomplete` with the remaining count in `backfill_sparse`, never
-  `done`); deviation stats. The 30-day stats map behind the screener and summary is computed
+  `done`); deviation stats. The 90-day stats map behind the screener and summary is computed
   once per data change and cached in `marketStore` behind a cheap invalidation marker (UTC
   day + a write epoch bumped by every `price_history` write through the module + a
   `COUNT(*)` row check), so the ~100 ms full-window scan is not paid per view. Endpoints under
-  `/api/market`: `screener` (sortable deviation/volume/alch-spread ranking + filters),
+  `/api/market`: `screener` (sortable deviation/volume/alch-spread ranking + filters,
+  per-item `signals` from `services/marketSignals.js` (surge, dump, accumulation, wide
+  spread, thin, alch, overpriced, each with the triggering figure, its kind and age) and
+  a `signal=` filter composing with the sorts),
   `alch` (profit = highalch − price − rune cost; nature 562 / fire 554 prices cached),
   `history/:id` (last 90 stored points plus `days_stored` — the true stored-day count for the item, not the chart window — and `overlays` with 30/90/200-day moving averages and the 90-day median), `summary` (top movers), and `indexes` (the six wiki Grand Exchange market
   indexes with their day change, from `services/marketIndexes.js`: one `/latest` request

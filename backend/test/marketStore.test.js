@@ -123,7 +123,7 @@ describe('marketStore.computeStats', () => {
     expect(stats.avg30d).toBe(3); // six cycles of [1..5]
   });
 
-  it('returns nulls for every signal with fewer than 2 days stored', () => {
+  it('returns nulls for every statistic with fewer than 2 days stored', () => {
     seedHistory(802, [500]);
 
     const stats = marketStore.computeStats(getDatabase(), 802);
@@ -134,8 +134,31 @@ describe('marketStore.computeStats', () => {
       max30d: null,
       deviation7dPct: null,
       deviation30dPct: null,
+      median90: null,
+      avgVolume: null,
+      priorAvgVolume: null,
+      latestVolume: null,
+      latestDay: null,
       daysStored: 1
     });
+  });
+
+  it('adds the market-signal inputs: window median, volume means and the latest day', () => {
+    const db = getDatabase();
+    const stmt = db.prepare(
+      'INSERT OR REPLACE INTO price_history (item_id, day, price, volume) VALUES (?, ?, ?, ?)'
+    );
+    // Three days: prices 10, 30, 20 -> median 20; volumes 100, 300, 200.
+    [[10, 100], [30, 300], [20, 200]].forEach(([price, volume], i) => {
+      stmt.run(803, dayOffset(2 - i), price, volume);
+    });
+
+    const stats = marketStore.computeStats(db, 803);
+    expect(stats.median90).toBe(20);
+    expect(stats.avgVolume).toBe(200); // (100 + 300 + 200) / 3
+    expect(stats.priorAvgVolume).toBe(200); // (100 + 300) / 2
+    expect(stats.latestVolume).toBe(200);
+    expect(stats.latestDay).toBe(dayOffset(0));
   });
 });
 
@@ -240,5 +263,23 @@ describe('marketStore.backfillItem', () => {
     expect(await first).toBe(true);
 
     expect(weirdgloop.getLast90d.mock.calls.length).toBe(callsBefore + 1);
+  });
+});
+
+describe('marketStore.buildStatsMap window', () => {
+  it('reads 90 stored days so the signal median sees history beyond 30 days', () => {
+    const db = getDatabase();
+    const stmt = db.prepare(
+      'INSERT OR REPLACE INTO price_history (item_id, day, price, volume) VALUES (?, ?, ?, ?)'
+    );
+    stmt.run(900, dayOffset(60), 100, 40); // older than the former 30-day window
+    stmt.run(900, dayOffset(0), 300, 80);
+
+    const stats = marketStore.buildStatsMap(db).get(900);
+    expect(stats.median90).toBe(200); // both rows count; the 60-day-old one too
+    expect(stats.avgVolume).toBe(60); // (40 + 80) / 2
+    expect(stats.priorAvgVolume).toBe(40);
+    expect(stats.latestVolume).toBe(80);
+    expect(stats.latestDay).toBe(dayOffset(0));
   });
 });
