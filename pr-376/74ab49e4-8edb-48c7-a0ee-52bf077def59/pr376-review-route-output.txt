@@ -1,0 +1,26 @@
+Database initialized at C:\Users\ourde\AppData\Local\Temp\opencode\rs376-review-data\runescape_calc.db
+
+=== special material (Knightly components), price known ===
+component: Knightly components invention_level: 99 count: 1 prices_known: true
+{"name":"Black dagger","kind":"special","profile_level":25,"augmented":false,"junk":0,"quantity":1,"expected":null,"cost_per_material":null,"materials_per_hour":null,"prices_known":true}
+
+=== normal material (Base parts), default level ===
+component: Base parts invention_level: 99 count: 2 prices_known: true
+{"name":"Black dagger","kind":"normal","profile_level":25,"augmented":false,"junk":0,"quantity":8,"expected":2.8,"cost_per_material":85.71428571428572,"materials_per_hour":8400,"prices_known":true}
+{"name":"Augmented Armadyl godsword","kind":"normal","profile_level":75,"augmented":false,"junk":0,"quantity":32,"expected":11.2,"cost_per_material":89.28571428571429,"materials_per_hour":33600,"prices_known":true}
+
+=== normal material (Base parts), level 25 ===
+component: Base parts invention_level: 25 count: 2 prices_known: true
+{"name":"Augmented Armadyl godsword","kind":"normal","profile_level":75,"augmented":false,"junk":0,"quantity":32,"expected":11.2,"cost_per_material":89.28571428571429,"materials_per_hour":33600,"prices_known":true}
+{"name":"Black dagger","kind":"normal","profile_level":25,"augmented":false,"junk":72.5,"quantity":8,"expected":0.77,"cost_per_material":311.68831168831167,"materials_per_hour":2310,"prices_known":true}
+
+=== normal material (Magic parts), level 90 ===
+component: Magic parts invention_level: 90 count: 1 prices_known: true
+{"name":"Air rune","kind":"normal","profile_level":1,"augmented":false,"junk":0,"quantity":8,"expected":6.8,"cost_per_material":29.411764705882355,"materials_per_hour":20400,"prices_known":true}
+
+=== wiki reference (Module:Disassembly material calculator) ===
+Black dagger junk at own level 25 (wiki junk(25)): 72.5 (bucket row states 72.5)
+expected base parts, wiki junk 72.5: 0.77
+parseSpecialEntry on the live object shape: null
+parseSpecialEntry on the template string shape: {"quantity":1,"numerator":null,"denominator":null,"fraction":null}
+chanceForCategory fallback via raw materials (display-name keys): null
