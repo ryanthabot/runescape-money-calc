@@ -17,6 +17,7 @@ const wikiHarvest = require('./wikiHarvest');
 const guideSync = require('./guideSync');
 const shopHarvest = require('./shopHarvest');
 const dropHarvest = require('./dropHarvest');
+const archaeologyHarvest = require('./archaeologyHarvest');
 const bonusesHarvest = require('./bonusesHarvest');
 const wikiTitles = require('./wikiTitles');
 
@@ -73,6 +74,16 @@ function refreshDrops() {
   return true;
 }
 
+// Harvest Archaeology collections when the last run is missing or older than
+// the threshold and no run is in flight. Returns true when a harvest started.
+function refreshArchaeology() {
+  if (archaeologyHarvest.isRunning()) return false;
+  if (!isStale(archaeologyHarvest.getArchaeologyHarvestStatus().last_harvest)) return false;
+  console.log('[wiki-refresh] archaeology harvest is stale or missing — starting background harvest');
+  archaeologyHarvest.runArchaeologyHarvest(); // fire-and-forget; failures land in archaeology_status
+  return true;
+}
+
 // Harvest equipment bonuses when the last run is missing or older than the
 // threshold and no run is in flight. Returns true when a harvest started.
 function refreshBonuses() {
@@ -108,6 +119,11 @@ function startWikiRefresh() {
     console.error('[wiki-refresh] drop refresh could not start:', err.message);
   }
   try {
+    refreshArchaeology();
+  } catch (err) {
+    console.error('[wiki-refresh] archaeology refresh could not start:', err.message);
+  }
+  try {
     refreshBonuses();
   } catch (err) {
     console.error('[wiki-refresh] equipment bonuses refresh could not start:', err.message);
@@ -127,4 +143,4 @@ function startWikiRefresh() {
   }
 }
 
-module.exports = { REFRESH_MAX_AGE_MS, startWikiRefresh, refreshShops, refreshDrops, refreshBonuses };
+module.exports = { REFRESH_MAX_AGE_MS, startWikiRefresh, refreshShops, refreshDrops, refreshArchaeology, refreshBonuses };

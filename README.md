@@ -166,7 +166,7 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   back-off), so one unavailable index series is marked stale instead of re-running the whole
   refresh on every read; only an empty cache turns an upstream failure into a 502/504.
 - [runescape.wiki](https://runescape.wiki) MediaWiki API for the money-making guides, shops,
-  drop tables and equipment stats.
+  drop tables, equipment stats and Archaeology collections.
 - [Alchemiser](https://runescape.wiki/w/Alchemiser) — the Mk I machine's documented constants
   (8 items/hour, 65 machine charges/hour, 1 nature + 5 fire runes per item, the 500,000 gp GE
   cap, and the wiki's ~161.9 gp charge cost per item), stored attributed in
@@ -179,6 +179,14 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   it is a later issue.
 - The app stores its own market history: hourly snapshots of every traded item, so trend
   and deviation analytics improve the longer it runs (leave it in the tray!).
+- Wiki harvests are stored locally too. Archaeology collections fill
+  `archaeology_collections`, `archaeology_collection_artefacts`, `archaeology_artefacts`
+  and `archaeology_artefact_materials` with each collection's chronotes, level, collector
+  and repeated fields, its ordered artefacts, and each artefact's chronotes, Archaeology
+  level/XP and materials, joined to the item catalogue by name. `POST /api/archaeology/harvest`
+  re-harvests them and `GET /api/archaeology/harvest-status` reports progress; the startup
+  refresh runs it when the stored stamp is older than 7 days. No route serves the stored
+  collections yet: the collection calculator comes next.
 
 `getItemMapping()` merges the sources into one item shape in
 `backend/src/services/itemData.js` (`mergeItemData`): the mapping supplies everything except
@@ -256,7 +264,7 @@ detail GET.
 ├── desktop/        # Electron main process, tray, packaging, app icon
 ├── backend/        # Express API
 │   └── src/
-│       ├── routes/     # search, prices, market, methods, guides, saved, frequent, collections, calculators
+│       ├── routes/     # search, prices, market, methods, guides, saved, frequent, collections, archaeology, calculators
 │       ├── services/   # weirdgloop client, market store + poller, wiki client, seeds
 │       ├── schema/     # numbered .sql files (modular migrations)
 │       └── middleware/ # input validation (422s)
