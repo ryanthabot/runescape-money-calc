@@ -5,6 +5,10 @@ jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
 const request = require('supertest');
 const app = require('../src/index');
 const weirdgloop = require('../src/services/weirdgloop');
+const liveArchive = require('../src/services/liveArchive');
+const marketHistory = require('../src/services/marketHistory');
+const seasonalPatterns = require('../src/services/seasonalPatterns');
+const seasonalEvents = require('../src/data/seasonal-events');
 const { getDatabase } = require('../src/models/database');
 
 // Seasonal patterns (Vision Goal 9) read side: the calendar ships in the data
@@ -128,5 +132,149 @@ describe('GET /api/market/seasonal', () => {
     const res = await request(app).get('/api/market/seasonal?api_item_id=999999');
     expect(res.status).toBe(404);
     expect(res.body.error.message).toBe('Item not found');
+  });
+});
+
+// The bounded archive read (issue #608, re-entered as #621, the shape #592 gave
+// GET /api/market/history): the seasonal window spans every shipped occurrence
+// (2010 to 2027), so an unbounded read loads the whole retained hourly archive
+// on every request. The read is capped at the recent hourly window plus one
+// per-day point for the older part.
+const ARCHIVE_READ_BOUND = marketHistory.RANGE_HOURLY_LIMIT + liveArchive.RETENTION_DAYS + 1;
+
+function seedArchiveBulk(itemId, rows) {
+  const db = getDatabase();
+  const stmt = db.prepare(
+    "INSERT OR REPLACE INTO live_price_archive (item_id, captured_at, kind, buy, buy_time, sell, sell_time) VALUES (?, ?, 'latest', ?, ?, ?, ?)"
+  );
+  db.transaction(() => {
+    for (const row of rows) {
+      stmt.run(itemId, row.capturedAt, row.buy, row.buyTime, row.sell, row.sellTime);
+    }
+  })();
+}
+
+// Counts the rows the request actually reads out of the archive by wrapping
+// db.prepare: every statement over live_price_archive has its .all() result
+// counted. Restored with restore().
+function countArchiveRowsRead() {
+  const db = getDatabase();
+  const original = db.prepare.bind(db);
+  let rows = 0;
+  db.prepare = (sql) => {
+    const stmt = original(sql);
+    if (!/FROM live_price_archive/.test(sql)) return stmt;
+    return new Proxy(stmt, {
+      get(target, prop) {
+        if (prop === 'all') {
+          return (...args) => {
+            const result = target.all(...args);
+            rows += result.length;
+            return result;
+          };
+        }
+        const value = target[prop];
+        return typeof value === 'function' ? value.bind(target) : value;
+      }
+    });
+  };
+  return {
+    rowsRead: () => rows,
+    restore: () => {
+      db.prepare = original;
+    }
+  };
+}
+
+describe('GET /api/market/seasonal archive read is bounded', () => {
+  test('a dense multi-year window reads at most the documented bound', async () => {
+    // The capture's worst case over four months: one row per hour. That is
+    // more rows than the bound, so the unbounded read this pins against is
+    // visible in the count.
+    const rows = [];
+    for (let k = 0; k < 120 * 24; k += 1) {
+      const capturedAt = new Date(NOW - k * 3600000).toISOString();
+      rows.push({ capturedAt, buy: 1000 + (k % 7), buyTime: capturedAt, sell: 1100 + (k % 7), sellTime: capturedAt });
+    }
+    expect(rows.length).toBeGreaterThan(ARCHIVE_READ_BOUND);
+    seedArchiveBulk(4151, rows);
+
+    const counter = countArchiveRowsRead();
+    let res;
+    try {
+      res = await request(app).get('/api/market/seasonal?api_item_id=4151');
+    } finally {
+      counter.restore();
+    }
+
+    expect(res.status).toBe(200);
+    expect(res.body.event_types).toEqual(expect.any(Array));
+    expect(counter.rowsRead()).toBeLessThanOrEqual(ARCHIVE_READ_BOUND);
+    // Still a real answer, not an empty shortcut.
+    expect(counter.rowsRead()).toBeGreaterThan(0);
+  });
+
+  test('the read keeps hourly rows in the recent window and a per-day point before it', async () => {
+    seedArchive(4151, DXP_ROWS);
+    const seriesSpy = jest.spyOn(liveArchive, 'getSeries');
+    const perDaySpy = jest.spyOn(liveArchive, 'getSeriesPerDay');
+    try {
+      const res = await request(app).get('/api/market/seasonal?api_item_id=4151');
+      expect(res.status).toBe(200);
+      const range = seasonalPatterns.archiveRange(seasonalEvents.event_types);
+      expect(perDaySpy).toHaveBeenCalledTimes(1);
+      expect(perDaySpy).toHaveBeenCalledWith(
+        expect.anything(),
+        4151,
+        expect.objectContaining({ from: range.from })
+      );
+      expect(seriesSpy).toHaveBeenCalledWith(
+        expect.anything(),
+        4151,
+        expect.objectContaining({ limit: marketHistory.RANGE_HOURLY_LIMIT })
+      );
+    } finally {
+      seriesSpy.mockRestore();
+      perDaySpy.mockRestore();
+    }
+  });
+
+  test('a short window answers exactly as the unbounded read does', async () => {
+    const from = '2026-10-30T00:00:00.000Z';
+    const to = '2026-11-24T00:00:00.000Z';
+    seedArchive(4151, DXP_ROWS);
+    const rangeSpy = jest
+      .spyOn(seasonalPatterns, 'archiveRange')
+      .mockReturnValue({ from, to });
+    try {
+      const res = await request(app).get('/api/market/seasonal?api_item_id=4151');
+      expect(res.status).toBe(200);
+      const everyRow = liveArchive.getSeries(getDatabase(), 4151, { from, to });
+      expect(res.body.event_types).toEqual(
+        seasonalPatterns.trackRecord(seasonalEvents.event_types, everyRow, NOW)
+      );
+    } finally {
+      rangeSpy.mockRestore();
+    }
+  });
+
+  test('the downsampled read loses no figure a one-row-per-day archive would give', async () => {
+    // One row a day across 200 days, spanning both the per-day and the hourly
+    // halves: downsample takes each day once, so the track record must equal
+    // the one computed over every stored row.
+    const rows = [];
+    for (let d = 1; d <= 200; d += 1) {
+      const capturedAt = new Date(NOW - d * 86400000).toISOString();
+      rows.push({ capturedAt, buy: 1000 + d, buyTime: capturedAt, sell: 1000 + d, sellTime: capturedAt });
+    }
+    seedArchiveBulk(4151, rows);
+
+    const res = await request(app).get('/api/market/seasonal?api_item_id=4151');
+    expect(res.status).toBe(200);
+    const range = seasonalPatterns.archiveRange(seasonalEvents.event_types);
+    const everyRow = liveArchive.getSeries(getDatabase(), 4151, { from: range.from, to: range.to });
+    expect(res.body.event_types).toEqual(
+      seasonalPatterns.trackRecord(seasonalEvents.event_types, everyRow, NOW)
+    );
   });
 });

@@ -3,9 +3,51 @@ const router = express.Router();
 const weirdgloop = require('../services/weirdgloop');
 const { getDatabase } = require('../models/database');
 const liveArchive = require('../services/liveArchive');
+const marketHistory = require('../services/marketHistory');
 const seasonalPatterns = require('../services/seasonalPatterns');
 const seasonalEvents = require('../data/seasonal-events');
 const { badRequest, parseIntParam } = require('../middleware/queryParams');
+
+const DAY_MS = 86400000;
+
+// The archive read behind ?api_item_id= is bounded (issues #608/#621), the way
+// the ranged history read is (issue #573): the window spans every shipped
+// occurrence, from 2010 to 2027, and the hourly capture can hold a row per item
+// per hour, so the whole retained archive would load on every request. The
+// recent RANGE_HOURLY_DAYS keep every hourly row, guarded by RANGE_HOURLY_LIMIT
+// (the capture's hourly worst case), and anything older answers one point per
+// UTC day through liveArchive.getSeriesPerDay, itself capped at
+// RETENTION_DAYS + 1. So the read costs at most
+// RANGE_HOURLY_LIMIT + RETENTION_DAYS + 1 rows instead of one per hour since
+// 2010. trackRecord consumes whatever rows it gets: every covered day stays
+// covered, kind and stored ages are unchanged, and an unpriced row stays
+// skipped, never 0.
+function readArchiveWindow(db, itemId, { from, to }, now = Date.now()) {
+  const fromMs = Date.parse(from);
+  const hourlyFromMs = Math.max(fromMs, now - marketHistory.RANGE_HOURLY_DAYS * DAY_MS);
+  // A window that fits the hourly span answers exactly as before, one guarded
+  // read: the limit never truncates in practice.
+  if (hourlyFromMs <= fromMs) {
+    return liveArchive.getSeries(db, itemId, {
+      from,
+      to,
+      limit: marketHistory.RANGE_HOURLY_LIMIT
+    });
+  }
+  const hourlyFrom = new Date(hourlyFromMs).toISOString();
+  // End the per-day half 1 ms before the hourly half starts, so a row on the
+  // boundary is never served twice.
+  const beforeHourly = new Date(hourlyFromMs - 1).toISOString();
+  return [
+    ...liveArchive.getSeriesPerDay(db, itemId, { from, to: beforeHourly }),
+    ...liveArchive.getSeries(db, itemId, {
+      from: hourlyFrom,
+      to,
+      limit: marketHistory.RANGE_HOURLY_LIMIT
+    })
+  ];
+}
+
 
 // Seasonal patterns (Vision Goal 9): the Double XP and holiday calendar from the
 // shipped data file, and, with api_item_id, one item's track record around each
@@ -54,7 +96,7 @@ router.get('/', async (req, res, next) => {
     const rows =
       range.from === null
         ? []
-        : liveArchive.getSeries(getDatabase(), item.id, { from: range.from, to: range.to });
+        : readArchiveWindow(getDatabase(), item.id, range);
 
     return res.json({
       ...base,
