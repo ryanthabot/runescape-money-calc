@@ -175,6 +175,11 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   harvested wiki storeline stock) and the methods that make it (shipped seeds, wiki-harvested
   recipes and your own custom methods), each row deep-linking into the method. Served by
   `GET /api/items/:itemId/sources` from the app's own tables — no extra upstream traffic.
+- **Equipment stats** - an item's equipment bonuses as the RuneScape Wiki states them
+  (combat class, slot and type, weapon damage/accuracy/style/speed and range, armour, life
+  points, style bonuses, tier and the rest), served by `GET /api/items/:itemId/bonuses`
+  from the harvested wiki store with the age of the harvest that supplied them. An item
+  with no stored bonuses answers an empty list, never zeros. No screen yet.
 - **Global search (Ctrl+K)** - one palette from any page over items, methods and guides;
   arrow keys move, Enter opens the result, and the resulting URL (`?item=`, `?method=`,
   `?guide=`) can be refreshed or shared.

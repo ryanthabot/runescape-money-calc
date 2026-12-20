@@ -182,8 +182,8 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   the RS3 catalogue id resolved from `page_name` by normalized name; a page the catalogue
   does not know keeps a null id and is counted in `bonuses_unresolved`. The store is only
   replaced after the bucket has downloaded whole, and rows keep their identity across
-  harvests. No route serves this data yet: item-page stats and comparisons come with later
-  parts of Goal 5.
+  harvests. `GET /api/items/:itemId/bonuses` serves one item's rows (see below); item-page
+  stats and comparisons come with later parts of Goal 5.
 - **Farming seed data** (`services/farmingSeedHarvest.js`, schema `014_farming_seeds.sql`):
   the wiki's `infobox_seed` bucket is harvested into `farming_seeds` on the same startup
   refresh when `harvest_meta.farming_seeds_last_harvest` is missing or older than
@@ -660,6 +660,23 @@ shared `ErrorState` with its Retry. Each layout arranges it in
 `frontend/src/styles/layouts/<layout>/item-sources.css` (Cards is the base): Ledger keeps
 every row on one line at table density, and Panels marks each group with a leading rule and
 sets the groups side by side when the card is wide enough.
+
+## Equipment bonuses (`GET /api/items/:itemId/bonuses`)
+
+`GET /api/items/:itemId/bonuses` serves the equipment bonuses the wiki states for one item,
+read from the `equipment_bonuses` store by `api_item_id` and never from upstream: one cached
+catalogue read (`getItemMapping()`) resolves the item, an unknown or non-numeric id answers
+404, and the route starts no harvest (reads stay read-only). The answer carries
+`item_id`, `name`, `kind`, `bonuses_kind`, `harvested_at`, `bonuses_harvested_at`, `bonuses`
+and `bonus`. Both kind fields are `"wiki-stated"`: the numbers are the wiki's own, not
+computed. `bonuses` holds the stored rows verbatim in id order (a page's charged or degraded
+versions each keep their own row), the two timestamps repeat the harvest's timestamp from
+`harvest_meta.bonuses_last_harvest`, and `bonus` repeats the first row for a single-version
+page. `weapon_attack_speed` and `raw_json` are served as stored (the bucket's TEXT and JSON
+string), so nothing is parsed on the way out and a malformed wiki value cannot fail the read.
+An item with no stored rows answers `bonuses: []` and `bonus: null` under the same `kind`
+label - a clean empty, never fabricated zeros or defaults - with null stamps when no harvest
+has run. `backend/test/itemSources.bonuses.test.js` pins the shape.
 
 ## Local API guard
 
