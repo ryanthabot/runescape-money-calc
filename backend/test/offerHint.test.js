@@ -189,6 +189,70 @@ describe('GET /api/market/offer_hint', () => {
     expect(res.body.sell.suggestion.basis).toBe('instant');
   });
 
+  it('answers margin and margin after tax from both fresh sides', async () => {
+    stubFeed({
+      latest: { '4151': { buy: 1000, buyTime: BUY_TIME, sell: 1200, sellTime: SELL_TIME } },
+      five: { '4151': { buy: 1100, sell: 1100, buyVolume: 5, sellVolume: 6 } }
+    });
+
+    const res = await getHint('4151');
+    expect(res.status).toBe(200);
+    // The older side is the buy (300s) over the sell (240s).
+    expect(res.body.margin).toEqual({
+      value: 200,
+      profit_kind: 'live-computed',
+      time: BUY_TIME,
+      age_seconds: 300
+    });
+    // 2% of 1,200 rounded down is 24.
+    expect(res.body.margin_after_tax).toEqual({
+      value: 176,
+      profit_kind: 'live-computed',
+      time: BUY_TIME,
+      age_seconds: 300
+    });
+  });
+
+  it('charges no tax on a suggested sell below 50 gp', async () => {
+    stubFeed({
+      latest: { '4151': { buy: 10, buyTime: BUY_TIME, sell: 40, sellTime: SELL_TIME } },
+      five: { '4151': { buy: 20, sell: 30, buyVolume: 5, sellVolume: 6 } }
+    });
+
+    const res = await getHint('4151');
+    expect(res.status).toBe(200);
+    expect(res.body.margin.value).toBe(30);
+    expect(res.body.margin_after_tax.value).toBe(30);
+  });
+
+  it('answers both margins null when one side is stale, keeping that side reason', async () => {
+    stubFeed({
+      latest: {
+        '4151': { buy: 100, buyTime: '2026-12-17T22:10:00.000Z', sell: 200, sellTime: SELL_TIME }
+      },
+      five: { '4151': { buy: 110, sell: 190, buyVolume: 5, sellVolume: 6 } }
+    });
+
+    const res = await getHint('4151');
+    expect(res.status).toBe(200);
+    expect(res.body.buy.reason).toBe('instant buy trade is stale');
+    expect(res.body.margin).toBeNull();
+    expect(res.body.margin_after_tax).toBeNull();
+  });
+
+  it('answers both margins null when one side is missing', async () => {
+    stubFeed({
+      latest: { '4151': { buy: null, buyTime: null, sell: 200, sellTime: SELL_TIME } },
+      five: { '4151': { buy: 110, sell: 190, buyVolume: 5, sellVolume: 6 } }
+    });
+
+    const res = await getHint('4151');
+    expect(res.status).toBe(200);
+    expect(res.body.buy.reason).toBe('no instant buy trade');
+    expect(res.body.margin).toBeNull();
+    expect(res.body.margin_after_tax).toBeNull();
+  });
+
   it('answers 404 for an item the catalogue does not know, without touching the live feed', async () => {
     stubFeed();
 

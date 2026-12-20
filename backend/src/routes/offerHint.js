@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const weirdgloop = require('../services/weirdgloop');
 const livePrices = require('../services/livePrices');
+const { taxOnSale } = require('../services/geTax');
 const { badRequest, parseIntParam } = require('../middleware/queryParams');
 
 // What-to-offer hint for one item, computed only from the reported-trade feed
@@ -18,6 +19,9 @@ const { badRequest, parseIntParam } = require('../middleware/queryParams');
 // when it has no instant trade, no 5-minute average for that side, or its
 // instant trade is a full refresh interval old (the same staleness the
 // /api/prices/live snapshot reports).
+//
+// margin and margin_after_tax are derived from the two suggestions and are
+// null while either side is: the same rule, never a second tax rule.
 
 const SIDE = {
   buy: { instant: 'buy', instantTime: 'buyTime', average: 'buy', label: 'buy' },
@@ -74,6 +78,39 @@ function buildSide(spec, latestEntry, fiveMinEntry, oneHourEntry, blockTimes, no
   return { suggestion, reason, instant, avg5m, avg1h };
 }
 
+// The age shared by a figure derived from both sides: the older of the two.
+// An age either side does not know makes the derived age unknown, never one
+// side's age passed off as the pair's.
+function olderAge(a, b) {
+  if (a.age_seconds === null || b.age_seconds === null) {
+    return { time: null, age_seconds: null };
+  }
+  return a.age_seconds >= b.age_seconds
+    ? { time: a.time, age_seconds: a.age_seconds }
+    : { time: b.time, age_seconds: b.age_seconds };
+}
+
+// The margin (suggested sell - suggested buy) and the margin after tax, both
+// null unless both sides have a suggestion: an unavailable side is never read
+// as 0. The tax is the one-unit Grand Exchange sale tax on the suggested sell,
+// taken from services/geTax.js so the rule lives in one place. Each figure
+// carries its profit kind and the older of the two sides' ages.
+function buildMargins(buy, sell, itemName) {
+  if (!buy.suggestion || !sell.suggestion) {
+    return { margin: null, margin_after_tax: null };
+  }
+  const margin = sell.suggestion.value - buy.suggestion.value;
+  const tax = taxOnSale({ unitPrice: sell.suggestion.value, quantity: 1, name: itemName }).total;
+  const age = olderAge(buy.suggestion, sell.suggestion);
+  const profitFigure = (value) => ({
+    value,
+    profit_kind: 'live-computed',
+    time: age.time,
+    age_seconds: age.age_seconds
+  });
+  return { margin: profitFigure(margin), margin_after_tax: profitFigure(margin - tax) };
+}
+
 // GET /api/market/offer_hint?itemId=4151
 // Read-only: it makes no upstream call beyond the ones the live price path
 // already makes on a read (getLatest and the two block averages).
@@ -112,13 +149,17 @@ router.get('/', async (req, res, next) => {
     const oneHourEntry = (oneHour.items || {})[id];
     const blockTimes = { '5m': fiveMin.blockTime || null, '1h': oneHour.blockTime || null };
 
+    const buy = buildSide(SIDE.buy, latestEntry, fiveMinEntry, oneHourEntry, blockTimes, now);
+    const sell = buildSide(SIDE.sell, latestEntry, fiveMinEntry, oneHourEntry, blockTimes, now);
+
     res.json({
       item: { id: item.id, name: item.name },
       source: 'reported-trades',
       fetchedAt,
       stale,
-      buy: buildSide(SIDE.buy, latestEntry, fiveMinEntry, oneHourEntry, blockTimes, now),
-      sell: buildSide(SIDE.sell, latestEntry, fiveMinEntry, oneHourEntry, blockTimes, now)
+      buy,
+      sell,
+      ...buildMargins(buy, sell, item.name)
     });
   } catch (error) {
     next(error);
