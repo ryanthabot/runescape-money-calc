@@ -657,8 +657,7 @@ router.get('/tables', (req, res) => {
     item_count: dyesData.length
   });
   for (const boss of listBossTables(db)) {
-    const { _page_name, ...rest } = boss;
-    tables.push(rest);
+    tables.push({ id: boss.id, name: boss.name, item_count: boss.item_count });
   }
   res.json({
     tables,
