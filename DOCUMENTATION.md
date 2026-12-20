@@ -203,7 +203,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   unreadable upstream leaves the previous store untouched. `GET /api/calculators/farming`
   serves it read-only (it never starts a harvest). Data from the RuneScape Wiki.
 - **Curated price tables** (`services/geCatalogue.js`, `services/geCatalogueHarvest.js`,
-  schema `021_ge_catalogue.sql`, category constants in `src/data/geCatalogueCategories.js`):
+  schema `021_ge_catalogue.sql`, category constants (frozen at load) in `src/data/geCatalogueCategories.js`):
   Jagex's documented Grand Exchange catalogue is walked category by category on the same
   startup refresh when `harvest_meta.ge_catalogue_last_harvest` is missing or older than its
   configurable threshold (`RS_CALC_GE_CATALOGUE_MAX_AGE_MS`, default 7 days; invalid values
@@ -222,8 +222,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   per boss in the drop store and one per Archaeology collection in the collection store,
   each with its stored count, and the harvest lifecycle;
   `GET /api/market/tables/:slug` serves the members priced live from the item catalogue per
-  request — one shared `price` object on the response (`guide price (daily)` with the
-  catalogue snapshot's `fetched_at` and `age_seconds`), each item carrying `price`/
+  request — one shared `price_meta` object on the response (`guide price (daily)` with the
+  catalogue snapshot's `fetched_at` and `age_seconds`; `price_meta`, not `price`, because
+  each item's `price` is a bare number), each item carrying `price`/
   `prices_known` (an unpriced member answers `prices_known: false` with a null price), the
   `members` filter, pagination and name ordering, 404 on an unknown slug. Rares and dyes are
   static named sets shipped as `src/data/rares.json` / `src/data/dyes.json` (attributed to the
@@ -820,15 +821,14 @@ sets the groups side by side when the card is wide enough.
 read from the `equipment_bonuses` store by `api_item_id` and never from upstream: one cached
 catalogue read (`getItemMapping()`) resolves the item, an unknown or non-numeric id answers
 404, and the route starts no harvest (reads stay read-only). The answer carries
-`item_id`, `name`, `kind`, `bonuses_kind`, `harvested_at`, `bonuses_harvested_at`, `bonuses`
-and `bonus`. Both kind fields are `"wiki-stated"`: the numbers are the wiki's own, not
-computed. `bonuses` holds the stored rows verbatim in id order (a page's charged or degraded
-versions each keep their own row), the two timestamps repeat the harvest's timestamp from
-`harvest_meta.bonuses_last_harvest`, and `bonus` repeats the first row for a single-version
-page. `weapon_attack_speed` and `raw_json` are served as stored (the bucket's TEXT and JSON
+`item_id`, `name`, `kind`, `harvested_at` and `bonuses`. `kind` is `"wiki-stated"`: the
+numbers are the wiki's own, not computed. `bonuses` holds the stored rows verbatim in id
+order (a page's charged or degraded versions each keep their own row), and `harvested_at`
+repeats the harvest's timestamp from `harvest_meta.bonuses_last_harvest`.
+`weapon_attack_speed` and `raw_json` are served as stored (the bucket's TEXT and JSON
 string), so nothing is parsed on the way out and a malformed wiki value cannot fail the read.
-An item with no stored rows answers `bonuses: []` and `bonus: null` under the same `kind`
-label - a clean empty, never fabricated zeros or defaults - with null stamps when no harvest
+An item with no stored rows answers `bonuses: []` under the same `kind`
+label - a clean empty, never fabricated zeros or defaults - with a null stamp when no harvest
 has run. `backend/test/itemSources.bonuses.test.js` pins the shape.
 
 ## Local API guard

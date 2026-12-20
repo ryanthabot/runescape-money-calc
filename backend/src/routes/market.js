@@ -1199,8 +1199,8 @@ router.get('/tables/harvest-status', (req, res) => {
 
 // GET /api/market/tables/:slug — a curated table's members priced live from
 // the app's own catalogue, ordered by name. Every price carries its kind and
-// age once in the response's `price` (identical for every row of the page —
-// one shared snapshot, not one per row), and a member the catalogue cannot
+// age once in the response's `price_meta` (identical for every row of the
+// page — one shared snapshot, not one per row), and a member the catalogue cannot
 // price is listed with prices_known: false rather than folded in as 0. The
 // members flag prefers the catalogue's own members flag when the item joins,
 // falling back to the stored (harvested) flag for unjoined rows. Categories
@@ -1358,7 +1358,9 @@ router.get('/tables/:slug', async (req, res, next) => {
       total: members.length,
       limit,
       offset,
-      price: priceMeta(weirdgloop.getCatalogueFetchedAt()),
+      // price_meta, not price: each member row's price is a bare number, and
+      // one level up the same key would name two different things.
+      price_meta: priceMeta(weirdgloop.getCatalogueFetchedAt()),
       items: members.slice(offset, offset + limit)
     });
   } catch (error) {
