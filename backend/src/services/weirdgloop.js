@@ -83,9 +83,12 @@ async function fetchCatalog() {
   // wikiBucket gives a non-array Bucket body. Checked before the bulk-module
   // downloads, so an unreadable mapping triggers no further upstream traffic.
   if (items.length === 0) {
-    throw new Error(
-      `Unexpected item-mapping response shape from ${MAPPING_URL} ` +
-        `(expected an array of items with numeric ids): ${describeBody(mappingResponse.data)}`
+    throw Object.assign(
+      new Error(
+        `Unexpected item-mapping response shape from ${MAPPING_URL} ` +
+          `(expected an array of items with numeric ids): ${describeBody(mappingResponse.data)}`
+      ),
+      { status: 502 }
     );
   }
   const pricesById = await fetchNumericModule(PRICE_MODULE, parsePriceModule);
