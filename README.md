@@ -66,7 +66,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   summoning, smithing, runecrafting, cooking, firemaking, divination, gathering) plus
   wiki-harvested money-making guides, ranked by **live profit per hour**, with full
   input/output price breakdowns, XP rates, and requirements. A method with any unpriced
-  entry shows no profit figure (—) rather than one built on a guessed zero.
+  entry shows no profit figure (—) rather than one built on a guessed zero. Grand Exchange
+  outputs also carry the sale tax (2% per item, rounded down; items below 50 gp and bonds
+  exempt) and their total after tax, and every method reports its profit per iteration and
+  per hour after tax beside the before-tax figures.
 - **Guides** — money-making guides synced straight from runescape.wiki (a full pass over the
   index on first sync, refreshable). Modify any guide (the original is snapshotted), reset it back to the
   wiki version, or duplicate it into an independent copy. Wiki content never goes silently
@@ -149,6 +152,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 
 - [RuneScape Wiki item mapping](https://prices.runescape.wiki/api/v2/rs/mapping) — the item
   catalogue: id, name, examine, members, icon, high/low alch, buy limit, value (cached 1 hour).
+- [Grand Exchange](https://runescape.wiki/w/Grand_Exchange) (Trade tariff) — the sale tax
+  rule: 2% of each sale, paid by the seller, rounded down per item, with items traded below
+  50 gp and bonds exempt. Implemented as the pure module `backend/src/services/geTax.js`,
+  which the methods economics uses for its after-tax figures.
 - [RuneScape Wiki GE bulk data](https://runescape.wiki/w/RuneScape:Grand_Exchange_Market_Watch/Usage_and_APIs) —
   `Module:GEPricesByIDs/data.json` (price) and `Module:GEVolumes/data.json` (daily volume),
   the two fields the mapping does not carry.

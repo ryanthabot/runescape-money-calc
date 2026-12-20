@@ -5,6 +5,7 @@ const inventionMachines = require('../services/inventionMachines');
 const { getAll } = require('../models/database');
 const { pageUrl } = require('../services/wiki');
 const { badRequest } = require('../middleware/queryParams');
+const { taxOnSale } = require('../services/geTax');
 
 // Machine calculators: what an item nets when a player feeds it through an
 // Invention machine, as opposed to the plain per-cast High Alch table
@@ -510,16 +511,18 @@ router.get('/machines/:machine', async (req, res, next) => {
       const inputPrice = input && Number.isFinite(input.price) ? input.price : null;
       const outputPrice = output && Number.isFinite(output.price) ? output.price : null;
 
-      // Grand Exchange tax: 2% of the output's sale, rounded down per item,
-      // exempt under 50 gp and for bonds. With no output price there is no
-      // sale to tax, so the tax is an honest unknown, not 0.
+      // Grand Exchange tax: the one rule in services/geTax.js (2% of the
+      // output's sale, rounded down per item, exempt under 50 gp and for bonds).
+      // With no output price there is no sale to tax, so the tax is an honest
+      // unknown, not 0.
       const taxKnown = outputPrice !== null;
-      const outputTax =
-        !taxKnown
-          ? null
-          : outputPrice < 50 || /bond/i.test(String(output && output.name))
-          ? 0
-          : Math.floor(outputPrice * 0.02);
+      const outputTax = taxKnown
+        ? taxOnSale({
+            unitPrice: outputPrice,
+            quantity: 1,
+            name: output && output.name
+          }).perItem
+        : null;
 
       // A secondary input the catalogue cannot price is an honest unknown
       // (never a fabricated 0): the vial is not free, its price is unknown.
