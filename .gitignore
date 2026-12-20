@@ -65,3 +65,4 @@ features.db
 /prompts/
 /.claude_assistant/
 /.claude*_settings.json
+shot-tmp/
