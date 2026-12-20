@@ -178,7 +178,12 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   own worked example in `backend/test/farmingYield.test.js`; the Farming money-maker built on
   it is a later issue.
 - The app stores its own market history: hourly snapshots of every traded item, so trend
-  and deviation analytics improve the longer it runs (leave it in the tray!).
+  and deviation analytics improve the longer it runs (leave it in the tray!). The live
+  reported-trade feed is archived too: every hour the feed's instant buy/sell prices are
+  captured **change-only** into a compressed local store (`live_price_archive`, schema 013,
+  400-day retention — beyond the wiki's longest series), so intraday history accumulates
+  past the wiki's own window; one item's series is served by
+  `GET /api/market/archive/:itemId` with the kind and age of every figure.
 
 `getItemMapping()` merges the sources into one item shape in
 `backend/src/services/itemData.js` (`mergeItemData`): the mapping supplies everything except

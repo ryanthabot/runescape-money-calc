@@ -338,6 +338,7 @@ describe('upgrade: previous-release database opens without data loss', () => {
       'collection_items',
       'price_history',
       'market_meta',
+      'live_price_archive',
       'methods',
       'guides',
       'guides_sync',
@@ -351,6 +352,29 @@ describe('upgrade: previous-release database opens without data loss', () => {
     ]) {
       expect(tables).toContain(t);
     }
+  });
+
+  it('gains the live-price archive table (schema 013), empty and writable', () => {
+    // The 2.0.0 fixture predates the archive; the upgrade applies migration
+    // 013 additively. The table must exist, start empty (no history is
+    // fabricated) and accept the capture's insert shape.
+    const columns = upgraded.prepare('PRAGMA table_info(live_price_archive)').all().map((c) => c.name);
+    expect(columns).toEqual([
+      'item_id',
+      'captured_at',
+      'kind',
+      'buy',
+      'buy_time',
+      'sell',
+      'sell_time'
+    ]);
+    expect(upgraded.prepare('SELECT COUNT(*) AS n FROM live_price_archive').get().n).toBe(0);
+    upgraded
+      .prepare(
+        "INSERT OR REPLACE INTO live_price_archive (item_id, captured_at, kind, buy, buy_time, sell, sell_time) VALUES (?, ?, 'latest', ?, ?, ?, ?)"
+      )
+      .run(4151, '2026-12-20T13:00:00.000Z', 69841, '2026-12-20T12:59:01.000Z', 75000, '2026-12-20T12:58:33.000Z');
+    expect(upgraded.prepare('SELECT COUNT(*) AS n FROM live_price_archive').get().n).toBe(1);
   });
 
   // The data-loss guard: every 2.0.0 column of every row, compared with

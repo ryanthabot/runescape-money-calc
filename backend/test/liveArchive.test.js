@@ -1,0 +1,362 @@
+const { useThrowawayDataDir } = require('./setup');
+useThrowawayDataDir();
+jest.mock('../src/services/livePrices', () => require('./livePricesMock'));
+
+const livePrices = require('../src/services/livePrices');
+const { getDatabase } = require('../src/models/database');
+const liveArchive = require('../src/services/liveArchive');
+
+// The suite runs on a fake clock: two captures inside the same real
+// millisecond would collide on the (item_id, captured_at, kind) primary key,
+// and the retention cutoffs must be exact, so every test drives Date through
+// Jest's fake timers and steps the time explicitly.
+const BASE_TIME = Date.parse('2026-06-01T12:00:00.000Z');
+const HOUR = 60 * 60 * 1000;
+
+function storedRows(itemId) {
+  return getDatabase()
+    .prepare(
+      'SELECT captured_at, kind, buy, buy_time, sell, sell_time FROM live_price_archive WHERE item_id = ? ORDER BY captured_at ASC'
+    )
+    .all(itemId);
+}
+
+function allRows() {
+  return getDatabase()
+    .prepare(
+      'SELECT item_id, captured_at, kind, buy, buy_time, sell, sell_time FROM live_price_archive ORDER BY item_id, captured_at'
+    )
+    .all();
+}
+
+function insertRow(itemId, capturedAt, buy, buyTime, sell, sellTime) {
+  getDatabase()
+    .prepare(
+      "INSERT OR REPLACE INTO live_price_archive (item_id, captured_at, kind, buy, buy_time, sell, sell_time) VALUES (?, ?, 'latest', ?, ?, ?, ?)"
+    )
+    .run(itemId, capturedAt, buy, buyTime, sell, sellTime);
+}
+
+beforeEach(() => {
+  jest.useFakeTimers().setSystemTime(BASE_TIME);
+  // Each test starts from an empty archive: the file's throwaway database
+  // persists across tests, and earlier captures must not leak rows into
+  // later change-only or retention assertions.
+  getDatabase().prepare('DELETE FROM live_price_archive').run();
+});
+
+afterEach(() => {
+  jest.useRealTimers();
+  // Restore the fixture default: mockReset clears both implementations and
+  // any unconsumed mockResolvedValueOnce queue, so nothing leaks between
+  // tests through the shared mock module.
+  livePrices.getLatest.mockReset();
+  livePrices.getLatest.mockResolvedValue({
+    fetchedAt: '2026-12-17T22:00:00.000Z',
+    items: livePrices.LATEST_ITEMS
+  });
+});
+
+describe('liveArchive.capture — change-only storage', () => {
+  test('first capture stores one row per item the feed prices, null sides included', async () => {
+    const written = await liveArchive.capture(getDatabase());
+    // The fixture feed prices the whip, Magic logs, and item 2227 (buy side
+    // never seen). All three are stored; the item ids absent from the feed
+    // are not.
+    expect(written).toBe(3);
+
+    const whip = storedRows(4151);
+    expect(whip).toHaveLength(1);
+    expect(whip[0]).toEqual({
+      captured_at: new Date(BASE_TIME).toISOString(),
+      kind: 'latest',
+      buy: 69841,
+      buy_time: '2026-12-17T22:15:09.000Z',
+      sell: 75000,
+      sell_time: '2026-12-17T22:22:39.000Z'
+    });
+
+    // A side the feed has never seen stores as null — never folded into 0 —
+    // with its own reported age.
+    const neverBought = storedRows(2227);
+    expect(neverBought).toHaveLength(1);
+    expect(neverBought[0]).toMatchObject({
+      kind: 'latest',
+      buy: null,
+      buy_time: null,
+      sell: 152,
+      sell_time: '2026-12-17T08:36:29.000Z'
+    });
+  });
+
+  test('a capture whose prices are unchanged since the last stored row stores nothing', async () => {
+    await liveArchive.capture(getDatabase());
+    jest.setSystemTime(BASE_TIME + HOUR);
+
+    const written = await liveArchive.capture(getDatabase());
+    expect(written).toBe(0);
+    expect(allRows()).toHaveLength(3); // one row per item, nothing duplicated
+  });
+
+  test('a changed side stores exactly one new row for that item and leaves the others', async () => {
+    const db = getDatabase();
+    await liveArchive.capture(db);
+    jest.setSystemTime(BASE_TIME + HOUR);
+
+    const moved = {
+      ...livePrices.LATEST_ITEMS,
+      '4151': { ...livePrices.LATEST_ITEMS['4151'], buy: 70000, buyTime: '2026-12-17T22:30:00.000Z' }
+    };
+    livePrices.getLatest.mockResolvedValueOnce({
+      fetchedAt: '2026-12-17T23:00:00.000Z',
+      items: moved
+    });
+
+    const written = await liveArchive.capture(db);
+    expect(written).toBe(1);
+    const whip = storedRows(4151);
+    expect(whip).toHaveLength(2);
+    expect(whip[1]).toMatchObject({
+      captured_at: new Date(BASE_TIME + HOUR).toISOString(),
+      buy: 70000,
+      sell: 75000
+    });
+    expect(storedRows(1513)).toHaveLength(1);
+    expect(storedRows(2227)).toHaveLength(1);
+  });
+
+  test('the change-only comparison reads the table, so it holds across a restart', async () => {
+    // The restart shape: no in-process memory of what was stored survives, so
+    // a fresh module instance must still compare against the last stored row.
+    // This file simulates it the honest way — the first capture runs through
+    // one module instance, the second through a freshly required one after
+    // dropping the require cache (the database, like the app's, persists).
+    const db = getDatabase();
+    await liveArchive.capture(db);
+    jest.setSystemTime(BASE_TIME + HOUR);
+    let fresh;
+    jest.isolateModules(() => {
+      fresh = require('../src/services/liveArchive');
+    });
+    const written = await fresh.capture(db);
+    expect(written).toBe(0);
+    expect(storedRows(4151)).toHaveLength(1);
+    expect(allRows()).toHaveLength(3);
+  });
+
+  test('a re-trade at the same prices (newer trade times only) is not a change', async () => {
+    const db = getDatabase();
+    await liveArchive.capture(db);
+    jest.setSystemTime(BASE_TIME + HOUR);
+
+    const retraded = {
+      ...livePrices.LATEST_ITEMS,
+      '4151': {
+        ...livePrices.LATEST_ITEMS['4151'],
+        buyTime: '2026-12-17T22:40:00.000Z',
+        sellTime: '2026-12-17T22:41:00.000Z'
+      }
+    };
+    livePrices.getLatest.mockResolvedValueOnce({
+      fetchedAt: '2026-12-17T23:00:00.000Z',
+      items: retraded
+    });
+
+    const written = await liveArchive.capture(db);
+    expect(written).toBe(0);
+    expect(storedRows(4151)).toHaveLength(1);
+  });
+
+  test('a null side that gains a price is a change, and losing one is too', async () => {
+    const db = getDatabase();
+    await liveArchive.capture(db);
+    jest.setSystemTime(BASE_TIME + HOUR);
+
+    const gained = {
+      ...livePrices.LATEST_ITEMS,
+      '2227': {
+        buy: 200,
+        buyTime: '2026-12-17T23:00:00.000Z',
+        sell: 152,
+        sellTime: '2026-12-17T08:36:29.000Z'
+      }
+    };
+    livePrices.getLatest.mockResolvedValueOnce({
+      fetchedAt: '2026-12-17T23:00:00.000Z',
+      items: gained
+    });
+
+    expect(await liveArchive.capture(db)).toBe(1);
+    expect(storedRows(2227)).toHaveLength(2);
+    expect(storedRows(2227)[1]).toMatchObject({ buy: 200, sell: 152 });
+
+    // Back to no buy side: another change, stored honestly as null again.
+    jest.setSystemTime(BASE_TIME + 2 * HOUR);
+    const lost = { ...gained, '2227': livePrices.LATEST_ITEMS['2227'] };
+    livePrices.getLatest.mockResolvedValueOnce({
+      fetchedAt: '2026-12-18T00:00:00.000Z',
+      items: lost
+    });
+    expect(await liveArchive.capture(db)).toBe(1);
+    const rows = storedRows(2227);
+    expect(rows).toHaveLength(3);
+    expect(rows[2]).toMatchObject({ buy: null, sell: 152 });
+  });
+
+  test('an entry with both sides null is never stored', async () => {
+    const withDead = {
+      ...livePrices.LATEST_ITEMS,
+      '9999': { buy: null, buyTime: null, sell: null, sellTime: null }
+    };
+    livePrices.getLatest.mockResolvedValueOnce({
+      fetchedAt: '2026-12-17T22:00:00.000Z',
+      items: withDead
+    });
+
+    const written = await liveArchive.capture(getDatabase());
+    expect(written).toBe(3);
+    expect(storedRows(9999)).toHaveLength(0);
+  });
+
+  test('a live-feed failure rejects and stores nothing — the caller decides', async () => {
+    livePrices.getLatest.mockRejectedValueOnce(new Error('upstream down'));
+
+    await expect(liveArchive.capture(getDatabase())).rejects.toThrow('upstream down');
+    expect(allRows()).toHaveLength(0);
+  });
+});
+
+describe('liveArchive.capture — retention', () => {
+  test('rows older than 400 days are pruned, newer rows survive', async () => {
+    const db = getDatabase();
+    // Item 8888 is not in the fixture feed: its two seeded rows are the only
+    // thing that could keep it in the archive.
+    insertRow(
+      8888,
+      new Date(BASE_TIME - (liveArchive.RETENTION_DAYS + 1) * 86400000).toISOString(),
+      111,
+      '2025-05-01T10:00:00.000Z',
+      222,
+      '2025-05-01T10:00:00.000Z'
+    );
+    insertRow(
+      8888,
+      new Date(BASE_TIME - 86400000).toISOString(),
+      333,
+      '2026-05-31T10:00:00.000Z',
+      444,
+      '2026-05-31T10:00:00.000Z'
+    );
+
+    const written = await liveArchive.capture(db);
+    expect(written).toBe(3); // the three fixture items, none of them 8888
+    const rows = storedRows(8888);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].captured_at).toBe(new Date(BASE_TIME - 86400000).toISOString());
+  });
+
+  test('an item whose only rows expired is re-stored on the next capture, not left as a hole', async () => {
+    const db = getDatabase();
+    insertRow(
+      4151,
+      new Date(BASE_TIME - (liveArchive.RETENTION_DAYS + 1) * 86400000).toISOString(),
+      111,
+      '2025-05-01T10:00:00.000Z',
+      222,
+      '2025-05-01T10:00:00.000Z'
+    );
+
+    // The feed still prices the whip at its current figures. After pruning
+    // the expired row the item reads as having no stored row, so the capture
+    // writes the feed's current figures with the feed's own trade times.
+    const written = await liveArchive.capture(db);
+    const whip = storedRows(4151);
+    expect(whip).toHaveLength(1);
+    expect(written).toBe(3); // the whip (re-stored) plus the two other items
+    expect(Date.parse(whip[0].captured_at)).toBe(BASE_TIME);
+    expect(whip[0]).toMatchObject({
+      buy: 69841,
+      buy_time: '2026-12-17T22:15:09.000Z',
+      sell: 75000,
+      sell_time: '2026-12-17T22:22:39.000Z'
+    });
+  });
+
+  test('the retention cutoff is UTC', () => {
+    // toISOString is UTC by definition; pin the arithmetic against a fixed
+    // instant so a local-time regression cannot slip through.
+    const now = Date.parse('2026-06-01T12:00:00.000Z');
+    expect(liveArchive.pruneCutoff(now)).toBe('2025-04-27T12:00:00.000Z');
+  });
+});
+
+describe('liveArchive.getSeries', () => {
+  test('returns one item’s series ascending with kind and ages on every figure', async () => {
+    const db = getDatabase();
+    await liveArchive.capture(db);
+    jest.setSystemTime(BASE_TIME + HOUR);
+    const moved = {
+      ...livePrices.LATEST_ITEMS,
+      '4151': { ...livePrices.LATEST_ITEMS['4151'], buy: 70000, buyTime: '2026-12-17T22:30:00.000Z' }
+    };
+    livePrices.getLatest.mockResolvedValueOnce({
+      fetchedAt: '2026-12-17T23:00:00.000Z',
+      items: moved
+    });
+    await liveArchive.capture(db);
+
+    const series = liveArchive.getSeries(db, 4151, { limit: 10 });
+    expect(series).toHaveLength(2);
+    expect(series[0].buy).toBe(69841);
+    expect(series[1].buy).toBe(70000);
+    // ISO 8601 strings sort chronologically.
+    expect(series[0].capturedAt < series[1].capturedAt).toBe(true);
+    for (const point of series) {
+      expect(point.kind).toBe('latest');
+      expect(point).toHaveProperty('capturedAt');
+      expect(point).toHaveProperty('buyTime');
+      expect(point).toHaveProperty('sellTime');
+    }
+
+    // The limit takes the newest rows and they stay ascending.
+    const lastOne = liveArchive.getSeries(db, 4151, { limit: 1 });
+    expect(lastOne.map((p) => p.buy)).toEqual([70000]);
+  });
+
+  test('from and to bound the window by captured_at, inclusive on both ends', async () => {
+    const db = getDatabase();
+    await liveArchive.capture(db);
+    jest.setSystemTime(BASE_TIME + HOUR);
+    livePrices.getLatest.mockResolvedValueOnce({
+      fetchedAt: '2026-12-17T23:00:00.000Z',
+      items: {
+        ...livePrices.LATEST_ITEMS,
+        '4151': { ...livePrices.LATEST_ITEMS['4151'], buy: 70000, buyTime: '2026-12-17T22:30:00.000Z' }
+      }
+    });
+    await liveArchive.capture(db);
+
+    const base = new Date(BASE_TIME).toISOString();
+    const hourLater = new Date(BASE_TIME + HOUR).toISOString();
+    expect(
+      liveArchive.getSeries(db, 4151, { from: base, to: base, limit: 10 }).map((p) => p.buy)
+    ).toEqual([69841]); // the inclusive boundary point
+    expect(
+      liveArchive.getSeries(db, 4151, { from: hourLater, limit: 10 }).map((p) => p.buy)
+    ).toEqual([70000]);
+    expect(liveArchive.getSeries(db, 4151, { to: base, limit: 10 }).map((p) => p.buy)).toEqual([
+      69841
+    ]);
+    // A window before any capture answers an empty series, not an error.
+    expect(
+      liveArchive.getSeries(db, 4151, {
+        from: '2020-01-01T00:00:00.000Z',
+        to: '2020-01-02T00:00:00.000Z'
+      })
+    ).toEqual([]);
+  });
+
+  test('an item with no stored rows answers an empty series', () => {
+    expect(liveArchive.getSeries(getDatabase(), 1513, { limit: 10 })).toEqual([]);
+  });
+});
