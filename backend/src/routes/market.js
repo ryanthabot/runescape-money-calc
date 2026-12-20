@@ -10,6 +10,8 @@ const backfill = require('../services/backfill');
 const marketIndexes = require('../services/marketIndexes');
 const geCatalogueHarvest = require('../services/geCatalogueHarvest');
 const geCatalogueCategories = require('../data/geCatalogueCategories');
+const raresData = require('../data/rares');
+const dyesData = require('../data/dyes');
 const { pageUrl } = require('../services/wiki');
 const {
   badRequest,
@@ -570,9 +572,63 @@ function priceMeta(fetchedAt) {
   };
 }
 
-// GET /api/market/tables — every documented GE catalogue category with the
-// count its membership store holds and the harvest's lifecycle. Serves
-// stored rows only; a category the harvest has not covered answers count 0.
+function slugify(value) {
+  return String(value || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+// Normalise a rares/dyes data-file entry into { item_id, name }.
+function normaliseStaticEntry(entry) {
+  if (entry === null || entry === undefined) return null;
+  if (typeof entry === 'number') return { item_id: entry, name: null };
+  if (typeof entry === 'string') return { item_id: null, name: entry };
+  if (typeof entry === 'object') {
+    const item_id =
+      entry.item_id !== undefined ? entry.item_id : entry.id !== undefined ? entry.id : null;
+    const name = entry.name !== undefined ? entry.name : entry.title !== undefined ? entry.title : null;
+    return { item_id, name };
+  }
+  return null;
+}
+
+// Build the full table registry (categories + rares + dyes + per-boss) from
+// stored data. Boss tables are derived from the drop store at request time
+// (no new upstream calls).
+function listBossTables(db) {
+  const rows = db
+    .prepare('SELECT DISTINCT page_name, name FROM monsters ORDER BY page_name')
+    .all();
+  // Fall back to distinct page_names in monster_drops when monsters is empty.
+  const pages =
+    rows.length > 0
+      ? rows
+      : db.prepare('SELECT DISTINCT page_name FROM monster_drops ORDER BY page_name').all().map((r) => ({
+          page_name: r.page_name,
+          name: r.page_name
+        }));
+  const counts = new Map(
+    db
+      .prepare('SELECT page_name, COUNT(DISTINCT item_name) AS n FROM monster_drops GROUP BY page_name')
+      .all()
+      .map((r) => [r.page_name, r.n])
+  );
+  return pages.map((m) => {
+    const slug = slugify(m.page_name);
+    return {
+      id: 'boss:' + slug,
+      name: m.name || m.page_name,
+      item_count: counts.get(m.page_name) || 0,
+      _page_name: m.page_name
+    };
+  });
+}
+
+// GET /api/market/tables - every curated table: the 51 GE catalogue
+// categories, rares, dyes, and one per boss in the drop store. Serves
+// stored rows only; unharvested categories answer count 0.
 router.get('/tables', (req, res) => {
   const db = getDatabase();
   const counts = new Map(
@@ -582,12 +638,30 @@ router.get('/tables', (req, res) => {
       .map((row) => [row.category_id, row.n])
   );
   const status = geCatalogueHarvest.getGeCatalogueHarvestStatus();
-  res.json({
-    tables: geCatalogueCategories.map((category) => ({
+  const tables = [];
+  for (const category of geCatalogueCategories) {
+    tables.push({
       id: category.id,
       name: category.name,
       item_count: counts.get(category.id) || 0
-    })),
+    });
+  }
+  tables.push({
+    id: 'rares',
+    name: 'Rares',
+    item_count: raresData.length
+  });
+  tables.push({
+    id: 'dyes',
+    name: 'Dyes',
+    item_count: dyesData.length
+  });
+  for (const boss of listBossTables(db)) {
+    const { _page_name, ...rest } = boss;
+    tables.push(rest);
+  }
+  res.json({
+    tables,
     harvest: { status: status.status, last_harvest: status.last_harvest }
   });
 });
@@ -619,28 +693,78 @@ router.get('/tables/harvest-status', (req, res) => {
 // table is about Jagex's own taxonomy.
 router.get('/tables/:categoryId', async (req, res, next) => {
   try {
-    const categoryId = parseIdParam(req.params.categoryId);
-    const category =
-      categoryId === null
-        ? null
-        : geCatalogueCategories.find((entry) => entry.id === categoryId);
-    if (!category) {
-      return res.status(404).json({ error: { message: 'Category not found', status: 404 } });
+    const raw = req.params.categoryId;
+    const db = getDatabase();
+    const numericId = parseIdParam(raw);
+    let table = null; // { id, name, kind, page_name? }
+    let stored = null;
+    if (numericId !== null) {
+      const category = geCatalogueCategories.find((entry) => entry.id === numericId);
+      if (category) {
+        table = { id: category.id, name: category.name, kind: 'category' };
+        stored = db
+          .prepare(
+            `SELECT item_id, name, members FROM ge_category_items
+             WHERE category_id = ?
+             ORDER BY item_id`
+          )
+          .all(numericId);
+      }
+    }
+    if (!table) {
+      const key = String(raw).trim().toLowerCase();
+      // rares / dyes
+      if (key === 'rares' || key === 'rare') {
+        table = { id: 'rares', name: 'Rares', kind: 'rares' };
+        stored = raresData.map((e) => {
+          const n = normaliseStaticEntry(e);
+          return { item_id: n.item_id, name: n.name, members: 1 };
+        });
+      } else if (key === 'dyes' || key === 'dye') {
+        table = { id: 'dyes', name: 'Dyes', kind: 'dyes' };
+        stored = dyesData.map((e) => {
+          const n = normaliseStaticEntry(e);
+          return { item_id: n.item_id, name: n.name, members: 1 };
+        });
+      } else {
+        // boss tables: match by slug, page_name, or name (case-insensitive)
+        const bosses = listBossTables(db);
+        const boss = bosses.find((b) => {
+          const slug = String(b.slug || b.id).toLowerCase();
+          return (
+            slug === key ||
+            slug === 'boss:' + key ||
+            String(b.id).toLowerCase() === key ||
+            slugify(b.name) === key ||
+            slugify(b._page_name || b.name) === key
+          );
+        });
+        if (boss) {
+          table = { id: boss.id, name: boss.name, kind: 'boss', page_name: boss._page_name };
+          const rows = db
+            .prepare(
+              `SELECT item_id, item_name FROM monster_drops WHERE page_name = ?`
+            )
+            .all(boss._page_name);
+          const seen = new Set();
+          stored = [];
+          for (const r of rows) {
+            const key2 = r.item_id !== null && r.item_id !== undefined ? 'id:' + r.item_id : 'name:' + r.item_name;
+            if (seen.has(key2)) continue;
+            seen.add(key2);
+            stored.push({ item_id: r.item_id, name: r.item_name, members: 1 });
+          }
+        }
+      }
+    }
+    if (!table || stored === null) {
+      return res.status(404).json({ error: { message: 'Table not found', status: 404 } });
     }
     const membersFilter = parseMembersFilter(req.query);
     if (!membersFilter.ok) return badRequest(res, membersFilter.message);
     const pagination = parsePagination(req.query);
     if (!pagination.ok) return badRequest(res, pagination.message);
     const { limit, offset } = pagination.value;
-
-    const db = getDatabase();
-    const stored = db
-      .prepare(
-        `SELECT item_id, name, members FROM ge_category_items
-         WHERE category_id = ?
-         ORDER BY item_id`
-      )
-      .all(categoryId);
 
     const mapping = await weirdgloop.getItemMapping();
     const itemById = new Map(mapping.map((item) => [item.id, item]));
@@ -649,7 +773,10 @@ router.get('/tables/:categoryId', async (req, res, next) => {
     for (const row of stored) {
       if (membersFilter.value === 'f2p' && row.members) continue;
       if (membersFilter.value === 'members' && !row.members) continue;
-      const item = itemById.get(row.item_id);
+      let item = row.item_id !== null && row.item_id !== undefined ? itemById.get(row.item_id) : null;
+    if (!item && row.name) {
+      item = mapping.find((m) => m.name && m.name.toLowerCase() === String(row.name).toLowerCase());
+    }
       const name = item && item.name ? item.name : row.name;
       // Same rule as routes/prices.js: no /latest overlay here — the
       // catalogue's guide price is the daily reference this table prices
@@ -675,7 +802,8 @@ router.get('/tables/:categoryId', async (req, res, next) => {
     );
 
     res.json({
-      category: { id: category.id, name: category.name },
+      table: { id: table.id, name: table.name, kind: table.kind },
+      category: { id: table.id, name: table.name },
       total: members.length,
       limit,
       offset,

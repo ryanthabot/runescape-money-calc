@@ -38,7 +38,7 @@ describe('GET /api/market/tables', () => {
   it('lists all 51 documented categories with stored counts and the harvest lifecycle', async () => {
     const res = await request(app).get('/api/market/tables');
     expect(res.status).toBe(200);
-    expect(res.body.tables).toHaveLength(51);
+    expect(res.body.tables).toHaveLength(53);
     expect(TABLE_NAMES(res.body)[0]).toBe(0);
     expect(TABLE_NAMES(res.body)[50]).toBe(50);
     // The wiki-documented names, not the endpoint's echoed type.
