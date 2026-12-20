@@ -150,18 +150,39 @@
 .history-chart-loading {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-6) 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-sm);
+  gap: var(--space-2);
 }
 
-.history-chart-loading .loading-spinner {
-  width: var(--space-6);
+/* Loading is the shape of the chart: its chip row, the plot (as tall as the
+   drawn chart will be at this width: the same ratio, clamped the same way),
+   and the legend row — all on the shared skeleton shimmer. */
+.chart-skeleton {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-1) var(--space-2);
+}
+
+.skeleton-line.chart-skeleton-chip {
+  width: 5rem;
   height: var(--space-6);
-  border-width: 2px;
+  border-radius: var(--radius-pill);
+}
+
+.skeleton-line.chart-skeleton-plot {
+  flex: 1 0 100%;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 0.56;
+  min-height: 200px;
+  max-height: 320px;
+  border-radius: var(--radius-chip);
+}
+
+.skeleton-line.chart-skeleton-legend {
+  width: min(100%, 18rem);
+  height: var(--space-5);
+  border-radius: var(--radius-pill);
 }
 
 .history-chart-empty {
@@ -194,6 +215,16 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
+}
+
+/* The range chips (7D, 1M, 3M): the same pills as the overlays, on their own
+   row above them, so "how far back" and "what is drawn over it" read as two
+   questions. */
+.chart-ranges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding-bottom: var(--space-1);
 }
 
 .chart-toggle {

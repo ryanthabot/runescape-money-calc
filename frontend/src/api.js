@@ -81,6 +81,19 @@ export const getMarketIndexes = () => api.get('/api/market/indexes');
 // fetch, the catalogue's last fetch, and whether the last refresh failed. A
 // read that never starts a refresh.
 export const getMarketStatus = () => api.get('/api/market/status');
+// What to offer for one item: GET /api/market/offer_hint?itemId=4151 — the
+// suggested buy and sell from the reported-trade feed, and the margin before
+// and after tax (null with a reason while a side has no suggestion).
+export const getOfferHint = (itemId) => api.get('/api/market/offer_hint', { params: { itemId } });
+// Curated price tables (rares, dyes, each boss's drops, each collection, and
+// Jagex's Grand Exchange categories): GET /api/market/tables lists them with
+// their counts; GET /api/market/tables/:id answers one, priced live from the
+// catalogue. A table's id may carry a prefix (`boss:nex`), so it is encoded.
+export const getMarketTables = () => api.get('/api/market/tables');
+// A table's members come in chunks of at most 200 (the route's limit): the
+// page asks for full chunks and appends them.
+export const getMarketTable = (id, offset = 0) =>
+  api.get(`/api/market/tables/${encodeURIComponent(String(id))}`, { params: { limit: 200, offset } });
 
 // Invention machine calculators: the alchemiser's per-item and per-hour profit.
 // `charge_cost` (gp per machine charge) is optional; without it the backend
