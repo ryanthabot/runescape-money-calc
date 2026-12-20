@@ -3,13 +3,18 @@ const express = require('express');
 const router = express.Router();
 const newsHarvest = require('../services/newsHarvest');
 const { getAll, getOne } = require('../models/database');
-const { parsePagination, badRequest } = require('../middleware/queryParams');
+const { parsePagination, parseTimestampParam, badRequest } = require('../middleware/queryParams');
 
 // GET /api/news — newest first, with optional category and date filters and pagination.
 router.get('/', (req, res, next) => {
   try {
     const parsed = parsePagination(req.query);
     if (!parsed.ok) return badRequest(res, parsed.message);
+
+    const from = parseTimestampParam(req.query.from, 'from');
+    if (!from.ok) return badRequest(res, from.message);
+    const to = parseTimestampParam(req.query.to, 'to');
+    if (!to.ok) return badRequest(res, to.message);
 
     const where = [];
     const params = [];
@@ -22,13 +27,13 @@ router.get('/', (req, res, next) => {
       where.push('category = ?');
       params.push(category);
     }
-    if (req.query.from && String(req.query.from).trim()) {
+    if (from.value !== undefined) {
       where.push('pub_date >= ?');
-      params.push(String(req.query.from).trim());
+      params.push(from.value);
     }
-    if (req.query.to && String(req.query.to).trim()) {
+    if (to.value !== undefined) {
       where.push('pub_date <= ?');
-      params.push(String(req.query.to).trim());
+      params.push(to.value);
     }
     const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
 
