@@ -499,9 +499,134 @@ router.get('/history/:itemId', async (req, res, next) => {
   }
 });
 
+// --- Dashboard summary lists (Goal 5) --------------------------------------
+//
+// The summary's market-overview lists are built only from what the app already
+// holds: the catalogue's guide prices, the stored daily history
+// (marketStore.buildStatsMap), the live feed's reported averages/volumes and
+// their own timestamps. The named windows and thresholds below are pinned by
+// backend/test/marketSummary.test.js.
+
+const SUMMARY_MOST_TRADED_LIMIT = 100;
+const SUMMARY_MOVERS_LIMIT = 10;
+const SUMMARY_ANOMALY_LIMIT = 10;
+const SUMMARY_MOVER_MIN_DAYS = 2;
+// Volume anomalies compare the live 1-hour volume with the stored mean daily
+// volume converted to an hour (a day has 24), so both figures share a unit;
+// at or above twice that hourly equivalent is the anomaly. Fewer than three
+// stored days is not enough history to call anything average.
+const SUMMARY_ANOMALY_RATIO = 2;
+const SUMMARY_ANOMALY_MIN_DAYS = 3;
+
+function ageSeconds(at) {
+  if (!at) return null;
+  const ms = Date.parse(at);
+  if (!Number.isFinite(ms)) return null;
+  return Math.max(0, Math.round((Date.now() - ms) / 1000));
+}
+
+// One response figure with its kind (which source family) and age (that
+// source's own timestamp: a stored UTC day or a live ISO block time).
+function summaryFigure(value, kind, at) {
+  return {
+    value: value === undefined ? null : value,
+    kind,
+    age: { at: at || null, age_seconds: ageSeconds(at) }
+  };
+}
+
+const STORED_GUIDE_KIND = 'guide price (daily, stored)';
+
+function summaryIdentity(item) {
+  return {
+    id: item.id,
+    name: item.name,
+    icon: getIconUrl(item.icon, item.name),
+    wiki_url: item.name ? pageUrl(item.name) : null
+  };
+}
+
+function buildMostTradedView(item, stats) {
+  return {
+    ...summaryIdentity(item),
+    trailing_volume: summaryFigure(
+      round2(stats.avgVolume),
+      'stored daily volume (mean over window)',
+      stats.latestDay
+    ),
+    total_volume: summaryFigure(
+      stats.totalVolume,
+      'stored daily volume (sum over window)',
+      stats.latestDay
+    ),
+    window: { days: stats.days, from_day: stats.firstDay, to_day: stats.latestDay }
+  };
+}
+
+function buildGuideMoverView(item, stats, pct) {
+  return {
+    ...summaryIdentity(item),
+    change_pct: summaryFigure(pct, 'derived: (last - first) / first', stats.latestDay),
+    direction: pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat',
+    window: { days: stats.days, from_day: stats.firstDay, to_day: stats.latestDay },
+    first: summaryFigure(stats.firstPrice, STORED_GUIDE_KIND, stats.firstDay),
+    last: summaryFigure(stats.lastPrice, STORED_GUIDE_KIND, stats.latestDay)
+  };
+}
+
+// Mid of the two reported sides; a missing side is not a 0 quote.
+function liveMid(entry) {
+  if (!entry) return null;
+  const { buy, sell } = entry;
+  if (!Number.isFinite(buy) || !Number.isFinite(sell) || buy <= 0 || sell <= 0) return null;
+  return (buy + sell) / 2;
+}
+
+function liveVolume(entry) {
+  if (!entry) return null;
+  const buy = entry.buyVolume;
+  const sell = entry.sellVolume;
+  if (!Number.isFinite(buy) && !Number.isFinite(sell)) return null;
+  return (Number.isFinite(buy) ? buy : 0) + (Number.isFinite(sell) ? sell : 0);
+}
+
+function buildLiveMoverView(item, five, hour, pct) {
+  const fiveAt = five.blockTime || five.fetchedAt;
+  const hourAt = hour.blockTime || hour.fetchedAt;
+  return {
+    ...summaryIdentity(item),
+    change_pct: summaryFigure(pct, 'derived: (5m mid - 1h mid) / 1h mid', fiveAt),
+    direction: pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat',
+    avg_5m: summaryFigure(liveMid(five.items[item.id]), 'live reported average (5m, buy/sell mid)', fiveAt),
+    avg_1h: summaryFigure(liveMid(hour.items[item.id]), 'live reported average (1h, buy/sell mid)', hourAt)
+  };
+}
+
+function buildVolumeAnomalyView(item, stats, volume, ratio, liveAt) {
+  return {
+    ...summaryIdentity(item),
+    live_volume_1h: summaryFigure(volume, 'live reported volume (1h, buy+sell)', liveAt),
+    stored_avg_daily_volume: summaryFigure(
+      round2(stats.avgVolume),
+      'stored daily volume average',
+      stats.latestDay
+    ),
+    stored_avg_hourly_volume: summaryFigure(
+      round2(stats.avgVolume / 24),
+      'stored daily average / 24',
+      stats.latestDay
+    ),
+    ratio: summaryFigure(ratio, 'live 1h volume / stored hourly equivalent', liveAt),
+    threshold: SUMMARY_ANOMALY_RATIO,
+    window: { days: stats.days, from_day: stats.firstDay, to_day: stats.latestDay }
+  };
+}
+
 // GET /api/market/summary — dashboard digest: busiest items, the strongest
-// 30d-average deviations among liquid items, the last snapshot time, and
-// how far the bootstrap history backfill has progressed.
+// 30d-average deviations among liquid items, the four market-overview lists
+// (most traded, movers by guide price, movers by live trades, volume
+// anomalies), the last snapshot time, and how far the bootstrap history
+// backfill has progressed.
 router.get('/summary', async (req, res, next) => {
   try {
     const db = getDatabase();
@@ -527,6 +652,96 @@ router.get('/summary', async (req, res, next) => {
       .slice(0, 5)
       .map((deal) => deal.item);
 
+    // The new lists rank lightweight records (id + stats + one sort key) and
+    // build their views only for the returned rows, never per catalogue item
+    // (the #272 pattern). The id index resolves a stored row to its item
+    // once, so there is no per-row search through the mapping.
+    const itemById = new Map(named.map((item) => [item.id, item]));
+
+    // Most traded: the trailing mean daily volume from the own store (not the
+    // live feed), so it stays truthful offline. The mean, not the sum, keeps
+    // an item with 90 stored days comparable to one with 3.
+    const mostTraded = [];
+    for (const [id, stats] of statsMap) {
+      const item = itemById.get(id);
+      if (!item || !(stats.avgVolume > 0)) continue;
+      mostTraded.push({ id, item, stats, key: stats.avgVolume });
+    }
+    mostTraded.sort((a, b) => b.key - a.key || a.id - b.id);
+
+    // Guide movers: the stored window's first and last guide price, ranked by
+    // the absolute percentage change so the largest rises and falls both
+    // surface (the row keeps the signed pct and its direction). A window with
+    // one day, or a non-positive end, has no percentage to state.
+    const guideMovers = [];
+    for (const [id, stats] of statsMap) {
+      const item = itemById.get(id);
+      if (!item || stats.days < SUMMARY_MOVER_MIN_DAYS) continue;
+      if (!(stats.firstPrice > 0) || !(stats.lastPrice > 0)) continue;
+      const pct = ((stats.lastPrice - stats.firstPrice) / stats.firstPrice) * 100;
+      if (pct === 0) continue; // unchanged is not a mover
+      guideMovers.push({ id, item, stats, pct, key: Math.abs(pct) });
+    }
+    guideMovers.sort((a, b) => b.key - a.key || a.id - b.id);
+
+    // Live averages are best-effort, exactly like the screener's live quotes:
+    // an unavailable feed means no live-derived list, never a failed summary.
+    let fiveMin = null;
+    let hour = null;
+    try {
+      fiveMin = await livePrices.getAverages('5m');
+    } catch {
+      fiveMin = null;
+    }
+    try {
+      hour = await livePrices.getAverages('1h');
+    } catch {
+      hour = null;
+    }
+
+    // Live movers: the 5-minute average against the 1-hour average, both sides
+    // present; the feed's own block times are the figures' ages.
+    const liveMovers = [];
+    if (fiveMin && hour) {
+      for (const [id, five] of Object.entries(fiveMin.items)) {
+        const item = itemById.get(Number(id));
+        if (!item) continue;
+        const mid5 = liveMid(five);
+        const mid1h = liveMid(hour.items[id]);
+        if (mid5 === null || mid1h === null || mid1h <= 0) continue;
+        const pct = ((mid5 - mid1h) / mid1h) * 100;
+        if (pct === 0) continue;
+        liveMovers.push({ id: item.id, item, pct, key: Math.abs(pct) });
+      }
+      liveMovers.sort((a, b) => b.key - a.key || a.id - b.id);
+    }
+
+    // Volume anomalies: the latest live 1h volume against the stored mean
+    // daily volume per hour. Not enough stored history means not flagged.
+    const anomalies = [];
+    if (hour) {
+      for (const [id, entry] of Object.entries(hour.items)) {
+        const item = itemById.get(Number(id));
+        const stats = item ? statsMap.get(item.id) : null;
+        if (!item || !stats || stats.days < SUMMARY_ANOMALY_MIN_DAYS) continue;
+        if (!(stats.avgVolume > 0)) continue;
+        const volume = liveVolume(entry);
+        if (volume === null) continue;
+        const ratio = volume / (stats.avgVolume / 24);
+        if (ratio < SUMMARY_ANOMALY_RATIO) continue;
+        anomalies.push({
+          id: item.id,
+          item,
+          stats,
+          volume,
+          ratio,
+          key: ratio,
+          liveAt: hour.blockTime || hour.fetchedAt
+        });
+      }
+      anomalies.sort((a, b) => b.key - a.key || a.id - b.id);
+    }
+
     const meta = db
       .prepare("SELECT value FROM market_meta WHERE key = 'last_snapshot'")
       .get();
@@ -545,6 +760,26 @@ router.get('/summary', async (req, res, next) => {
       potential_deals: potentialDeals.map((item) =>
         buildItemView(item, statsMap.get(item.id), undefined, statusMap)
       ),
+      most_traded: mostTraded
+        .slice(0, SUMMARY_MOST_TRADED_LIMIT)
+        .map((record) => buildMostTradedView(record.item, record.stats)),
+      movers_guide: guideMovers
+        .slice(0, SUMMARY_MOVERS_LIMIT)
+        .map((record) => buildGuideMoverView(record.item, record.stats, record.pct)),
+      movers_live: liveMovers
+        .slice(0, SUMMARY_MOVERS_LIMIT)
+        .map((record) => buildLiveMoverView(record.item, fiveMin, hour, record.pct)),
+      volume_anomalies: anomalies
+        .slice(0, SUMMARY_ANOMALY_LIMIT)
+        .map((record) =>
+          buildVolumeAnomalyView(
+            record.item,
+            record.stats,
+            record.volume,
+            record.ratio,
+            record.liveAt
+          )
+        ),
       refresh: meta ? meta.value : null,
       backfill: backfill.getProgress(db)
     });
