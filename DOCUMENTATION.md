@@ -165,6 +165,18 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   harvest (`wikiHarvest`), a guides sync (`guideSync`) and a custom-method save or
   update (`routes/methods.js`) — triggers the same pass debounced and fire-and-forget,
   so labels resolve within the first session without a restart.
+- **Item nicknames** (schema `012_item_nicknames.sql`, `services/itemNicknames.js`,
+  `routes/itemNicknames.js`): search resolves the community's short names (`sgs`, `fsoa`,
+  `ezk`, …) and the player's own. Community nicknames ship in `src/data/item-nicknames.json`
+  (attributed entries: item id, exact catalogue name, canonical lowercase nicknames, wiki
+  page address), checked against the live catalogue by `npm run verify:nicknames` so a wiki
+  rename cannot silently strand one; the player's own live in the `item_nicknames` table
+  (`POST /api/item_nicknames`, 422-validated, 404 for unknown items, duplicate pair
+  idempotent, `GET`/`DELETE` like saved items). `GET /api/search` and the Ctrl+K palette
+  (`GET /api/search/all`) rank exact nickname matches first, nickname prefixes next, then
+  catalogue-name matches, deduped, and every item carries `matched_by`
+  (`'nickname' | 'name'`) so the answer says how it matched. No UI affordance yet — the API
+  makes it possible, a later issue makes it visible.
 - **Money formatting** (`frontend/src/money.js`): one set of rules on every page
   instead of 13 local copies. Anything that is not a finite number shows `—`
   (never `0` or `NaN`), zero is a value (`0 gp`), gp is whole, full form has
@@ -312,6 +324,7 @@ from documented RuneScape Wiki sources
 | stored market history | hourly `price_history` snapshots written from the merged catalogue |
 | Invention alchemiser constants | `https://runescape.wiki/w/Alchemiser` (read 2026-12-18): 8 items/hour, 65 machine charges/hour, 1 nature + 5 fire runes per item, the 500,000 gp GE cap and ~161.9 gp charge cost per item; stored in `backend/src/data/invention-machines.json`, served by `GET /api/calculators/alchemiser` |
 | Farming yield formulation | `https://runescape.wiki/w/Farming` (read 2026-12-20): the full formulation (StatRandom, ChanceToSave, ExpectedYield) and its three tables — harvest lives, low/high pair bonuses, outfit saves — transcribed in `services/farmingYield.js` and pinned to the page's worked example in `backend/test/farmingYield.test.js`; no route yet (the Farming money-maker is a later issue) |
+| community item nicknames | repository data, not an upstream call: `backend/src/data/item-nicknames.json` (item id + exact catalogue name + canonical nicknames + wiki page address per entry), verified against the live catalogue by `npm run verify:nicknames --prefix backend`; the player's own nicknames are stored locally in the `item_nicknames` table (schema `012_item_nicknames.sql`) and never leave the machine |
 
 All requests carry the descriptive `User-Agent`, are cached, and draw their starts from one
 process-wide politeness budget (`upstreamLimiter.js`): at most 5 requests per second per install
