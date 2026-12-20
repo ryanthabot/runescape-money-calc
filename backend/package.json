@@ -8,6 +8,7 @@
     "dev": "nodemon src/index.js",
     "test": "jest",
     "verify:seeds": "node scripts/verify-seeds.js",
+    "verify:nicknames": "node scripts/verify-nicknames.js",
     "resolve:wikis": "node scripts/resolve-seed-wikis.js"
   },
   "keywords": [

@@ -170,19 +170,24 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   prices; the editor opens as a dialog, and a share link is copied from a dialog with one click.
 
 ### Core calculator
-- **Search** - live RS3 item search with icons, alch values, buy limits, price history. Opening
-  an item shows **Where it comes from**: the shops that sell it (cheapest first, from the
-  harvested wiki storeline stock) and the methods that make it (shipped seeds, wiki-harvested
-  recipes and your own custom methods), each row deep-linking into the method. Served by
-  `GET /api/items/:itemId/sources` from the app's own tables — no extra upstream traffic.
+- **Search** - live RS3 item search with icons, alch values, buy limits, price history. Search
+  matches nicknames too: the community's short names (`sgs`, `fsoa`, `ezk`, …) ship in
+  `backend/src/data/item-nicknames.json` (checked against the live catalogue with
+  `npm run verify:nicknames --prefix backend`), the short names you add yourself are stored
+  locally through `POST /api/item_nicknames`, and each result says how it matched
+  (`matched_by: 'nickname' | 'name'`). Opening an item shows **Where it comes from**: the
+  shops that sell it (cheapest first, from the harvested wiki storeline stock) and the methods
+  that make it (shipped seeds, wiki-harvested recipes and your own custom methods), each row
+  deep-linking into the method. Served by `GET /api/items/:itemId/sources` from the app's own
+  tables — no extra upstream traffic.
 - **Equipment stats** - an item's equipment bonuses as the RuneScape Wiki states them
   (combat class, slot and type, weapon damage/accuracy/style/speed and range, armour, life
   points, style bonuses, tier and the rest), served by `GET /api/items/:itemId/bonuses`
   from the harvested wiki store with the age of the harvest that supplied them. An item
   with no stored bonuses answers an empty list, never zeros. No screen yet.
-- **Global search (Ctrl+K)** - one palette from any page over items, methods and guides;
-  arrow keys move, Enter opens the result, and the resulting URL (`?item=`, `?method=`,
-  `?guide=`) can be refreshed or shared.
+- **Global search (Ctrl+K)** - one palette from any page over items, methods and guides, with
+  items found by name or nickname; arrow keys move, Enter opens the result, and the resulting
+  URL (`?item=`, `?method=`, `?guide=`) can be refreshed or shared.
 - **Saved items / Collections** - the watchlist: every saved item priced at its daily
   guide price with a line total and a total for the current group filter; group items,
   set quantities, export.
