@@ -6,6 +6,7 @@
 const weirdgloop = require('./weirdgloop');
 const { taxOnSale } = require('./geTax');
 const positions = require('./positions');
+const { canonicalItemId } = require('./itemIds');
 const { getAll } = require('../models/database');
 const { pageUrl } = require('./wiki');
 
@@ -21,13 +22,16 @@ function priceMeta(fetchedAt) {
   };
 }
 
+// Each branch names the kind of price it actually used. The meta is spread
+// first so its own kind field (the catalogue's guide-price label) can never
+// overwrite the branch's truthful one.
 function currentPriceView(item, latestEntry, fetchedAt) {
   const meta = priceMeta(fetchedAt);
-  if (!item) return { value: null, kind: 'unknown', ...meta };
-  if (typeof latestEntry === 'number') return { value: latestEntry, kind: 'latest', ...meta };
+  if (!item) return { value: null, ...meta, kind: 'unknown' };
+  if (typeof latestEntry === 'number') return { value: latestEntry, ...meta, kind: 'latest' };
   const dumpPrice = item.price || item.value || null;
-  if (dumpPrice === null) return { value: null, kind: 'unknown', ...meta };
-  return { value: dumpPrice, kind: 'dump', ...meta };
+  if (dumpPrice === null) return { value: null, ...meta, kind: 'unknown' };
+  return { value: dumpPrice, ...meta, kind: 'dump' };
 }
 
 // Minimal integer sale price that clears the held cost basis after GE tax.
@@ -52,17 +56,18 @@ function breakEvenPrice(avgCost, itemName) {
 async function buildPortfolioSnapshot() {
   const trades = getAll(TRADES_SELECT, []);
 
-  // Group trades by item.
+  // Group trades by item, under the one canonical id spelling so a stored
+  // '019' and the catalogue's 19 are the same holding.
   const byItem = new Map();
   for (const t of trades) {
-    const key = String(t.api_item_id);
+    const key = canonicalItemId(t.api_item_id);
     if (!byItem.has(key)) byItem.set(key, { name: t.item_name, trades: [] });
     byItem.get(key).trades.push(t);
     if (t.item_name) byItem.get(key).name = t.item_name;
   }
 
   const mapping = await weirdgloop.getItemMapping();
-  const byId = new Map(mapping.map((item) => [String(item.id), item]));
+  const byId = new Map(mapping.map((item) => [canonicalItemId(item.id), item]));
   const fetchedAt = weirdgloop.getCatalogueFetchedAt();
   const ids = [...byItem.keys()];
   const latest = await weirdgloop.getLatestPrices(ids);
@@ -74,7 +79,9 @@ async function buildPortfolioSnapshot() {
 
   for (const [itemId, info] of byItem) {
     const itemTrades = [...info.trades].sort(positions.byTradedAt);
-    const state = positions.replayTrades(itemTrades, info.name);
+    // The replay applies each trade's own name, exactly as the net-worth
+    // series does - the group's newest name is for display only.
+    const state = positions.replayTrades(itemTrades);
 
     const heldQty = state.heldQty;
     const avgCost = state.avgCost;
@@ -130,4 +137,4 @@ async function buildPortfolioSnapshot() {
   };
 }
 
-module.exports = { buildPortfolioSnapshot };
+module.exports = { buildPortfolioSnapshot, currentPriceView };

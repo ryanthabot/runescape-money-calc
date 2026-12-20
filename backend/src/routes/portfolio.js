@@ -6,6 +6,7 @@ const { isIso8601Timestamp } = require('../services/tradeIngest');
 const { validationMessage } = require('../middleware/validate');
 const { parseDayParam } = require('../middleware/queryParams');
 const { buildPortfolioSnapshot } = require('../services/portfolioSnapshot');
+const { canonicalItemId } = require('../services/itemIds');
 const { csvField, csvNumber } = require('../services/csv');
 
 const TRADES_SELECT = `SELECT id, api_item_id, item_name, direction, quantity, price_each, traded_at
@@ -219,8 +220,9 @@ router.get('/networth', (req, res, next) => {
     }
 
     // Stored prices for the traded items, ascending, bounded by the served
-    // end (later days are never valued).
-    const itemIds = [...new Set(trades.map((t) => String(t.api_item_id)))].filter((id) => /^\d+$/.test(id));
+    // end (later days are never valued). Ids are canonicalized first: a trade
+    // stored as '019' is item 19, the spelling price_history.item_id uses.
+    const itemIds = [...new Set(trades.map((t) => canonicalItemId(t.api_item_id)))].filter((id) => /^\d+$/.test(id));
     const pricesByItem = new Map();
     let firstPriceDay = null;
     if (itemIds.length > 0) {
@@ -287,9 +289,9 @@ router.get('/networth', (req, res, next) => {
     const statesByItem = new Map();
     const applyAll = (dayTrades) => {
       for (const trade of dayTrades) {
-        const key = String(trade.api_item_id);
+        const key = canonicalItemId(trade.api_item_id);
         if (!statesByItem.has(key)) statesByItem.set(key, positions.newState());
-        positions.applyTrade(statesByItem.get(key), trade, trade.item_name);
+        positions.applyTrade(statesByItem.get(key), trade);
       }
     };
     const preWindowDays = [...tradesByDay.keys()].filter((d) => d < start).sort();

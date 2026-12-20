@@ -626,8 +626,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   net worth). An item with an unknown price answers prices_known: false with null
   price-dependent figures. Read-only GET; no harvest or upstream work beyond the normal
   price path. Both portfolio routes replay through the one position logic in
-  services/positions.js (average-cost buys, tax-aware sells), so the snapshot and the
-  series cannot drift apart on the conventions.
+  services/positions.js (average-cost buys, tax-aware sells), each sale taxed by its own
+  trade row's stored item name, so a mid-log rename cannot move a sale's exemption. A
+  stored api_item_id spelling is canonicalized (services/itemIds.js) before it is joined
+  to the catalogue or price_history, so a leading-zero id prices like its plain form.
 - **Portfolio CSV export** (`backend/src/routes/portfolio.js`, `backend/src/services/portfolioSnapshot.js`):
   `GET /api/portfolio/export` answers the snapshot `GET /api/portfolio` computes - both
   routes call the one `buildPortfolioSnapshot`, which replays through the same
@@ -674,8 +676,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   are still served, after every ISO row and ordered by id (a leading letter would
   otherwise sort them above the dated rows); a `from`/`to` filter cannot place them, so
   it excludes them from `count` and `trades`, and `non_iso_count` is how many were
-  dropped that way. `GET /api/trades/export.csv` streams the whole filtered set as RFC
-  4180 CSV with the same order and exclusion, and names how many a date filter dropped
+  dropped that way. `GET /api/trades/export` streams the whole filtered set as RFC
+  4180 CSV with the same order and exclusion (the older `/export.csv` spelling still
+  answers), and names how many a date filter dropped
   in the `X-Trades-Excluded-Non-Iso` response header (0 when none). Any cell whose text
   begins with `=`, `+`, `-`, `@`, a tab (0x09) or a carriage return (0x0D) — player-entered
   notes and wiki-sourced item names alike — is prefixed with a single quote so it cannot
