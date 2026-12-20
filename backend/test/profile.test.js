@@ -14,6 +14,9 @@ jest.mock('../src/services/upstreamLimiter', () => ({
 
 const request = require('supertest');
 const app = require('../src/index');
+const { getDatabase } = require('../src/models/database');
+const hiscores = require('../src/services/hiscores');
+const playerData = require('../src/services/playerData');
 
 const SKILL_COUNT = 30;
 
@@ -64,7 +67,7 @@ describe('POST /api/profile', () => {
     );
     expect(levelsByName.Defence).toBe(3);
     expect(levelsByName.Strength).toBe(4);
-    expect(levelsByName.Hitpoints).toBe(5);
+    expect(levelsByName.Constitution).toBe(5);
     expect(levelsByName.Cooking).toBe(9);
     expect(levelsByName.Runecrafting).toBe(22);
     expect(levelsByName.Hunter).toBe(23);
@@ -109,7 +112,7 @@ describe('GET /api/profile/:name', () => {
     );
     expect(levelsByName.Defence).toBe(3);
     expect(levelsByName.Strength).toBe(4);
-    expect(levelsByName.Hitpoints).toBe(5);
+    expect(levelsByName.Constitution).toBe(5);
     expect(levelsByName.Cooking).toBe(9);
     expect(levelsByName.Runecrafting).toBe(22);
     expect(levelsByName.Hunter).toBe(23);
@@ -132,5 +135,165 @@ describe('case-insensitive de-duplication', () => {
     const names = list.body.profiles.map((p) => p.name.toLowerCase());
     const count = names.filter((n) => n === 'testchar').length;
     expect(count).toBe(1);
+  });
+});
+
+// --- Issue #543 -------------------------------------------------------------
+
+describe('GET /api/profile/:name: names containing a percent', () => {
+  it('answers 404 (never 500) for a name containing an encoded percent', async () => {
+    // "100%25" is the properly encoded form of "100%". Express's route param
+    // is already decoded to "100%", so the route's own decodeURIComponent
+    // sees a trailing lone percent and throws URIError — answering 500.
+    // An unstored name is simply "no such profile".
+    const res = await request(app).get('/api/profile/100%25');
+    expect(res.status).toBe(404);
+    expect(res.body.error.message).toBe('Profile not found');
+  });
+
+  it('serves a stored profile whose name contains a literal percent', async () => {
+    // A dispatching stub (not a Once value): whatever earlier tests in this
+    // file left on the mock, both upstream fetches answer correctly here.
+    axiosMock().get.mockImplementation(async (url) => {
+      const target = String(url);
+      if (target.includes('/m=adventurers-log/')) {
+        return { status: 200, data: { name: 'Zez%100', qp_max: 477, quests: {} } };
+      }
+      if (target.includes('/m=hiscore/')) {
+        return { status: 200, data: makeCsv() };
+      }
+      throw new Error(`unexpected upstream URL in test: ${target}`);
+    });
+    const imported = await request(app).post('/api/profile').send({ name: 'Zez%100' });
+    expect(imported.status).toBe(201);
+
+    // The client encodes the name once; the route must read Express's
+    // already-decoded param. Decoding again silently mis-reads "Zez%100"
+    // ("%10" is a valid escape) and answers 404 for a stored profile.
+    const res = await request(app).get(`/api/profile/${encodeURIComponent('Zez%100')}`);
+    expect(res.status).toBe(200);
+    expect(res.body.profile.name).toBe('Zez%100');
+  });
+});
+
+describe('POST /api/profile: re-importing an existing profile', () => {
+  it('keeps the original imported_at and bumps only refreshed_at', async () => {
+    // A dispatching stub (not Once values): both imports answer correctly
+    // whatever earlier tests in this file left on the mock.
+    axiosMock().get.mockImplementation(async (url) => {
+      const target = String(url);
+      if (target.includes('/m=adventurers-log/')) {
+        return { status: 200, data: { name: 'ReImportChar', qp_max: 477, quests: {} } };
+      }
+      if (target.includes('/m=hiscore/')) {
+        return { status: 200, data: makeCsv() };
+      }
+      throw new Error(`unexpected upstream URL in test: ${target}`);
+    });
+
+    // Clear the upstream response caches so the first POST really reaches
+    // the mocked HTTP (an earlier test in this file may have fetched a
+    // name under the same cache key).
+    hiscores.clearCache();
+    playerData.clearCache();
+    const first = await request(app).post('/api/profile').send({ name: 'ReImportChar' });
+    expect(first.status).toBe(201);
+
+    // Label both timestamps back to a known past instant, so the second
+    // import's writes are distinguishable however fast the test runs.
+    const db = getDatabase();
+    db.prepare(
+      `UPDATE player_profiles
+         SET imported_at = '2026-01-01 00:00:00', refreshed_at = '2026-01-01 00:00:00'
+       WHERE LOWER(name) = LOWER(?)`
+    ).run('ReImportChar');
+
+    // Re-import: clear the upstream response caches again so this POST also
+    // really reaches the mocked HTTP.
+    hiscores.clearCache();
+    playerData.clearCache();
+    const second = await request(app).post('/api/profile').send({ name: 'ReImportChar' });
+    expect(second.status).toBe(201);
+
+    const row = db.prepare(
+      'SELECT imported_at, refreshed_at FROM player_profiles WHERE LOWER(name) = LOWER(?)'
+    ).get('ReImportChar');
+    // The first-import time survives; only the refresh moves.
+    expect(row.imported_at).toBe('2026-01-01 00:00:00');
+    expect(row.refreshed_at).not.toBe('2026-01-01 00:00:00');
+    expect(second.body.profile.imported_at).toBe('2026-01-01 00:00:00');
+  });
+});
+
+// The website display order the hiscores client used before the lite-ws
+// protocol-order fix (#472): lite-ws slot i's values were stored under this
+// name at this position. Historical record — the rows old code wrote look
+// exactly like this, insertion order = slot order.
+const LEGACY_DISPLAY_ORDER = [
+  'Overall', 'Attack', 'Strength', 'Defence', 'Ranged', 'Prayer', 'Magic',
+  'Runecrafting', 'Hitpoints', 'Crafting', 'Mining', 'Smithing', 'Fishing',
+  'Cooking', 'Firemaking', 'Woodcutting', 'Agility', 'Herblore', 'Thieving',
+  'Fletching', 'Slayer', 'Farming', 'Construction', 'Hunter', 'Summoning',
+  'Dungeoneering', 'Divination', 'Invention', 'Archaeology', 'Necromancy'
+];
+
+// The lite-ws protocol order: slot i really is this skill. What #472 made the
+// client label — with slot 4 still under the pre-#543 name Hitpoints.
+const PROTOCOL_ORDER_OLD_NAMES = [
+  'Overall', 'Attack', 'Defence', 'Strength', 'Hitpoints', 'Ranged', 'Prayer',
+  'Magic', 'Cooking', 'Woodcutting', 'Fletching', 'Fishing', 'Firemaking',
+  'Crafting', 'Smithing', 'Mining', 'Herblore', 'Agility', 'Thieving', 'Slayer',
+  'Farming', 'Runecrafting', 'Hunter', 'Construction', 'Summoning',
+  'Dungeoneering', 'Divination', 'Invention', 'Archaeology', 'Necromancy'
+];
+
+describe('GET /api/profile/:name: profiles imported before the slot-order fix (#472)', () => {
+  // Writes the rows exactly the old code wrote them: lite-ws slot i's values
+  // (level i + 1, xp (i + 1) × 1000) under label i, inserted in slot order —
+  // the rowid order the table still carries.
+  function insertStoredProfile(name, labels) {
+    const db = getDatabase();
+    db.prepare(
+      `INSERT INTO player_profiles (name, imported_at, refreshed_at)
+       VALUES (?, '2026-01-01 00:00:00', '2026-01-01 00:00:00')`
+    ).run(name);
+    const insert = db.prepare(
+      `INSERT INTO player_profile_skills (profile_name, skill, level, xp, rank)
+       VALUES (?, ?, ?, ?, NULL)`
+    );
+    labels.forEach((label, slot) => insert.run(name, label, slot + 1, (slot + 1) * 1000));
+  }
+
+  it('serves a pre-#472 profile with correctly labelled skills, without a re-import', async () => {
+    insertStoredProfile('LegacyChar', LEGACY_DISPLAY_ORDER);
+
+    const res = await request(app).get('/api/profile/LegacyChar');
+    expect(res.status).toBe(200);
+    expect(res.body.profile.skills.length).toBe(30);
+
+    const byName = Object.fromEntries(res.body.profile.skills.map((s) => [s.skill, s.level]));
+    // Slot 2's values (level 3): the old code labelled them Strength; the
+    // protocol order calls that slot Defence. Slot 8's values (level 9):
+    // old label Hitpoints, really Cooking.
+    expect(byName.Defence).toBe(3);
+    expect(byName.Strength).toBe(4);
+    expect(byName.Cooking).toBe(9);
+    // Slot 4's values (level 5) are the HP skill, under RS3's official name.
+    expect(byName.Constitution).toBe(5);
+    // No stale label survives where the two orders disagree.
+    expect(res.body.profile.skills.some((s) => s.skill === 'Hitpoints')).toBe(false);
+  });
+
+  it('serves slot-4 rows stored under the old Hitpoints label as Constitution', async () => {
+    // A profile imported between #472 and the official-name change: rows in
+    // protocol order with slot 4 labelled Hitpoints. The values are correct;
+    // only the label needs the official name on the way out.
+    insertStoredProfile('MidEraChar', PROTOCOL_ORDER_OLD_NAMES);
+
+    const res = await request(app).get('/api/profile/MidEraChar');
+    expect(res.status).toBe(200);
+    const byName = Object.fromEntries(res.body.profile.skills.map((s) => [s.skill, s.level]));
+    expect(byName.Constitution).toBe(5);
+    expect(res.body.profile.skills.some((s) => s.skill === 'Hitpoints')).toBe(false);
   });
 });

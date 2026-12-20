@@ -1,10 +1,22 @@
 const { useThrowawayDataDir } = require('./setup');
 useThrowawayDataDir();
 
-const { SKILLS, parseCsv } = require('../src/services/hiscores');
+jest.mock('axios', () => {
+  const get = jest.fn();
+  const create = jest.fn(() => ({ get: jest.fn(), interceptors: { response: { use: jest.fn() } } }));
+  return { __esModule: true, default: { get, create }, get, create };
+});
+jest.mock('../src/services/upstreamLimiter', () => ({
+  reserve: jest.fn().mockResolvedValue(undefined),
+  slowDown: jest.fn(),
+  penalizeUntil: jest.fn()
+}));
+
+const hiscores = require('../src/services/hiscores');
+const { SKILLS, parseCsv } = hiscores;
 
 const EXPECTED_SKILLS = [
-  'Overall', 'Attack', 'Defence', 'Strength', 'Hitpoints', 'Ranged', 'Prayer',
+  'Overall', 'Attack', 'Defence', 'Strength', 'Constitution', 'Ranged', 'Prayer',
   'Magic', 'Cooking', 'Woodcutting', 'Fletching', 'Fishing', 'Firemaking',
   'Crafting', 'Smithing', 'Mining', 'Herblore', 'Agility', 'Thieving', 'Slayer',
   'Farming', 'Runecrafting', 'Hunter', 'Construction', 'Summoning',
@@ -65,11 +77,69 @@ describe('parseCsv', () => {
     const parsed = parseCsv(csv);
     expect(parsed.skills[2].skill).toBe('Defence');
     expect(parsed.skills[3].skill).toBe('Strength');
-    expect(parsed.skills[4].skill).toBe('Hitpoints');
+    expect(parsed.skills[4].skill).toBe('Constitution');
     expect(parsed.skills[8].skill).toBe('Cooking');
     expect(parsed.skills[17].skill).toBe('Agility');
     expect(parsed.skills[21].skill).toBe('Runecrafting');
     expect(parsed.skills[22].skill).toBe('Hunter');
     expect(parsed.skills[23].skill).toBe('Construction');
+  });
+});
+
+// --- Issue #543 -------------------------------------------------------------
+
+describe('official skill names (RS3)', () => {
+  it('labels lite-ws slot 4 with RS3\u2019s official Constitution, not Hitpoints', () => {
+    // The skill was renamed Constitution in 2011; the label is what the
+    // methods' profile filtering (#293) matches requirement labels against,
+    // so it carries the official name before consumers lock it in.
+    expect(SKILLS[4]).toBe('Constitution');
+    expect(SKILLS).not.toContain('Hitpoints');
+  });
+});
+
+describe('hiscores response cache', () => {
+  const axiosMock = () => require('axios').default;
+
+  const csv30 = SKILLS.map((_, i) => `${i + 1},${i + 1},${(i + 1) * 1000}`).join('\n');
+
+  beforeEach(() => {
+    hiscores.clearCache();
+    axiosMock().get.mockReset();
+    axiosMock().get.mockImplementation(async () => ({ status: 200, data: csv30 }));
+  });
+
+  it('serves repeat fetches of one name from the cache (control)', async () => {
+    await hiscores.fetchProfile('CachedChar');
+    const callsAfterFirst = axiosMock().get.mock.calls.length;
+    await hiscores.fetchProfile('CachedChar');
+    expect(axiosMock().get.mock.calls.length).toBe(callsAfterFirst);
+  });
+
+  it('evicts the oldest entries so the cache stays bounded', async () => {
+    // Import more names than the bound (CACHE_MAX_ENTRIES = 100): the
+    // oldest entry must fall off, so re-fetching it reaches upstream again,
+    // and the cache's size stays at the bound instead of growing forever.
+    for (let i = 0; i < 150; i += 1) {
+      await hiscores.fetchProfile(`CacheFill ${i}`);
+    }
+    expect(hiscores.cacheSize()).toBeLessThanOrEqual(hiscores.CACHE_MAX_ENTRIES);
+
+    const callsAfterFill = axiosMock().get.mock.calls.length;
+    await hiscores.fetchProfile('CacheFill 0');
+    expect(axiosMock().get.mock.calls.length).toBe(callsAfterFill + 1);
+  });
+
+  it('drops entries past the TTL when the cache is swept', async () => {
+    await hiscores.fetchProfile('TtlChar');
+    const callsBefore = axiosMock().get.mock.calls.length;
+
+    // The sweep the client runs on every fetch, called with a now past the
+    // TTL so the entry is expired without waiting five minutes.
+    hiscores.evictCache(Date.now() + hiscores.CACHE_TTL_MS + 1);
+    expect(hiscores.cacheSize()).toBe(0);
+
+    await hiscores.fetchProfile('TtlChar');
+    expect(axiosMock().get.mock.calls.length).toBe(callsBefore + 1);
   });
 });

@@ -709,9 +709,21 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `index_lite.ws`), parsing the CSV into skill levels, XP and ranks and upserting them
   locally into `player_profiles` / `player_profile_skills`. The hiscores client follows
   the house conventions (shared politeness budget, identifying User-Agent, response
-  caching, 429/`Retry-After` back-off; failures map to 502/504, a 404 to 404). `GET
-  /api/profile` and `GET /api/profile/:name` serve stored rows only; reads never touch
-  upstream. Only the name leaves the machine, and only on an explicit import. Method
+  caching, 429/`Retry-After` back-off; failures map to 502/504, a 404 to 404); its
+  response cache is bounded — entries past the five-minute TTL are swept and the size
+  is capped at 100 names (oldest first) on every write, so a long session importing
+  many names cannot grow it forever. `GET /api/profile` and `GET /api/profile/:name`
+  serve stored rows only; reads never touch upstream, and the name route reads
+  Express's already-decoded param once, so a name containing a literal percent answers
+  404 like any unknown profile (never a decode error). A re-import updates the stored
+  row in place: `imported_at` keeps the first import's time and only `refreshed_at`
+  moves. Skills carry RS3's official names in the lite-ws protocol order (slot 4 is
+  Constitution, the skill renamed from Hitpoints in 2011; the full slot mapping is
+  documented beside `SKILLS` in the hiscores client), and a profile imported before
+  the slot-order fix is relabelled from its stored slot order on read — rows written
+  under the old website display order are detected position for position and served
+  under the protocol names, without a re-import and without rewriting the stored rows.
+  Only the name leaves the machine, and only on an explicit import. Method
   filtering by the profile is deliberately deferred.
 - **Player profile, quests** (`backend/src/services/playerData.js`,
   `backend/src/schema/023_player_profile_quests.sql`, served by the same profile router):

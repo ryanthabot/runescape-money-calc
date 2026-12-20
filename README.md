@@ -165,8 +165,11 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   points and the `eligible` flag ("meets the requirements to do this quest"), beside
   the API's top-level quest points (`qp` and `qp_max`, served from Jagex's own value,
   never summed). `GET /api/profile` and `GET /api/profile/:name` serve the stored rows
-  only (reads stay read-only), each answer carrying the snapshot's age and the note
+  only (reads stay read-only; a name containing a percent answers 404 like any unknown
+  profile), each answer carrying the snapshot's age and the note
   that the Adventurer's Log syncs on logout and caches responses up to ten minutes.
+  Skills carry RS3's official names (the HP skill is Constitution). Re-importing a
+  character updates the stored profile in place, keeping the original import date.
   Only the name leaves the machine, and only on an explicit import. Method filtering
   by the profile follows in a later increment; the profile's screen waits for the
   design lead.
