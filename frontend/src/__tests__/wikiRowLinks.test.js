@@ -74,6 +74,16 @@ function tableRows(container) {
   return [...container.querySelectorAll('tbody tr')];
 }
 
+// The Screener reads the app layout (Ledger: the table arrangement, so its
+// rows exist). Outside the shell it has no data status to compare with.
+function renderScreener() {
+  return render(
+    <LayoutProvider>
+      <Screener />
+    </LayoutProvider>
+  );
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   // Ledger: every data page reads as a dense table, so rows can be checked.
@@ -100,7 +110,7 @@ describe('wiki links on item names', () => {
     api.getScreener.mockResolvedValue({
       data: { items: [WHIP, UNLINKED], total: 2, history_coverage: 3 }
     });
-    const { container } = render(<Screener />);
+    const { container } = renderScreener();
 
     await waitFor(() => expect(tableRows(container)).toHaveLength(2));
     const whipRow = tableRows(container).find((row) => row.textContent.includes('Abyssal whip'));
@@ -121,7 +131,7 @@ describe('wiki links on item names', () => {
   it('clicking a Screener name link does not open the drawer', async () => {
     const user = userEvent.setup();
     api.getScreener.mockResolvedValue({ data: { items: [WHIP], total: 1, history_coverage: 3 } });
-    const { container } = render(<Screener />);
+    const { container } = renderScreener();
 
     await waitFor(() => expect(tableRows(container)).toHaveLength(1));
     await user.click(within(tableRows(container)[0]).getByRole('link', { name: 'Abyssal whip' }));

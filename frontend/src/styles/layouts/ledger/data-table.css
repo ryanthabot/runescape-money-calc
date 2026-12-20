@@ -5,3 +5,11 @@
 html[data-layout='ledger'] .data-table-table {
   --data-table-cell-y: var(--space-1);
 }
+
+/* The sprite follows the row: small enough that an icon and its name stay
+   inside the one-line height. */
+html[data-layout='ledger'] .data-table-cell-title .item-icon,
+html[data-layout='ledger'] .data-table-card-title .item-icon {
+  width: var(--space-5);
+  height: var(--space-5);
+}

@@ -1,15 +1,14 @@
 /* ============================================================================
    RuneScape Money Calc — theme tokens & base styles
 
-   Design language: a gold-ledger on deep navy (dark) / paper (light).
-   - OSRS gold (brand accent): logo, active nav, primary
-     buttons, grand totals, card hairlines on money figures.
-   - Blue stays the interactive workhorse (links, focus, selection) because
-     gold text on light paper can't carry link contrast alone.
+   Design language (docs/design/direction.md): warm charcoal (dark) and warm
+   paper (light), a sans voice, figures in a mono face, one gold accent.
+   - Gold is the brand: the primary buttons, the selected state, the totals.
+   - Blue stays the interactive workhorse (links) because gold writing on the
+     surfaces marks a figure, not a way out of the page.
    - Every gp figure renders in a mono face with tabular numerals — this is
      a money tool before it is anything else.
    ========================================================================== */
-
 
 
 /* ---- Reset & base -------------------------------------------------------- */
@@ -24,30 +23,42 @@
 
 html {
   font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
   font-family: var(--font-body);
-  line-height: 1.6;
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-base);
   color: var(--text-primary);
-  background-color: var(--bg-primary);
+  background-color: var(--bg-canvas);
   min-height: 100vh;
   /* A money tool: every digit aligns in columns everywhere by default. */
   font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 #root {
   min-height: 100vh;
 }
 
+/* Headings: the display voice at every level — the same sans, semibold, set a
+   touch tight. (h4 to h6 too, so no heading falls back to the browser's bold.) */
 h1,
 h2,
-h3 {
+h3,
+h4,
+h5,
+h6 {
   font-family: var(--font-display);
   font-weight: 600;
-  letter-spacing: 0.01em;
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.25;
 }
 
+/* The small tracked label that names a column, a field or a group. */
 a {
   color: var(--accent-color);
   text-decoration: none;
@@ -55,6 +66,7 @@ a {
 
 a:hover {
   text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 
 button {
@@ -72,8 +84,8 @@ select {
 }
 
 ::selection {
-  background-color: color-mix(in srgb, var(--gold) 32%, transparent);
-  color: var(--text-primary);
+  background-color: color-mix(in srgb, var(--gold) 30%, transparent);
+  color: inherit;
 }
 
 /* Focus — visible everywhere, gold ring so keyboard nav carries the brand. */
@@ -82,15 +94,16 @@ select {
   outline-offset: 2px;
 }
 
-/* Scrollbars — thin, themed, quiet. Same story in every scroll container. */
+/* Scrollbars — thin, themed, quiet. A neutral thumb that turns gold when the
+   pointer is on it. Same story in every scroll container. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
 }
 
 ::-webkit-scrollbar-track {
@@ -98,14 +111,14 @@ select {
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: var(--border-strong);
-  border-radius: 999px;
+  background-color: var(--scrollbar-thumb);
+  border-radius: var(--radius-pill);
   border: 2px solid transparent;
   background-clip: padding-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: var(--gold);
+  background-color: var(--scrollbar-thumb-hover);
   border: 2px solid transparent;
   background-clip: padding-box;
 }
@@ -147,7 +160,9 @@ select {
 
 /* ---- Shared buttons ------------------------------------------------------ */
 /* One system for the whole app: gold primary, ghost secondary, danger ghost.
-   Page CSS maps legacy class names onto these looks. */
+   Page CSS maps legacy class names onto these looks. A primary button is a
+   flat gold plate with dark ink: it brightens under the pointer and settles
+   2% smaller when pressed. */
 
 .btn-gold,
 .search-button,
@@ -162,16 +177,14 @@ select {
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  padding: 0.5rem 1.1rem;
+  padding: 0.5rem 1rem;
   background-color: var(--gold);
   color: var(--on-gold);
   border: 1px solid var(--gold);
   border-radius: var(--radius-chip);
   font-weight: 600;
-  font-size: 0.9rem;
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, white 28%, transparent),
-    0 1px 2px color-mix(in srgb, var(--gold) 35%, transparent);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
   transition:
     background-color var(--motion-fast),
     border-color var(--motion-fast),
@@ -190,11 +203,7 @@ select {
 .empty-state-action:hover {
   background-color: var(--gold-hover);
   border-color: var(--gold-hover);
-  transform: translateY(-1px);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, white 32%, transparent),
-    0 2px 4px color-mix(in srgb, var(--gold) 35%, transparent),
-    0 6px 16px color-mix(in srgb, var(--gold) 28.000000000000004%, transparent);
+  box-shadow: var(--shadow-gold);
 }
 
 .btn-gold:active:not(:disabled),
@@ -206,10 +215,19 @@ select {
 .add-item-button:active:not(:disabled),
 .primary-btn:active:not(:disabled),
 .empty-state-action:active {
-  transform: translateY(0);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, white 22%, transparent),
-    0 1px 2px color-mix(in srgb, var(--gold) 30%, transparent);
+  transform: scale(0.98);
+  box-shadow: none;
+}
+
+.btn-gold:focus-visible,
+.search-button:focus-visible,
+.sync-button:focus-visible,
+.create-button:focus-visible,
+.submit-btn:focus-visible,
+.save-button:focus-visible,
+.add-item-button:focus-visible,
+.primary-btn:focus-visible {
+  border-color: var(--focus-ring);
 }
 
 .btn-gold:disabled,
@@ -233,9 +251,9 @@ select {
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-chip);
   font-weight: 500;
-  font-size: 0.88rem;
+  font-size: var(--font-size-sm);
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
+  transition: border-color var(--motion-fast), color var(--motion-fast);
 }
 
 .export-button:hover {
@@ -257,12 +275,11 @@ select {
   align-items: center;
   justify-content: center;
   background-color: var(--gold-soft);
-  border: 1px solid var(--gold);
+  border: 1px solid var(--gold-border);
   border-radius: var(--radius-chip);
   color: var(--gold-text);
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 0.85rem;
+  font-weight: 600;
+  font-size: var(--font-size-xs);
   line-height: 1;
   flex-shrink: 0;
 }
@@ -275,17 +292,18 @@ select {
   align-items: center;
   justify-content: center;
   padding: 2rem;
-  gap: 1rem;
+  gap: var(--space-3);
   color: var(--text-secondary);
+  font-size: var(--font-size-sm);
 }
 
 .loading-spinner {
-  width: 40px;
-  height: 40px;
-  border: 3px solid var(--border-color);
+  width: 28px;
+  height: 28px;
+  border: 2.5px solid var(--border-color);
   border-top-color: var(--gold);
   border-radius: 50%;
-  animation: spin 1s linear infinite;
+  animation: spin var(--motion-spinner) linear infinite;
 }
 
 @keyframes spin {
@@ -294,19 +312,19 @@ select {
   }
 }
 
-/* Skeleton list */
+/* Skeleton list: the shape of the rows it replaces, lit by one slow sweep. */
 .skeleton-list {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: var(--space-2);
 }
 
 .skeleton-row {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
-  padding: 0.8rem 1rem;
-  background-color: var(--bg-secondary);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--bg-primary);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-card);
 }
@@ -316,25 +334,24 @@ select {
   background: linear-gradient(
     100deg,
     var(--bg-tertiary) 30%,
-    color-mix(in srgb, var(--gold) 14.000000000000002%, transparent) 48%,
-    var(--border-color) 52%,
-    var(--bg-tertiary) 70%
+    color-mix(in srgb, var(--gold) 9%, var(--bg-tertiary)) 48%,
+    var(--bg-tertiary) 66%
   );
-  background-size: 200% 100%;
-  animation: skeleton-pulse 1.6s ease-in-out infinite;
+  background-size: 220% 100%;
+  animation: skeleton-pulse var(--motion-skeleton) ease-in-out infinite;
   border-radius: var(--radius-chip);
 }
 
 .skeleton-avatar {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
 }
 
 .skeleton-lines {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-2);
   flex: 1;
 }
 
@@ -361,67 +378,56 @@ select {
 }
 
 /* ---- Empty states --------------------------------------------------------- */
+/* A dashed plate that teaches the next step: one icon tile, a title, a hint,
+   and when there is one, the action to take. */
 
 .empty-state {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 3.25rem 1.5rem;
+  padding: var(--space-8) var(--space-6);
   color: var(--text-secondary);
   border: 1px dashed var(--border-strong);
   border-radius: var(--radius-card);
   background-color: var(--bg-secondary);
-  position: relative;
-  overflow: hidden;
-}
-
-/* A faint gold horizon inside the empty plate — presence without noise */
-.empty-state::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    420px 140px at 50% 0%,
-    color-mix(in srgb, var(--gold) 7.000000000000001%, transparent),
-    transparent 70%
-  );
 }
 
 .empty-state-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 64px;
-  height: 64px;
-  margin-bottom: 1rem;
-  border-radius: 50%;
-  border: 1px dashed var(--gold);
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--gold-border);
   color: var(--gold-text);
   background-color: var(--gold-soft);
-  box-shadow: var(--glow-gold);
 }
 
 .empty-state-title {
-  font-size: 1.2rem;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  line-height: var(--line-height-md);
   color: var(--text-primary);
-  margin-bottom: 0.35rem;
+  margin-bottom: var(--space-1);
 }
 
 .empty-state-hint {
-  font-size: 0.9rem;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
   color: var(--text-secondary);
-  max-width: 40ch;
-  margin-bottom: 0.75rem;
+  max-width: 44ch;
+  margin-bottom: var(--space-3);
 }
 
 .empty-state-action {
-  margin-top: 0.35rem;
+  margin-top: var(--space-1);
 }
 
 .empty-state p {
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--space-2);
 }
 
 /* ---- Modal (the shared dialog) ---------------------------------------------
@@ -441,8 +447,8 @@ select {
   padding: var(--space-6);
   background-color: var(--backdrop);
   animation: modal-fade var(--motion-fast) ease-out;
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
 }
 
 .modal-dialog {
@@ -452,9 +458,9 @@ select {
   flex-direction: column;
   width: min(100%, var(--dialog-width));
   max-height: 100%;
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-card);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-pop);
   box-shadow: var(--shadow-pop);
   text-align: left;
   animation: modal-rise var(--motion-med) var(--ease-out-soft);
@@ -474,8 +480,8 @@ select {
   flex: none;
   width: var(--space-8);
   height: var(--space-8);
-  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
-  border-radius: var(--radius-card);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-chip);
   color: var(--gold-text);
   background-color: var(--gold-soft);
 }
@@ -484,8 +490,11 @@ select {
   flex: 1;
   min-width: 0;
   margin: 0;
+  font-family: var(--font-display);
   font-size: var(--font-size-md);
   line-height: var(--line-height-md);
+  font-weight: 600;
+  letter-spacing: var(--tracking-tight);
   color: var(--text-primary);
   overflow-wrap: anywhere;
 }
@@ -585,6 +594,11 @@ select {
   border-top: 0;
 }
 
+/* The wide frame: a form with tables in it (the method editor). */
+.modal-dialog--lg {
+  --dialog-width: var(--dialog-width-lg);
+}
+
 @keyframes modal-fade {
   from {
     opacity: 0;
@@ -594,7 +608,7 @@ select {
 @keyframes modal-rise {
   from {
     opacity: 0;
-    transform: translateY(var(--space-2));
+    transform: translateY(var(--space-2)) scale(0.98);
   }
 }
 
@@ -611,37 +625,45 @@ select {
   flex: none;
 }
 
-/* The licence line: quiet, never competing with the data above it. */
+/* The licence line: quiet, never competing with the data below it. It sits
+   right under a page title as the page's source line. */
 .wiki-attribution {
-  margin: 0.25rem 0 0.75rem;
-  font-size: 0.8rem;
-  color: var(--text-secondary);
+  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-muted);
 }
 
 /* ---- Messages ------------------------------------------------------------- */
+/* A tinted plate with a rule in its colour: the tint says the kind, the ink
+   says what happened. */
 
 .error-message {
-  background-color: color-mix(in srgb, var(--error-color) 10%, transparent);
+  background-color: var(--error-soft);
   color: var(--error-color);
-  padding: 0.75rem 1rem;
+  padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-chip);
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-4);
   border-left: 3px solid var(--error-color);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
 }
 
 .success-message {
-  background-color: color-mix(in srgb, var(--success-color) 10%, transparent);
+  background-color: var(--success-soft);
   color: var(--success-color);
-  padding: 0.75rem 1rem;
+  padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-chip);
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-4);
   border-left: 3px solid var(--success-color);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
 }
 
 /* Inline validation for MoneyInput: stays under its field, never a banner. */
 .money-input-error {
   color: var(--error-color);
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   max-width: 14rem;
 }
 

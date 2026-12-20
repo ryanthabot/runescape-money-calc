@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MyMethods from '../pages/MyMethods';
 import { getMethods, searchItems } from '../api';
+import { LayoutProvider } from '../context/LayoutContext';
 
 vi.mock('../api', async (importOriginal) => {
   const { mockApi } = await import('../test/apiMock');
@@ -29,17 +30,26 @@ describe('MyMethods DOM nesting', () => {
   });
 
   it('renders no validateDOMNesting warning with the picker open', async () => {
-    const { container } = render(<MyMethods />);
+    render(
+      <LayoutProvider>
+        <MyMethods />
+      </LayoutProvider>
+    );
     const newButtons = await screen.findAllByRole('button', { name: 'New Method' });
     await userEvent.click(newButtons[0]);
-    const inputsEditor = screen.getByText('Inputs (0)').closest('.io-editor');
-    await userEvent.click(within(inputsEditor).getByRole('button', { name: '+ Add item' }));
+    const editor = await screen.findByRole('dialog', { name: 'New Method' });
+    const panel = within(editor).getByRole('tabpanel', { name: /^Inputs \(0\)/ });
+    await userEvent.click(within(panel).getByRole('button', { name: 'Add item' }));
+    await screen.findByPlaceholderText('Search for an item…');
 
     const nesting = consoleError.mock.calls
       .map((args) => args.filter((a) => typeof a === 'string').join(' '))
       .filter((line) => line.includes('validateDOMNesting'));
     // Report whatever React logged so the failure names the exact warning.
     expect(nesting).toEqual([]);
-    expect(container.querySelectorAll('form form')).toHaveLength(0);
+    // The dialog renders into <body>, so the whole document is checked: no
+    // form may sit inside the method form (issue #40).
+    expect(document.querySelectorAll('form form')).toHaveLength(0);
+    expect(document.querySelectorAll('form')).toHaveLength(1);
   });
 });

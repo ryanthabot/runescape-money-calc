@@ -16,9 +16,22 @@ let initialTimer = null;
 let intervalTimer = null;
 let snapshotInFlight = false;
 
+// What the last tick did, for the read-only status endpoint
+// (GET /api/market/status). A failure stays recorded until the next success
+// clears it, so a read between the two can say the refresh failed. It is this
+// process's own memory: a restart begins a fresh attempt ten seconds in, so
+// nothing from the previous run is worth keeping here (the last snapshot's
+// time is, and that one is persisted in market_meta by marketStore).
+const outcome = {
+  snapshotFailedAt: null,
+  indexesFailedAt: null,
+  inFlight: false
+};
+
 async function runSnapshot() {
   if (snapshotInFlight) return; // never stack slow snapshots
   snapshotInFlight = true;
+  outcome.inFlight = true;
   try {
     try {
       const started = Date.now();
@@ -26,20 +39,25 @@ async function runSnapshot() {
       console.log(
         `[poller] market snapshot stored ${written} items in ${((Date.now() - started) / 1000).toFixed(1)}s`
       );
+      outcome.snapshotFailedAt = null;
       // Kicks the bootstrap history backfill once, after the first snapshot.
       backfill.notifySnapshotComplete();
     } catch (err) {
       console.error('[poller] market snapshot failed:', err.message);
+      outcome.snapshotFailedAt = new Date().toISOString();
     }
     // The same hourly tick keeps the market indexes warm. It has its own
     // guard: a failing index refresh must never stop the snapshot.
     try {
       await marketIndexes.refreshIndexes();
+      outcome.indexesFailedAt = null;
     } catch (err) {
       console.error('[poller] market index refresh failed:', err.message);
+      outcome.indexesFailedAt = new Date().toISOString();
     }
   } finally {
     snapshotInFlight = false;
+    outcome.inFlight = false;
   }
 }
 
@@ -66,4 +84,13 @@ function stopPoller() {
   }
 }
 
-module.exports = { startPoller, stopPoller };
+// A plain read of the outcome above: it never runs a snapshot.
+function getStatus() {
+  return {
+    snapshot_failed_at: outcome.snapshotFailedAt,
+    indexes_failed_at: outcome.indexesFailedAt,
+    in_flight: outcome.inFlight
+  };
+}
+
+module.exports = { startPoller, stopPoller, getStatus };

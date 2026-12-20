@@ -12,15 +12,14 @@ test('a share link whose wiki_url is not a runescape.wiki page imports the metho
     // page decodes the new hash instead of reusing the previous mount.
     await page.goto('about:blank');
     await page.goto(shareUrl);
-    const preview = page.locator('.share-preview');
-    await expect(preview).toBeVisible();
+    await expect(page.getByLabel(/^Name/)).toHaveValue('Bad wiki method');
 
     // No anchor anywhere in the document points at the untrusted address.
     await expect(page.locator(`a[href="${bad}"]`)).toHaveCount(0);
 
-    // The page says the address was not imported.
+    // The page says the address was not imported, as the field's own error.
     await expect(
-      page.getByText('The wiki address in this link is not a runescape.wiki page, so it was not imported')
+      page.getByRole('alert').filter({ hasText: 'The wiki address in this link is not a runescape.wiki page, so it was not imported' })
     ).toBeVisible();
 
     // The method itself still imports successfully.

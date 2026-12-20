@@ -5,11 +5,23 @@ const { test, expect } = require('./fixtures');
 const SCREENSHOT_DIR = path.join(__dirname, '..', 'test-results', 'price-chart');
 fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
 
-test('screener whip drawer shows chart overlays', async ({ page }) => {
+// Opens the whip's drawer from the Screener's list. The list is the shared
+// DataTable: a card grid in the Cards layout, a table in Ledger and Panels.
+// The details button is the one control every arrangement has.
+async function openWhipDrawer(page) {
   await page.goto('/screener');
-  await page.locator('tbody tr', { hasText: 'Abyssal whip' }).click();
+  const whip = page
+    .locator('.data-table-card, .data-table-row', { hasText: 'Abyssal whip' })
+    .first();
+  await expect(whip).toBeVisible({ timeout: 15000 });
+  await whip.locator('.data-table-details').click({ timeout: 15000 });
   const drawer = page.locator('.detail-drawer');
   await expect(drawer).toBeVisible();
+  return drawer;
+}
+
+test('screener whip drawer shows chart overlays', async ({ page }) => {
+  const drawer = await openWhipDrawer(page);
   await expect(drawer.getByText('Price history (last 90 days)')).toBeVisible();
 
   // 200-day MA disabled with reason
@@ -31,9 +43,7 @@ test('chart renders in both themes with axe scan', async ({ page }) => {
     await page.evaluate((value) => {
       window.localStorage.setItem('runescape-calc-theme', value);
     }, theme);
-    await page.goto('/screener');
-    await page.waitForSelector('tbody tr', { timeout: 15000 });
-    await page.locator('tbody tr', { hasText: 'Abyssal whip' }).click({ timeout: 15000 });
+    const drawer = await openWhipDrawer(page);
     await page.getByRole('button', { name: '30-day MA' }).click();
     await page.getByRole('button', { name: '90-day MA' }).click();
     await page.getByRole('button', { name: '90-day median' }).click();
@@ -54,9 +64,7 @@ test('chart renders in both themes with axe scan', async ({ page }) => {
 });
 
 test('the chart reads a day under the pointer and under the arrow keys', async ({ page }) => {
-  await page.goto('/screener');
-  await page.waitForSelector('tbody tr', { timeout: 15000 });
-  await page.locator('tbody tr', { hasText: 'Abyssal whip' }).click({ timeout: 15000 });
+  await openWhipDrawer(page);
   await page.getByRole('button', { name: '30-day MA' }).click();
 
   const chart = page.locator('.history-chart-svg');
