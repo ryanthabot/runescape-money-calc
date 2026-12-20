@@ -153,6 +153,23 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   replaced after the bucket has downloaded whole, and rows keep their identity across
   harvests. No route serves this data yet: item-page stats and comparisons come with later
   parts of Goal 5.
+- **Farming seed data** (`services/farmingSeedHarvest.js`, schema `014_farming_seeds.sql`):
+  the wiki's `infobox_seed` bucket is harvested into `farming_seeds` on the same startup
+  refresh when `harvest_meta.farming_seeds_last_harvest` is missing or older than
+  `REFRESH_MAX_AGE_MS`, and on demand via `POST /api/farming/harvest`; the status read is
+  `GET /api/farming/harvest-status`. One row per seed page (`page_name` is the identity):
+  the seed name, Farming level, patch list (a JSON array, the bucket repeats the field), seed
+  amount, growth cycles and their length in minutes, the wiki-stated yield text, the plant,
+  check, harvest and patch experience, and the raw `protections_json` and `crop_json`
+  verbatim (payments carry their gemw price marker, flower protections and the harvested
+  crops). `crop_names_json` and `crop_item_ids_json` are aligned arrays: each crop name
+  resolves to an RS3 catalogue id by normalized name where possible, and an unresolved crop
+  keeps a null id and is counted in `farming_seeds_unresolved_crops` instead of being
+  dropped. A row whose JSON column is malformed is skipped with a count
+  (`farming_seeds_skipped`), never fatal to the sweep. The store is only replaced after the
+  bucket and the catalogue have downloaded whole and every row is parsed, so a failed or
+  unreadable upstream leaves the previous store untouched. No route serves this data yet:
+  the Farming money-maker is the next part of Goal 7. Data from the RuneScape Wiki.
 - **Share links** (`shared/methodCodec.js`): isomorphic base64url codec; methods encode
   into `…/share#RS3M1.<payload>` URLs (versioned, validated, utf8-safe) — zero server
   involvement; `/share` page decodes and saves. The codec suite is
