@@ -338,7 +338,12 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   ("never saving or sending the screenshot") is the capture half's - out of scope here.
   The dedupe key is deterministic from the parsed fields (item + side + quantity + price
   + offer instant, timestamps reduced to epoch milliseconds), so equivalent spellings of
-  one offer collide while a changed price or quantity does not. The trade is written with
+  one offer collide while a changed price or quantity does not. The instant must be a
+  strict ISO-8601 spelling - a date or date-time with optional fraction and offset,
+  calendar-valid (`isIso8601Timestamp`) - the same grammar the trade log's `traded_at`
+  and its `from`/`to` filters enforce, because SQLite's date functions read only ISO
+  spellings (anything else silently falls out of a date range) and the key must not
+  depend on the runtime's locale. The trade is written with
   `source = 'offer_reader'` and that key; a repeat answers 200 with the existing row and
   `duplicate: true`, a new offer 201 with `duplicate: false`. `source`/`dedupe_key` are
   PRAGMA-guarded columns plus a partial unique index (`ensureTradeIngestColumns`,
