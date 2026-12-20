@@ -18,6 +18,19 @@ const UPSTREAM_WINDOW_DAYS = 90;
 // window never reaches past what part 1 keeps.
 const RANGE_MAX_DAYS = liveArchive.RETENTION_DAYS;
 
+// Ranges this many days or shorter serve every hourly archive row the window
+// holds (the default view's own window: unchanged answers up to here); longer
+// ranges downsample to one point per day (liveArchive.getSeriesPerDay), the
+// day's newest capture, so the served series stays bounded (issue #573).
+const RANGE_HOURLY_DAYS = 90;
+
+// The read guard on a full-resolution range path: the capture writes at most
+// one row per item per hourly poller tick (services/liveArchive.js), so a
+// RANGE_HOURLY_DAYS window holds at most this many rows and the limit never
+// truncates in practice — it bounds the read the way the archive route's
+// limits do, newest rows first.
+const RANGE_HOURLY_LIMIT = RANGE_HOURLY_DAYS * 24;
+
 // A span of UTC days with no stored point. It is a label in `gaps`, never a
 // point in the series: nothing is interpolated and no price is invented.
 const GAP_KIND = 'no stored data';
@@ -165,6 +178,8 @@ function describeSources(points, { fromDay, toDay }) {
 module.exports = {
   UPSTREAM_WINDOW_DAYS,
   RANGE_MAX_DAYS,
+  RANGE_HOURLY_DAYS,
+  RANGE_HOURLY_LIMIT,
   GAP_KIND,
   buildRange,
   describeSources,

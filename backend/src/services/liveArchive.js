@@ -79,6 +79,19 @@ async function capture(db) {
   return written;
 }
 
+// The series row a reader returns: the stored figures verbatim, camelCased.
+// Both readers below map rows through this one shape.
+function toSeriesRow(row) {
+  return {
+    capturedAt: row.captured_at,
+    kind: row.kind,
+    buy: row.buy,
+    buyTime: row.buy_time,
+    sell: row.sell,
+    sellTime: row.sell_time
+  };
+}
+
 // One item's stored series, ascending, the newest `limit` rows of the window.
 // Every point carries its kind (the feed endpoint the figures came from) and
 // the per-side ages the feed itself reported — never a bare number. from/to
@@ -104,14 +117,38 @@ function getSeries(db, itemId, { from, to, limit } = {}) {
     params.push(limit);
   }
   const rows = db.prepare(sql).all(...params);
-  return rows.reverse().map((row) => ({
-    capturedAt: row.captured_at,
-    kind: row.kind,
-    buy: row.buy,
-    buyTime: row.buy_time,
-    sell: row.sell,
-    sellTime: row.sell_time
-  }));
+  return rows.reverse().map(toSeriesRow);
+}
+
+// One point per UTC day: each day's newest captured row in the window,
+// ascending, the same row shape as getSeries. This is the long-range reader
+// the market-history range path uses (issue #573): a long window of the hourly
+// capture can hold ~24 rows per item per day, and serving them all made every
+// long-range chart read unbounded. Downsampling per day keeps the answer
+// truthful — every covered day stays covered, kind and ages stay the stored
+// ones, so gap labels and the overlay series are unchanged — with fewer,
+// coarser points the only visible difference. The read itself stays bounded:
+// one row per day can be at most the retention window's day count, and the
+// LIMIT guard below pins that even if retention ever grew.
+function getSeriesPerDay(db, itemId, { from, to } = {}) {
+  // SQLite's bare-column rule: with exactly one min()/max() aggregate, bare
+  // columns take their values from the row that holds the aggregate — here
+  // the day's newest captured_at.
+  let sql =
+    "SELECT substr(captured_at, 1, 10) AS day, max(captured_at) AS captured_at, kind, buy, buy_time, sell, sell_time FROM live_price_archive WHERE item_id = ?";
+  const params = [itemId];
+  if (from !== undefined) {
+    sql += ' AND captured_at >= ?';
+    params.push(from);
+  }
+  if (to !== undefined) {
+    sql += ' AND captured_at <= ?';
+    params.push(to);
+  }
+  sql += ' GROUP BY substr(captured_at, 1, 10) ORDER BY captured_at DESC LIMIT ?';
+  params.push(RETENTION_DAYS + 1);
+  const rows = db.prepare(sql).all(...params);
+  return rows.reverse().map(toSeriesRow);
 }
 
 // Whether the archive holds any captured row for the item — the cheap
@@ -126,4 +163,4 @@ function hasRows(db, itemId) {
   );
 }
 
-module.exports = { capture, getSeries, hasRows, pruneCutoff, RETENTION_DAYS };
+module.exports = { capture, getSeries, getSeriesPerDay, hasRows, pruneCutoff, RETENTION_DAYS };

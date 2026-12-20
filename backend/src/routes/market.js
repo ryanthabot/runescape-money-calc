@@ -669,7 +669,17 @@ router.get('/history/:itemId', async (req, res, next) => {
     const dailyRows = marketStore
       .getHistory(db, itemId, days.value + 1)
       .filter((row) => row.day >= fromDay && row.day <= toDay);
-    const archiveRows = liveArchive.getSeries(db, itemId, { from, to });
+    // The archive half is bounded (issue #573): a range within the default
+    // window serves every hourly row (guarded at the capture's hourly worst
+    // case), a longer range answers one point per day — the day's newest
+    // capture — so a dense item's response holds a documented constant of
+    // points instead of the window's whole hourly read. buildRange is
+    // unchanged: every covered day stays covered, so gap labels and the
+    // overlay series match the unbounded read.
+    const archiveRows =
+      days.value <= marketHistory.RANGE_HOURLY_DAYS
+        ? liveArchive.getSeries(db, itemId, { from, to, limit: marketHistory.RANGE_HOURLY_LIMIT })
+        : liveArchive.getSeriesPerDay(db, itemId, { from, to });
     const { points, gaps } = marketHistory.buildRange({
       dailyRows,
       archiveRows,
