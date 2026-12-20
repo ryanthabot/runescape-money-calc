@@ -183,3 +183,40 @@ describe('GE catalogue harvest lifecycle routes', () => {
     expect(body.harvest.last_harvest).toBeTruthy();
   });
 });
+
+describe('GET /api/market/tables rares/dyes/bosses', () => {
+  it('serves rares and dyes tables', async () => {
+    const rares = await request(app).get('/api/market/tables/rares');
+    expect(rares.status).toBe(200);
+    expect(rares.body.table).toMatchObject({ id: 'rares', name: 'Rares' });
+    expect(rares.body.items.length).toBeGreaterThan(0);
+    const dyes = await request(app).get('/api/market/tables/dyes');
+    expect(dyes.status).toBe(200);
+    expect(dyes.body.table).toMatchObject({ id: 'dyes', name: 'Dyes' });
+  });
+
+  it('resolves boss tables by slug, boss:slug and name', async () => {
+    const db = getDatabase();
+    db.prepare('INSERT INTO monsters (page_name, version_anchor, name) VALUES (?, ?, ?)').run('TestBoss', '', 'TestBoss');
+    db.prepare('INSERT INTO monster_drops (page_name, line_key, item_name, item_id) VALUES (?, ?, ?, ?)').run('TestBoss', 'k1', 'Abyssal whip', 4151);
+    db.prepare('INSERT INTO monster_drops (page_name, line_key, item_name, item_id) VALUES (?, ?, ?, ?)').run('TestBoss', 'k2', 'Ghost drop', null);
+
+    const slug = 'testboss';
+    for (const path of ['/api/market/tables/' + slug, '/api/market/tables/boss:' + slug, '/api/market/tables/TestBoss']) {
+      const res = await request(app).get(path);
+      expect(res.status).toBe(200);
+      expect(res.body.items.length).toBe(2);
+    }
+    const res = await request(app).get('/api/market/tables/' + slug);
+    const whip = res.body.items.find((i) => i.item_id === 4151);
+    expect(whip.prices_known).toBe(true);
+    const ghost = res.body.items.find((i) => i.name === 'Ghost drop');
+    expect(ghost.prices_known).toBe(false);
+
+    db.exec("DELETE FROM monster_drops WHERE page_name='TestBoss'; DELETE FROM monsters WHERE page_name='TestBoss';");
+  });
+
+  it('answers 404 for unknown slug', async () => {
+    expect((await request(app).get('/api/market/tables/nope-slug')).status).toBe(404);
+  });
+});

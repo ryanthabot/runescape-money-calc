@@ -1,10 +1,10 @@
 [
   { "item_id": 1038, "name": "Red partyhat" },
-  { "item_id": 1040, "name": "Blue partyhat" },
-  { "item_id": 1042, "name": "Green partyhat" },
-  { "item_id": 1044, "name": "Yellow partyhat" },
+  { "item_id": 1040, "name": "Yellow partyhat" },
+  { "item_id": 1042, "name": "Blue partyhat" },
+  { "item_id": 1044, "name": "Green partyhat" },
   { "item_id": 1046, "name": "Purple partyhat" },
   { "item_id": 1048, "name": "White partyhat" },
   { "item_id": 1050, "name": "Santa hat" },
-  { "item_id": 21245, "name": "Black partyhat" }
+  { "item_id": 56161, "name": "Black partyhat" }
 ]

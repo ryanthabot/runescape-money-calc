@@ -582,7 +582,7 @@ function slugify(value) {
 
 // Normalise a rares/dyes data-file entry into { item_id, name }.
 function normaliseStaticEntry(entry) {
-  if (entry === null || entry === undefined) return null;
+  if (entry === null || entry === undefined) return { item_id: null, name: null };
   if (typeof entry === 'number') return { item_id: entry, name: null };
   if (typeof entry === 'string') return { item_id: null, name: entry };
   if (typeof entry === 'object') {
@@ -591,7 +591,7 @@ function normaliseStaticEntry(entry) {
     const name = entry.name !== undefined ? entry.name : entry.title !== undefined ? entry.title : null;
     return { item_id, name };
   }
-  return null;
+  return { item_id: null, name: null };
 }
 
 // Build the full table registry (categories + rares + dyes + per-boss) from
@@ -729,11 +729,9 @@ router.get('/tables/:categoryId', async (req, res, next) => {
         // boss tables: match by slug, page_name, or name (case-insensitive)
         const bosses = listBossTables(db);
         const boss = bosses.find((b) => {
-          const slug = String(b.slug || b.id).toLowerCase();
           return (
-            slug === key ||
-            slug === 'boss:' + key ||
             String(b.id).toLowerCase() === key ||
+            String(b.id).toLowerCase() === 'boss:' + key ||
             slugify(b.name) === key ||
             slugify(b._page_name || b.name) === key
           );
@@ -770,23 +768,24 @@ router.get('/tables/:categoryId', async (req, res, next) => {
 
     const members = [];
     for (const row of stored) {
-      if (membersFilter.value === 'f2p' && row.members) continue;
-      if (membersFilter.value === 'members' && !row.members) continue;
       let item = row.item_id !== null && row.item_id !== undefined ? itemById.get(row.item_id) : null;
-    if (!item && row.name) {
-      item = mapping.find((m) => m.name && m.name.toLowerCase() === String(row.name).toLowerCase());
-    }
+      if (!item && row.name) {
+        item = mapping.find((m) => m.name && m.name.toLowerCase() === String(row.name).toLowerCase());
+      }
+      const isMembers = item ? Boolean(item.members) : Boolean(row.members);
+      if (membersFilter.value === 'f2p' && isMembers) continue;
+      if (membersFilter.value === 'members' && !isMembers) continue;
       const name = item && item.name ? item.name : row.name;
-      // Same rule as routes/prices.js: no /latest overlay here — the
+      // Same rule as routes/prices.js: no /latest overlay here - the
       // catalogue's guide price is the daily reference this table prices
       // with, and its age is the catalogue snapshot's (kind + age above).
       const price = item ? item.price || item.value || null : null;
       members.push({
-        item_id: row.item_id,
+        item_id: row.item_id !== null && row.item_id !== undefined ? row.item_id : item ? item.id : null,
         name,
         icon: getIconUrl(item ? item.icon : null, name),
         wiki_url: name ? pageUrl(name) : null,
-        members: Boolean(row.members),
+        members: isMembers,
         price,
         prices_known: price !== null
       });

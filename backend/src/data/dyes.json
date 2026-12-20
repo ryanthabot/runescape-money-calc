@@ -1,10 +1,8 @@
 [
   { "item_id": 1763, "name": "Red dye" },
-  { "item_id": 1765, "name": "Blue dye" },
-  { "item_id": 1767, "name": "Yellow dye" },
-  { "item_id": 1769, "name": "Green dye" },
-  { "item_id": 1771, "name": "Orange dye" },
-  { "item_id": 1773, "name": "Purple dye" },
-  { "item_id": 1775, "name": "Black dye" },
-  { "item_id": 23693, "name": "White dye" }
+  { "item_id": 1765, "name": "Yellow dye" },
+  { "item_id": 1767, "name": "Blue dye" },
+  { "item_id": 1769, "name": "Orange dye" },
+  { "item_id": 1771, "name": "Green dye" },
+  { "item_id": 1773, "name": "Purple dye" }
 ]
