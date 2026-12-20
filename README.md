@@ -82,7 +82,12 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   and every figure carries its kind and age. The documented constants (8 items/hour,
   65 charges/hour, 1 nature + 5 fire runes per item, the 500,000 gp cap) live in
   `backend/src/data/invention-machines.json` with the wiki link and access date. This is
-  the machine's economics; money-making methods stay on Methods.
+  the machine's economics; money-making methods stay on Methods. The skill XP calculator
+  (`GET /api/calculators/xp?skill=&from=&to=`) sits beside it: it takes a skill and a
+  level range, converts it to XP with the shared XP curve, and ranks that skill's methods
+  by cost per XP (negative when the method pays you to train) with hours to target and the
+  estimated total cost, excluding methods whose prices or XP rate are unknown and saying
+  why.
 - **Buy planner** — `GET /api/buy_plan?itemId=&quantity=` splits a target purchase
   across the item's 4-hour Grand Exchange buy-limit windows: what to buy now, how many
   windows it takes, the last window's size and the estimated cost at the current guide

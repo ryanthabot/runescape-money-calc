@@ -256,6 +256,22 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   route yet — the Farming money-maker, a later piece, builds `GET /api/calculators/farming`
   on it over the wiki seed harvest's store; that money-maker complements Methods and never
   duplicates a Methods row, and carries the calculators area's kind-and-age labelling.
+- **Skill XP calculator** (`backend/src/routes/calculators.js`, arithmetic in
+  `services/xpCalculator.js`, XP-to-target from `shared/xpCurve.js`):
+  `GET /api/calculators/xp?skill=&from=&to=` answers what reaching a level range in one
+  skill costs and how long it takes. It takes the same decorated methods Methods lists
+  (`services/methodView.js` is the one decoration both routers use): per method, cost per
+  XP is `-profitPerHour / xpPerHour` (negative when the method pays you to train), hours to
+  target is `xpNeeded / xpPerHour` and the estimated total cost is that cost times the XP
+  needed. Methods rank cheapest first, and every figure carries its kind (XP rate
+  wiki-stated or user-entered by source; profit live-computed from daily guide prices)
+  and the price snapshot's age. A method with unknown prices or no positive XP per hour is
+  excluded with its reason, never folded in as zero. Wiki-harvested methods also carry the
+  wiki's own stated profit and XP per hour as a cross-check. Levels are whole numbers
+  clamped to the curve's `1..MAX_LEVEL`; a malformed or reversed range is a 400. It states
+  what it does not cover (boosts and bonus XP, wastage, Grand Exchange tax, requirements)
+  and leaves each method's own assumptions on that method. The visual calculator page
+  waits for the design lead.
 - **Buy planner** (`backend/src/routes/buyPlan.js`):
   `GET /api/buy_plan?itemId=&quantity=` splits one target purchase across the item's
   4-hour Grand Exchange buy-limit windows from the catalogue alone (no upstream work
