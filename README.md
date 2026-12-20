@@ -357,7 +357,8 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   captured **change-only** into a compressed local store (`live_price_archive`, schema 013,
   400-day retention — beyond the wiki's longest series), so intraday history accumulates
   past the wiki's own window; one item's series is served by
-  `GET /api/market/archive/:itemId` with the kind and age of every figure. Both
+  `GET /api/market/archive/:itemId` with the kind and age of every figure (its optional
+  `from`/`to` window is inclusive, and a date-only `to` covers that whole UTC day). Both
   it and the history read answer local-first: the stored rows serve even when
   the wiki is unreachable (the item's name shows only when the catalogue
   happens to be cached, and stays null otherwise), while an id the app holds
@@ -459,7 +460,7 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   (RSS 2.0) fills `news_items` with each announcement's `guid` (the feed sets it equal to the
   canonical news page link), title, category, summary, link, RFC-822 publication date and
   enclosure image. `GET /api/news` serves them newest first with category and from/to date
-  filters and pagination; `POST /api/news/harvest` re-harvests and
+  filters (a date-only `to` covers that whole UTC day) and pagination; `POST /api/news/harvest` re-harvests and
   `GET /api/news/harvest-status` reports progress. The startup refresh runs it when the stored
   stamp is older than the feed's own `<ttl>` (30 minutes by default). The store only
   accumulates: an announcement that drops off the feed's recent window keeps its row.

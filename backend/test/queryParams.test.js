@@ -30,6 +30,18 @@ describe('parseTimestampParam', () => {
     });
   });
 
+  it('with endOfDay, a date-only value reaches the end of that UTC day', () => {
+    expect(parseTimestampParam('2026-12-20', 'to', { endOfDay: true })).toEqual({
+      ok: true,
+      value: '2026-12-20T23:59:59.999Z'
+    });
+    // A full timestamp already names an instant: the option leaves it alone.
+    expect(parseTimestampParam('2026-12-20T13:00:00Z', 'to', { endOfDay: true })).toEqual({
+      ok: true,
+      value: '2026-12-20T13:00:00.000Z'
+    });
+  });
+
   it('treats absent and blank params as absent', () => {
     expect(parseTimestampParam(undefined, 'from')).toEqual({ ok: true, value: undefined });
     expect(parseTimestampParam('', 'from')).toEqual({ ok: true, value: undefined });

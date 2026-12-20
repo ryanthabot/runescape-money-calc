@@ -319,6 +319,35 @@ describe('GET /api/news', () => {
     expect(res.body.total).toBe(1);
   });
 
+  it('a date-only to covers the whole day, not just its midnight', async () => {
+    seedNews([
+      {
+        guid: 'news-late',
+        title: 'Late announcement',
+        category: 'Game Updates',
+        pub_date: '2026-12-15T18:30:00.000Z'
+      }
+    ]);
+
+    const res = await request(app)
+      .get('/api/news')
+      .query({ from: '2026-12-15', to: '2026-12-15' });
+    expect(res.status).toBe(200);
+    expect(res.body.news.map((row) => row.title)).toEqual([
+      'Late announcement',
+      'Middle announcement'
+    ]);
+    expect(res.body.total).toBe(2);
+  });
+
+  it('answers 400 when from is after to', async () => {
+    const res = await request(app)
+      .get('/api/news')
+      .query({ from: '2026-12-18', to: '2026-12-15' });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toEqual({ message: 'from must not be after to', status: 400 });
+  });
+
   it('paginates with limit and offset', async () => {
     const res = await request(app).get('/api/news').query({ limit: 1, offset: 1 });
     expect(res.status).toBe(200);

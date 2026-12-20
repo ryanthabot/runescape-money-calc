@@ -51,7 +51,12 @@ function parseIntegerParam(value, fieldName, { min, max, fallback }) {
 // "2026-12-20T13:00:00Z"), answered by the route that asks for it. Returns
 // {ok, value} with the value normalized to UTC ISO for string comparison
 // against stored ISO timestamps; undefined when the param was absent or blank.
-function parseTimestampParam(raw, fieldName) {
+// A date-only value is midnight UTC, while a zoneless date-time
+// ("2026-12-20T10:00:00") is read by Date.parse in the host's local timezone:
+// pass a zone unless that is what you mean. endOfDay extends a date-only value
+// to the end of that UTC day (23:59:59.999) so a `to` bound includes the whole
+// day; a value that names an instant is left alone.
+function parseTimestampParam(raw, fieldName, { endOfDay = false } = {}) {
   if (raw === undefined || String(raw).trim() === '') {
     return { ok: true, value: undefined };
   }
@@ -59,7 +64,8 @@ function parseTimestampParam(raw, fieldName) {
   if (!/^\d{4}-\d{2}-\d{2}($|T)/.test(str)) {
     return { ok: false, message: `${fieldName} must be an ISO 8601 date or timestamp` };
   }
-  const ms = Date.parse(str);
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(str);
+  const ms = Date.parse(dateOnly && endOfDay ? `${str}T23:59:59.999Z` : str);
   if (Number.isNaN(ms)) {
     return { ok: false, message: `${fieldName} must be an ISO 8601 date or timestamp` };
   }
