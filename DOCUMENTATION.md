@@ -235,7 +235,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   an item the catalogue knows but prices nowhere (`price: null`, `source: 'unknown'`)
   renders the unknown marker, never a fabricated 0 gp; a failed price request keeps
   the list with one inline error and a Retry.
-- **Calculators: the Invention alchemiser** (`backend/src/routes/calculators.js`,
+- **Calculators: Invention machines** (`backend/src/routes/calculators.js`,
   constants in `backend/src/data/invention-machines.json` through
   `services/inventionMachines.js`, page `frontend/src/pages/Calculators.js`):
   `GET /api/calculators/alchemiser?itemId=&charge_cost=` prices one item through the Mk I
@@ -342,7 +342,7 @@ from documented RuneScape Wiki sources
 | the six wiki market indexes (value, day change) | the exchange API's index ids (`GE Common Trade Index`, `GE Food Index`, `GE Herb Index`, `GE Log Index`, `GE Metal Index`, `GE Rune Index`): one `/latest` request for all six plus each index's `/last90d` series, cached in `services/marketIndexes.js`, refreshed on the hourly poller tick, served by `GET /api/market/indexes` — a read refreshes only what is due (30-minute series TTL, 5-to-30-minute failure back-off, 5-minute hold after a failed `/latest`), so one failing series stays marked stale without failing the endpoint |
 | live instant-buy/sell prices with trade times, 5m/1h averages with per-side volumes | `https://prices.runescape.wiki/api/v2/rs/{latest,5m,1h}` (`services/livePrices.js`, one bulk request per endpoint per 15 min snapshot via `startLiveRefresh()` on an unref'd timer started from `startServer()`; `GET /api/prices/live` answers `fetchedAt` and a `stale` flag once the snapshot is a full interval old; consumed by the item detail's `LivePricesPanel`, whose Refresh keeps the current figures on screen until the next snapshot arrives) |
 | stored market history | hourly `price_history` snapshots written from the merged catalogue |
-| Invention alchemiser constants | `https://runescape.wiki/w/Alchemiser` (read 2026-12-18): 8 items/hour, 65 machine charges/hour, 1 nature + 5 fire runes per item, the 500,000 gp GE cap and ~161.9 gp charge cost per item; stored in `backend/src/data/invention-machines.json`, served by `GET /api/calculators/alchemiser` |
+| Invention machine constants | `https://runescape.wiki/w/Alchemiser`, `/w/Plank_maker_(machine)`, `/w/Automatic_hide_tanner`, partial potion producer (read 2026-12-19): alchemiser, plank maker, hide tanner, partial potion producer; stored in `backend/src/data/invention-machines.json`, served by `GET /api/calculators/alchemiser` and `GET /api/calculators/machines/:machine` |
 | Farming yield formulation | `https://runescape.wiki/w/Farming` (read 2026-12-20): the full formulation (StatRandom, ChanceToSave, ExpectedYield) and its three tables — harvest lives, low/high pair bonuses, outfit saves — transcribed in `services/farmingYield.js` and pinned to the page's worked example in `backend/test/farmingYield.test.js`; no route yet (the Farming money-maker is a later issue) |
 
 All requests carry the descriptive `User-Agent`, are cached, and draw their starts from one
