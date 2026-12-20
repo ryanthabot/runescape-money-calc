@@ -1,0 +1,792 @@
+{
+  "phase": "before",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "reducedMotion": "reduce",
+  "screens": 19,
+  "seriousOrCritical": 6,
+  "failedScreens": 0,
+  "results": [
+    {
+      "file": "saved-empty-cards-light.png",
+      "page": "saved",
+      "state": "empty",
+      "layout": "cards",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [],
+      "supplied": null
+    },
+    {
+      "file": "frequent-empty-cards-light.png",
+      "page": "frequent",
+      "state": "empty",
+      "layout": "cards",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [],
+      "supplied": null
+    },
+    {
+      "file": "saved-empty-cards-dark.png",
+      "page": "saved",
+      "state": "empty",
+      "layout": "cards",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [],
+      "supplied": null
+    },
+    {
+      "file": "frequent-empty-cards-dark.png",
+      "page": "frequent",
+      "state": "empty",
+      "layout": "cards",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [],
+      "supplied": null
+    },
+    {
+      "file": "watchlist-route-missing-cards-light.png",
+      "page": "watchlist",
+      "state": "route-missing",
+      "layout": "cards",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [],
+      "supplied": null
+    },
+    {
+      "file": "saved-loaded-cards-light.png",
+      "page": "saved",
+      "state": "loaded",
+      "layout": "cards",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [],
+      "supplied": null
+    },
+    {
+      "file": "saved-loaded-cards-dark.png",
+      "page": "saved",
+      "state": "loaded",
+      "layout": "cards",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [],
+      "supplied": null
+    },
+    {
+      "file": "saved-loaded-ledger-light.png",
+      "page": "saved",
+      "state": "loaded",
+      "layout": "ledger",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [],
+      "supplied": null
+    },
+    {
+      "file": "saved-loaded-ledger-dark.png",
+      "page": "saved",
+      "state": "loaded",
+      "layout": "ledger",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [],
+      "supplied": null
+    },
+    {
+      "file": "saved-loaded-panels-light.png",
+      "page": "saved",
+      "state": "loaded",
+      "layout": "panels",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [],
+      "supplied": null
+    },
+    {
+      "file": "saved-loaded-panels-dark.png",
+      "page": "saved",
+      "state": "loaded",
+      "layout": "panels",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [],
+      "supplied": null
+    },
+    {
+      "file": "frequent-loaded-cards-light.png",
+      "page": "frequent",
+      "state": "loaded",
+      "layout": "cards",
+      "theme": "light",
+      "seriousOrCritical": 1,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": [
+                ".pinned > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.38 (foreground color: #bc5444, background color: #e8d9c8, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "button[aria-label=\"Pin Nature rune\"]"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.57 (foreground color: #8d7535, background color: #ede6d7, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(2) > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.45 (foreground color: #bf5a4f, background color: #eee2dc, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "button[aria-label=\"Pin Saradomin godsword\"]"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.57 (foreground color: #8d7535, background color: #ede6d7, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(3) > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.45 (foreground color: #bf5a4f, background color: #eee2dc, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "button[aria-label=\"Pin Iron arrow\"]"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.57 (foreground color: #8d7535, background color: #ede6d7, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(4) > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.45 (foreground color: #bf5a4f, background color: #eee2dc, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "button[aria-label=\"Pin Feather\"]"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.57 (foreground color: #8d7535, background color: #ede6d7, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(5) > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.45 (foreground color: #bf5a4f, background color: #eee2dc, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [],
+      "supplied": null
+    },
+    {
+      "file": "frequent-loaded-cards-dark.png",
+      "page": "frequent",
+      "state": "loaded",
+      "layout": "cards",
+      "theme": "dark",
+      "seriousOrCritical": 1,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": [
+                ".pinned > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.45 (foreground color: #cf5c50, background color: #3b2a1c, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(2) > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.43 (foreground color: #c7574f, background color: #332520, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(3) > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.43 (foreground color: #c7574f, background color: #332520, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(4) > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.43 (foreground color: #c7574f, background color: #332520, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(5) > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.43 (foreground color: #c7574f, background color: #332520, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [],
+      "supplied": null
+    },
+    {
+      "file": "frequent-loaded-ledger-light.png",
+      "page": "frequent",
+      "state": "loaded",
+      "layout": "ledger",
+      "theme": "light",
+      "seriousOrCritical": 1,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": [
+                ".pinned > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.38 (foreground color: #bc5444, background color: #e8d9c8, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "button[aria-label=\"Pin Nature rune\"]"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.57 (foreground color: #8d7535, background color: #ede6d7, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(2) > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.45 (foreground color: #bf5a4f, background color: #eee2dc, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "button[aria-label=\"Pin Saradomin godsword\"]"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.57 (foreground color: #8d7535, background color: #ede6d7, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(3) > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.45 (foreground color: #bf5a4f, background color: #eee2dc, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "button[aria-label=\"Pin Iron arrow\"]"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.57 (foreground color: #8d7535, background color: #ede6d7, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(4) > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.45 (foreground color: #bf5a4f, background color: #eee2dc, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "button[aria-label=\"Pin Feather\"]"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.57 (foreground color: #8d7535, background color: #ede6d7, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(5) > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.45 (foreground color: #bf5a4f, background color: #eee2dc, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [],
+      "supplied": null
+    },
+    {
+      "file": "frequent-loaded-ledger-dark.png",
+      "page": "frequent",
+      "state": "loaded",
+      "layout": "ledger",
+      "theme": "dark",
+      "seriousOrCritical": 1,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": [
+                ".pinned > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.45 (foreground color: #cf5c50, background color: #3b2a1c, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(2) > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.43 (foreground color: #c7574f, background color: #332520, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(3) > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.43 (foreground color: #c7574f, background color: #332520, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(4) > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.43 (foreground color: #c7574f, background color: #332520, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(5) > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.43 (foreground color: #c7574f, background color: #332520, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [],
+      "supplied": null
+    },
+    {
+      "file": "frequent-loaded-panels-light.png",
+      "page": "frequent",
+      "state": "loaded",
+      "layout": "panels",
+      "theme": "light",
+      "seriousOrCritical": 1,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": [
+                ".pinned > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.38 (foreground color: #bc5444, background color: #e8d9c8, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "button[aria-label=\"Pin Nature rune\"]"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.57 (foreground color: #8d7535, background color: #ede6d7, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(2) > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.45 (foreground color: #bf5a4f, background color: #eee2dc, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "button[aria-label=\"Pin Saradomin godsword\"]"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.57 (foreground color: #8d7535, background color: #ede6d7, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(3) > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.45 (foreground color: #bf5a4f, background color: #eee2dc, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "button[aria-label=\"Pin Iron arrow\"]"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.57 (foreground color: #8d7535, background color: #ede6d7, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(4) > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.45 (foreground color: #bf5a4f, background color: #eee2dc, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "button[aria-label=\"Pin Feather\"]"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.57 (foreground color: #8d7535, background color: #ede6d7, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(5) > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.45 (foreground color: #bf5a4f, background color: #eee2dc, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [],
+      "supplied": null
+    },
+    {
+      "file": "frequent-loaded-panels-dark.png",
+      "page": "frequent",
+      "state": "loaded",
+      "layout": "panels",
+      "theme": "dark",
+      "seriousOrCritical": 1,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": [
+                ".pinned > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.45 (foreground color: #cf5c50, background color: #3b2a1c, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(2) > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.43 (foreground color: #c7574f, background color: #332520, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(3) > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.43 (foreground color: #c7574f, background color: #332520, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(4) > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.43 (foreground color: #c7574f, background color: #332520, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(5) > .item-actions > .delete-btn"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.43 (foreground color: #c7574f, background color: #332520, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [],
+      "supplied": null
+    },
+    {
+      "file": "saved-prices-error-cards-light.png",
+      "page": "saved",
+      "state": "prices-error",
+      "layout": "cards",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Price fetch error: AxiosError: Network Error\n    at XMLHttpRequest.handleError (http://127.0.0.1:55942/node_modules/.vite/deps/axios.js?v=4c51095f:2365:19)\n    at Axios.request (http://127.0.0.1:55942/node_modules/.vite/deps/axios.js?v=4c51095f:3340:43)\n    at async Promise.all (index 0)\n    at async http://127.0.0.1:55942/src/pages/SavedItems.js:49:25",
+        "Failed to load resource: net::ERR_FAILED",
+        "Price fetch error: AxiosError: Network Error\n    at XMLHttpRequest.handleError (http://127.0.0.1:55942/node_modules/.vite/deps/axios.js?v=4c51095f:2365:19)\n    at Axios.request (http://127.0.0.1:55942/node_modules/.vite/deps/axios.js?v=4c51095f:3340:43)\n    at async Promise.all (index 0)\n    at async http://127.0.0.1:55942/src/pages/SavedItems.js:49:25",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "saved-prices-error-cards-dark.png",
+      "page": "saved",
+      "state": "prices-error",
+      "layout": "cards",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Price fetch error: AxiosError: Network Error\n    at XMLHttpRequest.handleError (http://127.0.0.1:55942/node_modules/.vite/deps/axios.js?v=4c51095f:2365:19)\n    at Axios.request (http://127.0.0.1:55942/node_modules/.vite/deps/axios.js?v=4c51095f:3340:43)\n    at async Promise.all (index 0)\n    at async http://127.0.0.1:55942/src/pages/SavedItems.js:49:25",
+        "Failed to load resource: net::ERR_FAILED",
+        "Price fetch error: AxiosError: Network Error\n    at XMLHttpRequest.handleError (http://127.0.0.1:55942/node_modules/.vite/deps/axios.js?v=4c51095f:2365:19)\n    at Axios.request (http://127.0.0.1:55942/node_modules/.vite/deps/axios.js?v=4c51095f:3340:43)\n    at async Promise.all (index 0)\n    at async http://127.0.0.1:55942/src/pages/SavedItems.js:49:25",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "supplied": null
+    }
+  ]
+}
