@@ -196,6 +196,12 @@ async function fetchLatestPrices(ids) {
     latestCache.set(id, {
       price: Number.isFinite(entry.price) ? entry.price : null,
       volume: Number.isFinite(entry.volume) ? entry.volume : null,
+      // The feed's own instant for this price: each /latest entry carries an
+      // ISO timestamp (the instant the price itself was recorded at — the
+      // wiki updates items with the timestamp Jagex returns). Kept beside
+      // the price so a latest-priced figure can label its own age instead
+      // of the guide-price catalogue's.
+      timestamp: typeof entry.timestamp === 'string' && entry.timestamp ? entry.timestamp : null,
       fetchedAt: now
     });
   }
@@ -258,6 +264,25 @@ async function getLatestPrices(ids) {
   return result;
 }
 
+// The feed's own instants for the ids that would serve a price, beside
+// getLatestPrices: id -> the ISO timestamp the /latest response carried for
+// that item (the instant of the price itself), or null when the entry had
+// none. The same freshness window as getLatestPrices, so a timestamp is
+// only ever answered for an id whose price it describes. A warm read like
+// getItemMappingCached - never any upstream work.
+function getLatestTimestamps(ids) {
+  const now = Date.now();
+  const result = {};
+  for (const id of Array.isArray(ids) ? ids : []) {
+    const key = String(id);
+    const cached = latestCache.get(key);
+    if (cached && now - cached.fetchedAt < LATEST_TTL) {
+      result[key] = cached.timestamp || null;
+    }
+  }
+  return result;
+}
+
 // 90-day price history for one item, trimmed by the caller. Cached 30 min.
 async function getLast90d(id) {
   const key = String(id);
@@ -287,6 +312,7 @@ module.exports = {
   getCatalogueFetchedAt,
   getCatalogueState,
   getLatestPrices,
+  getLatestTimestamps,
   getLatestEntries,
   getLast90d
 };

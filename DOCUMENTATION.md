@@ -663,9 +663,17 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   GET /api/portfolio computes per-item positions from the stored trades and the same
   catalogue price path: quantity held (buys minus sells), average cost basis from the buys,
   realized P/L per sell (proceeds minus the Grand Exchange sale tax from geTax.js, minus
-  cost basis at the average), unrealized value at the current guide price with its kind and
-  age, and a break-even sale price after tax; plus totals (invested, realized, unrealized,
-  net worth). An item with an unknown price answers prices_known: false with null
+  cost basis at the average), unrealized value at the position's current price with its
+  kind and age, and a break-even sale price after tax; plus totals (invested, realized,
+  unrealized, net worth). Each position's `current_price` labels its own price: kind
+  `latest` (a live WeirdGloop `/latest` price) carries the feed's own instant as
+  `fetched_at` and its age as `age_seconds` — the response's timestamp for that entry,
+  exposed by `services/weirdgloop.js` beside the prices (`getLatestTimestamps`), never the
+  catalogue's; kind `dump` or `unknown` carries the catalogue snapshot's fetch time. The
+  response's top-level `price` meta names what the held, priced positions actually used —
+  `latest`, `guide price (daily)`, or the explicit `mixed (latest + guide price (daily))`
+  when they priced differently — with the stalest instant used as its age. Values never
+  change with the meta: an item with an unknown price answers prices_known: false with null
   price-dependent figures. Read-only GET; no harvest or upstream work beyond the normal
   price path. Both portfolio routes replay through the one position logic in
   services/positions.js (average-cost buys, tax-aware sells), each sale taxed by its own

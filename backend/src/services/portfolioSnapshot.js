@@ -22,16 +22,58 @@ function priceMeta(fetchedAt) {
   };
 }
 
-// Each branch names the kind of price it actually used. The meta is spread
-// first so its own kind field (the catalogue's guide-price label) can never
-// overwrite the branch's truthful one.
-function currentPriceView(item, latestEntry, fetchedAt) {
-  const meta = priceMeta(fetchedAt);
-  if (!item) return { value: null, ...meta, kind: 'unknown' };
-  if (typeof latestEntry === 'number') return { value: latestEntry, ...meta, kind: 'latest' };
+// The instant a meta describes, from a feed timestamp (the ISO instant the
+// /latest entry carries) or a ms epoch. An unparseable instant yields NaN so
+// the caller falls back instead of showing a wrong age.
+function instantMs(value) {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (typeof value === 'string' && value !== '') {
+    const ms = Date.parse(value);
+    if (Number.isFinite(ms)) return ms;
+  }
+  return NaN;
+}
+
+// Each branch names the kind of price it actually used, with the age of that
+// same price: a live /latest price is labelled with the feed's own instant
+// (services/weirdgloop.js keeps it beside the price), a catalogue dump price
+// with the catalogue's fetch time. The meta is spread first so its own kind
+// field (the catalogue's guide-price label) can never overwrite the branch's
+// truthful one. A feed entry without a readable instant keeps the catalogue's
+// meta - the only age the app then knows - rather than an invented one.
+function currentPriceView(item, latestEntry, fetchedAt, latestAt) {
+  if (!item) return { value: null, ...priceMeta(fetchedAt), kind: 'unknown' };
+  if (typeof latestEntry === 'number') {
+    const instant = instantMs(latestAt);
+    return {
+      value: latestEntry,
+      ...priceMeta(Number.isFinite(instant) ? instant : fetchedAt),
+      kind: 'latest'
+    };
+  }
   const dumpPrice = item.price || item.value || null;
-  if (dumpPrice === null) return { value: null, ...meta, kind: 'unknown' };
-  return { value: dumpPrice, ...meta, kind: 'dump' };
+  if (dumpPrice === null) return { value: null, ...priceMeta(fetchedAt), kind: 'unknown' };
+  return { value: dumpPrice, ...priceMeta(fetchedAt), kind: 'dump' };
+}
+
+// The snapshot's summary meta: what the held, priced positions actually used,
+// never a fixed guide-price claim over live-priced holdings. One kind names
+// itself ('latest', or the catalogue label 'guide price (daily)'); kinds that
+// differ get the explicit mixed label. The summary's age is the stalest
+// instant used - as fresh as its stalest price, the prices route's rule - or
+// the catalogue's when no used price carried a readable instant.
+function summaryPriceMeta(used, fetchedAt) {
+  if (used.length === 0) return priceMeta(fetchedAt);
+  const label = { latest: 'latest', dump: 'guide price (daily)' };
+  const kinds = [...new Set(used.map((u) => u.kind))];
+  const named = kinds.map((k) => label[k] || k);
+  const instants = used.map((u) => u.instant).filter((ms) => Number.isFinite(ms));
+  const meta =
+    instants.length > 0
+      ? priceMeta(instants.reduce((a, b) => (Date.now() - a >= Date.now() - b ? a : b)))
+      : priceMeta(fetchedAt);
+  if (named.length === 1) return { ...meta, kind: named[0] };
+  return { ...meta, kind: `mixed (${named.join(' + ')})` };
 }
 
 // Minimal integer sale price that clears the held cost basis after GE tax.
@@ -76,8 +118,14 @@ async function buildPortfolioSnapshot() {
   const fetchedAt = weirdgloop.getCatalogueFetchedAt();
   const ids = [...byItem.keys()];
   const latest = await weirdgloop.getLatestPrices(ids);
+  // The feed's own instants beside the prices: a latest-priced position
+  // labels its age with them, not with the catalogue's.
+  const latestTimestamps = weirdgloop.getLatestTimestamps(ids);
 
   const positionsOut = [];
+  // What the held, priced positions were valued at: { kind, instant } each,
+  // for the summary meta.
+  const usedPrices = [];
   let totalInvested = 0;
   let totalRealized = 0;
   let totalUnrealized = 0;
@@ -94,8 +142,11 @@ async function buildPortfolioSnapshot() {
     const realizedPnl = state.realizedPnl;
 
     const item = byId.get(itemId);
-    const cp = currentPriceView(item, latest[itemId], fetchedAt);
+    const cp = currentPriceView(item, latest[itemId], fetchedAt, latestTimestamps[itemId]);
     const priceKnown = cp.value !== null;
+    if (heldQty !== 0 && priceKnown) {
+      usedPrices.push({ kind: cp.kind, instant: instantMs(cp.fetched_at) });
+    }
     const unrealizedValue = priceKnown && heldQty !== 0 ? heldQty * cp.value : (heldQty === 0 ? 0 : null);
     const unrealizedPnl = priceKnown && heldQty !== 0 ? unrealizedValue - invested : (heldQty === 0 ? 0 : null);
     const be = heldQty > 0 ? breakEvenPrice(avgCost, info.name) : null;
@@ -132,7 +183,7 @@ async function buildPortfolioSnapshot() {
 
   return {
     positions: positionsOut,
-    price: priceMeta(fetchedAt),
+    price: summaryPriceMeta(usedPrices, fetchedAt),
     totals: {
       invested: totalInvested,
       realized: totalRealized,
