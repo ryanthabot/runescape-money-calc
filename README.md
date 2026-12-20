@@ -254,15 +254,22 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 - **Global search (Ctrl+K)** - one palette from any page over items, methods and guides, with
   items found by name or nickname; arrow keys move, Enter opens the result, and the resulting
   URL (`?item=`, `?method=`, `?guide=`) can be refreshed or shared.
-- **Saved items / Collections** - the watchlist: every saved item priced at its daily
-  guide price with a line total and a total for the current group filter; group items,
-  set quantities, export. An unpriced item's figures are the em dash in the muted ink,
-  never 0.
+- **Saved items** - the items you saved side by side: each at its guide price with a line
+  total, the guide price total of the rows the group filter shows, and how many of them have
+  a price. Filter by group, edit a row's quantity and group in place, export. An unpriced
+  item's figures are the em dash in the muted ink, never 0.
+- **Watchlist** - the items you track, in the order you choose: add them through the item
+  search, move a row up or down, keep a note on each, and read every price with its kind and
+  its age. The item's name opens its item page; the link beside it opens the wiki page.
+- **Frequent items** - the items you looked at most recently, pinned ones first, each at its
+  guide price. Pin, remove, or clear everything that is not pinned.
+- **Collections** - items grouped into a named collection (a gear set, a quest kit) and
+  totalled in one figure.
 - **Settings** - switch between the Cards (default), Ledger and Panels layouts; the choice
   is saved on this machine and applied app-wide, with non-default layouts loaded on demand.
-  A data page (Shop deals, High Alch) opens on its layout's own arrangement - the dense table
-  in Ledger and Panels, the card grid in Cards - and a Table | Cards switch beside its sort
-  controls flips it. The Screener opens the same way.
+  A data page (Shop deals, High Alch, Saved, Frequent, the Watchlist) opens on its layout's own
+  arrangement - the dense table in Ledger and Panels, the card grid in Cards - and a
+  Table | Cards switch beside its sort controls flips it. The Screener opens the same way.
 
 ### Look and feel
 - The look takes after pricecheck.gg: warm charcoal surfaces in the dark theme and warm paper
@@ -287,9 +294,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 ### Wiki links & attribution
 - Every item name in a table, list or chip links to its runescape.wiki page (detail views
   too), built from the official item mapping's exact name (never a guessed slug). Saved
-  items, frequent items and collections get the link from the server, which resolves each
-  stored item id against the catalogue. In Shop deals the shop's name is a link to its
-  page too. Every view showing wiki-derived data carries the
+  items, frequent items, the watchlist and collections get the link from the server, which
+  resolves each stored item id against the catalogue. In Shop deals the shop's name is a link
+  to its page too. On the Watchlist the item's name opens the item's own page and the link
+  beside it the wiki page. Every view showing wiki-derived data carries the
   "Data from the RuneScape Wiki" line its CC BY-NC-SA 3.0 licence requires.
 - Method and guide detail views: input and output item names are wiki links built from the
   catalogue's name, and any requirement the API has resolved (`wiki`) links to its canonical
@@ -550,7 +558,7 @@ detail GET.
 │       ├── money.js    # the one money formatter: gp, compact k/m/b, parseGp
 │       ├── dateTime.js  # the one date/time formatter: en-US pinned, chart days in UTC
 │       ├── components/ # shared shell and controls (MoneyInput, EmptyState, …)
-│       └── pages/      # Search, Saved, Frequent, Collections, Methods, Guides,
+│       └── pages/      # Search, Saved, Watchlist, Frequent, Collections, Methods, Guides,
 │                       # Screener, HighAlch, Calculators, MyMethods, ShareImport
 └── shared/         # isomorphic method share codec (used by frontend + tests)
 ```
