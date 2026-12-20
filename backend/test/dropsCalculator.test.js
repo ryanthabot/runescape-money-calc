@@ -319,6 +319,27 @@ describe('GET /api/calculators/drops expected value', () => {
     });
   });
 
+  it('treats a stored drop_value of -1 as no wiki-stated value', async () => {
+    addMonster();
+    addDrop({ item_name: 'Bones', item_id: 526, drop_value: -1 });
+    addDrop({ item_name: 'Raw chicken', item_id: 2138, drop_value: 36 });
+
+    const res = await calc({ monster: 'Chicken' }).expect(200);
+
+    const bones = res.body.drops.find((drop) => drop.item_name === 'Bones');
+    expect(bones).toMatchObject({
+      drop_value: null,
+      drop_value_kind: 'not stated (wiki sentinel)',
+      wiki_stated_value: null,
+      included: true
+    });
+    expect(res.body.wiki_stated_value_per_kill).toEqual({
+      value: 36,
+      kind: 'wiki-stated',
+      coverage: { lines: 1 }
+    });
+  });
+
   it('prices a line storing only one quantity bound using that bound', async () => {
     addMonster();
     addDrop({ quantity_low: 2, quantity_high: null });
