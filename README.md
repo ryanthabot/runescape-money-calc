@@ -95,6 +95,12 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   price. The price carries its kind and age, and the assumptions say the limit is the
   wiki's stated one and that no tax applies to buys. An item with no stored limit answers
   an explicit unknown-limit error instead of a guessed plan.
+- **What to offer** — `GET /api/market/offer_hint?itemId=` turns the live feed into a
+  placement hint: the suggested buy is the lower of the instant-buy price and the
+  5-minute buy average, the suggested sell the higher of the instant-sell price and the
+  5-minute sell average, so neither crosses its block average. Every figure carries its
+  kind and age; a stale or missing side answers null with the reason, never a guessed
+  price. No screen yet.
 - **Shop deals** — every profitable shop line from the wiki (buy from an NPC shop, sell on the
   Grand Exchange): profit per unit, margin and profit per restock, sorted on the server; the
   item's and the shop's names link to the wiki and a row's details button opens the deal with
