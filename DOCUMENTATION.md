@@ -58,7 +58,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   upstream failure into a 502/504), and `tables` (the curated price tables over Jagex's GE
   catalogue categories: `tables` lists the 51 documented categories with their stored
   counts, `tables/:categoryId` serves a category's members priced live from the item
-  catalogue — see Curated price tables below).
+  catalogue — see Curated price tables below). The `screener`, `alch` and `summary` item
+  views (and the search routes' item views) carry the additive `exchange_status` field —
+  items Jagex removes from the exchange, labelled from the GE catalogue membership walk;
+  see Curated price tables below.
 - **Methods engine** (schema `003_methods.sql`, `routes/methods.js`, seeds in
   `src/data/seed-methods.json` + `services/methodsSeed.js`): 25 built-in seed skilling methods (plus wiki-harvested guides), every
   item id verified against the live item catalogue (`npm run verify:seeds`); live profit/iteration,
@@ -178,7 +181,21 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   (`guide price (daily)` with the catalogue snapshot's `fetched_at` and `age_seconds`), each
   item carrying `price`/`prices_known` (an unpriced member answers `prices_known: false` with
   a null price), the `members` filter, pagination and name ordering, 404 on unknown or
-  non-numeric category ids. No UI yet: the tables' visual waits for the design lead.
+  non-numeric category ids. No UI yet: the tables' visual waits for the design lead. The
+  same harvest labels items Jagex removes from the exchange (`services/exchangeStatus.js`,
+  schema `022_exchange_status.sql`): after each full successful sweep the app's wiki catalogue
+  is diffed against the fresh membership — a catalogue item the walk lacked is stored 'removed'
+  with the stated reason ("absent from Jagex's catalogue walk of <sweep timestamp>") and the
+  sweep timestamp as the label's age, a present item 'active'. Only a full successful sweep
+  writes (a failed sweep writes nothing, so old rows keep their original ages), the table is
+  rewritten whole each sweep, and an item no successful sweep ever covered has no row at all —
+  never a guess. The search (`GET /api/search`, `GET /api/search/:itemId`) and market
+  (`screener`, `alch`, `summary`) item views carry the status as the additive `exchange_status`
+  field (`{status, reason, sweep_at}` or null; `/api/search/all` previews and the tables'
+  members stay without it — the latter are membership rows, active by construction). The label
+  says the item left the EXCHANGE, not the game: removal from the exchange is not proof of
+  removal from the game, and items can return — a later sweep containing the item flips it
+  back to 'active' at the new sweep's age. No UI badge yet: it waits for the design lead.
 - **Share links** (`shared/methodCodec.js`): isomorphic base64url codec; methods encode
   into `…/share#RS3M1.<payload>` URLs (versioned, validated, utf8-safe) — zero server
   involvement; `/share` page decodes and saves. The codec suite is

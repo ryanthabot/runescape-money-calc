@@ -17,6 +17,8 @@
 // (errors are logged and recorded, never thrown).
 
 const geCatalogue = require('./geCatalogue');
+const weirdgloop = require('./weirdgloop');
+const exchangeStatus = require('./exchangeStatus');
 const { getDatabase } = require('../models/database');
 
 // Membership is stable game data: refresh on a configurable interval,
@@ -59,6 +61,11 @@ async function performHarvest() {
     (done) => setMeta(db, 'ge_catalogue_progress_requests', done)
   );
 
+  // One timestamp for the whole sweep: the lifecycle's last_harvest and
+  // every status row's age are the same moment, so a removal label's
+  // reason, its stored age and the status endpoint never disagree.
+  const sweptAt = new Date().toISOString();
+
   // Sweep-write: rows absent from this sweep are deleted, the rest upserted.
   // ON CONFLICT keeps each surviving row's id (its identity) stable.
   db.transaction(() => {
@@ -83,8 +90,28 @@ async function performHarvest() {
   setMeta(db, 'ge_catalogue_items', rows.length);
   setMeta(db, 'ge_catalogue_requests', requests);
   setMeta(db, 'ge_catalogue_skipped', skipped);
-  setMeta(db, 'ge_catalogue_last_harvest', new Date().toISOString());
+  setMeta(db, 'ge_catalogue_last_harvest', sweptAt);
   setMeta(db, 'ge_catalogue_status', 'done');
+
+  // The removal labelling (Goal 5): the app's wiki catalogue diffed against
+  // the fresh membership — catalogue items the walk lacked become
+  // 'removed', the rest 'active', all stamped with this sweep's timestamp.
+  // Only a full successful walk reaches this point, so no item is ever
+  // labelled from a partial sweep. The membership just stored is good
+  // regardless of the labelling, so a catalogue read failure only skips
+  // the labelling: it is logged, and every existing status row keeps its
+  // original sweep_at (staleness stays honest).
+  try {
+    const catalogue = await weirdgloop.getItemMapping();
+    exchangeStatus.applySweep(
+      db,
+      catalogue.map((item) => item.id),
+      rows.map((row) => row.item_id),
+      sweptAt
+    );
+  } catch (error) {
+    console.error('GE catalogue removal labelling failed:', error && error.message);
+  }
 }
 
 // Kicks (or joins) the single in-flight run. The returned promise always

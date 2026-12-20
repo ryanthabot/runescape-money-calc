@@ -164,4 +164,13 @@ describe('GET /api/search/all', () => {
     expect(mockRunMethodsHarvest).not.toHaveBeenCalled();
     expect(mockStartSync).not.toHaveBeenCalled();
   });
+
+  it('item previews stay exactly {id, name} — the exchange labelling lives on the full item views', async () => {
+    const res = await searchAll('whip');
+    expect(res.status).toBe(200);
+    expect(res.body.items.find((item) => item.id === 4151)).toEqual({
+      id: 4151,
+      name: 'Abyssal whip'
+    });
+  });
 });
