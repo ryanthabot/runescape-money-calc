@@ -46,6 +46,15 @@ async function setTheme(page, theme) {
   }, theme);
 }
 
+// A preference set before the page's scripts run, so the first paint already
+// has it (the layout is read once, at mount).
+async function setPreference(page, key, value) {
+  await page.addInitScript(
+    ([preferenceKey, preferenceValue]) => window.localStorage.setItem(preferenceKey, preferenceValue),
+    [key, value]
+  );
+}
+
 // Search the whip and save it, so Saved items has a row whatever ran before.
 async function saveWhip(page) {
   await page.goto('/search');
@@ -59,9 +68,11 @@ async function saveWhip(page) {
 }
 
 test('the Screener row links the item name and the link does not open the drawer', async ({ page }) => {
+  // The Screener's list is the shared DataTable: Ledger reads it as a table.
+  await setPreference(page, 'runescape-calc-layout', 'ledger');
   await page.goto('/screener');
 
-  const row = page.locator('table.market-table tbody tr', { hasText: 'Abyssal whip' }).first();
+  const row = page.locator('.data-table-table tbody tr', { hasText: 'Abyssal whip' }).first();
   await expect(row).toBeVisible();
   const link = row.getByRole('link', { name: 'Abyssal whip' });
   await expect(row.getByRole('link')).toHaveCount(1);
@@ -86,22 +97,32 @@ test('the Screener and Saved items are accessible and render in both themes', as
     await page.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   ).toBe(true);
 
+  // The Screener goes last: it sets the Ledger preference, which an init
+  // script would carry into any view scanned after it.
   const views = [
-    // Scan the changed regions (the table and the list), not the whole shell:
-    // pre-existing contrast issues elsewhere on these pages are their own work.
-    { name: 'screener', route: '/screener', ready: 'table.market-table tbody tr', scope: 'table.market-table' },
     // Row actions stay at full opacity even while idle: dimming them while
     // idle pushes their text below the WCAG AA contrast floor (see
     // SavedItems.css). Hover still strengthens their colour, border and
     // background, so each row is scanned in its hovered state too. Reduced
     // motion collapses that 0.15s fade to 0.01ms, so the hover state is
     // already settled when axe reads it.
-    { name: 'saved', route: '/saved', ready: '.saved-item', each: '.saved-item' }
+    { name: 'saved', route: '/saved', ready: '.saved-item', each: '.saved-item' },
+    // Scan the changed regions (the page and the list), not the whole shell:
+    // pre-existing contrast issues elsewhere on these pages are their own work.
+    // The Screener's list is the shared DataTable: Ledger reads it as a table.
+    {
+      name: 'screener',
+      route: '/screener',
+      layout: 'ledger',
+      ready: '.data-table-table tbody tr',
+      scope: '.screener-page'
+    }
   ];
 
   for (const view of views) {
     for (const theme of ['light', 'dark']) {
       await setTheme(page, theme);
+      if (view.layout) await setPreference(page, 'runescape-calc-layout', view.layout);
       await page.goto(view.route);
       await expect(page.locator(view.ready).first()).toBeVisible();
 

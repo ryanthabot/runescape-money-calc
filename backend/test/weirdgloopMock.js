@@ -93,6 +93,10 @@ const getLast90d = jest.fn().mockResolvedValue(HISTORY_POINTS);
 const CATALOG_FETCHED_AT = Date.parse('2026-12-18T00:00:00Z');
 const getCatalogueFetchedAt = jest.fn().mockReturnValue(CATALOG_FETCHED_AT);
 
+// The catalogue's refresh bookkeeping for the status endpoint: fetched on
+// time, nothing failed. A test overrides the return value to say otherwise.
+const getCatalogueState = jest.fn().mockReturnValue({ fetchedAt: CATALOG_FETCHED_AT, failed: false });
+
 // Index ids (and any non-item id) go through this one: no entry by default,
 // so a caller must provide its own data.
 const getLatestEntries = jest.fn().mockResolvedValue({});
@@ -101,6 +105,7 @@ module.exports = {
   getItemMapping,
   getItemMappingCached,
   getCatalogueFetchedAt,
+  getCatalogueState,
   getLatestPrices,
   getLatestEntries,
   getLast90d,

@@ -1,0 +1,18 @@
+/* The item picker (ItemPicker.js): its search field, its states and the
+   shared table of answers. The table never grows past the player's answer:
+   its scroll container is capped here (DataTable's one page-tunable). Built
+   only on tokens.css. */
+
+.item-picker {
+  --data-table-max-height: 17rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.item-picker .item-icon {
+  width: var(--space-6);
+  height: var(--space-6);
+}

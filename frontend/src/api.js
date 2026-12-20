@@ -77,6 +77,10 @@ export const getItemHistory = (itemId) => api.get(`/api/market/history/${itemId}
 export const getMarketSummary = () => api.get('/api/market/summary');
 // The six wiki Grand Exchange market indexes (served from the backend cache).
 export const getMarketIndexes = () => api.get('/api/market/indexes');
+// How fresh the app's prices are: the last snapshot, the last live-price
+// fetch, the catalogue's last fetch, and whether the last refresh failed. A
+// read that never starts a refresh.
+export const getMarketStatus = () => api.get('/api/market/status');
 
 // Invention machine calculators: the alchemiser's per-item and per-hour profit.
 // `charge_cost` (gp per machine charge) is optional; without it the backend

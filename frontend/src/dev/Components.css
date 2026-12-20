@@ -194,16 +194,34 @@
   color: var(--text-primary);
 }
 
-/* A filter bar: the short control size, label over control, one row. */
-.dev-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-3);
+/* A filter bar is the shared toolbar (`.ds-toolbar`, components.css); this
+   file only lays the showcase's sections out. */
+
+/* The figures, grouped: each group one kind, its title the group title. */
+.dev-figure-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  align-items: start;
+  gap: var(--space-4);
 }
 
-.dev-toolbar-search {
-  flex: 1 1 14rem;
+.dev-figure-title {
+  margin: 0;
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-base);
+  color: var(--text-primary);
+}
+
+.dev-figure-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-primary);
+  box-shadow: var(--shadow-card);
 }
 
 /* The state matrix: one row per control, one cell per state. */

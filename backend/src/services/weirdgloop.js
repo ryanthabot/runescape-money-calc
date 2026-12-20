@@ -144,6 +144,19 @@ function getCatalogueFetchedAt() {
   return catalogFetchedAt || null;
 }
 
+// When the catalogue last refreshed and whether its latest attempt failed, for
+// the read-only status endpoint (GET /api/market/status). A plain read of the
+// cache's own bookkeeping: it never fetches. `fetchedAt` is when the guide
+// prices in the catalogue were last read from the wiki (ms epoch, or null
+// before the first successful fetch of this process); `failed` is true when a
+// refresh has failed since then — the stale catalogue keeps being served.
+function getCatalogueState() {
+  return {
+    fetchedAt: catalogFetchedAt || null,
+    failed: catalogFailedAt !== 0 && catalogFailedAt > catalogFetchedAt
+  };
+}
+
 async function fetchLatestPrices(ids) {
   const now = Date.now();
   const response = await politeGet(`${RS3_EXCHANGE_BASE}/latest`, {
@@ -244,6 +257,7 @@ module.exports = {
   getItemMapping,
   getItemMappingCached,
   getCatalogueFetchedAt,
+  getCatalogueState,
   getLatestPrices,
   getLatestEntries,
   getLast90d
