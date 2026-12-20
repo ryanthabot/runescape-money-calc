@@ -21,6 +21,7 @@ const archaeologyHarvest = require('./archaeologyHarvest');
 const disassemblyHarvest = require('./disassemblyHarvest');
 const bonusesHarvest = require('./bonusesHarvest');
 const geCatalogueHarvest = require('./geCatalogueHarvest');
+const farmingSeedHarvest = require('./farmingSeedHarvest');
 const wikiTitles = require('./wikiTitles');
 
 // One threshold for every harvest and sync. Wiki content changes slowly; a
@@ -120,6 +121,16 @@ function refreshGeCatalogue() {
   return true;
 }
 
+// Harvest Farming seeds when the last run is missing or older than the
+// threshold and no run is in flight. Returns true when a harvest started.
+function refreshFarmingSeeds() {
+  if (farmingSeedHarvest.isRunning()) return false;
+  if (!isStale(farmingSeedHarvest.getFarmingSeedHarvestStatus().last_harvest)) return false;
+  console.log('[wiki-refresh] farming seed harvest is stale or missing — starting background harvest');
+  farmingSeedHarvest.runFarmingSeedHarvest(); // fire-and-forget; failures land in farming_seeds_status
+  return true;
+}
+
 // Kick every refresh in the background. Never throws: a failure to even
 // decide (e.g. an unreadable database) is logged, and the run functions
 // record their own failures into the status endpoints.
@@ -164,6 +175,11 @@ function startWikiRefresh() {
   } catch (err) {
     console.error('[wiki-refresh] GE catalogue refresh could not start:', err.message);
   }
+  try {
+    refreshFarmingSeeds();
+  } catch (err) {
+    console.error('[wiki-refresh] farming seed refresh could not start:', err.message);
+  }
   // Resolve requirement labels to canonical wiki pages in the background.
   // Never blocks readiness; failures are logged and retried next time.
   try {
@@ -179,4 +195,4 @@ function startWikiRefresh() {
   }
 }
 
-module.exports = { REFRESH_MAX_AGE_MS, startWikiRefresh, refreshShops, refreshDrops, refreshArchaeology, refreshBonuses, refreshDisassembly, refreshGeCatalogue };
+module.exports = { REFRESH_MAX_AGE_MS, startWikiRefresh, refreshShops, refreshDrops, refreshArchaeology, refreshBonuses, refreshDisassembly, refreshGeCatalogue, refreshFarmingSeeds };
