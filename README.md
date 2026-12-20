@@ -195,6 +195,8 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   under the politeness budget), and the harvest (`backend/src/services/geCatalogueHarvest.js`,
   schema `021_ge_catalogue.sql`) stores one membership row per (category, item); prices are
   never stored — the tables routes join the item catalogue per request.
+  drop tables, equipment stats, Farming seed data, Archaeology collections and Invention
+  disassembly.
 - [Alchemiser](https://runescape.wiki/w/Alchemiser) — the Mk I machine's documented constants
   (8 items/hour, 65 machine charges/hour, 1 nature + 5 fire runes per item, the 500,000 gp GE
   cap, and the wiki's ~161.9 gp charge cost per item), stored attributed in
@@ -250,6 +252,15 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   the EXCHANGE, not the game: it does not prove an item left the game — items can return, and
   a later sweep containing the item flips the label back to `active`. No UI badge yet: it
   waits for the design lead.
+- Farming seed data fills `farming_seeds` from the wiki's `infobox_seed` bucket: each seed
+  page's level, patch list, seed amount, growth cycles and their length, the wiki-stated
+  yield text, experience, the harvested crop names resolved to item-catalogue ids where
+  possible (an unresolved crop keeps a null id and is counted, never dropped), and the
+  wiki's raw `protections_json`/`crop_json` verbatim (payments with their gemw marker,
+  flower protections and crops). `POST /api/farming/harvest` re-harvests it and
+  `GET /api/farming/harvest-status` reports progress; the startup refresh runs it when the
+  stored stamp is older than 7 days. No route serves the store yet: the Farming money-maker
+  comes next. Data from the RuneScape Wiki.
 
 `getItemMapping()` merges the sources into one item shape in
 `backend/src/services/itemData.js` (`mergeItemData`): the mapping supplies everything except
