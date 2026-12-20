@@ -33,7 +33,7 @@ describe('GET /api/calculators/smithing', () => {
     expect(sword.unpriced_reason).toBe('bar price unknown');
   });
 
-  it('ranks priced rows before unpriced and ascending by profit_per_xp', async () => {
+  it('ranks priced rows before unpriced, best-first by profit_per_xp', async () => {
     const res = await request(app).get('/api/calculators/smithing').query({ metal: 'bronze' }).expect(200);
     const rows = res.body.rows;
     // all rows here are unpriced in the mock; just ensure stable order present
@@ -126,7 +126,7 @@ describe('smithingProfit.computeRows (unit)', () => {
     }
   });
 
-  it('ranks priced rows before unpriced and ascending by profit_per_xp (exact order)', () => {
+  it('ranks priced rows before unpriced and descending by profit_per_xp (exact order)', () => {
     const getItem = (name) => {
       if (name === 'Bronze bar') return { price: 100, value: 200 };
       if (name === 'Bronze full helm') return { price: 500, value: 300 };
@@ -138,11 +138,12 @@ describe('smithingProfit.computeRows (unit)', () => {
     const fullHelmIdx = result.rows.findIndex((r) => r.name === 'Bronze full helm');
     const swordIdx = result.rows.findIndex((r) => r.name === 'Bronze sword');
     const medHelmIdx = result.rows.findIndex((r) => r.name === 'Bronze med helm');
-    expect(fullHelmIdx).toBeLessThan(swordIdx);
-    expect(swordIdx).toBeLessThan(medHelmIdx);
+    // Best money-maker first: the sword's 20 gp/XP beats the full helm's 10.
+    expect(swordIdx).toBeLessThan(fullHelmIdx);
+    expect(fullHelmIdx).toBeLessThan(medHelmIdx);
     const fullHelm = result.rows[fullHelmIdx];
     const sword = result.rows[swordIdx];
-    expect(fullHelm.profit_per_xp).toBeLessThan(sword.profit_per_xp);
+    expect(sword.profit_per_xp).toBeGreaterThan(fullHelm.profit_per_xp);
   });
 });
 

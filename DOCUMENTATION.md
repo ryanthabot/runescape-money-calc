@@ -611,6 +611,23 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   only as a word with no exact `Alt Rarities` statement, and the rare drop table's
   inner table. Unknown monsters answer 404; a missing
   monster or a malformed `kills_per_hour` answers 400.
+- **Calculators: Smithing profit** (`backend/src/routes/calculators.js`, arithmetic in
+  the pure `services/smithingProfit.js`): `GET /api/calculators/smithing?metal=` serves
+  one metal's rows from the wiki's own Smithing profit calculator
+  (`Module:Smithing profit calculator/Data`, transcribed with its wiki attribution line
+  in `backend/src/data/smithing-profit.json`): per row the level, XP, bars, the item's
+  price and the profit per item and per XP at live catalogue prices, plus the
+  scroll-of-efficiency variant (2% of bars saved). Rows rank best-first by profit per
+  XP (`ranked_by` names the key) with unpriced rows last, each listed with
+  `prices_known: false` and its reason, never a folded 0. The high-alch cross-check
+  answers the catalogue mapping's own `highalch` — labelled `wiki-stated`, the same
+  figure the High Alch table prices with — and falls back to the derived
+  `floor(value × 0.6)` only when the mapping states none, labelled
+  `derived floor(value × 0.6)`; `high_alch_profit` is live-computed from that figure
+  and the item's price. A missing, blank or unknown `metal` is a 400. It states what
+  it does not cover (smelting from ore, per-hour rates, boosts, blast-furnace
+  variants, the elder rune and primal metals) and carries the response's `wiki` block —
+  the wiki attribution line's source (page, module and access date). No screen yet.
 - **Calculators: skill XP** (`backend/src/routes/calculators.js`, arithmetic in
   `services/xpCalculator.js`, XP-to-target from `shared/xpCurve.js`):
   `GET /api/calculators/xp?skill=&from=&to=` answers what reaching a level range in one
