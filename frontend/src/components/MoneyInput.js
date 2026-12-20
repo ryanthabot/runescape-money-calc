@@ -1,5 +1,6 @@
-import { forwardRef, useId, useState } from 'react';
+import { forwardRef, useContext, useId, useState } from 'react';
 import { parseGp } from '../money';
+import { FieldContext } from './FormControls';
 
 // A price field that accepts the short forms players actually type: 500,
 // 1,234,567, 500k, 2.5m, 1b. The typed text stays visible; while it does not
@@ -14,6 +15,10 @@ import { parseGp } from '../money';
 // `errorText` reports a problem the page itself found with an otherwise valid
 // value — a bound, say — through the same inline message and aria wiring as a
 // parse error; a parse error wins while both stand.
+//
+// Inside a Field the control takes the field's id and description unless the
+// caller names its own, so the field's label finds it without wrapping it: the
+// control's own message is never part of its name.
 const MoneyInput = forwardRef(function MoneyInput(
   {
     id,
@@ -28,8 +33,9 @@ const MoneyInput = forwardRef(function MoneyInput(
   },
   ref
 ) {
+  const field = useContext(FieldContext);
   const autoId = useId();
-  const inputId = id || autoId;
+  const inputId = id || field?.inputId || autoId;
   const errorId = `${inputId}-error`;
   const [text, setText] = useState(defaultValue);
   const [error, setError] = useState(null);
@@ -48,8 +54,13 @@ const MoneyInput = forwardRef(function MoneyInput(
   };
 
   const message = error || errorText;
+  // The control's own message replaces the field's hint as the control's
+  // description while it stands: the hint would name a figure not in use.
   const describedBy =
-    [message ? errorId : null, ariaDescribedby].filter(Boolean).join(' ') || undefined;
+    [message ? errorId : null, ariaDescribedby, message ? null : field?.describedBy]
+      .filter(Boolean)
+      .join(' ') || undefined;
+  const invalid = Boolean(message) || Boolean(field?.invalid);
 
   return (
     <>
@@ -65,7 +76,7 @@ const MoneyInput = forwardRef(function MoneyInput(
         value={text}
         onChange={handleChange}
         aria-label={ariaLabel}
-        aria-invalid={message ? 'true' : undefined}
+        aria-invalid={invalid ? 'true' : undefined}
         aria-describedby={describedBy}
       />
       {message && (

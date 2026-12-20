@@ -1,0 +1,9 @@
+/* Ledger: panels, cards and stats sit edge to edge — no shadow between them
+   (docs/design/direction.md, section 2.4). The hairline stays: it is what
+   tells one region from the next. */
+
+html[data-layout='ledger'] .panel,
+html[data-layout='ledger'] .card,
+html[data-layout='ledger'] .stat {
+  box-shadow: none;
+}

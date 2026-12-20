@@ -1,0 +1,8 @@
+/* The gp figure seam (gpFigure.js): the design system's mono face with
+   tabular numerals, the same one the shared table gives its numeric cells.
+   It retires with the seam when the shared Money figure lands. */
+
+.gp-figure {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}

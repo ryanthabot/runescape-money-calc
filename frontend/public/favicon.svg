@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- RuneScape Money Calc — stacked gold coins on deep navy -->
-  <rect width="64" height="64" rx="12" fill="#12141F"/>
-  <ellipse cx="32" cy="19" rx="17" ry="7.5" fill="#e0bc5e"/>
-  <path d="M15 19v10a17 7.5 0 0 0 34 0V19" fill="#c8a24b"/>
-  <path d="M15 29v10a17 7.5 0 0 0 34 0V29" fill="#a4843a"/>
-  <ellipse cx="32" cy="15" rx="17" ry="7.5" fill="#e8ca74"/>
-  <ellipse cx="32" cy="15" rx="10" ry="4.4" fill="#d9b45c"/>
+  <!-- RuneScape Money Calc — stacked gold coins on the warm charcoal canvas -->
+  <rect width="64" height="64" rx="12" fill="#0f0d0b"/>
+  <ellipse cx="32" cy="19" rx="17" ry="7.5" fill="#e4c065"/>
+  <path d="M15 19v10a17 7.5 0 0 0 34 0V19" fill="#d9b04a"/>
+  <path d="M15 29v10a17 7.5 0 0 0 34 0V29" fill="#a9852f"/>
+  <ellipse cx="32" cy="15" rx="17" ry="7.5" fill="#f0d68a"/>
+  <ellipse cx="32" cy="15" rx="10" ry="4.4" fill="#e4c065"/>
 </svg>

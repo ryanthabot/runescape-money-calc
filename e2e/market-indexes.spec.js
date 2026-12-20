@@ -45,7 +45,7 @@ function blockingViolations(violations) {
   );
 }
 
-test('the indexes strip shows the six indexes with value, change, age and wiki links', async ({ page }) => {
+test('the indexes strip is a strip of six stats with value, change, age and wiki links', async ({ page }) => {
   const indexesReady = waitForIndexes(page);
   await page.goto('/screener');
   await indexesReady;
@@ -53,13 +53,24 @@ test('the indexes strip shows the six indexes with value, change, age and wiki l
   const strip = page.locator('.market-indexes');
   await expect(strip).toBeVisible();
 
+  // A named strip on the shared stat strip, each index one Stat tile.
+  await expect(strip.getByRole('heading', { name: 'Market indexes' })).toBeVisible();
+  await expect(strip.locator('ul.stat-strip')).toHaveCount(1);
+  // The figures' kind is said once, beside the strip's name.
+  await expect(strip.locator('.rs-badge')).toHaveText('wiki index (daily guide prices)');
+
   const tiles = strip.locator('.market-index-tile');
   await expect(tiles).toHaveCount(6);
 
   const metal = tiles.filter({ hasText: 'Metal Index' });
-  await expect(metal.locator('.market-index-value')).toHaveText('298');
-  await expect(metal.locator('.market-index-change')).toHaveText('+5 (+1.7%)');
-  await expect(metal.locator('.market-index-change')).toHaveClass(/trend-positive/);
+  await expect(metal.locator('.stat-label')).toHaveText('Metal Index');
+  // The value is the Stat's figure, set in the mono face.
+  await expect(metal.locator('.stat-value')).toHaveText('298');
+  await expect(metal.locator('.stat-value')).toHaveCSS('font-family', /Cascadia Mono/);
+  // The day change is a Change: a sign and a percent in the trend colour.
+  const change = metal.locator('.rs-change');
+  await expect(change).toHaveText('+5 (+1.7%)');
+  await expect(change).toHaveClass(/trend-positive/);
   await expect(metal.locator('.market-index-age')).toHaveText(/^updated (just now|.+ ago)$/);
   await expect(metal.getByRole('link', { name: 'Wiki' })).toHaveAttribute(
     'href',
@@ -67,7 +78,7 @@ test('the indexes strip shows the six indexes with value, change, age and wiki l
   );
 
   const food = tiles.filter({ hasText: 'Food Index' });
-  await expect(food.locator('.market-index-change')).toHaveClass(/trend-negative/);
+  await expect(food.locator('.rs-change')).toHaveClass(/trend-negative/);
 });
 
 // Regression test for the readiness gate above: with the answer delayed past
@@ -87,8 +98,8 @@ test('the index assertions survive a slow /api/market/indexes response', async (
   const tiles = page.locator('.market-index-tile');
   await expect(tiles).toHaveCount(6);
   const metal = tiles.filter({ hasText: 'Metal Index' });
-  await expect(metal.locator('.market-index-value')).toHaveText('298');
-  await expect(metal.locator('.market-index-change')).toHaveText('+5 (+1.7%)');
+  await expect(metal.locator('.stat-value')).toHaveText('298');
+  await expect(metal.locator('.rs-change')).toHaveText('+5 (+1.7%)');
 });
 
 test('the indexes strip is accessible and renders in both themes', async ({ page }) => {

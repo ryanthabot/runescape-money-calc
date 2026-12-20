@@ -1,0 +1,8 @@
+/* Ledger layout: the Screener's regions sit edge to edge with the layout's
+   8px gaps. The rows of the table are the shared DataTable's own Ledger
+   density (data-table.css in this folder); the panels are flat like every
+   panel in Ledger (surfaces.css). */
+
+html[data-layout='ledger'] .screener-page {
+  gap: var(--space-2);
+}
