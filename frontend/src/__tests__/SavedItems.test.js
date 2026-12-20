@@ -201,8 +201,10 @@ describe('saved items prices', () => {
 
     expect(await screen.findByText('Prices unavailable')).toBeInTheDocument();
     expect(screen.getByText('Abyssal whip')).toBeInTheDocument();
-    // The figures it could not read are unknown, never 0.
+    // The figures it could not read are unknown, never 0 — and never "not in
+    // the catalogue", which a failed read cannot know.
     expect(screen.getAllByText('—').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Not in the catalogue')).not.toBeInTheDocument();
     expect(screen.queryByText('0 gp')).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));

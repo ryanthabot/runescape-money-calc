@@ -148,6 +148,7 @@ describe('frequent items in the direction', () => {
     expect(await screen.findByText('Prices unavailable')).toBeInTheDocument();
     expect(screen.getByRole('row', { name: /Abyssal whip/ })).toBeInTheDocument();
     expect(screen.getAllByText('—').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Not in the catalogue')).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(await screen.findByText('1,600,000')).toBeInTheDocument();

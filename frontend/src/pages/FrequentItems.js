@@ -223,6 +223,8 @@ function FrequentItems() {
       card: 'line',
       render: (item) => {
         if (pricesLoading) return <PendingFigure short />;
+        // A failed read knows no kind either: it is unknown, not "missing".
+        if (pricesError) return <UnknownFigure />;
         const figure = cataloguePrice(prices[String(item.api_item_id)]);
         return figure.value === null ? (
           <span className="rs-figure--unknown">{figure.kind}</span>

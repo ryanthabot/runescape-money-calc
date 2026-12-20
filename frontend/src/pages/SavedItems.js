@@ -115,7 +115,15 @@ function SavedItems() {
     };
   }, [attempt]);
   const refresh = useCallback(() => setAttempt((value) => value + 1), []);
-  const current = list.attempt === attempt ? list : NO_LIST;
+  // The answer on screen is the one to the latest request. While a re-read
+  // is out the last answer stays, so the rows never flash to a skeleton after
+  // a change; the first read, and a retry after a failure, read as loading.
+  const current =
+    list.attempt === attempt
+      ? list
+      : list.status === 'ready'
+        ? { ...list, attempt, refreshing: true }
+        : NO_LIST;
   const items = current.status === 'ready' ? current.items : [];
   const groups = current.status === 'ready' ? current.groups : [];
 
@@ -390,6 +398,8 @@ function SavedItems() {
       card: 'line',
       render: (item) => {
         if (pricesLoading) return <PendingFigure short />;
+        // A failed read knows no kind either: it is unknown, not "missing".
+        if (pricesError) return <UnknownFigure />;
         const figure = cataloguePrice(prices[String(item.api_item_id)]);
         return figure.value === null ? (
           <span className="rs-figure--unknown">{figure.kind}</span>
