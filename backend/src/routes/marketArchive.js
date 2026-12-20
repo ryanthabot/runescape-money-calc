@@ -27,7 +27,13 @@ const {
 // - limit: how many points at most, taken from the newest of the window and
 //   served ascending. Defaults to 720 (~30 days of worst-case hourly changes),
 //   caps at 2000.
-// A known item with no archived rows answers an empty series, not 404.
+// Local-first (issue #562): the stored series answers whether or not the
+// catalogue is reachable — a fresh boot with upstream trouble included. The
+// display name comes from the warm catalogue when it happens to be available
+// (never from a fetch) and is null otherwise. The 404 keeps only today's
+// healthy-catalogue shape: an id the app holds nothing for and the warm
+// catalogue does not know. A known item with no archived rows answers an
+// empty series, not 404.
 const ARCHIVE_DEFAULT_LIMIT = 720;
 const ARCHIVE_MAX_LIMIT = 2000;
 
@@ -50,20 +56,27 @@ router.get('/:itemId', async (req, res, next) => {
     });
     if (!limit.ok) return badRequest(res, limit.message);
 
-    const mapping = await weirdgloop.getItemMapping();
-    const item = mapping.find((i) => i.id === itemId);
-    if (!item) {
-      return res.status(404).json({ error: { message: 'Item not found', status: 404 } });
-    }
-
+    // Stored first (issue #562): the archive is the app's own, so its rows
+    // answer before anything upstream is consulted. The catalogue is only a
+    // naming aid here, read from the warm cache without ever starting a
+    // fetch — null when it has not been fetched yet.
     const points = liveArchive.getSeries(getDatabase(), itemId, {
       from: from.value,
       to: to.value,
       limit: limit.value === undefined ? ARCHIVE_DEFAULT_LIMIT : limit.value
     });
+
+    const catalogue = weirdgloop.getItemMappingCached();
+    const item = Array.isArray(catalogue)
+      ? catalogue.find((entry) => entry.id === itemId)
+      : null;
+    if (points.length === 0 && !item) {
+      return res.status(404).json({ error: { message: 'Item not found', status: 404 } });
+    }
+
     res.json({
-      itemId: item.id,
-      name: item.name,
+      itemId,
+      name: item ? item.name : null,
       source: 'RuneScape Wiki reported-trade feed (/latest), captured locally',
       count: points.length,
       points
