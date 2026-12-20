@@ -468,6 +468,18 @@
   min-width: 0;
 }
 
+/* ---- Requirements: a method's or a guide's requirements as chips ----------
+    One Badge per requirement (components/Requirements.js); they wrap as a
+    band under the label that names them. */
+.rs-requirements {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 /* ---- Note: a quiet line that says what is happening -------------------------
    Neither an error nor an empty state: a first-run explanation, a progress
    line. The secondary surface and a hairline, the icon in the muted ink. */
@@ -686,6 +698,19 @@
   font-size: var(--font-size-sm);
   line-height: var(--line-height-sm);
   color: var(--text-primary);
+}
+
+/* `fill` (Tabs.js): the tabs take the height their container gives them and
+   the panel is the part that scrolls under them. */
+.tabs--fill {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.tabs--fill .tabs-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 /* ---- Button -----------------------------------------------------------------

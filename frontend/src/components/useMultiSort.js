@@ -22,7 +22,9 @@ export function sortKeysToString(sortKeys) {
 
 // `defaultSort` should be a module-level constant: [{name, direction}].
 // `onChange` fires after every click/reset so pages can reset pagination.
-export function useMultiSort(defaultSort, onChange) {
+// `maxKeys` caps the stack (the default is MAX_SORT_KEYS): a route that sorts
+// by one key only takes `1`, and a new key then replaces the one before it.
+export function useMultiSort(defaultSort, onChange, { maxKeys = MAX_SORT_KEYS } = {}) {
   const [sortKeys, setSortKeys] = useState(() => defaultSort.map((k) => ({ ...k })));
 
   const isDefault =
@@ -36,7 +38,7 @@ export function useMultiSort(defaultSort, onChange) {
         const index = current.findIndex((entry) => entry.name === columnKey);
         let next;
         if (index === -1) {
-          next = [{ name: columnKey, direction: 'desc' }, ...current].slice(0, MAX_SORT_KEYS);
+          next = [{ name: columnKey, direction: 'desc' }, ...current].slice(0, maxKeys);
         } else if (index === 0) {
           if (current[0].direction === 'desc') {
             next = current.map((entry, i) => (i === 0 ? { ...entry, direction: 'asc' } : entry));
@@ -52,7 +54,7 @@ export function useMultiSort(defaultSort, onChange) {
       });
       if (onChange) onChange();
     },
-    [defaultSort, onChange]
+    [defaultSort, onChange, maxKeys]
   );
 
   const reset = useCallback(() => {

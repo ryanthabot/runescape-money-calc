@@ -6,7 +6,7 @@ const css = readFileSync(join(__dirname, '..', 'styles', 'components.css'), 'utf
 
 describe('component styles do not collide with page styles', () => {
   it('components.css does not define a bare .badge selector', () => {
-    // A bare `.badge` (not `.rs-badge`) would override Guides badges.
+    // A bare `.badge` (not `.rs-badge`) would override a page's own badges.
     expect(css).not.toMatch(/(^|[\s,{])\.badge(?![\w-])/m);
   });
 
