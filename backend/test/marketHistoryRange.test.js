@@ -1,0 +1,294 @@
+const { useThrowawayDataDir } = require('./setup');
+useThrowawayDataDir();
+jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+
+const request = require('supertest');
+const app = require('../src/index');
+const weirdgloop = require('../src/services/weirdgloop');
+const chartStats = require('../src/services/chartStats');
+const { getDatabase } = require('../src/models/database');
+
+// The ranged history read (Vision Goal 9, part 2): ?days=N serves the app's
+// own history over the last N UTC days from the live-price archive (hourly
+// captured rows) and the daily price_history rows, with explicit gap labels.
+// The archive's capture is tested in liveArchive.test.js and its own reader
+// route in marketLiveArchive.test.js; here both stores are seeded by hand so
+// the merged answer is pinned exactly. Upstream stays mocked.
+
+const MAPPING = [
+  { id: 4151, name: 'Abyssal whip', examine: 'fixture', members: true, icon: null, highalch: 72000, lowalch: 48000, limit: 4, value: 120001, price: 1523456, volume: 1234 },
+  { id: 1513, name: 'Magic logs', examine: 'fixture', members: true, icon: null, highalch: 96, lowalch: 64, limit: 12000, value: 160, price: 211, volume: 45000 }
+];
+
+function dayOffset(n) {
+  return new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+}
+
+function seedDaily(itemId, rows) {
+  const stmt = getDatabase().prepare(
+    'INSERT OR REPLACE INTO price_history (item_id, day, price, volume) VALUES (?, ?, ?, ?)'
+  );
+  for (const row of rows) stmt.run(itemId, row.day, row.price, row.volume === undefined ? 10 : row.volume);
+}
+
+// `count` consecutive daily rows ending `toOffset` days ago (one per day).
+function seedDailyRun(itemId, count, toOffset, priceOf = (i) => i + 1) {
+  const rows = [];
+  for (let i = 0; i < count; i += 1) {
+    rows.push({ day: dayOffset(toOffset + i), price: priceOf(i) });
+  }
+  seedDaily(itemId, rows);
+}
+
+function seedArchive(itemId, rows) {
+  const stmt = getDatabase().prepare(
+    "INSERT OR REPLACE INTO live_price_archive (item_id, captured_at, kind, buy, buy_time, sell, sell_time) VALUES (?, ?, 'latest', ?, ?, ?, ?)"
+  );
+  for (const row of rows) {
+    stmt.run(itemId, row.capturedAt, row.buy, row.buyTime, row.sell, row.sellTime);
+  }
+}
+
+beforeAll(() => {
+  weirdgloop.getItemMapping.mockResolvedValue(MAPPING);
+});
+
+beforeEach(() => {
+  // Each test starts from empty stores: the file's throwaway database
+  // persists across tests.
+  getDatabase().prepare('DELETE FROM price_history').run();
+  getDatabase().prepare('DELETE FROM live_price_archive').run();
+  // The backfill's 6h rate-limit marker persists with the database, so clear
+  // it too: each test's backfill must start fresh.
+  getDatabase().prepare("DELETE FROM market_meta WHERE key LIKE 'backfill:%'").run();
+  weirdgloop.getItemMapping.mockResolvedValue(MAPPING);
+  weirdgloop.getLast90d.mockReset();
+  weirdgloop.getLast90d.mockResolvedValue([]);
+});
+
+describe('GET /api/market/history/:itemId?days=', () => {
+  test('a 180-day range answers days older than the upstream window from the daily store', async () => {
+    seedDailyRun(4151, 180, 0);
+
+    const res = await request(app).get('/api/market/history/4151?days=180');
+    expect(res.status).toBe(200);
+    expect(res.body.itemId).toBe(4151);
+    expect(res.body.name).toBe('Abyssal whip');
+    expect(res.body.range.days).toBe(180);
+    expect(res.body.points).toHaveLength(180);
+    expect(res.body.gaps).toEqual([]);
+
+    // Every point is a stored daily row, kind and age included, oldest first.
+    expect(res.body.points[0]).toMatchObject({
+      at: `${dayOffset(179)}T00:00:00.000Z`,
+      kind: 'daily',
+      day: dayOffset(179),
+      price: 180,
+      age: { at: `${dayOffset(179)}T00:00:00.000Z` }
+    });
+    expect(res.body.points[179]).toMatchObject({ day: dayOffset(0), price: 1, kind: 'daily' });
+    for (const point of res.body.points) {
+      expect(Number.isInteger(point.age.age_seconds)).toBe(true);
+      expect(point.age.age_seconds).toBeGreaterThanOrEqual(0);
+    }
+    // Rows older than 90 days are served, not trimmed.
+    expect(res.body.points.some((p) => p.day < dayOffset(90))).toBe(true);
+
+    expect(res.body.sources.daily.points).toBe(180);
+    expect(res.body.sources.archive.points).toBe(0);
+    expect(res.body.sources.upstream.window_days).toBe(90);
+  });
+
+  test('hourly archive rows older than 90 days are served, and win their day over the daily row', async () => {
+    const oldDay = dayOffset(120);
+    seedArchive(4151, [
+      {
+        capturedAt: `${oldDay}T02:00:00.000Z`,
+        buy: 1000,
+        buyTime: `${oldDay}T01:59:00.000Z`,
+        sell: 1200,
+        sellTime: `${oldDay}T01:58:00.000Z`
+      },
+      {
+        capturedAt: `${oldDay}T05:00:00.000Z`,
+        buy: 1100,
+        buyTime: `${oldDay}T04:59:00.000Z`,
+        sell: 1300,
+        sellTime: `${oldDay}T04:58:00.000Z`
+      }
+    ]);
+    // The same day also has a daily row, and the day before only a daily row.
+    seedDaily(4151, [
+      { day: oldDay, price: 999 },
+      { day: dayOffset(121), price: 111 }
+    ]);
+
+    const res = await request(app).get('/api/market/history/4151?days=180');
+    expect(res.status).toBe(200);
+
+    const archived = res.body.points.filter((p) => p.at.startsWith(oldDay));
+    expect(archived).toHaveLength(2); // both hourly rows, not collapsed
+    expect(archived.map((p) => p.kind)).toEqual(['latest', 'latest']);
+    expect(archived[0]).toMatchObject({
+      price: 1100, // mid of 1000 and 1200
+      buy: 1000,
+      buyTime: `${oldDay}T01:59:00.000Z`,
+      sell: 1200,
+      sellTime: `${oldDay}T01:58:00.000Z`,
+      capturedAt: `${oldDay}T02:00:00.000Z`,
+      age: { at: `${oldDay}T02:00:00.000Z` }
+    });
+    // The archive answers that day: its daily row is not repeated.
+    expect(res.body.points.filter((p) => p.kind === 'daily' && p.day === oldDay)).toHaveLength(0);
+
+    // The neighbouring day has no archive rows, so its daily row answers.
+    expect(res.body.points).toEqual(
+      expect.arrayContaining([expect.objectContaining({ kind: 'daily', day: dayOffset(121), price: 111 })])
+    );
+
+    // Ascending by observation time across both sources.
+    const times = res.body.points.map((p) => Date.parse(p.at));
+    expect(times).toEqual([...times].sort((a, b) => a - b));
+  });
+
+  test('within 90 days a day without archive rows answers from the daily rows, and the backfill still runs', async () => {
+    seedDaily(4151, [
+      { day: dayOffset(1), price: 100 },
+      { day: dayOffset(0), price: 200 }
+    ]);
+    weirdgloop.getLast90d.mockResolvedValueOnce([[Date.now() - 2 * 86400000, 555, 77]]);
+
+    const res = await request(app).get('/api/market/history/4151?days=180');
+    expect(res.status).toBe(200);
+    // The response is not blocked on the backfill: the stored rows answer.
+    expect(res.body.points).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ kind: 'daily', day: dayOffset(1), price: 100 }),
+        expect.objectContaining({ kind: 'daily', day: dayOffset(0), price: 200 })
+      ])
+    );
+    // The opportunistic 90-day backfill is still triggered for a sparse item.
+    expect(weirdgloop.getLast90d).toHaveBeenCalledWith(4151);
+  });
+
+  test('uncovered days are labelled gaps, never interpolated or 0-filled points', async () => {
+    seedDaily(4151, [
+      { day: dayOffset(179), price: 10 },
+      { day: dayOffset(100), price: 20 },
+      { day: dayOffset(0), price: 30 }
+    ]);
+
+    const res = await request(app).get('/api/market/history/4151?days=180');
+    expect(res.status).toBe(200);
+    expect(res.body.points.map((p) => p.price)).toEqual([10, 20, 30]);
+    // No gap day is a point: no null price, no fabricated 0.
+    for (const point of res.body.points) {
+      expect(Number.isFinite(point.price)).toBe(true);
+      expect(point.price).toBeGreaterThan(0);
+    }
+    expect(res.body.gaps).toEqual([
+      { from: dayOffset(178), to: dayOffset(101), days: 78, kind: 'no stored data' },
+      { from: dayOffset(99), to: dayOffset(1), days: 99, kind: 'no stored data' }
+    ]);
+  });
+
+  test('overlays are recomputed over the served series with unchanged definitions', async () => {
+    // 120 daily rows plus two hourly archive rows on the oldest day: a merged
+    // series of 121 points, older than the upstream window included.
+    seedDailyRun(4151, 120, 0, (i) => (i % 9) + 1);
+    seedArchive(4151, [
+      {
+        capturedAt: `${dayOffset(119)}T02:00:00.000Z`,
+        buy: 500,
+        buyTime: `${dayOffset(119)}T01:59:00.000Z`,
+        sell: 700,
+        sellTime: `${dayOffset(119)}T01:58:00.000Z`
+      },
+      {
+        capturedAt: `${dayOffset(119)}T06:00:00.000Z`,
+        buy: 600,
+        buyTime: `${dayOffset(119)}T05:59:00.000Z`,
+        sell: 800,
+        sellTime: `${dayOffset(119)}T05:58:00.000Z`
+      }
+    ]);
+
+    const res = await request(app).get('/api/market/history/4151?days=180');
+    expect(res.status).toBe(200);
+    const points = res.body.points;
+    expect(points).toHaveLength(121);
+
+    // The route's overlays are chartStats.buildOverlays over exactly the
+    // served series, and the definitions are the existing ones: a 30-point
+    // moving average and the 90-point median, windows counted in points.
+    const prices = points.map((p) => p.price);
+    expect(res.body.overlays).toEqual(chartStats.buildOverlays(points));
+    expect(res.body.overlays.ma30).toEqual(chartStats.movingAverage(prices, 30));
+    expect(res.body.overlays.ma90).toEqual(chartStats.movingAverage(prices, 90));
+    expect(res.body.overlays.ma200).toEqual(chartStats.movingAverage(prices, 200));
+    const expectedMedian90 = prices.map((_, i) =>
+      i + 1 < 90 ? null : chartStats.median(prices.slice(i - 89, i + 1))
+    );
+    expect(res.body.overlays.median90).toEqual(expectedMedian90);
+    for (const key of ['ma30', 'ma90', 'ma200', 'median90']) {
+      expect(res.body.overlays[key]).toHaveLength(points.length);
+    }
+  });
+
+  test('overlays stay aligned with the points across a gap', async () => {
+    seedDaily(4151, [
+      { day: dayOffset(179), price: 10 },
+      { day: dayOffset(100), price: 20 },
+      { day: dayOffset(0), price: 30 }
+    ]);
+
+    const res = await request(app).get('/api/market/history/4151?days=180');
+    expect(res.status).toBe(200);
+    expect(res.body.gaps.length).toBe(2);
+    expect(res.body.overlays).toEqual(chartStats.buildOverlays(res.body.points));
+    for (const key of ['ma30', 'ma90', 'ma200', 'median90']) {
+      expect(res.body.overlays[key]).toHaveLength(3);
+    }
+  });
+
+  test('days is validated: junk, 0 and past the retention cap answer 400', async () => {
+    const junk = await request(app).get('/api/market/history/4151?days=six-months');
+    expect(junk.status).toBe(400);
+    expect(junk.body.error.message).toBe('days must be a whole number');
+
+    const zero = await request(app).get('/api/market/history/4151?days=0');
+    expect(zero.status).toBe(400);
+    expect(zero.body.error.message).toBe('days must be at least 1');
+
+    const tooLong = await request(app).get('/api/market/history/4151?days=401');
+    expect(tooLong.status).toBe(400);
+    expect(tooLong.body.error.message).toBe('days must be at most 400');
+
+    const capped = await request(app).get('/api/market/history/4151?days=400');
+    expect(capped.status).toBe(200);
+    expect(capped.body.range.days).toBe(400);
+  });
+
+  test('an unknown or non-numeric item still answers 404', async () => {
+    const unknown = await request(app).get('/api/market/history/999999?days=180');
+    expect(unknown.status).toBe(404);
+    const nonNumeric = await request(app).get('/api/market/history/abc?days=180');
+    expect(nonNumeric.status).toBe(404);
+  });
+
+  test('without days the response keeps the legacy last-90 shape', async () => {
+    seedDailyRun(4151, 100, 0);
+
+    const res = await request(app).get('/api/market/history/4151');
+    expect(res.status).toBe(200);
+    expect(res.body.days).toBe(90);
+    expect(res.body.points).toHaveLength(90);
+    expect(res.body.days_stored).toBe(100);
+    expect(Object.keys(res.body.points[0]).sort()).toEqual(['day', 'price', 'volume']);
+    expect(res.body.range).toBeUndefined();
+    expect(res.body.gaps).toBeUndefined();
+    for (const key of ['ma30', 'ma90', 'ma200', 'median90']) {
+      expect(res.body.overlays[key]).toHaveLength(90);
+    }
+  });
+});
