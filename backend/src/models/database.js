@@ -7,8 +7,9 @@ const DB_FILENAME = 'runescape_calc.db';
 const SCHEMA_DIR = path.join(__dirname, '..', 'schema');
 
 // The migration ledger: one row per schema file this database has had.
-// `name` is the file name, `checksum` the SHA-256 of its bytes as they were
-// when it was applied, `applied_at` a UTC timestamp from SQLite's own clock.
+// `name` is the file name, `checksum` the SHA-256 of its text (line endings
+// normalized) as it was when it was applied, `applied_at` a UTC timestamp
+// from SQLite's own clock.
 const SCHEMA_MIGRATIONS_SQL = `CREATE TABLE IF NOT EXISTS schema_migrations (
   name TEXT PRIMARY KEY,
   checksum TEXT NOT NULL,
@@ -60,6 +61,20 @@ function migrateLegacyDatabase(dataDir, dbPath) {
   }
 }
 
+// What `checksum` holds for a schema file: the SHA-256 of its text with every
+// line ending made LF (CRLF and a bare CR alike), not of the bytes on disk.
+// Git checks the same file out with CRLF on Windows and with LF elsewhere, so
+// over the raw bytes a checkout setting that differs between two builds would
+// report every file of every database as edited, at every start, with nothing
+// wrong. The checksum exists to catch an applied migration that was edited,
+// which changes the text, and that it still catches.
+function migrationChecksum(sql) {
+  return crypto
+    .createHash('sha256')
+    .update(sql.replace(/\r\n?/g, '\n'), 'utf8')
+    .digest('hex');
+}
+
 // Apply the schema files in filename order, each exactly once per database:
 // a file without a row in schema_migrations runs, a file with one does not.
 // Later phases add new numbered .sql files without touching this runner.
@@ -96,15 +111,15 @@ function loadSchema(database, schemaDir = SCHEMA_DIR) {
     .filter((f) => f.endsWith('.sql'))
     .sort();
   for (const file of files) {
-    const bytes = fs.readFileSync(path.join(schemaDir, file));
-    const checksum = crypto.createHash('sha256').update(bytes).digest('hex');
+    const sql = fs.readFileSync(path.join(schemaDir, file), 'utf8');
+    const checksum = migrationChecksum(sql);
     const recorded = applied.get(file);
 
     if (recorded !== undefined) {
       if (recorded !== checksum) {
         console.error(
           `Schema file ${file} was edited after it was applied ` +
-            `(checksum ${recorded.slice(0, 12)} on record, ${checksum.slice(0, 12)} on disk) ` +
+            `(checksum ${recorded.slice(0, 12)} on record, ${checksum.slice(0, 12)} in the file) ` +
             'and was not re-run: an applied migration is immutable, so add a new numbered file instead.'
         );
       }
@@ -112,7 +127,7 @@ function loadSchema(database, schemaDir = SCHEMA_DIR) {
     }
 
     database.transaction(() => {
-      database.exec(bytes.toString('utf8'));
+      database.exec(sql);
       record.run(file, checksum);
     })();
   }

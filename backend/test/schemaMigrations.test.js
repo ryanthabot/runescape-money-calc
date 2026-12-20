@@ -36,7 +36,11 @@ const ALPHA_SQL = [
 const BETA_SQL = 'CREATE TABLE IF NOT EXISTS beta (id INTEGER PRIMARY KEY);';
 const GAMMA_SQL = 'CREATE TABLE IF NOT EXISTS gamma (id INTEGER PRIMARY KEY);';
 
-const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
+const sha256 = (text) => crypto.createHash('sha256').update(text).digest('hex');
+
+// The text the ledger's checksum is taken over: the file's, with every line
+// ending made LF.
+const normalizedText = (bytes) => bytes.toString('utf8').replace(/\r\n?/g, '\n');
 
 function sqlFilesIn(dir) {
   return fs
@@ -90,7 +94,7 @@ function snapshot(db, tables) {
 function expectLedgerMatchesFiles(db, dir) {
   expect(ledgerNames(db)).toEqual(sqlFilesIn(dir));
   for (const row of ledger(db)) {
-    expect(row.checksum).toBe(sha256(fs.readFileSync(path.join(dir, row.name))));
+    expect(row.checksum).toBe(sha256(normalizedText(fs.readFileSync(path.join(dir, row.name)))));
     expect(row.applied_at).toMatch(SQLITE_TIMESTAMP);
   }
 }
@@ -265,6 +269,59 @@ describe('the schema runner (issue #34)', () => {
     }
     db.close();
   });
+
+  it('hashes the text, not the bytes: line endings alone are not an edit', () => {
+    const toCrlf = (sql) => sql.replace(/\r?\n/g, '\r\n');
+    const toCr = (sql) => sql.replace(/\r?\n/g, '\r');
+    const recordedChecksums = (db) => ledger(db).map((row) => [row.name, row.checksum]);
+
+    // The same two files as three checkouts: LF, CRLF and bare CR.
+    const lfDir = tempDir('rscalc-schema-lf-', { '001_first.sql': ALPHA_SQL, '002_second.sql': BETA_SQL });
+    const crlfDir = tempDir('rscalc-schema-crlf-', {
+      '001_first.sql': toCrlf(ALPHA_SQL),
+      '002_second.sql': toCrlf(BETA_SQL)
+    });
+    const crDir = tempDir('rscalc-schema-cr-', {
+      '001_first.sql': toCr(ALPHA_SQL),
+      '002_second.sql': toCr(BETA_SQL)
+    });
+    const lfDb = new Database(':memory:');
+    const crlfDb = new Database(':memory:');
+    const crDb = new Database(':memory:');
+    loadSchema(lfDb, lfDir);
+    loadSchema(crlfDb, crlfDir);
+    loadSchema(crDb, crDir);
+
+    // A CRLF checkout and an LF checkout of the same file record the same value.
+    expect(recordedChecksums(crlfDb)).toEqual(recordedChecksums(lfDb));
+    expect(recordedChecksums(crDb)).toEqual(recordedChecksums(lfDb));
+
+    // The recorded file's bytes are re-written with CRLF, same text. The
+    // bytes differ, and the file is not reported as edited.
+    const first = ledger(lfDb);
+    writeSqlFiles(lfDir, { '001_first.sql': toCrlf(ALPHA_SQL) });
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      loadSchema(lfDb, lfDir);
+      expect(error).not.toHaveBeenCalled();
+      expect(ledger(lfDb)).toEqual(first);
+
+      // A real text change of that file still is reported.
+      writeSqlFiles(lfDir, {
+        '001_first.sql': toCrlf(`${ALPHA_SQL}\nCREATE TABLE edited_again (id INTEGER PRIMARY KEY);`)
+      });
+      loadSchema(lfDb, lfDir);
+      expect(error).toHaveBeenCalledTimes(1);
+      expect(errorsNaming(error, '001_first.sql')).toHaveLength(1);
+      expect(hasTable(lfDb, 'edited_again')).toBe(false);
+      expect(ledger(lfDb)).toEqual(first);
+    } finally {
+      error.mockRestore();
+    }
+    lfDb.close();
+    crlfDb.close();
+    crDb.close();
+  });
 });
 
 // Every install before the ledger existed has no rows: each of its files is
@@ -385,8 +442,8 @@ describe('the app opens a database whose applied file was edited', () => {
       ]
     });
 
-    // A ledger whose 001_core.sql row records other bytes than the file now
-    // has: what an install has after an applied migration was edited.
+    // A ledger whose 001_core.sql row records a checksum the file's text does
+    // not give: what an install has after an applied migration was edited.
     const edited = openLikeTheApp(dbPath);
     loadSchema(edited);
     edited.prepare('UPDATE schema_migrations SET checksum = ? WHERE name = ?').run('0'.repeat(64), '001_core.sql');
