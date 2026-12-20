@@ -95,16 +95,17 @@ describe('GET /api/items/:itemId/bonuses — stored rows', () => {
       item_id: WHIP.item_id,
       name: WHIP.name,
       kind: 'wiki-stated',
-      bonuses_kind: 'wiki-stated',
-      harvested_at: '2026-12-19T08:30:00.000Z',
-      bonuses_harvested_at: '2026-12-19T08:30:00.000Z'
+      harvested_at: '2026-12-19T08:30:00.000Z'
     });
+    // No redundant aliases: one name per fact (kind, harvested_at, bonuses).
+    expect(res.body).not.toHaveProperty('bonuses_kind');
+    expect(res.body).not.toHaveProperty('bonuses_harvested_at');
+    expect(res.body).not.toHaveProperty('bonus');
 
     // Verbatim: exactly the rows the store holds, in id order, nothing added
     // or rounded on the way out (TEXT attack speed and raw_json included).
     const stored = storedRows();
     expect(res.body.bonuses).toEqual(stored);
-    expect(res.body.bonus).toEqual(stored[0]);
     expect(res.body.bonuses[0]).toMatchObject({
       weapon_attack_speed: '4',
       equipment_armour: 0,
@@ -142,8 +143,8 @@ describe('GET /api/items/:itemId/bonuses — stored rows', () => {
 describe('GET /api/items/:itemId/bonuses — empty and unknown', () => {
   // Pinned: with no stored rows the route still labels the answer
   // 'wiki-stated' (the source of the numbers, not a claim that there are any)
-  // and answers `bonuses: []` with `bonus: null` and a null harvest stamp when
-  // no harvest has run. It never fabricates zeros or a default stat row.
+  // and answers `bonuses: []` with a null harvest stamp when no harvest has
+  // run. It never fabricates zeros or a default stat row.
   it('answers the empty shape for a known item with no stored bonuses', async () => {
     const res = await request(app).get(`/api/items/${SWORD.item_id}/bonuses`);
     expect(res.status).toBe(200);
@@ -151,11 +152,8 @@ describe('GET /api/items/:itemId/bonuses — empty and unknown', () => {
       item_id: SWORD.item_id,
       name: SWORD.name,
       kind: 'wiki-stated',
-      bonuses_kind: 'wiki-stated',
       harvested_at: null,
-      bonuses_harvested_at: null,
-      bonuses: [],
-      bonus: null
+      bonuses: []
     });
   });
 
@@ -164,7 +162,6 @@ describe('GET /api/items/:itemId/bonuses — empty and unknown', () => {
 
     const res = await request(app).get(`/api/items/${SWORD.item_id}/bonuses`);
     expect(res.body.bonuses).toEqual([]);
-    expect(res.body.bonus).toBeNull();
     expect(res.body.harvested_at).toBe('2026-12-19T08:30:00.000Z');
   });
 

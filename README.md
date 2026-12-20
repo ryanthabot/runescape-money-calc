@@ -411,7 +411,8 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   per Archaeology collection in the collection store, each
   with its stored count, and `GET /api/market/tables/:slug`
   serves that table's members priced live from the item catalogue — every price carrying
-  its kind and age (a shared `guide price (daily)` object with the catalogue snapshot's
+  its kind and age (a shared `price_meta` object of kind `guide price (daily)` with the
+  catalogue snapshot's
   `fetched_at` and `age_seconds`), unpriced members listed with `prices_known: false` (a
   collection artefact whose item id never resolved or whose catalogue row is unpriced stays
   listed), each collection row carrying the artefact's wiki-stated `chronotes`.
