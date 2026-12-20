@@ -424,6 +424,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   `fetched_at` and `age_seconds`), unpriced members listed with `prices_known: false` (a
   collection artefact whose item id never resolved or whose catalogue row is unpriced stays
   listed), each collection row carrying the artefact's wiki-stated `chronotes`.
+  The rares and dyes tables are hand-transcribed from the wiki's discontinued-items and
+  dyes pages and shipped as attributed data files (`backend/src/data/rares.json`,
+  `dyes.json`), each carrying its source page, access date, licence and the
+  "Data from the RuneScape Wiki" line as data fields beside its items.
   No UI yet: the tables' visual waits for the design lead.
 - Items Jagex removes from the exchange are labelled (Goal 5): after each full successful
   catalogue sweep the app's wiki catalogue is diffed against the fresh membership

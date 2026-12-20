@@ -1,10 +1,31 @@
-[
-  { "item_id": 1038, "name": "Red partyhat" },
-  { "item_id": 1040, "name": "Yellow partyhat" },
-  { "item_id": 1042, "name": "Blue partyhat" },
-  { "item_id": 1044, "name": "Green partyhat" },
-  { "item_id": 1046, "name": "Purple partyhat" },
-  { "item_id": 1048, "name": "White partyhat" },
-  { "item_id": 1050, "name": "Santa hat" },
-  { "item_id": 56161, "name": "Black partyhat" }
-]
+{
+  "source": "Discontinued items",
+  "sourceUrl": "https://runescape.wiki/w/Discontinued_items",
+  "accessed": "2026-12-20",
+  "licence": "CC BY-NC-SA 3.0",
+  "attribution": "Data from the RuneScape Wiki",
+  "notes": "The tradeable discontinued items the RuneScape Wiki's discontinued-items page lists (the /Rares page redirects there), transcribed by hand: the 2001 Christmas partyhats and cracker, the 2002-2003 holiday rewards, the classic and later Hallowe'en masks, the golden partyhat and golden cape. The Black partyhat is kept from the original curated set. Item ids are the game's own ids from the official item mapping; a name is the catalogue's item name.",
+  "items": [
+    { "item_id": 1038, "name": "Red partyhat" },
+    { "item_id": 1040, "name": "Yellow partyhat" },
+    { "item_id": 1042, "name": "Blue partyhat" },
+    { "item_id": 1044, "name": "Green partyhat" },
+    { "item_id": 1046, "name": "Purple partyhat" },
+    { "item_id": 1048, "name": "White partyhat" },
+    { "item_id": 56161, "name": "Black partyhat" },
+    { "item_id": 52664, "name": "Golden partyhat" },
+    { "item_id": 962, "name": "Christmas cracker" },
+    { "item_id": 1050, "name": "Santa hat" },
+    { "item_id": 1053, "name": "Green hallowe'en mask" },
+    { "item_id": 1055, "name": "Blue hallowe'en mask" },
+    { "item_id": 1057, "name": "Red hallowe'en mask" },
+    { "item_id": 55968, "name": "Orange hallowe'en mask" },
+    { "item_id": 53982, "name": "Purple hallowe'en mask" },
+    { "item_id": 64135, "name": "Pink hallowe'en mask" },
+    { "item_id": 1959, "name": "Pumpkin" },
+    { "item_id": 1961, "name": "Easter egg" },
+    { "item_id": 981, "name": "Disk of returning" },
+    { "item_id": 1989, "name": "Half full wine jug" },
+    { "item_id": 54821, "name": "Golden cape" }
+  ]
+}

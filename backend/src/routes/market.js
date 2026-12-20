@@ -1160,12 +1160,12 @@ router.get('/tables', (req, res) => {
   tables.push({
     id: 'rares',
     name: 'Rares',
-    item_count: raresData.length
+    item_count: raresData.items.length
   });
   tables.push({
     id: 'dyes',
     name: 'Dyes',
-    item_count: dyesData.length
+    item_count: dyesData.items.length
   });
   for (const boss of listBossTables(db)) {
     tables.push({ id: boss.id, name: boss.name, item_count: boss.item_count });
@@ -1239,13 +1239,13 @@ router.get('/tables/:slug', async (req, res, next) => {
       const key = slugify(raw);
       if (key === 'rares' || key === 'rare') {
         table = { id: 'rares', name: 'Rares', kind: 'rares' };
-        stored = raresData.map((e) => {
+        stored = raresData.items.map((e) => {
           const n = normaliseStaticEntry(e);
           return { item_id: n.item_id, name: n.name, members: 1 };
         });
       } else if (key === 'dyes' || key === 'dye') {
         table = { id: 'dyes', name: 'Dyes', kind: 'dyes' };
-        stored = dyesData.map((e) => {
+        stored = dyesData.items.map((e) => {
           const n = normaliseStaticEntry(e);
           return { item_id: n.item_id, name: n.name, members: 1 };
         });
