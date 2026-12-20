@@ -194,13 +194,16 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   collected whole, then one transaction deletes every stored `(category_id, item_id)` absent
   from the sweep and upserts the rest, keeping row ids stable; a malformed-but-200 body
   rejects into the error path instead of reading as empty, so the store never clears.
-  `GET /api/market/tables` lists the 51 documented categories with their stored counts and
-  the harvest lifecycle; `GET /api/market/tables/:categoryId` serves the members priced live
-  from the item catalogue per request — one shared `price` object on the response
-  (`guide price (daily)` with the catalogue snapshot's `fetched_at` and `age_seconds`), each
-  item carrying `price`/`prices_known` (an unpriced member answers `prices_known: false` with
-  a null price), the `members` filter, pagination and name ordering, 404 on unknown or
-  non-numeric category ids. No UI yet: the tables' visual waits for the design lead. The
+  `GET /api/market/tables` lists the 51 documented categories plus rares, dyes and one table
+  per boss in the drop store, each with its stored count, and the harvest lifecycle;
+  `GET /api/market/tables/:slug` serves the members priced live from the item catalogue per
+  request — one shared `price` object on the response (`guide price (daily)` with the
+  catalogue snapshot's `fetched_at` and `age_seconds`), each item carrying `price`/
+  `prices_known` (an unpriced member answers `prices_known: false` with a null price), the
+  `members` filter, pagination and name ordering, 404 on an unknown slug. Rares and dyes are
+  static named sets shipped as `src/data/rares.json` / `src/data/dyes.json` (attributed to the
+  RuneScape Wiki); per-boss tables are derived at request time from the `monster_drops` store
+  with no new upstream calls. No UI yet: the tables' visual waits for the design lead. The
   same harvest labels items Jagex removes from the exchange (`services/exchangeStatus.js`,
   schema `022_exchange_status.sql`): after each full successful sweep the app's wiki catalogue
   is diffed against the fresh membership — a catalogue item the walk lacked is stored 'removed'
@@ -546,7 +549,8 @@ from documented RuneScape Wiki sources
 | the six wiki market indexes (value, day change) | the exchange API's index ids (`GE Common Trade Index`, `GE Food Index`, `GE Herb Index`, `GE Log Index`, `GE Metal Index`, `GE Rune Index`): one `/latest` request for all six plus each index's `/last90d` series, cached in `services/marketIndexes.js`, refreshed on the hourly poller tick, served by `GET /api/market/indexes` — a read refreshes only what is due (30-minute series TTL, 5-to-30-minute failure back-off, 5-minute hold after a failed `/latest`), so one failing series stays marked stale without failing the endpoint |
 | live instant-buy/sell prices with trade times, 5m/1h averages with per-side volumes | `https://prices.runescape.wiki/api/v2/rs/{latest,5m,1h}` (`services/livePrices.js`, one bulk request per endpoint per 15 min snapshot via `startLiveRefresh()` on an unref'd timer started from `startServer()`; `GET /api/prices/live` answers `fetchedAt` and a `stale` flag once the snapshot is a full interval old; consumed by the item detail's `LivePricesPanel`, whose Refresh keeps the current figures on screen until the next snapshot arrives, by `GET /api/market/offer_hint`, and ranked across the whole catalogue by the flip finder `GET /api/market/flips`) |
 | stored market history | hourly `price_history` snapshots written from the merged catalogue |
-| GE catalogue category membership (the curated price tables) | `https://secure.runescape.com/m=itemdb_rs/api/catalogue/` (`category.json` per-letter item counts, `items.json` 12-item pages; read 2026-12-20): only the numeric game id, name and members flag per item — the echoed `type` and prices are ignored (GEDB reports "Miscellaneous" for categories 42-50). The 51 category ids and names ship as the wiki-documented constants in `backend/src/data/geCatalogueCategories.js` because the bare `catalogue.json` list path answers 404; harvested into `ge_category_items` by `services/geCatalogueHarvest.js` (~3.4k one-at-a-time page requests) and served by `GET /api/market/tables(/:categoryId)` priced live from the item catalogue |
+| GE catalogue category membership (the curated price tables) | `https://secure.runescape.com/m=itemdb_rs/api/catalogue/` (`category.json` per-letter item counts, `items.json` 12-item pages; read 2026-12-20): only the numeric game id, name and members flag per item — the echoed `type` and prices are ignored (GEDB reports "Miscellaneous" for categories 42-50). The 51 category ids and names ship as the wiki-documented constants in `backend/src/data/geCatalogueCategories.js` because the bare `catalogue.json` list path answers 404; harvested into `ge_category_items` by `services/geCatalogueHarvest.js` (~3.4k one-at-a-time page requests) and served by `GET /api/market/tables(/:slug)` priced live from the item catalogue |
+| Rares and dyes (curated price tables) | `https://runescape.wiki/w/Rares`, `https://runescape.wiki/w/Dye` (read 2026-12-20): the named collectible sets (partyhats, Santa hat, Black partyhat; the six dyes) as static game data, stored in `backend/src/data/rares.json` and `backend/src/data/dyes.json` (JS wrappers `rares.js`/`dyes.js`), attributed "Data from the RuneScape Wiki", served by `GET /api/market/tables/rares` and `GET /api/market/tables/dyes` priced live from the item catalogue |
 | Invention machine constants | `https://runescape.wiki/w/Alchemiser`, `/w/Plank_maker_(machine)`, `/w/Automatic_hide_tanner`, partial potion producer (read 2026-12-19): alchemiser, plank maker, hide tanner, partial potion producer; stored in `backend/src/data/invention-machines.json`, served by `GET /api/calculators/alchemiser` and `GET /api/calculators/machines/:machine` |
 | Farming yield formulation | `https://runescape.wiki/w/Farming` (read 2026-12-20): the full formulation (StatRandom, ChanceToSave, ExpectedYield) and its three tables — harvest lives, low/high pair bonuses, outfit saves — transcribed in `services/farmingYield.js` and pinned to the page's worked example in `backend/test/farmingYield.test.js`; no route yet (the Farming money-maker is a later issue) |
 
