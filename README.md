@@ -40,8 +40,12 @@ and nothing else.
   version in the background and installs it when the app quits, or at once from the tray's
   **Restart to update**.
 
-Your data (database) lives at `%APPDATA%\runescape-calc\data\`. The trade log's
-spreadsheet export (`GET /api/trades/export.csv`) prefixes any cell beginning with
+Your data (database) lives at `%APPDATA%\runescape-calc\data\`. The trade log takes
+parsed Grand Exchange offers at `POST /api/trades/ingest`: each offer is keyed on its
+item, side, quantity, price and placement time, so re-reading the same open offer (or
+reading it again after a restart) answers the existing entry instead of counting it
+twice. It takes parsed fields only - the offer reader's screenshot is never saved or
+sent. The trade log's spreadsheet export (`GET /api/trades/export.csv`) prefixes any cell beginning with
 `=`, `+`, `-` or `@` with an apostrophe so it cannot run as a formula in Excel or
 LibreOffice; a neutralized cell carries that apostrophe if you import the file
 somewhere else.
@@ -69,7 +73,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   stale: on startup the app re-runs the methods harvest and guides sync that are older than
   7 days, and an interrupted sync resumes from where it stopped.
 - **Screener** — every tradeable RS3 item with price, volume, and — as the app keeps
-  running — 7/30-day deviation stats that flag potential deals. Click any item for a
+  running — 7/30-day deviation stats that flag potential deals, plus per-item market
+  signals (surge, dump, accumulation, wide spread, thin, alch, overpriced) that each state
+  the figure that triggered them with its kind and age; `signal=` narrows the list to
+  items carrying at least one of the requested labels. Click any item for a
   90-day price/volume chart with 30/90/200-day moving averages and the 90-day median as toggles;
   the legend reads the latest day, or any day under the pointer (arrow keys once the chart has focus).
   The page opens with the six wiki Grand Exchange market indexes (value, day change, age of

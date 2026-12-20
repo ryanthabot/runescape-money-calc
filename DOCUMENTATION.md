@@ -40,11 +40,14 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   transaction; per-item 90-day backfill (the 6h rate-limit marker is written only after a
   successful pull, so a failed fetch keeps its retry window; a pass that leaves items sparse
   retries them and ends `incomplete` with the remaining count in `backfill_sparse`, never
-  `done`); deviation stats. The 30-day stats map behind the screener and summary is computed
+  `done`); deviation stats. The 90-day stats map behind the screener and summary is computed
   once per data change and cached in `marketStore` behind a cheap invalidation marker (UTC
   day + a write epoch bumped by every `price_history` write through the module + a
   `COUNT(*)` row check), so the ~100 ms full-window scan is not paid per view. Endpoints under
-  `/api/market`: `screener` (sortable deviation/volume/alch-spread ranking + filters),
+  `/api/market`: `screener` (sortable deviation/volume/alch-spread ranking + filters,
+  per-item `signals` from `services/marketSignals.js` (surge, dump, accumulation, wide
+  spread, thin, alch, overpriced, each with the triggering figure, its kind and age) and
+  a `signal=` filter composing with the sorts),
   `alch` (profit = highalch − price − rune cost; nature 562 / fire 554 prices cached),
   `history/:id` (last 90 stored points plus `days_stored` — the true stored-day count for the item, not the chart window — and `overlays` with 30/90/200-day moving averages and the 90-day median), `summary` (top movers), and `indexes` (the six wiki Grand Exchange market
   indexes with their day change, from `services/marketIndexes.js`: one `/latest` request
@@ -328,6 +331,22 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   wiki-sourced item names alike — is prefixed with a single quote so it cannot evaluate
   as a formula when the file opens in Excel or LibreOffice, at the cost that a
   neutralized cell imports with that leading apostrophe.
+- **Offer-reader ingest** (`backend/src/routes/trades.js`, `backend/src/services/tradeIngest.js`):
+  `POST /api/trades/ingest` takes a *parsed* Grand Exchange offer (`api_item_id`,
+  `direction`, `quantity`, `price_each`, `offer_placed_at`, and optionally `item_name`).
+  It never sees a screenshot: the capture half runs on the desktop, and the privacy rule
+  ("never saving or sending the screenshot") is the capture half's - out of scope here.
+  The dedupe key is deterministic from the parsed fields (item + side + quantity + price
+  + offer instant, timestamps reduced to epoch milliseconds), so equivalent spellings of
+  one offer collide while a changed price or quantity does not. The trade is written with
+  `source = 'offer_reader'` and that key; a repeat answers 200 with the existing row and
+  `duplicate: true`, a new offer 201 with `duplicate: false`. `source`/`dedupe_key` are
+  PRAGMA-guarded columns plus a partial unique index (`ensureTradeIngestColumns`,
+  recorded by `020_offer_reader_ingest.sql` because SQLite has no
+  `ADD COLUMN IF NOT EXISTS`); hand-entered trades keep a NULL key and are never
+  constrained. The display name comes from the request, else the warm item catalogue,
+  else the item id - ingest never starts an upstream fetch. The existing trade list,
+  CSV export, update and delete shapes are unchanged.
 - **Auto-update, the updater module** (`desktop/updater.js`): the shell's update policy around electron-updater's `autoUpdater`, which the wiring (a protected-area change that follows) creates and passes in. `createUpdater({ autoUpdater, version, log, notify, onChange })` turns on background download and install-on-quit, allows prereleases only when the running version is one (a `2.0.0-beta.x` build receives beta builds), maps events to two notifications ("A new version is downloading", "Restart to update"), and installs on the spot only through `quitAndInstall()`, on an explicit request. `check()` never throws or rejects and nothing touches the network before it; the feed is the `latest.yml` electron-builder publishes to this repository's GitHub Releases. Unit-tested with a fake `autoUpdater` in `backend/test/desktop-updater.test.js`; how updates work is in `desktop/README.md`.
 - **Auto-update, the portable build** (`desktop/portable-updater.js`): the portable exe is an NSIS launcher that unpacks the app under `%TEMP%`, so electron-updater cannot update the player's own file; this module does. `createPortableUpdater({ currentVersion, launcherPath, log, notify, onChange })` — the same plain-module shape, with `fetch`, the file system and `spawn` injected — reads this repository's GitHub release list (cached for four hours per app run; the tray's "Check for updates" asks again), puts the newest published release that is newer than the running version (a beta takes betas and finals, a final takes finals) and carries `RuneScape-Money-Calc-<version>.exe` on offer, and on an explicit "Download update" streams that asset into the launcher's folder and checks its SHA-256 against the release's `digest` (no digest or a mismatch: the file is deleted and nothing is installed). On "Restart to update", or on quit with a verified download waiting, it renames the launcher to `.old`, moves the download into its name and starts a detached helper that relaunches the app about two seconds later; where the folder cannot be written, it offers the release page instead. `check()` and `download()` never reject; it is off unless `PORTABLE_EXECUTABLE_FILE` is an absolute `.exe` path. Unit-tested with fakes in `backend/test/desktop-portable-updater.test.js`; its wiring is in `desktop/main.js` (a protected area) and the details are in `desktop/README.md`.
 

@@ -1,6 +1,7 @@
 const { useThrowawayDataDir } = require('./setup');
 useThrowawayDataDir();
 jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+jest.mock('../src/services/livePrices', () => require('./livePricesMock'));
 
 // Issue #261 regression: the market list routes used to build a full
 // response view (icon URL, wiki URL, rounding — see buildItemView and the

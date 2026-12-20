@@ -285,6 +285,7 @@ builder.close();
 // --- Require the current module fresh and open the upgraded database -------
 jest.resetModules();
 const { getDatabase } = require('../src/models/database');
+const { ensureTradeIngestColumns } = require('../src/services/tradeIngest');
 const { encodeMethod, decodeMethod } = require('../../shared/methodCodec');
 
 const upgraded = getDatabase();
@@ -356,6 +357,36 @@ describe('upgrade: previous-release database opens without data loss', () => {
     ]) {
       expect(tables).toContain(t);
     }
+  });
+
+  // Additive columns are not in the frozen 2.0.0 fixture: an upgraded database
+  // gains them the first time the feature that owns them runs, through the
+  // same idempotent PRAGMA guard every start uses (020_offer_reader_ingest.sql
+  // records this one). The 2.0.0 rows must survive that step untouched.
+  it('gains the offer-reader trade columns and partial index on first use', () => {
+    ensureTradeIngestColumns(upgraded);
+    ensureTradeIngestColumns(upgraded); // re-runnable, like every schema step
+
+    const columns = upgraded.prepare('PRAGMA table_info(trades)').all().map((c) => c.name);
+    expect(columns).toEqual(expect.arrayContaining(['source', 'dedupe_key']));
+
+    const index = upgraded.prepare('PRAGMA index_list(trades)').all().find((i) => i.name === 'idx_trades_dedupe_key');
+    expect(index).toBeDefined();
+    expect(index.partial).toBe(1);
+
+    // Partial: NULL keys (hand-entered trades) are unconstrained, one offer
+    // key is not.
+    const insert = (dedupeKey) =>
+      upgraded
+        .prepare(
+          `INSERT INTO trades (item_name, api_item_id, direction, quantity, price_each, traded_at, source, dedupe_key)
+           VALUES ('Coal', '453', 'buy', 1, 100, '2026-01-01T00:00:00Z', 'offer_reader', ?)`
+        )
+        .run(dedupeKey);
+    expect(() => insert(null)).not.toThrow();
+    expect(() => insert(null)).not.toThrow();
+    insert('offer_reader:453:buy:1:100:1');
+    expect(() => insert('offer_reader:453:buy:1:100:1')).toThrow(/UNIQUE/);
   });
 
   // The data-loss guard: every 2.0.0 column of every row, compared with
