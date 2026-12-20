@@ -222,7 +222,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   into `…/share#RS3M1.<payload>` URLs (versioned, validated, utf8-safe) — zero server
   involvement; `/share` page decodes and saves. The codec suite is
   `backend/test/codec.test.js`, run by `npm test --prefix backend`.
-- **UI overhaul** (audit top-10 all fixed): gold-on-navy RuneScape identity (OSRS gold
+- **UI overhaul** (audit top-10 all fixed; its gold-on-navy identity with serif titles was
+  replaced on 2026-12-19 by the design direction below, its parts remain): gold-on-navy
+  RuneScape identity (OSRS gold
   #C8A24B accent, mono tabular numerals for all money, serif titles), hand-rolled SVG
   icon set (no emoji), hamburger drawer sidebar ≤1024px with aria-labels, shared
   ConfirmModal (danger-styled) in all 6 delete flows, EmptyState component on 10 pages,
@@ -243,6 +245,44 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   inline script in `frontend/index.html` sets `data-layout` before the first paint, and the
   arrangement CSS lives in `frontend/src/styles/layouts/<layout>/`: the default is in the
   initial bundle, the other two load on demand through `import.meta.glob`.
+- **Design direction** (`docs/design/direction.md`, 2026-12-19): the look takes after
+  pricecheck.gg — a warm charcoal surface ladder in dark (`--bg-canvas`, `--bg-page`,
+  `--bg-primary`, `--bg-secondary`, `--bg-tertiary`, `--bg-elevated`) and the same ladder in
+  warm paper in light; system sans for reading and headings (`--font-body`, `--font-display`),
+  `Cascadia Mono` for every figure (`--font-mono`); 12px panels, 8px controls, pill chips;
+  flat shadows with no bevels (the old `--edge-highlight` and glow tokens are kept at zero so
+  page styles still compute); green and red only for change and profit; one gold accent. All
+  of it is in `frontend/src/styles/tokens.css`, the only file that defines a colour
+  (`designTokens.test.js`), and every text token reaches 4.5:1 on every surface
+  (`contrast.test.js`). The shell (`Dashboard.js`) groups the navigation by the vision's three
+  questions — Market (Search, Screener, High Alch, Shop Deals), Money making (Methods, Guides,
+  Calculators, My Methods), Yours (Saved, Frequent, Collections) — under a field-shaped Quick
+  find, and offers a skip link as the first tab stop; `e2e/shell.spec.js` scans the whole
+  document with axe (the other specs scan one page root each) and walks the skip link. The
+  shared `DataTable` runs at 35px rows (28px in Ledger) with mono figures and pill sort chips;
+  the chart's overlay chips each carry a dash of their line's colour and its legend is a row
+  of readout pills. Pages move to the look through the tokens and shared parts; each page's
+  own slice is listed in the direction's page plan.
+- **Data status and the shared figures** (2026-12-19, the direction's second slice;
+  `docs/design/direction.md`, section 6): `GET /api/market/status` answers, read-only,
+  `last_snapshot` (from `market_meta`), `last_live_prices`, `last_guide_prices` (the item
+  catalogue's last successful fetch) and `last_refresh_failed`, through accessors that never
+  fetch (`livePrices.getStatus()`, `weirdgloop.getCatalogueState()`, `poller.getStatus()` —
+  the poller now records the outcome of its last tick — and `marketStore.getLastSnapshot()`,
+  which also replaced `/summary`'s inline query), so a read never starts a refresh however
+  cold or expired the caches are. The shell reads it once, every five minutes, when the
+  window becomes visible and when a page reports fresh figures (`MarketStatusProvider` in
+  `components/DataStatus.js`), and shows the chip in the footer above Settings: "Live ·
+  updated 12:04", "Stale · 3 days" from 48 hours, "Refresh failed · 2 hr old", "No data
+  yet" or "Status unavailable", with a dot that turns amber for stale and failed. A page
+  whose own figures are older than the shell's shows the same chip in its header with a label
+  naming them. The shared figures are `Change` (a sign and a percent, in the mono face, in
+  the colour of its sign; a part that rounds to zero is flat and has neither),
+  `Money` (`money.js`'s formats; the unit in the column header when the column is narrow)
+  and `Note`, with the stat strip, the pill and the toolbar in `components.css`, a `summary`
+  slot on the shared `DataTable`, and the Screener rebuilt from them (`e2e/screener.spec.js`);
+  the older market widgets High Alch and Shop Deals still draw moved unchanged to
+  `styles/MarketLegacy.css` until their own slices.
 - **Wiki links & attribution**: item names in tables, lists and chips (screener rows and
   pulse chips, high alch, shop deals, saved items, frequent items, collections and the
   collection picker) render through `ItemName`, which turns the name into the shared
@@ -356,6 +396,39 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   the hint, and the calculation pauses, keeping the last answer with a note. It links the
   Alchemiser page, attributes the wiki, and states what it does not cover (mk II, boosts,
   junk chance, charge-drain variance).
+- **My Methods, Share import and the Calculators in the design direction** (slices 7 and 10
+  of `docs/design/direction.md`, 2026-12-19; its section 6 holds every decision): the three
+  pages are composed from the shared parts and their stylesheets keep only layout. **My
+  Methods** is the direction's page header (title, subtitle, licence line, "Import from link"
+  and one primary "New Method") over the shared `DataTable` (cards in Cards, the table in
+  Ledger and Panels, the Table | Cards switch), opening on profit per hour with a method whose
+  profit is unknown last and shown as an em dash with a line saying why. A row's actions are
+  Edit, Share and a delete behind `ConfirmModal`. **The editor is a dialog** (`Modal
+  size="lg"`) whose fields are the shared form controls and whose three lists (Inputs, Outputs,
+  Requirements) are tabs, each the shared `DataTable`; the item picker is the shared table
+  (`ItemPicker`: search, then a row or its pick button picks, Enter searches and submits
+  nothing). Under the lists, three `Stat`s give the inputs total, the outputs total and the
+  estimated profit per iteration at pick-time guide prices; the profit is recomputed live on
+  save. **Share** is a dialog with the link in a field and a Copy action: "Copied!" is a
+  status, a clipboard that could not be reached is the field's error. **The import page is the
+  same form read-only** (`MethodForm` with `readOnly`: every control disabled, the same tabs)
+  with "Save to My Methods" as its one primary action and "Share onward" opening the same
+  share dialog; a wiki address in the link that is not a runescape.wiki page is the Wiki URL
+  field's error. **The Calculators page** is one machine as one shared `Section`: the item
+  picker and the assumptions at the left, a result strip of two `Stat`s at the right (profit
+  per hour on the raised plate, profit per item beside it, each signed, coloured and named
+  `live-computed`), the per-item working as the shared `DataTable` (line with its operator,
+  kind and age, amount in gp; the page's order, so no sort controls) under them, and the
+  sources and limits last. The charge-cost field is the shared `MoneyInput` in a shared `Field`
+  with a chip naming the kind in use (`wiki-stated`, or gold `user-entered` once the player's
+  figure applies); the machine's constants are grouped as "Fixed by the wiki". Before an item
+  is picked the result is an `EmptyState`; while the first answer is calculated
+  `SkeletonStats` holds the strip's shape; an answer stays on screen while it is recomputed.
+  **FormControls** gained `TextArea` and `Fieldset`, and `Field` now ties its label to the
+  control by id (it no longer wraps the control) with optional `id`, `action` and `meta`;
+  `DataTable` gained `sortable={false}` and `rowActionLabel` / `rowActionHeader`; `Modal`
+  gained `size="lg"`. Money figures on these pages go through one seam, `frontend/src/gpFigure.js`,
+  until those pages take the shared `Money` figure (the direction's slice 1, built).
 - **Farming yield formulation** (`backend/src/services/farmingYield.js`): the RuneScape Wiki
   Farming page's full yield formulation and its three tables — harvest lives (3 base lives;
   compost/super/ultra +1/+2/+3; plant power 1/2/4/7/10 seeds), the low/high pair bonuses

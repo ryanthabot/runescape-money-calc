@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { searchAll, getApiErrorMessage } from '../api';
+import { getApiErrorMessage, searchAll } from '../api';
 import { SearchIcon } from './icons';
 import '../styles/GlobalSearch.css';
 
@@ -14,21 +14,81 @@ const METHOD_SOURCE_LABELS = {
   'wiki-mmg': 'Wiki guide'
 };
 
+// No answer for the text typed (and none is wanted for an empty query).
+const NO_ANSWER = Object.freeze({ term: null, state: 'idle', data: null, message: null });
+
+// Flattens an answer's three lists into display groups and, beside them, one
+// keyboard order (each option carries its index in it).
+function groupResults(results) {
+  if (!results) return { groups: [], options: [] };
+  const built = [];
+  let index = 0;
+  const addGroup = (key, label, entries) => {
+    const groupOptions = entries.map((entry) => {
+      const option = { ...entry, index, optionId: `global-search-option-${index}` };
+      index += 1;
+      return option;
+    });
+    if (groupOptions.length) built.push({ key, label, options: groupOptions });
+  };
+
+  addGroup('items', 'Items', (results.items || []).map((item) => ({
+    key: `item-${item.id}`,
+    label: item.name,
+    to: `/search?item=${item.id}`
+  })));
+  addGroup('methods', 'Methods', (results.methods || []).map((method) => ({
+    key: `method-${method.id}`,
+    label: method.name,
+    meta: [method.skill, METHOD_SOURCE_LABELS[method.source] || method.source]
+      .filter(Boolean)
+      .join(' · '),
+    to: `/methods?method=${method.id}`
+  })));
+  addGroup('guides', 'Guides', (results.guides || []).map((guide) => ({
+    key: `guide-${guide.id}`,
+    label: guide.name,
+    to: `/guides?guide=${guide.id}`
+  })));
+
+  return { groups: built, options: built.flatMap((group) => group.options) };
+}
+
 // Ctrl+K palette over items, methods and guides. Mounted once in the shell;
-// Dashboard owns the open state so its sidebar button and the shortcut share it.
+// Dashboard owns the open state so its sidebar button and the shortcut share
+// it. The palette itself is a component that exists only while it is open, so
+// every opening starts from a fresh one: an empty query, no results, the
+// highlight on the first option. Nothing has to be reset when it opens.
 function GlobalSearch({ open, onOpenChange }) {
+  // Ctrl+K (Cmd+K too) opens the palette from any page. Closing it again with
+  // the shortcut is the palette's own listener, so the key never toggles twice.
+  useEffect(() => {
+    if (open) return undefined;
+    const onKeyDown = (event) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      if (event.key !== 'k' && event.key !== 'K') return;
+      event.preventDefault();
+      onOpenChange(true);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onOpenChange]);
+
+  return open ? <GlobalSearchDialog onOpenChange={onOpenChange} /> : null;
+}
+
+function GlobalSearchDialog({ onOpenChange }) {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [activeIndex, setActiveIndex] = useState(0);
+  // One answer per query: an answer that belongs to older text is kept but
+  // never shown, so a slow request cannot replace newer results and a new
+  // query reads as searching from its first keystroke.
+  const [answer, setAnswer] = useState(NO_ANSWER);
+  // The highlight belongs to one answer: a new answer starts again at the top.
+  const [highlight, setHighlight] = useState(() => ({ answer: NO_ANSWER, index: 0 }));
 
   const inputRef = useRef(null);
   const previouslyFocusedRef = useRef(null);
-  // Monotonic request id: a response is dropped unless it belongs to the
-  // latest query, so a slow older request can never replace newer results.
-  const requestIdRef = useRef(0);
 
   const close = useCallback(() => {
     onOpenChange(false);
@@ -37,158 +97,102 @@ function GlobalSearch({ open, onOpenChange }) {
     if (target && document.contains(target)) target.focus();
   }, [onOpenChange]);
 
-  // Ctrl+K (Cmd+K too) opens or closes the palette from any page.
+  // On open: remember the focused element (Esc and the shortcut hand focus
+  // back to it) and move focus into the input. The guard keeps the original
+  // element across StrictMode's double effect run, where the second run would
+  // otherwise remember the already-focused input.
   useEffect(() => {
-    const onKeyDown = (event) => {
-      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
-      if (event.key !== 'k' && event.key !== 'K') return;
-      event.preventDefault();
-      if (open) {
-        close();
-      } else {
-        onOpenChange(true);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, close, onOpenChange]);
-
-  // On open: remember the focused element (Esc hands focus back to it), clear
-  // the previous session and move focus into the input. The guard keeps the
-  // original element across StrictMode's double effect run, where the second
-  // run would otherwise remember the already-focused input.
-  useEffect(() => {
-    if (!open) return;
     if (document.activeElement !== inputRef.current) {
       previouslyFocusedRef.current = document.activeElement;
     }
-    requestIdRef.current += 1; // invalidate anything still in flight
-    setQuery('');
-    setResults(null);
-    setError(null);
-    setLoading(false);
-    setActiveIndex(0);
     inputRef.current?.focus();
-  }, [open]);
+  }, []);
 
-  // Esc closes from anywhere in the palette.
+  // Esc, and the shortcut again, close from anywhere in the palette.
   useEffect(() => {
-    if (!open) return undefined;
     const onKeyDown = (event) => {
-      if (event.key !== 'Escape') return;
+      const shortcut =
+        (event.ctrlKey || event.metaKey) && !event.altKey && (event.key === 'k' || event.key === 'K');
+      if (event.key !== 'Escape' && !shortcut) return;
       event.preventDefault();
       close();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, close]);
+  }, [close]);
 
-  // Debounced query. The request id bumps on every keystroke, not just when a
-  // request starts, so an in-flight answer for older text is already stale.
+  // Debounced query: one request per settled text. The answer it stores names
+  // that text, which is what keeps it from being shown under other text.
+  const term = query.trim();
   useEffect(() => {
-    if (!open) return undefined;
-    const term = query.trim();
-    const requestId = requestIdRef.current + 1;
-    requestIdRef.current = requestId;
-
-    if (!term) {
-      setResults(null);
-      setError(null);
-      setLoading(false);
-      return undefined;
-    }
-
-    // Loading starts with the keystroke, not with the request, so the
-    // "no matches" state never flashes during the debounce.
-    setLoading(true);
-    setError(null);
-
+    if (!term) return undefined;
+    let cancelled = false;
     const timer = setTimeout(async () => {
       try {
         const response = await searchAll(term);
-        if (requestId !== requestIdRef.current) return;
-        setResults(response.data);
-        setActiveIndex(0);
+        if (!cancelled) setAnswer({ term, state: 'ready', data: response.data, message: null });
       } catch (err) {
-        if (requestId !== requestIdRef.current) return;
-        setError(getApiErrorMessage(err, 'Search failed. Please try again.'));
-        setResults(null);
-      } finally {
-        if (requestId === requestIdRef.current) setLoading(false);
+        if (!cancelled) {
+          setAnswer({
+            term,
+            state: 'error',
+            data: null,
+            message: getApiErrorMessage(err, 'Search failed. Please try again.')
+          });
+        }
       }
     }, DEBOUNCE_MS);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [term]);
 
-    return () => clearTimeout(timer);
-  }, [open, query]);
+  // The answer shown is the one for the text typed; loading is every other
+  // moment while there is text, so "no matches" never flashes in the debounce.
+  const current = answer.term === term ? answer : NO_ANSWER;
+  if (highlight.answer !== current) {
+    setHighlight({ answer: current, index: 0 });
+  }
 
   // Flatten the groups into one keyboard order while keeping them for display.
-  const { groups, options } = useMemo(() => {
-    if (!results) return { groups: [], options: [] };
-    const built = [];
-    let index = 0;
-    const addGroup = (key, label, entries) => {
-      const groupOptions = entries.map((entry) => {
-        const option = { ...entry, index, optionId: `global-search-option-${index}` };
-        index += 1;
-        return option;
-      });
-      if (groupOptions.length) built.push({ key, label, options: groupOptions });
-    };
+  const { groups, options } = useMemo(
+    () => groupResults(current.state === 'ready' ? current.data : null),
+    [current]
+  );
 
-    addGroup('items', 'Items', (results.items || []).map((item) => ({
-      key: `item-${item.id}`,
-      label: item.name,
-      to: `/search?item=${item.id}`
-    })));
-    addGroup('methods', 'Methods', (results.methods || []).map((method) => ({
-      key: `method-${method.id}`,
-      label: method.name,
-      meta: [method.skill, METHOD_SOURCE_LABELS[method.source] || method.source]
-        .filter(Boolean)
-        .join(' · '),
-      to: `/methods?method=${method.id}`
-    })));
-    addGroup('guides', 'Guides', (results.guides || []).map((guide) => ({
-      key: `guide-${guide.id}`,
-      label: guide.name,
-      to: `/guides?guide=${guide.id}`
-    })));
-
-    return { groups: built, options: built.flatMap((group) => group.options) };
-  }, [results]);
-
-  // Keep the highlight inside the list as results change.
-  useEffect(() => {
-    setActiveIndex((index) => (options.length === 0 ? 0 : Math.min(index, options.length - 1)));
-  }, [options.length]);
-
+  const activeIndex = options.length === 0 ? 0 : Math.min(highlight.index, options.length - 1);
   const activeOption = options[activeIndex] || null;
 
   // The highlighted row stays visible while arrowing through a long list.
   useEffect(() => {
-    if (!open || !activeOption) return;
+    if (!activeOption) return;
     const element = document.getElementById(activeOption.optionId);
     // jsdom (component tests) does not implement scrollIntoView.
     if (element && typeof element.scrollIntoView === 'function') {
       element.scrollIntoView({ block: 'nearest' });
     }
-  }, [open, activeOption]);
+  }, [activeOption]);
 
-  const selectOption = useCallback((option) => {
-    if (!option) return;
-    close();
-    navigate(option.to);
-  }, [close, navigate]);
+  const selectOption = useCallback(
+    (option) => {
+      if (!option) return;
+      close();
+      navigate(option.to);
+    },
+    [close, navigate]
+  );
+
+  const highlightIndex = (index) => setHighlight({ answer: current, index });
 
   const handleInputKeyDown = (event) => {
+    const count = options.length;
     if (event.key === 'ArrowDown') {
       event.preventDefault();
-      setActiveIndex((index) => (options.length ? (index + 1) % options.length : 0));
+      if (count) highlightIndex((activeIndex + 1) % count);
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
-      setActiveIndex((index) =>
-        options.length ? (index - 1 + options.length) % options.length : 0
-      );
+      if (count) highlightIndex((activeIndex - 1 + count) % count);
     } else if (event.key === 'Enter') {
       event.preventDefault();
       selectOption(activeOption);
@@ -210,15 +214,15 @@ function GlobalSearch({ open, onOpenChange }) {
 
     const total = order.length;
     const currentIndex = order.indexOf(document.activeElement);
-    const current = currentIndex === -1 ? 0 : currentIndex;
+    const currentRank = currentIndex === -1 ? 0 : currentIndex;
 
     let next;
     if (event.shiftKey) {
-      next = current === 0 ? total - 1 : current - 1;
-    } else if (current === 0) {
+      next = currentRank === 0 ? total - 1 : currentRank - 1;
+    } else if (currentRank === 0) {
       next = optionElements.length ? activeIndex + 1 : 0;
     } else {
-      next = (current + 1) % total;
+      next = (currentRank + 1) % total;
     }
     order[next % total].focus();
   };
@@ -227,11 +231,10 @@ function GlobalSearch({ open, onOpenChange }) {
     if (event.target === event.currentTarget) close();
   };
 
-  if (!open) return null;
-
-  const trimmed = query.trim();
-  const showHint = trimmed === '';
-  const showNoMatches = !showHint && !loading && !error && options.length === 0;
+  const showHint = term === '';
+  const loading = !showHint && current.state === 'idle';
+  const error = current.state === 'error' ? current.message : null;
+  const showNoMatches = !showHint && current.state === 'ready' && options.length === 0;
 
   return (
     <div className="global-search-backdrop" onMouseDown={handleBackdropMouseDown}>
@@ -275,7 +278,7 @@ function GlobalSearch({ open, onOpenChange }) {
         )}
         {showNoMatches && (
           <p className="global-search-status">
-            No items, methods or guides match “{trimmed}”.
+            No items, methods or guides match “{term}”.
           </p>
         )}
 
@@ -308,12 +311,12 @@ function GlobalSearch({ open, onOpenChange }) {
                     tabIndex={-1}
                     aria-selected={option.index === activeIndex}
                     className={`global-search-option${option.index === activeIndex ? ' active' : ''}`}
-                    onFocus={() => setActiveIndex(option.index)}
+                    onFocus={() => highlightIndex(option.index)}
                     onMouseDown={(event) => {
                       event.preventDefault();
                       selectOption(option);
                     }}
-                    onMouseEnter={() => setActiveIndex(option.index)}
+                    onMouseEnter={() => highlightIndex(option.index)}
                   >
                     <span className="global-search-option-label">{option.label}</span>
                     {option.meta && (

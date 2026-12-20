@@ -6,6 +6,7 @@ import Search from '../pages/Search';
 import Guides from '../pages/Guides';
 import CollectionDetail from '../pages/CollectionDetail';
 import MyMethods from '../pages/MyMethods';
+import { LayoutProvider } from '../context/LayoutContext';
 import { searchItems, getGuides, getGuide, getCollection, getMethods, createMethod } from '../api';
 
 vi.mock('../api', async (importOriginal) => {
@@ -150,40 +151,43 @@ describe('Keyboard rows', () => {
     expect(row.textContent?.match(/Abyssal whip/g)?.length).toBe(1);
   });
 
-  // MyMethods
+  // MyMethods. The editor opens as a dialog and its picker is the shared
+  // table, whose keyboard way into a row is that row's pick button, named
+  // for what it does and described by the item.
+  async function openMethodPicker(user) {
+    render(
+      <LayoutProvider>
+        <MyMethods />
+      </LayoutProvider>
+    );
+    await user.click(screen.getAllByRole('button', { name: 'New Method' })[0]);
+    await screen.findByRole('dialog', { name: 'New Method' });
+    await user.click(screen.getByRole('button', { name: 'Add item' }));
+    await user.type(screen.getByPlaceholderText('Search for an item…'), 'whip');
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    return screen.findByRole('button', { name: 'Pick this item' });
+  }
+
   it('MyMethods: Enter picks item', async () => {
     const user = userEvent.setup();
-    render(<MyMethods />);
-    await user.click(screen.getByRole('button', { name: 'New Method' }));
-    await user.click(screen.getAllByRole('button', { name: '+ Add item' })[0]);
-    await user.type(screen.getByPlaceholderText('Search for an item...'), 'whip');
-    await user.click(screen.getByRole('button', { name: 'Search' }));
-    const row = await waitFor(() => screen.getByRole('button', { name: /Abyssal whip/ }));
-    row.focus();
+    const pick = await openMethodPicker(user);
+    expect(pick).toHaveAccessibleDescription('Abyssal whip');
+    pick.focus();
     await user.keyboard('{Enter}');
     expect(screen.getByText('Abyssal whip')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Inputs (1)' })).toBeInTheDocument();
   });
   it('MyMethods: Space picks item', async () => {
     const user = userEvent.setup();
-    render(<MyMethods />);
-    await user.click(screen.getByRole('button', { name: 'New Method' }));
-    await user.click(screen.getAllByRole('button', { name: '+ Add item' })[0]);
-    await user.type(screen.getByPlaceholderText('Search for an item...'), 'whip');
-    await user.click(screen.getByRole('button', { name: 'Search' }));
-    const row = await waitFor(() => screen.getByRole('button', { name: /Abyssal whip/ }));
-    row.focus();
+    const pick = await openMethodPicker(user);
+    pick.focus();
     await user.keyboard(' ');
     expect(screen.getByText('Abyssal whip')).toBeInTheDocument();
   });
   it('MyMethods: click picks item', async () => {
     const user = userEvent.setup();
-    render(<MyMethods />);
-    await user.click(screen.getByRole('button', { name: 'New Method' }));
-    await user.click(screen.getAllByRole('button', { name: '+ Add item' })[0]);
-    await user.type(screen.getByPlaceholderText('Search for an item...'), 'whip');
-    await user.click(screen.getByRole('button', { name: 'Search' }));
-    const row = await waitFor(() => screen.getByRole('button', { name: /Abyssal whip/ }));
-    await user.click(row);
+    await openMethodPicker(user);
+    await user.click(screen.getByRole('row', { name: /Abyssal whip/ }));
     expect(screen.getByText('Abyssal whip')).toBeInTheDocument();
   });
 });

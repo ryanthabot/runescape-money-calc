@@ -1,0 +1,16 @@
+/* Panels: the index strip is one of the row's panels, framed like the others,
+   and its tiles lie flat on it as tinted plates — no frame inside a frame. */
+
+html[data-layout='panels'] .market-indexes {
+  padding: var(--space-4);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-primary);
+  box-shadow: var(--shadow-card);
+}
+
+html[data-layout='panels'] .market-indexes .stat {
+  border-color: transparent;
+  background-color: var(--bg-secondary);
+  box-shadow: none;
+}

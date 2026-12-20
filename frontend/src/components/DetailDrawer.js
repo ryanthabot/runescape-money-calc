@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { ItemHistoryChart } from './PriceChart';
 import ItemIcon from './ItemIcon';
+import { XIcon } from './icons';
 import '../styles/DetailDrawer.css';
 
 // The shared item detail drawer: the right-hand panel one row click opens on
@@ -52,7 +53,9 @@ function DetailDrawer({
   return (
     <>
       <div className="drawer-backdrop" onClick={() => onCloseRef.current()}></div>
-      <aside className="detail-drawer" role="dialog" aria-label={label}>
+      {/* A div, like the shared Modal: `aside` has its own implicit role, which
+          axe does not allow `dialog` to replace. */}
+      <div className="detail-drawer" role="dialog" aria-label={label}>
         <button
           type="button"
           className="drawer-close"
@@ -60,7 +63,7 @@ function DetailDrawer({
           onClick={() => onCloseRef.current()}
           aria-label="Close details"
         >
-          ×
+          <XIcon size={16} />
         </button>
         <div className="drawer-header">
           <ItemIcon src={item.icon} name={item.name} className="drawer-icon" />
@@ -85,7 +88,7 @@ function DetailDrawer({
             <ItemHistoryChart itemId={historyItemId} />
           </>
         )}
-      </aside>
+      </div>
     </>
   );
 }

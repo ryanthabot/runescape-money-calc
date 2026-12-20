@@ -1,18 +1,24 @@
 import { useId, useState } from 'react';
 import { formatGp, formatNumber } from '../money';
 import Badge from '../components/Badge';
-import Stat from '../components/Stat';
 import Card from '../components/Card';
-import Panel from '../components/Panel';
-import Tabs from '../components/Tabs';
-import ErrorState from '../components/ErrorState';
+import Change from '../components/Change';
+import { DataStatus } from '../components/DataStatus';
 import EmptyState from '../components/EmptyState';
+import ErrorState from '../components/ErrorState';
+import ItemIcon from '../components/ItemIcon';
+import ItemName from '../components/ItemName';
+import Money from '../components/Money';
+import Note from '../components/Note';
+import Panel from '../components/Panel';
 import SkeletonList from '../components/SkeletonList';
+import Stat from '../components/Stat';
+import Tabs from '../components/Tabs';
 import MoneyInput from '../components/MoneyInput';
 import Modal from '../components/Modal';
 import ConfirmModal from '../components/ConfirmModal';
 import { Field, TextInput, Select, Checkbox } from '../components/FormControls';
-import { SearchIcon, StarIcon } from '../components/icons';
+import { ClockIcon, SearchIcon, StarIcon } from '../components/icons';
 import { SAMPLE_ITEMS } from '../mockups/sampleData';
 import '../styles/components.css';
 import './Components.css';
@@ -167,6 +173,129 @@ function PanelsArrangement() {
   );
 }
 
+/* ---- The figures (slice 1) --------------------------------------------------
+   Sample times are fixed, so every chip reads the same on each visit. */
+const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+const SAMPLE_NOW = new Date(2026, 11, 19, 14, 5).getTime();
+const ago = (ms) => new Date(SAMPLE_NOW - ms).toISOString();
+const WHIP_WIKI = 'https://runescape.wiki/w/Abyssal_whip';
+
+function pill(name, meta, { icon = null, wikiUrl = WHIP_WIKI } = {}) {
+  return (
+    <span className="rs-pill" key={name}>
+      {icon && <ItemIcon src={icon} name={name} className="rs-pill-icon" />}
+      <ItemName className="rs-pill-name" name={name} wikiUrl={wikiUrl} />
+      {meta}
+    </span>
+  );
+}
+
+function FiguresArrangement() {
+  const index = (name, price, change, changePct) => ({ name, price, change, changePct });
+  const indexes = [
+    index('Common Trade Index', '1,234.56', 12.27, 1.2),
+    index('Food Index', '98.3', -0.4, -0.4),
+    index('Herb Index', '80.12', 0, 0),
+    index('Log Index', '120', 5, 4.35),
+    index('Metal Index', '298', 5, 1.71),
+    index('Rune Index', '42.5', null, null)
+  ];
+  return (
+    <Section
+      title="Figures"
+      intro="Change, Money and the data status: every figure in the mono face, colour only for meaning, an unknown as a dash — never 0."
+    >
+      <div className="dev-figure-grid">
+        <div className="dev-figure-group">
+          <h3 className="dev-figure-title">Change: always a sign and a percent</h3>
+          <div className="dev-badge-row">
+            <Change value={12.27} percent={1.2} />
+            <Change value={-5} percent={-5.88} />
+            <Change percent={12.34} />
+            <Change percent={-5} />
+            <Change value={0} percent={0} />
+            <Change percent={-0.04} />
+            <Change value={null} percent={null} />
+            <Change value={1234} percent={2.1} money />
+            <Change value={-1230000} percent={-3.4} money compact />
+          </div>
+          <div className="dev-badge-row">
+            <Change value={5} percent={1.71} chip />
+            <Change value={-5} percent={-1.71} chip />
+            <Change value={120} percent={0} chip />
+            <Change percent={null} chip />
+          </div>
+        </div>
+        <div className="dev-figure-group">
+          <h3 className="dev-figure-title">Money: money.js&rsquo;s formats</h3>
+          <div className="dev-badge-row">
+            <Money value={1042371} />
+            <Money value={13900000} compact />
+            <Money value={1042371} showUnit={false} />
+            <span className="dev-muted">with the unit in the column header</span>
+            <Money value={1234} signed />
+            <Money value={-1234} signed compact />
+            <Money value={0} />
+            <Money value={null} />
+          </div>
+          <p className="dev-hero-value">
+            <Money value={212745000} emphasis />
+          </p>
+          <p className="dev-muted">The gold sheen is for a total the player owns. A price never wears it.</p>
+        </div>
+        <div className="dev-figure-group">
+          <h3 className="dev-figure-title">Data status: a dot that turns amber</h3>
+          <div className="dev-badge-row">
+            <DataStatus updatedAt={ago(2 * MINUTE)} now={SAMPLE_NOW} />
+            <DataStatus updatedAt={ago(3 * DAY)} now={SAMPLE_NOW} />
+            <DataStatus updatedAt={ago(HOUR)} failed now={SAMPLE_NOW} />
+            <DataStatus updatedAt={null} now={SAMPLE_NOW} />
+            <DataStatus unavailable />
+            <DataStatus updatedAt={ago(70 * MINUTE)} now={SAMPLE_NOW} label="Guide prices" />
+          </div>
+        </div>
+        <div className="dev-figure-group">
+          <h3 className="dev-figure-title">A stat strip: a Stat&rsquo;s value is a figure</h3>
+          <ul className="stat-strip">
+            {indexes.map((entry) => (
+              <li key={entry.name}>
+                <Stat
+                  label={entry.name}
+                  value={entry.price}
+                  hint={
+                    <>
+                      <Change value={entry.change} percent={entry.changePct} />
+                      <span>updated 3 hr ago</span>
+                    </>
+                  }
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="dev-figure-group">
+          <h3 className="dev-figure-title">Pills and notes</h3>
+          <div className="dev-badge-row">
+            {pill('Abyssal whip', <span className="rs-pill-meta">1.23m vol</span>)}
+            {pill('Clean ranarr', <Change className="rs-pill-meta" percent={-12.34} />)}
+            {pill('Dragon bones', <span className="rs-pill-meta">890k vol</span>, { wikiUrl: null })}
+          </div>
+          <Note icon={<ClockIcon size={16} />}>
+            Price history builds up while the app runs (hourly snapshots) — deviations unlock after a
+            couple of days.
+          </Note>
+          <Note role="status" icon={<span className="loading-spinner" aria-hidden="true" />}>
+            Building price history: 12/100 top items backfilled — deviation rankings unlock as history
+            fills in.
+          </Note>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
 /* ---- Small parts ----------------------------------------------------------- */
 
 function BadgesArrangement() {
@@ -265,8 +394,9 @@ function FormControlsArrangement() {
           </Field>
         </div>
       </div>
-      <div className="dev-toolbar" role="group" aria-label="Dense toolbar">
-        <Field label="Search" className="dev-toolbar-search">
+      {/* The shared toolbar: small fields on one row, the search taking the free width. */}
+      <div className="ds-toolbar" role="group" aria-label="Dense toolbar">
+        <Field label="Search" className="ds-toolbar-grow">
           <TextInput
             size="sm"
             icon={<SearchIcon size={14} />}
@@ -274,6 +404,9 @@ function FormControlsArrangement() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
+        </Field>
+        <Field label="Max price">
+          <MoneyInput className="ds-input ds-sm" placeholder="any" onValueChange={noop} />
         </Field>
         <Field label="Scope">
           <Select
@@ -283,6 +416,9 @@ function FormControlsArrangement() {
             options={['All items', 'Members', 'Free to play']}
           />
         </Field>
+        <button type="button" className="ds-btn ds-btn--sm" onClick={noop}>
+          Clear filters
+        </button>
         <button type="button" className="ds-btn ds-btn--sm ds-btn--primary" onClick={noop}>
           Apply
         </button>
@@ -508,6 +644,7 @@ export default function DevComponents() {
         </p>
       </header>
       <FormControlsArrangement />
+      <FiguresArrangement />
       <ControlStatesArrangement />
       <ModalArrangement />
       <TabsArrangement />
