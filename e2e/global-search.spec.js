@@ -1,6 +1,12 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./fixtures');
+const { request: apiRequest } = require('@playwright/test');
+const { resolvePorts } = require('./ports');
+
+// Player nicknames are set through the backend API, exactly as the (future)
+// UI would; the palette must find the item by it.
+const API = resolvePorts().backendUrl;
 
 // Screenshots land in the git-ignored test-results folder; they are attached to
 // the pull request as evidence, never committed.
@@ -56,6 +62,42 @@ test('Ctrl+K opens a seed method and an item from a fresh install', async ({ pag
   // An item from the catalogue opens the item page selected.
   dialog = await openPalette(page);
   await dialog.getByRole('combobox').fill('Abyssal whip');
+  await expect(dialog.getByRole('option', { name: 'Abyssal whip' })).toBeVisible();
+  await page.keyboard.press('Enter');
+
+  await expect(page).toHaveURL(/\/search\?item=4151/);
+  await expect(
+    page.locator('.item-detail').getByRole('heading', { name: 'Abyssal whip' })
+  ).toBeVisible();
+});
+
+test('Ctrl+K finds an item by its community nickname', async ({ page }) => {
+  await page.goto('/');
+
+  // 'sgs' ships in the repository's community nickname file; the catalogue
+  // answer is the Saradomin godsword item page.
+  const dialog = await openPalette(page);
+  await dialog.getByRole('combobox').fill('sgs');
+  await expect(dialog.getByRole('option', { name: 'Saradomin godsword' })).toBeVisible();
+  await page.keyboard.press('Enter');
+
+  await expect(page).toHaveURL(/\/search\?item=11698/);
+  await expect(
+    page.locator('.item-detail').getByRole('heading', { name: 'Saradomin godsword' })
+  ).toBeVisible();
+});
+
+test('Ctrl+K finds an item by a nickname the player added', async ({ page }) => {
+  const request = await apiRequest.newContext();
+  const created = await request.post(`${API}/api/item_nicknames`, {
+    data: { api_item_id: 4151, nickname: 'my whip' }
+  });
+  expect(created.status()).toBe(201);
+
+  await page.goto('/');
+
+  const dialog = await openPalette(page);
+  await dialog.getByRole('combobox').fill('my whip');
   await expect(dialog.getByRole('option', { name: 'Abyssal whip' })).toBeVisible();
   await page.keyboard.press('Enter');
 

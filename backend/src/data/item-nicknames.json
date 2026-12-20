@@ -1,0 +1,38 @@
+[
+  {
+    "id": 11694,
+    "name": "Armadyl godsword",
+    "nicknames": ["ags"],
+    "wiki_url": "https://runescape.wiki/w/Armadyl_godsword"
+  },
+  {
+    "id": 11696,
+    "name": "Bandos godsword",
+    "nicknames": ["bgs"],
+    "wiki_url": "https://runescape.wiki/w/Bandos_godsword"
+  },
+  {
+    "id": 11698,
+    "name": "Saradomin godsword",
+    "nicknames": ["sgs"],
+    "wiki_url": "https://runescape.wiki/w/Saradomin_godsword"
+  },
+  {
+    "id": 11700,
+    "name": "Zamorak godsword",
+    "nicknames": ["zgs"],
+    "wiki_url": "https://runescape.wiki/w/Zamorak_godsword"
+  },
+  {
+    "id": 51772,
+    "name": "Fractured Staff of Armadyl",
+    "nicknames": ["fsoa"],
+    "wiki_url": "https://runescape.wiki/w/Fractured_Staff_of_Armadyl"
+  },
+  {
+    "id": 52511,
+    "name": "Ek-ZekKil",
+    "nicknames": ["ezk"],
+    "wiki_url": "https://runescape.wiki/w/Ek-ZekKil"
+  }
+]

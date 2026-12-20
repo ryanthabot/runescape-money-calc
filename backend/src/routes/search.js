@@ -5,6 +5,10 @@ const exchangeStatus = require('../services/exchangeStatus');
 const { pageUrl } = require('../services/wiki');
 const { getAll, getDatabase } = require('../models/database');
 const { ensureSeeded } = require('../services/methodsSeed');
+const {
+  loadCommunityNicknames,
+  resolveNicknameMatches
+} = require('../services/itemNicknames');
 
 // Global search (Ctrl+K) returns a short preview of each kind; the pages hold
 // the full lists.
@@ -29,7 +33,7 @@ function getIconUrl(iconName, itemName) {
   return null;
 }
 
-function toSearchResult(item, statusMap) {
+function toSearchResult(item, matchedBy, statusMap) {
   return {
     id: item.id,
     name: item.name,
@@ -52,8 +56,44 @@ function toSearchResult(item, statusMap) {
     // walk (services/exchangeStatus.js) — 'active' or 'removed' with the
     // sweep's timestamp and stated reason, null when no successful sweep
     // ever covered the item. Says the item left the EXCHANGE, not the game.
-    exchange_status: exchangeStatus.view(statusMap && statusMap.get(item.id))
+    exchange_status: exchangeStatus.view(statusMap && statusMap.get(item.id)),
+    // How this entry matched: 'nickname' (community or player short name) or
+    // 'name' (the catalogue name contains the query).
+    matched_by: matchedBy
   };
+}
+
+// Ordered, deduped matches for one query: exact nicknames first (the query
+// equals a community or player short name), then nickname prefixes, then the
+// catalogue-name matches. Every result carries the matched_by flag so the
+// answer is honest about how it matched. Local reads only: the community
+// nicknames are a shipped file and the player's live in item_nicknames.
+async function findItemsByQuery(query, limit) {
+  const searchTerm = query.trim().toLowerCase();
+  const mapping = await weirdgloop.getItemMapping();
+  const playerRows = getAll('SELECT api_item_id, nickname FROM item_nicknames');
+  const { exact, prefix } = resolveNicknameMatches(
+    query,
+    mapping,
+    loadCommunityNicknames(),
+    playerRows
+  );
+
+  const matched = new Map();
+  const addMatches = (items, matchedBy) => {
+    for (const item of items) {
+      const id = Number(item.id);
+      if (!matched.has(id)) matched.set(id, { item, matched_by: matchedBy });
+    }
+  };
+  addMatches(exact, 'nickname');
+  addMatches(prefix, 'nickname');
+  addMatches(
+    mapping.filter((item) => item.name && item.name.toLowerCase().includes(searchTerm)),
+    'name'
+  );
+
+  return [...matched.values()].slice(0, limit);
 }
 
 // Search for items. Read-only: frequent-items tracking happens on item
@@ -71,17 +111,14 @@ router.get('/', async (req, res, next) => {
       });
     }
 
-    const searchTerm = query.trim().toLowerCase();
-    const mapping = await weirdgloop.getItemMapping();
-
-    const matches = mapping
-      .filter((item) => item.name && item.name.toLowerCase().includes(searchTerm))
-      .slice(0, 50); // Limit to 50 results
+    const results = await findItemsByQuery(query, 50); // Limit to 50 results
     const statusMap = exchangeStatus.getStatusMap(
       getDatabase(),
-      matches.map((item) => item.id)
+      results.map((result) => result.item.id)
     );
-    const items = matches.map((item) => toSearchResult(item, statusMap));
+    const items = results.map((result) =>
+      toSearchResult(result.item, result.matched_by, statusMap)
+    );
 
     res.json({
       query: query.trim(),
@@ -95,7 +132,8 @@ router.get('/', async (req, res, next) => {
 
 // Global search across items, methods and guides. Declared before /:itemId so
 // "all" is never read as an item id. Reads local data only: the cached item
-// catalogue plus the methods and guides tables. It seeds the shipped methods
+// catalogue, the shipped community nicknames, the player's item_nicknames
+// table and the methods and guides tables. It seeds the shipped methods
 // (local file, no network) but never starts a wiki harvest or a guide sync.
 router.get('/all', async (req, res, next) => {
   try {
@@ -113,12 +151,16 @@ router.get('/all', async (req, res, next) => {
     const searchTerm = query.trim();
     const needle = searchTerm.toLowerCase();
 
-    const [mapping] = await Promise.all([weirdgloop.getItemMapping(), ensureSeeded()]);
+    const results = await findItemsByQuery(searchTerm, GLOBAL_SEARCH_LIMIT);
+    const items = results.map((result) => ({
+      id: result.item.id,
+      name: result.item.name,
+      matched_by: result.matched_by
+    }));
 
-    const items = mapping
-      .filter((item) => item.name && item.name.toLowerCase().includes(needle))
-      .slice(0, GLOBAL_SEARCH_LIMIT)
-      .map((item) => ({ id: item.id, name: item.name }));
+    // The shipped methods seed (local file, no network) on first use so the
+    // palette finds them before /methods has ever been visited.
+    await ensureSeeded();
 
     // Same rows GET /api/methods lists by default: custom methods plus visible
     // seeds (wiki-imported rows ship visible) and never hidden ones.
