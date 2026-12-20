@@ -108,7 +108,9 @@ describe('frequent items in the direction', () => {
     renderTable();
     await screen.findByText('Abyssal whip');
 
-    expect(api.getPrices).toHaveBeenCalledTimes(1);
+    // The list paints first; its prices are asked for in the effect that
+    // follows that paint.
+    await waitFor(() => expect(api.getPrices).toHaveBeenCalledTimes(1));
     expect(api.getPrices).toHaveBeenCalledWith(['4151', '562', '884']);
     await waitFor(() => expect(screen.getByText('1,600,000')).toBeInTheDocument());
     // The unit is in the gp column's header; the cell carries the bare figure.

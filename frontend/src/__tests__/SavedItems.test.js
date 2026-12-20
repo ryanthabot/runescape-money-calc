@@ -65,8 +65,9 @@ describe('saved items prices', () => {
     renderPage();
 
     await screen.findByText('Abyssal whip');
-
-    expect(api.getPrices).toHaveBeenCalledTimes(1);
+    // The list paints first; its prices are asked for in the effect that
+    // follows that paint.
+    await waitFor(() => expect(api.getPrices).toHaveBeenCalledTimes(1));
     expect(api.getPrices).toHaveBeenCalledWith(['4151', '536']);
   });
 
@@ -176,7 +177,7 @@ describe('saved items prices', () => {
     renderPage();
     await screen.findByText('Abyssal whip');
 
-    expect(api.getPrices).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(api.getPrices).toHaveBeenCalledTimes(1));
     // The summary strip and every figure cell wait: the strip says it is
     // loading the prices, and each price, kind and line total holds its shape.
     expect(screen.getByRole('status', { name: 'Loading prices' })).toBeInTheDocument();
