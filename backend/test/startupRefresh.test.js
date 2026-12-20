@@ -266,7 +266,7 @@ describe('startup wiki refresh', () => {
     // One methods harvest (one item-index build), one guides sync (one index
     // fetch), one shop, drop, archaeology, equipment bonuses, disassembly and
     // farming seed harvest (one item-index build each).
-    expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(7);
+    expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(8);
     expect(mockFetchGuideIndex).toHaveBeenCalledTimes(1);
     expect(geCatalogue.fetchWholeCatalogue).toHaveBeenCalledTimes(1);
 
@@ -355,7 +355,7 @@ describe('startup wiki refresh', () => {
     // (diff the catalogue against the fresh membership).
     await waitForStatus('/api/farming/harvest-status', 'done');
 
-    expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(7);
+    expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(8);
     expect(mockFetchGuideIndex).toHaveBeenCalledTimes(1);
     expect(geCatalogue.fetchWholeCatalogue).toHaveBeenCalledTimes(1);
 
@@ -824,8 +824,6 @@ describe('startup wiki refresh', () => {
 
   test('a GE catalogue harvest already in flight is not restarted by a second server start', async () => {
     // Only the GE catalogue pass can be stale: the others are fresh.
-  test('a farming seed harvest already in flight is not restarted by a second server start', async () => {
-    // Only the farming seed pass can be stale: the others are fresh.
     seedMeta('methods_last_harvest', recentIso());
     seedMeta('methods_status', 'done');
     seedSyncValue('last_sync', recentIso());
@@ -842,6 +840,8 @@ describe('startup wiki refresh', () => {
     seedMeta('disassembly_status', 'done');
     seedMeta('ge_catalogue_last_harvest', staleIso());
     seedMeta('ge_catalogue_status', 'done');
+    seedMeta('farming_seeds_last_harvest', recentIso());
+    seedMeta('farming_seeds_status', 'done');
 
     // The whole-catalogue walk hangs until the test releases it, so the
     // first server's GE harvest stays in flight below.
@@ -857,7 +857,44 @@ describe('startup wiki refresh', () => {
     // A second start runs startWikiRefresh() again; it must see the in-flight
     // run and start nothing. runGeCatalogueHarvest() joins an existing run
     // rather than fetching again, so the fetch count alone would hide a
-    // redundant kick — the refresh log line is where one would show.
+    // redundant kick - the refresh log line is where one would show.
+    const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      secondServer = await startServer({ port: 0 });
+
+      expect(geCatalogue.fetchWholeCatalogue).toHaveBeenCalledTimes(1);
+      const kicks = logSpy.mock.calls.filter((args) =>
+        String(args[0]).includes('[wiki-refresh] GE catalogue harvest')
+      );
+      expect(kicks).toEqual([]);
+
+      releaseWalk();
+      const geTables = await waitForStatus('/api/market/tables/harvest-status', 'done');
+      expect(geTables.last_harvest).toBeTruthy();
+      expect(geCatalogue.fetchWholeCatalogue).toHaveBeenCalledTimes(1);
+    } finally {
+      logSpy.mockRestore();
+    }
+  });
+
+  test('a farming seed harvest already in flight is not restarted by a second server start', async () => {
+    // Only the farming seed pass can be stale: the others are fresh.
+    seedMeta('methods_last_harvest', recentIso());
+    seedMeta('methods_status', 'done');
+    seedSyncValue('last_sync', recentIso());
+    seedSyncValue('sync_status', 'done');
+    seedMeta('shops_last_harvest', recentIso());
+    seedMeta('shops_status', 'done');
+    seedMeta('drops_last_harvest', recentIso());
+    seedMeta('drops_status', 'done');
+    seedMeta('archaeology_last_harvest', recentIso());
+    seedMeta('archaeology_status', 'done');
+    seedMeta('bonuses_last_harvest', recentIso());
+    seedMeta('bonuses_status', 'done');
+    seedMeta('disassembly_last_harvest', recentIso());
+    seedMeta('disassembly_status', 'done');
+    seedMeta('ge_catalogue_last_harvest', recentIso());
+    seedMeta('ge_catalogue_status', 'done');
     seedMeta('farming_seeds_last_harvest', staleIso());
     seedMeta('farming_seeds_status', 'done');
 
@@ -884,16 +921,6 @@ describe('startup wiki refresh', () => {
     try {
       secondServer = await startServer({ port: 0 });
 
-      expect(geCatalogue.fetchWholeCatalogue).toHaveBeenCalledTimes(1);
-      const kicks = logSpy.mock.calls.filter((args) =>
-        String(args[0]).includes('[wiki-refresh] GE catalogue harvest')
-      );
-      expect(kicks).toEqual([]);
-
-      releaseWalk();
-      const geTables = await waitForStatus('/api/market/tables/harvest-status', 'done');
-      expect(geTables.last_harvest).toBeTruthy();
-      expect(geCatalogue.fetchWholeCatalogue).toHaveBeenCalledTimes(1);
       const bucketCalls = fetchAllRows.mock.calls.filter((call) => call[0] === 'infobox_seed');
       expect(bucketCalls).toHaveLength(1);
       const kicks = logSpy.mock.calls.filter((args) =>
@@ -913,3 +940,4 @@ describe('startup wiki refresh', () => {
   });
 
 });
+
