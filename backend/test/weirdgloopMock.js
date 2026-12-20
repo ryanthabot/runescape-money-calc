@@ -73,6 +73,14 @@ const FIXTURE_ITEMS = [
 // dump fallback.
 const LATEST_PRICES = { '4151': 1600000 };
 
+// The whip's /latest entry also carries the feed's own instant: the ISO
+// timestamp the WeirdGloop /latest response sets on each entry (the instant
+// the price itself was recorded at). It sits twelve hours after the
+// catalogue's fixed fetch time, so a latest-priced figure's honest age and
+// the catalogue's differ whenever the instants do.
+const LATEST_FETCHED_AT = Date.parse('2026-12-19T12:00:00Z');
+const LATEST_TIMESTAMPS = { '4151': new Date(LATEST_FETCHED_AT).toISOString() };
+
 const HISTORY_POINTS = [{ price: 100 }, { price: 110 }, { price: 120 }];
 
 const getItemMapping = jest.fn().mockResolvedValue(FIXTURE_ITEMS);
@@ -101,6 +109,18 @@ const getLatestPrices = jest.fn().mockImplementation(async (ids) => {
   return out;
 });
 
+// The feed's own instants for the ids a caller priced latest: the shape the
+// service exposes beside its prices (id -> ISO timestamp, or null when the
+// entry carried none). Only the whip has one.
+const getLatestTimestamps = jest.fn().mockImplementation((ids) => {
+  const out = {};
+  for (const id of Array.isArray(ids) ? ids : []) {
+    const key = String(id);
+    if (key in LATEST_TIMESTAMPS) out[key] = LATEST_TIMESTAMPS[key];
+  }
+  return out;
+});
+
 const getLast90d = jest.fn().mockResolvedValue(HISTORY_POINTS);
 
 // The catalogue's fetch time: fixed so price ages are deterministic.
@@ -123,11 +143,14 @@ module.exports = {
   getCatalogueFetchedAt,
   getCatalogueState,
   getLatestPrices,
+  getLatestTimestamps,
   getLatestEntries,
   getLast90d,
   FIXTURE_ITEMS,
   FIXTURE_INDEX,
   LATEST_PRICES,
+  LATEST_TIMESTAMPS,
   HISTORY_POINTS,
-  CATALOG_FETCHED_AT
+  CATALOG_FETCHED_AT,
+  LATEST_FETCHED_AT
 };

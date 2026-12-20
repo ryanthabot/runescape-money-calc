@@ -510,3 +510,75 @@ describe('getLatestEntries', () => {
     expect(axiosMock.get).toHaveBeenCalledTimes(callsAfterEntries + 1);
   });
 });
+
+// Issue #594: a latest-priced portfolio figure wore the guide-price
+// catalogue's age because the /latest path discarded the feed's own
+// timestamps. Each /latest entry carries the ISO instant its price was
+// recorded at; getLatestTimestamps exposes them beside getLatestPrices so a
+// latest-priced view can label its own age.
+describe('getLatestTimestamps', () => {
+  test('exposes the /latest payload’s own per-entry timestamps beside the prices', async () => {
+    const { service, axiosMock } = setup();
+    axiosMock.get.mockImplementation(async (url) => {
+      if (url.endsWith('/latest')) {
+        return {
+          data: {
+            4151: { id: '4151', timestamp: '2026-12-19T12:00:00.000Z', price: 73121, volume: 569 },
+            453: { id: '453', timestamp: '2026-12-19T11:43:33.000Z', price: 226, volume: 3585617 }
+          }
+        };
+      }
+      throw new Error(`unexpected URL ${url}`);
+    });
+
+    await service.getLatestPrices([4151, 453]);
+    expect(service.getLatestTimestamps([4151, 453])).toEqual({
+      4151: '2026-12-19T12:00:00.000Z',
+      453: '2026-12-19T11:43:33.000Z'
+    });
+  });
+
+  test('answers null for an entry without a timestamp, and omits ids the feed did not answer', async () => {
+    const { service, axiosMock } = setup();
+    axiosMock.get.mockImplementation(async (url) => {
+      if (url.endsWith('/latest')) {
+        return {
+          data: {
+            4151: { id: '4151', price: 73121, volume: 569 } // no timestamp field
+          }
+        };
+      }
+      throw new Error(`unexpected URL ${url}`);
+    });
+
+    await service.getLatestPrices([4151, 453]);
+    const timestamps = service.getLatestTimestamps([4151, 453]);
+    expect(timestamps[4151]).toBeNull();
+    expect(timestamps).not.toHaveProperty('453');
+  });
+
+  test('serves from the warm cache with no request of its own, on the prices’ freshness window', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service, axiosMock } = setup();
+      axiosMock.get.mockImplementation(async (url) => {
+        if (url.endsWith('/latest')) {
+          return { data: { 4151: { id: '4151', timestamp: '2026-12-19T12:00:00.000Z', price: 73121, volume: 569 } } };
+        }
+        throw new Error(`unexpected URL ${url}`);
+      });
+
+      await service.getLatestPrices([4151]);
+      const callsAfterPrices = axiosMock.get.mock.calls.length;
+      expect(service.getLatestTimestamps([4151])).toEqual({ 4151: '2026-12-19T12:00:00.000Z' });
+      expect(axiosMock.get).toHaveBeenCalledTimes(callsAfterPrices); // a warm read, never upstream
+
+      clock += 5 * 60 * 1000 + 1; // past the /latest TTL
+      // The stale entry no more serves a timestamp than it serves a price.
+      expect(service.getLatestTimestamps([4151])).toEqual({});
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+});
