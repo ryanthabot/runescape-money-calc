@@ -859,3 +859,4 @@ icon set, delete modal, empty states, elevated totals, RuneScape visual identity
 3. **Foundation-first or feature-first?** Recommended: foundation first (~items F1-F6).
 4. **Deployment target?** Local personal tool vs hosted public app — affects auth, DB choice,
    API-key etiquette (real contact in User-Agent), and rate-limit strategy.
+

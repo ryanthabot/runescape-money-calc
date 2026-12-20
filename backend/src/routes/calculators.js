@@ -623,23 +623,21 @@ router.get('/smithing', async (req, res, next) => {
     const result = smithingProfit.computeRows(metal, (name) => byName.get(String(name).toLowerCase()), fetchedAt);
     if (!result) return badRequest(res, 'metal must be one of ' + smithingProfit.metals().join('|'));
 
-    const priceMeta = {
-      kind: 'guide price (daily)',
-      fetched_at: Number.isFinite(fetchedAt) ? new Date(fetchedAt).toISOString() : null,
-      age_seconds: Number.isFinite(fetchedAt)
-        ? Math.max(0, Math.round((Date.now() - fetchedAt) / 1000))
-        : null
-    };
-
     res.json({
       metal: result.metal,
       bar_name: result.bar_name,
       bar_price: result.bar_price,
-      ...priceMeta,
+      ...priceMeta(fetchedAt),
       scroll_modifier: result.scroll_modifier,
       high_alch_multiplier: result.high_alch_multiplier,
       rows: result.rows,
-      not_covered: result.not_covered
+      not_covered: result.not_covered,
+      wiki: {
+        page: 'Module:Smithing profit calculator',
+        url: 'https://runescape.wiki/w/Module:Smithing_profit_calculator',
+        data_url: 'https://runescape.wiki/w/Module:Smithing_profit_calculator/Data',
+        accessed: '2026-12-20'
+      }
     });
   } catch (error) {
     next(error);

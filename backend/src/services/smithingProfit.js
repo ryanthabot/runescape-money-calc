@@ -23,7 +23,9 @@ const NOT_COVERED = [
   'Per-hour rates are not covered (no actions-per-hour assumption is applied).',
   'Boosts and other XP modifiers are not covered.',
   'Blast-furnace variants are not covered.',
-  'Only the metals and rows transcribed from Module:Smithing profit calculator/Data are included.'
+  'Only the metals and rows transcribed from Module:Smithing profit calculator/Data are included.',
+  'The bane metal table omits the Elder rune (level 90) and Primal (level 100) rows that share the bane key in Module:Smithing profit calculator/Data; transcribing them needs a per-row bar name and is tracked separately.',
+  'High-alch profit is computed per item (high-alch value minus the single item price); the wiki module multiplies the item price by amount for multi-output rows.'
 ];
 
 function computeRows(metal, getItem) {
@@ -126,3 +128,4 @@ module.exports = {
   SCROLL_MODIFIER,
   HIGH_ALCH_MULTIPLIER
 };
+
