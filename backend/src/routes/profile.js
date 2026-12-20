@@ -10,6 +10,16 @@ const {
 function storeProfile(profile) {
   const db = getDatabase();
   const tx = db.transaction(() => {
+    // Case-insensitive de-duplication: a character imported as "foo" must not
+    // create a second profile when "Foo" already exists (and vice versa).
+    const existing = getAll(
+      'SELECT name FROM player_profiles WHERE LOWER(name) = LOWER(?)',
+      [profile.name]
+    );
+    for (const row of existing) {
+      run('DELETE FROM player_profile_skills WHERE profile_name = ?', [row.name]);
+      run('DELETE FROM player_profiles WHERE name = ?', [row.name]);
+    }
     run(
       `INSERT INTO player_profiles (name, imported_at, refreshed_at)
        VALUES (?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
@@ -29,11 +39,11 @@ function storeProfile(profile) {
 }
 
 function loadProfile(name) {
-  const row = getOne('SELECT name, imported_at, refreshed_at FROM player_profiles WHERE name = ?', [name]);
+  const row = getOne('SELECT name, imported_at, refreshed_at FROM player_profiles WHERE LOWER(name) = LOWER(?)', [name]);
   if (!row) return null;
   const skills = getAll(
     'SELECT skill, level, xp, rank FROM player_profile_skills WHERE profile_name = ? ORDER BY skill',
-    [name]
+    [row.name]
   );
   return {
     name: row.name,
