@@ -1,8 +1,24 @@
-[
-  { "item_id": 1763, "name": "Red dye" },
-  { "item_id": 1765, "name": "Yellow dye" },
-  { "item_id": 1767, "name": "Blue dye" },
-  { "item_id": 1769, "name": "Orange dye" },
-  { "item_id": 1771, "name": "Green dye" },
-  { "item_id": 1773, "name": "Purple dye" }
-]
+{
+  "source": "Dyes",
+  "sourceUrl": "https://runescape.wiki/w/Dyes",
+  "accessed": "2026-12-20",
+  "licence": "CC BY-NC-SA 3.0",
+  "attribution": "Data from the RuneScape Wiki",
+  "notes": "The tradeable dyes the RuneScape Wiki's dyes page lists, transcribed by hand: the seven standard colour dyes, the five Treasure Trails dyes and the two event dyes. Item ids are the game's own ids from the official item mapping; a name is the catalogue's item name. Pink dye is omitted because the official item mapping has no such catalogue item.",
+  "items": [
+    { "item_id": 1763, "name": "Red dye" },
+    { "item_id": 1769, "name": "Orange dye" },
+    { "item_id": 1765, "name": "Yellow dye" },
+    { "item_id": 1771, "name": "Green dye" },
+    { "item_id": 1767, "name": "Blue dye" },
+    { "item_id": 1773, "name": "Purple dye" },
+    { "item_id": 57170, "name": "Brown dye" },
+    { "item_id": 33294, "name": "Barrows dye" },
+    { "item_id": 36274, "name": "Blood dye" },
+    { "item_id": 33296, "name": "Shadow dye" },
+    { "item_id": 33298, "name": "Third Age dye" },
+    { "item_id": 41887, "name": "Ice dye" },
+    { "item_id": 54138, "name": "Aurora dye" },
+    { "item_id": 54939, "name": "Soul dye" }
+  ]
+}
