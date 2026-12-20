@@ -28,6 +28,12 @@ jest.mock('../src/services/wikiBucket', () => ({
   buildQuery: jest.fn(),
   API_URL: 'https://example.invalid'
 }));
+jest.mock('../src/services/newsHarvest', () => ({
+  runNewsHarvest: jest.fn().mockResolvedValue(),
+  isRunning: jest.fn(() => false),
+  getNewsHarvestStatus: jest.fn(() => ({ status: 'idle', imported: 0, progress: 0, last_harvest: null, ttl_minutes: 30 })),
+  isStale: jest.fn(() => true)
+}));
 
 const mockFetchGuideIndex = jest.fn();
 const mockFetchGuidePage = jest.fn();

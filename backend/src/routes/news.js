@@ -1,0 +1,57 @@
+const express = require('express');
+
+const router = express.Router();
+const newsHarvest = require('../services/newsHarvest');
+const { getAll, getOne } = require('../models/database');
+const { parsePagination, badRequest } = require('../middleware/queryParams');
+
+// GET /api/news — newest first, with optional category and date filters and pagination.
+router.get('/', (req, res, next) => {
+  try {
+    const parsed = parsePagination(req.query);
+    if (!parsed.ok) return badRequest(res, parsed.message);
+
+    const where = [];
+    const params = [];
+    if (req.query.category && String(req.query.category).trim()) {
+      where.push('category = ?');
+      params.push(String(req.query.category).trim());
+    }
+    if (req.query.from && String(req.query.from).trim()) {
+      where.push('pub_date >= ?');
+      params.push(String(req.query.from).trim());
+    }
+    if (req.query.to && String(req.query.to).trim()) {
+      where.push('pub_date <= ?');
+      params.push(String(req.query.to).trim());
+    }
+    const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+
+    const { total } = getOne(`SELECT COUNT(*) as total FROM news_items ${whereSql}`, params);
+    const rows = getAll(
+      `SELECT id, guid, title, description, category, link, pub_date, enclosure_url, created_at
+       FROM news_items ${whereSql} ORDER BY pub_date DESC, id DESC LIMIT ? OFFSET ?`,
+      [...params, parsed.value.limit, parsed.value.offset]
+    );
+
+    res.json({ news: rows, total, limit: parsed.value.limit, offset: parsed.value.offset });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// POST /api/news/harvest — kick a background re-harvest of the RSS feed.
+router.post('/harvest', (req, res) => {
+  if (newsHarvest.isRunning()) {
+    return res.status(409).json({ error: { message: 'News harvest already running', status: 409 } });
+  }
+  newsHarvest.runNewsHarvest();
+  return res.status(202).json({ status: 'running' });
+});
+
+// GET /api/news/harvest-status — lifecycle + counters of the last run.
+router.get('/harvest-status', (req, res) => {
+  res.json(newsHarvest.getNewsHarvestStatus());
+});
+
+module.exports = router;
