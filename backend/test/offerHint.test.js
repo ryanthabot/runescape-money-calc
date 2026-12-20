@@ -1,0 +1,229 @@
+const { useThrowawayDataDir } = require('./setup');
+useThrowawayDataDir();
+jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+jest.mock('../src/services/livePrices', () => require('./livePricesMock'));
+
+const request = require('supertest');
+const app = require('../src/index');
+const livePricesMock = require('./livePricesMock');
+const weirdgloopMock = require('./weirdgloopMock');
+
+// Fixed clock so every age is exact: 22:30 on the feed's own day.
+const NOW = Date.parse('2026-12-17T22:30:00.000Z');
+const LATEST_FETCHED_AT = '2026-12-17T22:29:00.000Z';
+const FIVE_FETCHED_AT = '2026-12-17T22:29:30.000Z';
+const HOUR_FETCHED_AT = '2026-12-17T22:29:40.000Z';
+const FIVE_BLOCK = '2026-12-17T22:25:00.000Z';
+const HOUR_BLOCK = '2026-12-17T21:00:00.000Z';
+const BUY_TIME = '2026-12-17T22:25:00.000Z';
+const SELL_TIME = '2026-12-17T22:26:00.000Z';
+
+function stubFeed({ latest = {}, five = {}, hour = {} } = {}) {
+  livePricesMock.getLatest.mockResolvedValue({ fetchedAt: LATEST_FETCHED_AT, items: latest });
+  livePricesMock.getAverages.mockImplementation(async (step) =>
+    step === '5m'
+      ? { fetchedAt: FIVE_FETCHED_AT, blockTime: FIVE_BLOCK, items: five }
+      : { fetchedAt: HOUR_FETCHED_AT, blockTime: HOUR_BLOCK, items: hour }
+  );
+}
+
+function getHint(itemId) {
+  return request(app).get('/api/market/offer_hint').query({ itemId });
+}
+
+let nowSpy;
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  livePricesMock.getLatest.mockReset();
+  livePricesMock.getAverages.mockReset();
+  nowSpy = jest.spyOn(Date, 'now').mockReturnValue(NOW);
+});
+
+afterEach(() => {
+  nowSpy.mockRestore();
+});
+
+describe('GET /api/market/offer_hint', () => {
+  it('suggests both sides from a fresh, consistent feed with kind and age', async () => {
+    stubFeed({
+      latest: { '4151': { buy: 100, buyTime: BUY_TIME, sell: 200, sellTime: SELL_TIME } },
+      five: { '4151': { buy: 110, sell: 190, buyVolume: 5, sellVolume: 6 } },
+      hour: { '4151': { buy: 120, sell: 180, buyVolume: 50, sellVolume: 60 } }
+    });
+
+    const res = await getHint('4151');
+    expect(res.status).toBe(200);
+    expect(res.body.item).toEqual({ id: 4151, name: 'Abyssal whip' });
+    expect(res.body.source).toBe('reported-trades');
+    expect(res.body.fetchedAt).toBe(LATEST_FETCHED_AT);
+    expect(res.body.stale).toBe(false);
+
+    expect(res.body.buy.suggestion).toEqual({
+      value: 100,
+      kind: 'reported-trades',
+      basis: 'instant',
+      time: BUY_TIME,
+      age_seconds: 300
+    });
+    expect(res.body.buy.instant).toEqual({
+      value: 100,
+      kind: 'reported-trade',
+      time: BUY_TIME,
+      age_seconds: 300
+    });
+    expect(res.body.buy.avg5m).toEqual({
+      value: 110,
+      kind: '5m-average',
+      time: FIVE_BLOCK,
+      age_seconds: 300
+    });
+    expect(res.body.buy.avg1h).toEqual({
+      value: 120,
+      kind: '1h-average',
+      time: HOUR_BLOCK,
+      age_seconds: 5400
+    });
+    expect(res.body.buy.reason).toBeNull();
+
+    expect(res.body.sell.suggestion).toEqual({
+      value: 200,
+      kind: 'reported-trades',
+      basis: 'instant',
+      time: SELL_TIME,
+      age_seconds: 240
+    });
+    expect(res.body.sell.reason).toBeNull();
+  });
+
+  it('clamps a buy down to the 5m average and a sell up to it', async () => {
+    stubFeed({
+      latest: { '4151': { buy: 120, buyTime: BUY_TIME, sell: 180, sellTime: SELL_TIME } },
+      five: { '4151': { buy: 110, sell: 190, buyVolume: 5, sellVolume: 6 } }
+    });
+
+    const res = await getHint('4151');
+    expect(res.status).toBe(200);
+    expect(res.body.buy.suggestion).toEqual({
+      value: 110,
+      kind: 'reported-trades',
+      basis: '5m-average',
+      time: FIVE_BLOCK,
+      age_seconds: 300
+    });
+    expect(res.body.sell.suggestion).toEqual({
+      value: 190,
+      kind: 'reported-trades',
+      basis: '5m-average',
+      time: FIVE_BLOCK,
+      age_seconds: 300
+    });
+  });
+
+  it('answers one stale side null with its reason and keeps the fresh side', async () => {
+    stubFeed({
+      latest: {
+        '4151': { buy: 100, buyTime: '2026-12-17T22:10:00.000Z', sell: 200, sellTime: SELL_TIME }
+      },
+      five: { '4151': { buy: 110, sell: 190, buyVolume: 5, sellVolume: 6 } }
+    });
+
+    const res = await getHint('4151');
+    expect(res.status).toBe(200);
+    expect(res.body.buy.suggestion).toBeNull();
+    expect(res.body.buy.reason).toBe('instant buy trade is stale');
+    expect(res.body.buy.instant).toEqual({
+      value: 100,
+      kind: 'reported-trade',
+      time: '2026-12-17T22:10:00.000Z',
+      age_seconds: 1200
+    });
+    expect(res.body.sell.suggestion.value).toBe(200);
+    expect(res.body.sell.reason).toBeNull();
+  });
+
+  it('answers a missing instant side null with its reason', async () => {
+    stubFeed({
+      latest: { '4151': { buy: null, buyTime: null, sell: 200, sellTime: SELL_TIME } },
+      five: { '4151': { buy: 110, sell: 190, buyVolume: 5, sellVolume: 6 } }
+    });
+
+    const res = await getHint('4151');
+    expect(res.status).toBe(200);
+    expect(res.body.buy).toEqual({
+      suggestion: null,
+      reason: 'no instant buy trade',
+      instant: null,
+      avg5m: { value: 110, kind: '5m-average', time: FIVE_BLOCK, age_seconds: 300 },
+      avg1h: null
+    });
+    expect(res.body.sell.suggestion.value).toBe(200);
+  });
+
+  it('answers a side without a 5m average null with its reason', async () => {
+    stubFeed({
+      latest: { '4151': { buy: 100, buyTime: BUY_TIME, sell: 200, sellTime: SELL_TIME } },
+      five: { '4151': { buy: null, sell: 190, buyVolume: 0, sellVolume: 6 } }
+    });
+
+    const res = await getHint('4151');
+    expect(res.status).toBe(200);
+    expect(res.body.buy.suggestion).toBeNull();
+    expect(res.body.buy.reason).toBe('no 5-minute buy average');
+    expect(res.body.buy.avg5m).toBeNull();
+    // The sell is still answered from its own instant quote and 5m average.
+    expect(res.body.sell.suggestion.value).toBe(200);
+  });
+
+  it('keeps the price when the instant quote equals the 5m average', async () => {
+    stubFeed({
+      latest: { '4151': { buy: 100, buyTime: BUY_TIME, sell: 200, sellTime: SELL_TIME } },
+      five: { '4151': { buy: 100, sell: 200, buyVolume: 5, sellVolume: 6 } }
+    });
+
+    const res = await getHint('4151');
+    expect(res.status).toBe(200);
+    expect(res.body.buy.suggestion.value).toBe(100);
+    expect(res.body.buy.suggestion.basis).toBe('instant');
+    expect(res.body.sell.suggestion.value).toBe(200);
+    expect(res.body.sell.suggestion.basis).toBe('instant');
+  });
+
+  it('answers 404 for an item the catalogue does not know, without touching the live feed', async () => {
+    stubFeed();
+
+    const res = await getHint('987654');
+    expect(res.status).toBe(404);
+    expect(res.body.error).toEqual({ message: 'Item not found', status: 404 });
+    expect(livePricesMock.getLatest).not.toHaveBeenCalled();
+    expect(livePricesMock.getAverages).not.toHaveBeenCalled();
+  });
+
+  it('answers 400 for a missing or malformed itemId', async () => {
+    stubFeed();
+
+    const missing = await request(app).get('/api/market/offer_hint');
+    expect(missing.status).toBe(400);
+    expect(missing.body.error.message).toMatch(/itemId is required/i);
+
+    for (const itemId of ['abc', '0', '-5', '1.5']) {
+      const res = await getHint(itemId);
+      expect(res.status).toBe(400);
+      expect(res.body.error.message).toBeTruthy();
+    }
+    expect(livePricesMock.getLatest).not.toHaveBeenCalled();
+  });
+
+  it('makes no upstream call beyond the live price path it reads', async () => {
+    stubFeed();
+
+    await getHint('4151').expect(200);
+
+    expect(weirdgloopMock.getItemMapping).toHaveBeenCalledTimes(1);
+    expect(livePricesMock.getLatest).toHaveBeenCalledTimes(1);
+    expect(livePricesMock.getAverages.mock.calls).toEqual([['5m'], ['1h']]);
+    // No daily-price / history client is involved, and no new upstream client exists.
+    expect(weirdgloopMock.getLatestPrices).not.toHaveBeenCalled();
+    expect(weirdgloopMock.getLast90d).not.toHaveBeenCalled();
+  });
+});

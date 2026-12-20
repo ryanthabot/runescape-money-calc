@@ -55,7 +55,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   poller tick. A read refreshes only what is due (a cold cache, a missing price, a series
   past its 30-minute TTL or failure back-off), so one unavailable series is marked stale
   instead of re-running the whole refresh on every read; only an empty cache turns an
-  upstream failure into a 502/504).
+  upstream failure into a 502/504). `GET /api/market/offer_hint?itemId=` (its own
+  `routes/offerHint.js`, mounted at `/api/market/offer_hint`) reads only the reported-trade
+  feed the app already holds: suggested buy = the lower of the instant-buy price and the
+  5-minute buy average, suggested sell = the higher of the instant-sell price and the
+  5-minute sell average, so neither crosses its block average. Every figure carries its
+  kind and age; a stale or missing side answers null with a stated reason, never a guessed
+  price.
 - **Methods engine** (schema `003_methods.sql`, `routes/methods.js`, seeds in
   `src/data/seed-methods.json` + `services/methodsSeed.js`): 25 built-in seed skilling methods (plus wiki-harvested guides), every
   item id verified against the live item catalogue (`npm run verify:seeds`); live profit/iteration,
