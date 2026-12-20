@@ -67,6 +67,9 @@ let insert;
 
 beforeEach(() => {
   weirdgloop.getItemMapping.mockResolvedValue(CATALOGUE);
+  // The disassembly route joins through the shared catalogue index; keep the
+  // index stub in step with the catalogue this suite answers.
+  weirdgloop.getItemIndexCached.mockImplementation(() => weirdgloop.buildIndex(CATALOGUE));
   const db = getDatabase();
   db.exec('DELETE FROM disassembly_items');
   insert = db.prepare(`INSERT INTO disassembly_items

@@ -55,6 +55,55 @@ function sortByKey(items, key, direction) {
   });
 }
 
+// The sort key for one filtered line: the same figure the decorated row
+// carries, computed without building the row, so ordering and response
+// figures cannot drift apart. One place per supported sort.
+function sortKeyFor(sort, figures) {
+  switch (sort) {
+    case 'profit_per_unit':
+      return figures.profit;
+    case 'profit_per_stock':
+      return figures.stock !== null && figures.stock !== undefined
+        ? figures.profit * figures.stock
+        : null;
+    case 'margin_pct':
+      return figures.gePrice > 0 ? round1((figures.profit / figures.gePrice) * 100) : null;
+    case 'ge_price':
+      return figures.gePrice;
+    case 'shop_price':
+      return figures.shopPrice;
+    default:
+      return figures.profit;
+  }
+}
+
+// The full response row: object, icon and wiki URLs are built only for the
+// rows the page returns, never for the whole filtered store.
+function decorateDeal(line, item, stock) {
+  const gePrice = item.price || 0;
+  const shopPrice = line.store_sell_price || 0;
+  const profit = gePrice - shopPrice;
+  const shopPage = line.shop_page || '';
+  return {
+    item_id: line.item_id,
+    name: item.name,
+    icon: getIconUrl(item.icon, item.name),
+    ge_price: gePrice,
+    shop_price: shopPrice,
+    currency: line.currency,
+    stock,
+    stock_infinite: line.stock_infinite === 1,
+    profit_per_unit: profit,
+    margin_pct: gePrice > 0 ? round1((profit / gePrice) * 100) : null,
+    profit_per_stock: stock !== null && stock !== undefined ? profit * stock : null,
+    shop_page: shopPage,
+    // The item's page comes from the official mapping name; the shop's
+    // page is the harvested page title. Both go through pageUrl().
+    wiki_url: pageUrl(item.name),
+    shop_wiki_url: shopPage ? pageUrl(shopPage) : null
+  };
+}
+
 // GET /api/shops/deals — profit screener over every harvested shop line.
 // Defaults to profitable-only (min_profit=1) sorted by per-unit profit.
 router.get('/deals', async (req, res, next) => {
@@ -89,14 +138,19 @@ router.get('/deals', async (req, res, next) => {
     const lines = db.prepare('SELECT * FROM shop_lines').all();
 
     // A read serves what is on disk; harvesting runs on the startup refresh
-    // and on POST /api/shops/harvest, never per page view.
-    const mapping = await weirdgloop.getItemMapping();
-    const itemById = new Map(mapping.map((item) => [item.id, item]));
+    // and on POST /api/shops/harvest, never per page view. The catalogue is
+    // kept warm and its id -> item index is the service's shared one
+    // (services/weirdgloop.js), built with the catalogue, never per request.
+    await weirdgloop.getItemMapping();
+    const itemById = weirdgloop.getItemIndexCached().byId;
 
     const profitFloor = minProfit.value === undefined ? DEFAULT_MIN_PROFIT : minProfit.value;
     const priceFloor = minPrice.value === undefined ? 0 : minPrice.value;
 
-    const items = [];
+    // Filter plain rows and rank them on cheap sort keys first: the catalogue
+    // join, the filters and the key math are scalar work, while the per-row
+    // decoration (objects, icon and wiki URLs) waits for the returned page.
+    const filtered = [];
     for (const line of lines) {
       const item = itemById.get(line.item_id);
       if (!item || !item.name) continue; // item vanished from the catalogue: unpriceable
@@ -113,33 +167,23 @@ router.get('/deals', async (req, res, next) => {
       const profit = gePrice - shopPrice;
       if (profit < profitFloor) continue;
 
-      const infinite = line.stock_infinite === 1;
-      const stock = infinite ? null : line.store_stock;
-      items.push({
+      const stock = line.stock_infinite === 1 ? null : line.store_stock;
+      filtered.push({
         item_id: line.item_id,
-        name: item.name,
-        icon: getIconUrl(item.icon, item.name),
-        ge_price: gePrice,
-        shop_price: shopPrice,
-        currency: line.currency,
+        line,
+        item,
         stock,
-        stock_infinite: infinite,
-        profit_per_unit: profit,
-        margin_pct: gePrice > 0 ? round1((profit / gePrice) * 100) : null,
-        profit_per_stock: stock !== null && stock !== undefined ? profit * stock : null,
-        shop_page: shopPage,
-        // The item's page comes from the official mapping name; the shop's
-        // page is the harvested page title. Both go through pageUrl().
-        wiki_url: pageUrl(item.name),
-        shop_wiki_url: shopPage ? pageUrl(shopPage) : null
+        key: sortKeyFor(sort, { gePrice, shopPrice, profit, stock })
       });
     }
 
-    sortByKey(items, sort, direction);
+    sortByKey(filtered, 'key', direction);
 
     const response = {
-      items: items.slice(offset, offset + limit),
-      total: items.length,
+      items: filtered
+        .slice(offset, offset + limit)
+        .map((deal) => decorateDeal(deal.line, deal.item, deal.stock)),
+      total: filtered.length,
       limit,
       offset
     };
