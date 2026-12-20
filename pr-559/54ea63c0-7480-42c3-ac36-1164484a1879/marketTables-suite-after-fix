@@ -1,0 +1,43 @@
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-Fq4bYc\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/marketTables.test.js
+  GET /api/market/tables
+    ΓêÜ lists all 51 documented categories with stored counts and the harvest lifecycle (93 ms)
+    ΓêÜ serves stored rows only: reading never starts a harvest (86 ms)
+  GET /api/market/tables/:categoryId
+    ΓêÜ serves the category members priced live from the catalogue, ordered by name (8 ms)
+    ΓêÜ lists unpriced members with price null and prices_known false (4 ms)
+    ΓêÜ filters by the harvested GE membership flag (7 ms)
+    ΓêÜ paginates with limit/offset against the filtered total (12 ms)
+    ΓêÜ answers 404 for an unknown or non-numeric category (8 ms)
+    ΓêÜ serves the empty store of an unharvested category as an empty page (3 ms)
+  GE catalogue harvest lifecycle routes
+    ΓêÜ starts on POST, answers 409 while running and reports counters (11 ms)
+    ΓêÜ exposes the harvest block in the tables list after a run (8 ms)
+  GET /api/market/tables rares/dyes/bosses
+    ΓêÜ serves rares and dyes tables (6 ms)
+    ΓêÜ resolves boss tables by slug, boss:slug and name (12 ms)
+    ΓêÜ resolves a multi-word boss by the request key slugified: space- and underscore-spelled as typed (18 ms)
+    ΓêÜ joins unjoined drop rows through one per-request name index: priced or prices_known false (4 ms)
+    ΓêÜ lists one boss table per page even when the page has several versions (11 ms)
+    ΓêÜ answers 404 for unknown slug (3 ms)
+  GET /api/market/tables collections (Archaeology)
+    ΓêÜ lists one table per stored collection after the boss tables, with its stored count (16 ms)
+    ΓêÜ adds no collection tables when the store is unharvested (5 ms)
+    ΓêÜ serves a collection by collection:slug, bare slug and page name (12 ms)
+    ΓêÜ resolves a collection by page-name slug and by name slug (9 ms)
+    ΓêÜ resolves a multi-word collection by the request key slugified: space- and underscore-spelled as typed (14 ms)
+    ΓêÜ prices members live from the catalogue and lists unpriced and unresolved artefacts unpriced (6 ms)
+    ΓêÜ adds chronotes to collection rows only (8 ms)
+    ΓêÜ filters and paginates a collection against its own filtered total (15 ms)
+    ΓêÜ answers 404 for an unknown collection slug (5 ms)
+    ΓêÜ serves stored rows only: reading a collection never starts the archaeology harvest (61 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       26 passed, 26 total
+Snapshots:   0 total
+Time:        1.582 s, estimated 2 s
+Ran all test suites matching /test\\marketTables.test.js/i.
