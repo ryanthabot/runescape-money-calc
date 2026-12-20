@@ -83,6 +83,12 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   65 charges/hour, 1 nature + 5 fire runes per item, the 500,000 gp cap) live in
   `backend/src/data/invention-machines.json` with the wiki link and access date. This is
   the machine's economics; money-making methods stay on Methods.
+- **PvM drop value** — `GET /api/calculators/drops?monster=&kills_per_hour=` prices a
+  monster page's harvested drop table at live prices: expected value per kill over the
+  exactly-known lines, and value per hour at the player's own kill rate. Each line
+  carries its price kind and age; a line it cannot price exactly (a word rarity, an
+  unknown item, no price) is listed with its reason and never counted as 0, and the
+  wiki's own Drop Value rides along as a wiki-stated cross-check. No screen yet.
 - **Buy planner** — `GET /api/buy_plan?itemId=&quantity=` splits a target purchase
   across the item's 4-hour Grand Exchange buy-limit windows: what to buy now, how many
   windows it takes, the last window's size and the estimated cost at the current guide

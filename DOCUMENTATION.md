@@ -95,8 +95,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   joined to the item catalogue by normalized name; an item the catalogue does not know
   keeps a null `item_id` and is counted in `drops_unresolved`. The store is only replaced
   after both buckets have downloaded whole, and rows keep their identity
-  (`page_name` + a hash of the raw line) across harvests. No route serves this data yet:
-  the PvM calculators come with the next part of Goal 7.
+  (`page_name` + a hash of the raw line) across harvests. `drop_json`'s wiki-stated
+  `Drop Value` is stored per line in `monster_drops.drop_value`, a PRAGMA-guarded column
+  (`ensureDropValueColumn`, recorded by `012_drop_values.sql` because SQLite has no
+  `ADD COLUMN IF NOT EXISTS`). `GET /api/calculators/drops` serves the store (see
+  Calculators below).
 - **Equipment stats** (`services/bonusesHarvest.js`, schema `016_equipment_stats.sql`): the
   wiki's `infobox_bonuses` bucket is harvested into `equipment_bonuses` on the same startup
   refresh when `harvest_meta.bonuses_last_harvest` is missing or older than
@@ -256,6 +259,23 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   route yet — the Farming money-maker, a later piece, builds `GET /api/calculators/farming`
   on it over the wiki seed harvest's store; that money-maker complements Methods and never
   duplicates a Methods row, and carries the calculators area's kind-and-age labelling.
+- **Calculators: PvM drop value** (`backend/src/routes/calculators.js`):
+  `GET /api/calculators/drops?monster=&kills_per_hour=` serves one monster page's stored
+  stats (every `monsters` version) and every stored drop line (`monster_drops`), each
+  priced through the same path as `GET /api/prices`: the latest reported trade, then the
+  catalogue price, then the item's value, then an honest unknown — never a fabricated 0 —
+  with its kind and the catalogue snapshot's age. Expected value per kill = Σ(rolls ×
+  rarity fraction × expected quantity × price) over exactly-known lines; the quantity is
+  the midpoint of the wiki's low..high when they differ (labelled), and a missing rolls
+  value counts as one roll (labelled). A line that cannot contribute exactly (a
+  non-fraction rarity, an item not in the catalogue, an unknown price, an unknown
+  quantity) is still listed with its reason and is never folded in as 0; the answer
+  carries its coverage counts. `kills_per_hour` is the player's own assumption and adds a
+  labelled value per hour. The wiki's per-line `Drop Value` rides along as a `wiki-stated`
+  cross-check sum. It states what it does not cover: supply and death costs,
+  per-version drop tables (the store keys drops by page), `N/M` rarities the store cannot
+  parse, and the rare drop table's inner table. Unknown monsters answer 404; a missing
+  monster or a malformed `kills_per_hour` answers 400.
 - **Buy planner** (`backend/src/routes/buyPlan.js`):
   `GET /api/buy_plan?itemId=&quantity=` splits one target purchase across the item's
   4-hour Grand Exchange buy-limit windows from the catalogue alone (no upstream work
