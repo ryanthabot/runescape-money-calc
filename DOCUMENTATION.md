@@ -331,6 +331,26 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   slot on the shared `DataTable`, and the Screener rebuilt from them (`e2e/screener.spec.js`);
   the older market widgets High Alch and Shop Deals still draw moved unchanged to
   `styles/MarketLegacy.css` until their own slices.
+- **Archaeology collection costs** (backend only; the screen waits for the design lead):
+  `GET /api/calculators/archaeology` transcribes the wiki's `Module:Archaeology collection
+  costs` (the cost table on the Chronotes page) over the harvested `archaeology_*` store
+  (schema 017): per collection the materials cost, the total chronotes and its live value,
+  the profit/loss, the XP with the archaeologist's outfit, the cost per XP and the profit
+  per XP, ranked by profit per XP, with an optional `?collection=` filter (an unknown name
+  answers 400). The arithmetic is the wiki module's own, in `services/archaeologyCost.js` —
+  `floor(experience * 10 * 1.06) / 10` per artefact, the recurring pylon-battery and
+  rex-skeleton-fragments lamp XP with the quantity multipliers (x1.2 at 100 or more, x1.1 at
+  10 or more), materials aggregated by name across the collection and priced once — and the
+  lamp XP table it reads is transcribed with its attribution in
+  `backend/src/data/archaeology-lamp-xp.json`. Prices ride the drops calculator's path
+  (cached /latest, then the catalogue price, then the item's value, then an honest unknown
+  with kind and age, never a 0); a read serves stored rows only and never starts the
+  harvest. It states what it does not cover: disassembly is a separate money-maker on its
+  own route, no money-maker duplicates a Methods row, the Grand Exchange sale tax and the
+  donation bin's 40% are not subtracted, and only the outfit's flat XP buff is modelled.
+  The response's `wiki` block carries the wiki attribution line's source (page, module and
+  access date); the licence line "Data from the RuneScape Wiki" renders on the screen when
+  the design lead builds it.
 - **Wiki links & attribution**: item names in tables, lists and chips (screener rows and
   pulse chips, high alch, shop deals, saved items, frequent items, collections and the
   collection picker) render through `ItemName`, which turns the name into the shared

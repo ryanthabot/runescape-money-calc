@@ -130,7 +130,17 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   affected figures null with `prices_known: false` and names the price. Predetermined-yield
   crops are answered as not covered with the reason and the store's wiki-stated yield. It
   complements Methods and never duplicates a Methods row. Data from the RuneScape Wiki.
-- **Skill XP calculator** — `GET /api/calculators/xp?skill=&from=&to=` answers what
+- **Archaeology collections** — `GET /api/calculators/archaeology?collection=` transcribes the
+  wiki's own collection-cost table (`Module:Archaeology collection costs`, the cost table on
+  the Chronotes page) over the harvested `archaeology_*` store: per collection the materials
+  cost, the total chronotes and its live value, the profit/loss, the XP with the
+  archaeologist's outfit, the cost per XP and the profit per XP, ranked by profit per XP. An
+  unknown collection name answers 400; every priced figure carries the catalogue snapshot's
+  kind and age; an unknown price answers `prices_known: false` for the figures it affects,
+  never a 0. It states what it does not cover (disassembly is a separate money-maker, no
+  Methods row duplicates it, the Grand Exchange tax and the donation bin's 40% are not
+  subtracted, only the outfit's flat XP buff). No screen yet. Data from the RuneScape Wiki.
+- **Skill XP calculator** - `GET /api/calculators/xp?skill=&from=&to=` answers what
   reaching a level range in one skill costs and how long it takes. It takes a skill and
   a level range, converts it to XP with the shared XP curve, and ranks that skill's
   methods by cost per XP (negative when the method pays you to train) with hours to

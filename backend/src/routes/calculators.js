@@ -9,6 +9,7 @@ const { getAll, getOne } = require('../models/database');
 const { pageUrl } = require('../services/wiki');
 const { badRequest, parseIntParam } = require('../middleware/queryParams');
 const { taxOnSale } = require('../services/geTax');
+const archaeologyCost = require('../services/archaeologyCost');
 const { ensureSeeded } = require('../services/methodsSeed');
 const { decorateMethod, loadItemIndex } = require('../services/methodView');
 const { buildXpPlan } = require('../services/xpCalculator');
@@ -865,6 +866,344 @@ router.get('/farming', async (req, res, next) => {
       assumptions: [...FARMING_ASSUMPTIONS, PRICE_AGE_NOTE],
       not_covered: [...notCovered, ...FARMING_NOT_COVERED],
       wiki: FARMING_WIKI
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// --- Archaeology collection costs ------------------------------------------
+//
+// GET /api/calculators/archaeology?collection=Zarosian%20IV
+//
+// The wiki's Module:Archaeology collection costs — the cost table on the
+// Chronotes page — over the harvested collection store (schema 017): per
+// collection the materials cost, the total chronotes and its live value,
+// the profit/loss, the XP with the archaeologist's outfit, the cost per XP
+// and the profit per XP, ranked by profit per XP. The arithmetic is the
+// wiki module's own, transcribed in services/archaeologyCost.js; prices
+// ride the drops calculator's path (/latest first, then the catalogue
+// price, then the item's value, then an honest unknown, never a 0). The
+// route serves stored rows only: a read never starts the harvest — that
+// stays the archaeology area's POST /harvest and the startup refresh. It
+// complements Methods (no money-maker row duplicates a collection table)
+// and states what it does not cover.
+
+// The response's `wiki` block carries the wiki attribution line's source:
+// the page and module this table transcribes and the access date.
+const ARCHAEOLOGY_WIKI = {
+  page: 'Chronotes',
+  url: 'https://runescape.wiki/w/Chronotes',
+  module: 'Module:Archaeology collection costs',
+  module_url: 'https://runescape.wiki/w/Module:Archaeology_collection_costs',
+  accessed: '2026-12-20'
+};
+
+const CHRONOTES_ITEM_NAME = 'Chronotes';
+
+const ARCHAEOLOGY_ASSUMPTIONS = [
+  "One complete hand-in of every artefact in the collection: each artefact's materials are bought once.",
+  'Material quantities are aggregated by name across the collection and each name is priced once, as the wiki module does.',
+  "Total chronotes is the collection's own reward plus each artefact's hand-in chronotes (a missing value counts as 0, the module's own rule).",
+  "XP with outfit is the module's own buff: floor(experience * 10 * 1.06) / 10 per artefact.",
+  'Recurring XP: a pylon-battery or rex-skeleton-fragments recurring reward adds lamp XP at the collection level, with the stored quantity x1.2 at 100 or more and x1.1 at 10 or more.',
+  PRICE_AGE_NOTE
+];
+
+const ARCHAEOLOGY_NOT_COVERED = [
+  'Disassembly of the artefacts and materials is a separate money-maker on its own route, not part of this table.',
+  'No money-maker in Methods duplicates this table: a collection row prices one complete hand-in, a Methods row prices an hourly rate.',
+  'The Grand Exchange sale tax is not subtracted.',
+  "The museum donation bin pays 40% of a collection hand-in and is not modelled.",
+  "Chronotes per hour from excavating is the wiki's separate Chronotes calculator and is not covered.",
+  "Only the outfit's flat XP buff the module itself applies (+6%) is included; no other boost is modelled."
+];
+
+// Optional collection filter: matched against the store's page name and
+// display name, case-insensitively. Absent means every collection.
+function parseArchaeologyCollection(raw) {
+  if (raw === undefined) return { ok: true, value: undefined };
+  if (typeof raw !== 'string') {
+    return { ok: false, message: 'collection must be a single value' };
+  }
+  const value = raw.trim();
+  if (!value) return { ok: false, message: 'collection must not be empty' };
+  if (value.length > 200) {
+    return { ok: false, message: 'collection must be at most 200 characters' };
+  }
+  return { ok: true, value };
+}
+
+// A priced figure with the catalogue snapshot's kind and age.
+function archaeologyPriceFigure(view) {
+  return {
+    value: view.value,
+    kind: view.kind,
+    fetched_at: view.fetched_at,
+    age_seconds: view.age_seconds
+  };
+}
+
+router.get('/archaeology', async (req, res, next) => {
+  try {
+    const collectionParam = parseArchaeologyCollection(req.query.collection);
+    if (!collectionParam.ok) return badRequest(res, collectionParam.message);
+
+    const collections = getAll(
+      `SELECT page_name, name, level, chronotes, collector, recurring, recurring_quantity
+       FROM archaeology_collections
+       ORDER BY page_name`
+    );
+    if (collections.length === 0) {
+      return res.json({
+        collections: [],
+        ranked_by: 'profit_per_xp',
+        count: 0,
+        prices_known: false,
+        note: 'The Archaeology collection store is empty - run the harvest first (POST /api/archaeology/harvest).',
+        assumptions: [...ARCHAEOLOGY_ASSUMPTIONS],
+        not_covered: ARCHAEOLOGY_NOT_COVERED,
+        wiki: ARCHAEOLOGY_WIKI
+      });
+    }
+
+    let selected = collections;
+    if (collectionParam.value !== undefined) {
+      const key = collectionParam.value.toLowerCase();
+      selected = collections.filter(
+        (c) =>
+          String(c.name).toLowerCase() === key ||
+          String(c.page_name).toLowerCase() === key
+      );
+      if (selected.length === 0) {
+        return badRequest(res, `Unknown collection: ${collectionParam.value}`);
+      }
+    }
+
+    // The store's rows: ordered membership joined to the artefacts'
+    // economics, and each artefact's stored materials. Same queries the
+    // #433 collection tables read (served stored rows only, never a run).
+    const membership = getAll(
+      `SELECT m.collection_page_name, m.artefact_page_name, m.position,
+              a.chronotes AS artefact_chronotes, a.experience AS artefact_experience,
+              a.item_id AS artefact_item_id
+       FROM archaeology_collection_artefacts m
+       LEFT JOIN archaeology_artefacts a ON a.page_name = m.artefact_page_name
+       ORDER BY m.position, m.artefact_page_name`
+    );
+    const materialRows = getAll(
+      'SELECT artefact_page_name, material_name, item_id, quantity FROM archaeology_artefact_materials'
+    );
+
+    const artefactsByCollection = new Map();
+    for (const row of membership) {
+      if (!artefactsByCollection.has(row.collection_page_name)) {
+        artefactsByCollection.set(row.collection_page_name, []);
+      }
+      artefactsByCollection.get(row.collection_page_name).push(row);
+    }
+    const materialsByArtefact = new Map();
+    for (const row of materialRows) {
+      if (!materialsByArtefact.has(row.artefact_page_name)) {
+        materialsByArtefact.set(row.artefact_page_name, []);
+      }
+      materialsByArtefact.get(row.artefact_page_name).push(row);
+    }
+
+    // The catalogue and one cached /latest call for every priced item: the
+    // route's only upstream work (the price path, nothing else).
+    const mapping = await weirdgloop.getItemMapping();
+    const itemById = new Map(mapping.map((item) => [item.id, item]));
+    const itemByName = new Map();
+    for (const item of mapping) {
+      if (item && item.name) itemByName.set(String(item.name).trim().toLowerCase(), item);
+    }
+
+    const chronotesItem = itemByName.get(CHRONOTES_ITEM_NAME.toLowerCase()) || null;
+
+    // Material name -> catalogue item: the stored item id first (any stored
+    // row of the name), then the catalogue's own name match (the same
+    // resolution the market tables' collection members use, aggregated).
+    const materialItemByName = new Map();
+    for (const row of materialRows) {
+      const key = String(row.material_name).trim().toLowerCase();
+      if (materialItemByName.has(key)) continue;
+      const item =
+        row.item_id !== null && row.item_id !== undefined ? itemById.get(row.item_id) : null;
+      if (item) materialItemByName.set(key, item);
+    }
+    for (const row of materialRows) {
+      const key = String(row.material_name).trim().toLowerCase();
+      if (materialItemByName.has(key)) continue;
+      const item = itemByName.get(key) || null;
+      if (item) materialItemByName.set(key, item);
+    }
+
+    const priceIds = [
+      ...new Set(
+        [
+          ...[...materialItemByName.values()].map((item) => String(item.id)),
+          ...(chronotesItem ? [String(chronotesItem.id)] : [])
+        ]
+      )
+    ];
+    const latestById = await weirdgloop.getLatestPrices(priceIds);
+    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+    const priceAge = priceMeta(fetchedAt);
+
+    const priceForName = (name) => {
+      const item = materialItemByName.get(String(name).trim().toLowerCase()) || null;
+      if (!item) return null;
+      return priceView(item, latestById[String(item.id)], fetchedAt).value;
+    };
+    const chronotesView = chronotesItem
+      ? priceView(chronotesItem, latestById[String(chronotesItem.id)], fetchedAt)
+      : { ...priceMeta(fetchedAt), value: null, kind: 'unknown' };
+    const chronotesPrice = chronotesView.value;
+
+    const rows = selected.map((coll) => {
+      // The collection's repeated fields are stored as JSON arrays (the
+      // harvest's toJsonArray): parse them once for the module and the view.
+      const collParsed = {
+        ...coll,
+        recurring: parseJsonArray(coll.recurring),
+        recurring_quantity: parseJsonArray(coll.recurring_quantity)
+      };
+      const artefactRows = artefactsByCollection.get(coll.page_name) || [];
+      const artefacts = artefactRows.map((row) => ({
+        page_name: row.artefact_page_name,
+        item_id: row.artefact_item_id,
+        chronotes: row.artefact_chronotes,
+        experience: row.artefact_experience,
+        materials: (materialsByArtefact.get(row.artefact_page_name) || []).map((m) => ({
+          name: m.material_name,
+          quantity: m.quantity
+        }))
+      }));
+
+      const totals = archaeologyCost.computeCollectionTotals(
+        collParsed,
+        artefacts,
+        priceForName,
+        chronotesPrice
+      );
+
+      const pricesKnown = totals.materialsCost !== null && totals.chronotesValue !== null;
+      const unpriced = [];
+      for (const name of totals.unpricedMaterials) {
+        unpriced.push({ name, reason: 'no price' });
+      }
+      if (chronotesPrice === null || chronotesPrice === undefined) {
+        unpriced.push({ name: CHRONOTES_ITEM_NAME, reason: 'no price' });
+      }
+
+      const recurringEntries = Array.isArray(collParsed.recurring) ? collParsed.recurring : [];
+      const recurringQuantities = Array.isArray(collParsed.recurring_quantity)
+        ? collParsed.recurring_quantity
+        : [];
+
+      // rankCollections reads the raw number; the decorated row rides beside
+      // it so the ranking can happen before the response objects exist.
+      const rank = { name: coll.name, profit_per_xp: totals.profitPerXp };
+
+      const row = {
+        collection: {
+          page_name: coll.page_name,
+          name: coll.name,
+          level: coll.level,
+          collector: coll.collector,
+          chronotes: coll.chronotes,
+          wiki_url: pageUrl(coll.page_name)
+        },
+        recurring: recurringEntries.map((name, idx) => ({
+          name,
+          quantity: recurringQuantities[idx] === undefined ? null : recurringQuantities[idx],
+          contributes_xp: archaeologyCost.isRecurringXpItem(name)
+        })),
+        materials_cost: {
+          value: totals.materialsCost,
+          kind: 'live-computed',
+          fetched_at: priceAge.fetched_at,
+          age_seconds: priceAge.age_seconds
+        },
+        total_chronotes: { value: totals.totalChronotes, kind: 'wiki-stated' },
+        chronotes_value: {
+          value: totals.chronotesValue,
+          kind: 'live-computed',
+          fetched_at: priceAge.fetched_at,
+          age_seconds: priceAge.age_seconds
+        },
+        profit: {
+          value: totals.profit,
+          kind: 'live-computed',
+          fetched_at: priceAge.fetched_at,
+          age_seconds: priceAge.age_seconds
+        },
+        xp_with_outfit: { value: totals.xp, kind: 'live-computed (wiki formula)' },
+        cost_per_xp: {
+          value: totals.costPerXp,
+          kind: 'live-computed',
+          fetched_at: priceAge.fetched_at,
+          age_seconds: priceAge.age_seconds
+        },
+        profit_per_xp: {
+          value: totals.profitPerXp,
+          kind: 'live-computed',
+          fetched_at: priceAge.fetched_at,
+          age_seconds: priceAge.age_seconds
+        },
+        prices_known: pricesKnown,
+        xp_known: totals.xpKnown,
+        xp_note: totals.xpNote === '' ? null : totals.xpNote,
+        unpriced,
+        xp_missing_artefacts: totals.xpMissingArtefacts,
+        chronotes_price: {
+          item_id: chronotesItem ? chronotesItem.id : null,
+          name: chronotesItem ? chronotesItem.name : CHRONOTES_ITEM_NAME,
+          ...archaeologyPriceFigure(chronotesView)
+        },
+        artefacts: artefacts.map((artefact) => ({
+          name: artefact.page_name,
+          item_id: artefact.item_id,
+          wiki_url: pageUrl(artefact.page_name),
+          chronotes: { value: artefact.chronotes, kind: 'wiki-stated' },
+          experience: { value: artefact.experience, kind: 'wiki-stated' },
+          xp_with_outfit: {
+            value: archaeologyCost.buffedArtefactXp(artefact.experience),
+            kind: 'live-computed (wiki formula)'
+          },
+          materials: artefact.materials.filter(
+            (material) => !archaeologyCost.isOwnMaterial(artefact.page_name, material.name)
+          )
+        })),
+        materials: totals.materials.map((material) => {
+          const item = materialItemByName.get(String(material.name).trim().toLowerCase()) || null;
+          const view = item
+            ? priceView(item, latestById[String(item.id)], fetchedAt)
+            : { ...priceMeta(fetchedAt), value: null, kind: 'unknown' };
+          return {
+            name: material.name,
+            item_id: item ? item.id : null,
+            wiki_url: pageUrl(material.name),
+            quantity_total: material.quantity,
+            price: archaeologyPriceFigure(view)
+          };
+        })
+      };
+      return { row, rank };
+    });
+
+    const ranked = archaeologyCost.rankCollections(rows.map((entry) => entry.rank));
+    const decorated = ranked.map((rankEntry) => rows.find((entry) => entry.rank === rankEntry).row);
+
+    res.json({
+      collections: decorated,
+      ranked_by: 'profit_per_xp',
+      count: decorated.length,
+      prices_known: decorated.every((row) => row.prices_known),
+      assumptions: [...ARCHAEOLOGY_ASSUMPTIONS],
+      not_covered: ARCHAEOLOGY_NOT_COVERED,
+      wiki: ARCHAEOLOGY_WIKI
     });
   } catch (error) {
     next(error);
