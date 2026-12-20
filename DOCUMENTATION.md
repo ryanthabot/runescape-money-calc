@@ -300,6 +300,22 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   (upsert by `guid`, no deletion sweep), so an announcement that drops off the feed's recent
   window keeps its row. A malformed 200 body is a failed run: nothing is written and
   `news_status` records the error. No UI yet.
+- **Update impact** (`services/updateImpact.js`, `GET /api/news/:id/impact` on `routes/news.js`):
+  for one stored announcement, the app's own price history is scanned in two named windows
+  around its `pub_date` - `PRE_WINDOW_DAYS = 7` before (the run-up and speculation) and
+  `POST_WINDOW_DAYS = 7` after (the actual move). The history is the union of the live-price
+  archive (`services/liveArchive.js`, priced through `marketHistory.archivePrice`) and the
+  daily `price_history` store, read in bulk (four queries, never one per item); each item's
+  pre- and post-window moves are the last stored price at each boundary, so an unpriced or
+  unarchived item is omitted, never reported as a 0 move. Items whose absolute post-window
+  move reaches `MOVE_THRESHOLD_PCT = 5` are ranked by that absolute move and then item id,
+  each carrying the figure with its `kind` and `age`, the window and the direction; the
+  list is capped by `limit` (default 20, max 100) while `total` counts every mover. The
+  answer is one of three states: `ok`, `impact_unavailable` (no publication date, an
+  announcement not published yet, or a post window that has not elapsed - a Future Update)
+  with the stated reason, or `insufficient_coverage` with the stored `coverage` range named
+  when the announcement's window falls outside it. It is read-only and starts no upstream
+  work. No UI yet.
 - **Wiki Update index and update warnings** (`services/updateHarvest.js`, the pure matcher
   `services/updateMatcher.js`, schema `024_wiki_updates.sql`, routes beside the news feed's in
   `routes/news.js`): the wiki's Update namespace index — the `update` Bucket that
