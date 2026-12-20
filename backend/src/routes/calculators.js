@@ -497,6 +497,15 @@ router.get('/machines/:machine', async (req, res, next) => {
       const inputPrice = input && Number.isFinite(input.price) ? input.price : null;
       const outputPrice = output && Number.isFinite(output.price) ? output.price : null;
 
+      // Grand Exchange tax: 2% of the output's sale, rounded down per item,
+      // exempt under 50 gp and for bonds.
+      const outputTax =
+        outputPrice === null
+          ? 0
+          : outputPrice < 50 || /bond/i.test(String(output && output.name))
+          ? 0
+          : Math.floor(outputPrice * 0.02);
+
       let secondaryCost = 0;
       let secondaryView = null;
       if (machine.secondaryInput && (machine.secondaryInputPerItem || 0) > 0) {
@@ -504,12 +513,17 @@ router.get('/machines/:machine', async (req, res, next) => {
         if (sec && Number.isFinite(sec.price) && sec.price > 0) {
           secondaryCost = machine.secondaryInputPerItem * sec.price;
           secondaryView = runeView(sec, fetchedAt);
+          // secondaryKnown updated below
         }
       }
 
+      const secondaryPricesKnown = !machine.secondaryInput || secondaryView !== null;
+      const pricesKnown =
+        inputPrice !== null && outputPrice !== null && secondaryPricesKnown;
+
       const chargesCost = machine.chargesPerItem * chargeCost;
       const totalCost =
-        inputPrice === null ? null : inputPrice + secondaryCost + chargesCost;
+        inputPrice === null ? null : inputPrice + secondaryCost + chargesCost + outputTax;
       const profitPerItem =
         outputPrice === null || totalCost === null ? null : outputPrice - totalCost;
       const profitPerHour =
@@ -536,8 +550,10 @@ router.get('/machines/:machine', async (req, res, next) => {
           input: inputPrice,
           secondary: machine.secondaryInput ? round2(secondaryCost) : null,
           charges: round2(chargesCost),
+          tax: round2(outputTax),
           total: totalCost === null ? null : round2(totalCost)
         },
+        prices_known: pricesKnown,
         profit_per_item: round2(profitPerItem),
         profit_per_hour: round2(profitPerHour),
         profit_kind: 'live-computed'
@@ -553,6 +569,8 @@ router.get('/machines/:machine', async (req, res, next) => {
       return bv - av;
     });
 
+    const allPricesKnown = conversions.every((c) => c.prices_known);
+
     res.json({
       machine: machine.key,
       name: machine.name,
@@ -565,13 +583,15 @@ router.get('/machines/:machine', async (req, res, next) => {
       secondary_input: machine.secondaryInput,
       secondary_input_per_item: machine.secondaryInputPerItem,
       conversions,
+      prices_known: allPricesKnown,
       charge_cost: chargeCost,
       warnings: [],
       assumptions: {
         items_per_hour: machine.itemsPerHour,
         machine_charges_per_hour: machine.machineChargesPerHour,
         secondary_input_per_item: machine.secondaryInputPerItem,
-        charge_cost_gp: chargeCost
+        charge_cost_gp: chargeCost,
+        tax: 'Profit is after the Grand Exchange sale tax (2% of each sale, rounded down per item; under 50 gp and bonds exempt).'
       },
       wiki: {
         page: machine.name,

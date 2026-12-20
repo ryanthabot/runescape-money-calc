@@ -1,12 +1,9 @@
 const machines = require('../data/invention-machines.json');
 
-// Attributed, wiki-documented constants for the Invention machines.
-// backend/src/data/invention-machines.json carries the source page and the
-// date it was read; nothing here is guessed.
-
 function normalize(name) {
   return String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 }
+
 
 function getMachine(name) {
   const key = Object.keys(machines).find((k) => normalize(k) === normalize(name));
