@@ -5,6 +5,7 @@ const weirdgloop = require('../services/weirdgloop');
 const {
   SOURCE_OFFER_READER,
   offerDedupeKey,
+  isIso8601Timestamp,
   ensureTradeIngestColumns
 } = require('../services/tradeIngest');
 const {
@@ -50,7 +51,11 @@ function parseTradedAt(value, fieldName) {
   if (trimmed.length > 64) {
     return { ok: false, message: `${fieldName} must be at most 64 characters` };
   }
-  if (Number.isNaN(Date.parse(trimmed))) {
+  // Strict ISO-8601 (services/tradeIngest.js pins the grammar): Date.parse
+  // alone accepted 'December 19, 2026' and ambiguous '01/02/2026', spellings
+  // SQLite's date() cannot read, so a row stored verbatim fell silently out
+  // of every from/to range below and the error message lied.
+  if (!isIso8601Timestamp(trimmed)) {
     return { ok: false, message: `${fieldName} must be an ISO-8601 date or date-time` };
   }
   return { ok: true, value: trimmed };
