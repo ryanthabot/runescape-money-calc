@@ -1,0 +1,1253 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest
+
+PASS test/livePricesClient.test.js
+PASS test/marketIndexes.test.js
+PASS test/offlineGuard.test.js
+PASS test/weirdgloopClient.test.js
+PASS test/smoke-packaged.test.js
+PASS test/dropsHarvest.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-xDsFRT\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+    console.error
+      Drop harvest failed: bucket down
+
+      304 |   currentRun = performHarvest()
+      305 |     .catch((error) => {
+    > 306 |       console.error('Drop harvest failed:', error && error.message);
+          |               ^
+      307 |       try {
+      308 |         setMeta(getDatabase(), 'drops_status', 'error');
+      309 |       } catch (metaError) {
+
+      at error (src/services/dropHarvest.js:306:15)
+      at test/dropsHarvest.test.js:274:7
+
+    console.error
+      Drop harvest failed: bucket down
+
+      304 |   currentRun = performHarvest()
+      305 |     .catch((error) => {
+    > 306 |       console.error('Drop harvest failed:', error && error.message);
+          |               ^
+      307 |       try {
+      308 |         setMeta(getDatabase(), 'drops_status', 'error');
+      309 |       } catch (metaError) {
+
+      at error (src/services/dropHarvest.js:306:15)
+      at test/dropsHarvest.test.js:274:7
+
+    console.error
+      Drop harvest failed: catalogue down
+
+      304 |   currentRun = performHarvest()
+      305 |     .catch((error) => {
+    > 306 |       console.error('Drop harvest failed:', error && error.message);
+          |               ^
+      307 |       try {
+      308 |         setMeta(getDatabase(), 'drops_status', 'error');
+      309 |       } catch (metaError) {
+
+      at error (src/services/dropHarvest.js:306:15)
+      at Object.<anonymous> (test/dropsHarvest.test.js:290:5)
+
+PASS test/shops.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-VGm5sQ\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+    console.error
+      Shop harvest failed: bucket down
+
+      172 |   currentRun = performHarvest()
+      173 |     .catch((error) => {
+    > 174 |       console.error('Shop harvest failed:', error && error.message);
+          |               ^
+      175 |       try {
+      176 |         setMeta(getDatabase(), 'shops_status', 'error');
+      177 |       } catch (metaError) {
+
+      at error (src/services/shopHarvest.js:174:15)
+      at Object.<anonymous> (test/shops.test.js:156:5)
+
+PASS test/localApiGuard.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-bOJq7h\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/methodsHarvest.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-hgIBje\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/market.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-84oPgT\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/methods.test.js (5.277 s)
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-HpXOmm\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/startupRefresh.test.js (5.321 s)
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-g0GG7w\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+    console.log
+      [wiki-refresh] methods harvest is stale or missing ΓÇö starting background harvest
+
+      at log (src/services/wikiRefresh.js:39:11)
+
+    console.log
+      [wiki-refresh] guides sync is stale or missing ΓÇö starting background sync
+
+      at log (src/services/wikiRefresh.js:50:13)
+
+    console.log
+      [wiki-refresh] shop harvest is stale or missing ΓÇö starting background harvest
+
+      at log (src/services/wikiRefresh.js:60:11)
+
+    console.log
+      [wiki-refresh] drop harvest is stale or missing ΓÇö starting background harvest
+
+      at log (src/services/wikiRefresh.js:70:11)
+
+    console.log
+      Runescape Calc API server running on http://127.0.0.1:56048
+
+      at Server.log (src/index.js:188:15)
+
+    console.log
+      Database: C:\Users\ourde\AppData\Local\Temp\rscalc-test-g0GG7w\runescape_calc.db
+
+      at Server.log (src/index.js:189:15)
+
+    console.log
+      Runescape Calc API server running on http://127.0.0.1:56090
+
+      at Server.log (src/index.js:188:15)
+
+    console.log
+      Database: C:\Users\ourde\AppData\Local\Temp\rscalc-test-g0GG7w\runescape_calc.db
+
+      at Server.log (src/index.js:189:15)
+
+    console.log
+      [wiki-refresh] methods harvest is stale or missing ΓÇö starting background harvest
+
+      at log (src/services/wikiRefresh.js:39:11)
+
+    console.log
+      [wiki-refresh] guides sync is stale or missing ΓÇö starting background sync
+
+      at log (src/services/wikiRefresh.js:50:13)
+
+    console.log
+      [wiki-refresh] shop harvest is stale or missing ΓÇö starting background harvest
+
+      at log (src/services/wikiRefresh.js:60:11)
+
+    console.log
+      [wiki-refresh] drop harvest is stale or missing ΓÇö starting background harvest
+
+      at log (src/services/wikiRefresh.js:70:11)
+
+    console.log
+      Runescape Calc API server running on http://127.0.0.1:62513
+
+      at Server.log (src/index.js:188:15)
+
+    console.log
+      Database: C:\Users\ourde\AppData\Local\Temp\rscalc-test-g0GG7w\runescape_calc.db
+
+      at Server.log (src/index.js:189:15)
+
+    console.log
+      Runescape Calc API server running on http://127.0.0.1:62524
+
+      at Server.log (src/index.js:188:15)
+
+    console.log
+      Database: C:\Users\ourde\AppData\Local\Temp\rscalc-test-g0GG7w\runescape_calc.db
+
+      at Server.log (src/index.js:189:15)
+
+    console.log
+      Runescape Calc API server running on http://127.0.0.1:51109
+
+      at Server.log (src/index.js:188:15)
+
+    console.log
+      Database: C:\Users\ourde\AppData\Local\Temp\rscalc-test-g0GG7w\runescape_calc.db
+
+      at Server.log (src/index.js:189:15)
+
+    console.log
+      [wiki-refresh] methods harvest is stale or missing ΓÇö starting background harvest
+
+      at log (src/services/wikiRefresh.js:39:11)
+
+    console.log
+      [wiki-refresh] guides sync is stale or missing ΓÇö starting background sync
+
+      at log (src/services/wikiRefresh.js:50:13)
+
+    console.log
+      [wiki-refresh] shop harvest is stale or missing ΓÇö starting background harvest
+
+      at log (src/services/wikiRefresh.js:60:11)
+
+    console.log
+      [wiki-refresh] drop harvest is stale or missing ΓÇö starting background harvest
+
+      at log (src/services/wikiRefresh.js:70:11)
+
+    console.error
+      Shop harvest failed: upstream down
+
+      172 |   currentRun = performHarvest()
+      173 |     .catch((error) => {
+    > 174 |       console.error('Shop harvest failed:', error && error.message);
+          |               ^
+      175 |       try {
+      176 |         setMeta(getDatabase(), 'shops_status', 'error');
+      177 |       } catch (metaError) {
+
+      at error (src/services/shopHarvest.js:174:15)
+
+    console.error
+      Drop harvest failed: upstream down
+
+      304 |   currentRun = performHarvest()
+      305 |     .catch((error) => {
+    > 306 |       console.error('Drop harvest failed:', error && error.message);
+          |               ^
+      307 |       try {
+      308 |         setMeta(getDatabase(), 'drops_status', 'error');
+      309 |       } catch (metaError) {
+
+      at error (src/services/dropHarvest.js:306:15)
+
+    console.error
+      Methods harvest failed: upstream down
+
+      676 |     })
+      677 |     .catch((error) => {
+    > 678 |       console.error('Methods harvest failed:', error && error.message);
+          |               ^
+      679 |       try {
+      680 |         setMeta(getDatabase(), 'methods_status', 'error');
+      681 |       } catch (metaError) {
+
+      at error (src/services/wikiHarvest.js:678:15)
+
+    console.log
+      Runescape Calc API server running on http://127.0.0.1:51197
+
+      at Server.log (src/index.js:188:15)
+
+    console.log
+      Database: C:\Users\ourde\AppData\Local\Temp\rscalc-test-g0GG7w\runescape_calc.db
+
+      at Server.log (src/index.js:189:15)
+
+    console.log
+      [wiki-refresh] shop harvest is stale or missing ΓÇö starting background harvest
+
+      at log (src/services/wikiRefresh.js:60:11)
+
+    console.log
+      Runescape Calc API server running on http://127.0.0.1:51249
+
+      at Server.log (src/index.js:188:15)
+
+    console.log
+      Database: C:\Users\ourde\AppData\Local\Temp\rscalc-test-g0GG7w\runescape_calc.db
+
+      at Server.log (src/index.js:189:15)
+
+    console.log
+      [wiki-refresh] shop harvest is stale or missing ΓÇö starting background harvest
+
+      at log (src/services/wikiRefresh.js:60:11)
+
+    console.log
+      Runescape Calc API server running on http://127.0.0.1:51267
+
+      at Server.log (src/index.js:188:15)
+
+    console.log
+      Database: C:\Users\ourde\AppData\Local\Temp\rscalc-test-g0GG7w\runescape_calc.db
+
+      at Server.log (src/index.js:189:15)
+
+    console.log
+      Runescape Calc API server running on http://127.0.0.1:51333
+
+      at Server.log (src/index.js:188:15)
+
+    console.log
+      Database: C:\Users\ourde\AppData\Local\Temp\rscalc-test-g0GG7w\runescape_calc.db
+
+      at Server.log (src/index.js:189:15)
+
+    console.log
+      [wiki-refresh] shop harvest is stale or missing ΓÇö starting background harvest
+
+      at log (src/services/wikiRefresh.js:60:11)
+
+    console.log
+      Runescape Calc API server running on http://127.0.0.1:51502
+
+      at Server.log (src/index.js:188:15)
+
+    console.log
+      Database: C:\Users\ourde\AppData\Local\Temp\rscalc-test-g0GG7w\runescape_calc.db
+
+      at Server.log (src/index.js:189:15)
+
+    console.log
+      [wiki-refresh] drop harvest is stale or missing ΓÇö starting background harvest
+
+      at log (src/services/wikiRefresh.js:70:11)
+
+    console.log
+      Runescape Calc API server running on http://127.0.0.1:51511
+
+      at Server.log (src/index.js:188:15)
+
+    console.log
+      Database: C:\Users\ourde\AppData\Local\Temp\rscalc-test-g0GG7w\runescape_calc.db
+
+      at Server.log (src/index.js:189:15)
+
+PASS test/marketIndexesRoute.test.js
+PASS test/itemSources.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-5EMzgC\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+    console.error
+      Error: Error: mapping down
+          at Object.<anonymous> (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\test\itemSources.test.js:202:21)
+          at Promise.then.completed (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\utils.js:298:28)
+          at new Promise (<anonymous>)
+          at callAsyncCircusFn (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\utils.js:231:10)
+          at _callCircusTest (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\run.js:316:40)
+          at processTicksAndRejections (node:internal/process/task_queues:104:5)
+          at _runTest (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\run.js:252:3)
+          at _runTestsForDescribeBlock (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\run.js:126:9)
+          at _runTestsForDescribeBlock (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\run.js:121:9)
+          at run (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\run.js:71:3)
+          at runAndTransformResultsToJestFormat (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\legacy-code-todo-rewrite\jestAdapterInit.js:122:21)
+          at jestAdapter (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\legacy-code-todo-rewrite\jestAdapter.js:79:19)
+          at runTestInternal (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-runner\build\runTest.js:367:16)
+          at runTest (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-runner\build\runTest.js:444:34)
+          at Object.worker (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-runner\build\testWorker.js:106:12) {
+        request: {}
+      }
+
+      146 | // eslint-disable-next-line no-unused-vars -- Express only treats a four-argument handler as an error handler.
+      147 | app.use((err, req, res, next) => {
+    > 148 |   console.error('Error:', err);
+          |           ^
+      149 |
+      150 |   let status = err.status;
+      151 |   let message;
+
+      at error (src/index.js:148:11)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:71:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at Immediate.next (node_modules/express/lib/router/index.js:280:10)
+      at Immediate._onImmediate (node_modules/express/lib/router/index.js:646:15)
+
+    console.error
+      Error: Error: timed out
+          at Object.<anonymous> (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\test\itemSources.test.js:208:21)
+          at processTicksAndRejections (node:internal/process/task_queues:104:5) {
+        code: 'ECONNABORTED'
+      }
+
+      146 | // eslint-disable-next-line no-unused-vars -- Express only treats a four-argument handler as an error handler.
+      147 | app.use((err, req, res, next) => {
+    > 148 |   console.error('Error:', err);
+          |           ^
+      149 |
+      150 |   let status = err.status;
+      151 |   let message;
+
+      at error (src/index.js:148:11)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:71:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at Immediate.next (node_modules/express/lib/router/index.js:280:10)
+      at Immediate._onImmediate (node_modules/express/lib/router/index.js:646:15)
+
+PASS test/guides.test.js (5.775 s)
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-cVzBCb\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+    console.error
+      Error: Error: Wiki API error: timeout
+          at Object.<anonymous> (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\test\guides.test.js:451:21)
+          at Promise.then.completed (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\utils.js:298:28)
+          at new Promise (<anonymous>)
+          at callAsyncCircusFn (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\utils.js:231:10)
+          at _callCircusTest (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\run.js:316:40)
+          at processTicksAndRejections (node:internal/process/task_queues:104:5)
+          at _runTest (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\run.js:252:3)
+          at _runTestsForDescribeBlock (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\run.js:126:9)
+          at _runTestsForDescribeBlock (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\run.js:121:9)
+          at run (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\run.js:71:3)
+          at runAndTransformResultsToJestFormat (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\legacy-code-todo-rewrite\jestAdapterInit.js:122:21)
+          at jestAdapter (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\legacy-code-todo-rewrite\jestAdapter.js:79:19)
+          at runTestInternal (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-runner\build\runTest.js:367:16)
+          at runTest (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-runner\build\runTest.js:444:34)
+          at Object.worker (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-runner\build\testWorker.js:106:12) {
+        status: 502
+      }
+
+      146 | // eslint-disable-next-line no-unused-vars -- Express only treats a four-argument handler as an error handler.
+      147 | app.use((err, req, res, next) => {
+    > 148 |   console.error('Error:', err);
+          |           ^
+      149 |
+      150 |   let status = err.status;
+      151 |   let message;
+
+      at error (src/index.js:148:11)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:71:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at node_modules/express/lib/router/index.js:646:15
+      at next (node_modules/express/lib/router/index.js:265:14)
+      at next (node_modules/express/lib/router/route.js:141:14)
+      at next (src/routes/guides.js:353:5)
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-cVzBCb\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-cVzBCb\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/methodsUnknownPrices.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-MnJ8v5\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/prices.test.js
+  ΓùÅ Console
+
+    console.error
+      Error: Error: Live prices unavailable (upstream failed recently)
+          at Object.<anonymous> (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\test\prices.test.js:170:21)
+          at Promise.then.completed (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\utils.js:298:28)
+          at new Promise (<anonymous>)
+          at callAsyncCircusFn (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\utils.js:231:10)
+          at _callCircusTest (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\run.js:316:40)
+          at processTicksAndRejections (node:internal/process/task_queues:104:5)
+          at _runTest (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\run.js:252:3)
+          at _runTestsForDescribeBlock (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\run.js:126:9)
+          at _runTestsForDescribeBlock (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\run.js:121:9)
+          at run (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\run.js:71:3)
+          at runAndTransformResultsToJestFormat (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\legacy-code-todo-rewrite\jestAdapterInit.js:122:21)
+          at jestAdapter (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\legacy-code-todo-rewrite\jestAdapter.js:79:19)
+          at runTestInternal (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-runner\build\runTest.js:367:16)
+          at runTest (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-runner\build\runTest.js:444:34)
+          at Object.worker (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-runner\build\testWorker.js:106:12) {
+        status: 502
+      }
+
+      146 | // eslint-disable-next-line no-unused-vars -- Express only treats a four-argument handler as an error handler.
+      147 | app.use((err, req, res, next) => {
+    > 148 |   console.error('Error:', err);
+          |           ^
+      149 |
+      150 |   let status = err.status;
+      151 |   let message;
+
+      at error (src/index.js:148:11)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:71:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at Immediate.next (node_modules/express/lib/router/index.js:280:10)
+      at Immediate._onImmediate (node_modules/express/lib/router/index.js:646:15)
+
+PASS test/calculators.test.js
+  ΓùÅ Console
+
+    console.error
+      Error: Error: upstream down
+          at Object.<anonymous> (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\test\calculators.test.js:155:41)
+          at Promise.then.completed (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\utils.js:298:28)
+          at new Promise (<anonymous>)
+          at callAsyncCircusFn (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\utils.js:231:10)
+          at _callCircusTest (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\run.js:316:40)
+          at processTicksAndRejections (node:internal/process/task_queues:104:5)
+          at _runTest (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\run.js:252:3)
+          at _runTestsForDescribeBlock (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\run.js:126:9)
+          at _runTestsForDescribeBlock (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\run.js:121:9)
+          at run (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\run.js:71:3)
+          at runAndTransformResultsToJestFormat (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\legacy-code-todo-rewrite\jestAdapterInit.js:122:21)
+          at jestAdapter (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\legacy-code-todo-rewrite\jestAdapter.js:79:19)
+          at runTestInternal (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-runner\build\runTest.js:367:16)
+          at runTest (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-runner\build\runTest.js:444:34)
+          at Object.worker (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-runner\build\testWorker.js:106:12) {
+        request: {}
+      }
+
+      146 | // eslint-disable-next-line no-unused-vars -- Express only treats a four-argument handler as an error handler.
+      147 | app.use((err, req, res, next) => {
+    > 148 |   console.error('Error:', err);
+          |           ^
+      149 |
+      150 |   let status = err.status;
+      151 |   let message;
+
+      at error (src/index.js:148:11)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:71:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at Immediate.next (node_modules/express/lib/router/index.js:280:10)
+      at Immediate._onImmediate (node_modules/express/lib/router/index.js:646:15)
+
+PASS test/buyPlan.test.js
+  ΓùÅ Console
+
+    console.error
+      Error: Error: upstream down
+          at Object.<anonymous> (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\test\buyPlan.test.js:145:41)
+          at Promise.then.completed (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\utils.js:298:28)
+          at new Promise (<anonymous>)
+          at callAsyncCircusFn (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\utils.js:231:10)
+          at _callCircusTest (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\run.js:316:40)
+          at processTicksAndRejections (node:internal/process/task_queues:104:5)
+          at _runTest (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\run.js:252:3)
+          at _runTestsForDescribeBlock (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\run.js:126:9)
+          at _runTestsForDescribeBlock (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\run.js:121:9)
+          at run (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\run.js:71:3)
+          at runAndTransformResultsToJestFormat (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\legacy-code-todo-rewrite\jestAdapterInit.js:122:21)
+          at jestAdapter (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-circus\build\legacy-code-todo-rewrite\jestAdapter.js:79:19)
+          at runTestInternal (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-runner\build\runTest.js:367:16)
+          at runTest (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-runner\build\runTest.js:444:34)
+          at Object.worker (C:\Users\ourde\.codeden\wt\runescape-calc\f444e321\backend\node_modules\jest-runner\build\testWorker.js:106:12) {
+        request: {}
+      }
+
+      146 | // eslint-disable-next-line no-unused-vars -- Express only treats a four-argument handler as an error handler.
+      147 | app.use((err, req, res, next) => {
+    > 148 |   console.error('Error:', err);
+          |           ^
+      149 |
+      150 |   let status = err.status;
+      151 |   let message;
+
+      at error (src/index.js:148:11)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:71:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at Immediate.next (node_modules/express/lib/router/index.js:280:10)
+      at Immediate._onImmediate (node_modules/express/lib/router/index.js:646:15)
+
+PASS test/searchNicknames.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-2rXZ3W\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/marketViewScale.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-MLyJzA\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/watchlist.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-N2SHIb\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/methodsHarvestBadResponse.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-DPp9P8\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+    console.error
+      Methods harvest failed: Unexpected Bucket response shape for bucket 'recipe' at offset 0 (expected {bucket: [...]}): {}
+
+      676 |     })
+      677 |     .catch((error) => {
+    > 678 |       console.error('Methods harvest failed:', error && error.message);
+          |               ^
+      679 |       try {
+      680 |         setMeta(getDatabase(), 'methods_status', 'error');
+      681 |       } catch (metaError) {
+
+      at error (src/services/wikiHarvest.js:678:15)
+
+PASS test/methodsHarvestBadMapping.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-jEwoDb\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+    console.error
+      Methods harvest failed: Unexpected item-mapping response shape from https://prices.runescape.wiki/api/v2/rs/mapping (expected an array of items with numeric ids): <html><body>502 Service Unavailable</body></html>
+
+      676 |     })
+      677 |     .catch((error) => {
+    > 678 |       console.error('Methods harvest failed:', error && error.message);
+          |               ^
+      679 |       try {
+      680 |         setMeta(getDatabase(), 'methods_status', 'error');
+      681 |       } catch (metaError) {
+
+      at error (src/services/wikiHarvest.js:678:15)
+
+PASS test/backfill.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-DhfOXU\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+    console.log
+      [backfill] starting 90-day history for 3 items
+
+      at log (src/services/backfill.js:102:13)
+
+    console.log
+      [backfill] 3/3 items
+
+      at Timeout.log [as _onTimeout] (src/services/backfill.js:175:13)
+
+    console.log
+      [backfill] complete: 3 items
+
+      at log (src/services/backfill.js:127:13)
+
+    console.log
+      [backfill] starting 90-day history for 2 items
+
+      at log (src/services/backfill.js:102:13)
+
+    console.log
+      [backfill] 2/2 items
+
+      at Timeout.log [as _onTimeout] (src/services/backfill.js:175:13)
+
+    console.log
+      [backfill] complete: 2 items
+
+      at log (src/services/backfill.js:127:13)
+
+    console.log
+      [backfill] starting 90-day history for 3 items
+
+      at log (src/services/backfill.js:102:13)
+
+    console.log
+      [backfill] 3/3 items
+
+      at Timeout.log [as _onTimeout] (src/services/backfill.js:175:13)
+
+    console.log
+      [backfill] complete: 3 items
+
+      at log (src/services/backfill.js:127:13)
+
+    console.log
+      [backfill] starting 90-day history for 3 items
+
+      at log (src/services/backfill.js:102:13)
+
+    console.log
+      [backfill] 3/3 items
+
+      at Timeout.log [as _onTimeout] (src/services/backfill.js:175:13)
+
+    console.log
+      [backfill] complete: 3 items
+
+      at log (src/services/backfill.js:127:13)
+
+    console.log
+      [backfill] starting 90-day history for 2 items
+
+      at log (src/services/backfill.js:102:13)
+
+    console.log
+      [backfill] 2/2 items
+
+      at Timeout.log [as _onTimeout] (src/services/backfill.js:175:13)
+
+    console.log
+      [backfill] complete: 2 items
+
+      at log (src/services/backfill.js:127:13)
+
+    console.log
+      [backfill] starting 90-day history for 2 items
+
+      at log (src/services/backfill.js:102:13)
+
+    console.error
+      [backfill] item 7101 failed: transient blip
+
+      167 |     }
+      168 |   } catch (err) {
+    > 169 |     console.error(`[backfill] item ${itemId} failed: ${err.message}`);
+          |             ^
+      170 |   }
+      171 |
+      172 |   cursor += 1;
+
+      at Timeout.error [as _onTimeout] (src/services/backfill.js:169:13)
+
+    console.log
+      [backfill] 2/2 items
+
+      at Timeout.log [as _onTimeout] (src/services/backfill.js:175:13)
+
+    console.log
+      [backfill] 1 items still sparse; retry 1/2
+
+      at log (src/services/backfill.js:136:13)
+
+    console.log
+      [backfill] 1/1 items
+
+      at Timeout.log [as _onTimeout] (src/services/backfill.js:175:13)
+
+    console.log
+      [backfill] complete: 1 items
+
+      at log (src/services/backfill.js:127:13)
+
+    console.log
+      [backfill] starting 90-day history for 1 items
+
+      at log (src/services/backfill.js:102:13)
+
+    console.error
+      [backfill] item 7201 failed: upstream down
+
+      167 |     }
+      168 |   } catch (err) {
+    > 169 |     console.error(`[backfill] item ${itemId} failed: ${err.message}`);
+          |             ^
+      170 |   }
+      171 |
+      172 |   cursor += 1;
+
+      at Timeout.error [as _onTimeout] (src/services/backfill.js:169:13)
+
+    console.log
+      [backfill] 1/1 items
+
+      at Timeout.log [as _onTimeout] (src/services/backfill.js:175:13)
+
+    console.log
+      [backfill] 1 items still sparse; retry 1/2
+
+      at log (src/services/backfill.js:136:13)
+
+    console.error
+      [backfill] item 7201 failed: upstream down
+
+      167 |     }
+      168 |   } catch (err) {
+    > 169 |     console.error(`[backfill] item ${itemId} failed: ${err.message}`);
+          |             ^
+      170 |   }
+      171 |
+      172 |   cursor += 1;
+
+      at Timeout.error [as _onTimeout] (src/services/backfill.js:169:13)
+
+    console.log
+      [backfill] 1/1 items
+
+      at Timeout.log [as _onTimeout] (src/services/backfill.js:175:13)
+
+    console.log
+      [backfill] 1 items still sparse; retry 2/2
+
+      at log (src/services/backfill.js:136:13)
+
+    console.error
+      [backfill] item 7201 failed: upstream down
+
+      167 |     }
+      168 |   } catch (err) {
+    > 169 |     console.error(`[backfill] item ${itemId} failed: ${err.message}`);
+          |             ^
+      170 |   }
+      171 |
+      172 |   cursor += 1;
+
+      at Timeout.error [as _onTimeout] (src/services/backfill.js:169:13)
+
+    console.log
+      [backfill] 1/1 items
+
+      at Timeout.log [as _onTimeout] (src/services/backfill.js:175:13)
+
+    console.log
+      [backfill] pass ended with 1 sparse items; retrying on the next snapshot
+
+      at log (src/services/backfill.js:146:11)
+
+    console.log
+      [backfill] starting 90-day history for 1 items
+
+      at log (src/services/backfill.js:102:13)
+
+    console.error
+      [backfill] item 7301 failed: upstream down
+
+      167 |     }
+      168 |   } catch (err) {
+    > 169 |     console.error(`[backfill] item ${itemId} failed: ${err.message}`);
+          |             ^
+      170 |   }
+      171 |
+      172 |   cursor += 1;
+
+      at Timeout.error [as _onTimeout] (src/services/backfill.js:169:13)
+
+    console.log
+      [backfill] 1/1 items
+
+      at Timeout.log [as _onTimeout] (src/services/backfill.js:175:13)
+
+    console.log
+      [backfill] 1 items still sparse; retry 1/2
+
+      at log (src/services/backfill.js:136:13)
+
+    console.error
+      [backfill] item 7301 failed: upstream down
+
+      167 |     }
+      168 |   } catch (err) {
+    > 169 |     console.error(`[backfill] item ${itemId} failed: ${err.message}`);
+          |             ^
+      170 |   }
+      171 |
+      172 |   cursor += 1;
+
+      at Timeout.error [as _onTimeout] (src/services/backfill.js:169:13)
+
+    console.log
+      [backfill] 1/1 items
+
+      at Timeout.log [as _onTimeout] (src/services/backfill.js:175:13)
+
+    console.log
+      [backfill] 1 items still sparse; retry 2/2
+
+      at log (src/services/backfill.js:136:13)
+
+    console.error
+      [backfill] item 7301 failed: upstream down
+
+      167 |     }
+      168 |   } catch (err) {
+    > 169 |     console.error(`[backfill] item ${itemId} failed: ${err.message}`);
+          |             ^
+      170 |   }
+      171 |
+      172 |   cursor += 1;
+
+      at Timeout.error [as _onTimeout] (src/services/backfill.js:169:13)
+
+    console.log
+      [backfill] 1/1 items
+
+      at Timeout.log [as _onTimeout] (src/services/backfill.js:175:13)
+
+    console.log
+      [backfill] pass ended with 1 sparse items; retrying on the next snapshot
+
+      at log (src/services/backfill.js:146:11)
+
+    console.log
+      [backfill] starting 90-day history for 1 items
+
+      at log (src/services/backfill.js:102:13)
+
+    console.log
+      [backfill] 1/1 items
+
+      at Timeout.log [as _onTimeout] (src/services/backfill.js:175:13)
+
+    console.log
+      [backfill] complete: 1 items
+
+      at log (src/services/backfill.js:127:13)
+
+PASS test/savedItems.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-OACJAC\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/collections.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-nUqtJG\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/requirementWikiLinks.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-QkFeSx\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/pricesOutage.test.js
+PASS test/wikiTitles.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-5Oy8Sn\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-5Oy8Sn\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+          at Array.map (<anonymous>)
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-5Oy8Sn\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-5Oy8Sn\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+          at Array.map (<anonymous>)
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-5Oy8Sn\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/itemWikiLinks.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-IHKETe\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/frequentItems.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-Z7rDz7\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/searchAll.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-2s07ky\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/tradesExport.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-kmSpYI\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/tradesList.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-JiLHNN\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/wikiResponseShapes.test.js
+PASS test/itemNicknames.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-ZFFxHQ\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/marketStatsCache.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-3ne93K\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/wikiTitlesTriggers.test.js (7.601 s)
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-EjDC71\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/upstreamPolite.test.js
+PASS test/trades.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-IfsSGu\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/desktop-portable-updater.test.js
+PASS test/guidesSyncResume.test.js (7.582 s)
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-bO68Mb\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-bO68Mb\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-bO68Mb\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-bO68Mb\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-bO68Mb\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-bO68Mb\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-bO68Mb\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-bO68Mb\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-bO68Mb\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/health.test.js
+PASS test/desktop-updater.test.js
+PASS test/release-notes.test.js
+PASS test/search.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-EXfDxc\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/repro151.test.js
+PASS test/packaged-requires.test.js
+PASS test/upstreamLimiter.test.js
+PASS test/verifyNicknames.test.js
+PASS test/marketStore.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-PgXGNX\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/chartStats.test.js
+PASS test/upgrade.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-upgrade-Yhtqrc\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/itemDetail.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-iJUgo6\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/build-desktop.test.js
+PASS test/queryParams.test.js
+PASS test/wikiClient.test.js
+PASS test/poller.test.js
+PASS test/codec.test.js
+PASS test/itemData.test.js
+PASS test/wikiBucketShapes.test.js
+PASS test/wikiUrl.test.js
+PASS test/release-config.test.js
+PASS test/rebuild-native.test.js
+PASS test/desktop-link-policy.test.js
+PASS test/wikiTitlesCancel.test.js (9.073 s)
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-fzEys2\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+
+Test Suites: 67 passed, 67 total
+Tests:       854 passed, 854 total
+Snapshots:   0 total
+Time:        9.566 s, estimated 10 s
+Ran all test suites.
