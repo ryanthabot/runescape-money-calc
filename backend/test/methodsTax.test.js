@@ -173,6 +173,29 @@ describe('after-tax decoration of methods', () => {
     expect(method.profitPerHourAfterTax).toBeNull();
   });
 
+  it('keeps an unknown-priced output tax and after-tax total null', async () => {
+    // 901 is catalogued but priced nowhere (weirdgloopMock), so the output's
+    // price is unknown: the tax must not be presented as 0 gp.
+    const method = await create({
+      name: 'Unknown output price',
+      outputs: [{ id: 901, quantity: 1 }],
+      iterations_per_hour: 10
+    });
+
+    expect(method.prices_known).toBe(false);
+    expect(method.outputs[0]).toMatchObject({
+      price: null,
+      total: null,
+      tax: null,
+      totalAfterTax: null
+    });
+    expect(method.profitPerIteration).toBeNull();
+    expect(method.profitPerHour).toBeNull();
+    expect(method.taxPerIteration).toBeNull();
+    expect(method.profitPerIterationAfterTax).toBeNull();
+    expect(method.profitPerHourAfterTax).toBeNull();
+  });
+
   it('decorates update and duplicate responses too', async () => {
     const created = await create({ name: 'Retaxed method', iterations_per_hour: 10 });
 

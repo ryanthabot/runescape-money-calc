@@ -141,6 +141,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 
 - [RuneScape Wiki item mapping](https://prices.runescape.wiki/api/v2/rs/mapping) — the item
   catalogue: id, name, examine, members, icon, high/low alch, buy limit, value (cached 1 hour).
+- [Grand Exchange](https://runescape.wiki/w/Grand_Exchange) (Trade tariff) — the sale tax
+  rule: 2% of each sale, paid by the seller, rounded down per item, with items traded below
+  50 gp and bonds exempt. Implemented as the pure module `backend/src/services/geTax.js`,
+  which the methods economics uses for its after-tax figures.
 - [RuneScape Wiki GE bulk data](https://runescape.wiki/w/RuneScape:Grand_Exchange_Market_Watch/Usage_and_APIs) —
   `Module:GEPricesByIDs/data.json` (price) and `Module:GEVolumes/data.json` (daily volume),
   the two fields the mapping does not carry.
