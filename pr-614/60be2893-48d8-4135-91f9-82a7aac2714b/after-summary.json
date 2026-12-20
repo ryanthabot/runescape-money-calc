@@ -752,7 +752,7 @@
         "Failed to load resource: the server responded with a status of 404 (Not Found)",
         "Failed to load resource: the server responded with a status of 404 (Not Found)",
         "Failed to load resource: the server responded with a status of 404 (Not Found)",
-        "Price fetch error: AxiosError: Network Error\n    at XMLHttpRequest.handleError (http://127.0.0.1:56614/node_modules/.vite/deps/axios.js?v=4c51095f:2365:19)",
+        "Price fetch error: AxiosError: Network Error\n    at XMLHttpRequest.handleError (http://127.0.0.1:55339/node_modules/.vite/deps/axios.js?v=4c51095f:2365:19)",
         "Failed to load resource: net::ERR_FAILED"
       ],
       "supplied": null
@@ -848,7 +848,7 @@
       ],
       "consoleErrors": [
         "Failed to load resource: net::ERR_FAILED",
-        "Fetch error: AxiosError: Network Error\n    at XMLHttpRequest.handleError (http://127.0.0.1:56614/node_modules/.vite/deps/axios.js?v=4c51095f:2365:19)",
+        "Fetch error: AxiosError: Network Error\n    at XMLHttpRequest.handleError (http://127.0.0.1:55339/node_modules/.vite/deps/axios.js?v=4c51095f:2365:19)",
         "Failed to load resource: net::ERR_FAILED"
       ],
       "supplied": null
@@ -888,7 +888,7 @@
         "Failed to load resource: the server responded with a status of 404 (Not Found)",
         "Failed to load resource: the server responded with a status of 404 (Not Found)",
         "Failed to load resource: the server responded with a status of 409 (Conflict)",
-        "Add error: AxiosError: Request failed with status code 409\n    at settle (http://127.0.0.1:56614/node_modules/.vite/deps/axios.js?v=4c51095f:1799:12)\n    at XMLHttpRequest.onloadend (http://127.0.0.1:56614/node_modules/.vite/deps/axios.js?v=4c51095f:2329:7)"
+        "Add error: AxiosError: Request failed with status code 409\n    at settle (http://127.0.0.1:55339/node_modules/.vite/deps/axios.js?v=4c51095f:1799:12)\n    at XMLHttpRequest.onloadend (http://127.0.0.1:55339/node_modules/.vite/deps/axios.js?v=4c51095f:2329:7)"
       ],
       "supplied": null
     },
@@ -909,7 +909,7 @@
         "Failed to load resource: the server responded with a status of 404 (Not Found)",
         "Failed to load resource: the server responded with a status of 404 (Not Found)",
         "Failed to load resource: the server responded with a status of 404 (Not Found)",
-        "Add error: AxiosError: Request failed with status code 404\n    at settle (http://127.0.0.1:56614/node_modules/.vite/deps/axios.js?v=4c51095f:1799:12)\n    at XMLHttpRequest.onloadend (http://127.0.0.1:56614/node_modules/.vite/deps/axios.js?v=4c51095f:2329:7)"
+        "Add error: AxiosError: Request failed with status code 404\n    at settle (http://127.0.0.1:55339/node_modules/.vite/deps/axios.js?v=4c51095f:1799:12)\n    at XMLHttpRequest.onloadend (http://127.0.0.1:55339/node_modules/.vite/deps/axios.js?v=4c51095f:2329:7)"
       ],
       "supplied": "the 404 answer is supplied by the script: every item the picker finds is in the catalogue"
     },
@@ -1021,7 +1021,7 @@
         "Failed to load resource: the server responded with a status of 404 (Not Found)",
         "Failed to load resource: the server responded with a status of 404 (Not Found)",
         "Failed to load resource: the server responded with a status of 404 (Not Found)",
-        "Price fetch error: AxiosError: Network Error\n    at XMLHttpRequest.handleError (http://127.0.0.1:56614/node_modules/.vite/deps/axios.js?v=4c51095f:2365:19)",
+        "Price fetch error: AxiosError: Network Error\n    at XMLHttpRequest.handleError (http://127.0.0.1:55339/node_modules/.vite/deps/axios.js?v=4c51095f:2365:19)",
         "Failed to load resource: net::ERR_FAILED"
       ],
       "supplied": null
@@ -1117,7 +1117,7 @@
       ],
       "consoleErrors": [
         "Failed to load resource: net::ERR_FAILED",
-        "Fetch error: AxiosError: Network Error\n    at XMLHttpRequest.handleError (http://127.0.0.1:56614/node_modules/.vite/deps/axios.js?v=4c51095f:2365:19)",
+        "Fetch error: AxiosError: Network Error\n    at XMLHttpRequest.handleError (http://127.0.0.1:55339/node_modules/.vite/deps/axios.js?v=4c51095f:2365:19)",
         "Failed to load resource: net::ERR_FAILED"
       ],
       "supplied": null
@@ -1157,7 +1157,7 @@
         "Failed to load resource: the server responded with a status of 404 (Not Found)",
         "Failed to load resource: the server responded with a status of 404 (Not Found)",
         "Failed to load resource: the server responded with a status of 409 (Conflict)",
-        "Add error: AxiosError: Request failed with status code 409\n    at settle (http://127.0.0.1:56614/node_modules/.vite/deps/axios.js?v=4c51095f:1799:12)\n    at XMLHttpRequest.onloadend (http://127.0.0.1:56614/node_modules/.vite/deps/axios.js?v=4c51095f:2329:7)"
+        "Add error: AxiosError: Request failed with status code 409\n    at settle (http://127.0.0.1:55339/node_modules/.vite/deps/axios.js?v=4c51095f:1799:12)\n    at XMLHttpRequest.onloadend (http://127.0.0.1:55339/node_modules/.vite/deps/axios.js?v=4c51095f:2329:7)"
       ],
       "supplied": null
     },
@@ -1178,7 +1178,7 @@
         "Failed to load resource: the server responded with a status of 404 (Not Found)",
         "Failed to load resource: the server responded with a status of 404 (Not Found)",
         "Failed to load resource: the server responded with a status of 404 (Not Found)",
-        "Add error: AxiosError: Request failed with status code 404\n    at settle (http://127.0.0.1:56614/node_modules/.vite/deps/axios.js?v=4c51095f:1799:12)\n    at XMLHttpRequest.onloadend (http://127.0.0.1:56614/node_modules/.vite/deps/axios.js?v=4c51095f:2329:7)"
+        "Add error: AxiosError: Request failed with status code 404\n    at settle (http://127.0.0.1:55339/node_modules/.vite/deps/axios.js?v=4c51095f:1799:12)\n    at XMLHttpRequest.onloadend (http://127.0.0.1:55339/node_modules/.vite/deps/axios.js?v=4c51095f:2329:7)"
       ],
       "supplied": "the 404 answer is supplied by the script: every item the picker finds is in the catalogue"
     },
