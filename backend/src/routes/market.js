@@ -10,6 +10,7 @@ const backfill = require('../services/backfill');
 const marketIndexes = require('../services/marketIndexes');
 const geCatalogueHarvest = require('../services/geCatalogueHarvest');
 const geCatalogueCategories = require('../data/geCatalogueCategories');
+const exchangeStatus = require('../services/exchangeStatus');
 const { pageUrl } = require('../services/wiki');
 const {
   badRequest,
@@ -96,8 +97,12 @@ const EMPTY_STATS = {
 
 // Uniform view of an item for list responses. `runes` (optional) enables
 // the alchSpread field: highalch minus GE price minus one nature rune —
-// the standard no-fire-rune alch margin.
-function buildItemView(item, stats, runes) {
+// the standard no-fire-rune alch margin. `statusMap` (optional) carries the
+// item's GE exchange status from the catalogue membership walk
+// (services/exchangeStatus.js): 'active' or 'removed' with the sweep's
+// timestamp and stated reason, null when no successful sweep ever covered
+// the item. The label says the item left the EXCHANGE, not the game.
+function buildItemView(item, stats, runes, statusMap) {
   const s = stats || EMPTY_STATS;
   const price = item.price || 0;
   const view = {
@@ -113,7 +118,8 @@ function buildItemView(item, stats, runes) {
     avg7d: round2(s.avg7d),
     avg30d: round2(s.avg30d),
     deviation7dPct: round2(s.deviation7dPct),
-    deviation30dPct: round2(s.deviation30dPct)
+    deviation30dPct: round2(s.deviation30dPct),
+    exchange_status: exchangeStatus.view(statusMap && statusMap.get(item.id))
   };
   if (runes && runes.nature !== null) {
     view.alchSpread =
@@ -127,7 +133,9 @@ function buildItemView(item, stats, runes) {
 // The alch route's row view (highalch minus GE price minus the rune cost).
 // `profit` comes in precomputed from the filter pass; profitPct is derived
 // here exactly as before so rounding and key order are unchanged.
-function buildAlchView(item, runeCost, profit) {
+// `statusMap` (optional) adds the same additive exchange_status field as
+// buildItemView (services/exchangeStatus.js).
+function buildAlchView(item, runeCost, profit, statusMap) {
   const price = item.price || 0;
   const hasPrice = price > 0;
   return {
@@ -142,7 +150,8 @@ function buildAlchView(item, runeCost, profit) {
     profitPct: hasPrice && price > 0 ? round2((profit / price) * 100) : null,
     volume: item.volume || 0,
     limit: item.limit || null,
-    members: Boolean(item.members)
+    members: Boolean(item.members),
+    exchange_status: exchangeStatus.view(statusMap && statusMap.get(item.id))
   };
 }
 
@@ -299,13 +308,16 @@ router.get('/screener', async (req, res, next) => {
     sortByKey(records, 'key', direction);
 
     const coverage = db.prepare('SELECT COUNT(DISTINCT day) AS n FROM price_history').get().n;
+    const pageRecords = records.slice(offset, offset + limit);
+    const statusMap = exchangeStatus.getStatusMap(
+      db,
+      pageRecords.map((record) => record.id)
+    );
     res.json({
-      items: records
-        .slice(offset, offset + limit)
-        .map((record) => ({
-          ...buildItemView(record.item, record.stats, runes),
-          signals: record.signals
-        })),
+      items: pageRecords.map((record) => ({
+        ...buildItemView(record.item, record.stats, runes, statusMap),
+        signals: record.signals
+      })),
       total: records.length,
       limit,
       offset,
@@ -422,10 +434,13 @@ router.get('/alch', async (req, res, next) => {
 
     sortByKeys(items, sortDefs);
 
+    const pageRecords = items.slice(offset, offset + limit);
+    const statusMap = exchangeStatus.getStatusMap(
+      getDatabase(),
+      pageRecords.map((record) => record.id)
+    );
     res.json({
-      items: items
-        .slice(offset, offset + limit)
-        .map((record) => buildAlchView(record.item, runeCost, record.profit)),
+      items: pageRecords.map((record) => buildAlchView(record.item, runeCost, record.profit, statusMap)),
       natureRunePrice: runes.nature,
       fireRunePrice: runes.fire,
       fireRunes: fireRuneCount,
@@ -516,9 +531,20 @@ router.get('/summary', async (req, res, next) => {
       .prepare("SELECT value FROM market_meta WHERE key = 'last_snapshot'")
       .get();
 
+    // One status lookup for both ranked lists (services/exchangeStatus.js):
+    // items absent from the table answer exchange_status null.
+    const statusMap = exchangeStatus.getStatusMap(
+      db,
+      [...mostActive, ...potentialDeals].map((item) => item.id)
+    );
+
     res.json({
-      most_active: mostActive.map((item) => buildItemView(item, statsMap.get(item.id))),
-      potential_deals: potentialDeals.map((item) => buildItemView(item, statsMap.get(item.id))),
+      most_active: mostActive.map((item) =>
+        buildItemView(item, statsMap.get(item.id), undefined, statusMap)
+      ),
+      potential_deals: potentialDeals.map((item) =>
+        buildItemView(item, statsMap.get(item.id), undefined, statusMap)
+      ),
       refresh: meta ? meta.value : null,
       backfill: backfill.getProgress(db)
     });

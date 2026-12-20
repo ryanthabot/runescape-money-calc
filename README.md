@@ -231,6 +231,18 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   its kind and age (a shared `guide price (daily)` object with the catalogue snapshot's
   `fetched_at` and `age_seconds`), unpriced members listed with `prices_known: false`.
   No UI yet: the tables' visual waits for the design lead.
+- Items Jagex removes from the exchange are labelled (Goal 5): after each full successful
+  catalogue sweep the app's wiki catalogue is diffed against the fresh membership
+  (`backend/src/services/exchangeStatus.js`, schema `022_exchange_status.sql`) — an item the
+  walk lacked is stored `removed` with the stated reason ("absent from Jagex's catalogue walk
+  of <sweep timestamp>") and the sweep timestamp as its age, a present item `active`; a failed
+  sweep writes nothing, so stored labels keep their original ages, and an item no successful
+  sweep ever covered carries no status at all. The search (`GET /api/search`,
+  `GET /api/search/:itemId`) and market (screener, alch, summary) item views expose it as the
+  additive `exchange_status` field (`{status, reason, sweep_at}` or null). The label is about
+  the EXCHANGE, not the game: it does not prove an item left the game — items can return, and
+  a later sweep containing the item flips the label back to `active`. No UI badge yet: it
+  waits for the design lead.
 
 `getItemMapping()` merges the sources into one item shape in
 `backend/src/services/itemData.js` (`mergeItemData`): the mapping supplies everything except

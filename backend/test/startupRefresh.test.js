@@ -256,8 +256,10 @@ describe('startup wiki refresh', () => {
     // One methods harvest (one item-index build), one guides sync (one index
     // fetch), one shop, drop, archaeology, equipment bonuses and disassembly
     // harvest (one item-index build each). The GE catalogue walk fetches no
-    // item index — its rows carry the ids the read route joins with.
-    expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(6);
+    // item index — its rows carry the ids the read route joins with — but
+    // its removal labelling reads the catalogue once (diff against the
+    // fresh membership).
+    expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(7);
     expect(mockFetchGuideIndex).toHaveBeenCalledTimes(1);
     expect(geCatalogue.fetchWholeCatalogue).toHaveBeenCalledTimes(1);
 
@@ -335,7 +337,11 @@ describe('startup wiki refresh', () => {
     await waitForStatus('/api/disassembly/harvest-status', 'done');
     await waitForStatus('/api/market/tables/harvest-status', 'done');
 
-    expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(6);
+    // Six harvest/sync passes read the catalogue (methods, shops, drops,
+    // archaeology, bonuses, disassembly — guides reads its index instead),
+    // and the GE catalogue harvest's removal labelling reads it once more
+    // (diff the catalogue against the fresh membership).
+    expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(7);
     expect(mockFetchGuideIndex).toHaveBeenCalledTimes(1);
     expect(geCatalogue.fetchWholeCatalogue).toHaveBeenCalledTimes(1);
 
