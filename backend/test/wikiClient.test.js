@@ -84,6 +84,25 @@ describe('fetchRawPage', () => {
     });
   });
 
+  // Issue #603 (re-entry of #584): a parse-shaped body with NO wikitext key is
+  // the same unreadable-body signal the wrong-typed case is. The old fallthrough
+  // resolved '' here, and '' reaches fetchNumericModule, which degrades it to {},
+  // so fetchCatalog merged and cached a price-stripped catalogue as a successful
+  // refresh for the full hour.
+  test('rejects a parse object with no wikitext key', async () => {
+    const { wiki, axiosMock } = setup();
+    axiosMock.get.mockResolvedValue({ data: { parse: {} } });
+    await expect(wiki.fetchRawPage('Module:GEPricesByIDs/data.json')).rejects.toMatchObject({
+      name: 'UnreadableGuideResponse',
+      status: 502
+    });
+    await expect(wiki.fetchRawPage('Module:GEPricesByIDs/data.json')).rejects.toThrow(
+      /Unexpected parse response shape \(wiki parse\): /
+    );
+  });
+
+  // The documented case the guard must keep: a genuine empty-string wikitext
+  // PRESENT in the response still resolves '' (an absent key does not).
   test('resolves a genuine empty-string wikitext as an empty string', async () => {
     const { wiki, axiosMock } = setup();
     axiosMock.get.mockResolvedValue({ data: { parse: { wikitext: '' } } });

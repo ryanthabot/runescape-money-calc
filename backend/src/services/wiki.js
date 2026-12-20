@@ -84,14 +84,16 @@ async function apiGet(params) {
 // Raw wikitext of one page, used for the GE bulk data modules. The API has no
 // action=raw; action=parse with prop=wikitext returns the page source.
 //
-// A 200 whose body lacks the parse object, or whose wikitext is present but
-// not a string (an HTML error page, a truncated body), is UNREADABLE, not an
-// empty page: parsing it to '' would reach fetchNumericModule, which degrades
-// to {}, and fetchCatalog would merge and cache a price-stripped catalogue as
-// a successful refresh for the full hour. Reject into the caller's error path
-// instead — fetchNumericModule rethrows the typed error so getItemMapping
-// serves stale with real prices and honest ages. A genuine empty-string
-// wikitext (and an absent one) still resolves ''.
+// A 200 whose body lacks the parse object, or whose wikitext is absent or
+// present but not a string (an HTML error page, a truncated body), is
+// UNREADABLE, not an empty page: parsing it to '' would reach
+// fetchNumericModule, which degrades to {}, and fetchCatalog would merge and
+// cache a price-stripped catalogue as a successful refresh for the full hour.
+// Reject into the caller's error path instead — fetchNumericModule rethrows
+// the typed error so getItemMapping serves stale with real prices and honest
+// ages. A genuine empty-string wikitext present in the response still
+// resolves ''; only a body without the key (or with a non-string one) is
+// unreadable.
 async function fetchRawPage(title) {
   const data = await apiGet({ action: 'parse', page: title, prop: 'wikitext', redirects: 1 });
   if (!data || typeof data !== 'object' || !data.parse || typeof data.parse !== 'object') {
@@ -99,12 +101,12 @@ async function fetchRawPage(title) {
       `Unexpected parse response shape (wiki parse): ${describeBody(data)}`
     );
   }
-  if (data.parse.wikitext !== undefined && typeof data.parse.wikitext !== 'string') {
+  if (typeof data.parse.wikitext !== 'string') {
     throw new UnreadableGuideResponse(
       `Unexpected parse response shape (wiki parse): ${describeBody(data)}`
     );
   }
-  return typeof data.parse.wikitext === 'string' ? data.parse.wikitext : '';
+  return data.parse.wikitext;
 }
 
 function describeBody(data) {

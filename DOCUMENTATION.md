@@ -922,7 +922,7 @@ parallel. `services/itemData.js` does the parsing and merging (`mergeItemData`),
 `backend/test/itemData.test.js` pins the precedence above, including that live per-item data
 wins over the bulk modules. An unreadable upstream answer anywhere in that refresh — a
 mapping body that parses to zero items, or a bulk-module 200 whose body has no readable
-`parse` object or whose `wikitext` is not a string — rejects into `getItemMapping()`'s failure
+`parse` object or whose `wikitext` is absent or not a string — rejects into `getItemMapping()`'s failure
 path (serve the stale catalogue with its real prices, negative-cache five minutes) instead of
 being read as empty data and cached as a successful refresh. Each reported-trade endpoint
 (`/latest`, `/5m`, `/1h`) refreshes at

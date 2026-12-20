@@ -216,6 +216,49 @@ describe('unreadable item-mapping responses (issue #241)', () => {
     expect(axiosMock.get).toHaveBeenCalledTimes(callsAfterFailure);
   });
 
+  // Issue #603: the negative cache is a WINDOW, not a permanent state. With a
+  // fake clock: an unreadable mapping throws inside CATALOG_FAILURE_TTL (the
+  // behaviour the test above pins), and a call after the TTL lapses re-fetches
+  // and succeeds, clearing the failure stamp. Without this pin the window
+  // could silently grow to a permanent negative cache and no test would notice.
+  test('the negative cache expires: past CATALOG_FAILURE_TTL the next call re-fetches and succeeds', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service, axiosMock } = setup();
+      axiosMock.get.mockImplementation(async (url) => {
+        if (url === MAPPING_URL) return { data: '<html>502</html>' };
+        throw new Error(`unexpected URL ${url}`);
+      });
+      await expect(service.getItemMapping()).rejects.toThrow(/item-mapping response shape/i);
+      expect(service.getCatalogueState()).toEqual({ fetchedAt: null, failed: true });
+
+      // Inside the window the failure stamp answers alone: no new upstream
+      // call, the same 502-class throw.
+      clock += 1000;
+      const callsAfterFailure = axiosMock.get.mock.calls.length;
+      const inside = await service.getItemMapping().catch((e) => e);
+      expect(inside.message).toContain('Item data unavailable');
+      expect(inside.status).toBe(502);
+      expect(axiosMock.get).toHaveBeenCalledTimes(callsAfterFailure);
+
+      // Past the TTL the window lapses: the next call re-fetches and succeeds.
+      clock += 5 * 60 * 1000; // CATALOG_FAILURE_TTL
+      axiosMock.get.mockImplementation(async (url) => {
+        if (url === MAPPING_URL) return { data: MAPPING };
+        throw new Error(`unexpected URL ${url}`);
+      });
+      const items = await service.getItemMapping();
+      expect(items).toHaveLength(MAPPING.length);
+      expect(items.find((item) => item.id === 4151).price).toBe(1523456);
+      expect(axiosMock.get).toHaveBeenCalledTimes(callsAfterFailure + 1);
+      // The failure stamp cleared: a fresh success's time, failed false.
+      expect(service.getCatalogueState()).toEqual({ fetchedAt: clock, failed: false });
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+
   test('serves the stale catalogue when a refresh parses to zero items', async () => {
     let clock = Date.now();
     const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
