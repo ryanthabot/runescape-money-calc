@@ -38,6 +38,7 @@ jest.mock('../src/services/wiki', () => ({
   POLITE_DELAY_MS: 250
 }));
 
+jest.mock('../src/services/geCatalogue', () => ({ fetchWholeCatalogue: jest.fn() }));
 const request = require('supertest');
 const app = require('../src/index');
 const { startServer } = app;
@@ -46,6 +47,8 @@ const weirdgloop = require('../src/services/weirdgloop');
 const { REFRESH_MAX_AGE_MS } = require('../src/services/wikiRefresh');
 const { getOne, run } = require('../src/models/database');
 const wikiTitles = require('../src/services/wikiTitles');
+const geCatalogue = require('../src/services/geCatalogue');
+geCatalogue.fetchWholeCatalogue.mockResolvedValue({ rows: [], requests: 0, skipped: 0 });
 
 // The startup refresh's harvests and syncs schedule the debounced
 // pending-titles pass; cancel it so no pass fires after Jest tears the
@@ -252,7 +255,7 @@ describe('startup wiki refresh', () => {
     // One methods harvest (one item-index build), one guides sync (one index
     // fetch), one shop, drop, archaeology, equipment bonuses, disassembly and
     // farming seed harvest (one item-index build each).
-    expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(7);
+    expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(8);
     expect(mockFetchGuideIndex).toHaveBeenCalledTimes(1);
 
     // Rows landed.
@@ -832,3 +835,6 @@ describe('startup wiki refresh', () => {
   });
 
 });
+
+
+
