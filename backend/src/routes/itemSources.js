@@ -148,11 +148,8 @@ router.get('/:itemId/bonuses', async (req, res, next) => {
       item_id: item.id,
       name: item.name,
       kind: 'wiki-stated',
-      bonuses_kind: 'wiki-stated',
       harvested_at: harvestedAt,
-      bonuses_harvested_at: harvestedAt,
-      bonuses: rows,
-      bonus: rows.length ? rows[0] : null
+      bonuses: rows
     });
   } catch (error) {
     next(error);

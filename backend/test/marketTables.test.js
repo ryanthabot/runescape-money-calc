@@ -88,13 +88,15 @@ describe('GET /api/market/tables/:categoryId', () => {
     // The icon falls back to the item name when the catalogue has none.
     expect(whip.icon).toBe('https://runescape.wiki/w/Special:FilePath/Abyssal_whip.png');
 
-    // Every price carries its kind and age once in the response: the shared
-    // catalogue snapshot the guide prices come from.
-    expect(res.body.price).toEqual({
+    // The response's kind/age object is price_meta — `price` is the bare
+    // number on each row, so one level up it would name two different things —
+    // carrying the shared catalogue snapshot the guide prices come from.
+    expect(res.body.price_meta).toEqual({
       kind: 'guide price (daily)',
       fetched_at: '2026-12-18T00:00:00.000Z',
       age_seconds: expect.any(Number)
     });
+    expect(res.body).not.toHaveProperty('price');
   });
 
   it('lists unpriced members with price null and prices_known false', async () => {
@@ -143,7 +145,7 @@ describe('GET /api/market/tables/:categoryId', () => {
     expect(res.body.total).toBe(0);
     expect(res.body.items).toEqual([]);
     // The price kind/age is carried even when nothing is priced yet.
-    expect(res.body.price.kind).toBe('guide price (daily)');
+    expect(res.body.price_meta.kind).toBe('guide price (daily)');
   });
 });
 
@@ -385,7 +387,7 @@ describe('GET /api/market/tables collections (Archaeology)', () => {
       wiki_url: 'https://runescape.wiki/w/Abyssal%20whip',
       icon: 'https://runescape.wiki/w/Special:FilePath/Abyssal_whip.png'
     });
-    expect(res.body.price).toEqual({
+    expect(res.body.price_meta).toEqual({
       kind: 'guide price (daily)',
       fetched_at: '2026-12-18T00:00:00.000Z',
       age_seconds: expect.any(Number)
