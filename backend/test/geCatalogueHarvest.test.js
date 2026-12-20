@@ -183,6 +183,26 @@ describe('GE catalogue harvest store rules', () => {
     expect(geCatalogueHarvest.getGeCatalogueHarvestStatus().status).toBe('error');
     expect(db.prepare('SELECT COUNT(*) AS n FROM ge_category_items').get().n).toBe(SWEEP_ROWS.length);
   });
+
+  it('leaves the store untouched when category.json omitted a documented letter', async () => {
+    // The walk rejects an incomplete letter inventory instead of resolving
+    // under-filled, so the harvest records the error and keeps the last
+    // complete sweep rather than replacing it with a subset.
+    primeSweep();
+    await geCatalogueHarvest.runGeCatalogueHarvest();
+
+    geCatalogue.fetchWholeCatalogue.mockRejectedValue(
+      Object.assign(
+        new Error('Malformed catalogue category page (category 48): alpha is missing letters: m'),
+        { name: 'UnreadableCatalogueResponse' }
+      )
+    );
+    await geCatalogueHarvest.runGeCatalogueHarvest();
+
+    const db = getDatabase();
+    expect(geCatalogueHarvest.getGeCatalogueHarvestStatus().status).toBe('error');
+    expect(db.prepare('SELECT COUNT(*) AS n FROM ge_category_items').get().n).toBe(SWEEP_ROWS.length);
+  });
 });
 
 describe('GE catalogue removal labelling (exchange_status)', () => {

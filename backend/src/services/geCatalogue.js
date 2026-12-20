@@ -25,13 +25,20 @@
 // non-empty letters' pages, one politeGet at a time through the shared
 // upstream budget. Every response is parsed strictly — a malformed-but-200
 // body rejects (UnreadableCatalogueResponse) instead of reading as empty,
-// which would sweep the store away (the #252/#238 discipline).
+// which would sweep the store away (the #252/#238 discipline). That includes
+// the documented letter inventory: category.json must carry each of '#' and
+// a-z exactly once, zero-count entries included, because an omitted letter
+// reads as empty and its items would silently never be fetched.
 
 const { politeGet } = require('./upstreamPolite');
 const geCatalogueCategories = require('../data/geCatalogueCategories');
 
 const BASE_URL = 'https://secure.runescape.com/m=itemdb_rs/api/catalogue';
 const PAGE_SIZE = 12; // the documented fixed page size; live pages may be shorter
+// The documented letter inventory: '#' for digit-named items plus a-z. The
+// honest category.json answers every one of them as an entry, zero-count ones
+// included (verified live 2026-12-20, category 48: all 27 present, 21 at 0).
+const DOCUMENTED_LETTERS = ['#', ...'abcdefghijklmnopqrstuvwxyz'.split('')];
 // Absolute bound on one letter's page requests: the honest catalogue never
 // comes near it (the largest letter slice is a few hundred pages), so it
 // only engages when the documented counts and totals both lie.
@@ -73,9 +80,33 @@ function buildItemsUrl(categoryId, alpha, page) {
   return `${BASE_URL}/items.json?category=${categoryId}&alpha=${encodeURIComponent(alpha)}&page=${page}`;
 }
 
+// The documented letter inventory must be complete: each of '#' and a-z
+// exactly once. An omitted letter is malformed-as-omission, not empty: the
+// walk would never fetch it and the harvest would store an under-filled set
+// (the #252/#238 discipline). Letters outside the set are tolerated here and
+// skip-counted at the walk level, since an upstream addition is not a lie.
+function auditDocumentedLetters(letters) {
+  const seen = new Set();
+  const repeated = [];
+  for (const { letter } of letters) {
+    if (!seen.has(letter)) {
+      seen.add(letter);
+    } else if (!repeated.includes(letter)) {
+      repeated.push(letter);
+    }
+  }
+  const missing = DOCUMENTED_LETTERS.filter((letter) => !seen.has(letter));
+  const repeatedDocumented = repeated.filter((letter) => DOCUMENTED_LETTERS.includes(letter));
+  const problems = [];
+  if (missing.length) problems.push(`alpha is missing letters: ${missing.join(', ')}`);
+  if (repeatedDocumented.length) problems.push(`alpha repeats letters: ${repeatedDocumented.join(', ')}`);
+  return problems;
+}
+
 // category.json -> { ok, letters: [{letter, count}] }. Strict about the
 // documented shape: a non-object body, a missing/non-array `alpha`, or an
-// entry without a string letter and a non-negative integer count rejects.
+// entry without a string letter and a non-negative integer count rejects, and
+// so does an alpha whose documented letters are missing or repeated.
 function parseCategoryPage(data) {
   if (!isPlainObject(data)) {
     return { ok: false, reason: 'body is not an object' };
@@ -96,6 +127,10 @@ function parseCategoryPage(data) {
       return { ok: false, reason: `alpha entry ${entry.letter} items is not a non-negative integer` };
     }
     letters.push({ letter: entry.letter, count });
+  }
+  const problems = auditDocumentedLetters(letters);
+  if (problems.length) {
+    return { ok: false, reason: problems.join('; ') };
   }
   return { ok: true, letters };
 }
