@@ -9,6 +9,7 @@
 // (errors are logged and recorded, never thrown).
 
 const { politeGet } = require('./upstreamPolite');
+const { joinNewsUpdates } = require('./updateHarvest');
 const { getDatabase } = require('../models/database');
 
 const NEWS_FEED_URL = 'https://secure.runescape.com/m=news/latest_news.rss';
@@ -140,6 +141,12 @@ async function performHarvest() {
 function runNewsHarvest() {
   if (currentRun) return currentRun;
   currentRun = performHarvest()
+    // After a clean feed upsert, retry the announcement -> Update page join
+    // (updateHarvest.joinNewsUpdates never rejects: its own failures land in
+    // news_join_status, so a join error must not mark the feed run failed).
+    .then(async () => {
+      await joinNewsUpdates();
+    })
     .catch((error) => {
       console.error('News harvest failed:', error && error.message);
       try {

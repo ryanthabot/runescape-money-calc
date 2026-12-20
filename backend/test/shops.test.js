@@ -169,12 +169,17 @@ describe('GET /api/shops/deals', () => {
     fetchAllRows.mockResolvedValueOnce(STORE_ROWS);
     weirdgloop.getItemMapping.mockReset();
     weirdgloop.getItemMapping.mockResolvedValue(DUMP_ITEMS);
+    // The deals route joins through the shared catalogue index; keep the
+    // index stub in step with the catalogue this suite answers.
+    weirdgloop.getItemIndexCached.mockImplementation(() => weirdgloop.buildIndex(DUMP_ITEMS));
     await shopHarvest.runShopHarvest();
   });
 
   afterAll(() => {
     weirdgloop.getItemMapping.mockReset();
+    weirdgloop.getItemIndexCached.mockReset();
     weirdgloop.getItemMapping.mockResolvedValue(require('./weirdgloopMock').FIXTURE_ITEMS);
+    weirdgloop.getItemIndexCached.mockImplementation(() => weirdgloop.buildIndex(require('./weirdgloopMock').FIXTURE_ITEMS));
   });
 
   it('defaults to min_profit=1 (losers filtered) sorted by profit desc, full row shape', async () => {

@@ -22,6 +22,7 @@ const disassemblyHarvest = require('./disassemblyHarvest');
 const bonusesHarvest = require('./bonusesHarvest');
 const geCatalogueHarvest = require('./geCatalogueHarvest');
 const newsHarvest = require('./newsHarvest');
+const updateHarvest = require('./updateHarvest');
 const farmingSeedHarvest = require('./farmingSeedHarvest');
 const wikiTitles = require('./wikiTitles');
 
@@ -97,6 +98,18 @@ function refreshBonuses() {
   if (!isStale(bonusesHarvest.getBonusesHarvestStatus().last_harvest)) return false;
   console.log('[wiki-refresh] equipment bonuses harvest is stale or missing — starting background harvest');
   bonusesHarvest.runBonusesHarvest(); // fire-and-forget; failures land in bonuses_status
+  return true;
+}
+
+// Harvest the wiki Update index when the last run is missing or older than
+// the threshold and no run is in flight. Returns true when a harvest started.
+// Started before the news refresh: the index is what the announcement join
+// reads, so on a fresh install it begins populating while the feed downloads.
+function refreshUpdates() {
+  if (updateHarvest.isRunning()) return false;
+  if (!isStale(updateHarvest.getUpdateHarvestStatus().last_harvest)) return false;
+  console.log('[wiki-refresh] update index harvest is stale or missing - starting background harvest');
+  updateHarvest.runUpdateHarvest(); // fire-and-forget; failures land in wiki_updates_status
   return true;
 }
 
@@ -189,6 +202,11 @@ function startWikiRefresh() {
     console.error('[wiki-refresh] GE catalogue refresh could not start:', err.message);
   }
   try {
+    refreshUpdates();
+  } catch (err) {
+    console.error('[wiki-refresh] update index refresh could not start:', err.message);
+  }
+  try {
     refreshNews();
   } catch (err) {
     console.error('[wiki-refresh] news refresh could not start:', err.message);
@@ -213,4 +231,4 @@ function startWikiRefresh() {
   }
 }
 
-module.exports = { REFRESH_MAX_AGE_MS, startWikiRefresh, refreshShops, refreshDrops, refreshArchaeology, refreshBonuses, refreshDisassembly, refreshGeCatalogue, refreshNews, refreshFarmingSeeds };
+module.exports = { REFRESH_MAX_AGE_MS, startWikiRefresh, refreshShops, refreshDrops, refreshArchaeology, refreshBonuses, refreshDisassembly, refreshGeCatalogue, refreshUpdates, refreshNews, refreshFarmingSeeds };

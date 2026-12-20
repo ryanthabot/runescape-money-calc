@@ -358,6 +358,8 @@ describe('upgrade: previous-release database opens without data loss', () => {
       'disassembly_items',
       'ge_category_items',
       'news_items',
+      'wiki_updates',
+      'announcement_updates',
       'player_profiles',
       'player_profile_skills',
       'player_profile_quest_syncs',
@@ -462,6 +464,77 @@ describe('upgrade: previous-release database opens without data loss', () => {
       upgraded.prepare('SELECT status FROM player_profile_quests WHERE profile_name = ? AND quest_id = ?')
         .get('UpgradeChar', '373').status
     ).toBe('STARTED');
+  });
+
+  it('gains the wiki-update tables (schema 024), empty and writable', () => {
+    // The 2.0.0 fixture predates the Update index; the upgrade applies
+    // migration 024 additively. The tables must exist, start empty (no index
+    // rows or joins are fabricated) and accept both the harvest's upsert
+    // shape and the join's insert shape.
+    expect(
+      upgraded.prepare('PRAGMA table_info(wiki_updates)').all().map((c) => c.name)
+    ).toEqual([
+      'page_name',
+      'title',
+      'type',
+      'update_date',
+      'wiki_url',
+      'page_text',
+      'official_urls_json',
+      'text_fetched_at',
+      'created_at'
+    ]);
+    expect(
+      upgraded.prepare('PRAGMA table_info(announcement_updates)').all().map((c) => c.name)
+    ).toEqual(['guid', 'page_name', 'matched_url', 'joined_at']);
+    expect(upgraded.prepare('SELECT COUNT(*) AS n FROM wiki_updates').get().n).toBe(0);
+    expect(upgraded.prepare('SELECT COUNT(*) AS n FROM announcement_updates').get().n).toBe(0);
+
+    // The index sweep's upsert by page_name, then the join's cache update and
+    // its insert, exactly as services/updateHarvest.js writes them.
+    const upsert = upgraded.prepare(
+      `INSERT INTO wiki_updates (page_name, title, type, update_date, wiki_url)
+       VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(page_name) DO UPDATE SET
+         title = excluded.title,
+         type = excluded.type,
+         update_date = excluded.update_date,
+         wiki_url = excluded.wiki_url`
+    );
+    upsert.run(
+      'Update:Upgraded Bolts',
+      'Upgraded Bolts',
+      'Game update',
+      1797249600,
+      'https://runescape.wiki/w/Update:Upgraded_Bolts'
+    );
+    upsert.run(
+      'Update:Upgraded Bolts',
+      'Upgraded Bolts (edited)',
+      'Patch notes',
+      1797249600,
+      'https://runescape.wiki/w/Update:Upgraded_Bolts'
+    );
+    expect(upgraded.prepare('SELECT COUNT(*) AS n FROM wiki_updates').get().n).toBe(1);
+    upgraded
+      .prepare('UPDATE wiki_updates SET page_text = ?, official_urls_json = ?, text_fetched_at = ? WHERE page_name = ?')
+      .run('rendered text', '[]', '2026-12-20T00:00:00.000Z', 'Update:Upgraded Bolts');
+    upgraded
+      .prepare('INSERT INTO announcement_updates (guid, page_name, matched_url) VALUES (?, ?, ?)')
+      .run(
+        'https://secure.runescape.com/m=news/upgraded-bolts',
+        'Update:Upgraded Bolts',
+        'https://rs.runescape.com/news/1-upgraded-bolts'
+      );
+    expect(upgraded.prepare('SELECT title, page_text FROM wiki_updates').get()).toEqual({
+      title: 'Upgraded Bolts (edited)',
+      page_text: 'rendered text'
+    });
+    expect(
+      upgraded.prepare('SELECT COUNT(*) AS n FROM announcement_updates WHERE guid = ?').get(
+        'https://secure.runescape.com/m=news/upgraded-bolts'
+      ).n
+    ).toBe(1);
   });
 
   // The data-loss guard: every 2.0.0 column of every row, compared with
