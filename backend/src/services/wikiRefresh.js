@@ -20,10 +20,13 @@ const dropHarvest = require('./dropHarvest');
 const archaeologyHarvest = require('./archaeologyHarvest');
 const disassemblyHarvest = require('./disassemblyHarvest');
 const bonusesHarvest = require('./bonusesHarvest');
+const geCatalogueHarvest = require('./geCatalogueHarvest');
 const wikiTitles = require('./wikiTitles');
 
 // One threshold for every harvest and sync. Wiki content changes slowly; a
 // week-old snapshot is still trustworthy context, and every restart re-checks.
+// (The GE catalogue harvest carries its own configurable threshold — its walk
+// is much larger, so its staleness is decided in geCatalogueHarvest.)
 const REFRESH_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 // Missing, unparseable, or older than the threshold all count as stale — a
@@ -106,6 +109,17 @@ function refreshDisassembly() {
   return true;
 }
 
+// Re-walk Jagex's GE catalogue when the last run is missing or older than
+// its configurable threshold and no run is in flight. Returns true when a
+// harvest started.
+function refreshGeCatalogue() {
+  if (geCatalogueHarvest.isRunning()) return false;
+  if (!geCatalogueHarvest.isStale()) return false;
+  console.log('[wiki-refresh] GE catalogue harvest is stale or missing — starting background harvest');
+  geCatalogueHarvest.runGeCatalogueHarvest(); // fire-and-forget; failures land in ge_catalogue_status
+  return true;
+}
+
 // Kick every refresh in the background. Never throws: a failure to even
 // decide (e.g. an unreadable database) is logged, and the run functions
 // record their own failures into the status endpoints.
@@ -145,6 +159,11 @@ function startWikiRefresh() {
   } catch (err) {
     console.error('[wiki-refresh] disassembly refresh could not start:', err.message);
   }
+  try {
+    refreshGeCatalogue();
+  } catch (err) {
+    console.error('[wiki-refresh] GE catalogue refresh could not start:', err.message);
+  }
   // Resolve requirement labels to canonical wiki pages in the background.
   // Never blocks readiness; failures are logged and retried next time.
   try {
@@ -160,4 +179,4 @@ function startWikiRefresh() {
   }
 }
 
-module.exports = { REFRESH_MAX_AGE_MS, startWikiRefresh, refreshShops, refreshDrops, refreshArchaeology, refreshBonuses, refreshDisassembly };
+module.exports = { REFRESH_MAX_AGE_MS, startWikiRefresh, refreshShops, refreshDrops, refreshArchaeology, refreshBonuses, refreshDisassembly, refreshGeCatalogue };

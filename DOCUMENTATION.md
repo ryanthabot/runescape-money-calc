@@ -49,13 +49,16 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   spread, thin, alch, overpriced, each with the triggering figure, its kind and age) and
   a `signal=` filter composing with the sorts),
   `alch` (profit = highalch − price − rune cost; nature 562 / fire 554 prices cached),
-  `history/:id` (last 90 stored points plus `days_stored` — the true stored-day count for the item, not the chart window — and `overlays` with 30/90/200-day moving averages and the 90-day median), `summary` (top movers), and `indexes` (the six wiki Grand Exchange market
+  `history/:id` (last 90 stored points plus `days_stored` — the true stored-day count for the item, not the chart window — and `overlays` with 30/90/200-day moving averages and the 90-day median), `summary` (top movers), `indexes` (the six wiki Grand Exchange market
   indexes with their day change, from `services/marketIndexes.js`: one `/latest` request
   for all six plus each index's cached `/last90d` series, refreshed on the same hourly
   poller tick. A read refreshes only what is due (a cold cache, a missing price, a series
   past its 30-minute TTL or failure back-off), so one unavailable series is marked stale
   instead of re-running the whole refresh on every read; only an empty cache turns an
-  upstream failure into a 502/504).
+  upstream failure into a 502/504), and `tables` (the curated price tables over Jagex's GE
+  catalogue categories: `tables` lists the 51 documented categories with their stored
+  counts, `tables/:categoryId` serves a category's members priced live from the item
+  catalogue — see Curated price tables below).
 - **Methods engine** (schema `003_methods.sql`, `routes/methods.js`, seeds in
   `src/data/seed-methods.json` + `services/methodsSeed.js`): 25 built-in seed skilling methods (plus wiki-harvested guides), every
   item id verified against the live item catalogue (`npm run verify:seeds`); live profit/iteration,
@@ -153,6 +156,29 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   replaced after the bucket has downloaded whole, and rows keep their identity across
   harvests. No route serves this data yet: item-page stats and comparisons come with later
   parts of Goal 5.
+- **Curated price tables** (`services/geCatalogue.js`, `services/geCatalogueHarvest.js`,
+  schema `021_ge_catalogue.sql`, category constants in `src/data/geCatalogueCategories.js`):
+  Jagex's documented Grand Exchange catalogue is walked category by category on the same
+  startup refresh when `harvest_meta.ge_catalogue_last_harvest` is missing or older than its
+  configurable threshold (`RS_CALC_GE_CATALOGUE_MAX_AGE_MS`, default 7 days; invalid values
+  fall back to the default), and on demand via `POST /api/market/tables/harvest`; the status
+  read is `GET /api/market/tables/harvest-status`. `catalogue/category.json` supplies each
+  category's per-letter item counts, and only non-empty letters' 12-item pages are fetched —
+  one request at a time through the shared politeness budget, roughly 3.4k page requests for
+  the full catalogue — reading only the numeric game id (the app's `api_item_id`), name and
+  members flag per item: the endpoint's echoed `type` is ignored (the GEDB reports
+  "Miscellaneous" for categories 42-50) and its prices are ignored (the read route prices
+  from the item catalogue). The store lands only after a full successful sweep: rows are
+  collected whole, then one transaction deletes every stored `(category_id, item_id)` absent
+  from the sweep and upserts the rest, keeping row ids stable; a malformed-but-200 body
+  rejects into the error path instead of reading as empty, so the store never clears.
+  `GET /api/market/tables` lists the 51 documented categories with their stored counts and
+  the harvest lifecycle; `GET /api/market/tables/:categoryId` serves the members priced live
+  from the item catalogue per request — one shared `price` object on the response
+  (`guide price (daily)` with the catalogue snapshot's `fetched_at` and `age_seconds`), each
+  item carrying `price`/`prices_known` (an unpriced member answers `prices_known: false` with
+  a null price), the `members` filter, pagination and name ordering, 404 on unknown or
+  non-numeric category ids. No UI yet: the tables' visual waits for the design lead.
 - **Share links** (`shared/methodCodec.js`): isomorphic base64url codec; methods encode
   into `…/share#RS3M1.<payload>` URLs (versioned, validated, utf8-safe) — zero server
   involvement; `/share` page decodes and saves. The codec suite is
@@ -369,6 +395,7 @@ from documented RuneScape Wiki sources
 | the six wiki market indexes (value, day change) | the exchange API's index ids (`GE Common Trade Index`, `GE Food Index`, `GE Herb Index`, `GE Log Index`, `GE Metal Index`, `GE Rune Index`): one `/latest` request for all six plus each index's `/last90d` series, cached in `services/marketIndexes.js`, refreshed on the hourly poller tick, served by `GET /api/market/indexes` — a read refreshes only what is due (30-minute series TTL, 5-to-30-minute failure back-off, 5-minute hold after a failed `/latest`), so one failing series stays marked stale without failing the endpoint |
 | live instant-buy/sell prices with trade times, 5m/1h averages with per-side volumes | `https://prices.runescape.wiki/api/v2/rs/{latest,5m,1h}` (`services/livePrices.js`, one bulk request per endpoint per 15 min snapshot via `startLiveRefresh()` on an unref'd timer started from `startServer()`; `GET /api/prices/live` answers `fetchedAt` and a `stale` flag once the snapshot is a full interval old; consumed by the item detail's `LivePricesPanel`, whose Refresh keeps the current figures on screen until the next snapshot arrives) |
 | stored market history | hourly `price_history` snapshots written from the merged catalogue |
+| GE catalogue category membership (the curated price tables) | `https://secure.runescape.com/m=itemdb_rs/api/catalogue/` (`category.json` per-letter item counts, `items.json` 12-item pages; read 2026-12-20): only the numeric game id, name and members flag per item — the echoed `type` and prices are ignored (GEDB reports "Miscellaneous" for categories 42-50). The 51 category ids and names ship as the wiki-documented constants in `backend/src/data/geCatalogueCategories.js` because the bare `catalogue.json` list path answers 404; harvested into `ge_category_items` by `services/geCatalogueHarvest.js` (~3.4k one-at-a-time page requests) and served by `GET /api/market/tables(/:categoryId)` priced live from the item catalogue |
 | Invention machine constants | `https://runescape.wiki/w/Alchemiser`, `/w/Plank_maker_(machine)`, `/w/Automatic_hide_tanner`, partial potion producer (read 2026-12-19): alchemiser, plank maker, hide tanner, partial potion producer; stored in `backend/src/data/invention-machines.json`, served by `GET /api/calculators/alchemiser` and `GET /api/calculators/machines/:machine` |
 | Farming yield formulation | `https://runescape.wiki/w/Farming` (read 2026-12-20): the full formulation (StatRandom, ChanceToSave, ExpectedYield) and its three tables — harvest lives, low/high pair bonuses, outfit saves — transcribed in `services/farmingYield.js` and pinned to the page's worked example in `backend/test/farmingYield.test.js`; no route yet (the Farming money-maker is a later issue) |
 

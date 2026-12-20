@@ -178,6 +178,16 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   refresh on every read; only an empty cache turns an upstream failure into a 502/504.
 - [runescape.wiki](https://runescape.wiki) MediaWiki API for the money-making guides, shops,
   drop tables, equipment stats, Archaeology collections and Invention disassembly.
+- [Jagex's Grand Exchange catalogue](https://runescape.wiki/w/Application_programming_interface#Catalogue)
+  — the documented taxonomy of the GE Database (RS3): `catalogue/category.json`'s per-letter
+  item counts and `catalogue/items.json`'s 12-item pages per (category, letter). The 51
+  category ids (0 Miscellaneous … 50 Skip tickets) ship as the wiki-documented constants in
+  `backend/src/data/geCatalogueCategories.js` — the bare `catalogue.json` list path answers
+  404, so nothing is guessed. The walk (`backend/src/services/geCatalogue.js`) reads only the
+  numeric game id, name and members flag per item (roughly 3.4k page requests, one at a time
+  under the politeness budget), and the harvest (`backend/src/services/geCatalogueHarvest.js`,
+  schema `021_ge_catalogue.sql`) stores one membership row per (category, item); prices are
+  never stored — the tables routes join the item catalogue per request.
 - [Alchemiser](https://runescape.wiki/w/Alchemiser) — the Mk I machine's documented constants
   (8 items/hour, 65 machine charges/hour, 1 nature + 5 fire runes per item, the 500,000 gp GE
   cap, and the wiki's ~161.9 gp charge cost per item), stored attributed in
@@ -210,6 +220,17 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   is stored attributed in `backend/src/data/disassembly-chances.json` (read 2026-12-20) and
   derived by `backend/src/services/disassemblyChances.js`. No route serves the store yet:
   the cost-per-component calculator comes next.
+- Curated price tables (Goal 5): Jagex's own GE category taxonomy fills `ge_category_items` —
+  every tradeable item's membership in exactly one of the 51 documented categories —
+  harvested from the Grand Exchange catalogue when the startup refresh finds the stored
+  stamp older than `RS_CALC_GE_CATALOGUE_MAX_AGE_MS` (default 7 days; invalid values fall
+  back), and on demand via `POST /api/market/tables/harvest` (202, or 409 while running);
+  `GET /api/market/tables/harvest-status` reports progress. `GET /api/market/tables` lists
+  every documented category with its stored count, and `GET /api/market/tables/:categoryId`
+  serves that category's members priced live from the item catalogue — every price carrying
+  its kind and age (a shared `guide price (daily)` object with the catalogue snapshot's
+  `fetched_at` and `age_seconds`), unpriced members listed with `prices_known: false`.
+  No UI yet: the tables' visual waits for the design lead.
 
 `getItemMapping()` merges the sources into one item shape in
 `backend/src/services/itemData.js` (`mergeItemData`): the mapping supplies everything except
