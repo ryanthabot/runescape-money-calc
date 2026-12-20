@@ -384,7 +384,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   quantity) is still listed with its reason and is never folded in as 0; the answer
   carries its coverage counts. `kills_per_hour` is the player's own assumption and adds a
   labelled value per hour. The wiki's per-line `Drop Value` rides along as a `wiki-stated`
-  cross-check sum. It states what it does not cover: supply and death costs,
+  cross-check sum. That value is the item's per-unit high-alchemy value (from
+  Module:GEHighAlchs/data.json, then exchange._highalch, then
+  infobox_item.high_alchemy_value), and the wiki writes a literal 0 when the
+  item cannot be alchemised, so a stored 0 means "no wiki-stated value" and is
+  not counted. It states what it does not cover: supply and death costs,
   per-version drop tables (the store keys drops by page), `N/M` rarities the store cannot
   parse, and the rare drop table's inner table. Unknown monsters answer 404; a missing
   monster or a malformed `kills_per_hour` answers 400.

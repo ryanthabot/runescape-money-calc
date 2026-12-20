@@ -186,7 +186,12 @@ describe('unreadable item-mapping responses (issue #241)', () => {
         throw new Error(`unexpected URL ${url}`);
       });
 
-      await expect(service.getItemMapping()).rejects.toThrow(/item-mapping response shape/i);
+      const err = await service.getItemMapping().catch((e) => e);
+      expect(err).toBeInstanceOf(Error);
+      expect(err.message).toMatch(/item-mapping response shape/i);
+      // Cold classification: the guard carries status 502 so the shared
+      // classifier answers upstream-unavailable instead of 500.
+      expect(err.status).toBe(502);
       // The unreadable answer ends the refresh: no bulk download follows it.
       expect(axiosMock.get).toHaveBeenCalledTimes(1);
       expect(wikiMock.fetchRawPage).not.toHaveBeenCalled();

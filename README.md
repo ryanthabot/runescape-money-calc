@@ -101,7 +101,8 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   exactly-known lines, and value per hour at the player's own kill rate. Each line
   carries its price kind and age; a line it cannot price exactly (a word rarity, an
   unknown item, no price) is listed with its reason and never counted as 0, and the
-  wiki's own Drop Value rides along as a wiki-stated cross-check. No screen yet.
+  wiki's own Drop Value rides along as a wiki-stated cross-check (a stored 0 means
+  the item cannot be alchemised, so no stated value). No screen yet.
 - **Buy planner** — `GET /api/buy_plan?itemId=&quantity=` splits a target purchase
   across the item's 4-hour Grand Exchange buy-limit windows: what to buy now, how many
   windows it takes, the last window's size and the estimated cost at the current guide
