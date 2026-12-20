@@ -11,7 +11,8 @@ const { parseIdParam } = require('../middleware/queryParams');
 // wiki's storeline bucket and methods.outputs from the seeds plus the wiki
 // harvest. One cached catalogue read resolves the item (404 when unknown);
 // everything else is local, and no harvest is ever started here (unlike
-// /api/shops/deals). Drops and the other wiki sources are Goal 7's harvest.
+// /api/shops/deals). Drops are harvested into the local drop store
+// (services/dropHarvest.js) but no route serves them yet.
 
 // Same rows GET /api/methods lists by default: custom methods plus visible
 // seeds (wiki-imported rows ship visible) and never hidden ones.

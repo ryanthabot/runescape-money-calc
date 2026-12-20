@@ -343,6 +343,8 @@ describe('upgrade: previous-release database opens without data loss', () => {
       'guides_sync',
       'shop_lines',
       'harvest_meta',
+      'monsters',
+      'monster_drops',
       'wiki_titles',
       'trades'
     ]) {
