@@ -100,13 +100,20 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 - **Screener** — every tradeable RS3 item with price, volume, and — as the app keeps
   running — 7/30-day deviation stats that flag potential deals, plus per-item market
   signals (surge, dump, accumulation, wide spread, thin, alch, overpriced) that each state
-  the figure that triggered them with its kind and age; `signal=` narrows the list to
-  items carrying at least one of the requested labels. Click any item for a
+  the figure that triggered them with its kind and age. Every row shows its signals as
+  badges, and the toolbar's **Signals** chips narrow the list to items carrying any chosen
+  signal (`signal=`); each badge's tooltip, and the item's details, say what triggered it.
+  Click any item for a
   90-day price/volume chart with 30/90/200-day moving averages and the 90-day median as toggles;
   the legend reads the latest day, or any day under the pointer (arrow keys once the chart has focus).
   The page opens with the six wiki Grand Exchange market indexes (value, day change, age of
   the figure), served by `GET /api/market/indexes` from a cache the hourly poller keeps warm.
-  Above the list, **Most traded** and **Potential deals** are two panels, and the list filters
+  Above the list, **Most traded** and **Potential deals** are two panels, then three more:
+  **Guide price movers** (the largest moves over each item's stored history, with the two
+  prices), **Live trade movers** (the 5-minute against the 1-hour reported average) and
+  **Volume anomalies** (the last hour's trades against the stored average an hour) — each
+  entry opens the item's own page, and each panel's chip says how old its figures are. The
+  list filters
   by name, a minimum volume, a maximum price (`500k`, `2.5m`) and members; a failed load
   offers a Retry, and an empty screen shows the way out.
 - **High Alch** — every alchable item ranked by `high alch value − GE price − rune cost`,

@@ -46,8 +46,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `COUNT(*)` row check), so the ~100 ms full-window scan is not paid per view. Endpoints under
   `/api/market`: `screener` (sortable deviation/volume/alch-spread ranking + filters,
   per-item `signals` from `services/marketSignals.js` (surge, dump, accumulation, wide
-  spread, thin, alch, overpriced, each with the triggering figure, its kind and age) and
-  a `signal=` filter composing with the sorts),
+  spread, thin, alch, overpriced, each with the triggering figure, its kind and age),
+  a `signal=` filter composing with the sorts, and `signal_labels` — the labels that filter
+  accepts, in the service's order, on every answer, so a screen offers exactly what this
+  server filters by),
   `alch` (profit = highalch − price − rune cost; nature 562 / fire 554 prices cached),
   `history/:id` (last 90 stored points plus `days_stored` — the true stored-day count for the item, not the chart window — and `overlays` with 30/90/200-day moving averages and the 90-day median), `summary` (the dashboard digest: `most_active` and `potential_deals` unchanged, plus `most_traded` (up to 100 items by the stored trailing mean daily volume, with its window), `movers_guide` (largest absolute guide-price percentage change across the stored daily window, signed pct and window per row), `movers_live` (largest 5m-vs-1h reported-average mid move, aged by the feed's block times) and `volume_anomalies` (live 1h volume at least twice the stored daily average converted to an hour, with both figures and the ratio; fewer than three stored days is never flagged). Every figure carries its kind and age, and the lists are ranked as lightweight records with views built only for returned rows), the live-price archive read in its own router: `GET /api/market/archive/:id?from=&to=` (one item's captured live-price series from `services/liveArchive.js`, mounted at `/api/market/archive` in `src/index.js`: the hourly **change-only** capture of the reported-trade feed's /latest instant buy/sell prices into `live_price_archive` (schema 013) — a row only when a side's price changed, so idle items never write; 400-day retention, beyond the wiki's longest series; every point carries its kind and the per-side ages the feed reported; optional ISO `from`/`to` bounds the window, `limit` caps the count), `indexes` (the six wiki Grand Exchange market
   indexes with their day change, from `services/marketIndexes.js`: one `/latest` request
@@ -413,6 +415,27 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `react-hooks/set-state-in-effect`, and the shared parts the slice added are in the
   direction's section 6.9 (`DataTable`'s `footer` and `maxSortKeys`, `Section`'s `fill` and
   `scroll`, `Tabs`' `fill`, `RequirementChips`, `ArrowRightIcon`).
+- **The Screener's movers, anomalies and signals in the design direction** (round 2, slice
+  6b of `docs/design/direction.md`; its section 6.17 holds every decision): the page now
+  shows the whole of `GET /api/market/summary`. **Three list panels** stand after Most
+  traded and Potential deals — Guide price movers, Live trade movers, Volume anomalies —
+  each five ranked rows (`components/RankedList.js`), a row a link to the item page with its
+  leading figure a `Change` (a volume anomaly's, its ratio) and its supporting one the two
+  prices or volumes it was taken from, through `Money`; a caption says what the two figures
+  are, the shared age chip in each panel's head ages the figure the list ranks by (the
+  "Data since …" caption is retired), and the row's tooltip carries every figure with its
+  kind and age. **Every results row carries its signals** as neutral badges in a Signals
+  column (a card's last receipt line), the gold badge for a label chosen in the filter; the
+  tooltip and the row's drawer say each signal's figure, the threshold it was flagged from,
+  its source and its age, and the frontend's own words state no threshold. **A Signal
+  filter** sits in the toolbar: the route's labels as press-chips on one labelled row
+  (`Fieldset`'s `inline`), an item showing when it carries any chosen, sent as the
+  comma-separated `signal=`; a signal nothing carries has its own empty state with one
+  Clear filters. The route gained one additive field for it, **`GET /api/market/screener`
+  answers `signal_labels`**. The shared parts the slice added are in the direction's section
+  6.17 (`RankedList`, `SignalBadges`, `MarketMovers`, `Panel` / `Card` / `Section`'s
+  `caption`, `Fieldset`'s `inline`, `DataStatusPlaceholder`, `formatDay`, `BarsIcon`), and
+  its files are clean under `react-hooks/set-state-in-effect`.
 - **Archaeology collection costs** (backend only; the screen waits for the design lead):
   `GET /api/calculators/archaeology` transcribes the wiki's `Module:Archaeology collection
   costs` (the cost table on the Chronotes page) over the harvested `archaeology_*` store
