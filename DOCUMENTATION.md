@@ -226,7 +226,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   catalogue snapshot's `fetched_at` and `age_seconds`; `price_meta`, not `price`, because
   each item's `price` is a bare number), each item carrying `price`/
   `prices_known` (an unpriced member answers `prices_known: false` with a null price), the
-  `members` filter, pagination and name ordering, 404 on an unknown slug. Rares and dyes are
+  `members` filter, pagination and name ordering, 404 on an unknown slug. Bosses and
+  collections are matched on the slugified request key — the key is run through the same
+  slugify as the ids and page names it is compared against, so a space-, underscore- or
+  dash-spelled multi-word name (`Giant mole`, `Giant_mole`, `giant-mole`, case-insensitive,
+  with or without the `boss:`/`collection:` prefix) resolves without pre-slugifying. Rares and dyes are
   static named sets shipped as `src/data/rares.json` / `src/data/dyes.json` (attributed to the
   RuneScape Wiki); per-boss tables are derived at request time from the `monster_drops` store;
   per-collection tables join the harvest's membership (`archaeology_collection_artefacts.item_id`)
