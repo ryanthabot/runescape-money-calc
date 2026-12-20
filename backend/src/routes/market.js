@@ -13,6 +13,7 @@ const geCatalogueCategories = require('../data/geCatalogueCategories');
 const raresData = require('../data/rares');
 const dyesData = require('../data/dyes');
 const exchangeStatus = require('../services/exchangeStatus');
+const flipFinder = require('../services/flipFinder');
 const poller = require('../services/poller');
 const { pageUrl } = require('../services/wiki');
 const {
@@ -452,6 +453,133 @@ router.get('/alch', async (req, res, next) => {
       total: items.length,
       limit,
       offset
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// GET /api/market/flips — the flip finder (Goal 6, part 1): rank the
+// tradeable catalogue by after-tax profit per 4-hour buy-limit window, from
+// the already-cached reported-trade snapshots and the catalogue's wiki-stated
+// buy limits. A flip buys at the instant-sell price and sells at the
+// instant-buy price; the Grand Exchange sale tax (services/geTax.js) comes
+// off the sale. services/flipFinder.js evaluates each item and excludes —
+// with a labelled reason — anything without a stored buy limit, a quote side
+// or a positive quote price; ranked items carry thin/erratic/stale risk
+// labels and a fill-time estimate per side. Read-only: it starts no upstream
+// work beyond the shared snapshot refresh any consumer triggers, and a
+// snapshot failure answers 502/504 like GET /api/prices/live.
+const FLIP_SORTS = {
+  window_profit: 'window_profit',
+  margin: 'margin_per_item',
+  margin_pct: 'margin_pct'
+};
+
+router.get('/flips', async (req, res, next) => {
+  try {
+    const sort = req.query.sort === undefined || req.query.sort === '' ? 'window_profit' : String(req.query.sort);
+    if (!(sort in FLIP_SORTS)) {
+      return badRequest(res, `sort must be one of ${Object.keys(FLIP_SORTS).join('|')}`);
+    }
+    const direction = req.query.direction === undefined ? 'desc' : String(req.query.direction);
+    if (direction !== 'asc' && direction !== 'desc') {
+      return badRequest(res, 'direction must be asc or desc');
+    }
+    const membersFilter = parseMembersFilter(req.query);
+    if (!membersFilter.ok) return badRequest(res, membersFilter.message);
+    const pagination = parsePagination(req.query);
+    if (!pagination.ok) return badRequest(res, pagination.message);
+    const { limit, offset } = pagination.value;
+
+    const [latest, avg5m, avg1h] = await Promise.all([
+      livePrices.getLatest(),
+      livePrices.getAverages('5m'),
+      livePrices.getAverages('1h')
+    ]);
+    const now = Date.now();
+    // The response is as fresh as its stalest snapshot (same rule as /live).
+    const fetchedAtMs = Math.min(
+      Date.parse(latest.fetchedAt),
+      Date.parse(avg5m.fetchedAt),
+      Date.parse(avg1h.fetchedAt)
+    );
+
+    const mapping = await weirdgloop.getItemMapping();
+    const itemById = new Map(mapping.map((item) => [item.id, item]));
+
+    const records = [];
+    const excluded = [];
+    const excludedCounts = {};
+    for (const reason of flipFinder.EXCLUSION_REASONS) excludedCounts[reason] = 0;
+
+    for (const item of mapping) {
+      if (!item.name) continue;
+      if (membersFilter.value === 'f2p' && item.members) continue;
+      if (membersFilter.value === 'members' && !item.members) continue;
+      const result = flipFinder.evaluateFlip(item, {
+        latestEntry: latest.items[item.id] || null,
+        avg5mEntry: avg5m.items[item.id] || null,
+        avg1hEntry: avg1h.items[item.id] || null,
+        now
+      });
+      if (result.ok) {
+        records.push(result.record);
+      } else {
+        excludedCounts[result.reason] += 1;
+        // The counts stay exact; the list itself is capped (the ranked list
+        // is the deliverable — the excluded names only demonstrate why).
+        if (excluded.length < flipFinder.EXCLUDED_CAP) {
+          excluded.push({ id: item.id, name: item.name, reason: result.reason });
+        }
+      }
+    }
+
+    sortByKeys(records, [{ key: FLIP_SORTS[sort], direction }]);
+    const pageRecords = records.slice(offset, offset + limit);
+
+    res.json({
+      items: pageRecords.map((record) => {
+        const item = itemById.get(record.id);
+        return {
+          ...record,
+          icon: getIconUrl(item ? item.icon : null, record.name),
+          wiki_url: record.name ? pageUrl(record.name) : null
+        };
+      }),
+      total: records.length,
+      limit,
+      offset,
+      sort,
+      direction,
+      excluded_counts: excludedCounts,
+      excluded_total: flipFinder.EXCLUSION_REASONS.reduce(
+        (sum, reason) => sum + excludedCounts[reason],
+        0
+      ),
+      excluded,
+      // Snapshot meta, the same shape and staleness rule as
+      // GET /api/prices/live and /api/market/offer_hint: the response is as
+      // fresh as its stalest snapshot.
+      source: 'reported-trades',
+      fetchedAt: new Date(fetchedAtMs).toISOString(),
+      stale: Date.now() - fetchedAtMs >= livePrices.REFRESH_INTERVAL_MS,
+      asOf: new Date(now).toISOString(),
+      blocks: {
+        '5m': { block_time: avg5m.blockTime, fetched_at: avg5m.fetchedAt },
+        '1h': { block_time: avg1h.blockTime, fetched_at: avg1h.fetchedAt }
+      },
+      assumptions: {
+        margin:
+          'Buy at the instant-sell price (instant_sell) and sell at the instant-buy price (instant_buy); the Grand Exchange sale tax (2% of the sale, rounded down per item; under 50 gp and bonds exempt) comes off the sale. Figures are estimates from reported trades, not offers that are guaranteed to fill.',
+        quantity: "The item's wiki-stated 4-hour Grand Exchange buy limit.",
+        fill:
+          'Limit ÷ recent reported volume per hour per side (the 5-minute block scaled to an hour, or the 1-hour block, whichever is higher).',
+        risks: `thin: a side cannot fill the limit within ${flipFinder.THIN_WINDOW_HOURS} hours at recent volume (or its volume is unknown); erratic: a block average disagrees with the instant quote by more than ${Math.round(
+          flipFinder.ERRATIC_FRACTION * 100
+        )}%; stale: a side last traded more than ${flipFinder.STALE_SECONDS / 60} minutes ago.`,
+        window: 'One Grand Exchange buy-limit window: 4 hours.'
+      }
     });
   } catch (error) {
     next(error);
