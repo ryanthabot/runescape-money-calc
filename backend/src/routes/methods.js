@@ -15,6 +15,7 @@ const { ensureSeeded } = require('../services/methodsSeed');
 const wikiHarvest = require('../services/wikiHarvest');
 const wikiTitles = require('../services/wikiTitles');
 const { decorateMethod, loadItemIndex } = require('../services/methodView');
+const requirementLevels = require('../services/requirementLevels');
 
 const CATEGORIES = ['processing', 'production', 'gathering', 'combat', 'other'];
 // Mirrors the share codec's accepted requirement types so methods imported
@@ -242,6 +243,44 @@ function validateMethodPayload(body, itemsById, { partial }) {
   return { ok: true, values };
 }
 
+// --- Profile filter ---------------------------------------------------------
+
+// ?profile=<name> annotates the list with what the stored profile can do;
+// &can_do=1 keeps only what it can do. can_do needs a profile; a bare profile
+// only annotates, so a caller can still see what the character lacks.
+function parseProfileQuery(query) {
+  const hasProfile = query.profile !== undefined;
+  const hasCanDo = query.can_do !== undefined;
+  if (!hasProfile && !hasCanDo) return { ok: true, value: null };
+  if (!hasProfile) {
+    return { ok: false, message: 'profile is required when can_do is set' };
+  }
+  const profile = parseName(query.profile, 'profile');
+  if (!profile.ok) return profile;
+  let canDo = false;
+  if (hasCanDo) {
+    const raw = typeof query.can_do === 'string' ? query.can_do.trim().toLowerCase() : null;
+    if (raw === '1' || raw === 'true') canDo = true;
+    else if (raw === '0' || raw === 'false') canDo = false;
+    else return { ok: false, message: 'can_do must be 1 or 0' };
+  }
+  return { ok: true, value: { name: profile.value, canDo } };
+}
+
+// The stored profile's skills, or null when no profile of that name exists
+// (matched case-insensitively, as the profile routes do).
+function loadProfileSkills(name) {
+  const row = getOne('SELECT name FROM player_profiles WHERE LOWER(name) = LOWER(?)', [name]);
+  if (!row) return null;
+  return {
+    name: row.name,
+    skills: getAll(
+      'SELECT skill, level FROM player_profile_skills WHERE profile_name = ?',
+      [row.name]
+    )
+  };
+}
+
 // --- Persistence helpers ----------------------------------------------------
 
 function slugify(name) {
@@ -317,7 +356,21 @@ router.get('/', async (req, res, next) => {
     }
     const { limit, offset } = pagination.value;
 
+    const profileQuery = parseProfileQuery(req.query);
+    if (!profileQuery.ok) {
+      return res.status(422).json(validationMessage(profileQuery.message));
+    }
+
     await ensureSeeded();
+    // The profile is local data: an unknown name answers 404 before any
+    // catalogue work, and a read never touches upstream.
+    let profile = null;
+    if (profileQuery.value) {
+      profile = loadProfileSkills(profileQuery.value.name);
+      if (!profile) {
+        return res.status(404).json({ error: { message: 'Profile not found', status: 404 } });
+      }
+    }
     const { skill, category, search, members, sort, direction } = req.query;
 
     const originRaw = req.query.origin === undefined ? 'all' : String(req.query.origin);
@@ -352,6 +405,16 @@ router.get('/', async (req, res, next) => {
       methods = methods.filter((m) => m.members);
     }
 
+    if (profile) {
+      methods = methods.map((method) => ({
+        ...method,
+        ...requirementLevels.matchRequirements(method.requirements, profile.skills)
+      }));
+      if (profileQuery.value.canDo) {
+        methods = methods.filter((method) => method.can_do);
+      }
+    }
+
     const sortKey = ['profit_hr', 'profit_iter', 'xp_hr', 'name'].includes(sort) ? sort : 'profit_hr';
     const dir = direction === 'asc' || direction === 'desc' ? direction : (sortKey === 'name' ? 'asc' : 'desc');
     const numericKey = { profit_hr: 'profitPerHour', profit_iter: 'profitPerIteration', xp_hr: 'xpPerHour' }[sortKey];
@@ -374,7 +437,9 @@ router.get('/', async (req, res, next) => {
 
     const total = methods.length;
     const page = methods.slice(offset, offset + limit);
-    res.json({ total, limit, offset, methods: page });
+    const body = { total, limit, offset, methods: page };
+    if (profile) body.profile = { name: profile.name };
+    res.json(body);
   } catch (error) {
     next(error);
   }

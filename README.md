@@ -78,7 +78,8 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   entry shows no profit figure (—) rather than one built on a guessed zero. Grand Exchange
   outputs also carry the sale tax (2% per item, rounded down; items below 50 gp and bonds
   exempt) and their total after tax, and every method reports its profit per iteration and
-  per hour after tax beside the before-tax figures.
+  per hour after tax beside the before-tax figures. `GET /api/methods?profile=<name>&can_do=1`
+  narrows the list to what a stored character can do (see Player profile).
 - **Guides** — money-making guides synced straight from runescape.wiki (a full pass over the
   index on first sync, refreshable). Modify any guide (the original is snapshotted), reset it back to the
   wiki version, or duplicate it into an independent copy. Wiki content never goes silently
@@ -175,9 +176,14 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   that the Adventurer's Log syncs on logout and caches responses up to ten minutes.
   Skills carry RS3's official names (the HP skill is Constitution). Re-importing a
   character updates the stored profile in place, keeping the original import date.
-  Only the name leaves the machine, and only on an explicit import. Method filtering
-  by the profile follows in a later increment; the profile's screen waits for the
-  design lead.
+  Only the name leaves the machine, and only on an explicit import. `GET
+  /api/methods?profile=<name>` annotates every method with what the character can do:
+  `can_do`, `missing_requirements` (each skill below its label's level, by skill, needed
+  level and current level) and `uncheckable_requirements` (quests, items and skill names
+  the profile cannot check — they never filter, they are reported). Adding `&can_do=1`
+  keeps only the methods the character can do; an unknown profile is 404. Quest-status
+  and item-possession filtering wait for a later issue. The profile's screen waits for
+  the design lead.
 - **What to offer** — `GET /api/market/offer_hint?itemId=` turns the live feed into a
   placement hint: the suggested buy is the lower of the instant-buy price and the
   5-minute buy average, the suggested sell the higher of the instant-sell price and the
