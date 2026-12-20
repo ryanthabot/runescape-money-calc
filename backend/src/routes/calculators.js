@@ -5,6 +5,7 @@ const inventionMachines = require('../services/inventionMachines');
 const { getAll } = require('../models/database');
 const { pageUrl } = require('../services/wiki');
 const { badRequest } = require('../middleware/queryParams');
+const { taxOnSale } = require('../services/geTax');
 
 // Machine calculators: what an item nets when a player feeds it through an
 // Invention machine, as opposed to the plain per-cast High Alch table
@@ -497,14 +498,13 @@ router.get('/machines/:machine', async (req, res, next) => {
       const inputPrice = input && Number.isFinite(input.price) ? input.price : null;
       const outputPrice = output && Number.isFinite(output.price) ? output.price : null;
 
-      // Grand Exchange tax: 2% of the output's sale, rounded down per item,
-      // exempt under 50 gp and for bonds.
-      const outputTax =
-        outputPrice === null
-          ? 0
-          : outputPrice < 50 || /bond/i.test(String(output && output.name))
-          ? 0
-          : Math.floor(outputPrice * 0.02);
+      // Grand Exchange tax: the one rule in services/geTax.js (2% of the
+      // output's sale, rounded down per item, exempt under 50 gp and for bonds).
+      const outputTax = taxOnSale({
+        unitPrice: outputPrice,
+        quantity: 1,
+        name: output && output.name
+      }).perItem;
 
       let secondaryCost = 0;
       let secondaryView = null;
