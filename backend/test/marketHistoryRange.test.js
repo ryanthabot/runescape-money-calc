@@ -281,6 +281,117 @@ describe('GET /api/market/history/:itemId?days=', () => {
     expect(nonNumeric.status).toBe(404);
   });
 
+  test('a dense archive answers a long range with a bounded point count, not every hourly row', async () => {
+    // The hourly capture's worst case: one change-only row per hourly tick
+    // for the whole 400-day retention window. The ranged read must serve a
+    // bounded series (a documented constant), not all ~9,600 rows.
+    const now = Date.now();
+    const rows = [];
+    for (let k = 0; k < 400 * 24; k += 1) {
+      const capturedAt = new Date(now - k * 3600000).toISOString();
+      rows.push({
+        capturedAt,
+        buy: 1000 + (k % 7),
+        buyTime: capturedAt,
+        sell: 1100 + (k % 7),
+        sellTime: capturedAt
+      });
+    }
+    seedArchive(4151, rows);
+
+    const res = await request(app).get('/api/market/history/4151?days=400');
+    expect(res.status).toBe(200);
+    // 401 = the 400-day window's distinct UTC days (fromDay..today): the
+    // per-day long-range answer. The window holds 9,600 rows; serving all of
+    // them is the unbounded read this test pins against.
+    expect(res.body.points.length).toBeLessThanOrEqual(401);
+    // The bounded series stays truthful: every point keeps its kind and ages,
+    // and no covered day is relabelled a gap.
+    expect(res.body.points.length).toBeGreaterThan(0);
+    for (const point of res.body.points) {
+      expect(point.kind).toBe('latest');
+      expect(Number.isFinite(point.price)).toBe(true);
+      expect(point.age).toMatchObject({ at: point.capturedAt });
+    }
+    expect(res.body.gaps).toEqual([]);
+    const times = res.body.points.map((p) => Date.parse(p.at));
+    expect(times).toEqual([...times].sort((a, b) => a - b));
+  });
+
+  test('beyond the 90-day default a long range answers one point per day: that day\'s newest archive row', async () => {
+    // One day of the 180-day window holds three hourly archive rows; the
+    // downsampled long range serves the day once — its newest row — while the
+    // kind and ages stay the stored ones.
+    const day = dayOffset(100);
+    seedArchive(4151, [
+      {
+        capturedAt: `${day}T02:00:00.000Z`,
+        buy: 1000,
+        buyTime: `${day}T01:59:00.000Z`,
+        sell: 1200,
+        sellTime: `${day}T01:58:00.000Z`
+      },
+      {
+        capturedAt: `${day}T05:00:00.000Z`,
+        buy: 1100,
+        buyTime: `${day}T04:59:00.000Z`,
+        sell: 1300,
+        sellTime: `${day}T04:58:00.000Z`
+      },
+      {
+        capturedAt: `${day}T09:00:00.000Z`,
+        buy: 1200,
+        buyTime: `${day}T08:59:00.000Z`,
+        sell: 1400,
+        sellTime: `${day}T08:58:00.000Z`
+      }
+    ]);
+
+    const res = await request(app).get('/api/market/history/4151?days=180');
+    expect(res.status).toBe(200);
+    const archived = res.body.points.filter((p) => p.at.startsWith(day));
+    expect(archived).toHaveLength(1); // the day answers once, not three times
+    expect(archived[0]).toMatchObject({
+      kind: 'latest',
+      capturedAt: `${day}T09:00:00.000Z`, // the day's newest row
+      buy: 1200,
+      buyTime: `${day}T08:59:00.000Z`,
+      sell: 1400,
+      sellTime: `${day}T08:58:00.000Z`,
+      price: 1300 // mid of the stored sides
+    });
+  });
+
+  test('ranges within the 90-day default keep every hourly row', async () => {
+    // Two of the three window days, densely captured at fixed UTC hours: the
+    // short range still serves all 48 hourly rows — only long ranges
+    // downsample. The times are chosen inside the window whichever time of
+    // day the suite runs at (from = dayOffset(2)T00:00Z, now >= dayOffset(1)T23:00Z).
+    const rows = [];
+    for (const d of [2, 1]) {
+      const day = dayOffset(d);
+      for (let h = 0; h < 24; h += 1) {
+        const hh = String(h).padStart(2, '0');
+        rows.push({
+          capturedAt: `${day}T${hh}:00:00.000Z`,
+          buy: 2000 + d * 24 + h,
+          buyTime: `${day}T${hh}:00:00.000Z`,
+          sell: 2100 + d * 24 + h,
+          sellTime: `${day}T${hh}:00:00.000Z`
+        });
+      }
+    }
+    seedArchive(4151, rows);
+
+    const res = await request(app).get('/api/market/history/4151?days=3');
+    expect(res.status).toBe(200);
+    expect(res.body.points).toHaveLength(48);
+    for (const point of res.body.points) {
+      expect(point.kind).toBe('latest');
+      expect(point.buy).toBeGreaterThanOrEqual(2000);
+    }
+  });
+
   test('without days the response keeps the legacy last-90 shape', async () => {
     seedDailyRun(4151, 100, 0);
 
