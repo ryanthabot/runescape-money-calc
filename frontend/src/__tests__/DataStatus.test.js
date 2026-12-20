@@ -359,6 +359,14 @@ describe('PageDataStatus', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    // The chip inside the provider ages against the clock (PageDataStatus
+    // takes no `now`), so its tests run against the fixture clock above.
+    // shouldAdvanceTime keeps waitFor's polling timers running.
+    vi.useFakeTimers({ now: NOW, shouldAdvanceTime: true });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('shows the page its own chip when its figures are older than the shell status', async () => {

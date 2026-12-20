@@ -15,7 +15,12 @@ vi.mock('../api', async (importOriginal) => {
 const WIKI_URL = 'https://runescape.wiki/w/Abyssal%20whip';
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
-const ago = (ms) => new Date(Date.now() - ms).toISOString();
+// A fixed local clock: 19 Dec 2026, 14:05. The chip the page shows through
+// MarketStatusProvider ages its figures against the real clock (the page takes
+// no `now`), so the tests that render it pin the system time to this moment
+// and build their fixtures from it.
+const NOW = new Date(2026, 11, 19, 14, 5).getTime();
+const ago = (ms) => new Date(NOW - ms).toISOString();
 
 function item(overrides = {}) {
   return {
@@ -85,6 +90,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   MockIntersectionObserver.instances.length = 0;
 });
@@ -111,6 +117,9 @@ describe('Screener page header', () => {
   });
 
   it("shows its own chip, naming its figures, when the shell's status is older than they are fresh", async () => {
+    // The page's chip reads the clock itself, so it runs against the fixture
+    // clock (shouldAdvanceTime keeps waitFor's polling timers running).
+    vi.useFakeTimers({ now: NOW, shouldAdvanceTime: true });
     api.getMarketStatus.mockResolvedValue({ data: STATUS });
     const { container } = renderScreener({ status: true });
     await waitFor(() => expect(api.getMarketStatus).toHaveBeenCalled());

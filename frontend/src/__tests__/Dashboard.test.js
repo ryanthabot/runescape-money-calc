@@ -46,6 +46,8 @@ const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const ago = (ms) => new Date(Date.now() - ms).toISOString();
+// A fixed midday moment for the tests that pin the clock (19 Dec 2026, 14:05).
+const NOON = new Date(2026, 11, 19, 14, 5).getTime();
 
 // The backend's answer (GET /api/market/status): four facts, null or true.
 const STATUS = Object.freeze({
@@ -73,12 +75,24 @@ describe('the footer data-status chip', () => {
   });
 
   it('says the app is live, aged by its newest successful refresh of either kind', async () => {
-    api.getMarketStatus.mockResolvedValue({ data: STATUS });
+    // The footer chip reads the clock itself, so this test pins the system
+    // time and builds the fixtures from it: a 5-minute-old fetch computed from
+    // the real clock would fall on the previous day (and gain a day prefix)
+    // whenever the suite runs just after midnight.
+    vi.useFakeTimers({ now: NOON, shouldAdvanceTime: true });
+    api.getMarketStatus.mockResolvedValue({
+      data: {
+        ...STATUS,
+        last_snapshot: new Date(NOON - HOUR).toISOString(),
+        last_live_prices: new Date(NOON - 5 * MINUTE).toISOString()
+      }
+    });
     renderDashboard();
     await waitFor(() => expect(footerChip()).toHaveAttribute('data-state', 'live'));
     expect(footerChip()).toHaveTextContent(/^Live · updated \d{2}:\d{2}$/);
     expect(footerChip()).toHaveClass('rs-data-status--neutral');
     expect(footerChip().querySelector('.rs-data-status-dot')).toHaveAttribute('aria-hidden', 'true');
+    vi.useRealTimers();
   });
 
   it('turns amber with the stale word once 48 hours have passed', async () => {
