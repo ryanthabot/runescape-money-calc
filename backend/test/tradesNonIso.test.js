@@ -107,6 +107,22 @@ describe('GET /api/trades with non-ISO traded_at rows', () => {
     expect(res.body.trades.map((t) => t.id)).toEqual([looseRolledOver, looseAmbiguous]);
   });
 
+  it('pages across the ISO/legacy boundary in one response', async () => {
+    const res = await request(app).get('/api/trades?api_item_id=7001&limit=3&offset=1');
+    expect(res.status).toBe(200);
+    expect(res.body.count).toBe(5);
+    expect(res.body.trades.map((t) => t.id)).toEqual([isoOld, looseRolledOver, looseAmbiguous]);
+    expect(res.body.trades.map((t) => t.traded_at_iso)).toEqual([true, false, false]);
+  });
+
+  it('returns an empty page past the end while count stays the total', async () => {
+    const res = await request(app).get('/api/trades?api_item_id=7001&limit=2&offset=5');
+    expect(res.status).toBe(200);
+    expect(res.body.count).toBe(5);
+    expect(res.body.non_iso_count).toBe(3);
+    expect(res.body.trades).toEqual([]);
+  });
+
   it('never rewrites a stored value', async () => {
     for (const id of LOOSE) {
       const row = getOne('SELECT traded_at FROM trades WHERE id = ?', [id]);
