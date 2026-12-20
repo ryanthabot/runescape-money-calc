@@ -122,8 +122,17 @@ function primeUpstream() {
   mockFetchGuidePage.mockImplementation((key) => Promise.resolve(guidePage(key)));
   fetchAllRows.mockImplementation(async (table) => {
     if (table === 'recipe') return RECIPE_ROWS;
-    // The drop harvest's two buckets: empty keeps this suite about refresh timing.
-    if (table === 'infobox_monster' || table === 'dropsline') return [];
+    // The drop and archaeology harvests' buckets: empty keeps this suite about
+    // refresh timing.
+    if (
+      table === 'infobox_monster' ||
+      table === 'dropsline' ||
+      table === 'infobox_collection' ||
+      table === 'infobox_collection_artefacts' ||
+      table === 'infobox_artefact'
+    ) {
+      return [];
+    }
     return MMG_ROWS;
   });
 }
@@ -229,10 +238,12 @@ describe('startup wiki refresh', () => {
     expect(shop.last_harvest).toBeTruthy();
     const drops = await waitForStatus('/api/drops/harvest-status', 'done');
     expect(drops.last_harvest).toBeTruthy();
+    const archaeology = await waitForStatus('/api/archaeology/harvest-status', 'done');
+    expect(archaeology.last_harvest).toBeTruthy();
 
     // One methods harvest (one item-index build), one guides sync (one index
-    // fetch), one shop harvest and one drop harvest (one item-index build each).
-    expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(3);
+    // fetch), one shop, drop and archaeology harvest (one item-index build each).
+    expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(4);
     expect(mockFetchGuideIndex).toHaveBeenCalledTimes(1);
 
     // Rows landed.
@@ -251,6 +262,8 @@ describe('startup wiki refresh', () => {
     seedMeta('shops_status', 'done');
     seedMeta('drops_last_harvest', recentIso());
     seedMeta('drops_status', 'done');
+    seedMeta('archaeology_last_harvest', recentIso());
+    seedMeta('archaeology_status', 'done');
     await startApp();
 
     // Both kicks happen synchronously inside startServer, so a short settle
@@ -265,6 +278,7 @@ describe('startup wiki refresh', () => {
     expect((await request(app).get('/api/guides/sync-status')).body.status).toBe('done');
     expect((await request(app).get('/api/shops/harvest-status')).body.status).toBe('done');
     expect((await request(app).get('/api/drops/harvest-status')).body.status).toBe('done');
+    expect((await request(app).get('/api/archaeology/harvest-status')).body.status).toBe('done');
   });
 
   test('a last harvest/sync just outside the threshold starts exactly one of each', async () => {
@@ -277,14 +291,17 @@ describe('startup wiki refresh', () => {
     seedMeta('shops_status', 'done');
     seedMeta('drops_last_harvest', staleIso());
     seedMeta('drops_status', 'done');
+    seedMeta('archaeology_last_harvest', staleIso());
+    seedMeta('archaeology_status', 'done');
     await startApp();
 
     await waitForStatus('/api/methods/harvest-status', 'done');
     await waitForStatus('/api/guides/sync-status', 'done');
     await waitForStatus('/api/shops/harvest-status', 'done');
     await waitForStatus('/api/drops/harvest-status', 'done');
+    await waitForStatus('/api/archaeology/harvest-status', 'done');
 
-    expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(3);
+    expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(4);
     expect(mockFetchGuideIndex).toHaveBeenCalledTimes(1);
 
     // Both timestamps were re-stamped by the fresh runs.
@@ -292,6 +309,7 @@ describe('startup wiki refresh', () => {
     expect(Date.now() - Date.parse(getSyncValue('last_sync'))).toBeLessThan(60 * 1000);
     expect(Date.now() - Date.parse(getMetaValue('shops_last_harvest'))).toBeLessThan(60 * 1000);
     expect(Date.now() - Date.parse(getMetaValue('drops_last_harvest'))).toBeLessThan(60 * 1000);
+    expect(Date.now() - Date.parse(getMetaValue('archaeology_last_harvest'))).toBeLessThan(60 * 1000);
   });
 
   test('a stored syncing status with no live sync reports error and does not restart by itself', async () => {
@@ -304,6 +322,8 @@ describe('startup wiki refresh', () => {
     // auto-restart the sync.
     seedMeta('drops_last_harvest', recentIso());
     seedMeta('drops_status', 'done');
+    seedMeta('archaeology_last_harvest', recentIso());
+    seedMeta('archaeology_status', 'done');
     seedSyncValue('sync_status', 'syncing');
     seedSyncValue('sync_cursor', '2');
     seedSyncValue('sync_cursor_anchor', GUIDE_KEYS[2]);
@@ -328,6 +348,8 @@ describe('startup wiki refresh', () => {
     seedMeta('shops_status', 'done');
     seedMeta('drops_last_harvest', recentIso());
     seedMeta('drops_status', 'done');
+    seedMeta('archaeology_last_harvest', recentIso());
+    seedMeta('archaeology_status', 'done');
     seedSyncValue('sync_status', 'syncing');
     seedSyncValue('sync_cursor', '2');
     // The anchor a killed pass writes beside the cursor: with it, the stored
@@ -364,6 +386,8 @@ describe('startup wiki refresh', () => {
     seedMeta('shops_status', 'done');
     seedMeta('drops_last_harvest', staleIso());
     seedMeta('drops_status', 'done');
+    seedMeta('archaeology_last_harvest', recentIso());
+    seedMeta('archaeology_status', 'done');
     fetchAllRows.mockRejectedValue(new Error('upstream down'));
     mockFetchGuideIndex.mockRejectedValue(new Error('upstream down'));
 
@@ -388,6 +412,8 @@ describe('startup wiki refresh', () => {
     seedSyncValue('sync_status', 'done');
     seedMeta('drops_last_harvest', recentIso());
     seedMeta('drops_status', 'done');
+    seedMeta('archaeology_last_harvest', recentIso());
+    seedMeta('archaeology_status', 'done');
     await startApp();
 
     const shop = await waitForStatus('/api/shops/harvest-status', 'done');
@@ -404,6 +430,8 @@ describe('startup wiki refresh', () => {
     seedSyncValue('sync_status', 'done');
     seedMeta('drops_last_harvest', recentIso());
     seedMeta('drops_status', 'done');
+    seedMeta('archaeology_last_harvest', recentIso());
+    seedMeta('archaeology_status', 'done');
     seedMeta('shops_last_harvest', staleIso());
     seedMeta('shops_status', 'done');
     await startApp();
@@ -421,6 +449,8 @@ describe('startup wiki refresh', () => {
     seedSyncValue('sync_status', 'done');
     seedMeta('drops_last_harvest', recentIso());
     seedMeta('drops_status', 'done');
+    seedMeta('archaeology_last_harvest', recentIso());
+    seedMeta('archaeology_status', 'done');
     seedMeta('shops_last_harvest', recentIso());
     seedMeta('shops_status', 'done');
     await startApp();
@@ -438,6 +468,8 @@ describe('startup wiki refresh', () => {
     seedSyncValue('sync_status', 'done');
     seedMeta('drops_last_harvest', recentIso());
     seedMeta('drops_status', 'done');
+    seedMeta('archaeology_last_harvest', recentIso());
+    seedMeta('archaeology_status', 'done');
     seedMeta('shops_last_harvest', staleIso());
     seedMeta('shops_status', 'done');
 
@@ -494,6 +526,8 @@ describe('startup wiki refresh', () => {
     seedMeta('shops_status', 'done');
     seedMeta('drops_last_harvest', staleIso());
     seedMeta('drops_status', 'done');
+    seedMeta('archaeology_last_harvest', recentIso());
+    seedMeta('archaeology_status', 'done');
 
     // The monster bucket hangs until the test releases it, so the first
     // server's drop harvest stays in flight below.
@@ -530,6 +564,59 @@ describe('startup wiki refresh', () => {
       expect(drops.last_harvest).toBeTruthy();
       expect(fetchAllRows.mock.calls.filter((call) => call[0] === 'infobox_monster')).toHaveLength(1);
       // Exactly one drops harvest ran to the end: one item-catalogue build.
+      expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(1);
+    } finally {
+      logSpy.mockRestore();
+    }
+  });
+
+  test('an archaeology harvest already in flight is not restarted by a second server start', async () => {
+    // Only the archaeology pass can be stale: the others are fresh.
+    seedMeta('methods_last_harvest', recentIso());
+    seedMeta('methods_status', 'done');
+    seedSyncValue('last_sync', recentIso());
+    seedSyncValue('sync_status', 'done');
+    seedMeta('shops_last_harvest', recentIso());
+    seedMeta('shops_status', 'done');
+    seedMeta('drops_last_harvest', recentIso());
+    seedMeta('drops_status', 'done');
+    seedMeta('archaeology_last_harvest', staleIso());
+    seedMeta('archaeology_status', 'done');
+
+    // The collection bucket hangs until the test releases it, so the first
+    // server's archaeology harvest stays in flight below.
+    let releaseCollections;
+    const gate = new Promise((resolve) => {
+      releaseCollections = resolve;
+    });
+    fetchAllRows.mockReset();
+    fetchAllRows.mockImplementation((table) => {
+      if (table === 'infobox_collection') return gate.then(() => []);
+      return Promise.resolve([]);
+    });
+
+    await startApp();
+    expect((await request(app).get('/api/archaeology/harvest-status')).body.status).toBe('running');
+
+    // A second start runs startWikiRefresh() again; it must see the in-flight
+    // run and start nothing. runArchaeologyHarvest() joins an existing run
+    // rather than fetching again, so the fetch count alone would hide a
+    // redundant kick — the refresh log line is where one would show.
+    const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      secondServer = await startServer({ port: 0 });
+
+      expect(fetchAllRows.mock.calls.filter((call) => call[0] === 'infobox_collection')).toHaveLength(1);
+      const kicks = logSpy.mock.calls.filter((args) =>
+        String(args[0]).includes('[wiki-refresh] archaeology harvest')
+      );
+      expect(kicks).toEqual([]);
+
+      releaseCollections();
+      const archaeology = await waitForStatus('/api/archaeology/harvest-status', 'done');
+      expect(archaeology.last_harvest).toBeTruthy();
+      expect(fetchAllRows.mock.calls.filter((call) => call[0] === 'infobox_collection')).toHaveLength(1);
+      // Exactly one archaeology harvest ran to the end: one item-catalogue build.
       expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(1);
     } finally {
       logSpy.mockRestore();

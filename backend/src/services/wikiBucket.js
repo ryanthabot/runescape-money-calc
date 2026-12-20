@@ -42,6 +42,15 @@ const http = axios.create({
   }
 });
 
+function quote(value) {
+  return String(value).replace(/'/g, "\\'");
+}
+
+// One Bucket condition table: {'column','value'}.
+function condition(column, value) {
+  return `{'${column}','${quote(value)}'}`;
+}
+
 function buildQuery(bucket, select, options = {}) {
   let query = `bucket('${bucket}')`;
   if (select && select.length) {
@@ -49,7 +58,17 @@ function buildQuery(bucket, select, options = {}) {
   }
   if (options.where) {
     const { column, value } = options.where;
-    query += `.where('${column}','${String(value).replace(/'/g, "\\'")}')`;
+    query += `.where('${column}','${quote(value)}')`;
+  }
+  // Exclude a page category (the wiki modules' `.where(bucket.Not(...))`).
+  if (options.whereNotCategory) {
+    query += `.where(bucket.Not('${quote(options.whereNotCategory)}'))`;
+  }
+  // Match any of several values on one column (`.where(bucket.Or(...))`).
+  if (options.whereAny && Array.isArray(options.whereAny.values) && options.whereAny.values.length) {
+    const { column, values } = options.whereAny;
+    const conditions = values.map((value) => condition(column, value)).join(',');
+    query += `.where(bucket.Or(${conditions}))`;
   }
   query += `.limit(${options.limit || PAGE_SIZE}).offset(${options.offset || 0})`;
   return `${query}.run()`;

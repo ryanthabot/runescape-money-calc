@@ -97,6 +97,20 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   after both buckets have downloaded whole, and rows keep their identity
   (`page_name` + a hash of the raw line) across harvests. No route serves this data yet:
   the PvM calculators come with the next part of Goal 7.
+- **Archaeology collections** (`services/archaeologyHarvest.js`): the wiki's
+  `infobox_collection`, `infobox_collection_artefacts`, `recipe` and `infobox_artefact`
+  buckets are harvested into `archaeology_collections`, `archaeology_collection_artefacts`,
+  `archaeology_artefacts` and `archaeology_artefact_materials` on the same startup refresh
+  when `harvest_meta.archaeology_last_harvest` is missing or older than
+  `REFRESH_MAX_AGE_MS`, and on demand via `POST /api/archaeology/harvest`; the status read is
+  `GET /api/archaeology/harvest-status`. It mirrors the wiki's own collection-cost module:
+  `Museum - Training Weapons` and pages in `Category:Recurring content` are excluded, each
+  artefact's damaged input is not counted as a material, and chronotes join on the recipe's
+  page name. Artefact and material names resolve to catalogue item ids where possible (an
+  unresolved name keeps a null id and is counted); collection names stay wiki page names.
+  The store is only replaced after every bucket and the catalogue have downloaded whole,
+  and rows keep their identity (page names) across harvests. No route serves this data yet:
+  the collection calculator is the next part of Goal 7.
 - **Share links** (`shared/methodCodec.js`): isomorphic base64url codec; methods encode
   into `…/share#RS3M1.<payload>` URLs (versioned, validated, utf8-safe) — zero server
   involvement; `/share` page decodes and saves. The codec suite is
