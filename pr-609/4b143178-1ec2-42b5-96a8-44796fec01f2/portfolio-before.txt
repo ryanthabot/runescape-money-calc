@@ -1,0 +1,95 @@
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-apm25a\runescape_calc.db
+
+      at log (backend/src/models/database.js:77:11)
+
+FAIL backend/test/portfolioLatestAge.test.js
+  ΓùÅ currentPriceView carries the feed instant ΓÇ║ labels a latest-priced view with the feedΓÇÖs own instant and age, not the catalogueΓÇÖs
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "2026-12-19T12:00:00.000Z"
+    Received: "2026-12-18T00:00:00.000Z"
+
+      51 |     );
+      52 |     expect(view.kind).toBe('latest');
+    > 53 |     expect(view.fetched_at).toBe(FEED_INSTANT);
+         |                             ^
+      54 |     expect(view.age_seconds).toBe(FEED_AGE_SECONDS);
+      55 |     expect(view.fetched_at).not.toBe(CATALOG_INSTANT);
+      56 |     expect(view.age_seconds).not.toBe(CATALOG_AGE_SECONDS);
+
+      at Object.toBe (backend/test/portfolioLatestAge.test.js:53:29)
+
+  ΓùÅ GET /api/portfolio latest-priced meta ΓÇ║ prices a live holding with the feedΓÇÖs instant and a catalogue holding with the catalogueΓÇÖs, and the two ages differ
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "2026-12-19T12:00:00.000Z"
+    Received: "2026-12-18T00:00:00.000Z"
+
+      77 |     // Coal falls back to the catalogue dump price.
+      78 |     expect(whip.current_price.kind).toBe('latest');
+    > 79 |     expect(whip.current_price.fetched_at).toBe(FEED_INSTANT);
+         |                                           ^
+      80 |     expect(whip.current_price.age_seconds).toBe(FEED_AGE_SECONDS);
+      81 |     expect(coal.current_price.kind).toBe('dump');
+      82 |     expect(coal.current_price.fetched_at).toBe(CATALOG_INSTANT);
+
+      at Object.toBe (backend/test/portfolioLatestAge.test.js:79:43)
+
+  ΓùÅ GET /api/portfolio latest-priced meta ΓÇ║ never claims guide price (daily) at the top level when a holding priced latest: a mixed book names both kinds
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "guide price (daily)"
+
+      90 |
+      91 |     const res = await request(app).get('/api/portfolio').expect(200);
+    > 92 |     expect(res.body.price.kind).not.toBe('guide price (daily)');
+         |                                     ^
+      93 |     expect(res.body.price.kind).toBe('mixed (latest + guide price (daily))');
+      94 |     // The summary's age is the stalest instant used: the catalogue's.
+      95 |     expect(res.body.price.fetched_at).toBe(CATALOG_INSTANT);
+
+      at Object.toBe (backend/test/portfolioLatestAge.test.js:92:37)
+
+  ΓùÅ GET /api/portfolio latest-priced meta ΓÇ║ answers kind latest with the feed instant at the top level when every held position priced latest
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "latest"
+    Received: "guide price (daily)"
+
+      101 |
+      102 |     const res = await request(app).get('/api/portfolio').expect(200);
+    > 103 |     expect(res.body.price.kind).toBe('latest');
+          |                                 ^
+      104 |     expect(res.body.price.fetched_at).toBe(FEED_INSTANT);
+      105 |     expect(res.body.price.age_seconds).toBe(FEED_AGE_SECONDS);
+      106 |   });
+
+      at Object.toBe (backend/test/portfolioLatestAge.test.js:103:33)
+
+  ΓùÅ GET /api/portfolio latest-priced meta ΓÇ║ keeps the CSV export consistent with the JSON meta field for field
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "7200"
+    Received: "136800"
+
+      133 |     const whipRow = rows.find((r) => r[1] === '4151');
+      134 |     expect(whipRow[10]).toBe('latest');
+    > 135 |     expect(whipRow[11]).toBe(String(FEED_AGE_SECONDS));
+          |                         ^
+      136 |   });
+      137 | });
+      138 |
+
+      at Object.toBe (backend/test/portfolioLatestAge.test.js:135:25)
+
+Test Suites: 1 failed, 1 total
+Tests:       5 failed, 2 passed, 7 total
+Snapshots:   0 total
+Time:        2.962 s
+Ran all test suites matching backend/test/portfolioLatestAge.test.js.
