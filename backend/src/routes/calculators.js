@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const weirdgloop = require('../services/weirdgloop');
 const inventionMachines = require('../services/inventionMachines');
+const smithingProfit = require('../services/smithingProfit');
 const { getAll } = require('../models/database');
 const { pageUrl } = require('../services/wiki');
 const { badRequest } = require('../middleware/queryParams');
@@ -491,6 +492,45 @@ router.get('/drops', async (req, res, next) => {
   }
 });
 
+router.get('/smithing', async (req, res, next) => {
+  try {
+    const metalRaw = req.query.metal;
+    if (metalRaw === undefined || metalRaw === null || String(metalRaw).trim() === '') {
+      return badRequest(res, 'metal is required');
+    }
+    const metal = String(metalRaw).trim().toLowerCase();
+    if (!smithingProfit.metals().includes(metal)) {
+      return badRequest(res, 'metal must be one of ' + smithingProfit.metals().join('|'));
+    }
+
+    const mapping = await weirdgloop.getItemMapping();
+    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+    const byName = new Map(mapping.map((entry) => [String(entry.name).toLowerCase(), entry]));
+
+    const result = smithingProfit.computeRows(metal, (name) => byName.get(String(name).toLowerCase()));
+    if (!result) return badRequest(res, 'metal must be one of ' + smithingProfit.metals().join('|'));
+
+    res.json({
+      metal: result.metal,
+      bar_name: result.bar_name,
+      bar_price: result.bar_price,
+      ...priceMeta(fetchedAt),
+      scroll_modifier: result.scroll_modifier,
+      high_alch_multiplier: result.high_alch_multiplier,
+      rows: result.rows,
+      not_covered: result.not_covered,
+      wiki: {
+        page: 'Module:Smithing profit calculator',
+        url: 'https://runescape.wiki/w/Module:Smithing_profit_calculator',
+        data_url: 'https://runescape.wiki/w/Module:Smithing_profit_calculator/Data',
+        accessed: '2026-12-20'
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
 // GET /api/calculators/machines/:machine?charge_cost=20
 // Prices every conversion a machine performs, live from the catalogue, ranked
 // by profit per hour. Reuses the alchemiser's charge-cost assumption.
@@ -643,5 +683,4 @@ router.get('/machines/:machine', async (req, res, next) => {
     next(error);
   }
 });
-
 module.exports = router;
