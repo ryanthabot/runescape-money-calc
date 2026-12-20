@@ -16,6 +16,7 @@ const guidesRoutes = require('./routes/guides');
 const marketRoutes = require('./routes/market');
 const offerHintRoutes = require('./routes/offerHint');
 const marketArchiveRoutes = require('./routes/marketArchive');
+const marketSeasonalRoutes = require('./routes/marketSeasonal');
 const shopsRoutes = require('./routes/shops');
 const dropsRoutes = require('./routes/drops');
 const archaeologyRoutes = require('./routes/archaeology');
@@ -131,6 +132,9 @@ app.use('/api/market', marketRoutes);
 // Live-price archive reads (schema 013) in their own router, so market.js
 // stays exactly the daily-history surface it is on master.
 app.use('/api/market/archive', marketArchiveRoutes);
+// Seasonal patterns: the shipped event calendar and, per item, its track
+// record from the archive above. Read-only, no migration.
+app.use('/api/market/seasonal', marketSeasonalRoutes);
 app.use('/api/calculators', calculatorsRoutes);
 app.use('/api/buy_plan', buyPlanRoutes);
 app.use('/api/watchlist', watchlistRoutes);
