@@ -310,9 +310,23 @@ router.post('/:id/refresh', async (req, res, next) => {
     }
 
     const page = await wiki.fetchGuidePage(row.wiki_key);
+    // A null parsed field never overwrites a non-null stored value: a transient
+    // wiki template regression must not null a good stored guide.
+    const merged = { ...page };
+    if (merged.name == null && row.name != null) merged.name = row.name;
+    if (merged.category == null && row.category != null) merged.category = row.category;
+    if (merged.members == null) {
+      if (row.members === 1) merged.members = true;
+      else if (row.members === 0) merged.members = false;
+    }
+    if (merged.profitPerHourStated == null && row.profit_per_hour_stated != null) {
+      merged.profitPerHourStated = row.profit_per_hour_stated;
+    }
+    if (merged.description == null && row.description != null) merged.description = row.description;
+    if (merged.wikiUrl == null && row.wiki_url != null) merged.wikiUrl = row.wikiUrl;
     const fetchedAt = new Date().toISOString();
-    const requirementsJson = JSON.stringify(page.requirements || []);
-    const membersValue = normalizeMembers(page.members);
+    const requirementsJson = JSON.stringify(merged.requirements || []);
+    const membersValue = normalizeMembers(merged.members);
 
     if (row.is_modified) {
       // Keep the user's edits; update the stored original so a future reset
@@ -320,7 +334,7 @@ router.post('/:id/refresh', async (req, res, next) => {
       run(
         `UPDATE guides SET original_snapshot = ?, raw_wikitext = ?, wiki_fetched_at = ?,
           updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-        [snapshotOf(page), page.rawWikitext, fetchedAt, row.id]
+        [snapshotOf(merged), page.rawWikitext || row.raw_wikitext, fetchedAt, row.id]
       );
     } else {
       run(
@@ -328,14 +342,14 @@ router.post('/:id/refresh', async (req, res, next) => {
           requirements = ?, description = ?, wiki_url = ?, raw_wikitext = ?, wiki_fetched_at = ?,
           updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
         [
-          page.name,
-          page.category,
+          merged.name,
+          merged.category,
           membersValue,
-          page.profitPerHourStated,
+          merged.profitPerHourStated,
           requirementsJson,
-          page.description,
-          page.wikiUrl,
-          page.rawWikitext,
+          merged.description,
+          merged.wikiUrl,
+          page.rawWikitext || row.raw_wikitext,
           fetchedAt,
           row.id
         ]
