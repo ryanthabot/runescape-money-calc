@@ -66,6 +66,39 @@ nock('https://runescape.wiki')
     return [200, {}];
   });
 
+// Jagex's documented Grand Exchange catalogue: the startup harvest's walk
+// answers from the recorded page shape. Category 1 (Ammo) documents 6 items
+// under 'a'; every other category and letter is empty, so the walk is bounded
+// (51 category-count requests + one items page).
+const geCataloguePage = require('./fixtures/ge-catalogue-items.json');
+const GE_EMPTY_ALPHA = ['#', ...'abcdefghijklmnopqrstuvwxyz'].map((letter) => ({
+  letter,
+  items: 0
+}));
+const GE_AMMO_ALPHA = GE_EMPTY_ALPHA.map((entry) =>
+  entry.letter === 'a' ? { letter: 'a', items: 6 } : entry
+);
+nock('https://secure.runescape.com')
+  .persist()
+  .get('/m=itemdb_rs/api/catalogue/category.json')
+  .query(true)
+  .reply((uri) => {
+    const category = new URL(uri, 'https://secure.runescape.com').searchParams.get('category');
+    return [200, { types: [], alpha: category === '1' ? GE_AMMO_ALPHA : GE_EMPTY_ALPHA }];
+  });
+nock('https://secure.runescape.com')
+  .persist()
+  .get('/m=itemdb_rs/api/catalogue/items.json')
+  .query(true)
+  .reply((uri) => {
+    const url = new URL(uri, 'https://secure.runescape.com');
+    const matches =
+      url.searchParams.get('category') === '1' &&
+      url.searchParams.get('alpha') === 'a' &&
+      url.searchParams.get('page') === '1';
+    return [200, matches ? geCataloguePage : { total: 0, items: [] }];
+  });
+
 // WeirdGloop exchange history: latest prices for items and market indexes,
 // and the 90-day bootstrap series (index series are objects, item series []).
 const exchange = nock('https://api.weirdgloop.org').persist();
