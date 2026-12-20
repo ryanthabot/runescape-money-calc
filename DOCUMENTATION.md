@@ -246,9 +246,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `prices_known` (an unpriced member answers `prices_known: false` with a null price), the
   `members` filter, pagination and name ordering, 404 on an unknown slug. Bosses and
   collections are matched on the slugified request key — the key is run through the same
-  slugify as the ids and page names it is compared against, so a space-, underscore- or
-  dash-spelled multi-word name (`Giant mole`, `Giant_mole`, `giant-mole`, case-insensitive,
-  with or without the `boss:`/`collection:` prefix) resolves without pre-slugifying. Rares and
+  slugify as the ids and page names it is compared against (the one shared builder,
+  `services/slugify.js`: lowercase, non-alphanumeric runs collapsed to one dash, capped at
+  64 characters, `'method'` as the never-empty fallback — the same slug the stored data
+  uses, so a served id always agrees with the stored slug space; issue #606), so a space-,
+  underscore- or dash-spelled multi-word name (`Giant mole`, `Giant_mole`, `giant-mole`,
+  case-insensitive, with or without the `boss:`/`collection:` prefix) resolves without
+  pre-slugifying. Rares and
   dyes are static named sets shipped as `src/data/rares.json` / `src/data/dyes.json`: each file
   is an attributed envelope (`source`, `sourceUrl`, `accessed`, `licence`, `attribution`,
   `items`) whose `items` are `{item_id, name}` pairs hand-transcribed from the wiki's

@@ -16,6 +16,7 @@ const wikiHarvest = require('../services/wikiHarvest');
 const wikiTitles = require('../services/wikiTitles');
 const { decorateMethod, loadItemIndex } = require('../services/methodView');
 const requirementLevels = require('../services/requirementLevels');
+const { slugify } = require('../services/slugify');
 
 const CATEGORIES = ['processing', 'production', 'gathering', 'combat', 'other'];
 // Mirrors the share codec's accepted requirement types so methods imported
@@ -282,15 +283,6 @@ function loadProfileSkills(name) {
 }
 
 // --- Persistence helpers ----------------------------------------------------
-
-function slugify(name) {
-  const base = String(name)
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 64);
-  return base || 'method';
-}
 
 // Custom methods share a name-based slug space with seeds; append a counter
 // until unique.

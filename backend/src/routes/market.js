@@ -18,6 +18,7 @@ const exchangeStatus = require('../services/exchangeStatus');
 const flipFinder = require('../services/flipFinder');
 const poller = require('../services/poller');
 const { pageUrl } = require('../services/wiki');
+const { slugify } = require('../services/slugify');
 const {
   badRequest,
   parseIntParam,
@@ -1076,14 +1077,6 @@ function priceMeta(fetchedAt) {
     fetched_at: fetched === null ? null : new Date(fetched).toISOString(),
     age_seconds: fetched === null ? null : Math.max(0, Math.round((Date.now() - fetched) / 1000))
   };
-}
-
-function slugify(value) {
-  return String(value || '')
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
 }
 
 function normaliseStaticEntry(entry) {
