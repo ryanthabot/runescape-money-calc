@@ -22,8 +22,9 @@ const {
 // plus capturedAt — when this app stored the row (the #257 kind-and-age
 // policy). Query params, all optional:
 // - from / to: ISO 8601 date or timestamp bounding the window by captured_at
-//   (inclusive on both ends; an empty value counts as absent, so ?from=&to=
-//   answers the unbounded default window).
+//   (inclusive on both ends; a date-only `to` covers that whole UTC day, and
+//   an empty value counts as absent, so ?from=&to= answers the unbounded
+//   default window).
 // - limit: how many points at most, taken from the newest of the window and
 //   served ascending. Defaults to 720 (~30 days of worst-case hourly changes),
 //   caps at 2000.
@@ -45,7 +46,7 @@ router.get('/:itemId', async (req, res, next) => {
     }
     const from = parseTimestampParam(req.query.from, 'from');
     if (!from.ok) return badRequest(res, from.message);
-    const to = parseTimestampParam(req.query.to, 'to');
+    const to = parseTimestampParam(req.query.to, 'to', { endOfDay: true });
     if (!to.ok) return badRequest(res, to.message);
     if (from.value !== undefined && to.value !== undefined && from.value > to.value) {
       return badRequest(res, 'from must not be after to');

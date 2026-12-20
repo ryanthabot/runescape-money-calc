@@ -13,8 +13,12 @@ router.get('/', (req, res, next) => {
 
     const from = parseTimestampParam(req.query.from, 'from');
     if (!from.ok) return badRequest(res, from.message);
-    const to = parseTimestampParam(req.query.to, 'to');
+    // A date-only `to` covers that whole UTC day, like the trades range.
+    const to = parseTimestampParam(req.query.to, 'to', { endOfDay: true });
     if (!to.ok) return badRequest(res, to.message);
+    if (from.value !== undefined && to.value !== undefined && from.value > to.value) {
+      return badRequest(res, 'from must not be after to');
+    }
 
     const where = [];
     const params = [];

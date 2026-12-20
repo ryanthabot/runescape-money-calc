@@ -149,6 +149,12 @@ describe('GET /api/market/archive/:itemId', () => {
     expect(fromDay.status).toBe(200);
     expect(fromDay.body.count).toBe(3);
 
+    // Date-only `to` covers the whole day, so every point captured on it is
+    // kept, not just those before its midnight.
+    const toDay = await request(app).get('/api/market/archive/4151?to=2026-12-20');
+    expect(toDay.status).toBe(200);
+    expect(toDay.body.count).toBe(3);
+
     // The documented ?from=&to= shape (blank values) answers the unbounded
     // default window.
     const blank = await request(app).get('/api/market/archive/4151?from=&to=');
