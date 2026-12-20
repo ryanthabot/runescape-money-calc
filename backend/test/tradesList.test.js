@@ -85,7 +85,7 @@ describe('GET /api/trades filters', () => {
   it('returns an empty page for an item with no trades', async () => {
     const res = await request(app).get('/api/trades?api_item_id=999999');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ count: 0, trades: [] });
+    expect(res.body).toEqual({ count: 0, trades: [], non_iso_count: 0 });
   });
 
   it('rejects an empty or repeated api_item_id with 422', async () => {

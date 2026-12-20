@@ -355,12 +355,24 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   price is 422, an unknown item 404, and malformed ids or quantities 400. The assumptions
   state that the limit is the wiki's and that no Grand Exchange tax applies to buys (the
   tax is on sales).
-- **Trade log CSV export** (`backend/src/routes/trades.js`):
-  `GET /api/trades/export.csv` streams the whole filtered trade set as RFC 4180 CSV, and
-  any cell whose text begins with `=`, `+`, `-` or `@` — player-entered notes and
-  wiki-sourced item names alike — is prefixed with a single quote so it cannot evaluate
-  as a formula when the file opens in Excel or LibreOffice, at the cost that a
-  neutralized cell imports with that leading apostrophe.
+- **Trade log and its CSV export** (`backend/src/routes/trades.js`):
+  `GET /api/trades` serves one bounded page of trades, newest first, with an inclusive
+  `from`/`to` `traded_at` range (a date-only `to` covers the whole day) and an
+  `api_item_id` filter. Rows written before #387's strict grammar can still hold loose
+  `traded_at` spellings (`December 19, 2026`, ambiguous `01/02/2026`): they are never
+  rewritten, only surfaced at read time, classified with the same `isIso8601Timestamp`
+  the write paths enforce. Each trade carries `traded_at_iso`, and the response carries
+  `non_iso_count` for the rows matching the item filter. With no date filter those rows
+  are still served, after every ISO row and ordered by id (a leading letter would
+  otherwise sort them above the dated rows); a `from`/`to` filter cannot place them, so
+  it excludes them from `count` and `trades`, and `non_iso_count` is how many were
+  dropped that way. `GET /api/trades/export.csv` streams the whole filtered set as RFC
+  4180 CSV with the same order and exclusion, and names how many a date filter dropped
+  in the `X-Trades-Excluded-Non-Iso` response header (0 when none). Any cell whose text
+  begins with `=`, `+`, `-` or `@` — player-entered notes and wiki-sourced item names
+  alike — is prefixed with a single quote so it cannot evaluate as a formula when the
+  file opens in Excel or LibreOffice, at the cost that a neutralized cell imports with
+  that leading apostrophe.
 - **Offer-reader ingest** (`backend/src/routes/trades.js`, `backend/src/services/tradeIngest.js`):
   `POST /api/trades/ingest` takes a *parsed* Grand Exchange offer (`api_item_id`,
   `direction`, `quantity`, `price_each`, `offer_placed_at`, and optionally `item_name`).

@@ -91,6 +91,69 @@ function parseItemIdFilter(value) {
   return { ok: true, value: trimmed };
 }
 
+// Read-time surfacing of rows stored under the old, looser traded_at grammar
+// (#401). #387 stopped new writes, but rows written verbatim before it can
+// still hold Date.parse spellings SQLite cannot read ('December 19, 2026',
+// ambiguous '01/02/2026', rolled-over '2026-02-30'). They are never rewritten:
+// every read classifies them with the same strict grammar the write paths
+// enforce and reports them instead.
+function splitTradedAt(rows) {
+  const iso = [];
+  const nonIso = [];
+  for (const row of rows) {
+    if (isIso8601Timestamp(row.traded_at)) {
+      iso.push(row);
+    } else {
+      nonIso.push(row);
+    }
+  }
+  // A leading letter sorts above every digit, so text order scrambles these to
+  // the top; id order (newest first, like the default list) is honest.
+  nonIso.sort((a, b) => b.id - a.id);
+  return { iso, nonIso };
+}
+
+// The same inclusive range the filtered SQL used: a date-only end covers that
+// whole day, so only its date part is compared.
+function withinTradedAtRange(tradedAt, from, to) {
+  if (from !== null && tradedAt < from) return false;
+  if (to !== null) {
+    if (DATE_ONLY.test(to)) {
+      if (tradedAt.slice(0, 10) > to) return false;
+    } else if (tradedAt > to) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// The filtered trade set in display order: strict ISO rows newest first, then
+// (when no date filter is set) the non-ISO rows by id. A from/to filter cannot
+// place a non-ISO row, so it drops it; the caller reports how many.
+function readTrades({ itemId, from, to }) {
+  const where = [];
+  const params = [];
+  if (itemId !== null) {
+    where.push('api_item_id = ?');
+    params.push(itemId);
+  }
+  const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+  const rows = getAll(
+    `SELECT id, api_item_id, item_name, direction, quantity, price_each, traded_at, note, created_at, updated_at
+     FROM trades
+     ${whereSql}
+     ORDER BY traded_at DESC, id DESC`,
+    params
+  );
+
+  const { iso, nonIso } = splitTradedAt(rows);
+  const hasDateFilter = from !== null || to !== null;
+  const visible = hasDateFilter
+    ? iso.filter((row) => withinTradedAtRange(row.traded_at, from, to))
+    : [...iso, ...nonIso];
+  return { visible, nonIsoCount: nonIso.length, excludedNonIso: hasDateFilter ? nonIso.length : 0 };
+}
+
 // RFC 4180 field escaper: quote when the value contains a comma, double quote,
 // CR or LF; double any embedded double quotes.
 //
@@ -145,34 +208,15 @@ router.get('/export.csv', (req, res, next) => {
     const to = parseTradedAt(req.query.to, 'to');
     if (!to.ok) return res.status(422).json(validationMessage(to.message));
 
-    const where = [];
-    const params = [];
-    if (itemId.value !== null) {
-      where.push('api_item_id = ?');
-      params.push(itemId.value);
-    }
-    if (from.value !== null) {
-      where.push('traded_at >= ?');
-      params.push(from.value);
-    }
-    if (to.value !== null) {
-      if (DATE_ONLY.test(to.value)) {
-        where.push("traded_at < date(?, '+1 day')");
-      } else {
-        where.push('traded_at <= ?');
-      }
-      params.push(to.value);
-    }
-    const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+    const { visible: trades, excludedNonIso } = readTrades({
+      itemId: itemId.value,
+      from: from.value,
+      to: to.value
+    });
 
-    const trades = getAll(
-      `SELECT id, api_item_id, item_name, direction, quantity, price_each, traded_at, note, created_at, updated_at
-       FROM trades
-       ${whereSql}
-       ORDER BY traded_at DESC, id DESC`,
-      params
-    );
-
+    // A CSV file cannot carry a note without corrupting the data, so the
+    // export names what a date filter dropped in a header.
+    res.setHeader('X-Trades-Excluded-Non-Iso', String(excludedNonIso));
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', 'attachment; filename="trades.csv"');
 
@@ -216,39 +260,22 @@ router.get('/', (req, res, next) => {
     const to = parseTradedAt(req.query.to, 'to');
     if (!to.ok) return res.status(422).json(validationMessage(to.message));
 
-    const where = [];
-    const params = [];
-    if (itemId.value !== null) {
-      where.push('api_item_id = ?');
-      params.push(itemId.value);
-    }
-    if (from.value !== null) {
-      where.push('traded_at >= ?');
-      params.push(from.value);
-    }
-    if (to.value !== null) {
-      // A date-only end is inclusive of the whole day: the stored value may
-      // carry a time (and 'T' separator) that sorts after the bare date.
-      if (DATE_ONLY.test(to.value)) {
-        where.push("traded_at < date(?, '+1 day')");
-      } else {
-        where.push('traded_at <= ?');
-      }
-      params.push(to.value);
-    }
-    const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+    const { visible, nonIsoCount } = readTrades({
+      itemId: itemId.value,
+      from: from.value,
+      to: to.value
+    });
 
-    const { count } = getOne(`SELECT COUNT(*) AS count FROM trades ${whereSql}`, params);
-    const trades = getAll(
-      `SELECT id, api_item_id, item_name, direction, quantity, price_each, traded_at, note, created_at, updated_at
-       FROM trades
-       ${whereSql}
-       ORDER BY traded_at DESC, id DESC
-       LIMIT ? OFFSET ?`,
-      [...params, limit.value, offset.value]
-    );
+    // A from/to filter cannot place a non-ISO row, so it is excluded and
+    // non_iso_count is how many were dropped that way; without a filter the
+    // rows are served (flagged, after the ISO ones) and the same count says
+    // how many there are.
+    const trades = visible.slice(offset.value, offset.value + limit.value).map((trade) => ({
+      ...trade,
+      traded_at_iso: isIso8601Timestamp(trade.traded_at)
+    }));
 
-    res.json({ count, trades });
+    res.json({ count: visible.length, trades, non_iso_count: nonIsoCount });
   } catch (error) {
     next(error);
   }
@@ -414,10 +441,16 @@ router.post('/', (req, res, next) => {
     const noteParsed = parseOptionalText(note, 'note', NOTES_MAX);
     if (!noteParsed.ok) return res.status(422).json(validationMessage(noteParsed.message));
 
+    // The default is written in the same strict ISO spelling the route
+    // accepts: SQLite's CURRENT_TIMESTAMP is 'YYYY-MM-DD HH:MM:SS', which the
+    // read-side classification (and a future edit of the row's grammar) would
+    // rightly call loose.
+    const tradedAt = when.value !== null ? when.value : new Date().toISOString();
+
     const result = run(
       `INSERT INTO trades (item_name, api_item_id, direction, quantity, price_each, traded_at, note)
-       VALUES (?, ?, ?, ?, ?, COALESCE(?, CURRENT_TIMESTAMP), ?)`,
-      [name.value, apiItemId.value.toString(), dir.value, qty.value, price.value, when.value, noteParsed.value]
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [name.value, apiItemId.value.toString(), dir.value, qty.value, price.value, tradedAt, noteParsed.value]
     );
 
     const newTrade = getOne('SELECT * FROM trades WHERE id = ?', [Number(result.lastInsertRowid)]);

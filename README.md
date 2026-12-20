@@ -50,6 +50,13 @@ sent. The trade log's spreadsheet export (`GET /api/trades/export.csv`) prefixes
 LibreOffice; a neutralized cell carries that apostrophe if you import the file
 somewhere else.
 
+Older trades can hold a timestamp in a looser spelling than the app now accepts
+(`December 19, 2026`, `01/02/2026`). They are never rewritten: `GET /api/trades`
+flags each one (`traded_at_iso`) and counts them (`non_iso_count`), and shows them
+after the dated trades. A `from`/`to` filter cannot place them, so it leaves them
+out and `non_iso_count` says how many; the CSV export names how many a date filter
+dropped in its `X-Trades-Excluded-Non-Iso` response header.
+
 ### Build it yourself
 
 ```bash
