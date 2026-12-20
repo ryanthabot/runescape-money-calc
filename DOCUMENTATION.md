@@ -319,7 +319,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `source = 'offer_reader'` and that key; a repeat answers 200 with the existing row and
   `duplicate: true`, a new offer 201 with `duplicate: false`. `source`/`dedupe_key` are
   PRAGMA-guarded columns plus a partial unique index (`ensureTradeIngestColumns`,
-  recorded by `018_offer_reader_ingest.sql` because SQLite has no
+  recorded by `020_offer_reader_ingest.sql` because SQLite has no
   `ADD COLUMN IF NOT EXISTS`); hand-entered trades keep a NULL key and are never
   constrained. The display name comes from the request, else the warm item catalogue,
   else the item id - ingest never starts an upstream fetch. The existing trade list,
