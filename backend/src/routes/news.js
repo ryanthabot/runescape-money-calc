@@ -2,8 +2,24 @@ const express = require('express');
 
 const router = express.Router();
 const newsHarvest = require('../services/newsHarvest');
+const updateHarvest = require('../services/updateHarvest');
+const portfolioSnapshot = require('../services/portfolioSnapshot');
+const updateMatcher = require('../services/updateMatcher');
+const { canonicalItemId } = require('../services/itemIds');
+const { pageUrl } = require('../services/wiki');
 const { getAll, getOne } = require('../models/database');
 const { parsePagination, parseTimestampParam, badRequest } = require('../middleware/queryParams');
+
+// How far back the warnings look. Announcements the store accumulated beyond
+// this window are yesterday's news: the store only grows, and an unbounded
+// read would grow with it.
+const WARNINGS_MAX_AGE_DAYS = 90;
+
+function ageSeconds(iso, now) {
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return null;
+  return Math.max(0, Math.round((now - ms) / 1000));
+}
 
 // GET /api/news — newest first, with optional category and date filters and pagination.
 router.get('/', (req, res, next) => {
@@ -66,6 +82,131 @@ router.post('/harvest', (req, res) => {
 // GET /api/news/harvest-status — lifecycle + counters of the last run.
 router.get('/harvest-status', (req, res) => {
   res.json(newsHarvest.getNewsHarvestStatus());
+});
+
+// POST /api/news/updates/harvest — kick a background re-harvest of the wiki's
+// Update index (the `update` bucket) and the announcement join behind it.
+router.post('/updates/harvest', (req, res) => {
+  if (updateHarvest.isRunning()) {
+    return res.status(409).json({ error: { message: 'Update index harvest already running', status: 409 } });
+  }
+  updateHarvest.runUpdateHarvest();
+  return res.status(202).json({ status: 'running' });
+});
+
+// GET /api/news/updates/harvest-status — lifecycle + counters of the last
+// index sweep and the announcement join.
+router.get('/updates/harvest-status', (req, res) => {
+  res.json(updateHarvest.getUpdateHarvestStatus());
+});
+
+// GET /api/news/warnings — the watched and held items a joined announcement's
+// wiki Update page mentions. Read-only over the stores: the wiki work (the
+// index sweep and the page fetches) happened at harvest time, so this never
+// starts an upstream call. The player's items come from the watchlist and the
+// portfolio snapshot's held positions (quantity_held > 0); the snapshot's
+// catalogue read is the ordinary priced-read path.
+router.get('/warnings', async (req, res, next) => {
+  try {
+    const now = Date.now();
+    const windowMs = WARNINGS_MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
+    const windowStartIso = new Date(now - windowMs).toISOString();
+
+    // The player's items, deduped by canonical item id. A name seen first
+    // (watchlist order, then positions) is the one shown; kinds accumulate.
+    const targets = new Map();
+    const addTarget = (rawId, name, kind) => {
+      const id = canonicalItemId(rawId);
+      if (!id) return;
+      let entry = targets.get(id);
+      if (!entry) {
+        entry = { api_item_id: id, item_name: name || null, wiki_url: name ? pageUrl(name) : null, kinds: new Set() };
+        targets.set(id, entry);
+      } else if (!entry.item_name && name) {
+        entry.item_name = name;
+        entry.wiki_url = pageUrl(name);
+      }
+      entry.kinds.add(kind);
+    };
+    for (const row of getAll('SELECT item_name, api_item_id FROM watchlist ORDER BY position ASC, id ASC', [])) {
+      addTarget(row.api_item_id, row.item_name, 'watched');
+    }
+    const snapshot = await portfolioSnapshot.buildPortfolioSnapshot();
+    for (const position of snapshot.positions) {
+      if (!(position.quantity_held > 0)) continue; // a closed position holds nothing
+      addTarget(position.api_item_id, position.item_name, 'held');
+    }
+
+    // Joined announcements inside the window, newest first (the guid breaks
+    // ties deterministically). Unjoined ones are surfaced honestly: no joined
+    // Update page was ever found for them, and nothing is guessed.
+    const announcements = getAll(
+      `SELECT n.guid, n.title, n.category, n.link, n.pub_date,
+              a.page_name, a.matched_url,
+              w.title AS page_title, w.wiki_url AS page_wiki_url, w.page_text, w.text_fetched_at
+       FROM news_items n
+       JOIN announcement_updates a ON a.guid = n.guid
+       JOIN wiki_updates w ON w.page_name = a.page_name
+       WHERE n.pub_date IS NOT NULL AND n.pub_date >= ?
+       ORDER BY n.pub_date DESC, n.guid ASC`,
+      [windowStartIso]
+    );
+    const unjoined = getAll(
+      `SELECT n.guid, n.title, n.link, n.pub_date AS published_at
+       FROM news_items n
+       LEFT JOIN announcement_updates a ON a.guid = n.guid
+       WHERE a.guid IS NULL AND n.pub_date IS NOT NULL AND n.pub_date >= ?
+       ORDER BY n.pub_date DESC, n.guid ASC`,
+      [windowStartIso]
+    );
+
+    const warnings = [];
+    for (const announcement of announcements) {
+      const text = typeof announcement.page_text === 'string' ? announcement.page_text : '';
+      if (!text) continue;
+      for (const item of targets.values()) {
+        if (!item.item_name || !updateMatcher.mentionedInText(item.item_name, text)) continue;
+        warnings.push({
+          api_item_id: item.api_item_id,
+          item_name: item.item_name,
+          wiki_url: item.wiki_url,
+          kinds: [...item.kinds].sort(),
+          match: updateMatcher.labelForName(item.item_name),
+          announcement: {
+            guid: announcement.guid,
+            title: announcement.title,
+            category: announcement.category,
+            link: announcement.link,
+            published_at: announcement.pub_date,
+            age_seconds: ageSeconds(announcement.pub_date, now)
+          },
+          update_page: {
+            title: announcement.page_title,
+            url: announcement.page_wiki_url,
+            matched_url: announcement.matched_url,
+            fetched_at: announcement.text_fetched_at,
+            age_seconds: ageSeconds(announcement.text_fetched_at, now)
+          }
+        });
+      }
+    }
+    warnings.sort(
+      (a, b) =>
+        b.announcement.published_at.localeCompare(a.announcement.published_at) ||
+        a.item_name.localeCompare(b.item_name) ||
+        (a.api_item_id < b.api_item_id ? -1 : a.api_item_id > b.api_item_id ? 1 : 0)
+    );
+
+    res.json({
+      warnings,
+      unjoined,
+      announcements_checked: announcements.length,
+      checked_at: new Date(now).toISOString(),
+      window_days: WARNINGS_MAX_AGE_DAYS
+    });
+  } catch (error) {
+    next(error);
+  }
 });
 
 module.exports = router;

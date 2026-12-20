@@ -37,6 +37,19 @@ jest.mock('../src/services/newsHarvest', () => ({
   getNewsHarvestStatus: jest.fn(() => ({ status: 'idle', imported: 0, progress: 0, last_harvest: null, ttl_minutes: 30 })),
   isStale: jest.fn(() => true)
 }));
+jest.mock('../src/services/updateHarvest', () => ({
+  runUpdateHarvest: jest.fn().mockResolvedValue(),
+  joinNewsUpdates: jest.fn().mockResolvedValue({ joined: 0, considered: 0 }),
+  isRunning: jest.fn(() => false),
+  getUpdateHarvestStatus: jest.fn(() => ({
+    status: 'idle',
+    imported: 0,
+    progress: 0,
+    last_harvest: null,
+    rows_total: 0,
+    join: { status: 'idle', last_run: null, joined: 0 }
+  }))
+}));
 
 const mockFetchGuideIndex = jest.fn();
 const mockFetchGuidePage = jest.fn();
@@ -54,6 +67,7 @@ const { fetchAllRows } = require('../src/services/wikiBucket');
 const geCatalogue = require('../src/services/geCatalogue');
 const weirdgloop = require('../src/services/weirdgloop');
 const newsHarvest = require('../src/services/newsHarvest');
+const updateHarvest = require('../src/services/updateHarvest');
 const { REFRESH_MAX_AGE_MS } = require('../src/services/wikiRefresh');
 const { getOne, run } = require('../src/models/database');
 const wikiTitles = require('../src/services/wikiTitles');
@@ -256,6 +270,17 @@ beforeEach(() => {
   // News is fresh/fresh-agnostic per test; the default is stale so the other
   // tests keep the startup refresh's news kick they always had.
   newsHarvest.isStale.mockReturnValue(true);
+  // The Update index is likewise stale by default (a missing stamp is stale),
+  // so the tests that seed every other stamp fresh must also say so here.
+  updateHarvest.isRunning.mockReturnValue(false);
+  updateHarvest.getUpdateHarvestStatus.mockReturnValue({
+    status: 'idle',
+    imported: 0,
+    progress: 0,
+    last_harvest: null,
+    rows_total: 0,
+    join: { status: 'idle', last_run: null, joined: 0 }
+  });
 });
 
 // --- Tests -------------------------------------------------------------------------
@@ -296,6 +321,8 @@ describe('startup wiki refresh', () => {
     expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(8);
     expect(mockFetchGuideIndex).toHaveBeenCalledTimes(1);
     expect(geCatalogue.fetchWholeCatalogue).toHaveBeenCalledTimes(1);
+    // The Update index kick ran with them (its own suite pins the sweep).
+    expect(updateHarvest.runUpdateHarvest).toHaveBeenCalledTimes(1);
 
     // Rows landed.
     expect(
@@ -323,6 +350,15 @@ describe('startup wiki refresh', () => {
     seedMeta('disassembly_status', 'done');
     seedMeta('ge_catalogue_last_harvest', recentIso());
     seedMeta('ge_catalogue_status', 'done');
+    // The Update index's stamp is fresh too.
+    updateHarvest.getUpdateHarvestStatus.mockReturnValue({
+      status: 'done',
+      imported: 1,
+      progress: 1,
+      last_harvest: recentIso(),
+      rows_total: 1,
+      join: { status: 'done', last_run: null, joined: 0 }
+    });
     await startApp();
 
     // Both kicks happen synchronously inside startServer, so a short settle
@@ -334,6 +370,7 @@ describe('startup wiki refresh', () => {
     expect(mockFetchGuideIndex).not.toHaveBeenCalled();
     expect(mockFetchGuidePage).not.toHaveBeenCalled();
     expect(geCatalogue.fetchWholeCatalogue).not.toHaveBeenCalled();
+    expect(updateHarvest.runUpdateHarvest).not.toHaveBeenCalled();
     expect((await request(app).get('/api/methods/harvest-status')).body.status).toBe('done');
     expect((await request(app).get('/api/guides/sync-status')).body.status).toBe('done');
     expect((await request(app).get('/api/shops/harvest-status')).body.status).toBe('done');
@@ -384,6 +421,8 @@ describe('startup wiki refresh', () => {
     expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(8);
     expect(mockFetchGuideIndex).toHaveBeenCalledTimes(1);
     expect(geCatalogue.fetchWholeCatalogue).toHaveBeenCalledTimes(1);
+    // The Update index kick ran exactly once with them.
+    expect(updateHarvest.runUpdateHarvest).toHaveBeenCalledTimes(1);
 
     // Both timestamps were re-stamped by the fresh runs.
     expect(Date.now() - Date.parse(getMetaValue('methods_last_harvest'))).toBeLessThan(60 * 1000);

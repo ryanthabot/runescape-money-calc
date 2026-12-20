@@ -1,0 +1,14 @@
+{
+  "source": "https://runescape.wiki/api.php (action=bucket, bucket('update').select('page_name','date','type','year','month','day'), read 2026-12-20)",
+  "attribution": "Data from the RuneScape Wiki",
+  "rows": [
+    { "page_name": "Update:Enchanted Bolts Rebalance & Cosmetic Gifting", "date": 1797249600, "type": "Game update", "year": 2026, "month": 12, "day": 14 },
+    { "page_name": "Update:The RuneScape Linux Launcher Beta is here!", "date": 1797336000, "type": "Technical", "year": 2026, "month": 12, "day": 15 },
+    { "page_name": "Update:Grandmaster Clue Scrolls Launch January 2027", "date": 1797422400, "type": "Future update", "year": 2026, "month": 12, "day": 16 },
+    { "page_name": "Update:What happens at the end of the Free Membership Trial", "date": 1796990400, "type": "Community", "year": 2026, "month": 12, "day": 11 },
+    { "page_name": "Update:December 2nd Mega-Patch Notes", "date": 1796212800, "type": "Game update", "year": 2026, "month": 12, "day": 2 },
+    { "page_name": "Update:The Golem", "date": 1113220800, "type": "Game update", "year": 2005, "month": 4, "day": 11 },
+    { "page_name": "Update:Californian Worlds Renamed", "date": 1106740800, "type": "Website update", "year": 2005, "month": 2, "day": 26 },
+    { "page_name": "Update:Account Security", "date": 1113307200, "type": "Support", "year": 2005, "month": 4, "day": 12 }
+  ]
+}
