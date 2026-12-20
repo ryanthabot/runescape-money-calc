@@ -33,7 +33,7 @@ function valueOf(item) {
   return v;
 }
 
-function computeRow(row, metal, getItem, fetchedAt) {
+function computeRow(row, metal, getItem) {
   const amount = row.amount || 1;
   const barName = ucfirst(metal) + ' bar';
   const item = getItem ? getItem(row.name) : null;
@@ -108,8 +108,8 @@ function computeRow(row, metal, getItem, fetchedAt) {
   };
 }
 
-function computeRows(metal, getItem, fetchedAt) {
-  const rows = getRows(metal).map((row) => computeRow(row, metal, getItem, fetchedAt));
+function computeRows(metal, getItem) {
+  const rows = getRows(metal).map((row) => computeRow(row, metal, getItem));
   // rank by profit_per_xp ascending, unpriced last
   rows.sort((a, b) => {
     const aKnown = a.prices_known;

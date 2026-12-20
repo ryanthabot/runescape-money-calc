@@ -482,11 +482,10 @@ router.get('/smithing', async (req, res, next) => {
     }
 
     const mapping = await weirdgloop.getItemMapping();
-    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
     const byName = new Map(mapping.map((entry) => [String(entry.name).toLowerCase(), entry]));
     const getItem = (name) => (name ? byName.get(String(name).toLowerCase()) || null : null);
 
-    const rows = smithingProfit.computeRows(metal, getItem, fetchedAt);
+    const rows = smithingProfit.computeRows(metal, getItem);
 
     res.json({
       metal,
