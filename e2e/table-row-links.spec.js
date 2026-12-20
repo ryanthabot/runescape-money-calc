@@ -60,7 +60,9 @@ async function saveWhip(page) {
   await page.goto('/search');
   await page.getByLabel('Search items').fill('Abyssal whip');
   await page.getByRole('button', { name: 'Search' }).click();
-  await page.locator('.result-item', { hasText: 'Abyssal whip' }).click();
+  // The results are the shared DataTable (a card in the Cards layout, a row
+  // in the others); a row opens the item's own page.
+  await page.locator('.data-table-card, .data-table-row', { hasText: 'Abyssal whip' }).first().click();
   const detail = page.locator('.item-detail');
   await expect(detail.getByRole('heading', { name: 'Abyssal whip' })).toBeVisible();
   await detail.getByRole('button', { name: 'Save Item' }).click();

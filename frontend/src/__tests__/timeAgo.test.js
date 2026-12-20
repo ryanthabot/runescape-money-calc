@@ -1,5 +1,24 @@
 import { describe, it, expect } from 'vitest';
-import { formatClock, formatTimeAgo } from '../timeAgo';
+import { formatAge, formatClock, formatTimeAgo } from '../timeAgo';
+
+describe('formatAge', () => {
+  it('writes an age in seconds in the same words formatTimeAgo uses', () => {
+    expect(formatAge(0)).toBe('0 sec ago');
+    expect(formatAge(45.9)).toBe('45 sec ago');
+    expect(formatAge(5 * 60)).toBe('5 min ago');
+    expect(formatAge(3 * 3600)).toBe('3 hr ago');
+    expect(formatAge(86400)).toBe('1 day ago');
+    expect(formatAge(2 * 86400)).toBe('2 days ago');
+  });
+
+  it('writes nothing for an age it does not have, never a made-up one', () => {
+    expect(formatAge(null)).toBe('');
+    expect(formatAge(undefined)).toBe('');
+    expect(formatAge(Number.NaN)).toBe('');
+    expect(formatAge(-5)).toBe('');
+    expect(formatAge('120')).toBe('');
+  });
+});
 
 describe('formatClock', () => {
   // Times built from local components, so the test holds in any time zone.

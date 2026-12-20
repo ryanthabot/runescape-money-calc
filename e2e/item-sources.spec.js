@@ -7,6 +7,12 @@ fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
 
 const LAYOUTS = ['cards', 'ledger', 'panels'];
 
+// The item page starts its regions' reads at mount now, so an answer can land
+// while the page is still rising in (a 280ms opacity animation). Every
+// transition collapses to 0.01ms under reduced motion, so the scans below read
+// settled colours (see table-row-links.spec.js).
+test.use({ reducedMotion: 'reduce' });
+
 // The panel's content arrives with a short rise; axe must read the settled
 // colours, not a frame of the animation.
 function settle(page) {
