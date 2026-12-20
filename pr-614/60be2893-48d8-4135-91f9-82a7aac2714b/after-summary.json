@@ -1,0 +1,1265 @@
+{
+  "phase": "after",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "reducedMotion": "reduce",
+  "screens": 46,
+  "seriousOrCritical": 0,
+  "failedScreens": 0,
+  "results": [
+    {
+      "file": "saved-empty-cards-light.png",
+      "page": "saved",
+      "state": "empty",
+      "layout": "cards",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [],
+      "supplied": null
+    },
+    {
+      "file": "frequent-empty-cards-light.png",
+      "page": "frequent",
+      "state": "empty",
+      "layout": "cards",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [],
+      "supplied": null
+    },
+    {
+      "file": "watchlist-empty-cards-light.png",
+      "page": "watchlist",
+      "state": "empty",
+      "layout": "cards",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [],
+      "supplied": null
+    },
+    {
+      "file": "saved-empty-cards-dark.png",
+      "page": "saved",
+      "state": "empty",
+      "layout": "cards",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [],
+      "supplied": null
+    },
+    {
+      "file": "frequent-empty-cards-dark.png",
+      "page": "frequent",
+      "state": "empty",
+      "layout": "cards",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [],
+      "supplied": null
+    },
+    {
+      "file": "watchlist-empty-cards-dark.png",
+      "page": "watchlist",
+      "state": "empty",
+      "layout": "cards",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [],
+      "supplied": null
+    },
+    {
+      "file": "saved-loaded-cards-light.png",
+      "page": "saved",
+      "state": "loaded",
+      "layout": "cards",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "saved-loaded-cards-dark.png",
+      "page": "saved",
+      "state": "loaded",
+      "layout": "cards",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "saved-loaded-ledger-light.png",
+      "page": "saved",
+      "state": "loaded",
+      "layout": "ledger",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "saved-loaded-ledger-dark.png",
+      "page": "saved",
+      "state": "loaded",
+      "layout": "ledger",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "saved-loaded-panels-light.png",
+      "page": "saved",
+      "state": "loaded",
+      "layout": "panels",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "saved-loaded-panels-dark.png",
+      "page": "saved",
+      "state": "loaded",
+      "layout": "panels",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "frequent-loaded-cards-light.png",
+      "page": "frequent",
+      "state": "loaded",
+      "layout": "cards",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "frequent-loaded-cards-dark.png",
+      "page": "frequent",
+      "state": "loaded",
+      "layout": "cards",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "frequent-loaded-ledger-light.png",
+      "page": "frequent",
+      "state": "loaded",
+      "layout": "ledger",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "frequent-loaded-ledger-dark.png",
+      "page": "frequent",
+      "state": "loaded",
+      "layout": "ledger",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "frequent-loaded-panels-light.png",
+      "page": "frequent",
+      "state": "loaded",
+      "layout": "panels",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "frequent-loaded-panels-dark.png",
+      "page": "frequent",
+      "state": "loaded",
+      "layout": "panels",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "watchlist-loaded-cards-light.png",
+      "page": "watchlist",
+      "state": "loaded",
+      "layout": "cards",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "watchlist-loaded-cards-dark.png",
+      "page": "watchlist",
+      "state": "loaded",
+      "layout": "cards",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "watchlist-loaded-ledger-light.png",
+      "page": "watchlist",
+      "state": "loaded",
+      "layout": "ledger",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "watchlist-loaded-ledger-dark.png",
+      "page": "watchlist",
+      "state": "loaded",
+      "layout": "ledger",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "watchlist-loaded-panels-light.png",
+      "page": "watchlist",
+      "state": "loaded",
+      "layout": "panels",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "watchlist-loaded-panels-dark.png",
+      "page": "watchlist",
+      "state": "loaded",
+      "layout": "panels",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "saved-prices-error-cards-light.png",
+      "page": "saved",
+      "state": "prices-error",
+      "layout": "cards",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Price fetch error: AxiosError: Network Error\n    at XMLHttpRequest.handleError (http://127.0.0.1:56614/node_modules/.vite/deps/axios.js?v=4c51095f:2365:19)",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "saved-edit-in-place-cards-light.png",
+      "page": "saved",
+      "state": "edit-in-place",
+      "layout": "cards",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "saved-delete-confirm-cards-light.png",
+      "page": "saved",
+      "state": "delete-confirm",
+      "layout": "cards",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "frequent-clear-confirm-cards-light.png",
+      "page": "frequent",
+      "state": "clear-confirm",
+      "layout": "cards",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "watchlist-load-error-cards-light.png",
+      "page": "watchlist",
+      "state": "load-error",
+      "layout": "cards",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_FAILED",
+        "Fetch error: AxiosError: Network Error\n    at XMLHttpRequest.handleError (http://127.0.0.1:56614/node_modules/.vite/deps/axios.js?v=4c51095f:2365:19)",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "watchlist-add-dialog-cards-light.png",
+      "page": "watchlist",
+      "state": "add-dialog",
+      "layout": "cards",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "watchlist-add-duplicate-409-cards-light.png",
+      "page": "watchlist",
+      "state": "add-duplicate-409",
+      "layout": "cards",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 409 (Conflict)",
+        "Add error: AxiosError: Request failed with status code 409\n    at settle (http://127.0.0.1:56614/node_modules/.vite/deps/axios.js?v=4c51095f:1799:12)\n    at XMLHttpRequest.onloadend (http://127.0.0.1:56614/node_modules/.vite/deps/axios.js?v=4c51095f:2329:7)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "watchlist-add-item-not-found-404-cards-light.png",
+      "page": "watchlist",
+      "state": "add-item-not-found-404",
+      "layout": "cards",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Add error: AxiosError: Request failed with status code 404\n    at settle (http://127.0.0.1:56614/node_modules/.vite/deps/axios.js?v=4c51095f:1799:12)\n    at XMLHttpRequest.onloadend (http://127.0.0.1:56614/node_modules/.vite/deps/axios.js?v=4c51095f:2329:7)"
+      ],
+      "supplied": "the 404 answer is supplied by the script: every item the picker finds is in the catalogue"
+    },
+    {
+      "file": "watchlist-note-edit-cards-light.png",
+      "page": "watchlist",
+      "state": "note-edit",
+      "layout": "cards",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "watchlist-remove-confirm-cards-light.png",
+      "page": "watchlist",
+      "state": "remove-confirm",
+      "layout": "cards",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "watchlist-moved-cards-light.png",
+      "page": "watchlist",
+      "state": "moved",
+      "layout": "cards",
+      "theme": "light",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "saved-prices-error-cards-dark.png",
+      "page": "saved",
+      "state": "prices-error",
+      "layout": "cards",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Price fetch error: AxiosError: Network Error\n    at XMLHttpRequest.handleError (http://127.0.0.1:56614/node_modules/.vite/deps/axios.js?v=4c51095f:2365:19)",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "saved-edit-in-place-cards-dark.png",
+      "page": "saved",
+      "state": "edit-in-place",
+      "layout": "cards",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "saved-delete-confirm-cards-dark.png",
+      "page": "saved",
+      "state": "delete-confirm",
+      "layout": "cards",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "frequent-clear-confirm-cards-dark.png",
+      "page": "frequent",
+      "state": "clear-confirm",
+      "layout": "cards",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "watchlist-load-error-cards-dark.png",
+      "page": "watchlist",
+      "state": "load-error",
+      "layout": "cards",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_FAILED",
+        "Fetch error: AxiosError: Network Error\n    at XMLHttpRequest.handleError (http://127.0.0.1:56614/node_modules/.vite/deps/axios.js?v=4c51095f:2365:19)",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "watchlist-add-dialog-cards-dark.png",
+      "page": "watchlist",
+      "state": "add-dialog",
+      "layout": "cards",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "watchlist-add-duplicate-409-cards-dark.png",
+      "page": "watchlist",
+      "state": "add-duplicate-409",
+      "layout": "cards",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 409 (Conflict)",
+        "Add error: AxiosError: Request failed with status code 409\n    at settle (http://127.0.0.1:56614/node_modules/.vite/deps/axios.js?v=4c51095f:1799:12)\n    at XMLHttpRequest.onloadend (http://127.0.0.1:56614/node_modules/.vite/deps/axios.js?v=4c51095f:2329:7)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "watchlist-add-item-not-found-404-cards-dark.png",
+      "page": "watchlist",
+      "state": "add-item-not-found-404",
+      "layout": "cards",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Add error: AxiosError: Request failed with status code 404\n    at settle (http://127.0.0.1:56614/node_modules/.vite/deps/axios.js?v=4c51095f:1799:12)\n    at XMLHttpRequest.onloadend (http://127.0.0.1:56614/node_modules/.vite/deps/axios.js?v=4c51095f:2329:7)"
+      ],
+      "supplied": "the 404 answer is supplied by the script: every item the picker finds is in the catalogue"
+    },
+    {
+      "file": "watchlist-note-edit-cards-dark.png",
+      "page": "watchlist",
+      "state": "note-edit",
+      "layout": "cards",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "watchlist-remove-confirm-cards-dark.png",
+      "page": "watchlist",
+      "state": "remove-confirm",
+      "layout": "cards",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    },
+    {
+      "file": "watchlist-moved-cards-dark.png",
+      "page": "watchlist",
+      "state": "moved",
+      "layout": "cards",
+      "theme": "dark",
+      "seriousOrCritical": 0,
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "supplied": null
+    }
+  ]
+}
