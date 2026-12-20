@@ -229,7 +229,9 @@ const DROP_NOT_COVERED = [
   'Supply and death costs are not subtracted.',
   'Drop lines are summed across the whole monster page; the store keeps no per-version drop identity.',
   'Rarities the store cannot parse as an exact fraction (it parses 1/N and Always) are excluded and listed with their reason.',
-  'The rare drop table is priced as the wiki states each line; its inner table is not expanded.'
+  'The rare drop table is priced as the wiki states each line; its inner table is not expanded.',
+  "The wiki's per-line Drop Value is the item's per-unit high-alchemy value (from Module:GEHighAlchs/data.json, then exchange._highalch, then infobox_item.high_alchemy_value); a stored 0 means the item cannot be alchemised and carries no wiki-stated value.",
+  "Lines whose Drop Value is an altvalue carry a distinct value whose currency drop_json never records, so those are not distinguished here."
 ];
 
 function parseMonster(raw) {
@@ -377,7 +379,18 @@ router.get('/drops', async (req, res, next) => {
         excludedByReason[excludedReason] = (excludedByReason[excludedReason] || 0) + 1;
       }
 
-      const dropValue = Number.isFinite(line.drop_value) ? line.drop_value : null;
+      // The wiki's per-line Drop Value is the item's per-unit high-alchemy
+      // value, and the module writes a literal 0 when the item cannot be
+      // alchemised, so a stored 0 is the wiki's "no value" sentinel, not a
+      // stated 0 gp (#375).
+      const rawDropValue = Number.isFinite(line.drop_value) ? line.drop_value : null;
+      const dropValue = rawDropValue === 0 ? null : rawDropValue;
+      const dropValueKind =
+        rawDropValue === 0
+          ? 'not stated (wiki sentinel)'
+          : dropValue === null
+          ? null
+          : 'wiki-stated';
       const wikiStatedValue =
         dropValue !== null && rarity !== null && quantity.value !== null
           ? rolls * rarity * quantity.value * dropValue
@@ -404,7 +417,7 @@ router.get('/drops', async (req, res, next) => {
         },
         price,
         drop_value: dropValue,
-        drop_value_kind: 'wiki-stated',
+        drop_value_kind: dropValueKind,
         wiki_stated_value: wikiStatedValue === null ? null : round2(wikiStatedValue),
         expected_value: expectedValue === null ? null : round2(expectedValue),
         included: excludedReason === null,
