@@ -30,10 +30,10 @@ Error: useLayout must be used within a LayoutProvider
 
  Test Files  62 passed (62)
       Tests  644 passed (644)
-   Start at  05:00:44
-   Duration  37.65s (environment 64%, tests 15%, setup 11%, import 6%, transform 3%)
+   Start at  05:26:36
+   Duration  42.28s (environment 62%, tests 15%, setup 12%, import 10%, worker 1%)
 
-Environment  jsdom was created 62 times · 327.07s total, 64% of tracked time
+Environment  jsdom was created 62 times · 353.80s total, 62% of tracked time
              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
              learn more: https://vitest.dev/guide/improving-performance#test-environments
 
