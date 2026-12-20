@@ -704,13 +704,13 @@ router.get('/tables/harvest-status', (req, res) => {
   res.json(geCatalogueHarvest.getGeCatalogueHarvestStatus());
 });
 
-// GET /api/market/tables/:categoryId — the category's members priced live
-// from the app's own catalogue, ordered by name. Every price carries its
-// kind and age once in the response's `price` (identical for every row of
-// the page — one shared snapshot, not one per row), and a member the
-// catalogue cannot price is listed with prices_known: false rather than
-// folded in as 0. The members flag is the harvested GE membership — the
-// table is about Jagex's own taxonomy.
+// GET /api/market/tables/:slug — a curated table's members priced live from
+// the app's own catalogue, ordered by name. Every price carries its kind and
+// age once in the response's `price` (identical for every row of the page —
+// one shared snapshot, not one per row), and a member the catalogue cannot
+// price is listed with prices_known: false rather than folded in as 0. The
+// members flag prefers the catalogue's own members flag when the item joins,
+// falling back to the stored (harvested) flag for unjoined rows.
 router.get('/tables/:slug', async (req, res, next) => {
   try {
     const raw = req.params.slug;
