@@ -187,8 +187,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   match the stored quest titles by name (case, punctuation and a leading "The" folded,
   parent labels spanning their subquests), so a method behind an uncompleted quest is
   reported and, with `&can_do=1`, dropped. Adding `&can_do=1` keeps only the methods the
-  character can do; an unknown profile is 404. Item-possession filtering is out of scope:
-  the app holds no inventory data. The profile's screen waits for the design lead.
+  character can do; an unknown profile is 404. The machine calculators take the same
+  parameters (see Calculators). Item-possession filtering is out of scope: the app holds
+  no inventory data. The profile's screen waits for the design lead.
 - **What to offer** — `GET /api/market/offer_hint?itemId=` turns the live feed into a
   placement hint: the suggested buy is the lower of the instant-buy price and the
   5-minute buy average, the suggested sell the higher of the instant-sell price and the
