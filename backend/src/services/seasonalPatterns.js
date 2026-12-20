@@ -48,6 +48,25 @@ const FIGURE_KEYS = ['pre_window_run_up', 'during_window_move', 'post_window_dri
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+// The longest notes text kept from a harvested row: the wiki's notes cells can
+// hold a whole paragraph, and the calendar only needs the short reason.
+const MAX_HARVESTED_NOTES = 500;
+
+const MONTH_NAMES = [
+  'january',
+  'february',
+  'march',
+  'april',
+  'may',
+  'june',
+  'july',
+  'august',
+  'september',
+  'october',
+  'november',
+  'december'
+];
+
 function isUtcDay(value) {
   if (typeof value !== 'string' || !DAY_PATTERN.test(value)) return false;
   const ms = Date.parse(`${value}T00:00:00Z`);
@@ -205,6 +224,247 @@ function listCalendar(eventTypes, now = Date.now()) {
   current.sort(byStart);
   upcoming.sort(byStart);
   return { current, upcoming };
+}
+
+// --- Harvesting the wiki's event listings -----------------------------------
+//
+// The shipped file is the curated calendar; the harvest keeps it rolling by
+// reading the dated tables on each event type's own wiki page (the Double XP
+// Events table, the Christmas event table) and storing the occurrences it
+// finds. Everything below is pure text handling: the harvest service does the
+// fetching and the database.
+
+function monthNumber(name) {
+  if (!name) return null;
+  const lowered = String(name).toLowerCase().replace(/\.$/, '');
+  if (lowered.length < 3) return null;
+  const key = lowered.slice(0, 3);
+  const index = MONTH_NAMES.findIndex((month) => month.startsWith(key));
+  return index < 0 ? null : index + 1;
+}
+
+// A real UTC calendar day as YYYY-MM-DD, or null (2026-02-30 is not a day).
+function utcDay(year, month, day) {
+  if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) return null;
+  const ms = Date.UTC(year, month - 1, day);
+  const date = new Date(ms);
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return date.toISOString().slice(0, 10);
+}
+
+// Wiki links to their display text, so "[[8 December]] [[2026]]" reads as one
+// date and "[[8 December|8 Dec]] [[2026]]" still names a month.
+function linksToText(text) {
+  return String(text)
+    .replace(/\[\[([^\]|]*)\|([^\]]*)\]\]/g, '$2')
+    .replace(/\[\[([^\]]*)\]\]/g, '$1');
+}
+
+// Every valid date in a cell, in the order it appears. Both the day-first
+// ("8 December 2026") and month-first ("December 8, 2026") spellings are read;
+// a time of day is ignored because seasonal windows are analysed by day.
+function datesInText(text) {
+  const plain = linksToText(text);
+  const found = [];
+  const patterns = [
+    { re: /(\d{1,2})\s+([A-Za-z]+)\.?,?\s+(\d{4})/g, parts: (m) => [m[3], m[2], m[1]] },
+    { re: /([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})/g, parts: (m) => [m[3], m[1], m[2]] }
+  ];
+  for (const { re, parts } of patterns) {
+    let match;
+    while ((match = re.exec(plain)) !== null) {
+      const [year, month, day] = parts(match);
+      const monthIndex = monthNumber(month);
+      const value = monthIndex === null ? null : utcDay(Number(year), monthIndex, Number(day));
+      if (value) found.push({ index: match.index, value });
+    }
+  }
+  found.sort((a, b) => a.index - b.index);
+  const seen = new Set();
+  return found
+    .filter((entry) => {
+      if (seen.has(entry.value)) return false;
+      seen.add(entry.value);
+      return true;
+    })
+    .map((entry) => entry.value);
+}
+
+// The first wiki link in a row that is not a date part or a media/category
+// link: the event page the occurrence belongs to ("2026 Christmas event").
+function eventLinkIn(text) {
+  const re = /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]/g;
+  let match;
+  while ((match = re.exec(String(text))) !== null) {
+    const target = match[1].trim();
+    if (!target) continue;
+    if (/^\d{1,2}\s+[A-Za-z]+$/.test(target)) continue; // [[8 December]]
+    if (/^\d{4}$/.test(target)) continue; // [[2026]]
+    if (/^(file|image|category|template|special|media):/i.test(target)) continue;
+    return target;
+  }
+  return null;
+}
+
+function wikiPageUrl(title) {
+  const path = String(title)
+    .trim()
+    .replace(/ /g, '_')
+    .split('/')
+    .map((segment) => encodeURIComponent(segment))
+    .join('/');
+  return `https://runescape.wiki/w/${path.replace(/%3A/g, ':')}`;
+}
+
+// Short plain text for a notes cell (references, templates and markup
+// dropped), capped so a whole paragraph never lands in the store.
+function plainText(text) {
+  if (!text) return '';
+  let value = String(text);
+  value = value.replace(/<!--[\s\S]*?-->/g, '');
+  value = value.replace(/<ref[^>]*\/>/gi, '');
+  value = value.replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '');
+  let previous;
+  do {
+    previous = value;
+    value = value.replace(/\{\{[^{}]*\}\}/g, '');
+  } while (value !== previous);
+  value = value.replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, '$1');
+  value = value.replace(/\[\[([^\]]*)\]\]/g, '$1');
+  value = value.replace(/\[https?:\/\/\S+\s+([^\]]+)\]/g, '$1');
+  value = value.replace(/<br\s*\/?>/gi, ' ');
+  value = value.replace(/''+/g, '');
+  value = value.replace(/<\/?[a-z][^>]*>/gi, '');
+  value = value.replace(/\s+/g, ' ').trim();
+  if (value.length <= MAX_HARVESTED_NOTES) return value;
+  return `${value.slice(0, MAX_HARVESTED_NOTES - 1)}…`;
+}
+
+// Split a wikitable into data rows of cells. Nested tables stay inside the
+// outer row's last cell and are not read as rows of their own; header lines
+// ("! ...") are skipped.
+function tableRows(wikitext) {
+  const rows = [];
+  let depth = 0;
+  let row = null;
+  const flush = () => {
+    if (row && row.some((cell) => cell.trim() !== '')) rows.push(row);
+    row = null;
+  };
+  for (const line of String(wikitext).split('\n')) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith('{|')) {
+      depth += 1;
+      continue;
+    }
+    if (trimmed.startsWith('|}')) {
+      if (depth === 1) flush();
+      depth = Math.max(0, depth - 1);
+      continue;
+    }
+    if (depth !== 1) continue;
+    if (trimmed.startsWith('|-')) {
+      flush();
+      continue;
+    }
+    if (trimmed.startsWith('!')) continue;
+    if (trimmed.startsWith('|')) {
+      if (!row) row = [];
+      for (const cell of trimmed.slice(1).split('||')) row.push(cell.trim());
+      continue;
+    }
+    // A continuation line (the rest of a multi-line cell).
+    if (row && row.length) row[row.length - 1] += `\n${trimmed}`;
+  }
+  flush();
+  return rows;
+}
+
+// Occurrences from one event listing page, in the shipped file's shape:
+// { announcement, start, end, notes, wiki_url? }. A row needs a start and an
+// end date; the last dated cell is the end, the one before it the start and an
+// earlier one (Double XP's announcement column) the announcement. Rows without
+// a real end date ("Unknown") and impossible windows are skipped, never
+// guessed.
+function parseEventTable(wikitext) {
+  const occurrences = [];
+  const seen = new Set();
+  for (const row of tableRows(wikitext)) {
+    // The notes cell is the row's last cell (when there are four or more); it
+    // may mention dates, so it never takes part in start/end detection.
+    const dated = [];
+    const cells = row.length > 3 ? row.slice(0, -1) : row;
+    cells.forEach((cell, index) => {
+      const dates = datesInText(cell);
+      if (dates.length) dated.push({ index, dates });
+    });
+    // A four-column listing (Double XP) always dates announcement, start and
+    // end; two dates there mean the end is missing, not a one-day event.
+    if (row.length > 3 && dated.length < 3) continue;
+    const all = dated.flatMap((entry) => entry.dates.map((value) => ({ index: entry.index, value })));
+    if (all.length < 2) continue;
+
+    const end = all[all.length - 1];
+    const start = all[all.length - 2];
+    const announcement = all.length >= 3 ? all[all.length - 3] : null;
+    if (start.value > end.value) continue;
+    const key = `${start.value}|${end.value}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+
+    const linkCells = row.slice(0, end.index + 1).join(' ');
+    const occurrence = {
+      announcement: announcement ? announcement.value : null,
+      start: start.value,
+      end: end.value,
+      notes: plainText(row[end.index + 1] || '')
+    };
+    const link = eventLinkIn(linkCells);
+    if (link) occurrence.wiki_url = wikiPageUrl(link);
+    occurrences.push(occurrence);
+  }
+  return occurrences;
+}
+
+// The shipped calendar with harvested occurrences merged in. The file wins on a
+// shared window, stored rows only add windows the file lacks, and nothing is
+// ever dropped: an unrefreshed or failed refresh leaves the curated calendar
+// exactly as it was.
+function mergeEventTypes(eventTypes, storedOccurrences) {
+  const storedByType = new Map();
+  for (const row of storedOccurrences || []) {
+    if (!row || typeof row.event_type_id !== 'string') continue;
+    if (!storedByType.has(row.event_type_id)) storedByType.set(row.event_type_id, []);
+    storedByType.get(row.event_type_id).push(row);
+  }
+
+  return eventTypes.map((type) => {
+    const occurrences = [...type.occurrences];
+    const seen = new Set(occurrences.map((occurrence) => `${occurrence.start}|${occurrence.end}`));
+    for (const row of storedByType.get(type.id) || []) {
+      if (!isUtcDay(row.start) || !isUtcDay(row.end) || row.start > row.end) continue;
+      const key = `${row.start}|${row.end}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const occurrence = {
+        announcement: row.announcement === undefined ? null : row.announcement,
+        start: row.start,
+        end: row.end,
+        notes: typeof row.notes === 'string' ? row.notes : ''
+      };
+      if (isHttpUrl(row.wiki_url)) occurrence.wiki_url = row.wiki_url;
+      occurrences.push(occurrence);
+    }
+    // The file lists newest first; keep that order with harvested windows in it.
+    occurrences.sort((a, b) => b.start.localeCompare(a.start) || b.end.localeCompare(a.end));
+    return { ...type, occurrences };
+  });
 }
 
 // The archive window the track record reads: the oldest occurrence's window
@@ -376,8 +636,11 @@ module.exports = {
   UNOBSERVED_NO_PRICE,
   MEAN_KIND,
   FIGURE_KINDS,
+  MAX_HARVESTED_NOTES,
   validateEvents,
   listCalendar,
+  parseEventTable,
+  mergeEventTypes,
   archiveRange,
   trackRecord
 };
