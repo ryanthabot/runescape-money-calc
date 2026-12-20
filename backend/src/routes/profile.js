@@ -64,43 +64,73 @@ function storeProfile(profile, quests) {
   const tx = db.transaction(() => {
     // Case-insensitive de-duplication: a character imported as "foo" must not
     // create a second profile when "Foo" already exists (and vice versa).
-    const existing = getAll(
-      'SELECT name FROM player_profiles WHERE LOWER(name) = LOWER(?)',
+    // The stored row is upserted in place — never deleted, which reset
+    // imported_at on every re-import — so it keeps the first import's name
+    // and imported_at, and only refreshed_at moves. A stray second row under
+    // another casing (not reachable through the API) collapses into the
+    // first, its children going with it by ON DELETE CASCADE.
+    const existingRows = getAll(
+      'SELECT name, imported_at FROM player_profiles WHERE LOWER(name) = LOWER(?) ORDER BY name',
       [profile.name]
     );
-    for (const row of existing) {
-      run('DELETE FROM player_profile_skills WHERE profile_name = ?', [row.name]);
-      run('DELETE FROM player_profile_quests WHERE profile_name = ?', [row.name]);
-      run('DELETE FROM player_profile_quest_syncs WHERE profile_name = ?', [row.name]);
+    const existing = existingRows[0];
+    for (const row of existingRows.slice(1)) {
       run('DELETE FROM player_profiles WHERE name = ?', [row.name]);
     }
+    const canonicalName = existing ? existing.name : profile.name;
     run(
       `INSERT INTO player_profiles (name, imported_at, refreshed_at)
-       VALUES (?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+       VALUES (?, COALESCE(?, CURRENT_TIMESTAMP), CURRENT_TIMESTAMP)
        ON CONFLICT(name) DO UPDATE SET refreshed_at = CURRENT_TIMESTAMP`,
-      [profile.name]
+      [canonicalName, existing ? existing.imported_at : null]
     );
-    run('DELETE FROM player_profile_skills WHERE profile_name = ?', [profile.name]);
+    run('DELETE FROM player_profile_skills WHERE profile_name = ?', [canonicalName]);
     for (const s of profile.skills || []) {
       run(
         `INSERT INTO player_profile_skills (profile_name, skill, level, xp, rank)
          VALUES (?, ?, ?, ?, ?)`,
-        [profile.name, s.skill, s.level, s.xp, s.rank]
+        [canonicalName, s.skill, s.level, s.xp, s.rank]
       );
     }
     if (quests) {
-      storeQuests(profile.name, db, quests);
+      storeQuests(canonicalName, db, quests);
     }
   });
   tx();
 }
 
+// Skill labels move with the data, not the rows: (1) a profile imported
+// before the protocol-order fix (#472) stored lite-ws slot i's values under
+// the website display order's name — the rows' rowid order still carries the
+// slot order, so rows matching hiscores.LEGACY_DISPLAY_SKILLS position for
+// position are relabelled to the protocol name at the same slot; (2) any row
+// still carrying the pre-2026-12 label Hitpoints (a profile imported between
+// the two fixes) maps to RS3's official name Constitution. The values are
+// never touched, and nothing is written back: the stored rows keep their
+// shape, every read serves the labels the rest of the app expects.
+function relabelSkills(rows) {
+  const isLegacyShape =
+    rows.length > 0 &&
+    rows.length <= hiscores.LEGACY_DISPLAY_SKILLS.length &&
+    rows.every((row, slot) => row.skill === hiscores.LEGACY_DISPLAY_SKILLS[slot]);
+  return rows.map((row, slot) => {
+    const skill = isLegacyShape ? hiscores.SKILLS[slot] : row.skill;
+    return { ...row, skill: skill === 'Hitpoints' ? 'Constitution' : skill };
+  });
+}
+
 function loadProfile(name) {
   const row = getOne('SELECT name, imported_at, refreshed_at FROM player_profiles WHERE LOWER(name) = LOWER(?)', [name]);
   if (!row) return null;
-  const skills = getAll(
-    'SELECT skill, level, xp, rank FROM player_profile_skills WHERE profile_name = ? ORDER BY skill',
+  // The slot order lives in the rows' insertion (rowid) order, which is what
+  // the relabel reads; the served array keeps the alphabetical order the
+  // route has always answered with.
+  const storedSkills = getAll(
+    'SELECT skill, level, xp, rank FROM player_profile_skills WHERE profile_name = ? ORDER BY rowid',
     [row.name]
+  );
+  const skills = relabelSkills(storedSkills).sort((a, b) =>
+    a.skill < b.skill ? -1 : a.skill > b.skill ? 1 : 0
   );
   const sync = getOne(
     'SELECT qp, qp_max, fetched_at FROM player_profile_quest_syncs WHERE profile_name = ?',
@@ -163,8 +193,12 @@ router.get('/', (req, res, next) => {
 // Get one stored profile (read-only).
 router.get('/:name', (req, res, next) => {
   try {
-    const name = decodeURIComponent(req.params.name);
-    const profile = loadProfile(name);
+    // Express has already decoded the route param once: read it directly.
+    // A second decodeURIComponent answers 500 for a name containing a
+    // percent ("100%"'s trailing lone percent throws URIError where the
+    // client wrote "100%25") and silently mis-reads stored names like
+    // "Zez%100", where "%10" is a valid escape.
+    const profile = loadProfile(req.params.name);
     if (!profile) {
       return res.status(404).json({ error: { message: 'Profile not found', status: 404 } });
     }
