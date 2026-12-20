@@ -14,6 +14,7 @@ const methodsRoutes = require('./routes/methods');
 const guidesRoutes = require('./routes/guides');
 const marketRoutes = require('./routes/market');
 const offerHintRoutes = require('./routes/offerHint');
+const marketArchiveRoutes = require('./routes/marketArchive');
 const shopsRoutes = require('./routes/shops');
 const dropsRoutes = require('./routes/drops');
 const archaeologyRoutes = require('./routes/archaeology');
@@ -122,6 +123,9 @@ app.use('/api/news', newsRoutes);
 app.use('/api/items', itemSourcesRoutes);
 app.use('/api/market/offer_hint', offerHintRoutes);
 app.use('/api/market', marketRoutes);
+// Live-price archive reads (schema 013) in their own router, so market.js
+// stays exactly the daily-history surface it is on master.
+app.use('/api/market/archive', marketArchiveRoutes);
 app.use('/api/calculators', calculatorsRoutes);
 app.use('/api/buy_plan', buyPlanRoutes);
 app.use('/api/watchlist', watchlistRoutes);
