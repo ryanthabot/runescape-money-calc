@@ -42,6 +42,7 @@ function CollectionDetail() {
 
   const [itemPrices, setItemPrices] = useState({});
   const [loadingPrices, setLoadingPrices] = useState(false);
+  const [pricesError, setPricesError] = useState(null);
 
   const fetchCollection = useCallback(async () => {
     try {
@@ -64,9 +65,14 @@ function CollectionDetail() {
 
   // Fetch prices for all items in one batched call per 100 items
   const fetchPrices = useCallback(async (items) => {
-    if (!items || items.length === 0) return;
+    if (!items || items.length === 0) {
+      setItemPrices({});
+      setPricesError(null);
+      return;
+    }
 
     setLoadingPrices(true);
+    setPricesError(null);
     const ids = items.map((item) => item.api_item_id);
 
     try {
@@ -78,15 +84,17 @@ function CollectionDetail() {
       const responses = await Promise.all(chunks.map((chunk) => getPrices(chunk)));
       const prices = {};
       responses.forEach((response) => {
-        // Backend returns { prices: { [itemId]: { price, ... } } }
+        // Backend returns { prices: { [itemId]: { price, ... } } }.
+        // Keep the whole entry so an absent id is distinguishable from a real 0 gp.
         const priceMap = response.data.prices || {};
         Object.keys(priceMap).forEach((id) => {
-          prices[id] = priceMap[id].price || 0;
+          prices[id] = priceMap[id];
         });
       });
       setItemPrices(prices);
     } catch (err) {
       console.error('Error fetching prices:', getApiErrorMessage(err));
+      setPricesError(getApiErrorMessage(err, 'Could not load prices'));
     } finally {
       setLoadingPrices(false);
     }
@@ -243,22 +251,38 @@ function CollectionDetail() {
     URL.revokeObjectURL(url);
   };
 
-  // Get price for an item from cache
-  const getItemPrice = (item) => {
-    return itemPrices[item.api_item_id] || 0;
+  // Whether a price entry exists for an item (absent from the map means unknown).
+  const hasPrice = (item) => {
+    const entry = itemPrices[item.api_item_id];
+    return !!entry && Number.isFinite(entry.price);
   };
 
-  // Calculate subtotal for an item
+  // Get price for an item from cache; null when unknown.
+  const getItemPrice = (item) => {
+    const entry = itemPrices[item.api_item_id];
+    return entry && Number.isFinite(entry.price) ? entry.price : null;
+  };
+
+  // Calculate subtotal for an item; null when its price is unknown.
   const getItemSubtotal = (item) => {
     const price = getItemPrice(item);
-    return price * item.quantity;
+    return price === null ? null : price * item.quantity;
   };
 
-  // Calculate total cost of all items
+  // Calculate total cost of all priced items.
   const calculateTotalCost = () => {
     if (!collection?.items) return 0;
-    return collection.items.reduce((sum, item) => sum + getItemSubtotal(item), 0);
+    return collection.items.reduce((sum, item) => {
+      const sub = getItemSubtotal(item);
+      return sub === null ? sum : sum + sub;
+    }, 0);
   };
+
+  const pricedCount = collection?.items
+    ? collection.items.filter(hasPrice).length
+    : 0;
+  const totalCount = collection?.items ? collection.items.length : 0;
+  const allPriced = totalCount > 0 && pricedCount === totalCount;
 
   // Calculate total quantity of items
   const calculateTotalQuantity = () => {
@@ -300,6 +324,20 @@ function CollectionDetail() {
       <WikiAttribution />
 
       {error && <div className="error-message" role="alert" aria-live="assertive">{error}</div>}
+
+      {pricesError && (
+        <div className="error-message price-error">
+          <span>{pricesError}</span>
+          <button
+            type="button"
+            className="save-btn"
+            onClick={() => fetchPrices(collection.items)}
+            disabled={loadingPrices}
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       <div className="notes-section">
         <h3>Notes</h3>
@@ -460,8 +498,11 @@ function CollectionDetail() {
                       <ItemName name={item.item_name} wikiUrl={item.wiki_url} />
                     </span>
                     <span className="item-unit-price">
-                      {loadingPrices ? 'Loading…' : formatGp(getItemPrice(item), { compact: true })}
-                      {!loadingPrices && getItemPrice(item) > 0 && ' ea'}
+                      {loadingPrices
+                        ? 'Loading…'
+                        : hasPrice(item)
+                        ? `${formatGp(getItemPrice(item), { compact: true })}${getItemPrice(item) > 0 ? ' ea' : ''}`
+                        : '—'}
                     </span>
                   </div>
 
@@ -493,7 +534,7 @@ function CollectionDetail() {
                   )}
 
                   <span className="item-subtotal">
-                    {loadingPrices ? '…' : formatGp(getItemSubtotal(item), { compact: true })}
+                    {loadingPrices ? '…' : getItemSubtotal(item) === null ? '—' : formatGp(getItemSubtotal(item), { compact: true })}
                   </span>
 
                   <div className="item-actions">
@@ -522,6 +563,9 @@ function CollectionDetail() {
                 <span className="total-value grand-total-value">
                   {loadingPrices ? 'Calculating…' : formatGp(calculateTotalCost())}
                 </span>
+                {!loadingPrices && !allPriced && totalCount > 0 && (
+                  <span className="total-incomplete">{pricedCount} of {totalCount} items priced</span>
+                )}
               </div>
             </div>
           </>
