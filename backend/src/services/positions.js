@@ -1,4 +1,5 @@
 const { taxOnSale } = require('./geTax');
+const { isIso8601Timestamp } = require('./tradeIngest');
 
 // The one implementation of the trade replay behind the portfolio: average-cost
 // basis from the buys, and realized P/L per sell as the proceeds minus the
@@ -41,11 +42,33 @@ function investedOf(state) {
   return state.heldQty > 0 ? state.heldQty * state.avgCost : 0;
 }
 
-// The snapshot's replay order: traded_at ascending lexically, then id.
+// The instant a stored traded_at names, or null for a legacy loose spelling.
+// Only the strict ISO-8601 grammar is placed: Date.parse alone would read
+// '01/02/2026' or 'December 19, 2026' through the host locale, the very
+// ambiguity tradeIngest.js exists to reject. Offsets ('+02:00') are why the
+// text cannot be compared instead.
+function instantOf(tradedAt) {
+  if (!isIso8601Timestamp(tradedAt)) return null;
+  const ms = Date.parse(tradedAt);
+  return Number.isFinite(ms) ? ms : null;
+}
+
+// The one replay order, shared by the snapshot and the net-worth series: by
+// instant, then id (record order wins two spellings of one instant). A legacy
+// spelling with no readable instant sorts after every placed trade, by stored
+// text then id, so the order is total and deterministic.
 function byTradedAt(a, b) {
-  if (a.traded_at < b.traded_at) return -1;
-  if (a.traded_at > b.traded_at) return 1;
-  return a.id - b.id;
+  const aInstant = instantOf(a.traded_at);
+  const bInstant = instantOf(b.traded_at);
+  if (aInstant !== null && bInstant !== null) {
+    return aInstant !== bInstant ? aInstant - bInstant : a.id - b.id;
+  }
+  if (aInstant === null && bInstant === null) {
+    if (a.traded_at < b.traded_at) return -1;
+    if (a.traded_at > b.traded_at) return 1;
+    return a.id - b.id;
+  }
+  return aInstant !== null ? -1 : 1;
 }
 
 // Replay a whole pre-sorted trade list for one item.

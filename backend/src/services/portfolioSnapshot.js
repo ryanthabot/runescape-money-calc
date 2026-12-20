@@ -4,7 +4,7 @@
 // no upstream work beyond getItemMapping and getLatestPrices. The trade replay
 // itself is services/positions.js, shared with the net-worth series.
 const weirdgloop = require('./weirdgloop');
-const { taxOnSale } = require('./geTax');
+const { isBond, taxOnSale } = require('./geTax');
 const positions = require('./positions');
 const { canonicalItemId } = require('./itemIds');
 const { getAll } = require('../models/database');
@@ -35,18 +35,23 @@ function currentPriceView(item, latestEntry, fetchedAt) {
 }
 
 // Minimal integer sale price that clears the held cost basis after GE tax.
+// The taxable net per unit is p - floor(p / 50), so it is within about 2% of p:
+// the answer sits a couple of gp above ceil((avgCost - 1) / 0.98), never the
+// one-gp scan from floor(avgCost) - tens of millions of steps at rare/dye
+// prices, each re-running the bond check inside taxOnSale.
 function breakEvenPrice(avgCost, itemName) {
   if (!Number.isFinite(avgCost) || avgCost <= 0) return avgCost <= 0 ? 0 : null;
-  // Exempt sales (under 50 gp or bonds): no tax, so cost itself.
-  // Taxable: find smallest integer P with (P - tax) * 1 >= avgCost.
-  let p = Math.floor(avgCost);
-  // guard: scan upward a bounded amount.
-  const limit = Math.ceil(avgCost * 2) + 100;
-  while (p <= limit) {
+  // Untaxed (a bond at any price, or below the 50 gp tax floor): cost itself.
+  if (isBond(itemName) || avgCost <= 49) return Math.ceil(avgCost);
+  // net(p) <= 0.98p + 1, so no solution is below this lower bound; net(p) >=
+  // 0.98p, so the ceiling above it already clears. One gp of slack each way
+  // absorbs floating-point rounding; the scan stays a few steps.
+  let p = Math.max(50, Math.floor((avgCost - 1) / 0.98));
+  const last = Math.ceil(avgCost / 0.98) + 1;
+  for (; p <= last; p += 1) {
     const sale = taxOnSale({ unitPrice: p, quantity: 1, name: itemName });
     const netPerUnit = sale.net == null ? p : sale.net;
     if (netPerUnit >= avgCost) return p;
-    p += 1;
   }
   return null;
 }
@@ -137,4 +142,4 @@ async function buildPortfolioSnapshot() {
   };
 }
 
-module.exports = { buildPortfolioSnapshot, currentPriceView };
+module.exports = { buildPortfolioSnapshot, currentPriceView, breakEvenPrice };

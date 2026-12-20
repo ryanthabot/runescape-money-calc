@@ -632,6 +632,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   trade row's stored item name, so a mid-log rename cannot move a sale's exemption. A
   stored api_item_id spelling is canonicalized (services/itemIds.js) before it is joined
   to the catalogue or price_history, so a leading-zero id prices like its plain form.
+  Trades replay in instant order, then record id - the same `byTradedAt` order the
+  net-worth series uses - never in the text order of `traded_at`, because an ISO
+  spelling with an offset ('2026-03-25T23:00:00+02:00' is 21:00Z) sorts wrongly as text
+  and would apply a sale before its buy. A legacy loose spelling the strict grammar
+  rejects has no instant: it sorts after the placed trades, by stored text then id, so
+  the order stays deterministic. Break-even starts from the tax-derived bound around
+  the average cost rather than scanning up from it one gp at a time.
 - **Portfolio CSV export** (`backend/src/routes/portfolio.js`, `backend/src/services/portfolioSnapshot.js`):
   `GET /api/portfolio/export` answers the snapshot `GET /api/portfolio` computes - both
   routes call the one `buildPortfolioSnapshot`, which replays through the same
@@ -663,7 +670,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   makes that day's unrealized and net worth null with prices_known: false, while
   invested and realized stay numeric (they are trade-derived). Trades join the UTC day of
   their instant (a timestamp without an offset reads as the machine's local time, as
-  Date.parse reads it; within a day, chronological then record id); rows whose traded_at
+  Date.parse reads it; within a day, the shared instant-then-id order); rows whose traded_at
   is not strict ISO-8601 cannot sit on a day — they are excluded from the replay and
   counted in non_iso_count, like the trades list. Read-only and stored-only: the route
   makes no upstream call. The chart that draws the series waits for the design lead.

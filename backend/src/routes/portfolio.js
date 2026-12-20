@@ -210,13 +210,11 @@ router.get('/networth', (req, res, next) => {
       if (!tradesByDay.has(day)) tradesByDay.set(day, []);
       tradesByDay.get(day).push(trade);
     }
-    // Within a day: chronological (two spellings of one instant keep id
-    // order), then id — record order wins ties.
+    // Within a day: the shared replay order (instant, then id; two spellings
+    // of one instant keep record order), so the series and the snapshot
+    // cannot drift apart on it.
     for (const dayTrades of tradesByDay.values()) {
-      dayTrades.sort((a, b) => {
-        const diff = Date.parse(a.traded_at) - Date.parse(b.traded_at);
-        return diff !== 0 ? diff : a.id - b.id;
-      });
+      dayTrades.sort(positions.byTradedAt);
     }
 
     // Stored prices for the traded items, ascending, bounded by the served
