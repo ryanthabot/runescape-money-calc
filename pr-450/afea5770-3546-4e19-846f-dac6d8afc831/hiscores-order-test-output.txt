@@ -1,0 +1,32 @@
+Backend suite (npm test --prefix backend), summary:
+
+Test Suites: 96 passed, 96 total
+Tests:       1346 passed, 1346 total
+Snapshots:   0 total
+Time:        15.605 s
+Ran all test suites.
+
+The two suites this pull request touches (npx jest test/profile.test.js test/hiscores.test.js):
+
+PASS test/hiscores.test.js
+PASS test/profile.test.js
+
+Test Suites: 2 passed, 2 total
+Tests:       13 passed, 13 total
+Snapshots:   0 total
+
+Regression check: with the old display order temporarily restored in SKILLS
+(Strength before Defence), the new profile pins fail as intended:
+
+FAIL test/profile.test.js
+  POST /api/profile
+    x imports a character by name and stores skills (201)
+  GET /api/profile/:name
+    x serves a stored profile by name
+
+  Expected: 3
+  Received: 4
+    at expect(levelsByName.Defence).toBe(3)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 5 passed, 7 total
