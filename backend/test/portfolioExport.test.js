@@ -77,6 +77,24 @@ describe('GET /api/portfolio/export', () => {
     expect(res.text).toBe(expected);
   });
 
+  it('keeps a loss a number: a signed figure carries no apostrophe', async () => {
+    await postTrade({ item_name: 'Coal', api_item_id: 453, direction: 'buy', quantity: 10, price_each: 200, traded_at: '2026-01-01T00:00:00Z' });
+    await postTrade({ item_name: 'Coal', api_item_id: 453, direction: 'sell', quantity: 10, price_each: 100, traded_at: '2026-01-02T00:00:00Z' });
+
+    const res = await request(app).get('/api/portfolio/export').expect(200);
+    const lines = res.text.trimEnd().split('\r\n');
+
+    // Realized P/L: 1000 proceeds - 20 tax - 2000 cost basis = -1020. The
+    // position is fully sold, so invested and unrealized are 0 and the net
+    // worth is the loss.
+    expect(lines[1]).toBe(
+      ['position', '453', 'Coal', '0', '200', '-1020', '0', '0', '', '167', 'guide price (daily)', String(AGE_SECONDS), 'true', '', '', '', ''].join(',')
+    );
+    expect(lines[2]).toBe(['totals', '', '', '', '', '', '', '', '', '', '', '', '', '0', '-1020', '0', '-1020'].join(','));
+    // A spreadsheet must read the loss as a number it can sum.
+    expect(res.text).not.toContain("'-1020");
+  });
+
   it('exports the JSON figures value for value on the same data', async () => {
     await postTrade({ item_name: 'Coal', api_item_id: 453, direction: 'buy', quantity: 10, price_each: 100, traded_at: '2026-01-01T00:00:00Z' });
     await postTrade({ item_name: 'Coal', api_item_id: 453, direction: 'buy', quantity: 10, price_each: 200, traded_at: '2026-01-02T00:00:00Z' });
@@ -86,6 +104,9 @@ describe('GET /api/portfolio/export', () => {
     await postTrade({ item_name: 'Unpriced relic', api_item_id: 901, direction: 'buy', quantity: 3, price_each: 50, traded_at: '2026-01-01T00:00:00Z' });
     await postTrade({ item_name: 'Bond', api_item_id: 13190, direction: 'buy', quantity: 4, price_each: 100, traded_at: '2026-01-01T00:00:00Z' });
     await postTrade({ item_name: 'Bond', api_item_id: 13190, direction: 'sell', quantity: 4, price_each: 300, traded_at: '2026-01-02T00:00:00Z' });
+    // A losing position, so the figures compared below have both signs.
+    await postTrade({ item_name: 'Magic logs', api_item_id: 1513, direction: 'buy', quantity: 10, price_each: 1000, traded_at: '2026-01-01T00:00:00Z' });
+    await postTrade({ item_name: 'Magic logs', api_item_id: 1513, direction: 'sell', quantity: 10, price_each: 100, traded_at: '2026-01-02T00:00:00Z' });
 
     const json = (await request(app).get('/api/portfolio').expect(200)).body;
     const csv = (await request(app).get('/api/portfolio/export').expect(200)).text;
@@ -149,12 +170,16 @@ describe('GET /api/portfolio/export', () => {
     expect(row[12]).toBe('false');
   });
 
-  it('neutralizes a stored name that begins with a formula character', async () => {
-    addTradeDirect({ itemId: 453, name: '=SUM(A1)', quantity: 1, price: 100, tradedAt: '2026-01-01T00:00:00Z' });
+  it.each([
+    ['=', '=SUM(A1)'],
+    ['-', '-2+3'],
+    ['tab', '\t=SUM(A1)']
+  ])('neutralizes a stored name that begins with %s', async (label, name) => {
+    addTradeDirect({ itemId: 453, name, quantity: 1, price: 100, tradedAt: '2026-01-01T00:00:00Z' });
 
     const res = await request(app).get('/api/portfolio/export').expect(200);
-    expect(res.text).toContain(",'=SUM(A1),");
-    expect(res.text).not.toContain(',=SUM(A1),');
+    expect(res.text).toContain(`,'${name},`);
+    expect(res.text).not.toContain(`,${name},`);
   });
 
   it('starts no upstream work beyond the normal price path', async () => {

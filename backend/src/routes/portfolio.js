@@ -11,6 +11,7 @@ const { csvField, csvNumber } = require('../services/csv');
 const TRADES_SELECT = `SELECT id, api_item_id, item_name, direction, quantity, price_each, traded_at
  FROM trades`;
 
+
 // The export is the snapshot's own figures, one row per position and a final
 // totals row. The four totals columns are empty on position rows; the totals
 // row fills only them. Columns match the JSON field names so a reader can map
