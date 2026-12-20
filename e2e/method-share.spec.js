@@ -1,20 +1,26 @@
 const { test, expect } = require('./fixtures');
 
-// Methods list -> method detail -> share -> /share#RS3M1... -> the same form,
-// read-only -> import -> My Methods.
+// Methods list -> the compare panel -> share -> /share#RS3M1... -> the same
+// form, read-only -> import -> My Methods.
 test('share a method, preview the link and import it into My Methods', async ({ page }) => {
   await page.goto('/methods');
 
   await page.getByLabel('Search methods').fill('Iron arrows');
-  const row = page.getByRole('button', { name: /Iron arrows/ });
+  // The list is the shared DataTable (a card in the Cards layout, a row in
+  // the others); its row button opens the method in the compare panel.
+  const row = page.locator('.data-table-card, .data-table-row', { hasText: 'Iron arrows' }).first();
   await expect(row).toBeVisible();
-  await row.click();
+  await row.getByRole('button', { name: 'Open this method' }).click();
 
   const detail = page.locator('.method-detail');
   await expect(detail.getByRole('heading', { name: 'Iron arrows' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Iron arrows' })).toHaveAttribute('aria-selected', 'true');
 
   await detail.getByRole('button', { name: 'Share' }).click();
-  const shareUrl = await detail.locator('.share-box input').inputValue();
+  // The link is the shared share dialog, named for the method, in a field.
+  const share = page.getByRole('dialog', { name: 'Share "Iron arrows"' });
+  await expect(share).toBeVisible();
+  const shareUrl = await share.getByLabel('Share link').inputValue();
   expect(shareUrl).toMatch(/\/share#RS3M1\./);
 
   // The link opens the import page: the method's own form, read-only, with

@@ -134,7 +134,7 @@ describe('LivePricesPanel', () => {
       }
     });
     render(<LivePricesPanel itemId={4151} />);
-    expect(await screen.findByText(/may be out of date/)).toBeInTheDocument();
+    expect(await screen.findByText(/may be out of date/i)).toBeInTheDocument();
     expect(api.getLivePrices).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole('button', { name: /refresh/i }));
@@ -151,15 +151,17 @@ describe('LivePricesPanel', () => {
     api.getLivePrices.mockResolvedValue({ data: PANEL_DATA });
     render(<LivePricesPanel itemId={4151} />);
     expect(await screen.findByText('5 min ago')).toBeInTheDocument();
-    expect(screen.queryByText(/may be out of date/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/may be out of date/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /refresh/i })).not.toBeInTheDocument();
   });
 
   it('renders block start times in one fixed clock format', async () => {
     api.getLivePrices.mockResolvedValue({ data: PANEL_DATA });
     render(<LivePricesPanel itemId={4151} />);
+    // One block line per average tile: each window's buy and sell tile says
+    // when its block started.
     const blocks = await screen.findAllByText(/^Block started/);
-    expect(blocks).toHaveLength(2);
+    expect(blocks).toHaveLength(4);
     for (const block of blocks) {
       expect(block).toHaveAttribute('datetime');
       // One fixed format, no OS locale — HH:MM for a block today, "D Mon,
@@ -212,7 +214,7 @@ describe('LivePricesPanel', () => {
   it('keeps the figures on screen while a Refresh is in flight, and asks once per click', async () => {
     api.getLivePrices.mockResolvedValueOnce({ data: STALE_DATA });
     render(<LivePricesPanel itemId={4151} />);
-    await screen.findByText(/may be out of date/);
+    await screen.findByText(/may be out of date/i);
 
     let answer;
     api.getLivePrices.mockReturnValueOnce(new Promise((resolve) => { answer = resolve; }));
@@ -222,7 +224,7 @@ describe('LivePricesPanel', () => {
     // In flight: the old figures stay, the control says so and is not
     // actionable, and a second click adds no request.
     expect(screen.getByText('69,841 gp')).toBeInTheDocument();
-    expect(screen.getByText(/may be out of date/)).toBeInTheDocument();
+    expect(screen.getByText(/may be out of date/i)).toBeInTheDocument();
     const busy = screen.getByRole('button', { name: 'Refreshing…' });
     expect(busy).toHaveAttribute('aria-disabled', 'true');
     expect(body()).toHaveAttribute('aria-busy', 'true');
@@ -236,7 +238,7 @@ describe('LivePricesPanel', () => {
     await act(async () => { answer({ data: FRESH_DATA }); });
     expect(screen.getByText('123,456 gp')).toBeInTheDocument();
     expect(screen.queryByText('69,841 gp')).not.toBeInTheDocument();
-    expect(screen.queryByText(/may be out of date/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/may be out of date/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /refresh/i })).not.toBeInTheDocument();
     expect(body()).not.toHaveAttribute('aria-busy');
     expect(screen.getByRole('status')).toHaveTextContent('The prices are up to date.');
@@ -248,7 +250,9 @@ describe('LivePricesPanel', () => {
     await waitFor(() => expect(staleNotice()).toBeInTheDocument());
     fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
     await act(async () => {});
-    expect(staleNotice()).toHaveTextContent('— may be out of date');
+    // The notice is the warning badge beside the caption.
+    expect(staleNotice()).toHaveTextContent('May be out of date');
+    expect(staleNotice()).toHaveClass('rs-badge--warning');
     expect(screen.getByRole('status')).toHaveTextContent(
       'These prices may be out of date — fetched 40 min ago.'
     );

@@ -8,7 +8,7 @@ vi.mock('axios', () => ({
   default: { create: vi.fn(() => http) }
 }));
 
-import { getItemDetail, getLivePrices } from '../api';
+import { getItemDetail, getLivePrices, getMarketTable, getMarketTables, getOfferHint } from '../api';
 
 describe('getItemDetail', () => {
   beforeEach(() => {
@@ -56,5 +56,28 @@ describe('getLivePrices', () => {
     http.get.mockResolvedValue({ data: { prices: {} } });
     await getLivePrices([4151, 1513]);
     expect(http.get).toHaveBeenCalledWith('/api/prices/live', { params: { ids: '4151,1513' } });
+  });
+});
+
+describe('the offer hint and the price tables', () => {
+  beforeEach(() => {
+    http.get.mockReset();
+    http.get.mockResolvedValue({ data: {} });
+  });
+
+  it('asks for one item’s offer hint by query', async () => {
+    await getOfferHint(4151);
+    expect(http.get).toHaveBeenCalledWith('/api/market/offer_hint', { params: { itemId: 4151 } });
+  });
+
+  it('lists the price tables, and asks for one by its id — encoded, since an id may carry a prefix — in chunks of 200', async () => {
+    await getMarketTables();
+    expect(http.get).toHaveBeenCalledWith('/api/market/tables');
+
+    await getMarketTable('boss:nex');
+    expect(http.get).toHaveBeenCalledWith('/api/market/tables/boss%3Anex', { params: { limit: 200, offset: 0 } });
+
+    await getMarketTable(1, 200);
+    expect(http.get).toHaveBeenCalledWith('/api/market/tables/1', { params: { limit: 200, offset: 200 } });
   });
 });

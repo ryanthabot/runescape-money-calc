@@ -1,8 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
+import Chip from '../components/Chip';
+import Region from '../components/Region';
+import RequirementChips from '../components/Requirements';
 import Section from '../components/Section';
 import PageHeader from '../components/PageHeader';
 import SkeletonStats from '../components/SkeletonStats';
+import UnknownFigure from '../components/UnknownFigure';
 import GpFigure from '../gpFigure';
 import { copyText } from '../clipboard';
 import { LayoutProvider, LAYOUT_STORAGE_KEY } from '../context/LayoutContext';
@@ -75,7 +79,33 @@ describe('PageHeader', () => {
     const { container } = render(<PageHeader title="Bare" />);
     expect(screen.queryByText('Data from the RuneScape Wiki')).not.toBeInTheDocument();
     expect(container.querySelector('.page-actions')).toBeNull();
+    expect(container.querySelector('.page-meta')).toBeNull();
     expect(screen.getByRole('heading', { level: 2, name: 'Bare' })).toBeInTheDocument();
+  });
+
+  it('holds the page\'s chips and status lines under the licence line, inside the heading', () => {
+    const { container } = render(
+      <PageHeader
+        title="Shop Deals"
+        subtitle="What buying in a shop and selling on the exchange nets."
+        attribution
+        meta={
+          <>
+            <span className="chip">Live · updated 12:04</span>
+            <span>9 profitable shop deals</span>
+          </>
+        }
+        actions={<button type="button">Harvest shop prices</button>}
+      />
+    );
+    const meta = container.querySelector('.page-heading .page-meta');
+    expect(meta).not.toBeNull();
+    expect(within(meta).getByText('Live · updated 12:04')).toHaveClass('chip');
+    expect(within(meta).getByText('9 profitable shop deals')).toBeInTheDocument();
+    // The meta row closes the heading: the licence line stays above it.
+    expect(container.querySelector('.page-heading .wiki-attribution').compareDocumentPosition(meta)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    );
   });
 });
 
@@ -89,6 +119,166 @@ describe('SkeletonStats', () => {
       expect(block).toHaveAttribute('aria-hidden', 'true');
       expect(block.querySelectorAll('.skeleton-line')).toHaveLength(3);
     }
+  });
+});
+
+describe('Section hero', () => {
+  beforeEach(() => localStorage.clear());
+
+  it.each([
+    ['cards', '.card--hero'],
+    ['panels', '.panel--hero'],
+    ['ledger', '.section--ledger']
+  ])('is the tile that leads a page: the hero tile in %s', (layout, selector) => {
+    localStorage.setItem(LAYOUT_STORAGE_KEY, layout);
+    const { container } = render(
+      <LayoutProvider>
+        <Section hero title="Instant buy">
+          69,841 gp
+        </Section>
+      </LayoutProvider>
+    );
+    expect(container.querySelector(selector)).not.toBeNull();
+    expect(within(container.querySelector(selector)).getByText('69,841 gp')).toBeInTheDocument();
+  });
+
+  it('is an ordinary section unless asked', () => {
+    localStorage.setItem(LAYOUT_STORAGE_KEY, 'cards');
+    const { container } = render(
+      <LayoutProvider>
+        <Section title="Price history">Chart</Section>
+      </LayoutProvider>
+    );
+    expect(container.querySelector('.card')).not.toHaveClass('card--hero');
+  });
+});
+
+describe('Chip', () => {  it('is a press-button: pressed is said with aria-pressed, and a count rides at the end, in the name', () => {
+    const onClick = vi.fn();
+    const { rerender } = render(
+      <Chip meta={8} onClick={onClick}>
+        Rares
+      </Chip>
+    );
+    const chip = screen.getByRole('button', { name: 'Rares 8' });
+    expect(chip).toHaveAttribute('aria-pressed', 'false');
+    expect(chip).not.toHaveClass('is-pressed');
+    expect(chip.querySelector('.rs-chip-meta')).toHaveTextContent('8');
+
+    rerender(
+      <Chip pressed meta={8} onClick={onClick}>
+        Rares
+      </Chip>
+    );
+    expect(screen.getByRole('button', { name: 'Rares 8' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Rares 8' })).toHaveClass('is-pressed');
+  });
+
+  it('carries no count slot without a figure', () => {
+    render(<Chip>Nex</Chip>);
+    const chip = screen.getByRole('button', { name: 'Nex' });
+    expect(chip.querySelector('.rs-chip-meta')).toBeNull();
+    expect(chip).toHaveClass('rs-chip');
+  });
+});
+
+describe('Section fill', () => {
+  beforeEach(() => localStorage.clear());
+
+  it.each([
+    ['cards', '.card'],
+    ['ledger', '.section--ledger'],
+    ['panels', '.panel']
+  ])('marks the region that takes its parent’s height in %s, its body the part that scrolls', (layout, selector) => {
+    localStorage.setItem(LAYOUT_STORAGE_KEY, layout);
+    const { container } = render(
+      <LayoutProvider>
+        <Section fill scroll title="Compare">
+          <p>The content</p>
+        </Section>
+      </LayoutProvider>
+    );
+    const region = container.querySelector(selector);
+    expect(region).toHaveClass('section--fill', 'section--scroll');
+    expect(region.querySelector('.section-body')).toHaveTextContent('The content');
+  });
+
+  it('is an ordinary section unless asked', () => {
+    localStorage.setItem(LAYOUT_STORAGE_KEY, 'cards');
+    const { container } = render(
+      <LayoutProvider>
+        <Section title="Price history">Chart</Section>
+      </LayoutProvider>
+    );
+    const region = container.querySelector('.card');
+    expect(region).not.toHaveClass('section--fill');
+    expect(region).not.toHaveClass('section--scroll');
+  });
+});
+
+describe('RequirementChips', () => {
+  it('is one Badge per requirement, its type and its label, the label a wiki link when the API resolved one', () => {
+    const { container } = render(
+      <RequirementChips
+        requirements={[
+          { type: 'skill', label: 'Smithing 40', wiki: { title: 'Smithing', page_id: 1, url: 'https://runescape.wiki/w/Smithing' } },
+          { type: 'quest', label: 'Family Crest', wiki: null }
+        ]}
+      />
+    );
+    const chips = [...container.querySelectorAll('.rs-requirements > li > .rs-badge')];
+    expect(chips).toHaveLength(2);
+    expect(chips[0]).toHaveTextContent(/^skill · Smithing 40$/);
+    expect(chips[0]).toHaveClass('rs-badge--neutral');
+    expect(within(chips[0]).getByRole('link', { name: 'Smithing 40' })).toHaveAttribute(
+      'href',
+      'https://runescape.wiki/w/Smithing'
+    );
+    expect(within(chips[0]).getByRole('link', { name: 'Smithing 40' })).toHaveAttribute('target', '_blank');
+    expect(chips[1]).toHaveTextContent(/^quest · Family Crest$/);
+    expect(chips[1].querySelectorAll('a')).toHaveLength(0);
+  });
+
+  it('renders nothing without a requirement', () => {
+    const { container } = render(<RequirementChips requirements={[]} />);
+    expect(container.querySelector('.rs-requirements')).toBeNull();
+  });
+});
+
+describe('Region', () => {
+  it('is a named band: a tracked label names it, with an optional kind badge and action', () => {
+    render(
+      <Region title="Trade averages" kind="reported trades" action={<span>Live · updated 12:04</span>} className="mine">
+        <p>The strip</p>
+      </Region>
+    );
+    const region = screen.getByRole('region', { name: 'Trade averages' });
+    expect(region).toHaveClass('rs-region', 'mine');
+    expect(within(region).getByRole('heading', { level: 3, name: 'Trade averages' })).toHaveClass('rs-region-title');
+    expect(within(region).getByText('reported trades')).toHaveClass('rs-badge');
+    expect(within(region).getByText('Live · updated 12:04')).toBeInTheDocument();
+    expect(within(region).getByText('The strip')).toBeInTheDocument();
+  });
+
+  it('draws no frame of its own, and neither a kind nor an action unless asked', () => {
+    const { container } = render(<Region title="Facts">The strip</Region>);
+    const region = screen.getByRole('region', { name: 'Facts' });
+    expect(region.querySelector('.rs-badge')).toBeNull();
+    expect(region.querySelector('.rs-region-action')).toBeNull();
+    expect(container.querySelector('.card, .panel')).toBeNull();
+  });
+});
+
+describe('UnknownFigure', () => {
+  it('is the em dash in the muted ink, for a figure that is neither money nor a change', () => {
+    const { container } = render(
+      <p>
+        <UnknownFigure />
+      </p>
+    );
+    const dash = container.querySelector('.rs-figure--unknown');
+    expect(dash).not.toBeNull();
+    expect(dash).toHaveTextContent(/^—$/);
   });
 });
 

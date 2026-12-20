@@ -1,276 +1,194 @@
+/* Search page layout — and nothing else. One route, two views: the market
+   home (the item search, and beside it the curated price tables) and the
+   item page (the item header, the hero row of the two live prices, the strip
+   of block averages, what to offer, the price history, the facts, where the
+   item comes from and the quantity calculator). Every part on either is a
+   shared one (the page header, Panels, Sections, Regions, the stat strips,
+   the shared table, picker and figures, the form controls); this file only
+   arranges them. Built from tokens. What changes per app layout lives in
+   styles/layouts/<layout>/search.css; Cards is the base composition. */
+
 .search-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
   max-width: 1200px;
 }
 
-.search-form {
-  display: flex;
-  gap: 0.75rem;
-  margin-bottom: 1.5rem;
-}
+/* ---- The market home --------------------------------------------------------- */
 
-.search-input {
-  flex: 1;
-  padding: 0.7rem 1rem;
-  font-size: 1rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-chip);
-  background-color: var(--bg-secondary);
-  color: var(--text-primary);
-  transition: border-color 0.15s, box-shadow 0.15s;
-}
-
-.search-input:focus {
-  border-color: var(--gold);
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-.search-input::placeholder {
-  color: var(--text-muted);
-}
-
-.search-content {
+/* Two columns: the search and its results at the left; the price tables, and
+   under them the table that is open, at the right. */
+.market-home {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.75rem;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-areas:
+    'header header'
+    'find tables'
+    'find opened';
+  gap: var(--space-4);
+  align-content: start;
   align-items: start;
 }
 
-.search-results {
-  min-height: 200px;
+.market-home > .page-header {
+  grid-area: header;
+  margin-bottom: 0;
 }
 
-.results-list {
-  list-style: none;
+/* The results list is as tall as the price tables beside it. Scoped under the
+   page so the height outranks the picker's own wherever its stylesheet lands
+   in the bundle. */
+.search-page .home-picker {
+  grid-area: find;
+  --data-table-max-height: 32rem;
+}
+
+.home-tables {
+  grid-area: tables;
+}
+
+.home-table {
+  grid-area: opened;
+}
+
+.home-table-groups {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-3);
 }
 
-.results-meta {
-  margin: 0 0 0.65rem;
-  font-size: 0.8rem;
+.home-table-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* A group's name, in the tracked label of every named band. */
+.home-table-group-label {
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  font-weight: 600;
   color: var(--text-muted);
-  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
 }
 
-.result-item {
+.home-table-chips {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  width: 100%;
-  padding: 0.65rem 1rem;
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  cursor: pointer;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  transition:
-    border-color var(--motion-fast),
-    background-color var(--motion-fast),
-    box-shadow var(--motion-fast),
-    transform var(--motion-fast) var(--ease-out-soft);
+  flex-wrap: wrap;
+  gap: var(--space-1);
 }
 
-.result-item:hover {
-  border-color: var(--gold);
-  background-color: var(--bg-tertiary);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-raised);
+@media (max-width: 60rem) {
+  .market-home {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'header'
+      'find'
+      'tables'
+      'opened';
+  }
 }
 
-.result-item.selected {
-  border-color: var(--gold);
-  background-color: var(--gold-soft);
-  box-shadow: inset 0 1px 0 var(--edge-highlight), var(--glow-gold);
-}
+/* ---- The item page ----------------------------------------------------------- */
 
-.item-info {
-  flex: 1;
+.item-page {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: var(--space-4);
   min-width: 0;
 }
 
-.item-name {
-  font-weight: 500;
-  color: var(--text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.item-price {
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-}
-
-.item-trend {
-  font-size: 1.1rem;
-  font-weight: bold;
-  /* Breathe away from the card edge so the glyph reads as an affordance */
-  padding-right: 0.2rem;
-}
-
-.item-trend.trend-neutral {
-  color: var(--text-secondary);
-}
-
-/* Item detail card */
-.item-detail {
-  position: relative;
-  overflow: hidden;
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-top: 2px solid var(--gold);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  padding: 1.5rem;
-  animation: detail-card-in 0.24s var(--ease-out-soft) both;
-}
-
-/* Gold light spilling down from the header hairline */
-.item-detail::before {
-  content: '';
-  position: absolute;
-  top: -2px;
-  left: 0;
-  right: 0;
-  height: 16px;
-  pointer-events: none;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 12%, transparent), transparent);
-}
-
-@keyframes detail-card-in {
-  from {
-    opacity: 0;
-    transform: translateY(5px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.detail-header {
+/* The item header: the sprite, then the name with its badges and the lines
+   under it; the way back and the wiki link at the right. */
+.item-header {
   display: flex;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.detail-name {
-  font-size: 1.3rem;
-  margin-bottom: 0.25rem;
-}
-
-.detail-description {
-  color: var(--text-secondary);
-  font-size: 0.9rem;
-}
-
-.detail-prices {
-  margin-bottom: 1.25rem;
-}
-
-.price-row {
-  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
   justify-content: space-between;
-  padding: 0.45rem 0;
-  border-bottom: 1px solid var(--border-color);
+  gap: var(--space-3);
 }
 
-.price-label {
-  color: var(--text-secondary);
-}
-
-.price-value {
-  font-weight: 500;
-}
-
-.quantity-section {
+.item-header-main {
   display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1rem;
+  align-items: flex-start;
+  gap: var(--space-4);
+  min-width: 0;
 }
 
-.quantity-section label {
-  color: var(--text-secondary);
+/* The sprite stands three times a row's; its loading bar is the same box.
+   Scoped under the page so its size outranks the shared skeleton line's. */
+.search-page .item-header-icon {
+  flex: none;
+  width: var(--space-12);
+  height: var(--space-12);
 }
 
-.quantity-input {
-  width: 100px;
-  padding: 0.5rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-chip);
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  text-align: center;
+/* The letter tile that stands in for a missing sprite is set for a row's
+   sprite; at the header's size its letter takes the title's step. */
+.search-page .item-header-icon.item-icon-fallback {
+  font-size: var(--font-size-title);
 }
 
-.quantity-input:focus {
-  border-color: var(--gold);
-}
-
-/* Total — the gold ledger figure: a static gold sheen clipped to the digits.
-   Money never animates; the sheen is a material, not motion. */
-.search-page .total-section {
+.item-header-text {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.9rem 1.1rem;
-  background-color: var(--gold-soft);
-  border: 1px solid var(--gold);
-  border-radius: var(--radius-card);
-  margin-bottom: 1.1rem;
-  box-shadow: inset 0 1px 0 var(--edge-highlight), var(--glow-gold);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
 }
 
-.search-page .total-label {
-  font-weight: 500;
+.item-header-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.item-header-name {
+  margin: 0;
+}
+
+.search-page .item-header-skeleton-name {
+  width: 16rem;
+  max-width: 100%;
+  height: var(--font-size-title);
+}
+
+.item-header-description {
+  margin: 0;
+  max-width: 72ch;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
   color: var(--text-secondary);
 }
 
-.search-page .total-value {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-family: var(--font-mono);
-  font-size: 1.25rem;
-  font-weight: 700;
-  background: var(--gold-sheen);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+/* The calculator's form: two fields and the one primary action on one row. */
+.item-calculator-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3);
 }
 
-.search-page .total-coin {
-  color: var(--gold-text);
+.item-calculator-quantity {
+  flex: 0 1 8rem;
 }
 
-.save-button {
-  width: 100%;
+.item-calculator-budget {
+  flex: 0 1 14rem;
 }
 
-/* Responsive */
-@media (max-width: 900px) {
-  .search-content {
-    grid-template-columns: 1fr;
-  }
+/* The action sits on the controls' line: a label row's height below the top. */
+.item-calculator-action {
+  margin-top: calc(var(--font-size-xs) * var(--line-height-xs) + var(--space-1));
 }
 
-@media (max-width: 480px) {
-  .search-form {
-    flex-direction: column;
-  }
-
-  .search-button {
-    width: 100%;
-  }
+.skeleton-line.item-calculator-skeleton-field {
+  width: 10rem;
+  max-width: 100%;
+  height: var(--control-h);
 }

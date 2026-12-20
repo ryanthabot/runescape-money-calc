@@ -27,8 +27,8 @@ test('prices an item within three interactions from a fresh install', async ({ p
   await expect(page).toHaveURL(/\/search\?item=4151/);
   const detail = page.locator('.item-detail');
   await expect(detail.getByRole('heading', { name: 'Abyssal whip' })).toBeVisible();
-  await expect(page.getByText('Instant buy')).toBeVisible();
-  await expect(page.getByText('Instant sell')).toBeVisible();
+  await expect(detail.getByRole('heading', { name: 'Instant buy', exact: true })).toBeVisible();
+  await expect(detail.getByRole('heading', { name: 'Instant sell', exact: true })).toBeVisible();
   await expect(detail.locator('.live-prices-value', { hasText: '69,841 gp' })).toBeVisible();
   await expect(detail.locator('.live-prices-caption')).toHaveText(
     /^Live prices — reported trades · fetched /
@@ -56,6 +56,10 @@ test('reaches a profitable method within three interactions from a fresh install
   await expect(page).toHaveURL(/\/methods\?method=\d+/);
   const detail = page.locator('.method-detail');
   await expect(detail.getByRole('heading', { name: 'Headless shafts' })).toBeVisible();
-  // A positive profit per hour is shown (profit kind: live-computed).
-  await expect(detail.locator('.trend-positive', { hasText: /\/hr/ })).toBeVisible();
+  // A positive profit per hour is shown (live-computed, after tax, in the
+  // colour of a gain). The unit per hour is the tile's label; the figure
+  // carries its sign.
+  const afterTax = detail.locator('.stat', { hasText: 'Profit / hour after tax' });
+  await expect(afterTax.locator('.trend-positive', { hasText: /\+[\d,]+ gp/ })).toBeVisible();
+  await expect(afterTax.getByText('live-computed')).toBeVisible();
 });

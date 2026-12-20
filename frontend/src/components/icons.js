@@ -138,6 +138,14 @@ export const ArrowLeftIcon = (props) => (
   </Svg>
 );
 
+// Forward one page (beside ArrowLeftIcon's back).
+export const ArrowRightIcon = (props) => (
+  <Svg {...props}>
+    <path d="M5 12h14" />
+    <path d="m12 5 7 7-7 7" />
+  </Svg>
+);
+
 export const TrashIcon = (props) => (
   <Svg {...props}>
     <path d="M3 6h18" />
@@ -207,6 +215,21 @@ export const CalculatorIcon = (props) => (
 export const PlusIcon = (props) => (
   <Svg {...props}>
     <path d="M12 5v14M5 12h14" />
+  </Svg>
+);
+
+// Take one away (a stepper's step down, beside PlusIcon's step up).
+export const MinusIcon = (props) => (
+  <Svg {...props}>
+    <path d="M5 12h14" />
+  </Svg>
+);
+
+// Read the data again (a harvest, a re-read of the wiki's pages).
+export const RefreshIcon = (props) => (
+  <Svg {...props}>
+    <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+    <path d="M21 3v6h-6" />
   </Svg>
 );
 

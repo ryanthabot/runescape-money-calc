@@ -29,43 +29,55 @@ describe('Keyboard rows', () => {
     createMethod.mockResolvedValue({ data: { id: 1 } });
   });
 
-  // Search
-  it('Search: Enter selects like click', async () => {
-    const user = userEvent.setup();
+  // Search. The results are the shared table: a row's button ("Open this
+  // item", described by the item it opens) is the keyboard way in, and what
+  // it opens is the item's own page — the address names it and its facts are
+  // on screen.
+  async function searchWhip(user) {
     render(<MemoryRouter><Search /></MemoryRouter>);
     await user.type(screen.getByLabelText('Search items'), 'whip');
     await user.click(screen.getByRole('button', { name: 'Search' }));
-    const row = await screen.findByRole('button', { name: /Abyssal whip/ });
+    const row = await screen.findByRole('button', { name: 'Open this item' });
+    expect(row).toHaveAccessibleDescription('Abyssal whip');
+    return row;
+  }
+  async function expectWhipPage() {
+    expect(await screen.findByText(/Guide price/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Abyssal whip' })).toBeInTheDocument();
+  }
+  it('Search: Enter opens the item page like click', async () => {
+    const user = userEvent.setup();
+    const row = await searchWhip(user);
     row.focus();
     await user.keyboard('{Enter}');
-    expect(await screen.findByText(/Guide price/)).toBeInTheDocument();
-    expect(row).toHaveClass('selected');
+    await expectWhipPage();
   });
-  it('Search: Space selects', async () => {
+  it('Search: Space opens the item page', async () => {
     const user = userEvent.setup();
-    render(<MemoryRouter><Search /></MemoryRouter>);
-    await user.type(screen.getByLabelText('Search items'), 'whip');
-    await user.click(screen.getByRole('button', { name: 'Search' }));
-    const row = await screen.findByRole('button', { name: /Abyssal whip/ });
+    const row = await searchWhip(user);
     row.focus();
     await user.keyboard(' ');
-    expect(await screen.findByText(/Guide price/)).toBeInTheDocument();
+    await expectWhipPage();
   });
-  it('Search: click selects', async () => {
+  it('Search: click opens the item page', async () => {
     const user = userEvent.setup();
-    render(<MemoryRouter><Search /></MemoryRouter>);
-    await user.type(screen.getByLabelText('Search items'), 'whip');
-    await user.click(screen.getByRole('button', { name: 'Search' }));
-    const row = await screen.findByRole('button', { name: /Abyssal whip/ });
+    const row = await searchWhip(user);
     await user.click(row);
-    expect(await screen.findByText(/Guide price/)).toBeInTheDocument();
+    await expectWhipPage();
   });
 
-  // Guides
+  // Guides. The list is the shared table: a row's button ("Open this guide",
+  // described by the guide it opens) is the keyboard way in, and the guide's
+  // name is its wiki link, which opens the wiki page and not the guide.
+  async function guideRow() {
+    const row = await screen.findByRole('button', { name: 'Open this guide' });
+    expect(row).toHaveAccessibleDescription('Cleaning guam leaves Herblore');
+    return row;
+  }
   it('Guides: Enter opens like click', async () => {
     const user = userEvent.setup();
     render(<MemoryRouter><Guides /></MemoryRouter>);
-    const row = await screen.findByRole('button', { name: /Cleaning guam/ });
+    const row = await guideRow();
     row.focus();
     await user.keyboard('{Enter}');
     await waitFor(() => expect(getGuide).toHaveBeenCalled());
@@ -73,7 +85,7 @@ describe('Keyboard rows', () => {
   it('Guides: Space opens', async () => {
     const user = userEvent.setup();
     render(<MemoryRouter><Guides /></MemoryRouter>);
-    const row = await screen.findByRole('button', { name: /Cleaning guam/ });
+    const row = await guideRow();
     row.focus();
     await user.keyboard(' ');
     await waitFor(() => expect(getGuide).toHaveBeenCalled());
@@ -81,14 +93,14 @@ describe('Keyboard rows', () => {
   it('Guides: click opens', async () => {
     const user = userEvent.setup();
     render(<MemoryRouter><Guides /></MemoryRouter>);
-    const row = await screen.findByRole('button', { name: /Cleaning guam/ });
+    const row = await guideRow();
     await user.click(row);
     await waitFor(() => expect(getGuide).toHaveBeenCalled());
   });
   it('Guides: wiki link click/Enter does not open guide', async () => {
     const user = userEvent.setup();
     render(<MemoryRouter><Guides /></MemoryRouter>);
-    const link = await screen.findByRole('link', { name: 'wiki ↗' });
+    const link = await screen.findByRole('link', { name: 'Cleaning guam leaves' });
     getGuide.mockClear();
     await user.click(link);
     expect(getGuide).not.toHaveBeenCalled();

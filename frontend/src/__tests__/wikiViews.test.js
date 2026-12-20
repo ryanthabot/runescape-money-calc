@@ -57,6 +57,17 @@ function renderScreener() {
   );
 }
 
+// High Alch reads the app layout too (Ledger: the table arrangement, so its
+// rows exist), as the Screener does.
+function renderHighAlch() {
+  localStorage.setItem(LAYOUT_STORAGE_KEY, 'ledger');
+  return render(
+    <LayoutProvider>
+      <HighAlch />
+    </LayoutProvider>
+  );
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   // Every page polls a status endpoint on mount; idle is the quiet answer.
@@ -94,7 +105,9 @@ describe('item detail drawers', () => {
 
     await userEvent.type(screen.getByLabelText('Search items'), 'whip');
     await userEvent.click(screen.getByRole('button', { name: 'Search' }));
-    await userEvent.click(await screen.findByText('Abyssal whip'));
+    // The results are the shared table: the item's name is its wiki link, and
+    // the row's button opens the item page.
+    await userEvent.click(await screen.findByRole('button', { name: 'Open this item' }));
 
     expectWikiLink();
     expectAttribution();
@@ -124,7 +137,7 @@ describe('item detail drawers', () => {
         fireRunePrice: 1
       }
     });
-    render(<HighAlch />);
+    renderHighAlch();
 
     // The name is its own wiki link now (and stops the row click), so open
     // the drawer from the row itself.
@@ -227,7 +240,10 @@ describe('method and guide detail views', () => {
     });
     renderInRouter(<Methods />);
 
-    await userEvent.click(await screen.findByText('Steel bars'));
+    // The list is the shared table and the method's name is its wiki link
+    // now (the link is the target, not the row), so the row's own button
+    // opens the detail.
+    await userEvent.click(await screen.findByRole('button', { name: 'Open this method' }));
 
     expectWikiLink();
     expectAttribution();
@@ -247,7 +263,7 @@ describe('method and guide detail views', () => {
     api.getGuide.mockResolvedValue({ data: guide });
     renderInRouter(<Guides />);
 
-    await userEvent.click(await screen.findByText('Cleaning guam leaves'));
+    await userEvent.click(await screen.findByRole('button', { name: 'Open this guide' }));
 
     expectWikiLink();
     expectAttribution();

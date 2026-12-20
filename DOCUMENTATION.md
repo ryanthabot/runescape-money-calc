@@ -328,9 +328,91 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   the colour of its sign; a part that rounds to zero is flat and has neither),
   `Money` (`money.js`'s formats; the unit in the column header when the column is narrow)
   and `Note`, with the stat strip, the pill and the toolbar in `components.css`, a `summary`
-  slot on the shared `DataTable`, and the Screener rebuilt from them (`e2e/screener.spec.js`);
-  the older market widgets High Alch and Shop Deals still draw moved unchanged to
-  `styles/MarketLegacy.css` until their own slices.
+  slot on the shared `DataTable`, and the Screener rebuilt from them (`e2e/screener.spec.js`).
+- **High Alch and Shop Deals in the design direction** (slices 3 and 4 of
+  `docs/design/direction.md`; its section 6.14 holds every decision): both pages are composed
+  from the shared parts and their stylesheets keep only layout; `styles/MarketLegacy.css` is
+  deleted. **High Alch** is the page header over a strip of three `Stat`s — the nature rune
+  and fire rune prices as `Money`, and the fire-runes-per-cast assumption as a stepper of the
+  small shared button and text control — then the shared filters toolbar and the shared
+  `DataTable` (every gp header carries its unit; the profit is a signed `Money` in the colour
+  of its sign, the margin a `Change`), with the drawer and its chart. The strip appears with
+  the first answer and stays through later queries, so the stepper keeps its place; a rune
+  price the catalogue lacks is the em dash and makes the rune cost, profit and margin of every
+  row unknown rather than the figures the route works out from a missing price. The page
+  carries the guide-prices age chip and its files are clean under
+  `react-hooks/set-state-in-effect`. **Shop Deals** is the shared `PageHeader` whose `meta`
+  row holds the harvest's stamp as the one age chip ("Shop prices · Live · updated 09:41",
+  amber when stale or failed) and the deal count as a live region, with "Harvest shop prices"
+  as the header's one action — offered once on a screen: the empty state carries it when there
+  is nothing yet, and a failed harvest is the red plate whose Retry is the way. The columns
+  are the shared figures; a line sold for another currency names it (`90k tokkul`).
+- **The item page and the market home in the design direction** (slice 5 of
+  `docs/design/direction.md`; its section 6.15 holds every decision): `/search` is two views on
+  one route. **`/search?item=<id>` is the item page**: the item header (sprite, the name as the
+  page title, the neutral members badge, "View on wiki" as an outline button), the live prices
+  as a caption, a hero row of two tiles (Instant buy, Instant sell, each a `Money` with its
+  trade age) and the block averages as a strip of `Stat`s; **What to offer** as a strip of four
+  (`components/OfferHint.js`: the margin after tax, the margin, the two offers — a side with no
+  suggestion is the em dash with the route's reason, and so are both margins until the route
+  answers `margin` / `margin_after_tax`); the price history in a `Section` with range chips;
+  the facts as a strip; "Where it comes from" as a shared `Section`; and a quantity calculator
+  whose "Spend (gp)" field is the shared `MoneyInput` (a budget sets the quantity it buys).
+  **`/search` is the market home**: the item search (the shared `ItemPicker`, controlled by the
+  page so its results survive an item page) and, beside it, the curated price tables of
+  `GET /api/market/tables` — rares, dyes, boss drops and collections as chips, Jagex's
+  categories as one select — each one the shared `DataTable` over `GET /api/market/tables/:id`,
+  loaded in chunks of 200. The parts the slice added to the design system are in the
+  direction's section 6.9 (`Chip`, `Region`, the hero `Section` and `Money`, the chart's
+  ranges). A result row opens the item's own page and the address names it; the page's three
+  files are clean under `react-hooks/set-state-in-effect`.
+- **Methods and Guides in the design direction** (round 2, slice 6 of
+  `docs/design/direction.md`; its section 6.16 holds every decision): both pages are composed
+  from the shared parts and their stylesheets keep only layout; the Methods page's own copy of
+  the clipboard helper is retired for `frontend/src/clipboard.js`. **Methods**: the shared
+  `PageHeader` with the harvest's stamp as the "Wiki methods" chip (amber when stale or
+  failed), the guide-prices page chip and the count, "Harvest from wiki" as the header's one
+  action (offered once on a screen: the empty state carries it when there is nothing yet, and
+  a failed harvest is the red plate whose Retry is the way), the filters on the shared
+  toolbar (search, source, skill, members, Clear filters), and the list as the shared
+  `DataTable` in the layout's own arrangement: the method (its wiki link and its skill
+  badge), its source badge, **profit per hour after tax beside the before-tax figure and the
+  figure the wiki states** (each with its unit in the header; the wiki's is the wiki's claim
+  in plain ink, the em dash where it states none), profit per iteration, XP per hour and
+  access. The route sorts by one key and honours a direction, so the table sorts by one key
+  (`maxSortKeys={1}`): profit per hour, profit per iteration, XP per hour or name, each
+  reversible. Open methods become tabs of the **Compare** panel (up to eight, the least
+  recently activated evicted), which pins to the foot of the window while any is open — it
+  comes after the list in the flow, so opening a method never moves the row clicked — and
+  whose one Close button closes the active tab (never a control inside a tab: the old pane's
+  nested-interactive violation is gone). The detail carries the wiki link as an outline
+  button in its header, six `Stat`s each saying its kind (`live-computed` chips on the live
+  figures, `wiki-stated` on the wiki's: profit per hour after tax, the wiki's profit per
+  hour, profit per hour before tax, tax per iteration, profit per iteration with the
+  before-tax figure in its hint, XP per hour), the inputs and outputs as the shared table
+  with a `tfoot` of totals (the outputs show each line's tax and total after it; an exempt
+  line's tax is a real 0; an unpriced line's is unknown), requirements as the shared
+  `RequirementChips`, and Duplicate (the one primary), Share (the shared `ShareLinkDialog`)
+  and Edit in My Methods. An answer without the after-tax fields shows the em dash for them,
+  never the before-tax figure. **Guides**: the header with the sync's stamp as the "Wiki
+  guides" chip and the count, "Sync from wiki" offered once on a screen as above, the list
+  as the shared `DataTable` (the guide's name as its wiki link with its category badge, the
+  warning `modified` and gold `copy` badges, access, the stated profit per hour as the
+  emphasis figure). The guides route names two orders and takes no direction, so the order
+  is one select in the toolbar (profit high to low, name A to Z) and the table carries no
+  sort controls; the shared table now keeps its toolbar for the view switch on a table that
+  does not sort. **The address names the open guide** (`/guides?guide=<id>`): picking a
+  guide writes it, deleting the copy clears it, a refresh keeps it, and an id that is not a
+  whole number is "Guide not found." without a request. The reading pane beside the list is
+  a `Section` that stays in view (`fill` + `scroll`), showing the wiki link as an outline
+  button, the age of the guide's own page as a chip, the stated figure with its kind, the
+  requirement chips, the description and the actions. The editor is the shared `Modal` over
+  the form controls (the stated profit through `MoneyInput`, so `1.5m` is accepted;
+  requirements added and removed in place; a failed save is the red plate inside the dialog
+  with Retry, the edit kept). Both pages' files are clean under
+  `react-hooks/set-state-in-effect`, and the shared parts the slice added are in the
+  direction's section 6.9 (`DataTable`'s `footer` and `maxSortKeys`, `Section`'s `fill` and
+  `scroll`, `Tabs`' `fill`, `RequirementChips`, `ArrowRightIcon`).
 - **Archaeology collection costs** (backend only; the screen waits for the design lead):
   `GET /api/calculators/archaeology` transcribes the wiki's `Module:Archaeology collection
   costs` (the cost table on the Chronotes page) over the harvested `archaeology_*` store
@@ -755,15 +837,16 @@ output's quantity and an "is yours" flag for custom methods. One cached catalogu
 starts no harvest; drops are harvested into the local drop store
 (`services/dropHarvest.js`) but no route serves them yet.
 
-The panel is one outlined box in the item card, like the live-prices box above it, with a
-header row per group — its label and the label of the figure column ("store price (wiki)",
+The panel is a shared `Section` (`frontend/src/components/Section.js`: a card in Cards, a
+panel in Panels, a flat sheet in Ledger) with
+a header row per group — its label and the label of the figure column ("store price (wiki)",
 "per iteration") — and one line of rows: the shop's name as a wiki link with its stock beside
 it, or the method's name as a deep link to its detail with a "your method" badge. Each group
-lists eight rows; the rest fold behind a "Show n more" control, so a long list neither pushes
-the calculator below away nor adds dozens of tab stops. Stock sold in another currency is
-priced in that currency, never in gp. Loading is a skeleton in the shape of the answer, the
-empty state a short note that links to the Shops and Methods pages, and the error state is the
-shared `ErrorState` with its Retry. Each layout arranges it in
+lists eight rows; the rest fold behind a "Show n more" control (the small shared button), so a
+long list neither pushes the calculator below away nor adds dozens of tab stops. Stock sold in
+another currency is priced in that currency, never in gp. Loading is a skeleton in the shape of
+the answer, the empty state the shared `EmptyState` that links to the Shops and Methods pages,
+and the error state is the shared `ErrorState` with its Retry. Each layout arranges it in
 `frontend/src/styles/layouts/<layout>/item-sources.css` (Cards is the base): Ledger keeps
 every row on one line at table density, and Panels marks each group with a leading rule and
 sets the groups side by side when the card is wide enough.

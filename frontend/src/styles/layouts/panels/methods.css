@@ -1,0 +1,13 @@
+/* Panels layout: the page's regions sit at 20px gaps, as the Screener's do.
+   The compare panel's tiles lie flat on it as tinted plates (the High Alch's
+   rune strip does the same on its panel): no frame inside a frame. */
+
+html[data-layout='panels'] .methods-page {
+  gap: var(--space-5);
+}
+
+html[data-layout='panels'] .methods-compare .stat-strip .stat {
+  border-color: transparent;
+  background-color: var(--bg-secondary);
+  box-shadow: none;
+}

@@ -75,6 +75,10 @@ beforeEach(() => {
   api.getShopDeals.mockResolvedValue({ data: { items: [SNAPE, WHIP], total: 2 } });
 });
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe('Shop deals on the shared DataTable', () => {
   it('re-queries the server from the first chunk on every sort change', async () => {
     renderPage();
@@ -88,7 +92,7 @@ describe('Shop deals on the shared DataTable', () => {
 
     // The header button, scoped to the table: once sorted, a chip repeats it.
     const gePriceHeader = () =>
-      within(screen.getByRole('table')).getByRole('button', { name: /^GE Price/ });
+      within(screen.getByRole('table')).getByRole('button', { name: /^GE price \(gp\)/ });
     await userEvent.click(gePriceHeader());
     await waitFor(() =>
       expect(api.getShopDeals).toHaveBeenLastCalledWith({
@@ -121,8 +125,9 @@ describe('Shop deals on the shared DataTable', () => {
     // The card leads with the profit figure, labelled, then lists the rest.
     const card = screen.getAllByRole('article')[1];
     expect(within(card).getByRole('heading', { level: 3, name: 'Abyssal whip' })).toBeInTheDocument();
-    expect(within(card).getByText('Profit/unit')).toBeInTheDocument();
-    expect(within(card).getByText('+142k gp')).toBeInTheDocument();
+    expect(within(card).getByText('Profit per unit (gp)')).toBeInTheDocument();
+    // The header names the unit, so the figure carries none.
+    expect(within(card).getByText('+142k')).toHaveClass('rs-money', 'trend-positive');
     expect(within(card).getByText('Shop')).toBeInTheDocument();
     expect(within(card).getByRole('link', { name: 'Frenita Cooking Shop' })).toHaveAttribute(
       'href',
@@ -142,15 +147,69 @@ describe('Shop deals on the shared DataTable', () => {
 
   it('writes a coin-priced shop line as gp, the currency the GE column counts', async () => {
     renderPage();
+    await screen.findByText('Snape grass');
     const row = (await screen.findByText('Snape grass')).closest('tr');
-    expect(within(row).getByText('2 gp')).toBeInTheDocument();
-    expect(within(row).getByText('330 gp')).toBeInTheDocument();
+    // Each gp column's header carries the unit, so the cell carries the bare
+    // compact figure in the mono face.
+    expect(screen.getByRole('columnheader', { name: 'Shop price (gp)' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'GE price (gp)' })).toBeInTheDocument();
+    expect(within(row).getByText('2')).toHaveClass('rs-money');
+    expect(within(row).getByText('330')).toHaveClass('rs-money');
+    expect(within(row).queryByText(/ gp$/)).toBeNull();
 
-    // Only a price in another currency gets a Currency row in the drawer.
+    // The drawer's ledger column shows the figure in full, with its unit; only
+    // a price in another currency gets a Currency row.
     await userEvent.click(within(row).getByRole('button', { name: 'View details' }));
     const drawer = screen.getByRole('dialog', { name: 'Snape grass shop deal' });
     expect(within(drawer).getByText('2 gp')).toBeInTheDocument();
+    expect(within(drawer).getByText('330 gp')).toBeInTheDocument();
     expect(screen.queryByText('Currency')).not.toBeInTheDocument();
+  });
+
+  it('names another currency beside its figure, in the table and in the drawer', async () => {
+    api.getShopDeals.mockResolvedValue({
+      data: { items: [{ ...SNAPE, currency: 'tokkul', shop_price: 90000 }], total: 1 }
+    });
+    renderPage();
+    const row = (await screen.findByText('Snape grass')).closest('tr');
+    expect(within(row).getByText('90k tokkul')).toHaveClass('rs-money');
+    // The GE price beside it is still counted in gp, bare under its header.
+    expect(within(row).getByText('330')).toHaveClass('rs-money');
+
+    await userEvent.click(within(row).getByRole('button', { name: 'View details' }));
+    const drawer = screen.getByRole('dialog', { name: 'Snape grass shop deal' });
+    expect(within(drawer).getByText('90,000 tokkul')).toBeInTheDocument();
+    expect(within(drawer).getByText('Currency').nextElementSibling).toHaveTextContent('tokkul');
+  });
+
+  it('shows an unknown GE price as an em dash in the muted ink, never 0', async () => {
+    api.getShopDeals.mockResolvedValue({
+      data: {
+        items: [
+          {
+            ...SNAPE,
+            ge_price: 0,
+            profit_per_unit: 0,
+            margin_pct: null,
+            stock_infinite: true,
+            profit_per_stock: null
+          }
+        ],
+        total: 1
+      }
+    });
+    renderPage();
+    const row = (await screen.findByText('Snape grass')).closest('tr');
+    // The price, the margin it would give and the profit per stock: each unknown,
+    // each the em dash, never a 0.
+    const dashes = within(row).getAllByText('—');
+    expect(dashes).toHaveLength(3);
+    for (const dash of dashes) expect(dash.className).toMatch(/rs-figure--unknown|trend-neutral/);
+    expect(within(row).getByText('2')).toHaveClass('rs-money'); // the shop price stands
+    // A flat profit is a value: 0 in the neutral grey, not a dash and not green.
+    const flat = within(row).getByText('0');
+    expect(flat).toHaveClass('rs-money', 'trend-neutral');
+    expect(within(row).queryByText(/^0 gp/)).toBeNull();
   });
 
   it('says it is loading instead of counting zero deals', () => {
@@ -245,13 +304,204 @@ describe('Shop deals on the shared DataTable', () => {
     renderPage();
     const row = (await screen.findByText('Snape grass')).closest('tr');
     // A plain cell: the row is the target, not a link or a button.
-    await user.click(within(row).getByText('+328 gp'));
+    await user.click(within(row).getByText('+328'));
     const drawer = await screen.findByRole('dialog', { name: 'Snape grass shop deal' });
     expect(within(drawer).getByRole('button', { name: 'Close details' })).toHaveFocus();
     expect(row).toHaveAttribute('aria-current', 'true');
 
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+// The page in the design direction (docs/design/direction.md, section 6.14):
+// the shared page header with the harvest's age as a chip and the count, the
+// one harvest action, the filters as the shared toolbar, the figures as the
+// shared Money and Change.
+describe('Shop Deals in the design direction', () => {
+  // A harvest that finished two hours ago, so the chip reads live whatever the
+  // clock says when the test runs.
+  const harvestedAt = () => new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
+
+  it('is the direction\'s page header: title, subtitle, licence line, the harvest chip and the count', async () => {
+    api.getShopsHarvestStatus.mockResolvedValue({
+      data: { status: 'idle', imported: 7, last_harvest: harvestedAt() }
+    });
+    renderPage();
+    await screen.findByText('Snape grass');
+    const title = screen.getByRole('heading', { level: 2, name: 'Shop Deals' });
+    expect(title).toHaveClass('page-title');
+    const header = title.closest('.page-header');
+    expect(within(header).getByText('Data from the RuneScape Wiki')).toBeInTheDocument();
+    expect(within(header).getByText(/Buy from in-game shops, sell on the Grand Exchange/)).toHaveClass('page-lede');
+
+    // The harvest's stamp ages the shop prices: the one age chip, named.
+    const chip = header.querySelector('.page-meta .rs-data-status');
+    expect(chip).toHaveTextContent(/^Shop pricesLive · updated \d{2}:\d{2}$/);
+    expect(chip).toHaveAttribute('data-state', 'live');
+    // The count is said in the header, as a live region.
+    const count = within(header).getByText('2 profitable shop deals');
+    expect(count).toHaveClass('deals-count');
+    expect(count).toHaveAttribute('aria-live', 'polite');
+    expect(screen.queryByText(/^Last harvested:/)).toBeNull();
+  });
+
+  it('offers the harvest once: the header\'s action while there are deals, nowhere twice', async () => {
+    api.getShopsHarvestStatus.mockResolvedValue({
+      data: { status: 'idle', imported: 7, last_harvest: harvestedAt() }
+    });
+    renderPage();
+    await screen.findByText('Snape grass');
+    const harvest = screen.getAllByRole('button', { name: 'Harvest shop prices' });
+    expect(harvest).toHaveLength(1);
+    expect(harvest[0].closest('.page-actions')).not.toBeNull();
+    expect(harvest[0]).toHaveClass('ds-btn');
+  });
+
+  it('carries no harvest action in the header when there is no stamp to sit beside', async () => {
+    renderPage();
+    await screen.findByText('Snape grass');
+    // The status answer carried no last_harvest: the chip says so, and the
+    // action waits for one.
+    const chip = screen.getByText('2 profitable shop deals').closest('.page-meta').querySelector('.rs-data-status');
+    expect(chip).toHaveTextContent(/^Shop pricesNo data yet$/);
+    expect(chip).toHaveAttribute('data-state', 'none');
+    expect(screen.queryByRole('button', { name: 'Harvest shop prices' })).toBeNull();
+  });
+
+  it('a harvest that failed is the chip\'s warning and an error whose Retry starts the next one', async () => {
+    api.getShopsHarvestStatus
+      // The last run's outcome is read on mount; the read after the Retry
+      // follows the new run.
+      .mockResolvedValueOnce({ data: { status: 'error', imported: 3, last_harvest: harvestedAt() } })
+      .mockResolvedValue({ data: { status: 'running', imported: 1 } });
+    api.harvestShops.mockResolvedValue({ data: { status: 'running' } });
+    renderPage();
+    await screen.findByText('Snape grass');
+    const chip = screen.getByText('2 profitable shop deals').closest('.page-meta').querySelector('.rs-data-status');
+    expect(chip).toHaveTextContent(/^Shop pricesRefresh failed · /);
+    expect(chip).toHaveClass('rs-data-status', 'rs-data-status--warning');
+
+    // The error says what failed and offers the Retry, which is the one way
+    // to harvest: the header offers no second one while it stands.
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveTextContent('Shop price harvest failed — try again in a moment.');
+    expect(screen.queryByRole('button', { name: 'Harvest shop prices' })).toBeNull();
+    await userEvent.click(within(alert).getByRole('button', { name: 'Retry' }));
+    expect(api.harvestShops).toHaveBeenCalledTimes(1);
+    await screen.findByText(/Harvesting shop prices/);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByText('2 profitable shop deals').closest('.page-meta').querySelector('.rs-data-status')).toHaveTextContent(
+      /^Shop pricesLive · updated \d{2}:\d{2}$/
+    );
+  });
+
+  it('follows a running harvest with a status line, then reloads the list once and drops the line', async () => {
+    vi.useFakeTimers();
+    api.getShopsHarvestStatus
+      .mockResolvedValueOnce({ data: { status: 'running', imported: 1 } })
+      .mockResolvedValue({ data: { status: 'done', imported: 5, last_harvest: harvestedAt() } });
+    api.getShopDeals.mockResolvedValue({ data: { items: [], total: 0 } });
+    const { container } = renderPage();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+
+    // An already-running harvest is picked up on mount: one status line.
+    expect(container.querySelectorAll('[role="status"]')).toHaveLength(1);
+    const line = screen.getByText(/Harvesting shop prices/);
+    expect(line.closest('.rs-note')).not.toBeNull();
+    expect(screen.getByText(/1 imported/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Harvest shop prices' })).toBeDisabled();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000);
+    });
+
+    // The list was read again, once; the line and the running state are gone.
+    expect(api.getShopDeals).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText(/Harvesting shop prices/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Harvest shop prices' })).toBeEnabled();
+  });
+
+  it('lists the deal with every figure in the shared faces', async () => {
+    const { container } = renderPage();
+    await screen.findByText('Snape grass');
+    const headers = [...container.querySelectorAll('thead th')].map((th) => th.textContent.replace(/[▼▲↕]/g, '').trim());
+    expect(headers).toEqual([
+      'Item',
+      'Shop price (gp)',
+      'GE price (gp)',
+      'Profit per unit (gp)',
+      'Margin',
+      'Profit per stock (gp)',
+      'Stock',
+      'Shop',
+      'Details'
+    ]);
+    const row = screen.getByText('Snape grass').closest('tr');
+    expect(within(row).getByText('+328')).toHaveClass('rs-money', 'trend-positive');
+    expect(within(row).getByText('+99.4%')).toHaveClass('rs-change', 'trend-positive');
+    expect(within(row).getByText('+3.28k')).toHaveClass('rs-money', 'trend-positive');
+    // The profit leads the table's emphasis and the card's figure.
+    expect(within(row).getByText('+328').closest('td')).toHaveClass('data-table-emphasis');
+  });
+
+  it('draws the profit in the colour of a loss too', async () => {
+    api.getShopDeals.mockResolvedValue({
+      data: {
+        items: [{ ...SNAPE, ge_price: 1, profit_per_unit: -1, margin_pct: -100, profit_per_stock: -10 }],
+        total: 1
+      }
+    });
+    renderPage();
+    const row = (await screen.findByText('Snape grass')).closest('tr');
+    expect(within(row).getByText('-1')).toHaveClass('rs-money', 'trend-negative');
+    expect(within(row).getByText('-100.0%')).toHaveClass('rs-change', 'trend-negative');
+  });
+
+  it('filters on the shared toolbar: a panel of small shared controls', async () => {
+    renderPage();
+    await screen.findByText('Snape grass');
+    const toolbar = screen.getByRole('region', { name: 'Filters' });
+    expect(toolbar).toHaveClass('panel');
+    expect(toolbar.querySelector('.ds-toolbar')).not.toBeNull();
+    for (const label of ['Search items or shops', 'Min profit (gp)', 'Members']) {
+      expect(screen.getByLabelText(label), label).toHaveClass('ds-sm');
+    }
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).toBeNull();
+  });
+
+  it('an empty screen with filters teaches the way out, and it is the one action', async () => {
+    api.getShopDeals.mockResolvedValue({ data: { items: [], total: 0 } });
+    renderPage();
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Search items or shops' }), 'whip');
+    const empty = (await screen.findByText('No shop deals match these filters')).closest('.empty-state');
+    expect(screen.getAllByRole('button', { name: 'Clear filters' })).toHaveLength(1);
+    expect(within(empty).getByRole('button', { name: 'Clear filters' })).toBeInTheDocument();
+
+    await userEvent.click(within(empty).getByRole('button', { name: 'Clear filters' }));
+    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Search items or shops' })).toHaveValue(''));
+    await screen.findByText('No shop prices yet');
+  });
+
+  it('Clear filters in the toolbar empties every field and asks again', async () => {
+    renderPage();
+    await screen.findByText('Snape grass');
+    await userEvent.type(screen.getByRole('textbox', { name: 'Search items or shops' }), 'nardah');
+    await waitFor(() => expect(api.getShopDeals).toHaveBeenLastCalledWith(expect.objectContaining({ search: 'nardah' })));
+    await userEvent.selectOptions(screen.getByLabelText('Members'), 'f2p');
+    await waitFor(() => expect(api.getShopDeals).toHaveBeenLastCalledWith(expect.objectContaining({ members: 'f2p' })));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    await waitFor(() => {
+      const params = api.getShopDeals.mock.calls[api.getShopDeals.mock.calls.length - 1][0];
+      expect(params).not.toHaveProperty('search');
+      expect(params).not.toHaveProperty('members');
+    });
+    expect(screen.getByRole('textbox', { name: 'Search items or shops' })).toHaveValue('');
+    expect(screen.getByLabelText('Members')).toHaveValue('all');
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Clear filters' })).toBeNull());
   });
 });
 
