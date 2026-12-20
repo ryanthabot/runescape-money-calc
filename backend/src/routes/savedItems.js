@@ -5,6 +5,7 @@ const { withItemWikiUrls } = require('../services/itemWikiLinks');
 const {
   validationMessage,
   parsePositiveInteger,
+  parseApiItemId,
   parseName,
   parseOptionalText,
   NAME_MAX
@@ -63,6 +64,9 @@ router.post('/', (req, res, next) => {
     const name = parseName(item_name, 'item_name');
     if (!name.ok) return res.status(422).json(validationMessage(name.message));
 
+    const apiItemId = parseApiItemId(api_item_id, 'api_item_id');
+    if (!apiItemId.ok) return res.status(422).json(validationMessage(apiItemId.message));
+
     const qty = parsePositiveInteger(quantity, 'quantity');
     if (!qty.ok) return res.status(422).json(validationMessage(qty.message));
 
@@ -71,7 +75,7 @@ router.post('/', (req, res, next) => {
 
     const result = run(
       'INSERT INTO saved_items (item_name, api_item_id, quantity, group_name) VALUES (?, ?, ?, ?)',
-      [name.value, api_item_id.toString(), qty.value, group.value]
+      [name.value, apiItemId.value.toString(), qty.value, group.value]
     );
 
     const newItem = getOne('SELECT * FROM saved_items WHERE id = ?', [Number(result.lastInsertRowid)]);
