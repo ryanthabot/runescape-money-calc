@@ -40,8 +40,12 @@ and nothing else.
   version in the background and installs it when the app quits, or at once from the tray's
   **Restart to update**.
 
-Your data (database) lives at `%APPDATA%\runescape-calc\data\`. The trade log's
-spreadsheet export (`GET /api/trades/export.csv`) prefixes any cell beginning with
+Your data (database) lives at `%APPDATA%\runescape-calc\data\`. The trade log takes
+parsed Grand Exchange offers at `POST /api/trades/ingest`: each offer is keyed on its
+item, side, quantity, price and placement time, so re-reading the same open offer (or
+reading it again after a restart) answers the existing entry instead of counting it
+twice. It takes parsed fields only - the offer reader's screenshot is never saved or
+sent. The trade log's spreadsheet export (`GET /api/trades/export.csv`) prefixes any cell beginning with
 `=`, `+`, `-` or `@` with an apostrophe so it cannot run as a formula in Excel or
 LibreOffice; a neutralized cell carries that apostrophe if you import the file
 somewhere else.
