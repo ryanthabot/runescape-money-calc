@@ -232,7 +232,7 @@ const DROP_NOT_COVERED = [
   'Rarities the store cannot parse as an exact fraction (it parses 1/N and Always) are excluded and listed with their reason.',
   'The rare drop table is priced as the wiki states each line; its inner table is not expanded.',
   "The wiki's per-line Drop Value is the item's per-unit high-alchemy value (from Module:GEHighAlchs/data.json, then exchange._highalch, then infobox_item.high_alchemy_value); a stored non-positive value means the item cannot be alchemised and carries no wiki-stated value.",
-  "Lines whose Drop Value is an altvalue carry a distinct value whose currency drop_json never records, so those are not distinguished here."
+  "Lines whose Drop Value is an altvalue (their item has no high-alchemy value) are labelled 'wiki-stated (non-coin currency)' and kept out of the gp cross-check; the currency itself is not recorded."
 ];
 
 function parseMonster(raw) {
