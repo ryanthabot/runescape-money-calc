@@ -62,7 +62,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   summoning, smithing, runecrafting, cooking, firemaking, divination, gathering) plus
   wiki-harvested money-making guides, ranked by **live profit per hour**, with full
   input/output price breakdowns, XP rates, and requirements. A method with any unpriced
-  entry shows no profit figure (—) rather than one built on a guessed zero.
+  entry shows no profit figure (—) rather than one built on a guessed zero. Grand Exchange
+  outputs also carry the sale tax (2% per item, rounded down; items below 50 gp and bonds
+  exempt) and their total after tax, and every method reports its profit per iteration and
+  per hour after tax beside the before-tax figures.
 - **Guides** — money-making guides synced straight from runescape.wiki (a full pass over the
   index on first sync, refreshable). Modify any guide (the original is snapshotted), reset it back to the
   wiki version, or duplicate it into an independent copy. Wiki content never goes silently
