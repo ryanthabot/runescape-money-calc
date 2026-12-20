@@ -82,6 +82,43 @@ describe('fetchGuidePage response-shape classification', () => {
     await expect(wiki.fetchGuidePage('Money making guide/X')).rejects.toMatchObject({ status: 502 });
   });
 
+  // A field present but wrong-shaped is an unreadable body, not a table-less
+  // legacy page: reading it as '' used to resolve a legacy-shaped page and
+  // count the page as cleanly synced (issue #491).
+  test('rejects a wikitext present but not a string', async () => {
+    const { wiki, axiosMock } = setup();
+    axiosMock.get.mockResolvedValue({ data: { parse: { wikitext: 42, text: '<html></html>' } } });
+
+    await expect(wiki.fetchGuidePage('Money making guide/X')).rejects.toMatchObject({
+      name: 'UnreadableGuideResponse',
+      status: 502
+    });
+    await expect(wiki.fetchGuidePage('Money making guide/X')).rejects.toThrow(
+      /Unexpected parse response shape \(wiki parse\): /
+    );
+  });
+
+  test('rejects a text present but not a string', async () => {
+    const { wiki, axiosMock } = setup();
+    axiosMock.get.mockResolvedValue({
+      data: { parse: { wikitext: '{{Mmgtable|Activity=Foo}}', text: null } }
+    });
+
+    await expect(wiki.fetchGuidePage('Money making guide/X')).rejects.toMatchObject({
+      name: 'UnreadableGuideResponse',
+      status: 502
+    });
+  });
+
+  test('accepts a genuine empty wikitext and text', async () => {
+    const { wiki, axiosMock } = setup();
+    axiosMock.get.mockResolvedValue({ data: { parse: { wikitext: '', text: '' } } });
+    const page = await wiki.fetchGuidePage('Money making guide/Agility');
+    expect(page.name).toBe('Agility'); // falls back to the page subpage title
+    expect(page.rawWikitext).toBe('');
+    expect(page.profitPerHourStated).toBeNull();
+  });
+
   test('accepts a table-less legacy page', async () => {
     const { wiki, axiosMock } = setup();
     axiosMock.get.mockResolvedValue({
