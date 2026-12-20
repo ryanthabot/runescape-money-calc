@@ -1,4 +1,5 @@
 const weirdgloop = require('./weirdgloop');
+const { median } = require('./chartStats');
 
 // Full-market price history store. The hourly item catalogue already contains
 // a price + daily volume for EVERY item, so snapshotting it once per day (and
@@ -134,8 +135,11 @@ async function backfillItem(db, itemId) {
   }
 }
 
-// Statistics over an ascending {day, price} series: averages, 30d range and
-// how far the latest price sits from the 7d/30d average (percent). Shared by
+// Statistics over an ascending {day, price, volume} series: averages, 30d
+// range and how far the latest price sits from the 7d/30d average (percent),
+// plus the market-signal inputs (services/marketSignals.js): the median of the
+// stored window (up to 90 days), the mean daily volume, the mean of the days
+// before the latest one, and the latest day's volume and day. Shared by
 // computeStats and the screener so the math is identical everywhere.
 function statsFromSeries(seriesAsc) {
   const base = {
@@ -144,24 +148,36 @@ function statsFromSeries(seriesAsc) {
     min30d: null,
     max30d: null,
     deviation7dPct: null,
-    deviation30dPct: null
+    deviation30dPct: null,
+    median90: null,
+    avgVolume: null,
+    priorAvgVolume: null,
+    latestVolume: null,
+    latestDay: null
   };
   if (seriesAsc.length < 2) return base;
 
   const last7 = seriesAsc.slice(-7);
   const last30 = seriesAsc.slice(-30);
-  const mean = (rows) => rows.reduce((sum, r) => sum + r.price, 0) / rows.length;
-  const avg7d = mean(last7);
-  const avg30d = mean(last30);
-  const latest = seriesAsc[seriesAsc.length - 1].price;
+  const meanPrice = (rows) => rows.reduce((sum, r) => sum + r.price, 0) / rows.length;
+  const meanVolume = (rows) =>
+    rows.reduce((sum, r) => sum + (Number.isFinite(r.volume) ? r.volume : 0), 0) / rows.length;
+  const avg7d = meanPrice(last7);
+  const avg30d = meanPrice(last30);
+  const latest = seriesAsc[seriesAsc.length - 1];
 
   return {
     avg7d,
     avg30d,
     min30d: Math.min(...last30.map((r) => r.price)),
     max30d: Math.max(...last30.map((r) => r.price)),
-    deviation7dPct: avg7d > 0 ? ((latest - avg7d) / avg7d) * 100 : null,
-    deviation30dPct: avg30d > 0 ? ((latest - avg30d) / avg30d) * 100 : null
+    deviation7dPct: avg7d > 0 ? ((latest.price - avg7d) / avg7d) * 100 : null,
+    deviation30dPct: avg30d > 0 ? ((latest.price - avg30d) / avg30d) * 100 : null,
+    median90: median(seriesAsc.map((r) => r.price)),
+    avgVolume: meanVolume(seriesAsc),
+    priorAvgVolume: meanVolume(seriesAsc.slice(0, -1)),
+    latestVolume: Number.isFinite(latest.volume) ? latest.volume : 0,
+    latestDay: latest.day || null
   };
 }
 
@@ -170,9 +186,10 @@ function computeStats(db, itemId) {
   return { ...statsFromSeries(series), daysStored: countStoredDays(db, itemId) };
 }
 
-// Aggregate stored history for every item over the last 30 days into a
+// Aggregate stored history for every item over the last 90 days into a
 // Map(itemId -> stats), so the screener can decorate ~7k items without a
-// per-item query. Windows longer than 30 days aren't needed by any caller.
+// per-item query. The 7d/30d fields still use only their own windows; the
+// extra 60 days feed the market signals' 90-day median and volume history.
 //
 // The result is request-independent — it depends only on the stored rows —
 // so it is cached and both hot callers (GET /api/market/screener,
@@ -192,10 +209,10 @@ function buildStatsMap(db) {
     return statsCache.map;
   }
 
-  const cutoff = utcDay(new Date(Date.now() - 30 * 86400000));
+  const cutoff = utcDay(new Date(Date.now() - 90 * 86400000));
   const rows = db
     .prepare(
-      'SELECT item_id, day, price FROM price_history WHERE day >= ? ORDER BY item_id, day ASC'
+      'SELECT item_id, day, price, volume FROM price_history WHERE day >= ? ORDER BY item_id, day ASC'
     )
     .all(cutoff);
 

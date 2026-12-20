@@ -1,6 +1,7 @@
 const { useThrowawayDataDir } = require('./setup');
 useThrowawayDataDir();
 jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+jest.mock('../src/services/livePrices', () => require('./livePricesMock'));
 
 const request = require('supertest');
 const app = require('../src/index');
@@ -8,7 +9,7 @@ const weirdgloop = require('../src/services/weirdgloop');
 const { getDatabase } = require('../src/models/database');
 const marketStore = require('../src/services/marketStore');
 
-// Issue #260: buildStatsMap's 30-day aggregate is request-independent — it
+// Issue #260: buildStatsMap's 90-day aggregate is request-independent — it
 // depends only on the stored price_history rows — yet both hot routes
 // (GET /api/market/screener, GET /api/market/summary) re-run its full table
 // scan on every request (~100 ms on a realistic store). These tests pin the
@@ -17,7 +18,7 @@ const marketStore = require('../src/services/marketStore');
 // The exact SQL of the aggregate scan, so the count cannot be inflated or
 // hidden by any other statement.
 const STATS_SCAN_SQL =
-  'SELECT item_id, day, price FROM price_history WHERE day >= ? ORDER BY item_id, day ASC';
+  'SELECT item_id, day, price, volume FROM price_history WHERE day >= ? ORDER BY item_id, day ASC';
 
 function dayOffset(n) {
   return new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
