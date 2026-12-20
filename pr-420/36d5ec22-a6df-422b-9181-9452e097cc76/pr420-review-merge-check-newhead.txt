@@ -1,0 +1,37 @@
+PR #420 review-time mergeability check (offline, no fetch).
+PR head at review: f650f2d4c1100ee0bf3c044dbbc94a6941093024 (single commit "feat: capture the live price feed hourly into a change-only archive", parent 4e449f4)
+origin/master (local, last synced): 4f228dc7a01f2f3c6683dc7624fb587ea493bbf4
+GitHub PR status at the same moment: mergeable "conflicting" (codeden_get_pr_status), CI checks 4 passed / 0 failed on head f650f2d.
+
+The head was force-pushed once during this review (05:25:42): the original merge-commit head e7ca9dd (merge of the parked branch onto 1b39c43)
+was replaced by f650f2d rebased onto 4e449f4, which fixed the first conflict (backend/src/index.js vs #416/#418 mounts).
+Master then advanced again (#417 at 05:29, #419 at 05:33), re-breaking mergeability in DOCUMENTATION.md.
+
+Offline verification of the conflict (git merge-tree --write-tree f650f2d origin/master; no working tree touched):
+66561bc2bd6f656337ef6738ab000211d7c39084
+100644 1b24ee1cd02592e5722f0b12383b7fe03a34a6b1 1	DOCUMENTATION.md
+100644 157f46ac61c2307f36bb49ee19b77bc4d59d673f 2	DOCUMENTATION.md
+100644 1535cf917225bb5a6f5d12712212ac763f50799f 3	DOCUMENTATION.md
+
+Auto-merging DOCUMENTATION.md
+CONFLICT (content): Merge conflict in DOCUMENTATION.md
+Auto-merging README.md
+Auto-merging backend/src/services/poller.js
+Auto-merging backend/test/poller.test.js
+
+Only DOCUMENTATION.md conflicts. The hunk is the "Data sources" table: the PR side extends the "stored market history" row with the
+archive prose and still says GET /api/market/tables(/:categoryId); the master side (#419, curated tables part 2) keeps the bare
+"stored market history" row, renames the tables route param to :slug and adds the "Rares and dyes" row. The resolution keeps master's
+#419 prose (:slug, rares/dyes row) and adds the PR's archive-extended "stored market history" row - the same rule the spec gave for
+README/DOCUMENTATION (master's newer prose beside the branch's archive lines).
+
+Everything else auto-merges cleanly and semantically soundly, including backend/src/services/poller.js, where this PR's capture block and
+#417's outcome/status tracking combine (verified by reading the auto-merged blob).
+
+Local verification of the head f650f2d (backend Jest 89 suites / 1239 tests passed; npm run lint clean):
+see pr420-review-backend-jest-newhead.txt and pr420-review-lint-newhead.txt in this same evidence comment.
+
+Criterion checks on head f650f2d:
+- Criterion 2: backend/src/schema/013_live_price_archive.sql present; live_price_archive added to upgrade.test.js table list + dedicated it() block.
+- Criterion 3: git diff 4e449f4..f650f2d -- CLAUDE.md is empty (the PR changes no CLAUDE.md line; master's newer CLAUDE.md blob 7ba4b61 comes from #417 and merges in untouched).
+- Criterion 4: title is the Conventional "feat: capture the live price feed hourly into a change-only archive"; linkedIssues 296 and 409; raw backend+frontend test output attached on the codeden/evidence branch (commit 91f54f2: 89 suites / 1239 tests, 62 files / 644 tests).
