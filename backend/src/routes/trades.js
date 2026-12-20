@@ -170,7 +170,10 @@ const CSV_COLUMNS = [
 
 // Export the whole filtered trade set as RFC 4180 CSV (no pagination).
 // ?api_item_id=&from=&to=  (same filters and validators as the list route)
-router.get('/export.csv', (req, res, next) => {
+// The app's exports are named /export (the portfolio's is
+// GET /api/portfolio/export); /export.csv stays as the older spelling so an
+// existing consumer keeps working.
+router.get(['/export', '/export.csv'], (req, res, next) => {
   try {
     const itemId = parseItemIdFilter(req.query.api_item_id);
     if (!itemId.ok) return res.status(422).json(validationMessage(itemId.message));

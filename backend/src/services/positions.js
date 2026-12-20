@@ -13,10 +13,11 @@ function newState() {
   return { boughtQty: 0, boughtCost: 0, heldQty: 0, avgCost: 0, realizedPnl: 0 };
 }
 
-// Apply one trade to a state. itemName is the trade's stored item name, which
-// geTax reads to exempt bonds. The Number() || 0 coercions are the snapshot's
-// original conventions, kept byte-identical here.
-function applyTrade(state, trade, itemName) {
+// Apply one trade to a state. The trade's own stored item name is what geTax
+// reads to exempt bonds - per trade, never one name for a whole item - so a log
+// that renames an item mid-way taxes each sale by its own row. The Number() || 0
+// coercions are the snapshot's original conventions, kept byte-identical here.
+function applyTrade(state, trade) {
   const qty = Number(trade.quantity) || 0;
   const price = Number(trade.price_each) || 0;
   if (trade.direction === 'buy') {
@@ -25,7 +26,7 @@ function applyTrade(state, trade, itemName) {
     state.avgCost = state.boughtQty > 0 ? state.boughtCost / state.boughtQty : 0;
     state.heldQty += qty;
   } else {
-    const tax = taxOnSale({ unitPrice: price, quantity: qty, name: itemName });
+    const tax = taxOnSale({ unitPrice: price, quantity: qty, name: trade.item_name });
     const proceeds = price * qty;
     const costBasis = qty * state.avgCost;
     state.realizedPnl += proceeds - tax.total - costBasis;
@@ -48,9 +49,9 @@ function byTradedAt(a, b) {
 }
 
 // Replay a whole pre-sorted trade list for one item.
-function replayTrades(trades, itemName) {
+function replayTrades(trades) {
   const state = newState();
-  for (const trade of trades) applyTrade(state, trade, itemName);
+  for (const trade of trades) applyTrade(state, trade);
   return state;
 }
 

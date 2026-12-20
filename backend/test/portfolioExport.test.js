@@ -70,7 +70,7 @@ describe('GET /api/portfolio/export', () => {
       // cost; the guide price is 167, so 2505 unrealized value and 255 P/L;
       // break-even after tax is 153. Totals: 2250 invested, 720 realized,
       // 255 unrealized, 975 net worth.
-      ['position', '453', 'Coal', '15', '150', '720', '2505', '255', '153', '167', 'guide price (daily)', String(AGE_SECONDS), 'true', '', '', '', ''].join(','),
+      ['position', '453', 'Coal', '15', '150', '720', '2505', '255', '153', '167', 'dump', String(AGE_SECONDS), 'true', '', '', '', ''].join(','),
       ['totals', '', '', '', '', '', '', '', '', '', '', '', '', '2250', '720', '255', '975'].join(',')
     ].join('\r\n') + '\r\n';
 
@@ -88,7 +88,7 @@ describe('GET /api/portfolio/export', () => {
     // position is fully sold, so invested and unrealized are 0 and the net
     // worth is the loss.
     expect(lines[1]).toBe(
-      ['position', '453', 'Coal', '0', '200', '-1020', '0', '0', '', '167', 'guide price (daily)', String(AGE_SECONDS), 'true', '', '', '', ''].join(',')
+      ['position', '453', 'Coal', '0', '200', '-1020', '0', '0', '', '167', 'dump', String(AGE_SECONDS), 'true', '', '', '', ''].join(',')
     );
     expect(lines[2]).toBe(['totals', '', '', '', '', '', '', '', '', '', '', '', '', '0', '-1020', '0', '-1020'].join(','));
     // A spreadsheet must read the loss as a number it can sum.
@@ -158,7 +158,7 @@ describe('GET /api/portfolio/export', () => {
     const res = await request(app).get('/api/portfolio/export').expect(200);
     const line = res.text.trimEnd().split('\r\n')[1];
     expect(line).toBe(
-      ['position', '901', 'Unpriced relic', '2', '100', '0', '', '', '', '', 'guide price (daily)', String(AGE_SECONDS), 'false', '', '', '', ''].join(',')
+      ['position', '901', 'Unpriced relic', '2', '100', '0', '', '', '', '', 'unknown', String(AGE_SECONDS), 'false', '', '', '', ''].join(',')
     );
 
     const row = line.split(',');

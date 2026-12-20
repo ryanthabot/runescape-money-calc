@@ -35,6 +35,14 @@ describe('GET /api/trades/export.csv', () => {
     expect(firstLine).toBe('id,api_item_id,item_name,direction,quantity,price_each,traded_at,note,created_at,updated_at');
   });
 
+  it('answers the canonical /export path and the older /export.csv spelling alike', async () => {
+    const canonical = await request(app).get('/api/trades/export?api_item_id=1');
+    const legacy = await request(app).get('/api/trades/export.csv?api_item_id=1');
+    expect(canonical.status).toBe(200);
+    expect(legacy.status).toBe(200);
+    expect(canonical.text).toBe(legacy.text);
+  });
+
   it('uses CRLF record separators', async () => {
     const res = await request(app).get('/api/trades/export.csv?api_item_id=2');
     expect(res.text.endsWith('\r\n')).toBe(true);
