@@ -285,6 +285,52 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   (upsert by `guid`, no deletion sweep), so an announcement that drops off the feed's recent
   window keeps its row. A malformed 200 body is a failed run: nothing is written and
   `news_status` records the error. No UI yet.
+- **Wiki Update index and update warnings** (`services/updateHarvest.js`, the pure matcher
+  `services/updateMatcher.js`, schema `024_wiki_updates.sql`, routes beside the news feed's in
+  `routes/news.js`): the wiki's Update namespace index — the `update` Bucket that
+  `Module:Update` fills with every page's `page_name`, unix date, type and year/month/day,
+  about 5,145 rows back to 2004 — is harvested into `wiki_updates` through
+  `wikiBucket.fetchAllRows` under the shared politeness budget. Rows upsert by `page_name` (the
+  page's own stable identity) carrying the title (the page name minus its `Update:` prefix), the
+  type verbatim (the wiki's list is open-ended — Game update, Website update, Support,
+  Technical, Behind the Scenes, Community, Feedback, Developer blog and more — so it is stored,
+  never validated against a closed list), the unix date and the wiki page link, with the wiki
+  attribution line. The store only accumulates (no deletion sweep), an index sweep never
+  touches what the join cached, and a sweep that rejects (a malformed-but-200 bucket body)
+  writes nothing. Wiki work starts only on `POST /api/news/updates/harvest` (202/409), the
+  startup refresh (`refreshUpdates`, same 7-day threshold, run before the news refresh) and the
+  tail of a clean news harvest — never on a GET.
+  Each stored announcement joins to its wiki Update page by exact match on the official news
+  post address, never keyword scoring: the wiki's `Update:` pages copy Jagex's posts verbatim
+  and embed the post's canonical address, and the official RSS feed spells the same address on
+  the other host (`https://rs.runescape.com/news/<id>-<slug>` vs
+  `https://secure.runescape.com/m=news/<slug>` — live-verified 2026-12-20), so both sides are
+  canonicalised to the post's slug (the numeric post id is stripped from the rs form alone; an
+  `m=news` slug may legitimately begin with digits). The bucket carries no URL, so candidates
+  are the index rows dated the announcement's own UTC day and the join fetches each candidate's
+  rendered page (action=parse, shape-validated, through the house wiki client's politeness
+  slots), caching its plain text, its embedded official post URLs and `text_fetched_at` in
+  `wiki_updates`; a page whose URLs contain the announcement's slug joins it
+  (`announcement_updates`, one row per announcement, with the matched URL). Announcements with
+  no joined Update page surface as unjoined and are retried by the next pass — page texts
+  cache, so retries fetch nothing new.
+  The matcher (`updateMatcher.js`, pure) answers, for a joined announcement, the player's
+  watched items (`watchlist`) and held items (`services/portfolioSnapshot.js` positions with
+  `quantity_held > 0`) whose names the cached page text mentions: case-, punctuation- and
+  possessive-normalised whole-phrase containment with word boundaries and one tolerated
+  trailing plural `s`/`es` (irregular plurals are never guessed). Each warning is labelled
+  `match` or `candidate`: a name shorter than 8 normalised characters, or one every word of
+  which is in the shipped `COMMON_WORDS` list (rune names and stack-generic words), is a
+  `candidate`, never asserted. An item watched and held yields one warning with `kinds`
+  `["held","watched"]`.
+  `GET /api/news/warnings` reads the stores only (no upstream call): joined announcements
+  within a 90-day window, newest first, each warning carrying the item (id, name, wiki link),
+  its kinds and match label, the announcement (title, category, `published_at` with its age,
+  canonical link) and the wiki Update page (title, link, matched URL, cached-text age); it also
+  answers `unjoined` (the window's announcements with no joined page, never guessed into
+  warnings), `announcements_checked` and `checked_at`. A watchlist and portfolio with no
+  matches answer `{ warnings: [], ... }` honestly. No UI yet: the warnings view waits for the
+  design lead.
 - **Share links** (`shared/methodCodec.js`): isomorphic base64url codec; methods encode
   into `…/share#RS3M1.<payload>` URLs (versioned, validated, utf8-safe) — zero server
   involvement; `/share` page decodes and saves. The codec suite is
@@ -842,6 +888,7 @@ from documented RuneScape Wiki sources
 | live instant-buy/sell prices with trade times, 5m/1h averages with per-side volumes | `https://prices.runescape.wiki/api/v2/rs/{latest,5m,1h}` (`services/livePrices.js`, one bulk request per endpoint per 15 min snapshot via `startLiveRefresh()` on an unref'd timer started from `startServer()`; `GET /api/prices/live` answers `fetchedAt` and a `stale` flag once the snapshot is a full interval old; consumed by the item detail's `LivePricesPanel`, whose Refresh keeps the current figures on screen until the next snapshot arrives, by `GET /api/market/offer_hint`, and ranked across the whole catalogue by the flip finder `GET /api/market/flips`) |
 | stored market history | hourly `price_history` snapshots written from the merged catalogue (the daily half), plus a change-only hourly capture of the reported-trade feed's /latest prices into `live_price_archive` (schema 013, `services/liveArchive.js`, 400-day retention) on the same poller tick, served by `GET /api/market/archive/:itemId`; read back beyond the wiki's window by `GET /api/market/history/:itemId?days=` (Part A) |
 | seasonal event calendar (Double XP, holiday events) | `https://runescape.wiki/w/Double_XP` (its Events table) and each year's holiday event page (read 2026-12-20): the occurrence dates stored in `backend/src/data/seasonal-events.json`, attributed "Data from the RuneScape Wiki", served by `GET /api/market/seasonal` (current and upcoming windows with wiki links; `?api_item_id=` adds that item's track record from the archive above) |
+| wiki Update index and joined Update pages' text (update warnings) | `https://runescape.wiki/api.php` (read 2026-12-20): action=bucket over the wiki's `update` bucket (`page_name`, unix `date`, `type`, `year`, `month`, `day` — Module:Update's index, ~5.1k rows back to 2004) into `wiki_updates` (schema 024), and action=parse (`prop=text`) for each joined Update page's rendered text, cached beside its embedded official news post URLs — both "Data from the RuneScape Wiki", fetched one request at a time under the politeness budget, never on a GET |
 | GE catalogue category membership (the curated price tables) | `https://secure.runescape.com/m=itemdb_rs/api/catalogue/` (`category.json` per-letter item counts, `items.json` 12-item pages; read 2026-12-20): only the numeric game id, name and members flag per item — the echoed `type` and prices are ignored (GEDB reports "Miscellaneous" for categories 42-50). The 51 category ids and names ship as the wiki-documented constants in `backend/src/data/geCatalogueCategories.js` because the bare `catalogue.json` list path answers 404; harvested into `ge_category_items` by `services/geCatalogueHarvest.js` (~3.4k one-at-a-time page requests) and served by `GET /api/market/tables(/:slug)` priced live from the item catalogue |
 | Rares and dyes (curated price tables) | `https://runescape.wiki/w/Discontinued_items` (the `/Rares` page redirects there), `https://runescape.wiki/w/Dyes` (read 2026-12-20): the tradeable discontinued holiday rares, partyhats, Hallowe'en masks and golden items, and the tradeable standard, Treasure Trails and event dyes, hand-transcribed as static game data into `backend/src/data/rares.json` and `backend/src/data/dyes.json` (JS wrappers `rares.js`/`dyes.js`). Each file is an attributed envelope carrying its source page and URL, access date, licence and the "Data from the RuneScape Wiki" line as data fields beside its `items`; no third-party data file is copied in. Served by `GET /api/market/tables/rares` and `GET /api/market/tables/dyes` priced live from the item catalogue |
 | Invention machine constants | `https://runescape.wiki/w/Alchemiser`, `/w/Plank_maker_(machine)`, `/w/Automatic_hide_tanner`, partial potion producer (read 2026-12-19): alchemiser, plank maker, hide tanner, partial potion producer; stored in `backend/src/data/invention-machines.json`, served by `GET /api/calculators/alchemiser` and `GET /api/calculators/machines/:machine` |

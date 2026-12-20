@@ -463,6 +463,18 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   `GET /api/news/harvest-status` reports progress. The startup refresh runs it when the stored
   stamp is older than the feed's own `<ttl>` (30 minutes by default). The store only
   accumulates: an announcement that drops off the feed's recent window keeps its row.
+- **Update warnings** — the wiki's Update index (`update` bucket, every wiki Update page back
+  to 2004) harvests into `wiki_updates` (schema 024); each stored announcement joins to its
+  wiki Update page by exact match on the official news post address (the feed's
+  `secure.runescape.com/m=news/<slug>` and the page's `rs.runescape.com/news/<id>-<slug>` are
+  the same post, matched on the shared slug — never keyword scoring), fetching and caching the
+  page's rendered text politely. `GET /api/news/warnings` answers the watched (`watchlist`) and
+  held (`/api/portfolio`) items a joined announcement's page mentions, newest first, each
+  labelled `match` or `candidate` (short or common-word names are candidates, never asserted),
+  with the announcement and the wiki Update page linked; announcements with no joined page
+  surface as unjoined, never guessed. The harvest starts on
+  `POST /api/news/updates/harvest` (`GET /api/news/updates/harvest-status` reports progress)
+  and the startup refresh (older than 7 days) — never on a GET. No UI yet.
 
 `getItemMapping()` merges the sources into one item shape in
 `backend/src/services/itemData.js` (`mergeItemData`): the mapping supplies everything except
