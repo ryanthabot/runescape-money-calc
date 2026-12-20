@@ -380,9 +380,9 @@ router.get('/drops', async (req, res, next) => {
       }
 
       // The wiki's per-line Drop Value is the item's per-unit high-alchemy
-      // value, and the module writes a literal 0 when the item cannot be
-      // alchemised, so a stored 0 is the wiki's "no value" sentinel, not a
-      // stated 0 gp (#375).
+      // value. The wiki emits a non-positive value (in practice 0 or -1)
+      // when the item cannot be alchemised, so any stored value <= 0 is the
+      // wiki's "no value" sentinel, not a stated gp amount (#375, #388).
       const rawDropValue = Number.isFinite(line.drop_value) ? line.drop_value : null;
       const isSentinel = rawDropValue !== null && rawDropValue <= 0;
       const dropValue = isSentinel ? null : rawDropValue;
