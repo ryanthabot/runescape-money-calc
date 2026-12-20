@@ -1159,6 +1159,59 @@ function listCollectionTables(db) {
   });
 }
 
+// The boss and collection lists change only when a harvest lands, so they
+// are built once and reused across requests instead of rescanning monsters,
+// monster_drops and the archaeology store on every read (issue #593). The
+// stamp pairs the source tables' row counts with the store's own
+// harvest_meta timestamp — the same harvest-status gating the harvests
+// themselves use. The counts catch a harvest (or a test's direct write)
+// that adds, removes or renumbers rows, cheaply: no ordered scan, no rows
+// into JavaScript. The timestamp (drops_last_harvest /
+// archaeology_last_harvest, re-stamped on every successful run) catches a
+// harvest that renames pages without moving the counts. The stores' only
+// writers are their harvests, which always re-stamp on completion; a direct
+// write that swaps content without moving the counts must re-stamp the same
+// way (the cache tests model this). Both cached arrays
+// are shared by GET /tables and GET /tables/:slug and are read-only —
+// consumers build their own rows from them and never mutate the cache.
+let bossTablesCache = null;
+let collectionTablesCache = null;
+
+function harvestMetaValue(db, key) {
+  const row = db.prepare('SELECT value FROM harvest_meta WHERE key = ?').get(key);
+  return row ? row.value : null;
+}
+
+function bossTablesStamp(db) {
+  const monsters = db.prepare('SELECT COUNT(*) AS n FROM monsters').get().n;
+  const drops = db.prepare('SELECT COUNT(*) AS n FROM monster_drops').get().n;
+  return `${monsters}:${drops}:${harvestMetaValue(db, 'drops_last_harvest') || ''}`;
+}
+
+function collectionTablesStamp(db) {
+  const collections = db.prepare('SELECT COUNT(*) AS n FROM archaeology_collections').get().n;
+  const artefacts = db
+    .prepare('SELECT COUNT(*) AS n FROM archaeology_collection_artefacts')
+    .get().n;
+  return `${collections}:${artefacts}:${harvestMetaValue(db, 'archaeology_last_harvest') || ''}`;
+}
+
+function listBossTablesCached(db) {
+  const stamp = bossTablesStamp(db);
+  if (!bossTablesCache || bossTablesCache.stamp !== stamp) {
+    bossTablesCache = { stamp, tables: listBossTables(db) };
+  }
+  return bossTablesCache.tables;
+}
+
+function listCollectionTablesCached(db) {
+  const stamp = collectionTablesStamp(db);
+  if (!collectionTablesCache || collectionTablesCache.stamp !== stamp) {
+    collectionTablesCache = { stamp, tables: listCollectionTables(db) };
+  }
+  return collectionTablesCache.tables;
+}
+
 // GET /api/market/tables - every curated table: the 51 GE catalogue
 // categories, rares, dyes, one per boss in the drop store, and one per
 // Archaeology collection in the collection store. Serves stored rows only;
@@ -1190,10 +1243,10 @@ router.get('/tables', (req, res) => {
     name: 'Dyes',
     item_count: dyesData.items.length
   });
-  for (const boss of listBossTables(db)) {
+  for (const boss of listBossTablesCached(db)) {
     tables.push({ id: boss.id, name: boss.name, item_count: boss.item_count });
   }
-  for (const collection of listCollectionTables(db)) {
+  for (const collection of listCollectionTablesCached(db)) {
     tables.push({ id: collection.id, name: collection.name, item_count: collection.item_count });
   }
   res.json({
@@ -1273,7 +1326,7 @@ router.get('/tables/:slug', async (req, res, next) => {
           return { item_id: n.item_id, name: n.name, members: 1 };
         });
       } else {
-        const bosses = listBossTables(db);
+        const bosses = listBossTablesCached(db);
         const boss = bosses.find((b) => {
           return (
             slugify(b.id) === key ||
@@ -1297,7 +1350,7 @@ router.get('/tables/:slug', async (req, res, next) => {
             stored.push({ item_id: r.item_id, name: r.item_name, members: 1 });
           }
         } else {
-          const collections = listCollectionTables(db);
+          const collections = listCollectionTablesCached(db);
           const collection = collections.find((c) => {
             return (
               slugify(c.id) === key ||
