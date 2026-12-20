@@ -274,8 +274,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   and repeated fields, its ordered artefacts, and each artefact's chronotes, Archaeology
   level/XP and materials, joined to the item catalogue by name. `POST /api/archaeology/harvest`
   re-harvests them and `GET /api/archaeology/harvest-status` reports progress; the startup
-  refresh runs it when the stored stamp is older than 7 days. No route serves the stored
-  collections yet: the collection calculator comes next.
+  refresh runs it when the stored stamp is older than 7 days. The market tables routes serve
+  the store as curated price tables — one per collection, its artefacts priced live from the
+  item catalogue with their wiki-stated chronotes (unresolved or unpriced artefacts stay
+  listed with `prices_known: false`); the collection calculator comes next.
 - Invention disassembly profiles fill `disassembly_items` from the wiki's `disassembly`
   bucket — every item's disassembly category, Invention level, material rolls and the
   wiki's resolved profile (weights, master modifier, junk chances) as verbatim JSON, joined
@@ -294,11 +296,14 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   stamp older than `RS_CALC_GE_CATALOGUE_MAX_AGE_MS` (default 7 days; invalid values fall
   back), and on demand via `POST /api/market/tables/harvest` (202, or 409 while running);
   `GET /api/market/tables/harvest-status` reports progress. `GET /api/market/tables` lists
-  every documented category plus rares, dyes and one table per boss in the drop store, each
+  every documented category plus rares, dyes, one table per boss in the drop store and one
+  per Archaeology collection in the collection store, each
   with its stored count, and `GET /api/market/tables/:slug`
   serves that table's members priced live from the item catalogue — every price carrying
   its kind and age (a shared `guide price (daily)` object with the catalogue snapshot's
-  `fetched_at` and `age_seconds`), unpriced members listed with `prices_known: false`.
+  `fetched_at` and `age_seconds`), unpriced members listed with `prices_known: false` (a
+  collection artefact whose item id never resolved or whose catalogue row is unpriced stays
+  listed), each collection row carrying the artefact's wiki-stated `chronotes`.
   No UI yet: the tables' visual waits for the design lead.
 - Items Jagex removes from the exchange are labelled (Goal 5): after each full successful
   catalogue sweep the app's wiki catalogue is diffed against the fresh membership

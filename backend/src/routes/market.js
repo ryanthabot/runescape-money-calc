@@ -809,9 +809,37 @@ function listBossTables(db) {
   });
 }
 
+// One curated table per Archaeology collection in the harvested store
+// (schema 017). Serves stored rows only: an unharvested store contributes
+// no tables, and a read never starts the harvest — that stays the
+// archaeology area's POST /harvest and the startup refresh.
+function listCollectionTables(db) {
+  const rows = db
+    .prepare('SELECT page_name, name FROM archaeology_collections ORDER BY page_name')
+    .all();
+  const counts = new Map(
+    db
+      .prepare(
+        'SELECT collection_page_name, COUNT(*) AS n FROM archaeology_collection_artefacts GROUP BY collection_page_name'
+      )
+      .all()
+      .map((r) => [r.collection_page_name, r.n])
+  );
+  return rows.map((m) => {
+    const slug = slugify(m.page_name);
+    return {
+      id: 'collection:' + slug,
+      name: m.name || m.page_name,
+      item_count: counts.get(m.page_name) || 0,
+      _page_name: m.page_name
+    };
+  });
+}
+
 // GET /api/market/tables - every curated table: the 51 GE catalogue
-// categories, rares, dyes, and one per boss in the drop store. Serves
-// stored rows only; unharvested categories answer count 0.
+// categories, rares, dyes, one per boss in the drop store, and one per
+// Archaeology collection in the collection store. Serves stored rows only;
+// unharvested stores answer count 0 or no tables at all.
 router.get('/tables', (req, res) => {
   const db = getDatabase();
   const counts = new Map(
@@ -841,6 +869,9 @@ router.get('/tables', (req, res) => {
   });
   for (const boss of listBossTables(db)) {
     tables.push({ id: boss.id, name: boss.name, item_count: boss.item_count });
+  }
+  for (const collection of listCollectionTables(db)) {
+    tables.push({ id: collection.id, name: collection.name, item_count: collection.item_count });
   }
   res.json({
     tables,
@@ -872,7 +903,10 @@ router.get('/tables/harvest-status', (req, res) => {
 // one shared snapshot, not one per row), and a member the catalogue cannot
 // price is listed with prices_known: false rather than folded in as 0. The
 // members flag prefers the catalogue's own members flag when the item joins,
-// falling back to the stored (harvested) flag for unjoined rows.
+// falling back to the stored (harvested) flag for unjoined rows. Categories
+// resolve by numeric id, the named sets by rares/dyes, bosses by their drop
+// store's page name, and Archaeology collections by their collection store's
+// page name (`collection:` prefixed or bare).
 router.get('/tables/:slug', async (req, res, next) => {
   try {
     const raw = req.params.slug;
@@ -932,6 +966,46 @@ router.get('/tables/:slug', async (req, res, next) => {
             seen.add(key2);
             stored.push({ item_id: r.item_id, name: r.item_name, members: 1 });
           }
+        } else {
+          const collections = listCollectionTables(db);
+          const collection = collections.find((c) => {
+            return (
+              String(c.id).toLowerCase() === key ||
+              String(c.id).toLowerCase() === 'collection:' + key ||
+              slugify(c.name) === key ||
+              slugify(c._page_name) === key
+            );
+          });
+          if (collection) {
+            table = {
+              id: collection.id,
+              name: collection.name,
+              kind: 'collection',
+              page_name: collection._page_name
+            };
+            // The collection's ordered membership joined to the artefacts'
+            // per-artefact chronotes. item_id is the harvest's catalogue
+            // resolution; NULL means the name never resolved — the member
+            // still lists, unpriced (prices_known: false below).
+            stored = db
+              .prepare(
+                `SELECT m.artefact_page_name, m.item_id, a.chronotes
+                 FROM archaeology_collection_artefacts m
+                 LEFT JOIN archaeology_artefacts a ON a.page_name = m.artefact_page_name
+                 WHERE m.collection_page_name = ?
+                 ORDER BY m.position, m.artefact_page_name`
+              )
+              .all(collection._page_name)
+              .map((r) => ({
+                item_id: r.item_id,
+                name: r.artefact_page_name,
+                // Archaeology is a members-only skill; when the artefact joins
+                // the catalogue the loop below prefers the item's own members
+                // flag, so 1 is only the unjoined default.
+                members: 1,
+                chronotes: r.chronotes
+              }));
+          }
         }
       }
     }
@@ -958,7 +1032,7 @@ router.get('/tables/:slug', async (req, res, next) => {
       if (membersFilter.value === 'members' && !isMembers) continue;
       const name = item && item.name ? item.name : row.name;
       const price = item ? item.price || item.value || null : null;
-      members.push({
+      const member = {
         item_id: row.item_id !== null && row.item_id !== undefined ? row.item_id : item ? item.id : null,
         name,
         icon: getIconUrl(item ? item.icon : null, name),
@@ -966,7 +1040,11 @@ router.get('/tables/:slug', async (req, res, next) => {
         members: isMembers,
         price,
         prices_known: price !== null
-      });
+      };
+      // Collection tables pass the artefact's wiki-stated chronotes through;
+      // the other stored shapes carry none, so their rows stay byte-identical.
+      if (row.chronotes !== undefined) member.chronotes = row.chronotes;
+      members.push(member);
     }
 
     members.sort(

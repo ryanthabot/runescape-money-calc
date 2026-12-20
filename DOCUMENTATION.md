@@ -142,7 +142,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   ids where possible (an unresolved name keeps a null id and is counted); collection
   names stay wiki page names. The store is only replaced after every bucket and the
   catalogue have downloaded whole, and rows keep their identity (page names) across
-  harvests. No route serves this data yet: the collection calculator is the next part
+  harvests. The market tables routes serve the store as curated price tables — one per
+  collection, its artefacts priced live from the item catalogue with their wiki-stated
+  chronotes (see Curated price tables above); the collection calculator is the next part
   of Goal 7.
 - **Invention disassembly** (`services/disassemblyHarvest.js`, schema `018_disassembly.sql`):
   the wiki's `disassembly` bucket is harvested into `disassembly_items` on the same startup
@@ -194,16 +196,20 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   collected whole, then one transaction deletes every stored `(category_id, item_id)` absent
   from the sweep and upserts the rest, keeping row ids stable; a malformed-but-200 body
   rejects into the error path instead of reading as empty, so the store never clears.
-  `GET /api/market/tables` lists the 51 documented categories plus rares, dyes and one table
-  per boss in the drop store, each with its stored count, and the harvest lifecycle;
+  `GET /api/market/tables` lists the 51 documented categories plus rares, dyes, one table
+  per boss in the drop store and one per Archaeology collection in the collection store,
+  each with its stored count, and the harvest lifecycle;
   `GET /api/market/tables/:slug` serves the members priced live from the item catalogue per
   request — one shared `price` object on the response (`guide price (daily)` with the
   catalogue snapshot's `fetched_at` and `age_seconds`), each item carrying `price`/
   `prices_known` (an unpriced member answers `prices_known: false` with a null price), the
   `members` filter, pagination and name ordering, 404 on an unknown slug. Rares and dyes are
   static named sets shipped as `src/data/rares.json` / `src/data/dyes.json` (attributed to the
-  RuneScape Wiki); per-boss tables are derived at request time from the `monster_drops` store
-  with no new upstream calls. No UI yet: the tables' visual waits for the design lead. The
+  RuneScape Wiki); per-boss tables are derived at request time from the `monster_drops` store;
+  per-collection tables join the harvest's membership (`archaeology_collection_artefacts.item_id`)
+  to the catalogue and carry each artefact's wiki-stated `chronotes`, a member whose item id
+  never resolved or whose catalogue row is unpriced staying listed with `prices_known: false` —
+  all with no new upstream calls. No UI yet: the tables' visual waits for the design lead. The
   same harvest labels items Jagex removes from the exchange (`services/exchangeStatus.js`,
   schema `022_exchange_status.sql`): after each full successful sweep the app's wiki catalogue
   is diffed against the fresh membership — a catalogue item the walk lacked is stored 'removed'
