@@ -1,31 +1,21 @@
-/* Global search (Ctrl+K): a command-palette overlay assembled from the shared
-   tokens. No new colours: the active row is the gold selection wash already
-   used by the sidebar, and errors keep the standard error colour. */
+/* Global search (Ctrl+K): a command palette over the page, assembled from the
+   shared tokens. No new colours: the active row is the gold selection wash
+   already used by the sidebar, and errors keep the standard error colour. */
 
-/* Sidebar trigger: a nav-shaped button with the shortcut riding on the right. */
-.global-search-trigger {
-  border: 0;
-  background: transparent;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.global-search-trigger .nav-shortcut {
-  margin-left: auto;
-}
-
+/* The keyboard shortcut chip: in the palette's input row, its footer and the
+   shell's Quick find trigger. */
 .nav-shortcut,
 .global-search-key,
 .global-search-footer kbd {
-  padding: 0.18rem 0.4rem;
+  padding: 1px 6px;
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-chip);
-  background-color: var(--bg-primary);
+  border-radius: var(--radius-kbd);
+  background-color: var(--bg-secondary);
   color: var(--text-muted);
   font-family: var(--font-mono);
   font-size: var(--font-size-xs);
-  line-height: 1.2;
+  font-weight: 400;
+  line-height: 1.4;
   white-space: nowrap;
 }
 
@@ -47,10 +37,18 @@
   width: min(640px, 100%);
   max-height: 70vh;
   overflow: hidden;
-  background-color: var(--bg-primary);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-card);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-pop);
   box-shadow: var(--shadow-pop);
+  animation: palette-rise var(--motion-med) var(--ease-out-soft);
+}
+
+@keyframes palette-rise {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
 }
 
 /* Input row */
@@ -59,7 +57,6 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  background-color: var(--bg-secondary);
   border-bottom: 1px solid var(--border-color);
 }
 

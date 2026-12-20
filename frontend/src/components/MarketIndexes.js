@@ -1,99 +1,111 @@
-import { useEffect, useState } from 'react';
-import { getMarketIndexes, getApiErrorMessage } from '../api';
-import { formatNumber, formatPercent } from '../money';
+import { useEffect, useId, useState } from 'react';
+import { getApiErrorMessage, getMarketIndexes } from '../api';
+import { MISSING, formatNumber } from '../money';
 import { formatTimeAgo } from '../timeAgo';
-import { trendClass } from '../trendClass';
+import Badge from './Badge';
+import Change from './Change';
+import EmptyState from './EmptyState';
+import ErrorState from './ErrorState';
+import Stat from './Stat';
 import WikiLink from './WikiLink';
-import '../styles/Screener.css';
+import { TrendIcon } from './icons';
+import '../styles/MarketIndexes.css';
 
-// Index points are not gp, so the value is a plain number.
+// The strip has six tiles, so its loading state has six.
+const STAT_TILES = ['a', 'b', 'c', 'd', 'e', 'f'];
 
-function signedNumber(value) {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
-  const text = formatNumber(Math.abs(value));
-  if (value === 0) return text;
-  return `${value > 0 ? '+' : '-'}${text}`;
-}
+// No answer yet (and the shape a retry has before its own answer lands).
+const NO_INDEXES = Object.freeze({ attempt: null, status: 'loading', data: null, error: null });
 
-// The six wiki Grand Exchange market indexes as a strip of tiles: value,
-// day change and the age of each figure, with a link to the index's page.
-// Fetches once when mounted - never on a timer.
+// The six wiki Grand Exchange market indexes as a strip of stats: each index's
+// value, its day change (a Change: sign and percent in the trend colour), the
+// age of the figure, and a link to the index's page. Index points are not gp,
+// so the value is a plain number. Fetches once when mounted - never on a timer.
 function MarketIndexes() {
+  const titleId = useId();
   const [attempt, setAttempt] = useState(0);
-  const [status, setStatus] = useState('loading');
-  const [data, setData] = useState(null);
-  const [error, setError] = useState(null);
+  // One answer per attempt, kept but never shown once a newer attempt exists:
+  // a retry reads as loading until its own answer lands, and a slow answer for
+  // an earlier attempt cannot replace it.
+  const [answer, setAnswer] = useState(NO_INDEXES);
 
   useEffect(() => {
     let cancelled = false;
-    setStatus('loading');
-    setError(null);
     getMarketIndexes()
       .then((response) => {
         if (cancelled) return;
-        setData(response.data || null);
-        setStatus('ready');
+        setAnswer({ attempt, status: 'ready', data: response.data || null, error: null });
       })
       .catch((err) => {
         if (cancelled) return;
-        setError(getApiErrorMessage(err, 'Market indexes unavailable.'));
-        setStatus('error');
+        setAnswer({
+          attempt,
+          status: 'error',
+          data: null,
+          error: getApiErrorMessage(err, 'Market indexes unavailable.')
+        });
       });
     return () => {
       cancelled = true;
     };
   }, [attempt]);
 
-  const indexes = (data && data.indexes) || [];
+  const current = answer.attempt === attempt ? answer : NO_INDEXES;
+  const indexes = (current.data && current.data.indexes) || [];
+  const kind = current.data && current.data.kind;
 
   return (
-    <section className="market-indexes" aria-labelledby="market-indexes-title">
+    <section className="market-indexes" aria-labelledby={titleId}>
       <div className="market-indexes-head">
-        <h3 className="market-indexes-title" id="market-indexes-title">
+        <h3 className="market-indexes-title" id={titleId}>
           Market indexes
         </h3>
-        {data && data.kind && <span className="market-indexes-kind">{data.kind}</span>}
+        {kind && <Badge>{kind}</Badge>}
       </div>
 
-      {status === 'loading' && (
-        <div className="market-indexes-status" role="status">
-          <div className="loading-spinner"></div>
-          <span>Loading market indexes…</span>
+      {current.status === 'loading' && (
+        <div className="market-indexes-grid stat-strip" role="status" aria-label="Loading market indexes">
+          <span className="rs-visually-hidden">Loading market indexes…</span>
+          {STAT_TILES.map((tile) => (
+            <div className="stat" key={tile} aria-hidden="true">
+              <span className="skeleton-line rs-skeleton-label" />
+              <span className="skeleton-line rs-skeleton-value" />
+              <span className="skeleton-line rs-skeleton-hint" />
+            </div>
+          ))}
         </div>
       )}
 
-      {status === 'error' && (
-        <div className="market-indexes-status market-indexes-error" role="alert">
-          <span>{error}</span>
-          <button type="button" className="export-button" onClick={() => setAttempt((n) => n + 1)}>
-            Retry
-          </button>
-        </div>
+      {current.status === 'error' && (
+        <ErrorState message={current.error} onRetry={() => setAttempt((n) => n + 1)} />
       )}
 
-      {status === 'ready' && indexes.length === 0 && (
-        <div className="market-indexes-status market-indexes-empty">
-          No market index data yet — the indexes appear after the next market refresh.
-        </div>
+      {current.status === 'ready' && indexes.length === 0 && (
+        <EmptyState
+          icon={TrendIcon}
+          title="No market index data yet"
+          hint="The six Grand Exchange indexes appear after the next market refresh."
+        />
       )}
 
-      {status === 'ready' && indexes.length > 0 && (
-        <ul className="market-indexes-grid">
+      {current.status === 'ready' && indexes.length > 0 && (
+        <ul className="market-indexes-grid stat-strip">
           {indexes.map((index) => {
             const age = formatTimeAgo(index.updated_at);
             return (
               <li className="market-index-tile" key={index.id}>
-                <span className="market-index-name">{index.name}</span>
-                <span className="market-index-value">{formatNumber(index.price)}</span>
-                <span className={`market-index-change ${trendClass(index.change)}`}>
-                  {signedNumber(index.change)} ({formatPercent(index.change_pct)})
-                </span>
-                <span className="market-index-age">{age ? `updated ${age}` : 'age unknown'}</span>
-                <WikiLink
-                  href={index.wiki_url}
-                  label="Wiki"
-                  className="market-index-wiki"
-                  iconSize={12}
+                <Stat
+                  label={index.name}
+                  value={index.price === null ? MISSING : formatNumber(index.price)}
+                  hint={
+                    <>
+                      <Change value={index.change} percent={index.change_pct} />
+                      <span className="market-index-age">
+                        {age ? `updated ${age}` : 'age unknown'}
+                      </span>
+                      <WikiLink href={index.wiki_url} label="Wiki" className="market-index-wiki" iconSize={12} />
+                    </>
+                  }
                 />
               </li>
             );

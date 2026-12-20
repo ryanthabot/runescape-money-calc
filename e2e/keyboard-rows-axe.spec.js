@@ -225,32 +225,34 @@ test('changed pages are accessible in default layout: empty states and the conve
   await expect(page.locator('.collection-detail-page .search-result-button')).toHaveCount(2);
   expect(await scan(page, '.collection-detail-page')).toEqual([]);
 
-  // MyMethods, designed empty state with the pickers closed (kept as an
+  // MyMethods, designed empty state with the dialog closed (kept as an
   // additional case).
   await page.goto('/my-methods');
   await page.locator('.my-methods-page').waitFor();
   await expect(page.locator('.my-methods-page .empty-state')).toBeVisible();
   expect(await scan(page, '.my-methods-page')).toEqual([]);
 
-  // MyMethods, the rendered method rows.
+  // MyMethods, the list as the shared table: a card in the default layout.
   await createCustomMethod(page.request);
   await page.goto('/my-methods');
-  await page.locator('.my-method-card').first().waitFor();
-  await expect(page.locator('.my-methods-page .my-method-card')).toHaveCount(1);
+  await page.locator('.my-methods-page .data-table-card').first().waitFor();
+  await expect(page.locator('.my-methods-page .data-table-card')).toHaveCount(1);
   expect(await scan(page, '.my-methods-page')).toEqual([]);
 
-  // MyMethods, the editor with an item picker open: the converted
-  // .picker-result rows render only after a search inside the open picker.
-  await page.locator('.my-method-card').first().getByRole('button', { name: 'Edit' }).click();
-  const form = page.locator('.method-form');
-  await form.waitFor();
-  const inputs = form.locator('.io-editor').filter({ hasText: 'Inputs' });
-  await inputs.getByRole('button', { name: '+ Add item' }).click();
-  const picker = inputs.locator('.picker-panel');
-  await picker.getByPlaceholder('Search for an item...').fill('arrow');
+  // MyMethods, the editor dialog with an item picker open: the picker's rows
+  // render only after a search inside it. The dialog renders into <body>,
+  // outside the page root, so this scan covers the whole document.
+  await page.locator('.my-methods-page').getByRole('button', { name: 'Edit' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.waitFor();
+  const inputs = dialog.getByRole('tabpanel', { name: /^Inputs \(/ });
+  await inputs.getByRole('button', { name: 'Add item' }).click();
+  const picker = inputs.locator('.item-picker');
+  await picker.getByPlaceholder('Search for an item…').fill('arrow');
   await picker.getByRole('button', { name: 'Search' }).click();
-  await expect(page.locator('.my-methods-page .picker-result-button')).toHaveCount(2);
-  expect(await scan(page, '.my-methods-page')).toEqual([]);
+  // The header and the two rows "arrow" matches.
+  await expect(picker.getByRole('row')).toHaveCount(3);
+  expect(await scan(page, null)).toEqual([]);
 });
 
 test.afterAll(async () => {

@@ -96,11 +96,20 @@ function renderPage() {
 async function searchAndPick() {
   await userEvent.type(screen.getByRole('textbox', { name: /search items/i }), 'rune sword');
   await userEvent.click(screen.getByRole('button', { name: /^search$/i }));
-  await userEvent.click(await screen.findByRole('button', { name: /Rune sword/ }));
+  await userEvent.click(await screen.findByRole('row', { name: /Rune sword/ }));
 }
 
-// The answer block: the one whose heading is the chosen item.
-const answerBlock = () => screen.getByRole('heading', { level: 3, name: 'Rune sword' }).closest('section');
+// The result region: the one whose heading is the chosen item.
+const answerBlock = () => screen.getByRole('heading', { level: 4, name: 'Rune sword' }).closest('section');
+
+// The per-item working: the shared table under the result.
+const workingTable = () => screen.getByRole('table', { name: /How the alchemiser/ });
+
+// The chip at the end of the charge-cost field's label: the kind in use.
+const chargeKind = () =>
+  within(screen.getByText('Machine charge cost (gp per charge)').parentElement).getByText(
+    /^(wiki-stated|user-entered)$/
+  );
 
 describe('Calculators (alchemiser)', () => {
   beforeEach(() => {
@@ -136,8 +145,9 @@ describe('Calculators (alchemiser)', () => {
     expect(within(answerBlock()).getByText('Profit per item')).toBeInTheDocument();
     expect(api.getAlchemiserCalc).toHaveBeenCalledWith({ itemId: 1342 });
 
-    // The answer is the item's own: its name heads the block and links to its page.
-    expect(screen.getByRole('link', { name: 'Rune sword' })).toHaveAttribute(
+    // The answer is the item's own: its name heads the result and links to
+    // its page (the picker row links too, so scope to the result).
+    expect(within(answerBlock()).getByRole('link', { name: 'Rune sword' })).toHaveAttribute(
       'href',
       'https://runescape.wiki/w/Rune_sword'
     );
@@ -151,8 +161,103 @@ describe('Calculators (alchemiser)', () => {
     expect(screen.getByText(/65 an hour · 8\.125 per item/)).toBeInTheDocument();
     expect(screen.getByText(/wiki.s own figure is about 162 gp per item in charges/)).toBeInTheDocument();
 
-    // The picker row shows the two figures the calculator turns on.
-    expect(screen.getByText('Alch 12.5k gp · GE 18.7k gp')).toBeInTheDocument();
+    // The picker row shows the two figures this calculator turns on, each in
+    // its own column with its unit.
+    const pickerRow = screen.getByRole('row', { name: /Rune sword/ });
+    expect(within(pickerRow).getByText('12.5k gp')).toBeInTheDocument();
+    expect(within(pickerRow).getByText('18.7k gp')).toBeInTheDocument();
+  });
+
+  it('answers in a result strip of two Stats: each figure with its kind', async () => {
+    renderPage();
+    await searchAndPick();
+    await screen.findAllByText('Profit per hour');
+
+    // The strip: a Stat per answer, its label above the mono figure and its
+    // kind under it. The per-hour figure is the lead, on the raised plate.
+    const strip = within(answerBlock()).getByText('Profit per hour').closest('.calc-stats');
+    expect(strip).toHaveAttribute('aria-live', 'polite');
+    const tiles = within(strip).getAllByText(/^(Profit per hour|Profit per item)$/).map((label) => label.closest('.stat'));
+    expect(tiles).toHaveLength(2);
+    expect(tiles[0]).toHaveClass('calc-stat-lead');
+    expect(within(tiles[0]).getByText('-53,124 gp')).toHaveClass('gp-figure', 'trend-negative');
+    expect(within(tiles[0]).getByText('live-computed · 8 items an hour')).toBeInTheDocument();
+    expect(within(tiles[1]).getByText('-6,641 gp')).toHaveClass('gp-figure', 'trend-negative');
+    expect(within(tiles[1]).getByText('live-computed')).toBeInTheDocument();
+  });
+
+  it('labels each assumption with its kind: the wiki’s, then the player’s own', async () => {
+    renderPage();
+    await searchAndPick();
+    await screen.findAllByText('Profit per hour');
+
+    // The field is empty, so the wiki’s figure is in use.
+    expect(chargeKind()).toHaveTextContent('wiki-stated');
+    expect(chargeKind()).toHaveClass('rs-badge--neutral');
+    // The chip sits beside the label; it is never part of the control's name.
+    expect(screen.getByLabelText(/^machine charge cost/i)).toHaveAccessibleName(
+      'Machine charge cost (gp per charge)'
+    );
+    // The constants the wiki fixes are named as a group, with their kind.
+    const constants = screen.getByText('Fixed by the wiki').closest('[role="group"]');
+    expect(within(constants).getByText('wiki-stated')).toHaveClass('rs-badge');
+
+    // A figure of the player’s own is in use once it is applied.
+    await userEvent.type(screen.getByLabelText(/machine charge cost/i), '19.5');
+    await waitFor(() => expect(chargeKind()).toHaveTextContent('user-entered'));
+    expect(chargeKind()).toHaveClass('rs-badge--gold');
+  });
+
+  it('works the answer out in the shared table, each line with its kind and age', async () => {
+    renderPage();
+    await searchAndPick();
+    await screen.findAllByText('Profit per hour');
+
+    const table = workingTable();
+    // No sort controls: the working is a sum, its order is the page's (the
+    // picker above still sorts, so scope to this table's own frame).
+    expect(table.closest('.data-table').querySelector('.data-table-toolbar')).toBeNull();
+    expect(within(table).queryByRole('button')).not.toBeInTheDocument();
+    const rows = within(table).getAllByRole('row');
+    expect(rows).toHaveLength(9); // the header and the eight lines
+
+    const highAlch = within(table).getByRole('row', { name: /High Alch value/ });
+    expect(within(highAlch).getByText('wiki-stated')).toBeInTheDocument();
+    expect(within(highAlch).getByText('12,480 gp')).toHaveClass('gp-figure');
+
+    const charges = within(table).getByRole('row', { name: /Machine charges \(8\.125\)/ });
+    expect(within(charges).getByText('wiki-stated · 20 gp per charge')).toBeInTheDocument();
+
+    // The operator is sighted-only and spoken as its word.
+    expect(within(highAlch).getByText('+')).toHaveAttribute('aria-hidden', 'true');
+    expect(within(highAlch).getByText(/Plus/)).toHaveClass('calc-sr-only');
+
+    // The two answers are totals, signed, and coloured with their sign.
+    const perItem = within(table).getByRole('row', { name: /Profit per item/ });
+    const perItemFigure = within(perItem).getByText('-6,641 gp');
+    expect(perItemFigure).toHaveClass('gp-figure');
+    expect(perItemFigure.closest('td')).toHaveClass('calc-line-total', 'trend-negative');
+    expect(within(table).getByRole('row', { name: /Items per hour/ })).toHaveTextContent('wiki-stated8');
+  });
+
+  it('holds the result’s shape with a stat skeleton while the first answer is calculated', async () => {
+    api.getAlchemiserCalc.mockReturnValueOnce(new Promise(() => {}));
+    renderPage();
+    await userEvent.type(screen.getByRole('textbox', { name: /search items/i }), 'rune sword');
+    await userEvent.click(screen.getByRole('button', { name: /^search$/i }));
+    await userEvent.click(await screen.findByRole('row', { name: /Rune sword/ }));
+
+    // The strip's shape: one block per answer, inside the result region.
+    const region = screen.getByRole('region', { name: 'Result' });
+    expect(within(region).getByRole('status', { name: 'Calculating alchemiser profit' })).toBeInTheDocument();
+    expect(document.querySelectorAll('.skeleton-stat')).toHaveLength(2);
+    expect(screen.queryByText('Pick an item to alchemise')).not.toBeInTheDocument();
+    // The working is a table skeleton of the same shape, outside it: one of
+    // each, each under the page's own label.
+    const skeletons = screen.getAllByRole('status', { name: 'Calculating alchemiser profit' });
+    expect(skeletons.filter((node) => node.matches('.data-table-skeleton'))).toHaveLength(1);
+    expect(skeletons.filter((node) => node.matches('.skeleton-stats'))).toHaveLength(1);
+    expect(screen.queryByText('Profit per hour')).not.toBeInTheDocument();
   });
 
   it('starts on the wiki default named in the hint, applies an edit and resets', async () => {
@@ -222,7 +327,9 @@ describe('Calculators (alchemiser)', () => {
     expect(input).toHaveClass('calc-charge-input--set');
     const reset = screen.getByRole('button', { name: /reset to wiki default/i });
     expect(reset).toHaveClass('ds-btn');
-    expect(reset.closest('.calc-control-row')).toBe(input.closest('.calc-control-row'));
+    // The row is the shared field row, and the action is outside the label.
+    expect(reset.closest('.ds-field-row')).toBe(input.closest('.ds-field-row'));
+    expect(reset.closest('label')).toBeNull();
 
     // A figure the backend would refuse is not the player's in use, so it
     // carries the error alone; the action stays, since there is text to clear.
@@ -308,7 +415,7 @@ describe('Calculators (alchemiser)', () => {
     const message = screen.getByRole('alert');
     expect(message).toHaveTextContent('from 0 to 1b gp');
     expect(message).toHaveClass('money-input-error');
-    expect(message.closest('.calc-control-row')).toBe(input.closest('.calc-control-row'));
+    expect(message.closest('.ds-field-row')).toBe(input.closest('.ds-field-row'));
     expect(input).toHaveAttribute('aria-describedby', 'charge-cost-error');
     expect(screen.queryByText(/Using (your assumption|the wiki-stated estimate)/)).not.toBeInTheDocument();
     // The last request is still the one for the default.
@@ -358,7 +465,8 @@ describe('Calculators (alchemiser)', () => {
       () => expect(api.getAlchemiserCalc).toHaveBeenLastCalledWith({ itemId: 1342, charge_cost: 0 }),
       { timeout: 2000 }
     );
-    expect(answerBlock().querySelector('.calc-block-content')).toHaveAttribute('aria-busy', 'true');
+    // The result region says it is busy while its answer is replaced.
+    expect(answerBlock()).toHaveAttribute('aria-busy', 'true');
     expect(within(answerBlock()).getByText('-6,641 gp')).toBeInTheDocument();
     expect(screen.queryByText('Pick an item to alchemise')).not.toBeInTheDocument();
   });
@@ -389,7 +497,7 @@ describe('Calculators (alchemiser)', () => {
     await userEvent.clear(search);
     await userEvent.type(search, 'iron arrow');
     await userEvent.click(screen.getByRole('button', { name: /^search$/i }));
-    await userEvent.click(await screen.findByRole('button', { name: /Iron arrow/ }));
+    await userEvent.click(await screen.findByRole('row', { name: /Iron arrow/ }));
 
     expect(await screen.findByText('No Grand Exchange price for this item')).toBeInTheDocument();
     // The machine's figures are the wiki's whatever the item, so they stay put.
@@ -484,23 +592,33 @@ describe('Calculators (alchemiser)', () => {
     expect(screen.getByText('Pick an item to alchemise')).toBeInTheDocument();
     expect(api.getAlchemiserCalc).not.toHaveBeenCalled();
 
-    // The working is drawn as an outline and hidden from assistive technology:
-    // there are no figures yet to read.
-    expect(screen.getByText('High Alch value').closest('dl')).toHaveAttribute('aria-hidden', 'true');
-    expect(screen.getAllByText('—', { selector: '.calc-line-amount' })).toHaveLength(8);
+    // Nothing is calculated, so there is no working to show and no figure
+    // anywhere: no ledger of lines, no total, and no zero standing in.
+    expect(screen.queryByText('High Alch value')).not.toBeInTheDocument();
+    expect(screen.queryByRole('table', { name: /How the alchemiser/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(/ gp$/)).not.toBeInTheDocument();
+    expect(screen.queryByText('Profit per hour')).not.toBeInTheDocument();
+
+    // The picker teaches its own next action.
+    expect(screen.getByText('Search for an item')).toBeInTheDocument();
+    // The page still says where its numbers come from and what it leaves out.
+    expect(screen.getByText('What this does not cover')).toBeInTheDocument();
   });
 
   it.each([
     ['cards', '.card'],
-    ['ledger', '.calc-block--ledger'],
+    ['ledger', '.section--ledger'],
     ['panels', '.panel']
-  ])('renders the %s layout through shared components', (layout, selector) => {
+  ])('renders the %s layout through shared components', async (layout, selector) => {
     localStorage.setItem(LAYOUT_STORAGE_KEY, layout);
     const { container } = renderPage();
     expect(container.querySelector(selector)).not.toBeNull();
-    expect(within(container).getByText('Item')).toBeInTheDocument();
-    expect(within(container).getByText('Assumptions')).toBeInTheDocument();
-    expect(within(container).getByText('How it is worked out')).toBeInTheDocument();
+    expect(within(container).getByRole('group', { name: 'Item' })).toBeInTheDocument();
+    expect(within(container).getByRole('group', { name: 'Assumptions' })).toBeInTheDocument();
     expect(within(container).getByText('Sources and limits')).toBeInTheDocument();
+
+    await searchAndPick();
+    await screen.findAllByText('Profit per hour');
+    expect(within(container).getByText('How it is worked out')).toBeInTheDocument();
   });
 });

@@ -160,4 +160,12 @@ describe('Modal', () => {
     rerender(<Harness open={false} />);
     expect(opener).toHaveFocus();
   });
+
+  it('sizes its frame: the default form, and a wider one for a form with tables in it', () => {
+    const { unmount } = render(<Modal title="T" onClose={vi.fn()}><p>Body</p></Modal>);
+    expect(screen.getByRole('dialog')).not.toHaveClass('modal-dialog--lg');
+    unmount();
+    render(<Modal title="T" size="lg" onClose={vi.fn()}><p>Body</p></Modal>);
+    expect(screen.getByRole('dialog')).toHaveClass('modal-dialog', 'modal-dialog--lg');
+  });
 });
