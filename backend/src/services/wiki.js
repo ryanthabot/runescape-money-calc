@@ -83,9 +83,28 @@ async function apiGet(params) {
 
 // Raw wikitext of one page, used for the GE bulk data modules. The API has no
 // action=raw; action=parse with prop=wikitext returns the page source.
+//
+// A 200 whose body lacks the parse object, or whose wikitext is present but
+// not a string (an HTML error page, a truncated body), is UNREADABLE, not an
+// empty page: parsing it to '' would reach fetchNumericModule, which degrades
+// to {}, and fetchCatalog would merge and cache a price-stripped catalogue as
+// a successful refresh for the full hour. Reject into the caller's error path
+// instead — fetchNumericModule rethrows the typed error so getItemMapping
+// serves stale with real prices and honest ages. A genuine empty-string
+// wikitext (and an absent one) still resolves ''.
 async function fetchRawPage(title) {
   const data = await apiGet({ action: 'parse', page: title, prop: 'wikitext', redirects: 1 });
-  return (data && data.parse && data.parse.wikitext) || '';
+  if (!data || typeof data !== 'object' || !data.parse || typeof data.parse !== 'object') {
+    throw new UnreadableGuideResponse(
+      `Unexpected parse response shape (wiki parse): ${describeBody(data)}`
+    );
+  }
+  if (data.parse.wikitext !== undefined && typeof data.parse.wikitext !== 'string') {
+    throw new UnreadableGuideResponse(
+      `Unexpected parse response shape (wiki parse): ${describeBody(data)}`
+    );
+  }
+  return typeof data.parse.wikitext === 'string' ? data.parse.wikitext : '';
 }
 
 function describeBody(data) {
@@ -171,6 +190,21 @@ async function fetchGuidePage(key) {
     redirects: 1
   });
   if (!data || typeof data !== 'object' || !data.parse || typeof data.parse !== 'object') {
+    throw new UnreadableGuideResponse(
+      `Unexpected parse response shape (wiki parse): ${describeBody(data)}`
+    );
+  }
+  // A wikitext or text field that is present but wrong-shaped (a number, an
+  // object, null) is an unreadable body, not a table-less legacy page:
+  // reading it as '' would resolve a legacy-shaped page and the sync would
+  // count it as cleanly synced (or the refresh route would stamp a fresh
+  // wiki_fetched_at) over a body the wiki never really sent. Reject into the
+  // caller's error path instead — upsertWikiGuide is never reached, so a
+  // stored guide's fields survive. A genuine empty string still resolves.
+  if (
+    (data.parse.wikitext !== undefined && typeof data.parse.wikitext !== 'string') ||
+    (data.parse.text !== undefined && typeof data.parse.text !== 'string')
+  ) {
     throw new UnreadableGuideResponse(
       `Unexpected parse response shape (wiki parse): ${describeBody(data)}`
     );

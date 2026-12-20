@@ -43,9 +43,50 @@ describe('fetchRawPage', () => {
     await expect(wiki.fetchRawPage('Nope')).rejects.toMatchObject({ status: 502 });
   });
 
-  test('returns an empty string when the page has no wikitext', async () => {
+  // A 200 whose body lacks the expected shape is unreadable, never empty
+  // data: parse-to-'' here would reach fetchNumericModule's degrade-to-{}
+  // and cache a price-stripped catalogue as a successful refresh for the
+  // full hour (issues #491/#364).
+  test('rejects a 200 body without a parse object', async () => {
     const { wiki, axiosMock } = setup();
-    axiosMock.get.mockResolvedValue({ data: {} });
+    axiosMock.get.mockResolvedValue({ data: {} }); // an HTML error page, a truncated body
+    await expect(wiki.fetchRawPage('Module:GEPricesByIDs/data.json')).rejects.toMatchObject({
+      name: 'UnreadableGuideResponse',
+      status: 502
+    });
+    await expect(wiki.fetchRawPage('Module:GEPricesByIDs/data.json')).rejects.toThrow(
+      /Unexpected parse response shape \(wiki parse\): \{\}/
+    );
+  });
+
+  test('rejects a non-object parse', async () => {
+    const { wiki, axiosMock } = setup();
+    axiosMock.get.mockResolvedValue({ data: { parse: null } });
+    await expect(wiki.fetchRawPage('Module:GEPricesByIDs/data.json')).rejects.toMatchObject({
+      status: 502
+    });
+  });
+
+  test('rejects a wikitext present but not a string', async () => {
+    const { wiki, axiosMock } = setup();
+    axiosMock.get.mockResolvedValue({ data: { parse: { wikitext: 42 } } });
+    await expect(wiki.fetchRawPage('Module:GEPricesByIDs/data.json')).rejects.toMatchObject({
+      name: 'UnreadableGuideResponse',
+      status: 502
+    });
+  });
+
+  test('rejects a wikitext present but null', async () => {
+    const { wiki, axiosMock } = setup();
+    axiosMock.get.mockResolvedValue({ data: { parse: { wikitext: null } } });
+    await expect(wiki.fetchRawPage('Module:GEPricesByIDs/data.json')).rejects.toMatchObject({
+      status: 502
+    });
+  });
+
+  test('resolves a genuine empty-string wikitext as an empty string', async () => {
+    const { wiki, axiosMock } = setup();
+    axiosMock.get.mockResolvedValue({ data: { parse: { wikitext: '' } } });
     await expect(wiki.fetchRawPage('Empty')).resolves.toBe('');
   });
 });

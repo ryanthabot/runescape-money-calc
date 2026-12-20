@@ -667,7 +667,12 @@ across all four upstream clients together, and a 429/`Retry-After` in any client
 client. The mapping and the two wiki bulk modules are fetched one after another, never in
 parallel. `services/itemData.js` does the parsing and merging (`mergeItemData`), and
 `backend/test/itemData.test.js` pins the precedence above, including that live per-item data
-wins over the bulk modules. Each reported-trade endpoint (`/latest`, `/5m`, `/1h`) refreshes at
+wins over the bulk modules. An unreadable upstream answer anywhere in that refresh — a
+mapping body that parses to zero items, or a bulk-module 200 whose body has no readable
+`parse` object or whose `wikitext` is not a string — rejects into `getItemMapping()`'s failure
+path (serve the stale catalogue with its real prices, negative-cache five minutes) instead of
+being read as empty data and cached as a successful refresh. Each reported-trade endpoint
+(`/latest`, `/5m`, `/1h`) refreshes at
 most once per 15 minutes, one bulk request shared by concurrent callers and the scheduled
 tick alike, and a failed refresh keeps serving the previous snapshot with its own `fetchedAt`. `getItemMapping()` keeps its old
 returned shape, so routes, harvests and the market poller are unchanged. Two honesty rules

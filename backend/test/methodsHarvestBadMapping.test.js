@@ -108,8 +108,10 @@ afterAll(() => {
 // Answer every upstream URL the app can reach. The mapping body is chosen
 // per test; the bucket pages default to the valid rows so the assertions can
 // tell "failed before any wiki work" apart from "imported on an empty
-// catalogue"; the GE bulk modules and the wiki-titles queries get inert
-// empty answers.
+// catalogue"; the GE bulk modules get an inert but READABLE parse body (an
+// unreadable one rejects the catalogue refresh into the harvest's failure
+// path since issue #491) and the wiki-titles queries the inert empty answer
+// their own guard already classifies.
 function stubUpstream({ mapping, recipe = { bucket: RECIPE_ROWS }, mmg = { bucket: MMG_ROWS } }) {
   axiosMock.get.mockImplementation(async (url, config = {}) => {
     clock += 200;
@@ -122,6 +124,7 @@ function stubUpstream({ mapping, recipe = { bucket: RECIPE_ROWS }, mmg = { bucke
         if (query.includes("bucket('money_making_guide')")) return { data: mmg };
         return { data: { bucket: [] } };
       }
+      if (action === 'parse') return { data: { parse: { wikitext: '{}' } } };
       return { data: {} };
     }
     throw new Error(`unexpected URL ${url}`);

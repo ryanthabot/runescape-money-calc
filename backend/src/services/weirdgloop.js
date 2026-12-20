@@ -57,13 +57,21 @@ function numbersFromCache(cache, field) {
   return values;
 }
 
-// One wiki bulk module as a numeric map. A module outage degrades price or
-// volume for the catalogue but must not take search down with it.
+// One wiki bulk module as a numeric map. A module outage (network, timeout,
+// the wiki API error envelope) degrades price or volume for the catalogue but
+// must not take search down with it. An unreadable 200 body is different:
+// the wiki client rejects it with the typed UnreadableGuideResponse, and
+// parsing it to {} here would merge a price-stripped catalogue and cache it
+// as a successful refresh for the full hour — so the typed error propagates
+// and getItemMapping serves stale (or fails cold) instead. The name match,
+// not instanceof, keeps the wholesale wiki-module mocks in the test suites
+// working (they carry fetchRawPage only, not the class).
 async function fetchNumericModule(title, parse) {
   try {
     const raw = await wiki.fetchRawPage(title);
     return parse(parseJsonDocument(raw));
   } catch (err) {
+    if (err && err.name === 'UnreadableGuideResponse') throw err;
     console.error(`[weirdgloop] bulk module ${title} unavailable: ${err.message}`);
     return {};
   }
