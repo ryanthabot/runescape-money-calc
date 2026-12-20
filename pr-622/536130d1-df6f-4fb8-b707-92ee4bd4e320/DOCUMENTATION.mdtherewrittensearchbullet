@@ -1,0 +1,1471 @@
+# RuneScape Calc — Complete App Documentation
+
+> Generated 2026-10-06 by a full-codebase analysis (7 parallel agents: backend, frontend,
+> docs/data inventory, live end-to-end testing, code review, API ecosystem research, UI audit).
+> Every claim carries a `file:line` reference where possible. This is the working reference
+> for the refactor into a money-making calculator.
+
+---
+
+# PART A — v2.0 REBUILD (2026-10-06, same day)
+
+The v1 analysis below drove a full rebuild into **RuneScape Money Calc 2.0** — an RS3
+desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build commits:
+`d266f6f` (foundation+Vite) → `537b14b` (Electron+market engine) → `f1ea3bb`
+(methods+guides+codec) → `ebbe4af` (all UI pages) → final (UI overhaul + exe).
+
+## What changed vs v1 (every critical/important issue from §7 fixed)
+
+| v1 issue | v2 fix |
+|---|---|
+| sql.js whole-file non-atomic persistence in OneDrive (Critical #1) | better-sqlite3, WAL, `PRAGMA foreign_keys=ON`; DB at `%APPDATA%\runescape-calc\data` (out of OneDrive); one-time legacy migration |
+| No input validation (#2) | `backend/src/middleware/validate.js` — 422s everywhere; transactional reorder |
+| Open CORS + 0.0.0.0 (#3) | 127.0.0.1 bind, origin allow-list |
+| Error leaks / wrong upstream codes (#5) | Sanitized 500s, 502/504 classification |
+| Reorder partial-write (#6) | Validate-all-then-transaction |
+| No tests / dirty tree (#7) | **Jest + Supertest tests**, git baseline tagged |
+| N+1 price fan-out (#4) | `GET /api/prices?ids=` batch endpoint; CollectionDetail uses it |
+| Dead api.js / proxy / port drift | Single `frontend/src/api.js` client; CRA→Vite 7 (also fixes the dev-server/Tailscale machine bug) |
+| Frequent-items tracked first match | Tracks the item actually viewed |
+
+## New product (user's locked direction: RS3-only, desktop .exe, tray, skilling-first)
+
+- **Desktop app**: Electron (`desktop/main.js`) — in-process Express backend, ephemeral-port
+  fallback, single-instance, **close-to-tray** (data keeps collecting; balloon hint on first
+  hide), Quit only from tray. Packaging via electron-builder: portable exe + NSIS installer
+  in `dist-desktop/` (~121 MB, better-sqlite3 asar-unpacked, backend prod-deps pruned,
+  gold-coin app icon). Build: `npm run build:desktop`.
+- **Market data engine** (`backend/src/services/marketStore.js` + `poller.js`, schema
+  `002_market.sql`): hourly full-market snapshots of all traded RS3 items (7.3k) in one
+  transaction; per-item 90-day backfill (the 6h rate-limit marker is written only after a
+  successful pull, so a failed fetch keeps its retry window; a pass that leaves items sparse
+  retries them and ends `incomplete` with the remaining count in `backfill_sparse`, never
+  `done`); deviation stats. The 90-day stats map behind the screener and summary is computed
+  once per data change and cached in `marketStore` behind a cheap invalidation marker (UTC
+  day + a write epoch bumped by every `price_history` write through the module + a
+  `COUNT(*)` row check), so the ~100 ms full-window scan is not paid per view. Endpoints under
+  `/api/market`: `screener` (sortable deviation/volume/alch-spread ranking + filters,
+  per-item `signals` from `services/marketSignals.js` (surge, dump, accumulation, wide
+  spread, thin, alch, overpriced, each with the triggering figure, its kind and age) and
+  a `signal=` filter composing with the sorts),
+  `alch` (profit = highalch − price − rune cost; nature 562 / fire 554 prices cached),
+  `history/:id` (last 90 stored points plus `days_stored` — the true stored-day count for the item, not the chart window — and `overlays` with 30/90/200-day moving averages and the 90-day median), `summary` (the dashboard digest: `most_active` and `potential_deals` unchanged, plus `most_traded` (up to 100 items by the stored trailing mean daily volume, with its window), `movers_guide` (largest absolute guide-price percentage change across the stored daily window, signed pct and window per row), `movers_live` (largest 5m-vs-1h reported-average mid move, aged by the feed's block times) and `volume_anomalies` (live 1h volume at least twice the stored daily average converted to an hour, with both figures and the ratio; fewer than three stored days is never flagged). Every figure carries its kind and age, and the lists are ranked as lightweight records with views built only for returned rows), the live-price archive read in its own router: `GET /api/market/archive/:id?from=&to=` (one item's captured live-price series from `services/liveArchive.js`, mounted at `/api/market/archive` in `src/index.js`: the hourly **change-only** capture of the reported-trade feed's /latest instant buy/sell prices into `live_price_archive` (schema 013) — a row only when a side's price changed, so idle items never write; 400-day retention, beyond the wiki's longest series; every point carries its kind and the per-side ages the feed reported; optional ISO `from`/`to` bounds the window (a date-only `to` covers that whole UTC day), `limit` caps the count). Both market-history reads answer local-first: the stored rows serve whether or not the catalogue is reachable — a fresh boot with upstream trouble included — the display name resolves from the warm catalogue when it happens to be available and stays null otherwise, and the 404 keeps only its healthy-catalogue shape (an id the app holds nothing for and the warm catalogue does not know); the ranged read of the same history path: `GET /api/market/history/:id?days=N` (1..400, the archive's retention; without `days` the legacy last-90 answer is unchanged) serves the last N UTC days from the app's own stores through `services/marketHistory.js` — the archive read is bounded (issue #573): ranges up to the default 90-day window serve every hourly archived row (`liveArchive.getSeries`, guarded at the capture's worst case of one row per hourly tick, 90 × 24) and longer ranges answer one point per UTC day, that day's newest capture (`liveArchive.getSeriesPerDay`), so a densely captured item's served point count is a documented constant with fewer, coarser points as the only visible difference; per UTC day the archive's rows answer when it has any (verbatim buy/buyTime/sell/sellTime plus `capturedAt`, `at`, a chart `price` (the midpoint of the stored sides) and its age), else that day's daily `price_history` row (kind `daily`, with `at` and age; inside the wiki's 90-day window the existing backfill can fill these from upstream), else nothing; days with no stored point are grouped in `gaps` as `{from, to, days, kind: 'no stored data'}` and never become interpolated or 0-filled points; `overlays` are `chartStats.buildOverlays` over the served series unchanged (30/90/200-point moving averages and the 90-point median), and `sources` says what answered the range; it does not cover archive retention or pruning, the replay mode or any UI, `indexes` (the six wiki Grand Exchange market
+  indexes with their day change, from `services/marketIndexes.js`: one `/latest` request
+  for all six plus each index's cached `/last90d` series, refreshed on the same hourly
+  poller tick. A read refreshes only what is due (a cold cache, a missing price, a series
+  past its 30-minute TTL or failure back-off), so one unavailable series is marked stale
+  instead of re-running the whole refresh on every read; only an empty cache turns an
+  upstream failure into a 502/504), and `tables` (the curated price tables over Jagex's GE
+  catalogue categories: `tables` lists the 51 documented categories with their stored
+  counts, `tables/:categoryId` serves a category's members priced live from the item
+  catalogue — see Curated price tables below). The `screener`, `alch` and `summary` item
+  views (and the search routes' item views) carry the additive `exchange_status` field —
+  items Jagex removes from the exchange, labelled from the GE catalogue membership walk;
+  see Curated price tables below. `GET /api/market/offer_hint?itemId=` (its own
+  `routes/offerHint.js`, mounted at `/api/market/offer_hint`) reads only the reported-trade
+  feed the app already holds: suggested buy = the lower of the instant-buy price and the
+  5-minute buy average, suggested sell = the higher of the instant-sell price and the
+  5-minute sell average, so neither crosses its block average. Every figure carries its
+  kind and age; a stale or missing side answers null with a stated reason, never a guessed
+  price. It also answers `margin` (suggested sell minus suggested buy) and
+  `margin_after_tax` (the margin less the one-unit Grand Exchange sale tax on the
+  suggested sell, from `services/geTax.js`), each labelled `profit_kind: live-computed`
+  with the older of the two sides' ages, and both null while either side is.
+  `GET /api/market/flips` is the flip finder (Goal 6, part 1, `services/
+  flipFinder.js`): it ranks the catalogue by after-tax profit per 4-hour buy-limit window —
+  buy at the instant-sell price, sell at the instant-buy price, the Grand Exchange sale tax
+  (services/geTax.js) off the sale, quantity = the item's wiki-stated buy limit, window
+  profit = margin × limit — with a fill-time estimate per side from the reported-trade
+  5m/1h per-side volumes and `thin`/`erratic`/`stale` risk labels at pinned thresholds
+  (fill over 4 hours or unknown; a block average over 20% off the instant quote; a side
+  older than 15 minutes). Items without a stored buy limit, a quote side or a positive
+  price are excluded with a labelled reason (`no_limit`, `no_buy_quote`, `no_sell_quote`,
+  `no_known_price`; exact counts, the list capped at 50 names). `sort=`
+  window_profit|margin|margin_pct, `direction`, `members` and `limit`/`offset`; the
+  response carries the snapshots' `fetchedAt`/`stale` and both block times. Backend only:
+  no screen yet.
+
+- **Seasonal patterns** (`src/data/seasonal-events.json`, `services/seasonalPatterns.js`,
+  `routes/marketSeasonal.js`, mounted at `/api/market/seasonal`): the Double XP and holiday
+  event calendar as static game history - event type id/name, wiki link, and occurrences
+  with announcement, start and end UTC days plus notes, carrying the wiki attribution line
+  (read 2026-12-20). `GET /api/market/seasonal` answers `current` and `upcoming` windows
+  with their wiki links from the data file alone, so it works before any history exists.
+  `?api_item_id=<id>` adds that item's track record per event type from the live-price
+  archive above: for each observed occurrence the 7-day pre-window run-up, the
+  during-window move and the 7-day post-window drift, each figure `{value, kind, age}`;
+  occurrences the archive does not cover list as unobserved with null figures, never 0;
+  a type needs `MIN_OBSERVATIONS` (3) observed occurrences before it is labelled
+  `holding` or `broken` by `HOLD_RATE` (0.6, `holding` at or above it), and `broken` is
+  never recommended. A malformed data entry fails the shape test, not startup. No UI yet.
+
+- **Methods engine** (schema `003_methods.sql`, `routes/methods.js`, seeds in
+  `src/data/seed-methods.json` + `services/methodsSeed.js`): 25 built-in seed skilling methods (plus wiki-harvested guides), every
+  item id verified against the live item catalogue (`npm run verify:seeds`); live profit/iteration,
+  profit/hr, xp/hr; a method with any unpriced entry (item missing from the catalogue or no live
+  price, and no wiki fixed cost) answers `prices_known: false` with null profit figures instead of
+  folding the unknown in as 0, and sorts last on the profit keys; seeds read-only (403), custom
+  CRUD (422-validated), duplication.
+- **Wiki guides** (schema `004_guides.sql`, `services/wiki.js`, `services/guideSync.js`,
+  `routes/guides.js`): discovers 590 structured money-making guide pages on runescape.wiki
+  via template `embeddedin`, parses wikitext+HTML (requirements/category/members/stated
+  profit) with graceful degradation; background full pass in index order, resumable after
+  interruption; modify-with-snapshot,
+  refresh (keeps edits), reset-to-original, duplicate-as-copy.
+- **Wiki content is on-demand, never per page view** (`routes/methods.js`, `routes/guides.js`):
+  the list reads serve what is on disk — `GET /api/methods` starts no harvest and `GET /api/guides`
+  starts no sync and reports no `syncing` field, so a plain cross-site GET cannot drive wiki work
+  past the local API guard. First import is the startup refresh below; later runs are the pages'
+  own buttons (`Harvest from wiki` on Methods, `Sync from wiki` on Guides), which POST
+  `/api/methods/harvest` and `/api/guides/sync` and then poll their status endpoints.
+- **Startup wiki refresh** (`services/wikiRefresh.js`): after the market poller/backfill,
+  every server start re-runs the methods harvest (`services/wikiHarvest.js`) and the guides
+  sync in the background when their stored timestamps (`harvest_meta.methods_last_harvest`,
+  `guides_sync.last_sync`) are missing or older than `REFRESH_MAX_AGE_MS` (7 days); it never
+  blocks server readiness and never crashes the process on failure. An interrupted pass
+  repairs itself: a stored `syncing`/`running` with no live in-process run is reported as
+  `error` by the status endpoints, and the next sync resumes from the stored cursor instead
+  of restarting — the cursor is only trusted when the freshly fetched index still has the
+  anchor entry (`guides_sync.sync_cursor_anchor`) at the cursor position, so a wiki index
+  that changed between passes restarts the pass rather than skipping a page.
+- **Shop prices** (`services/shopHarvest.js`): the wiki's `storeline` bucket is harvested
+  into `shop_lines` on the same startup refresh when `harvest_meta.shops_last_harvest` is
+  missing or older than `REFRESH_MAX_AGE_MS`, and on demand via `POST /api/shops/harvest`;
+  `GET /api/shops/deals` only serves what is on disk and never starts a harvest.
+- **Drop tables** (`services/dropHarvest.js`): the wiki's `dropsline` and
+  `infobox_monster` buckets are harvested into `monster_drops` and `monsters` on the same
+  startup refresh when `harvest_meta.drops_last_harvest` is missing or older than
+  `REFRESH_MAX_AGE_MS`, and on demand via `POST /api/drops/harvest`; the status read is
+  `GET /api/drops/harvest-status`. Each drop line is parsed out of its `drop_json`
+  (quantity range, rolls, the rarity text and its exact fraction when the text is one,
+  `N/M` integers included, else the first exact statement in `Alt Rarities`) and
+  joined to the item catalogue by normalized name; an item the catalogue does not know
+  keeps a null `item_id` and is counted in `drops_unresolved`. The store is only replaced
+  after both buckets have downloaded whole, and rows keep their identity
+  (`page_name` + a hash of the raw line) across harvests. `drop_json`'s wiki-stated
+  `Drop Value` is stored per line in `monster_drops.drop_value`, a PRAGMA-guarded column
+  (`ensureDropValueColumn`, recorded by `015_drop_values.sql` because SQLite has no
+  `ADD COLUMN IF NOT EXISTS`). `GET /api/calculators/drops` serves the store (see
+  Calculators below).
+- **Archaeology collections** (`services/archaeologyHarvest.js`, schema `017_archaeology.sql`):
+  the wiki's `infobox_collection`, `infobox_collection_artefacts`, `recipe` and
+  `infobox_artefact` buckets are harvested into `archaeology_collections`,
+  `archaeology_collection_artefacts`, `archaeology_artefacts` and
+  `archaeology_artefact_materials` on the same startup refresh when
+  `harvest_meta.archaeology_last_harvest` is missing or older than `REFRESH_MAX_AGE_MS`,
+  and on demand via `POST /api/archaeology/harvest`; the status read is
+  `GET /api/archaeology/harvest-status`. It mirrors the wiki's own collection-cost
+  module: `Museum - Training Weapons` and pages in `Category:Recurring content` are
+  excluded, each artefact's damaged input is not counted as a material, and chronotes
+  join on the recipe's page name. Artefact and material names resolve to catalogue item
+  ids where possible (an unresolved name keeps a null id and is counted); collection
+  names stay wiki page names. The store is only replaced after every bucket and the
+  catalogue have downloaded whole, and rows keep their identity (page names) across
+  harvests. The market tables routes serve the store as curated price tables — one per
+  collection, its artefacts priced live from the item catalogue with their wiki-stated
+  chronotes (see Curated price tables above); the collection calculator is the next part
+  of Goal 7.
+- **Invention disassembly** (`services/disassemblyHarvest.js`, schema `018_disassembly.sql`):
+  the wiki's `disassembly` bucket is harvested into `disassembly_items` on the same startup
+  refresh when `harvest_meta.disassembly_last_harvest` is missing or older than
+  `REFRESH_MAX_AGE_MS`, and on demand via `POST /api/disassembly/harvest`; the status read
+  is `GET /api/disassembly/harvest-status`. A bucket row's identity is its item name, its
+  Invention level and a content hash of the whole row (`profile_key`): one item can carry
+  several profiles (level tiers, a jewellery and an unstrung-jewellery profile of the Onyx
+  amulet), while the bucket repeats some byte-identical rows, which the hash collapses.
+  Names resolve to catalogue item ids by normalized name (an unresolved name keeps a null
+  id and is counted). The repeated material fields are kept as JSON arrays,
+  `estimated_cost`/`recurring_cost` stay the wiki's own text, and the bucket's `json`
+  column is kept verbatim in `raw_json` — it holds the item's resolved weights, the wiki's
+  own master modifier and its junk-chance array. The wiki's per-category chance table
+  (`Module:Disassembly material calculator/data` + the rarity map
+  `Module:Disassemble/matinfo`) is repository data beside the store,
+  `backend/src/data/disassembly-chances.json`, derived by the pure
+  `services/disassemblyChances.js`; tests pin its derived totals and master modifiers to
+  the `mastermod` values the harvested rows state. The store is only replaced after the
+  bucket and the catalogue have downloaded whole. No route serves this data yet: the
+  cost-per-component calculator is the next part of Goal 7.
+- **Equipment stats** (`services/bonusesHarvest.js`, schema `016_equipment_stats.sql`): the
+  wiki's `infobox_bonuses` bucket is harvested into `equipment_bonuses` on the same startup
+  refresh when `harvest_meta.bonuses_last_harvest` is missing or older than
+  `REFRESH_MAX_AGE_MS`, and on demand via `POST /api/bonuses/harvest`; the status read is
+  `GET /api/bonuses/harvest-status`. Each row keeps the bucket's identity
+  (`page_name` + `page_name_sub`, which distinguishes charged or degraded versions), the
+  equipment fields it states (slot, type, combat class, weapon damage/accuracy/style/speed
+  and range, armour, life points, style bonuses, tier, degradation charges, invention tier,
+  PvM/PvP damage reduction) parsed to numbers, and the raw `json` verbatim. `api_item_id` is
+  the RS3 catalogue id resolved from `page_name` by normalized name; a page the catalogue
+  does not know keeps a null id and is counted in `bonuses_unresolved`. The store is only
+  replaced after the bucket has downloaded whole, and rows keep their identity across
+  harvests. `GET /api/items/:itemId/bonuses` serves one item's rows (see below); item-page
+  stats and comparisons come with later parts of Goal 5.
+- **Farming seed data** (`services/farmingSeedHarvest.js`, schema `014_farming_seeds.sql`):
+  the wiki's `infobox_seed` bucket is harvested into `farming_seeds` on the same startup
+  refresh when `harvest_meta.farming_seeds_last_harvest` is missing or older than
+  `REFRESH_MAX_AGE_MS`, and on demand via `POST /api/farming/harvest`; the status read is
+  `GET /api/farming/harvest-status`. One row per seed page (`page_name` is the identity):
+  the seed name, Farming level, patch list (a JSON array, the bucket repeats the field), seed
+  amount, growth cycles and their length in minutes, the wiki-stated yield text, the plant,
+  check, harvest and patch experience, and the raw `protections_json` and `crop_json`
+  verbatim (payments carry their gemw price marker, flower protections and the harvested
+  crops). `crop_names_json` and `crop_item_ids_json` are aligned arrays: each crop name
+  resolves to an RS3 catalogue id by normalized name where possible, and an unresolved crop
+  keeps a null id and is counted in `farming_seeds_unresolved_crops` instead of being
+  dropped. A row whose JSON column is malformed is skipped with a count
+  (`farming_seeds_skipped`), never fatal to the sweep. The store is only replaced after the
+  bucket and the catalogue have downloaded whole and every row is parsed, so a failed or
+  unreadable upstream leaves the previous store untouched. `GET /api/calculators/farming`
+  serves it read-only (it never starts a harvest). Data from the RuneScape Wiki.
+- **Curated price tables** (`services/geCatalogue.js`, `services/geCatalogueHarvest.js`,
+  schema `021_ge_catalogue.sql`, category constants (frozen at load) in `src/data/geCatalogueCategories.js`):
+  Jagex's documented Grand Exchange catalogue is walked category by category on the same
+  startup refresh when `harvest_meta.ge_catalogue_last_harvest` is missing or older than its
+  configurable threshold (`RS_CALC_GE_CATALOGUE_MAX_AGE_MS`, default 7 days; invalid values
+  fall back to the default), and on demand via `POST /api/market/tables/harvest`; the status
+  read is `GET /api/market/tables/harvest-status`. `catalogue/category.json` supplies each
+  category's per-letter item counts, and only non-empty letters' 12-item pages are fetched —
+  one request at a time through the shared politeness budget, roughly 3.4k page requests for
+  the full catalogue — reading only the numeric game id (the app's `api_item_id`), name and
+  members flag per item: the endpoint's echoed `type` is ignored (the GEDB reports
+  "Miscellaneous" for categories 42-50) and its prices are ignored (the read route prices
+  from the item catalogue). The store lands only after a full successful sweep: rows are
+  collected whole, then one transaction deletes every stored `(category_id, item_id)` absent
+  from the sweep and upserts the rest, keeping row ids stable; a malformed-but-200 body
+  rejects into the error path instead of reading as empty, so the store never clears.
+  `GET /api/market/tables` lists the 51 documented categories plus rares, dyes, one table
+  per boss in the drop store and one per Archaeology collection in the collection store,
+  each with its stored count, and the harvest lifecycle; the boss and collection lists are
+  built once and reused across requests — rebuilt when their source stores' row counts or
+  their harvest's `harvest_meta` stamp (`drops_last_harvest` / `archaeology_last_harvest`)
+  changes — so neither read rescans `monsters`, `monster_drops` or the archaeology store
+  per request;
+  `GET /api/market/tables/:slug` serves the members priced live from the item catalogue per
+  request — one shared `price_meta` object on the response (`guide price (daily)` with the
+  catalogue snapshot's `fetched_at` and `age_seconds`; `price_meta`, not `price`, because
+  each item's `price` is a bare number), each item carrying `price`/
+  `prices_known` (an unpriced member answers `prices_known: false` with a null price), the
+  `members` filter, pagination and name ordering, 404 on an unknown slug. Bosses and
+  collections are matched on the slugified request key — the key is run through the same
+  slugify as the ids and page names it is compared against, so a space-, underscore- or
+  dash-spelled multi-word name (`Giant mole`, `Giant_mole`, `giant-mole`, case-insensitive,
+  with or without the `boss:`/`collection:` prefix) resolves without pre-slugifying. Rares and
+  dyes are static named sets shipped as `src/data/rares.json` / `src/data/dyes.json`: each file
+  is an attributed envelope (`source`, `sourceUrl`, `accessed`, `licence`, `attribution`,
+  `items`) whose `items` are `{item_id, name}` pairs hand-transcribed from the wiki's
+  discontinued-items and dyes pages (the "Data from the RuneScape Wiki" line is the
+  `attribution` field), with the ids being the game's own item ids; per-boss tables are
+  derived at request time from the `monster_drops` store;
+  per-collection tables join the harvest's membership (`archaeology_collection_artefacts.item_id`)
+  to the catalogue and carry each artefact's wiki-stated `chronotes`, a member whose item id
+  never resolved or whose catalogue row is unpriced staying listed with `prices_known: false` —
+  all with no new upstream calls. No UI yet: the tables' visual waits for the design lead. The
+  same harvest labels items Jagex removes from the exchange (`services/exchangeStatus.js`,
+  schema `022_exchange_status.sql`): after each full successful sweep the app's wiki catalogue
+  is diffed against the fresh membership — a catalogue item the walk lacked is stored 'removed'
+  with the stated reason ("absent from Jagex's catalogue walk of <sweep timestamp>") and the
+  sweep timestamp as the label's age, a present item 'active'. Only a full successful sweep
+  writes (a failed sweep writes nothing, so old rows keep their original ages), the table is
+  rewritten whole each sweep, and an item no successful sweep ever covered has no row at all —
+  never a guess. The search (`GET /api/search`, `GET /api/search/:itemId`) and market
+  (`screener`, `alch`, `summary`) item views carry the status as the additive `exchange_status`
+  field (`{status, reason, sweep_at}` or null; `/api/search/all` previews and the tables'
+  members stay without it — the latter are membership rows, active by construction). The label
+  says the item left the EXCHANGE, not the game: removal from the exchange is not proof of
+  removal from the game, and items can return — a later sweep containing the item flips it
+  back to 'active' at the new sweep's age. No UI badge yet: it waits for the design lead.
+- **Jagex news feed** (`services/newsHarvest.js`, schema `019_news.sql`, `routes/news.js`):
+  Jagex's official RuneScape news RSS
+  (`https://secure.runescape.com/m=news/latest_news.rss`, RSS 2.0) is harvested into
+  `news_items`, keyed by the item's `guid` (the feed sets it equal to the canonical news page
+  link). Each row keeps the title, category, summary, link, the RFC-822 `pubDate` as an ISO
+  `pub_date`, the enclosure image URL and `created_at`, the store's own fetched-at stamp. The
+  harvest runs on the startup refresh when `harvest_meta.news_last_harvest` is missing or
+  older than the feed's own `<ttl>` (default 30 minutes) and on demand via
+  `POST /api/news/harvest`; `GET /api/news/harvest-status` reports the run and its counters
+  (`news_status`, `news_imported`, `news_progress`, `news_ttl` in `harvest_meta`).
+  `GET /api/news` serves the store newest first with `category`, `from`/`to` date filters
+  (ISO 8601 dates or timestamps, normalized to UTC; a date-only `to` covers that whole
+  UTC day; junk answers 400, as does a `from` after `to`) and `limit`/`offset`
+  pagination, and starts no upstream call. The store only accumulates
+  (upsert by `guid`, no deletion sweep), so an announcement that drops off the feed's recent
+  window keeps its row. A malformed 200 body is a failed run: nothing is written and
+  `news_status` records the error. No UI yet.
+- **Wiki Update index and update warnings** (`services/updateHarvest.js`, the pure matcher
+  `services/updateMatcher.js`, schema `024_wiki_updates.sql`, routes beside the news feed's in
+  `routes/news.js`): the wiki's Update namespace index — the `update` Bucket that
+  `Module:Update` fills with every page's `page_name`, unix date, type and year/month/day,
+  about 5,145 rows back to 2004 — is harvested into `wiki_updates` through
+  `wikiBucket.fetchAllRows` under the shared politeness budget. Rows upsert by `page_name` (the
+  page's own stable identity) carrying the title (the page name minus its `Update:` prefix), the
+  type verbatim (the wiki's list is open-ended — Game update, Website update, Support,
+  Technical, Behind the Scenes, Community, Feedback, Developer blog and more — so it is stored,
+  never validated against a closed list), the unix date and the wiki page link, with the wiki
+  attribution line. The store only accumulates (no deletion sweep), an index sweep never
+  touches what the join cached, and a sweep that rejects (a malformed-but-200 bucket body)
+  writes nothing. Wiki work starts only on `POST /api/news/updates/harvest` (202/409), the
+  startup refresh (`refreshUpdates`, same 7-day threshold, run before the news refresh) and the
+  tail of a clean news harvest — never on a GET.
+  Each stored announcement joins to its wiki Update page by exact match on the official news
+  post address, never keyword scoring: the wiki's `Update:` pages copy Jagex's posts verbatim
+  and embed the post's canonical address, and the official RSS feed spells the same address on
+  the other host (`https://rs.runescape.com/news/<id>-<slug>` vs
+  `https://secure.runescape.com/m=news/<slug>` — live-verified 2026-12-20), so both sides are
+  canonicalised to the post's slug (the numeric post id is stripped from the rs form alone; an
+  `m=news` slug may legitimately begin with digits). The bucket carries no URL, so candidates
+  are the index rows dated the announcement's own UTC day and the join fetches each candidate's
+  rendered page (action=parse, shape-validated, through the house wiki client's politeness
+  slots), caching its plain text, its embedded official post URLs and `text_fetched_at` in
+  `wiki_updates`; a page whose URLs contain the announcement's slug joins it
+  (`announcement_updates`, one row per announcement, with the matched URL). Announcements with
+  no joined Update page surface as unjoined and are retried by the next pass — page texts
+  cache, so retries fetch nothing new.
+  The matcher (`updateMatcher.js`, pure) answers, for a joined announcement, the player's
+  watched items (`watchlist`) and held items (`services/portfolioSnapshot.js` positions with
+  `quantity_held > 0`) whose names the cached page text mentions: case-, punctuation- and
+  possessive-normalised whole-phrase containment with word boundaries and one tolerated
+  trailing plural `s`/`es` (irregular plurals are never guessed). Each warning is labelled
+  `match` or `candidate`: a name shorter than 8 normalised characters, or one every word of
+  which is in the shipped `COMMON_WORDS` list (rune names and stack-generic words), is a
+  `candidate`, never asserted. An item watched and held yields one warning with `kinds`
+  `["held","watched"]`.
+  `GET /api/news/warnings` reads the stores only (no upstream call): joined announcements
+  within a 90-day window, newest first, each warning carrying the item (id, name, wiki link),
+  its kinds and match label, the announcement (title, category, `published_at` with its age,
+  canonical link) and the wiki Update page (title, link, matched URL, cached-text age); it also
+  answers `unjoined` (the window's announcements with no joined page, never guessed into
+  warnings), `announcements_checked` and `checked_at`. A watchlist and portfolio with no
+  matches answer `{ warnings: [], ... }` honestly. No UI yet: the warnings view waits for the
+  design lead.
+- **Share links** (`shared/methodCodec.js`): isomorphic base64url codec; methods encode
+  into `…/share#RS3M1.<payload>` URLs (versioned, validated, utf8-safe) — zero server
+  involvement; `/share` page decodes and saves. The codec suite is
+  `backend/test/codec.test.js`, run by `npm test --prefix backend`.
+- **Experience curve** (`shared/xpCurve.js`): the one implementation of the RuneScape
+  XP curve (`levelForXp`, `xpForLevel`, `xpBetween`), pure and isomorphic with no I/O;
+  levels 1-99 and the virtual continuation above, summed exactly with BigInt. The wiki
+  table and the exact remainders are pinned by `backend/test/xpCurve.test.js`, and
+  `frontend/src/__tests__/xpCurve.test.js` loads the same module through Vite.
+- **UI overhaul** (audit top-10 all fixed; its gold-on-navy identity with serif titles was
+  replaced on 2026-12-19 by the design direction below, its parts remain): gold-on-navy
+  RuneScape identity (OSRS gold
+  #C8A24B accent, mono tabular numerals for all money, serif titles), hand-rolled SVG
+  icon set (no emoji), hamburger drawer sidebar ≤1024px with aria-labels, shared
+  ConfirmModal (danger-styled) in all 6 delete flows, EmptyState component on 10 pages,
+  SkeletonList loading, ItemIcon with pixelated rendering + letter-tile fallback (16 sites),
+   shared components Badge, Stat, Card, Panel, Tabs (WAI-ARIA) and ErrorState (one
+   shape each, no alias props), FormControls (Field, TextInput, Select, Checkbox;
+   `size="sm"` for dense toolbars), the one button family `.ds-btn` and the shared
+   Modal (ConfirmModal is its danger wrapper) - a dialog renders into `<body>`, so it
+   covers the whole window whatever page opened it and the page behind it stays
+   still; dev-only showcase at /components and /dev/components, whose form sections
+   take part in the layout setting; control sizes, dialog widths and the status
+   tints are tokens (`--control-h`, `--control-h-sm`, `--dialog-width`,
+   `--success-soft`, `--warning-soft`, `--error-soft`),
+  elevated gold ledger totals on collections, favicon, light-mode contrast retune.
+  Redesign judged 7.5-8/10 vs 5.5/10 baseline.
+- **Layouts** (`frontend/src/context/LayoutContext.js`): Cards (the default), Ledger and
+  Panels, chosen on `/settings` and saved in `localStorage` (`runescape-calc-layout`). The
+  inline script in `frontend/index.html` sets `data-layout` before the first paint, and the
+  arrangement CSS lives in `frontend/src/styles/layouts/<layout>/`: the default is in the
+  initial bundle, the other two load on demand through `import.meta.glob`.
+- **Design direction** (`docs/design/direction.md`, 2026-12-19): the look takes after
+  pricecheck.gg — a warm charcoal surface ladder in dark (`--bg-canvas`, `--bg-page`,
+  `--bg-primary`, `--bg-secondary`, `--bg-tertiary`, `--bg-elevated`) and the same ladder in
+  warm paper in light; system sans for reading and headings (`--font-body`, `--font-display`),
+  `Cascadia Mono` for every figure (`--font-mono`); 12px panels, 8px controls, pill chips;
+  flat shadows with no bevels (the old `--edge-highlight` and glow tokens are kept at zero so
+  page styles still compute); green and red only for change and profit; one gold accent. All
+  of it is in `frontend/src/styles/tokens.css`, the only file that defines a colour
+  (`designTokens.test.js`), and every text token reaches 4.5:1 on every surface
+  (`contrast.test.js`). The shell (`Dashboard.js`) groups the navigation by the vision's three
+  questions — Market (Search, Screener, High Alch, Shop Deals), Money making (Methods, Guides,
+  Calculators, My Methods), Yours (Saved, Frequent, Collections) — under a field-shaped Quick
+  find, and offers a skip link as the first tab stop; `e2e/shell.spec.js` scans the whole
+  document with axe (the other specs scan one page root each) and walks the skip link. The
+  shared `DataTable` runs at 35px rows (28px in Ledger) with mono figures and pill sort chips;
+  the chart's overlay chips each carry a dash of their line's colour and its legend is a row
+  of readout pills. Pages move to the look through the tokens and shared parts; each page's
+  own slice is listed in the direction's page plan.
+- **Data status and the shared figures** (2026-12-19, the direction's second slice;
+  `docs/design/direction.md`, section 6): `GET /api/market/status` answers, read-only,
+  `last_snapshot` (from `market_meta`), `last_live_prices`, `last_guide_prices` (the item
+  catalogue's last successful fetch), the live-price archive capture's
+  `last_archive_capture_attempt`, `last_archive_capture` and `archive_capture_failed_at`
+  (cleared by the capture's next success), and `last_refresh_failed`, which also covers a
+  failed archive capture, through accessors that never
+  fetch (`livePrices.getStatus()`, `weirdgloop.getCatalogueState()`, `poller.getStatus()` —
+  the poller now records the outcome of its last tick — `liveArchive.getStatus()` and
+  `marketStore.getLastSnapshot()`,
+  which also replaced `/summary`'s inline query), so a read never starts a refresh however
+  cold or expired the caches are. The shell reads it once, every five minutes, when the
+  window becomes visible and when a page reports fresh figures (`MarketStatusProvider` in
+  `components/DataStatus.js`), and shows the chip in the footer above Settings: "Live ·
+  updated 12:04", "Stale · 3 days" from 48 hours, "Refresh failed · 2 hr old", "No data
+  yet" or "Status unavailable", with a dot that turns amber for stale and failed. A page
+  whose own figures are older than the shell's shows the same chip in its header with a label
+  naming them. The shared figures are `Change` (a sign and a percent, in the mono face, in
+  the colour of its sign; a part that rounds to zero is flat and has neither),
+  `Money` (`money.js`'s formats; the unit in the column header when the column is narrow)
+  and `Note`, with the stat strip, the pill and the toolbar in `components.css`, a `summary`
+  slot on the shared `DataTable`, and the Screener rebuilt from them (`e2e/screener.spec.js`);
+  the older market widgets High Alch and Shop Deals still draw moved unchanged to
+  `styles/MarketLegacy.css` until their own slices.
+- **Archaeology collection costs** (backend only; the screen waits for the design lead):
+  `GET /api/calculators/archaeology` transcribes the wiki's `Module:Archaeology collection
+  costs` (the cost table on the Chronotes page) over the harvested `archaeology_*` store
+  (schema 017): per collection the materials cost, the total chronotes and its live value,
+  the profit/loss, the XP with the archaeologist's outfit, the cost per XP and the profit
+  per XP, ranked by profit per XP, with an optional `?collection=` filter (an unknown name
+  answers 400). The arithmetic is the wiki module's own, in `services/archaeologyCost.js` —
+  `floor(experience * 10 * 1.06) / 10` per artefact, the recurring pylon-battery and
+  rex-skeleton-fragments lamp XP with the quantity multipliers (x1.2 at 100 or more, x1.1 at
+  10 or more), materials aggregated by name across the collection and priced once — and the
+  lamp XP table it reads is transcribed with its attribution in
+  `backend/src/data/archaeology-lamp-xp.json`. Prices ride the drops calculator's path
+  (cached /latest, then the catalogue price, then the item's value, then an honest unknown
+  with kind and age, never a 0); a read serves stored rows only and never starts the
+  harvest. It states what it does not cover: disassembly is a separate money-maker on its
+  own route, no money-maker duplicates a Methods row, the Grand Exchange sale tax and the
+  donation bin's 40% are not subtracted, and only the outfit's flat XP buff is modelled.
+  The response's `wiki` block carries the wiki attribution line's source (page, module and
+  access date); the licence line "Data from the RuneScape Wiki" renders on the screen when
+  the design lead builds it.
+- **Wiki links & attribution**: item names in tables, lists and chips (screener rows and
+  pulse chips, high alch, shop deals, saved items, frequent items, collections and the
+  collection picker) render through `ItemName`, which turns the name into the shared
+  `WikiLink` when the API supplies a `wiki_url` and stops the click from opening the row's
+  drawer. The URL is built with the wiki client's `pageUrl()` from the official mapping's
+  exact item name (the mapping has no page-title field); saved/frequent/collection rows get
+  theirs from a shared backend helper that resolves `api_item_id` against the catalogue,
+  answering `null` when the id is unknown or the catalogue is offline. Method detail
+  input/output entries also carry a `wiki_url` built from the catalogue's name (never the
+  stored text), and method and guide requirement chips link when the API carries a resolved
+  `wiki` field. `WikiLink` renders `target="_blank"` and `rel="noopener noreferrer"`,
+  nothing without a URL, and the Guides card uses it too; `WikiAttribution` renders the
+  licence line "Data from the RuneScape Wiki" on every view that shows wiki-derived data.
+  A custom method's Wiki URL field accepts runescape.wiki page addresses only; a share link
+  carrying any other address is dropped on import.
+- **Requirement wiki links** (`services/wikiTitles.js`, schema `007_wiki_titles.sql`): methods
+  and guides store requirements as `{type,label}`; a candidate title per type (skill strips
+  its level, quest/other = label, item = exact catalogue name) is resolved through the
+  MediaWiki API (`action=query`, `redirects=1`) in batches of 50 and cached in
+  `wiki_titles`, so the read path (`GET /api/methods`, `/api/methods/:id`,
+  `/api/guides/:id`) attaches `wiki: {title, page_id, url}` (or `null` on a cold cache)
+  without any upstream call. A background pass in `services/wikiRefresh.js` resolves every
+  uncached label at startup, and every write that lands requirement rows — a methods
+  harvest (`wikiHarvest`), a guides sync (`guideSync`) and a custom-method save or
+  update (`routes/methods.js`) — triggers the same pass debounced and fire-and-forget,
+  so labels resolve within the first session without a restart.
+- **Item nicknames** (schema `012_item_nicknames.sql`, `services/itemNicknames.js`,
+  `routes/itemNicknames.js`): search resolves the community's short names (`sgs`, `fsoa`,
+  `ezk`, …) and the player's own. Community nicknames ship in `src/data/item-nicknames.json`
+  (attributed entries: item id, exact catalogue name, canonical lowercase nicknames, wiki
+  page address), checked against the live catalogue by `npm run verify:nicknames` so a wiki
+  rename cannot silently strand one; the player's own live in the `item_nicknames` table
+  (`POST /api/item_nicknames`, 422-validated, 404 for unknown items, duplicate pair
+  idempotent, `GET`/`DELETE` like saved items). `GET /api/search` and the Ctrl+K palette
+  (`GET /api/search/all`) rank exact nickname matches first, nickname prefixes next, then
+  catalogue-name matches, deduped, and every item carries `matched_by`
+  (`'nickname' | 'name'`) so the answer says how it matched. No UI affordance yet — the API
+  makes it possible, a later issue makes it visible.
+- **Money formatting** (`frontend/src/money.js`): one set of rules on every page
+  instead of 13 local copies. Anything that is not a finite number shows `—`
+  (never `0` or `NaN`), zero is a value (`0 gp`), gp is whole, full form has
+  thousands separators and compact form uses `k`/`m`/`b` with three significant
+  figures (`2.5m gp`); once the rounded value reaches 1e12 the compact form falls back to the full form with thousands separators (no unit beyond `b`). `parseGp` reads `500k`, `2.5m`, `1b` and the shared
+  `MoneyInput` uses it for price filters and the alchemiser's charge-cost assumption, so the API
+  always receives a plain number and never a truncated `parseInt`; an amount rounds to whole gp
+  unless the caller passes `decimals` (a rate or an assumption keeps the fraction it typed,
+  `19.5` stays `19.5`).
+- **Date & time formatting** (`frontend/src/dateTime.js`): one set of rules on
+  every page instead of seven hand-rolled formatters. The locale is pinned to
+  `en-US` for the same reason money is — the game and the wiki are English, so
+  a timestamp never changes shape between machines; the timezone is the
+  player's clock, while the chart day/month helpers keep `timeZone: 'UTC'`
+  because a chart's day boundaries are data. Missing input renders nothing (the
+  caller decides whether to show a dash) and an unparseable value falls back to
+  the raw string. `moneyGuard` fails any page, component or mockup whose
+  `toLocale*` calls omit or `undefined` the locale, so the formatters stay in
+  the one module.
+- **Shared data table** (`frontend/src/components/DataTable.js`,
+  `frontend/src/styles/DataTable.css`): one table for every list page, built on
+  `useMultiSort`'s multi-key sort (header buttons and the chips row) but never
+  sorting rows itself — it reports each change through
+  `onSortChange(sortKeys, serialized)` so the page can sort on the server or in
+  memory as it does today. Columns declare their table cell (`render`, `numeric`,
+  `sortable`, `className(row)`) and their card role (`title`, `emphasis`, `line`
+  or `none`), so `arrangement="table"` (the default) renders a sticky-header
+  table and `arrangement="cards"` the same rows as a card grid (title, the
+  emphasis figure under its label, the rest as label/value lines) with the same
+  sort controls. With `onArrangementChange` the table shows a Table | Cards
+  switch and reports the player's choice; `arrangementForLayout(layout)` is the
+  arrangement a page opens on in each app layout (Cards: the grid; Ledger and
+  Panels: the table). It owns row click and the open row (`selectedKey`,
+  `aria-current`) and gives every row and card a details button — the keyboard's
+  way in, described by the row's title — so a title may hold a link. It owns the
+  loading skeleton (`loadingLabel`; shaped like the arrangement), the caller's
+  empty node, the caller's `error` node (shown with its Retry instead of rows,
+  skeleton or empty state) and, when `onEndReached` is given, the scroll
+  container and sentinel for infinite scroll. Its scroll container is the one
+  thing a page tunes: override the `--data-table-max-height` CSS variable on an
+  ancestor to change its maximum height (default `70vh`). The sort controls and
+  the switch show only over rows (they stay through a re-query so the control
+  just used does not jump). A table wider than the page scrolls inside its own
+  frame. Shop deals (`/shops`) is the first page on it. The dev showcase is
+  `/components/data-table`.
+- **Saved items watchlist**: the Saved page prices every saved item from the batch
+  `GET /api/prices` endpoint (chunks of 100 ids, all chunks at once, once per visit).
+  Each row names its figure's kind — "Guide price (daily)" — beside the line total
+  (price × quantity), and the header shows the guide-price total of the rows the group
+  filter currently shows, recomputed from the loaded prices. An id the catalogue no
+  longer knows is labelled "Not in the catalogue" and counts nothing toward the total;
+  an item the catalogue knows but prices nowhere (`price: null`, `source: 'unknown'`)
+  renders the unknown marker, never a fabricated 0 gp; a failed price request keeps
+  the list with one inline error and a Retry.
+- **Calculators: Invention machines** (`backend/src/routes/calculators.js`,
+  constants in `backend/src/data/invention-machines.json` through
+  `services/inventionMachines.js`, page `frontend/src/pages/Calculators.js`):
+  `GET /api/calculators/alchemiser?itemId=&charge_cost=` prices one item through the Mk I
+  machine from the existing catalogue (high-alch value, GE and rune prices with kind and
+  age), the documented constants (8 items/hour, 65 machine charges/hour, so 8.125
+  charges/item; 1 nature + 5 fire runes/item; the 500,000 gp cap) and an editable
+  charge-cost assumption defaulting to the wiki's estimate (~20 gp/charge from 8.1 charges
+  ≈ 161.9 gp/item, shown beside it as a cross-check). It returns the cost breakdown,
+  profit per item and per hour (live-computed), flags items above the machine's cap, and
+  validates `itemId` (400/404/422) before pricing. `GET /api/calculators/machines/:machine`
+  prices every conversion a machine performs at live catalogue prices, ranked by profit per
+  hour; its per-conversion cost breakdown is `input + secondary + charges + tax = total`
+  per item, where `tax` is the per-item Grand Exchange sale tax on the output's sale — the
+  one rule in `services/geTax.js` (2% of the output's unit price, rounded down per item;
+  under 50 gp and bonds exempt), folded into `total` and the profit figures and stated
+  again in the response's `assumptions.tax`. An unknown output price leaves `tax`, `total`
+  and both profit figures null with `prices_known: false`, never a 0 gp tax. The alchemiser
+  endpoint itself has no tax field: its profit is a High Alch sale, which the trade tariff
+  does not touch. The page reads in three beats — Item,
+  Assumptions, Result — as a shared Card, Panel or dense section by layout: the answer is
+  the item's two profit figures, the working is one ledger whose every line carries its
+  operator, kind and age. The charge-cost field is the shared `MoneyInput` in the shared
+  field anatomy (`Field`'s label and hint shapes, the `ds-input` control and a `.ds-btn`
+  action), so it reads the short money forms (`500k`, `2.5m`) and decimals like any money
+  field in the app. Empty, it shows the wiki's default as ghost text (`20 (wiki default)`)
+  and the hint under it states the figure in use; a figure of the player's own is typed in
+  primary ink, carries the gold edge of a chosen row and offers Reset to wiki default, which
+  returns the focus to the field. An entry the backend would refuse (negative or over its 1b
+  cap), or one the control cannot read, is answered in the control's message line in place of
+  the hint, and the calculation pauses, keeping the last answer with a note. It links the
+  Alchemiser page, attributes the wiki, and states what it does not cover (mk II, boosts,
+  junk chance, charge-drain variance).
+- **Calculators: Invention disassembly** (`backend/src/routes/calculators.js`, arithmetic in
+  the pure `services/disassemblyCost.js`): `GET /api/calculators/disassembly?component=&invention_level=`
+  answers the cost per component and materials per hour for every stored `disassembly_items`
+  profile that gives the component, ranked by cost per material ascending with unknowns last.
+  The junk chance is the row's own `raw_json.junk` entry at the tier the player's Invention
+  level unlocks (thresholds 34/49/64/69/78/83/91/95/105): tier 0 is the wiki calculator's base
+  numbers, which the default level 1 answers, and augmented items keep junk 0 with four times
+  the materials. Expected materials = (1 − junk/100) × chance × quantity, cost per material =
+  price × items per disassembly / expected, materials per hour = 3000 × expected, and the
+  master-modified chance is shown beside the raw one. A special material reads the bucket's
+  object (`{"Knightly components": {"chance": 100, "quantity": 1}}`, chance in percent),
+  keeping the template-string parser for the string form. Each row carries its price with kind
+  and age and `prices_known`; an unknown price answers null figures (never 0), and an unknown
+  component or an out-of-range level is a 400 `{ error: { message } }`. It reads the store and
+  the cached catalogue only, starting no wiki work. It does not cover disassembly XP, augmented
+  item levels beyond the ×4 rule, machine specials, or a special's materials per hour beyond
+  the wiki module's 3000 disassemblies an hour; its wiki sources are in the attribution table
+  and the store keeps the wiki attribution line.
+- **My Methods, Share import and the Calculators in the design direction** (slices 7 and 10
+  of `docs/design/direction.md`, 2026-12-19; its section 6 holds every decision): the three
+  pages are composed from the shared parts and their stylesheets keep only layout. **My
+  Methods** is the direction's page header (title, subtitle, licence line, "Import from link"
+  and one primary "New Method") over the shared `DataTable` (cards in Cards, the table in
+  Ledger and Panels, the Table | Cards switch), opening on profit per hour with a method whose
+  profit is unknown last and shown as an em dash with a line saying why. A row's actions are
+  Edit, Share and a delete behind `ConfirmModal`. **The editor is a dialog** (`Modal
+  size="lg"`) whose fields are the shared form controls and whose three lists (Inputs, Outputs,
+  Requirements) are tabs, each the shared `DataTable`; the item picker is the shared table
+  (`ItemPicker`: search, then a row or its pick button picks, Enter searches and submits
+  nothing). Under the lists, three `Stat`s give the inputs total, the outputs total and the
+  estimated profit per iteration at pick-time guide prices; the profit is recomputed live on
+  save. **Share** is a dialog with the link in a field and a Copy action: "Copied!" is a
+  status, a clipboard that could not be reached is the field's error. **The import page is the
+  same form read-only** (`MethodForm` with `readOnly`: every control disabled, the same tabs)
+  with "Save to My Methods" as its one primary action and "Share onward" opening the same
+  share dialog; a wiki address in the link that is not a runescape.wiki page is the Wiki URL
+  field's error. **The Calculators page** is one machine as one shared `Section`: the item
+  picker and the assumptions at the left, a result strip of two `Stat`s at the right (profit
+  per hour on the raised plate, profit per item beside it, each signed, coloured and named
+  `live-computed`), the per-item working as the shared `DataTable` (line with its operator,
+  kind and age, amount in gp; the page's order, so no sort controls) under them, and the
+  sources and limits last. The charge-cost field is the shared `MoneyInput` in a shared `Field`
+  with a chip naming the kind in use (`wiki-stated`, or gold `user-entered` once the player's
+  figure applies); the machine's constants are grouped as "Fixed by the wiki". Before an item
+  is picked the result is an `EmptyState`; while the first answer is calculated
+  `SkeletonStats` holds the strip's shape; an answer stays on screen while it is recomputed.
+  **FormControls** gained `TextArea` and `Fieldset`, and `Field` now ties its label to the
+  control by id (it no longer wraps the control) with optional `id`, `action` and `meta`;
+  `DataTable` gained `sortable={false}` and `rowActionLabel` / `rowActionHeader`; `Modal`
+  gained `size="lg"`. Money figures on these pages go through one seam, `frontend/src/gpFigure.js`,
+  until those pages take the shared `Money` figure (the direction's slice 1, built).
+- **Farming yield formulation** (`backend/src/services/farmingYield.js`): the RuneScape Wiki
+  Farming page's full yield formulation and its three tables — harvest lives (3 base lives;
+  compost/super/ultra +1/+2/+3; plant power 1/2/4/7/10 seeds), the low/high pair bonuses
+  (magic secateurs +10% both floored, amulet of nature +8% high only, ring of whispers +1%
+  additive, amulet and secateurs never stacking), and the outfit saves (crop farmer 5%,
+  master farmer 10%) — as one pure module with no I/O. It answers the stat roll
+  (each /98 term floored individually, the level capped at 99, per the wiki's own calculator
+  source), the chance to save ((stat roll + 1)/256) and the expected yield per patch as an
+  exact reduced fraction; the page's worked example (level 50 potatoes, pair 101/180, on
+  supercompost: 1280/115 — 1280/101 with magic secateurs) is pinned to the digit in
+  `backend/test/farmingYield.test.js`. It covers harvest-lives crops only (herb, allotment,
+  hops, cave nightshade): a seed with no base lives, junk inputs, and yields with no finite
+  expectation (a stat roll of 255+) answer null or Infinity, never a folded 0. A positional
+  `null` options object is guarded to the same null answer instead of a TypeError. The
+  per-seed low/high stat pair is the wiki calculator's own table,
+  `Module:SkillUtils/SeedData`, stored attributed in
+  `backend/src/data/farming-seed-yields.json` (read 2026-12-20); the seed store
+  (`farming_seeds`) supplies the level, seed amount, growth time, protections and crop.
+- **Calculators: Farming money-maker** (`backend/src/routes/calculators.js`):
+  `GET /api/calculators/farming?seed=&level=&compost=&seeds_planted=&secateurs=&amulet=&ring_of_whispers=&outfit=`
+  resolves one seed from `farming_seeds` by page name (a blank or junk `seed` is 400, an
+  unknown one 404) and prices its seed, its first harvested crop and every protection payment
+  through the drops calculator's path (cached `/latest` first, then the catalogue, then the
+  item's value, then an honest unknown) with each figure's kind and the catalogue snapshot's
+  age. `level` defaults to the seed's requirement; `compost` (none/compost/supercompost/
+  ultracompost), `seeds_planted` (1/2/4/7/10), `outfit` (none/crop/master) and the
+  `secateurs`/`amulet`/`ring_of_whispers` toggles default to the formulation's own defaults
+  and every one is validated (400 on junk). The expected yield is the wiki formulation's per
+  patch (exact fraction beside the number); profit per patch-run =
+  expected yield × crop price − seed amount × seed price − protection cost, and profit per
+  hour = that × `60 / cycle_length` (cycle_length in minutes; back-to-back replanting with no
+  planting or digging time is stated as an assumption). An unknown price never folds to 0:
+  the affected figures are null with `prices_known: false`, and the coverage names the price
+  (`seed "…"`, `crop "…"`, `protection "…"`). A predetermined-yield crop (no lives low/high
+  pair) is answered as not covered with the reason and, when the store has one, the
+  wiki-stated yield labelled `wiki-stated`; the GET starts no harvest or sync, only the
+  cached pricing path. It complements Methods and never duplicates a Methods row.
+- **Calculators: PvM drop value** (`backend/src/routes/calculators.js`):
+  `GET /api/calculators/drops?monster=&kills_per_hour=` serves one monster page's stored
+  stats (every `monsters` version) and every stored drop line (`monster_drops`), each
+  priced through the same path as `GET /api/prices`: the latest reported trade, then the
+  catalogue price, then the item's value, then an honest unknown — never a fabricated 0 —
+  with its kind and the catalogue snapshot's age. Expected value per kill = Σ(rolls ×
+  rarity fraction × expected quantity × price) over exactly-known lines; the quantity is
+  the midpoint of the wiki's low..high when they differ (labelled), and a missing rolls
+  value counts as one roll (labelled). A line that cannot contribute exactly (a
+  non-fraction rarity, an item not in the catalogue, an unknown price, an unknown
+  quantity) is still listed with its reason and is never folded in as 0; the answer
+  carries its coverage counts. `kills_per_hour` is the player's own assumption and adds a
+  labelled value per hour. The wiki's per-line `Drop Value` rides along as a `wiki-stated`
+  cross-check sum. That value is the item's per-unit high-alchemy value (from
+  Module:GEHighAlchs/data.json, then exchange._highalch, then
+  infobox_item.high_alchemy_value), and the wiki emits a non-positive value (in
+  practice 0 or -1) when the item cannot be alchemised, so a stored value <= 0
+  means "no wiki-stated value" and is not counted. Coins are the wiki's documented
+  exception: DropsLine pins their Drop Value at 1 because coins have no alch value, so a
+  coin line counts. Any other positive Drop Value whose item has no positive catalogue
+  high-alchemy value is treated as an altvalue (a non-coin currency such as tokkul or
+  zemomark, whose currency the data does not record): it is labelled
+  `wiki-stated (non-coin currency)` and kept out of the cross-check too. It states what it does not cover: supply and death costs,
+  per-version drop tables (the store keys drops by page), rarities the wiki states
+  only as a word with no exact `Alt Rarities` statement, and the rare drop table's
+  inner table. Unknown monsters answer 404; a missing
+  monster or a malformed `kills_per_hour` answers 400.
+- **Calculators: Smithing profit** (`backend/src/routes/calculators.js`, arithmetic in
+  the pure `services/smithingProfit.js`): `GET /api/calculators/smithing?metal=` serves
+  one metal's rows from the wiki's own Smithing profit calculator
+  (`Module:Smithing profit calculator/Data`, transcribed with its wiki attribution line
+  in `backend/src/data/smithing-profit.json`): per row the level, XP, bars, the item's
+  price and the profit per item and per XP at live catalogue prices, plus the
+  scroll-of-efficiency variant (2% of bars saved). Rows rank best-first by profit per
+  XP (`ranked_by` names the key) with unpriced rows last, each listed with
+  `prices_known: false` and its reason, never a folded 0. The high-alch cross-check
+  answers the catalogue mapping's own `highalch` — labelled `wiki-stated`, the same
+  figure the High Alch table prices with — and falls back to the derived
+  `floor(value × 0.6)` only when the mapping states none, labelled
+  `derived floor(value × 0.6)`; `high_alch_profit` is live-computed from that figure
+  and the item's price. A missing, blank or unknown `metal` is a 400. It states what
+  it does not cover (smelting from ore, per-hour rates, boosts, blast-furnace
+  variants, the elder rune and primal metals) and carries the response's `wiki` block —
+  the wiki attribution line's source (page, module and access date). No screen yet.
+- **Calculators: skill XP** (`backend/src/routes/calculators.js`, arithmetic in
+  `services/xpCalculator.js`, XP-to-target from `shared/xpCurve.js`):
+  `GET /api/calculators/xp?skill=&from=&to=` answers what reaching a level range in one
+  skill costs and how long it takes. It takes the same decorated methods Methods lists
+  (`services/methodView.js` is the one decoration both routers use): per method, cost per
+  XP is `-profitPerHour / xpPerHour` (negative when the method pays you to train), hours to
+  target is `xpNeeded / xpPerHour` and the estimated total cost is that cost times the XP
+  needed. Methods rank cheapest first (name breaks ties), and every figure carries its
+  kind (XP rate wiki-stated or user-entered by source; profit live-computed from daily
+  guide prices) and the price snapshot's age. A method with unknown prices or no positive
+  XP per hour is excluded with its reason, never folded in as zero. Wiki-harvested methods
+  also carry the wiki's own stated profit and XP per hour as a cross-check. Levels are
+  whole numbers clamped to the curve's `1..MAX_LEVEL`; a malformed or reversed range is a
+  400. It states what it does not cover (boosts and bonus XP, wastage, Grand Exchange tax,
+  requirements) and leaves each method's own assumptions on that method. The visual
+  calculator page waits for the design lead.
+- **Buy planner** (`backend/src/routes/buyPlan.js`):
+  `GET /api/buy_plan?itemId=&quantity=` splits one target purchase across the item's
+  4-hour Grand Exchange buy-limit windows from the catalogue alone (no upstream work
+  beyond `getItemMapping`): the amount to buy now, the per-window limit, the window
+  count (`ceil(target ÷ limit)`), the last window's quantity, and the cost per window
+  and in total at the current guide price with its kind and age. An item with no stored
+  limit answers an explicit 422 unknown-limit error rather than assuming one; a missing
+  price is 422, an unknown item 404, and malformed ids or quantities 400. The assumptions
+  state that the limit is the wiki's and that no Grand Exchange tax applies to buys (the
+  tax is on sales).
+- **Portfolio** (`backend/src/routes/portfolio.js`, replay in `backend/src/services/positions.js`):
+  GET /api/portfolio computes per-item positions from the stored trades and the same
+  catalogue price path: quantity held (buys minus sells), average cost basis from the buys,
+  realized P/L per sell (proceeds minus the Grand Exchange sale tax from geTax.js, minus
+  cost basis at the average), unrealized value at the position's current price with its
+  kind and age, and a break-even sale price after tax; plus totals (invested, realized,
+  unrealized, net worth). Each position's `current_price` labels its own price: kind
+  `latest` (a live WeirdGloop `/latest` price) carries the feed's own instant as
+  `fetched_at` and its age as `age_seconds` — the response's timestamp for that entry,
+  exposed by `services/weirdgloop.js` beside the prices (`getLatestTimestamps`), never the
+  catalogue's; kind `dump` or `unknown` carries the catalogue snapshot's fetch time. The
+  response's top-level `price` meta names what the held, priced positions actually used —
+  `latest`, `guide price (daily)`, or the explicit `mixed (latest + guide price (daily))`
+  when they priced differently — with the stalest instant used as its age. Values never
+  change with the meta: an item with an unknown price answers prices_known: false with null
+  price-dependent figures. Read-only GET; no harvest or upstream work beyond the normal
+  price path. Both portfolio routes replay through the one position logic in
+  services/positions.js (average-cost buys, tax-aware sells), each sale taxed by its own
+  trade row's stored item name, so a mid-log rename cannot move a sale's exemption. A
+  stored api_item_id spelling is canonicalized (services/itemIds.js) before it is joined
+  to the catalogue or price_history, so a leading-zero id prices like its plain form.
+  Trades replay in instant order, then record id - the same `byTradedAt` order the
+  net-worth series uses - never in the text order of `traded_at`, because an ISO
+  spelling with an offset ('2026-03-25T23:00:00+02:00' is 21:00Z) sorts wrongly as text
+  and would apply a sale before its buy. A legacy loose spelling the strict grammar
+  rejects has no instant: it sorts after the placed trades, by stored text then id, so
+  the order stays deterministic. Break-even starts from the tax-derived bound around
+  the average cost rather than scanning up from it one gp at a time.
+- **Portfolio CSV export** (`backend/src/routes/portfolio.js`, `backend/src/services/portfolioSnapshot.js`):
+  `GET /api/portfolio/export` answers the snapshot `GET /api/portfolio` computes - both
+  routes call the one `buildPortfolioSnapshot`, which replays through the same
+  services/positions.js - as `text/csv` attached as `portfolio.csv`, RFC 4180 records
+  separated by CRLF. Columns: `row_type` (`position` or `totals`), `api_item_id`,
+  `item_name`, `quantity_held`, `average_cost_basis`, `realized_pnl`, `unrealized_value`,
+  `unrealized_pnl`, `break_even_price`, `price`, `price_kind`, `price_age_seconds`,
+  `prices_known`, then the totals row's `invested`, `realized`, `unrealized` and
+  `net_worth` (empty on position rows). A holding with an unknown price leaves its
+  price-dependent cells empty with `prices_known` false, never a 0. Text cells go through
+  the shared CSV writer (`services/csv.js`) the trade log's export uses too, so a text
+  cell beginning with `=`, `+`, `-`, `@`, a tab or a carriage return is prefixed with a
+  single quote; cells the route knows are numeric are written unguarded, so a negative P/L
+  stays a number a spreadsheet can sum. Read-only GET; no harvest or upstream work beyond
+  the normal price path.
+- **Net worth over time** (`backend/src/routes/portfolio.js`):
+  `GET /api/portfolio/networth?from=&to=` replays the recorded trades day by day through
+  the same shared position logic and values each day's holdings at the stored daily
+  price_history price — one point per UTC day with invested, realized (cumulative),
+  unrealized, net worth, prices_known and price_age_days. `from`/`to` are optional UTC
+  dates (YYYY-MM-DD): the default serves the stored window (the earliest stored day —
+  first trade or first stored price of a traded item — through today, UTC) clamped to the
+  newest 366 days; an explicit window wider than that 366-point cap answers 422 naming
+  the cap, and malformed or calendar-invalid dates, or `from` after `to`, answer 422. A
+  window starting mid-history still replays everything before it, so its first day
+  carries the holdings and realized P/L built up earlier. A day with no stored price for
+  a held item carries the last stored price forward, with price_age_days labelling the
+  oldest price used (0 = priced that day); a holding never priced at or before a day
+  makes that day's unrealized and net worth null with prices_known: false, while
+  invested and realized stay numeric (they are trade-derived). Trades join the UTC day of
+  their instant (a timestamp without an offset reads as the machine's local time, as
+  Date.parse reads it; within a day, the shared instant-then-id order); rows whose traded_at
+  is not strict ISO-8601 cannot sit on a day — they are excluded from the replay and
+  counted in non_iso_count, like the trades list. Read-only and stored-only: the route
+  makes no upstream call. The chart that draws the series waits for the design lead.
+- **Trade log and its CSV export** (`backend/src/routes/trades.js`):
+  `GET /api/trades` serves one bounded page of trades, newest first, with an inclusive
+  `from`/`to` `traded_at` range (a date-only `to` covers the whole day) and an
+  `api_item_id` filter. Rows written before #387's strict grammar can still hold loose
+  `traded_at` spellings (`December 19, 2026`, ambiguous `01/02/2026`): they are never
+  rewritten, only surfaced at read time, classified with the same `isIso8601Timestamp`
+  the write paths enforce. Each trade carries `traded_at_iso`, and the response carries
+  `non_iso_count` for the rows matching the item filter. With no date filter those rows
+  are still served, after every ISO row and ordered by id (a leading letter would
+  otherwise sort them above the dated rows); a `from`/`to` filter cannot place them, so
+  it excludes them from `count` and `trades`, and `non_iso_count` is how many were
+  dropped that way. `GET /api/trades/export` streams the whole filtered set as RFC
+  4180 CSV with the same order and exclusion (the older `/export.csv` spelling still
+  answers), and names how many a date filter dropped
+  in the `X-Trades-Excluded-Non-Iso` response header (0 when none). Any cell whose text
+  begins with `=`, `+`, `-`, `@`, a tab (0x09) or a carriage return (0x0D) — player-entered
+  notes and wiki-sourced item names alike — is prefixed with a single quote so it cannot
+  evaluate as a formula when the file opens in Excel or LibreOffice, at the cost that a
+  neutralized cell imports with that leading apostrophe.
+- **Offer-reader ingest** (`backend/src/routes/trades.js`, `backend/src/services/tradeIngest.js`):
+  `POST /api/trades/ingest` takes a *parsed* Grand Exchange offer (`api_item_id`,
+  `direction`, `quantity`, `price_each`, `offer_placed_at`, and optionally `item_name`).
+  It never sees a screenshot: the capture half runs on the desktop, and the privacy rule
+  ("never saving or sending the screenshot") is the capture half's - out of scope here.
+  The dedupe key is deterministic from the parsed fields (item + side + quantity + price
+  + offer instant, timestamps reduced to epoch milliseconds), so equivalent spellings of
+  one offer collide while a changed price or quantity does not. The instant must be a
+  strict ISO-8601 spelling - a date or date-time with optional fraction and offset,
+  calendar-valid (`isIso8601Timestamp`) - the same grammar the trade log's `traded_at`
+  and its `from`/`to` filters enforce, because SQLite's date functions read only ISO
+  spellings (anything else silently falls out of a date range) and the key must not
+  depend on the runtime's locale. The trade is written with
+  `source = 'offer_reader'` and that key; a repeat answers 200 with the existing row and
+  `duplicate: true`, a new offer 201 with `duplicate: false`. `source`/`dedupe_key` are
+  PRAGMA-guarded columns plus a partial unique index (`ensureTradeIngestColumns`,
+  recorded by `020_offer_reader_ingest.sql` because SQLite has no
+  `ADD COLUMN IF NOT EXISTS`); hand-entered trades keep a NULL key and are never
+  constrained. The display name comes from the request, else the warm item catalogue,
+  else the item id - ingest never starts an upstream fetch. The existing trade list,
+  CSV export, update and delete shapes are unchanged.
+- **Player profile** (`backend/src/routes/profile.js`, `backend/src/services/hiscores.js`,
+  `backend/src/schema/009_player_profile.sql`): `POST /api/profile` imports a character
+  by name through Jagex's documented hiscores API (`services.runescape.com/m=hiscore`,
+  `index_lite.ws`), parsing the CSV into skill levels, XP and ranks and upserting them
+  locally into `player_profiles` / `player_profile_skills`. The hiscores client follows
+  the house conventions (shared politeness budget, identifying User-Agent, response
+  caching, 429/`Retry-After` back-off; failures map to 502/504, a 404 to 404); its
+  response cache is bounded — entries past the five-minute TTL are swept and the size
+  is capped at 100 names (oldest first) on every write, so a long session importing
+  many names cannot grow it forever. `GET /api/profile` and `GET /api/profile/:name`
+  serve stored rows only; reads never touch upstream, and the name route reads
+  Express's already-decoded param once, so a name containing a literal percent answers
+  404 like any unknown profile (never a decode error). A re-import updates the stored
+  row in place: `imported_at` keeps the first import's time and only `refreshed_at`
+  moves. Skills carry RS3's official names in the lite-ws protocol order (slot 4 is
+  Constitution, the skill renamed from Hitpoints in 2011; the full slot mapping is
+  documented beside `SKILLS` in the hiscores client), and a profile imported before
+  the slot-order fix is relabelled from its stored slot order on read — rows written
+  under the old website display order are detected position for position and served
+  under the protocol names, without a re-import and without rewriting the stored rows.
+  Only the name leaves the machine, and only on an explicit import. Skill
+  filtering by the profile is `GET /api/methods?profile=` (the bullet below); quest and
+  item filtering are deliberately deferred.
+- **Player profile, quests** (`backend/src/services/playerData.js`,
+  `backend/src/schema/023_player_profile_quests.sql`, served by the same profile router):
+  the same explicit `POST /api/profile` import also fetches the quest snapshot from
+  Jagex's documented Player Data API (the Adventurer's Log module,
+  `secure.runescape.com/m=adventurers-log/api/v1/playerData/<name>?includeQuests=true`):
+  a `quests` map keyed by Jagex's internal quest id (368 entries live, including
+  subquests and miniquests — a stable identity that survives renames), each entry
+  `{title, difficulty, members, qp, eligible, status}` with status
+  `NOT_STARTED`/`STARTED`/`COMPLETED` and difficulty 0 (Novice) to 4 (Grandmaster), 250
+  the parent nodes of grouped quests; plus the API's top-level `qp` and `qp_max`. The
+  client follows the same house conventions as hiscores (shared politeness budget,
+  identifying User-Agent, a ten-minute response cache — the Adventurer's Log itself
+  syncs on logout and caches responses up to ten minutes, 429/`Retry-After` back-off;
+  failures map to 502/504, an upstream 404 to 404), and a malformed-but-200 body
+  (missing quests map, a non-object entry, an unknown status string) rejects the whole
+  import into 502 with nothing written — both upstream fetches happen before any write.
+  Storage: `player_profile_quests` (per-quest rows keyed by quest id, upserted in place
+  on re-import, quest ids that no longer appear upstream deleted) and
+  `player_profile_quest_syncs` (the snapshot header: top-level `qp`, `qp_max`,
+  `fetched_at`). Quest points are served from the stored top-level value, never summed
+  from completed quests (Jagex documents in-game special cases that break summing).
+  `GET /api/profile` and `GET /api/profile/:name` serve the stored quests beside
+  `qp`/`qp_max`, each answer carrying `quests_fetched_at`, `quests_age_seconds` and the
+  note that the Adventurer's Log syncs on logout and caches responses up to ten minutes;
+  a profile imported before part 2 serves nulls, never zeros; an unknown profile 404s.
+  API only — the profile's screen waits for the design lead; skill filtering is the
+  bullet below, and quest-status filtering composes on the `eligible` flag in a later
+  increment.
+- **Methods filtered by the player profile** (`backend/src/services/requirementLevels.js`,
+  `backend/src/routes/methods.js`): `GET /api/methods?profile=<name>` loads the stored
+  profile's skills and annotates every listed method with `can_do` and its
+  `missing_requirements` / `uncheckable_requirements`; `&can_do=1` keeps only the methods
+  the character can do. A pure parser (`requirementLevels.js`, no I/O) turns the stored
+  `{type,label}` requirement pairs into structured ones: a skill label is
+  `"<skill> <level>"` ("Attack 70"), a level-less skill label ("Runecrafting"), or either
+  with the harvest's " (recommended)" suffix, matched to the profile's skills
+  case-insensitively. A missing requirement is a skill below its label's level, listed
+  with its skill, `needed` level and `have` level (a merely recommended one is listed but
+  does not make `can_do` false). What the profile cannot check never filters: quests,
+  items, and skill labels whose skill is not one of the profile's skills (an unknown skill
+  name) are reported as uncheckable with their reason instead of being guessed at. The
+  profile name is matched case-insensitively and an unknown one answers 404; a malformed
+  `profile`/`can_do` answers 422 with `{error:{message}}`; the read starts no upstream
+  work. Without `profile` the list is exactly as before. Quest-status and item-possession
+  filtering (the profile's `eligible` quest flag, held items), calculator filtering and any
+  UI are out of scope and wait for later issues.
+- **Auto-update, the updater module** (`desktop/updater.js`): the shell's update policy around electron-updater's `autoUpdater`, which the wiring (a protected-area change that follows) creates and passes in. `createUpdater({ autoUpdater, version, log, notify, onChange })` turns on background download and install-on-quit, allows prereleases only when the running version is one (a `2.0.0-beta.x` build receives beta builds), maps events to two notifications ("A new version is downloading", "Restart to update"), and installs on the spot only through `quitAndInstall()`, on an explicit request. `check()` never throws or rejects and nothing touches the network before it; the feed is the `latest.yml` electron-builder publishes to this repository's GitHub Releases. Unit-tested with a fake `autoUpdater` in `backend/test/desktop-updater.test.js`; how updates work is in `desktop/README.md`.
+- **Auto-update, the portable build** (`desktop/portable-updater.js`): the portable exe is an NSIS launcher that unpacks the app under `%TEMP%`, so electron-updater cannot update the player's own file; this module does. `createPortableUpdater({ currentVersion, launcherPath, log, notify, onChange })` — the same plain-module shape, with `fetch`, the file system and `spawn` injected — reads this repository's GitHub release list (cached for four hours per app run; the tray's "Check for updates" asks again), puts the newest published release that is newer than the running version (a beta takes betas and finals, a final takes finals) and carries `RuneScape-Money-Calc-<version>.exe` on offer, and on an explicit "Download update" streams that asset into the launcher's folder and checks its SHA-256 against the release's `digest` (no digest or a mismatch: the file is deleted and nothing is installed). On "Restart to update", or on quit with a verified download waiting, it renames the launcher to `.old`, moves the download into its name and starts a detached helper that relaunches the app about two seconds later; where the folder cannot be written, it offers the release page instead. `check()` and `download()` never reject; it is off unless `PORTABLE_EXECUTABLE_FILE` is an absolute `.exe` path. Unit-tested with fakes in `backend/test/desktop-portable-updater.test.js`; its wiring is in `desktop/main.js` (a protected area) and the details are in `desktop/README.md`.
+- **Grand Exchange sale tax** (`backend/src/services/geTax.js`, used by `decorateMethod` in `routes/methods.js` and by the Invention machine calculators in `routes/calculators.js`, each conversion's `costs.tax`; the two agree, pinned across a price spread by `backend/test/geTaxAgreement.test.js`): the rule from the RuneScape Wiki's [Grand Exchange](https://runescape.wiki/w/Grand_Exchange) article (Trade tariff) is 2% of each sale, paid by the seller, rounded down per item, with items traded below 50 gp and bonds exempt. `taxPerItem(unitPrice)` and `taxOnSale({unitPrice, quantity, name})` are pure functions with no I/O returning `{exempt, perItem, total, net}`; a null or non-finite price pays no tax and leaves the net null. Every decorated method keeps its before-tax `profitPerIteration`/`profitPerHour` and adds `tax` and `totalAfterTax` on each Grand-Exchange-priced output (an entry with `fixed_cost` gets none), plus method-level `taxPerIteration`, `profitPerIterationAfterTax` and `profitPerHourAfterTax` (null without a rate or with unknown prices). On the outputs, `tax` is the per-item tax, not the line's total: a line's tax total is `tax × quantity`, mirroring how `price` is per unit and `total = price × quantity`, and `totalAfterTax` is the line's net total — its `total` less its `tax × quantity`. Method-level `taxPerIteration` is the sum of the outputs' `tax × quantity`.
+
+## Data sources (current)
+
+The item catalogue no longer comes from the old unstable WeirdGloop dump; it is built
+from documented RuneScape Wiki sources
+([API guide](https://runescape.wiki/w/RuneScape:Grand_Exchange_Market_Watch/Usage_and_APIs)):
+
+| Field | Source |
+|---|---|
+| id, name, examine, members, icon, highalch, lowalch, buy limit, value | `https://prices.runescape.wiki/api/v2/rs/mapping` (1 h cache) |
+| price | per-item `/latest` price (5 min cache), then `Module:GEPricesByIDs/data.json`; `routes/search.js` falls back to the item's value |
+| volume | `/latest` volume, then the last `/last90d` point, then `Module:GEVolumes/data.json` |
+| latest price, 90-day history | `https://api.weirdgloop.org/exchange/history/rs/{latest,last90d}` (5 min / 30 min cache) |
+| the six wiki market indexes (value, day change) | the exchange API's index ids (`GE Common Trade Index`, `GE Food Index`, `GE Herb Index`, `GE Log Index`, `GE Metal Index`, `GE Rune Index`): one `/latest` request for all six plus each index's `/last90d` series, cached in `services/marketIndexes.js`, refreshed on the hourly poller tick, served by `GET /api/market/indexes` — a read refreshes only what is due (30-minute series TTL, 5-to-30-minute failure back-off, 5-minute hold after a failed `/latest`), so one failing series stays marked stale without failing the endpoint |
+| live instant-buy/sell prices with trade times, 5m/1h averages with per-side volumes | `https://prices.runescape.wiki/api/v2/rs/{latest,5m,1h}` (`services/livePrices.js`, one bulk request per endpoint per 15 min snapshot via `startLiveRefresh()` on an unref'd timer started from `startServer()`; `GET /api/prices/live` answers `fetchedAt` and a `stale` flag once the snapshot is a full interval old; consumed by the item detail's `LivePricesPanel`, whose Refresh keeps the current figures on screen until the next snapshot arrives, by `GET /api/market/offer_hint`, and ranked across the whole catalogue by the flip finder `GET /api/market/flips`) |
+| stored market history | hourly `price_history` snapshots written from the merged catalogue (the daily half), plus a change-only hourly capture of the reported-trade feed's /latest prices into `live_price_archive` (schema 013, `services/liveArchive.js`, 400-day retention) on the same poller tick, served by `GET /api/market/archive/:itemId`; read back beyond the wiki's window by `GET /api/market/history/:itemId?days=` (Part A) |
+| seasonal event calendar (Double XP, holiday events) | `https://runescape.wiki/w/Double_XP` (its Events table) and each year's holiday event page (read 2026-12-20): the occurrence dates stored in `backend/src/data/seasonal-events.json`, attributed "Data from the RuneScape Wiki", served by `GET /api/market/seasonal` (current and upcoming windows with wiki links; `?api_item_id=` adds that item's track record from the archive above) |
+| wiki Update index and joined Update pages' text (update warnings) | `https://runescape.wiki/api.php` (read 2026-12-20): action=bucket over the wiki's `update` bucket (`page_name`, unix `date`, `type`, `year`, `month`, `day` — Module:Update's index, ~5.1k rows back to 2004) into `wiki_updates` (schema 024), and action=parse (`prop=text`) for each joined Update page's rendered text, cached beside its embedded official news post URLs — both "Data from the RuneScape Wiki", fetched one request at a time under the politeness budget, never on a GET |
+| GE catalogue category membership (the curated price tables) | `https://secure.runescape.com/m=itemdb_rs/api/catalogue/` (`category.json` per-letter item counts, `items.json` 12-item pages; read 2026-12-20): only the numeric game id, name and members flag per item — the echoed `type` and prices are ignored (GEDB reports "Miscellaneous" for categories 42-50). The 51 category ids and names ship as the wiki-documented constants in `backend/src/data/geCatalogueCategories.js` because the bare `catalogue.json` list path answers 404; harvested into `ge_category_items` by `services/geCatalogueHarvest.js` (~3.4k one-at-a-time page requests) and served by `GET /api/market/tables(/:slug)` priced live from the item catalogue |
+| Rares and dyes (curated price tables) | `https://runescape.wiki/w/Discontinued_items` (the `/Rares` page redirects there), `https://runescape.wiki/w/Dyes` (read 2026-12-20): the tradeable discontinued holiday rares, partyhats, Hallowe'en masks and golden items, and the tradeable standard, Treasure Trails and event dyes, hand-transcribed as static game data into `backend/src/data/rares.json` and `backend/src/data/dyes.json` (JS wrappers `rares.js`/`dyes.js`). Each file is an attributed envelope carrying its source page and URL, access date, licence and the "Data from the RuneScape Wiki" line as data fields beside its `items`; no third-party data file is copied in. Served by `GET /api/market/tables/rares` and `GET /api/market/tables/dyes` priced live from the item catalogue |
+| Invention machine constants | `https://runescape.wiki/w/Alchemiser`, `/w/Plank_maker_(machine)`, `/w/Automatic_hide_tanner`, partial potion producer (read 2026-12-19): alchemiser, plank maker, hide tanner, partial potion producer; stored in `backend/src/data/invention-machines.json`, served by `GET /api/calculators/alchemiser` and `GET /api/calculators/machines/:machine` |
+| Smithing profit calculator | `https://runescape.wiki/w/Module:Smithing_profit_calculator` and `/Data` (read 2026-12-20): per-metal tables; stored in `backend/src/data/smithing-profit.json`, served by `GET /api/calculators/smithing?metal=` |
+| Farming yield formulation | `https://runescape.wiki/w/Farming` (read 2026-12-20): the full formulation (StatRandom, ChanceToSave, ExpectedYield) and its three tables — harvest lives, low/high pair bonuses, outfit saves — transcribed in `services/farmingYield.js` and pinned to the page's worked example in `backend/test/farmingYield.test.js`; the per-seed low/high pair from `Module:SkillUtils/SeedData` (read 2026-12-20) in `backend/src/data/farming-seed-yields.json`; served by `GET /api/calculators/farming` over the `infobox_seed` store |
+| Invention disassembly calculator | `https://runescape.wiki/w/Module:Disassembly_material_calculator` and `/data` plus `Module:Disassemble/matinfo` (read 2026-12-20): the junk table, expected materials, cost per material, materials per hour and special-material parsing transcribed in `services/disassemblyCost.js`, the per-category chance table in `backend/src/data/disassembly-chances.json`; served by `GET /api/calculators/disassembly` over the `disassembly_items` store |
+| community item nicknames | repository data, not an upstream call: `backend/src/data/item-nicknames.json` (item id + exact catalogue name + canonical nicknames + wiki page address per entry), verified against the live catalogue by `npm run verify:nicknames --prefix backend`; the player's own nicknames are stored locally in the `item_nicknames` table (schema `012_item_nicknames.sql`) and never leave the machine |
+
+All requests carry the descriptive `User-Agent`, are cached, and draw their starts from one
+process-wide politeness budget (`upstreamLimiter.js`): at most 5 requests per second per install
+across all four upstream clients together, and a 429/`Retry-After` in any client delays every
+client. The mapping and the two wiki bulk modules are fetched one after another, never in
+parallel. `services/itemData.js` does the parsing and merging (`mergeItemData`), and
+`backend/test/itemData.test.js` pins the precedence above, including that live per-item data
+wins over the bulk modules. An unreadable upstream answer anywhere in that refresh — a
+mapping body that parses to zero items, or a bulk-module 200 whose body has no readable
+`parse` object or whose `wikitext` is not a string — rejects into `getItemMapping()`'s failure
+path (serve the stale catalogue with its real prices, negative-cache five minutes) instead of
+being read as empty data and cached as a successful refresh. Each reported-trade endpoint
+(`/latest`, `/5m`, `/1h`) refreshes at
+most once per 15 minutes, one bulk request shared by concurrent callers and the scheduled
+tick alike, and a failed refresh keeps serving the previous snapshot with its own `fetchedAt`. `getItemMapping()` keeps its old
+returned shape, so routes, harvests and the market poller are unchanged. Two honesty rules
+hold on the price path: an item no source prices — no `/latest` entry, no catalogue price, no
+value — answers `price: null` with `source: 'unknown'` from `GET /api/prices`, never a
+fabricated 0 labelled as a dump price; and a cold-catalogue outage answers 502 for every
+request inside the 5-minute negative-cache window ("Item data unavailable (upstream failed
+recently)"), not a bare 500.
+
+## Where an item comes from (`GET /api/items/:itemId/sources`)
+
+The item page's "Where it comes from" panel (`frontend/src/components/ItemSourcesPanel.js`)
+answers from the app's own harvested data, never a fresh upstream crawl: the shops that sell
+the item come from `shop_lines` (the wiki `storeline` bucket harvest, stamped by
+`shops_last_harvest` in `harvest_meta`), cheapest first, at most 25, with each shop's wiki page
+address and its stock (`null` when infinite); the methods that make it come from
+`methods.outputs` over the visible rows (`source = 'custom' OR is_seed_visible = 1`), with the
+output's quantity and an "is yours" flag for custom methods. One cached catalogue read
+(`getItemMapping()`) resolves the item — an unknown id is a 404 and a failing catalogue maps to
+502/504 — and the route seeds the shipped methods (`ensureSeeded()`, local file) first. It
+starts no harvest; drops are harvested into the local drop store
+(`services/dropHarvest.js`) but no route serves them yet.
+
+The panel is one outlined box in the item card, like the live-prices box above it, with a
+header row per group — its label and the label of the figure column ("store price (wiki)",
+"per iteration") — and one line of rows: the shop's name as a wiki link with its stock beside
+it, or the method's name as a deep link to its detail with a "your method" badge. Each group
+lists eight rows; the rest fold behind a "Show n more" control, so a long list neither pushes
+the calculator below away nor adds dozens of tab stops. Stock sold in another currency is
+priced in that currency, never in gp. Loading is a skeleton in the shape of the answer, the
+empty state a short note that links to the Shops and Methods pages, and the error state is the
+shared `ErrorState` with its Retry. Each layout arranges it in
+`frontend/src/styles/layouts/<layout>/item-sources.css` (Cards is the base): Ledger keeps
+every row on one line at table density, and Panels marks each group with a leading rule and
+sets the groups side by side when the card is wide enough.
+
+## Equipment bonuses (`GET /api/items/:itemId/bonuses`)
+
+`GET /api/items/:itemId/bonuses` serves the equipment bonuses the wiki states for one item,
+read from the `equipment_bonuses` store by `api_item_id` and never from upstream: one cached
+catalogue read (`getItemMapping()`) resolves the item, an unknown or non-numeric id answers
+404, and the route starts no harvest (reads stay read-only). The answer carries
+`item_id`, `name`, `kind`, `harvested_at` and `bonuses`. `kind` is `"wiki-stated"`: the
+numbers are the wiki's own, not computed. `bonuses` holds the stored rows verbatim in id
+order (a page's charged or degraded versions each keep their own row), and `harvested_at`
+repeats the harvest's timestamp from `harvest_meta.bonuses_last_harvest`.
+`weapon_attack_speed` and `raw_json` are served as stored (the bucket's TEXT and JSON
+string), so nothing is parsed on the way out and a malformed wiki value cannot fail the read.
+An item with no stored rows answers `bonuses: []` under the same `kind`
+label - a clean empty, never fabricated zeros or defaults - with a null stamp when no harvest
+has run. `backend/test/itemSources.bonuses.test.js` pins the shape.
+
+## Local API guard
+
+The backend is single-user and loopback-only, so `backend/src/index.js` checks every request
+before a route runs: the `Host` header must be `127.0.0.1` or `localhost` (any port), and a
+non-GET/HEAD/OPTIONS request that carries an `Origin` must come from the request's own origin
+or an entry of the CORS allow-list (`RS_CALC_ALLOWED_ORIGIN` adds entries). Requests without
+`Origin` (tests, command-line tools) pass. Reads are read-only: `GET /api/search/:itemId`
+changes nothing, and the item view is recorded by `POST /api/frequent_items/:itemId/view`,
+which `getItemDetail` in `frontend/src/api.js` calls after the detail request succeeds.
+
+## Verification summary (all executed 2026-10-06)
+Backend tests (Jest + Supertest) pass; `npm run verify:seeds` clean; live browser E2E of every page
+(methods ranking + share round-trip, guides live wiki sync 60/60, screener/alch math,
+my-methods CRUD); packaged portable exe launched: health + SPA + methods API verified,
+DB in %APPDATA%; 3-pass screenshot critique + independent visual judge (all pages ≥7/10);
+frontend build clean (99.7 kB gzip JS).
+
+Testing today: Jest + Supertest for the backend (`npm test --prefix backend`), Vitest +
+Testing Library for the frontend (`npm test --prefix frontend`), ESLint (`npm run lint`), and
+Playwright end-to-end flows (`npm run test:e2e`) that drive the real Vite UI against the real
+Express backend with upstream traffic mocked from fixtures in `e2e/fixtures/` and a throwaway
+`RS_CALC_DATA_DIR` (never `%APPDATA%`). The backend Jest run is offline by construction:
+`backend/jest.config.js` runs an offline guard (`backend/test/offlineGuard.setup.js`) before
+every suite, and any real outbound connection that is not loopback fails the suite with an
+offline-guard error — suites answer upstream from their own axios or whole-service stubs, so
+a forgotten stub cannot leak to the network (loopback stays open for supertest).
+
+## Releases (Goal 10, part 1)
+
+The pipeline as far as this part builds it. The release workflow and the updater wiring are
+protected-area pull requests for the owner.
+
+- **Version.** `package.json` is `2.0.0-beta.2`: the beta line. The backend and frontend
+  packages keep `2.0.0`; the updaters read the running version through `app.getVersion()`
+  in `desktop/main.js` (line 227 for the installed updater, line 248 for the portable
+  updater), which returns the root `package.json`'s `version` in the packaged app.
+- **Build.** `npm run build:desktop` is `scripts/build-desktop.js`: five steps, each started
+  only when the one before it succeeded, so the first failure ends the build with that step's
+  exit code — `build:frontend`, `build:backend`, `rebuild:native`,
+  `electron-builder --win --publish <policy>` and `smoke:packaged`. The policy comes from the
+  environment: `always` when `CI_COMMIT_TAG` is set (the release workflow runs on a tag) or
+  `RS_CALC_PUBLISH` is `always`, and `never` otherwise. It is always stated, because with
+  `build.publish` naming the GitHub provider an unflagged electron-builder 26 uploads whenever
+  it finds a release tag or runs on a CI machine (there as a draft release). The rest of the
+  environment (`EP_DRAFT`, the tokens) passes through to electron-builder untouched.
+  `npm run build:desktop -- --dry-run` prints the policy and the five commands.
+  `rebuild:native` and `smoke:packaged` are described under *The packaged app* below. Output
+  in `dist-desktop/`:
+  - `RuneScape-Money-Calc-Setup-2.0.0-beta.2.exe` (NSIS, one click, per user)
+    with its `.blockmap`, and `RuneScape-Money-Calc-2.0.0-beta.2.exe` (portable);
+  - `latest.yml`, the update feed, written because `publish` is configured;
+  - `win-unpacked/`, the unpacked app both are made from. In it
+    `ATTRIBUTION.md` sits beside the executable, and `resources/app-update.yml`
+    tells `electron-updater` where the feed is.
+- **Publishing** is the same build with the policy `always`: the release workflow (a
+  protected-area pull request) sets `CI_COMMIT_TAG` and `EP_DRAFT` and provides the token, so
+  electron-builder uploads the installers and `latest.yml` to a draft GitHub release for the
+  tag. A build on a developer's machine, or a CI run without a tag, gets `never` and uploads
+  nothing. electron-builder takes the release body from `release-notes.md` at the repository
+  root (or `build.releaseInfo.releaseNotesFile`).
+- **Release notes.** `node scripts/release-notes.js --since <previous-release-tag>` prints
+  them from the first-parent history of `origin/master`. Each merged pull request is one
+  commit there: a squash (`title (#number)`) or a merge commit (`Merge pull request #N from
+  …`, title in its body). A direct push is neither and is left out. One bullet per pull
+  request, grouped by Conventional Commit type — Features, Fixes, Tests, Docs, Chores — with
+  an Other group for a title that carries no type, rather than a guess. No token is needed;
+  the clone must be full and fetched (`actions/checkout` with `fetch-depth: 0`). Without
+  `--since` every merged pull request is listed, which is what a first release needs.
+- **Attribution and disclaimer.** `ATTRIBUTION.md` at the root ships beside the executable
+  (`build.extraFiles`). It repeats the README's "Attribution & disclaimer" wording and adds
+  one line that builds are unsigned; `backend/test/release-config.test.js` fails on anything
+  else, because the wording is the owner's decision.
+- **Unsigned builds.** There is no certificate yet, so SmartScreen warns on first launch
+  ("More info", then "Run anyway"). The README's Releases section says the same.
+- **Updater.** `electron-updater` (`^6.8.12`, the line its maintainers publish for
+  electron-builder 26) is a runtime dependency, so it ships inside the app.
+  `desktop/updater.js`, the updater module described under *Auto-update* above, wraps it;
+  `startUpdater()` in `desktop/main.js` (line 207) wires it — it runs at launch (line 267)
+  and creates exactly one of the two updaters per build: the portable self-updater
+  (`desktop/portable-updater.js`) when `PORTABLE_EXECUTABLE_FILE` is an absolute `.exe`
+  path, otherwise the installed updater (`desktop/updater.js`) around `electron-updater`.
+
+## The packaged app: the native module, the missing folder and the smoke test
+
+**The native module.** `desktop/main.js` requires the backend in-process, so the database
+driver, `better-sqlite3`, is loaded by Electron's Node — which reports a `NODE_MODULE_VERSION`
+of its own (149 on Electron 44.5.1) where Node 24 reports 137. A native module compiled against
+plain Node's ABI therefore fails to load inside the packaged app. Measured on 2026-12-18: the
+installed Electron 44.5.1 loads the freshly installed plain-Node `better-sqlite3@13.0.3` and
+answers `SELECT 1`, with no module version error. The package ships a Node-API binary in its
+npm tarball (`prebuilds/<platform>-<arch>.node`, `NAPI_VERSION=10` in `binding.gyp`), and
+Node-API is ABI-stable. Its `binding.gyp` builds nothing while that prebuild exists, so a
+forced `@electron/rebuild` pass changes no binary (verified: the file's SHA-256 is the same
+before and after, and no `build/Release/*.node` appears). `scripts/rebuild-native.js` therefore
+checks before it rebuilds: it starts the installed Electron on
+`scripts/better-sqlite3-electron-probe.js` (require the module, `SELECT 1`; with a scratch
+Chromium profile, so the build writes nothing into `%APPDATA%`). When that passes
+there is nothing to do; when it fails — a dependency bump that brings a binary compiled for
+plain Node is the case to imagine — it runs `@electron/rebuild` with `{ buildPath: backend,
+electronVersion, onlyModules: ['better-sqlite3'], force: true }` (its Node API, or the
+equivalent command line when the library cannot be loaded) and runs the probe again. A module
+that still does not load fails the build before anything is packaged. `--force` rebuilds first
+regardless.
+
+**What actually stopped the packaged app.** It was not the ABI. The first packaged smoke test
+found the app exiting with code 1 before `/api/health` answered, and starting the packaged
+backend on its own named the cause: `backend/src/middleware/validate.js` requires
+`shared/wikiUrl` (since #98), and `build.files` never listed `shared/`, so the shell's `require`
+of the backend failed with `Cannot find module '../../../shared/wikiUrl'`. Every desktop build
+from master since #98 produced an app that could not start. `build.files` now packages
+`shared/**`, and `backend/test/packaged-requires.test.js` walks the JavaScript that runs inside
+the packaged app (`backend/src`, `desktop`) and checks every `require` against the patterns of
+`build.files` without building; it failed before the fix and passes after it.
+
+**The smoke test.** `scripts/smoke-packaged.js` (after electron-builder) starts the portable
+exe with `RS_CALC_DATA_DIR` at a new folder under the system temp folder, `RS_CALC_PORT` at a
+probed-free port and `--user-data-dir` at a second new folder (the Chromium profile), so
+neither `%APPDATA%\runescape-calc\data` nor the app's own profile is opened. The profile of
+its own also gives this copy a single-instance lock of its own, so it runs beside the user's
+copy (two copies started this way answer at once). It polls `/api/health` until 200 (90
+seconds) and fails at once if the app exits first. It then ends the process that owns the port
+— the app — so the portable unpacker, which waits on the app and deletes what it unpacked,
+cleans up and exits by itself; only an unpacker still running after that is killed as a tree
+(`taskkill /T /F`). Both scratch folders are removed. A graphical app prints nothing and the
+shell reports a failed backend only in a dialog, so a failure report ends with a diagnosis:
+`scripts/packaged-backend-probe.js` starts the packaged backend once more under the installed
+Electron, straight from the built archive, and prints what it says.
+
+`build:backend` installs the backend's production dependencies only, so the backend tests need
+`npm ci --prefix backend` again afterwards.
+
+The pure parts of the scripts — argument parsing, the rebuild options and command, the poll
+loop against a local fake HTTP server, the port-owner lookup, the stop sequence and the
+diagnosis call — are covered in the backend Jest run (`backend/test/rebuild-native.test.js`,
+`backend/test/smoke-packaged.test.js`); the wiring of `build:desktop`, the packaging
+configuration and the shipped `require`s by `backend/test/release-config.test.js` and
+`backend/test/packaged-requires.test.js`.
+
+See README.md for usage/build instructions.
+
+---
+
+# PART B — v1 ANALYSIS (pre-rebuild reference)
+
+
+## 1. What this app is (executive summary)
+
+A **RuneScape 3 Grand Exchange cost-calculator** web app: search RS3 items, see live guide
+prices, save items into groups, track frequently searched items, and build "collections"
+(item lists with quantities) whose total cost is calculated client-side.
+
+- **Stack**: React 18 (Create React App 5.0.1) + Express 4 + sql.js (SQLite compiled to WASM)
+- **Data source**: community **WeirdGloop** APIs (RS3 only — no OSRS support)
+- **Users/auth**: none; single-user local app
+- **Provenance**: built autonomously by an AI agent (Claude Opus 4.5) in one overnight run,
+  2026-01-08 → 2026-01-09, 20 commits on `master`, ending in a "36 features passing" note.
+- **Current health**: works. All ~40 live endpoint scenarios passed with zero 500s, data
+  persists across restarts, frontend production build compiles clean. But it has one critical
+  data-loss risk (see §7) and zero automated tests.
+
+### Known doc-vs-reality drift (README is wrong in places)
+
+| README says | Reality |
+|---|---|
+| Backend uses better-sqlite3 | Uses **sql.js ^1.8.0** (`backend/package.json`) |
+| API on http://localhost:3001 | Default port is **3003** (`backend/src/index.js:15`); frontend pages hardcode `http://localhost:3003` |
+| `npm test` runs jest | `npm test` **exits 1 — zero test files exist** |
+| Data from "the RuneScape Grand Exchange API" | Actually WeirdGloop community APIs (`backend/src/routes/search.js:7-12`); a mid-build migration OSRS→RS3 happened (commits `28f5914`, `c615122`) |
+
+---
+
+## 2. Repository layout & provenance
+
+```
+Runescape-Calc/
+├── backend/                     # Express API
+│   ├── src/index.js             # Server entry (port 3003, CORS, error MW)      [58 lines]
+│   ├── src/models/database.js   # sql.js init, schema, saveDatabase()          [150 lines]
+│   ├── src/routes/search.js     # Search + item detail (WeirdGloop proxy)      [261 lines]
+│   ├── src/routes/savedItems.js # Saved items CRUD                             [170 lines]
+│   ├── src/routes/frequentItems.js # Frequent items CRUD                       [127 lines]
+│   ├── src/routes/collections.js   # Collections + items CRUD + reorder        [418 lines]
+│   ├── src/middleware/          # EMPTY directory (dead)
+│   └── data/runescape_calc.db   # The SQLite DB file (32 KB, real data exists)
+├── frontend/                    # CRA React app
+│   ├── src/App.js               # Routes                                        [32 lines]
+│   ├── src/api.js               # DEAD — axios instance, zero importers         [13 lines]
+│   ├── src/context/ThemeContext.js # Light/dark theme, localStorage persist     [36 lines]
+│   ├── src/components/Dashboard.js # Sidebar shell + theme toggle               [57 lines]
+│   ├── src/pages/Search.js           # Search + item detail + save             [230 lines]
+│   ├── src/pages/SavedItems.js       # Groups, filter, export, rename, delete  [231 lines]
+│   ├── src/pages/FrequentItems.js    # Pin/unpin, clear                        [150 lines]
+│   ├── src/pages/Collections.js      # Collection CRUD                         [199 lines]
+│   ├── src/pages/CollectionDetail.js # Items, qty, reorder, notes, export      [509 lines]
+│   └── src/styles/*.css         # Per-page CSS + theme variables in index.css
+├── test-api.js, test-search.js  # STALE: probe the OSRS wiki API the app no longer uses; assert nothing
+├── performance_data.json        # NOT game data — AI build-harness telemetry (76 sessions). Ignored by app.
+├── prompts/                     # The AI harness prompts that built the app (historical)
+├── CLAUDE.md                    # Persona prompt for a read-only assistant variant (not dev docs)
+├── app_spec.txt                 # The original 30-40 feature spec
+├── claude-progress.txt          # Dev journal of the AI build
+├── features.db / assistant.db / chat_features.db  # AI-harness feature trackers (not app data)
+├── logs/tool_calls.log          # AI-harness log
+├── init.sh                      # Setup script (exists, works)
+└── .playwright-mcp/             # 103 screenshots + 2 JSON exports from past browser test runs
+```
+
+**Git state**: `master`, 20 commits, last 2026-01-09. **Working tree is DIRTY** — modified:
+`backend/package.json`, `backend/src/models/database.js`, all 3 route files,
+`frontend/src/pages/Collections.js`, `FrequentItems.js`, plus untracked root scripts.
+⚠️ Commit/tag a known-good baseline before any refactor work begins.
+
+---
+
+## 3. Backend architecture
+
+### 3.1 Server (`backend/src/index.js`)
+- Port: `process.env.PORT || 3003` (index.js:15)
+- `cors()` wide open, all origins (index.js:18); binds 0.0.0.0
+- `express.json()`; route mounting: `/api/search` (22), `/api/saved_items` (23),
+  `/api/frequent_items` (24), `/api/collections` (25)
+- `GET /api/health` (28-30)
+- Error middleware returns `err.message` to clients (index.js:33-41) — **leaks internals**
+- Startup: `await initializeDatabase()` before `app.listen`; DB init failure → exit(1)
+
+### 3.2 Database (`backend/src/models/database.js`)
+- **sql.js** = SQLite in WASM, fully in-memory. File: `backend/data/runescape_calc.db`
+- `getDatabase()` loads file once per process (19-38); external file changes never seen
+- **`saveDatabase()` (40-46): `db.export()` → `fs.writeFileSync` of the ENTIRE DB on every
+  mutating request.** Non-atomic (no temp+rename). Called from 14 sites across all routes.
+- No SIGINT/SIGTERM handlers, no lockfile → multi-process = last-writer-wins whole-DB overwrite
+- DB file lives inside an **OneDrive-synced folder** → sync locks can cause EPERM/corruption
+
+**Schema** (all `CREATE TABLE IF NOT EXISTS`, database.js:51-100):
+
+| Table | Columns |
+|---|---|
+| `saved_items` | id PK, item_name, api_item_id, quantity (default 1), group_name NULL, created_at, updated_at |
+| `frequent_items` | id PK, item_name, api_item_id, last_searched, is_pinned (0/1), search_count, created_at |
+| `collections` | id PK, collection_name, notes, created_at, updated_at |
+| `collection_items` | id PK, collection_id FK, item_name, api_item_id, quantity, sort_order, created_at, updated_at |
+
+- FK `ON DELETE CASCADE` declared but **SQLite FK enforcement is OFF** (no `PRAGMA foreign_keys=ON`) —
+  manual child deletes in code do the real work (collections.js:193-194)
+- Indexes: `idx_collection_items_collection_id`, `idx_frequent_items_last_searched`
+
+### 3.3 External APIs (`backend/src/routes/search.js`)
+
+| Purpose | URL | Cache | Notes |
+|---|---|---|---|
+| Item dump (all RS3 items) | `https://chisel.weirdgloop.org/gazproj/gazbot/rs_dump.json` | 1 h in-memory | Fields used: id, name, examine, members, icon, highalch, lowalch, limit, value, price, volume |
+| Latest price | `https://api.weirdgloop.org/exchange/history/rs/latest?id=X` | **none** | Silent fallback to dump price on failure |
+| 90-day history | `https://api.weirdgloop.org/exchange/history/rs/last90d?id=X` | **none** | Trimmed to last 30 points; silent empty catch |
+| Icons | `https://runescape.wiki/w/Special:FilePath/<Item_Name>.png` | n/a | Synthesized from item name — source of the broken images in the UI |
+
+- `User-Agent: RS-Calc/1.0 (contact@example.com)` — **placeholder contact**; WeirdGloop etiquette
+  wants a real contact; risk of being blocked
+- No rate limiting, no retry/backoff, no negative caching (upstream outage → every search hangs 30 s)
+
+### 3.4 Endpoint inventory (all verified live 2026-10-06)
+
+**Search**
+- `GET /api/search?query=` — read-only: exact nickname matches first, then nickname prefixes,
+  then case-insensitive substring matches on the catalogue item name, **capped at 50 results**
+  (search.js:114); empty query → 400. It writes nothing. (The v1 route upserted `frequent_items`
+  for `items[0]` ONLY — the first substring match in dump order, NOT the item the user clicked —
+  and wrote the whole DB to disk on every search with results; a GET that wrote. The rebuild
+  removed that write: the item view is recorded by `POST /api/frequent_items/:itemId/view` —
+  see "Local API guard", Part A.)
+- `GET /api/search/all?query=` — global search behind Ctrl+K: `{query, items, methods, guides}`,
+  at most 8 of each, case-insensitive substring on the name. Items come from the cached
+  catalogue, methods from the same rows `GET /api/methods` lists (visible seeds, custom and
+  wiki-sourced; local seeding only), guides from the `guides` table. Empty query → 400. It
+  never starts a wiki harvest or a guide sync. Declared before `/:itemId`.
+- `GET /api/search/:itemId` — strict id match; 404 on absent/non-numeric. Adds live `/latest`
+  price (fallback dump) + 30-point history. 2 upstream calls per request, uncached.
+
+**Saved items** — `GET /` (group_name NULLS LAST, created_at DESC), `GET /groups`,
+`POST /` (201; requires item_name+api_item_id; **no duplicate guard, no quantity type check**),
+`PUT /:id` (quantity and/or group_name), `DELETE /:id`.
+
+**Frequent items** — `GET /` (is_pinned DESC, last_searched DESC), `PUT /:id/pin` (toggle),
+`DELETE /:id`, `DELETE /` (clears **unpinned** only).
+
+**Collections** — `GET /` (N+1: one COUNT per collection, collections.js:16-26), `GET /:id`
+(items by sort_order), `POST /`, `PUT /:id` (rename/notes; **`.trim()` throws 500 on non-string**,
+collections.js:137), `DELETE /:id` (manual child delete), `POST /:id/items` (sort_order = MAX+1),
+`PUT /:id/items/:itemId`, `DELETE /:id/items/:itemId`, `PUT /:id/reorder` (loop of UPDATEs;
+**throws mid-loop on malformed elements**, collections.js:398-408).
+
+**Backend computes NO price totals** — all money math is client-side.
+
+---
+
+## 4. Frontend architecture
+
+### 4.1 Routing & shell
+- `/` → redirect `/search`; `/search`, `/saved`, `/frequent`, `/collections`,
+  `/collections/:id`, `*` → not-found (App.js:19-25), all inside `Dashboard` shell
+- Dashboard: fixed 240 px sidebar (NavLink + theme toggle), `margin-left: 240px` content.
+  At 768 px/480 px sidebar shrinks to a 60/50 px icon rail with **hidden text labels and no
+  aria-labels** (Dashboard.css:128-179)
+
+### 4.2 Data layer (fragile)
+- `api.js` is **dead code** — zero importers. Each of the 5 pages copy-pastes
+  `const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:3003'` and calls raw
+  axios (no timeout). CRA `"proxy": "http://localhost:3001"` in package.json:37 is dead config
+  pointing at the wrong port.
+- Local `useState` per page; fetch-on-mount `useEffect`; update-after-await (not optimistic)
+- Error handling: `console.error` + generic message; **sticky errors** — mutation failures set
+  `error` that no success path clears (e.g. CollectionDetail.js:133-136)
+
+### 4.3 Cost calculation (client-side only)
+- Search: `total = (current.price || 0) × quantity`, `toLocaleString` formatting (Search.js:68-78).
+  Price source = dump guide price.
+- CollectionDetail: per-item `GET /api/search/:id` fan-out — **one HTTP request per item,
+  re-firing after EVERY mutation** (add/qty/reorder all create new `items` array identity →
+  effect refires, CollectionDetail.js:63-77, 92-96). Grand total = Σ price×qty (252-255).
+- **Price divergence**: Search shows dump price; CollectionDetail shows live `/latest` price —
+  the same item can display two different numbers.
+- Failed price fetch and genuine 0 price are indistinguishable (`---`, contributes 0 to totals)
+- Trend is hardcoded `'neutral'` by the backend (search.js:113) — the UI's ↑/↓ arrows can never fire
+
+### 4.4 Features per page
+- **Search**: submit-to-search (no debouncing/autocomplete), results list w/ icons+price, item
+  detail panel (price, high/low alch, buy limit, members), quantity input (can't be cleared —
+  NaN/<1 silently rejected, Search.js:54-59), save item
+- **SavedItems**: group filter, inline group rename w/ datalist, inline delete confirm,
+  export-to-JSON (Blob download)
+- **FrequentItems**: pin/unpin, delete, clear-unpinned
+- **Collections**: create/delete w/ confirm, item count + notes preview
+- **CollectionDetail**: notes edit, embedded item search + add, click-Qty-span to edit quantity,
+  remove item, up/down reorder (PUTs full order), export collection JSON
+- **Theme**: `localStorage('runescape-calc-theme')`, default dark, `data-theme` attribute on
+  `<html>`, CSS custom properties (index.css:2-40). Set in effect after first paint → brief
+  FOUC for dark users; `prefers-color-scheme` never consulted. Vestigial `app ${theme}` class.
+
+### 4.5 Accessibility gaps
+Clickable `<li>` result rows and Qty spans have no role/tabIndex/keyboard handlers
+(Search.js:137-141; CollectionDetail.js:362-367, 454-463); mobile nav emoji-only links have
+empty accessible names.
+
+---
+
+## 5. Live test results (2026-10-06, full E2E run)
+
+| Area | Result |
+|---|---|
+| `npm install` backend / frontend | ✅ both clean, no native build failures (npm audit: 47 / 105 vulns, mostly transitive) |
+| Backend boot | ✅ on **3003** (README's 3001 is wrong unless `PORT=3001` set) |
+| Search: normal, nonsense, special chars, common word | ✅ all 200; `rune` hits the 50-cap exactly |
+| Search: missing/whitespace query | ✅ 400 |
+| Item detail (valid/absent/non-numeric id) | ✅ 200 / 404 / 404, live price + history |
+| Saved items full CRUD + validation + groups | ✅ correct statuses throughout |
+| Frequent items: tracking, pin toggle, delete, clear-unpinned | ✅ (tracking confirmed: only first result counted) |
+| Collections: full CRUD incl. items, reorder, malformed ids | ✅ correct statuses throughout |
+| **Data persistence across kill+restart** | ✅ PASS — marker row, group, and frequent rows survived; mechanism = saveDatabase() after every write |
+| `node test-api.js` / `test-search.js` | "Pass" but **assert nothing**; they probe the OSRS wiki API the app doesn't use — stale |
+| `npm test` (backend) | ❌ **exits 1 — zero test files** |
+| Frontend `CI=true npm run build` | ✅ compiles clean (74 kB JS gzip) |
+| Frontend `npm start` dev server | ❌ **machine-specific failure**: this PC's Tailscale link-local adapter → react-scripts 5.0.1 allowedHosts validation bug. Production build unaffected. Workarounds: disable Tailscale adapter or `DANGEROUSLY_DISABLE_HOST_CHECK=true` |
+| **Total** | **~40 scenarios, zero 500s, zero wrong status codes** (note: 500 paths ARE reachable via `reorder {item_orders:[null]}` and non-string collection_name — verified by the review agent) |
+
+**Verdict: the app works as intended.** The risks are structural (data-loss window, validation,
+rate limits), not functional breakage.
+
+---
+
+## 6. UI audit (v1 screenshots)
+
+**Rating: 5.5/10** — clean, competent, generic admin-dashboard look; nothing says "RuneScape".
+
+- Dark theme = designed navy palette; light theme = correct conversion but same accent blue
+- **Worst defect: broken item images** across Frequent grid and item detail (name-derived wiki
+  FilePath URLs fail); when they load, sprites are blurry (no `image-rendering: pixelated`)
+- No tablet strategy: sidebar keeps ~230 px at 768 px (~30% of viewport)
+- Emoji nav icons; bare text empty states; inline delete confirm with no danger styling;
+  no loading skeletons; grand total not visually emphasized
+- Default quantity shown as 1000 in old screenshots (now defaults 1 in code)
+
+Top UI fixes (ranked): 1) fix item images + pixelated rendering, 2) responsive sidebar,
+3) real icon set, 4) proper delete modal, 5) designed empty states + first-run dashboard,
+6) elevate the grand total, 7) de-clutter rows, 8) tune light palette, 9) loading/toast states,
+10) RuneScape visual identity (gold/osrs-yellow accents).
+
+---
+
+## 7. Issues ranked by severity (pre-refactor review)
+
+### Critical
+1. **Data-loss: whole-file non-atomic persistence in OneDrive** — `db.export()` +
+   `writeFileSync` of the entire DB on every write (database.js:40-46). Crash mid-write
+   truncates the file → sql.js refuses to load → app won't boot until file deleted (all data
+   gone). OneDrive sync locks → EPERM 500s. Also blocks the event loop per write.
+   **Fix: migrate to better-sqlite3 (real file DB, transactions, WAL).**
+
+### Important
+2. **No input validation** — `quantity: "abc"`, `-5`, `2.7` all accepted and persisted
+   (verified live). Fatal for a calculator. Fix: validate integer ≥ 1, cap lengths, 422.
+3. **Open CORS + 0.0.0.0 bind, no auth** — any LAN device or visited website can
+   read/delete all data. Fix: `cors({origin:'http://localhost:3000'})`, bind 127.0.0.1.
+4. **Uncached upstream calls + frontend refetch-all** — 2 WeirdGloop calls per item detail,
+   re-fanned for every collection item after every edit → 429 rate-limit risk. Fix: server-side
+   TTL price cache; fetch only changed items.
+5. **Error middleware leaks internals** (verified: destructuring error string returned to
+   client); upstream network errors → 500 instead of 502.
+6. **Reorder loop partial-write** — mid-loop throw leaves in-memory DB mutated; next successful
+   save bakes partial reorder to disk. Fix: validate first + wrap in transaction.
+7. **Zero tests + dirty git tree** — no safety net for the refactor. Fix: supertest route
+   tests on a scratch DB; commit/tag baseline first.
+
+### Minor
+8. Doc drift (README port/db driver); dead `api.js`; dead CRA proxy; N+1 collection counts;
+   frequent-items tracks first match not clicked item; quantity input can't be cleared;
+   FK pragma off vs CASCADE declared; CRA deprecated (→ Vite); stray harness files in repo;
+   `'---'` conflates failure with 0; trend hardcoded neutral; misc dead code & wrong comments.
+
+---
+
+## 8. The RuneScape API ecosystem (what we could use)
+
+### Tier 1 — foundational price APIs
+
+| API | Base | Key data | Auth/limits | Freshness |
+|---|---|---|---|---|
+| **OSRS Wiki Real-time Prices v2** ⭐ | `prices.runescape.wiki/api/v2/osrs` | `/latest` instant buy+sell, `/5m`+`/1h` avg prices **+ traded volumes**, `/mapping` (incl. highalch, buy limit), `/timeseries` (6h→1y) | Descriptive User-Agent **required** (generic agents blocked); no hard limit, sustained abuse blocked | Real-time (RuneLite partnership — actual trades) |
+| **WeirdGloop Exchange History** (current) | `api.weirdgloop.org/exchange/history/{rs\|osrs}` | `/latest` (≤100 ids!), `/last90d`, `/sample`, `/all`; also GE indices as ids | Descriptive UA | RS3 daily (guide price); OSRS daily |
+| **WeirdGloop bulk dumps** (current) | `chisel.weirdgloop.org/gazproj/gazbot/` | `rs_dump.json`, **`os_dump.json`**, fsw dumps: price/alch/limit/volume per item | Descriptive UA | ~10 min refresh when Jagex updates |
+| Official Jagex itemdb | `services.runescape.com/m=itemdb_rs` (+`_oldschool`) | `catalogue/*`, `detail.json`, `graph/X.json` (180 d) | none, no CORS (we proxy anyway) | daily |
+| **Hiscores** (both games) | `services.runescape.com/m=hiscore_oldschool/index_lite.ws?player=X` (+json) | 24 skills, clue counts, **30+ boss kill counts** | none | live-ish |
+
+### Tier 2 — money-making data
+- **OSRS Wiki money-making guides** (280+ methods, profit/hr auto-computed with tax) —
+  scrapeable via MediaWiki api.php; best as seed list, recompute with live prices
+- **Drop tables**: osrsbox/osrs-reboxed-db `monsters-drops.json` (or wiki `Bucket:Dropsline`)
+  → profit-per-kill when joined to prices
+- **RuneLite LootTracker JSON export** (since 1.5.14) → user's actual GP/kill, GP/hr
+- **RS3 wiki data modules**: `Module:GEPrices/data.json` etc. (alternative to chisel dump)
+
+### Game-mechanics facts that shape the math
+- **OSRS GE tax: 2% per sale, capped at 5M gp, none under 100 gp. RS3 GE tax: 2% of each sale, paid by the seller, rounded down per item; items under 50 gp and bonds are exempt.** *(Earlier drafts of this document incorrectly said RS3 had no GE tax.)*
+- OSRS `high` = instant-buy, `low` = instant-sell → **margin = high − low − tax**.
+  RS3 has a single guide price (no bid/ask) — margins must be heuristic.
+- Buy limits available in both games' mappings.
+
+### Competitor parity (what "good" looks like)
+GE Tracker, flipping.gg, flipsmart (OSRS); rs3.exchange, GE Informer, ZephFlip (RS3):
+margin screeners with volume/limit/ROI filters, watchlists, price alerts, portfolios,
+"profit per buy limit", tax-net math.
+
+---
+
+## 9. Roadmap: path to "best money-making calculator"
+
+**Foundation (do first — unblocks everything):**
+F1. Migrate sql.js → **better-sqlite3** (+ move DB out of OneDrive path, or accept risk) — kills issue #1, #6
+F2. Input validation layer + lock CORS/bind address — issues #2, #3
+F3. Server-side **price cache with TTL** + batch price endpoint; stop frontend refetch-all — issue #4
+F4. Clean error responses; 502/504 classification for upstream — issue #5
+F5. Real test suite (supertest) + git baseline commit — issue #7
+F6. Replace dead api.js/proxy with a single configured client; fix README
+
+**Feature ladder (each maps to data sources in §8):**
+1. **Game switcher RS3/OSRS** with unified item/price service (OSRS real-time API v2 + existing RS3 sources; per-game tax model)
+2. **Flip/margin screener** — ROI = (high−low−tax)/low, volume/limit/price-band filters, profit-per-limit
+3. **High-alch profit calculator** — highalch − GE price − nature rune price, ranked
+4. **Profit-per-kill lookup** — drop tables × live prices × user kill rate
+5. **Personalized methods** — hiscores boss KC → your realistic profit/hr; MMG seed list
+6. **Buy-limit tracker + session portfolio** — positions, 4h timers, unrealized P/L
+7. **Price alerts** — margin/ROI/price thresholds (poll job)
+8. **Processing spreads** — decant/herb-clean/unfinished potions/planks/orbs, tax-aware
+9. **Price history charts** with price/volume, 30/90/200-day moving averages and the 90-day median as toggles
+10. **XP + profit hybrid methods**; 11. **RuneLite loot-log import**; 12. **Investing screener**
+    (trend slope + volume stability); 13. **Tax-aware valuation toggle** everywhere;
+14. **Item detail upgrade** (bid/ask, timestamps, volume, 180d chart); 15. **Market indices dashboard**
+
+**UI track (parallel):** fix item images (pixelated rendering + fallbacks), responsive sidebar,
+icon set, delete modal, empty states, elevated totals, RuneScape visual identity.
+
+---
+
+## 10. Open decisions (blocked on user input)
+
+1. **Which game?** RS3-only (current), OSRS-only, or both behind a switcher? — determines the
+   entire data layer. OSRS has strictly better price APIs (bid/ask + volume); RS3 has none.
+2. **What does "money-making calculator" mean first?** Flip screener / high-alch / profit-per-kill /
+   method ranking — sequencing matters.
+3. **Foundation-first or feature-first?** Recommended: foundation first (~items F1-F6).
+4. **Deployment target?** Local personal tool vs hosted public app — affects auth, DB choice,
+   API-key etiquette (real contact in User-Agent), and rate-limit strategy.
+
