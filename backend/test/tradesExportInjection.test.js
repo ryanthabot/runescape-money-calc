@@ -22,12 +22,17 @@ function addTrade({ itemId, name = 'Plain', note = null, tradedAt }) {
 
 // One trade per dangerous first character in the note column. Payloads avoid
 // commas, quotes and newlines so the cell stays unquoted and the assertions
-// can pin exact bytes with comma anchors.
+// can pin exact bytes with comma anchors. The set is the full CSV-injection
+// class: =, +, - and @, plus the tab (0x09) and carriage return (0x0D) a
+// spreadsheet evaluates past as well. Tab is pinned as the tab-plus-formula
+// composite; the CR composite needs RFC 4180 quoting (the CR itself is in
+// the quote set) and has its own test below.
 const DANGEROUS_NOTES = [
   ['=', '=SUM(A1)', 9101],
   ['+', '+5-5', 9102],
   ['-', '-2+3', 9103],
-  ['@', '@SUM(1)', 9104]
+  ['@', '@SUM(1)', 9104],
+  ['tab', '\t=SUM(A1)', 9105]
 ];
 const DANGEROUS_NAMES = [
   ['=', `=${CATALOGUE_ITEM.name}`, 9201],
@@ -45,6 +50,13 @@ for (const [, payload, itemId] of DANGEROUS_NAMES) {
 // A cell that needs RFC 4180 quoting too: neutralization must happen before
 // quoting, not only on the unquoted path.
 addTrade({ itemId: 9301, note: '=1+1,2', tradedAt: '2026-05-03T10:00:00Z' });
+// The same composition for the tab: a tab-leading value that also carries a
+// comma is still quoted, with the apostrophe landing first.
+addTrade({ itemId: 9302, note: '\t=1+1,2', tradedAt: '2026-05-03T10:00:00Z' });
+// The carriage-return-plus-formula composite, inserted verbatim past the
+// write validators: they trim leading whitespace today, but the export's
+// guard is the file's last line of defence and must not rely on that.
+addTrade({ itemId: 9106, note: '\r=SUM(A1)', tradedAt: '2026-05-01T10:00:00Z' });
 // Control: an ordinary note must export byte-for-byte as stored.
 addTrade({ itemId: 9401, note: 'plain note', tradedAt: '2026-05-04T10:00:00Z' });
 
@@ -108,6 +120,22 @@ describe('GET /api/trades/export.csv formula-injection guard', () => {
     expect(res.text).not.toContain(`,"=1+1,2"`);
   });
 
+  it('still quotes a tab-leading cell that carries a comma, apostrophe first', async () => {
+    const res = await request(app).get('/api/trades/export.csv?api_item_id=9302');
+    expect(res.status).toBe(200);
+    expect(res.text).toContain(`,"'\t=1+1,2"`);
+    expect(res.text).not.toContain(`,"\t=1+1,2"`);
+  });
+
+  it('prefixes a carriage-return-plus-formula composite, quoting it with the apostrophe first', async () => {
+    const res = await request(app).get('/api/trades/export.csv?api_item_id=9106');
+    expect(res.status).toBe(200);
+    // The CR puts the cell under RFC 4180 quoting either way; the guard is
+    // the apostrophe landing inside the quotes, ahead of the CR.
+    expect(res.text).toContain(`,"'\r=SUM(A1)",`);
+    expect(res.text).not.toContain(`,"\r=SUM(A1)"`);
+  });
+
   it('leaves ordinary cells untouched', async () => {
     const res = await request(app).get('/api/trades/export.csv?api_item_id=9401');
     expect(res.status).toBe(200);
@@ -121,7 +149,7 @@ describe('GET /api/trades/export.csv formula-injection guard', () => {
     expect(rows.length).toBeGreaterThan(0);
     for (const row of rows) {
       for (const field of csvFields(row)) {
-        expect(field).not.toMatch(/^[=+@-]/);
+        expect(field).not.toMatch(/^[\t\r=+@-]/);
       }
     }
   });
