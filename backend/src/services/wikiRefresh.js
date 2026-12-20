@@ -18,6 +18,7 @@ const guideSync = require('./guideSync');
 const shopHarvest = require('./shopHarvest');
 const dropHarvest = require('./dropHarvest');
 const archaeologyHarvest = require('./archaeologyHarvest');
+const disassemblyHarvest = require('./disassemblyHarvest');
 const bonusesHarvest = require('./bonusesHarvest');
 const wikiTitles = require('./wikiTitles');
 
@@ -94,6 +95,17 @@ function refreshBonuses() {
   return true;
 }
 
+// Harvest Invention disassembly profiles when the last run is missing or
+// older than the threshold and no run is in flight. Returns true when a
+// harvest started.
+function refreshDisassembly() {
+  if (disassemblyHarvest.isRunning()) return false;
+  if (!isStale(disassemblyHarvest.getDisassemblyHarvestStatus().last_harvest)) return false;
+  console.log('[wiki-refresh] disassembly harvest is stale or missing — starting background harvest');
+  disassemblyHarvest.runDisassemblyHarvest(); // fire-and-forget; failures land in disassembly_status
+  return true;
+}
+
 // Kick every refresh in the background. Never throws: a failure to even
 // decide (e.g. an unreadable database) is logged, and the run functions
 // record their own failures into the status endpoints.
@@ -128,6 +140,11 @@ function startWikiRefresh() {
   } catch (err) {
     console.error('[wiki-refresh] equipment bonuses refresh could not start:', err.message);
   }
+  try {
+    refreshDisassembly();
+  } catch (err) {
+    console.error('[wiki-refresh] disassembly refresh could not start:', err.message);
+  }
   // Resolve requirement labels to canonical wiki pages in the background.
   // Never blocks readiness; failures are logged and retried next time.
   try {
@@ -143,4 +160,4 @@ function startWikiRefresh() {
   }
 }
 
-module.exports = { REFRESH_MAX_AGE_MS, startWikiRefresh, refreshShops, refreshDrops, refreshArchaeology, refreshBonuses };
+module.exports = { REFRESH_MAX_AGE_MS, startWikiRefresh, refreshShops, refreshDrops, refreshArchaeology, refreshBonuses, refreshDisassembly };
