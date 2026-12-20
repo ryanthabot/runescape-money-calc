@@ -1,0 +1,1593 @@
+{
+  "label": "after",
+  "tree": "after",
+  "generatedAt": "2026-12-20T15:15:02.668Z",
+  "viewport": "1440x900",
+  "reducedMotion": true,
+  "screens": [
+    {
+      "name": "item-loaded-cards-light",
+      "scenario": "item-loaded",
+      "layout": "cards",
+      "theme": "light",
+      "file": "item-loaded-cards-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-loaded-cards-dark",
+      "scenario": "item-loaded",
+      "layout": "cards",
+      "theme": "dark",
+      "file": "item-loaded-cards-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-loaded-ledger-light",
+      "scenario": "item-loaded",
+      "layout": "ledger",
+      "theme": "light",
+      "file": "item-loaded-ledger-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-loaded-ledger-dark",
+      "scenario": "item-loaded",
+      "layout": "ledger",
+      "theme": "dark",
+      "file": "item-loaded-ledger-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-loaded-panels-light",
+      "scenario": "item-loaded",
+      "layout": "panels",
+      "theme": "light",
+      "file": "item-loaded-panels-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-loaded-panels-dark",
+      "scenario": "item-loaded",
+      "layout": "panels",
+      "theme": "dark",
+      "file": "item-loaded-panels-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-loading-cards-light",
+      "scenario": "item-loading",
+      "layout": "cards",
+      "theme": "light",
+      "file": "item-loading-cards-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-loading-cards-dark",
+      "scenario": "item-loading",
+      "layout": "cards",
+      "theme": "dark",
+      "file": "item-loading-cards-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-loading-ledger-light",
+      "scenario": "item-loading",
+      "layout": "ledger",
+      "theme": "light",
+      "file": "item-loading-ledger-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-loading-ledger-dark",
+      "scenario": "item-loading",
+      "layout": "ledger",
+      "theme": "dark",
+      "file": "item-loading-ledger-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-loading-panels-light",
+      "scenario": "item-loading",
+      "layout": "panels",
+      "theme": "light",
+      "file": "item-loading-panels-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-loading-panels-dark",
+      "scenario": "item-loading",
+      "layout": "panels",
+      "theme": "dark",
+      "file": "item-loading-panels-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-error-cards-light",
+      "scenario": "item-error",
+      "layout": "cards",
+      "theme": "light",
+      "file": "item-error-cards-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-error-cards-dark",
+      "scenario": "item-error",
+      "layout": "cards",
+      "theme": "dark",
+      "file": "item-error-cards-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-error-ledger-light",
+      "scenario": "item-error",
+      "layout": "ledger",
+      "theme": "light",
+      "file": "item-error-ledger-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-error-ledger-dark",
+      "scenario": "item-error",
+      "layout": "ledger",
+      "theme": "dark",
+      "file": "item-error-ledger-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-error-panels-light",
+      "scenario": "item-error",
+      "layout": "panels",
+      "theme": "light",
+      "file": "item-error-panels-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-error-panels-dark",
+      "scenario": "item-error",
+      "layout": "panels",
+      "theme": "dark",
+      "file": "item-error-panels-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-panels-error-cards-light",
+      "scenario": "item-panels-error",
+      "layout": "cards",
+      "theme": "light",
+      "file": "item-panels-error-cards-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-panels-error-cards-dark",
+      "scenario": "item-panels-error",
+      "layout": "cards",
+      "theme": "dark",
+      "file": "item-panels-error-cards-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-panels-error-ledger-light",
+      "scenario": "item-panels-error",
+      "layout": "ledger",
+      "theme": "light",
+      "file": "item-panels-error-ledger-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-panels-error-ledger-dark",
+      "scenario": "item-panels-error",
+      "layout": "ledger",
+      "theme": "dark",
+      "file": "item-panels-error-ledger-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-panels-error-panels-light",
+      "scenario": "item-panels-error",
+      "layout": "panels",
+      "theme": "light",
+      "file": "item-panels-error-panels-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-panels-error-panels-dark",
+      "scenario": "item-panels-error",
+      "layout": "panels",
+      "theme": "dark",
+      "file": "item-panels-error-panels-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-unknown-cards-light",
+      "scenario": "item-unknown",
+      "layout": "cards",
+      "theme": "light",
+      "file": "item-unknown-cards-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-unknown-cards-dark",
+      "scenario": "item-unknown",
+      "layout": "cards",
+      "theme": "dark",
+      "file": "item-unknown-cards-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-unknown-ledger-light",
+      "scenario": "item-unknown",
+      "layout": "ledger",
+      "theme": "light",
+      "file": "item-unknown-ledger-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-unknown-ledger-dark",
+      "scenario": "item-unknown",
+      "layout": "ledger",
+      "theme": "dark",
+      "file": "item-unknown-ledger-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-unknown-panels-light",
+      "scenario": "item-unknown",
+      "layout": "panels",
+      "theme": "light",
+      "file": "item-unknown-panels-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-unknown-panels-dark",
+      "scenario": "item-unknown",
+      "layout": "panels",
+      "theme": "dark",
+      "file": "item-unknown-panels-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-offer-answered-cards-light",
+      "scenario": "item-offer-answered",
+      "layout": "cards",
+      "theme": "light",
+      "file": "item-offer-answered-cards-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-offer-answered-cards-dark",
+      "scenario": "item-offer-answered",
+      "layout": "cards",
+      "theme": "dark",
+      "file": "item-offer-answered-cards-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-offer-answered-ledger-light",
+      "scenario": "item-offer-answered",
+      "layout": "ledger",
+      "theme": "light",
+      "file": "item-offer-answered-ledger-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-offer-answered-ledger-dark",
+      "scenario": "item-offer-answered",
+      "layout": "ledger",
+      "theme": "dark",
+      "file": "item-offer-answered-ledger-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-offer-answered-panels-light",
+      "scenario": "item-offer-answered",
+      "layout": "panels",
+      "theme": "light",
+      "file": "item-offer-answered-panels-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item-offer-answered-panels-dark",
+      "scenario": "item-offer-answered",
+      "layout": "panels",
+      "theme": "dark",
+      "file": "item-offer-answered-panels-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-loaded-cards-light",
+      "scenario": "home-loaded",
+      "layout": "cards",
+      "theme": "light",
+      "file": "home-loaded-cards-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-loaded-cards-dark",
+      "scenario": "home-loaded",
+      "layout": "cards",
+      "theme": "dark",
+      "file": "home-loaded-cards-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-loaded-ledger-light",
+      "scenario": "home-loaded",
+      "layout": "ledger",
+      "theme": "light",
+      "file": "home-loaded-ledger-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-loaded-ledger-dark",
+      "scenario": "home-loaded",
+      "layout": "ledger",
+      "theme": "dark",
+      "file": "home-loaded-ledger-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-loaded-panels-light",
+      "scenario": "home-loaded",
+      "layout": "panels",
+      "theme": "light",
+      "file": "home-loaded-panels-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-loaded-panels-dark",
+      "scenario": "home-loaded",
+      "layout": "panels",
+      "theme": "dark",
+      "file": "home-loaded-panels-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-no-results-cards-light",
+      "scenario": "home-no-results",
+      "layout": "cards",
+      "theme": "light",
+      "file": "home-no-results-cards-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-no-results-cards-dark",
+      "scenario": "home-no-results",
+      "layout": "cards",
+      "theme": "dark",
+      "file": "home-no-results-cards-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-no-results-ledger-light",
+      "scenario": "home-no-results",
+      "layout": "ledger",
+      "theme": "light",
+      "file": "home-no-results-ledger-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-no-results-ledger-dark",
+      "scenario": "home-no-results",
+      "layout": "ledger",
+      "theme": "dark",
+      "file": "home-no-results-ledger-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-no-results-panels-light",
+      "scenario": "home-no-results",
+      "layout": "panels",
+      "theme": "light",
+      "file": "home-no-results-panels-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-no-results-panels-dark",
+      "scenario": "home-no-results",
+      "layout": "panels",
+      "theme": "dark",
+      "file": "home-no-results-panels-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-search-error-cards-light",
+      "scenario": "home-search-error",
+      "layout": "cards",
+      "theme": "light",
+      "file": "home-search-error-cards-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-search-error-cards-dark",
+      "scenario": "home-search-error",
+      "layout": "cards",
+      "theme": "dark",
+      "file": "home-search-error-cards-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-search-error-ledger-light",
+      "scenario": "home-search-error",
+      "layout": "ledger",
+      "theme": "light",
+      "file": "home-search-error-ledger-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-search-error-ledger-dark",
+      "scenario": "home-search-error",
+      "layout": "ledger",
+      "theme": "dark",
+      "file": "home-search-error-ledger-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-search-error-panels-light",
+      "scenario": "home-search-error",
+      "layout": "panels",
+      "theme": "light",
+      "file": "home-search-error-panels-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-search-error-panels-dark",
+      "scenario": "home-search-error",
+      "layout": "panels",
+      "theme": "dark",
+      "file": "home-search-error-panels-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-table-priced-cards-light",
+      "scenario": "home-table-priced",
+      "layout": "cards",
+      "theme": "light",
+      "file": "home-table-priced-cards-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-table-priced-cards-dark",
+      "scenario": "home-table-priced",
+      "layout": "cards",
+      "theme": "dark",
+      "file": "home-table-priced-cards-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-table-priced-ledger-light",
+      "scenario": "home-table-priced",
+      "layout": "ledger",
+      "theme": "light",
+      "file": "home-table-priced-ledger-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-table-priced-ledger-dark",
+      "scenario": "home-table-priced",
+      "layout": "ledger",
+      "theme": "dark",
+      "file": "home-table-priced-ledger-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-table-priced-panels-light",
+      "scenario": "home-table-priced",
+      "layout": "panels",
+      "theme": "light",
+      "file": "home-table-priced-panels-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-table-priced-panels-dark",
+      "scenario": "home-table-priced",
+      "layout": "panels",
+      "theme": "dark",
+      "file": "home-table-priced-panels-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-tables-empty-cards-light",
+      "scenario": "home-tables-empty",
+      "layout": "cards",
+      "theme": "light",
+      "file": "home-tables-empty-cards-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-tables-empty-cards-dark",
+      "scenario": "home-tables-empty",
+      "layout": "cards",
+      "theme": "dark",
+      "file": "home-tables-empty-cards-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-tables-empty-ledger-light",
+      "scenario": "home-tables-empty",
+      "layout": "ledger",
+      "theme": "light",
+      "file": "home-tables-empty-ledger-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-tables-empty-ledger-dark",
+      "scenario": "home-tables-empty",
+      "layout": "ledger",
+      "theme": "dark",
+      "file": "home-tables-empty-ledger-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-tables-empty-panels-light",
+      "scenario": "home-tables-empty",
+      "layout": "panels",
+      "theme": "light",
+      "file": "home-tables-empty-panels-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-tables-empty-panels-dark",
+      "scenario": "home-tables-empty",
+      "layout": "panels",
+      "theme": "dark",
+      "file": "home-tables-empty-panels-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-tables-error-cards-light",
+      "scenario": "home-tables-error",
+      "layout": "cards",
+      "theme": "light",
+      "file": "home-tables-error-cards-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-tables-error-cards-dark",
+      "scenario": "home-tables-error",
+      "layout": "cards",
+      "theme": "dark",
+      "file": "home-tables-error-cards-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-tables-error-ledger-light",
+      "scenario": "home-tables-error",
+      "layout": "ledger",
+      "theme": "light",
+      "file": "home-tables-error-ledger-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-tables-error-ledger-dark",
+      "scenario": "home-tables-error",
+      "layout": "ledger",
+      "theme": "dark",
+      "file": "home-tables-error-ledger-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-tables-error-panels-light",
+      "scenario": "home-tables-error",
+      "layout": "panels",
+      "theme": "light",
+      "file": "home-tables-error-panels-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "home-tables-error-panels-dark",
+      "scenario": "home-tables-error",
+      "layout": "panels",
+      "theme": "dark",
+      "file": "home-tables-error-panels-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
