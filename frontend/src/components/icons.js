@@ -210,6 +210,21 @@ export const PlusIcon = (props) => (
   </Svg>
 );
 
+// Take one away (a stepper's step down, beside PlusIcon's step up).
+export const MinusIcon = (props) => (
+  <Svg {...props}>
+    <path d="M5 12h14" />
+  </Svg>
+);
+
+// Read the data again (a harvest, a re-read of the wiki's pages).
+export const RefreshIcon = (props) => (
+  <Svg {...props}>
+    <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+    <path d="M21 3v6h-6" />
+  </Svg>
+);
+
 // Copy to the clipboard: one page laid over another.
 export const CopyIcon = (props) => (
   <Svg {...props}>
