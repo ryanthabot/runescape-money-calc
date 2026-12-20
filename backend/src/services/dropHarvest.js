@@ -48,7 +48,7 @@ let currentRun = null;
 // SQLite has no "ADD COLUMN IF NOT EXISTS" and every schema file re-runs at
 // every start, so the column is added here behind a PRAGMA check, exactly like
 // methodsSeed.ensureMethodColumns (see 006_wiki_identity.sql and
-// 012_drop_values.sql). Idempotent: a second call finds the column.
+// 015_drop_values.sql). Idempotent: a second call finds the column.
 function ensureDropValueColumn(db) {
   const columns = db.prepare('PRAGMA table_info(monster_drops)').all().map((c) => c.name);
   if (!columns.includes('drop_value')) {

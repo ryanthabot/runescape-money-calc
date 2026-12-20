@@ -97,7 +97,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   after both buckets have downloaded whole, and rows keep their identity
   (`page_name` + a hash of the raw line) across harvests. `drop_json`'s wiki-stated
   `Drop Value` is stored per line in `monster_drops.drop_value`, a PRAGMA-guarded column
-  (`ensureDropValueColumn`, recorded by `012_drop_values.sql` because SQLite has no
+  (`ensureDropValueColumn`, recorded by `015_drop_values.sql` because SQLite has no
   `ADD COLUMN IF NOT EXISTS`). `GET /api/calculators/drops` serves the store (see
   Calculators below).
 - **Equipment stats** (`services/bonusesHarvest.js`, schema `016_equipment_stats.sql`): the
