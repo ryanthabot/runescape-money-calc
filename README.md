@@ -211,6 +211,12 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   refresh itself. A page whose own figures are older says so in its header. An
   unknown figure is a dash, never a zero.
 
+### Experience curve
+- **XP and levels** - `shared/xpCurve.js` is the one implementation of RuneScape's
+  experience curve: level for an XP total, XP for a level (1-99 and the virtual levels
+  above), and exact XP between two points. The skill XP calculators read it; nothing
+  else computes the curve.
+
 ### Wiki links & attribution
 - Every item name in a table, list or chip links to its runescape.wiki page (detail views
   too), built from the official item mapping's exact name (never a guessed slug). Saved
