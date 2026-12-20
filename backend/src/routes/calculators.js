@@ -208,7 +208,7 @@ router.get('/machines/:machine', async (req, res, next) => {
     let machine;
     try {
       machine = inventionMachines.getMachine(req.params.machine);
-    } catch (e) {
+    } catch {
       return notFound(res, 'Unknown invention machine');
     }
 
