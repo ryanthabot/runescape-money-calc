@@ -230,7 +230,7 @@ const DROP_NOT_COVERED = [
   'Drop lines are summed across the whole monster page; the store keeps no per-version drop identity.',
   'Rarities the store cannot parse as an exact fraction (it parses 1/N and Always) are excluded and listed with their reason.',
   'The rare drop table is priced as the wiki states each line; its inner table is not expanded.',
-  "The wiki's per-line Drop Value is the item's per-unit high-alchemy value (from Module:GEHighAlchs/data.json, then exchange._highalch, then infobox_item.high_alchemy_value); a stored 0 means the item cannot be alchemised and carries no wiki-stated value.",
+  "The wiki's per-line Drop Value is the item's per-unit high-alchemy value (from Module:GEHighAlchs/data.json, then exchange._highalch, then infobox_item.high_alchemy_value); a stored non-positive value means the item cannot be alchemised and carries no wiki-stated value.",
   "Lines whose Drop Value is an altvalue carry a distinct value whose currency drop_json never records, so those are not distinguished here."
 ];
 
@@ -380,13 +380,13 @@ router.get('/drops', async (req, res, next) => {
       }
 
       // The wiki's per-line Drop Value is the item's per-unit high-alchemy
-      // value, and the module writes a literal 0 when the item cannot be
-      // alchemised, so a stored 0 is the wiki's "no value" sentinel, not a
-      // stated 0 gp (#375).
+      // value. The wiki emits a non-positive value (in practice 0 or -1)
+      // when the item cannot be alchemised, so any stored value <= 0 is the
+      // wiki's "no value" sentinel, not a stated gp amount (#375, #388).
       const rawDropValue = Number.isFinite(line.drop_value) ? line.drop_value : null;
-      const dropValue = rawDropValue === 0 ? null : rawDropValue;
-      const dropValueKind =
-        rawDropValue === 0
+      const isSentinel = rawDropValue !== null && rawDropValue <= 0;
+      const dropValue = isSentinel ? null : rawDropValue;
+      const dropValueKind = isSentinel
           ? 'not stated (wiki sentinel)'
           : dropValue === null
           ? null
