@@ -51,6 +51,10 @@ function seedArchive(itemId, rows) {
 
 beforeAll(() => {
   weirdgloop.getItemMapping.mockResolvedValue(MAPPING);
+  // The route reads the display name from the warm catalogue
+  // (getItemMappingCached), which in the real service holds the same array
+  // getItemMapping serves when healthy.
+  weirdgloop.getItemMappingCached.mockReturnValue(MAPPING);
 });
 
 beforeEach(() => {
@@ -62,6 +66,7 @@ beforeEach(() => {
   // it too: each test's backfill must start fresh.
   getDatabase().prepare("DELETE FROM market_meta WHERE key LIKE 'backfill:%'").run();
   weirdgloop.getItemMapping.mockResolvedValue(MAPPING);
+  weirdgloop.getItemMappingCached.mockReturnValue(MAPPING);
   weirdgloop.getLast90d.mockReset();
   weirdgloop.getLast90d.mockResolvedValue([]);
 });

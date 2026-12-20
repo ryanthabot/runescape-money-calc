@@ -351,7 +351,11 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   captured **change-only** into a compressed local store (`live_price_archive`, schema 013,
   400-day retention — beyond the wiki's longest series), so intraday history accumulates
   past the wiki's own window; one item's series is served by
-  `GET /api/market/archive/:itemId` with the kind and age of every figure.
+  `GET /api/market/archive/:itemId` with the kind and age of every figure. Both
+  it and the history read answer local-first: the stored rows serve even when
+  the wiki is unreachable (the item's name shows only when the catalogue
+  happens to be cached, and stays null otherwise), while an id the app holds
+  nothing for and the catalogue does not know still answers 404.
   The history path reads it back: `GET /api/market/history/:itemId?days=N` (1 to 400,
   the archive's retention) serves the last N UTC days from the app's own stores — per
   day the archive's hourly captured rows when it has any, else that day's daily row

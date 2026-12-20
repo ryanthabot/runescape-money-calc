@@ -57,6 +57,13 @@ const SUMMARY_ITEMS = [
 ];
 
 beforeAll(() => {
+  // The history read resolves the display name from the warm catalogue
+  // (getItemMappingCached), which in the real service holds the same array
+  // getItemMapping serves when healthy — warm it for these suites' default
+  // mapping. The screener/alch/summary routes below keep using getItemMapping
+  // with their own per-test overrides.
+  weirdgloop.getItemMappingCached.mockReturnValue(weirdgloop.FIXTURE_ITEMS);
+
   // Screener stats seeds (3 stored days each)
   seedHistory(101, [100, 100, 300]); // avg7d 166.67, deviation7d 80.00
   seedHistory(102, [1000, 1000, 4000]); // avg7d 2000, deviation7d 100.00
@@ -484,9 +491,9 @@ describe('GET /api/market/history/:itemId', () => {
   it('reports days_stored and overlays aligned with points for 40 stored days', async () => {
     const prices = Array.from({ length: 40 }, (_, i) => i + 1);
     seedHistory(1513, prices);
-    weirdgloop.getItemMapping.mockResolvedValueOnce([
-      { id: 1513, name: 'Magic logs', examine: 'fixture', members: true, icon: null, highalch: 96, lowalch: 64, limit: 12000, value: 160, price: 211, volume: 45000 }
-    ]);
+    // The read names the item from the warm catalogue (FIXTURE_ITEMS) and
+    // never queues a per-test mapping override: the route consumes no
+    // getItemMapping call, so a queued Once-mock would leak into later tests.
     const res = await request(app).get('/api/market/history/1513');
     expect(res.status).toBe(200);
     expect(res.body.days_stored).toBe(40);
@@ -505,9 +512,6 @@ describe('GET /api/market/history/:itemId', () => {
   it('reports days_stored and overlays aligned with points for 200 stored days', async () => {
     const prices = Array.from({ length: 200 }, (_, i) => (i % 7) + 1);
     seedHistory(1517, prices);
-    weirdgloop.getItemMapping.mockResolvedValueOnce([
-      { id: 1517, name: 'Maple logs', examine: 'fixture', members: false, icon: null, highalch: 8, lowalch: 5, limit: 25000, value: 40, price: 327, volume: 4517967 }
-    ]);
     const res = await request(app).get('/api/market/history/1517');
     expect(res.status).toBe(200);
     expect(res.body.days_stored).toBe(200);
@@ -528,9 +532,8 @@ describe('GET /api/market/history/:itemId', () => {
     // the cap of the series it happened to read.
     const prices = Array.from({ length: 300 }, (_, i) => (i % 11) + 1);
     seedHistory(1515, prices);
-    weirdgloop.getItemMapping.mockResolvedValueOnce([
-      { id: 1515, name: 'Yew logs', examine: 'fixture', members: false, icon: null, highalch: 32, lowalch: 16, limit: 25000, value: 64, price: 183, volume: 1093571 }
-    ]);
+    // 1515 is not in the fixture catalogue: the read serves the stored rows
+    // with the name left null, exactly the #562 behaviour.
     const res = await request(app).get('/api/market/history/1515');
     expect(res.status).toBe(200);
     expect(res.body.days_stored).toBe(300); // true stored count, not the 289 cap

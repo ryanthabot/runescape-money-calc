@@ -114,4 +114,16 @@ function getSeries(db, itemId, { from, to, limit } = {}) {
   }));
 }
 
-module.exports = { capture, getSeries, pruneCutoff, RETENTION_DAYS };
+// Whether the archive holds any captured row for the item — the cheap
+// indexed existence check the market-history read route uses to decide
+// answerability from the app's own stores before any window shaping
+// (issue #562: the store, not the wiki mapping, decides what is held).
+function hasRows(db, itemId) {
+  return (
+    db
+      .prepare('SELECT EXISTS (SELECT 1 FROM live_price_archive WHERE item_id = ?) AS present')
+      .get(itemId).present === 1
+  );
+}
+
+module.exports = { capture, getSeries, hasRows, pruneCutoff, RETENTION_DAYS };

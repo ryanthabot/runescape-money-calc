@@ -608,9 +608,22 @@ router.get('/history/:itemId', async (req, res, next) => {
       return res.status(404).json({ error: { message: 'Item not found', status: 404 } });
     }
 
-    const mapping = await weirdgloop.getItemMapping();
-    const item = mapping.find((i) => i.id === itemId);
-    if (!item) {
+    // Stored first (issue #562): the app's own stores — the daily rows and
+    // the captured archive — decide whether the id is answerable, and their
+    // rows serve whether or not the catalogue is reachable (a fresh boot with
+    // upstream trouble included). The catalogue is only a naming aid here,
+    // read from the warm cache without ever starting a fetch; the name is
+    // null when it has not been fetched yet or lacks the id. The 404 keeps
+    // only today's healthy-catalogue shape: an id nobody holds and the warm
+    // catalogue does not know.
+    const db = getDatabase();
+    const catalogue = weirdgloop.getItemMappingCached();
+    const item = Array.isArray(catalogue)
+      ? catalogue.find((entry) => entry.id === itemId)
+      : null;
+    const hasStored =
+      marketStore.countStoredDays(db, itemId) > 0 || liveArchive.hasRows(db, itemId);
+    if (!hasStored && !item) {
       return res.status(404).json({ error: { message: 'Item not found', status: 404 } });
     }
 
@@ -620,11 +633,9 @@ router.get('/history/:itemId', async (req, res, next) => {
     });
     if (!days.ok) return badRequest(res, days.message);
 
-    marketStore.backfillItem(getDatabase(), itemId).catch(() => {
+    marketStore.backfillItem(db, itemId).catch(() => {
       // Backfill is best-effort; the stored series is served either way.
     });
-
-    const db = getDatabase();
 
     if (days.value === undefined) {
       const series = marketStore.getHistory(db, itemId, 289);
@@ -638,8 +649,8 @@ router.get('/history/:itemId', async (req, res, next) => {
         median90: overlaysRaw.median90.slice(-points.length)
       };
       return res.json({
-        itemId: item.id,
-        name: item.name,
+        itemId,
+        name: item ? item.name : null,
         days: points.length,
         points,
         days_stored: daysStored,
@@ -668,8 +679,8 @@ router.get('/history/:itemId', async (req, res, next) => {
     });
 
     return res.json({
-      itemId: item.id,
-      name: item.name,
+      itemId,
+      name: item ? item.name : null,
       range: { days: days.value, from, to },
       points,
       days_stored: marketStore.countStoredDays(db, itemId),

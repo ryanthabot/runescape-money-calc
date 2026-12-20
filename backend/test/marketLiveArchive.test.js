@@ -51,6 +51,12 @@ const WHIP_ROWS = [
 
 beforeAll(() => {
   weirdgloop.getItemMapping.mockResolvedValue(MAPPING);
+  // The route reads the display name from the warm catalogue
+  // (getItemMappingCached), which in the real service holds the same array
+  // getItemMapping serves when healthy. Warm it here for today's
+  // healthy-catalogue responses; marketHistoryLocalFirst.test.js pins the
+  // cold-catalogue answers.
+  weirdgloop.getItemMappingCached.mockReturnValue(MAPPING);
 });
 
 beforeEach(() => {
