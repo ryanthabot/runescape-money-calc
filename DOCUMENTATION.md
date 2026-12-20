@@ -588,10 +588,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   dropped that way. `GET /api/trades/export.csv` streams the whole filtered set as RFC
   4180 CSV with the same order and exclusion, and names how many a date filter dropped
   in the `X-Trades-Excluded-Non-Iso` response header (0 when none). Any cell whose text
-  begins with `=`, `+`, `-` or `@` — player-entered notes and wiki-sourced item names
-  alike — is prefixed with a single quote so it cannot evaluate as a formula when the
-  file opens in Excel or LibreOffice, at the cost that a neutralized cell imports with
-  that leading apostrophe.
+  begins with `=`, `+`, `-`, `@`, a tab (0x09) or a carriage return (0x0D) — player-entered
+  notes and wiki-sourced item names alike — is prefixed with a single quote so it cannot
+  evaluate as a formula when the file opens in Excel or LibreOffice, at the cost that a
+  neutralized cell imports with that leading apostrophe.
 - **Offer-reader ingest** (`backend/src/routes/trades.js`, `backend/src/services/tradeIngest.js`):
   `POST /api/trades/ingest` takes a *parsed* Grand Exchange offer (`api_item_id`,
   `direction`, `quantity`, `price_each`, `offer_placed_at`, and optionally `item_name`).
