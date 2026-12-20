@@ -1130,8 +1130,10 @@ router.get('/disassembly', async (req, res, next) => {
     const levelRaw = req.query.invention_level !== undefined
       ? req.query.invention_level
       : (req.query.inventionLevel !== undefined ? req.query.inventionLevel : req.query.level);
-    // validate level
-    let inventionLevel = 99;
+    // Validate the level. The default is 1 (no junk-reduction research), so a
+    // call without a level answers the wiki calculator's own base numbers;
+    // pass the player's Invention level to apply the research tiers.
+    let inventionLevel = 1;
     if (levelRaw !== undefined) {
       const s = String(levelRaw).trim();
       if (!/^\d+$/.test(s)) return badRequest(res, 'invention_level must be a whole number');
@@ -1197,10 +1199,13 @@ router.get('/disassembly', async (req, res, next) => {
         const cost = (fraction == null || resolvedPrice == null)
           ? null
           : disassemblyCost.costPerMaterial({ price: resolvedPrice, itemQuantity: itemQty, expected: expectedVal });
-        const mph = fraction == null ? null : disassemblyCost.materialsPerHour(expectedVal);
+        // An unpriced row answers no figures: null means unknown, never 0.
+        const mph = (fraction == null || resolvedPrice == null)
+          ? null
+          : disassemblyCost.materialsPerHour(expectedVal);
         entry = {
           item: item ? { id: item.id, name: item.name, icon: null, members: item.members } : { id: row.item_id, name: row.name },
-          profile: { name: row.name, level: row.level, category: row.category, augmented: augmented === 1 },
+          profile: { name: row.name, level: row.level, category: row.category, augmented },
           kind: 'special',
           special_chance: fraction == null ? null : { numerator, denominator },
           quantity: qty,
@@ -1219,7 +1224,7 @@ router.get('/disassembly', async (req, res, next) => {
           : (raw && raw.mat_quantity != null ? raw.mat_quantity : 1);
         let normalQty = normalQtyBase;
         if (augmented) normalQty = normalQty * 4;
-        const junk = disassemblyCost.junkChance(inventionLevel, augmented);
+        const junk = disassemblyCost.junkAtLevel(raw && raw.junk, inventionLevel, { augmented, itemLevel: row.level });
         const chanceFraction = disassemblyCost.chanceForCategory(row.category, short, raw && raw.materials);
         const masterMod = disassemblyCost.masterModifierForCategory(row.category, raw && raw.mastermod);
         const rare = disassemblyCost.isRareUncommonAncient(short);
@@ -1228,10 +1233,13 @@ router.get('/disassembly', async (req, res, next) => {
         const cost = (chanceFraction == null || resolvedPrice == null || expected == null)
           ? null
           : disassemblyCost.costPerMaterial({ price: resolvedPrice, itemQuantity: itemQty, expected });
-        const mph = expected == null ? null : disassemblyCost.materialsPerHour(expected);
+        // An unpriced row answers no figures: null means unknown, never 0.
+        const mph = (expected == null || resolvedPrice == null)
+          ? null
+          : disassemblyCost.materialsPerHour(expected);
         entry = {
           item: item ? { id: item.id, name: item.name, icon: null, members: item.members } : { id: row.item_id, name: row.name },
-          profile: { name: row.name, level: row.level, category: row.category, augmented: augmented === 1 },
+          profile: { name: row.name, level: row.level, category: row.category, augmented },
           kind: 'normal',
           raw_chance: chanceFraction,
           master_modified_chance: masterModified,
@@ -1259,7 +1267,13 @@ router.get('/disassembly', async (req, res, next) => {
       return ca - cb;
     });
 
-    const allKnown = results.length > 0 && results.every((r) => r.prices_known);
+    // No stored profile gives this component: an unknown component name, not
+    // an empty answer.
+    if (results.length === 0) {
+      return badRequest(res, `no disassembly profile gives ${comp}`);
+    }
+
+    const allKnown = results.every((r) => r.prices_known);
 
     res.json({
       component: comp,
@@ -1270,7 +1284,8 @@ router.get('/disassembly', async (req, res, next) => {
       not_covered: [
         'Disassembly XP is not computed.',
         'Augmented item levels beyond the x4 materials rule are not modelled.',
-        'Machine specials are not covered.'
+        'Machine specials are not covered.',
+        'A special material\'s materials per hour extrapolates the wiki module\'s 3000 disassemblies an hour.'
       ]
     });
   } catch (error) {
