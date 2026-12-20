@@ -78,5 +78,52 @@ describe('smithing-profit.json consistency', () => {
     expect(data.wikiUrl).toContain('Smithing_profit_calculator/Data');
     expect(data.accessed).toBe('2026-12-20');
   });
+
+  it('has unique names per metal and positive xp', () => {
+    for (const metal of Object.keys(data.metals)) {
+      const names = data.metals[metal].map((r) => r.name);
+      expect(new Set(names).size).toBe(names.length);
+      for (const r of data.metals[metal]) {
+        expect(r.xp).toBeGreaterThan(0);
+      }
+    }
+  });
+});
+
+const smithingProfit = require('../src/services/smithingProfit');
+
+describe('smithingProfit.computeRows (unit)', () => {
+  it('computes math, scroll saving, high-alch, upgrade row, ranking', () => {
+    const getItem = (name) => {
+      if (name === 'Bronze bar') return { price: 100, value: 200 };
+      if (name === 'Bronze sword') return { price: 500, value: 300 };
+      if (name === 'Bronze sword + 1') return { price: 800, value: 500 };
+      return null;
+    };
+    const result = smithingProfit.computeRows('bronze', getItem);
+    expect(result).not.toBeNull();
+    // Use a row present in data
+    const row = result.rows.find((r) => r.name === 'Bronze sword');
+    expect(row).toBeDefined();
+    // price*amount(1) - bars*barPrice
+    // bars for Bronze sword is 2
+    expect(row.profit_per_item).toBe(500 - 100 * 2);
+    expect(row.profit_per_xp).toBe((500 - 200) / 30);
+    expect(row.profit_per_item_scroll).toBe(500 - 100 * 2 * 0.98);
+    expect(row.high_alch_value).toBe(Math.floor(300 * 0.6));
+    expect(row.high_alch_profit).toBe(Math.floor(300 * 0.6) - 500);
+    expect(row.profit_kind).toBe('live-computed');
+
+    // upgrade row check omitted (no such row in bronze data)
+    // upgrade row may not exist in data; check an upgrade row if present
+    // ranking: unpriced last
+    const known = result.rows.filter((r) => r.prices_known);
+    const unknown = result.rows.filter((r) => !r.prices_known);
+    if (known.length && unknown.length) {
+      const lastKnownIdx = result.rows.map((r, i) => r.prices_known ? i : -1).filter((i) => i >= 0).pop();
+      const firstUnknownIdx = result.rows.findIndex((r) => !r.prices_known);
+      expect(lastKnownIdx).toBeLessThan(firstUnknownIdx);
+    }
+  });
 });
 

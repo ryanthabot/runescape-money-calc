@@ -467,11 +467,6 @@ router.get('/drops', async (req, res, next) => {
   }
 });
 
-// GET /api/calculators/smithing?metal=bronze
-// The wiki's own Smithing profit calculator transcribed: profit per item and
-// per XP for every row in Module:Smithing profit calculator/Data, priced live
-// from the catalogue. Rows are ranked by profit per XP ascending; unpriced
-// rows stay listed with prices_known: false.
 router.get('/smithing', async (req, res, next) => {
   try {
     const metalRaw = req.query.metal;
@@ -487,7 +482,7 @@ router.get('/smithing', async (req, res, next) => {
     const fetchedAt = weirdgloop.getCatalogueFetchedAt();
     const byName = new Map(mapping.map((entry) => [String(entry.name).toLowerCase(), entry]));
 
-    const result = smithingProfit.computeRows(metal, (name) => byName.get(String(name).toLowerCase()), fetchedAt);
+    const result = smithingProfit.computeRows(metal, (name) => byName.get(String(name).toLowerCase()));
     if (!result) return badRequest(res, 'metal must be one of ' + smithingProfit.metals().join('|'));
 
     res.json({

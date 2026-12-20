@@ -3824,8 +3824,8 @@
         "bars": 2
       },
       {
-        "name": "Necronium pickaxe + 2",
-        "name_before": "Necronium pickaxe + 1",
+        "name": "Necronium pickaxe + 1",
+        "name_before": "Necronium pickaxe",
         "level": 70,
         "xp": 1000,
         "bars": 2

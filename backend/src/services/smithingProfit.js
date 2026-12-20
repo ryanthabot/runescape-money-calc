@@ -91,6 +91,7 @@ function computeRows(metal, getItem) {
       bar_price: barPrice,
       profit_per_item: profitPerItem,
       profit_per_xp: profitPerXp,
+      profit_kind: 'live-computed',
       profit_per_item_scroll: profitPerItemScroll,
       profit_per_xp_scroll: profitPerXpScroll,
       scroll_modifier: SCROLL_MODIFIER,
