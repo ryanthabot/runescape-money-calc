@@ -287,5 +287,6 @@ module.exports = {
   getLastSync,
   normalizeMembers,
   snapshotOf,
-  safeParseRequirements
+  safeParseRequirements,
+  mergeNullFields
 };

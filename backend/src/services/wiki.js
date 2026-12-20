@@ -535,9 +535,6 @@ module.exports = {
   resolveTitles,
   resolveTitle,
   UnreadableGuideResponse,
-  // Aliases for callers/tests that name the typed error differently.
-  UnreadableGuidePageResponse: UnreadableGuideResponse,
-  UnreadableParseResponse: UnreadableGuideResponse,
   TITLE_BATCH_SIZE,
   MAX_CONCURRENT
 };

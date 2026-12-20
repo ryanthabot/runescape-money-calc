@@ -8,7 +8,8 @@ const {
   getSyncStatus,
   normalizeMembers,
   snapshotOf,
-  safeParseRequirements
+  safeParseRequirements,
+  mergeNullFields
 } = require('../services/guideSync');
 const { getAll, getOne, run } = require('../models/database');
 const { validationMessage, parseName, parseOptionalText, NAME_MAX } = require('../middleware/validate');
@@ -310,20 +311,7 @@ router.post('/:id/refresh', async (req, res, next) => {
     }
 
     const page = await wiki.fetchGuidePage(row.wiki_key);
-    // A null parsed field never overwrites a non-null stored value: a transient
-    // wiki template regression must not null a good stored guide.
-    const merged = { ...page };
-    if (merged.name == null && row.name != null) merged.name = row.name;
-    if (merged.category == null && row.category != null) merged.category = row.category;
-    if (merged.members == null) {
-      if (row.members === 1) merged.members = true;
-      else if (row.members === 0) merged.members = false;
-    }
-    if (merged.profitPerHourStated == null && row.profit_per_hour_stated != null) {
-      merged.profitPerHourStated = row.profit_per_hour_stated;
-    }
-    if (merged.description == null && row.description != null) merged.description = row.description;
-    if (merged.wikiUrl == null && row.wiki_url != null) merged.wikiUrl = row.wikiUrl;
+    const merged = mergeNullFields(page, row);
     const fetchedAt = new Date().toISOString();
     const requirementsJson = JSON.stringify(merged.requirements || []);
     const membersValue = normalizeMembers(merged.members);
