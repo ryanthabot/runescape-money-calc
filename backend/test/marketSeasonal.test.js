@@ -64,6 +64,14 @@ describe('GET /api/market/seasonal', () => {
   test('the calendar answers from the data file alone, before any history exists', async () => {
     const res = await request(app).get('/api/market/seasonal');
     expect(res.status).toBe(200);
+    expect(Object.keys(res.body).sort()).toEqual([
+      'accessed',
+      'as_of',
+      'attribution',
+      'current',
+      'source_url',
+      'upcoming'
+    ]);
     expect(res.body.attribution).toBe('Data from the RuneScape Wiki');
     expect(res.body.source_url).toBe('https://runescape.wiki/w/Double_XP');
     expect(res.body.accessed).toMatch(/^\d{4}-\d{2}-\d{2}$/);
