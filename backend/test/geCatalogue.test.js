@@ -16,6 +16,14 @@ beforeEach(() => {
   politeGet.mockReset();
 });
 
+const DOCUMENTED_LETTERS = ['#', ...'abcdefghijklmnopqrstuvwxyz'.split('')];
+
+// The honest category.json answers every documented letter as an entry,
+// zero-count ones included; overrides set the non-zero counts.
+function documentedAlpha(overrides = {}) {
+  return DOCUMENTED_LETTERS.map((letter) => ({ letter, items: overrides[letter] || 0 }));
+}
+
 function itemsUrlBody(pages) {
   // Answer items.json pages in order; the last body repeats past the end.
   politeGet.mockImplementation(async (url) => {
@@ -47,23 +55,31 @@ describe('geCatalogue URL builders', () => {
 });
 
 describe('geCatalogue parseCategoryPage', () => {
-  it('parses the documented alpha counts', () => {
-    const parsed = geCatalogue.parseCategoryPage({
-      types: [],
-      alpha: [
-        { letter: '#', items: 0 },
-        { letter: 'a', items: 6 },
-        { letter: 'b', items: 11 }
-      ]
-    });
+  it('parses the documented alpha counts, zero-count letters included', () => {
+    const parsed = geCatalogue.parseCategoryPage({ types: [], alpha: documentedAlpha({ a: 6, b: 11 }) });
     expect(parsed).toEqual({
       ok: true,
-      letters: [
-        { letter: '#', count: 0 },
-        { letter: 'a', count: 6 },
-        { letter: 'b', count: 11 }
-      ]
+      letters: DOCUMENTED_LETTERS.map((letter) => ({
+        letter,
+        count: letter === 'a' ? 6 : letter === 'b' ? 11 : 0
+      }))
     });
+  });
+
+  it('rejects and names the documented letters the alpha omits', () => {
+    const parsed = geCatalogue.parseCategoryPage({
+      alpha: documentedAlpha().filter((entry) => entry.letter !== 'm' && entry.letter !== 'q')
+    });
+    expect(parsed.ok).toBe(false);
+    expect(parsed.reason).toBe('alpha is missing letters: m, q');
+  });
+
+  it('rejects and names a repeated documented letter', () => {
+    const parsed = geCatalogue.parseCategoryPage({
+      alpha: [...documentedAlpha(), { letter: 'a', items: 3 }]
+    });
+    expect(parsed.ok).toBe(false);
+    expect(parsed.reason).toBe('alpha repeats letters: a');
   });
 
   it.each([
@@ -251,14 +267,7 @@ describe('geCatalogue fetchCategory', () => {
     // Category total 15: 'a' carries 1 item (a short first page), 'b' 14
     // (a full page plus a short one), '#' and 'z' are empty.
     const fullPage = { total: 15, items: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map(item) };
-    answerCategory(
-      [
-        { letter: '#', items: 0 },
-        { letter: 'a', items: 1 },
-        { letter: 'b', items: 14 },
-        { letter: 'z', items: 0 }
-      ],
-      {
+    answerCategory(documentedAlpha({ a: 1, b: 14 }), {
         a: [{ total: 15, items: [item(1)] }],
         b: [fullPage, { total: 15, items: [item(14), item(15)] }]
       }
@@ -283,7 +292,7 @@ describe('geCatalogue fetchCategory', () => {
   it('skips letters outside the documented set and counts their items', async () => {
     const item = (id) => ({ id, name: `Item ${id}`, members: 'false' });
     answerCategory(
-      [{ letter: 'a', items: 1 }, { letter: 'É', items: 5 }],
+      [...documentedAlpha({ a: 1 }), { letter: 'É', items: 5 }],
       { a: [{ total: 1, items: [item(1)] }] }
     );
     const result = await geCatalogue.fetchCategory(1);
@@ -303,22 +312,29 @@ describe('geCatalogue fetchCategory', () => {
     );
     expect(politeGet).toHaveBeenCalledTimes(1); // items.json never fetched
   });
+
+  it('rejects when category.json omits a documented letter, instead of resolving under-filled', async () => {
+    const item = (id) => ({ id, name: `Item ${id}`, members: 'false' });
+    // 'm' has an item, but category.json leaves its entry out entirely. The
+    // walk must reject rather than silently never fetch 'm' and resolve with
+    // the under-filled set the harvest would then store.
+    answerCategory(
+      documentedAlpha({ a: 1 }).filter((entry) => entry.letter !== 'm'),
+      { a: [{ total: 1, items: [item(1)] }] }
+    );
+    await expect(geCatalogue.fetchCategory(1)).rejects.toThrow(
+      /Malformed catalogue category page \(category 1\): alpha is missing letters: m/
+    );
+  });
 });
 
 describe('geCatalogue fetchWholeCatalogue', () => {
-  const ZEROS = 'abcdefghijklmnopqrstuvwxyz'.split('').map((letter) => ({ letter, items: 0 }));
-
   it('sweeps every documented category and tags rows with the walk category', async () => {
     politeGet.mockImplementation(async (url) => {
       const u = new URL(url);
       const category = u.searchParams.get('category');
       if (u.pathname.endsWith('/category.json')) {
-        return {
-          data: {
-            types: [],
-            alpha: [{ letter: 'a', items: category === '0' ? 1 : 0 }, ...ZEROS]
-          }
-        };
+        return { data: { types: [], alpha: documentedAlpha({ a: category === '0' ? 1 : 0 }) } };
       }
       return { data: { total: 1, items: [{ id: 4798, name: 'Adamant brutal', members: 'true' }] } };
     });
@@ -342,7 +358,7 @@ describe('geCatalogue fetchWholeCatalogue', () => {
       if (u.pathname.endsWith('/category.json')) {
         // Category 2 answers a malformed body; everything else is well-formed.
         if (category === 2) return { data: { alpha: 'broken' } };
-        return { data: { types: [], alpha: [{ letter: 'a', items: 0 }, ...ZEROS] } };
+        return { data: { types: [], alpha: documentedAlpha() } };
       }
       return { data: { total: 0, items: [] } };
     });
