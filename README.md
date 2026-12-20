@@ -166,7 +166,7 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   back-off), so one unavailable index series is marked stale instead of re-running the whole
   refresh on every read; only an empty cache turns an upstream failure into a 502/504.
 - [runescape.wiki](https://runescape.wiki) MediaWiki API for the money-making guides, shops,
-  drop tables, equipment stats and Archaeology collections.
+  drop tables, equipment stats, Archaeology collections and Invention disassembly.
 - [Alchemiser](https://runescape.wiki/w/Alchemiser) — the Mk I machine's documented constants
   (8 items/hour, 65 machine charges/hour, 1 nature + 5 fire runes per item, the 500,000 gp GE
   cap, and the wiki's ~161.9 gp charge cost per item), stored attributed in
@@ -187,6 +187,18 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   re-harvests them and `GET /api/archaeology/harvest-status` reports progress; the startup
   refresh runs it when the stored stamp is older than 7 days. No route serves the stored
   collections yet: the collection calculator comes next.
+- Invention disassembly profiles fill `disassembly_items` from the wiki's `disassembly`
+  bucket — every item's disassembly category, Invention level, material rolls and the
+  wiki's resolved profile (weights, master modifier, junk chances) as verbatim JSON, joined
+  to the item catalogue by name. One item can carry several profiles (level tiers,
+  categories), keyed by name + level + a content hash, so repeated bucket rows collapse.
+  `POST /api/disassembly/harvest` re-harvests it and `GET /api/disassembly/harvest-status`
+  reports progress; the startup refresh runs it when the stored stamp is older than 7 days.
+  The wiki's per-category chance table
+  ([Module:Disassembly material calculator/data](https://runescape.wiki/w/Module:Disassembly_material_calculator/data))
+  is stored attributed in `backend/src/data/disassembly-chances.json` (read 2026-12-20) and
+  derived by `backend/src/services/disassemblyChances.js`. No route serves the store yet:
+  the cost-per-component calculator comes next.
 
 `getItemMapping()` merges the sources into one item shape in
 `backend/src/services/itemData.js` (`mergeItemData`): the mapping supplies everything except
