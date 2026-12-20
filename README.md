@@ -368,8 +368,12 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   (inside the wiki's 90-day window the backfill can fill those from upstream), with
   `gaps` labelling uncovered spans as `no stored data` rather than interpolating or
   0-filling them. Every point carries its kind and age, and the chart overlays are
-  recomputed over the served series unchanged. Without `days` the response is the
-  legacy last-90 view; no UI uses the ranged read yet.
+  recomputed over the served series unchanged. The archive read is bounded: ranges up
+  to the default 90-day window serve every hourly row (guarded at the capture's
+  hourly worst case), longer ranges answer one point per UTC day — that day's newest
+  capture — so a densely captured item's response holds a bounded point count, with
+  fewer, coarser points the only visible difference. Without `days` the response is
+  the legacy last-90 view; no UI uses the ranged read yet.
 - Seasonal patterns are measured, not tipped. The Double XP and holiday event calendar ships
   as attributed game data (`backend/src/data/seasonal-events.json`, from the RuneScape Wiki),
   and `GET /api/market/seasonal` lists the current and upcoming windows with their wiki

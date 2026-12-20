@@ -360,3 +360,55 @@ describe('liveArchive.getSeries', () => {
     expect(liveArchive.getSeries(getDatabase(), 1513, { limit: 10 })).toEqual([]);
   });
 });
+
+describe('liveArchive.getSeriesPerDay', () => {
+  test('answers one point per UTC day — the day’s newest row — ascending, same shape as getSeries', () => {
+    // Two days, three rows on the first: the first day answers with its
+    // newest row only, the second with its own.
+    insertRow(4151, '2026-05-30T02:00:00.000Z', 1000, '2026-05-30T01:59:00.000Z', 1200, '2026-05-30T01:58:00.000Z');
+    insertRow(4151, '2026-05-30T05:00:00.000Z', 1100, '2026-05-30T04:59:00.000Z', 1300, '2026-05-30T04:58:00.000Z');
+    insertRow(4151, '2026-05-30T09:00:00.000Z', 1200, '2026-05-30T08:59:00.000Z', 1400, '2026-05-30T08:58:00.000Z');
+    insertRow(4151, '2026-05-31T03:00:00.000Z', 2100, '2026-05-31T02:59:00.000Z', 2200, '2026-05-31T02:58:00.000Z');
+
+    const series = liveArchive.getSeriesPerDay(getDatabase(), 4151);
+    expect(series).toHaveLength(2);
+    expect(series[0]).toEqual({
+      capturedAt: '2026-05-30T09:00:00.000Z', // the day's newest capture
+      kind: 'latest',
+      buy: 1200,
+      buyTime: '2026-05-30T08:59:00.000Z',
+      sell: 1400,
+      sellTime: '2026-05-30T08:58:00.000Z'
+    });
+    expect(series[1].capturedAt).toBe('2026-05-31T03:00:00.000Z');
+    expect(series[1].buy).toBe(2100);
+    expect(series[0].capturedAt < series[1].capturedAt).toBe(true); // ascending
+  });
+
+  test('from and to bound the window by captured_at, inclusive on both ends', () => {
+    insertRow(4151, '2026-05-30T02:00:00.000Z', 1000, null, 1200, null);
+    insertRow(4151, '2026-05-30T05:00:00.000Z', 1100, null, 1300, null);
+    insertRow(4151, '2026-05-31T03:00:00.000Z', 2100, null, 2200, null);
+    const db = getDatabase();
+
+    // Inclusive from: a boundary at 03:00 excludes the 02:00 row, and the
+    // first day still answers with its newest in-window row (05:00).
+    expect(
+      liveArchive.getSeriesPerDay(db, 4151, { from: '2026-05-30T03:00:00.000Z' }).map((p) => p.capturedAt)
+    ).toEqual(['2026-05-30T05:00:00.000Z', '2026-05-31T03:00:00.000Z']);
+    // Inclusive to, and a window before any row answers empty.
+    expect(
+      liveArchive.getSeriesPerDay(db, 4151, { to: '2026-05-30T05:00:00.000Z' }).map((p) => p.buy)
+    ).toEqual([1100]);
+    expect(
+      liveArchive.getSeriesPerDay(db, 4151, {
+        from: '2020-01-01T00:00:00.000Z',
+        to: '2020-01-02T00:00:00.000Z'
+      })
+    ).toEqual([]);
+  });
+
+  test('an item with no stored rows answers an empty series', () => {
+    expect(liveArchive.getSeriesPerDay(getDatabase(), 1513)).toEqual([]);
+  });
+});
