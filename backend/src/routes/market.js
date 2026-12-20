@@ -368,7 +368,7 @@ router.get('/alch', async (req, res, next) => {
         direction = direction === 'asc' ? 'desc' : 'asc';
         name = name.slice(1).trim();
       }
-      if (!name || !(name in ALCH_SORTS)) {
+      if (!name || !Object.prototype.hasOwnProperty.call(ALCH_SORTS, name)) {
         return badRequest(
           res,
           `sort must be one of ${Object.keys(ALCH_SORTS).join('|')} (comma-separated, '-' prefix = ascending)`
@@ -481,7 +481,9 @@ const FLIP_SORTS = {
 router.get('/flips', async (req, res, next) => {
   try {
     const sort = req.query.sort === undefined || req.query.sort === '' ? 'window_profit' : String(req.query.sort);
-    if (!(sort in FLIP_SORTS)) {
+    // Own keys only: `sort in FLIP_SORTS` would accept Object.prototype names
+    // (constructor, toString, ...) and sort on a key no record has.
+    if (!Object.prototype.hasOwnProperty.call(FLIP_SORTS, sort)) {
       return badRequest(res, `sort must be one of ${Object.keys(FLIP_SORTS).join('|')}`);
     }
     const direction = req.query.direction === undefined ? 'desc' : String(req.query.direction);

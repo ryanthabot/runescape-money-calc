@@ -410,6 +410,25 @@ describe('GET /api/market/flips — sort, direction, members, pagination', () =>
 });
 
 describe('GET /api/market/flips — validation and upstream failure', () => {
+  it('rejects Object.prototype names as sort keys', async () => {
+    // `sort in FLIP_SORTS` walks the prototype chain, so these used to pass
+    // validation and answer 200 in insertion order instead of naming the sorts.
+    for (const name of [
+      'constructor',
+      'toString',
+      'hasOwnProperty',
+      'valueOf',
+      'isPrototypeOf',
+      'propertyIsEnumerable',
+      'toLocaleString',
+      '__proto__',
+      '__defineGetter__'
+    ]) {
+      const res = await request(app).get('/api/market/flips').query({ sort: name });
+      expect(res.status).toBe(400);
+    }
+  });
+
   it('answers 400 for junk params', async () => {
     expect((await request(app).get('/api/market/flips').query({ sort: 'junk' })).status).toBe(400);
     expect((await request(app).get('/api/market/flips').query({ direction: 'up' })).status).toBe(400);
