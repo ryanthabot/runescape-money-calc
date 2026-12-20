@@ -283,9 +283,25 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   the colour of its sign; a part that rounds to zero is flat and has neither),
   `Money` (`money.js`'s formats; the unit in the column header when the column is narrow)
   and `Note`, with the stat strip, the pill and the toolbar in `components.css`, a `summary`
-  slot on the shared `DataTable`, and the Screener rebuilt from them (`e2e/screener.spec.js`);
-  the older market widgets High Alch and Shop Deals still draw moved unchanged to
-  `styles/MarketLegacy.css` until their own slices.
+  slot on the shared `DataTable`, and the Screener rebuilt from them (`e2e/screener.spec.js`).
+- **High Alch and Shop Deals in the design direction** (slices 3 and 4 of
+  `docs/design/direction.md`; its section 6.14 holds every decision): both pages are composed
+  from the shared parts and their stylesheets keep only layout; `styles/MarketLegacy.css` is
+  deleted. **High Alch** is the page header over a strip of three `Stat`s — the nature rune
+  and fire rune prices as `Money`, and the fire-runes-per-cast assumption as a stepper of the
+  small shared button and text control — then the shared filters toolbar and the shared
+  `DataTable` (every gp header carries its unit; the profit is a signed `Money` in the colour
+  of its sign, the margin a `Change`), with the drawer and its chart. The strip appears with
+  the first answer and stays through later queries, so the stepper keeps its place; a rune
+  price the catalogue lacks is the em dash and makes the rune cost, profit and margin of every
+  row unknown rather than the figures the route works out from a missing price. The page
+  carries the guide-prices age chip and its files are clean under
+  `react-hooks/set-state-in-effect`. **Shop Deals** is the shared `PageHeader` whose `meta`
+  row holds the harvest's stamp as the one age chip ("Shop prices · Live · updated 09:41",
+  amber when stale or failed) and the deal count as a live region, with "Harvest shop prices"
+  as the header's one action — offered once on a screen: the empty state carries it when there
+  is nothing yet, and a failed harvest is the red plate whose Retry is the way. The columns
+  are the shared figures; a line sold for another currency names it (`90k tokkul`).
 - **Wiki links & attribution**: item names in tables, lists and chips (screener rows and
   pulse chips, high alch, shop deals, saved items, frequent items, collections and the
   collection picker) render through `ItemName`, which turns the name into the shared

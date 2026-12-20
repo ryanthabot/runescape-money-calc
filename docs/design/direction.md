@@ -47,9 +47,14 @@ No page stylesheet was edited: every page moved through the tokens and the share
 they needed. Their decisions, and the parts they added to the design system for the slices
 after them, are in section 6.
 
-**Not done yet** (each is a slice in section 3): the other pages' own slices — `/alch` and
-`/shops` (3 and 4), the item detail (5), Methods and Guides (6), Saved, Frequent and
-Collections (8 and 9) and Settings (11); and the lint gate of section 4.3.
+**Done in slices 3 and 4**: `/alch` and `/shops` on the shared parts, in all three layouts,
+with `e2e/high-alch.spec.js`, `e2e/shop-deals.spec.js` and `HighAlch.test.js`; the lint rule
+clean in both pages' files; `styles/MarketLegacy.css` deleted. Their decisions are in section
+6.14.
+
+**Not done yet** (each is a slice in section 3): the other pages' own slices — the item detail
+(5), Methods and Guides (6), Saved, Frequent and Collections (8 and 9) and Settings (11); and
+the lint gate of section 4.3.
 
 **Left for the owner or for later** (section 5): bundled fonts, the desktop icon, the two
 remaining non-text-contrast gaps, and anything a slice discovers.
@@ -320,8 +325,8 @@ the shell's own components clean under the lint rule: `GlobalSearch.js` (3 sites
 | Page | Slice | What it does |
 |------|-------|--------------|
 | `/screener` | 2 — done | Market indexes become a strip of `Stat`s with `Change`; Most traded and Potential deals become panels of pills; the filters toolbar uses `FormControls` at `ds-sm`; the results table is the shared `DataTable` (item, price, volume, 7d/30d deviation as `Change`); the drawer keeps the chart. `Screener.js` (2 sites). Built in the second slice; how it is composed and arranged is in sections 6.4 and 6.5. |
-| `/alch` | 3 | The rune strip becomes stats with `MoneyInput` steppers; the table is the shared `DataTable` (after #203 or with it); profit and profit % as `Money` and `Change`; the drawer's chart. `HighAlch.js` (2 sites). |
-| `/shops` | 4 | Already on the table: the page header with its subtitle and count, the harvest status as a chip in the header, the toolbar on `FormControls`, profit columns as `Money` / `Change`. `ShopDeals.js` (1 site). |
+| `/alch` | 3 — done | The rune strip is a strip of `Stat`s (the two rune prices, and the fire-rune count as a stepper); the table is the shared `DataTable`; profit and profit % as `Money` and `Change`; the drawer's chart. `HighAlch.js` (2 sites, closed). Built in the second round; how it is composed and arranged is in section 6.14. |
+| `/shops` | 4 — done | The page header (`PageHeader`) with its subtitle and count, the harvest status as a chip in the header, the toolbar on `FormControls`, profit columns as `Money` / `Change`. `ShopDeals.js` (1 site, closed). Built in the second round; section 6.14. |
 
 ### Family: item detail
 
@@ -431,8 +436,8 @@ started from):
 | `components/MarketIndexes.js` | 1 | 1 |
 | `components/PriceChart.js` | 1 | 1 |
 | `pages/Screener.js` | 2 | 2 |
-| `pages/HighAlch.js` | 2 | 3 |
-| `pages/ShopDeals.js` | 1 | 4 |
+| `pages/HighAlch.js` | 0, clean since slice 3 | 3 |
+| `pages/ShopDeals.js` | 0, clean since slice 4 | 4 |
 | `pages/Search.js` | 1 | 5 |
 | `components/LivePricesPanel.js` | 1 | 5 |
 | `components/ItemSourcesPanel.js` | 1 | 5 |
@@ -457,11 +462,15 @@ Slices 7 and 10 closed their three sites: the list is fetched by an effect that 
 when its answer lands, the share fragment is read once as a state initialiser, and a calculation
 is keyed by what it asks for, its loading state derived from the key rather than set.
 
-Together that is 11 of the 27 sites closed in 8 files. What remains is 16 sites in 11 files
-(counted again with the rule at `error` on the tree that holds both slices): `HighAlch.js` (2),
-`ShopDeals.js` (1), `Search.js` (1), `LivePricesPanel.js` (1), `ItemSourcesPanel.js` (1),
-`Methods.js` (3), `Guides.js` (2), `SavedItems.js` (1), `FrequentItems.js` (1),
-`Collections.js` (1) and `CollectionDetail.js` (2).
+Slices 3 and 4 closed their three the same way the Screener closed its two (section 6.6): each
+list answer belongs to one query and one attempt and is shown only under it, the hand-rolled
+scroll observer went with the shared table's `onEndReached`, and High Alch's search debounce
+runs only when the text actually changes.
+
+Together that is 14 of the 27 sites closed in 10 files. What remains is 13 sites in 9 files
+(counted again with the rule at `error` on the tree that holds every slice): `Search.js` (1),
+`LivePricesPanel.js` (1), `ItemSourcesPanel.js` (1), `Methods.js` (3), `Guides.js` (2),
+`SavedItems.js` (1), `FrequentItems.js` (1), `Collections.js` (1) and `CollectionDetail.js` (2).
 
 `Dashboard.js`, `DataTable.js`, `Settings.js` and every other component are already clean.
 The patterns are React's "You Might Not Need an Effect": request state keyed by the request
@@ -481,8 +490,9 @@ moves the setter into its callback.
 - **Two non-text-contrast gaps** outside this slice: page-level controls drawn by older
   page styles use `--border-strong` (about 1.9:1 light, 2.3:1 dark) rather than
   `--border-control`; each closes as its page adopts `FormControls` (section 3).
-  Closed for `/my-methods`, `/share` and `/calculators`: their controls are `FormControls`
-  now (section 6.10), and their page stylesheets no longer paint a card or a control.
+  Closed for `/my-methods`, `/share`, `/calculators`, `/alch` and `/shops`: their controls
+  are `FormControls` now (sections 6.10 and 6.14), and their page stylesheets no longer paint
+  a card or a control.
 - **Money figures on these three pages** go through one seam, `frontend/src/gpFigure.js`
   (`money.js`'s format in the mono face), so the shared `Money` of slice 1 replaces them by
   changing one import. The seam retires with that change.
@@ -503,7 +513,8 @@ moves the setter into its callback.
 What each slice built so far decided where this document left a choice, written so the slices
 after it follow it. Where a later slice has a better answer it changes it here, with its
 reason. Sections 6.1 to 6.8 are the second slice's (slices 1 and 2); 6.9 to 6.13 are the
-decisions of slices 7 and 10, and the parts they added.
+decisions of slices 7 and 10, and the parts they added; 6.14 is the second round's (slices 3
+and 4).
 
 ### 6.1 Tokens: the three open risks, and the scale
 
@@ -710,7 +721,8 @@ critical violation. A later slice writes its own in the same shape.
 - **"Needs review" in axe** on the sort chips and the chart's axis labels (a colour over a
   tint axe cannot resolve). They are the first slice's, and the contrast tests cover their
   tokens.
-- **`MarketLegacy.css`** goes when slice 4 has moved Shop Deals onto the shared parts.
+- **`MarketLegacy.css`** went with slices 3 and 4, once both pages were on the shared parts
+  (section 6.14).
 
 ### 6.9 The parts slices 7 and 10 added
 
@@ -734,6 +746,11 @@ these before it draws.
 | `DataTable` props | `components/DataTable.js` | `sortable={false}`: a table whose order is the page's (a sum, a list being edited) shows no sort controls and no header buttons. `rowActionLabel` and `rowActionHeader`: what a row's button does and names its column when it is not "View details" (a picker's "Pick this item"). |
 | `Modal` prop | `components/Modal.js` | `size="lg"`: the wide frame (`--dialog-width-lg`, 44rem) for a form with tables in it. |
 | Icons | `components/icons.js` | `PlusIcon`, `CopyIcon`, `LinkIcon`. |
+| `PageHeader` (changed) | `components/PageHeader.js`, `styles/PageHeader.css` | `meta`: the page's own chips and status lines, one row under the licence line (`.page-meta`) and inside the heading — the age of its figures, how many rows it holds. Added by slices 3 and 4 (section 6.14). |
+| `Money` (changed) | `components/Money.js` | `unit`: another currency the amount is counted in (`tokkul`), named in the place of gp and kept even with `showUnit={false}`. Slices 3 and 4. |
+| `UnknownFigure` | `components/UnknownFigure.js` | An unknown plain figure (a count, a limit, a name): the em dash in the muted ink, as `Money` and `Change` write theirs. Slices 3 and 4. |
+| `DataTable` (changed) | `components/DataTable.js`, `styles/DataTable.css`, `styles/components.css` | A card's title wraps a long item name instead of clipping it (whatever one-line rule the name inherits elsewhere). In a stat strip, a value centres in its row when a tile beside it holds a control there. Slices 3 and 4. |
+| Icons | `components/icons.js` | `MinusIcon` (a stepper's step down), `RefreshIcon` (read the data again). Slices 3 and 4. |
 
 ### 6.10 The form controls
 
@@ -841,3 +858,119 @@ background, the controls they drew with `--border-strong` or `--border-color`, t
 badges, their own stat tiles and their own picker rows are gone, replaced by the shared parts.
 `styles/layouts/cards/calculators.css` and `styles/layouts/panels/calculators.css` were
 deleted: they arranged classes that no longer exist, and the base composition serves both.
+
+### 6.14 High Alch and Shop Deals
+
+Slices 3 (`/alch`) and 4 (`/shops`) were built on sections 1 to 4, as the slices before them.
+Both follow the Screener's composition (6.4) — the page header, a summary, the filters as the
+shared toolbar, the results as the shared `DataTable` with the shared figures, the shared
+drawer with its chart — and each answer is keyed by what it asks for and shown only under it.
+`styles/MarketLegacy.css` is deleted: nothing imports it. What follows records what the round
+decided where the direction left a choice.
+
+**High Alch (`/alch`)**
+
+- **The header** is the title, the licence line and the subtitle "Profit per cast = High Alch
+  value − GE price − rune cost." — the page's own formula, as it read before. It offers no
+  action. Its figures are the catalogue's guide prices, so it carries the page chip (6.2),
+  labelled "Guide prices", and tells the shell when a fresh query has re-read the catalogue.
+- **The rune strip is three `Stat`s** on `.stat-strip`: the nature rune and the fire rune as
+  `Money` figures, each with what a cast uses of it as the hint, and the one assumption — the
+  fire runes a cast takes — as a stepper in the third tile's value: a step down, the count, a
+  step up, the small shared button and the small text control on one line, the count named by
+  the tile's label and never below zero.
+- **Why the prices are not steppers.** The page plan asked for `MoneyInput` steppers on the
+  strip. A stepper on the rune *prices* would need `GET /api/market/alch` to take the player's
+  prices: the route works out every row's profit, the profit floor and the profit sort from
+  the catalogue's. The round changes no backend file, so the two prices are read as figures,
+  exactly as the route answers them, and the fire-rune count — the assumption the route does
+  take — is the stepper. The price steppers wait for that parameter.
+- **The strip appears with the first answer and stays through every later query.** It is
+  `SkeletonStats` until the first answer names the prices. A re-query (a filter, a sort, a
+  step) loads the table again and never the strip, so the stepper keeps its place and the
+  focus on it. An answer that failed names no price: the strip then says so with its dashes,
+  not with a skeleton that never ends.
+- **An unknown rune price makes its dependants unknown.** The route works the rune cost out
+  from a missing price as if the runes were free. The page shows that price as the em dash
+  and, with it, the rune cost, the profit and the margin of every row — never the figure built
+  on a zero — and the tile's hint says why ("No Grand Exchange price yet"). The item's own
+  price and High Alch value still show.
+- **The count** ("Every item with a High Alch value — N items", or "N items match the current
+  filters") is the table's `summary`, as on the Screener; the loaded count is said under the
+  table only while more remains.
+- **The columns** carry their unit in the header (`GE Price (gp)`, `High Alch (gp)`, `Rune Cost
+  (gp)`, `Profit (gp)`) and the bare compact figure in the cell. The profit is a signed `Money`
+  in the colour of its sign and the table's emphasis; the margin is a `Change`. In a card the
+  profit leads and the price, the High Alch value, the margin, the volume and the buy limit
+  follow; the rune cost, the same on every row, stays in the table.
+- **Sorting is the table's own**, multi-key, sent as the server spells it: a new key joins
+  ahead of the page's own profit descending (`volume,profit`), and `-` is ascending.
+- **Filters and states** are the Screener's (6.4): the `Field`s at the small size on
+  `.ds-toolbar` in a `Panel` named Filters — Search items, Min profit (gp) through the shared
+  `MoneyInput`, Min volume, Members — with Clear filters; the table's skeleton; an empty
+  screen with filters that carries Clear filters, and without them "Nothing to alchemise yet"
+  with a Retry; an `ErrorState` with Retry.
+- **The drawer** keeps its chart and shows each figure in full with its unit: `Money` (signed
+  for the profit), `Change` for the margin, the members badge as before.
+
+**Shop Deals (`/shops`)**
+
+- **The header** is the shared `PageHeader`: the title, the subtitle "Buy from in-game shops,
+  sell on the Grand Exchange — every shop line from the wiki.", the licence line, and under
+  them the page's `meta` row: the age of the shop prices as the one `DataStatus` chip,
+  labelled "Shop prices" (`Live · updated 09:41`, `Stale · 2 days` from 48 hours, `Refresh
+  failed · 2 hr old` when the last attempt failed, `No data yet` before the first harvest),
+  and the count ("N profitable shop deals", "N shop deals match the current filters",
+  "Loading shop deals…" while the first chunk is out) as a live region. The "Last harvested:
+  …" line is gone: the chip says it.
+- **The harvest action is the header's** — "Harvest shop prices", an outline button with the
+  refresh icon — while there are deals to read (or filters that hide them) and a stamp to sit
+  beside. It is offered once on a screen: with nothing yet the empty state carries it; when
+  the last attempt failed, the `ErrorState`'s Retry is the one way and the header offers no
+  second.
+- **The harvest's states are the shared ones.** A running harvest is a `Note` with the shared
+  spinner ("Harvesting shop prices… N imported", a status). A failed one is the red plate
+  with Retry, and the chip's dot turns amber; the last run's outcome is read on mount, so a
+  page opened after a failed harvest says so. When a harvest this page follows ends, the list
+  is read again from its first chunk, once.
+- **The toolbar** is the `Field`s at the small size on `.ds-toolbar` in a `Panel` named
+  Filters: Search items or shops, Min profit (gp) through the shared `MoneyInput`, Members,
+  and Clear filters — new on this page, as the Screener has it.
+- **The columns** are Item, Shop price (gp), GE price (gp), Profit per unit (gp), Margin,
+  Profit per stock (gp), Stock and Shop. Each gp header carries the unit and the cell the
+  bare compact figure; a line sold for another currency names it beside its figure (`90k
+  tokkul`, `Money`'s `unit`) and the drawer keeps its Currency row. A profit is a signed
+  `Money` in the colour of its sign, the margin a `Change`; the profit per unit is the
+  table's emphasis and the card's figure. A GE price of 0 is the catalogue's unknown and
+  reads as the em dash, with the margin and the profit per stock it would give. The shop
+  column keeps its fixed width in the table and wraps in a card.
+
+**The three layouts**
+
+- **Cards** (the default): the base composition of each page — its regions in a column 16px
+  apart.
+- **Ledger:** the regions sit edge to edge with 8px gaps (`layouts/ledger/high-alch.css`,
+  `layouts/ledger/shop-deals.css`); the tiles are flat and the table dense as every Ledger
+  table is. High Alch's three tiles keep one band (the shared strip would wrap the third
+  alone), and in the assumption's tile the hint centres on the stepper's line.
+- **Panels:** High Alch's rune strip is the page's one summary panel, its tiles lying flat on
+  it as tinted plates, as the Screener's index strip does (`layouts/panels/high-alch.css`).
+  Shop Deals has no summary panels of its own — its chip is in its header — so the page head,
+  the filters, the results and the loaded count each take the full width
+  (`layouts/panels/shop-deals.css`, which arranged classes that no longer exist and painted a
+  panel of its own). Both pages sit at 20px gaps in Panels, as the Screener does.
+
+**What the round retired.** `styles/MarketLegacy.css`; High Alch's hand-drawn table and sort
+controls; Shop Deals' toolbar, harvest row and loaded-count styles; both pages' own ink for an
+item name (the shared table's row-link language says it). `useMultiSort.js`'s comment points
+at `DataTable.css`, where the header styles live.
+
+**Found and left open.** `styles/Search.css` defines a bare `.item-name` rule (one line,
+clipped) that reaches every page once Search has loaded. The shared card title now wraps a
+long name despite it; scoping Search's rule to its own rows is slice 5's.
+
+**Evidence**, in section 6.7's shape: the capture script, kept outside the repository, was
+run on master before the change and on the branch after it — light and dark, Cards, Ledger
+and Panels, 1440×900, reduced motion: each page's loaded list, High Alch's drawer open, Shop
+Deals' empty and error states, 30 screens a run, axe over the whole document, zero serious or
+critical violations on every screen of both runs.

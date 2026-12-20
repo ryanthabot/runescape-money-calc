@@ -143,7 +143,12 @@ describe('wiki links on item names', () => {
     api.getAlch.mockResolvedValue({
       data: { items: [WHIP, UNLINKED], total: 2, natureRunePrice: 10, fireRunePrice: 1 }
     });
-    const { container } = render(<HighAlch />);
+    // The page reads the app layout (Ledger, set above: the table arrangement).
+    const { container } = render(
+      <LayoutProvider>
+        <HighAlch />
+      </LayoutProvider>
+    );
 
     await waitFor(() => expect(tableRows(container)).toHaveLength(2));
     const whipRow = tableRows(container).find((row) => row.textContent.includes('Abyssal whip'));

@@ -10,6 +10,12 @@ function withoutUnit(text) {
   return text.endsWith(unit) ? text.slice(0, -unit.length) : text;
 }
 
+// A price counted in something other than coins (a shop that sells for
+// tokkul) keeps the figure and names its own unit.
+function inUnit(text, unit) {
+  return unit && unit !== 'gp' ? text.replace(/ gp$/, ` ${unit}`) : text;
+}
+
 /**
  * The mono figure for a gp amount, in `money.js`'s formats: `1,042,371 gp` in a
  * ledger column, `13.9m gp` where a column is narrow (`compact`), or the bare
@@ -19,6 +25,10 @@ function withoutUnit(text) {
  * sign. `emphasis` is the gold sheen, for a total the player owns (a
  * collection, a portfolio) — never for a price. An unknown amount is an em
  * dash in the muted ink, never 0.
+ *
+ * `unit` names another currency the amount is counted in (`tokkul`): the same
+ * figure, with that unit in the place of gp — kept even with `showUnit={false}`,
+ * because a column header that says gp does not speak for it.
  */
 function Money({
   value,
@@ -26,6 +36,7 @@ function Money({
   signed = false,
   showUnit = true,
   emphasis = false,
+  unit = 'gp',
   className = '',
   ...rest
 }) {
@@ -35,11 +46,16 @@ function Money({
   if (!isKnown(value)) classes.push('rs-figure--unknown');
   if (className) classes.push(className);
 
-  const text = signed ? formatGpSigned(value, { compact }) : formatGp(value, { compact });
+  let text = signed ? formatGpSigned(value, { compact }) : formatGp(value, { compact });
+  if (isKnown(value)) text = inUnit(text, unit);
+
+  // Another currency is always named: a column header that says gp does not
+  // speak for a line sold in tokkul.
+  const shown = showUnit || (isKnown(value) && unit !== 'gp') ? text : withoutUnit(text);
 
   return (
     <span className={classes.join(' ')} {...rest}>
-      {showUnit ? text : withoutUnit(text)}
+      {shown}
     </span>
   );
 }

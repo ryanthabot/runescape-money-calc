@@ -62,4 +62,16 @@ describe('Money', () => {
     render(<Money value={5} className="profit" data-testid="total" title="5" />);
     expect(screen.getByTestId('total')).toHaveClass('rs-money', 'profit');
   });
+
+  it('names another currency in the place of gp, and keeps gp for coins', () => {
+    // A shop line sold for tokkul: the same figure, its own unit.
+    expect(figure({ value: 90000, unit: 'tokkul' })).toHaveTextContent(/^90,000 tokkul$/);
+    expect(figure({ value: 90000, unit: 'tokkul', compact: true })).toHaveTextContent(/^90k tokkul$/);
+    expect(figure({ value: 5, unit: 'tokkul', signed: true })).toHaveTextContent(/^\+5 tokkul$/);
+    // showUnit={false} drops gp for a column header that carries it; another
+    // currency is always named, whatever its column header says.
+    expect(figure({ value: 90000, unit: 'tokkul', showUnit: false })).toHaveTextContent(/^90,000 tokkul$/);
+    expect(figure({ value: 90000, unit: 'gp', showUnit: false })).toHaveTextContent(/^90,000$/);
+    expect(figure({ value: null, unit: 'tokkul' })).toHaveTextContent(/^—$/);
+  });
 });
