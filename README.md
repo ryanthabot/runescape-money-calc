@@ -464,6 +464,12 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   `GET /api/news/harvest-status` reports progress. The startup refresh runs it when the stored
   stamp is older than the feed's own `<ttl>` (30 minutes by default). The store only
   accumulates: an announcement that drops off the feed's recent window keeps its row.
+  `GET /api/news/:id/impact` measures how one stored announcement moved prices: a 7-day
+  pre-window (the run-up) and a 7-day post-window (the actual move) over the app's own
+  live-price archive and daily price store, ranked by absolute post-window move with item
+  id breaking ties. It answers `impact_unavailable` while the post window has not elapsed
+  (a Future Update) and `insufficient_coverage` with the covered range named when the
+  announcement falls outside the stored history, never a fabricated figure.
 
 `getItemMapping()` merges the sources into one item shape in
 `backend/src/services/itemData.js` (`mergeItemData`): the mapping supplies everything except
