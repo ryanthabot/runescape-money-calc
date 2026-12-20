@@ -155,22 +155,25 @@ describe('Calculators (alchemiser)', () => {
     expect(screen.getByText('Alch 12.5k gp · GE 18.7k gp')).toBeInTheDocument();
   });
 
-  it('shows the wiki default as the charge cost in use, applies an edit and resets', async () => {
+  it('starts on the wiki default named in the hint, applies an edit and resets', async () => {
     renderPage();
     await searchAndPick();
     await screen.findAllByText('Profit per hour');
 
-    // On the wiki's default the field holds that value, and nothing offers a reset.
+    // On the wiki's default the field is empty and shows the figure as ghost
+    // text, where a typed one goes; the hint states the same figure, and
+    // nothing offers a reset.
     const input = screen.getByLabelText(/machine charge cost/i);
-    expect(input).toHaveValue('20');
+    expect(input).toHaveValue('');
+    expect(input).toHaveAttribute('placeholder', '20 (wiki default)');
     expect(screen.queryByRole('button', { name: /reset to wiki default/i })).not.toBeInTheDocument();
     expect(screen.getByText(/Using the wiki-stated estimate of 20 gp per charge/)).toBeInTheDocument();
 
-    await userEvent.clear(input);
+    // A decimal assumption stays decimal: 19.5 is sent, never the rounded 20.
     await userEvent.type(input, '19.5');
 
     await waitFor(
-      () => expect(api.getAlchemiserCalc).toHaveBeenLastCalledWith({ itemId: 1342, charge_cost: '19.5' }),
+      () => expect(api.getAlchemiserCalc).toHaveBeenLastCalledWith({ itemId: 1342, charge_cost: 19.5 }),
       { timeout: 2000 }
     );
     expect(screen.getByText(/Using your assumption of 19\.5 gp per charge/)).toBeInTheDocument();
@@ -181,8 +184,142 @@ describe('Calculators (alchemiser)', () => {
       () => expect(api.getAlchemiserCalc).toHaveBeenLastCalledWith({ itemId: 1342 }),
       { timeout: 2000 }
     );
-    expect(input).toHaveValue('20');
-    expect(input).toHaveFocus();
+    // Reset remounts the field to clear its text, so the old node is gone; the
+    // new one holds the wiki's figure as ghost text again and takes the focus.
+    const resetField = screen.getByLabelText(/machine charge cost/i);
+    expect(resetField).toHaveValue('');
+    expect(resetField).toHaveAttribute('placeholder', '20 (wiki default)');
+    expect(resetField).toHaveFocus();
+    expect(screen.getByText(/Using the wiki-stated estimate of 20 gp per charge/)).toBeInTheDocument();
+  });
+
+  it('wears the shared field anatomy and marks only a figure of the player’s own', async () => {
+    renderPage();
+    await searchAndPick();
+    await screen.findAllByText('Profit per hour');
+
+    // The label is the shared Field label, tied to the control by its id (not
+    // wrapping it, so the control's own message never becomes part of its
+    // name), and the control is the shared form control.
+    const input = screen.getByLabelText(/machine charge cost/i);
+    const label = screen.getByText('Machine charge cost (gp per charge)');
+    expect(label).toHaveClass('ds-field-label-text');
+    expect(label).toHaveAttribute('for', 'charge-cost');
+    expect(label.closest('.ds-field')).not.toBeNull();
+    expect(input).toHaveClass('ds-input', 'calc-charge-input');
+    expect(input).not.toHaveClass('calc-input');
+
+    // The default: the wiki's figure is the field's ghost text, the hint under
+    // it names the figure in use, and nothing is marked as the player's.
+    const hint = screen.getByText(/Using the wiki-stated estimate of 20 gp per charge/);
+    expect(hint).toHaveClass('ds-field-hint');
+    expect(input).toHaveAttribute('aria-describedby', hint.id);
+    expect(input).not.toHaveClass('calc-charge-input--set');
+
+    // A valid figure of the player's is marked, and the action beside the
+    // control is the one button family, in the control's row.
+    await userEvent.type(input, '19.5');
+    expect(input).toHaveClass('calc-charge-input--set');
+    const reset = screen.getByRole('button', { name: /reset to wiki default/i });
+    expect(reset).toHaveClass('ds-btn');
+    expect(reset.closest('.calc-control-row')).toBe(input.closest('.calc-control-row'));
+
+    // A figure the backend would refuse is not the player's in use, so it
+    // carries the error alone; the action stays, since there is text to clear.
+    await userEvent.clear(input);
+    await userEvent.type(input, '2b');
+    await waitFor(() => expect(input).toHaveAttribute('aria-invalid', 'true'), { timeout: 2000 });
+    expect(input).not.toHaveClass('calc-charge-input--set');
+    expect(screen.getByRole('button', { name: /reset to wiki default/i })).toBeInTheDocument();
+
+    // Emptied, the field is back on the wiki's figure: nothing is marked and
+    // there is nothing left to reset. The hint naming that figure returns once
+    // the emptied field has been applied.
+    await userEvent.clear(input);
+    expect(input).not.toHaveClass('calc-charge-input--set');
+    expect(screen.queryByRole('button', { name: /reset to wiki default/i })).not.toBeInTheDocument();
+    expect(await screen.findByText(/Using the wiki-stated estimate of 20 gp per charge/)).toBeInTheDocument();
+  });
+
+  it.each([
+    ['500k', 500000],
+    ['2.5m', 2500000],
+    ['1,234,567', 1234567],
+    ['1b', 1e9]
+  ])('accepts the short money form %s as %d gp per charge', async (text, value) => {
+    renderPage();
+    await searchAndPick();
+    await screen.findAllByText('Profit per hour');
+
+    const input = screen.getByLabelText(/machine charge cost/i);
+    await userEvent.type(input, text);
+
+    await waitFor(
+      () => expect(api.getAlchemiserCalc).toHaveBeenLastCalledWith({ itemId: 1342, charge_cost: value }),
+      { timeout: 2000 }
+    );
+    // The hint speaks the app's money format, not the typed shorthand; it
+    // shares its line with the wiki's own per-item figure.
+    expect(
+      screen.getByText(
+        new RegExp(`Using your assumption of ${value.toLocaleString('en-US')} gp per charge`)
+      )
+    ).toBeInTheDocument();
+    expect(input).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('returns to the wiki default when the field is emptied', async () => {
+    renderPage();
+    await searchAndPick();
+    await screen.findAllByText('Profit per hour');
+
+    const input = screen.getByLabelText(/machine charge cost/i);
+    await userEvent.type(input, '25');
+    await waitFor(
+      () => expect(api.getAlchemiserCalc).toHaveBeenLastCalledWith({ itemId: 1342, charge_cost: 25 }),
+      { timeout: 2000 }
+    );
+
+    await userEvent.clear(input);
+    await waitFor(
+      () => expect(api.getAlchemiserCalc).toHaveBeenLastCalledWith({ itemId: 1342 }),
+      { timeout: 2000 }
+    );
+    expect(screen.getByText(/Using the wiki-stated estimate of 20 gp per charge/)).toBeInTheDocument();
+    expect(input).not.toHaveAttribute('aria-invalid');
+  });
+
+  it.each([
+    ['-500k'],
+    ['2b']
+  ])('refuses %s at the field and sends nothing', async (text) => {
+    renderPage();
+    await searchAndPick();
+    await screen.findAllByText('Profit per hour');
+
+    const input = screen.getByLabelText(/machine charge cost/i);
+    await userEvent.type(input, text);
+
+    await waitFor(() => expect(input).toHaveAttribute('aria-invalid', 'true'), { timeout: 2000 });
+    // The bounds message names the accepted range, in the control's own
+    // message line under the control's row; the shared field's parse message
+    // covers the formats. It is the control's only description while the
+    // entry is wrong: the hint, which would name a figure not in use, is gone.
+    const message = screen.getByRole('alert');
+    expect(message).toHaveTextContent('from 0 to 1b gp');
+    expect(message).toHaveClass('money-input-error');
+    expect(message.closest('.calc-control-row')).toBe(input.closest('.calc-control-row'));
+    expect(input).toHaveAttribute('aria-describedby', 'charge-cost-error');
+    expect(screen.queryByText(/Using (your assumption|the wiki-stated estimate)/)).not.toBeInTheDocument();
+    // The last request is still the one for the default.
+    expect(api.getAlchemiserCalc).toHaveBeenLastCalledWith({ itemId: 1342 });
+    // What was computed for that default stays on screen, and says which entry
+    // it used. The field flags the entry at once; the debounce applies it, so
+    // the notice follows a beat later.
+    expect(within(answerBlock()).getByText('Profit per hour')).toBeInTheDocument();
+    expect(
+      await screen.findByText(/These figures use 20 gp per charge, from the last answer the page received/)
+    ).toBeInTheDocument();
   });
 
   it('answers an entry that is not a number at the field and never sends it', async () => {
@@ -191,17 +328,18 @@ describe('Calculators (alchemiser)', () => {
     await screen.findAllByText('Profit per hour');
 
     const input = screen.getByLabelText(/machine charge cost/i);
-    await userEvent.clear(input);
     await userEvent.type(input, 'free');
 
     await waitFor(() => expect(input).toHaveAttribute('aria-invalid', 'true'), { timeout: 2000 });
-    expect(screen.getByRole('alert')).toHaveTextContent('Enter a number of gp');
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter gp as a number');
     // The last request is still the one for the default.
     expect(api.getAlchemiserCalc).toHaveBeenLastCalledWith({ itemId: 1342 });
-    // What was computed for that default stays on screen, and says which entry it used.
+    // What was computed for that default stays on screen, and says which entry
+    // it used. The field flags the entry at once; the debounce applies it, so
+    // the notice follows a beat later.
     expect(within(answerBlock()).getByText('Profit per hour')).toBeInTheDocument();
     expect(
-      screen.getByText(/These figures use 20 gp per charge, from the last answer the page received/)
+      await screen.findByText(/These figures use 20 gp per charge, from the last answer the page received/)
     ).toBeInTheDocument();
   });
 
@@ -217,7 +355,7 @@ describe('Calculators (alchemiser)', () => {
     await userEvent.type(input, '0');
 
     await waitFor(
-      () => expect(api.getAlchemiserCalc).toHaveBeenLastCalledWith({ itemId: 1342, charge_cost: '0' }),
+      () => expect(api.getAlchemiserCalc).toHaveBeenLastCalledWith({ itemId: 1342, charge_cost: 0 }),
       { timeout: 2000 }
     );
     expect(answerBlock().querySelector('.calc-block-content')).toHaveAttribute('aria-busy', 'true');
@@ -231,7 +369,7 @@ describe('Calculators (alchemiser)', () => {
     await searchAndPick();
 
     await waitFor(
-      () => expect(api.getAlchemiserCalc).toHaveBeenLastCalledWith({ itemId: 1342, charge_cost: '15' }),
+      () => expect(api.getAlchemiserCalc).toHaveBeenLastCalledWith({ itemId: 1342, charge_cost: 15 }),
       { timeout: 2000 }
     );
   });

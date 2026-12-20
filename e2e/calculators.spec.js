@@ -67,14 +67,21 @@ test('the alchemiser calculator prices an item and follows the charge assumption
   // Over the machine's GE cap: warned, not silently priced, in the app's number format.
   await expect(page.getByRole('alert')).toContainText('500,000 gp');
 
-  // The editable assumption starts on the wiki's default, shown as the value in use.
+  // The editable assumption starts empty on the wiki's default: the figure is
+  // the field's ghost text and the hint states it; a short money form applies
+  // like anywhere else.
   const chargeInput = page.getByLabel('Machine charge cost (gp per charge)');
-  await expect(chargeInput).toHaveValue('20');
-  await chargeInput.fill('0');
-  await expect(page.getByText(/Using your assumption/)).toBeVisible();
+  await expect(chargeInput).toHaveValue('');
+  await expect(chargeInput).toHaveAttribute('placeholder', '20 (wiki default)');
+  await expect(page.getByText(/Using the wiki-stated estimate/)).toBeVisible();
+  await chargeInput.fill('500k');
+  await expect(page.getByText('Using your assumption of 500,000 gp per charge')).toBeVisible();
   await page.getByRole('button', { name: 'Reset to wiki default' }).click();
   await expect(page.getByText(/Using the wiki-stated estimate/)).toBeVisible();
-  await expect(chargeInput).toHaveValue('20');
+  await expect(chargeInput).toHaveValue('');
+  await expect(chargeInput).toHaveAttribute('placeholder', '20 (wiki default)');
+  // Reset leaves with the edit, so the focus returns to the field.
+  await expect(chargeInput).toBeFocused();
 
   // Attributed and linked back to the wiki page it documents.
   await expect(page.getByRole('link', { name: /The Alchemiser on the RuneScape Wiki/ })).toHaveAttribute(
@@ -146,6 +153,28 @@ test('the Calculators page is accessible in both themes and every layout', async
         }));
       });
       expect(blockingViolations(violations), `${layout} (${theme}): ${JSON.stringify(violations, null, 2)}`).toEqual([]);
+
+      // The same page with a figure the backend would refuse: the control's
+      // message in place of the hint, the action beside the field, and the
+      // last answer kept with its note.
+      await page.getByLabel('Machine charge cost (gp per charge)').fill('2b');
+      await expect(page.locator('.money-input-error')).toHaveText(
+        'Enter a charge cost from 0 to 1b gp, like 20 or 19.5'
+      );
+      await settle(page);
+      const refused = await page.evaluate(async () => {
+        const results = await window.axe.run(document.querySelector('.calculators-page'));
+        return results.violations.map((v) => ({
+          id: v.id,
+          impact: v.impact,
+          help: v.help,
+          targets: v.nodes.map((n) => n.target)
+        }));
+      });
+      expect(
+        blockingViolations(refused),
+        `${layout} (${theme}), refused entry: ${JSON.stringify(refused, null, 2)}`
+      ).toEqual([]);
     }
   }
 });
