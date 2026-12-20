@@ -57,9 +57,14 @@ three layouts, with `e2e/item-page.spec.js`, `ItemPage.test.js`, `MarketHome.tes
 `OfferHint.test.js`; the lint rule closed in `Search.js`, `LivePricesPanel.js` and
 `ItemSourcesPanel.js`. Their decisions are in section 6.15.
 
-**Not done yet** (each is a slice in section 3): the other pages' own slices — Methods and Guides
-(6), Saved, Frequent and Collections (8 and 9) and Settings (11); and the lint gate of section
-4.3.
+**Done in slice 6**: `/methods` and `/guides` on the shared parts, in all three layouts, with
+`e2e/methods-guides.spec.js`, `MethodsPage.test.js`, `GuidesPage.test.js` and the after-tax
+figures of #461 in `MethodsUnknownPrices.test.js`; the lint rule closed in `Methods.js` (3
+sites) and `Guides.js` (2); the page's own clipboard helper retired for `clipboard.js`. Their
+decisions are in section 6.16.
+
+**Not done yet** (each is a slice in section 3): the other pages' own slices — Saved,
+Frequent and Collections (8 and 9) and Settings (11); and the lint gate of section 4.3.
 
 **Left for the owner or for later** (section 5): bundled fonts, the desktop icon, the two
 remaining non-text-contrast gaps, and anything a slice discovers.
@@ -343,7 +348,7 @@ the shell's own components clean under the lint rule: `GlobalSearch.js` (3 sites
 
 | Page | Slice | What it does |
 |------|-------|--------------|
-| `/methods`, `/guides` | 6 | The list is the shared `DataTable` (name, skill, profit per hour as `Money`, the wiki's stated figure beside it, a source badge); the compare panel is a `Panel` whose open tabs are `Tabs`; the detail drawer's header carries the wiki link; harvest status as a chip. `Methods.js` (3), `Guides.js` (2). |
+| `/methods`, `/guides` | 6 — done | The list is the shared `DataTable`: on Methods the method (its wiki link and skill badge), a source badge, profit per hour after tax beside the before-tax figure and the wiki's stated one (the #461 figures, each with its kind), sorted by one key as the route sorts; on Guides the stated profit as the wiki's claim, with the order as one select because the route takes no direction. The compare panel is a `Section` whose open tabs are `Tabs` (one Close button in its head), pinned over the foot of the page while any is open; the detail's header carries the wiki link; on Guides the address names the open guide, read in a pane beside the list and edited in the shared dialog. Harvest and sync status as a chip in each header. `Methods.js` (3 sites, closed), `Guides.js` (2, closed). Built in the second round; section 6.16. |
 | `/my-methods`, `/share` | 7 | The editor is a dialog of `Field`s on `FormControls` with the item picker as a `DataTable`; the share box is a field with a Copy action; the import page is the same form read-only with one primary action. `MyMethods.js` (1), `ShareImport.js` (1). **Done** (section 6.11). |
 
 ### Family: personal tools
@@ -446,8 +451,8 @@ started from):
 | `pages/Search.js` | 0, clean since slice 5 | 5 |
 | `components/LivePricesPanel.js` | 0, clean since slice 5 | 5 |
 | `components/ItemSourcesPanel.js` | 0, clean since slice 5 | 5 |
-| `pages/Methods.js` | 3 | 6 |
-| `pages/Guides.js` | 2 | 6 |
+| `pages/Methods.js` | 0, clean since slice 6 | 6 |
+| `pages/Guides.js` | 0, clean since slice 6 | 6 |
 | `pages/MyMethods.js` | 0, clean since slice 7 | 7 |
 | `pages/ShareImport.js` | 0, clean since slice 7 | 7 |
 | `pages/SavedItems.js` | 1 | 8 |
@@ -478,10 +483,16 @@ message for an address that names no item is derived from the address during ren
 a disappearing Refresh hands back is given in the promise's own callback; and the market home's
 search lives in the page, so the picker that shows it can go and come back with its results.
 
-Together that is 17 of the 27 sites closed in 13 files (counted again with the rule at `error`
-on the tree that holds every slice). What remains is 10 sites in 6 files: `Methods.js` (3),
-`Guides.js` (2), `SavedItems.js` (1), `FrequentItems.js` (1), `Collections.js` (1) and
-`CollectionDetail.js` (2).
+Slice 6 closed its five the same way: each answer belongs to one request — a list to its
+query and attempt, the deep-linked method to its id, the open guide to the id the address
+names — and is shown only under it; an address that names nothing is derived from the
+address during render; the open tabs take the list's fresh copy in the request's own
+callback; and Guides' detail is keyed by the address rather than set from an effect.
+
+Together that is 22 of the 27 sites closed in 15 files (counted again with the rule at
+`error` on the tree that holds every slice). What remains is 5 sites in 4 files:
+`SavedItems.js` (1), `FrequentItems.js` (1), `Collections.js` (1) and `CollectionDetail.js`
+(2).
 
 `Dashboard.js`, `DataTable.js`, `Settings.js` and every other component are already clean.
 The patterns are React's "You Might Not Need an Effect": request state keyed by the request
@@ -525,7 +536,8 @@ What each slice built so far decided where this document left a choice, written 
 after it follow it. Where a later slice has a better answer it changes it here, with its
 reason. Sections 6.1 to 6.8 are the second slice's (slices 1 and 2); 6.9 to 6.13 are the
 decisions of slices 7 and 10, and the parts they added; 6.14 is the second round's (slices 3
-and 4); 6.15 is slice 5's, the item page and the market home.
+and 4); 6.15 is slice 5's, the item page and the market home; 6.16 is slice 6's, Methods
+and Guides.
 
 ### 6.1 Tokens: the three open risks, and the scale
 
@@ -752,7 +764,7 @@ these before it draws.
 | `ShareLinkField`, `ShareLinkDialog` | `components/MethodShare.js` | A share link as a field with a Copy action. |
 | `SkeletonStats` | `components/SkeletonStats.js`, `styles/SkeletonStats.css` | Loading shaped like a strip of `Stat`s: one block per figure, a label bar, a tall figure bar, a short hint bar, on the shared shimmer. |
 | `sortRows` | `frontend/src/sortRows.js` | In-memory sorting by a `DataTable` sort stack; a missing figure stays last either way. |
-| `copyText`, `isWikiPage` | `frontend/src/clipboard.js`, `frontend/src/isWikiPage.js` | The one clipboard helper and the frontend's one read of the shared wiki guard. (`pages/Methods.js` still carries its own copy of the clipboard helper; slice 6 retires it.) |
+| `copyText`, `isWikiPage` | `frontend/src/clipboard.js`, `frontend/src/isWikiPage.js` | The one clipboard helper and the frontend's one read of the shared wiki guard. (Slice 6 retired `pages/Methods.js`'s own copy of the helper: its Share is the shared `ShareLinkDialog` now.) |
 | `GpFigure` | `frontend/src/gpFigure.js`, `styles/gpFigure.css` | The money seam of section 5: it retires when these pages take the shared `Money` of section 2.3. |
 | `DataTable` props | `components/DataTable.js` | `sortable={false}`: a table whose order is the page's (a sum, a list being edited) shows no sort controls and no header buttons. `rowActionLabel` and `rowActionHeader`: what a row's button does and names its column when it is not "View details" (a picker's "Pick this item"). |
 | `Modal` prop | `components/Modal.js` | `size="lg"`: the wide frame (`--dialog-width-lg`, 44rem) for a form with tables in it. |
@@ -773,6 +785,11 @@ these before it draws.
 | `useAppLayout` | `context/LayoutContext.js` | The layout a shared part renders in (`Section` picks its container by it): the shell's, or the default where there is no shell, as a component test renders one — the same outside-the-shell answer `useMarketStatus` gives. `useLayout` still throws there. Slice 5. |
 | `formatAge` | `frontend/src/timeAgo.js` | An age in seconds (`age_seconds` on the offer hint's figures) in `formatTimeAgo`'s words; nothing for an age it does not have. Slice 5. |
 | API | `frontend/src/api.js` | `getOfferHint(itemId)`, `getMarketTables()` and `getMarketTable(id, offset)`: the table's id is encoded, since it may carry a prefix (`boss:nex`). Slice 5. |
+| `DataTable` (changed) | `components/DataTable.js`, `styles/DataTable.css` | `footer`: a node under the rows — the totals of a working, as a `tfoot` in the table and a line after the cards — closed by the header's firm line, never sorted or clicked. `maxSortKeys`: how many columns may sort at once; `1` for a route that sorts by one key (a new key replaces the one before it, and the hint says "click again to reverse"). The toolbar stays for the view switch on a table that does not sort (`sortable={false}` with `onArrangementChange`). Slice 6. |
+| `Section` (changed) | `components/Section.js`, `styles/Section.css` | `fill`: the region takes the height its parent gives it and its body fills what is left, so something in the body can keep a head of its own over a part that scrolls; `scroll` (with `fill`): the body itself is the part that scrolls. Slice 6. |
+| `Tabs` (changed) | `components/Tabs.js`, `styles/components.css` | `fill`: the tabs take the height their container gives them and the panel is the part that scrolls under the list. Slice 6. |
+| `RequirementChips` | `components/Requirements.js`, `styles/components.css` | A method's or a guide's requirements as chips: one neutral `Badge` per requirement, its type and its label, the label the requirement's `WikiLink` when the API resolved one. Slice 6. |
+| Icons | `components/icons.js` | `ArrowRightIcon` (forward one page). Slice 6. |
 
 ### 6.10 The form controls
 
@@ -1145,3 +1162,213 @@ screen of both runs. Two screens of the after run are labelled in the script's s
 supplied by the script: the answered offer hint (the e2e feed's trades are two days old, so the
 route answers no margin; the figures are the fixture's own) and the priced Ammo table (the e2e
 catalogue prices none of its members; the figures are the recorded Jagex page's).
+
+### 6.16 Methods and Guides
+
+Slice 6 (`/methods`, `/guides`) was built on sections 1 to 4 and on the parts of 6.9 to 6.15,
+as the slices before it. Both pages compose the shared parts, their stylesheets keep only
+layout, and every answer belongs to one request and is shown only under it. What follows
+records what the slice decided where the direction left a choice. It folds in what #461
+asked: the after-tax economics the route already computes.
+
+**Methods (`/methods`)**
+
+- **The header** is the shared `PageHeader`: the title, the subtitle "Every method's profit an
+  hour after tax, beside the wiki's own figure.", the wiki attribution line, and under them
+  the `meta` row: the harvest's stamp as the one age chip ("Wiki methods · Live · updated
+  09:41", amber when stale or failed), the page chip for the guide prices (the profits are
+  computed from them, as High Alch's are), and the count ("25 methods", "N methods match the
+  current filters", "Loading methods…") as a live region. "Harvest from wiki" is the header's
+  action — an outline button with the refresh glyph — offered once on a screen (6.14's rule
+  for Shop Deals): with nothing yet the empty state carries it, and a failed harvest is the
+  red plate whose Retry is the one way. "Last harvested: …" is gone: the chip says it.
+- **The harvest's states are the shared ones.** A running harvest is a `Note` with the
+  shared spinner ("Harvesting wiki methods… wiki recipes (12 imported)") carrying a small
+  Refresh list; a failed one is the red plate; the last run's outcome is read on mount; and
+  the list is read again from its first page, once, when a harvest this page follows ends.
+- **The list is the shared `DataTable`**, cards in Cards, the table in Ledger and Panels,
+  with the Table | Cards switch, twenty rows to a page — a Previous / Next pager of the small
+  shared button with "Showing 1–20 of 204 methods" between — that scroll with the page.
+- **The columns** are Method, Source, Profit / hour after tax (gp), Profit / hour (gp), Wiki
+  stated / hour (gp), Profit / iteration (gp), XP / hour and Access. Each gp header carries
+  its unit and the cell the bare compact figure. A live profit is a signed `Money` in the
+  colour of its sign; **the wiki's stated figure is the wiki's claim, in the plain ink** — a
+  figure the page did not compute is never coloured as a gain or a loss — with its kind in
+  the header, and the em dash where the wiki states none. **The after-tax figures stand
+  beside the before-tax ones** (#461); in a card the after-tax profit per hour is the
+  emphasis figure, and the source, both hourly figures, the stated figure, the per-iteration
+  profit, XP and access follow as a receipt.
+- **The name is the method's wiki link** when it cites a page, as an item row's is (6.11),
+  and the link is the target, not the row; the row's own button ("Open this method",
+  described by the name and its skill) opens the method. The name and the skill `Badge` sit
+  in one wrapping row, so a long name keeps its line in a card and the badge drops under it.
+  **The source badge is neutral** for a built-in method, a wiki recipe and a wiki guide —
+  where a method comes from is a fact — **and gold for the player's own**, the one that is
+  theirs (6.10's rule). Access (Members, F2P) is plain ink: a fact, not a meaning.
+- **Sorting is the table's own, by one key.** The route takes one `sort` and honours
+  `direction`, so the table sorts by one key (`maxSortKeys={1}`): profit per hour, profit
+  per iteration, XP per hour or name — a click reverses, a third returns to the route's
+  ranking. The old toolbar's Sort by select and Desc | Asc toggle went with it. **The
+  after-tax columns are not sortable**: the route has no after-tax sort key, and a header
+  that promised one would sort by another figure. An after-tax sort waits for the route.
+- **Filters** are the Screener's (6.4): the `Field`s at the small size on `.ds-toolbar` in a
+  `Panel` named Filters — Search methods, Source (All sources, Built-in, From the wiki,
+  Mine), Skill (Gathering sent as the route's `category`), Members — with Clear filters.
+- **Every state is the shared one**: the table's own skeleton; with filters that hide
+  everything, "No methods match these filters" with Clear filters; with the wiki source
+  chosen and nothing harvested, "No wiki methods yet" with Harvest from wiki; with nothing
+  at all, "No methods yet" with the same; a failed read, the red plate with Retry, never
+  "no methods".
+- **The compare panel is a `Section` titled Compare whose open tabs are `Tabs`**
+  (controlled: the page keeps the open methods, at most eight, the least recently activated
+  evicted). **It pins to the foot of the window while any tab is open.** The region comes
+  after the list in the flow and takes `position: sticky` at the bottom, so opening a method
+  never moves the row that was clicked, and the list goes on scrolling above it — 58vh at
+  most (`--methods-compare-height`). With nothing open it is an ordinary region under the
+  list that teaches what it is for, and it waits until the list has something to open: an
+  empty or failed list teaches once, in its own state. The side-by-side panes the page had
+  were set aside: with the table's columns the list needs the whole width, and a pane that
+  pushed the list down on every open would have been worse than a band over its foot.
+- **One Close button, in the panel's head, for the active tab.** A close control inside a
+  tab would be a control in a control — the old pane's `nested-interactive` violation — and
+  the shared tabs are an underline, with no room for one. The head carries the count as a
+  `Badge` ("2 open") beside it. The arrow keys, Home and End roam the tabs (the shared
+  `Tabs`); Escape inside the panel closes the active tab and hands the seat, and the focus,
+  to the neighbour that slides into its slot; the share dialog takes Escape first.
+- **An open tab takes the list's fresh copy** each time the list answers (its prices), in
+  the request's own callback; a method no longer on the current page keeps what was last
+  known.
+- **The detail**: the name as an `h4` (under the panel's `h3`); the skill, intensity, access
+  and source as badges; **the wiki link in the header as an outline button** ("View on
+  wiki", `.ds-btn` on a link, 6.9). Then the description and **a strip of six `Stat`s** —
+  profit per hour after tax, the wiki's profit per hour, profit per hour before tax, tax per
+  iteration, profit per iteration, XP per hour — each saying its kind: the `live-computed`
+  and `wiki-stated` chips on the two headline figures, words on the rest ("after tax · +445
+  gp before tax", "none: every output is exempt", "built-in rate · 250 per hour"). The live
+  figures' age is the page's guide-prices chip, the wiki's the harvest chip's. Every figure
+  is the route's own, never recomputed.
+- **Inputs and outputs are the shared table in the page's order**, with a `tfoot` of totals
+  (`DataTable`'s `footer`): the item (its wiki link), the quantity, the unit price and the
+  total; the outputs add each line's **tax and total after tax**, and their total row reads
+  gross / tax / after tax, so the row's three figures add up. The figures are in full: a
+  player checks a line's exact price. **An exempt line's tax is a real 0** (sold under 50
+  gp, or a bond); **an unpriced line's tax and after-tax total are unknown** — the route
+  answers 0 there, which means "none worked out", not "none owed"; and an answer without the
+  after-tax fields at all leaves every after-tax cell unknown, never the before-tax figure
+  in its place. A method whose inputs are unpriced keeps the outputs' own tax (the outputs
+  are priced) while its figures — the route's — stay the em dash.
+- **The old arithmetic rows are gone** ("Σ outputs − Σ inputs = profit per iteration…"): the
+  tiles carry the answers and the tables' totals the sums, so the sentence said what two
+  other parts already said.
+- **Requirements are the shared chips** (`RequirementChips`): one neutral badge per
+  requirement, its type and its label, the label the requirement's wiki link when the API
+  resolved one.
+- **The actions** are the one button family: Duplicate to My Methods (the detail's one
+  primary, with the shared spinner while it works), Share, and Edit in My Methods (a link
+  shaped as a button, for the player's own methods). **Share is the shared `ShareLinkDialog`**,
+  named for the method, in a field with Copy: the page's own share box, and its copy of the
+  clipboard helper, went with it. The outcome of an action is said where it happened, the
+  status or alert line under the detail's actions.
+- **The deep link** `/methods?method=<id>` is asked once per id and opens the method as the
+  active tab even off the page; an id that is not a whole positive number is "Method not
+  found." without a request, and a method that cannot be read is the red plate with Retry.
+
+**Guides (`/guides`)**
+
+- **The header** is the shared `PageHeader`: the title, the subtitle "The RuneScape Wiki's
+  money-making guides, with the profit each states an hour.", the wiki attribution line, and
+  the `meta` row: the sync's stamp as the chip ("Wiki guides") and the count ("N money-making
+  guides", "N guides match the current filters", "Loading guides…"). "Sync from wiki" is the
+  header's action, offered once on a screen by 6.14's rule; a running sync is a `Note`
+  ("Syncing guides from runescape.wiki… 120 of 240"), a failed one the red plate with Retry.
+  "Last synced: …" is gone.
+- **The list is the shared `DataTable`**: the guide (its wiki link, with its category badge
+  beside the name), Access (Members, Free, the em dash when the wiki states neither) and
+  Wiki stated / hour (gp), the emphasis figure of a card. **"modified" is the warning
+  `Badge`** — the guide differs from the wiki now, and nothing contradicts the wiki without
+  saying so — **and "copy" the gold one**: the player's own.
+- **The order is one select in the toolbar, not the table's headers.** The route names two
+  orders and takes no direction (name A to Z, the stated profit high to low): a header that
+  offered "descending, then ascending" would promise a reversal the route cannot make. So
+  "Order" is a `Select` (Profit (high to low), Name (A to Z)) and the table carries no sort
+  controls. A reversible sort waits for the route. The shared table keeps its toolbar on
+  that page for the view switch: before this slice a table that did not sort drew no toolbar
+  at all.
+- **The address names the open guide.** Picking a guide writes `?guide=<id>`; deleting the
+  copy clears it; a refresh keeps it. This is the one change of behaviour the slice made
+  beyond the look: the read of the open guide is keyed by the address, as the item page's
+  is (6.15), so nothing sets it from an effect. An id that is not a whole positive number
+  is "Guide not found." without a request; a guide that cannot be read is the red plate
+  with Retry, and the page stands.
+- **The reading pane is a `Section` beside the list** (`fill` and `scroll`), staying in view
+  while the list scrolls past it, as tall as the window allows. With nothing picked it is
+  the empty state that teaches the pick; it waits until the list has a guide to pick. **The
+  open guide**: the name as an `h3`; its category, access and badges; **the age of its own
+  wiki page as a chip** ("Wiki page · Live · updated 09:41"); **the wiki link in the header
+  as an outline button**; one `Stat` — the stated profit per hour with the `wiki-stated`
+  chip and "the wiki's own prices, as the page states them"; the requirement chips; the
+  description; and the actions: Edit, Refresh from wiki, Reset to original (a modified wiki
+  guide), Duplicate, and Delete (a copy; quiet here, the red is `ConfirmModal`'s).
+- **The editor is the shared dialog** (`Modal size="lg"`, "Edit guide"), as My Methods' is
+  (6.11): the name (required, said in the field), the category, members, **the stated
+  profit through the shared `MoneyInput`** — `1.5m` is accepted, and the figure is sent as
+  a number — the description, and the requirements as rows of the small text controls under
+  a `Fieldset` whose action adds one. The one primary action, Save changes, is in the
+  footer and reaches the form by its id. **A failed save is the red plate inside the
+  dialog, with Retry; the edit is kept.** A saved edit replaces the guide in the pane and
+  in its list card, and "Guide updated." is said in the pane.
+- **Filters** are Search guides and Category (the categories seen so far), with Clear
+  filters. A failed read is the red plate with Retry, never "no guides"; with nothing yet,
+  "No guides yet" carries Sync from wiki, and a read never starts one.
+
+**The three layouts**
+
+- **Cards** (the default): the base composition of both pages — the list a card grid, the
+  compare panel a card that rises a level (the raised shadow) while it is pinned, the
+  reading pane a card.
+- **Ledger** (`layouts/ledger/methods.css`, `layouts/ledger/guides.css`): 8px gaps; the
+  pinned compare sheet settles a step from the foot, flat like every sheet; **the detail's
+  six figures are one band** of two-line stats (11rem tiles, as many as fit), so the tables
+  under them stay in view. The reading pane is a flat sheet.
+- **Panels** (`layouts/panels/methods.css`, `layouts/panels/guides.css`): 20px gaps; **the
+  compare panel's tiles lie flat on it as tinted plates**, as High Alch's rune strip does on
+  its panel, and so does the stated figure's tile on the reading pane.
+
+**What the slice retired.** `pages/Methods.js`'s own copy of the clipboard helper and its
+share box (the shared `ShareLinkDialog`); the hand-drawn method rows (the source dot, "IN … →
+OUT …"), the toolbar's Sort by select and Desc | Asc toggle, the tab rail with a close
+control inside each tab, the hand-drawn io tables with their gold-tick eyebrows, the
+arithmetic rows, the page's own badges and buttons; Guides' hand-drawn cards with their
+`wiki ↗` link and badges, the hand-drawn detail with its gold hairline, and the inline edit
+form (the shared dialog). With them went `styles/Guides.css`'s bare `.badge` rules, which is
+why `componentStyles.test.js` keeps its guard.
+
+**Found and left open.**
+
+- **The methods route has no after-tax sort key** (`sort` is `profit_hr`, `profit_iter`,
+  `xp_hr` or `name`, by the before-tax figures), so the after-tax columns stand beside the
+  sortable ones unsorted; and the default ranking is the before-tax profit's, which a taxed
+  method may not share with a neighbour after tax.
+- **The guides route takes no `direction`**, so its table has no sort controls and the
+  order is the toolbar's select.
+- **The route's `taxPerIteration` is null whenever any price is missing**, even when every
+  output is priced and its tax is worked out; the tiles show the route's figure (the em
+  dash) and the outputs table the lines' own tax (26 gp). Both are true; a route that
+  answered the outputs' tax whatever the inputs would let the two agree.
+- **`toSharePayload` is written twice** (`pages/Methods.js` and `pages/MyMethods.js`): the
+  same ten lines. Extracting it is a refactor of My Methods, which this slice does not
+  touch.
+- **The compare panel is not a drawer.** The page plan called it one; the shared
+  `DetailDrawer` is an item's (sprite, stat rows, the chart) and closes on a click outside,
+  which would have ended the compare on the second row clicked. The pinned panel keeps the
+  compare.
+
+**Evidence**, in section 6.7's shape: the capture script, kept outside the repository, was
+run on the round's base before the change and on the branch after it — light and dark, Cards,
+Ledger and Panels, 1440×900, reduced motion, axe over the whole document: each page's loaded
+list in both arrangements, the compare panel open with two tabs, the reading pane with a
+guide open, the editor dialog, and each page's empty and error states — 54 screens before and
+66 after, zero serious or critical violations on every screen of the after run (the before
+run's six were all the old compare pane's `nested-interactive`, and a `color-contrast` in
+dark). The guide rows and the harvest and sync stamps are supplied by the script (the e2e
+feed's sync answers an empty guide index), shaped as the services store them.

@@ -81,9 +81,11 @@ test('create, edit, duplicate and delete a custom method', async ({ page }) => {
   // ---- Duplicate ----------------------------------------------------------
   await page.goto('/methods');
   await page.getByLabel('Search methods').fill(RENAMED);
-  const row = page.getByRole('button', { name: new RegExp(RENAMED) });
+  // The list is the shared DataTable: its row button opens the method in the
+  // compare panel.
+  const row = page.locator('.data-table-card, .data-table-row', { hasText: RENAMED }).first();
   await expect(row).toBeVisible();
-  await row.click();
+  await row.getByRole('button', { name: 'Open this method' }).click();
 
   const detail = page.locator('.method-detail');
   await expect(detail.getByRole('heading', { name: RENAMED })).toBeVisible();

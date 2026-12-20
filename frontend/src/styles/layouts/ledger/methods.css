@@ -1,0 +1,25 @@
+/* Ledger layout: the page's regions sit edge to edge with the layout's 8px
+   gaps, and the pinned compare sheet settles as close to the foot. The sheet
+   is flat (surfaces.css), the strip is the shared two-line band
+   (stat-strip.css) and the tables are the shared table's own Ledger density
+   (data-table.css in this folder). */
+
+html[data-layout='ledger'] .methods-page {
+  gap: var(--space-2);
+}
+
+html[data-layout='ledger'] .methods-compare.is-open {
+  bottom: var(--space-1);
+}
+
+/* The detail's six figures are one band of two-line stats, as many as fit at
+   the sheet's width, each filling its share of the band, so the tables under
+   them stay in view. Scoped under the page, since the shared strip's own
+   column rule has the same weight and is loaded after this file. */
+html[data-layout='ledger'] .methods-compare .stat-strip {
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+}
+
+html[data-layout='ledger'] .methods-compare .stat-strip > li > .stat {
+  flex: 1 1 auto;
+}

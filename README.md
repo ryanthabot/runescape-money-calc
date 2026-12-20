@@ -76,10 +76,24 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   entry shows no profit figure (—) rather than one built on a guessed zero. Grand Exchange
   outputs also carry the sale tax (2% per item, rounded down; items below 50 gp and bonds
   exempt) and their total after tax, and every method reports its profit per iteration and
-  per hour after tax beside the before-tax figures.
+  per hour after tax beside the before-tax figures. The list is a table (or cards): profit
+  per hour after tax beside the before-tax figure and the figure the wiki states, each
+  labelled with its kind, sortable by profit, profit per iteration, XP or name, filtered
+  by source, skill and members. Open methods into the **Compare** panel — up to eight as
+  tabs, flipped with the arrow keys, closed with its one Close button or Escape — which
+  stays pinned over the foot of the page while the list scrolls on above it; each open
+  method shows its figures with their kind (live-computed or wiki-stated), its inputs and
+  outputs with the tax each sale pays, its requirements as chips linking to the wiki, and
+  Duplicate / Share actions.
 - **Guides** — money-making guides synced straight from runescape.wiki (a full pass over the
   index on first sync, refreshable). Modify any guide (the original is snapshotted), reset it back to the
-  wiki version, or duplicate it into an independent copy. Wiki content never goes silently
+  wiki version, or duplicate it into an independent copy. The list is a table (or cards) of
+  the wiki's stated profit per hour, labelled as the wiki's own figure, with an em dash
+  where a guide states none; picking a guide opens it in a reading pane beside the list and
+  names it in the address (`/guides?guide=<id>`), so a refresh keeps it. The editor is a
+  dialog on the app's form controls: the stated profit accepts the short forms (`500k`,
+  `1.5m`), requirements are added and removed in place, and a failed save keeps the edit
+  with a Retry. Wiki content never goes silently
   stale: on startup the app re-runs the methods harvest and guides sync that are older than
   7 days, and an interrupted sync resumes from where it stopped.
 - **Screener** — every tradeable RS3 item with price, volume, and — as the app keeps

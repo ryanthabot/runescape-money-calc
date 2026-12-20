@@ -56,6 +56,10 @@ test('reaches a profitable method within three interactions from a fresh install
   await expect(page).toHaveURL(/\/methods\?method=\d+/);
   const detail = page.locator('.method-detail');
   await expect(detail.getByRole('heading', { name: 'Headless shafts' })).toBeVisible();
-  // A positive profit per hour is shown (profit kind: live-computed).
-  await expect(detail.locator('.trend-positive', { hasText: /\/hr/ })).toBeVisible();
+  // A positive profit per hour is shown (live-computed, after tax, in the
+  // colour of a gain). The unit per hour is the tile's label; the figure
+  // carries its sign.
+  const afterTax = detail.locator('.stat', { hasText: 'Profit / hour after tax' });
+  await expect(afterTax.locator('.trend-positive', { hasText: /\+[\d,]+ gp/ })).toBeVisible();
+  await expect(afterTax.getByText('live-computed')).toBeVisible();
 });

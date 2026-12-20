@@ -240,7 +240,10 @@ describe('method and guide detail views', () => {
     });
     renderInRouter(<Methods />);
 
-    await userEvent.click(await screen.findByText('Steel bars'));
+    // The list is the shared table and the method's name is its wiki link
+    // now (the link is the target, not the row), so the row's own button
+    // opens the detail.
+    await userEvent.click(await screen.findByRole('button', { name: 'Open this method' }));
 
     expectWikiLink();
     expectAttribution();
@@ -260,7 +263,7 @@ describe('method and guide detail views', () => {
     api.getGuide.mockResolvedValue({ data: guide });
     renderInRouter(<Guides />);
 
-    await userEvent.click(await screen.findByText('Cleaning guam leaves'));
+    await userEvent.click(await screen.findByRole('button', { name: 'Open this guide' }));
 
     expectWikiLink();
     expectAttribution();

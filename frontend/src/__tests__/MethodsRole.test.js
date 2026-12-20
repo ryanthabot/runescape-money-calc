@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import * as api from '../api';
@@ -52,7 +52,7 @@ describe('Methods transient feedback roles', () => {
     });
   });
 
-  it('announces Copied! with role=status aria-live=polite', async () => {
+  it('announces Copied! with role=status (polite by its role), in the share dialog', async () => {
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText: vi.fn().mockResolvedValue(undefined) },
       configurable: true,
@@ -60,16 +60,17 @@ describe('Methods transient feedback roles', () => {
     render(<MemoryRouter><Methods /></MemoryRouter>);
     await userEvent.click(await screen.findByText('Steel bars'));
     await userEvent.click(screen.getByRole('button', { name: 'Share' }));
-    const copyBtn = await screen.findByRole('button', { name: 'Copy' });
-    await userEvent.click(copyBtn);
+    // The link is the shared share dialog, named for the method.
+    const share = await screen.findByRole('dialog', { name: 'Share "Steel bars"' });
+    await userEvent.click(await within(share).findByRole('button', { name: 'Copy' }));
     await waitFor(() => {
-      const n = screen.getByText('Copied!');
+      const n = within(share).getByText('Copied!');
       expect(n).toHaveAttribute('role', 'status');
-      expect(n).toHaveAttribute('aria-live', 'polite');
     });
+    expect(within(share).queryByRole('alert')).toBeNull();
   });
 
-  it('announces clipboard failure with role=alert aria-live=assertive', async () => {
+  it('announces clipboard failure with role=alert (assertive by its role), in the share dialog', async () => {
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText: vi.fn().mockRejectedValue(new Error('no')) },
       configurable: true,
@@ -77,12 +78,13 @@ describe('Methods transient feedback roles', () => {
     render(<MemoryRouter><Methods /></MemoryRouter>);
     await userEvent.click(await screen.findByText('Steel bars'));
     await userEvent.click(screen.getByRole('button', { name: 'Share' }));
-    const copyBtn = await screen.findByRole('button', { name: 'Copy' });
-    await userEvent.click(copyBtn);
+    const share = await screen.findByRole('dialog', { name: 'Share "Steel bars"' });
+    await userEvent.click(await within(share).findByRole('button', { name: 'Copy' }));
     await waitFor(() => {
-      const n = screen.getByText(/Could not access the clipboard/i);
-      expect(n).toHaveAttribute('role', 'alert');
-      expect(n).toHaveAttribute('aria-live', 'assertive');
+      const n = within(share).getByRole('alert');
+      expect(n).toHaveTextContent(/Could not access the clipboard/i);
     });
+    // A copy that did not happen is never claimed.
+    expect(within(share).queryByText('Copied!')).toBeNull();
   });
 });
