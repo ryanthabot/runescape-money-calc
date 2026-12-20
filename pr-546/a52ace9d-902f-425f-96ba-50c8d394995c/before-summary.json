@@ -1,0 +1,441 @@
+{
+  "label": "before",
+  "tree": "before",
+  "generatedAt": "2026-12-20T18:42:23.098Z",
+  "viewport": "1440x900",
+  "reducedMotion": "reduce",
+  "axe": "axe.run(document), default rules; serious and critical block",
+  "screens": 21,
+  "captureFailures": 0,
+  "blockingScreens": 0,
+  "firstResultTop": {
+    "loaded-cards-light": 622,
+    "loaded-cards-dark": 622,
+    "loaded-ledger-light": 730,
+    "loaded-ledger-dark": 730,
+    "loaded-panels-light": 835,
+    "loaded-panels-dark": 835
+  },
+  "results": [
+    {
+      "name": "screener-loaded",
+      "layout": "cards",
+      "theme": "light",
+      "fullPage": false,
+      "file": "screener-loaded-cards-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "all": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": 1
+        }
+      ],
+      "blocking": [],
+      "scenario": "loaded"
+    },
+    {
+      "name": "screener-loaded",
+      "layout": "cards",
+      "theme": "light",
+      "fullPage": true,
+      "file": "screener-loaded-cards-light-fullpage.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "all": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": 1
+        }
+      ],
+      "blocking": [],
+      "scenario": "loaded"
+    },
+    {
+      "name": "screener-loading",
+      "layout": "cards",
+      "theme": "light",
+      "fullPage": false,
+      "file": "screener-loading-cards-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "all": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": 1
+        }
+      ],
+      "blocking": [],
+      "scenario": "loading"
+    },
+    {
+      "name": "screener-summary-error",
+      "layout": "cards",
+      "theme": "light",
+      "fullPage": false,
+      "file": "screener-summary-error-cards-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "all": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": 1
+        }
+      ],
+      "blocking": [],
+      "scenario": "summary-error"
+    },
+    {
+      "name": "screener-loaded",
+      "layout": "cards",
+      "theme": "dark",
+      "fullPage": false,
+      "file": "screener-loaded-cards-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "all": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": 1
+        }
+      ],
+      "blocking": [],
+      "scenario": "loaded"
+    },
+    {
+      "name": "screener-loading",
+      "layout": "cards",
+      "theme": "dark",
+      "fullPage": false,
+      "file": "screener-loading-cards-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "all": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": 1
+        }
+      ],
+      "blocking": [],
+      "scenario": "loading"
+    },
+    {
+      "name": "screener-summary-error",
+      "layout": "cards",
+      "theme": "dark",
+      "fullPage": false,
+      "file": "screener-summary-error-cards-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "all": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": 1
+        }
+      ],
+      "blocking": [],
+      "scenario": "summary-error"
+    },
+    {
+      "name": "screener-loaded",
+      "layout": "ledger",
+      "theme": "light",
+      "fullPage": false,
+      "file": "screener-loaded-ledger-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "all": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": 1
+        }
+      ],
+      "blocking": [],
+      "scenario": "loaded"
+    },
+    {
+      "name": "screener-loaded",
+      "layout": "ledger",
+      "theme": "light",
+      "fullPage": true,
+      "file": "screener-loaded-ledger-light-fullpage.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "all": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": 1
+        }
+      ],
+      "blocking": [],
+      "scenario": "loaded"
+    },
+    {
+      "name": "screener-loading",
+      "layout": "ledger",
+      "theme": "light",
+      "fullPage": false,
+      "file": "screener-loading-ledger-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "all": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": 1
+        }
+      ],
+      "blocking": [],
+      "scenario": "loading"
+    },
+    {
+      "name": "screener-summary-error",
+      "layout": "ledger",
+      "theme": "light",
+      "fullPage": false,
+      "file": "screener-summary-error-ledger-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "all": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": 1
+        }
+      ],
+      "blocking": [],
+      "scenario": "summary-error"
+    },
+    {
+      "name": "screener-loaded",
+      "layout": "ledger",
+      "theme": "dark",
+      "fullPage": false,
+      "file": "screener-loaded-ledger-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "all": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": 1
+        }
+      ],
+      "blocking": [],
+      "scenario": "loaded"
+    },
+    {
+      "name": "screener-loading",
+      "layout": "ledger",
+      "theme": "dark",
+      "fullPage": false,
+      "file": "screener-loading-ledger-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "all": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": 1
+        }
+      ],
+      "blocking": [],
+      "scenario": "loading"
+    },
+    {
+      "name": "screener-summary-error",
+      "layout": "ledger",
+      "theme": "dark",
+      "fullPage": false,
+      "file": "screener-summary-error-ledger-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "all": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": 1
+        }
+      ],
+      "blocking": [],
+      "scenario": "summary-error"
+    },
+    {
+      "name": "screener-loaded",
+      "layout": "panels",
+      "theme": "light",
+      "fullPage": false,
+      "file": "screener-loaded-panels-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "all": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": 1
+        }
+      ],
+      "blocking": [],
+      "scenario": "loaded"
+    },
+    {
+      "name": "screener-loaded",
+      "layout": "panels",
+      "theme": "light",
+      "fullPage": true,
+      "file": "screener-loaded-panels-light-fullpage.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "all": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": 1
+        }
+      ],
+      "blocking": [],
+      "scenario": "loaded"
+    },
+    {
+      "name": "screener-loading",
+      "layout": "panels",
+      "theme": "light",
+      "fullPage": false,
+      "file": "screener-loading-panels-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "all": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": 1
+        }
+      ],
+      "blocking": [],
+      "scenario": "loading"
+    },
+    {
+      "name": "screener-summary-error",
+      "layout": "panels",
+      "theme": "light",
+      "fullPage": false,
+      "file": "screener-summary-error-panels-light.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "all": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": 1
+        }
+      ],
+      "blocking": [],
+      "scenario": "summary-error"
+    },
+    {
+      "name": "screener-loaded",
+      "layout": "panels",
+      "theme": "dark",
+      "fullPage": false,
+      "file": "screener-loaded-panels-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "all": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": 1
+        }
+      ],
+      "blocking": [],
+      "scenario": "loaded"
+    },
+    {
+      "name": "screener-loading",
+      "layout": "panels",
+      "theme": "dark",
+      "fullPage": false,
+      "file": "screener-loading-panels-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "all": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": 1
+        }
+      ],
+      "blocking": [],
+      "scenario": "loading"
+    },
+    {
+      "name": "screener-summary-error",
+      "layout": "panels",
+      "theme": "dark",
+      "fullPage": false,
+      "file": "screener-summary-error-panels-dark.png",
+      "byImpact": {
+        "moderate": 1
+      },
+      "all": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": 1
+        }
+      ],
+      "blocking": [],
+      "scenario": "summary-error"
+    }
+  ]
+}
