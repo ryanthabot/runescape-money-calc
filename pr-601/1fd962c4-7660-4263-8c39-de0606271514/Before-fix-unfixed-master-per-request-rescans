@@ -1,0 +1,40 @@
+> runescape-calc-backend@2.0.0 test
+> jest marketTablesCache
+
+FAIL test/marketTablesCache.test.js
+  market table list caching (issue #593)
+    × builds the boss and collection lists once and reuses them across /tables and :slug requests (111 ms)
+    √ cached responses stay field for field identical to the cold-built ones (19 ms)
+    √ a newly harvested boss appears in the cached list without a restart (8 ms)
+    √ a newly harvested collection appears in the cached list without a restart (8 ms)
+    √ a harvest that re-stamps without moving the counts still refreshes the list (9 ms)
+    √ serves the drops-only fallback list identically from the cache (8 ms)
+
+  ● market table list caching (issue #593) › builds the boss and collection lists once and reuses them across /tables and :slug requests
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 4
+
+      120 |     // Before the cache each request re-ran the full scans: four monsters
+      121 |     // scans, four drop-count groups, two collection scans here.
+    > 122 |     expect(counts.get(BOSS_MONSTERS_SCAN)).toBe(1);
+          |                                            ^
+      123 |     expect(counts.get(BOSS_DROPS_COUNTS)).toBe(1);
+      124 |     expect(counts.get(COLLECTIONS_SCAN)).toBe(1);
+      125 |     expect(counts.get(COLLECTION_ARTEFACT_COUNTS)).toBe(1);
+
+      at Object.toBe (test/marketTablesCache.test.js:122:44)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 5 passed, 6 total
+Snapshots:   0 total
+Time:        2.604 s
+Ran all test suites matching /marketTablesCache/i.
+
+Ran against unfixed master (backend/src/routes/market.js before the cache):
+the four requests (2x GET /api/market/tables, GET /api/market/tables/testboss,
+GET /api/market/tables/testcollection) each re-ran the full list-building
+scans -- the full monsters ORDER BY scan ran 4 times, once per request, the
+monster_drops GROUP BY count and the archaeology scans the same way.
