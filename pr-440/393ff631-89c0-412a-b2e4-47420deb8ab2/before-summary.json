@@ -1,0 +1,626 @@
+{
+  "tag": "before",
+  "capturedAt": "2026-12-20T10:01:26.694Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "pages": [
+    "alch",
+    "shops"
+  ],
+  "total": 30,
+  "failed": 0,
+  "blockingRules": [
+    "serious",
+    "critical"
+  ],
+  "screens": [
+    {
+      "id": "alch-loaded-cards-light",
+      "route": "/alch",
+      "layout": "cards",
+      "theme": "light",
+      "file": "alch-loaded-cards-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "blocking": []
+    },
+    {
+      "id": "alch-drawer-cards-light",
+      "route": "/alch",
+      "layout": "cards",
+      "theme": "light",
+      "file": "alch-drawer-cards-light.png",
+      "violations": [],
+      "blocking": []
+    },
+    {
+      "id": "shops-loaded-cards-light",
+      "route": "/shops",
+      "layout": "cards",
+      "theme": "light",
+      "file": "shops-loaded-cards-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "blocking": []
+    },
+    {
+      "id": "shops-empty-cards-light",
+      "route": "/shops",
+      "layout": "cards",
+      "theme": "light",
+      "file": "shops-empty-cards-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "blocking": []
+    },
+    {
+      "id": "shops-error-cards-light",
+      "route": "/shops",
+      "layout": "cards",
+      "theme": "light",
+      "file": "shops-error-cards-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "blocking": []
+    },
+    {
+      "id": "alch-loaded-cards-dark",
+      "route": "/alch",
+      "layout": "cards",
+      "theme": "dark",
+      "file": "alch-loaded-cards-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "blocking": []
+    },
+    {
+      "id": "alch-drawer-cards-dark",
+      "route": "/alch",
+      "layout": "cards",
+      "theme": "dark",
+      "file": "alch-drawer-cards-dark.png",
+      "violations": [],
+      "blocking": []
+    },
+    {
+      "id": "shops-loaded-cards-dark",
+      "route": "/shops",
+      "layout": "cards",
+      "theme": "dark",
+      "file": "shops-loaded-cards-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "blocking": []
+    },
+    {
+      "id": "shops-empty-cards-dark",
+      "route": "/shops",
+      "layout": "cards",
+      "theme": "dark",
+      "file": "shops-empty-cards-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "blocking": []
+    },
+    {
+      "id": "shops-error-cards-dark",
+      "route": "/shops",
+      "layout": "cards",
+      "theme": "dark",
+      "file": "shops-error-cards-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "blocking": []
+    },
+    {
+      "id": "alch-loaded-ledger-light",
+      "route": "/alch",
+      "layout": "ledger",
+      "theme": "light",
+      "file": "alch-loaded-ledger-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "blocking": []
+    },
+    {
+      "id": "alch-drawer-ledger-light",
+      "route": "/alch",
+      "layout": "ledger",
+      "theme": "light",
+      "file": "alch-drawer-ledger-light.png",
+      "violations": [],
+      "blocking": []
+    },
+    {
+      "id": "shops-loaded-ledger-light",
+      "route": "/shops",
+      "layout": "ledger",
+      "theme": "light",
+      "file": "shops-loaded-ledger-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "blocking": []
+    },
+    {
+      "id": "shops-empty-ledger-light",
+      "route": "/shops",
+      "layout": "ledger",
+      "theme": "light",
+      "file": "shops-empty-ledger-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "blocking": []
+    },
+    {
+      "id": "shops-error-ledger-light",
+      "route": "/shops",
+      "layout": "ledger",
+      "theme": "light",
+      "file": "shops-error-ledger-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "blocking": []
+    },
+    {
+      "id": "alch-loaded-ledger-dark",
+      "route": "/alch",
+      "layout": "ledger",
+      "theme": "dark",
+      "file": "alch-loaded-ledger-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "blocking": []
+    },
+    {
+      "id": "alch-drawer-ledger-dark",
+      "route": "/alch",
+      "layout": "ledger",
+      "theme": "dark",
+      "file": "alch-drawer-ledger-dark.png",
+      "violations": [],
+      "blocking": []
+    },
+    {
+      "id": "shops-loaded-ledger-dark",
+      "route": "/shops",
+      "layout": "ledger",
+      "theme": "dark",
+      "file": "shops-loaded-ledger-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "blocking": []
+    },
+    {
+      "id": "shops-empty-ledger-dark",
+      "route": "/shops",
+      "layout": "ledger",
+      "theme": "dark",
+      "file": "shops-empty-ledger-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "blocking": []
+    },
+    {
+      "id": "shops-error-ledger-dark",
+      "route": "/shops",
+      "layout": "ledger",
+      "theme": "dark",
+      "file": "shops-error-ledger-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "blocking": []
+    },
+    {
+      "id": "alch-loaded-panels-light",
+      "route": "/alch",
+      "layout": "panels",
+      "theme": "light",
+      "file": "alch-loaded-panels-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "blocking": []
+    },
+    {
+      "id": "alch-drawer-panels-light",
+      "route": "/alch",
+      "layout": "panels",
+      "theme": "light",
+      "file": "alch-drawer-panels-light.png",
+      "violations": [],
+      "blocking": []
+    },
+    {
+      "id": "shops-loaded-panels-light",
+      "route": "/shops",
+      "layout": "panels",
+      "theme": "light",
+      "file": "shops-loaded-panels-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "blocking": []
+    },
+    {
+      "id": "shops-empty-panels-light",
+      "route": "/shops",
+      "layout": "panels",
+      "theme": "light",
+      "file": "shops-empty-panels-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "blocking": []
+    },
+    {
+      "id": "shops-error-panels-light",
+      "route": "/shops",
+      "layout": "panels",
+      "theme": "light",
+      "file": "shops-error-panels-light.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "blocking": []
+    },
+    {
+      "id": "alch-loaded-panels-dark",
+      "route": "/alch",
+      "layout": "panels",
+      "theme": "dark",
+      "file": "alch-loaded-panels-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "blocking": []
+    },
+    {
+      "id": "alch-drawer-panels-dark",
+      "route": "/alch",
+      "layout": "panels",
+      "theme": "dark",
+      "file": "alch-drawer-panels-dark.png",
+      "violations": [],
+      "blocking": []
+    },
+    {
+      "id": "shops-loaded-panels-dark",
+      "route": "/shops",
+      "layout": "panels",
+      "theme": "dark",
+      "file": "shops-loaded-panels-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "blocking": []
+    },
+    {
+      "id": "shops-empty-panels-dark",
+      "route": "/shops",
+      "layout": "panels",
+      "theme": "dark",
+      "file": "shops-empty-panels-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "blocking": []
+    },
+    {
+      "id": "shops-error-panels-dark",
+      "route": "/shops",
+      "layout": "panels",
+      "theme": "dark",
+      "file": "shops-error-panels-dark.png",
+      "violations": [
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "summary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "blocking": []
+    }
+  ]
+}
