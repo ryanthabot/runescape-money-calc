@@ -199,8 +199,8 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   dropped. A row whose JSON column is malformed is skipped with a count
   (`farming_seeds_skipped`), never fatal to the sweep. The store is only replaced after the
   bucket and the catalogue have downloaded whole and every row is parsed, so a failed or
-  unreadable upstream leaves the previous store untouched. No route serves this data yet:
-  the Farming money-maker is the next part of Goal 7. Data from the RuneScape Wiki.
+  unreadable upstream leaves the previous store untouched. `GET /api/calculators/farming`
+  serves it read-only (it never starts a harvest). Data from the RuneScape Wiki.
 - **Curated price tables** (`services/geCatalogue.js`, `services/geCatalogueHarvest.js`,
   schema `021_ge_catalogue.sql`, category constants in `src/data/geCatalogueCategories.js`):
   Jagex's documented Grand Exchange catalogue is walked category by category on the same
@@ -483,10 +483,31 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   supercompost: 1280/115 — 1280/101 with magic secateurs) is pinned to the digit in
   `backend/test/farmingYield.test.js`. It covers harvest-lives crops only (herb, allotment,
   hops, cave nightshade): a seed with no base lives, junk inputs, and yields with no finite
-  expectation (a stat roll of 255+) answer null or Infinity, never a folded 0. It serves no
-  route yet — the Farming money-maker, a later piece, builds `GET /api/calculators/farming`
-  on it over the wiki seed harvest's store; that money-maker complements Methods and never
-  duplicates a Methods row, and carries the calculators area's kind-and-age labelling.
+  expectation (a stat roll of 255+) answer null or Infinity, never a folded 0. A positional
+  `null` options object is guarded to the same null answer instead of a TypeError. The
+  per-seed low/high stat pair is the wiki calculator's own table,
+  `Module:SkillUtils/SeedData`, stored attributed in
+  `backend/src/data/farming-seed-yields.json` (read 2026-12-20); the seed store
+  (`farming_seeds`) supplies the level, seed amount, growth time, protections and crop.
+- **Calculators: Farming money-maker** (`backend/src/routes/calculators.js`):
+  `GET /api/calculators/farming?seed=&level=&compost=&seeds_planted=&secateurs=&amulet=&ring_of_whispers=&outfit=`
+  resolves one seed from `farming_seeds` by page name (a blank or junk `seed` is 400, an
+  unknown one 404) and prices its seed, its first harvested crop and every protection payment
+  through the drops calculator's path (cached `/latest` first, then the catalogue, then the
+  item's value, then an honest unknown) with each figure's kind and the catalogue snapshot's
+  age. `level` defaults to the seed's requirement; `compost` (none/compost/supercompost/
+  ultracompost), `seeds_planted` (1/2/4/7/10), `outfit` (none/crop/master) and the
+  `secateurs`/`amulet`/`ring_of_whispers` toggles default to the formulation's own defaults
+  and every one is validated (400 on junk). The expected yield is the wiki formulation's per
+  patch (exact fraction beside the number); profit per patch-run =
+  expected yield × crop price − seed amount × seed price − protection cost, and profit per
+  hour = that × `60 / cycle_length` (cycle_length in minutes; back-to-back replanting with no
+  planting or digging time is stated as an assumption). An unknown price never folds to 0:
+  the affected figures are null with `prices_known: false`, and the coverage names the price
+  (`seed "…"`, `crop "…"`, `protection "…"`). A predetermined-yield crop (no lives low/high
+  pair) is answered as not covered with the reason and, when the store has one, the
+  wiki-stated yield labelled `wiki-stated`; the GET starts no harvest or sync, only the
+  cached pricing path. It complements Methods and never duplicates a Methods row.
 - **Calculators: PvM drop value** (`backend/src/routes/calculators.js`):
   `GET /api/calculators/drops?monster=&kills_per_hour=` serves one monster page's stored
   stats (every `monsters` version) and every stored drop line (`monster_drops`), each
@@ -595,7 +616,7 @@ from documented RuneScape Wiki sources
 | Rares and dyes (curated price tables) | `https://runescape.wiki/w/Rares`, `https://runescape.wiki/w/Dye` (read 2026-12-20): the named collectible sets (partyhats, Santa hat, Black partyhat; the six dyes) as static game data, stored in `backend/src/data/rares.json` and `backend/src/data/dyes.json` (JS wrappers `rares.js`/`dyes.js`), attributed "Data from the RuneScape Wiki", served by `GET /api/market/tables/rares` and `GET /api/market/tables/dyes` priced live from the item catalogue |
 | Invention machine constants | `https://runescape.wiki/w/Alchemiser`, `/w/Plank_maker_(machine)`, `/w/Automatic_hide_tanner`, partial potion producer (read 2026-12-19): alchemiser, plank maker, hide tanner, partial potion producer; stored in `backend/src/data/invention-machines.json`, served by `GET /api/calculators/alchemiser` and `GET /api/calculators/machines/:machine` |
 | Smithing profit calculator | `https://runescape.wiki/w/Module:Smithing_profit_calculator` and `/Data` (read 2026-12-20): per-metal tables; stored in `backend/src/data/smithing-profit.json`, served by `GET /api/calculators/smithing?metal=` |
-| Farming yield formulation | `https://runescape.wiki/w/Farming` (read 2026-12-20): the full formulation (StatRandom, ChanceToSave, ExpectedYield) and its three tables — harvest lives, low/high pair bonuses, outfit saves — transcribed in `services/farmingYield.js` and pinned to the page's worked example in `backend/test/farmingYield.test.js`; no route yet (the Farming money-maker is a later issue) |
+| Farming yield formulation | `https://runescape.wiki/w/Farming` (read 2026-12-20): the full formulation (StatRandom, ChanceToSave, ExpectedYield) and its three tables — harvest lives, low/high pair bonuses, outfit saves — transcribed in `services/farmingYield.js` and pinned to the page's worked example in `backend/test/farmingYield.test.js`; the per-seed low/high pair from `Module:SkillUtils/SeedData` (read 2026-12-20) in `backend/src/data/farming-seed-yields.json`; served by `GET /api/calculators/farming` over the `infobox_seed` store |
 
 All requests carry the descriptive `User-Agent`, are cached, and draw their starts from one
 process-wide politeness budget (`upstreamLimiter.js`): at most 5 requests per second per install
