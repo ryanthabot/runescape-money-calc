@@ -78,6 +78,32 @@ describe('portfolio snapshot and net worth agree', () => {
     expect(last.realized).toBe(snapshot.body.totals.realized);
   });
 
+  it('replays two spellings of the same day in instant order in both endpoints', async () => {
+    // 23:00+02:00 is 21:00Z, an hour before 22:00Z, though its text sorts
+    // after it. A lexical replay applies the sale before the buy.
+    run(
+      `INSERT INTO trades (item_name, api_item_id, direction, quantity, price_each, traded_at)
+       VALUES ('Coal', '453', 'buy', 1, 1000, '2026-03-25T23:00:00+02:00')`,
+      []
+    );
+    run(
+      `INSERT INTO trades (item_name, api_item_id, direction, quantity, price_each, traded_at)
+       VALUES ('Coal', '453', 'sell', 1, 2000, '2026-03-25T22:00:00Z')`,
+      []
+    );
+
+    const snapshot = await request(app).get('/api/portfolio').expect(200);
+    const networth = await request(app)
+      .get('/api/portfolio/networth')
+      .query({ from: '2026-03-25', to: '2026-03-25' })
+      .expect(200);
+    const last = networth.body.series[networth.body.series.length - 1];
+
+    // Buy at 1000, then sell at 2000 with 40 tax: 2000 - 40 - 1000.
+    expect(snapshot.body.totals.realized).toBe(960);
+    expect(last.realized).toBe(960);
+  });
+
   it('reports identical tax totals when an exempt item is renamed away from Bond and back', async () => {
     await postTrade({ item_name: 'Bond', api_item_id: 13190, direction: 'buy', quantity: 10, price_each: 100, traded_at: '2026-06-01T00:00:00Z' });
     await postTrade({ item_name: 'Coal', api_item_id: 13190, direction: 'sell', quantity: 5, price_each: 300, traded_at: '2026-06-02T00:00:00Z' });
