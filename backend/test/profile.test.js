@@ -29,6 +29,22 @@ function axiosMock() {
   return require('axios').default;
 }
 
+// The import endpoint now also fetches the quest snapshot from Jagex's
+// documented Player Data API (part 2, services/playerData.js). This suite
+// pins the skills half, so every adventurers-log call is answered with a
+// minimal well-formed quest body (empty quests map, no top-level qp) while
+// the per-test stubs above keep driving the hiscores half.
+axiosMock().get.mockImplementation(async (url) => {
+  const target = String(url);
+  if (target.includes('/m=adventurers-log/')) {
+    return { status: 200, data: { name: 'TestChar', qp_max: 477, quests: {} } };
+  }
+  if (target.includes('/m=hiscore/')) {
+    return { status: 200, data: makeCsv() };
+  }
+  throw new Error(`unexpected upstream URL in test: ${target}`);
+});
+
 describe('POST /api/profile', () => {
   it('imports a character by name and stores skills (201)', async () => {
     axiosMock().get.mockResolvedValueOnce({ status: 200, data: makeCsv() });

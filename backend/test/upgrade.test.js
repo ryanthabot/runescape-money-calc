@@ -359,7 +359,9 @@ describe('upgrade: previous-release database opens without data loss', () => {
       'ge_category_items',
       'news_items',
       'player_profiles',
-      'player_profile_skills'
+      'player_profile_skills',
+      'player_profile_quest_syncs',
+      'player_profile_quests'
     ]) {
       expect(tables).toContain(t);
     }
@@ -416,6 +418,50 @@ describe('upgrade: previous-release database opens without data loss', () => {
       )
       .run(4151, '2026-12-20T13:00:00.000Z', 69841, '2026-12-20T12:59:01.000Z', 75000, '2026-12-20T12:58:33.000Z');
     expect(upgraded.prepare('SELECT COUNT(*) AS n FROM live_price_archive').get().n).toBe(1);
+  });
+
+  it('gains the player-profile quest tables (schema 023), empty and writable', () => {
+    // The 2.0.0 fixture predates the quest snapshot; the upgrade applies
+    // migration 023 additively. The tables must exist, start empty (no
+    // quest history is fabricated for a part-1 profile) and accept the
+    // import's upsert shapes.
+    expect(
+      upgraded.prepare('PRAGMA table_info(player_profile_quest_syncs)').all().map((c) => c.name)
+    ).toEqual(['profile_name', 'qp', 'qp_max', 'fetched_at']);
+    expect(
+      upgraded.prepare('PRAGMA table_info(player_profile_quests)').all().map((c) => c.name)
+    ).toEqual(['profile_name', 'quest_id', 'title', 'difficulty', 'members', 'qp', 'eligible', 'status']);
+    expect(upgraded.prepare('SELECT COUNT(*) AS n FROM player_profile_quest_syncs').get().n).toBe(0);
+    expect(upgraded.prepare('SELECT COUNT(*) AS n FROM player_profile_quests').get().n).toBe(0);
+
+    upgraded
+      .prepare('INSERT INTO player_profiles (name) VALUES (?)')
+      .run('UpgradeChar');
+    upgraded
+      .prepare(
+        `INSERT INTO player_profile_quest_syncs (profile_name, qp, qp_max, fetched_at)
+         VALUES ('UpgradeChar', 471, 477, '2026-12-20T12:00:00.000Z')`
+      )
+      .run();
+    upgraded
+      .prepare(
+        `INSERT INTO player_profile_quests (profile_name, quest_id, title, difficulty, members, qp, eligible, status)
+         VALUES ('UpgradeChar', '373', 'Dimension of Disaster: Shield of Arrav', 0, 1, 1, 0, 'NOT_STARTED')
+         ON CONFLICT(profile_name, quest_id) DO UPDATE SET status = excluded.status`
+      )
+      .run();
+    // Re-running the import's upsert stays one row per quest id.
+    upgraded
+      .prepare(
+        `INSERT INTO player_profile_quests (profile_name, quest_id, title, difficulty, members, qp, eligible, status)
+         VALUES ('UpgradeChar', '373', 'Dimension of Disaster: Shield of Arrav', 0, 1, 1, 0, 'STARTED')
+         ON CONFLICT(profile_name, quest_id) DO UPDATE SET status = excluded.status`
+      )
+      .run();
+    expect(
+      upgraded.prepare('SELECT status FROM player_profile_quests WHERE profile_name = ? AND quest_id = ?')
+        .get('UpgradeChar', '373').status
+    ).toBe('STARTED');
   });
 
   // The data-loss guard: every 2.0.0 column of every row, compared with

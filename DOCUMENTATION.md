@@ -710,8 +710,35 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   the house conventions (shared politeness budget, identifying User-Agent, response
   caching, 429/`Retry-After` back-off; failures map to 502/504, a 404 to 404). `GET
   /api/profile` and `GET /api/profile/:name` serve stored rows only; reads never touch
-  upstream. Only the name leaves the machine, and only on an explicit import. Quests,
-  quest points and method filtering are deliberately deferred.
+  upstream. Only the name leaves the machine, and only on an explicit import. Method
+  filtering by the profile is deliberately deferred.
+- **Player profile, quests** (`backend/src/services/playerData.js`,
+  `backend/src/schema/023_player_profile_quests.sql`, served by the same profile router):
+  the same explicit `POST /api/profile` import also fetches the quest snapshot from
+  Jagex's documented Player Data API (the Adventurer's Log module,
+  `secure.runescape.com/m=adventurers-log/api/v1/playerData/<name>?includeQuests=true`):
+  a `quests` map keyed by Jagex's internal quest id (368 entries live, including
+  subquests and miniquests — a stable identity that survives renames), each entry
+  `{title, difficulty, members, qp, eligible, status}` with status
+  `NOT_STARTED`/`STARTED`/`COMPLETED` and difficulty 0 (Novice) to 4 (Grandmaster), 250
+  the parent nodes of grouped quests; plus the API's top-level `qp` and `qp_max`. The
+  client follows the same house conventions as hiscores (shared politeness budget,
+  identifying User-Agent, a ten-minute response cache — the Adventurer's Log itself
+  syncs on logout and caches responses up to ten minutes, 429/`Retry-After` back-off;
+  failures map to 502/504, an upstream 404 to 404), and a malformed-but-200 body
+  (missing quests map, a non-object entry, an unknown status string) rejects the whole
+  import into 502 with nothing written — both upstream fetches happen before any write.
+  Storage: `player_profile_quests` (per-quest rows keyed by quest id, upserted in place
+  on re-import, quest ids that no longer appear upstream deleted) and
+  `player_profile_quest_syncs` (the snapshot header: top-level `qp`, `qp_max`,
+  `fetched_at`). Quest points are served from the stored top-level value, never summed
+  from completed quests (Jagex documents in-game special cases that break summing).
+  `GET /api/profile` and `GET /api/profile/:name` serve the stored quests beside
+  `qp`/`qp_max`, each answer carrying `quests_fetched_at`, `quests_age_seconds` and the
+  note that the Adventurer's Log syncs on logout and caches responses up to ten minutes;
+  a profile imported before part 2 serves nulls, never zeros; an unknown profile 404s.
+  API only — the profile's screen waits for the design lead, and the methods filters
+  (#293) compose on the `eligible` flag in a later increment.
 - **Auto-update, the updater module** (`desktop/updater.js`): the shell's update policy around electron-updater's `autoUpdater`, which the wiring (a protected-area change that follows) creates and passes in. `createUpdater({ autoUpdater, version, log, notify, onChange })` turns on background download and install-on-quit, allows prereleases only when the running version is one (a `2.0.0-beta.x` build receives beta builds), maps events to two notifications ("A new version is downloading", "Restart to update"), and installs on the spot only through `quitAndInstall()`, on an explicit request. `check()` never throws or rejects and nothing touches the network before it; the feed is the `latest.yml` electron-builder publishes to this repository's GitHub Releases. Unit-tested with a fake `autoUpdater` in `backend/test/desktop-updater.test.js`; how updates work is in `desktop/README.md`.
 - **Auto-update, the portable build** (`desktop/portable-updater.js`): the portable exe is an NSIS launcher that unpacks the app under `%TEMP%`, so electron-updater cannot update the player's own file; this module does. `createPortableUpdater({ currentVersion, launcherPath, log, notify, onChange })` — the same plain-module shape, with `fetch`, the file system and `spawn` injected — reads this repository's GitHub release list (cached for four hours per app run; the tray's "Check for updates" asks again), puts the newest published release that is newer than the running version (a beta takes betas and finals, a final takes finals) and carries `RuneScape-Money-Calc-<version>.exe` on offer, and on an explicit "Download update" streams that asset into the launcher's folder and checks its SHA-256 against the release's `digest` (no digest or a mismatch: the file is deleted and nothing is installed). On "Restart to update", or on quit with a verified download waiting, it renames the launcher to `.old`, moves the download into its name and starts a detached helper that relaunches the app about two seconds later; where the folder cannot be written, it offers the release page instead. `check()` and `download()` never reject; it is off unless `PORTABLE_EXECUTABLE_FILE` is an absolute `.exe` path. Unit-tested with fakes in `backend/test/desktop-portable-updater.test.js`; its wiring is in `desktop/main.js` (a protected area) and the details are in `desktop/README.md`.
 - **Grand Exchange sale tax** (`backend/src/services/geTax.js`, used by `decorateMethod` in `routes/methods.js` and by the Invention machine calculators in `routes/calculators.js`, each conversion's `costs.tax`; the two agree, pinned across a price spread by `backend/test/geTaxAgreement.test.js`): the rule from the RuneScape Wiki's [Grand Exchange](https://runescape.wiki/w/Grand_Exchange) article (Trade tariff) is 2% of each sale, paid by the seller, rounded down per item, with items traded below 50 gp and bonds exempt. `taxPerItem(unitPrice)` and `taxOnSale({unitPrice, quantity, name})` are pure functions with no I/O returning `{exempt, perItem, total, net}`; a null or non-finite price pays no tax and leaves the net null. Every decorated method keeps its before-tax `profitPerIteration`/`profitPerHour` and adds `tax` and `totalAfterTax` on each Grand-Exchange-priced output (an entry with `fixed_cost` gets none), plus method-level `taxPerIteration`, `profitPerIterationAfterTax` and `profitPerHourAfterTax` (null without a rate or with unknown prices). On the outputs, `tax` is the per-item tax, not the line's total: a line's tax total is `tax × quantity`, mirroring how `price` is per unit and `total = price × quantity`, and `totalAfterTax` is the line's net total — its `total` less its `tax × quantity`. Method-level `taxPerIteration` is the sum of the outputs' `tax × quantity`.
