@@ -126,7 +126,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   5-minute buy average, the suggested sell the higher of the instant-sell price and the
   5-minute sell average, so neither crosses its block average. Every figure carries its
   kind and age; a stale or missing side answers null with the reason, never a guessed
-  price. No screen yet.
+  price. The item page shows it as **What to offer**: the two offers, and the margin and the
+  margin after tax from the fields the margin change adds to the route (`margin`,
+  `margin_after_tax`) — until a backend answers them, both read as the em dash with "No margin
+  yet".
 - **Shop deals** — every profitable shop line from the wiki (buy from an NPC shop, sell on the
   Grand Exchange): profit per unit, margin and profit per restock, sorted on the server; the
   item's and the shop's names link to the wiki and a row's details button opens the deal with
@@ -143,11 +146,17 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   prices; the editor opens as a dialog, and a share link is copied from a dialog with one click.
 
 ### Core calculator
-- **Search** - live RS3 item search with icons, alch values, buy limits, price history. Opening
-  an item shows **Where it comes from**: the shops that sell it (cheapest first, from the
+- **Search** - the market home and the item page. The home searches the Grand Exchange; a
+  result opens the item's own page (`/search?item=<id>`): both sides of the live market with
+  their trade ages, the margin after tax and what to offer, the 90-day price chart with 7D / 1M
+  / 3M ranges, the facts (guide price, High Alch, Low Alch, buy limit, members), a quantity or
+  budget calculator, and **Where it comes from**: the shops that sell the item (cheapest first, from the
   harvested wiki storeline stock) and the methods that make it (shipped seeds, wiki-harvested
   recipes and your own custom methods), each row deep-linking into the method. Served by
   `GET /api/items/:itemId/sources` from the app's own tables — no extra upstream traffic.
+  Beside the search sit the curated price tables — rares, dyes, each boss's drops and each
+  collection the app has harvested, and Jagex's Grand Exchange categories — as chips over the
+  shared table, priced live from the catalogue (`GET /api/market/tables`); a row opens its item.
 - **Global search (Ctrl+K)** - one palette from any page over items, methods and guides;
   arrow keys move, Enter opens the result, and the resulting URL (`?item=`, `?method=`,
   `?guide=`) can be refreshed or shared.
