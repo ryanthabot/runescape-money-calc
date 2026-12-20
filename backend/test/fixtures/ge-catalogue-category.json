@@ -1,0 +1,113 @@
+{
+  "types": [],
+  "alpha": [
+    {
+      "letter": "#",
+      "items": 0
+    },
+    {
+      "letter": "a",
+      "items": 6
+    },
+    {
+      "letter": "b",
+      "items": 11
+    },
+    {
+      "letter": "c",
+      "items": 7
+    },
+    {
+      "letter": "d",
+      "items": 4
+    },
+    {
+      "letter": "e",
+      "items": 0
+    },
+    {
+      "letter": "f",
+      "items": 0
+    },
+    {
+      "letter": "g",
+      "items": 1
+    },
+    {
+      "letter": "h",
+      "items": 2
+    },
+    {
+      "letter": "i",
+      "items": 5
+    },
+    {
+      "letter": "j",
+      "items": 0
+    },
+    {
+      "letter": "k",
+      "items": 1
+    },
+    {
+      "letter": "l",
+      "items": 1
+    },
+    {
+      "letter": "m",
+      "items": 11
+    },
+    {
+      "letter": "n",
+      "items": 0
+    },
+    {
+      "letter": "o",
+      "items": 25
+    },
+    {
+      "letter": "p",
+      "items": 0
+    },
+    {
+      "letter": "q",
+      "items": 0
+    },
+    {
+      "letter": "r",
+      "items": 6
+    },
+    {
+      "letter": "s",
+      "items": 5
+    },
+    {
+      "letter": "t",
+      "items": 2
+    },
+    {
+      "letter": "u",
+      "items": 0
+    },
+    {
+      "letter": "v",
+      "items": 1
+    },
+    {
+      "letter": "w",
+      "items": 1
+    },
+    {
+      "letter": "x",
+      "items": 0
+    },
+    {
+      "letter": "y",
+      "items": 0
+    },
+    {
+      "letter": "z",
+      "items": 0
+    }
+  ]
+}
