@@ -1,0 +1,48 @@
+  console.error
+    Error: Error: upstream down
+        at Object.<anonymous> (C:\Users\ourde\.codeden\wt\runescape-calc\ca5fee60\backend\test\zz-scratch-pr312.test.js:117:41)
+        at Promise.finally.completed (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:1834:28)
+        at new Promise (<anonymous>)
+        at callAsyncCircusFn (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:1774:10)
+        at _callCircusTest (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:1167:40)
+        at processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at _runTestInContext (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:1103:3)
+        at runTestWithContext (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:996:5)
+        at _runTestsForDescribeBlockOnce (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:1008:11)
+        at _runTestsForDescribeBlock (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+        at _runTestsForDescribeBlockOnce (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:1003:11)
+        at _runTestsForDescribeBlock (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+        at run (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:789:3)
+        at runAndTransformResultsToJestFormat (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:2300:21)
+        at jestAdapter (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\runner.js:111:19)
+        at runTestInternal (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-runner\build\index.js:247:16)
+        at runTest (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-runner\build\index.js:315:7) {
+      request: {}
+    }
+
+    [0m [90m 140 |[39m [90m// eslint-disable-next-line no-unused-vars -- Express only treats a four-argument handler as an error handler.[39m
+     [90m 141 |[39m app[33m.[39muse((err[33m,[39m req[33m,[39m res[33m,[39m next) [33m=>[39m {
+    [31m[1m>[22m[39m[90m 142 |[39m   console[33m.[39merror([32m'Error:'[39m[33m,[39m err)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 143 |[39m
+     [90m 144 |[39m   [36mlet[39m status [33m=[39m err[33m.[39mstatus[33m;[39m
+     [90m 145 |[39m   [36mlet[39m message[33m;[39m[0m
+
+      at error (src/index.js:142:11)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:71:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at Immediate.next (node_modules/express/lib/router/index.js:280:10)
+      at Immediate._onImmediate (node_modules/express/lib/router/index.js:646:15)
+
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+Snapshots:   0 total
+Time:        1.549 s, estimated 3 s
+Ran all test suites matching test/zz-scratch-pr312.test.js.
