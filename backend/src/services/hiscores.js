@@ -4,10 +4,10 @@ const BASE_URL = 'https://services.runescape.com/m=hiscore';
 const PATH = '/index_lite.ws';
 
 const SKILLS = [
-  'Overall', 'Attack', 'Strength', 'Defence', 'Ranged', 'Prayer', 'Magic',
-  'Runecrafting', 'Hitpoints', 'Crafting', 'Mining', 'Smithing', 'Fishing',
-  'Cooking', 'Firemaking', 'Woodcutting', 'Agility', 'Herblore', 'Thieving',
-  'Fletching', 'Slayer', 'Farming', 'Construction', 'Hunter', 'Summoning',
+  'Overall', 'Attack', 'Defence', 'Strength', 'Hitpoints', 'Ranged', 'Prayer',
+  'Magic', 'Cooking', 'Woodcutting', 'Fletching', 'Fishing', 'Firemaking',
+  'Crafting', 'Smithing', 'Mining', 'Herblore', 'Agility', 'Thieving', 'Slayer',
+  'Farming', 'Runecrafting', 'Hunter', 'Construction', 'Summoning',
   'Dungeoneering', 'Divination', 'Invention', 'Archaeology', 'Necromancy'
 ];
 
