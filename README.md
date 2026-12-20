@@ -126,10 +126,8 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   5-minute buy average, the suggested sell the higher of the instant-sell price and the
   5-minute sell average, so neither crosses its block average. Every figure carries its
   kind and age; a stale or missing side answers null with the reason, never a guessed
-  price. The item page shows it as **What to offer**: the two offers, and the margin and the
-  margin after tax from the fields the margin change adds to the route (`margin`,
-  `margin_after_tax`) — until a backend answers them, both read as the em dash with "No margin
-  yet".
+  price. The item page shows it as **What to offer**: the two offers, the margin and the
+  margin after tax — and the em dash with the route's reason for any of them it answers null.
 - **Shop deals** — every profitable shop line from the wiki (buy from an NPC shop, sell on the
   Grand Exchange): profit per unit, margin and profit per restock, sorted on the server; the
   item's and the shop's names link to the wiki and a row's details button opens the deal with
@@ -293,7 +291,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   serves that table's members priced live from the item catalogue — every price carrying
   its kind and age (a shared `guide price (daily)` object with the catalogue snapshot's
   `fetched_at` and `age_seconds`), unpriced members listed with `prices_known: false`.
-  No UI yet: the tables' visual waits for the design lead.
+  The market home shows them beside the item search: rares, dyes, boss drops and collections
+  as chips with their counts, Jagex's categories as one select, and the open table as the
+  shared table priced at the guide price.
 - Items Jagex removes from the exchange are labelled (Goal 5): after each full successful
   catalogue sweep the app's wiki catalogue is diffed against the fresh membership
   (`backend/src/services/exchangeStatus.js`, schema `022_exchange_status.sql`) — an item the

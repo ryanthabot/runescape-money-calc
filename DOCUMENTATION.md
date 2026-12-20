@@ -191,7 +191,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `members` filter, pagination and name ordering, 404 on an unknown slug. Rares and dyes are
   static named sets shipped as `src/data/rares.json` / `src/data/dyes.json` (attributed to the
   RuneScape Wiki); per-boss tables are derived at request time from the `monster_drops` store
-  with no new upstream calls. No UI yet: the tables' visual waits for the design lead. The
+  with no new upstream calls. The market home shows the tables beside the item search (the
+  design direction's slice 5): rares, dyes, boss drops and collections as chips with their
+  counts, Jagex's categories as one select, and the open table as the shared table priced at
+  the guide price. The
   same harvest labels items Jagex removes from the exchange (`services/exchangeStatus.js`,
   schema `022_exchange_status.sql`): after each full successful sweep the app's wiki catalogue
   is diffed against the fresh membership — a catalogue item the walk lacked is stored 'removed'
