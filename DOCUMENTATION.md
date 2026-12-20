@@ -745,8 +745,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   the slot-order fix is relabelled from its stored slot order on read — rows written
   under the old website display order are detected position for position and served
   under the protocol names, without a re-import and without rewriting the stored rows.
-  Only the name leaves the machine, and only on an explicit import. Method
-  filtering by the profile is deliberately deferred.
+  Only the name leaves the machine, and only on an explicit import. Skill
+  filtering by the profile is `GET /api/methods?profile=` (the bullet below); quest and
+  item filtering are deliberately deferred.
 - **Player profile, quests** (`backend/src/services/playerData.js`,
   `backend/src/schema/023_player_profile_quests.sql`, served by the same profile router):
   the same explicit `POST /api/profile` import also fetches the quest snapshot from
@@ -772,8 +773,27 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `qp`/`qp_max`, each answer carrying `quests_fetched_at`, `quests_age_seconds` and the
   note that the Adventurer's Log syncs on logout and caches responses up to ten minutes;
   a profile imported before part 2 serves nulls, never zeros; an unknown profile 404s.
-  API only — the profile's screen waits for the design lead, and the methods filters
-  (#293) compose on the `eligible` flag in a later increment.
+  API only — the profile's screen waits for the design lead; skill filtering is the
+  bullet below, and quest-status filtering composes on the `eligible` flag in a later
+  increment.
+- **Methods filtered by the player profile** (`backend/src/services/requirementLevels.js`,
+  `backend/src/routes/methods.js`): `GET /api/methods?profile=<name>` loads the stored
+  profile's skills and annotates every listed method with `can_do` and its
+  `missing_requirements` / `uncheckable_requirements`; `&can_do=1` keeps only the methods
+  the character can do. A pure parser (`requirementLevels.js`, no I/O) turns the stored
+  `{type,label}` requirement pairs into structured ones: a skill label is
+  `"<skill> <level>"` ("Attack 70"), a level-less skill label ("Runecrafting"), or either
+  with the harvest's " (recommended)" suffix, matched to the profile's skills
+  case-insensitively. A missing requirement is a skill below its label's level, listed
+  with its skill, `needed` level and `have` level (a merely recommended one is listed but
+  does not make `can_do` false). What the profile cannot check never filters: quests,
+  items, and skill labels whose skill is not one of the profile's skills (an unknown skill
+  name) are reported as uncheckable with their reason instead of being guessed at. The
+  profile name is matched case-insensitively and an unknown one answers 404; a malformed
+  `profile`/`can_do` answers 422 with `{error:{message}}`; the read starts no upstream
+  work. Without `profile` the list is exactly as before. Quest-status and item-possession
+  filtering (the profile's `eligible` quest flag, held items), calculator filtering and any
+  UI are out of scope and wait for later issues.
 - **Auto-update, the updater module** (`desktop/updater.js`): the shell's update policy around electron-updater's `autoUpdater`, which the wiring (a protected-area change that follows) creates and passes in. `createUpdater({ autoUpdater, version, log, notify, onChange })` turns on background download and install-on-quit, allows prereleases only when the running version is one (a `2.0.0-beta.x` build receives beta builds), maps events to two notifications ("A new version is downloading", "Restart to update"), and installs on the spot only through `quitAndInstall()`, on an explicit request. `check()` never throws or rejects and nothing touches the network before it; the feed is the `latest.yml` electron-builder publishes to this repository's GitHub Releases. Unit-tested with a fake `autoUpdater` in `backend/test/desktop-updater.test.js`; how updates work is in `desktop/README.md`.
 - **Auto-update, the portable build** (`desktop/portable-updater.js`): the portable exe is an NSIS launcher that unpacks the app under `%TEMP%`, so electron-updater cannot update the player's own file; this module does. `createPortableUpdater({ currentVersion, launcherPath, log, notify, onChange })` — the same plain-module shape, with `fetch`, the file system and `spawn` injected — reads this repository's GitHub release list (cached for four hours per app run; the tray's "Check for updates" asks again), puts the newest published release that is newer than the running version (a beta takes betas and finals, a final takes finals) and carries `RuneScape-Money-Calc-<version>.exe` on offer, and on an explicit "Download update" streams that asset into the launcher's folder and checks its SHA-256 against the release's `digest` (no digest or a mismatch: the file is deleted and nothing is installed). On "Restart to update", or on quit with a verified download waiting, it renames the launcher to `.old`, moves the download into its name and starts a detached helper that relaunches the app about two seconds later; where the folder cannot be written, it offers the release page instead. `check()` and `download()` never reject; it is off unless `PORTABLE_EXECUTABLE_FILE` is an absolute `.exe` path. Unit-tested with fakes in `backend/test/desktop-portable-updater.test.js`; its wiring is in `desktop/main.js` (a protected area) and the details are in `desktop/README.md`.
 - **Grand Exchange sale tax** (`backend/src/services/geTax.js`, used by `decorateMethod` in `routes/methods.js` and by the Invention machine calculators in `routes/calculators.js`, each conversion's `costs.tax`; the two agree, pinned across a price spread by `backend/test/geTaxAgreement.test.js`): the rule from the RuneScape Wiki's [Grand Exchange](https://runescape.wiki/w/Grand_Exchange) article (Trade tariff) is 2% of each sale, paid by the seller, rounded down per item, with items traded below 50 gp and bonds exempt. `taxPerItem(unitPrice)` and `taxOnSale({unitPrice, quantity, name})` are pure functions with no I/O returning `{exempt, perItem, total, net}`; a null or non-finite price pays no tax and leaves the net null. Every decorated method keeps its before-tax `profitPerIteration`/`profitPerHour` and adds `tax` and `totalAfterTax` on each Grand-Exchange-priced output (an entry with `fixed_cost` gets none), plus method-level `taxPerIteration`, `profitPerIterationAfterTax` and `profitPerHourAfterTax` (null without a rate or with unknown prices). On the outputs, `tax` is the per-item tax, not the line's total: a line's tax total is `tax × quantity`, mirroring how `price` is per unit and `total = price × quantity`, and `totalAfterTax` is the line's net total — its `total` less its `tax × quantity`. Method-level `taxPerIteration` is the sum of the outputs' `tax × quantity`.
