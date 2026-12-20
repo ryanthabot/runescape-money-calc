@@ -1,0 +1,43 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest marketTables
+
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-sjuYTo\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+PASS test/marketTables.test.js
+  GET /api/market/tables
+    ΓêÜ lists all 51 documented categories with stored counts and the harvest lifecycle (71 ms)
+    ΓêÜ serves stored rows only: reading never starts a harvest (73 ms)
+  GET /api/market/tables/:categoryId
+    ΓêÜ serves the category members priced live from the catalogue, ordered by name (5 ms)
+    ΓêÜ lists unpriced members with price null and prices_known false (4 ms)
+    ΓêÜ filters by the harvested GE membership flag (6 ms)
+    ΓêÜ paginates with limit/offset against the filtered total (10 ms)
+    ΓêÜ answers 404 for an unknown or non-numeric category (7 ms)
+    ΓêÜ serves the empty store of an unharvested category as an empty page (4 ms)
+  GE catalogue harvest lifecycle routes
+    ΓêÜ starts on POST, answers 409 while running and reports counters (10 ms)
+    ΓêÜ exposes the harvest block in the tables list after a run (8 ms)
+  GET /api/market/tables rares/dyes/bosses
+    ΓêÜ serves rares and dyes tables (6 ms)
+    ΓêÜ resolves boss tables by slug, boss:slug and name (11 ms)
+    ΓêÜ answers 404 for unknown slug (3 ms)
+  GET /api/market/tables collections (Archaeology)
+    ΓêÜ lists one table per stored collection after the boss tables, with its stored count (4 ms)
+    ΓêÜ adds no collection tables when the store is unharvested (3 ms)
+    ΓêÜ serves a collection by collection:slug, bare slug and page name (9 ms)
+    ΓêÜ resolves a collection by page-name slug and by name slug (17 ms)
+    ΓêÜ prices members live from the catalogue and lists unpriced and unresolved artefacts unpriced (5 ms)
+    ΓêÜ adds chronotes to collection rows only (5 ms)
+    ΓêÜ filters and paginates a collection against its own filtered total (10 ms)
+    ΓêÜ answers 404 for an unknown collection slug (4 ms)
+    ΓêÜ serves stored rows only: reading a collection never starts the archaeology harvest (73 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       22 passed, 22 total
+Snapshots:   0 total
+Time:        1.198 s
+Ran all test suites matching /marketTables/i.
