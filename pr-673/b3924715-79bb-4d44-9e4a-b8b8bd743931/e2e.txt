@@ -1,0 +1,107 @@
+
+> runescape-money-calc@2.0.0-beta.2 test:e2e
+> node --test e2e/ports.check.js && playwright test
+
+Γ£ö honours E2E_BACKEND_PORT and E2E_FRONTEND_PORT (0.7456ms)
+Γ£ö rejects an invalid or shared override (75.7509ms)
+Γ£ö probes distinct, bindable ports that nothing else holds (166.1728ms)
+Γ£ö a pinned backend port is never reused for the probed frontend (79.6313ms)
+Γä╣ tests 4
+Γä╣ suites 0
+Γä╣ pass 4
+Γä╣ fail 0
+Γä╣ cancelled 0
+Γä╣ skipped 0
+Γä╣ todo 0
+Γä╣ duration_ms 402.0649
+[WebServer] Update index harvest failed: Update bucket produced no usable rows
+
+Running 74 tests using 1 worker
+
+[WebServer] News harvest failed: Nock: No match for request {
+[WebServer]   "method": "GET",
+[WebServer]   "url": "https://secure.runescape.com/m=news/latest_news.rss",
+[WebServer]   "headers": {
+[WebServer]     "accept": "application/json, text/plain, */*",
+[WebServer]     "accept-encoding": "gzip, compress, deflate, br",
+[WebServer]     "connection": "close",
+[WebServer]     "user-agent": "RS3-MoneyCalc/2.0 (local-desktop-app)"
+[WebServer]   }
+[WebServer] }
+  ok  1 [chromium] ΓÇ║ e2e\calculators.spec.js:46:1 ΓÇ║ the alchemiser calculator prices an item and follows the charge assumption (2.0s)
+  ok  2 [chromium] ΓÇ║ e2e\calculators.spec.js:113:1 ΓÇ║ a failed recalculation offers a retry and keeps the last answer (1.3s)
+  ok  3 [chromium] ΓÇ║ e2e\calculators.spec.js:138:1 ΓÇ║ the Calculators page is accessible in both themes and every layout (9.2s)
+  ok  4 [chromium] ΓÇ║ e2e\components-showcase.spec.js:55:1 ΓÇ║ the component showcase is accessible in both themes and all three layouts (5.7s)
+  ok  5 [chromium] ΓÇ║ e2e\components-showcase.spec.js:85:1 ΓÇ║ the dialogs open over the whole window, are accessible, and close on Escape (2.0s)
+  ok  6 [chromium] ΓÇ║ e2e\data-table-showcase.spec.js:42:1 ΓÇ║ the data-table showcase is accessible in both themes (2.6s)
+  ok  7 [chromium] ΓÇ║ e2e\first-minute.spec.js:8:1 ΓÇ║ prices an item within three interactions from a fresh install (1.6s)
+  ok  8 [chromium] ΓÇ║ e2e\first-minute.spec.js:39:1 ΓÇ║ reaches a profitable method within three interactions from a fresh install (738ms)
+  ok  9 [chromium] ΓÇ║ e2e\global-search.spec.js:47:1 ΓÇ║ Ctrl+K opens a seed method and an item from a fresh install (1.2s)
+  ok 10 [chromium] ΓÇ║ e2e\global-search.spec.js:74:1 ΓÇ║ Ctrl+K finds an item by its community nickname (1.0s)
+  ok 11 [chromium] ΓÇ║ e2e\global-search.spec.js:90:1 ΓÇ║ Ctrl+K finds an item by a nickname the player added (825ms)
+  ok 12 [chromium] ΓÇ║ e2e\global-search.spec.js:110:1 ΓÇ║ the open palette is accessible and renders in both themes (2.3s)
+  ok 13 [chromium] ΓÇ║ e2e\high-alch.spec.js:145:1 ΓÇ║ the table re-queries the server from the first chunk on every sort change (635ms)
+  ok 14 [chromium] ΓÇ║ e2e\high-alch.spec.js:162:1 ΓÇ║ the fire-rune stepper sends its count, and the strip follows it (597ms)
+  ok 15 [chromium] ΓÇ║ e2e\high-alch.spec.js:190:1 ΓÇ║ rows link the item to the wiki, and the link opens no drawer; an unknown price is a dash (598ms)
+  ok 16 [chromium] ΓÇ║ e2e\high-alch.spec.js:221:1 ΓÇ║ the details button opens the drawer, Escape closes it and focus comes back (709ms)
+  ok 17 [chromium] ΓÇ║ e2e\high-alch.spec.js:246:1 ΓÇ║ every layout opens on its own arrangement and the view switch flips it (1.1s)
+  ok 18 [chromium] ΓÇ║ e2e\high-alch.spec.js:266:1 ΓÇ║ a failed load is an error with a Retry, never "no matches" (465ms)
+  ok 19 [chromium] ΓÇ║ e2e\high-alch.spec.js:286:1 ΓÇ║ High Alch is accessible in both themes, in every layout and both arrangements (8.2s)
+  ok 20 [chromium] ΓÇ║ e2e\item-collection.spec.js:4:1 ΓÇ║ search an item, save it and add it to a collection (2.1s)
+  ok 21 [chromium] ΓÇ║ e2e\item-live-prices.spec.js:14:1 ΓÇ║ item page shows both sides of the live market (492ms)
+  ok 22 [chromium] ΓÇ║ e2e\item-live-prices.spec.js:39:1 ΓÇ║ item detail is accessible and renders in both themes (1.7s)
+  ok 23 [chromium] ΓÇ║ e2e\item-live-prices.spec.js:69:1 ΓÇ║ a stale snapshot says so and offers Refresh, in both themes (1.4s)
+  ok 24 [chromium] ΓÇ║ e2e\item-live-prices.spec.js:110:1 ΓÇ║ a Refresh keeps the figures on screen while it waits, asks once, and hands focus back to the panel (902ms)
+  ok 25 [chromium] ΓÇ║ e2e\item-page.spec.js:232:1 ΓÇ║ a result opens the itemΓÇÖs own page: both sides of the market, what to offer, the history, the facts, the sources and the calculator (617ms)
+  ok 26 [chromium] ΓÇ║ e2e\item-page.spec.js:291:1 ΓÇ║ the range chips window the chart, and one read serves every range (508ms)
+  ok 27 [chromium] ΓÇ║ e2e\item-page.spec.js:314:1 ΓÇ║ the calculator takes a quantity or a budget, and Save Item keeps the quantity (527ms)
+  ok 28 [chromium] ΓÇ║ e2e\item-page.spec.js:340:1 ΓÇ║ an item whose figures are unknown shows the em dash and the reason, never a 0 (433ms)
+  ok 29 [chromium] ΓÇ║ e2e\item-page.spec.js:374:1 ΓÇ║ a failed region is an error with its own Retry, and the rest of the page stands (487ms)
+  ok 30 [chromium] ΓÇ║ e2e\item-page.spec.js:389:1 ΓÇ║ the market home offers the curated tables as chips and JagexΓÇÖs categories as one select, and a table row opens its item (684ms)
+  ok 31 [chromium] ΓÇ║ e2e\item-page.spec.js:428:1 ΓÇ║ the item page and the market home are accessible in both themes and every layout (6.5s)
+  ok 32 [chromium] ΓÇ║ e2e\item-sources.spec.js:53:1 ΓÇ║ item page lists the method that makes it and deep-links into the method (724ms)
+  ok 33 [chromium] ΓÇ║ e2e\item-sources.spec.js:74:1 ΓÇ║ item the data does not mention shows the empty state (420ms)
+  ok 34 [chromium] ΓÇ║ e2e\item-sources.spec.js:86:1 ΓÇ║ panel is accessible and renders in both themes and every layout (5.1s)
+  ok 35 [chromium] ΓÇ║ e2e\item-sources.spec.js:122:1 ΓÇ║ loading and error states are accessible in both themes (1.8s)
+Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-e2e-56740\runescape_calc.db
+  ok 36 [chromium] ΓÇ║ e2e\keyboard-rows-axe.spec.js:177:1 ΓÇ║ changed pages are accessible in default layout: empty states and the converted row lists (4.3s)
+  ok 37 [chromium] ΓÇ║ e2e\market-indexes.spec.js:48:1 ΓÇ║ the indexes strip is a strip of six stats with value, change, age and wiki links (540ms)
+  ok 38 [chromium] ΓÇ║ e2e\market-indexes.spec.js:88:1 ΓÇ║ the index assertions survive a slow /api/market/indexes response (6.4s)
+  ok 39 [chromium] ΓÇ║ e2e\market-indexes.spec.js:105:1 ΓÇ║ the indexes strip is accessible and renders in both themes (1.4s)
+  ok 40 [chromium] ΓÇ║ e2e\method-detail-links.spec.js:5:1 ΓÇ║ method detail names are wiki links (2.5s)
+  ok 41 [chromium] ΓÇ║ e2e\method-share.spec.js:5:1 ΓÇ║ share a method, preview the link and import it into My Methods (2.2s)
+  ok 42 [chromium] ΓÇ║ e2e\money-input.spec.js:5:1 ΓÇ║ the Screener max price accepts short money (552ms)
+  ok 43 [chromium] ΓÇ║ e2e\mymethods-create.spec.js:47:1 ΓÇ║ create a custom method through the item picker (1.9s)
+  ok 44 [chromium] ΓÇ║ e2e\mymethods-crud.spec.js:24:1 ΓÇ║ create, edit, duplicate and delete a custom method (4.4s)
+  ok 45 [chromium] ΓÇ║ e2e\price-chart.spec.js:23:1 ΓÇ║ screener whip drawer shows chart overlays (1.1s)
+  ok 46 [chromium] ΓÇ║ e2e\price-chart.spec.js:40:1 ΓÇ║ chart renders in both themes with axe scan (3.3s)
+  ok 47 [chromium] ΓÇ║ e2e\price-chart.spec.js:66:1 ΓÇ║ the chart reads a day under the pointer and under the arrow keys (1.8s)
+  ok 48 [chromium] ΓÇ║ e2e\saved-items-prices.spec.js:62:1 ΓÇ║ saved items show guide prices, line totals and the filtered total (4.7s)
+  ok 49 [chromium] ΓÇ║ e2e\screener.spec.js:182:1 ΓÇ║ the page is composed from the shared parts, with the shared figures (628ms)
+  ok 50 [chromium] ΓÇ║ e2e\screener.spec.js:249:1 ΓÇ║ the table re-queries the server from the first chunk on every sort change (734ms)
+  ok 51 [chromium] ΓÇ║ e2e\screener.spec.js:268:1 ΓÇ║ the filters reach the API as the server spells them, and Clear filters empties every field (1.2s)
+  ok 52 [chromium] ΓÇ║ e2e\screener.spec.js:303:1 ΓÇ║ loading is the shape of the table, and the rows replace it (1.8s)
+  ok 53 [chromium] ΓÇ║ e2e\screener.spec.js:318:1 ΓÇ║ a failed load is an error with a Retry, never "no matches" (494ms)
+  ok 54 [chromium] ΓÇ║ e2e\screener.spec.js:338:1 ΓÇ║ an empty screen teaches the way out: with filters, one Clear filters; without, a Retry (880ms)
+  ok 55 [chromium] ΓÇ║ e2e\screener.spec.js:363:1 ΓÇ║ the details button opens the drawer with the shared figures; Escape closes it and focus comes back (701ms)
+  ok 56 [chromium] ΓÇ║ e2e\screener.spec.js:396:1 ΓÇ║ every layout opens on its own arrangement and the view switch flips it (1.1s)
+  ok 57 [chromium] ΓÇ║ e2e\screener.spec.js:419:1 ΓÇ║ the Screener is accessible in both themes, in every layout and both arrangements (7.1s)
+  ok 58 [chromium] ΓÇ║ e2e\settings-arrangement-probe.spec.js:26:1 ΓÇ║ a broken arrangement no longer matches the pinned track list (738ms)
+  ok 59 [chromium] ΓÇ║ e2e\settings.spec.js:45:1 ΓÇ║ the layout applies at once, loads on demand and persists across a reload (1.4s)
+  ok 60 [chromium] ΓÇ║ e2e\settings.spec.js:76:1 ΓÇ║ the Settings page is accessible in every layout (1.6s)
+  ok 61 [chromium] ΓÇ║ e2e\share-link-wiki-url.spec.js:4:1 ΓÇ║ a share link whose wiki_url is not a runescape.wiki page imports the method and drops the address (1.4s)
+  ok 62 [chromium] ΓÇ║ e2e\shell.spec.js:36:1 ΓÇ║ the shell, navigation included, has no serious or critical axe violation in either theme (1.0s)
+  ok 63 [chromium] ΓÇ║ e2e\shell.spec.js:50:1 ΓÇ║ the first tab stop is a skip link that hands the focus to the page content (276ms)
+  ok 64 [chromium] ΓÇ║ e2e\shell.spec.js:115:1 ΓÇ║ the data-status chip renders in the footer, above Settings, in both themes (3.1s)
+  ok 65 [chromium] ΓÇ║ e2e\shop-deals.spec.js:138:1 ΓÇ║ the table re-queries the server from the first chunk on every sort change (553ms)
+  ok 66 [chromium] ΓÇ║ e2e\shop-deals.spec.js:165:1 ΓÇ║ rows link the item and the shop to the wiki, and the links open no drawer (469ms)
+  ok 67 [chromium] ΓÇ║ e2e\shop-deals.spec.js:189:1 ΓÇ║ the details button opens the deal, Escape closes it and focus comes back (692ms)
+  ok 68 [chromium] ΓÇ║ e2e\shop-deals.spec.js:215:1 ΓÇ║ every layout opens on its own arrangement and the view switch flips it (1.3s)
+  ok 69 [chromium] ΓÇ║ e2e\shop-deals.spec.js:235:1 ΓÇ║ the header ages the shop prices, counts the deals and offers the harvest once (464ms)
+  ok 70 [chromium] ΓÇ║ e2e\shop-deals.spec.js:255:1 ΓÇ║ a failed load is an error with a Retry, never "no matches" (472ms)
+  ok 71 [chromium] ΓÇ║ e2e\shop-deals.spec.js:270:1 ΓÇ║ Shop deals is accessible in both themes, in every layout and both arrangements (7.8s)
+  ok 72 [chromium] ΓÇ║ e2e\shop-deals.spec.js:316:1 ΓÇ║ shop deals serve the empty state from disk, poll nothing and harvest on demand (20.8s)
+  ok 73 [chromium] ΓÇ║ e2e\table-row-links.spec.js:72:1 ΓÇ║ the Screener row links the item name and the link does not open the drawer (624ms)
+  ok 74 [chromium] ΓÇ║ e2e\table-row-links.spec.js:93:1 ΓÇ║ the Screener and Saved items are accessible and render in both themes (3.2s)
+
+  74 passed (2.8m)
