@@ -78,17 +78,21 @@ function readArchiveWindow(db, itemId, { from, to }, now = Date.now()) {
 //
 // GET /api/market/seasonal/harvest-status
 //   The refresh's lifecycle and counters: { status, occurrences, event_types,
-//   last_harvest }. `idle` before any run, `running` while one runs, `done`
-//   after a successful one and `error` for one that failed or crashed
-//   (a stored `running` with no live run reads `error`). Read-only over the
-//   harvest_meta store: it starts no refresh and no wiki work.
+//   last_harvest, empty_types, rows_by_type }. `idle` before any run, `running`
+//   while one runs, `done` when every listing parsed, `partial` when at least
+//   one type yielded rows but another came back empty (empty_types names it)
+//   and `error` for one that failed or crashed (a stored `running` with no live
+//   run reads `error`). Read-only over the harvest_meta store: it starts no
+//   refresh and no wiki work.
 //
 // POST /api/market/seasonal/refresh
 //   Harvests the event types' wiki listing pages into seasonal_occurrences
 //   (schema 025) and answers the run's summary. It is the only write, and the
 //   only path that starts wiki work here; an upstream failure answers 502 (504
 //   on a timeout) through the shared handler and leaves the stored windows
-//   untouched.
+//   untouched. A run where some types yield rows and others do not answers
+//   `partial` with the empty types named, after upserting the rows it has and
+//   stamping the harvest.
 router.get('/', async (req, res, next) => {
   try {
     const now = Date.now();
