@@ -200,8 +200,12 @@ router.get('/:itemId', async (req, res, next) => {
   try {
     const { itemId } = req.params;
 
-    const mapping = await weirdgloop.getItemMapping();
-    const item = mapping.find((i) => i.id === parseInt(itemId));
+    // Resolve one id through the service's shared catalogue index (built with
+    // the catalogue, never per request) instead of scanning the whole mapping.
+    // parseInt is the route's old parse: a non-numeric id is NaN, which the
+    // index never holds, so it answers 404 like before.
+    await weirdgloop.getItemMapping();
+    const item = weirdgloop.getItemIndexCached().byId.get(parseInt(itemId));
 
     if (!item) {
       return res.status(404).json({
