@@ -92,7 +92,12 @@ function guidePage(requirements) {
 
 // Poll until the wiki_titles cache holds the candidate title (the trigger is
 // debounced and fire-and-forget, so the pass lands a beat after the write).
-async function waitFor(fn, timeoutMs = 5000, message = 'condition not met in time') {
+// The waits below can stack (sync + cached + resolution), and the debounced
+// pass fires after 1 s, so give Jest room beyond its 5 s default.
+const WAIT_TIMEOUT_MS = 5000;
+jest.setTimeout(4 * WAIT_TIMEOUT_MS);
+
+async function waitFor(fn, timeoutMs = WAIT_TIMEOUT_MS, message = 'condition not met in time') {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     if (await fn()) return;
@@ -101,7 +106,7 @@ async function waitFor(fn, timeoutMs = 5000, message = 'condition not met in tim
   throw new Error(message);
 }
 
-async function waitForCached(inputTitle, timeoutMs = 5000) {
+async function waitForCached(inputTitle, timeoutMs = WAIT_TIMEOUT_MS) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     const row = wikiTitles.getCached(inputTitle);
@@ -111,7 +116,7 @@ async function waitForCached(inputTitle, timeoutMs = 5000) {
   throw new Error(`'${inputTitle}' was never resolved after the triggering write`);
 }
 
-async function waitForSyncDone(timeoutMs = 5000) {
+async function waitForSyncDone(timeoutMs = WAIT_TIMEOUT_MS) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     if (guideSync.getSyncStatus().status === 'done') return;
