@@ -583,6 +583,17 @@ describe('parseInfoboxEvent', () => {
     });
   });
 
+  test('an old year page with no stated end date has no window, never a guessed one', () => {
+    expect(seasonalPatterns.parseInfoboxEvent(readFixture('2018-christmas-event.wikitext'))).toBeNull();
+  });
+
+  test('a one-day event keeps its real window', () => {
+    expect(seasonalPatterns.parseInfoboxEvent(readFixture('2001-halloween-event.wikitext'))).toEqual({
+      start: '2001-10-31',
+      end: '2001-10-31'
+    });
+  });
+
   test('a missing, unreadable or reversed window is null', () => {
     expect(
       seasonalPatterns.parseInfoboxEvent('{{Infobox Event\n|release = [[12 October]] [[2026]]\n}}')

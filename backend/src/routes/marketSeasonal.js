@@ -13,14 +13,14 @@ const DAY_MS = 86400000;
 
 // The archive read behind ?api_item_id= is bounded (issues #608/#621), the way
 // the ranged history read is (issue #573): the window spans every shipped
-// occurrence, from 2010 to 2027, and the hourly capture can hold a row per item
+// occurrence, from 2001 to 2027, and the hourly capture can hold a row per item
 // per hour, so the whole retained archive would load on every request. The
 // recent RANGE_HOURLY_DAYS keep every hourly row, guarded by RANGE_HOURLY_LIMIT
 // (the capture's hourly worst case), and anything older answers one point per
 // UTC day through liveArchive.getSeriesPerDay, itself capped at
 // RETENTION_DAYS + 1. So the read costs at most
 // RANGE_HOURLY_LIMIT + RETENTION_DAYS + 1 rows instead of one per hour since
-// 2010. trackRecord consumes whatever rows it gets: every covered day stays
+// 2001. trackRecord consumes whatever rows it gets: every covered day stays
 // covered, kind and stored ages are unchanged, and an unpriced row stays
 // skipped, never 0.
 function readArchiveWindow(db, itemId, { from, to }, now = Date.now()) {

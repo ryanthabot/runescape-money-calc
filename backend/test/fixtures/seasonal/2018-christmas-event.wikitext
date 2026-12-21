@@ -1,0 +1,21 @@
+<!-- Recorded from https://runescape.wiki/w/2018_Christmas_event (action=raw) on
+     2026-12-21; trimmed to the Infobox Event the harvest reads. The wiki states
+     no end date for this event: the end parameter is empty and the endupdate
+     says Unknown, so the curated file skips the year instead of guessing one. -->
+{{Infobox Event
+|name = 2018 Christmas event
+|image = 2018 Christmas event.png
+|size = 250px
+|release = [[26 November]] [[2018]]
+|update = Weekly update 26th of November
+|end = 
+|endupdate = 
+|quest = [[Violet is Blue]]
+|reward = [[Christmas cracker crate]]
+|preceded = 2017 Christmas event
+|precededname = The G-Nome Project
+|precededyear = 2017
+|succeeded = 2019 Christmas event
+|succeededname = 
+|succeededyear = 
+}}

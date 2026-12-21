@@ -145,7 +145,7 @@ describe('GET /api/market/seasonal', () => {
 
 // The bounded archive read (issue #608, re-entered as #621, the shape #592 gave
 // GET /api/market/history): the seasonal window spans every shipped occurrence
-// (2010 to 2027), so an unbounded read loads the whole retained hourly archive
+// (2001 to 2027), so an unbounded read loads the whole retained hourly archive
 // on every request. The read is capped at the recent hourly window plus one
 // per-day point for the older part.
 const ARCHIVE_READ_BOUND = marketHistory.RANGE_HOURLY_LIMIT + liveArchive.RETENTION_DAYS + 1;
