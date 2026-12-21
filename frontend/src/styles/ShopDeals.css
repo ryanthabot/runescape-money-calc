@@ -1,122 +1,41 @@
-/* Shop Deals page styles. The page's table is the shared DataTable and brings
-   its own stylesheet; the older market widgets this page still uses — the
-   filters toolbar, the loaded-count line, the item icon and name — live in
-   MarketLegacy.css, imported here so the page is styled standalone in dev
-   too, and the detail drawer's travel with components/DetailDrawer.css. The
-   page subtitle is the shared page frame's (Dashboard.css). What each app
-   layout arranges lives in styles/layouts/<layout>/shop-deals.css. */
-@import './MarketLegacy.css';
+/* Shop Deals page layout — and nothing else. Every part on the page is a
+   shared one (the page header with its chip and action, the Panel holding the
+   FormControls toolbar, the DataTable, the Money and Change figures, the Note
+   and ErrorState of a harvest, the shared drawer); this file only arranges
+   them: the page's rows, the shop column's width, the lines a card wraps and
+   its two quiet captions. Built from tokens. What changes per app layout
+   lives in styles/layouts/<layout>/shop-deals.css. */
 
 .shop-deals-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
   max-width: 1200px;
 }
 
-/* --- Page head: title, attribution, what this is, how many deals ----------- */
-
-.deals-head {
-  margin-bottom: var(--space-4);
-}
-
-.deals-head .page-title {
-  margin-bottom: var(--space-2);
-}
-
-.deals-explanation {
-  color: var(--text-secondary);
-  margin-bottom: var(--space-1);
-}
-
-.deals-explanation strong {
-  color: var(--text-primary);
-}
-
-/* The count closes the head: the gap under it is the head's, not its own. */
-.shop-deals-page .page-subtitle {
+/* The page header closes with the column's own gap. */
+.shop-deals-page > .page-header {
   margin-bottom: 0;
 }
 
-/* Shop price harvest progress — reported while a harvest runs */
-.harvest-progress {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  margin-bottom: 1rem;
-  background-color: var(--accent-soft);
-  border-left: 3px solid var(--accent-color);
-  border-radius: var(--radius-chip);
-  color: var(--text-primary);
-  font-size: 0.9rem;
+/* How many deals the screen holds, beside the chip that ages them. */
+.deals-count {
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-secondary);
 }
 
-.harvest-spinner {
-  width: 18px;
-  height: 18px;
-  border-width: 2px;
-  flex-shrink: 0;
-}
-
-.deals-last-harvest {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  margin-bottom: 1rem;
-}
-
-.deals-harvest-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-}
-
-/* --- Filters: the shared market toolbar, every field one height ------------ */
-
-.shop-deals-page .filters-toolbar {
-  margin-bottom: var(--space-4);
-}
-
-.shop-deals-page .filters-toolbar input,
-.shop-deals-page .filters-toolbar select {
-  height: var(--space-8);
-  padding: 0 var(--space-3);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-sm);
-  background-color: var(--bg-primary);
-  border-radius: var(--radius-chip);
-}
-
-.shop-deals-page .filter-input::placeholder {
+/* Two quiet captions: the loaded count under the results. */
+.deals-caption {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
   color: var(--text-muted);
 }
 
-/* Keyboard focus is the app's ring on every field, not a gold halo. */
-.shop-deals-page .filter-input:focus-visible,
-.shop-deals-page .filters-toolbar input:focus-visible,
-.shop-deals-page .filters-toolbar select:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 1px;
-  box-shadow: none;
-}
-
-/* --- Rows and cards: the item is the subject, the shop its quieter link ---- */
-
-.deals-item-name {
-  font-weight: 500;
-  color: var(--text-primary);
-}
-
-/* In a row the sprite sits in the title cell's own gap, a touch smaller than
-   the 28px list sprite so the row stays close to its text. */
-.shop-deals-page .data-table-table .item-icon {
-  width: 24px;
-  height: 24px;
-  margin-right: 0;
-}
-
-/* Shop column — wiki link, kept out of the numeric alignment. In the table the
-   column has a fixed width so one long shop name never widens the row:
+/* Shop column — a wiki link, kept out of the numeric alignment. In the table
+   the column has a fixed width so one long shop name never widens the row:
    the link fills it and truncates. */
 .shop-deals-page .data-table-table .col-shop {
   min-width: 12rem;
@@ -132,37 +51,12 @@
   white-space: nowrap;
 }
 
-.shop-link {
-  color: var(--text-secondary);
-  font-weight: 500;
-}
-
-/* In a card the name and the shop wrap under themselves instead of clipping,
-   and the sprite sits in the title's own gap. */
-.shop-deals-page .data-table-card-title .item-icon {
-  margin-right: 0;
-}
-
-.shop-deals-page .data-table-card-title .deals-item-name {
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
-  overflow-wrap: anywhere;
-}
-
+/* In a card the shop wraps under itself instead of clipping (the item's name
+   is the shared card title's: it wraps, DataTable.css). */
 .shop-deals-page .data-table-card-line .shop-link {
   display: inline;
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
   overflow-wrap: anywhere;
-}
-
-/* The loaded-count line is the table's footer: quiet, under its left edge. */
-.shop-deals-page .list-progress {
-  margin-top: var(--space-1);
-  text-align: left;
-  font-size: var(--font-size-xs);
-  line-height: var(--line-height-xs);
-  color: var(--text-muted);
 }

@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import Section from '../components/Section';
 import PageHeader from '../components/PageHeader';
 import SkeletonStats from '../components/SkeletonStats';
+import UnknownFigure from '../components/UnknownFigure';
 import GpFigure from '../gpFigure';
 import { copyText } from '../clipboard';
 import { LayoutProvider, LAYOUT_STORAGE_KEY } from '../context/LayoutContext';
@@ -75,7 +76,33 @@ describe('PageHeader', () => {
     const { container } = render(<PageHeader title="Bare" />);
     expect(screen.queryByText('Data from the RuneScape Wiki')).not.toBeInTheDocument();
     expect(container.querySelector('.page-actions')).toBeNull();
+    expect(container.querySelector('.page-meta')).toBeNull();
     expect(screen.getByRole('heading', { level: 2, name: 'Bare' })).toBeInTheDocument();
+  });
+
+  it('holds the page\'s chips and status lines under the licence line, inside the heading', () => {
+    const { container } = render(
+      <PageHeader
+        title="Shop Deals"
+        subtitle="What buying in a shop and selling on the exchange nets."
+        attribution
+        meta={
+          <>
+            <span className="chip">Live · updated 12:04</span>
+            <span>9 profitable shop deals</span>
+          </>
+        }
+        actions={<button type="button">Harvest shop prices</button>}
+      />
+    );
+    const meta = container.querySelector('.page-heading .page-meta');
+    expect(meta).not.toBeNull();
+    expect(within(meta).getByText('Live · updated 12:04')).toHaveClass('chip');
+    expect(within(meta).getByText('9 profitable shop deals')).toBeInTheDocument();
+    // The meta row closes the heading: the licence line stays above it.
+    expect(container.querySelector('.page-heading .wiki-attribution').compareDocumentPosition(meta)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    );
   });
 });
 
@@ -89,6 +116,19 @@ describe('SkeletonStats', () => {
       expect(block).toHaveAttribute('aria-hidden', 'true');
       expect(block.querySelectorAll('.skeleton-line')).toHaveLength(3);
     }
+  });
+});
+
+describe('UnknownFigure', () => {
+  it('is the em dash in the muted ink, for a figure that is neither money nor a change', () => {
+    const { container } = render(
+      <p>
+        <UnknownFigure />
+      </p>
+    );
+    const dash = container.querySelector('.rs-figure--unknown');
+    expect(dash).not.toBeNull();
+    expect(dash).toHaveTextContent(/^—$/);
   });
 });
 
