@@ -701,6 +701,12 @@
   font-weight: 600;
 }
 
+/* A detail under the message — the cause, when the message says what the
+   failure means for the player — in the secondary ink. */
+.error-state-detail {
+  color: var(--text-secondary);
+}
+
 .error-state-retry {
   margin-left: auto;
 }

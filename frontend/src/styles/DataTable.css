@@ -814,6 +814,19 @@
   flex-shrink: 0;
 }
 
+/* The slot under the rows where the next chunk lands: the loading line, or
+   the owner's node when that chunk failed (docs/design/direction.md, section
+   6.14). The line's own inset, so a plate sits square inside the rows' frame;
+   the cards' frame already carries that inset, so there it keeps only the
+   cards' gap. */
+.data-table-load-more {
+  padding: var(--space-3);
+}
+
+.data-table--cards .data-table-load-more {
+  padding: var(--space-3) 0;
+}
+
 /* --- The item sprite in a row or a card --------------------------------------
    The title lays icon and name out with its own gap, so the sprite needs no
    margin of its own. One size for every table; Ledger takes it a step smaller

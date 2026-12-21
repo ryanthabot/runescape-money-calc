@@ -42,12 +42,21 @@ const json = (status, body) => ({ status, contentType: 'application/json', body:
 
 // Answers the alch route (its rune cost follows the fire-rune count the page
 // sends) and the drawer's history, and returns the query of every list request.
-async function answerAlch(page, { fail = false } = {}) {
+// `chunk` pages the answer: the first request gets that many rows with the
+// whole count, and a request at an offset gets the next ones — the two chunks
+// a sentinel's follow-up fetch asks for. `append.failing` decides how such a
+// request is answered: the next rows, or a 502 — so a test can fail the next
+// chunk and let its Retry through.
+async function answerAlch(page, { fail = false, chunk = null, append = { failing: false } } = {}) {
   const requests = [];
   await page.route('**/api/market/alch**', (route) => {
     const url = new URL(route.request().url());
     requests.push(Object.fromEntries(url.searchParams));
     if (fail) return route.fulfill(json(502, { error: { message: 'Upstream unavailable' } }));
+    const offset = Number(url.searchParams.get('offset') || 0);
+    if (chunk !== null && offset > 0 && append.failing) {
+      return route.fulfill(json(502, { error: { message: 'Upstream unavailable' } }));
+    }
     const fireRunes = Number(url.searchParams.get('fire_runes') || 0);
     const search = (url.searchParams.get('search') || '').toLowerCase();
     const runeCost = NATURE + FIRE * fireRunes;
@@ -65,7 +74,7 @@ async function answerAlch(page, { fail = false } = {}) {
       .sort((a, b) => (b.profit ?? -Infinity) - (a.profit ?? -Infinity));
     return route.fulfill(
       json(200, {
-        items,
+        items: chunk === null ? items : items.slice(offset, offset + chunk),
         total: items.length,
         natureRunePrice: NATURE,
         fireRunePrice: FIRE,
@@ -73,7 +82,7 @@ async function answerAlch(page, { fail = false } = {}) {
         sort: 'profit',
         direction: 'desc',
         limit: 200,
-        offset: 0
+        offset
       })
     );
   });
@@ -281,6 +290,69 @@ test('a failed load is an error with a Retry, never "no matches"', async ({ page
   await expect(rows(page)).toHaveCount(ROWS.length);
   await expect(page.getByRole('alert')).toHaveCount(0);
   expect(requests).toHaveLength(1);
+});
+
+// The regression pin for #698: the sentinel's request for chunk 2 fails (a
+// 502 here; a dropped connection reads the same). The rows already on screen
+// stay, the failure sits under them with a Retry for that chunk, and the
+// Retry asks for the same offset — never from the first chunk.
+test('a failed next chunk keeps the loaded rows and offers a Retry for that chunk', async ({ page }) => {
+  const append = { failing: true };
+  const requests = await answerAlch(page, { chunk: 4, append });
+  await setPreference(page, 'runescape-calc-layout', 'ledger');
+  await page.goto('/alch');
+
+  // The first chunk's four rows; the sentinel is in view, so chunk 2 is asked
+  // for at once — and that one request fails.
+  const table = page.locator('.alch-results');
+  const failure = table.getByRole('alert');
+  await expect(rows(page)).toHaveCount(4);
+  await expect(failure).toContainText('The rest of this list did not load.');
+  await expect(failure).toContainText('Upstream unavailable');
+  expect(requests.at(-1)).toMatchObject({ offset: '4' });
+
+  // The rows, the count and the loaded count stay. The failure sits under the
+  // rows, inside the table's own scroll frame, as the shared error plate with
+  // the shared small Retry.
+  await expect(table.locator('.data-table-scroll .error-state .ds-btn--sm')).toHaveText('Retry');
+  await expect(table.locator('.data-table-summary')).toHaveText('Every item with a High Alch value — 7 items');
+  await expect(page.locator('.list-progress')).toHaveText('Showing 4 of 7 items');
+
+  // The sentinel is still in view and stays so: nothing is asked again until
+  // Retry — no retry storm. (The dev server double-mounts the page, so the
+  // first chunk is read twice; only the chunk requests are counted here.)
+  const chunkRequests = () => requests.filter((request) => request.offset !== '0');
+  await page.waitForTimeout(500);
+  expect(chunkRequests()).toHaveLength(1);
+
+  // Evidence: the failed-append state in both themes and every layout, each
+  // axe-scanned (screenshots stay in the git-ignored test-results folder).
+  for (const layout of ['cards', 'ledger', 'panels']) {
+    for (const theme of ['light', 'dark']) {
+      await setPreference(page, 'runescape-calc-theme', theme);
+      await setPreference(page, 'runescape-calc-layout', layout);
+      await page.goto('/alch');
+      await expect(failure).toContainText('Upstream unavailable');
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      await expect(page.locator('.list-progress')).toHaveText('Showing 4 of 7 items');
+      await scan(page, '.high-alch-page');
+      await page.screenshot({
+        path: path.join(SCREENSHOT_DIR, `high-alch-chunk-failed-${layout}-${theme}.png`),
+        fullPage: true
+      });
+    }
+  }
+
+  // Retry asks for the same chunk — never from the first — and a success
+  // appends its rows and clears the failure.
+  const before = chunkRequests().length;
+  append.failing = false;
+  await failure.getByRole('button', { name: 'Retry' }).click();
+  await expect(rows(page)).toHaveCount(ROWS.length);
+  await expect(failure).toHaveCount(0);
+  expect(chunkRequests()).toHaveLength(before + 1);
+  expect(requests.at(-1)).toMatchObject({ offset: '4' });
+  await expect(page.locator('.list-progress')).toHaveCount(0);
 });
 
 test('High Alch is accessible in both themes, in every layout and both arrangements', async ({ page }) => {
