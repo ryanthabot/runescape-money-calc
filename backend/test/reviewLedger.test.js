@@ -1,0 +1,546 @@
+const fs = require('fs');
+const path = require('path');
+
+const { useThrowawayDataDir } = require('./setup');
+const dataDir = useThrowawayDataDir();
+
+// The ledger the app reads in this suite: a fixture written into the
+// throwaway data directory, so the repository file is never touched. The
+// override is read when the ledger is loaded.
+const LEDGER_PATH = path.join(dataDir, 'method-reviews.json');
+const METHOD_PAGE = 'Money making guide/Stringing bows';
+const VARIANT_PAGE = 'Money making guide/Fletching logs';
+const RECIPE_PAGE = 'Steel bar';
+const GUIDE_PAGE = 'Money making guide/Buying feathers';
+const OTHER_GUIDE_PAGE = 'Money making guide/Agility';
+
+const FIXTURE_LEDGER = {
+  version: 1,
+  entries: [
+    {
+      kind: 'method',
+      identity: { game: 'rs3', page: METHOD_PAGE, version: null },
+      status: 'verified',
+      reviewer: 'Reviewer One',
+      reviewedAt: '2026-12-20',
+      wikiRevisionId: 1234567,
+      reason: null,
+      duplicateOf: null,
+      history: [
+        { status: 'verified', at: '2026-12-20', by: 'Reviewer One', note: 'checked the inputs' }
+      ]
+    },
+    {
+      kind: 'method',
+      identity: { game: 'rs3', page: VARIANT_PAGE, version: 'with knife' },
+      status: 'verified',
+      reviewer: 'Reviewer Two',
+      reviewedAt: '2026-12-20',
+      wikiRevisionId: 2234567,
+      reason: null,
+      duplicateOf: null,
+      history: [
+        { status: 'verified', at: '2026-12-20', by: 'Reviewer Two', note: 'the knife variant' }
+      ]
+    },
+    {
+      kind: 'recipe',
+      identity: { game: 'rs3', page: RECIPE_PAGE, version: null },
+      status: 'outdated',
+      reviewer: null,
+      reviewedAt: '2026-12-19',
+      wikiRevisionId: null,
+      reason: 'the wiki now prices coal differently',
+      duplicateOf: null,
+      history: [{ status: 'outdated', at: '2026-12-19', by: 'Reviewer Two', note: 'wiki moved on' }]
+    },
+    {
+      kind: 'guide',
+      identity: { game: 'rs3', page: GUIDE_PAGE, version: null },
+      status: 'duplicate',
+      reviewer: 'Reviewer One',
+      reviewedAt: '2026-12-18',
+      wikiRevisionId: null,
+      reason: null,
+      duplicateOf: `method:rs3:${METHOD_PAGE}:`,
+      history: [
+        { status: 'duplicate', at: '2026-12-18', by: 'Reviewer One', note: 'same method as the mmg row' }
+      ]
+    },
+    {
+      kind: 'method',
+      identity: { seed: 'headless-shafts' },
+      status: 'verified',
+      reviewer: 'Reviewer Three',
+      reviewedAt: '2026-12-17',
+      wikiRevisionId: 7654321,
+      reason: null,
+      duplicateOf: null,
+      history: [{ status: 'verified', at: '2026-12-17', by: 'Reviewer Three', note: 'seed checked' }]
+    }
+  ]
+};
+fs.writeFileSync(LEDGER_PATH, JSON.stringify(FIXTURE_LEDGER, null, 2));
+process.env.RS_CALC_REVIEW_LEDGER = LEDGER_PATH;
+
+jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+jest.mock('../src/services/wikiBucket', () => ({
+  fetchAllRows: jest.fn(),
+  buildQuery: jest.fn(),
+  API_URL: 'https://example.invalid'
+}));
+const mockFetchGuideIndex = jest.fn();
+const mockFetchGuidePage = jest.fn();
+jest.mock('../src/services/wiki', () => ({
+  fetchGuideIndex: mockFetchGuideIndex,
+  fetchGuidePage: mockFetchGuidePage,
+  // methodView links items through the wiki's page URL helper.
+  pageUrl: (title) => `https://runescape.wiki/w/${encodeURIComponent(title)}`,
+  MAX_CONCURRENT: 3
+}));
+// Harvests and syncs schedule a background pending-titles pass through the
+// real wiki client: answer it from this stub instead of the network.
+jest.mock('axios', () => {
+  const get = jest.fn().mockResolvedValue({ data: { query: { pages: [] } } });
+  const client = { get };
+  return { __esModule: true, default: { get, create: () => client }, get, create: () => client };
+});
+
+const request = require('supertest');
+const app = require('../src/index');
+const { fetchAllRows } = require('../src/services/wikiBucket');
+const { getDatabase } = require('../src/models/database');
+const reviewLedger = require('../src/services/reviewLedger');
+const wikiTitles = require('../src/services/wikiTitles');
+
+afterAll(() => wikiTitles.cancelPendingTitlesResolution());
+
+// --- Harvest / sync fixtures ------------------------------------------------
+
+const RECIPE_ROWS = [
+  {
+    page_name: RECIPE_PAGE,
+    production_json: JSON.stringify({
+      skill: true,
+      members: 'No',
+      outputs: [{ name: 'Steel bar', quantity: '1' }],
+      materials: [
+        { name: 'Iron ore', quantity: '1' },
+        { name: 'Coal', quantity: '2' }
+      ],
+      skills: [{ name: 'Smithing', level: '30', experience: '17.5' }]
+    })
+  }
+];
+
+function mmgRow(pageName, data) {
+  return { page_name: pageName, json: JSON.stringify(data) };
+}
+
+const MMG_ROWS = [
+  mmgRow(METHOD_PAGE, {
+    activity: 'Stringing [[bow]]s',
+    inputs: [{ name: 'Bowstring', qty: 1, isph: false, pricetype: 'gemw' }],
+    outputs: [{ name: 'Maple longbow', qty: 1, isph: false, pricetype: 'gemw' }],
+    members: false,
+    prices: { default_kph: 100 },
+    xp: [],
+    category: 'Processing'
+  }),
+  mmgRow(VARIANT_PAGE, {
+    activity: 'Fletching logs',
+    version: 'with knife',
+    inputs: [{ name: 'Maple logs', qty: 1, isph: false, pricetype: 'gemw' }],
+    outputs: [{ name: 'Maple longbow', qty: 1, isph: false, pricetype: 'gemw' }],
+    members: false,
+    prices: { default_kph: 100 },
+    xp: [],
+    category: 'Processing'
+  }),
+  mmgRow(VARIANT_PAGE, {
+    activity: 'Fletching logs',
+    version: 'without knife',
+    inputs: [{ name: 'Magic logs', qty: 1, isph: false, pricetype: 'gemw' }],
+    outputs: [{ name: 'Maple longbow', qty: 1, isph: false, pricetype: 'gemw' }],
+    members: false,
+    prices: { default_kph: 80 },
+    xp: [],
+    category: 'Processing'
+  })
+];
+
+const GUIDE_PAGES = {
+  [GUIDE_PAGE]: {
+    name: 'Buying feathers',
+    category: 'Collecting',
+    members: false,
+    profitPerHourStated: 4204000,
+    requirements: [],
+    description: 'Feathers are always in demand.',
+    wikiUrl: 'https://runescape.wiki/w/Money_making_guide/Buying_feathers',
+    rawWikitext: '{{Mmgtable recurring|Activity=Buying feathers}}'
+  },
+  [OTHER_GUIDE_PAGE]: {
+    name: 'Agility',
+    category: null,
+    members: null,
+    profitPerHourStated: null,
+    requirements: [],
+    description: null,
+    wikiUrl: 'https://runescape.wiki/w/Money_making_guide/Agility',
+    rawWikitext: 'some legacy wikitext'
+  }
+};
+
+function setBuckets() {
+  fetchAllRows.mockImplementation((bucket) =>
+    Promise.resolve(bucket === 'recipe' ? RECIPE_ROWS : bucket === 'money_making_guide' ? MMG_ROWS : [])
+  );
+}
+
+async function harvest() {
+  const before = (await request(app).get('/api/methods/harvest-status')).body.last_harvest;
+  const res = await request(app).post('/api/methods/harvest');
+  expect(res.status).toBe(202);
+  const deadline = Date.now() + 10000;
+  for (;;) {
+    const body = (await request(app).get('/api/methods/harvest-status')).body;
+    if (body.status === 'done' && body.last_harvest !== before) return body;
+    if (Date.now() > deadline) throw new Error(`harvest did not finish: ${JSON.stringify(body)}`);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+}
+
+async function syncGuides() {
+  mockFetchGuideIndex.mockResolvedValue(
+    Object.keys(GUIDE_PAGES).map((key) => ({ key, url: `https://runescape.wiki/w/${key}` }))
+  );
+  mockFetchGuidePage.mockImplementation((key) =>
+    Promise.resolve(JSON.parse(JSON.stringify(GUIDE_PAGES[key])))
+  );
+  const res = await request(app).post('/api/guides/sync');
+  expect(res.status).toBe(202);
+  const deadline = Date.now() + 10000;
+  for (;;) {
+    const body = (await request(app).get('/api/guides/sync-status')).body;
+    if (body.status !== 'syncing') {
+      expect(body.status).toBe('done');
+      return body;
+    }
+    if (Date.now() > deadline) throw new Error(`sync did not finish: ${JSON.stringify(body)}`);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+}
+
+// Every stored review field, per row: what an apply must leave alone when it
+// changes nothing.
+function reviewSnapshot() {
+  const db = getDatabase();
+  return {
+    methods: db
+      .prepare('SELECT id, slug, review_status, reviewed_at, review_reason, duplicate_of FROM methods ORDER BY id')
+      .all(),
+    guides: db
+      .prepare('SELECT id, wiki_key, review_status, reviewed_at, review_reason, duplicate_of FROM guides ORDER BY id')
+      .all()
+  };
+}
+
+function methodByPage(page, version = null) {
+  return getDatabase()
+    .prepare('SELECT * FROM methods WHERE wiki_page = ? AND (? IS NULL OR version = ?)')
+    .get(page, version, version);
+}
+
+// --- The shipped file -------------------------------------------------------
+
+describe('the shipped method review ledger', () => {
+  it('is valid, documents its format and ships no entries yet', () => {
+    const shipped = JSON.parse(
+      fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'method-reviews.json'), 'utf8')
+    );
+    expect(shipped.version).toBe(1);
+    expect(Array.isArray(shipped.entries)).toBe(true);
+    expect(shipped.entries).toEqual([]);
+    // The format is documented at the top: statuses, the entry shape and an
+    // example that is not an entry.
+    expect(Object.keys(shipped._format.statuses).sort()).toEqual([
+      'duplicate',
+      'outdated',
+      'unreviewed',
+      'verified'
+    ]);
+    expect(shipped._format.example.kind).toBe('method');
+    expect(reviewLedger.validateLedger(shipped)).toEqual([]);
+  });
+});
+
+// --- Validation -------------------------------------------------------------
+
+function validEntry(overrides = {}) {
+  return {
+    kind: 'method',
+    identity: { game: 'rs3', page: 'Money making guide/Example', version: null },
+    status: 'verified',
+    reviewer: 'Reviewer',
+    reviewedAt: '2026-12-21',
+    wikiRevisionId: 42,
+    reason: null,
+    duplicateOf: null,
+    history: [{ status: 'verified', at: '2026-12-21', by: 'Reviewer', note: 'checked' }],
+    ...overrides
+  };
+}
+
+const problemPaths = (entries) =>
+  reviewLedger.validateLedger({ version: 1, entries }).map((problem) => problem.path);
+
+describe('validateLedger', () => {
+  it('accepts a well-formed entry, page id included', () => {
+    expect(
+      reviewLedger.validateLedger({
+        version: 1,
+        entries: [validEntry({ identity: { game: 'rs3', page: 'P', version: 'v1', pageId: 123 } })]
+      })
+    ).toEqual([]);
+  });
+
+  it('reports an unknown kind and an unknown status at their entry path', () => {
+    expect(problemPaths([validEntry({ kind: 'boss' })])).toContain('entries[0].kind');
+    expect(problemPaths([validEntry({ status: 'maybe' })])).toContain('entries[0].status');
+  });
+
+  it('reports verified without a reviewer, a date or a revision', () => {
+    expect(problemPaths([validEntry({ reviewer: null })])).toContain('entries[0].reviewer');
+    expect(problemPaths([validEntry({ reviewedAt: null })])).toContain('entries[0].reviewedAt');
+    expect(problemPaths([validEntry({ reviewedAt: '21/12/2026' })])).toContain('entries[0].reviewedAt');
+    expect(problemPaths([validEntry({ wikiRevisionId: null })])).toContain('entries[0].wikiRevisionId');
+  });
+
+  it('reports outdated without a reason', () => {
+    expect(problemPaths([validEntry({ status: 'outdated', reason: null, history: [] })])).toContain(
+      'entries[0].reason'
+    );
+  });
+
+  it('reports duplicate without duplicateOf, or pointing at no entry', () => {
+    expect(problemPaths([validEntry({ status: 'duplicate', duplicateOf: null, history: [] })])).toContain(
+      'entries[0].duplicateOf'
+    );
+    expect(
+      problemPaths([validEntry({ status: 'duplicate', duplicateOf: 'method:rs3:No such entry:', history: [] })])
+    ).toContain('entries[0].duplicateOf');
+
+    // A target that exists is fine.
+    const target = validEntry();
+    const duplicate = validEntry({
+      identity: { game: 'rs3', page: 'Money making guide/Duplicate', version: null },
+      status: 'duplicate',
+      duplicateOf: reviewLedger.identityKey(target),
+      history: []
+    });
+    expect(problemPaths([target, duplicate])).toEqual([]);
+  });
+
+  it('reports an identity that appears twice', () => {
+    const paths = problemPaths([validEntry(), validEntry()]);
+    expect(paths).toContain('entries[1].identity');
+  });
+
+  it('reports a page id that is not a positive integer', () => {
+    for (const pageId of [0, -3, 1.5, '123']) {
+      expect(
+        problemPaths([validEntry({ identity: { game: 'rs3', page: 'P', version: null, pageId } })])
+      ).toContain('entries[0].identity.pageId');
+    }
+  });
+
+  it('reports a history that ends on another status', () => {
+    const paths = problemPaths([
+      validEntry({ history: [{ status: 'outdated', at: '2026-12-21', by: 'Reviewer' }] })
+    ]);
+    expect(paths).toContain('entries[0].history[0].status');
+  });
+
+  it('reports the ledger-level problems', () => {
+    expect(reviewLedger.validateLedger({ version: 2, entries: [] }).map((p) => p.path)).toContain('version');
+    expect(reviewLedger.validateLedger({ version: 1 }).map((p) => p.path)).toContain('entries');
+    expect(reviewLedger.validateLedger(null)).toEqual([{ path: '', message: 'the ledger must be an object' }]);
+  });
+});
+
+// --- Applying it ------------------------------------------------------------
+
+describe('applying the review ledger', () => {
+  beforeAll(async () => {
+    setBuckets();
+    await harvest();
+    await syncGuides();
+    // The methods list seeds the built-in methods first (and applies the
+    // ledger after them); the seed assertions below read those rows.
+    await request(app).get('/api/methods?origin=seed');
+  }, 30000);
+
+  it('sets the statuses of matching methods, variants, recipes, guides and seeds', () => {
+    const method = methodByPage(METHOD_PAGE);
+    expect(method).toMatchObject({
+      review_status: 'verified',
+      reviewed_at: '2026-12-20',
+      review_reason: null,
+      duplicate_of: null
+    });
+
+    // A versioned entry labels only its own variant; the sibling stays
+    // unreviewed.
+    expect(methodByPage(VARIANT_PAGE, 'with knife')).toMatchObject({ review_status: 'verified' });
+    expect(methodByPage(VARIANT_PAGE, 'without knife')).toMatchObject({ review_status: 'unreviewed' });
+
+    expect(methodByPage(RECIPE_PAGE)).toMatchObject({
+      review_status: 'outdated',
+      review_reason: 'the wiki now prices coal differently'
+    });
+
+    const guide = getDatabase().prepare('SELECT * FROM guides WHERE wiki_key = ?').get(GUIDE_PAGE);
+    expect(guide).toMatchObject({
+      review_status: 'duplicate',
+      duplicate_of: `method:rs3:${METHOD_PAGE}:`
+    });
+    const otherGuide = getDatabase().prepare('SELECT * FROM guides WHERE wiki_key = ?').get(OTHER_GUIDE_PAGE);
+    expect(otherGuide.review_status).toBe('unreviewed');
+
+    const seed = getDatabase().prepare("SELECT * FROM methods WHERE slug = 'headless-shafts'").get();
+    expect(seed).toMatchObject({ review_status: 'verified', reviewed_at: '2026-12-17' });
+  });
+
+  it('changes nothing when applied a second time', () => {
+    const before = reviewSnapshot();
+    const result = reviewLedger.applyReviewLedger({ ledger: FIXTURE_LEDGER });
+    expect(result.applied).toBe(true);
+    expect(reviewSnapshot()).toEqual(before);
+  });
+
+  it('keeps the statuses through a second harvest that upserts the same identities', async () => {
+    const idsBefore = getDatabase().prepare('SELECT id, slug FROM methods ORDER BY id').all();
+    const before = reviewSnapshot();
+
+    setBuckets();
+    await harvest();
+
+    expect(getDatabase().prepare('SELECT id, slug FROM methods ORDER BY id').all()).toEqual(idsBefore);
+    expect(reviewSnapshot()).toEqual(before);
+  }, 30000);
+
+  it('changes no row and logs every problem when the ledger is invalid', () => {
+    const before = reviewSnapshot();
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const invalid = {
+        version: 1,
+        entries: [
+          validEntry({ status: 'bogus' }),
+          validEntry({ identity: { game: 'rs3', page: 'Another page', version: null }, status: 'outdated' })
+        ]
+      };
+      const result = reviewLedger.applyReviewLedger({ ledger: invalid });
+
+      expect(result.applied).toBe(false);
+      expect(result.problems.map((p) => p.path)).toEqual(
+        expect.arrayContaining(['entries[0].status', 'entries[1].reason'])
+      );
+      const logged = error.mock.calls.map((call) => String(call[0])).join('\n');
+      expect(logged).toContain('entries[0].status');
+      expect(logged).toContain('entries[1].reason');
+      expect(reviewSnapshot()).toEqual(before);
+    } finally {
+      error.mockRestore();
+    }
+  });
+});
+
+// --- The API fields ---------------------------------------------------------
+
+describe('review fields in the API', () => {
+  it('are on the method list and detail, and null for a custom method', async () => {
+    const list = await request(app).get('/api/methods?origin=wiki&limit=200');
+    expect(list.status).toBe(200);
+    const listed = list.body.methods.find((m) => m.wiki_page === METHOD_PAGE);
+    expect(listed).toMatchObject({
+      review_status: 'verified',
+      reviewed_at: '2026-12-20',
+      review_reason: null,
+      duplicate_of: null
+    });
+
+    const detail = await request(app).get(`/api/methods/${listed.id}`);
+    expect(detail.status).toBe(200);
+    expect(detail.body.method).toMatchObject({
+      review_status: 'verified',
+      reviewed_at: '2026-12-20',
+      review_reason: null,
+      duplicate_of: null
+    });
+
+    const created = await request(app)
+      .post('/api/methods')
+      .send({
+        name: 'My own method',
+        skill: 'Smithing',
+        category: 'production',
+        members: false,
+        inputs: [{ id: 453, quantity: 2 }],
+        outputs: [{ id: 2353, quantity: 1 }],
+        base_xp: 10,
+        iterations_per_hour: 120
+      });
+    expect(created.status).toBe(201);
+    expect(created.body.method).toMatchObject({
+      source: 'custom',
+      review_status: null,
+      reviewed_at: null,
+      review_reason: null,
+      duplicate_of: null
+    });
+
+    const customDetail = await request(app).get(`/api/methods/${created.body.method.id}`);
+    expect(customDetail.body.method).toMatchObject({
+      review_status: null,
+      reviewed_at: null,
+      review_reason: null,
+      duplicate_of: null
+    });
+  });
+
+  it('are on the guide list and detail, and null for a copy', async () => {
+    const list = await request(app).get('/api/guides?limit=100');
+    expect(list.status).toBe(200);
+    const listed = list.body.guides.find((g) => g.wiki_key === GUIDE_PAGE);
+    expect(listed).toMatchObject({
+      review_status: 'duplicate',
+      reviewed_at: '2026-12-18',
+      review_reason: null,
+      duplicate_of: `method:rs3:${METHOD_PAGE}:`
+    });
+
+    const detail = await request(app).get(`/api/guides/${listed.id}`);
+    expect(detail.status).toBe(200);
+    expect(detail.body).toMatchObject({ review_status: 'duplicate', reviewed_at: '2026-12-18' });
+
+    const copy = await request(app).post(`/api/guides/${listed.id}/duplicate`);
+    expect(copy.status).toBe(201);
+    expect(copy.body.guide).toMatchObject({
+      origin: 'copy',
+      review_status: null,
+      reviewed_at: null,
+      review_reason: null,
+      duplicate_of: null
+    });
+    const copyDetail = await request(app).get(`/api/guides/${copy.body.guide.id}`);
+    expect(copyDetail.body).toMatchObject({
+      origin: 'copy',
+      review_status: null,
+      reviewed_at: null,
+      review_reason: null,
+      duplicate_of: null
+    });
+  });
+});

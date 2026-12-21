@@ -84,6 +84,12 @@ function decorateMethod(row, itemsById, titlesByInput) {
     version: row.version || row.version_label || row.variant_label || null,
     intensity: row.intensity || null,
     source: row.source,
+    // The review ledger's status (Goal 2). A custom method is the player's
+    // own, so it carries no review: all four are null.
+    review_status: row.source === 'custom' ? null : row.review_status || 'unreviewed',
+    reviewed_at: row.source === 'custom' ? null : row.reviewed_at || null,
+    review_reason: row.source === 'custom' ? null : row.review_reason || null,
+    duplicate_of: row.source === 'custom' ? null : row.duplicate_of || null,
     stated_profit: row.stated_profit != null ? Number(row.stated_profit) : null,
     inputs,
     outputs,

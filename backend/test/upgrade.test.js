@@ -286,6 +286,7 @@ builder.close();
 jest.resetModules();
 const { getDatabase } = require('../src/models/database');
 const { ensureTradeIngestColumns } = require('../src/services/tradeIngest');
+const { ensureReviewColumns } = require('../src/services/reviewLedger');
 const { encodeMethod, decodeMethod } = require('../../shared/methodCodec');
 
 const upgraded = getDatabase();
@@ -428,6 +429,33 @@ describe('upgrade: previous-release database opens without data loss', () => {
     expect(() => insert(null)).not.toThrow();
     insert('offer_reader:453:buy:1:100:1');
     expect(() => insert('offer_reader:453:buy:1:100:1')).toThrow(/UNIQUE/);
+  });
+
+  it('gains the method review columns on methods and guides (schema 026)', () => {
+    // The 2.0.0 fixture predates the review ledger; the columns arrive through
+    // the same idempotent PRAGMA-guarded step every start uses
+    // (026_method_reviews.sql records it).
+    ensureReviewColumns(upgraded);
+    ensureReviewColumns(upgraded); // re-runnable, like every schema step
+
+    for (const table of ['methods', 'guides']) {
+      const byName = new Map(
+        upgraded.prepare(`PRAGMA table_info(${table})`).all().map((c) => [c.name, c])
+      );
+      expect([...byName.keys()]).toEqual(
+        expect.arrayContaining(['review_status', 'reviewed_at', 'review_reason', 'duplicate_of'])
+      );
+      expect(byName.get('review_status').notnull).toBe(1);
+      expect(byName.get('review_status').dflt_value).toBe("'unreviewed'");
+    }
+
+    // Every 2.0.0 row survives and starts unreviewed, never relabelled.
+    expect(
+      upgraded.prepare("SELECT COUNT(*) AS n FROM methods WHERE review_status = 'unreviewed'").get().n
+    ).toBe(4);
+    expect(
+      upgraded.prepare("SELECT COUNT(*) AS n FROM guides WHERE review_status = 'unreviewed'").get().n
+    ).toBe(3);
   });
 
   it('gains the live-price archive table (schema 013), empty and writable', () => {

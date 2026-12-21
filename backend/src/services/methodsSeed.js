@@ -219,6 +219,17 @@ function seedMethods() {
   });
   transaction();
 
+  // The review ledger is applied after the seeds are inserted (Goal 2): a
+  // seed entry can carry a review, and a seed without one is unreviewed.
+  // Loaded lazily so the seed module keeps no dependency on the ledger's
+  // database helpers; a ledger problem is logged, never thrown, so it can
+  // never stop the seeds from being served.
+  try {
+    require('./reviewLedger').applyReviewLedger({ db });
+  } catch (error) {
+    console.error('Review ledger could not be applied after seeding:', error && error.message);
+  }
+
   return seeds.length;
 }
 

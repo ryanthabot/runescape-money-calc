@@ -11,9 +11,10 @@ const {
   safeParseRequirements,
   mergeNullFields
 } = require('../services/guideSync');
-const { getAll, getOne, run } = require('../models/database');
+const { getAll, getOne, run, getDatabase } = require('../models/database');
 const { validationMessage, parseName, parseOptionalText, NAME_MAX } = require('../middleware/validate');
 const { parseIntegerParam, DEFAULT_LIMIT, MAX_LIMIT } = require('../middleware/queryParams');
+const { ensureReviewColumns } = require('../services/reviewLedger');
 
 // The background sync machinery (state machine, cursor resume, upserts)
 // lives in services/guideSync.js; the router only maps HTTP onto it.
@@ -27,7 +28,8 @@ const SORTS = {
 
 const LIST_COLUMNS = `id, wiki_key, origin, parent_id, name, category, members,
   profit_per_hour_stated, requirements, description, wiki_url, wiki_fetched_at,
-  is_modified, created_at, updated_at`;
+  is_modified, created_at, updated_at,
+  review_status, reviewed_at, review_reason, duplicate_of`;
 
 // ---------------------------------------------------------------------------
 // Row shaping: requirements JSON -> parsed array, 0/1 -> booleans. raw_wikitext
@@ -49,6 +51,12 @@ function toPublicGuide(row, { includeRaw = false, itemsById = null } = {}) {
     wiki_url: row.wiki_url,
     wiki_fetched_at: row.wiki_fetched_at,
     is_modified: Boolean(row.is_modified),
+    // The review ledger's status (Goal 2). A copy is the player's own guide,
+    // so it carries no review: all four are null.
+    review_status: row.origin === 'copy' ? null : row.review_status || 'unreviewed',
+    reviewed_at: row.origin === 'copy' ? null : row.reviewed_at || null,
+    review_reason: row.origin === 'copy' ? null : row.review_reason || null,
+    duplicate_of: row.origin === 'copy' ? null : row.duplicate_of || null,
     created_at: row.created_at,
     updated_at: row.updated_at
   };
@@ -118,6 +126,9 @@ function parseProfitInput(value) {
 router.get('/', async (req, res, next) => {
   try {
     const { search, category, sort, limit, offset } = req.query;
+    // The list names the review columns: make sure a database opened before
+    // the ledger step existed has them (idempotent, once per handle).
+    ensureReviewColumns(getDatabase());
     const itemsById = wikiTitles.loadItemsByIdCached();
 
     const sortKey = sort === undefined ? 'name' : sort;

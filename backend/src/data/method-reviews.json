@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "_format": {
+    "about": "The method review ledger (Goal 2). Every wiki-sourced method, variant, guide and recipe has a status here. backend/src/services/reviewLedger.js applies this file after every methods harvest and guide sync, after the built-in seeds are inserted, and on the startup refresh. A ledger that does not validate is never applied: every row keeps its status and the problems are logged.",
+    "statuses": {
+      "verified": "A reviewer checked it against the wiki revision named in wikiRevisionId.",
+      "outdated": "The wiki source has moved on; reason says how.",
+      "duplicate": "It duplicates the entry named by duplicateOf.",
+      "unreviewed": "No review yet. The default for every wiki-sourced row."
+    },
+    "entry": {
+      "kind": "method | guide | recipe. method is a wiki money-making method (or a seed), recipe a wiki production recipe, guide a wiki guides-table row.",
+      "identity": "Either a wiki key or a seed key. The wiki key is {game: 'rs3', page, version, pageId?}: page is the canonical wiki page title (methods.wiki_page / guides.wiki_key), version is the wiki's version label for a folded variant (null for a page with one variant, and null matches every variant of the page), and pageId is optional but must be a positive integer when present. Rows store titles today, so matching uses page. A seed is {seed: '<slug>'} and belongs to kind method.",
+      "status": "verified | outdated | duplicate | unreviewed.",
+      "reviewer": "Who reviewed it. Required for verified.",
+      "reviewedAt": "YYYY-MM-DD. Required for verified.",
+      "wikiRevisionId": "The wiki revision checked. Required for verified.",
+      "reason": "Why it is outdated. Required for outdated.",
+      "duplicateOf": "The identity key of the entry it duplicates. Required for duplicate, and that entry must exist.",
+      "history": "Every status change: [{status, at, by, note}]. A non-empty history must end on the entry's status."
+    },
+    "identityKey": "kind:seed:<slug> for a seed, otherwise kind:rs3:<page>:<version or empty>. duplicateOf stores this key.",
+    "example": {
+      "kind": "method",
+      "identity": {
+        "game": "rs3",
+        "page": "Money making guide/Example",
+        "version": null,
+        "pageId": 123456
+      },
+      "status": "verified",
+      "reviewer": "who reviewed it",
+      "reviewedAt": "2026-12-21",
+      "wikiRevisionId": 1234567,
+      "reason": null,
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "verified",
+          "at": "2026-12-21",
+          "by": "who reviewed it",
+          "note": "what was checked"
+        }
+      ]
+    }
+  },
+  "entries": []
+}
