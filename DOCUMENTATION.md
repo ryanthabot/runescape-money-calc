@@ -1157,6 +1157,9 @@ Express backend with upstream traffic mocked from fixtures in `e2e/fixtures/` an
 every suite, and any real outbound connection that is not loopback fails the suite with an
 offline-guard error — suites answer upstream from their own axios or whole-service stubs, so
 a forgotten stub cannot leak to the network (loopback stays open for supertest).
+The whole-service WeirdGloop mock (`backend/test/weirdgloopMock.js`) derives
+`getItemIndexCached` from the current `getItemMapping` stub with production's own index
+builder, so stubbing the catalogue alone cannot leave an index naming the fixture's items.
 
 ## Releases (Goal 10, part 1)
 
