@@ -753,7 +753,7 @@ these before it draws.
 | `DataTable` props | `components/DataTable.js` | `sortable={false}`: a table whose order is the page's (a sum, a list being edited) shows no sort controls and no header buttons. `rowActionLabel` and `rowActionHeader`: what a row's button does and names its column when it is not "View details" (a picker's "Pick this item"). |
 | `Modal` prop | `components/Modal.js` | `size="lg"`: the wide frame (`--dialog-width-lg`, 44rem) for a form with tables in it. |
 | Icons | `components/icons.js` | `PlusIcon`, `CopyIcon`, `LinkIcon`. |
-| `PageHeader` (changed) | `components/PageHeader.js`, `styles/PageHeader.css` | `meta`: the page's own chips and status lines, one row under the licence line (`.page-meta`) and inside the heading — the age of its figures, how many rows it holds. Added by slices 3 and 4 (section 6.14). |
+| `PageHeader` (changed) | `components/PageHeader.js`, `styles/PageHeader.css` | `meta`: the page's own chips and status lines, one row under the licence line (`.page-meta`) and inside the heading — the age of its figures, how many rows it holds (a count is a summary of a landed answer, never of a failed or still-loading read). Added by slices 3 and 4 (section 6.14). |
 | `Money` (changed) | `components/Money.js` | `unit`: another currency the amount is counted in (`tokkul`), named in the place of gp and kept even with `showUnit={false}`. Slices 3 and 4. |
 | `UnknownFigure` | `components/UnknownFigure.js` | An unknown plain figure (a count, a limit, a name): the em dash in the muted ink, as `Money` and `Change` write theirs. Slices 3 and 4. |
 | `DataTable` (changed) | `components/DataTable.js`, `styles/DataTable.css`, `styles/components.css` | A card's title wraps a long item name instead of clipping it (whatever one-line rule the name inherits elsewhere). In a stat strip, a value centres in its row when a tile beside it holds a control there. Slices 3 and 4. |
@@ -903,7 +903,9 @@ decided where the direction left a choice.
   on a zero — and the tile's hint says why ("No Grand Exchange price yet"). The item's own
   price and High Alch value still show.
 - **The count** ("Every item with a High Alch value — N items", or "N items match the current
-  filters") is the table's `summary`, as on the Screener; the loaded count is said under the
+  filters") is the table's `summary`, as on the Screener, and is worded only when the list's
+  answer landed: a still-loading or failed read shows no summary at all, because an error is
+  not "0 items" (Shop Deals hides its count the same way). The loaded count is said under the
   table only while more remains.
 - **The columns** carry their unit in the header (`GE Price (gp)`, `High Alch (gp)`, `Rune Cost
   (gp)`, `Profit (gp)`) and the bare compact figure in the cell. The profit is a signed `Money`
@@ -928,7 +930,9 @@ decided where the direction left a choice.
   labelled "Shop prices" (`Live · updated 09:41`, `Stale · 2 days` from 48 hours, `Refresh
   failed · 2 hr old` when the last attempt failed, `No data yet` before the first harvest),
   and the count ("N profitable shop deals", "N shop deals match the current filters",
-  "Loading shop deals…" while the first chunk is out) as a live region. The "Last harvested:
+  "Loading shop deals…" while the first chunk is out) as a live region. The count itself is
+  worded only when the list's answer landed: a failed read hides it, because an error is not
+  "0 profitable shop deals" (High Alch hides its summary the same way). The "Last harvested:
   …" line is gone: the chip says it.
 - **The harvest action is the header's** — "Harvest shop prices", an outline button with the
   refresh icon — while there are deals to read (or filters that hide them) and a stamp to sit
