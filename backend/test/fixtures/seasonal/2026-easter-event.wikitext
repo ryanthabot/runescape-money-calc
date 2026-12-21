@@ -1,0 +1,16 @@
+<!-- Recorded from https://runescape.wiki/w/2026_Easter_event (action=raw) on
+     2026-12-21; trimmed to the Infobox Event the harvest reads. -->
+{{Infobox Event
+|name = 2026 Easter event
+|image = 2026 Easter event.png
+|release = [[30 March]] [[2026]]
+|update = Blooming Burrow Returns!
+|end = [[20 April]] [[2026]]
+|endupdate = 
+|reward = 
+|quest = [[Corporate Egg-spionage]]
+|preceded = 2025 Easter event
+|precededyear = 2025
+|succeeded = 
+|succeededyear = 
+}}
