@@ -98,7 +98,7 @@ function toIso(unixSeconds) {
   if (Number.isNaN(date.getTime())) return null;
   try {
     return date.toISOString();
-  } catch (err) {
+  } catch {
     return null;
   }
 }

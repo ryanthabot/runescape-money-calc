@@ -5,9 +5,6 @@ jest.mock('axios', () => {
   return { __esModule: true, default: { get }, get };
 });
 
-const LATEST_URL = 'https://prices.runescape.wiki/api/v2/rs/latest';
-const FIVE_MIN_URL = 'https://prices.runescape.wiki/api/v2/rs/5m';
-
 function setup() {
   jest.clearAllMocks();
   let service;
