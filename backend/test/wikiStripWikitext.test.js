@@ -66,17 +66,21 @@ describe('stripWikitext', () => {
   // nested page in milliseconds, the old one level per pass loop took
   // seconds. The bound is loose (about 100x the linear time) so a slow CI
   // machine cannot fail it; the quadratic code is far over it.
-  test('deeply nested wikitext is stripped in linear time', async () => {
-    const { wiki, axiosMock } = setup();
-    serveParsedPage(
-      axiosMock,
-      `{{Mmgtable|Activity=Test|Details=${nestedTemplate(20000)}}}`
-    );
-
+  async function timeStrip(wiki, axiosMock, details) {
+    serveParsedPage(axiosMock, `{{Mmgtable|Activity=Test|Details=${details}}}`);
     const start = process.hrtime.bigint();
     await wiki.fetchGuidePage('Money making guide/Test');
-    const elapsedMs = Number(process.hrtime.bigint() - start) / 1e6;
+    return Number(process.hrtime.bigint() - start) / 1e6;
+  }
 
-    expect(elapsedMs).toBeLessThan(1000);
+  test('deeply nested templates are stripped in linear time', async () => {
+    const { wiki, axiosMock } = setup();
+    expect(await timeStrip(wiki, axiosMock, nestedTemplate(20000))).toBeLessThan(1000);
+  }, 30000);
+
+  test('a long run of braces around text is stripped in linear time', async () => {
+    const { wiki, axiosMock } = setup();
+    const braces = '{{'.repeat(20000) + 'x' + '}}'.repeat(20000);
+    expect(await timeStrip(wiki, axiosMock, braces)).toBeLessThan(1000);
   }, 30000);
 });

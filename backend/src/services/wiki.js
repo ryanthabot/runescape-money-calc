@@ -311,6 +311,28 @@ function splitTopLevel(text, separator) {
   return parts;
 }
 
+// Remove every template, content included, innermost first: the normal form
+// of repeatedly deleting '{{' text '}}' with no brace inside. One left-to-right
+// pass over a stack does it: a '}}' consumes the nearest unmatched '{{' when no
+// brace survives between them. The old do/while ran one full regex pass per
+// nesting level, quadratic on deeply nested pages (#839).
+function stripTemplates(text) {
+  const stack = [];
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    stack.push(ch);
+    if (ch !== '}') continue;
+    const n = stack.length;
+    if (n < 2 || stack[n - 2] !== '}') continue; // need an adjacent '}}'
+    let j = n - 3;
+    while (j >= 0 && stack[j] !== '{' && stack[j] !== '}') j--; // skip text
+    if (j >= 1 && stack[j] === '{' && stack[j - 1] === '{') {
+      stack.length = j - 1; // drop '{{' through '}}' and everything between
+    }
+  }
+  return stack.join('');
+}
+
 // Best-effort plain text from wikitext for display fields.
 function stripWikitext(text) {
   if (!text || typeof text !== 'string') return null;
@@ -318,11 +340,7 @@ function stripWikitext(text) {
   s = s.replace(/<!--[\s\S]*?-->/g, '');
   s = s.replace(/<ref[^>]*\/>/gi, '');
   s = s.replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '');
-  let previous;
-  do {
-    previous = s;
-    s = s.replace(/\{\{[^{}]*\}\}/g, ''); // innermost templates first, loop for nesting
-  } while (s !== previous);
+  s = stripTemplates(s);
   s = s.replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, '$1');
   s = s.replace(/\[\[([^\]]*)\]\]/g, '$1');
   s = s.replace(/\[https?:\/\/\S+\s+([^\]]+)\]/g, '$1');
