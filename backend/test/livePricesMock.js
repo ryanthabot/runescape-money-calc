@@ -40,9 +40,19 @@ const getAverages = jest.fn().mockImplementation(async (step) => {
   throw new Error(`Unknown averages step: ${step}`);
 });
 
+const IN_USE_INTERVAL_MS = { latest: 60 * 1000, '5m': 5 * 60 * 1000, '1h': 5 * 60 * 1000 };
+
+function isStale(kind, at) {
+  const ms = Date.parse(at);
+  if (!Number.isFinite(ms)) return true;
+  return Date.now() - ms >= IN_USE_INTERVAL_MS[kind];
+}
+
 module.exports = {
   getLatest,
   getAverages,
+  isStale,
+  IN_USE_INTERVAL_MS,
   REFRESH_INTERVAL_MS: 15 * 60 * 1000,
   LATEST_ITEMS,
   FIVE_MIN,

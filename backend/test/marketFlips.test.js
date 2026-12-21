@@ -155,6 +155,39 @@ describe('GET /api/market/flips — ranking from the recorded snapshot mock', ()
       '1h': { block_time: '2026-12-17T20:00:00.000Z', fetched_at: '2026-12-17T22:01:00.000Z' }
     });
   });
+
+  it('answers stale false when every snapshot is inside its own interval', async () => {
+    queueSnapshots({
+      latest: snap(ago(30), {}),
+      fiveMin: snap(ago(30), {}, BLOCK_TIME),
+      oneHour: snap(ago(30), {}, BLOCK_TIME_1H)
+    });
+    const res = await request(app).get('/api/market/flips');
+    expect(res.status).toBe(200);
+    expect(res.body.stale).toBe(false);
+  });
+
+  it('answers stale true when only /latest is past its one-minute interval', async () => {
+    queueSnapshots({
+      latest: snap(ago(61), {}),
+      fiveMin: snap(ago(30), {}, BLOCK_TIME),
+      oneHour: snap(ago(30), {}, BLOCK_TIME_1H)
+    });
+    const res = await request(app).get('/api/market/flips');
+    expect(res.status).toBe(200);
+    expect(res.body.stale).toBe(true);
+  });
+
+  it('answers stale true when only an average is past its five-minute interval', async () => {
+    queueSnapshots({
+      latest: snap(ago(30), {}),
+      fiveMin: snap(ago(301), {}, BLOCK_TIME),
+      oneHour: snap(ago(30), {}, BLOCK_TIME_1H)
+    });
+    const res = await request(app).get('/api/market/flips');
+    expect(res.status).toBe(200);
+    expect(res.body.stale).toBe(true);
+  });
 });
 
 describe('GET /api/market/flips — exclusions with labelled reasons', () => {

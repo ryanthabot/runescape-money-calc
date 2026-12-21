@@ -205,7 +205,7 @@ function startServer(options = {}) {
   startPoller(); // background market snapshots (hourly, unref'd timers)
   startBackfill(); // bootstrap 90-day history after the first snapshot (unref'd)
   startWikiRefresh(); // re-harvest / re-sync stale wiki content in the background
-  startLiveRefresh(); // refresh the wiki reported-trade feed every 15 minutes (unref'd)
+  startLiveRefresh(); // the reported-trade feed's idle 15-minute refresh (unref'd; reads refresh it faster in use)
   const dbPath = getDbPath();
   return new Promise((resolve, reject) => {
     const server = app.listen(port, host, () => {

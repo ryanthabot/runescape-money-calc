@@ -175,8 +175,9 @@ describe('GET /api/prices/live', () => {
   });
 
   it('marks a fresh answer stale: false', async () => {
-    // The mock's stalest snapshot is fetchedAt 22:00; five minutes later it is fresh.
-    const nowSpy = jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-17T22:05:00.000Z'));
+    // The mock's stalest snapshot is fetchedAt 22:00 (the /latest one); 30
+    // seconds later every endpoint is inside its own interval.
+    const nowSpy = jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-17T22:00:30.000Z'));
     try {
       const res = await request(app).get('/api/prices/live').query({ ids: '4151' });
       expect(res.status).toBe(200);
@@ -187,15 +188,30 @@ describe('GET /api/prices/live', () => {
     }
   });
 
-  it('marks the answer stale once the clock is past REFRESH_INTERVAL_MS', async () => {
-    // Exactly REFRESH_INTERVAL_MS after the stalest snapshot: old enough to flag.
-    const nowSpy = jest.spyOn(Date, 'now').mockReturnValue(
-      Date.parse('2026-12-17T22:00:00.000Z') + livePricesMock.REFRESH_INTERVAL_MS
-    );
+  it('marks the answer stale once /latest is past its one-minute interval', async () => {
+    // Exactly one minute after the /latest snapshot: old enough to flag, while
+    // the averages (22:02, 22:01) are still fresh.
+    const nowSpy = jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-17T22:01:00.000Z'));
     try {
       const res = await request(app).get('/api/prices/live').query({ ids: '4151' });
       expect(res.status).toBe(200);
       expect(res.body.fetchedAt).toBe('2026-12-17T22:00:00.000Z');
+      expect(res.body.stale).toBe(true);
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+
+  it('marks the answer stale when a block average is past its five-minute interval, even with a fresh /latest', async () => {
+    livePricesMock.getLatest.mockResolvedValueOnce({
+      fetchedAt: '2026-12-17T22:07:00.000Z',
+      items: {}
+    });
+    // /latest is brand new; /5m (22:02) is exactly five minutes old.
+    const nowSpy = jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-17T22:07:00.000Z'));
+    try {
+      const res = await request(app).get('/api/prices/live').query({ ids: '4151' });
+      expect(res.status).toBe(200);
       expect(res.body.stale).toBe(true);
     } finally {
       nowSpy.mockRestore();

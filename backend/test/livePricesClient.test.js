@@ -100,7 +100,7 @@ describe('getLatest', () => {
       const { service, axiosMock } = setup();
       await service.getLatest();
 
-      clock += service.REFRESH_INTERVAL_MS + 1; // expire the snapshot
+      clock += service.IN_USE_INTERVAL_MS.latest + 1; // expire the snapshot
       axiosMock.get.mockClear();
       const [first, second] = await Promise.all([
         service.getLatest(),
@@ -123,7 +123,7 @@ describe('getLatest', () => {
       const { service, axiosMock } = setup();
       const first = await service.getLatest();
 
-      clock += service.REFRESH_INTERVAL_MS + 1;
+      clock += service.IN_USE_INTERVAL_MS.latest + 1;
       axiosMock.get.mockRejectedValueOnce(new Error('upstream down'));
       const stale = await service.getLatest();
       expect(stale).toBe(first); // the previous snapshot object, unchanged
@@ -250,7 +250,7 @@ describe('getAverages', () => {
     try {
       const { service, axiosMock } = setup();
       await service.getAverages('5m');
-      clock += service.REFRESH_INTERVAL_MS + 1;
+      clock += service.IN_USE_INTERVAL_MS['5m'] + 1;
       await service.getAverages('5m'); // 5m expires and refreshes
       expect(axiosMock.get).toHaveBeenCalledTimes(2);
       await service.getAverages('1h'); // 1h fetched once: still inside its own interval
@@ -292,7 +292,7 @@ describe('getAverages', () => {
       const { service, axiosMock } = setup();
       const first = await service.getAverages('5m');
 
-      clock += service.REFRESH_INTERVAL_MS + 1;
+      clock += service.IN_USE_INTERVAL_MS['5m'] + 1;
       axiosMock.get.mockRejectedValueOnce(new Error('upstream down'));
       const stale = await service.getAverages('5m');
       expect(stale.fetchedAt).toBe(first.fetchedAt);
@@ -343,7 +343,7 @@ describe('getStatus', () => {
       await service.getAverages('5m');
       await service.getAverages('1h');
 
-      clock += service.REFRESH_INTERVAL_MS + 1;
+      clock += service.IN_USE_INTERVAL_MS.latest + 1;
       axiosMock.get.mockRejectedValueOnce(new Error('upstream down'));
       await service.getLatest(); // fails; the previous snapshot keeps being served
 
@@ -519,6 +519,166 @@ describe('shared budget across clients', () => {
 });
 
 // ---------------------------------------------------------------------------
+// In-use cadence: a read of a live-prices route after the endpoint's short
+// interval is the "in use" signal, so it triggers that endpoint's one shared
+// bulk refresh. The scheduled timer keeps the idle 15-minute cadence.
+// ---------------------------------------------------------------------------
+describe('in-use cadence', () => {
+  // A manual clock for Date.now: no test waits in real time.
+  function setupClock() {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    return {
+      now: () => clock,
+      advance: (ms) => {
+        clock += ms;
+      },
+      restore: () => nowSpy.mockRestore()
+    };
+  }
+
+  test('a /latest read two minutes after the last fetch refreshes it', async () => {
+    const clock = setupClock();
+    try {
+      const { service, axiosMock } = setup();
+      await service.getLatest();
+      expect(axiosMock.get).toHaveBeenCalledTimes(1);
+
+      clock.advance(2 * 60 * 1000); // two minutes: past the one-minute in-use interval
+      await service.getLatest();
+      expect(axiosMock.get).toHaveBeenCalledTimes(2);
+    } finally {
+      clock.restore();
+    }
+  });
+
+  test('/latest refreshes at its one-minute interval, not before', async () => {
+    const clock = setupClock();
+    try {
+      const { service, axiosMock } = setup();
+      await service.getLatest();
+
+      clock.advance(service.IN_USE_INTERVAL_MS.latest - 1);
+      await service.getLatest();
+      expect(axiosMock.get).toHaveBeenCalledTimes(1); // still inside
+
+      clock.advance(1);
+      await service.getLatest();
+      expect(axiosMock.get).toHaveBeenCalledTimes(2); // at the interval: refreshed
+    } finally {
+      clock.restore();
+    }
+  });
+
+  test('/5m and /1h refresh at their five-minute interval, not before', async () => {
+    const clock = setupClock();
+    try {
+      const { service, axiosMock } = setup();
+      await service.getAverages('5m');
+      await service.getAverages('1h');
+      expect(axiosMock.get).toHaveBeenCalledTimes(2);
+
+      clock.advance(service.IN_USE_INTERVAL_MS['5m'] - 1);
+      await service.getAverages('5m');
+      await service.getAverages('1h');
+      expect(axiosMock.get).toHaveBeenCalledTimes(2); // still inside
+
+      clock.advance(1);
+      await service.getAverages('5m');
+      await service.getAverages('1h');
+      expect(axiosMock.get).toHaveBeenCalledTimes(4); // one per endpoint
+    } finally {
+      clock.restore();
+    }
+  });
+
+  test('many reads in one second cause at most one upstream refresh per endpoint', async () => {
+    const clock = setupClock();
+    try {
+      const { service, axiosMock } = setup();
+      // Warm every endpoint, then let all three snapshots expire.
+      await Promise.all([
+        service.getLatest(),
+        service.getAverages('5m'),
+        service.getAverages('1h')
+      ]);
+      expect(axiosMock.get).toHaveBeenCalledTimes(3);
+      clock.advance(5 * 60 * 1000);
+      axiosMock.get.mockClear();
+
+      // Twenty reads of each endpoint inside the same second: ten in
+      // parallel (they share the in-flight request) and ten sequential (they
+      // hit the snapshot the first refresh left). No clock movement between.
+      const parallel = [];
+      for (let i = 0; i < 10; i += 1) {
+        parallel.push(service.getLatest(), service.getAverages('5m'), service.getAverages('1h'));
+      }
+      await Promise.all(parallel);
+      for (let i = 0; i < 10; i += 1) {
+        await service.getLatest();
+        await service.getAverages('5m');
+        await service.getAverages('1h');
+      }
+
+      const urls = axiosMock.get.mock.calls.map((call) => call[0]);
+      expect(urls.filter((url) => url === LATEST_URL)).toHaveLength(1);
+      expect(urls.filter((url) => url === FIVE_MIN_URL)).toHaveLength(1);
+      expect(urls.filter((url) => url === ONE_HOUR_URL)).toHaveLength(1);
+    } finally {
+      clock.restore();
+    }
+  });
+
+  test('stale-on-error keeps serving the last snapshot with its own age', async () => {
+    const clock = setupClock();
+    try {
+      const { service, axiosMock } = setup();
+      const first = await service.getLatest();
+
+      clock.advance(2 * 60 * 1000); // due again
+      axiosMock.get.mockRejectedValueOnce(new Error('upstream down'));
+      const stale = await service.getLatest();
+      expect(stale).toBe(first); // the previous object, unchanged
+      expect(stale.fetchedAt).toBe(first.fetchedAt); // with its own age
+      expect(stale.items).toEqual(first.items);
+
+      // Inside the failure hold-off: no new request, the same snapshot.
+      const calls = axiosMock.get.mock.calls.length;
+      const again = await service.getLatest();
+      expect(again.fetchedAt).toBe(first.fetchedAt);
+      expect(axiosMock.get).toHaveBeenCalledTimes(calls);
+    } finally {
+      clock.restore();
+    }
+  });
+
+  test("isStale follows each endpoint's own in-use interval", () => {
+    const clock = setupClock();
+    try {
+      const { service } = setup();
+      const fetchedAt = new Date(clock.now()).toISOString();
+      expect(service.isStale('latest', fetchedAt)).toBe(false);
+      expect(service.isStale('5m', fetchedAt)).toBe(false);
+      expect(service.isStale('1h', fetchedAt)).toBe(false);
+
+      clock.advance(60 * 1000); // one minute: only /latest is past its interval
+      expect(service.isStale('latest', fetchedAt)).toBe(true);
+      expect(service.isStale('5m', fetchedAt)).toBe(false);
+      expect(service.isStale('1h', fetchedAt)).toBe(false);
+
+      clock.advance(4 * 60 * 1000); // five minutes: the averages are too
+      expect(service.isStale('5m', fetchedAt)).toBe(true);
+      expect(service.isStale('1h', fetchedAt)).toBe(true);
+
+      // An unreadable time is stale, never fresh.
+      expect(service.isStale('latest', 'not a time')).toBe(true);
+    } finally {
+      clock.restore();
+    }
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Scheduled refresh: startLiveRefresh / stopLiveRefresh on fake timers.
 // ---------------------------------------------------------------------------
 describe('startLiveRefresh', () => {
@@ -545,8 +705,8 @@ describe('startLiveRefresh', () => {
   }
 
   async function flushTick() {
-    // The interval fires after REFRESH_INTERVAL_MS; the three polite requests
-    // inside it are spaced by the shared budget, so advance a little further.
+    // The idle timer fires after 15 minutes; the three polite requests inside
+    // it are spaced by the shared budget, so advance a little further.
     await jest.advanceTimersByTimeAsync(15 * 60 * 1000 + 5 * MIN_INTERVAL_MS);
   }
 
@@ -554,6 +714,19 @@ describe('startLiveRefresh', () => {
     const { service, axiosMock } = setupRefresh();
     service.startLiveRefresh();
     expect(axiosMock.get).toHaveBeenCalledTimes(0);
+    service.stopLiveRefresh();
+  });
+
+  test('idle keeps the 15-minute interval: nothing before it, one batch at it', async () => {
+    const { service, axiosMock } = setupRefresh();
+    service.startLiveRefresh();
+
+    await jest.advanceTimersByTimeAsync(service.REFRESH_INTERVAL_MS - 1);
+    expect(axiosMock.get).toHaveBeenCalledTimes(0);
+
+    await jest.advanceTimersByTimeAsync(1 + 5 * MIN_INTERVAL_MS);
+    expect(axiosMock.get).toHaveBeenCalledTimes(3);
+
     service.stopLiveRefresh();
   });
 
@@ -574,17 +747,14 @@ describe('startLiveRefresh', () => {
 
     await flushTick();
     await flushTick();
-    // One tick's three requests are staggered by the shared politeness budget,
-    // so at the next exact 15-minute boundary only the stalest of them has aged
-    // a full interval; the rest follow on a later tick. The invariant is per
-    // interval: over three ticks (45 minutes) each endpoint refreshes two to
-    // three times, never twice inside one interval.
+    // Every endpoint is past its in-use interval at each 15-minute tick, so
+    // each tick refreshes all three exactly once. The invariant is per
+    // interval: no endpoint refreshes twice inside one idle interval.
     const urls = axiosMock.get.mock.calls.map((call) => call[0]);
     for (const url of [LATEST_URL, FIVE_MIN_URL, ONE_HOUR_URL]) {
       const times = requestTimes.filter((request) => request.url === url).map((request) => request.at);
       expect(urls.filter((u) => u === url).length).toBe(times.length);
-      expect(times.length).toBeGreaterThanOrEqual(2);
-      expect(times.length).toBeLessThanOrEqual(3);
+      expect(times.length).toBe(3);
       for (let i = 1; i < times.length; i++) {
         expect(times[i] - times[i - 1]).toBeGreaterThanOrEqual(service.REFRESH_INTERVAL_MS);
       }
@@ -655,12 +825,9 @@ describe('startLiveRefresh', () => {
     const { service, axiosMock } = setupRefresh();
     service.startLiveRefresh();
 
-    // No request before the first tick...
-    await jest.advanceTimersByTimeAsync(60 * 1000);
-    expect(axiosMock.get).toHaveBeenCalledTimes(0);
-
-    // ...then a page view one minute in refreshes every endpoint on demand
-    // (the limiter's sleeps are driven by the advance beside the awaits).
+    // 14:30 in, a page view refreshes every endpoint on demand (the
+    // limiter's sleeps are driven by the advance beside the awaits).
+    await jest.advanceTimersByTimeAsync(14 * 60 * 1000 + 30 * 1000);
     const onDemand = Promise.all([
       service.getLatest(),
       service.getAverages('5m'),
@@ -670,9 +837,30 @@ describe('startLiveRefresh', () => {
     await onDemand;
     expect(axiosMock.get).toHaveBeenCalledTimes(3);
 
-    // The first tick fires 14 minutes later: every snapshot is still young.
-    await jest.advanceTimersByTimeAsync(14 * 60 * 1000);
+    // The first tick fires 30 seconds later: every snapshot is inside its
+    // in-use interval.
+    await jest.advanceTimersByTimeAsync(30 * 1000);
     expect(axiosMock.get).toHaveBeenCalledTimes(3);
+
+    service.stopLiveRefresh();
+  });
+
+  test('a tick refreshes only the endpoints past their own in-use interval', async () => {
+    const { service, axiosMock } = setupRefresh();
+    service.startLiveRefresh();
+
+    // 30 seconds before the tick, a page view refreshes only /latest.
+    await jest.advanceTimersByTimeAsync(14 * 60 * 1000 + 30 * 1000);
+    await service.getLatest();
+    expect(axiosMock.get).toHaveBeenCalledTimes(1);
+
+    // The tick fires: /latest is 30 seconds old (inside its minute, no
+    // request) while the averages have no snapshot yet, so it fetches them.
+    await jest.advanceTimersByTimeAsync(30 * 1000 + 5 * MIN_INTERVAL_MS);
+    const urls = axiosMock.get.mock.calls.map((call) => call[0]);
+    expect(urls.filter((url) => url === LATEST_URL)).toHaveLength(1);
+    expect(urls.filter((url) => url === FIVE_MIN_URL)).toHaveLength(1);
+    expect(urls.filter((url) => url === ONE_HOUR_URL)).toHaveLength(1);
 
     service.stopLiveRefresh();
   });

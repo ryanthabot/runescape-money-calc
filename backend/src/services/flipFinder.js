@@ -28,9 +28,9 @@
 const { taxOnSale } = require('./geTax');
 
 // Risk thresholds, exported so tests pin them and the route can state them.
-// stale: a side last traded more than one live-refresh interval (15 minutes)
-// ago — its quote predates the current snapshot cycle (the same staleness
-// /api/prices/live and the offer hint report).
+// stale: a side last traded more than 15 minutes ago (the idle live-refresh
+// interval) — its quote is old whatever the snapshot cadence; the same
+// trade-age staleness the offer hint reports.
 const STALE_SECONDS = 15 * 60;
 // thin: a side cannot fill the buy limit within one 4-hour limit window at
 // recent volume (or its volume is unknown).

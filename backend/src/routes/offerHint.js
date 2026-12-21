@@ -17,8 +17,9 @@ const { badRequest, parseIntParam } = require('../middleware/queryParams');
 //
 // A side answers suggestion: null with a reason instead of a guessed price
 // when it has no instant trade, no 5-minute average for that side, or its
-// instant trade is a full refresh interval old (the same staleness the
-// /api/prices/live snapshot reports).
+// instant trade is older than the idle refresh interval (15 minutes). That
+// last limit is the age of the trade itself, not of the snapshot: each
+// snapshot's freshness is judged by its endpoint's own in-use interval below.
 //
 // margin and margin_after_tax are derived from the two suggestions and are
 // null while either side is: the same rule, never a second tax rule.
@@ -140,9 +141,14 @@ router.get('/', async (req, res, next) => {
       Date.parse(oneHour.fetchedAt)
     );
     const fetchedAt = Number.isFinite(fetchedAtMs) ? new Date(fetchedAtMs).toISOString() : null;
-    const stale = Number.isFinite(fetchedAtMs)
-      ? now - fetchedAtMs >= livePrices.REFRESH_INTERVAL_MS
-      : null;
+    // Each snapshot against its own interval: /latest one minute, the block
+    // averages five.
+    const stale =
+      fetchedAt === null
+        ? null
+        : livePrices.isStale('latest', latest.fetchedAt) ||
+          livePrices.isStale('5m', fiveMin.fetchedAt) ||
+          livePrices.isStale('1h', oneHour.fetchedAt);
 
     const latestEntry = (latest.items || {})[id];
     const fiveMinEntry = (fiveMin.items || {})[id];

@@ -22,9 +22,43 @@ const PATHS = { latest: '/latest', '5m': '/5m', '1h': '/1h' };
 
 // User-Agent and politeGet come from upstreamPolite.js (shared core).
 
-// One bulk request per endpoint per refresh; 15 minutes is the default
-// interval (the chosen interval arrives with the scheduled-refresh work).
+// Cadence, all in one place.
+//
+// In use: a read of a live-prices route is the signal that the app is in use.
+// When that endpoint's snapshot is older than its in-use interval the read
+// triggers the endpoint's one shared bulk refresh (concurrent reads join the
+// in-flight request; sequential reads inside the interval make none), so
+// several reads in the same minute cost at most one upstream request per
+// endpoint. /latest carries the instant-buy/instant-sell quotes, so it is
+// refreshed about once a minute; /5m and /1h are block averages that cannot
+// change faster than their block, so about every five minutes.
+//
+// Idle: the unref'd scheduled timer (startLiveRefresh) ticks at
+// REFRESH_INTERVAL_MS, so an idle or hidden app keeps the 15-minute cadence
+// and never refreshes faster. The same 15 minutes is the age a single quote's
+// trade time is judged stale by (routes/offerHint.js): that is the age of the
+// trade itself, not of the snapshot.
+const IN_USE_INTERVAL_MS = Object.freeze({
+  latest: 60 * 1000,
+  '5m': 5 * 60 * 1000,
+  '1h': 5 * 60 * 1000
+});
 const REFRESH_INTERVAL_MS = 15 * 60 * 1000;
+
+// The interval governing a snapshot of `kind`: its in-use cadence.
+function intervalFor(kind) {
+  return IN_USE_INTERVAL_MS[kind] || REFRESH_INTERVAL_MS;
+}
+
+// Whether a snapshot of `kind` fetched at `fetchedAt` is older than that
+// endpoint's own interval: the flag the routes report beside fetchedAt, so a
+// snapshot kept after a failed refresh cannot pose as fresh.
+function isStale(kind, fetchedAt) {
+  const fetched = Date.parse(fetchedAt);
+  if (!Number.isFinite(fetched)) return true;
+  return Date.now() - fetched >= intervalFor(kind);
+}
+
 // After a failed refresh, hold off retrying for a while so an upstream outage
 // doesn't turn every request into a fresh attempt (the catalogue's
 // negative-cache idea): the last known snapshot keeps being served.
@@ -142,7 +176,7 @@ async function refresh(kind) {
 async function getSnapshot(kind) {
   const slot = slots[kind];
   const now = Date.now();
-  if (slot.snapshot && now - Date.parse(slot.snapshot.fetchedAt) < REFRESH_INTERVAL_MS) {
+  if (slot.snapshot && now - Date.parse(slot.snapshot.fetchedAt) < intervalFor(kind)) {
     return slot.snapshot;
   }
   // A refresh failed recently: serve the last known prices with their age if
@@ -180,13 +214,14 @@ async function getAverages(step) {
 }
 
 // ---------------------------------------------------------------------------
-// Scheduled refresh: one bulk request per endpoint per interval, on an unref'd
-// timer so it never keeps the process alive (tests, CLI one-shots). It makes no
-// request before its first tick; the tick walks through the same getSnapshot
-// door as a page view, so it shares an in-flight refresh, skips snapshots
-// younger than the interval and holds off inside FAILURE_TTL_MS. Failures are
-// recorded on the slot and swallowed by Promise.allSettled — never throw out
-// of the timer callback.
+// Scheduled refresh: the idle cadence. One bulk request per endpoint per
+// REFRESH_INTERVAL_MS tick, on an unref'd timer so it never keeps the process
+// alive (tests, CLI one-shots). It makes no request before its first tick; the
+// tick walks through the same getSnapshot door as a page view, so it shares an
+// in-flight refresh, skips snapshots younger than their endpoint's in-use
+// interval and holds off inside FAILURE_TTL_MS. Failures are recorded on the
+// slot and swallowed by Promise.allSettled — never throw out of the timer
+// callback.
 // ---------------------------------------------------------------------------
 let liveTimer = null;
 
@@ -247,6 +282,8 @@ module.exports = {
   startLiveRefresh,
   stopLiveRefresh,
   getStatus,
+  isStale,
+  IN_USE_INTERVAL_MS,
   REFRESH_INTERVAL_MS,
   FAILURE_TTL_MS
 };

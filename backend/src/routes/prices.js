@@ -77,12 +77,13 @@ router.get('/', async (req, res, next) => {
 // from the wiki's reported-trade feed (services/livePrices.js): buy/sell are
 // the instant-buy/instant-sell prices and buyTime/sellTime when each side last
 // traded (ISO 8601); avg5m/avg1h carry that block's two-sided average with
-// per-side volumes and the block start (blockTime). `stale` is true once
-// fetchedAt is REFRESH_INTERVAL_MS or older — the same one interval that gates
-// refreshes — so a snapshot kept after a failed refresh cannot pose as fresh.
-// `source` names the kind of every figure here (`reported-trades`); guide
-// prices (GET /api/prices) stay the daily reference. Ids the feed does not
-// know are omitted and parts it has no data for are null — never faked.
+// per-side volumes and the block start (blockTime). `fetchedAt` is the oldest
+// of the three snapshots; `stale` is true when ANY of them is past its own
+// endpoint's in-use interval (/latest one minute, /5m and /1h five) — so a
+// snapshot kept after a failed refresh cannot pose as fresh. `source` names
+// the kind of every figure here (`reported-trades`); guide prices (GET
+// /api/prices) stay the daily reference. Ids the feed does not know are
+// omitted and parts it has no data for are null — never faked.
 router.get('/live', async (req, res, next) => {
   try {
     const parsed = parseIds(req);
@@ -95,14 +96,18 @@ router.get('/live', async (req, res, next) => {
       livePrices.getAverages('1h')
     ]);
 
-    // The response is as fresh as its stalest snapshot.
+    // The response is as fresh as its stalest snapshot, each against its own
+    // endpoint's interval.
     const fetchedAtMs = Math.min(
       Date.parse(latest.fetchedAt),
       Date.parse(avg5m.fetchedAt),
       Date.parse(avg1h.fetchedAt)
     );
     const fetchedAt = new Date(fetchedAtMs).toISOString();
-    const stale = Date.now() - fetchedAtMs >= livePrices.REFRESH_INTERVAL_MS;
+    const stale =
+      livePrices.isStale('latest', latest.fetchedAt) ||
+      livePrices.isStale('5m', avg5m.fetchedAt) ||
+      livePrices.isStale('1h', avg1h.fetchedAt);
 
     const prices = {};
     for (const id of ids) {

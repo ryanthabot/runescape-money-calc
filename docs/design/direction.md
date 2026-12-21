@@ -541,7 +541,7 @@ decisions of slices 7 and 10, and the parts they added.
 - **The footer chip ages the app by the newer of the last snapshot and the last live-price
   fetch**: the app's prices are as fresh as its latest successful refresh of either kind.
   The older of the two was considered and set aside — it would have the chip report the
-  hourly guide prices while the 15-minute feed is current, which reads as a fault when
+  hourly guide prices while the live feed is current, which reads as a fault when
   nothing is wrong. The page chip below is what tells a player whose page shows the slower
   kind.
 - **One grammar, `<state> · <detail>`, and five states.** `Live · updated 12:04` (or
@@ -549,7 +549,7 @@ decisions of slices 7 and 10, and the parts they added.
   `Refresh failed · 2 hr old` (the figures are still shown, with their age); `No data yet`;
   `Status unavailable` when the status itself could not be read — never a made-up age. Stale
   wins over failed. The dot is amber for stale and for failed, and for nothing else.
-- **The chip is not a live region.** In ordinary use its text changes every 15 minutes; a
+- **The chip is not a live region.** In ordinary use its text changes with each live refresh; a
   screen reader should not be interrupted by each refresh. Its loading placeholder is
   `Checking data status`, once.
 - **When the shell reads it:** on mount, every five minutes, when the window becomes visible
