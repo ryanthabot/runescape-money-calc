@@ -213,4 +213,30 @@ describe('GET /api/market/archive/:itemId', () => {
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ itemId: 1513, name: 'Magic logs', count: 0, points: [] });
   });
+
+  // Issue #648: the 404 was decided from the windowed rows, so an id the
+  // archive holds, asked for a from/to window that excludes every stored row,
+  // was 404'd whenever the warm catalogue could not name it. The archive, not
+  // the window, decides answerability; the catalogue only supplies the name.
+  test('a window excluding every stored row still serves the item on a cold catalogue', async () => {
+    seedArchive(4151, WHIP_ROWS);
+    weirdgloop.getItemMappingCached.mockReturnValueOnce(null);
+
+    const res = await request(app).get(
+      '/api/market/archive/4151?from=2026-12-19T00:00:00.000Z&to=2026-12-19T23:59:59.999Z'
+    );
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ itemId: 4151, name: null, count: 0, points: [] });
+  });
+
+  test('a window excluding every stored row still serves an id the catalogue dropped', async () => {
+    // The warm catalogue is healthy, it just no longer knows this id.
+    seedArchive(9001, WHIP_ROWS);
+
+    const res = await request(app).get(
+      '/api/market/archive/9001?from=2026-12-19T00:00:00.000Z&to=2026-12-19T23:59:59.999Z'
+    );
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ itemId: 9001, name: null, count: 0, points: [] });
+  });
 });
