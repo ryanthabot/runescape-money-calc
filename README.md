@@ -125,10 +125,13 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   `Module:Smithing profit calculator/Data`, priced live from the catalogue, with a
   scroll-of-efficiency variant (2% bars saved) and a high-alch cross-check. Rows are
   ranked best-first by profit per XP; unpriced rows stay listed with `prices_known: false`
-  and rank last. Each row's high-alch figure is the catalogue's own wiki-stated
-  `highalch` (`high_alch_kind: wiki-stated`), falling back to the derived
-  `floor(value × 0.6)` only when the mapping states none (`high_alch_kind` says so) —
-  the same figure the High Alch table answers, so the two never disagree silently.
+  and rank last. Each row's high-alch figure is the catalogue's own `highalch`
+  when the mapping states a finite one: a positive figure is labelled
+  `wiki-stated`, while a non-positive one (0 means the item cannot be alchemised)
+  answers no figure with `high_alch_kind: cannot be alchemised`. Only when the
+  mapping states none does it fall back to the derived `floor(value × 0.6)`
+  (`high_alch_kind` says so) — for a positive value, the same figure the High Alch
+  table answers, so the two never disagree silently.
   The table lives in `backend/src/data/smithing-profit.json` with the wiki link and
   access date. No screen yet.
 - **PvM drop value** — `GET /api/calculators/drops?monster=&kills_per_hour=` prices a

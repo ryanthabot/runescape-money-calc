@@ -72,26 +72,27 @@ function computeRows(metal, getItem) {
       profitPerXpScroll = profitPerItemScroll / r.xp;
     }
 
-    // High Alch truth: the catalogue's own wiki-stated value when it states a
-    // positive one (the figure routes/market.js and the alchemiser price with),
-    // the derived floor(value × multiplier) only as the labelled fallback when
-    // it states none.
-    const statedHighAlch =
-      item && Number.isFinite(item.highalch) && item.highalch > 0
-        ? item.highalch
-        : null;
+    // High Alch truth: a finite catalogue highalch is its answer, even 0 (the
+    // wiki writes 0 for an item that cannot be alchemised, and the alchemiser
+    // refuses it), so 0 answers no figure with the unavailable kind instead of
+    // a guess. Only an absent field gets the labelled derived fallback
+    // floor(value × multiplier).
+    const hasStatedHighAlch = item != null && Number.isFinite(item.highalch);
+    const statedHighAlch = hasStatedHighAlch ? item.highalch : null;
     const derivedHighAlch =
-      item && Number.isFinite(item.value)
+      !hasStatedHighAlch && item && Number.isFinite(item.value)
         ? Math.floor(item.value * HIGH_ALCH_MULTIPLIER)
         : null;
     const highAlchValue =
-      statedHighAlch !== null ? statedHighAlch : derivedHighAlch;
+      statedHighAlch > 0 ? statedHighAlch : derivedHighAlch;
     const highAlchKind =
-      statedHighAlch !== null
-        ? 'wiki-stated'
-        : derivedHighAlch !== null
+      statedHighAlch === null
+        ? derivedHighAlch !== null
           ? DERIVED_HIGH_ALCH_KIND
-          : null;
+          : null
+        : statedHighAlch > 0
+          ? 'wiki-stated'
+          : 'cannot be alchemised';
     const highAlchProfit =
       highAlchValue !== null && itemPrice !== null
         ? highAlchValue - itemPrice
