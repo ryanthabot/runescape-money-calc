@@ -233,6 +233,71 @@ describe('POST /api/market/seasonal/refresh', () => {
   });
 });
 
+// The refresh's lifecycle is readable: a run started by the startup refresh
+// or one that crashed leaves a status behind, and the GET starts nothing.
+describe('GET /api/market/seasonal/harvest-status', () => {
+  it('answers the service shape, idle, before any refresh ran', async () => {
+    const res = await request(app).get('/api/market/seasonal/harvest-status');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      status: 'idle',
+      occurrences: 0,
+      event_types: 0,
+      last_harvest: null
+    });
+  });
+
+  it('starts no refresh and no wiki work', async () => {
+    const res = await request(app).get('/api/market/seasonal/harvest-status');
+    expect(res.status).toBe(200);
+    expect(wiki.fetchRawPage).not.toHaveBeenCalled();
+    expect(seasonalHarvest.isRunning()).toBe(false);
+  });
+
+  it("reads running while a refresh runs, then the run's counters and last harvest", async () => {
+    let release;
+    const gate = new Promise((resolve) => {
+      release = resolve;
+    });
+    wiki.fetchRawPage.mockImplementation((title) => gate.then(() => pageFor(title)));
+
+    const first = request(app)
+      .post('/api/market/seasonal/refresh')
+      .then((response) => response);
+    try {
+      await waitFor(() => wiki.fetchRawPage.mock.calls.length > 0);
+      const mid = await request(app).get('/api/market/seasonal/harvest-status');
+      expect(mid.status).toBe(200);
+      expect(mid.body.status).toBe('running');
+    } finally {
+      // Never leave the run hanging for the next test, even on a failure.
+      release();
+    }
+    const done = await first;
+    expect(done.status).toBe(200);
+
+    const after = await request(app).get('/api/market/seasonal/harvest-status');
+    expect(after.status).toBe(200);
+    expect(after.body).toEqual({
+      status: 'done',
+      occurrences: done.body.occurrences,
+      event_types: done.body.event_types,
+      last_harvest: done.body.harvested_at
+    });
+    expect(after.body.occurrences).toBe(3);
+    expect(after.body.event_types).toBe(2);
+  });
+
+  it("reports a stored 'running' with no live run as 'error' (crash restart)", async () => {
+    db()
+      .prepare("INSERT OR REPLACE INTO harvest_meta (key, value) VALUES ('seasonal_status', 'running')")
+      .run();
+    const res = await request(app).get('/api/market/seasonal/harvest-status');
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('error');
+  });
+});
+
 describe('POST /api/market/seasonal/refresh failures', () => {
   beforeEach(async () => {
     await request(app).post('/api/market/seasonal/refresh');
