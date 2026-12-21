@@ -62,7 +62,9 @@ const STATUS = Object.freeze({
   last_refresh_failed: false
 });
 
-const footerChip = () => document.querySelector('.sidebar-footer .rs-data-status');
+const footerChips = () => Array.from(document.querySelectorAll('.sidebar-footer .rs-data-status'));
+const footerChip = () => footerChips()[0];
+const archiveChip = () => footerChips()[1];
 
 describe('the footer data-status chip', () => {
   beforeEach(() => {
@@ -116,6 +118,73 @@ describe('the footer data-status chip', () => {
     await waitFor(() => expect(footerChip()).toHaveAttribute('data-state', 'failed'));
     expect(footerChip()).toHaveTextContent(/^Refresh failed · \d+ min old$/);
     expect(footerChip()).toHaveClass('rs-data-status--warning');
+  });
+
+  it('shows the archive capture’s own age beside the price chip', async () => {
+    vi.useFakeTimers({ now: NOON, shouldAdvanceTime: true });
+    api.getMarketStatus.mockResolvedValue({
+      data: {
+        ...STATUS,
+        last_snapshot: new Date(NOON - HOUR).toISOString(),
+        last_live_prices: new Date(NOON - 5 * MINUTE).toISOString(),
+        last_archive_capture_attempt: new Date(NOON - 65 * MINUTE).toISOString(),
+        last_archive_capture: new Date(NOON - 70 * MINUTE).toISOString(),
+        archive_capture_failed_at: null
+      }
+    });
+    renderDashboard();
+    await waitFor(() => expect(archiveChip()).toHaveAttribute('data-state', 'live'));
+    expect(archiveChip()).toHaveTextContent('Archive');
+    expect(archiveChip()).toHaveTextContent('Live · updated 12:55');
+    expect(archiveChip()).toHaveClass('rs-data-status--neutral');
+    vi.useRealTimers();
+  });
+
+  it('warns on the archive chip when its last failure is newer than its last success, leaving the price chip alone', async () => {
+    vi.useFakeTimers({ now: NOON, shouldAdvanceTime: true });
+    api.getMarketStatus.mockResolvedValue({
+      data: {
+        ...STATUS,
+        last_snapshot: new Date(NOON - HOUR).toISOString(),
+        last_live_prices: new Date(NOON - 5 * MINUTE).toISOString(),
+        last_archive_capture: new Date(NOON - 3 * HOUR).toISOString(),
+        archive_capture_failed_at: new Date(NOON - HOUR).toISOString(),
+        last_refresh_failed: false
+      }
+    });
+    renderDashboard();
+    await waitFor(() => expect(archiveChip()).toHaveAttribute('data-state', 'failed'));
+    expect(archiveChip()).toHaveTextContent('Refresh failed · 3 hr old');
+    expect(archiveChip()).toHaveClass('rs-data-status--warning');
+    // The price chip keeps meaning how fresh the prices are.
+    expect(footerChip()).toHaveAttribute('data-state', 'live');
+    vi.useRealTimers();
+  });
+
+  it('ages the archive chip stale on its own 48 hours, whatever the prices say', async () => {
+    api.getMarketStatus.mockResolvedValue({
+      data: { ...STATUS, last_archive_capture: ago(3 * DAY), archive_capture_failed_at: null }
+    });
+    renderDashboard();
+    await waitFor(() => expect(archiveChip()).toHaveAttribute('data-state', 'stale'));
+    expect(archiveChip()).toHaveTextContent('Stale · 3 days');
+    expect(footerChip()).toHaveAttribute('data-state', 'live');
+  });
+
+  it('adds no archive chip when the status does not carry the archive fields (an older backend)', async () => {
+    api.getMarketStatus.mockResolvedValue({ data: STATUS });
+    renderDashboard();
+    await waitFor(() => expect(footerChip()).toHaveAttribute('data-state', 'live'));
+    expect(footerChips()).toHaveLength(1);
+  });
+
+  it('shows no archive chip before the archive has an outcome', async () => {
+    api.getMarketStatus.mockResolvedValue({
+      data: { ...STATUS, last_archive_capture_attempt: null, last_archive_capture: null, archive_capture_failed_at: null }
+    });
+    renderDashboard();
+    await waitFor(() => expect(footerChip()).toHaveAttribute('data-state', 'live'));
+    expect(footerChips()).toHaveLength(1);
   });
 
   it('says so, and makes no age up, before anything was ever fetched', async () => {

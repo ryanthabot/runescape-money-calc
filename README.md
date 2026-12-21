@@ -276,8 +276,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 - The sidebar's footer says how fresh the app's prices are — **Live · updated 12:04**,
   **Stale · 3 days** once they are 48 hours old, or **Refresh failed** with the age of the
   figures still on screen — read from `GET /api/market/status`, a read that never starts a
-  refresh itself. A page whose own figures are older says so in its header. An
-  unknown figure is a dash, never a zero.
+  refresh itself. Beside it, once the app's own hourly price archive has captured, an
+  **Archive** chip ages that capture the same way, so a history that has gone quiet shows
+  even when nothing else failed. A page whose own figures are older says so in its header.
+  An unknown figure is a dash, never a zero.
 
 ### Experience curve
 - **XP and levels** - `shared/xpCurve.js` is the one implementation of RuneScape's

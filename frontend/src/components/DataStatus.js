@@ -42,6 +42,25 @@ export function statusUpdatedAt(status) {
   return newest(status?.last_snapshot, status?.last_live_prices);
 }
 
+// The archive capture's own state, for its chip beside the price chip: aged by
+// the last successful capture, warning when the last failure is newer. Null
+// when the status carries no archive fields (an older backend), or when there
+// is no outcome to show: the capture's outcome is this process's memory, empty
+// at every launch, so a "No data yet" chip would be a false alarm on every
+// start. With a failure but no success ever, the failure's moment is the only
+// age there is, and the chip warns with it rather than reading as no data.
+export function archiveCaptureState(status) {
+  if (!status) return null;
+  if (!('last_archive_capture' in status) && !('archive_capture_failed_at' in status)) return null;
+  const capturedAt = toMilliseconds(status.last_archive_capture);
+  const failedAt = toMilliseconds(status.archive_capture_failed_at);
+  if (capturedAt === null && failedAt === null) return null;
+  return {
+    updatedAt: capturedAt ?? failedAt,
+    failed: failedAt !== null && (capturedAt === null || failedAt > capturedAt)
+  };
+}
+
 // The moment a page ages when its figures are the catalogue's guide prices:
 // the last successful fetch of the catalogue, falling back to the last
 // snapshot (persisted, so it survives a restart) before this run fetched one.
@@ -95,6 +114,7 @@ function DataStatus({
     ? { state: 'unavailable', tone: 'neutral', text: 'Status unavailable' }
     : describeDataStatus(updatedAt, { failed, now });
   const classes = ['rs-data-status', `rs-data-status--${status.tone}`];
+  if (label != null) classes.push('rs-data-status--labelled');
   if (className) classes.push(className);
 
   return (
