@@ -1168,6 +1168,12 @@ guard (`backend/test/allowListGuard.test.js`) also fails the suite when any file
 `backend/src` membership-tests a plain-object allow-list with `in` (which accepts
 `Object.prototype` names such as `constructor`); own-property tests (`Object.hasOwn`) and an
 array's `includes` are the accepted shapes.
+The whole-service WeirdGloop mock (`backend/test/weirdgloopMock.js`) derives
+`getItemIndexCached` from the current `getItemMapping` stub with production's own index
+builder, so stubbing the catalogue alone cannot leave an index naming the fixture's items.
+
+## Releases (Goal 10, part 1)""", "oldString">
+array's `includes` are the accepted shapes.
 
 ## Releases (Goal 10, part 1)
 
