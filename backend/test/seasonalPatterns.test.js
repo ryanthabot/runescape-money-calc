@@ -406,6 +406,57 @@ All times are in UTC.
     expect(parsed[0]).toMatchObject({ start: '2027-04-01', end: '2027-04-05' });
   });
 
+  test('a ref citation in a dated cell is not read as the event date', () => {
+    const CITED = `{| class="wikitable"
+|-
+| [[2 January]] [[2027]]
+| [[8 January]] [[2027]]<ref>[[Update:Winter Update|1 January 2027]]</ref>
+| [[18 January]] [[2027]]
+| First 2027 event.
+|}`;
+    // The citation's own wiki link is a separate concern: only the dates are pinned.
+    const [occurrence] = seasonalPatterns.parseEventTable(CITED);
+    expect(occurrence).toMatchObject({
+      announcement: '2027-01-02',
+      start: '2027-01-08',
+      end: '2027-01-18',
+      notes: 'First 2027 event.'
+    });
+  });
+
+  test('an HTML comment in a dated cell is not read as the event date', () => {
+    const COMMENTED = `{| class="wikitable"
+|-
+| [[2 January]] [[2027]]
+| [[8 January]] [[2027]]
+| [[18 January]] [[2027]]<!-- 20 January 2027 -->
+| Commented end.
+|}`;
+    expect(seasonalPatterns.parseEventTable(COMMENTED)).toEqual([
+      {
+        announcement: '2027-01-02',
+        start: '2027-01-08',
+        end: '2027-01-18',
+        notes: 'Commented end.'
+      }
+    ]);
+  });
+
+  test('a self-closing ref between date parts does not break the date', () => {
+    const SELF_CLOSING = `{| class="wikitable"
+|-
+| [[2 January]] [[2027]]
+| [[8 January]]<ref name="start" /> [[2027]]
+| [[18 January]] [[2027]]
+|}`;
+    const [occurrence] = seasonalPatterns.parseEventTable(SELF_CLOSING);
+    expect(occurrence).toMatchObject({
+      announcement: '2027-01-02',
+      start: '2027-01-08',
+      end: '2027-01-18'
+    });
+  });
+
   test('a non-table body parses to nothing', () => {
     expect(seasonalPatterns.parseEventTable('Just prose about [[8 December]] [[2026]].')).toEqual([]);
     expect(seasonalPatterns.parseEventTable('')).toEqual([]);
@@ -477,6 +528,14 @@ describe('parseInfoboxEvent', () => {
       )
     ).toBeNull();
     expect(seasonalPatterns.parseInfoboxEvent('no infobox here')).toBeNull();
+  });
+
+  test('a ref citation in the release or end parameter is not read as the date', () => {
+    expect(
+      seasonalPatterns.parseInfoboxEvent(
+        '{{Infobox Event\n|release = [[12 October]] [[2026]]<ref>[[Update:Halloween 2026|10 October 2026]]</ref>\n|end = [[2 November]] [[2026]]<ref>[[1 November]] [[2026]]</ref>\n}}'
+      )
+    ).toEqual({ start: '2026-10-12', end: '2026-11-02' });
   });
 
   test('a future year page gives a window the shipped calendar does not have', () => {
