@@ -258,9 +258,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `prices_known` (an unpriced member answers `prices_known: false` with a null price), the
   `members` filter, pagination and name ordering, 404 on an unknown slug. Bosses and
   collections are matched on the slugified request key — the key is run through the same
-  slugify as the ids and page names it is compared against, so a space-, underscore- or
-  dash-spelled multi-word name (`Giant mole`, `Giant_mole`, `giant-mole`, case-insensitive,
-  with or without the `boss:`/`collection:` prefix) resolves without pre-slugifying. Rares and
+  slugify as the ids and page names it is compared against (the one shared builder,
+  `services/slugify.js`: lowercase, non-alphanumeric runs collapsed to one dash, capped at
+  64 characters, `'method'` as the never-empty fallback — the same slug the stored data
+  uses, so a served id always agrees with the stored slug space; issue #606), so a space-,
+  underscore- or dash-spelled multi-word name (`Giant mole`, `Giant_mole`, `giant-mole`,
+  case-insensitive, with or without the `boss:`/`collection:` prefix) resolves without
+  pre-slugifying. Rares and
   dyes are static named sets shipped as `src/data/rares.json` / `src/data/dyes.json`: each file
   is an attributed envelope (`source`, `sourceUrl`, `accessed`, `licence`, `attribution`,
   `items`) whose `items` are `{item_id, name}` pairs hand-transcribed from the wiki's
@@ -1049,27 +1053,40 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `qp`/`qp_max`, each answer carrying `quests_fetched_at`, `quests_age_seconds` and the
   note that the Adventurer's Log syncs on logout and caches responses up to ten minutes;
   a profile imported before part 2 serves nulls, never zeros; an unknown profile 404s.
-  API only — the profile's screen waits for the design lead; skill filtering is the
-  bullet below, and quest-status filtering composes on the `eligible` flag in a later
-  increment.
+  API only — the profile's screen waits for the design lead; skill and quest filtering
+  against the methods list is the bullet below (the `eligible` flag is not consulted:
+  the filter reads the stored quest status).
 - **Methods filtered by the player profile** (`backend/src/services/requirementLevels.js`,
   `backend/src/routes/methods.js`): `GET /api/methods?profile=<name>` loads the stored
-  profile's skills and annotates every listed method with `can_do` and its
-  `missing_requirements` / `uncheckable_requirements`; `&can_do=1` keeps only the methods
-  the character can do. A pure parser (`requirementLevels.js`, no I/O) turns the stored
-  `{type,label}` requirement pairs into structured ones: a skill label is
+  profile's skills and quest snapshot and annotates every listed method with `can_do` and
+  its `missing_requirements` / `uncheckable_requirements`; `&can_do=1` keeps only the
+  methods the character can do. A pure parser (`requirementLevels.js`, no I/O) turns the
+  stored `{type,label}` requirement pairs into structured ones: a skill label is
   `"<skill> <level>"` ("Attack 70"), a level-less skill label ("Runecrafting"), or either
   with the harvest's " (recommended)" suffix, matched to the profile's skills
   case-insensitively. A missing requirement is a skill below its label's level, listed
   with its skill, `needed` level and `have` level (a merely recommended one is listed but
-  does not make `can_do` false). What the profile cannot check never filters: quests,
-  items, and skill labels whose skill is not one of the profile's skills (an unknown skill
-  name) are reported as uncheckable with their reason instead of being guessed at. The
-  profile name is matched case-insensitively and an unknown one answers 404; a malformed
-  `profile`/`can_do` answers 422 with `{error:{message}}`; the read starts no upstream
-  work. Without `profile` the list is exactly as before. Quest-status and item-possession
-  filtering (the profile's `eligible` quest flag, held items), calculator filtering and any
-  UI are out of scope and wait for later issues.
+  does not make `can_do` false). A quest label (`{type:'quest', label}`) is matched by
+  title to the profile's stored quests from Jagex's Player Data API, under a documented
+  normalisation: case, punctuation and whitespace are folded (typographic apostrophes,
+  dashes and ampersands included), a leading "The " is dropped from the title and from
+  each "Parent: Sub" segment, and a label naming a parent spans its stored subquests. A
+  match resolves to the least progressed stored status of that title (a parent is
+  `COMPLETED` only when every matched subquest is, and duplicate titles resolve the same
+  way every request); a quest not `COMPLETED` is a missing requirement listing the stored
+  quest title and its `status` (for example `Recipe for Disaster: Defeating the
+  Culinaromancer` with `STARTED`), and blocks `can_do` unless its label says
+  " (recommended)". What the profile cannot check never filters: items, quest labels that
+  match no stored quest (or every quest label when the profile has no quest snapshot,
+  which answers exactly as part 1 did), and skill labels whose skill is not one of the
+  profile's skills (an unknown skill name) are reported as uncheckable with their reason
+  instead of being guessed at. The profile name is matched case-insensitively and an
+  unknown one answers 404; a malformed `profile`/`can_do` answers 422 with
+  `{error:{message}}`; the read starts no upstream work. Without `profile` the list is
+  exactly as before, and list rows with equal sort keys fall back to name then id so
+  results reproduce. Item-possession filtering is out of scope (the app holds no
+  inventory data), as are the profile's `eligible` quest flag, calculator filtering and
+  any UI.
 - **Auto-update, the updater module** (`desktop/updater.js`): the shell's update policy around electron-updater's `autoUpdater`, which the wiring (a protected-area change that follows) creates and passes in. `createUpdater({ autoUpdater, version, log, notify, onChange })` turns on background download and install-on-quit, allows prereleases only when the running version is one (a `2.0.0-beta.x` build receives beta builds), maps events to two notifications ("A new version is downloading", "Restart to update"), and installs on the spot only through `quitAndInstall()`, on an explicit request. `check()` never throws or rejects and nothing touches the network before it; the feed is the `latest.yml` electron-builder publishes to this repository's GitHub Releases. Unit-tested with a fake `autoUpdater` in `backend/test/desktop-updater.test.js`; how updates work is in `desktop/README.md`.
 - **Auto-update, the portable build** (`desktop/portable-updater.js`): the portable exe is an NSIS launcher that unpacks the app under `%TEMP%`, so electron-updater cannot update the player's own file; this module does. `createPortableUpdater({ currentVersion, launcherPath, log, notify, onChange })` — the same plain-module shape, with `fetch`, the file system and `spawn` injected — reads this repository's GitHub release list (cached for four hours per app run; the tray's "Check for updates" asks again), puts the newest published release that is newer than the running version (a beta takes betas and finals, a final takes finals) and carries `RuneScape-Money-Calc-<version>.exe` on offer, and on an explicit "Download update" streams that asset into the launcher's folder and checks its SHA-256 against the release's `digest` (no digest or a mismatch: the file is deleted and nothing is installed). On "Restart to update", or on quit with a verified download waiting, it renames the launcher to `.old`, moves the download into its name and starts a detached helper that relaunches the app about two seconds later; where the folder cannot be written, it offers the release page instead. `check()` and `download()` never reject; it is off unless `PORTABLE_EXECUTABLE_FILE` is an absolute `.exe` path. Unit-tested with fakes in `backend/test/desktop-portable-updater.test.js`; its wiring is in `desktop/main.js` (a protected area) and the details are in `desktop/README.md`.
 - **Grand Exchange sale tax** (`backend/src/services/geTax.js`, used by `decorateMethod` in `routes/methods.js` and by the Invention machine calculators in `routes/calculators.js`, each conversion's `costs.tax`; the two agree, pinned across a price spread by `backend/test/geTaxAgreement.test.js`): the rule from the RuneScape Wiki's [Grand Exchange](https://runescape.wiki/w/Grand_Exchange) article (Trade tariff) is 2% of each sale, paid by the seller, rounded down per item, with items traded below 50 gp and bonds exempt. `taxPerItem(unitPrice)` and `taxOnSale({unitPrice, quantity, name})` are pure functions with no I/O returning `{exempt, perItem, total, net}`; a null or non-finite price pays no tax and leaves the net null. Every decorated method keeps its before-tax `profitPerIteration`/`profitPerHour` and adds `tax` and `totalAfterTax` on each Grand-Exchange-priced output (an entry with `fixed_cost` gets none), plus method-level `taxPerIteration`, `profitPerIterationAfterTax` and `profitPerHourAfterTax` (null without a rate or with unknown prices). On the outputs, `tax` is the per-item tax, not the line's total: a line's tax total is `tax × quantity`, mirroring how `price` is per unit and `total = price × quantity`, and `totalAfterTax` is the line's net total — its `total` less its `tax × quantity`. Method-level `taxPerIteration` is the sum of the outputs' `tax × quantity`.

@@ -3,9 +3,12 @@
 // The wiki harvest stores every requirement as {type, label}. Skill labels are
 // `${skillName} ${level}` (wikiHarvest.js skillRequirements), or the bare skill
 // name when the wiki states no level, with an optional " (recommended)" suffix
-// (the mmg skill attributes). Quest and item labels carry no level at all.
-// This module reads the skill shapes and leaves every other type exactly
-// {type, label} - it never guesses that a quest or item label is a skill.
+// (the mmg skill attributes). Quest labels are wiki page titles ("Desert
+// Treasure", "Recipe for Disaster: Defeating the Culinaromancer"), matched to
+// the stored quest snapshot from Jagex's Player Data API by title under
+// normalizeQuestTitle. Item labels carry no level at all.
+// This module reads the skill and quest shapes and leaves every other type
+// exactly {type, label} - it never guesses that an item label is a skill.
 
 // " (recommended)", "(Recommended)", "( recommended )" at the end of a label.
 const RECOMMENDED_SUFFIX = /\s*\(\s*recommended\s*\)\s*$/i;
@@ -53,26 +56,137 @@ function parseRequirements(requirements) {
   return requirements.map(parseRequirement).filter(Boolean);
 }
 
+// --- Quests -----------------------------------------------------------------
+
+// The three statuses Jagex's Player Data API documents, least progressed
+// first. Anything else ranks below them, so an unexpected stored status can
+// never read as completed.
+const QUEST_STATUS_RANK = { NOT_STARTED: 0, STARTED: 1, COMPLETED: 2 };
+
+function questStatusRank(status) {
+  return Object.prototype.hasOwnProperty.call(QUEST_STATUS_RANK, status)
+    ? QUEST_STATUS_RANK[status]
+    : -1;
+}
+
+// Fold a wiki page title and a stored Jagex quest title onto the same key:
+// lower case; typographic apostrophes dropped and dashes/ampersands folded;
+// every other punctuation mark becomes a space; whitespace collapsed; and a
+// leading "The " dropped from the title and from each "Parent: Sub" segment.
+// So "The Elder Kiln" = "Elder Kiln", "Hero's Welcome" = "Heros Welcome", and
+// "Recipe for Disaster: Defeating the Culinaromancer" keeps its parent prefix.
+function normalizeQuestTitle(title) {
+  if (typeof title !== 'string') return '';
+  return title
+    .toLowerCase()
+    .replace(/['\u2018\u2019\u0060\u00b4]/g, '')
+    .replace(/[\u2013\u2014\u2212]/g, '-')
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9:]+/g, ' ')
+    .split(':')
+    .map((segment) => segment.replace(/\s+/g, ' ').trim().replace(/^the /, ''))
+    .filter(Boolean)
+    .join(': ');
+}
+
+// Least progressed first, then Jagex's quest id, then title: the one order
+// that makes a duplicate title resolve the same way on every request.
+function compareQuestEntries(a, b) {
+  const rank = questStatusRank(a.status) - questStatusRank(b.status);
+  if (rank !== 0) return rank;
+  const aId = a.quest_id == null ? '' : String(a.quest_id);
+  const bId = b.quest_id == null ? '' : String(b.quest_id);
+  if (aId !== bId) return aId < bId ? -1 : 1;
+  return String(a.title).localeCompare(String(b.title));
+}
+
+// Stored quests ([{quest_id, title, status}]) grouped by normalized title.
+// Rows without a title or status are skipped: they cannot answer anything.
+function buildQuestIndex(quests) {
+  const byTitle = new Map();
+  for (const quest of Array.isArray(quests) ? quests : []) {
+    if (!quest || typeof quest !== 'object') continue;
+    const title = typeof quest.title === 'string' ? quest.title.trim() : '';
+    const status = typeof quest.status === 'string' ? quest.status.trim().toUpperCase() : '';
+    const key = normalizeQuestTitle(title);
+    if (!key || !status) continue;
+    const entry = {
+      quest_id: quest.quest_id == null ? null : String(quest.quest_id),
+      title,
+      status
+    };
+    if (!byTitle.has(key)) byTitle.set(key, []);
+    byTitle.get(key).push(entry);
+  }
+  for (const entries of byTitle.values()) entries.sort(compareQuestEntries);
+  return byTitle;
+}
+
+// Resolve one stored {type:'quest', label} against the quest index (a Map from
+// buildQuestIndex, or the stored array). A label matches its exact normalized
+// title, and when it names a parent also every "Parent: Sub" entry below it;
+// the least progressed match wins, so a parent is COMPLETED only when all its
+// subquests are. Null when nothing matches - the caller reports it uncheckable.
+function matchQuestRequirement(requirement, quests) {
+  const index = quests instanceof Map ? quests : buildQuestIndex(quests);
+  const raw = requirement && typeof requirement.label === 'string' ? requirement.label.trim() : '';
+  const key = normalizeQuestTitle(raw.replace(RECOMMENDED_SUFFIX, ''));
+  if (!key) return null;
+  const candidates = [...(index.get(key) || [])];
+  for (const [title, entries] of index) {
+    if (title.startsWith(`${key}: `)) candidates.push(...entries);
+  }
+  if (candidates.length === 0) return null;
+  candidates.sort(compareQuestEntries);
+  return candidates[0];
+}
+
 // Compare parsed requirements against a stored profile's skills
-// ([{skill, level}]). Returns the method-level answer:
-//   can_do                  no required skill is below its label's level
-//                           (a merely recommended one does not block)
+// ([{skill, level}]) and, when the profile has a quest snapshot, its stored
+// quests ([{quest_id, title, status}]). Returns the method-level answer:
+//   can_do                  no required skill is below its label's level and
+//                           no matched quest is short of COMPLETED (a merely
+//                           recommended one does not block)
 //   missing_requirements    skill labels the character does not meet, by
-//                           skill, needed level and current level
-//   uncheckable_requirements  what the profile cannot check: quests, items,
-//                           and skill labels whose skill is not one of the
+//                           skill, needed level and current level; quest
+//                           labels whose stored status is not COMPLETED, by
+//                           quest title and status
+//   uncheckable_requirements  what the profile cannot check: items, quest
+//                           labels that match no stored quest (or every one
+//                           when the profile has no quest snapshot), and
+//                           skill labels whose skill is not one of the
 //                           profile's skills (never guessed at)
-function matchRequirements(requirements, skills) {
+function matchRequirements(requirements, skills, quests) {
   const bySkill = new Map();
   for (const entry of Array.isArray(skills) ? skills : []) {
     if (!entry || typeof entry.skill !== 'string') continue;
     bySkill.set(entry.skill.trim().toLowerCase(), entry);
   }
+  const questIndex = quests == null ? null : quests instanceof Map ? quests : buildQuestIndex(quests);
 
   const missing = [];
   const uncheckable = [];
   for (const requirement of parseRequirements(requirements)) {
-    if (requirement.type !== 'skill') {
+    const type = typeof requirement.type === 'string' ? requirement.type.trim().toLowerCase() : '';
+    if (type === 'quest') {
+      const match = questIndex ? matchQuestRequirement(requirement, questIndex) : null;
+      if (!match) {
+        uncheckable.push({ type: requirement.type, label: requirement.label });
+        continue;
+      }
+      if (match.status !== 'COMPLETED') {
+        const label = typeof requirement.label === 'string' ? requirement.label : '';
+        missing.push({
+          type: 'quest',
+          label: requirement.label,
+          quest: match.title,
+          status: match.status,
+          recommended: RECOMMENDED_SUFFIX.test(label.trim())
+        });
+      }
+      continue;
+    }
+    if (type !== 'skill') {
       uncheckable.push({ type: requirement.type, label: requirement.label });
       continue;
     }
@@ -110,5 +224,8 @@ function matchRequirements(requirements, skills) {
 module.exports = {
   parseRequirement,
   parseRequirements,
+  normalizeQuestTitle,
+  buildQuestIndex,
+  matchQuestRequirement,
   matchRequirements
 };

@@ -204,11 +204,14 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   Only the name leaves the machine, and only on an explicit import. `GET
   /api/methods?profile=<name>` annotates every method with what the character can do:
   `can_do`, `missing_requirements` (each skill below its label's level, by skill, needed
-  level and current level) and `uncheckable_requirements` (quests, items and skill names
-  the profile cannot check — they never filter, they are reported). Adding `&can_do=1`
-  keeps only the methods the character can do; an unknown profile is 404. Quest-status
-  and item-possession filtering wait for a later issue. The profile's screen waits for
-  the design lead.
+  level and current level; each quest not `COMPLETED`, by quest title and status) and
+  `uncheckable_requirements` (items, quest labels no stored quest matches, and skill
+  names the profile cannot check — they never filter, they are reported). Quest labels
+  match the stored quest titles by name (case, punctuation and a leading "The" folded,
+  parent labels spanning their subquests), so a method behind an uncompleted quest is
+  reported and, with `&can_do=1`, dropped. Adding `&can_do=1` keeps only the methods the
+  character can do; an unknown profile is 404. Item-possession filtering is out of scope:
+  the app holds no inventory data. The profile's screen waits for the design lead.
 - **What to offer** — `GET /api/market/offer_hint?itemId=` turns the live feed into a
   placement hint: the suggested buy is the lower of the instant-buy price and the
   5-minute buy average, the suggested sell the higher of the instant-sell price and the

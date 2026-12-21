@@ -17,6 +17,7 @@ const { fetchAllRows } = require('./wikiBucket');
 const weirdgloop = require('./weirdgloop');
 const { getDatabase } = require('../models/database');
 const wikiTitles = require('./wikiTitles');
+const { slugify } = require('./slugify');
 const crypto = require('crypto');
 
 const RECIPE_SELECT = ['page_name', 'production_json'];
@@ -55,15 +56,6 @@ function getMetaInt(db, key) {
 // collapsed lowercase form.
 function normalizeName(name) {
   return String(name).trim().toLowerCase().replace(/\s+/g, ' ');
-}
-
-function slugify(name) {
-  const base = String(name)
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 64);
-  return base || 'method';
 }
 
 function parseJsonColumn(raw) {
