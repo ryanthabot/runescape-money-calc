@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
@@ -122,6 +122,96 @@ describe('ShareImport', () => {
     expect(alert).toHaveTextContent(/paste the share code manually below/);
     expect(screen.getByPlaceholderText(PASTE_PLACEHOLDER)).toBeInTheDocument();
     expect(createMethod).not.toHaveBeenCalled();
+  });
+});
+
+// A hand-built code: encodeMethod caps its fields, so only a code from outside
+// the app can carry one past the cap.
+function codeOf(payload) {
+  const b64 = btoa(JSON.stringify(payload))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+  return 'RS3M1.' + b64;
+}
+
+function payload(overrides = {}) {
+  return { v: 1, n: 'Shared', d: '', k: '', m: 1, t: '', r: [], i: [], o: [], x: 0, h: 0, u: '', ...overrides };
+}
+
+// Far past any legitimate method: the longest one encodeMethod can write is
+// about 63 kB, so this is unambiguously over the import cap.
+const OVERSIZED = 'A'.repeat(200000);
+
+describe('ShareImport import limits', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    window.location.hash = '';
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    window.location.hash = '';
+  });
+
+  it('refuses an oversized URL fragment before the codec decodes it', async () => {
+    const decode = vi.spyOn(self.MethodCodec, 'decodeMethod');
+    window.location.hash = `#RS3M1.${OVERSIZED}`;
+    renderPage();
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(/too long/i);
+    expect(decode).not.toHaveBeenCalled();
+  });
+
+  it('refuses oversized pasted text before the codec decodes it', async () => {
+    const decode = vi.spyOn(self.MethodCodec, 'decodeMethod');
+    renderPage();
+    await userEvent.click(screen.getByPlaceholderText(PASTE_PLACEHOLDER));
+    await userEvent.paste(`RS3M1.${OVERSIZED}`);
+    await userEvent.click(screen.getByRole('button', { name: 'Import' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(/too long/i);
+    expect(decode).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['description', 'd', 5001],
+    ['skill', 'k', 101],
+    ['intensity', 't', 51],
+    ['wiki address', 'u', 501],
+  ])('refuses a link whose %s is past the encode cap', async (label, key, length) => {
+    renderPage();
+    await userEvent.click(screen.getByPlaceholderText(PASTE_PLACEHOLDER));
+    await userEvent.paste(codeOf(payload({ [key]: 'x'.repeat(length) })));
+    await userEvent.click(screen.getByRole('button', { name: 'Import' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(new RegExp(label, 'i'));
+    expect(screen.queryByRole('button', { name: 'Save to My Methods' })).not.toBeInTheDocument();
+  });
+
+  it('imports a link near the legitimate maximum', async () => {
+    const code = MethodCodec.encodeMethod({
+      name: 'n'.repeat(200),
+      description: 'd'.repeat(5000),
+      skill: 's'.repeat(100),
+      members: true,
+      intensity: 't'.repeat(50),
+      requirements: Array.from({ length: 50 }, (_, i) => ({ type: 'skill', label: `${i} ` + 'r'.repeat(295) })),
+      inputs: Array.from({ length: 50 }, (_, i) => ({ id: i + 1, n: 'i'.repeat(200), q: 1000000 })),
+      outputs: Array.from({ length: 50 }, (_, i) => ({ id: i + 1, n: 'o'.repeat(200), q: 1000000 })),
+      base_xp: 123456.78,
+      iterations_per_hour: 1000000,
+      wiki_url: 'https://runescape.wiki/w/' + 'u'.repeat(474),
+    });
+
+    renderPage();
+    await paste(code);
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save to My Methods' })).toBeInTheDocument();
   });
 });
 
