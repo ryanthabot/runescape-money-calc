@@ -6,6 +6,8 @@ useThrowawayDataDir();
 jest.mock('../src/services/wiki', () => ({ fetchRawPage: jest.fn() }));
 jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
 
+const fs = require('fs');
+const path = require('path');
 const request = require('supertest');
 const app = require('../src/index');
 const wiki = require('../src/services/wiki');
@@ -17,6 +19,16 @@ const { getDatabase } = require('../src/models/database');
 // rolling past the shipped file's last window, and the GET stays a read.
 
 const db = () => getDatabase();
+
+// Raw wikitext recorded from the wiki (see each file's comment for the page and
+// the access date): the Events index and the newest year page per holiday type.
+function readFixture(name) {
+  return fs.readFileSync(path.join(__dirname, 'fixtures', 'seasonal', name), 'utf8');
+}
+
+const EVENTS_INDEX = readFixture('events.wikitext');
+const HALLOWEEN_2026 = readFixture('2026-halloween-event.wikitext');
+const EASTER_2026 = readFixture('2026-easter-event.wikitext');
 
 // A slice in the Double XP page's shape (announcement, start, end, notes):
 // one window past 2027-01-03 and one the shipped file already curates.
@@ -112,12 +124,12 @@ describe('POST /api/market/seasonal/refresh', () => {
     expect(res.body).toMatchObject({ status: 'done', event_types: 2, occurrences: 3 });
     expect(typeof res.body.harvested_at).toBe('string');
 
-    // Every type's own wiki_url page, in file order, never two at once.
+    // The Events index first (it names the holiday year pages), then each
+    // dated type's own wiki_url page, in file order, never two at once.
     expect(wiki.fetchRawPage.mock.calls.map((call) => call[0])).toEqual([
+      'Events',
       'Double XP',
-      'Christmas event',
-      'Halloween event',
-      'Easter event'
+      'Christmas event'
     ]);
     expect(maxActive).toBe(1);
 
@@ -230,6 +242,79 @@ describe('POST /api/market/seasonal/refresh', () => {
     const res = await request(app).get('/api/market/seasonal');
     expect(res.body.current.find((entry) => entry.type_id === 'christmas-event')).toBeDefined();
     expect(res.body.accessed).toBe(seasonalEvents.accessed);
+  });
+});
+
+// Halloween and Easter listing pages carry no dates: their windows come from
+// the newest year page named in the Events index, read through its Infobox
+// Event. Recorded wikitext, never the live wiki.
+describe('holiday year pages', () => {
+  function holidayPageFor(title) {
+    if (title === 'Events') return EVENTS_INDEX;
+    if (title === '2026 Halloween event') return HALLOWEEN_2026;
+    if (title === '2026 Easter event') return EASTER_2026;
+    return pageFor(title);
+  }
+
+  it('lands one window per holiday type from its newest year page', async () => {
+    primeWiki(holidayPageFor);
+    const res = await request(app).post('/api/market/seasonal/refresh');
+    expect(res.status).toBe(200);
+
+    // The index once, each year page once, the listing pages not at all.
+    const calls = wiki.fetchRawPage.mock.calls.map((call) => call[0]);
+    expect(calls.filter((title) => title === 'Events')).toHaveLength(1);
+    expect(calls.filter((title) => title === '2026 Halloween event')).toHaveLength(1);
+    expect(calls.filter((title) => title === '2026 Easter event')).toHaveLength(1);
+    expect(calls).not.toContain('Halloween event');
+    expect(calls).not.toContain('Easter event');
+
+    // Both types gain the window their undated listing pages could never give
+    // them (the 2026 windows are curated, so the store lacked them).
+    expect(rows().filter((row) => row.event_type_id === 'halloween-event')).toEqual([
+      expect.objectContaining({
+        start: '2026-10-12',
+        end: '2026-11-02',
+        announcement: null,
+        wiki_url: 'https://runescape.wiki/w/2026_Halloween_event'
+      })
+    ]);
+    expect(rows().filter((row) => row.event_type_id === 'easter-event')).toEqual([
+      expect.objectContaining({
+        start: '2026-03-30',
+        end: '2026-04-20',
+        announcement: null,
+        wiki_url: 'https://runescape.wiki/w/2026_Easter_event'
+      })
+    ]);
+  });
+
+  it('a year page without usable Infobox Event dates yields no rows for that type', async () => {
+    primeWiki((title) => {
+      if (title === '2026 Easter event') {
+        return '{{Infobox Event\n|name = 2026 Easter event\n|release = TBA\n|end = TBA\n}}';
+      }
+      return holidayPageFor(title);
+    });
+    const res = await request(app).post('/api/market/seasonal/refresh');
+    expect(res.status).toBe(200);
+    expect(rows().some((row) => row.event_type_id === 'easter-event')).toBe(false);
+    // The other types still land.
+    expect(rows().some((row) => row.event_type_id === 'halloween-event')).toBe(true);
+    expect(rows().some((row) => row.event_type_id === 'double-xp')).toBe(true);
+    expect(rows().some((row) => row.event_type_id === 'christmas-event')).toBe(true);
+  });
+
+  it('an unreadable Events page leaves the holiday types without rows, and the rest lands', async () => {
+    primeWiki((title) => {
+      if (title === 'Events') throw Object.assign(new Error('upstream down'), { request: {} });
+      return pageFor(title);
+    });
+    const res = await request(app).post('/api/market/seasonal/refresh');
+    expect(res.status).toBe(200);
+    expect(rows().some((row) => row.event_type_id === 'halloween-event')).toBe(false);
+    expect(rows().some((row) => row.event_type_id === 'easter-event')).toBe(false);
+    expect(rows().some((row) => row.event_type_id === 'double-xp')).toBe(true);
   });
 });
 
