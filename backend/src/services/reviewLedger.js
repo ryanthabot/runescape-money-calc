@@ -35,7 +35,8 @@ const REVIEW_COLUMNS = [
   ['review_status', "TEXT NOT NULL DEFAULT 'unreviewed'"],
   ['reviewed_at', 'TEXT'],
   ['review_reason', 'TEXT'],
-  ['duplicate_of', 'TEXT']
+  ['duplicate_of', 'TEXT'],
+  ['wiki_revision_id', 'INTEGER']
 ];
 const ensuredHandles = new WeakSet();
 
@@ -270,17 +271,21 @@ function reviewValues(entry) {
 function matchingRows(db, entry) {
   const { kind, identity } = entry;
   if (isNonEmptyString(identity.seed)) {
-    return db.prepare("SELECT id FROM methods WHERE source = 'seed' AND slug = ?").all(identity.seed.trim());
+    return db
+      .prepare("SELECT id, wiki_revision_id FROM methods WHERE source = 'seed' AND slug = ?")
+      .all(identity.seed.trim());
   }
   // The same page string identityKey names: a padded title is the same identity.
   const page = isNonEmptyString(identity.page) ? identity.page.trim() : '';
   const version = identity.version == null ? null : String(identity.version);
   if (kind === 'guide') {
-    return db.prepare("SELECT id FROM guides WHERE origin = 'wiki' AND wiki_key = ?").all(page);
+    return db
+      .prepare("SELECT id, wiki_revision_id FROM guides WHERE origin = 'wiki' AND wiki_key = ?")
+      .all(page);
   }
   const source = kind === 'recipe' ? 'wiki-recipe' : 'wiki-mmg';
   return db
-    .prepare(`SELECT id FROM methods WHERE source = ? AND wiki_page = ? AND ${VERSION_MATCH}`)
+    .prepare(`SELECT id, wiki_revision_id FROM methods WHERE source = ? AND wiki_page = ? AND ${VERSION_MATCH}`)
     .all(source, page, version, version, version, version, version);
 }
 
@@ -349,7 +354,41 @@ function applyReviewLedger({ db = getDatabase(), ledger } = {}) {
       if (rows.length === 0) missing.push(identityKey(entry));
       const values = reviewValues(entry);
       const statement = entry.kind === 'guide' ? updateGuide : updateMethod;
+      const isSeed = isNonEmptyString(entry.identity && entry.identity.seed);
+      const isWiki = !isSeed;
       for (const row of rows) {
+        // A verified entry is only applied when the row still carries the source
+        // state it was reviewed against. A row with no recorded state has not
+        // been checked against anything, and a changed source means the review
+        // no longer applies: in both cases the row stays unreviewed.
+        if (entry.status === 'verified' && isWiki) {
+          if (row.wiki_revision_id == null) {
+            // Not silently verified: leave it as the reset left it.
+            continue;
+          }
+          if (String(row.wiki_revision_id) !== String(entry.wikiRevisionId)) {
+            // Source changed since the review: leave unreviewed, with a reason,
+            // and log the mismatch. Never verified.
+            const unreviewed = entry.kind === 'guide' ? updateGuide : updateMethod;
+            unreviewed.run({
+              id: row.id,
+              status: 'unreviewed',
+              reviewedAt: null,
+              reason: 'source changed since review',
+              duplicateOf: null
+            });
+            console.error(
+              `[review-ledger] source changed for ${identityKey(entry)}: ` +
+                `recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`
+            );
+            console.warn(
+              `[review-ledger] source changed for ${identityKey(entry)}: ` +
+                `recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`
+            );
+            count += 1;
+            continue;
+          }
+        }
         statement.run({ id: row.id, ...values });
         count += 1;
       }
