@@ -1230,7 +1230,8 @@ DB in %APPDATA%; 3-pass screenshot critique + independent visual judge (all page
 frontend build clean (99.7 kB gzip JS).
 
 Testing today: Jest + Supertest for the backend (`npm test --prefix backend`), Vitest +
-Testing Library for the frontend (`npm test --prefix frontend`), ESLint (`npm run lint`), and
+Testing Library for the frontend (`npm test --prefix frontend`), ESLint (`npm run lint`, which
+fails on any warning, with `react-hooks/set-state-in-effect` on for the frontend), and
 Playwright end-to-end flows (`npm run test:e2e`) that drive the real Vite UI against the real
 Express backend with upstream traffic mocked from fixtures in `e2e/fixtures/` and a throwaway
 `RS_CALC_DATA_DIR` (never `%APPDATA%`). The backend Jest run is offline by construction:

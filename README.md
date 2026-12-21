@@ -564,7 +564,8 @@ on every request.
 ## Development
 
 ```bash
-# Lint backend, frontend and shared code (ESLint flat config at the repo root)
+# Lint backend, frontend and shared code (ESLint flat config at the repo root).
+# react-hooks/set-state-in-effect is on for the frontend, and any warning fails
 npm install        # once, at the repo root
 npm run lint
 

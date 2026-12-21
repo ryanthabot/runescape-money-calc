@@ -89,7 +89,11 @@ and pinning its arrangement in every layout, and the storage route's additive
 `GET /api/storage` (the data folder); the lint rule clean in the page and in the parts it
 added. Their decisions are in section 6.20.
 
-**Not done yet** (each is a slice in section 3): the lint gate of section 4.3.
+**Done in slice 12**: the lint gate (issue #105) — `react-hooks/set-state-in-effect` on at
+`error` for all of `frontend/src`, where switching it on found no site left, and `npm run lint`
+failing on any warning (`--max-warnings=0`) in all five lint areas, with
+`backend/test/lint-gate.test.js` pinning the rule, the budget, the two workflows' Lint step and
+that no disable comment silences the rule. No component changed. Nothing of section 3 is left.
 
 **Left for the owner or for later** (section 5): bundled fonts, the desktop icon, the two
 remaining non-text-contrast gaps, and anything a slice discovers.
@@ -397,12 +401,15 @@ the shell's own components clean under the lint rule: `GlobalSearch.js` (3 sites
 |------|-------|--------------|
 | `/settings` | 11 — done | The shared page header with the app's own status chip; four regions as `Section`s: Appearance (the theme as two press-chips, the layout as three shared `ChoiceCard`s, each with a preview drawn from the tokens), Prices (a strip of three `Stat`s, one per kind of price, each aged by the shared chip), Your data (the data folder from `GET /api/storage` as a read-only field with a Copy action, the backup note) and Sources (the three providers, with the wiki attribution line where the wiki is named). No refresh and no interval: the backend exposes neither (section 6.20). Built in the second round; section 6.20. |
 
-### Slice 12 — The lint gate
+### Slice 12 — The lint gate — done
 
-When every file above is clean: switch `react-hooks/set-state-in-effect` on in
-`eslint.config.js` and make warnings fail (`--max-warnings=0`), in one small pull request
-that changes no component. It supersedes #105, which reworked 25 sites across 16 files in one
-change.
+`react-hooks/set-state-in-effect` is on at `error` for all of `frontend/src` in `eslint.config.js`,
+and `npm run lint` runs with `--max-warnings=0`, so any warning in `backend/src`, `backend/test`,
+`frontend/src`, `shared` or `scripts` fails lint; CI and the release workflow both run that script,
+and `backend/test/lint-gate.test.js` pins each of these. The pull request changes no component:
+counted with the rule at `error` on the tree that holds slices 1 to 11, no site remained (section
+4.3), and the five lint areas held no warning. It supersedes #105, which reworked 25 sites across
+16 files in one change.
 
 ## 4. Rules for later sessions
 
@@ -463,13 +470,16 @@ A page may not:
 
 ### 4.3 The lint rule `react-hooks/set-state-in-effect`
 
-The rule is off in `eslint.config.js` today. PR #105 would turn it on after reworking every
-site at once. This direction takes the other road: **each slice makes its own files clean, and
-the rule is switched on globally in the last slice (12), when nothing is left to rework.** No
-slice may add a site, and no slice may close while one of its files still has one.
+The rule is on at `error` for all of `frontend/src` in `eslint.config.js` since slice 12, and
+`npm run lint` fails on any warning. PR #105 would have turned it on after reworking every site
+at once. This direction took the other road: **each slice made its own files clean, and the rule
+was switched on globally in the last slice (12), when nothing was left to rework.** No slice may
+add a site, and no slice may close while one of its files still has one; since the gate, the
+linter refuses one, and a site is never silenced with a disable comment
+(`backend/test/lint-gate.test.js`).
 
-The sites today (27, in 19 files; counted with the rule at `error` on the tree the first slice
-started from):
+The sites at the start (27, in 19 files; counted with the rule at `error` on the tree the first
+slice started from), and the slice that closed each — every one is closed:
 
 | File | Sites | Slice |
 |------|-------|-------|
@@ -493,6 +503,7 @@ started from):
 | `pages/Collections.js` | 0, clean since slice 9 | 9 |
 | `pages/CollectionDetail.js` | 0, clean since slice 9 | 9 |
 | `pages/Calculators.js` | 0, clean since slice 10 | 10 |
+| `eslint.config.js`, `package.json` (the gate) | 0 remained when the rule was switched on — 27 of 27 closed — and 0 warnings in the five lint areas, so the gate changes no component | 12 |
 
 **Clean since the second slice** (the rule at `error` finds nothing in them): the five files of
 slices 1 and 2 — `components/GlobalSearch.js` (3 sites), `components/ItemIcon.js` (1),
@@ -530,9 +541,13 @@ Slice 9 closed the last three the same way: each answer belongs to one collectio
 attempt and is shown only under them, the prices of a set are one request keyed by its ids,
 and a change's outcome is set in the handler that made it.
 
-Together that is all 27 sites closed in 19 files (counted again with the rule at `error` on
-the tree that holds every slice). Nothing remains for the gate: slice 12 switches the rule on
-and makes warnings fail.
+Together that is all 27 sites closed in 19 files (counted again with the rule at `error` on the
+tree that holds every slice). Slice 12 counted a third time before it switched the rule on: 0
+sites in `frontend/src`, so the gate changed no component. It switched
+`react-hooks/set-state-in-effect` on at `error` for all of `frontend/src`, put `npm run lint` at
+`--max-warnings=0` over `backend/src`, `backend/test`, `frontend/src`, `shared` and `scripts`
+(0 warnings), and pinned both in `backend/test/lint-gate.test.js`, with the rule that a site is
+reworked, never silenced.
 
 `Dashboard.js`, `DataTable.js`, `Settings.js` and every other component are already clean.
 Slice 6b adds no site: `pages/Screener.js` stays clean and `components/MarketMovers.js`, with
