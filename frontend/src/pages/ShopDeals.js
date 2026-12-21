@@ -409,11 +409,17 @@ function ShopDeals() {
     harvest.error === null &&
     (items.length > 0 || hasActiveFilters);
 
+  // On a failed load the count is unknown: `total` is 0 there, so rendering it
+  // would read as a market fact ("0 profitable shop deals"). Say nothing
+  // instead, like High Alch hides its count unless the answer is ready.
+  const listError = current.status === 'error';
   const countText = loading
     ? 'Loading shop deals…'
-    : hasActiveFilters
-      ? `${formatNumber(total)} ${total === 1 ? 'shop deal matches' : 'shop deals match'} the current filters`
-      : `${formatNumber(total)} profitable ${total === 1 ? 'shop deal' : 'shop deals'}`;
+    : listError
+      ? null
+      : hasActiveFilters
+        ? `${formatNumber(total)} ${total === 1 ? 'shop deal matches' : 'shop deals match'} the current filters`
+        : `${formatNumber(total)} profitable ${total === 1 ? 'shop deal' : 'shop deals'}`;
 
   const emptyNode = !hasActiveFilters ? (
     <EmptyState
@@ -478,9 +484,11 @@ function ShopDeals() {
               failed={harvest.error !== null}
               label="Shop prices"
             />
-            <span className="deals-count" aria-live="polite">
-              {countText}
-            </span>
+            {countText !== null && (
+              <span className="deals-count" aria-live="polite">
+                {countText}
+              </span>
+            )}
           </>
         }
         actions={

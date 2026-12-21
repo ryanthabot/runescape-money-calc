@@ -267,6 +267,8 @@ describe('Shop deals on the shared DataTable', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Upstream unavailable');
     expect(screen.queryByText('No shop deals match these filters')).not.toBeInTheDocument();
     expect(screen.queryByText('Sorted by')).not.toBeInTheDocument();
+    expect(screen.queryByText('0 profitable shop deals')).not.toBeInTheDocument();
+    expect(screen.queryByText('0 shop deals match the current filters')).not.toBeInTheDocument();
 
     api.getShopDeals.mockResolvedValue({ data: { items: [SNAPE], total: 1 } });
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
