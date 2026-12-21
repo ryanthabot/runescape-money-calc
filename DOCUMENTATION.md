@@ -93,7 +93,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   answers `current` and `upcoming` windows with their wiki links from the curated file
   merged with the harvested windows (`seasonal_occurrences`, schema 025), so it works
   before any history exists and never starts wiki work. `POST /api/market/seasonal/refresh`
-  is the refresh path: it reads each event type's `wiki_url` listing through the shared
+  is the on-demand refresh path, and the startup refresh (`services/wikiRefresh.js`) runs the
+  same harvest when `harvest_meta.seasonal_last_harvest` is missing or older than
+  `REFRESH_MAX_AGE_MS`, so the calendar keeps extending itself. A refresh reads each event
+  type's `wiki_url` listing through the shared
   wiki client (one page at a time, under the same politeness budget and identifying
   User-Agent as every upstream call), parses the dated table rows into the same
   occurrence shape (announcement, start, end, notes, `wiki_url` of the yearly event page
@@ -132,7 +135,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   every server start re-runs the methods harvest (`services/wikiHarvest.js`) and the guides
   sync in the background when their stored timestamps (`harvest_meta.methods_last_harvest`,
   `guides_sync.last_sync`) are missing or older than `REFRESH_MAX_AGE_MS` (7 days); it never
-  blocks server readiness and never crashes the process on failure. An interrupted pass
+  blocks server readiness and never crashes the process on failure. The seasonal calendar
+  harvest is kicked by the same pass when its stamp is stale (see Seasonal patterns). An
+  interrupted pass
   repairs itself: a stored `syncing`/`running` with no live in-process run is reported as
   `error` by the status endpoints, and the next sync resumes from the stored cursor instead
   of restarting — the cursor is only trusted when the freshly fetched index still has the

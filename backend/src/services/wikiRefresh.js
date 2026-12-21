@@ -24,6 +24,7 @@ const geCatalogueHarvest = require('./geCatalogueHarvest');
 const newsHarvest = require('./newsHarvest');
 const updateHarvest = require('./updateHarvest');
 const farmingSeedHarvest = require('./farmingSeedHarvest');
+const seasonalHarvest = require('./seasonalHarvest');
 const wikiTitles = require('./wikiTitles');
 
 // One threshold for every harvest and sync. Wiki content changes slowly; a
@@ -157,6 +158,21 @@ function refreshFarmingSeeds() {
   return true;
 }
 
+// Harvest the seasonal event calendar when the last run is missing or older
+// than the threshold and no run is in flight. Returns true when a harvest
+// started. The run rejects on failure (the route reports it as 502/504), so
+// the background kick catches it here; the harvest's own status write already
+// records the failure as seasonal_status 'error'.
+function refreshSeasonal() {
+  if (seasonalHarvest.isRunning()) return false;
+  if (!isStale(seasonalHarvest.getSeasonalRefreshStatus().last_harvest)) return false;
+  console.log('[wiki-refresh] seasonal calendar harvest is stale or missing — starting background harvest');
+  seasonalHarvest.runSeasonalRefresh().catch((err) => {
+    console.log('[wiki-refresh] seasonal refresh failed, will retry next time:', err && err.message);
+  });
+  return true;
+}
+
 // Kick every refresh in the background. Never throws: a failure to even
 // decide (e.g. an unreadable database) is logged, and the run functions
 // record their own failures into the status endpoints.
@@ -216,6 +232,11 @@ function startWikiRefresh() {
   } catch (err) {
     console.error('[wiki-refresh] farming seed refresh could not start:', err.message);
   }
+  try {
+    refreshSeasonal();
+  } catch (err) {
+    console.error('[wiki-refresh] seasonal refresh could not start:', err.message);
+  }
   // Resolve requirement labels to canonical wiki pages in the background.
   // Never blocks readiness; failures are logged and retried next time.
   try {
@@ -231,4 +252,4 @@ function startWikiRefresh() {
   }
 }
 
-module.exports = { REFRESH_MAX_AGE_MS, startWikiRefresh, refreshShops, refreshDrops, refreshArchaeology, refreshBonuses, refreshDisassembly, refreshGeCatalogue, refreshUpdates, refreshNews, refreshFarmingSeeds };
+module.exports = { REFRESH_MAX_AGE_MS, startWikiRefresh, refreshShops, refreshDrops, refreshArchaeology, refreshBonuses, refreshDisassembly, refreshGeCatalogue, refreshUpdates, refreshNews, refreshFarmingSeeds, refreshSeasonal };

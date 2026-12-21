@@ -262,6 +262,8 @@ describe('POST /api/market/seasonal/refresh failures', () => {
 
     expect(rows()).toEqual(before);
     expect(seasonalHarvest.getSeasonalRefreshStatus().last_harvest).toBe(lastHarvest);
+    // The failure is recorded for the startup refresh to retry next time.
+    expect(seasonalHarvest.getSeasonalRefreshStatus().status).toBe('error');
 
     // The calendar still reports the previously harvested window.
     const calendar = await request(app).get('/api/market/seasonal');
