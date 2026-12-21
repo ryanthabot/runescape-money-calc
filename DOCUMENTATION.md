@@ -95,7 +95,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   before any history exists and never starts wiki work. `POST /api/market/seasonal/refresh`
   is the on-demand refresh path, and the startup refresh (`services/wikiRefresh.js`) runs the
   same harvest when `harvest_meta.seasonal_last_harvest` is missing or older than
-  `REFRESH_MAX_AGE_MS`, so the calendar keeps extending itself. A refresh reads each event
+  `REFRESH_MAX_AGE_MS`, so the calendar keeps extending itself.
+  `GET /api/market/seasonal/harvest-status` serves the refresh's lifecycle and counters
+  (`status`, `occurrences`, `event_types`, `last_harvest`; `idle` before any run, `running`
+  while one runs, `error` for a failed or crashed one) and starts no wiki work.
+  A refresh reads each event
   type's `wiki_url` listing through the shared
   wiki client (one page at a time, under the same politeness budget and identifying
   User-Agent as every upstream call), parses the dated table rows into the same

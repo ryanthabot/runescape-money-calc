@@ -70,6 +70,13 @@ function readArchiveWindow(db, itemId, { from, to }, now = Date.now()) {
 //   as such, and a holding/broken/insufficient_history label. `broken` is
 //   never recommended.
 //
+// GET /api/market/seasonal/harvest-status
+//   The refresh's lifecycle and counters: { status, occurrences, event_types,
+//   last_harvest }. `idle` before any run, `running` while one runs, `done`
+//   after a successful one and `error` for one that failed or crashed
+//   (a stored `running` with no live run reads `error`). Read-only over the
+//   harvest_meta store: it starts no refresh and no wiki work.
+//
 // POST /api/market/seasonal/refresh
 //   Harvests the event types' wiki listing pages into seasonal_occurrences
 //   (schema 025) and answers the run's summary. It is the only write, and the
@@ -120,6 +127,12 @@ router.get('/', async (req, res, next) => {
   } catch (error) {
     next(error);
   }
+});
+
+// Registered before any parameterised route (none yet), so a later
+// '/:something' cannot capture it.
+router.get('/harvest-status', (req, res) => {
+  res.json(seasonalHarvest.getSeasonalRefreshStatus());
 });
 
 router.post('/refresh', async (req, res, next) => {
