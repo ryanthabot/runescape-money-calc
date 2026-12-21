@@ -17,6 +17,7 @@ const { fetchAllRows } = require('./wikiBucket');
 const weirdgloop = require('./weirdgloop');
 const { getDatabase } = require('../models/database');
 const wikiTitles = require('./wikiTitles');
+const reviewLedger = require('./reviewLedger');
 const { slugify } = require('./slugify');
 const crypto = require('crypto');
 
@@ -647,6 +648,16 @@ async function performHarvest() {
   const mmg = harvestMmg(mmgRows, byName);
 
   replaceWikiMethods(db, [...recipes.methods, ...mmg.methods]);
+
+  // Re-apply the review ledger after the upsert (Goal 2): surviving rows keep
+  // their status, new rows are unreviewed, and a row whose entry changed is
+  // relabelled. The ledger logs its own problems; even an unexpected failure
+  // here never fails the harvest that already wrote its rows.
+  try {
+    reviewLedger.applyReviewLedger({ db });
+  } catch (ledgerError) {
+    console.error('Review ledger could not be applied after the methods harvest:', ledgerError.message);
+  }
 
   setMeta(db, 'methods_imported_mmg', mmg.methods.length);
   setMeta(db, 'methods_skipped', recipes.skipped + mmg.skipped);

@@ -78,13 +78,16 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   entry shows no profit figure (—) rather than one built on a guessed zero. Grand Exchange
   outputs also carry the sale tax (2% per item, rounded down; items below 50 gp and bonds
   exempt) and their total after tax, and every method reports its profit per iteration and
-  per hour after tax beside the before-tax figures. `GET /api/methods?profile=<name>&can_do=1`
+  per hour after tax beside the before-tax figures. Wiki-sourced methods and recipes also
+  carry a review status from the method review ledger (`verified`, `outdated`, `duplicate`
+  or `unreviewed`), re-applied after every harvest. `GET /api/methods?profile=<name>&can_do=1`
   narrows the list to what a stored character can do (see Player profile).
 - **Guides** — money-making guides synced straight from runescape.wiki (a full pass over the
   index on first sync, refreshable). Modify any guide (the original is snapshotted), reset it back to the
   wiki version, or duplicate it into an independent copy. Wiki content never goes silently
   stale: on startup the app re-runs the methods harvest and guides sync that are older than
-  7 days, and an interrupted sync resumes from where it stopped.
+  7 days, and an interrupted sync resumes from where it stopped. Each synced guide carries the
+  same review status as the methods above; a copy of yours carries none.
 - **Screener** — every tradeable RS3 item with price, volume, and — as the app keeps
   running — 7/30-day deviation stats that flag potential deals, plus per-item market
   signals (surge, dump, accumulation, wide spread, thin, alch, overpriced) that each state

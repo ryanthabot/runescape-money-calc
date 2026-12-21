@@ -1,0 +1,24 @@
+-- Method review ledger (Goal 2, issue #670): methods and guides gain
+--   review_status  TEXT NOT NULL DEFAULT 'unreviewed'
+--                  -- 'verified' | 'outdated' | 'duplicate' | 'unreviewed'
+--   reviewed_at    TEXT  -- YYYY-MM-DD of the review
+--   review_reason  TEXT  -- why an entry is outdated
+--   duplicate_of   TEXT  -- the identity key of the entry it duplicates
+--
+-- The ledger itself is backend/src/data/method-reviews.json, applied by
+-- backend/src/services/reviewLedger.js after every methods harvest and guide
+-- sync, after the built-in seeds are inserted and on the startup refresh.
+-- Wiki-sourced rows without an entry stay (or return to) 'unreviewed';
+-- custom methods and guide copies keep nulls in the API.
+--
+-- Re-runnable note: SQLite has no "ADD COLUMN IF NOT EXISTS", and the
+-- migration tests execute every current schema file once to build a
+-- pre-ledger database and then open it through the runner, so a plain
+-- ALTER TABLE ADD COLUMN would throw on the second pass. The columns are
+-- therefore added by an idempotent PRAGMA-guarded step in unprotected code:
+-- backend/src/services/reviewLedger.js (ensureReviewColumns), called at
+-- startup and whenever the ledger is applied. This file is the numbered
+-- migration record, the same way 006_wiki_identity.sql and
+-- 020_offer_reader_ingest.sql record columns added elsewhere.
+--
+-- Additive: existing columns, rows and user data are untouched.

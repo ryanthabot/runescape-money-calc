@@ -20,6 +20,7 @@
 
 const wiki = require('./wiki');
 const wikiTitles = require('./wikiTitles');
+const reviewLedger = require('./reviewLedger');
 const { getOne, run } = require('../models/database');
 
 let syncRunning = false;
@@ -138,6 +139,14 @@ async function runSync() {
     setSyncValue('sync_cursor_anchor', '');
     setSyncValue('sync_status', 'done');
     setSyncValue('last_sync', new Date().toISOString());
+    // The pass just upserted wiki guides: re-apply the review ledger so each
+    // one carries its status (or unreviewed) again (Goal 2). The ledger logs
+    // its own problems; even an unexpected failure here never fails the sync.
+    try {
+      reviewLedger.applyReviewLedger();
+    } catch (ledgerError) {
+      console.error('Review ledger could not be applied after the guide sync:', ledgerError.message);
+    }
     // The pass just wrote guide requirement rows: resolve any new labels in
     // the background (debounced, fire-and-forget — never waits on the wiki
     // API; failures log and retry on the next trigger).

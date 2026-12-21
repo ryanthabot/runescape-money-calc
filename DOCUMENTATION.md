@@ -135,6 +135,27 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   past the local API guard. First import is the startup refresh below; later runs are the pages'
   own buttons (`Harvest from wiki` on Methods, `Sync from wiki` on Guides), which POST
   `/api/methods/harvest` and `/api/guides/sync` and then poll their status endpoints.
+- **Method review ledger** (`src/data/method-reviews.json`, `services/reviewLedger.js`,
+  migration record `026_method_reviews.sql`): the repository file that gives every
+  wiki-sourced method, variant, guide and recipe one status — `verified` (reviewer, date and
+  the wiki revision checked), `outdated` (with the reason), `duplicate` (with the identity
+  key of the entry it duplicates) or `unreviewed` (the default). An entry's identity is the
+  game plus the canonical wiki page title the rows store (`methods.wiki_page` /
+  `guides.wiki_key`), the wiki version label of a folded variant (null for a whole page),
+  and an optional positive page id (`{seed: '<slug>'}` for a built-in seed); `duplicateOf`
+  stores `reviewLedger.identityKey`. `validateLedger` reports every problem with the
+  entry's path (unknown kind or status, a `verified` entry without reviewer/date/revision,
+  `outdated` without a reason, `duplicate` without a target or with an unknown one, a
+  repeated identity, a non-positive page id, a history that ends on another status), and an
+  invalid ledger is logged and never applied. The ledger is applied after every methods
+  harvest and guides sync, after the built-in seeds are inserted and on the startup
+  refresh: matching rows get their entry's status, every other wiki-sourced row is
+  `unreviewed`, and applying twice changes nothing. Methods and guides expose
+  `review_status`, `reviewed_at`, `review_reason` and `duplicate_of`; a custom method or a
+  guide copy answers null for all four. The columns are added by an idempotent
+  PRAGMA-guarded step (SQLite has no `ADD COLUMN IF NOT EXISTS`; the migration file records
+  it the way `006_wiki_identity.sql` and `020_offer_reader_ingest.sql` do). Nothing is
+  hidden, ranked or labelled by the status yet.
 - **Startup wiki refresh** (`services/wikiRefresh.js`): after the market poller/backfill,
   every server start re-runs the methods harvest (`services/wikiHarvest.js`) and the guides
   sync in the background when their stored timestamps (`harvest_meta.methods_last_harvest`,

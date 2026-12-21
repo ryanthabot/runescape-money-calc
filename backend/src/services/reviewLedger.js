@@ -1,0 +1,358 @@
+// The method review ledger (Goal 2): backend/src/data/method-reviews.json
+// gives every wiki-sourced method, variant, guide and recipe a status --
+// verified, outdated, duplicate or unreviewed -- and this service applies it
+// to the stored rows.
+//
+// The ledger is a repository file, not user data: it ships with the app and
+// is read once per process (RS_CALC_REVIEW_LEDGER overrides the path for a
+// test or a local preview). It is applied after a methods harvest, after a
+// completed guides sync, after the built-in seeds are inserted and on the
+// startup refresh, so a status survives the harvest that re-upserts its row.
+//
+// Validation comes first, always: a ledger with problems is logged and never
+// applied, so a malformed entry can never relabel a row. Applying a valid
+// ledger is idempotent -- every managed row is reset to unreviewed and then
+// the entries are written -- so applying it twice changes nothing.
+const fs = require('fs');
+const path = require('path');
+
+const { getDatabase } = require('../models/database');
+
+const SHIPPED_LEDGER = path.join(__dirname, '..', 'data', 'method-reviews.json');
+
+const KINDS = ['method', 'guide', 'recipe'];
+const STATUSES = ['verified', 'outdated', 'duplicate', 'unreviewed'];
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+// The wiki's own version label of a folded variant, or null for a whole page.
+const VERSION_MATCH =
+  '(? IS NULL OR version = ? OR version_label = ? OR variant_label = ? OR variant_key = ?)';
+
+// Review columns added to methods and guides. Kept here rather than in the
+// migration because SQLite has no ADD COLUMN IF NOT EXISTS and a migration
+// file is executed twice by the migration tests (once to build the old-way
+// database, once through the runner); 026_method_reviews.sql records the step.
+const REVIEW_COLUMNS = [
+  ['review_status', "TEXT NOT NULL DEFAULT 'unreviewed'"],
+  ['reviewed_at', 'TEXT'],
+  ['review_reason', 'TEXT'],
+  ['duplicate_of', 'TEXT']
+];
+const ensuredHandles = new WeakSet();
+
+let cachedLedger = null; // { file, data } -- the file is read once
+
+function isNonEmptyString(value) {
+  return typeof value === 'string' && value.trim() !== '';
+}
+
+function isPositiveInteger(value) {
+  return Number.isInteger(value) && value > 0;
+}
+
+function isDate(value) {
+  return typeof value === 'string' && DATE.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
+}
+
+function ledgerFile() {
+  return process.env.RS_CALC_REVIEW_LEDGER || SHIPPED_LEDGER;
+}
+
+// Read the ledger once. An explicit path or {reload: true} bypasses the cache
+// (the committed file's own validation test re-reads it on every run).
+function loadLedger(filePath = ledgerFile(), { reload = false } = {}) {
+  const file = path.resolve(filePath);
+  if (!reload && cachedLedger && cachedLedger.file === file) return cachedLedger.data;
+  const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+  cachedLedger = { file, data };
+  return data;
+}
+
+// A readable key for an entry's identity: what duplicateOf stores. Seeds are
+// their slug; a wiki row is its kind, game, canonical page title and version
+// (empty for a whole page).
+function identityKey(entry) {
+  const kind = entry && KINDS.includes(entry.kind) ? entry.kind : 'entry';
+  const identity = (entry && entry.identity) || {};
+  if (isNonEmptyString(identity.seed)) return `${kind}:seed:${identity.seed.trim()}`;
+  const page = isNonEmptyString(identity.page) ? identity.page.trim() : '';
+  const version = identity.version == null ? '' : String(identity.version);
+  return `${kind}:${identity.game || 'rs3'}:${page}:${version}`;
+}
+
+function validateIdentity(identity, at, kind, problems) {
+  if (!identity || typeof identity !== 'object' || Array.isArray(identity)) {
+    problems.push({ path: `${at}.identity`, message: 'identity must be an object' });
+    return false;
+  }
+  if (identity.seed !== undefined && identity.seed !== null) {
+    if (!isNonEmptyString(identity.seed)) {
+      problems.push({ path: `${at}.identity.seed`, message: 'seed must be a non-empty string' });
+      return false;
+    }
+    if (kind !== 'method') {
+      problems.push({ path: `${at}.identity.seed`, message: 'a seed identity belongs to kind "method"' });
+      return false;
+    }
+    return true;
+  }
+  let valid = true;
+  if (identity.game !== 'rs3') {
+    problems.push({ path: `${at}.identity.game`, message: 'game must be "rs3"' });
+    valid = false;
+  }
+  if (!isNonEmptyString(identity.page)) {
+    problems.push({
+      path: `${at}.identity.page`,
+      message: 'page must be the non-empty canonical wiki page title'
+    });
+    valid = false;
+  }
+  if (identity.version !== undefined && identity.version !== null && typeof identity.version !== 'string') {
+    problems.push({ path: `${at}.identity.version`, message: 'version must be a string or null' });
+    valid = false;
+  }
+  if (identity.pageId !== undefined && identity.pageId !== null && !isPositiveInteger(identity.pageId)) {
+    problems.push({ path: `${at}.identity.pageId`, message: 'pageId must be a positive integer' });
+    valid = false;
+  }
+  if (kind === 'guide' && identity.version != null) {
+    problems.push({ path: `${at}.identity.version`, message: 'a guide identity has no version' });
+    valid = false;
+  }
+  return valid;
+}
+
+function validateHistory(history, at, status, problems) {
+  if (history === undefined || history === null) return;
+  if (!Array.isArray(history)) {
+    problems.push({ path: `${at}.history`, message: 'history must be an array' });
+    return;
+  }
+  history.forEach((change, index) => {
+    const changeAt = `${at}.history[${index}]`;
+    if (!change || typeof change !== 'object' || Array.isArray(change)) {
+      problems.push({ path: changeAt, message: 'history entries must be objects' });
+      return;
+    }
+    if (!STATUSES.includes(change.status)) {
+      problems.push({ path: `${changeAt}.status`, message: `unknown status ${JSON.stringify(change.status)}` });
+    }
+    if (!isDate(change.at)) {
+      problems.push({ path: `${changeAt}.at`, message: 'at must be a YYYY-MM-DD date' });
+    }
+    if (!isNonEmptyString(change.by)) {
+      problems.push({ path: `${changeAt}.by`, message: 'by must name who made the change' });
+    }
+    if (change.note !== undefined && change.note !== null && typeof change.note !== 'string') {
+      problems.push({ path: `${changeAt}.note`, message: 'note must be a string or null' });
+    }
+  });
+  const last = history[history.length - 1];
+  if (last && STATUSES.includes(status) && STATUSES.includes(last.status) && last.status !== status) {
+    problems.push({
+      path: `${at}.history[${history.length - 1}].status`,
+      message: `history ends on ${JSON.stringify(last.status)} but the entry status is ${JSON.stringify(status)}`
+    });
+  }
+}
+
+// Every problem, each with the path of the entry (or field) it is about:
+// [{ path, message }]. A pure function: no file or database access.
+function validateLedger(data) {
+  const problems = [];
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    return [{ path: '', message: 'the ledger must be an object' }];
+  }
+  if (data.version !== 1) {
+    problems.push({ path: 'version', message: 'version must be 1' });
+  }
+  if (!Array.isArray(data.entries)) {
+    problems.push({ path: 'entries', message: 'entries must be an array' });
+    return problems;
+  }
+
+  const identities = new Map(); // identity key -> index of the valid entry
+  const entryHasIdentity = [];
+  data.entries.forEach((entry, index) => {
+    const at = `entries[${index}]`;
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+      problems.push({ path: at, message: 'entries must be objects' });
+      entryHasIdentity[index] = false;
+      return;
+    }
+    if (!KINDS.includes(entry.kind)) {
+      problems.push({ path: `${at}.kind`, message: `unknown kind ${JSON.stringify(entry.kind)}` });
+    }
+    entryHasIdentity[index] = validateIdentity(entry.identity, at, entry.kind, problems);
+
+    if (!STATUSES.includes(entry.status)) {
+      problems.push({ path: `${at}.status`, message: `unknown status ${JSON.stringify(entry.status)}` });
+    } else {
+      if (entry.status === 'verified') {
+        if (!isNonEmptyString(entry.reviewer)) {
+          problems.push({ path: `${at}.reviewer`, message: 'verified needs a reviewer' });
+        }
+        if (!isDate(entry.reviewedAt)) {
+          problems.push({ path: `${at}.reviewedAt`, message: 'verified needs a YYYY-MM-DD reviewedAt' });
+        }
+        if (!isPositiveInteger(entry.wikiRevisionId)) {
+          problems.push({ path: `${at}.wikiRevisionId`, message: 'verified needs a positive wiki revision id' });
+        }
+      }
+      if (entry.status === 'outdated' && !isNonEmptyString(entry.reason)) {
+        problems.push({ path: `${at}.reason`, message: 'outdated needs a reason' });
+      }
+      if (entry.status === 'duplicate' && !isNonEmptyString(entry.duplicateOf)) {
+        problems.push({ path: `${at}.duplicateOf`, message: 'duplicate needs the entry it duplicates' });
+      }
+    }
+    validateHistory(entry.history, at, entry.status, problems);
+
+    if (entryHasIdentity[index]) {
+      const key = identityKey(entry);
+      if (identities.has(key)) {
+        problems.push({
+          path: `${at}.identity`,
+          message: `identity ${key} is already used by entries[${identities.get(key)}]`
+        });
+      } else {
+        identities.set(key, index);
+      }
+    }
+  });
+
+  // duplicateOf names another entry's identity, so it can only be checked
+  // once every identity is known.
+  data.entries.forEach((entry, index) => {
+    if (!entry || entry.status !== 'duplicate' || !isNonEmptyString(entry.duplicateOf)) return;
+    if (!identities.has(entry.duplicateOf)) {
+      problems.push({
+        path: `entries[${index}].duplicateOf`,
+        message: `${JSON.stringify(entry.duplicateOf)} does not match any entry identity`
+      });
+    }
+  });
+
+  return problems;
+}
+
+// Add the review columns to methods and guides if this database lacks them.
+// Idempotent and re-runnable: a PRAGMA check per table, once per handle.
+function ensureReviewColumns(db) {
+  if (ensuredHandles.has(db)) return;
+  for (const table of ['methods', 'guides']) {
+    const existing = new Set(db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name));
+    for (const [name, ddl] of REVIEW_COLUMNS) {
+      if (!existing.has(name)) {
+        db.prepare(`ALTER TABLE ${table} ADD COLUMN ${name} ${ddl}`).run();
+      }
+    }
+  }
+  ensuredHandles.add(db);
+}
+
+// The values an entry writes onto its rows.
+function reviewValues(entry) {
+  const last =
+    Array.isArray(entry.history) && entry.history.length > 0 ? entry.history[entry.history.length - 1] : null;
+  return {
+    status: entry.status,
+    reviewedAt: entry.status === 'unreviewed' ? null : entry.reviewedAt || (last && last.at) || null,
+    reason: entry.status === 'outdated' ? entry.reason : null,
+    duplicateOf: entry.status === 'duplicate' ? entry.duplicateOf : null
+  };
+}
+
+// The stored rows an entry describes. A wiki entry matches by the canonical
+// page title the rows already store (methods.wiki_page / guides.wiki_key) and,
+// when the entry names a version, by that version label; a null version is the
+// whole page. A seed matches its slug.
+function matchingRows(db, entry) {
+  const { kind, identity } = entry;
+  if (isNonEmptyString(identity.seed)) {
+    return db.prepare("SELECT id FROM methods WHERE source = 'seed' AND slug = ?").all(identity.seed.trim());
+  }
+  const version = identity.version == null ? null : String(identity.version);
+  if (kind === 'guide') {
+    return db.prepare("SELECT id FROM guides WHERE origin = 'wiki' AND wiki_key = ?").all(identity.page);
+  }
+  const source = kind === 'recipe' ? 'wiki-recipe' : 'wiki-mmg';
+  return db
+    .prepare(`SELECT id FROM methods WHERE source = ? AND wiki_page = ? AND ${VERSION_MATCH}`)
+    .all(source, identity.page, version, version, version, version, version);
+}
+
+// Apply the ledger to the stored methods and guides. Returns
+// { applied, problems, entries, matched }. With no ledger argument the shipped
+// file is loaded; { ledger } applies data directly (tests, a preview).
+function applyReviewLedger({ db = getDatabase(), ledger } = {}) {
+  let data = ledger;
+  if (data === undefined) {
+    try {
+      data = loadLedger();
+    } catch (error) {
+      const problems = [{ path: '', message: `could not read the ledger: ${error.message}` }];
+      console.error(`[review-ledger] not applied: ${problems[0].message}`);
+      return { applied: false, problems, entries: 0, matched: 0 };
+    }
+  }
+
+  const problems = validateLedger(data);
+  if (problems.length > 0) {
+    for (const problem of problems) {
+      console.error(`[review-ledger] not applied: ${problem.path || '<ledger>'}: ${problem.message}`);
+    }
+    return { applied: false, problems, entries: Array.isArray(data.entries) ? data.entries.length : 0, matched: 0 };
+  }
+
+  ensureReviewColumns(db);
+
+  const updateMethod = db.prepare(
+    `UPDATE methods SET review_status = @status, reviewed_at = @reviewedAt,
+       review_reason = @reason, duplicate_of = @duplicateOf WHERE id = @id`
+  );
+  const updateGuide = db.prepare(
+    `UPDATE guides SET review_status = @status, reviewed_at = @reviewedAt,
+       review_reason = @reason, duplicate_of = @duplicateOf WHERE id = @id`
+  );
+
+  const matched = db.transaction(() => {
+    // Every managed row starts over: a row with no entry stays (or returns
+    // to) unreviewed. Custom methods and guide copies are the player's own
+    // and are never touched.
+    db.prepare(
+      `UPDATE methods SET review_status = 'unreviewed', reviewed_at = NULL,
+         review_reason = NULL, duplicate_of = NULL
+       WHERE source IN ('wiki-recipe', 'wiki-mmg', 'seed')`
+    ).run();
+    db.prepare(
+      `UPDATE guides SET review_status = 'unreviewed', reviewed_at = NULL,
+         review_reason = NULL, duplicate_of = NULL
+       WHERE origin = 'wiki'`
+    ).run();
+
+    let count = 0;
+    for (const entry of data.entries) {
+      const values = reviewValues(entry);
+      const statement = entry.kind === 'guide' ? updateGuide : updateMethod;
+      for (const row of matchingRows(db, entry)) {
+        statement.run({ id: row.id, ...values });
+        count += 1;
+      }
+    }
+    return count;
+  })();
+
+  return { applied: true, problems: [], entries: data.entries.length, matched };
+}
+
+module.exports = {
+  SHIPPED_LEDGER,
+  KINDS,
+  STATUSES,
+  loadLedger,
+  validateLedger,
+  identityKey,
+  ensureReviewColumns,
+  applyReviewLedger
+};

@@ -26,6 +26,7 @@ const updateHarvest = require('./updateHarvest');
 const farmingSeedHarvest = require('./farmingSeedHarvest');
 const seasonalHarvest = require('./seasonalHarvest');
 const wikiTitles = require('./wikiTitles');
+const reviewLedger = require('./reviewLedger');
 
 // One threshold for every harvest and sync. Wiki content changes slowly; a
 // week-old snapshot is still trustworthy context, and every restart re-checks.
@@ -177,6 +178,15 @@ function refreshSeasonal() {
 // decide (e.g. an unreadable database) is logged, and the run functions
 // record their own failures into the status endpoints.
 function startWikiRefresh() {
+  // Apply the review ledger even when no harvest is stale: the ledger is a
+  // repository file that changes with the app, so a shipped entry reaches the
+  // stored rows on the next launch. Idempotent, and a ledger problem is only
+  // logged.
+  try {
+    reviewLedger.applyReviewLedger();
+  } catch (err) {
+    console.error('[wiki-refresh] review ledger could not be applied:', err.message);
+  }
   try {
     refreshMethods();
   } catch (err) {

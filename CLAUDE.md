@@ -25,6 +25,7 @@ market screener, high-alch table, shop deals, custom methods with share links.
 - `backend/src/middleware/queryParams.js` - shared query-param helpers for GET list routes (`badRequest`, `parseIntParam`, `parseIntegerParam`, `parsePagination`, `parseMembersFilter`, `parseIdParam`); the parse helpers are pure and the route picks its status (list screeners answer 400, guides/methods answer 422).
 - `backend/src/models/database.js` - opens the database, applies the schema, `run`/`getAll`/`getOne`.
 - `backend/src/data/seed-methods.json` - the built-in seed methods.
+- `backend/src/data/method-reviews.json` - the method review ledger: a status (`verified`, `outdated`, `duplicate` or `unreviewed`) for every wiki-sourced method, variant, guide and recipe, keyed by stable identity and applied by `services/reviewLedger.js` after every harvest, sync, seed insert and startup refresh.
 - `backend/src/data/disassembly-chances.json` - the wiki's per-category disassembly chance table, transcribed and attributed (`services/disassemblyChances.js` derives its totals and master modifiers).
 - `backend/data/` - the fallback database directory; real user data lives in `%APPDATA%\runescape-calc\data` (or `RS_CALC_DATA_DIR`).
 - `backend/scripts/` - `verify-seeds.js` (checks seeds against the live item catalogue) and `resolve-seed-wikis.js` (resolves their wiki pages).
