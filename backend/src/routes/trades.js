@@ -17,16 +17,19 @@ const {
   parseOptionalText,
   NOTES_MAX
 } = require('../middleware/validate');
+const {
+  DEFAULT_LIMIT,
+  MAX_LIMIT,
+  parseIntegerParam,
+  parseTimestampParam
+} = require('../middleware/queryParams');
 const { csvField } = require('../services/csv');
 
 const VALID_DIRECTIONS = ['buy', 'sell'];
 // Same list conventions as methods.js and guides.js: one bounded page by
 // default, capped on request.
-const DEFAULT_LIMIT = 50;
-const MAX_LIMIT = 200;
 const MAX_OFFSET = 1000000;
 const ITEM_ID_MAX = 64;
-const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
 function parseDirection(value, fieldName) {
   if (typeof value !== 'string') {
@@ -61,20 +64,6 @@ function parseTradedAt(value, fieldName) {
     return { ok: false, message: `${fieldName} must be an ISO-8601 date or date-time` };
   }
   return { ok: true, value: trimmed };
-}
-
-// Whole-number query param. Returns {ok, value}; value is the fallback when
-// the param is absent, and repeated (?limit=1&limit=2) params are rejected.
-function parseIntegerQuery(raw, fieldName, { min, max, fallback }) {
-  if (raw === undefined || raw === '') return { ok: true, value: fallback };
-  if (typeof raw !== 'string' || !/^\d+$/.test(raw.trim())) {
-    return { ok: false, message: `${fieldName} must be a whole number` };
-  }
-  const value = Number(raw.trim());
-  if (value < min || value > max) {
-    return { ok: false, message: `${fieldName} must be between ${min} and ${max}` };
-  }
-  return { ok: true, value };
 }
 
 // api_item_id is stored as TEXT, so the filter is an exact string match.
@@ -117,9 +106,11 @@ function tradeWhere(itemId) {
     : { sql: ' AND api_item_id = ?', params: [itemId] };
 }
 
-// The same inclusive range the filtered SQL always used: a date-only end
-// covers that whole day, so only its date part is compared. It applies to ISO
-// rows only, since a legacy spelling cannot be placed in the range.
+// The same inclusive range the filtered SQL always used. from/to arrive from
+// the shared strict parser as written (a date-only `to` has already been
+// extended to the end of its day), so plain string comparison is the range. It
+// applies to ISO rows only, since a legacy spelling cannot be placed in the
+// range.
 function tradedAtRange(from, to) {
   let sql = '';
   const params = [];
@@ -128,7 +119,7 @@ function tradedAtRange(from, to) {
     params.push(from);
   }
   if (to !== null) {
-    sql += DATE_ONLY.test(to) ? ' AND substr(traded_at, 1, 10) <= ?' : ' AND traded_at <= ?';
+    sql += ' AND traded_at <= ?';
     params.push(to);
   }
   return { sql, params };
@@ -258,16 +249,16 @@ router.get(['/export', '/export.csv'], (req, res, next) => {
     const itemId = parseItemIdFilter(req.query.api_item_id);
     if (!itemId.ok) return res.status(422).json(validationMessage(itemId.message));
 
-    const from = parseTradedAt(req.query.from, 'from');
+    const from = parseTimestampParam(req.query.from, 'from', { strict: true });
     if (!from.ok) return res.status(422).json(validationMessage(from.message));
 
-    const to = parseTradedAt(req.query.to, 'to');
+    const to = parseTimestampParam(req.query.to, 'to', { strict: true, endOfDay: true });
     if (!to.ok) return res.status(422).json(validationMessage(to.message));
 
     const { visible: trades, excludedNonIso } = readTradesForExport({
       itemId: itemId.value,
-      from: from.value,
-      to: to.value
+      from: from.value === undefined ? null : from.value,
+      to: to.value === undefined ? null : to.value
     });
 
     // A CSV file cannot carry a note without corrupting the data, so the
@@ -293,14 +284,14 @@ router.get(['/export', '/export.csv'], (req, res, next) => {
 // day. `count` is the filter-matching total so a pager can size itself.
 router.get('/', (req, res, next) => {
   try {
-    const limit = parseIntegerQuery(req.query.limit, 'limit', {
+    const limit = parseIntegerParam(req.query.limit, 'limit', {
       min: 1,
       max: MAX_LIMIT,
       fallback: DEFAULT_LIMIT
     });
     if (!limit.ok) return res.status(422).json(validationMessage(limit.message));
 
-    const offset = parseIntegerQuery(req.query.offset, 'offset', {
+    const offset = parseIntegerParam(req.query.offset, 'offset', {
       min: 0,
       max: MAX_OFFSET,
       fallback: 0
@@ -310,16 +301,16 @@ router.get('/', (req, res, next) => {
     const itemId = parseItemIdFilter(req.query.api_item_id);
     if (!itemId.ok) return res.status(422).json(validationMessage(itemId.message));
 
-    const from = parseTradedAt(req.query.from, 'from');
+    const from = parseTimestampParam(req.query.from, 'from', { strict: true });
     if (!from.ok) return res.status(422).json(validationMessage(from.message));
 
-    const to = parseTradedAt(req.query.to, 'to');
+    const to = parseTimestampParam(req.query.to, 'to', { strict: true, endOfDay: true });
     if (!to.ok) return res.status(422).json(validationMessage(to.message));
 
     const { trades: page, count, nonIsoCount } = readTradesPage({
       itemId: itemId.value,
-      from: from.value,
-      to: to.value,
+      from: from.value === undefined ? null : from.value,
+      to: to.value === undefined ? null : to.value,
       limit: limit.value,
       offset: offset.value
     });

@@ -56,6 +56,60 @@ describe('parseTimestampParam', () => {
     expect(parseTimestampParam('20/12/2026', 'from').ok).toBe(false);
     expect(parseTimestampParam('2026-13-45', 'to').ok).toBe(false); // ISO-shaped but not a date
   });
+
+  it('strict keeps the calendar grammar Date.parse would roll over', () => {
+    // Strict answers the value as written: the trades range compares it
+    // against stored spellings verbatim.
+    expect(parseTimestampParam('2026-12-20', 'from', { strict: true })).toEqual({
+      ok: true,
+      value: '2026-12-20'
+    });
+    expect(parseTimestampParam('2026-12-20T13:00:00Z', 'from', { strict: true })).toEqual({
+      ok: true,
+      value: '2026-12-20T13:00:00Z'
+    });
+    expect(parseTimestampParam('2026-12-20T15:30:00+02:00', 'to', { strict: true })).toEqual({
+      ok: true,
+      value: '2026-12-20T15:30:00+02:00'
+    });
+    // endOfDay still extends a date-only bound to the whole day.
+    expect(parseTimestampParam('2026-12-20', 'to', { strict: true, endOfDay: true })).toEqual({
+      ok: true,
+      value: '2026-12-20T23:59:59.999Z'
+    });
+  });
+
+  it.each([
+    '2026-02-30', // V8 rolls it to March 2
+    '2026-02-29', // 2026 is not a leap year
+    '2100-02-29', // century years leap only every 400
+    '2026-13-01',
+    '2026-01-32',
+    '2026-12-20T24:00:00Z', // V8 rolls hour 24 to the next day
+    '2026-12-20T13:60:00Z',
+    '2026-12-20T13:00:60Z',
+    '2026-12-20T13:00:00+24:00',
+    '2026-12-20T13:00', // seconds are required
+    'December 20, 2026'
+  ])('strict rejects %j', (bad) => {
+    expect(parseTimestampParam(bad, 'from', { strict: true })).toEqual({
+      ok: false,
+      message: 'from must be an ISO-8601 date or date-time'
+    });
+  });
+
+  it('strict rejects a present-but-blank value and repeated params', () => {
+    for (const blank of ['', '  ']) {
+      expect(parseTimestampParam(blank, 'to', { strict: true })).toEqual({
+        ok: false,
+        message: 'to must be an ISO-8601 date or date-time'
+      });
+    }
+    // Express hands a repeated param over as an array.
+    expect(parseTimestampParam(['2026-01-01', '2026-02-01'], 'from', { strict: true }).ok).toBe(false);
+    // Non-strict keeps treating blank as absent.
+    expect(parseTimestampParam('', 'to')).toEqual({ ok: true, value: undefined });
+  });
 });
 
 describe('parseIntParam', () => {

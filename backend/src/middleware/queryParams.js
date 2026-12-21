@@ -5,6 +5,8 @@
 // its own status: list screeners answer 400 through badRequest, the
 // guides/methods 422 family formats validationMessage itself.
 
+const { isIso8601Timestamp } = require('../services/tradeIngest');
+
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 200;
 
@@ -56,18 +58,39 @@ function parseIntegerParam(value, fieldName, { min, max, fallback }) {
 // pass a zone unless that is what you mean. endOfDay extends a date-only value
 // to the end of that UTC day (23:59:59.999) so a `to` bound includes the whole
 // day; a value that names an instant is left alone.
-function parseTimestampParam(raw, fieldName, { endOfDay = false } = {}) {
+//
+// strict replaces Date.parse's lenient reading with the trade grammar
+// (services/tradeIngest.js's isIso8601Timestamp): a calendar-invalid day
+// ('2026-02-30', '2026-02-29' outside a leap year) or an out-of-range
+// component (hour 24) is rejected instead of silently rolling over, and a
+// present-but-blank value is rejected rather than treated as absent. Its
+// message is the trades route's documented
+// "<field> must be an ISO-8601 date or date-time". A strict value is answered
+// as written (trimmed) instead of normalized, because its caller compares it
+// against stored spellings verbatim; endOfDay still extends a date-only value
+// to the end of that UTC day.
+function parseTimestampParam(raw, fieldName, { endOfDay = false, strict = false } = {}) {
+  const message = strict
+    ? `${fieldName} must be an ISO-8601 date or date-time`
+    : `${fieldName} must be an ISO 8601 date or timestamp`;
   if (raw === undefined || String(raw).trim() === '') {
-    return { ok: true, value: undefined };
+    return strict && raw !== undefined ? { ok: false, message } : { ok: true, value: undefined };
   }
   const str = String(raw).trim();
+  if (strict) {
+    if (!isIso8601Timestamp(str)) return { ok: false, message };
+    if (endOfDay && /^\d{4}-\d{2}-\d{2}$/.test(str)) {
+      return { ok: true, value: `${str}T23:59:59.999Z` };
+    }
+    return { ok: true, value: str };
+  }
   if (!/^\d{4}-\d{2}-\d{2}($|T)/.test(str)) {
-    return { ok: false, message: `${fieldName} must be an ISO 8601 date or timestamp` };
+    return { ok: false, message };
   }
   const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(str);
   const ms = Date.parse(dateOnly && endOfDay ? `${str}T23:59:59.999Z` : str);
   if (Number.isNaN(ms)) {
-    return { ok: false, message: `${fieldName} must be an ISO 8601 date or timestamp` };
+    return { ok: false, message };
   }
   return { ok: true, value: new Date(ms).toISOString() };
 }
