@@ -286,9 +286,13 @@ function Calculators() {
 
   // --- Smithing money-maker ------------------------------------------------
   const [smithingMetal, setSmithingMetal] = useState('bronze');
-  // The last answer the page received, keyed by the metal it answers: a key
-  // that no longer matches the chosen metal means a new answer is on its way.
+  // Retry asks again for the same metal: a new attempt is a new request.
+  const [smithingAttempt, setSmithingAttempt] = useState(0);
+  // The last answer the page received, keyed by the request it answers: a key
+  // that no longer matches the metal and attempt asked for now means a new
+  // answer is on its way.
   const [smithingAnswer, setSmithingAnswer] = useState(SMITHING_IDLE_ANSWER);
+  const smithingRequestKey = smithingMetal ? `${smithingMetal}|${smithingAttempt}` : null;
 
   // The charge-cost assumption: `null` is the wiki's default; a MoneyInput
   // report is what the player typed (an emptied field falls back to the
@@ -362,19 +366,19 @@ function Calculators() {
   }, [requestKey, selected, chargeInvalid, chargeValue]);
 
   // Smithing: fetch ranked rows for the chosen metal. The answer is stored with
-  // the metal it answers; what is on screen is derived from that below.
+  // the request it answers; what is on screen is derived from that below.
   useEffect(() => {
-    if (!smithingMetal) return undefined;
+    if (!smithingRequestKey) return undefined;
     let cancelled = false;
     getSmithingCalc({ metal: smithingMetal }).then(
       (response) => {
         if (cancelled) return;
-        setSmithingAnswer({ key: smithingMetal, status: 'ready', data: response.data, error: null });
+        setSmithingAnswer({ key: smithingRequestKey, status: 'ready', data: response.data, error: null });
       },
       (err) => {
         if (cancelled) return;
         setSmithingAnswer({
-          key: smithingMetal,
+          key: smithingRequestKey,
           status: 'error',
           data: null,
           error: getApiErrorMessage(err, 'Unable to load smithing profit.')
@@ -384,14 +388,20 @@ function Calculators() {
     return () => {
       cancelled = true;
     };
-  }, [smithingMetal]);
+  }, [smithingRequestKey, smithingMetal]);
 
   // What the Smithing screen shows, derived from the answer on hand and the
-  // metal chosen now: a switch shows the skeleton until its own answer lands.
-  const smithingSettled = smithingAnswer.key === smithingMetal;
-  const smithingLoading = Boolean(smithingMetal) && !smithingSettled;
+  // request made now: a switch or a retry shows the skeleton until its own
+  // answer lands.
+  const smithingSettled = smithingAnswer.key === smithingRequestKey;
+  const smithingLoading = Boolean(smithingRequestKey) && !smithingSettled;
   const smithingData = smithingSettled ? smithingAnswer.data : null;
   const smithingError = smithingSettled ? smithingAnswer.error : null;
+  // Every row is priced from the one catalogue snapshot, so the rows share a
+  // profit kind; it is read from them, never assumed.
+  const smithingProfitKind = smithingData?.rows?.find((row) => row.profit_kind)?.profit_kind;
+
+  const retrySmithing = () => setSmithingAttempt((value) => value + 1);
 
   // What is on screen, derived from the answer on hand and the request the
   // form asks for now.
@@ -741,7 +751,7 @@ function Calculators() {
 
         {smithingLoading && <SkeletonStats label="Loading smithing profit" />}
 
-        {smithingError && <ErrorState message={smithingError} />}
+        {smithingError && <ErrorState message={smithingError} onRetry={retrySmithing} />}
 
         {smithingData && (
           <>
@@ -751,6 +761,10 @@ function Calculators() {
                 <> &middot; {formatGp(smithingData.bar_price)}</>
               )}
             </h4>
+            <p className="calc-caption">
+              Prices: {priceMeta(smithingData)}
+              {smithingProfitKind && ` · profit figures: ${smithingProfitKind}`}
+            </p>
 
             <DataTable
               sortable={false}

@@ -15,6 +15,9 @@ const SMITHING_RESULT = {
   metal: 'bronze',
   bar_name: 'Bronze bar',
   bar_price: 100,
+  kind: 'guide price (daily)',
+  fetched_at: new Date().toISOString(),
+  age_seconds: 0,
   scroll_modifier: 0.02,
   high_alch_multiplier: 0.6,
   rows: [
@@ -24,6 +27,7 @@ const SMITHING_RESULT = {
       xp: 30,
       bars: 2,
       prices_known: true,
+      profit_kind: 'live-computed',
       profit_per_item: 300,
       profit_per_xp: 10,
       high_alch_value: 60,
@@ -79,6 +83,27 @@ describe('Calculators (smithing)', () => {
     await userEvent.selectOptions(select, 'bronze');
     await screen.findByText('Bronze sword');
     expect(screen.getByText(/Smelting from ore/)).toBeInTheDocument();
+  });
+
+  it('labels its figures with their kind and age', async () => {
+    renderPage();
+    await screen.findByText('Bronze sword');
+    // The catalogue snapshot's own kind and age, then the rows' profit kind.
+    expect(screen.getByText(/guide price \(daily\) · just now/)).toBeInTheDocument();
+    expect(screen.getByText(/profit figures: live-computed/)).toBeInTheDocument();
+  });
+
+  it('shows a failed load with a Retry that asks again', async () => {
+    api.getSmithingCalc.mockRejectedValueOnce(new Error('Network Error'));
+    renderPage();
+    expect(await screen.findByText('Network Error')).toBeInTheDocument();
+    expect(api.getSmithingCalc).toHaveBeenCalledTimes(1);
+
+    await userEvent.click(screen.getByRole('button', { name: /retry/i }));
+
+    await screen.findByText('Bronze sword');
+    expect(api.getSmithingCalc).toHaveBeenCalledTimes(2);
+    expect(api.getSmithingCalc).toHaveBeenLastCalledWith({ metal: 'bronze' });
   });
 
   it('carries wiki attribution', () => {
