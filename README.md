@@ -121,7 +121,7 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   The table lives in `backend/src/data/smithing-profit.json` with the wiki link and
   access date. The Calculators page now ships a Smithing screen over this route:
   pick a metal, see the ranked rows with profit per item and per XP, the
-  scroll variant and the high-alch cross-check, and the route's not_covered list.
+  high-alch cross-check, and the route's not_covered list.
 - **PvM drop value** — `GET /api/calculators/drops?monster=&kills_per_hour=` prices a
   monster page's harvested drop table at live prices: expected value per kill over the
   exactly-known lines, and value per hour at the player's own kill rate. Each line
