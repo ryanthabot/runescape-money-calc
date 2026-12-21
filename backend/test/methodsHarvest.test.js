@@ -35,6 +35,7 @@ const request = require('supertest');
 const app = require('../src/index');
 const { fetchAllRows } = require('../src/services/wikiBucket');
 const wikiTitles = require('../src/services/wikiTitles');
+const { getAll: dbGetAll } = require('../src/models/database');
 
 // Harvest completions schedule the debounced pending-titles pass; cancel it so
 // no pass fires after Jest tears the environment down.
@@ -561,5 +562,47 @@ describe('POST /api/methods/harvest (wiki import)', () => {
 
     const wikiOnly = await listMethods('?origin=wiki&limit=200');
     expect(wikiOnly.body.total).toBe(10);
+  });
+
+  // Issue #822: wiki_page_id is a page's identity, so every variant row of a
+  // page must carry it (the review ledger matches by it). A regression that
+  // wrote it only to the first variant would leave the others keyed to no page.
+  it('stores the wiki page id on every variant row of a multi-variant page', async () => {
+    const pageIds = new Map([
+      ['Air rune', 501], // two recipe variants
+      ['Money making guide/Farming torstol', 502] // two mmg versions
+    ]);
+    const variantRows = (page) =>
+      dbGetAll('SELECT variant_key, wiki_page_id FROM methods WHERE wiki_page = ?', [page]);
+    const expectEveryVariant = (page, pageId) => {
+      const rows = variantRows(page);
+      expect(rows).toHaveLength(2);
+      expect(new Set(rows.map((row) => row.variant_key)).size).toBe(2);
+      for (const row of rows) expect(row.wiki_page_id).toBe(pageId);
+    };
+
+    // Harvest once with no page id known: the rows exist with a null id, so
+    // the assertion below cannot pass on a stale id the update kept.
+    setBuckets({ recipes: RECIPE_FIXTURES, mmg: MMG_FIXTURES });
+    await harvestAndWait();
+    for (const page of pageIds.keys()) {
+      for (const row of variantRows(page)) expect(row.wiki_page_id).toBeNull();
+    }
+
+    // The title cache knows each page id now (the cache-first path a real
+    // harvest uses): the update path must write it to every variant row.
+    for (const [page, pageId] of pageIds) {
+      wikiTitles.cacheResult(page, { title: page, page_id: pageId });
+    }
+    await harvestAndWait();
+    for (const [page, pageId] of pageIds) expectEveryVariant(page, pageId);
+
+    // And the insert path writes it too: sweep the wiki rows, then harvest the
+    // same pages again from scratch.
+    setBuckets({ recipes: [], mmg: [] });
+    await harvestAndWait();
+    setBuckets({ recipes: RECIPE_FIXTURES, mmg: MMG_FIXTURES });
+    await harvestAndWait();
+    for (const [page, pageId] of pageIds) expectEveryVariant(page, pageId);
   });
 });
