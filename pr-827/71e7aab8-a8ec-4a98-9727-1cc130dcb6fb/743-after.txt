@@ -1,0 +1,19 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest --testPathPattern profile.test.js --testNamePattern sparse protocol-order
+
+PASS test/profile.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-kBeVmK\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+
+Test Suites: 1 skipped, 1 passed, 1 of 2 total
+Tests:       21 skipped, 2 passed, 23 total
+Snapshots:   0 total
+Time:        3.589 s
+Ran all test suites matching /profile.test.js/i with tests matching "sparse protocol-order".
+

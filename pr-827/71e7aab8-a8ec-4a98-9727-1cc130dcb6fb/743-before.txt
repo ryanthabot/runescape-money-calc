@@ -1,0 +1,52 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest --testPathPattern profile.test.js --testNamePattern sparse protocol-order
+
+FAIL test/profile.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-A3ui0i\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+  ΓùÅ GET /api/profile/:name: sparse protocol-order profiles are not relabelled ΓÇ║ serves protocol labels when the Strength row is missing
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 3
+    Received: undefined
+
+      385 |     expect(res.status).toBe(200);
+      386 |     const byName = Object.fromEntries(res.body.profile.skills.map((s) => [s.skill, s.level]));
+    > 387 |     expect(byName.Defence).toBe(3);
+          |                            ^
+      388 |     expect(byName.Strength).toBeUndefined();
+      389 |     expect(byName.Ranged).toBe(6);
+      390 |     expect(byName.Prayer).toBe(7);
+
+      at Object.toBe (test/profile.test.js:387:28)
+
+  ΓùÅ GET /api/profile/:name: sparse protocol-order profiles are not relabelled ΓÇ║ serves Hunter under its own name when Construction is missing
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 3
+    Received: undefined
+
+      400 |     expect(res.status).toBe(200);
+      401 |     const byName = Object.fromEntries(res.body.profile.skills.map((s) => [s.skill, s.level]));
+    > 402 |     expect(byName.Defence).toBe(3);
+          |                            ^
+      403 |     expect(byName.Hunter).toBe(23);
+      404 |     expect(byName.Construction).toBeUndefined();
+      405 |   });
+
+      at Object.toBe (test/profile.test.js:402:28)
+
+Test Suites: 1 failed, 1 skipped, 1 of 2 total
+Tests:       2 failed, 21 skipped, 23 total
+Snapshots:   0 total
+Time:        2.689 s
+Ran all test suites matching /profile.test.js/i with tests matching "sparse protocol-order".
+
