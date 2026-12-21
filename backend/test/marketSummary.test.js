@@ -8,6 +8,7 @@ const app = require('../src/index');
 const weirdgloop = require('../src/services/weirdgloop');
 const livePrices = require('../src/services/livePrices');
 const { getDatabase } = require('../src/models/database');
+const marketStore = require('../src/services/marketStore');
 
 // Issue #341: the summary's four market-overview lists, built only from the
 // catalogue, the stored daily history and the live feed's reported averages.
@@ -54,6 +55,11 @@ function liveEntry(buy, sell, buyVolume = 0, sellVolume = 0) {
 }
 
 async function summary() {
+  // A write makes buildStatsMap serve its previous map for one turn and
+  // rebuild on the next; settle that so the request sees the history this
+  // test seeded.
+  marketStore.buildStatsMap(getDatabase());
+  await new Promise((resolve) => setImmediate(resolve));
   const res = await request(app).get('/api/market/summary');
   expect(res.status).toBe(200);
   return res.body;

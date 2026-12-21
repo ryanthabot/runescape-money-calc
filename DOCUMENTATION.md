@@ -43,7 +43,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `done`); deviation stats. The 90-day stats map behind the screener and summary is computed
   once per data change and cached in `marketStore` behind a cheap invalidation marker (UTC
   day + a write epoch bumped by every `price_history` write through the module + a
-  `COUNT(*)` row check), so the ~100 ms full-window scan is not paid per view. Endpoints under
+  `COUNT(*)` row check), so the ~100 ms full-window scan is not paid per view: a changed
+  marker keeps serving the previous map and schedules one coalesced rebuild on the next
+  event-loop turn (`setImmediate`), so a request never runs the scan (only the first view,
+  with no map yet, builds it). Endpoints under
   `/api/market`: `screener` (sortable deviation/volume/alch-spread ranking + filters,
   per-item `signals` from `services/marketSignals.js` (surge, dump, accumulation, wide
   spread, thin, alch, overpriced, each with the triggering figure, its kind and age) and
