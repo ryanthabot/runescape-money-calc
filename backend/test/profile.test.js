@@ -354,3 +354,53 @@ describe('GET /api/profile/:name: profiles imported before the slot-order fix (#
     expect(res.body.profile.skills.some((s) => s.skill === 'Hitpoints')).toBe(false);
   });
 });
+
+// --- Issue #743 -------------------------------------------------------------
+
+describe('GET /api/profile/:name: sparse protocol-order profiles are not relabelled', () => {
+  // Writes a profile as the current client stores it: SKILLS[slot] as the
+  // label and slot + 1 as the level, for each slot present, in slot order.
+  function insertProtocolProfile(name, slots) {
+    const db = getDatabase();
+    db.prepare(
+      `INSERT INTO player_profiles (name, imported_at, refreshed_at)
+       VALUES (?, '2026-01-01 00:00:00', '2026-01-01 00:00:00')`
+    ).run(name);
+    const insert = db.prepare(
+      `INSERT INTO player_profile_skills (profile_name, skill, level, xp, rank)
+       VALUES (?, ?, ?, ?, NULL)`
+    );
+    for (const slot of slots) {
+      insert.run(name, hiscores.SKILLS[slot], slot + 1, (slot + 1) * 1000);
+    }
+  }
+
+  it('serves protocol labels when the Strength row is missing', async () => {
+    // [Overall, Attack, Defence, Ranged, Prayer] is an increasing subsequence
+    // of the legacy display order, so order alone called it legacy and served
+    // Defence's values under Strength's name. No evidence pair is complete.
+    insertProtocolProfile('SparseProtocolChar', [0, 1, 2, 5, 6]);
+
+    const res = await request(app).get('/api/profile/SparseProtocolChar');
+    expect(res.status).toBe(200);
+    const byName = Object.fromEntries(res.body.profile.skills.map((s) => [s.skill, s.level]));
+    expect(byName.Defence).toBe(3);
+    expect(byName.Strength).toBeUndefined();
+    expect(byName.Ranged).toBe(6);
+    expect(byName.Prayer).toBe(7);
+  });
+
+  it('serves Hunter under its own name when Construction is missing', async () => {
+    // The same shape on the second ambiguous pair: [Overall, Attack, Defence,
+    // Hunter] maps to legacy slots 0, 1, 3, 23 and used to serve Hunter's
+    // values as Construction's.
+    insertProtocolProfile('SparseHunterChar', [0, 1, 2, 22]);
+
+    const res = await request(app).get('/api/profile/SparseHunterChar');
+    expect(res.status).toBe(200);
+    const byName = Object.fromEntries(res.body.profile.skills.map((s) => [s.skill, s.level]));
+    expect(byName.Defence).toBe(3);
+    expect(byName.Hunter).toBe(23);
+    expect(byName.Construction).toBeUndefined();
+  });
+});
