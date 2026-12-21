@@ -91,6 +91,23 @@ const CHIP_STATES = [
     archive: { text: /Live · updated/, state: 'live', tone: 'neutral' }
   },
   {
+    name: 'archive failed',
+    status: {
+      last_snapshot: ago(4 * MINUTE),
+      last_live_prices: ago(70 * MINUTE),
+      last_guide_prices: ago(9 * MINUTE),
+      // A failure newer than the last success: the archive chip warns, and
+      // ages by the last successful capture it still has.
+      last_archive_capture: ago(3 * HOUR),
+      archive_capture_failed_at: ago(HOUR),
+      last_refresh_failed: false
+    },
+    text: LIVE_UPDATED,
+    state: 'live',
+    tone: 'neutral',
+    archive: { text: /Refresh failed · /, state: 'failed', tone: 'warning' }
+  },
+  {
     name: 'stale',
     status: {
       last_snapshot: ago(3 * DAY + 5 * HOUR),
