@@ -55,6 +55,33 @@ describe('updateMatcher.mentionedInText', () => {
   });
 });
 
+describe('updateMatcher.mentionedInNormalizedText', () => {
+  const TEXT =
+    'Enchanted bolts have been rebalanced. Onyx bolts were in a reasonably good place, ' +
+    'and onyx and dragonstone bolts do less than the tooltip advertises.';
+
+  it.each([
+    ['Dragonstone bolts', TEXT],
+    ["Dragonstone's bolts", TEXT],
+    ['Ruby bolt', 'the ruby bolts were rebalanced'],
+    ['Ring box', 'three ring boxes opened'],
+    ['Coins', 'RuneCoins'],
+    ['', TEXT],
+    ['Ruby', '']
+  ])('matches the normalised wrapper: %s', (name, text) => {
+    const phrase = updateMatcher.normalizePhrase(name);
+    const hay = updateMatcher.normalizePhrase(text);
+    expect(updateMatcher.mentionedInNormalizedText(phrase, hay)).toBe(
+      updateMatcher.mentionedInText(name, text)
+    );
+  });
+
+  it('answers false for non-string inputs', () => {
+    expect(updateMatcher.mentionedInNormalizedText(123, 'x')).toBe(false);
+    expect(updateMatcher.mentionedInNormalizedText('x', null)).toBe(false);
+  });
+});
+
 describe('updateMatcher.labelForName', () => {
   it.each([
     ['a long specific name asserts', 'Dragonstone bolts', 'match'],
