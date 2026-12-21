@@ -95,3 +95,48 @@ describe('GET /api/trades/export.csv', () => {
     expect(res.body.error.message).toMatch(field);
   });
 });
+
+// The export shares the list's where-clause, so a legacy spelling must match
+// there too, and the unfiltered export must still carry every row.
+describe('GET /api/trades/export.csv api_item_id spelling', () => {
+  let rowsBefore;
+
+  beforeAll(async () => {
+    const res = await request(app).get('/api/trades/export.csv');
+    rowsBefore = res.text.trimEnd().split('\r\n').length;
+    addTrade({ itemId: '0453', tradedAt: '2026-05-01T10:00:00Z', name: 'Zero-padded legacy' });
+    addTrade({ itemId: '453', tradedAt: '2026-05-02T10:00:00Z', name: 'Plain' });
+    addTrade({ itemId: 'abc', tradedAt: '2026-05-03T10:00:00Z', name: 'Non-numeric' });
+  });
+
+  it('exports a legacy leading-zero row under the plain spelling', async () => {
+    const res = await request(app).get('/api/trades/export.csv?api_item_id=453');
+    expect(res.status).toBe(200);
+    const lines = res.text.trimEnd().split('\r\n');
+    expect(lines).toHaveLength(3); // header + the two spellings
+    expect(res.text).toContain('Zero-padded legacy');
+    expect(res.text).toContain('Plain');
+  });
+
+  it('exports the same rows under the leading-zero spelling of the filter', async () => {
+    const res = await request(app).get('/api/trades/export.csv?api_item_id=0453');
+    expect(res.status).toBe(200);
+    expect(res.text.trimEnd().split('\r\n')).toHaveLength(3);
+  });
+
+  it('matches a non-numeric id exactly, never its leading-zero spelling', async () => {
+    const exact = await request(app).get('/api/trades/export.csv?api_item_id=abc');
+    expect(exact.text.trimEnd().split('\r\n')).toHaveLength(2);
+    expect(exact.text).toContain('Non-numeric');
+
+    const padded = await request(app).get('/api/trades/export.csv?api_item_id=0abc');
+    expect(padded.text).toBe(
+      'id,api_item_id,item_name,direction,quantity,price_each,traded_at,note,created_at,updated_at\r\n'
+    );
+  });
+
+  it('leaves the unfiltered export serving every row', async () => {
+    const res = await request(app).get('/api/trades/export.csv');
+    expect(res.text.trimEnd().split('\r\n')).toHaveLength(rowsBefore + 3);
+  });
+});
