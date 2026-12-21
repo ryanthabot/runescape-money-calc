@@ -399,7 +399,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   and `GET /api/market/seasonal` lists the current and upcoming windows with their wiki
   links. `POST /api/market/seasonal/refresh` re-reads the event types' wiki listings and
   stores the windows it finds, merged under the shipped file and never replacing or
-  deleting it, so the calendar keeps rolling past the file's last window; a failed refresh
+  deleting it, so the calendar keeps rolling past the file's last window; the startup
+  refresh runs the same harvest when the stored one is older than a week, so the calendar
+  keeps itself without a click. A failed refresh
   answers 502 (504 on a timeout) and leaves the calendar as it was. With `api_item_id` it
   adds that item's track record from the app's own archive:
   for every observed occurrence the pre-window run-up, the during-window move and the

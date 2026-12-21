@@ -50,6 +50,14 @@ jest.mock('../src/services/updateHarvest', () => ({
     join: { status: 'idle', last_run: null, joined: 0 }
   }))
 }));
+// The seasonal calendar's wiki pages are answered by the real service's own
+// suite (seasonalHarvest.test.js); here the harvest is mocked so the startup
+// suite stays about refresh timing and never fetches a page.
+jest.mock('../src/services/seasonalHarvest', () => ({
+  runSeasonalRefresh: jest.fn(),
+  isRunning: jest.fn(() => false),
+  getSeasonalRefreshStatus: jest.fn(() => ({ status: 'idle', last_harvest: null }))
+}));
 
 const mockFetchGuideIndex = jest.fn();
 const mockFetchGuidePage = jest.fn();
@@ -68,6 +76,7 @@ const geCatalogue = require('../src/services/geCatalogue');
 const weirdgloop = require('../src/services/weirdgloop');
 const newsHarvest = require('../src/services/newsHarvest');
 const updateHarvest = require('../src/services/updateHarvest');
+const seasonalHarvest = require('../src/services/seasonalHarvest');
 const { REFRESH_MAX_AGE_MS } = require('../src/services/wikiRefresh');
 const { getOne, run } = require('../src/models/database');
 const wikiTitles = require('../src/services/wikiTitles');
@@ -270,6 +279,17 @@ beforeEach(() => {
   // News is fresh/fresh-agnostic per test; the default is stale so the other
   // tests keep the startup refresh's news kick they always had.
   newsHarvest.isStale.mockReturnValue(true);
+  // The seasonal calendar's stamp is fresh by default, so the tests that seed
+  // every other refresh fresh still assert "nothing starts"; the seasonal
+  // tests below make it stale/missing, in flight or failing.
+  seasonalHarvest.isRunning.mockReturnValue(false);
+  seasonalHarvest.getSeasonalRefreshStatus.mockReturnValue({
+    status: 'done',
+    occurrences: 0,
+    event_types: 0,
+    last_harvest: recentIso()
+  });
+  seasonalHarvest.runSeasonalRefresh.mockResolvedValue({ status: 'done' });
   // The Update index is likewise stale by default (a missing stamp is stale),
   // so the tests that seed every other stamp fresh must also say so here.
   updateHarvest.isRunning.mockReturnValue(false);
@@ -1023,6 +1043,86 @@ describe('startup wiki refresh', () => {
 
     expect(newsHarvest.isStale).toHaveBeenCalled();
     expect(newsHarvest.runNewsHarvest).not.toHaveBeenCalled();
+  });
+
+  test('a stale seasonal stamp starts the seasonal calendar harvest', async () => {
+    primeUpstream();
+    seedEveryOtherRefreshFresh();
+    seasonalHarvest.getSeasonalRefreshStatus.mockReturnValue({
+      status: 'done',
+      occurrences: 0,
+      event_types: 0,
+      last_harvest: staleIso()
+    });
+    await startApp();
+
+    expect(seasonalHarvest.runSeasonalRefresh).toHaveBeenCalledTimes(1);
+  });
+
+  test('a missing seasonal stamp starts the seasonal calendar harvest', async () => {
+    primeUpstream();
+    seedEveryOtherRefreshFresh();
+    seasonalHarvest.getSeasonalRefreshStatus.mockReturnValue({
+      status: 'idle',
+      occurrences: 0,
+      event_types: 0,
+      last_harvest: null
+    });
+    await startApp();
+
+    expect(seasonalHarvest.runSeasonalRefresh).toHaveBeenCalledTimes(1);
+  });
+
+  test('a fresh seasonal stamp starts no seasonal harvest', async () => {
+    primeUpstream();
+    seedEveryOtherRefreshFresh();
+    await startApp();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    expect(seasonalHarvest.runSeasonalRefresh).not.toHaveBeenCalled();
+  });
+
+  test('a seasonal refresh already in flight is not restarted by a second server start', async () => {
+    primeUpstream();
+    seedEveryOtherRefreshFresh();
+    seasonalHarvest.isRunning.mockReturnValue(true);
+    seasonalHarvest.getSeasonalRefreshStatus.mockReturnValue({
+      status: 'running',
+      occurrences: 0,
+      event_types: 0,
+      last_harvest: staleIso()
+    });
+
+    await startApp();
+    secondServer = await startServer({ port: 0 });
+
+    expect(seasonalHarvest.runSeasonalRefresh).not.toHaveBeenCalled();
+  });
+
+  test('a failing seasonal harvest is caught and logged, and the server keeps serving', async () => {
+    primeUpstream();
+    seedEveryOtherRefreshFresh();
+    seasonalHarvest.getSeasonalRefreshStatus.mockReturnValue({
+      status: 'done',
+      occurrences: 0,
+      event_types: 0,
+      last_harvest: staleIso()
+    });
+    // The run rethrows on failure (its status write records 'error'); the
+    // startup kick must catch it instead of leaving an unhandled rejection.
+    seasonalHarvest.runSeasonalRefresh.mockRejectedValue(new Error('seasonal upstream down'));
+    const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      await startApp();
+      await waitFor(() =>
+        logSpy.mock.calls.some((args) =>
+          String(args[0]).includes('[wiki-refresh] seasonal refresh failed')
+        )
+      );
+      expect((await request(app).get('/api/health')).status).toBe(200);
+    } finally {
+      logSpy.mockRestore();
+    }
   });
 
 });

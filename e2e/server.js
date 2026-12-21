@@ -15,6 +15,24 @@ const marketIndexes = require('./fixtures/market-indexes.json');
 const PRICE_MODULE = 'Module:GEPricesByIDs/data.json';
 const VOLUME_MODULE = 'Module:GEVolumes/data.json';
 
+// The seasonal calendar harvest's listing pages, derived from the shipped
+// calendar itself (the same wiki_url -> page title rule the harvest uses), and
+// one dated table every one of them answers with.
+const seasonalEvents = require('../backend/src/data/seasonal-events');
+const SEASONAL_TITLES = new Set(
+  seasonalEvents.event_types.map((type) => {
+    const pathname = new URL(type.wiki_url).pathname;
+    const marker = pathname.startsWith('/wiki/') ? '/wiki/' : '/w/';
+    return decodeURIComponent(pathname.slice(marker.length)).replace(/_/g, ' ');
+  })
+);
+const SEASONAL_TABLE = `{| class="wikitable"
+! Start date
+! End date
+|-
+| [[8 December]] [[2026]] || [[3 January]] [[2027]]
+|}`;
+
 // Any host without an interceptor below fails the request instead of
 // letting it out of the machine.
 nock.disableNetConnect();
@@ -58,6 +76,13 @@ nock('https://runescape.wiki')
     if (action === 'bucket') return [200, { bucket: [] }];
     if (url.searchParams.get('list') === 'embeddedin') {
       return [200, { query: { embeddedin: [] } }];
+    }
+    // The seasonal calendar harvest reads each event type's listing page at
+    // startup. Answer them with one stand-in dated window so the pass finds
+    // rows and completes instead of recording an error in the background; the
+    // shipped calendar file stays the baseline the read route merges under.
+    if (action === 'parse' && SEASONAL_TITLES.has(page)) {
+      return [200, { parse: { wikitext: SEASONAL_TABLE, text: '' } }];
     }
     if (action === 'parse') return [200, { parse: { wikitext: '', text: '' } }];
     if (action === 'query' && url.searchParams.get('titles')) {
