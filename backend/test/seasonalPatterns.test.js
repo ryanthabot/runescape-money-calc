@@ -320,6 +320,34 @@ All times are in UTC.
     ]);
   });
 
+  test('a four-column holiday table (event, start, end, notes) keeps its window', () => {
+    const CHRISTMAS_WITH_NOTES = `{| class="wikitable"
+! Event !! Start date !! End date !! Notes
+|-
+| [[2027 Christmas event]] || [[8 December]] [[2027]] || [[3 January]] [[2028]] || Runs into the new year.
+|}`;
+    expect(seasonalPatterns.parseEventTable(CHRISTMAS_WITH_NOTES)).toEqual([
+      {
+        announcement: null,
+        start: '2027-12-08',
+        end: '2028-01-03',
+        notes: 'Runs into the new year.',
+        wiki_url: 'https://runescape.wiki/w/2027_Christmas_event'
+      }
+    ]);
+  });
+
+  test('a dated announcement still needs a dated end', () => {
+    const UNKNOWN_END = `{| class="wikitable"
+|-
+| [[1 March]] [[2027]]
+| [[5 March]] [[2027]]
+| ''Unknown''
+| Missing end.
+|}`;
+    expect(seasonalPatterns.parseEventTable(UNKNOWN_END)).toEqual([]);
+  });
+
   test('a nested table inside a notes cell is not read as event rows', () => {
     const NESTED = `{| class="wikitable"
 |-
