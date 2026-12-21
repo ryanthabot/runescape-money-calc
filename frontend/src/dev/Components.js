@@ -17,7 +17,8 @@ import Tabs from '../components/Tabs';
 import MoneyInput from '../components/MoneyInput';
 import Modal from '../components/Modal';
 import ConfirmModal from '../components/ConfirmModal';
-import { Field, TextInput, Select, Checkbox } from '../components/FormControls';
+import { Field, TextInput, Select, Checkbox, Fieldset } from '../components/FormControls';
+import ChoiceCard from '../components/ChoiceCard';
 import { ClockIcon, SearchIcon, StarIcon } from '../components/icons';
 import { SAMPLE_ITEMS } from '../mockups/sampleData';
 import '../styles/components.css';
@@ -357,6 +358,7 @@ function FormControlsArrangement() {
   const [members, setMembers] = useState(false);
   const [query, setQuery] = useState('');
   const [scope, setScope] = useState('All items');
+  const [showcaseLayout, setShowcaseLayout] = useState('cards');
   return (
     <Section title="Form controls" intro="A label over the control, a hint under it; an error takes the hint's line. The same fields arrange themselves by the layout setting.">
       <div className="dev-form">
@@ -392,6 +394,44 @@ function FormControlsArrangement() {
           <Field label="Max price" error="Enter a price like 500k or 2.5m.">
             <TextInput value="1o million" onChange={noop} />
           </Field>
+        </div>
+        {/* A choice card: a radio whose whole card is the label, with an
+            optional figure on top; the page arranges the cards. */}
+        <div className="dev-form-group">
+          <h3 className="dev-form-group-title">Choice</h3>
+          <Fieldset label="Layout" hint="The whole card is the radio: its name, its description and its picture.">
+            <div className="dev-choice-cards">
+              <ChoiceCard
+                name="dev-layout"
+                value="cards"
+                checked={showcaseLayout === 'cards'}
+                onChange={() => setShowcaseLayout('cards')}
+                figure={<span className="dev-choice-figure" />}
+                title="Cards"
+                description="A hero card and a card grid."
+                badge={<Badge variant="gold">Default</Badge>}
+              />
+              <ChoiceCard
+                name="dev-layout"
+                value="ledger"
+                checked={showcaseLayout === 'ledger'}
+                onChange={() => setShowcaseLayout('ledger')}
+                figure={<span className="dev-choice-figure" />}
+                title="Ledger"
+                description="Dense tables with every row on one line."
+              />
+              <ChoiceCard
+                name="dev-layout"
+                value="panels"
+                checked={showcaseLayout === 'panels'}
+                onChange={() => setShowcaseLayout('panels')}
+                figure={<span className="dev-choice-figure" />}
+                title="Panels"
+                description="A multi-column dashboard of panels."
+                disabled
+              />
+            </div>
+          </Fieldset>
         </div>
       </div>
       {/* The shared toolbar: small fields on one row, the search taking the free width. */}

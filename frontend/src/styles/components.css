@@ -1452,7 +1452,8 @@
     box-shadow: none;
   }
 
-  .ds-checkbox input:checked {
+  .ds-checkbox input:checked,
+  .rs-choice-card-input:checked {
     border-color: var(--focus-ring);
   }
 }
@@ -1567,5 +1568,177 @@
   grid-column: 2;
   font-size: var(--font-size-xs);
   line-height: var(--line-height-xs);
+  color: var(--text-muted);
+}
+
+/* ---- Choice card ------------------------------------------------------------
+   A radio whose whole card is the label (components/ChoiceCard.js): the
+   caller's figure on top (a preview), then the radio beside the title and
+   its description — the checkbox's two columns, with a picture over them.
+   Pressed is the app's selected state: a gold line, the gold wash and the
+   title in gold ink; the drawn radio says the same, so the colour never
+   carries the choice alone. The radio is drawn like the checkbox: the circle
+   is the whole control, so its outline is the one line that is 3:1. */
+
+.rs-choice-card {
+  --ds-choice-dot: var(--on-gold);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--control-box) minmax(0, 1fr);
+  gap: var(--space-1) var(--space-2);
+  align-items: start;
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast),
+    background-color var(--motion-fast);
+}
+
+/* The figure spans both columns on the first row; the radio and the text
+   share the row under it (a card without a figure has that row only). The
+   rows are placed, not left to flow: the radio comes first in the markup,
+   and flowing would give it the first row on its own. */
+.rs-choice-card-figure {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: block;
+  min-width: 0;
+}
+
+.rs-choice-card-input {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1;
+  width: var(--control-box);
+  height: var(--control-box);
+  /* Centred on the title's first line. */
+  margin: calc(((var(--font-size-sm) * var(--line-height-sm)) - var(--control-box)) / 2) 0 0;
+  appearance: none;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-primary);
+  color-scheme: var(--color-scheme);
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast),
+    background-color var(--motion-fast);
+}
+
+.rs-choice-card:has(> .rs-choice-card-figure) .rs-choice-card-input,
+.rs-choice-card:has(> .rs-choice-card-figure) .rs-choice-card-text {
+  grid-row: 2;
+}
+
+.rs-choice-card-input::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: var(--radius-pill);
+  background: var(--ds-choice-dot);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+}
+
+.rs-choice-card:hover .rs-choice-card-input:not(:disabled) {
+  border-color: var(--gold);
+}
+
+.rs-choice-card-input:active:not(:disabled) {
+  background-color: var(--gold-soft);
+}
+
+.rs-choice-card-input:checked {
+  border-color: var(--gold);
+  background-color: var(--gold);
+}
+
+.rs-choice-card-input:checked::after {
+  opacity: 1;
+}
+
+.rs-choice-card-input:checked:active:not(:disabled) {
+  border-color: var(--gold-hover);
+  background-color: var(--gold-hover);
+}
+
+.rs-choice-card-input:disabled {
+  border-color: var(--border-color);
+  background-color: var(--bg-secondary);
+  cursor: not-allowed;
+}
+
+.rs-choice-card-input:checked:disabled {
+  --ds-choice-dot: var(--text-muted);
+
+  border-color: var(--border-strong);
+}
+
+.rs-choice-card-text {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.rs-choice-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.rs-choice-card-title {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.rs-choice-card-description {
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-muted);
+}
+
+.rs-choice-card:hover:not(:has(input:disabled)) {
+  border-color: var(--gold-border);
+  background-color: var(--bg-secondary);
+}
+
+.rs-choice-card.is-selected,
+.rs-choice-card.is-selected:hover:not(:has(input:disabled)) {
+  border-color: var(--gold);
+  background-color: var(--gold-soft);
+}
+
+.rs-choice-card.is-selected .rs-choice-card-title {
+  color: var(--gold-text);
+}
+
+/* The keyboard's focus: the radio carries the shared ring, and the card
+   around it says which whole tile is focused. */
+.rs-choice-card:has(input:focus-visible) {
+  border-color: var(--focus-ring);
+}
+
+.rs-choice-card:has(input:disabled) {
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.rs-choice-card:has(input:disabled) .rs-choice-card-title {
   color: var(--text-muted);
 }

@@ -1,78 +1,187 @@
-/* Settings page: structure and type only. How the Layout options are arranged
-   lives in styles/layouts/<layout>/settings.css, one file per layout. */
+/* Settings: the page's own layout (docs/design/direction.md, section 6.20).
+   Every part on the page is a shared one — the page header with the app's
+   status chip, the Sections that hold its four regions, the press-chips of
+   the theme, the choice cards of the layout, the strip of Stats, the Field
+   with its Copy action, the Note, the ErrorState and the figures — and this
+   file only arranges them: the page's twelve columns, the two appearance
+   groups on one row, the blocks of each layout's preview, the sources'
+   lines. How the layout choices themselves are arranged lives in
+   styles/layouts/<layout>/settings.css, one file per layout. Built only on
+   tokens.css. */
 
+/* A twelve-column page: Appearance and Prices take the width; Your data and
+   Sources share the last row, half each. */
 .settings-page {
-  max-width: 960px;
-}
-
-.settings-section {
-  margin-top: var(--space-6);
-}
-
-.settings-section-header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin-bottom: var(--space-4);
-}
-
-.settings-section-title {
-  margin: 0;
-  font-size: var(--font-size-lg);
-  line-height: var(--line-height-lg);
-}
-
-.settings-section-intro {
-  color: var(--text-muted);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-sm);
-}
-
-.layout-option {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-card);
-  background: var(--bg-primary);
-  cursor: pointer;
-}
-
-.layout-option:hover {
-  border-color: var(--gold);
-}
-
-.layout-option--current {
-  border-color: var(--gold);
-}
-
-.layout-option input {
-  margin-top: 0.2rem;
-  accent-color: var(--gold);
-}
-
-.layout-option-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-4);
   min-width: 0;
 }
 
-.layout-option-head {
+/* The page header closes with the grid's own gap. */
+.settings-page > .page-header {
+  margin-bottom: 0;
+}
+
+.settings-page > * {
+  grid-column: 1 / -1;
+}
+
+.settings-page > .settings-storage,
+.settings-page > .settings-sources {
+  grid-column: span 6;
+}
+
+/* ---- Appearance ----
+   The two groups on one row: the theme's two chips in a narrow column, the
+   three layout choices beside them with room for their previews. */
+
+.settings-appearance-groups {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.settings-appearance-groups > .settings-theme {
+  grid-column: span 3;
+}
+
+.settings-appearance-groups > .settings-layout {
+  grid-column: span 9;
+}
+
+.settings-theme-options {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
   gap: var(--space-2);
 }
 
-.layout-option-name {
-  font-weight: 600;
-  color: var(--text-primary);
+/* ---- A layout's preview (LayoutPreview in Settings.js) ----
+   The same page drawn three ways: blocks for a hero, cards, tiles and
+   panels; lines for rows. Neutral and quiet, from the surface tokens — the
+   gold marks the chosen card, never the picture inside it. */
+
+.settings-preview {
+  display: grid;
+  gap: var(--space-1);
+  aspect-ratio: 2 / 1;
+  padding: var(--space-2);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-chip);
+  background-color: var(--bg-page);
 }
 
-.layout-option-description {
-  color: var(--text-muted);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-sm);
+/* One step quieter than a control's line, so three tiles of blocks read as
+   pictures, not as controls. */
+.settings-preview-block {
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--radius-kbd);
+  background-color: color-mix(in srgb, var(--border-strong) 75%, var(--bg-page));
+}
+
+/* Cards: a hero over two rows of three cards. */
+.settings-preview--cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: 1.4fr 1fr 1fr;
+}
+
+.settings-preview--cards > .settings-preview-block:first-child {
+  grid-column: 1 / -1;
+}
+
+/* Ledger: a band of three tiles over five dense rows. */
+.settings-preview--ledger {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: 1.5fr repeat(5, 1fr);
+}
+
+.settings-preview--ledger > .settings-preview-block:nth-child(n + 4) {
+  grid-column: 1 / -1;
+}
+
+/* Panels: a wide panel and a narrow one over three. */
+.settings-preview--panels {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: 1fr 1fr;
+}
+
+.settings-preview--panels > .settings-preview-block:first-child {
+  grid-column: span 8;
+}
+
+.settings-preview--panels > .settings-preview-block:nth-child(2) {
+  grid-column: span 4;
+}
+
+.settings-preview--panels > .settings-preview-block:nth-child(n + 3) {
+  grid-column: span 4;
+}
+
+/* ---- Prices ----
+   The warning under the strip: its badge, then the sentence, on a row that
+   wraps. */
+
+.settings-warning {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ---- Sources ----
+   One source to a line group: its name (the link that opens it), what the
+   app reads from it, and under the wiki's the credit the licence asks for. */
+
+.settings-source-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settings-source {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.settings-source-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-1);
+  font-weight: 600;
+}
+
+.settings-source-description {
+  color: var(--text-secondary);
+}
+
+/* The credit line closes up under its description (the shared line is set
+   for the page header; scoped under its source, so it wins whatever order
+   the stylesheets load in). */
+.settings-source > .settings-source-attribution {
+  margin: 0;
+}
+
+/* ---- Narrower than the two-column rows ----
+   The last row stacks first (Sources needs room for its lines), then the
+   appearance groups (three tiles need their width). */
+
+@media (max-width: 72rem) {
+  .settings-page > .settings-storage,
+  .settings-page > .settings-sources {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 56rem) {
+  .settings-appearance-groups > .settings-theme,
+  .settings-appearance-groups > .settings-layout {
+    grid-column: 1 / -1;
+  }
 }
