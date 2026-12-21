@@ -1,0 +1,12 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest tradesList tradesExport --silent
+
+PASS test/tradesExportInjection.test.js
+PASS test/tradesExport.test.js
+PASS test/tradesList.test.js
+
+Test Suites: 3 passed, 3 total
+Tests:       56 passed, 56 total
+Snapshots:   0 total
+Time:        2.491 s, estimated 3 s
