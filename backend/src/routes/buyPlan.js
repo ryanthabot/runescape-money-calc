@@ -78,10 +78,10 @@ router.get('/', async (req, res, next) => {
     const quantity = parsePositiveInt(req.query.quantity, 'quantity', MAX_QUANTITY);
     if (!quantity.ok) return badRequest(res, quantity.message);
 
-    const mapping = await weirdgloop.getItemMapping();
+    await weirdgloop.getItemMapping();
     const fetchedAt = weirdgloop.getCatalogueFetchedAt();
 
-    const item = mapping.find((entry) => entry.id === itemId.value);
+    const item = weirdgloop.getItemIndexCached().byId.get(itemId.value);
     if (!item) return notFound(res, 'Item not found');
 
     // An unknown limit is answered, never assumed: with no stored limit the

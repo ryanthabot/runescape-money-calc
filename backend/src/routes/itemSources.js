@@ -84,8 +84,8 @@ function loadRecipes(db, itemId) {
 router.get('/:itemId/sources', async (req, res, next) => {
   try {
     const itemId = parseIdParam(req.params.itemId);
-    const [mapping] = await Promise.all([weirdgloop.getItemMapping(), ensureSeeded()]);
-    const item = itemId === null ? undefined : mapping.find((i) => i.id === itemId);
+    await Promise.all([weirdgloop.getItemMapping(), ensureSeeded()]);
+    const item = itemId === null ? undefined : weirdgloop.getItemIndexCached().byId.get(itemId);
 
     if (!item) {
       return res.status(404).json({
@@ -121,8 +121,8 @@ router.get('/:itemId/sources', async (req, res, next) => {
 router.get('/:itemId/bonuses', async (req, res, next) => {
   try {
     const itemId = parseIdParam(req.params.itemId);
-    const mapping = await weirdgloop.getItemMapping();
-    const item = itemId === null ? undefined : mapping.find((i) => i.id === itemId);
+    await weirdgloop.getItemMapping();
+    const item = itemId === null ? undefined : weirdgloop.getItemIndexCached().byId.get(itemId);
 
     if (!item) {
       return res.status(404).json({

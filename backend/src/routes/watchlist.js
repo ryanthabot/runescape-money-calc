@@ -108,8 +108,8 @@ router.post('/', async (req, res, next) => {
     const noteParsed = parseOptionalText(note, 'note', NOTES_MAX);
     if (!noteParsed.ok) return res.status(422).json(validationMessage(noteParsed.message));
 
-    const mapping = await weirdgloop.getItemMapping();
-    const item = mapping.find((i) => i.id === parsedId.value);
+    await weirdgloop.getItemMapping();
+    const item = weirdgloop.getItemIndexCached().byId.get(parsedId.value);
     if (!item) {
       return res.status(404).json({ error: { message: 'Item not found', status: 404 } });
     }
