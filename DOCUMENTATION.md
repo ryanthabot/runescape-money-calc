@@ -1186,9 +1186,6 @@ The whole-service WeirdGloop mock (`backend/test/weirdgloopMock.js`) derives
 `getItemIndexCached` from the current `getItemMapping` stub with production's own index
 builder, so stubbing the catalogue alone cannot leave an index naming the fixture's items.
 
-## Releases (Goal 10, part 1)""", "oldString">
-array's `includes` are the accepted shapes.
-
 ## Releases (Goal 10, part 1)
 
 The pipeline as far as this part builds it. The release workflow and the updater wiring are
@@ -1305,7 +1302,6 @@ See README.md for usage/build instructions.
 ---
 
 # PART B — v1 ANALYSIS (pre-rebuild reference)
-
 
 ## 1. What this app is (executive summary)
 
@@ -1652,4 +1648,3 @@ icon set, delete modal, empty states, elevated totals, RuneScape visual identity
 3. **Foundation-first or feature-first?** Recommended: foundation first (~items F1-F6).
 4. **Deployment target?** Local personal tool vs hosted public app — affects auth, DB choice,
    API-key etiquette (real contact in User-Agent), and rate-limit strategy.
-
