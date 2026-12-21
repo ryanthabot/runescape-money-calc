@@ -196,23 +196,24 @@ async function fetchGuidePage(key) {
       `Unexpected parse response shape (wiki parse): ${describeBody(data)}`
     );
   }
-  // A wikitext or text field that is present but wrong-shaped (a number, an
-  // object, null) is an unreadable body, not a table-less legacy page:
-  // reading it as '' would resolve a legacy-shaped page and the sync would
-  // count it as cleanly synced (or the refresh route would stamp a fresh
-  // wiki_fetched_at) over a body the wiki never really sent. Reject into the
-  // caller's error path instead — upsertWikiGuide is never reached, so a
-  // stored guide's fields survive. A genuine empty string still resolves.
+  // An absent or wrong-shaped wikitext or text field is an unreadable body,
+  // not a table-less legacy page: reading it as '' would resolve a
+  // legacy-shaped page and the sync would count it as cleanly synced (or the
+  // refresh route would stamp a fresh wiki_fetched_at) over a body the wiki
+  // never really sent. Reject into the caller's error path instead —
+  // upsertWikiGuide is never reached, so a stored guide's fields survive. A
+  // genuine empty string still resolves; only an absent key (or a non-string
+  // one) is unreadable.
   if (
-    (data.parse.wikitext !== undefined && typeof data.parse.wikitext !== 'string') ||
-    (data.parse.text !== undefined && typeof data.parse.text !== 'string')
+    typeof data.parse.wikitext !== 'string' ||
+    typeof data.parse.text !== 'string'
   ) {
     throw new UnreadableGuideResponse(
       `Unexpected parse response shape (wiki parse): ${describeBody(data)}`
     );
   }
-  const wikitext = typeof data.parse.wikitext === 'string' ? data.parse.wikitext : '';
-  const html = typeof data.parse.text === 'string' ? data.parse.text : '';
+  const wikitext = data.parse.wikitext;
+  const html = data.parse.text;
 
   const params = extractTemplateParams(wikitext);
   const hasTable = Object.keys(params).length > 0;
