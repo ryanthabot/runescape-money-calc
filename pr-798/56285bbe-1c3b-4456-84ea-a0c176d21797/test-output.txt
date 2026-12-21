@@ -2,11 +2,12 @@
 > runescape-calc-backend@2.0.0 test
 > jest updateMatcher newsWarnings
 
+PASS test/updateMatcher.test.js
 PASS test/newsWarnings.test.js
   ΓùÅ Console
 
     console.log
-      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-jWwu34\runescape_calc.db
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-irsSFA\runescape_calc.db
 
       at log (src/models/database.js:151:11)
 
@@ -43,10 +44,9 @@ PASS test/newsWarnings.test.js
       at error (src/services/updateHarvest.js:282:15)
       at Object.<anonymous> (test/newsWarnings.test.js:376:5)
 
-PASS test/updateMatcher.test.js
 
 Test Suites: 2 passed, 2 total
-Tests:       64 passed, 64 total
+Tests:       72 passed, 72 total
 Snapshots:   0 total
-Time:        4.526 s
+Time:        3.272 s, estimated 4 s
 Ran all test suites matching /updateMatcher|newsWarnings/i.
