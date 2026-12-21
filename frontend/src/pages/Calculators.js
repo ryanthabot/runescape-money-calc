@@ -281,7 +281,7 @@ function Calculators() {
   const [selected, setSelected] = useState(null);
 
   // --- Smithing money-maker ------------------------------------------------
-  const [smithingMetal, setSmithingMetal] = useState('');
+  const [smithingMetal, setSmithingMetal] = useState('bronze');
   const [smithingData, setSmithingData] = useState(null);
   const [smithingLoading, setSmithingLoading] = useState(false);
   const [smithingError, setSmithingError] = useState(null);
