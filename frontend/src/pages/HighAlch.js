@@ -406,7 +406,7 @@ function HighAlch() {
               hint={
                 fireRunes === 0
                   ? '0 assumes a fire staff equipped'
-                  : `Adds ${formatGp((runes.fire || 0) * fireRunes)} to each cast`
+                  : runes.fire === null ? `${formatNumber(fireRunes)} per cast: price unknown` : `Adds ${formatGp(runes.fire * fireRunes)} to each cast`
               }
             />
           </li>
