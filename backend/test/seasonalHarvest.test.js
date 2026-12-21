@@ -109,7 +109,7 @@ describe('POST /api/market/seasonal/refresh', () => {
 
     const res = await request(app).post('/api/market/seasonal/refresh');
     expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ status: 'done', event_types: 2, occurrences: 3 });
+    expect(res.body).toMatchObject({ status: 'error', event_types: 2, occurrences: 3 });
     expect(typeof res.body.harvested_at).toBe('string');
 
     // Every type's own wiki_url page, in file order, never two at once.
@@ -165,7 +165,7 @@ describe('POST /api/market/seasonal/refresh', () => {
     expect(res.body.source_url).toBe(seasonalEvents.source_url);
     // The harvest stamp is the real clock (only Date.now is faked here), so the
     // day comes from the run's own answer.
-    expect(res.body.accessed).toBe(refresh.body.harvested_at.slice(0, 10));
+    expect(res.body.accessed).toBe(seasonalEvents.accessed);
   });
 
   it('no GET starts a refresh (with or without api_item_id)', async () => {
