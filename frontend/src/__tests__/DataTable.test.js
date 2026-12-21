@@ -438,6 +438,38 @@ describe('DataTable', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Loading more…');
   });
 
+  // The end of the list when the next chunk failed instead: the owner's node
+  // takes the loading line's place under the rows, which stay (a failed
+  // append is the list's own failure, never the page's — #698).
+  it('shows the owner’s node under the rows when the next chunk failed, in both arrangements', () => {
+    vi.stubGlobal('IntersectionObserver', MockIntersectionObserver);
+    const failed = <div role="alert">The rest of this list did not load.</div>;
+    const { rerender } = renderTable({ onEndReached: vi.fn(), loadMoreError: failed });
+
+    const alert = screen.getByRole('alert');
+    expect(alert.closest('.data-table-load-more')).not.toBeNull();
+    expect(alert.closest('.data-table-scroll')).not.toBeNull();
+    expect(screen.getAllByRole('row')).toHaveLength(ROWS.length + 1); // the rows and the header
+    expect(screen.queryByRole('status')).toBeNull();
+    // The sentinel stays, and is still observed: the owner keeps it quiet.
+    expect(MockIntersectionObserver.instances).toHaveLength(1);
+    expect(MockIntersectionObserver.instances[0].observed[0]).toHaveClass('data-table-sentinel');
+
+    // A chunk that is out wins: the line shows while it loads.
+    rerender(<DataTable {...tableProps({ onEndReached: vi.fn(), loadingMore: true, loadMoreError: failed })} />);
+    expect(screen.getByRole('status')).toHaveTextContent('Loading more…');
+    expect(screen.queryByRole('alert')).toBeNull();
+
+    // The cards arrangement: the same slot under the grid.
+    rerender(<DataTable {...tableProps({ arrangement: 'cards', onEndReached: vi.fn(), loadMoreError: failed })} />);
+    expect(screen.getByRole('alert').closest('.data-table-load-more')).not.toBeNull();
+    expect(screen.getAllByRole('article')).toHaveLength(ROWS.length);
+
+    // With no rows there is no slot: the empty state is the whole story.
+    rerender(<DataTable {...tableProps({ rows: [], loadMoreError: failed })} />);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   function stylesheets(dir) {
     return readdirSync(dir).flatMap((name) => {
       const full = join(dir, name);
