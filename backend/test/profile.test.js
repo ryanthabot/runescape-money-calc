@@ -404,3 +404,63 @@ describe('GET /api/profile/:name: sparse protocol-order profiles are not relabel
     expect(byName.Construction).toBeUndefined();
   });
 });
+
+// --- Issue #860 -------------------------------------------------------------
+
+describe('GET /api/profile/:name: every disagreeing pair is legacy evidence', () => {
+  // Writes rows exactly as the old code wrote them: one row per stored label,
+  // in slot order (rowid order), with the given values.
+  function insertRows(name, rows) {
+    const db = getDatabase();
+    db.prepare(
+      `INSERT INTO player_profiles (name, imported_at, refreshed_at)
+       VALUES (?, '2026-01-01 00:00:00', '2026-01-01 00:00:00')`
+    ).run(name);
+    const insert = db.prepare(
+      `INSERT INTO player_profile_skills (profile_name, skill, level, xp, rank)
+       VALUES (?, ?, ?, ?, NULL)`
+    );
+    for (const [skill, level] of rows) insert.run(name, skill, level, level * 1000);
+  }
+
+  it('relabels when the only disagreeing pair is Runecrafting/Crafting', async () => {
+    // [Runecrafting, Crafting] is an increasing subsequence of the legacy
+    // display order (slots 7 and 9, Hitpoints' row missing), and the two
+    // orders disagree on that pair: protocol has Crafting at 13 before
+    // Runecrafting at 21. Neither Strength/Defence nor Construction/Hunter is
+    // complete, so the old two-pair check called it ambiguous and served the
+    // legacy labels as they were. The stored order is the legacy one, so the
+    // pair proves the profile legacy: slot 7's values are Magic's, slot 9's
+    // Woodcutting's.
+    insertRows('LegacyRunecraftingCraftingChar', [['Runecrafting', 8], ['Crafting', 10]]);
+
+    const res = await request(app).get('/api/profile/LegacyRunecraftingCraftingChar');
+    expect(res.status).toBe(200);
+    const byName = Object.fromEntries(res.body.profile.skills.map((s) => [s.skill, s.level]));
+    expect(byName.Magic).toBe(8);
+    expect(byName.Woodcutting).toBe(10);
+    expect(byName.Runecrafting).toBeUndefined();
+    expect(byName.Crafting).toBeUndefined();
+  });
+
+  it('compares the stored Hitpoints label as Constitution when deriving the evidence', async () => {
+    // A protocol-order profile from between #472 and the official-name
+    // change, missing Strength's row: [Overall, Attack, Defence, Hitpoints]
+    // is protocol slots 0, 1, 2, 4 and an increasing legacy subsequence
+    // (0, 1, 3, 8). Read as its own legacy slot, Hitpoints would make
+    // Defence/Hitpoints look inverted; as Constitution (protocol 4) it is
+    // not, so the profile stays protocol order and Hitpoints is only
+    // renamed on the way out.
+    insertRows('GappedProtocolHitpointsChar', [
+      ['Overall', 1], ['Attack', 2], ['Defence', 3], ['Hitpoints', 5]
+    ]);
+
+    const res = await request(app).get('/api/profile/GappedProtocolHitpointsChar');
+    expect(res.status).toBe(200);
+    const byName = Object.fromEntries(res.body.profile.skills.map((s) => [s.skill, s.level]));
+    expect(byName.Defence).toBe(3);
+    expect(byName.Constitution).toBe(5);
+    expect(byName.Strength).toBeUndefined();
+    expect(res.body.profile.skills.some((s) => s.skill === 'Hitpoints')).toBe(false);
+  });
+});
