@@ -119,7 +119,10 @@ function leftOperand(code, at) {
   return code.slice(start, end);
 }
 
-// Every membership test in `source` whose right-hand side is allow-list-named.
+// Every membership test in `source` whose right-hand side ends in an
+// allow-list name. The right-hand side is read as a whole dotted path
+// (`SORT_KEYS`, `mod.SORT_KEYS`, `config.VALID_DIRECTIONS`) and only its last
+// segment is judged, so a member expression cannot hide the allow-list.
 function scanSource(source, file = '<source>') {
   const code = codeOnly(source);
   const headers = forHeaders(code);
@@ -127,10 +130,13 @@ function scanSource(source, file = '<source>') {
   for (const match of code.matchAll(/\bin\b/g)) {
     const at = match.index;
     if (headers.some(([start, end]) => at >= start && at <= end)) continue;
-    const rhs = code.slice(at + 2).match(/^\s*([A-Za-z_$][\w$]*)/);
-    if (!rhs || !isAllowListName(rhs[1])) continue;
+    const rhs = code.slice(at + 2).match(/^\s*([A-Za-z_$][\w$]*(?:\s*\.\s*[A-Za-z_$][\w$]*)*)/);
+    if (!rhs) continue;
+    const name = rhs[1].replace(/\s*\.\s*/g, '.');
+    const lastSegment = name.slice(name.lastIndexOf('.') + 1);
+    if (!isAllowListName(lastSegment)) continue;
     const line = code.slice(0, at).split('\n').length;
-    problems.push({ file, line, name: rhs[1], expression: `${leftOperand(code, at)} in ${rhs[1]}` });
+    problems.push({ file, line, name, expression: `${leftOperand(code, at)} in ${name}` });
   }
   return problems;
 }
@@ -166,6 +172,26 @@ describe('the allow-list membership guard', () => {
     expect(problems.map(describeProblem)).toEqual([
       "backend/src/routes/example.js:1: 'key in SORT_KEYS' tests membership of an allow-list with 'in', which also accepts Object.prototype names; use Object.hasOwn(SORT_KEYS, key) or SORT_KEYS.includes(key)"
     ]);
+  });
+
+  it('fails an `in` test against an allow-list reached through a member expression', () => {
+    const problems = scanSource('if (key in mod.SORT_KEYS) use(key);\n', 'backend/src/routes/example.js');
+    expect(problems.map(describeProblem)).toEqual([
+      "backend/src/routes/example.js:1: 'key in mod.SORT_KEYS' tests membership of an allow-list with 'in', which also accepts Object.prototype names; use Object.hasOwn(mod.SORT_KEYS, key) or mod.SORT_KEYS.includes(key)"
+    ]);
+    expect(scanSource('if (dir in config.VALID_DIRECTIONS) use(dir);\n').map((problem) => problem.name)).toEqual([
+      'config.VALID_DIRECTIONS'
+    ]);
+  });
+
+  it('normalizes whitespace around the dots of a member expression', () => {
+    expect(scanSource('if (key in mod . SORT_KEYS) use(key);\n').map((problem) => problem.name)).toEqual([
+      'mod.SORT_KEYS'
+    ]);
+  });
+
+  it('passes a member expression whose last segment is not an allow-list', () => {
+    expect(scanSource('if (key in row.value) value = row[key];\n')).toEqual([]);
   });
 
   it('passes an own-property test', () => {
