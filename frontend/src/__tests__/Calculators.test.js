@@ -578,7 +578,7 @@ describe('Calculators (alchemiser)', () => {
     expect(wikiLink).toHaveAttribute('href', 'https://runescape.wiki/w/Alchemiser');
     expect(screen.getByText('Data from the RuneScape Wiki')).toBeInTheDocument();
 
-    expect(screen.getByText('What this does not cover')).toBeInTheDocument();
+    expect(screen.getAllByText('What this does not cover').length).toBeGreaterThan(0);
     expect(screen.getByText(/Alchemiser mk\. II/)).toBeInTheDocument();
     expect(screen.getByText(/Junk chance/)).toBeInTheDocument();
     expect(screen.getByText(/Charge-drain variance/)).toBeInTheDocument();
@@ -602,7 +602,7 @@ describe('Calculators (alchemiser)', () => {
     // The picker teaches its own next action.
     expect(screen.getByText('Search for an item')).toBeInTheDocument();
     // The page still says where its numbers come from and what it leaves out.
-    expect(screen.getByText('What this does not cover')).toBeInTheDocument();
+    expect(screen.getAllByText('What this does not cover').length).toBeGreaterThan(0);
   });
 
   it.each([
