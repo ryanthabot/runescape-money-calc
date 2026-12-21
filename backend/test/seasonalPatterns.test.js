@@ -180,6 +180,26 @@ describe('trackRecord per-occurrence math', () => {
     expect(empty.label).toBe(seasonalPatterns.INSUFFICIENT_HISTORY);
     expect(empty.hold_rate).toBeNull();
   });
+
+  test('an unpriced row is skipped, never read as a 0 move', () => {
+    const types = [eventType([occurrence('2026-01-10', '2026-01-12')])];
+    const priced = [
+      archiveRow('2026-01-03T00:00:00.000Z', 100),
+      archiveRow('2026-01-10T00:00:00.000Z', 200),
+      archiveRow('2026-01-12T23:59:59.999Z', 200),
+      archiveRow('2026-01-20T00:00:00.000Z', 200)
+    ];
+    // A row with neither side stored: its midpoint is unknown, so it is
+    // skipped - the previous stored price answers the boundary, and the
+    // unknown is never folded in as 0.
+    const withUnpriced = [...priced, archiveRow('2026-01-11T00:00:00.000Z', null, null)];
+
+    const [expected] = seasonalPatterns.trackRecord(types, priced, NOW);
+    const [record] = seasonalPatterns.trackRecord(types, withUnpriced, NOW);
+    expect(record.occurrences[0]).toEqual(expected.occurrences[0]);
+    expect(record.occurrences[0].observed).toBe(true);
+    expect(record.occurrences[0].figures.during_window_move.value).toBe(0);
+  });
 });
 
 describe('trackRecord labels', () => {

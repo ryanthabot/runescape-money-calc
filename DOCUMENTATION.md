@@ -105,6 +105,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   archive above: for each observed occurrence the 7-day pre-window run-up, the
   during-window move and the 7-day post-window drift, each figure `{value, kind, age}`;
   occurrences the archive does not cover list as unobserved with null figures, never 0;
+  the archive read is bounded (issue #621) the way the ranged history read is: the recent
+  90 days serve every hourly row (guarded at the capture's hourly worst case) and older
+  days answer one point per UTC day, so the multi-year window costs a documented constant
+  of rows instead of the whole retained archive;
   a type needs `MIN_OBSERVATIONS` (3) observed occurrences before it is labelled
   `holding` or `broken` by `HOLD_RATE` (0.6, `holding` at or above it), and `broken` is
   never recommended. A malformed data entry fails the shape test, not startup. No UI yet.
