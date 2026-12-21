@@ -18,6 +18,18 @@ const seasonalPatterns = require('./seasonalPatterns');
 const seasonalEvents = require('../data/seasonal-events');
 const { getDatabase } = require('../models/database');
 
+// Halloween's and Easter's own listing pages are indexes of their year pages
+// with no dates on them, so those two types take their window from the newest
+// year page named for them in the Events page
+// (https://runescape.wiki/w/Events): the page's {{Infobox Event}} release and
+// end dates. The Events page is read once per refresh and each year page at
+// most once.
+const EVENTS_INDEX_TITLE = 'Events';
+const HOLIDAY_EVENT_COLUMNS = {
+  'halloween-event': 'Halloween',
+  'easter-event': 'Easter'
+};
+
 let currentRun = null;
 
 function setMeta(db, key, value) {
@@ -46,9 +58,50 @@ async function performRefresh() {
   // each page, and the wiki client shares the process-wide budget.
   const staged = new Map();
   const harvestedTypes = new Set();
+
+  // The holiday types have no dated rows on their own listing pages: the
+  // Events index names their newest year page, and that page's Infobox Event
+  // gives the window. An unreadable index leaves them without rows for this
+  // run, exactly as an undated listing did before.
+  const holidayTypes = seasonalEvents.event_types.filter((type) => HOLIDAY_EVENT_COLUMNS[type.id]);
+  const yearPages = new Map();
+  if (holidayTypes.length > 0) {
+    let index = null;
+    try {
+      index = await wiki.fetchRawPage(EVENTS_INDEX_TITLE);
+    } catch {
+      index = null;
+    }
+    if (index) {
+      for (const type of holidayTypes) {
+        const title = seasonalPatterns.newestYearPage(index, HOLIDAY_EVENT_COLUMNS[type.id]);
+        if (title) yearPages.set(type.id, title);
+      }
+    }
+  }
+
   for (const type of seasonalEvents.event_types) {
-    const wikitext = await wiki.fetchRawPage(titleFromWikiUrl(type.wiki_url));
-    const occurrences = seasonalPatterns.parseEventTable(wikitext);
+    let occurrences;
+    if (HOLIDAY_EVENT_COLUMNS[type.id]) {
+      const title = yearPages.get(type.id);
+      if (!title) continue;
+      const wikitext = await wiki.fetchRawPage(title);
+      const window = seasonalPatterns.parseInfoboxEvent(wikitext);
+      occurrences = window
+        ? [
+            {
+              announcement: null,
+              start: window.start,
+              end: window.end,
+              notes: '',
+              wiki_url: seasonalPatterns.wikiPageUrl(title)
+            }
+          ]
+        : [];
+    } else {
+      const wikitext = await wiki.fetchRawPage(titleFromWikiUrl(type.wiki_url));
+      occurrences = seasonalPatterns.parseEventTable(wikitext);
+    }
     for (const occurrence of occurrences) {
       staged.set(`${type.id}|${occurrence.start}|${occurrence.end}`, {
         event_type_id: type.id,

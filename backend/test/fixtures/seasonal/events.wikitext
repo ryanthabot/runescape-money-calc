@@ -1,0 +1,220 @@
+<!-- Recorded from https://runescape.wiki/w/Events (action=raw) on 2026-12-21;
+     trimmed to the "List of events" table the harvest reads. -->
+==List of events==
+{| class="wikitable" style="overflow:auto"
+!
+! width="10%" | April Fools
+! width="10%" | Easter
+! width="10%" | Summer
+! width="10%" | Halloween
+! width="10%" | Christmas
+! Other
+|-
+! '''[[2026]]'''
+| [[2026 April Fools|April Fools]]
+| [[2026 Easter event|Easter event]]
+| [[Sunlight Sands Beach (2026)|Summer event]]
+| [[2026 Halloween event|Halloween event]]
+| [[2026 Christmas event|Christmas event]]
+| [[25th Anniversary celebrations]], [[Double XP]], [[Tales of Pride]], [[Equilibrium League]], [[Well of Restoration]]
+|-
+! '''[[2025]]'''
+| [[2025 April Fools|April Fools]]
+| [[2025 Easter event|Easter event]]
+| [[The Beach (2024 and 2025)|Summer event]]
+| [[2025 Halloween event|Halloween event]]
+| [[2025 Christmas event| Christmas event]]
+| [[24th Anniversary celebrations]], [[Update: New Boss Out Now: Amascut, Goddess of Destruction|Amascut, Race to World First]], [[Catalyst League]], [[Tales of Pride]], [[Shifting Sands]], [[The Need for Mead]], [[Winter Weeks (2025)]], [[Double XP]]
+|-
+! '''[[2024]]'''
+| [[2024 April Fools|April Fools]]
+| [[2024 Easter event|Easter event]]
+| [[The Beach (2024 and 2025)|Summer event]]
+| [[2024 Halloween event|Halloween event]]
+| [[2024 Christmas event|Christmas event]]
+| [[23rd Anniversary celebrations]], [[Birthday Buff Bonanza]], [[2024 Valentine's Day event]], [[Double XP Live]], [[Thok's Smashing Buffs]], [[Tales of Pride]], [[2024 Pride event]], [[Gate of Elidinis Hunt]], [[Winter Weeks (2024)]]
+|-
+! '''[[2023]]'''
+| [[2023 April Fools|April Fools]]
+| [[Spring Festival (2023)|Easter event]]
+| [[The Beach (2023)|Summer event]]
+| [[2023 Halloween event|Halloween event]]
+| [[2023 Christmas event|Christmas event]]
+| [[Frank's Free Chest]], [[The Raptor's Rampage]], [[2023 Valentine's Day event]], [[Double XP Live]], [[Golden Cape Hunt]], [[Tales of Pride]], [[Thok's Smashing Buffs]], [[Vorkath Hunt: Guard and Lantern]], [[Forinthry Frontier]], [[Parcels from the Dead]], [[Hero Pass: Underworld]]
+|-
+! '''[[2022]]'''
+| [[2022 April Fools|April Fools]]
+| [[Spring Festival (2022)|Easter event]]
+| [[The Beach (2022)|Summer event]]
+| [[2022 Halloween event|Halloween event]]
+| [[2022 Christmas event|Christmas event]]
+| [[Double XP Live]], [[Tales of Pride]], [[300 Million Party]], [[Fresh Start Worlds]], [[Expedition to the Wilderness]], [[Journey to Iaia]], [[Path of the Creators - Part II]], [[The Winter Trials]], [[Vic the trader]]
+|-
+! '''[[2021]]'''
+| [[2021 April Fools|April Fools]]
+| [[Spring Festival (2021)|Easter event]]
+| [[The Beach (2021)|Summer event]]
+| [[2021 Halloween event|Halloween event]]
+| [[2021 Christmas event|Christmas event]]
+| [[20th Anniversary celebrations]] ([[Grand Party]], [[20th Anniversary celebrations#Golden Partyhat Hunt|Golden Party Hat Hunt]]), [[Double XP Live]], [[Awesome April]], [[Mental Health Awareness Week (2021)]], [[Battle of the Monolith]], [[Frank's Free Deaths]], [[Yak to Basics]], [[Yak to the Light]], [[Path of the Creators]], [[Wintumber Aurora]], [[Leonard's Lucky Dip]], [[Vic the trader]]
+|-
+! '''[[2020]]'''
+| [[2020 April Fools|April Fools]]
+| [[2020 Easter event|Easter event]]
+| [[The Beach (2020)|Summer event]]
+| [[2020 Halloween event|Halloween event]]
+| [[2020 Christmas event|Christmas event]]
+| [[Winter Chill Off]], [[Double XP Live]], [[Master Crafting]], [[Travelling Artisan (August 2020)]], [[Gielinorian Giving (2020)]], [[Travelling Artisan (October 2020)]], [[Zodiyak Track]], [[Yak to the Shadows]], [[Kerapac Track]], [[The Knight Before Christmas]], [[Wintumber Warmer]], [[Independence Day Celebration]], [[Vic the trader]], [[The Drop]]
+|-
+! '''[[2019]]'''
+| [[2019 April Fools|April Fools]]
+| [[2019 Easter event|Easter event]]
+| [[Summer Skill Off|Summer event]]
+| {{NA}}
+| [[2019 Christmas event|Christmas event]]
+| [[Valkyrie's Return]], [[Double XP Live]], [[Avoiding Dental Catastrophe]], [[Mental Health Awareness Week (2018-2020)]], [[Vic the trader]], [[Song of Seren]], [[Breaking the Storm]], [[Count Yakula's Yak Track]], [[2019 Winter event]], [[Balthazar's Big Raffle]], [[Independence Day Celebration]]
+|-
+! '''[[2018]]'''
+| [[2018 April Fools|April Fools]]
+| {{NA}}
+| [[The Beach (2018)|Summer event]]
+| [[2018 Halloween event|Halloween event]]
+| [[2018 Christmas event|Christmas event]]
+| [[Vic the trader]], [[Double XP Live]], [[Spring Fayre (2018)]], [[Account Security Week]], [[Mental Health Awareness Week (2018-2020)]], [[Faceless Assassins]], [[Zodiac Festival]], [[Plague Doctor]], [[RunePass]], [[Rune Capers]], [[2018 Winter event]], [[Balthazar's Big Raffle]], [[The Drop]]
+|-
+! '''[[2017]]'''
+| [[2017 April Fools|April Fools]]
+| [[2017 Easter event|Easter event]]
+| [[Summer Beach Party (2017)|Summer event]]
+| [[2017 Halloween event|Halloween event]]
+| [[2017 Christmas event|Christmas event]]
+| [[Double XP Weekend]], [[Countdown to Menaphos]], [[Vic the trader]], [[Balthazar's Big Raffle]], [[Double XP Weekend]], [[RuneFest 2017|RuneFest 2017 skillchip hunt]], [[Customer Support Week]], [[NovtumberFest]], [[Dimension of the Damned]], [[Winter Weekends (2017)]], [[Spring Fayre (2017)]], [[New Year's Resolutions]], [[Deathbeard's Demise]], [[2017 Valentine's Day event]], [[2017 Winter event]]
+|-
+! '''[[2016]]'''
+| [[2016 April Fools|April Fools]]
+| [[2016 Easter event|Easter event]]
+| [[Summer Beach Party (2016)|Summer event]]
+| [[2016 Halloween event|Halloween event]]
+| [[2016 Christmas event|Christmas event]]
+| [[15 Year Anniversary Celebrations]], [[God Scoreboard]], [[Bonus XP Weekend]], [[Heart of Gielinor: Encampment]], [[Mega May]], [[Falador Massacre 10th anniversary event]], [[Port Sarim Invasion]], [[Double XP Weekend]], [[Customer Support Week]], [[Attack of the Zombie Sprouts]], [[Christmas Advent Calendar (2016)]], [[Winter Weekends (2016)]], [[Vic the trader]], [[Independence Day Celebration]], [[2016 Thanksgiving event]], [[Walk Like a Zombie]], [[Birth by Fire]], [[Runecrafting & Summoning Rifts]], [[Zodiac Training|Zodiac event]], [[2016 Winter event]], [[Crablet Plunder]]
+|-
+! '''[[2015]]'''
+| [[2015 April Fools|April Fools]]
+| [[2015 Easter event|Easter event]]
+| [[Summer Beach Party (2015)|Summer event]]
+| [[2015 Halloween event|Halloween event]]
+| [[2015 Christmas event|Christmas event]]
+| [[Rose petals]], [[Bonus XP Weekend]], [[RuneScape Road Trip]], [[Tuska Comes]], [[Big Cats Sanctuary]], [[Death Lotus Training]], [[Balthazar's Big Raffle]], [[Customer Support Week]], [[Invasion of Falador]], [[Christmas Advent Calendar (2015)]], [[Winter Weekends (2015)]], [[Vic the trader]], [[Independence Day Celebration]], [[2015 Thanksgiving event]], [[2015 Winter event]], [[Raptor's Challenge]]
+|-
+! '''[[2014]]'''
+| [[2014 April Fools|April Fools]]
+| {{NA}}
+| {{NA}}
+| [[2014 Halloween event|Halloween event]]
+| [[2014 Christmas event|Christmas event]]
+| [[Valentine love note]], [[Cabbage Facepunch Bonanza]], [[RuneScape Road Trip]], [[Royal Rhinos]], [[Balthazar's Big Raffle]], [[Bonus XP Weekend]], [[Winter Weekends (2014)]], [[Vic the trader]], [[Independence Day Celebration]], [[2014 Thanksgiving event]], [[2014 Winter event]]
+|-
+! '''[[2013]]'''
+| [[2013 April Fools|April Fools]]
+| {{NA}}
+| {{NA}}
+| {{NA}}
+| [[2013 Christmas event|Christmas event]]
+| [[Valentine heart]], [[Battle of Lumbridge]], [[Super September]], [[The Bird and the Beast]], [[Festive Cryptic Clue Fest]], [[Tribute to Guthix]], [[Lumbridge Rebuildathon]], [[2013 Thanksgiving event]], [[2013 Winter event]]
+|-
+! '''[[2012]]'''
+| [[2012 April Fools|April Fools]]
+| [[2012 Easter event|Easter event]]
+| {{NA}}
+| [[2012 Halloween event|Halloween event]]
+| [[2012 Christmas event|Christmas event]]
+| [[Winter Weekends (2012)]], [[Bonus XP Weekend]], [[Festival of the Dead]], [[200m accounts|200m Accounts]], [[Beta scientist outfit|Beta weekends]], [[Sizzling Summer]], [[Gielinor Games]], [[Diamond Jubilee]], [[Cryptic Clue Fest IV]], [[Mad May]], [[Bonus XP Weekend]], [[2012 Thanksgiving event]], [[2012 Winter event]]
+|-
+! '''[[2011]]'''
+| [[2011 April Fools|April Fools]]
+| [[2011 Easter event|Easter event]]
+| {{NA}}
+| [[2011 Halloween event|Halloween event]]
+| [[2011 Christmas event|Christmas event]]
+| [[Chrome goggles]], [[The Ultimate Showdown]], [[Bonus XP Weekend]], [[ClusterFlutterer]], [[Cryptic Clue Fest III]], [[Start of May]], [[Bonus XP Weekend]], [[WildyWyrm (2011, historical)|WildyWyrms]], [[RuneScape 10th Anniversary|10th Anniversary]], [[2011 Thanksgiving event]], [[2011 Winter event]]
+|-
+! '''[[2010]]'''
+| [[2010 April Fools|April Fools]]
+| [[2010 Easter event|Easter event]]
+| {{NA}}
+| [[2010 Halloween event|Halloween event]]
+| [[2010 Christmas event|Christmas event]]
+| [[Oktoberfest]], [[Cryptic Clue Fest II]], [[Ire of Phyrrys Festival]], [[Bonus XP Weekend]], [[RuneScape Summer Festival|Summer Festival]], [[Start of May]], [[Bonus XP Weekend]], [[A New Mystery]], [[2009 and 2010 Thanksgiving event|2010 Thanksgiving event]]
+|-
+! '''[[2009]]'''
+| [[2009 April Fools|April Fools]]
+| [[2009 Easter event|Easter event]]
+| {{NA}}
+| [[2009 Halloween event|Halloween event]]
+| [[2009 Christmas event|Christmas event]]
+| [[Cryptic Clue Fest I]], [[Start of May]], [[2009 and 2010 Thanksgiving event|2009 Thanksgiving event]]
+|-
+! '''[[2008]]'''
+| [[2008 April Fools|April Fools]]
+| [[2008 Easter event|Easter event]]
+| {{NA}}
+| [[2008 Halloween event|Halloween event]]
+| [[2008 Christmas event|Christmas event]]
+| [[2008 Thanksgiving event]]
+|-
+! '''[[2007]]'''
+| [[2007 April Fools|April Fools]]
+| [[2007 Easter event|Easter event]]
+| {{NA}}
+| [[2007 Halloween event|Halloween event]]
+| [[2007 Christmas event|Christmas event]]
+| {{NA}}
+|-
+! '''[[2006]]'''
+| {{NA}}
+| [[2006 Easter event|Easter event]]
+| {{NA}}
+| [[2006 Halloween event|Halloween event]]
+| [[2006 Christmas event|Christmas event]]
+| {{NA}}
+|-
+! '''[[2005]]'''
+| [[2005 April Fools|April Fools]]
+| [[2005 Easter event|Easter event]]
+| {{NA}}
+| [[2005 Halloween event|Halloween event]]
+| [[2005 Christmas event|Christmas event]]
+| {{NA}}
+|-
+! '''[[2004]]'''
+| [[2004 April Fools|April Fools]]
+| {{NA}}
+| {{NA}}
+| {{NA}}
+| [[2004 Christmas event|Christmas event]]
+| {{NA}}
+|-
+! '''[[2003]]'''
+| {{NA}}
+| [[2003 Easter event|Easter event]]
+| {{NA}}
+| [[2003 Halloween event|Halloween event]]
+| {{NA}}
+| {{NA}}
+|-
+! '''[[2002]]'''
+| {{NA}}
+| [[2002 Easter event|Easter event]]
+| {{NA}}
+| [[2002 Halloween event|Halloween event]]
+| [[2002 Christmas event|Christmas event]]
+| {{NA}}
+|-
+! '''[[2001]]'''
+| {{NA}}
+| {{NA}}
+| {{NA}}
+| [[2001 Halloween event|Halloween event]]
+| [[2001 Christmas event|Christmas event]]
+| {{NA}}
+|}

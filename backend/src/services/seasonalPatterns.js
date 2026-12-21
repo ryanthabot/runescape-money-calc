@@ -229,9 +229,10 @@ function listCalendar(eventTypes, now = Date.now()) {
 //
 // The shipped file is the curated calendar; the harvest keeps it rolling by
 // reading the dated tables on each event type's own wiki page (the Double XP
-// Events table, the Christmas event table) and storing the occurrences it
-// finds. Everything below is pure text handling: the harvest service does the
-// fetching and the database.
+// Events table, the Christmas event table), and for Halloween and Easter -
+// whose listing pages carry no dates - the newest year page named in the
+// Events index, reading its Infobox Event dates. Everything below is pure text
+// handling: the harvest service does the fetching and the database.
 
 function monthNumber(name) {
   if (!name) return null;
@@ -433,6 +434,155 @@ function parseEventTable(wikitext) {
     occurrences.push(occurrence);
   }
   return occurrences;
+}
+
+// --- The Events index and the holiday year pages ---------------------------
+//
+// Halloween's and Easter's own listing pages are indexes of their year pages
+// with no dates on them. The Events page (https://runescape.wiki/w/Events)
+// lists each year's page per holiday column, and a year page carries
+// {{Infobox Event}} with release and end dates, so those two types take one
+// window from the newest year page named for them.
+
+// Split a template body on a separator at top level, so pipes inside nested
+// templates and links never split a parameter.
+function splitTopLevel(text, separator) {
+  const parts = [];
+  let depth = 0;
+  let current = '';
+  for (let i = 0; i < text.length; i += 1) {
+    const pair = text.slice(i, i + 2);
+    if (pair === '{{' || pair === '[[') {
+      depth += 1;
+      current += pair;
+      i += 1;
+    } else if (pair === '}}' || pair === ']]') {
+      depth -= 1;
+      current += pair;
+      i += 1;
+    } else if (text[i] === separator && depth === 0) {
+      parts.push(current);
+      current = '';
+    } else {
+      current += text[i];
+    }
+  }
+  parts.push(current);
+  return parts;
+}
+
+// The Events page's wikitable, row by row. Its year is a header cell
+// ("! '''[[2026]]'''") that tableRows drops, so this walk keeps it: a year
+// cell opens a row, the "|" lines are its data cells in column order.
+function parseEventsIndex(wikitext) {
+  const header = [];
+  const rows = [];
+  let row = null;
+  let inHeader = true;
+  let depth = 0;
+  const commit = () => {
+    if (row) rows.push(row);
+    row = null;
+  };
+  for (const line of String(wikitext || '').split('\n')) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith('{|')) {
+      depth += 1;
+      continue;
+    }
+    if (trimmed.startsWith('|}')) {
+      if (depth === 1) commit();
+      depth = Math.max(0, depth - 1);
+      continue;
+    }
+    if (depth !== 1) continue;
+    if (trimmed.startsWith('|-')) {
+      commit();
+      inHeader = false;
+      continue;
+    }
+    if (trimmed.startsWith('!')) {
+      const year = /\[\[\s*(\d{4})\s*\]\]/.exec(trimmed);
+      if (year) {
+        commit();
+        row = { year: Number(year[1]), cells: [] };
+        continue;
+      }
+      if (inHeader) {
+        const name = trimmed.slice(1).split('|').pop().trim();
+        if (name) header.push(name);
+      }
+      continue;
+    }
+    if (trimmed.startsWith('|') && row) {
+      for (const cell of trimmed.slice(1).split('||')) row.cells.push(cell.trim());
+    }
+  }
+  commit();
+  return { header, rows };
+}
+
+// The page named in one holiday column's newest year row: "2026 Halloween
+// event" from the Events page. Null when the column is absent or every row of
+// it is empty ({{NA}}).
+function newestYearPage(wikitext, column) {
+  const { header, rows } = parseEventsIndex(wikitext);
+  const index = header.findIndex((name) => name.toLowerCase() === String(column).toLowerCase());
+  if (index < 0) return null;
+  let newest = null;
+  for (const row of rows) {
+    const title = eventLinkIn(row.cells[index] || '');
+    if (!title) continue;
+    if (!newest || row.year > newest.year) newest = { year: row.year, title };
+  }
+  return newest ? newest.title : null;
+}
+
+// The top-level parameters of the first {{Infobox Event}} on a page, nested
+// templates and links kept intact.
+function infoboxEventParams(wikitext) {
+  const text = String(wikitext || '');
+  const marker = /\{\{\s*Infobox Event/i.exec(text);
+  if (!marker) return {};
+  let depth = 0;
+  let end = -1;
+  for (let i = marker.index; i < text.length - 1; i += 1) {
+    const pair = text.slice(i, i + 2);
+    if (pair === '{{') {
+      depth += 1;
+      i += 1;
+    } else if (pair === '}}') {
+      depth -= 1;
+      i += 1;
+      if (depth === 0) {
+        end = i + 1;
+        break;
+      }
+    }
+  }
+  if (end < 0) return {};
+  const body = text.slice(marker.index + 2, end - 2);
+  const params = {};
+  for (const part of splitTopLevel(body, '|')) {
+    const eq = part.indexOf('=');
+    if (eq <= 0) continue;
+    const key = part.slice(0, eq).trim().toLowerCase();
+    if (key && params[key] === undefined) params[key] = part.slice(eq + 1).trim();
+  }
+  return params;
+}
+
+// One window from a year page's Infobox Event: its release day to its end day.
+// Null when either date is missing or unreadable, or the window is reversed.
+function parseInfoboxEvent(wikitext) {
+  const params = infoboxEventParams(wikitext);
+  const release = datesInText(params.release || '');
+  const end = datesInText(params.end || '');
+  if (release.length === 0 || end.length === 0) return null;
+  const start = release[0];
+  const finish = end[end.length - 1];
+  if (start > finish) return null;
+  return { start, end: finish };
 }
 
 // The shipped calendar with harvested occurrences merged in. The file wins on a
@@ -644,6 +794,10 @@ module.exports = {
   validateEvents,
   listCalendar,
   parseEventTable,
+  parseEventsIndex,
+  newestYearPage,
+  parseInfoboxEvent,
+  wikiPageUrl,
   mergeEventTypes,
   archiveRange,
   trackRecord

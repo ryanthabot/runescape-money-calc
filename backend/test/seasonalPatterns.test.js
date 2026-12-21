@@ -1,7 +1,13 @@
 const { useThrowawayDataDir } = require('./setup');
 useThrowawayDataDir();
 
+const fs = require('fs');
+const path = require('path');
 const seasonalPatterns = require('../src/services/seasonalPatterns');
+
+function readFixture(name) {
+  return fs.readFileSync(path.join(__dirname, 'fixtures', 'seasonal', name), 'utf8');
+}
 
 // The pure half of seasonal patterns (Vision Goal 9): the calendar from the
 // data file alone, and one item's track record from fixture archive rows. The
@@ -404,6 +410,80 @@ All times are in UTC.
     expect(seasonalPatterns.parseEventTable('Just prose about [[8 December]] [[2026]].')).toEqual([]);
     expect(seasonalPatterns.parseEventTable('')).toEqual([]);
     expect(seasonalPatterns.parseEventTable(null)).toEqual([]);
+  });
+});
+
+// The Events index names each holiday's year pages (their own listing pages
+// carry no dates), and a year page's Infobox Event gives the window.
+describe('newestYearPage', () => {
+  const EVENTS = readFixture('events.wikitext');
+
+  test('reads the newest year page of each holiday column', () => {
+    expect(seasonalPatterns.newestYearPage(EVENTS, 'Halloween')).toBe('2026 Halloween event');
+    expect(seasonalPatterns.newestYearPage(EVENTS, 'Easter')).toBe('2026 Easter event');
+    expect(seasonalPatterns.newestYearPage(EVENTS, 'Christmas')).toBe('2026 Christmas event');
+  });
+
+  test('a column the page does not have is null', () => {
+    expect(seasonalPatterns.newestYearPage(EVENTS, 'Double XP')).toBeNull();
+    expect(seasonalPatterns.newestYearPage('no table here', 'Halloween')).toBeNull();
+  });
+
+  test('the newest year wins even out of order, and {{NA}} rows are skipped', () => {
+    const TABLE = `{| class="wikitable"
+!
+! Easter
+! Halloween
+|-
+! '''[[2019]]'''
+| [[2019 Easter event]]
+| {{NA}}
+|-
+! '''[[2024]]'''
+| [[2024 Easter event]]
+| [[2024 Halloween event]]
+|-
+! '''[[2023]]'''
+| [[Spring Festival (2023)|Easter event]]
+| [[2023 Halloween event]]
+|}`;
+    expect(seasonalPatterns.newestYearPage(TABLE, 'Easter')).toBe('2024 Easter event');
+    expect(seasonalPatterns.newestYearPage(TABLE, 'Halloween')).toBe('2024 Halloween event');
+  });
+});
+
+describe('parseInfoboxEvent', () => {
+  test('a year page gives its release and end days', () => {
+    expect(seasonalPatterns.parseInfoboxEvent(readFixture('2026-halloween-event.wikitext'))).toEqual({
+      start: '2026-10-12',
+      end: '2026-11-02'
+    });
+    expect(seasonalPatterns.parseInfoboxEvent(readFixture('2026-easter-event.wikitext'))).toEqual({
+      start: '2026-03-30',
+      end: '2026-04-20'
+    });
+  });
+
+  test('a missing, unreadable or reversed window is null', () => {
+    expect(
+      seasonalPatterns.parseInfoboxEvent('{{Infobox Event\n|release = [[12 October]] [[2026]]\n}}')
+    ).toBeNull();
+    expect(
+      seasonalPatterns.parseInfoboxEvent('{{Infobox Event\n|release = TBA\n|end = TBA\n}}')
+    ).toBeNull();
+    expect(
+      seasonalPatterns.parseInfoboxEvent(
+        '{{Infobox Event\n|release = [[2 November]] [[2026]]\n|end = [[12 October]] [[2026]]\n}}'
+      )
+    ).toBeNull();
+    expect(seasonalPatterns.parseInfoboxEvent('no infobox here')).toBeNull();
+  });
+
+  test('a future year page gives a window the shipped calendar does not have', () => {
+    const window = seasonalPatterns.parseInfoboxEvent(
+      '{{Infobox Event\n|release = [[11 October]] [[2027]]\n|end = [[1 November]] [[2027]]\n}}'
+    );
+    expect(window).toEqual({ start: '2027-10-11', end: '2027-11-01' });
   });
 });
 
