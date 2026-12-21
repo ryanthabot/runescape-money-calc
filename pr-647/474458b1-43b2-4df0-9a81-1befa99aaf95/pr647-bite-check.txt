@@ -1,0 +1,46 @@
+// Focused bite-check for PR #647: the two NEW tests from the branch's suite,
+// run against MASTER's parser (byte-exact extraction) and the branch's.
+const master = require('./master-seasonalPatterns.js');
+const branch = require('C:/Users/ourde/.codeden/wt/runescape-calc/474458b1/backend/src/services/seasonalPatterns.js');
+
+const CHRISTMAS_WITH_NOTES = `{| class="wikitable"
+! Event !! Start date !! End date !! Notes
+|-
+| [[2027 Christmas event]] || [[8 December]] [[2027]] || [[3 January]] [[2028]] || Runs into the new year.
+|}`;
+
+const UNKNOWN_END = `{| class="wikitable"
+|-
+| [[1 March]] [[2027]]
+| [[5 March]] [[2027]]
+| ''Unknown''
+| Missing end.
+|}`;
+
+const EXPECTED_HOLIDAY = [
+  {
+    announcement: null,
+    start: '2027-12-08',
+    end: '2028-01-03',
+    notes: 'Runs into the new year.',
+    wiki_url: 'https://runescape.wiki/w/2027_Christmas_event'
+  }
+];
+
+console.log('master.parseEventTable(four-column holiday):', JSON.stringify(master.parseEventTable(CHRISTMAS_WITH_NOTES)));
+console.log('branch.parseEventTable(four-column holiday):', JSON.stringify(branch.parseEventTable(CHRISTMAS_WITH_NOTES)));
+console.log(
+  'bite (master must miss the window):',
+  JSON.stringify(master.parseEventTable(CHRISTMAS_WITH_NOTES)) === JSON.stringify([]) ? 'BITES' : 'NO BITE'
+);
+console.log(
+  'fix (branch must return the occurrence):',
+  JSON.stringify(branch.parseEventTable(CHRISTMAS_WITH_NOTES)) === JSON.stringify(EXPECTED_HOLIDAY) ? 'FIXED' : 'NOT FIXED'
+);
+console.log(
+  'guard kept (Unknown end skipped on both):',
+  JSON.stringify(master.parseEventTable(UNKNOWN_END)) === '[]' &&
+    JSON.stringify(branch.parseEventTable(UNKNOWN_END)) === '[]'
+    ? 'KEPT'
+    : 'CHANGED'
+);
