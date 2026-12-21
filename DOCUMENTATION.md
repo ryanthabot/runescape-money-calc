@@ -410,15 +410,17 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   no joined Update page surface as unjoined and are retried by the next pass — page texts
   cache, so retries fetch nothing new.
   The matcher (`updateMatcher.js`, pure) answers, for a joined announcement, the player's
-  watched items (`watchlist`) and held items (`services/portfolioSnapshot.js` positions with
-  `quantity_held > 0`) whose names the cached page text mentions: case-, punctuation- and
+  watched items (`watchlist`) and held items (`services/portfolioSnapshot.js`'s
+  `listHeldItems`: the trades replay's positions with `quantity_held > 0`, read with no
+  catalogue or price call) whose names the cached page text mentions: case-, punctuation- and
   possessive-normalised whole-phrase containment with word boundaries and one tolerated
   trailing plural `s`/`es` (irregular plurals are never guessed). Each warning is labelled
   `match` or `candidate`: a name shorter than 8 normalised characters, or one every word of
   which is in the shipped `COMMON_WORDS` list (rune names and stack-generic words), is a
   `candidate`, never asserted. An item watched and held yields one warning with `kinds`
   `["held","watched"]`.
-  `GET /api/news/warnings` reads the stores only (no upstream call): joined announcements
+  `GET /api/news/warnings` reads the stores only (no upstream call, no catalogue or price
+  read - the held set is the trades replay): joined announcements
   within a 90-day window, newest first, each warning carrying the item (id, name, wiki link),
   its kinds and match label, the announcement (title, category, `published_at` with its age,
   canonical link) and the wiki Update page (title, link, matched URL, cached-text age); it also
@@ -876,7 +878,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   and would apply a sale before its buy. A legacy loose spelling the strict grammar
   rejects has no instant: it sorts after the placed trades, by stored text then id, so
   the order stays deterministic. Break-even starts from the tax-derived bound around
-  the average cost rather than scanning up from it one gp at a time.
+  the average cost rather than scanning up from it one gp at a time. The same replay is
+  exposed as `listHeldItems` - the still-held item id, stored name and quantity, with no
+  catalogue or price read - which the update warnings use.
 - **Portfolio CSV export** (`backend/src/routes/portfolio.js`, `backend/src/services/portfolioSnapshot.js`):
   `GET /api/portfolio/export` answers the snapshot `GET /api/portfolio` computes - both
   routes call the one `buildPortfolioSnapshot`, which replays through the same

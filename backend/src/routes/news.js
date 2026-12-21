@@ -147,9 +147,9 @@ router.get('/updates/harvest-status', (req, res) => {
 // wiki Update page mentions. Read-only over the stores: the wiki work (the
 // index sweep and the page fetches) happened at harvest time, so this never
 // starts an upstream call. The player's items come from the watchlist and the
-// portfolio snapshot's held positions (quantity_held > 0); the snapshot's
-// catalogue read is the ordinary priced-read path.
-router.get('/warnings', async (req, res, next) => {
+// held set replayed from the trade log (quantity_held > 0) - no catalogue or
+// price read, which this route never shows.
+router.get('/warnings', (req, res, next) => {
   try {
     const now = Date.now();
     const windowMs = WARNINGS_MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
@@ -174,9 +174,7 @@ router.get('/warnings', async (req, res, next) => {
     for (const row of getAll('SELECT item_name, api_item_id FROM watchlist ORDER BY position ASC, id ASC', [])) {
       addTarget(row.api_item_id, row.item_name, 'watched');
     }
-    const snapshot = await portfolioSnapshot.buildPortfolioSnapshot();
-    for (const position of snapshot.positions) {
-      if (!(position.quantity_held > 0)) continue; // a closed position holds nothing
+    for (const position of portfolioSnapshot.listHeldItems()) {
       addTarget(position.api_item_id, position.item_name, 'held');
     }
 
