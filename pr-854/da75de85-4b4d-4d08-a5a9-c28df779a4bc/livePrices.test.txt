@@ -1,0 +1,16 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest livePrices.test
+
+PASS test/livePrices.test.js
+  livePrices out-of-range timestamps (#842)
+    ΓêÜ a /latest entry with an out-of-range side time is dropped, others keep parsing (26 ms)
+    ΓêÜ a /5m payload with an out-of-range top-level timestamp does not reject and yields blockTime null (2 ms)
+    ΓêÜ a null/absent time parses exactly as before (never-seen side stays null/null) (2 ms)
+    ΓêÜ toIso does not throw on an out-of-range value and returns null (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       4 passed, 4 total
+Snapshots:   0 total
+Time:        0.907 s, estimated 1 s
+Ran all test suites matching /livePrices.test/i.
