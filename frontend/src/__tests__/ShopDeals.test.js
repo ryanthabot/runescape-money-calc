@@ -426,6 +426,21 @@ describe('Shop Deals in the design direction', () => {
     expect(screen.queryByRole('button', { name: 'Harvest shop prices' })).toBeNull();
   });
 
+  // The regression pin for #812: the harvest-status read runs once on mount, so
+  // one failure must not read as "no data" for the rest of the visit, nor hide
+  // the Harvest action, which never needed the stamp in the first place.
+  it('a failed harvest-status read is unknown status: the chip says unavailable and the harvest stays offered', async () => {
+    api.getShopsHarvestStatus.mockRejectedValueOnce(new Error('Network Error'));
+    renderPage();
+    await screen.findByText('Snape grass');
+    const chip = () =>
+      screen.getByText('2 profitable shop deals').closest('.page-meta').querySelector('.rs-data-status');
+
+    await waitFor(() => expect(chip()).toHaveAttribute('data-state', 'unavailable'));
+    expect(chip()).toHaveTextContent(/^Shop pricesStatus unavailable$/);
+    expect(screen.getByRole('button', { name: 'Harvest shop prices' })).toBeInTheDocument();
+  });
+
   it('a harvest that failed is the chip\'s warning and an error whose Retry starts the next one', async () => {
     pinClock();
     api.getShopsHarvestStatus

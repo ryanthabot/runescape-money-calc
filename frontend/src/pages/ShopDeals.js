@@ -70,8 +70,16 @@ const NO_LIST = Object.freeze({
 const CHUNK_FAILED_MESSAGE = 'The rest of this list did not load.';
 
 // The harvest: whether one runs, its progress, the error of the last attempt,
-// and when the last one finished (the age of the shop prices on screen).
-const NO_HARVEST = Object.freeze({ running: false, progress: null, error: null, lastHarvest: null });
+// when the last one finished (the age of the shop prices on screen), and
+// whether the status itself could not be read (an unknown stamp, not an absent
+// one).
+const NO_HARVEST = Object.freeze({
+  running: false,
+  progress: null,
+  error: null,
+  lastHarvest: null,
+  statusUnavailable: false
+});
 
 // A Grand Exchange price is never really zero: the catalogue's 0 is an unknown
 // price and is shown as one.
@@ -310,11 +318,15 @@ function ShopDeals() {
           running: status.status === 'running',
           progress: status,
           error: status.status === 'error' ? HARVEST_FAILED_MESSAGE : null,
-          lastHarvest: status.last_harvest || previous.lastHarvest
+          lastHarvest: status.last_harvest || previous.lastHarvest,
+          statusUnavailable: false
         }));
       })
       .catch(() => {
-        /* progress is cosmetic; ignore transient failures */
+        // The status is unknown, not absent: the chip says so instead of
+        // claiming there is no data, and the Harvest action stays offered
+        // below (it never needed the stamp).
+        if (!cancelled) setHarvest((previous) => ({ ...previous, statusUnavailable: true }));
       });
     return () => {
       cancelled = true;
@@ -334,7 +346,8 @@ function ShopDeals() {
             setHarvest((previous) => ({
               ...previous,
               progress: status,
-              lastHarvest: status.last_harvest || previous.lastHarvest
+              lastHarvest: status.last_harvest || previous.lastHarvest,
+              statusUnavailable: false
             }));
             return;
           }
@@ -342,7 +355,8 @@ function ShopDeals() {
             running: false,
             progress: status,
             error: status.status === 'error' ? HARVEST_FAILED_MESSAGE : null,
-            lastHarvest: status.last_harvest || previous.lastHarvest
+            lastHarvest: status.last_harvest || previous.lastHarvest,
+            statusUnavailable: false
           }));
           setOffset(0);
           setAttempt((n) => n + 1);
@@ -411,7 +425,8 @@ function ShopDeals() {
         setHarvest((previous) => ({
           ...previous,
           progress: status,
-          lastHarvest: status.last_harvest || previous.lastHarvest
+          lastHarvest: status.last_harvest || previous.lastHarvest,
+          statusUnavailable: false
         }));
       })
       .catch(() => {
@@ -426,9 +441,10 @@ function ShopDeals() {
   // The harvest action is offered once on a screen: here while there are
   // deals to read (or filters that hide them), in the empty state when there
   // is nothing yet, and as the Retry when the last attempt failed. It needs a
-  // stamp to sit beside: with none there is no row of the header to hold it.
+  // stamp to sit beside, unless the status could not be read: an unknown
+  // stamp is not an absent one, and the action never needed it.
   const showHarvestAction =
-    harvest.lastHarvest !== null &&
+    (harvest.lastHarvest !== null || harvest.statusUnavailable) &&
     harvest.error === null &&
     (items.length > 0 || hasActiveFilters);
 
@@ -500,11 +516,13 @@ function ShopDeals() {
         attribution
         meta={
           <>
-            {/* The age of the shop prices on screen, and the harvest's own
-                failure when its last attempt failed. */}
+            {/* The age of the shop prices on screen, the harvest's own
+                failure when its last attempt failed, and an unreadable status
+                as unknown rather than "no data". */}
             <DataStatus
               updatedAt={harvest.lastHarvest}
               failed={harvest.error !== null}
+              unavailable={harvest.statusUnavailable && harvest.error === null}
               label="Shop prices"
             />
             {countText !== null && (
