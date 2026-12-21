@@ -153,6 +153,24 @@ function priceMeta(fetchedAt) {
   };
 }
 
+// The instant a meta describes, from a feed timestamp (the ISO instant a
+// /latest entry carries) or a ms epoch. An unreadable instant yields NaN so
+// the caller falls back instead of showing a wrong age.
+function instantMs(value) {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (typeof value === 'string' && value !== '') {
+    const ms = Date.parse(value);
+    if (Number.isFinite(ms)) return ms;
+  }
+  return NaN;
+}
+
+// An unknown price has no source, so no fetch instant describes it: its
+// fetched_at and age_seconds are null rather than borrowing the catalogue's.
+const UNKNOWN_PRICE_META = { fetched_at: null, age_seconds: null };
+
+// The rune prices are the catalogue's own (no /latest read feeds them), so
+// their age is the catalogue snapshot's.
 function runeView(item, fetchedAt) {
   return {
     id: item.id,
@@ -295,7 +313,7 @@ router.get('/alchemiser', async (req, res, next) => {
 
 const MAX_KILLS_PER_HOUR = 1000000;
 const PRICE_AGE_NOTE =
-  "A price's age is the item catalogue snapshot's; a latest reported trade is at most five minutes newer.";
+  "A price's age is its own source's: the /latest feed's instant for a latest reported trade, the item catalogue snapshot's for a catalogue price.";
 const QUANTITY_MIDPOINT = "Quantity is the midpoint of the wiki's low..high range when they differ.";
 const QUANTITY_ONE_BOUND = 'Quantity uses the only bound the wiki states.';
 const ROLLS_ASSUMED = 'A drop line with no rolls is treated as one roll.';
@@ -382,15 +400,24 @@ function expectedQuantity(low, high) {
   return { value: lo === null ? hi : lo, assumption: QUANTITY_ONE_BOUND };
 }
 
-function priceView(item, latestEntry, fetchedAt) {
+function priceView(item, latestEntry, fetchedAt, latestAt) {
   // priceMeta carries the alchemiser's guide-price kind; a drop line's kind
   // says which source actually answered, so it is spread first and overridden.
-  const meta = priceMeta(fetchedAt);
-  if (!item) return { ...meta, value: null, kind: 'unknown' };
-  if (typeof latestEntry === 'number') return { ...meta, value: latestEntry, kind: 'latest' };
+  if (!item) return { ...UNKNOWN_PRICE_META, value: null, kind: 'unknown' };
+  if (typeof latestEntry === 'number') {
+    // A latest price carries the /latest feed's own instant, not the
+    // catalogue's; a feed entry without a readable one keeps the catalogue's
+    // meta - the only age the app then knows - rather than an invented one.
+    const instant = instantMs(latestAt);
+    return {
+      ...priceMeta(Number.isFinite(instant) ? instant : fetchedAt),
+      value: latestEntry,
+      kind: 'latest'
+    };
+  }
   const dumpPrice = item.price || item.value || null;
-  if (dumpPrice === null) return { ...meta, value: null, kind: 'unknown' };
-  return { ...meta, value: dumpPrice, kind: 'dump' };
+  if (dumpPrice === null) return { ...UNKNOWN_PRICE_META, value: null, kind: 'unknown' };
+  return { ...priceMeta(fetchedAt), value: dumpPrice, kind: 'dump' };
 }
 
 function parseCategory(raw) {
@@ -448,6 +475,9 @@ router.get('/drops', async (req, res, next) => {
       weirdgloop.getLatestPrices(ids)
     ]);
     const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+    // The feed's own instants beside the prices (a warm cache read): a
+    // latest-priced line labels its age with them, not with the catalogue's.
+    const latestTimestamps = weirdgloop.getLatestTimestamps(ids);
     const byId = new Map(mapping.map((item) => [String(item.id), item]));
 
     const assumptions = new Set([PRICE_AGE_NOTE]);
@@ -461,7 +491,12 @@ router.get('/drops', async (req, res, next) => {
     const drops = lines.map((line) => {
       const key = Number.isFinite(line.item_id) ? String(line.item_id) : null;
       const item = key === null ? null : byId.get(key);
-      const price = priceView(item, key === null ? undefined : latest[key], fetchedAt);
+      const price = priceView(
+        item,
+        key === null ? undefined : latest[key],
+        fetchedAt,
+        key === null ? undefined : latestTimestamps[key]
+      );
       const quantity = expectedQuantity(line.quantity_low, line.quantity_high);
 
       const rollsAssumed = !Number.isFinite(line.rolls);
@@ -740,10 +775,16 @@ function numericOrText(raw) {
 
 // The drops calculator's one price path, shaped for a named farming figure:
 // cached /latest first, then the catalogue price, then the item's value, then
-// an honest unknown (never 0), with the kind and the snapshot's age.
-function farmingPrice(role, item, name, latestById, fetchedAt) {
+// an honest unknown (never 0), with the kind and the age of the source that
+// answered (the /latest feed's own instant, or the catalogue snapshot's).
+function farmingPrice(role, item, name, latestById, fetchedAt, latestTimestamps) {
   const key = item && item.id !== null && item.id !== undefined ? String(item.id) : null;
-  const view = priceView(item, key === null ? undefined : latestById[key], fetchedAt);
+  const view = priceView(
+    item,
+    key === null ? undefined : latestById[key],
+    fetchedAt,
+    key === null ? undefined : latestTimestamps[key]
+  );
   return {
     role,
     id: item ? item.id : null,
@@ -819,11 +860,13 @@ router.get('/farming', async (req, res, next) => {
     ];
     const latestById = await weirdgloop.getLatestPrices(priceIds);
     const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+    // The feed's own instants beside the prices (a warm cache read).
+    const latestTimestamps = weirdgloop.getLatestTimestamps(priceIds);
 
-    const seedPrice = farmingPrice('seed', seedItem, row.seed_name, latestById, fetchedAt);
-    const cropPrice = farmingPrice('crop', cropItem, cropName, latestById, fetchedAt);
+    const seedPrice = farmingPrice('seed', seedItem, row.seed_name, latestById, fetchedAt, latestTimestamps);
+    const cropPrice = farmingPrice('crop', cropItem, cropName, latestById, fetchedAt, latestTimestamps);
     const protectionViews = payments.map((payment) => {
-      const view = farmingPrice('protection', payment.item, payment.name, latestById, fetchedAt);
+      const view = farmingPrice('protection', payment.item, payment.name, latestById, fetchedAt, latestTimestamps);
       return {
         ...view,
         amount: payment.amount,
@@ -1141,16 +1184,28 @@ router.get('/archaeology', async (req, res, next) => {
     ];
     const latestById = await weirdgloop.getLatestPrices(priceIds);
     const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+    // The feed's own instants beside the prices (a warm cache read).
+    const latestTimestamps = weirdgloop.getLatestTimestamps(priceIds);
     const priceAge = priceMeta(fetchedAt);
 
     const priceForName = (name) => {
       const item = materialItemByName.get(String(name).trim().toLowerCase()) || null;
       if (!item) return null;
-      return priceView(item, latestById[String(item.id)], fetchedAt).value;
+      return priceView(
+        item,
+        latestById[String(item.id)],
+        fetchedAt,
+        latestTimestamps[String(item.id)]
+      ).value;
     };
     const chronotesView = chronotesItem
-      ? priceView(chronotesItem, latestById[String(chronotesItem.id)], fetchedAt)
-      : { ...priceMeta(fetchedAt), value: null, kind: 'unknown' };
+      ? priceView(
+          chronotesItem,
+          latestById[String(chronotesItem.id)],
+          fetchedAt,
+          latestTimestamps[String(chronotesItem.id)]
+        )
+      : { ...UNKNOWN_PRICE_META, value: null, kind: 'unknown' };
     const chronotesPrice = chronotesView.value;
 
     const rows = selected.map((coll) => {
@@ -1271,8 +1326,13 @@ router.get('/archaeology', async (req, res, next) => {
         materials: totals.materials.map((material) => {
           const item = materialItemByName.get(String(material.name).trim().toLowerCase()) || null;
           const view = item
-            ? priceView(item, latestById[String(item.id)], fetchedAt)
-            : { ...priceMeta(fetchedAt), value: null, kind: 'unknown' };
+            ? priceView(
+                item,
+                latestById[String(item.id)],
+                fetchedAt,
+                latestTimestamps[String(item.id)]
+              )
+            : { ...UNKNOWN_PRICE_META, value: null, kind: 'unknown' };
           return {
             name: material.name,
             item_id: item ? item.id : null,
