@@ -254,7 +254,7 @@ function HighAlch() {
           message: getApiErrorMessage(err, 'Unable to load high-alch results.')
         });
         // A failed answer names no price: the strip says so with its dashes.
-        setRunes((previous) => previous ?? { nature: null, fire: null });
+        setRunes({ nature: null, fire: null });
       });
     return () => {
       // A request still out when its effect is left belongs to no one.
