@@ -321,4 +321,37 @@ describe('GET /api/market/offer_hint', () => {
     expect(weirdgloopMock.getLatestPrices).not.toHaveBeenCalled();
     expect(weirdgloopMock.getLast90d).not.toHaveBeenCalled();
   });
+
+  it('charges no GE tax on a Bond suggested sell, but does on a taxable item at the same prices', async () => {
+    const bondId = 732001;
+    const taxableId = 4151;
+    const catalogue = [
+      ...weirdgloopMock.FIXTURE_ITEMS,
+      { id: bondId, name: 'Bond', examine: 'A bond.', members: true, icon: null, highalch: 0, lowalch: 0, limit: null, value: 1000, price: 1000, volume: 1 }
+    ];
+    weirdgloopMock.getItemMapping.mockResolvedValueOnce(catalogue);
+    weirdgloopMock.getItemIndexCached.mockReturnValueOnce(weirdgloopMock.buildIndex(catalogue));
+
+    const prices = { buy: 1000, buyTime: BUY_TIME, sell: 1200, sellTime: SELL_TIME };
+    stubFeed({
+      latest: { [bondId]: { ...prices }, [taxableId]: { ...prices } },
+      five: {
+        [bondId]: { buy: 1100, sell: 1100, buyVolume: 5, sellVolume: 6 },
+        [taxableId]: { buy: 1100, sell: 1100, buyVolume: 5, sellVolume: 6 }
+      }
+    });
+
+    const bondRes = await getHint(String(bondId));
+    expect(bondRes.status).toBe(200);
+    expect(bondRes.body.item).toEqual({ id: bondId, name: 'Bond' });
+    expect(bondRes.body.margin.value).toBe(200);
+    // Bonds are exempt: margin after tax equals the raw margin.
+    expect(bondRes.body.margin_after_tax.value).toBe(200);
+
+    const taxableRes = await getHint(String(taxableId));
+    expect(taxableRes.status).toBe(200);
+    expect(taxableRes.body.margin.value).toBe(200);
+    // 2% of 1,200 rounded down is 24, so a taxable item keeps the tax.
+    expect(taxableRes.body.margin_after_tax.value).toBe(176);
+  });
 });
