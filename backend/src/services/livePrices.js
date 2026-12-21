@@ -86,8 +86,21 @@ function isFiniteNumber(value) {
   return typeof value === 'number' && Number.isFinite(value);
 }
 
+// The largest time value a JS Date can represent (±8.64e15 ms). Anything
+// outside it makes toISOString() throw RangeError: Invalid time value, so an
+// upstream timestamp in that range must never reach it.
+const MAX_TIME_VALUE_MS = 8.64e15;
+
 function toIso(unixSeconds) {
-  return new Date(unixSeconds * 1000).toISOString();
+  const ms = unixSeconds * 1000;
+  if (!Number.isFinite(ms) || Math.abs(ms) > MAX_TIME_VALUE_MS) return null;
+  const date = new Date(ms);
+  if (Number.isNaN(date.getTime())) return null;
+  try {
+    return date.toISOString();
+  } catch (err) {
+    return null;
+  }
 }
 
 // The feed wraps the id map in "data" (both games; the docs describe the
@@ -109,7 +122,9 @@ function parseSide(price, time) {
   const timeMissing = time === null || time === undefined;
   if (priceMissing && timeMissing) return { price: null, time: null };
   if (!isFiniteNumber(price) || !isFiniteNumber(time)) return null;
-  return { price, time: toIso(time) };
+  const timeIso = toIso(time);
+  if (timeIso === null) return null; // out-of-range trade time: drop the entry
+  return { price, time: timeIso };
 }
 
 function parseLatest(payload) {
@@ -283,6 +298,9 @@ module.exports = {
   stopLiveRefresh,
   getStatus,
   isStale,
+  toIso,
+  parseSide,
+  parseAverages,
   IN_USE_INTERVAL_MS,
   REFRESH_INTERVAL_MS,
   FAILURE_TTL_MS
