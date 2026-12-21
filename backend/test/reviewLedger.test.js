@@ -317,6 +317,21 @@ describe('validateLedger', () => {
     expect(problemPaths([validEntry({ wikiRevisionId: null })])).toContain('entries[0].wikiRevisionId');
   });
 
+  it('reports a malformed reviewedAt on an outdated or duplicate entry', () => {
+    const target = validEntry();
+    for (const status of ['outdated', 'duplicate']) {
+      const entry = validEntry({
+        identity: { game: 'rs3', page: `Money making guide/Malformed ${status}`, version: null },
+        status,
+        reason: status === 'outdated' ? 'the wiki moved on' : null,
+        duplicateOf: status === 'duplicate' ? reviewLedger.identityKey(target) : null,
+        reviewedAt: '21/12/2026',
+        history: []
+      });
+      expect(problemPaths([target, entry])).toContain('entries[1].reviewedAt');
+    }
+  });
+
   it('reports outdated without a reason', () => {
     expect(problemPaths([validEntry({ status: 'outdated', reason: null, history: [] })])).toContain(
       'entries[0].reason'
@@ -419,6 +434,27 @@ describe('applying the review ledger', () => {
     expect(reviewSnapshot()).toEqual(before);
   });
 
+  it('stores the history date when a reviewed entry has no reviewedAt', () => {
+    const entry = validEntry({
+      kind: 'recipe',
+      identity: { game: 'rs3', page: RECIPE_PAGE, version: null },
+      status: 'outdated',
+      reason: 'the wiki moved on',
+      reviewedAt: undefined,
+      history: [{ status: 'outdated', at: '2026-12-15', by: 'Reviewer' }]
+    });
+    try {
+      const result = reviewLedger.applyReviewLedger({ ledger: { version: 1, entries: [entry] } });
+      expect(result.applied).toBe(true);
+      expect(methodByPage(RECIPE_PAGE)).toMatchObject({
+        review_status: 'outdated',
+        reviewed_at: '2026-12-15'
+      });
+    } finally {
+      reviewLedger.applyReviewLedger({ ledger: FIXTURE_LEDGER });
+    }
+  });
+
   it('keeps the statuses through a second harvest that upserts the same identities', async () => {
     const idsBefore = getDatabase().prepare('SELECT id, slug FROM methods ORDER BY id').all();
     const before = reviewSnapshot();
@@ -429,6 +465,33 @@ describe('applying the review ledger', () => {
     expect(getDatabase().prepare('SELECT id, slug FROM methods ORDER BY id').all()).toEqual(idsBefore);
     expect(reviewSnapshot()).toEqual(before);
   }, 30000);
+
+  it('does not apply a malformed reviewedAt on an outdated entry', () => {
+    const before = reviewSnapshot();
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const invalid = {
+        version: 1,
+        entries: [
+          validEntry({
+            kind: 'recipe',
+            identity: { game: 'rs3', page: RECIPE_PAGE, version: null },
+            status: 'outdated',
+            reason: 'the wiki moved on',
+            reviewedAt: '21/12/2026',
+            history: []
+          })
+        ]
+      };
+      const result = reviewLedger.applyReviewLedger({ ledger: invalid });
+
+      expect(result.applied).toBe(false);
+      expect(result.problems.map((p) => p.path)).toContain('entries[0].reviewedAt');
+      expect(reviewSnapshot()).toEqual(before);
+    } finally {
+      error.mockRestore();
+    }
+  });
 
   it('changes no row and logs every problem when the ledger is invalid', () => {
     const before = reviewSnapshot();
