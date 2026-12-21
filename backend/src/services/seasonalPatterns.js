@@ -404,9 +404,13 @@ function parseEventTable(wikitext) {
       const dates = datesInText(cell);
       if (dates.length) dated.push({ index, dates });
     });
-    // A four-column listing (Double XP) always dates announcement, start and
-    // end; two dates there mean the end is missing, not a one-day event.
-    if (row.length > 3 && dated.length < 3) continue;
+    // The first cell decides the listing's shape. A dated first cell is Double
+    // XP's announcement column, where two dates mean the end is missing
+    // ("Unknown"), not a one-day event. An undated first cell is a holiday
+    // listing (event | start | end | notes), where the last two dated cells are
+    // the window and a notes column is fine.
+    const firstCellDated = dated.length > 0 && dated[0].index === 0;
+    if (cells.length >= 3 && firstCellDated && dated.length < 3) continue;
     const all = dated.flatMap((entry) => entry.dates.map((value) => ({ index: entry.index, value })));
     if (all.length < 2) continue;
 
