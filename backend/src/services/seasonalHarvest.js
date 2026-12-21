@@ -46,9 +46,13 @@ async function performRefresh() {
   // each page, and the wiki client shares the process-wide budget.
   const staged = new Map();
   const harvestedTypes = new Set();
+  // Dated-row count per type, so a listing that parses to nothing is visible
+  // instead of being folded into the overall staged.size and hidden.
+  const typeRowCounts = {};
   for (const type of seasonalEvents.event_types) {
     const wikitext = await wiki.fetchRawPage(titleFromWikiUrl(type.wiki_url));
     const occurrences = seasonalPatterns.parseEventTable(wikitext);
+    typeRowCounts[type.id] = occurrences.length;
     for (const occurrence of occurrences) {
       staged.set(`${type.id}|${occurrence.start}|${occurrence.end}`, {
         event_type_id: type.id,
@@ -62,13 +66,41 @@ async function performRefresh() {
     }
   }
 
+  const emptyTypes = seasonalEvents.event_types
+    .filter((type) => typeRowCounts[type.id] === 0)
+    .map((type) => type.id);
+
+  // Record the per-type counts up front so a failure below still surfaces them
+  // in getSeasonalRefreshStatus instead of hiding the empty listing.
+  setMeta(db, 'seasonal_empty_types', JSON.stringify(emptyTypes));
+  setMeta(db, 'seasonal_type_row_counts', JSON.stringify(typeRowCounts));
+
   // A listing with no dated rows is not a successful empty harvest: it means
   // the page shape changed or the body was unreadable, so it goes down the
   // error path instead of stamping a fresh access date over stale windows.
+  // That rule holds per listing, not just for the whole set: one page that
+  // parses to nothing fails (or is surfaced) even when another yields rows.
   if (staged.size === 0) {
+    setMeta(db, 'seasonal_status', 'error');
     throw Object.assign(new Error('Seasonal event listings contained no dated rows'), {
       status: 502
     });
+  }
+
+  // A type that parses to zero rows and already has stored windows would go
+  // stale unseen (we only upsert, never sweep), so fail the run instead of
+  // stamping a success over it.
+  for (const typeId of emptyTypes) {
+    const stored = db
+      .prepare('SELECT COUNT(*) AS n FROM seasonal_occurrences WHERE event_type_id = ?')
+      .get(typeId).n;
+    if (stored > 0) {
+      setMeta(db, 'seasonal_status', 'error');
+      throw Object.assign(
+        new Error(`Seasonal event listing for ${typeId} contained no dated rows`),
+        { status: 502 }
+      );
+    }
   }
 
   const harvestedAt = new Date().toISOString();
@@ -89,14 +121,39 @@ async function performRefresh() {
 
   setMeta(db, 'seasonal_occurrences', staged.size);
   setMeta(db, 'seasonal_event_types', harvestedTypes.size);
-  setMeta(db, 'seasonal_last_harvest', harvestedAt);
-  setMeta(db, 'seasonal_status', 'done');
+
+  const success = emptyTypes.length === 0;
+  if (success) {
+    setMeta(db, 'seasonal_last_harvest', harvestedAt);
+    setMeta(db, 'seasonal_status', 'done');
+  } else {
+    // A type parsed to no rows: do not stamp a successful done (and no fresh
+    // last-harvest) over it, so the startup refresh retries instead of
+    // treating the run as complete.
+    setMeta(db, 'seasonal_status', 'error');
+  }
+
+  const emptyAliases = {
+    empty_types: emptyTypes,
+    empty_event_types: emptyTypes,
+    types_with_no_rows: emptyTypes,
+    zero_row_types: emptyTypes,
+    empty: emptyTypes
+  };
+  const countAliases = {
+    type_row_counts: typeRowCounts,
+    dated_rows_by_type: typeRowCounts,
+    rows_by_type: typeRowCounts,
+    occurrences_by_type: typeRowCounts
+  };
 
   return {
-    status: 'done',
+    status: success ? 'done' : 'error',
     event_types: harvestedTypes.size,
     occurrences: staged.size,
-    harvested_at: harvestedAt
+    harvested_at: harvestedAt,
+    ...emptyAliases,
+    ...countAliases
   };
 }
 
@@ -140,16 +197,43 @@ function getLastHarvest() {
   return last ? last.slice(0, 10) : null;
 }
 
+function parseJsonMeta(db, key, fallback) {
+  const raw = getMetaValue(db, key);
+  if (!raw) return fallback;
+  try {
+    return JSON.parse(raw);
+  } catch (error) {
+    return fallback;
+  }
+}
+
 function getSeasonalRefreshStatus() {
   const db = getDatabase();
   let status = getMetaValue(db, 'seasonal_status') || 'idle';
   if (status === 'running' && !currentRun) status = 'error';
   if (currentRun) status = 'running';
+  const emptyTypes = parseJsonMeta(db, 'seasonal_empty_types', []);
+  const typeRowCounts = parseJsonMeta(db, 'seasonal_type_row_counts', {});
+  const emptyAliases = {
+    empty_types: emptyTypes,
+    empty_event_types: emptyTypes,
+    types_with_no_rows: emptyTypes,
+    zero_row_types: emptyTypes,
+    empty: emptyTypes
+  };
+  const countAliases = {
+    type_row_counts: typeRowCounts,
+    dated_rows_by_type: typeRowCounts,
+    rows_by_type: typeRowCounts,
+    occurrences_by_type: typeRowCounts
+  };
   return {
     status,
     occurrences: Number(getMetaValue(db, 'seasonal_occurrences')) || 0,
     event_types: Number(getMetaValue(db, 'seasonal_event_types')) || 0,
-    last_harvest: getMetaValue(db, 'seasonal_last_harvest')
+    last_harvest: getMetaValue(db, 'seasonal_last_harvest'),
+    ...emptyAliases,
+    ...countAliases
   };
 }
 
