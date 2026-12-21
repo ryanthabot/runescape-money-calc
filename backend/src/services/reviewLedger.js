@@ -41,6 +41,14 @@ const REVIEW_COLUMNS = [
   ['duplicate_of', 'TEXT'],
   ['wiki_revision_id', 'INTEGER']
 ];
+// The stable wiki identity beside the review state (issue #753): the page id
+// a row mirrors, so matching survives a rename. Added by the same idempotent
+// PRAGMA-guarded step; 028_wiki_page_identity.sql records it.
+const IDENTITY_COLUMNS = [['wiki_page_id', 'INTEGER']];
+const IDENTITY_INDEXES = [
+  'CREATE INDEX IF NOT EXISTS idx_methods_wiki_page_id ON methods(wiki_page_id)',
+  'CREATE INDEX IF NOT EXISTS idx_guides_wiki_page_id ON guides(wiki_page_id)'
+];
 const ensuredHandles = new WeakSet();
 
 let cachedLedger = null; // { file, data } -- the file is read once
@@ -251,12 +259,13 @@ function ensureReviewColumns(db) {
   if (ensuredHandles.has(db)) return;
   for (const table of ['methods', 'guides']) {
     const existing = new Set(db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name));
-    for (const [name, ddl] of REVIEW_COLUMNS) {
+    for (const [name, ddl] of [...REVIEW_COLUMNS, ...IDENTITY_COLUMNS]) {
       if (!existing.has(name)) {
         db.prepare(`ALTER TABLE ${table} ADD COLUMN ${name} ${ddl}`).run();
       }
     }
   }
+  for (const sql of IDENTITY_INDEXES) db.prepare(sql).run();
   ensuredHandles.add(db);
 }
 
@@ -272,10 +281,13 @@ function reviewValues(entry) {
   };
 }
 
-// The stored rows an entry describes. A wiki entry matches by the canonical
-// page title the rows already store (methods.wiki_page / guides.wiki_key) and,
-// when the entry names a version, by that version label; a null version is the
-// whole page. A seed matches its slug.
+// The stored rows an entry describes. A wiki entry matches by the stable wiki
+// page id when both it and the row carry one (a renamed page keeps its id),
+// and by the canonical page title the rows store (methods.wiki_page /
+// guides.wiki_key) otherwise. The title never papers over a known mismatch: a
+// row whose stored id disagrees with the entry's does not match on its title
+// alone. When the entry names a version, only that version label matches; a
+// null version is the whole page. A seed matches its slug.
 function matchingRows(db, entry) {
   const { kind, identity } = entry;
   if (isNonEmptyString(identity.seed)) {
@@ -286,15 +298,28 @@ function matchingRows(db, entry) {
   // The same page string identityKey names: a padded title is the same identity.
   const page = isNonEmptyString(identity.page) ? identity.page.trim() : '';
   const version = identity.version == null ? null : String(identity.version);
+  // Null when the entry carries no page id: the title decides, as it always has.
+  const pageId = isPositiveInteger(identity.pageId) ? identity.pageId : null;
   if (kind === 'guide') {
     return db
-      .prepare("SELECT id, wiki_revision_id FROM guides WHERE origin = 'wiki' AND wiki_key = ?")
-      .all(page);
+      .prepare(
+        `SELECT id, wiki_revision_id FROM guides
+          WHERE origin = 'wiki'
+            AND ((wiki_page_id IS NOT NULL AND wiki_page_id = ?)
+              OR (wiki_key = ? AND (wiki_page_id IS NULL OR ? IS NULL)))`
+      )
+      .all(pageId, page, pageId);
   }
   const source = kind === 'recipe' ? 'wiki-recipe' : 'wiki-mmg';
   return db
-    .prepare(`SELECT id, wiki_revision_id FROM methods WHERE source = ? AND wiki_page = ? AND ${VERSION_MATCH}`)
-    .all(source, page, version, version, version, version, version);
+    .prepare(
+      `SELECT id, wiki_revision_id FROM methods
+        WHERE source = ?
+          AND ((wiki_page_id IS NOT NULL AND wiki_page_id = ?)
+            OR (wiki_page = ? AND (wiki_page_id IS NULL OR ? IS NULL)))
+          AND ${VERSION_MATCH}`
+    )
+    .all(source, pageId, page, pageId, version, version, version, version, version);
 }
 
 // Apply the ledger to the stored methods and guides. Returns

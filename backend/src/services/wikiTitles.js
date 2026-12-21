@@ -102,6 +102,65 @@ function cacheResult(inputTitle, res) {
   );
 }
 
+function positivePageId(value) {
+  return Number.isInteger(value) && value > 0 ? value : null;
+}
+
+// The page ids of the given titles, cache first: a title wiki_titles already
+// knows answers without a request, the rest resolve in one batched pass
+// through the wiki client (which the shared politeness budget paces) and are
+// cached for every later caller. Never throws: a failed pass is logged and
+// answers only the ids the cache already knew, so a harvest that enriches its
+// identity keeps going. Returns a Map of input title -> positive page id.
+async function resolvePageIds(titles) {
+  const ids = new Map();
+  const wanted = [];
+  const seen = new Set();
+  for (const raw of Array.isArray(titles) ? titles : []) {
+    if (typeof raw !== 'string') continue;
+    const title = raw.trim();
+    if (!title || seen.has(title)) continue;
+    seen.add(title);
+    wanted.push(title);
+  }
+  if (wanted.length === 0) return ids;
+
+  const cached = getCachedAll();
+  const pending = [];
+  for (const title of wanted) {
+    const row = cached.get(title);
+    if (!row) {
+      pending.push(title);
+      continue;
+    }
+    if (row.missing) continue;
+    const id = positivePageId(row.page_id);
+    // A resolved title cached before page ids were recorded is retried.
+    if (id == null) pending.push(title);
+    else ids.set(title, id);
+  }
+  if (pending.length === 0) return ids;
+  // No real wiki client (a stub in a test): answer what the cache knew.
+  if (!(wiki && typeof wiki.resolveTitles === 'function')) return ids;
+
+  try {
+    const resolved = await wiki.resolveTitles(pending);
+    for (const title of pending) {
+      const res = resolved instanceof Map ? resolved.get(title) : null;
+      cacheResult(title, res || { missing: true });
+      const id =
+        res && !res.missing
+          ? positivePageId(res.page_id != null ? res.page_id : res.pageId)
+          : null;
+      if (id != null) ids.set(title, id);
+    }
+  } catch (err) {
+    // Nothing is cached: the next trigger or restart retries these titles.
+    console.log('[wiki-titles] page id resolution failed, will retry next time:', err && err.message);
+  }
+  return ids;
+}
+
 function getRequirementWiki(type, label, itemsById, titlesByInput) {
   const cand = candidateTitle(type, label, itemsById);
   if (!cand) return null;
@@ -291,6 +350,7 @@ module.exports = {
   getCached,
   getCachedAll,
   cacheResult,
+  resolvePageIds,
   getRequirementWiki,
   attachWiki,
   loadItemsById,

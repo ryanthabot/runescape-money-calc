@@ -322,6 +322,7 @@ router.post('/:id/refresh', async (req, res, next) => {
     }
 
     const page = await wiki.fetchGuidePage(row.wiki_key);
+    ensureReviewColumns(getDatabase());
     const merged = mergeNullFields(page, row);
     const fetchedAt = new Date().toISOString();
     const requirementsJson = JSON.stringify(merged.requirements || []);
@@ -329,16 +330,25 @@ router.post('/:id/refresh', async (req, res, next) => {
 
     if (row.is_modified) {
       // Keep the user's edits; update the stored original so a future reset
-      // restores the latest wiki values, plus the wikitext anchor.
+      // restores the latest wiki values, plus the wikitext anchor. The page id
+      // is identity, not content, so a known one always updates.
       run(
         `UPDATE guides SET original_snapshot = ?, raw_wikitext = ?, wiki_fetched_at = ?,
+          wiki_page_id = COALESCE(?, wiki_page_id),
           updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-        [snapshotOf(merged), page.rawWikitext || row.raw_wikitext, fetchedAt, row.id]
+        [
+          snapshotOf(merged),
+          page.rawWikitext || row.raw_wikitext,
+          fetchedAt,
+          page.pageId ?? null,
+          row.id
+        ]
       );
     } else {
       run(
         `UPDATE guides SET name = ?, category = ?, members = ?, profit_per_hour_stated = ?,
           requirements = ?, description = ?, wiki_url = ?, raw_wikitext = ?, wiki_fetched_at = ?,
+          wiki_page_id = COALESCE(?, wiki_page_id),
           updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
         [
           merged.name,
@@ -350,6 +360,7 @@ router.post('/:id/refresh', async (req, res, next) => {
           merged.wikiUrl,
           page.rawWikitext || row.raw_wikitext,
           fetchedAt,
+          page.pageId ?? null,
           row.id
         ]
       );

@@ -639,6 +639,185 @@ describe('applying the review ledger', () => {
       reviewLedger.applyReviewLedger({ ledger: FIXTURE_LEDGER });
     }
   });
+
+  // --- Page-id identity (issue #753) -----------------------------------------
+
+  const outdatedEntry = (identity, reason, overrides = {}) =>
+    validEntry({
+      identity,
+      status: 'outdated',
+      reviewer: null,
+      reviewedAt: null,
+      wikiRevisionId: null,
+      reason,
+      history: [{ status: 'outdated', at: '2026-12-21', by: 'Reviewer' }],
+      ...overrides
+    });
+
+  it('matches a method by its stored page id after the page was renamed', () => {
+    const db = getDatabase();
+    const row = methodByPage(METHOD_PAGE);
+    const original = db.prepare('SELECT wiki_page, wiki_page_id FROM methods WHERE id = ?').get(row.id);
+    db.prepare('UPDATE methods SET wiki_page = ?, wiki_page_id = ? WHERE id = ?').run(
+      'Money making guide/The old title',
+      424242,
+      row.id
+    );
+    try {
+      const result = reviewLedger.applyReviewLedger({
+        ledger: {
+          version: 1,
+          entries: [
+            outdatedEntry(
+              { game: 'rs3', page: METHOD_PAGE, version: null, pageId: 424242 },
+              'the page was renamed'
+            )
+          ]
+        }
+      });
+
+      expect(result.matched).toBe(1);
+      expect(result.unmatched).toEqual([]);
+      expect(db.prepare('SELECT review_status, review_reason FROM methods WHERE id = ?').get(row.id)).toEqual({
+        review_status: 'outdated',
+        review_reason: 'the page was renamed'
+      });
+    } finally {
+      db.prepare('UPDATE methods SET wiki_page = ?, wiki_page_id = ? WHERE id = ?').run(
+        original.wiki_page,
+        original.wiki_page_id,
+        row.id
+      );
+      reviewLedger.applyReviewLedger({ ledger: FIXTURE_LEDGER });
+    }
+  });
+
+  it('matches a guide by its stored page id after the page was renamed', () => {
+    const db = getDatabase();
+    const guide = db
+      .prepare('SELECT id, wiki_key, wiki_page_id FROM guides WHERE wiki_key = ?')
+      .get(OTHER_GUIDE_PAGE);
+    db.prepare('UPDATE guides SET wiki_key = ?, wiki_page_id = ? WHERE id = ?').run(
+      'Money making guide/The old guide title',
+      525252,
+      guide.id
+    );
+    try {
+      const result = reviewLedger.applyReviewLedger({
+        ledger: {
+          version: 1,
+          entries: [
+            outdatedEntry(
+              { game: 'rs3', page: OTHER_GUIDE_PAGE, pageId: 525252 },
+              'the guide page was renamed',
+              { kind: 'guide' }
+            )
+          ]
+        }
+      });
+
+      expect(result.matched).toBe(1);
+      expect(result.unmatched).toEqual([]);
+      expect(db.prepare('SELECT review_status, review_reason FROM guides WHERE id = ?').get(guide.id)).toEqual({
+        review_status: 'outdated',
+        review_reason: 'the guide page was renamed'
+      });
+    } finally {
+      db.prepare('UPDATE guides SET wiki_key = ?, wiki_page_id = ? WHERE id = ?').run(
+        guide.wiki_key,
+        guide.wiki_page_id,
+        guide.id
+      );
+      reviewLedger.applyReviewLedger({ ledger: FIXTURE_LEDGER });
+    }
+  });
+
+  it('does not fall back to the title when the stored page id disagrees', () => {
+    const db = getDatabase();
+    const row = methodByPage(METHOD_PAGE);
+    const original = db.prepare('SELECT wiki_page_id FROM methods WHERE id = ?').get(row.id);
+    db.prepare('UPDATE methods SET wiki_page_id = ? WHERE id = ?').run(999111, row.id);
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const result = reviewLedger.applyReviewLedger({
+        ledger: {
+          version: 1,
+          entries: [
+            outdatedEntry(
+              { game: 'rs3', page: METHOD_PAGE, version: null, pageId: 999222 },
+              'a stale page id'
+            )
+          ]
+        }
+      });
+
+      expect(result.matched).toBe(0);
+      expect(result.unmatched).toEqual([`method:rs3:${METHOD_PAGE}:`]);
+      expect(methodByPage(METHOD_PAGE).review_status).toBe('unreviewed');
+      expect(error.mock.calls.map((call) => String(call[0])).join('\n')).toContain(METHOD_PAGE);
+    } finally {
+      error.mockRestore();
+      db.prepare('UPDATE methods SET wiki_page_id = ? WHERE id = ?').run(original.wiki_page_id, row.id);
+      reviewLedger.applyReviewLedger({ ledger: FIXTURE_LEDGER });
+    }
+  });
+
+  it('still matches by title when the entry has no page id', () => {
+    const db = getDatabase();
+    const row = methodByPage(METHOD_PAGE);
+    const original = db.prepare('SELECT wiki_page_id FROM methods WHERE id = ?').get(row.id);
+    db.prepare('UPDATE methods SET wiki_page_id = ? WHERE id = ?').run(777333, row.id);
+    try {
+      const result = reviewLedger.applyReviewLedger({
+        ledger: {
+          version: 1,
+          entries: [
+            outdatedEntry({ game: 'rs3', page: METHOD_PAGE, version: null }, 'an entry from before ids')
+          ]
+        }
+      });
+
+      expect(result.matched).toBe(1);
+      expect(methodByPage(METHOD_PAGE)).toMatchObject({
+        review_status: 'outdated',
+        review_reason: 'an entry from before ids'
+      });
+    } finally {
+      db.prepare('UPDATE methods SET wiki_page_id = ? WHERE id = ?').run(original.wiki_page_id, row.id);
+      reviewLedger.applyReviewLedger({ ledger: FIXTURE_LEDGER });
+    }
+  });
+
+  it('keeps the version filter when matching by page id', () => {
+    const db = getDatabase();
+    const rows = db.prepare('SELECT id, wiki_page_id FROM methods WHERE wiki_page = ?').all(VARIANT_PAGE);
+    try {
+      db.prepare('UPDATE methods SET wiki_page_id = ? WHERE wiki_page = ?').run(888444, VARIANT_PAGE);
+      const result = reviewLedger.applyReviewLedger({
+        ledger: {
+          version: 1,
+          entries: [
+            outdatedEntry(
+              { game: 'rs3', page: VARIANT_PAGE, version: 'with knife', pageId: 888444 },
+              'only the knife variant'
+            )
+          ]
+        }
+      });
+
+      expect(result.matched).toBe(1);
+      expect(methodByPage(VARIANT_PAGE, 'with knife')).toMatchObject({
+        review_status: 'outdated',
+        review_reason: 'only the knife variant'
+      });
+      expect(methodByPage(VARIANT_PAGE, 'without knife').review_status).toBe('unreviewed');
+    } finally {
+      for (const row of rows) {
+        db.prepare('UPDATE methods SET wiki_page_id = ? WHERE id = ?').run(row.wiki_page_id, row.id);
+      }
+      reviewLedger.applyReviewLedger({ ledger: FIXTURE_LEDGER });
+    }
+  });
 });
 
 // --- The API fields ---------------------------------------------------------

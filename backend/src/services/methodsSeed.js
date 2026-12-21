@@ -122,6 +122,7 @@ function ensureMethodColumns(db) {
   ensureColumn(db, 'intensity', 'TEXT');
   ensureColumn(db, 'stated_profit', 'REAL');
   ensureColumn(db, 'wiki_page', 'TEXT');
+  ensureColumn(db, 'wiki_page_id', 'INTEGER');
   ensureColumn(db, 'variant_key', 'TEXT');
   ensureColumn(db, 'version', 'TEXT');
   ensureColumn(db, 'version_label', 'TEXT');
