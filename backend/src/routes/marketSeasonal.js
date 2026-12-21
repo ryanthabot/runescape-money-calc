@@ -25,6 +25,7 @@ const DAY_MS = 86400000;
 // skipped, never 0.
 function readArchiveWindow(db, itemId, { from, to }, now = Date.now()) {
   const fromMs = Date.parse(from);
+  const toMs = Date.parse(to);
   const hourlyFromMs = Math.max(fromMs, now - marketHistory.RANGE_HOURLY_DAYS * DAY_MS);
   // A window that fits the hourly span answers exactly as before, one guarded
   // read: the limit never truncates in practice.
@@ -37,10 +38,15 @@ function readArchiveWindow(db, itemId, { from, to }, now = Date.now()) {
   }
   const hourlyFrom = new Date(hourlyFromMs).toISOString();
   // End the per-day half 1 ms before the hourly half starts, so a row on the
-  // boundary is never served twice.
-  const beforeHourly = new Date(hourlyFromMs - 1).toISOString();
+  // boundary is never served twice. When the whole window is older than the
+  // hourly span the split instant is past its end: the per-day half stops at
+  // the end (never reading rows beyond the requested window), and the hourly
+  // half would be an empty from > to range, so it is skipped.
+  const beforeHourly = new Date(Math.min(hourlyFromMs - 1, toMs)).toISOString();
+  const perDay = liveArchive.getSeriesPerDay(db, itemId, { from, to: beforeHourly });
+  if (hourlyFromMs > toMs) return perDay;
   return [
-    ...liveArchive.getSeriesPerDay(db, itemId, { from, to: beforeHourly }),
+    ...perDay,
     ...liveArchive.getSeries(db, itemId, {
       from: hourlyFrom,
       to,

@@ -266,6 +266,57 @@ describe('GET /api/market/seasonal archive read is bounded', () => {
     }
   });
 
+  test('a window entirely older than the hourly span reads no further than its end', async () => {
+    // now is more than RANGE_HOURLY_DAYS past the whole window, so the split
+    // instant falls after the window's end: the per-day half must stop at the
+    // window's end, and the hourly half has an empty range and is skipped.
+    nowSpy.mockReturnValue(Date.parse('2027-06-01T00:00:00Z'));
+    const from = '2026-01-01T00:00:00.000Z';
+    const to = '2026-02-01T00:00:00.000Z';
+    // One row inside the window and one after its end but before the split:
+    // the second must never reach the track record.
+    seedArchive(4151, [
+      { capturedAt: '2026-01-15T00:00:00.000Z', buy: 100, buyTime: null, sell: null, sellTime: null },
+      { capturedAt: '2026-02-15T00:00:00.000Z', buy: 200, buyTime: null, sell: null, sellTime: null }
+    ]);
+    const rangeSpy = jest.spyOn(seasonalPatterns, 'archiveRange').mockReturnValue({ from, to });
+    const trackSpy = jest.spyOn(seasonalPatterns, 'trackRecord');
+    const seriesSpy = jest.spyOn(liveArchive, 'getSeries');
+    const perDaySpy = jest.spyOn(liveArchive, 'getSeriesPerDay');
+    try {
+      const res = await request(app).get('/api/market/seasonal?api_item_id=4151');
+      expect(res.status).toBe(200);
+      expect(perDaySpy).toHaveBeenCalledTimes(1);
+      const perDayArgs = perDaySpy.mock.calls[0][2];
+      expect(perDayArgs.from).toBe(from);
+      expect(Date.parse(perDayArgs.to)).toBeLessThanOrEqual(Date.parse(to));
+      expect(seriesSpy).not.toHaveBeenCalled();
+      const rows = trackSpy.mock.calls[0][1];
+      expect(rows.map((row) => row.capturedAt)).toEqual(['2026-01-15T00:00:00.000Z']);
+    } finally {
+      rangeSpy.mockRestore();
+      trackSpy.mockRestore();
+      seriesSpy.mockRestore();
+      perDaySpy.mockRestore();
+    }
+  });
+
+  test('a row exactly at the split is served once, never twice', async () => {
+    const split = new Date(NOW - marketHistory.RANGE_HOURLY_DAYS * 86400000).toISOString();
+    seedArchive(4151, [
+      { capturedAt: split, buy: 100, buyTime: null, sell: null, sellTime: null }
+    ]);
+    const trackSpy = jest.spyOn(seasonalPatterns, 'trackRecord');
+    try {
+      const res = await request(app).get('/api/market/seasonal?api_item_id=4151');
+      expect(res.status).toBe(200);
+      const rows = trackSpy.mock.calls[0][1];
+      expect(rows.filter((row) => row.capturedAt === split)).toHaveLength(1);
+    } finally {
+      trackSpy.mockRestore();
+    }
+  });
+
   test('the downsampled read loses no figure a one-row-per-day archive would give', async () => {
     // One row a day across 200 days, spanning both the per-day and the hourly
     // halves: downsample takes each day once, so the track record must equal
