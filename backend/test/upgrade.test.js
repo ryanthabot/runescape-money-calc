@@ -369,6 +369,37 @@ describe('upgrade: previous-release database opens without data loss', () => {
     }
   });
 
+  // Issue #34: the schema runner records every file it applies in
+  // schema_migrations, and applies a recorded file never again. The 2.0.0
+  // fixture has no rows, so the first start under the runner baselines it:
+  // the five released files, all CREATE ... IF NOT EXISTS, run once more as
+  // no-ops and are recorded. The names are spelled out by hand, like the
+  // table list above, so this test stays pinned to the old release and never
+  // reads the live schema directory.
+  it('records the applied schema files in schema_migrations, the 2.0.0 files among them', () => {
+    const columns = upgraded
+      .prepare('PRAGMA table_info(schema_migrations)')
+      .all()
+      .map((c) => c.name);
+    expect(columns).toEqual(['name', 'checksum', 'applied_at']);
+
+    const rows = upgraded.prepare('SELECT name, checksum, applied_at FROM schema_migrations').all();
+    const names = rows.map((r) => r.name);
+    for (const file of [
+      '001_core.sql',
+      '002_market.sql',
+      '003_methods.sql',
+      '004_guides.sql',
+      '005_wiki_harvest.sql'
+    ]) {
+      expect(names).toContain(file);
+    }
+    for (const row of rows) {
+      expect(row.checksum).toMatch(/^[0-9a-f]{64}$/);
+      expect(row.applied_at).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
+    }
+  });
+
   // Additive columns are not in the frozen 2.0.0 fixture: an upgraded database
   // gains them the first time the feature that owns them runs, through the
   // same idempotent PRAGMA guard every start uses (020_offer_reader_ingest.sql
