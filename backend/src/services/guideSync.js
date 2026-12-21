@@ -21,7 +21,7 @@
 const wiki = require('./wiki');
 const wikiTitles = require('./wikiTitles');
 const reviewLedger = require('./reviewLedger');
-const { getOne, run } = require('../models/database');
+const { getDatabase, getOne, run } = require('../models/database');
 
 let syncRunning = false;
 
@@ -213,7 +213,7 @@ function guideSourceRevision(page) {
 }
 
 function upsertWikiGuide(key, page) {
-  reviewLedger.ensureReviewColumns(require('../models/database').getDatabase());
+  reviewLedger.ensureReviewColumns(getDatabase());
   // A readable page always carries wikitext; an empty parse is an unreadable
   // shape that slipped through (or a transient null result) and must never
   // overwrite a stored guide with null fields.

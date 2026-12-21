@@ -397,11 +397,6 @@ function applyReviewLedger({ db = getDatabase(), ledger } = {}) {
               `[review-ledger] source changed for ${identityKey(entry)}: ` +
                 `recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`
             );
-            console.warn(
-              `[review-ledger] source changed for ${identityKey(entry)}: ` +
-                `recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`
-            );
-            count += 1;
             continue;
           }
         }
