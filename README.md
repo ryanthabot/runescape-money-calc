@@ -413,8 +413,8 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   the wiki's Events page, taking that page's Infobox Event release and end dates - and
   stores the windows it finds, merged under the shipped file and never replacing or
   deleting it, so the calendar keeps rolling past the file's last window; the startup
-  refresh runs the same harvest when the stored one is older than a week, so the calendar
-  keeps itself without a click. `GET /api/market/seasonal/harvest-status` reports the
+  refresh runs the same harvest when the stored one is missing or older than a week, so
+  the calendar keeps itself without a click. `GET /api/market/seasonal/harvest-status` reports
   refresh's lifecycle and counters (status, occurrences, event types, last harvest, empty
   types, rows per type) and starts no work; a run that lands some types but not others
   answers `partial` and names the empty ones instead of claiming success. A failed refresh
