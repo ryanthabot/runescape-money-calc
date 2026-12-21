@@ -39,17 +39,52 @@ describe('the palette reuses the catalogue index', () => {
   });
 });
 
-// An Array whose linear scan is forbidden: a route that resolves one id must
-// read the shared index, never walk the whole mapping again.
-class ScanForbiddenCatalogue extends Array {
-  find() {
-    throw new Error('the catalogue was scanned for one id');
-  }
+// An Array whose linear scans are forbidden: a route that resolves one id
+// must read the shared index, never walk the whole mapping again. Every
+// whole-array walk is listed, not just find(): filter (or some, indexOf,
+// reduce, ...) is the same O(n) scan and must trip the guard just as loudly.
+const FORBIDDEN_SCAN_METHODS = [
+  'find',
+  'findIndex',
+  'findLast',
+  'findLastIndex',
+  'filter',
+  'some',
+  'every',
+  'forEach',
+  'map',
+  'flatMap',
+  'reduce',
+  'reduceRight',
+  'indexOf',
+  'lastIndexOf',
+  'includes'
+];
+
+class ScanForbiddenCatalogue extends Array {}
+
+for (const method of FORBIDDEN_SCAN_METHODS) {
+  ScanForbiddenCatalogue.prototype[method] = function () {
+    throw new Error(`the catalogue was scanned for one id (${method})`);
+  };
 }
 
 function scanForbiddenCatalogue() {
   return new ScanForbiddenCatalogue(...weirdgloop.FIXTURE_ITEMS);
 }
+
+// The guard itself: every listed walk throws, so a typo or a narrowed list
+// fails here instead of silently letting a scan back in.
+describe('the catalogue scan guard', () => {
+  it('forbids every whole-array walk, not only find', () => {
+    const catalogue = scanForbiddenCatalogue();
+    for (const method of FORBIDDEN_SCAN_METHODS) {
+      expect(() => catalogue[method](() => true)).toThrow(
+        'the catalogue was scanned for one id'
+      );
+    }
+  });
+});
 
 describe('the item routes resolve an id through the catalogue index', () => {
   beforeEach(() => {
