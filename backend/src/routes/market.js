@@ -18,6 +18,8 @@ const exchangeStatus = require('../services/exchangeStatus');
 const flipFinder = require('../services/flipFinder');
 const poller = require('../services/poller');
 const { pageUrl } = require('../services/wiki');
+// uniqueSlug here is the caller-`taken`-set variant (hash suffix), not
+// routes/methods.js's database-counter uniqueMethodSlug.
 const { slugify, slugKey, uniqueSlug } = require('../services/slugify');
 const {
   badRequest,
