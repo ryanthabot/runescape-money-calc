@@ -115,12 +115,15 @@ function storeProfile(profile, quests) {
 // missing row is an increasing subsequence too. Overall, Attack, Defence,
 // Ranged, Prayer (Strength's row absent) matches legacy slots 0, 1, 3, 4, 5
 // and would serve Defence's values under Strength's name. So relabel only on
-// positive evidence: a pair the two orders disagree on is stored the legacy
-// way round (Strength before Defence, Construction before Hunter). With no
-// complete such pair the profile is ambiguous and is served in protocol
-// order. The trade-off: a legacy profile so sparse that neither pair is
-// complete is no longer relabelled; today a protocol-order import is the
-// common case, so the ambiguity resolves that way.
+// positive evidence: a pair of stored labels whose relative order the two
+// orders disagree on (#860). The rows are already an increasing legacy
+// subsequence, so such a pair is stored the legacy way round; a protocol-
+// order profile keeps protocol order for every pair, so one inversion proves
+// the labels legacy. Hitpoints is compared as its protocol name
+// Constitution. With no inversion the profile is ambiguous and is served in
+// protocol order. The trade-off: a legacy profile so sparse that no
+// disagreeing pair is complete is no longer relabelled; today a protocol-
+// order import is the common case, so the ambiguity resolves that way.
 //
 // Every legacy label is distinct, so each stored row's slot is unambiguous
 // once the profile is judged legacy. The values are never touched, and
@@ -131,6 +134,9 @@ function legacySlotAlignment(rows) {
     return null;
   }
   const slots = [];
+  // Where protocol order puts each stored row's label, with the legacy
+  // Hitpoints label read as Constitution (its protocol name).
+  const protocolSlots = [];
   let previous = -1;
   for (const row of rows) {
     const slot = hiscores.LEGACY_DISPLAY_SKILLS.indexOf(row.skill);
@@ -138,18 +144,18 @@ function legacySlotAlignment(rows) {
     // leave the legacy sequence's order: not a legacy profile, no relabel.
     if (slot <= previous) return null;
     slots.push(slot);
+    protocolSlots.push(hiscores.SKILLS.indexOf(row.skill === 'Hitpoints' ? 'Constitution' : row.skill));
     previous = slot;
   }
-  // Positive legacy evidence: one of the pairs the two orders disagree on is
-  // stored the legacy way round. Every label is distinct here (a repeat fails
-  // the order check above), so a label's row is its only row.
-  const position = new Map(rows.map((row, index) => [row.skill, index]));
-  const inLegacyOrder = (first, second) =>
-    position.has(first) && position.has(second) && position.get(first) < position.get(second);
-  if (!inLegacyOrder('Strength', 'Defence') && !inLegacyOrder('Construction', 'Hunter')) {
-    return null;
+  // Positive legacy evidence: any stored pair the two orders disagree on.
+  // Every label is distinct here (a repeat fails the order check above), so
+  // each row is its label's only row.
+  for (let first = 0; first < slots.length; first += 1) {
+    for (let second = first + 1; second < slots.length; second += 1) {
+      if (protocolSlots[first] > protocolSlots[second]) return slots;
+    }
   }
-  return slots;
+  return null;
 }
 
 function relabelSkills(rows) {

@@ -999,11 +999,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   Constitution, the skill renamed from Hitpoints in 2011; the full slot mapping is
   documented beside `SKILLS` in the hiscores client), and a profile imported before
   the slot-order fix is relabelled from its stored slot order on read — rows written
-  under the old website display order are detected by positive evidence, a pair the
-  two orders disagree on (Strength/Defence, Construction/Hunter) stored the legacy way
-  round (a legacy import whose upstream CSV had a malformed row is missing that slot;
-  the match shifts rather than cancelling), while a sparse profile with no complete
-  such pair is treated as protocol order (issue #743) and served
+  under the old website display order are detected by positive evidence: any stored
+  pair of labels whose relative order the two orders disagree on, comparing Hitpoints
+  as its protocol name Constitution (a legacy import keeps every pair in legacy order,
+  while a protocol-order import keeps protocol order, so one inversion proves the
+  labels legacy; issue #860) (a legacy import whose upstream CSV had a malformed row
+  is missing that slot; the match shifts rather than cancelling), while a sparse
+  profile with no disagreeing pair is treated as protocol order (issue #743) and served
   under the protocol names, without a re-import and without rewriting the stored rows.
   Only the name leaves the machine, and only on an explicit import. Skill
   filtering by the profile is `GET /api/methods?profile=` (the bullet below); quest and

@@ -33,9 +33,8 @@ const SKILLS = [
 // Profiles imported under it carry these labels in this slot order, and the
 // profile router (routes/profile.js) relabels them from the stored slot
 // order on read. The two lists share most labels, so a bare in-order match
-// proves nothing: the router relabels only on positive evidence, a pair the
-// orders disagree on (Strength/Defence, Construction/Hunter) stored the
-// legacy way round.
+// proves nothing: the router relabels only on positive evidence, a stored
+// pair whose relative order the two lists disagree on.
 const LEGACY_DISPLAY_SKILLS = [
   'Overall', 'Attack', 'Strength', 'Defence', 'Ranged', 'Prayer', 'Magic',
   'Runecrafting', 'Hitpoints', 'Crafting', 'Mining', 'Smithing', 'Fishing',
