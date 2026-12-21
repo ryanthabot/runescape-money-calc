@@ -89,16 +89,26 @@ const json = (status, body) => ({ status, contentType: 'application/json', body:
 
 // Answers the four endpoints the page reads and returns the query of every
 // screener request. `screener` may answer one request differently (or with
-// `{ error }`) and hand the rest back with null.
-async function answerScreener(page, { screener, delay } = {}) {
+// `{ error }`) and hand the rest back with null. `chunk` pages the answer:
+// the first request gets that many rows with the whole count, and a request
+// at an offset gets the next ones — the two chunks a sentinel's follow-up
+// fetch asks for. `append.failing` decides how such a request is answered:
+// the next rows, or a 502 — so a test can fail the next chunk and let its
+// Retry through.
+async function answerScreener(page, { screener, delay, chunk = null, append = { failing: false } } = {}) {
   const requests = [];
   await page.route('**/api/market/screener**', async (route) => {
-    requests.push(Object.fromEntries(new URL(route.request().url()).searchParams));
+    const params = Object.fromEntries(new URL(route.request().url()).searchParams);
+    requests.push(params);
+    const offset = Number(params.offset || 0);
+    if (chunk !== null && offset > 0 && append.failing) {
+      return route.fulfill(json(502, { error: { message: 'Upstream unavailable' } }));
+    }
     const body = (screener ? screener(requests.length) : null) ?? {
-      items: ITEMS,
+      items: chunk === null ? ITEMS : ITEMS.slice(offset, offset + chunk),
       total: ITEMS.length,
       limit: 200,
-      offset: 0,
+      offset,
       history_coverage: 12
     };
     if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
@@ -333,6 +343,67 @@ test('a failed load is an error with a Retry, never "no matches"', async ({ page
   await alert.getByRole('button', { name: 'Retry' }).click();
   await expect(rows(page)).toHaveCount(ITEMS.length);
   await expect(page.locator('.screener-results').getByRole('alert')).toHaveCount(0);
+});
+
+// The regression pin for #796: the sentinel's request for chunk 2 fails (a
+// 502 here; a dropped connection reads the same). The rows already on screen
+// stay, the failure sits under them with a Retry for that chunk, and the
+// Retry asks for the same offset — never from the first chunk. It runs in
+// the default layout (Cards), the screen the evidence is taken on.
+test('a failed next chunk keeps the loaded rows and offers a Retry for that chunk', async ({ page }) => {
+  const append = { failing: true };
+  const requests = await answerScreener(page, { chunk: 2, append });
+  await page.goto('/screener');
+
+  // The first chunk's two cards; the sentinel is in view, so chunk 2 is asked
+  // for at once — and that one request fails.
+  const table = page.locator('.screener-results');
+  const failure = table.getByRole('alert');
+  await expect(cards(page)).toHaveCount(2);
+  await expect(failure).toContainText('The rest of this list did not load.');
+  await expect(failure).toContainText('Upstream unavailable');
+  expect(lastRequest(requests)).toMatchObject({ offset: '2' });
+
+  // The rows, the count and the loaded count stay. The failure sits under the
+  // rows, inside the table's own scroll frame, as the shared error plate with
+  // the shared small Retry — never the page's error.
+  await expect(table.locator('.data-table-scroll .error-state .ds-btn--sm')).toHaveText('Retry');
+  await expect(table.locator('.data-table-summary')).toHaveText('Every tradeable RS3 item — 3 items');
+  await expect(page.locator('.list-progress')).toHaveText('Showing 2 of 3 items');
+
+  // The sentinel is still in view and stays so: nothing is asked again until
+  // Retry — no retry storm. (The dev server double-mounts the page, so the
+  // first chunk is read twice; only the chunk requests are counted here.)
+  const chunkRequests = () => requests.filter((request) => request.offset !== '0');
+  await page.waitForTimeout(500);
+  expect(chunkRequests()).toHaveLength(1);
+
+  // Evidence: the failed-append state in both themes, in the default layout,
+  // each axe-scanned (screenshots stay in the git-ignored test-results
+  // folder; the figures are these fixtures, not live prices).
+  for (const theme of ['light', 'dark']) {
+    await setPreference(page, 'runescape-calc-theme', theme);
+    await page.goto('/screener');
+    await expect(failure).toContainText('Upstream unavailable');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    await expect(page.locator('.list-progress')).toHaveText('Showing 2 of 3 items');
+    await scan(page, '.screener-page');
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, `screener-chunk-failed-${theme}.png`),
+      fullPage: true
+    });
+  }
+
+  // Retry asks for the same chunk — never from the first — and a success
+  // appends its rows and clears the failure.
+  const before = chunkRequests().length;
+  append.failing = false;
+  await failure.getByRole('button', { name: 'Retry' }).click();
+  await expect(cards(page)).toHaveCount(ITEMS.length);
+  await expect(failure).toHaveCount(0);
+  expect(chunkRequests()).toHaveLength(before + 1);
+  expect(lastRequest(requests)).toMatchObject({ offset: '2' });
+  await expect(page.locator('.list-progress')).toHaveCount(0);
 });
 
 test('an empty screen teaches the way out: with filters, one Clear filters; without, a Retry', async ({ page }) => {
