@@ -267,12 +267,16 @@ function linksToText(text) {
 }
 
 // HTML comments and ref citations dropped with their contents: neither is page
-// text, and both can hold dates or links that are not the cell's own.
+// text, and both can hold dates or links that are not the cell's own. A ref
+// left unclosed in the text (its </ref> sits in another cell, or nowhere) runs
+// to the end of the text, so its contents go with it; what follows a stray
+// closer is the cell's own text again.
 function stripCommentsAndRefs(text) {
   return String(text)
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<ref[^>]*\/>/gi, '')
-    .replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '');
+    .replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '')
+    .replace(/<ref[^>]*>[\s\S]*$/gi, '');
 }
 
 // Every valid date in a cell, in the order it appears. Both the day-first
@@ -307,10 +311,13 @@ function datesInText(text) {
 
 // The first wiki link in a row that is not a date part or a media/category
 // link: the event page the occurrence belongs to ("2026 Christmas event").
+// Comments and refs are stripped first, so a link cited as a source inside
+// <ref>[[Some source]]</ref> never stands in for the event page.
 function eventLinkIn(text) {
+  const stripped = stripCommentsAndRefs(text);
   const re = /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]/g;
   let match;
-  while ((match = re.exec(String(text))) !== null) {
+  while ((match = re.exec(stripped)) !== null) {
     const target = match[1].trim();
     if (!target) continue;
     if (/^\d{1,2}\s+[A-Za-z]+$/.test(target)) continue; // [[8 December]]

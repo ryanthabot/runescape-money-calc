@@ -406,7 +406,7 @@ All times are in UTC.
     expect(parsed[0]).toMatchObject({ start: '2027-04-01', end: '2027-04-05' });
   });
 
-  test('a ref citation in a dated cell is not read as the event date', () => {
+  test('a ref citation in a dated cell is not read as the event date or page', () => {
     const CITED = `{| class="wikitable"
 |-
 | [[2 January]] [[2027]]
@@ -414,14 +414,71 @@ All times are in UTC.
 | [[18 January]] [[2027]]
 | First 2027 event.
 |}`;
-    // The citation's own wiki link is a separate concern: only the dates are pinned.
+    // The citation's own wiki link is a source page, not the event page this
+    // row is about: no wiki_url, so the occurrence falls back to its event
+    // type's own page.
     const [occurrence] = seasonalPatterns.parseEventTable(CITED);
-    expect(occurrence).toMatchObject({
+    expect(occurrence).toEqual({
       announcement: '2027-01-02',
       start: '2027-01-08',
       end: '2027-01-18',
       notes: 'First 2027 event.'
     });
+  });
+
+  test('a citation link before the event link is not read as the event page', () => {
+    const CITED_FIRST = `{| class="wikitable"
+! Event !! Start date !! End date
+|-
+| <ref>[[Update:Winter Update|announcement]]</ref>[[2026 Christmas event]] || [[8 December]] [[2026]] || [[3 January]] [[2027]]
+|}`;
+    const [occurrence] = seasonalPatterns.parseEventTable(CITED_FIRST);
+    expect(occurrence.wiki_url).toBe('https://runescape.wiki/w/2026_Christmas_event');
+  });
+
+  test('an unclosed ref in a dated cell keeps its dates out of the window', () => {
+    const UNCLOSED = `{| class="wikitable"
+! Event !! Start date !! End date !! Notes
+|-
+| [[2026 Christmas event]] || [[8 December]] [[2026]]<ref name="trailer">Trailer released 1 December 2026 || [[3 January]] [[2027]] || Ends with a quest.
+|}`;
+    const [occurrence] = seasonalPatterns.parseEventTable(UNCLOSED);
+    expect(occurrence).toEqual({
+      announcement: null,
+      start: '2026-12-08',
+      end: '2027-01-03',
+      notes: 'Ends with a quest.',
+      wiki_url: 'https://runescape.wiki/w/2026_Christmas_event'
+    });
+  });
+
+  test('a ref closed in a later cell keeps its dates out of the window', () => {
+    const SPANNING = `{| class="wikitable"
+! Event !! Start date !! End date !! Notes
+|-
+| [[2026 Christmas event]] || [[8 December]] [[2026]]<ref name="trailer">Trailer on 1 December 2026 || [[3 January]] [[2027]]</ref> || Notes.
+|}`;
+    // The ref opens in the start cell and closes in the end cell: the citation
+    // is dropped from the start cell, and the end date after the stray closer
+    // still names the window's end.
+    const [occurrence] = seasonalPatterns.parseEventTable(SPANNING);
+    expect(occurrence).toEqual({
+      announcement: null,
+      start: '2026-12-08',
+      end: '2027-01-03',
+      notes: 'Notes.',
+      wiki_url: 'https://runescape.wiki/w/2026_Christmas_event'
+    });
+  });
+
+  test('an unclosed ref in the notes cell keeps its text out of the notes', () => {
+    const UNCLOSED_NOTES = `{| class="wikitable"
+! Event !! Start date !! End date !! Notes
+|-
+| [[2026 Christmas event]] || [[8 December]] [[2026]] || [[3 January]] [[2027]] || Ends with a quest.<ref name="rewards">Rewards detailed 5 January 2027
+|}`;
+    const [occurrence] = seasonalPatterns.parseEventTable(UNCLOSED_NOTES);
+    expect(occurrence.notes).toBe('Ends with a quest.');
   });
 
   test('an HTML comment in a dated cell is not read as the event date', () => {
@@ -500,6 +557,17 @@ describe('newestYearPage', () => {
 |}`;
     expect(seasonalPatterns.newestYearPage(TABLE, 'Easter')).toBe('2024 Easter event');
     expect(seasonalPatterns.newestYearPage(TABLE, 'Halloween')).toBe('2024 Halloween event');
+  });
+
+  test('a citation link in an index cell is not read as the year page', () => {
+    const TABLE = `{| class="wikitable"
+!
+! Easter
+|-
+! '''[[2027]]'''
+| <ref>[[2026 Easter event|see 2026]]</ref>[[2027 Easter event]]
+|}`;
+    expect(seasonalPatterns.newestYearPage(TABLE, 'Easter')).toBe('2027 Easter event');
   });
 });
 
