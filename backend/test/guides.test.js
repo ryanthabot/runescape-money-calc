@@ -69,7 +69,13 @@ function defaultPageMock() {
   );
 }
 
-async function waitForSyncDone(appToUse = app, timeoutMs = 5000) {
+// A single sync wait can take up to 5 s; under parallel load Jest's default
+// 5 s test timeout can fire first and surface a bare timeout instead of this
+// helper's message. Give the suite room for two stacked waits plus work.
+const WAIT_TIMEOUT_MS = 5000;
+jest.setTimeout(4 * WAIT_TIMEOUT_MS);
+
+async function waitForSyncDone(appToUse = app, timeoutMs = WAIT_TIMEOUT_MS) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     const res = await request(appToUse).get('/api/guides/sync-status');
@@ -147,7 +153,7 @@ function readSyncKey(key) {
   return row ? row.value : null;
 }
 
-async function waitForCursor(value, timeoutMs = 5000) {
+async function waitForCursor(value, timeoutMs = WAIT_TIMEOUT_MS) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     if (readSyncKey('sync_cursor') === String(value)) return;

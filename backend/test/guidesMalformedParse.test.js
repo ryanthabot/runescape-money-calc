@@ -53,7 +53,12 @@ function mockAxiosFor(parseFactory) {
 
 const app = require('../src/index');
 
-async function waitForSyncDone(timeoutMs = 5000) {
+// Each test runs two sync passes (seed + malformed), each waiting up to 5 s;
+// give Jest room so a wait's own timeout wins over the default test timeout.
+const WAIT_TIMEOUT_MS = 5000;
+jest.setTimeout(4 * WAIT_TIMEOUT_MS);
+
+async function waitForSyncDone(timeoutMs = WAIT_TIMEOUT_MS) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     const res = await request(app).get('/api/guides/sync-status');
