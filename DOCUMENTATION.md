@@ -883,13 +883,18 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   many names cannot grow it forever. `GET /api/profile` and `GET /api/profile/:name`
   serve stored rows only; reads never touch upstream, and the name route reads
   Express's already-decoded param once, so a name containing a literal percent answers
-  404 like any unknown profile (never a decode error). A re-import updates the stored
+  404 like any unknown profile (never a decode error). A raw, unencoded percent in the
+  URL cannot be decoded by Express before any route runs; the shared error handler
+  answers it with the app's own 400 (`Malformed URL encoding in the request path`),
+  never Express's internal wording. A re-import updates the stored
   row in place: `imported_at` keeps the first import's time and only `refreshed_at`
   moves. Skills carry RS3's official names in the lite-ws protocol order (slot 4 is
   Constitution, the skill renamed from Hitpoints in 2011; the full slot mapping is
   documented beside `SKILLS` in the hiscores client), and a profile imported before
   the slot-order fix is relabelled from its stored slot order on read — rows written
-  under the old website display order are detected position for position and served
+  under the old website display order are detected by their label sequence (a legacy
+  import whose upstream CSV had a malformed row is missing that slot; the match
+  shifts rather than cancelling) and served
   under the protocol names, without a re-import and without rewriting the stored rows.
   Only the name leaves the machine, and only on an explicit import. Skill
   filtering by the profile is `GET /api/methods?profile=` (the bullet below); quest and

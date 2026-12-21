@@ -175,6 +175,14 @@ app.use((err, req, res, next) => {
   let message;
   if (status) {
     message = err.message;
+    // A path param whose percent-escapes are invalid (a raw "%" in the URL)
+    // is rejected by Express's router before any route runs, carrying its own
+    // URIError ("Failed to decode param '...'") with status 400. The answer
+    // stays 400 — the request path is malformed — but in the app's own
+    // words, never the framework's.
+    if (status === 400 && err instanceof URIError) {
+      message = 'Malformed URL encoding in the request path';
+    }
   } else if (err.code === 'ECONNABORTED') {
     status = 504;
     message = 'Upstream request timed out';

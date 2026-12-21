@@ -151,6 +151,19 @@ describe('GET /api/profile/:name: names containing a percent', () => {
     expect(res.body.error.message).toBe('Profile not found');
   });
 
+  it('answers an app-worded 400 (never Express wording) for a raw unencoded percent in the path', async () => {
+    // A client that forgets to encode the percent ("100%" raw in the URL)
+    // cannot be decoded by Express before any route runs: its router throws
+    // its own URIError ("Failed to decode param '100%'") with status 400, and
+    // the shared error handler used to pass that framework wording through.
+    // The answer stays 400 — the request path is malformed — but in the
+    // app's own words.
+    const res = await request(app).get('/api/profile/100%');
+    expect(res.status).toBe(400);
+    expect(res.body.error.status).toBe(400);
+    expect(res.body.error.message).toBe('Malformed URL encoding in the request path');
+  });
+
   it('serves a stored profile whose name contains a literal percent', async () => {
     // A dispatching stub (not a Once value): whatever earlier tests in this
     // file left on the mock, both upstream fetches answer correctly here.
@@ -294,6 +307,50 @@ describe('GET /api/profile/:name: profiles imported before the slot-order fix (#
     expect(res.status).toBe(200);
     const byName = Object.fromEntries(res.body.profile.skills.map((s) => [s.skill, s.level]));
     expect(byName.Constitution).toBe(5);
+    // And nothing else is relabelled: a protocol-order profile must never be
+    // mistaken for a legacy one (the two orders disagree from slot 2), or
+    // every value would move to the wrong name.
+    expect(byName.Defence).toBe(3);
+    expect(byName.Strength).toBe(4);
+    expect(res.body.profile.skills.some((s) => s.skill === 'Hitpoints')).toBe(false);
+  });
+
+  it('serves a pre-#472 profile with one malformed upstream row (a mid-list gap) correctly labelled', async () => {
+    // Legacy code labelled lite-ws slot i with LEGACY_DISPLAY_SKILLS[i] and
+    // skipped a malformed upstream CSV row: slot 3's line was unparseable, so
+    // its label and values are missing and every later row sits one place
+    // early in the rowid order. A position-for-position check fails at the
+    // gap and relabels nothing — the whole profile would serve website-display
+    // labels over protocol-order values, wrong names from the gap onward.
+    const GAP_SLOT = 3;
+    const db = getDatabase();
+    db.prepare(
+      `INSERT INTO player_profiles (name, imported_at, refreshed_at)
+       VALUES (?, '2026-01-01 00:00:00', '2026-01-01 00:00:00')`
+    ).run('GappedLegacyChar');
+    const insert = db.prepare(
+      `INSERT INTO player_profile_skills (profile_name, skill, level, xp, rank)
+       VALUES (?, ?, ?, ?, NULL)`
+    );
+    LEGACY_DISPLAY_ORDER.forEach((label, slot) => {
+      if (slot === GAP_SLOT) return; // the malformed row the parser skipped
+      insert.run('GappedLegacyChar', label, slot + 1, (slot + 1) * 1000);
+    });
+
+    const res = await request(app).get('/api/profile/GappedLegacyChar');
+    expect(res.status).toBe(200);
+    expect(res.body.profile.skills.length).toBe(29); // the gap slot is absent
+
+    const byName = Object.fromEntries(res.body.profile.skills.map((s) => [s.skill, s.level]));
+    // The gap must shift the match, not cancel it: every stored row keeps its
+    // own slot's values under its slot's protocol name. The gap slot itself
+    // (slot 3, protocol Strength) lost its values with the malformed row and
+    // is simply absent.
+    expect(byName.Defence).toBe(3);
+    expect(byName.Strength).toBeUndefined();
+    expect(byName.Constitution).toBe(5); // stored under the old label Ranged
+    expect(byName.Cooking).toBe(9); // stored under the old label Hitpoints
+    expect(byName.Ranged).toBe(6);
     expect(res.body.profile.skills.some((s) => s.skill === 'Hitpoints')).toBe(false);
   });
 });
