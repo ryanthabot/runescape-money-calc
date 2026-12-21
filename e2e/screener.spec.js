@@ -193,7 +193,11 @@ test('the page is composed from the shared parts, with the shared figures', asyn
   await expect(header.getByText('Data from the RuneScape Wiki')).toBeVisible();
   await expect(header.locator('.page-subtitle')).toHaveText(/What is moving, what is trading/);
   await expect(header.locator('.rs-data-status')).toContainText('Guide prices');
-  await expect(header.locator('.rs-data-status')).toHaveText(/Live · updated \d{2}:\d{2}$/);
+  // The chip names the day when the fetch was not today, and the e2e clock is
+  // real: accept either form, but keep the time asserted (PR #667's fix).
+  await expect(header.locator('.rs-data-status')).toHaveText(
+    /Live · updated (\d{2}:\d{2}|\d{1,2} \w{3}, \d{2}:\d{2})$/
+  );
   await expect(header.getByRole('button')).toHaveCount(0);
 
   // The market indexes: a strip of six stats, each with a Change.

@@ -85,7 +85,8 @@ describe('Collections in the direction', () => {
     await screen.findByText('Gear set');
 
     await waitFor(() => expect(api.getPrices).toHaveBeenCalledTimes(1));
-    const strip = screen.getByRole('list', { name: 'Collections summary' });
+    // The strip replaces its skeleton once the prices are in.
+    const strip = await screen.findByRole('list', { name: 'Collections summary' });
     const stats = within(strip).getAllByRole('listitem');
     expect(stats).toHaveLength(3);
     expect(stats[0]).toHaveTextContent('Collections2yours, on this machine');
@@ -102,9 +103,9 @@ describe('Collections in the direction', () => {
 
     const gear = screen.getByRole('row', { name: /Gear set/ });
     expect(await within(gear).findByText('3,200,000')).toBeInTheDocument();
-    expect(within(gear).getByText('1 item unpriced')).toBeInTheDocument();
+    expect(await within(gear).findByText('1 item unpriced')).toBeInTheDocument();
     const quest = screen.getByRole('row', { name: /Quest kit/ });
-    expect(within(quest).getByText('240')).toBeInTheDocument();
+    expect(await within(quest).findByText('240')).toBeInTheDocument();
     expect(within(quest).queryByText(/unpriced/)).not.toBeInTheDocument();
   });
 

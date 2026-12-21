@@ -127,7 +127,9 @@ describe('High Alch page header', () => {
       expect(node).not.toBeNull();
       return node;
     });
-    expect(chip).toHaveTextContent(/^Guide pricesLive · updated \d{2}:\d{2}$/);
+    // The chip names the day when the fetch was not today, and the clock is
+    // real: accept either form, but keep the time asserted (PR #667's fix).
+    expect(chip).toHaveTextContent(/^Guide pricesLive · updated (\d{2}:\d{2}|\d{1,2} \w{3}, \d{2}:\d{2})$/);
     expect(container.querySelectorAll('.rs-data-status')).toHaveLength(1);
   });
 });
