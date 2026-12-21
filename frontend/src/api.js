@@ -87,6 +87,10 @@ export const getMarketStatus = () => api.get('/api/market/status');
 // uses the wiki-stated default.
 export const getAlchemiserCalc = (params) => api.get('/api/calculators/alchemiser', { params });
 
+// Smithing money-maker: ranked rows for a metal, from the wiki's Module:
+// Smithing profit calculator.
+export const getSmithingCalc = (params) => api.get('/api/calculators/smithing', { params });
+
 // Methods (seed + custom + wiki-harvested)
 export const getMethods = (params) => api.get('/api/methods', { params });
 export const getMethod = (id) => api.get(`/api/methods/${id}`);

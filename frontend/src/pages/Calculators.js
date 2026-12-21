@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getAlchemiserCalc, getApiErrorMessage } from '../api';
+import { getAlchemiserCalc, getSmithingCalc, getApiErrorMessage } from '../api';
 import { formatGp, formatNumber, MISSING } from '../money';
 import { trendClass } from '../trendClass';
 import formatTimeAgo from '../timeAgo';
@@ -17,7 +17,7 @@ import ErrorState from '../components/ErrorState';
 import SkeletonStats from '../components/SkeletonStats';
 import Stat from '../components/Stat';
 import Badge from '../components/Badge';
-import { Field, Fieldset } from '../components/FormControls';
+import { Field, Fieldset, Select } from '../components/FormControls';
 import { AlertIcon, CoinsIcon } from '../components/icons';
 import GpFigure from '../gpFigure';
 import '../styles/Calculators.css';
@@ -228,10 +228,67 @@ const PICKER_COLUMNS = [
 // same for every item, so they survive a failed answer.
 const IDLE_ANSWER = { key: null, status: 'idle', result: null, error: null, defaultCost: null, constants: null };
 
+const SMITHING_METALS = [
+  'bronze', 'iron', 'steel', 'mithril', 'adamant', 'rune',
+  'orikalkum', 'necronium', 'bane'
+];
+
+// The last Smithing answer: `key` is the metal it answered, so a key that no
+// longer matches the chosen metal means a new answer is on its way.
+const SMITHING_IDLE_ANSWER = { key: null, status: 'idle', data: null, error: null };
+
+function ucfirst(s) {
+  if (!s) return s;
+  return String(s).charAt(0).toUpperCase() + String(s).slice(1);
+}
+
+const SMITHING_COLUMNS = [
+  { key: 'name', label: 'Item', card: 'title' },
+  { key: 'level', label: 'Level', numeric: true },
+  { key: 'xp', label: 'XP', numeric: true, render: (row) => formatNumber(row.xp) },
+  { key: 'bars', label: 'Bars', numeric: true },
+  {
+    key: 'profit_per_item',
+    label: 'Profit/item',
+    numeric: true,
+    render: (row) => (row.profit_per_item == null ? MISSING : <GpFigure value={row.profit_per_item} />)
+  },
+  {
+    key: 'profit_per_xp',
+    label: 'Profit/XP',
+    numeric: true,
+    render: (row) => (row.profit_per_xp == null ? MISSING : <GpFigure value={row.profit_per_xp} />)
+  },
+  {
+    key: 'high_alch_value',
+    label: 'High Alch',
+    numeric: true,
+    render: (row) => (row.high_alch_value == null ? MISSING : <GpFigure value={row.high_alch_value} />)
+  },
+  {
+    key: 'high_alch_profit',
+    label: 'HA profit',
+    numeric: true,
+    render: (row) => (row.high_alch_profit == null ? MISSING : <GpFigure value={row.high_alch_profit} />)
+  },
+  {
+    key: 'high_alch_kind',
+    label: 'HA kind',
+    card: 'line',
+    render: (row) => row.high_alch_kind || MISSING
+  }
+];
+
 function Calculators() {
   const chargeInputRef = useRef(null);
 
   const [selected, setSelected] = useState(null);
+
+  // --- Smithing money-maker ------------------------------------------------
+  const [smithingMetal, setSmithingMetal] = useState('bronze');
+  // The last answer the page received, keyed by the metal it answers: a key
+  // that no longer matches the chosen metal means a new answer is on its way.
+  const [smithingAnswer, setSmithingAnswer] = useState(SMITHING_IDLE_ANSWER);
 
   // The charge-cost assumption: `null` is the wiki's default; a MoneyInput
   // report is what the player typed (an emptied field falls back to the
@@ -303,6 +360,38 @@ function Calculators() {
       cancelled = true;
     };
   }, [requestKey, selected, chargeInvalid, chargeValue]);
+
+  // Smithing: fetch ranked rows for the chosen metal. The answer is stored with
+  // the metal it answers; what is on screen is derived from that below.
+  useEffect(() => {
+    if (!smithingMetal) return undefined;
+    let cancelled = false;
+    getSmithingCalc({ metal: smithingMetal }).then(
+      (response) => {
+        if (cancelled) return;
+        setSmithingAnswer({ key: smithingMetal, status: 'ready', data: response.data, error: null });
+      },
+      (err) => {
+        if (cancelled) return;
+        setSmithingAnswer({
+          key: smithingMetal,
+          status: 'error',
+          data: null,
+          error: getApiErrorMessage(err, 'Unable to load smithing profit.')
+        });
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [smithingMetal]);
+
+  // What the Smithing screen shows, derived from the answer on hand and the
+  // metal chosen now: a switch shows the skeleton until its own answer lands.
+  const smithingSettled = smithingAnswer.key === smithingMetal;
+  const smithingLoading = Boolean(smithingMetal) && !smithingSettled;
+  const smithingData = smithingSettled ? smithingAnswer.data : null;
+  const smithingError = smithingSettled ? smithingAnswer.error : null;
 
   // What is on screen, derived from the answer on hand and the request the
   // form asks for now.
@@ -626,6 +715,72 @@ function Calculators() {
             </ul>
           </div>
         </div>
+      </Section>
+
+      <Section title="Smithing" className="calc-smithing">
+        <div className="calc-machine-form">
+          <Field label="Metal">
+            <Select
+              value={smithingMetal}
+              onChange={(event) => setSmithingMetal(event.target.value)}
+              options={SMITHING_METALS.map((metal) => ({
+                value: metal,
+                label: ucfirst(metal)
+              }))}
+            />
+          </Field>
+        </div>
+
+        {!smithingMetal && (
+          <EmptyState
+            icon={CoinsIcon}
+            title="Pick a metal to smith"
+            hint="Choose a metal to see its smithing profit per XP, ranked best-first."
+          />
+        )}
+
+        {smithingLoading && <SkeletonStats label="Loading smithing profit" />}
+
+        {smithingError && <ErrorState message={smithingError} />}
+
+        {smithingData && (
+          <>
+            <h4 className="calc-result-title">
+              {smithingData.bar_name}
+              {smithingData.bar_price != null && (
+                <> &middot; {formatGp(smithingData.bar_price)}</>
+              )}
+            </h4>
+
+            <DataTable
+              sortable={false}
+              columns={SMITHING_COLUMNS}
+              rows={smithingData.rows}
+              rowKey={(row) => row.name}
+              caption="Smithing profit ranked by profit per XP"
+              loading={smithingLoading}
+              loadingLabel="Loading smithing profit"
+              empty={<EmptyState title="No rows" hint="This metal has no smithing rows." />}
+            />
+
+            <div className="calc-notes">
+              <h4 className="calc-subheading">What the Smithing calculator does not cover</h4>
+              <ul className="calc-exclusions">
+                {(smithingData.not_covered || []).map((note, index) => (
+                  <li key={index}>{note}</li>
+                ))}
+              </ul>
+            </div>
+
+            {smithingData.wiki?.url && (
+              <WikiLink
+                className="ds-btn ds-btn--sm"
+                href={smithingData.wiki.url}
+                label="The Smithing profit calculator on the RuneScape Wiki"
+              />
+            )}
+          </>
+        )}
       </Section>
     </div>
   );

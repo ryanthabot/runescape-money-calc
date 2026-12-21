@@ -1,0 +1,88 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import * as api from '../api';
+import Calculators from '../pages/Calculators';
+import { LayoutProvider } from '../context/LayoutContext';
+
+vi.mock('../api', async (importOriginal) => {
+  const { mockApi } = await import('../test/apiMock');
+  return mockApi(await importOriginal());
+});
+
+const SMITHING_RESULT = {
+  metal: 'bronze',
+  bar_name: 'Bronze bar',
+  bar_price: 100,
+  scroll_modifier: 0.02,
+  high_alch_multiplier: 0.6,
+  rows: [
+    {
+      name: 'Bronze sword',
+      level: 1,
+      xp: 30,
+      bars: 2,
+      prices_known: true,
+      profit_per_item: 300,
+      profit_per_xp: 10,
+      high_alch_value: 60,
+      high_alch_kind: 'wiki-stated',
+      high_alch_profit: -240
+    }
+  ],
+  ranked_by: 'profit_per_xp',
+  not_covered: ['Smelting from ore is not covered.'],
+  wiki: { page: 'Module:Smithing profit calculator', url: 'https://runescape.wiki/w/Module:Smithing_profit_calculator', accessed: '2026-12-20' }
+};
+
+function renderPage() {
+  return render(
+    <MemoryRouter>
+      <LayoutProvider>
+        <Calculators />
+      </LayoutProvider>
+    </MemoryRouter>
+  );
+}
+
+describe('Calculators (smithing)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    document.documentElement.removeAttribute('data-layout');
+    api.getApiErrorMessage.mockImplementation((err, fallback) => err?.message || fallback);
+    api.getSmithingCalc.mockResolvedValue({ data: SMITHING_RESULT });
+  });
+
+  it('renders a metal Select with the nine metals', () => {
+    renderPage();
+    const select = screen.getByRole('combobox', { name: /metal/i });
+    const options = Array.from(select.querySelectorAll('option')).map((o) => o.value);
+    expect(options).toEqual([
+      'bronze', 'iron', 'steel', 'mithril', 'adamant', 'rune',
+      'orikalkum', 'necronium', 'bane'
+    ]);
+  });
+
+  it('calls getSmithingCalc with the chosen metal and renders its rows', async () => {
+    renderPage();
+    const select = screen.getByRole('combobox', { name: /metal/i });
+    await userEvent.selectOptions(select, 'bronze');
+    await screen.findByText('Bronze sword');
+    expect(api.getSmithingCalc).toHaveBeenCalledWith({ metal: 'bronze' });
+  });
+
+  it('shows the not_covered notes', async () => {
+    renderPage();
+    const select = screen.getByRole('combobox', { name: /metal/i });
+    await userEvent.selectOptions(select, 'bronze');
+    await screen.findByText('Bronze sword');
+    expect(screen.getByText(/Smelting from ore/)).toBeInTheDocument();
+  });
+
+  it('carries wiki attribution', () => {
+    renderPage();
+    expect(screen.getByText('Data from the RuneScape Wiki')).toBeInTheDocument();
+  });
+});

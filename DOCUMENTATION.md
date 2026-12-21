@@ -816,7 +816,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   or unknown `metal` is a 400. It states what
   it does not cover (smelting from ore, per-hour rates, boosts, blast-furnace
   variants, the elder rune and primal metals) and carries the response's `wiki` block —
-  the wiki attribution line's source (page, module and access date). No screen yet.
+  the wiki attribution line's source (page, module and access date). The
+  Calculators page's Smithing screen shows it: pick a metal to see the bar's
+  price, the ranked rows and the not-covered list.
 - **Calculators: skill XP** (`backend/src/routes/calculators.js`, arithmetic in
   `services/xpCalculator.js`, XP-to-target from `shared/xpCurve.js`):
   `GET /api/calculators/xp?skill=&from=&to=` answers what reaching a level range in one
