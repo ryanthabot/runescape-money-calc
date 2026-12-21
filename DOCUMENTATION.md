@@ -1172,7 +1172,11 @@ Express backend with upstream traffic mocked from fixtures in `e2e/fixtures/` an
 `backend/jest.config.js` runs an offline guard (`backend/test/offlineGuard.setup.js`) before
 every suite, and any real outbound connection that is not loopback fails the suite with an
 offline-guard error — suites answer upstream from their own axios or whole-service stubs, so
-a forgotten stub cannot leak to the network (loopback stays open for supertest).
+a forgotten stub cannot leak to the network (loopback stays open for supertest). A source-scan
+guard (`backend/test/allowListGuard.test.js`) also fails the suite when any file under
+`backend/src` membership-tests a plain-object allow-list with `in` (which accepts
+`Object.prototype` names such as `constructor`); own-property tests (`Object.hasOwn`) and an
+array's `includes` are the accepted shapes.
 
 ## Releases (Goal 10, part 1)
 
