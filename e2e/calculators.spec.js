@@ -135,6 +135,29 @@ test('a failed recalculation offers a retry and keeps the last answer', async ({
   await expect(page.getByText(/Using your assumption of 0 gp per charge/)).toBeVisible();
 });
 
+// The Smithing screen: a metal is chosen from the combobox, the bar heading
+// names it, the ranked rows render and the route's not-covered list follows.
+test('the Smithing calculator ranks a metal and lists what it does not cover', async ({ page }) => {
+  await page.goto('/calculators');
+
+  // The screen opens on bronze, the first metal.
+  await expect(page.getByRole('heading', { name: /Bronze bar/ })).toBeVisible();
+
+  // Choosing another metal fetches its own answer and renames the heading.
+  await page.getByRole('combobox', { name: 'Metal' }).selectOption('iron');
+  await expect(page.getByRole('heading', { name: /Iron bar/ })).toBeVisible();
+
+  // The rows are the shared table, in the backend's best-first order.
+  const ranked = page.getByRole('table', { name: 'Smithing profit ranked by profit per XP' });
+  await expect(ranked.getByRole('row', { name: /Iron full helm/ }).first()).toBeVisible();
+
+  // What the calculator does not cover is listed under its own heading.
+  await expect(
+    page.getByRole('heading', { name: 'What the Smithing calculator does not cover' })
+  ).toBeVisible();
+  await expect(page.getByText(/Smelting from ore is not covered/)).toBeVisible();
+});
+
 test('the Calculators page is accessible in both themes and every layout', async ({ page }) => {
   await page.goto('/calculators');
 
