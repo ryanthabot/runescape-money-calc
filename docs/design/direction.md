@@ -657,6 +657,18 @@ a caption under them); the notes; the filters; the results.
 - **Each answer is keyed by what it answers** (the list by its query and attempt, the summary
   by its attempt) and shown only under that, so a retry or a new query reads as loading and
   an answer to older text never lands on screen.
+- **The next chunk** (the fix for #796): **a failed later chunk is the list's own failure,
+  never the page's.** The list loads in chunks of 200 as the table's sentinel comes into view.
+  When the request for a later chunk fails (a 502, a dropped connection), the rows on screen,
+  the count and the loaded count stay, and the failure takes the loading line's place:
+  `DataTable`'s `loadMoreError` slot, under the rows inside the table's own scroll frame, in
+  both arrangements. The node is the shared `ErrorState`, as on High Alch and Shop Deals
+  (6.14): the red plate, the message "The rest of this list did not load.", the cause under
+  it as the detail and the ordinary small Retry. Its Retry asks for that chunk again at its
+  own offset, never from the first; while it is out the plate gives way to "Loading more…"
+  and the rows stay. Only a failed first chunk is the page's error, as before. The page
+  keeps the sentinel quiet while a chunk is out or has failed, so a sentinel still in view
+  never asks again.
 - **Pages the slice touched without rebuilding them.** The older widgets High Alch and Shop
   Deals still draw (their toolbar, table, loaded count and sprite) moved unchanged from
   `Screener.css` to `styles/MarketLegacy.css`, which those two stylesheets import; slices 3
