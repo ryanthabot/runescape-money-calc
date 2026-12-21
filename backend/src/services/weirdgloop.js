@@ -309,6 +309,7 @@ module.exports = {
   getItemMapping,
   getItemMappingCached,
   getItemIndexCached,
+  buildItemIndex,
   getCatalogueFetchedAt,
   getCatalogueState,
   getLatestPrices,

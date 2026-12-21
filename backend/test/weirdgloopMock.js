@@ -83,22 +83,76 @@ const LATEST_TIMESTAMPS = { '4151': new Date(LATEST_FETCHED_AT).toISOString() };
 
 const HISTORY_POINTS = [{ price: 100 }, { price: 110 }, { price: 120 }];
 
-const getItemMapping = jest.fn().mockResolvedValue(FIXTURE_ITEMS);
+// The real service's index builder: the mock's index is production's shape,
+// never a second copy of the logic that could drift from it.
+const { buildItemIndex } = jest.requireActual('../src/services/weirdgloop');
+const buildIndex = buildItemIndex;
+
+const getItemMapping = jest.fn();
 const getItemMappingCached = jest.fn().mockReturnValue(null);
-// The id -> item index shape services/weirdgloop.js builds with a catalogue.
-// A suite that points getItemMapping at its own catalogue stubs
-// getItemIndexCached with buildIndex(catalogue) so the pair stays consistent.
-function buildIndex(items) {
-  return {
-    byId: new Map(
-      (Array.isArray(items) ? items : []).filter((item) => item && item.id != null).map((item) => [Number(item.id), item])
-    )
+
+// What getItemMapping currently answers: the fixture until a suite points it
+// at its own catalogue. getItemIndexCached builds from it, so stubbing the
+// mapping alone keeps the pair consistent.
+let currentMapping = FIXTURE_ITEMS;
+
+function trackMapping(value) {
+  currentMapping = value;
+}
+
+// An implementation stub is only known when it runs: record what it returns
+// (a promise's resolved value, or a plain value) as it does.
+function trackImplementation(fn) {
+  if (typeof fn !== 'function') return fn;
+  return (...args) => {
+    const result = fn(...args);
+    if (result && typeof result.then === 'function') result.then(trackMapping, () => {});
+    else trackMapping(result);
+    return result;
   };
 }
-// The shared catalogue index (services/weirdgloop.js), built once from the
-// fixture catalogue exactly as the service builds it with its own catalogue.
-const FIXTURE_INDEX = buildIndex(FIXTURE_ITEMS);
-const getItemIndexCached = jest.fn(() => FIXTURE_INDEX);
+
+// Keep the value-setting mock APIs in step, and wrap implementations so a
+// suite's own stub is followed too. The wrappers survive mockReset/mockClear,
+// which only reset Jest's own state.
+const mockImplementation = getItemMapping.mockImplementation;
+const mockImplementationOnce = getItemMapping.mockImplementationOnce;
+const mockResolvedValue = getItemMapping.mockResolvedValue;
+const mockReturnValue = getItemMapping.mockReturnValue;
+const mockReset = getItemMapping.mockReset;
+getItemMapping.mockImplementation = (fn) => mockImplementation(trackImplementation(fn));
+getItemMapping.mockImplementationOnce = (fn) => mockImplementationOnce(trackImplementation(fn));
+getItemMapping.mockResolvedValue = (value) => {
+  trackMapping(value);
+  return mockResolvedValue(value);
+};
+getItemMapping.mockReturnValue = (value) => {
+  trackMapping(value);
+  return mockReturnValue(value);
+};
+getItemMapping.mockReset = () => {
+  currentMapping = undefined;
+  return mockReset();
+};
+
+// The default answer goes through the wrappers too, so a call that falls back
+// to it after a suite's one-off stub puts the index back in step.
+getItemMapping.mockResolvedValue(FIXTURE_ITEMS);
+
+// Last mapping -> its index: the fixture is built once, and a suite that never
+// touches the mocks pays nothing beyond the identity check.
+let indexedMapping = null;
+let indexedItems = null;
+function indexFor(mapping) {
+  if (mapping !== indexedMapping) {
+    indexedMapping = mapping;
+    indexedItems = buildIndex(mapping);
+  }
+  return indexedItems;
+}
+
+const FIXTURE_INDEX = indexFor(FIXTURE_ITEMS);
+const getItemIndexCached = jest.fn(() => indexFor(currentMapping));
 
 const getLatestPrices = jest.fn().mockImplementation(async (ids) => {
   const out = {};

@@ -1188,6 +1188,9 @@ guard (`backend/test/allowListGuard.test.js`) also fails the suite when any file
 `backend/src` membership-tests a plain-object allow-list with `in` (which accepts
 `Object.prototype` names such as `constructor`); own-property tests (`Object.hasOwn`) and an
 array's `includes` are the accepted shapes.
+The whole-service WeirdGloop mock (`backend/test/weirdgloopMock.js`) derives
+`getItemIndexCached` from the current `getItemMapping` stub with production's own index
+builder, so stubbing the catalogue alone cannot leave an index naming the fixture's items.
 
 ## Releases (Goal 10, part 1)
 
@@ -1305,7 +1308,6 @@ See README.md for usage/build instructions.
 ---
 
 # PART B — v1 ANALYSIS (pre-rebuild reference)
-
 
 ## 1. What this app is (executive summary)
 
@@ -1652,4 +1654,3 @@ icon set, delete modal, empty states, elevated totals, RuneScape visual identity
 3. **Foundation-first or feature-first?** Recommended: foundation first (~items F1-F6).
 4. **Deployment target?** Local personal tool vs hosted public app — affects auth, DB choice,
    API-key etiquette (real contact in User-Agent), and rate-limit strategy.
-
