@@ -1,0 +1,52 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest updateMatcher newsWarnings
+
+PASS test/newsWarnings.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-jWwu34\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+    console.error
+      Update index harvest failed: Unexpected Bucket response shape for bucket 'update'
+
+      129 |     .then(() => joinNewsUpdates())
+      130 |     .catch((error) => {
+    > 131 |       console.error('Update index harvest failed:', error && error.message);
+          |               ^
+      132 |       try {
+      133 |         setMeta(getDatabase(), 'wiki_updates_status', 'error');
+      134 |       } catch (metaError) {
+
+      at error (src/services/updateHarvest.js:131:15)
+      at Object.<anonymous> (test/newsWarnings.test.js:255:5)
+
+    console.log
+      [wiki-refresh] update index harvest is stale or missing - starting background harvest
+
+      at Object.log [as refreshUpdates] (src/services/wikiRefresh.js:113:11)
+
+    console.error
+      Announcement join failed: wiki parse down for Update:Enchanted Bolts Rebalance & Cosmetic Gifting
+
+      280 |   currentJoin = performJoin()
+      281 |     .catch((error) => {
+    > 282 |       console.error('Announcement join failed:', error && error.message);
+          |               ^
+      283 |       try {
+      284 |         setMeta(getDatabase(), 'news_join_status', 'error');
+      285 |       } catch (metaError) {
+
+      at error (src/services/updateHarvest.js:282:15)
+      at Object.<anonymous> (test/newsWarnings.test.js:376:5)
+
+PASS test/updateMatcher.test.js
+
+Test Suites: 2 passed, 2 total
+Tests:       64 passed, 64 total
+Snapshots:   0 total
+Time:        4.526 s
+Ran all test suites matching /updateMatcher|newsWarnings/i.
