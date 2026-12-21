@@ -693,12 +693,7 @@ function parseFarmingSeed(raw) {
 }
 
 function parseFarmingLevel(raw) {
-  if (raw === undefined) return { ok: true, value: undefined };
-  const str = String(raw).trim();
-  if (!/^\d+$/.test(str)) return { ok: false, message: 'level must be a whole number' };
-  const value = Number(str);
-  if (value < 1 || value > 120) return { ok: false, message: 'level must be between 1 and 120' };
-  return { ok: true, value };
+  return parseIntParam(raw, 'level', { min: 1, max: 120 });
 }
 
 function parseFarmingChoice(raw, allowed, fieldName) {
@@ -711,12 +706,12 @@ function parseFarmingChoice(raw, allowed, fieldName) {
 }
 
 function parseSeedsPlanted(raw) {
-  if (raw === undefined) return { ok: true, value: undefined };
-  const str = String(raw).trim();
-  if (!/^\d+$/.test(str) || !SEED_COUNTS.includes(Number(str))) {
-    return { ok: false, message: `seeds_planted must be one of ${SEED_COUNTS.join('|')}` };
-  }
-  return { ok: true, value: Number(str) };
+  const parsed = parseIntParam(raw, 'seeds_planted');
+  const message = `seeds_planted must be one of ${SEED_COUNTS.join('|')}`;
+  if (!parsed.ok) return { ok: false, message };
+  if (parsed.value === undefined) return parsed;
+  if (!SEED_COUNTS.includes(parsed.value)) return { ok: false, message };
+  return parsed;
 }
 
 function parseFarmingToggle(raw, fieldName) {

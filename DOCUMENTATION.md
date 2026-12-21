@@ -871,7 +871,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
 - **Trade log and its CSV export** (`backend/src/routes/trades.js`):
   `GET /api/trades` serves one bounded page of trades, newest first, with an inclusive
   `from`/`to` `traded_at` range (a date-only `to` covers the whole day) and an
-  `api_item_id` filter. Rows written before #387's strict grammar can still hold loose
+  `api_item_id` filter. `limit`/`offset` and the range come from the shared
+  `middleware/queryParams.js` helpers (`parseIntegerParam`, and `parseTimestampParam` in
+  its strict mode, which keeps the calendar grammar: a `2026-02-30` bound is 422, never
+  March 2); the defaults are 50/0, `limit` is capped at 200 and `offset` at 1,000,000.
+  Rows written before #387's strict grammar can still hold loose
   `traded_at` spellings (`December 19, 2026`, ambiguous `01/02/2026`): they are never
   rewritten, only surfaced at read time, classified with the same `isIso8601Timestamp`
   the write paths enforce. Each trade carries `traded_at_iso`, and the response carries
