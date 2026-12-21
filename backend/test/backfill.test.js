@@ -44,7 +44,13 @@ function storedDays(itemId) {
     .get(itemId).n;
 }
 
-function waitFor(condition, timeoutMs = 4000) {
+// A single wait can take up to 4 s; under parallel load Jest's default 5 s
+// test timeout can fire first and surface a bare timeout instead of this
+// helper's message. Give the suite room beyond its longest wait.
+const WAIT_TIMEOUT_MS = 4000;
+jest.setTimeout(4 * WAIT_TIMEOUT_MS);
+
+function waitFor(condition, timeoutMs = WAIT_TIMEOUT_MS) {
   return new Promise((resolve, reject) => {
     const started = Date.now();
     const check = () => {
