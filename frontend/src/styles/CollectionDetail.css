@@ -1,654 +1,129 @@
+/* One collection: the page's own layout. The header is the shared page
+   header, the total a hero region, the notes a region edited in place, the
+   items the shared DataTable (in the layout's own arrangement) under the
+   shared Region, and a row's controls the shared small buttons; the figures
+   are the shared ones. Built only on tokens.css. */
+
 .collection-detail-page {
-  max-width: 900px;
-}
+  /* A short list scrolls with the page, not inside its frame. */
+  --data-table-max-height: none;
 
-.collection-detail-page .page-header {
   display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-.back-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.45rem 0.85rem;
-  background-color: var(--bg-secondary);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-chip);
-  font-size: 0.88rem;
-  cursor: pointer;
-  transition: border-color 0.15s;
-}
-
-.back-button:hover {
-  border-color: var(--gold);
-}
-
-.collection-detail-page .page-title {
-  flex: 1;
-  margin: 0;
+  flex-direction: column;
+  gap: var(--space-4);
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-/* Notes Section */
-.notes-section {
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  padding: 1.1rem 1.25rem;
-  margin-bottom: 1.5rem;
+/* The status line under the header sits in the page's own rhythm: its own
+   margin belongs to a page whose regions are not spaced for it. */
+.collection-detail-page > .success-message,
+.collection-detail-page > .error-message {
+  margin-bottom: 0;
 }
 
-.notes-section h3 {
-  font-size: 0.95rem;
-  margin-bottom: 0.6rem;
-  color: var(--text-secondary);
-}
-
-.notes-display {
+/* The hero total: the figure at the top of the scale (the sheen is the
+   figure's own) and the line that qualifies it. */
+.collection-total {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
 }
 
-.notes-display p {
-  flex: 1;
-  min-width: 0;
-  color: var(--text-primary);
-  font-style: italic;
+.collection-total-figure {
+  font-size: var(--font-size-2xl);
+  line-height: var(--line-height-2xl);
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
-.notes-edit textarea {
-  width: 100%;
-  padding: 0.65rem 0.75rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-chip);
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  resize: vertical;
-  margin-bottom: 0.75rem;
-}
-
-.notes-edit textarea:focus {
-  border-color: var(--gold);
-}
-
-.notes-actions {
-  display: flex;
-  gap: 0.5rem;
-}
-
-/* Items Section */
-.items-section {
-  position: relative;
-  overflow: hidden;
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-top: 2px solid var(--gold);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  padding: 1.1rem 1.25rem;
-}
-
-/* Gold light spilling down from the header hairline */
-.items-section::before {
-  content: '';
-  position: absolute;
-  top: -2px;
-  left: 0;
-  right: 0;
-  height: 16px;
-  pointer-events: none;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 12%, transparent), transparent);
-}
-
-.items-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1rem;
-}
-
-.items-header h3 {
-  font-size: 0.95rem;
-  color: var(--text-secondary);
-  margin: 0;
-}
-
-/* Add Item Form */
-.add-item-form {
-  padding: 1rem;
-  background-color: var(--bg-tertiary);
-  border-radius: var(--radius-card);
-  margin-bottom: 1rem;
-}
-
-.add-item-form .search-form {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
-}
-
-.add-item-form .search-input {
-  flex: 1;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-chip);
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-}
-
-.add-item-form .search-input:focus {
-  border-color: var(--gold);
-}
-
-.add-item-form button {
-  padding: 0.5rem 1rem;
-  border: none;
-  border-radius: var(--radius-chip);
-  cursor: pointer;
-}
-
-.add-item-form .search-form button {
-  background-color: var(--gold);
-  color: var(--on-gold);
-  font-weight: 600;
-}
-
-.add-item-form .search-form button:hover {
-  background-color: var(--gold-hover);
-}
-
-.add-item-form .search-results {
-  list-style: none;
-  max-height: 200px;
-  overflow-y: auto;
-  margin-bottom: 1rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-chip);
-  background-color: var(--bg-primary);
-}
-
-.search-result {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  transition: background-color 0.15s;
-}
-
-.search-result-button {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-}
-
-.search-result:hover {
-  background-color: var(--bg-tertiary);
-}
-
-.search-result.selected {
-  background-color: var(--gold);
-  color: var(--on-gold);
-}
-
-.search-result .item-icon {
-  width: 24px;
-  height: 24px;
-}
-
-.selected-item {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem;
-  padding: 1rem;
-  background-color: var(--bg-primary);
-  border-radius: var(--radius-chip);
-  margin-bottom: 1rem;
-}
-
-.selected-item .quantity-input {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.selected-item .quantity-input input {
-  width: 80px;
-  padding: 0.4rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-chip);
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-}
-
-.selected-item button {
-  background-color: var(--gold);
-  color: var(--on-gold);
-  font-weight: 600;
-}
-
-.selected-item button:hover {
-  background-color: var(--gold-hover);
-}
-
-/* Items List — one deterministic grid per row so every money figure sits in
-   a fixed column: reorder | name/unit | qty | subtotal | remove. */
-.items-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-}
-
-.collection-item {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto minmax(7.5rem, auto) auto;
-  align-items: center;
-  column-gap: 0.9rem;
-  padding: 0.7rem 0.9rem;
-  background-color: var(--bg-primary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-chip);
-  transition:
-    border-color var(--motion-fast),
-    box-shadow var(--motion-fast);
-}
-
-.collection-item:hover {
-  border-color: var(--border-strong);
-  box-shadow: inset 2px 0 0 var(--gold);
-}
-
-.collection-item .item-info {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas:
-    'icon name'
-    'icon unit';
-  column-gap: 0.6rem;
-  row-gap: 0.05rem;
-  align-items: center;
-  min-width: 0;
-}
-
-.collection-item .item-icon {
-  grid-area: icon;
-  width: 28px;
-  height: 28px;
-}
-
-/* Subtle plate so dark wiki sprites read on both navy and paper rows */
-.collection-item .item-icon-img {
-  background-color: var(--bg-tertiary);
-  border-radius: 3px;
-  padding: 2px;
-  box-sizing: content-box;
-}
-
-.collection-item .item-name {
-  grid-area: name;
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.collection-item .item-unit-price {
-  grid-area: unit;
-  font-size: 0.78rem;
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-}
-
-.collection-item .item-price-info {
-  display: contents;
-}
-
-/* Quantity chip — a real button now, still styled like a chip; lifted onto
-   its own tier so it reads against the row background */
-.collection-item .item-quantity {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  justify-self: end;
-  padding: 0.2rem 0.6rem;
-  font-size: 0.82rem;
-  font-family: var(--font-mono);
-  color: var(--text-primary);
-  cursor: pointer;
-  background-color: var(--bg-tertiary);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-chip);
-  transition: border-color var(--motion-fast), color var(--motion-fast);
-}
-
-.collection-item .item-quantity:hover {
-  border-color: var(--gold);
-  color: var(--gold-text);
-}
-
-.collection-item .item-subtotal {
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--gold-text);
-  text-align: right;
-  font-family: var(--font-mono);
-  white-space: nowrap;
-}
-
-/* Unknown prices (price: null, source 'unknown', or an id the catalogue
-   omits): the shared unknown-figure class carries the muted ink; these two
-   rules only let it win over the cells' own secondary and gold ink. */
-.collection-item .item-unit-price.rs-figure--unknown,
-.collection-item .item-subtotal.rs-figure--unknown {
+.collection-total-hint {
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
   color: var(--text-muted);
 }
 
-/* Reorder — quiet ghost chevrons, revealed on hover (pointer), always on touch */
-.reorder-controls {
+/* The notes: read as they were written, edited in a field of their own. */
+.collection-notes-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.collection-notes-edit {
   display: flex;
-  gap: 3px;
-  /* Keep the chevrons clear of the tile's left edge and the item icon */
-  margin-left: 0.15rem;
-  margin-right: 0.65rem;
-  transition: opacity 0.15s;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 
-@media (hover: hover) {
-  .reorder-controls {
-    opacity: 0.8;
-  }
-
-  .collection-item:hover .reorder-controls,
-  .collection-item:focus-within .reorder-controls {
-    opacity: 1;
-  }
+.collection-notes-actions {
+  display: flex;
+  gap: var(--space-2);
 }
 
-.reorder-btn {
+/* The item: its sprite and its name (the wiki link when the API resolved
+   one), kept as one unit so a card can put it on a line of its own. */
+.collection-item-name {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: var(--radius-chip);
-  background-color: transparent;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: color 0.15s, border-color 0.15s;
+  gap: var(--space-2);
+  min-width: 0;
 }
 
-.reorder-btn:hover:not(:disabled) {
-  color: var(--gold-text);
-  border-color: var(--gold);
+/* A card's head reads in two lines: the order controls first, then the item
+   across the whole card (as the Watchlist's does). */
+.collection-table .data-table-card-title {
+  flex-wrap: wrap;
 }
 
-.reorder-btn:disabled {
-  opacity: 0.25;
-  cursor: not-allowed;
+.collection-table .data-table-card-title .collection-item-name {
+  flex: 1 0 100%;
 }
 
-.quantity-edit {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.quantity-edit input {
-  width: 64px;
-  padding: 0.25rem;
-  border: 1px solid var(--gold);
-  border-radius: var(--radius-chip);
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  font-family: var(--font-mono);
-}
-
-.collection-item .item-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  transition: opacity 0.15s;
-}
-
-@media (hover: hover) {
-  .collection-item .item-actions {
-    opacity: 0.8;
-  }
-
-  .collection-item:hover .item-actions,
-  .collection-item:focus-within .item-actions {
-    opacity: 1;
-  }
-}
-
-/* ---- Grand total: the signature gold ledger figure ----------------------- */
-
-/* Scoped: Search.css also ships an unscoped .total-section (flex) that would
-   otherwise lay these ledger rows out side-by-side. */
-.collection-detail-page .total-section {
-  position: sticky;
-  bottom: 0;
-  z-index: 3;
-  margin-top: 1.75rem;
-  padding: 0.85rem 1.25rem 1rem;
-  background-color: var(--bg-tertiary);
-  border: 1px solid var(--gold);
-  border-top: 2px solid var(--gold);
-  border-radius: var(--radius-card);
-  box-shadow:
-    0 -6px 18px color-mix(in srgb, black 18%, transparent),
-    inset 0 1px 0 var(--edge-highlight),
-    var(--glow-gold);
-}
-
-.total-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding: 0.25rem 0;
-  gap: 1rem;
-}
-
-.total-row .total-label {
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-}
-
-.total-row .total-value {
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-}
-
-.total-row.grand-total {
-  border-top: 1px solid var(--border-color);
-  margin-top: 0.35rem;
-  padding-top: 0.7rem;
-  align-items: center;
-}
-
-.total-row.grand-total .total-label {
+/* The order controls and the row's number, at the row's leading edge: a
+   column of the table, and the start of a card's head. */
+.collection-order {
   display: inline-flex;
+  flex: none;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--text-primary);
+  gap: var(--space-1);
 }
 
-.grand-total-coin {
-  color: var(--gold-text);
-}
-
-.grand-total-value {
-  font-family: var(--font-mono) !important;
-  font-size: 1.9rem !important;
-  line-height: 1.15;
-  font-weight: 700;
+.collection-ordinal {
+  min-width: var(--space-4);
   text-align: right;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  /* The ledger's signature: a static gold sheen clipped to the digits */
-  background: var(--gold-sheen);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
-/* No priced item exists, so the grand total is the unknown marker: the sheen
-   would paint a fake gold figure over missing data, so it stands down and
-   rs-figure--unknown's muted ink shows through. */
-.grand-total-value.grand-total-unknown {
-  background: none;
-  -webkit-text-fill-color: currentColor;
+/* The quantity's field, while the row is edited: a count's width. */
+.collection-edit-field {
+  min-width: 7rem;
 }
 
-/* Why the grand total can sit below the sum of its rows: the unpriced rows.
-   A quiet line under the total; the muted ink comes from rs-figure--unknown. */
-.total-note {
-  margin: 0.4rem 0 0;
-  font-size: 0.8rem;
+.collection-edit-field .ds-input {
+  width: 6rem;
 }
 
-/* Buttons */
-.edit-btn,
-.save-btn,
-.cancel-btn {
+/* The item chosen in the add dialog, its quantity and the action: one row
+   under the picker, ruled off from it. */
+.collection-chosen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-color);
+}
+
+.collection-chosen-item {
   display: inline-flex;
   align-items: center;
-  padding: 0.35rem 0.7rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-chip);
-  font-size: 0.8rem;
-  font-weight: 500;
-  cursor: pointer;
-  background-color: var(--bg-tertiary);
-  color: var(--text-primary);
-  transition: border-color 0.15s;
+  gap: var(--space-2);
+  min-height: var(--control-h);
 }
 
-.edit-btn:hover,
-.cancel-btn:hover {
-  border-color: var(--border-strong);
-}
-
-.save-btn {
-  background-color: var(--gold);
-  border-color: var(--gold);
-  color: var(--on-gold);
-}
-
-.save-btn:hover {
-  background-color: var(--gold-hover);
-  border-color: var(--gold-hover);
-}
-
-.delete-btn {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.35rem 0.7rem;
-  background-color: color-mix(in srgb, var(--error-color) 9%, transparent);
-  color: var(--error-color);
-  border: 1px solid color-mix(in srgb, var(--error-color) 35%, transparent);
-  border-radius: var(--radius-chip);
-  font-size: 0.8rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: border-color 0.15s, background-color 0.15s;
-}
-
-.delete-btn:hover {
-  border-color: var(--error-color);
-  background-color: color-mix(in srgb, var(--error-color) 15%, transparent);
-}
-
-@media (max-width: 600px) {
-  .collection-detail-page .page-header {
-    flex-wrap: wrap;
-  }
-
-  /* Comfortable touch targets for chevrons and remove */
-  .reorder-btn {
-    width: 32px;
-    height: 32px;
-  }
-
-  .delete-btn {
-    padding: 0.5rem 0.85rem;
-  }
-
-  .total-section {
-    padding: 0.8rem 1rem 0.95rem;
-  }
-
-  .collection-detail-page .page-title {
-    order: -1;
-    flex-basis: 100%;
-    margin-bottom: 0.5rem;
-  }
-
-  /* Rows stack: name+unit / qty | subtotal / remove */
-  .collection-item {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas:
-      'reorder info subtotal'
-      'reorder qty actions';
-    row-gap: 0.55rem;
-  }
-
-  .reorder-controls {
-    grid-area: reorder;
-  }
-
-  .collection-item .item-info {
-    grid-area: info;
-  }
-
-  .collection-item .item-quantity,
-  .quantity-edit {
-    grid-area: qty;
-    justify-self: start;
-  }
-
-  .collection-item .item-subtotal {
-    grid-area: subtotal;
-    align-self: center;
-  }
-
-  .collection-item .item-actions {
-    grid-area: actions;
-    justify-self: end;
-  }
-
-  .grand-total-value {
-    font-size: 1.35rem !important;
-  }
-
-  .selected-item {
-    flex-direction: column;
-    align-items: stretch;
-  }
+.collection-chosen-quantity .ds-input {
+  width: 6rem;
 }

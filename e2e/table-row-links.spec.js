@@ -60,7 +60,9 @@ async function saveWhip(page) {
   await page.goto('/search');
   await page.getByLabel('Search items').fill('Abyssal whip');
   await page.getByRole('button', { name: 'Search' }).click();
-  await page.locator('.result-item', { hasText: 'Abyssal whip' }).click();
+  // The results are the shared DataTable (a card in the Cards layout, a row
+  // in the others); a row opens the item's own page.
+  await page.locator('.data-table-card, .data-table-row', { hasText: 'Abyssal whip' }).first().click();
   const detail = page.locator('.item-detail');
   await expect(detail.getByRole('heading', { name: 'Abyssal whip' })).toBeVisible();
   await detail.getByRole('button', { name: 'Save Item' }).click();
@@ -100,13 +102,15 @@ test('the Screener and Saved items are accessible and render in both themes', as
   // The Screener goes last: it sets the Ledger preference, which an init
   // script would carry into any view scanned after it.
   const views = [
-    // Row actions stay at full opacity even while idle: dimming them while
-    // idle pushes their text below the WCAG AA contrast floor (see
-    // SavedItems.css). Hover still strengthens their colour, border and
-    // background, so each row is scanned in its hovered state too. Reduced
-    // motion collapses that 0.15s fade to 0.01ms, so the hover state is
-    // already settled when axe reads it.
-    { name: 'saved', route: '/saved', ready: '.saved-item', each: '.saved-item' },
+    // The row's controls are the shared small buttons (at full contrast
+    // whether idle or hovered); the list is the shared DataTable (a card in
+    // the Cards layout), and each row is scanned in its hovered state too.
+    {
+      name: 'saved',
+      route: '/saved',
+      ready: '.saved-page .data-table-row, .saved-page .data-table-card',
+      each: '.saved-page .data-table-row, .saved-page .data-table-card'
+    },
     // Scan the changed regions (the page and the list), not the whole shell:
     // pre-existing contrast issues elsewhere on these pages are their own work.
     // The Screener's list is the shared DataTable: Ledger reads it as a table.

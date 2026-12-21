@@ -1,0 +1,54 @@
+/* The band of three list panels (components/MarketMovers.js): the guide
+   price movers, the live trade movers and the volume anomalies, in three
+   columns edge to edge; in two below 80rem, the third list taking the whole
+   row with its rows in two columns; in one below 60rem. Only the
+   arrangement lives here: every part inside a panel is a shared one. A page
+   layout sets the band's own gap in styles/layouts/<layout>/<page>.css.
+   Built from tokens. */
+
+.market-movers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* A row's figures never wrap, so a panel takes no more than its column. */
+.market-movers > * {
+  min-width: 0;
+}
+
+/* A row is never split by a column break. */
+.market-movers .rs-ranked-item {
+  break-inside: avoid;
+}
+
+/* Two columns: the third list takes the whole row, its rows flowing in two
+   columns; a rule above the list starts both columns on the same line. */
+@media (max-width: 80rem) {
+  .market-movers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .market-movers > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  .market-movers > :last-child .rs-ranked {
+    display: block;
+    column-count: 2;
+    column-gap: var(--space-6);
+    border-top: 1px solid var(--border-color);
+  }
+}
+
+@media (max-width: 60rem) {
+  .market-movers {
+    grid-template-columns: 1fr;
+  }
+
+  .market-movers > :last-child .rs-ranked {
+    column-count: 1;
+    border-top: 0;
+  }
+}

@@ -74,6 +74,15 @@ export const TrendIcon = (props) => (
   </Svg>
 );
 
+// Trading volume: three bars, as a volume chart draws it.
+export const BarsIcon = (props) => (
+  <Svg {...props}>
+    <path d="M12 20v-8" />
+    <path d="M18 20V4" />
+    <path d="M6 20v-4" />
+  </Svg>
+);
+
 export const SparkleIcon = (props) => (
   <Svg {...props}>
     <path d="M12 3l1.9 5.3L19.2 10l-5.3 1.7L12 17l-1.9-5.3L4.8 10l5.3-1.7L12 3z" />
@@ -135,6 +144,14 @@ export const ArrowLeftIcon = (props) => (
   <Svg {...props}>
     <path d="M19 12H5" />
     <path d="m12 19-7-7 7-7" />
+  </Svg>
+);
+
+// Forward one page (beside ArrowLeftIcon's back).
+export const ArrowRightIcon = (props) => (
+  <Svg {...props}>
+    <path d="M5 12h14" />
+    <path d="m12 5 7 7-7 7" />
   </Svg>
 );
 
@@ -238,5 +255,13 @@ export const LinkIcon = (props) => (
   <Svg {...props}>
     <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
     <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+  </Svg>
+);
+
+// Watching: an eye, for the items the player tracks.
+export const EyeIcon = (props) => (
+  <Svg {...props}>
+    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+    <circle cx="12" cy="12" r="3" />
   </Svg>
 );

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, within, act } from '@testing-library/react';
+import { render, screen, within, act, cleanup } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { readFileSync, readdirSync, statSync } from 'fs';
 import { basename, join, relative, sep } from 'path';
@@ -438,6 +438,76 @@ describe('DataTable', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Loading more…');
   });
 
+  it('puts a footer node under the rows as the table’s footer, with no control in it', () => {
+    renderTable({
+      footer: (
+        <tr>
+          <th scope="row" colSpan={2}>
+            Total
+          </th>
+          <td className="data-table-num">3 items</td>
+        </tr>
+      ),
+    });
+    const footer = screen.getByRole('table').querySelector('tfoot');
+    expect(footer).not.toBeNull();
+    expect(within(footer).getByText('Total')).toHaveAttribute('scope', 'row');
+    expect(footer).toHaveTextContent('Total3 items');
+    expect(footer.querySelectorAll('button')).toHaveLength(0);
+  });
+
+  it('shows the same footer after the cards, and none without a node', () => {
+    const footer = <span>Total: 3 items</span>;
+    const { container, unmount } = render(
+      <DataTable {...tableProps({ arrangement: 'cards', footer })} />
+    );
+    expect(container.querySelector('.data-table-cards-footer')).toHaveTextContent('Total: 3 items');
+    unmount();
+
+    const { container: bare } = renderTable();
+    expect(bare.querySelector('tfoot')).toBeNull();
+    expect(bare.querySelector('.data-table-cards-footer')).toBeNull();
+  });
+
+  it('sorts by one key at a time when maxSortKeys is 1, and says so in the hint', async () => {
+    const onSortChange = vi.fn();
+    renderTable({ maxSortKeys: 1, onSortChange });
+    expect(screen.getByText('Click a column to sort — click again to reverse')).toBeInTheDocument();
+
+    await userEvent.click(headerButton('Price'));
+    expect(onSortChange).toHaveBeenLastCalledWith([{ name: 'price', direction: 'desc' }], 'price');
+    // Another header replaces the key instead of joining a stack.
+    await userEvent.click(headerButton('Volume'));
+    expect(onSortChange).toHaveBeenLastCalledWith([{ name: 'volume', direction: 'desc' }], 'volume');
+    expect(within(chipsRow()).queryByRole('button', { name: /^Price/ })).toBeNull();
+    // The second click flips the key, the third drops it: the default again.
+    await userEvent.click(headerButton('Volume'));
+    expect(onSortChange).toHaveBeenLastCalledWith([{ name: 'volume', direction: 'asc' }], '-volume');
+    await userEvent.click(headerButton('Volume'));
+    expect(onSortChange).toHaveBeenLastCalledWith([{ name: 'name', direction: 'asc' }], '-name');
+  });
+
+  it('carries the cards’ hint of the one-key sort too', () => {
+    renderTable({ maxSortKeys: 1, arrangement: 'cards' });
+    expect(screen.getByText('Click to sort — click again to reverse')).toBeInTheDocument();
+    expect(screen.queryByText('Click to sort — click several to combine')).toBeNull();
+  });
+
+  it('keeps the toolbar for the view switch on a table that does not sort, with no sort control in it', () => {
+    const onArrangementChange = vi.fn();
+    const { container, unmount } = renderTable({ sortable: false, onArrangementChange });
+    expect(container.querySelector('.data-table-toolbar')).not.toBeNull();
+    expect(screen.getByRole('radio', { name: 'Table' })).toBeInTheDocument();
+    expect(screen.queryByText('Sorted by')).toBeNull();
+    expect(screen.queryByText('Sort by')).toBeNull();
+    expect(screen.getByRole('table').querySelectorAll('th button')).toHaveLength(0);
+
+    // Nothing to hold: a table that neither sorts nor switches draws none.
+    unmount();
+    const bare = renderTable({ sortable: false });
+    expect(bare.container.querySelector('.data-table-toolbar')).toBeNull();
+  });
+
   function stylesheets(dir) {
     return readdirSync(dir).flatMap((name) => {
       const full = join(dir, name);
@@ -537,5 +607,74 @@ describe('DataTable summary', () => {
   it('is not there when a page passes none', () => {
     renderTable();
     expect(document.querySelector('.data-table-summary')).toBeNull();
+  });
+});
+
+// The row's own controls (docs/design/direction.md, section 6.18): a column
+// with `card: 'actions'` is the trailing column of the table, right-aligned,
+// and the foot of the card with no label over it.
+describe('DataTable actions column', () => {
+  const ACTION_COLUMNS = [
+    { key: 'name', label: 'Item', sortable: true, card: 'title' },
+    { key: 'price', label: 'Price', numeric: true, sortable: true, card: 'emphasis' },
+    { key: 'volume', label: 'Volume', numeric: true, card: 'line' },
+    {
+      key: 'actions',
+      label: 'Actions',
+      card: 'actions',
+      render: (row) => (
+        <span className="rs-row-actions">
+          <button type="button">Edit {row.name}</button>
+          <button type="button">Remove {row.name}</button>
+        </span>
+      )
+    }
+  ];
+
+  it('is the last column of the table, right-aligned, headed by its label', () => {
+    render(<DataTable columns={ACTION_COLUMNS} rows={ROWS} rowKey={rowKey} caption="Sample" sortable={false} />);
+    const headers = screen.getAllByRole('columnheader');
+    expect(headers.at(-1)).toHaveTextContent('Actions');
+    const cells = within(screen.getByRole('row', { name: /Abyssal whip/ })).getAllByRole('cell');
+    expect(cells.at(-1)).toHaveClass('data-table-actions');
+    expect(within(cells.at(-1)).getByRole('button', { name: 'Edit Abyssal whip' })).toBeInTheDocument();
+    // Not a figure: the column carries no numeric class.
+    expect(cells.at(-1)).not.toHaveClass('data-table-num');
+  });
+
+  it('is the foot of the card, after the receipt, with no label over the buttons', () => {
+    render(
+      <DataTable columns={ACTION_COLUMNS} rows={ROWS} rowKey={rowKey} caption="Sample" arrangement="cards" sortable={false} />
+    );
+    const card = screen.getAllByRole('article')[0];
+    const foot = card.querySelector('.data-table-card-actions');
+    expect(foot).not.toBeNull();
+    expect(within(foot).getByRole('button', { name: 'Remove Abyssal whip' })).toBeInTheDocument();
+    // No dt names it: the receipt above holds the lines, and only those.
+    expect(foot.querySelectorAll('dt')).toHaveLength(0);
+    expect(within(foot).queryByText('Actions')).not.toBeInTheDocument();
+    expect(card.querySelector('.data-table-card-lines').compareDocumentPosition(foot)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    );
+  });
+
+  it('is never a sort control, and cards without the column draw no foot', () => {
+    render(
+      <DataTable columns={ACTION_COLUMNS} rows={ROWS} rowKey={rowKey} caption="Sample" arrangement="cards" />
+    );
+    const toolbar = screen.getByRole('group', { name: 'Sort columns' });
+    expect(within(toolbar).queryByRole('button', { name: /^Actions/ })).not.toBeInTheDocument();
+    expect(within(toolbar).getByRole('button', { name: /^Price/ })).toBeInTheDocument();
+
+    cleanup();
+    renderTable({ arrangement: 'cards' });
+    expect(document.querySelector('.data-table-card-actions')).toBeNull();
+  });
+
+  it('holds its shape while the cards load', () => {
+    render(
+      <DataTable columns={ACTION_COLUMNS} rows={[]} rowKey={rowKey} caption="Sample" arrangement="cards" loading loadingLabel="Loading" sortable={false} />
+    );
+    expect(document.querySelectorAll('.data-table-skeleton-actions')).toHaveLength(6);
   });
 });

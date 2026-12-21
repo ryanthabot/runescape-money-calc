@@ -437,6 +437,20 @@
   border-bottom: none;
 }
 
+/* A footer row (DataTable's `footer`: the totals of a working) closes the
+   table: no line under it inside the frame, the firm line of the header rule
+   above it, and the semibold of an answer. */
+.data-table-table tfoot th,
+.data-table-table tfoot td {
+  border-bottom: none;
+  border-top: 1px solid var(--border-strong);
+  font-weight: 600;
+}
+
+.data-table-table tfoot th {
+  text-align: left;
+}
+
 .data-table-table td.is-sorted {
   background-color: var(--sorted-col-bg);
 }
@@ -470,6 +484,21 @@
   color: var(--accent-color);
   text-decoration-style: solid;
   text-decoration-color: currentColor;
+}
+
+/* An icon-only link in a row (`.rs-icon-link`, components.css — the wiki
+   glyph beside an item's name) is a glyph, not a word: it takes the muted ink
+   without the underline, and its hover from its own rule. */
+.data-table-table a.rs-icon-link,
+.data-table-card a.rs-icon-link {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.data-table-table a.rs-icon-link:hover,
+.data-table-card a.rs-icon-link:hover {
+  color: var(--accent-color);
+  background-color: var(--gold-soft);
 }
 
 /* The action column: one quiet details button per row, the keyboard's way in */
@@ -706,6 +735,44 @@
   font-size: 0.92em;
 }
 
+/* The row's actions (a column with `card: 'actions'`): at the trailing edge
+   of the table row, right-aligned like a figure; at the foot of the card,
+   after the receipt's rule, ending at the same edge. The controls themselves
+   are the page's small buttons in a `.rs-row-actions` (components.css). */
+.data-table-table td.data-table-actions {
+  text-align: right;
+}
+
+.data-table-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-color);
+}
+
+/* A receipt line that holds a field while its row is edited (a note, a
+   quantity): the field brings its own label, so the line's goes, and the
+   field takes the line's whole width. */
+.data-table-card-line:has(.ds-field) dt {
+  display: none;
+}
+
+.data-table-card-line:has(.ds-field) dd {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+}
+
+/* The footer node after the cards: the same totals, as a line under the
+   grid's own leading rule. */
+.data-table-cards-footer {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-strong);
+  font-weight: 600;
+}
+
 /* --- Loading: shaped like what it replaces ---------------------------------- */
 
 .data-table-skeleton {
@@ -788,6 +855,14 @@
 .data-table-skeleton .data-table-skeleton-short.is-short {
   width: 55%;
   align-self: flex-end;
+}
+
+/* The bar of the row's actions at a waiting card's foot: where the buttons
+   will end. */
+.data-table-skeleton .data-table-skeleton-actions {
+  width: 35%;
+  align-self: flex-end;
+  margin-top: var(--space-2);
 }
 
 /* --- Infinite scroll -------------------------------------------------------- */

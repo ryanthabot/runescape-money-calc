@@ -1,0 +1,291 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, waitFor, within, fireEvent, act } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import * as api from '../api';
+import Search from '../pages/Search';
+import { MockIntersectionObserver } from '../test/intersectionObserverMock';
+
+vi.mock('../api', async (importOriginal) => {
+  const { mockApi } = await import('../test/apiMock');
+  return mockApi(await importOriginal());
+});
+
+const WIKI_URL = 'https://runescape.wiki/w/Abyssal%20whip';
+
+const ITEM = { id: 4151, name: 'Abyssal whip', description: '', members: true, icon: null, wiki_url: WIKI_URL, current: { price: 1600000 }, highAlch: 72000, buyLimit: 4 };
+
+// What GET /api/market/tables answers: Jagex's categories, then the curated
+// tables. A category with no members yet is one the walk has not reached.
+const TABLES = {
+  tables: [
+    { id: 1, name: 'Ammo', item_count: 3 },
+    { id: 2, name: 'Arrows', item_count: 0 },
+    { id: 'rares', name: 'Rares', item_count: 8 },
+    { id: 'dyes', name: 'Dyes', item_count: 6 },
+    { id: 'boss:nex', name: 'Nex', item_count: 40 }
+  ],
+  harvest: { status: 'idle', last_harvest: null }
+};
+
+const RARES = [
+  { item_id: 1038, name: 'Red partyhat', icon: null, wiki_url: WIKI_URL, members: true, price: 2000000000, prices_known: true },
+  { item_id: 1040, name: 'Yellow partyhat', icon: null, wiki_url: WIKI_URL, members: true, price: null, prices_known: false }
+];
+
+function tableAnswer(name, items, { total, kind = 'rares', id = 'rares' } = {}) {
+  return {
+    data: {
+      table: { id, name, kind },
+      category: { id, name },
+      total: total ?? items.length,
+      limit: 200,
+      offset: 0,
+      price: { kind: 'guide price (daily)', fetched_at: '2026-12-20T11:00:00Z', age_seconds: 3600 },
+      items
+    }
+  };
+}
+
+function renderAt(path = '/search') {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <Search />
+    </MemoryRouter>
+  );
+}
+
+const chip = (name) => screen.getByRole('button', { name: new RegExp(name) });
+
+describe('the market home (/search)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    api.getApiErrorMessage.mockImplementation(
+      (err, fallback) => err?.response?.data?.error?.message || err?.message || fallback
+    );
+    api.searchItems.mockResolvedValue({ data: { items: [ITEM] } });
+    api.getSearchItem.mockResolvedValue({ data: ITEM });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('before any search it teaches the search and asks for no item; the tables are read once', async () => {
+    api.getMarketTables.mockResolvedValue({ data: TABLES });
+    renderAt();
+    expect(screen.getByRole('heading', { level: 2, name: 'Search' })).toBeInTheDocument();
+    expect(screen.getByText('Search the Grand Exchange')).toBeInTheDocument();
+    expect(screen.getAllByText('Data from the RuneScape Wiki').length).toBeGreaterThan(0);
+    expect(api.searchItems).not.toHaveBeenCalled();
+    await waitFor(() => expect(api.getMarketTables).toHaveBeenCalledTimes(1));
+  });
+
+  it('the results are the shared table: the guide price leads a card, unknowns are dashes, and a row opens its item', async () => {
+    const user = userEvent.setup();
+    api.searchItems.mockResolvedValue({ data: { items: [ITEM, { ...ITEM, id: 53, name: 'Headless shaft', current: { price: 0 }, highAlch: 0, buyLimit: null, members: false }] } });
+    renderAt();
+    await user.type(screen.getByLabelText('Search items'), 'arrow');
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    expect(await screen.findByRole('list', { name: 'Search results' })).toBeInTheDocument();
+    expect(api.searchItems).toHaveBeenCalledWith('arrow');
+
+    const whip = screen.getByText('Abyssal whip').closest('article');
+    expect(within(whip).getByText('Guide price (gp)')).toBeInTheDocument();
+    expect(within(whip).getByText('1.6m')).toBeInTheDocument();
+    const shaft = screen.getByText('Headless shaft').closest('article');
+    // The catalogue's 0 is an unknown price, and so are a missing limit and
+    // no alch value.
+    expect(within(shaft).getAllByText('—')).toHaveLength(3);
+    expect(within(shaft).queryByText('0')).not.toBeInTheDocument();
+
+    await user.click(within(whip).getByRole('button', { name: 'Open this item' }));
+    expect(await screen.findByRole('heading', { level: 2, name: 'Abyssal whip' })).toBeInTheDocument();
+  });
+
+  it('the curated tables are chips, the first with members is open, and the categories are one select', async () => {
+    api.getMarketTables.mockResolvedValue({ data: TABLES });
+    api.getMarketTable.mockResolvedValue(tableAnswer('Rares', RARES));
+    renderAt();
+
+    expect(await screen.findByRole('table', { name: 'Rares price table' })).toBeInTheDocument();
+    expect(chip('Rares')).toHaveAttribute('aria-pressed', 'true');
+    expect(chip('Rares')).toHaveTextContent('Rares 8');
+    expect(chip('Dyes')).toHaveAttribute('aria-pressed', 'false');
+    expect(chip('Nex')).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByText('Rares and dyes')).toBeInTheDocument();
+    expect(screen.getByText('Boss drops')).toBeInTheDocument();
+    expect(screen.queryByText('Collections')).not.toBeInTheDocument();
+    expect(api.getMarketTable).toHaveBeenCalledWith('rares', 0);
+
+    // A category the walk has not reached is not offered; one it has is.
+    const select = screen.getByRole('combobox', { name: "Jagex's category" });
+    expect(within(select).getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'Pick a category',
+      'Ammo (3)'
+    ]);
+
+    // The table says what its prices are, how old they are, and how many rows it holds.
+    const region = screen.getByRole('region', { name: 'Rares' });
+    expect(within(region).getByText('guide price (daily)')).toHaveClass('rs-badge');
+    expect(within(region).getByText('2 items')).toBeInTheDocument();
+    // A member the catalogue cannot price is listed as unknown, never as 0.
+    const yellow = screen.getByText('Yellow partyhat').closest('tr');
+    expect(within(yellow).getByText('—')).toBeInTheDocument();
+    expect(within(screen.getByText('Red partyhat').closest('tr')).getByText('2b')).toBeInTheDocument();
+  });
+
+  it('a chip opens its table and becomes the pressed one; a category is asked for by its id', async () => {
+    const user = userEvent.setup();
+    api.getMarketTables.mockResolvedValue({ data: TABLES });
+    api.getMarketTable.mockImplementation((id) => Promise.resolve(tableAnswer(id === 'dyes' ? 'Dyes' : id === 1 ? 'Ammo' : 'Rares', RARES, { id })));
+    renderAt();
+    await screen.findByRole('table', { name: 'Rares price table' });
+
+    await user.click(chip('Dyes'));
+    expect(await screen.findByRole('table', { name: 'Dyes price table' })).toBeInTheDocument();
+    expect(api.getMarketTable).toHaveBeenCalledWith('dyes', 0);
+    expect(chip('Dyes')).toHaveAttribute('aria-pressed', 'true');
+    expect(chip('Rares')).toHaveAttribute('aria-pressed', 'false');
+
+    await user.selectOptions(screen.getByRole('combobox', { name: "Jagex's category" }), '1');
+    expect(await screen.findByRole('table', { name: 'Ammo price table' })).toBeInTheDocument();
+    expect(api.getMarketTable).toHaveBeenCalledWith(1, 0);
+    expect(chip('Dyes')).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('combobox', { name: "Jagex's category" })).toHaveValue('1');
+
+    // A boss's table is asked for by the id the route spells it with.
+    await user.click(chip('Nex'));
+    await waitFor(() => expect(api.getMarketTable).toHaveBeenCalledWith('boss:nex', 0));
+  });
+
+  it('a price table is the table, whatever arrangement the layout gives the results beside it', async () => {
+    api.getMarketTables.mockResolvedValue({ data: TABLES });
+    api.getMarketTable.mockResolvedValue(tableAnswer('Rares', RARES));
+    renderAt();
+    await screen.findByRole('table', { name: 'Rares price table' });
+    // Outside the shell the layout is Cards, where the results are a card
+    // grid with the Table | Cards switch; the reference table offers none.
+    const region = screen.getByRole('region', { name: 'Rares' });
+    expect(within(region).queryByRole('radio', { name: 'Cards' })).not.toBeInTheDocument();
+    expect(within(region).getAllByRole('row')).toHaveLength(3);
+  });
+
+  it('a price table row opens the item page, which reads the item in full', async () => {
+    const user = userEvent.setup();
+    api.getMarketTables.mockResolvedValue({ data: TABLES });
+    api.getMarketTable.mockResolvedValue(
+      tableAnswer('Rares', [{ item_id: 4151, name: 'Abyssal whip', icon: null, wiki_url: WIKI_URL, members: true, price: 5, prices_known: true }])
+    );
+    renderAt();
+    await screen.findByRole('table', { name: 'Rares price table' });
+
+    await user.click(screen.getByRole('button', { name: 'Open this item' }));
+    expect(await screen.findByRole('heading', { level: 2, name: 'Abyssal whip' })).toBeInTheDocument();
+    // A table row carries only a name and a price: the item is read in full,
+    // and its facts are on the page.
+    expect(api.getSearchItem).toHaveBeenCalledWith(4151);
+    expect(screen.getAllByText('72k gp').length).toBeGreaterThan(0);
+  });
+
+  it('a collection table states each artefact’s chronotes', async () => {
+    api.getMarketTables.mockResolvedValue({
+      data: {
+        tables: [{ id: 'collection:senntisten', name: 'Senntisten', item_count: 1 }],
+        harvest: { status: 'idle', last_harvest: null }
+      }
+    });
+    api.getMarketTable.mockResolvedValue(
+      tableAnswer('Senntisten', [{ item_id: 49530, name: 'Tetracompass piece', wiki_url: WIKI_URL, members: true, price: null, prices_known: false, chronotes: 920 }], { id: 'collection:senntisten', kind: 'collection' })
+    );
+    renderAt();
+    expect(await screen.findByRole('columnheader', { name: 'Chronotes' })).toBeInTheDocument();
+    expect(screen.getByText('920')).toBeInTheDocument();
+    expect(screen.getByText('Collections')).toBeInTheDocument();
+    expect(api.getMarketTable).toHaveBeenCalledWith('collection:senntisten', 0);
+  });
+
+  it('a failed tables read is the error state with a Retry that asks again', async () => {
+    api.getMarketTables.mockRejectedValueOnce({ response: { data: { error: { message: 'The catalogue could not be read.' } } } });
+    api.getMarketTables.mockResolvedValue({ data: TABLES });
+    api.getMarketTable.mockResolvedValue(tableAnswer('Rares', RARES));
+    renderAt();
+    const retry = await screen.findByRole('button', { name: 'Retry' });
+    expect(screen.getByText('The catalogue could not be read.')).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: "Jagex's category" })).not.toBeInTheDocument();
+
+    fireEvent.click(retry);
+    expect(await screen.findByRole('table', { name: 'Rares price table' })).toBeInTheDocument();
+    expect(api.getMarketTables).toHaveBeenCalledTimes(2);
+  });
+
+  it('an empty table teaches, and a table-less home says so', async () => {
+    api.getMarketTables.mockResolvedValue({ data: TABLES });
+    api.getMarketTable.mockResolvedValue(tableAnswer('Rares', []));
+    const first = renderAt();
+    expect(await screen.findByText('Nothing in Rares yet')).toBeInTheDocument();
+    expect(screen.getByText(/Tables fill in from the app's wiki harvests/)).toBeInTheDocument();
+    first.unmount();
+
+    // With no table to open, none is asked for.
+    api.getMarketTable.mockClear();
+    api.getMarketTables.mockResolvedValue({ data: { tables: [], harvest: { status: 'idle', last_harvest: null } } });
+    renderAt();
+    expect(await screen.findByText('No price tables yet')).toBeInTheDocument();
+    expect(api.getMarketTable).not.toHaveBeenCalled();
+  });
+
+  it('says when the catalogue walk is running, and teaches it while no category is filled in', async () => {
+    api.getMarketTables.mockResolvedValue({
+      data: {
+        tables: [{ id: 'rares', name: 'Rares', item_count: 8 }],
+        harvest: { status: 'running', last_harvest: null }
+      }
+    });
+    api.getMarketTable.mockResolvedValue(tableAnswer('Rares', RARES));
+    const first = renderAt();
+    const walking = await screen.findByText(/Walking Jagex's Grand Exchange catalogue/);
+    expect(walking.closest('.rs-note')).toHaveAttribute('role', 'status');
+    first.unmount();
+
+    api.getMarketTables.mockResolvedValue({
+      data: {
+        tables: [{ id: 'rares', name: 'Rares', item_count: 8 }],
+        harvest: { status: 'done', last_harvest: '2026-12-20T11:00:00Z' }
+      }
+    });
+    renderAt();
+    expect(await screen.findByText(/category tables fill in while the app is open/)).toBeInTheDocument();
+    expect(screen.queryByText(/Walking Jagex's Grand Exchange catalogue/)).not.toBeInTheDocument();
+  });
+
+  it('a long table asks for its next chunk when its end is reached, and joins it to the rows on screen', async () => {
+    vi.stubGlobal('IntersectionObserver', MockIntersectionObserver);
+    const chunk = Array.from({ length: 200 }, (_, index) => ({
+      item_id: 1000 + index,
+      name: `Artefact ${index}`,
+      wiki_url: WIKI_URL,
+      members: true,
+      price: index + 1,
+      prices_known: true
+    }));
+    api.getMarketTables.mockResolvedValue({ data: TABLES });
+    api.getMarketTable.mockImplementation((id, offset) =>
+      Promise.resolve(
+        offset === 0
+          ? tableAnswer('Rares', chunk, { total: 203 })
+          : tableAnswer('Rares', [{ item_id: 5000, name: 'Last one', wiki_url: WIKI_URL, members: true, price: 1, prices_known: true }], { total: 203 })
+      )
+    );
+    renderAt();
+    await screen.findByRole('table', { name: 'Rares price table' });
+    expect(screen.getByText('Showing 200 of 203 items')).toBeInTheDocument();
+
+    act(() => MockIntersectionObserver.instances[0].callback([{ isIntersecting: true }]));
+    await waitFor(() => expect(api.getMarketTable).toHaveBeenCalledWith('rares', 200));
+    expect(await screen.findByText('Last one')).toBeInTheDocument();
+    // The next chunk joins the rows on screen, and the count follows.
+    expect(screen.getByText('Showing 201 of 203 items')).toBeInTheDocument();
+    expect(screen.getAllByRole('row')).toHaveLength(202);
+  });
+});

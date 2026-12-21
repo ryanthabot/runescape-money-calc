@@ -21,16 +21,30 @@ router.get('/', (req, res, next) => {
       ORDER BY created_at DESC
     `);
 
-    // Get item count for each collection
-    const collectionsWithCount = collections.map((collection) => {
-      const countResult = getOne(
-        'SELECT COUNT(*) as item_count FROM collection_items WHERE collection_id = ?',
-        [collection.id]
-      );
+    // Each collection's items in one read, slim: the item id and the
+    // quantity, in the collection's own order. The page prices them once
+    // through GET /api/prices to total every collection (and the count comes
+    // from the same rows, instead of one COUNT per collection).
+    const itemRows = getAll(`
+      SELECT collection_id, api_item_id, quantity
+      FROM collection_items
+      ORDER BY collection_id ASC, sort_order ASC, created_at ASC
+    `);
+    const itemsByCollection = new Map();
+    for (const row of itemRows) {
+      if (!itemsByCollection.has(row.collection_id)) itemsByCollection.set(row.collection_id, []);
+      itemsByCollection.get(row.collection_id).push({
+        api_item_id: row.api_item_id,
+        quantity: row.quantity
+      });
+    }
 
+    const collectionsWithCount = collections.map((collection) => {
+      const items = itemsByCollection.get(collection.id) || [];
       return {
         ...collection,
-        item_count: countResult?.item_count || 0
+        item_count: items.length,
+        items
       };
     });
 

@@ -56,4 +56,16 @@ describe('Tabs', () => {
     expect(screen.queryByRole('tab', { name: 'X' })).toBeNull();
     expect(screen.queryByText('Y')).toBeNull();
   });
+
+  it('fills the height its container gives it when asked: the list stays and the panel is the part that scrolls', () => {
+    const { container, rerender } = render(<Tabs fill tabs={[{ label: 'A', content: 'Panel A' }]} />);
+    const root = container.querySelector('.tabs');
+    expect(root).toHaveClass('tabs--fill');
+    expect(root.querySelector('.tabs-list')).not.toHaveClass('tabs--fill');
+    expect(root.querySelector('.tabs-panel')).toHaveTextContent('Panel A');
+
+    // An ordinary column unless asked.
+    rerender(<Tabs tabs={[{ label: 'A', content: 'Panel A' }]} />);
+    expect(container.querySelector('.tabs')).not.toHaveClass('tabs--fill');
+  });
 });

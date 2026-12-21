@@ -179,12 +179,13 @@ test('changed pages are accessible in default layout: empty states and the conve
 
   await deleteSeededRows();
 
-  // Search: the converted .result-item rows render for a real query.
+  // Search: the results render for a real query, as the shared DataTable (a
+  // card grid in the default layout, a table in the others).
   await page.goto('/search');
   await page.getByLabel('Search items').fill('Abyssal whip');
   await page.getByRole('button', { name: 'Search' }).click();
-  await page.locator('.result-item').first().waitFor();
-  await expect(page.locator('.search-page .result-item').first()).toBeVisible();
+  await page.locator('.data-table-card, .data-table-row').first().waitFor();
+  await expect(page.locator('.search-page .data-table-card, .search-page .data-table-row').first()).toBeVisible();
   expect(await scan(page, '.search-page')).toEqual([]);
 
   // Guides, designed empty state (kept as an additional case).
@@ -193,14 +194,15 @@ test('changed pages are accessible in default layout: empty states and the conve
   await expect(page.locator('.guides-page .empty-state')).toBeVisible();
   expect(await scan(page, '.guides-page')).toEqual([]);
 
-  // Guides, the converted .guide-card rows: a full-row button plus the
-  // isolated wiki link #212 put beside it must be inside the scanned root.
+  // Guides, the list on the shared DataTable (a card in the default layout):
+  // the row's own button plus the name as the isolated wiki link #212 must be
+  // inside the scanned root.
   seedGuides();
   await page.goto('/guides');
-  await page.locator('.guide-card').first().waitFor();
-  await expect(page.locator('.guides-page .guide-card')).toHaveCount(3);
-  await expect(page.locator('.guides-page .guide-card-button')).toHaveCount(3);
-  await expect(page.locator('.guides-page .guide-wiki-link')).toHaveCount(2);
+  await page.locator('.guides-page .data-table-card').first().waitFor();
+  await expect(page.locator('.guides-page .data-table-card')).toHaveCount(3);
+  await expect(page.locator('.guides-page').getByRole('button', { name: 'Open this guide' })).toHaveCount(3);
+  await expect(page.locator('.guides-page .data-table-card a.wiki-link')).toHaveCount(2);
   expect(await scan(page, '.guides-page')).toEqual([]);
 
   // CollectionDetail, not-found error state (kept as an additional case) on
@@ -210,19 +212,19 @@ test('changed pages are accessible in default layout: empty states and the conve
   await expect(page.getByText('Collection not found')).toBeVisible();
   expect(await scan(page, '.collection-detail-page')).toEqual([]);
 
-  // CollectionDetail, the rendered item rows, then the add-item picker whose
-  // .search-result rows #212 converted.
+  // CollectionDetail, the rendered item rows, then the add-item picker in its
+  // dialog (the shared ItemPicker).
   const collectionId = await createCollectionWithItems(page.request);
   await page.goto(`/collections/${collectionId}`);
-  await page.locator('.collection-item').first().waitFor();
-  await expect(page.locator('.collection-detail-page .collection-item')).toHaveCount(2);
+  await page.locator('.collection-detail-page .data-table-card, .collection-detail-page .data-table-row').first().waitFor();
+  await expect(page.locator('.collection-detail-page .data-table-card, .collection-detail-page .data-table-row')).toHaveCount(2);
   expect(await scan(page, '.collection-detail-page')).toEqual([]);
 
-  await page.locator('.items-header').getByRole('button', { name: 'Add Item' }).click();
-  const addForm = page.locator('.add-item-form');
-  await addForm.getByPlaceholder('Search for items...').fill('rune');
-  await addForm.getByRole('button', { name: 'Search' }).click();
-  await expect(page.locator('.collection-detail-page .search-result-button')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Add item' }).first().click();
+  const addDialog = page.getByRole('dialog', { name: 'Add item' });
+  await addDialog.getByLabel('Search items').fill('rune');
+  await addDialog.getByRole('button', { name: 'Search', exact: true }).click();
+  await expect(addDialog.getByRole('button', { name: 'Choose this item' })).toHaveCount(2);
   expect(await scan(page, '.collection-detail-page')).toEqual([]);
 
   // MyMethods, designed empty state with the dialog closed (kept as an

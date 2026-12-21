@@ -1,0 +1,61 @@
+/* Panels layout: the Yours pages (Saved, Frequent, the Watchlist, Collections
+   and one collection) sit at 20px gaps, as the Screener's and High Alch's do.
+   Saved's and Collections' summary strips are the page's one summary panel,
+   framed like the filters panel below them, their tiles lying flat on it as
+   tinted plates (as High Alch's rune strip does on its panel): no frame inside
+   a frame. Frequent and the Watchlist carry their count in the table's own
+   summary, so they arrange nothing beyond the gaps.
+
+   A collection's page puts its total and its notes on one row, the total in a
+   third of it, and lets the items take the width under them.
+
+   The strip's rules are scoped under the page's root, as every page's
+   arrangement rules are: a rule on the shared `.stat-strip` element at the
+   shared rules' own weight would be won by whichever stylesheet the browser
+   loaded last, and a layout's arrangement files land in no fixed order
+   (yours-arrangements.spec.js forces each of them last). */
+
+html[data-layout='panels'] .saved-page,
+html[data-layout='panels'] .frequent-page,
+html[data-layout='panels'] .watchlist-page,
+html[data-layout='panels'] .collections-page,
+html[data-layout='panels'] .collection-detail-page {
+  gap: var(--space-5);
+}
+
+html[data-layout='panels'] .saved-page .saved-summary,
+html[data-layout='panels'] .collections-page .collections-summary {
+  padding: var(--space-4);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-primary);
+  box-shadow: var(--shadow-card);
+}
+
+html[data-layout='panels'] .saved-page .saved-summary .stat,
+html[data-layout='panels'] .collections-page .collections-summary .stat {
+  border-color: transparent;
+  background-color: var(--bg-secondary);
+  box-shadow: none;
+}
+
+/* One collection: a twelve-column page. The total and the notes share the
+   first row (4 | 8); every other region takes the width. Each panel keeps its
+   own height, so an open notes editor never leaves the total stretched. */
+html[data-layout='panels'] .collection-detail-page {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+html[data-layout='panels'] .collection-detail-page > * {
+  grid-column: 1 / -1;
+}
+
+html[data-layout='panels'] .collection-detail-page > .collection-summary {
+  grid-column: span 4;
+}
+
+html[data-layout='panels'] .collection-detail-page > .collection-notes {
+  grid-column: span 8;
+}

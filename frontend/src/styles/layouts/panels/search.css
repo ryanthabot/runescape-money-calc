@@ -1,0 +1,58 @@
+/* Panels layout: the item page is a dashboard. The header, the live prices
+   and what to offer each take the full row — the live prices as three panels
+   in one (Instant buy, Instant sell, the block averages) — then the price
+   history and where the item comes from sit at the left with the facts and
+   the calculator at the right. The market home keeps its two columns, at the
+   layout's 20px gaps. */
+
+html[data-layout='panels'] .search-page,
+html[data-layout='panels'] .item-page,
+html[data-layout='panels'] .market-home {
+  gap: var(--space-5);
+}
+
+html[data-layout='panels'] .item-page {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-content: start;
+  align-items: start;
+}
+
+html[data-layout='panels'] .item-page > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+/* Three panels in the live prices' row: the two sides of the market, and the
+   block averages beside them (their strip packs two tiles to a row in the
+   narrower panel). The hero panels are as tall as that row, their figure
+   and its age centred in them. */
+html[data-layout='panels'] .item-page .live-prices-body {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+  align-items: stretch;
+}
+
+html[data-layout='panels'] .item-page .live-prices-quotes {
+  grid-column: span 2;
+  align-items: stretch;
+}
+
+html[data-layout='panels'] .item-page .live-prices-quote > .panel--hero {
+  justify-content: center;
+}
+
+html[data-layout='panels'] .item-page > .item-chart,
+html[data-layout='panels'] .item-page > .item-sources-panel {
+  grid-column: 1 / 9;
+}
+
+html[data-layout='panels'] .item-page > .item-facts,
+html[data-layout='panels'] .item-page > .item-calculator {
+  grid-column: 9 / -1;
+}
+
+html[data-layout='panels'] .market-home {
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+}

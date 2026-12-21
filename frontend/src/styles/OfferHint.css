@@ -1,0 +1,12 @@
+/* "What to offer" on the item page (components/OfferHint.js): a Region (the
+   shared named band) holding a strip of Stats. Nothing of its own is drawn —
+   this file only keeps a figure's age on one line. Built only on tokens.css.
+   How it changes per app layout lives in styles/layouts/<layout>/search.css. */
+
+.offer-hint-age {
+  white-space: nowrap;
+}
+
+.offer-hint-stale-icon {
+  flex: none;
+}

@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
 
-// A tab item is { label, content }: one shape, no aliases.
-function ArrayTabs({ tabs, defaultIndex = 0, selectedIndex, onChange, className = '' }) {
+// A tab item is { label, content }: one shape, no aliases. With `fill` the
+// tabs take the height their container gives them and the panel is the part
+// that scrolls, so the list stays where it is over a long panel (a compare
+// panel keeps its head: the tabs). Controlled with `selectedIndex` and
+// `onChange`; the arrow keys, Home and End roam the list.
+function ArrayTabs({ tabs, defaultIndex = 0, selectedIndex, onChange, className = '', fill = false }) {
   const [internal, setInternal] = useState(defaultIndex);
   const active = selectedIndex != null ? selectedIndex : internal;
   const containerRef = React.useRef(null);
@@ -27,7 +31,7 @@ function ArrayTabs({ tabs, defaultIndex = 0, selectedIndex, onChange, className 
   };
 
   return (
-    <div className={`tabs ${className}`.trim()} ref={containerRef}>
+    <div className={`tabs ${fill ? 'tabs--fill' : ''} ${className}`.trim()} ref={containerRef}>
       <div role="tablist" className="tabs-list">
         {list.map((t, i) => {
           const selected = i === active;
@@ -63,7 +67,7 @@ function ArrayTabs({ tabs, defaultIndex = 0, selectedIndex, onChange, className 
   );
 }
 
-function Tabs({ tabs, defaultIndex = 0, selectedIndex, onChange, className = '' }) {
+function Tabs({ tabs, defaultIndex = 0, selectedIndex, onChange, className = '', fill = false }) {
   return (
     <ArrayTabs
       tabs={tabs}
@@ -71,6 +75,7 @@ function Tabs({ tabs, defaultIndex = 0, selectedIndex, onChange, className = '' 
       selectedIndex={selectedIndex}
       onChange={onChange}
       className={className}
+      fill={fill}
     />
   );
 }

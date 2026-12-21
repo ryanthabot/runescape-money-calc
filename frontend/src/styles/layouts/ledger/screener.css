@@ -1,8 +1,13 @@
 /* Ledger layout: the Screener's regions sit edge to edge with the layout's
    8px gaps. The rows of the table are the shared DataTable's own Ledger
    density (data-table.css in this folder); the panels are flat like every
-   panel in Ledger (surfaces.css). */
+   panel in Ledger (surfaces.css); the band of movers closes its gaps the
+   same way (ranked-list.css in this folder takes its rows a step denser). */
 
 html[data-layout='ledger'] .screener-page {
+  gap: var(--space-2);
+}
+
+html[data-layout='ledger'] .screener-page .market-movers {
   gap: var(--space-2);
 }

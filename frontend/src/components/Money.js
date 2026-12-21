@@ -29,6 +29,10 @@ function inUnit(text, unit) {
  * `unit` names another currency the amount is counted in (`tokkul`): the same
  * figure, with that unit in the place of gp — kept even with `showUnit={false}`,
  * because a column header that says gp does not speak for it.
+ *
+ * `hero` is the figure of a hero card — the tile that leads a page (the two
+ * sides of an item's market) — set at the top of the type scale. Still a
+ * price: it never takes the sheen.
  */
 function Money({
   value,
@@ -36,12 +40,14 @@ function Money({
   signed = false,
   showUnit = true,
   emphasis = false,
+  hero = false,
   unit = 'gp',
   className = '',
   ...rest
 }) {
   const classes = ['rs-money'];
   if (emphasis) classes.push('rs-money--emphasis');
+  if (hero) classes.push('rs-money--hero');
   if (signed) classes.push(trendClass(value));
   if (!isKnown(value)) classes.push('rs-figure--unknown');
   if (className) classes.push(className);

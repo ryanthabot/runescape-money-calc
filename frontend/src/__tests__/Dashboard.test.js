@@ -14,7 +14,7 @@ vi.mock('../api', async (importOriginal) => {
 });
 
 const NAV_LINKS = [
-  'Search', 'Saved', 'Frequent', 'Collections',
+  'Search', 'Saved', 'Watchlist', 'Frequent', 'Collections',
   'Methods', 'Guides', 'Screener', 'High Alch', 'Shop Deals', 'My Methods', 'Calculators',
 ];
 
@@ -23,7 +23,7 @@ const NAV_LINKS = [
 const NAV_GROUPS = [
   ['Market', ['Search', 'Screener', 'High Alch', 'Shop Deals']],
   ['Money making', ['Methods', 'Guides', 'Calculators', 'My Methods']],
-  ['Yours', ['Saved', 'Frequent', 'Collections']],
+  ['Yours', ['Saved', 'Watchlist', 'Frequent', 'Collections']],
 ];
 
 function renderDashboard(route = '/search') {
@@ -256,7 +256,16 @@ describe('Dashboard', () => {
   });
 
   it('carries the data status once in the footer, on every route', async () => {
-    api.getMarketStatus.mockResolvedValue({ data: STATUS });
+    // The chip reads the clock itself: pin it, as the test above does, so a
+    // 5-minute-old fetch never falls on the previous day.
+    vi.useFakeTimers({ now: NOON, shouldAdvanceTime: true });
+    api.getMarketStatus.mockResolvedValue({
+      data: {
+        ...STATUS,
+        last_snapshot: new Date(NOON - HOUR).toISOString(),
+        last_live_prices: new Date(NOON - 5 * MINUTE).toISOString()
+      }
+    });
     const { rerender } = renderDashboard('/search');
     const chip = await screen.findByText(/Live · updated \d{2}:\d{2}/);
     expect(chip.closest('.sidebar-footer')).not.toBeNull();
@@ -276,6 +285,7 @@ describe('Dashboard', () => {
     expect(document.querySelector('.sidebar-footer .rs-data-status')).toHaveAttribute('data-state', 'live');
     // One shell, one status: the route did not read it again.
     expect(api.getMarketStatus).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
   });
 
   it('toggles the theme and its label', async () => {

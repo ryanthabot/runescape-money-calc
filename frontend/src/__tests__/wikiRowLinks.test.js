@@ -263,12 +263,21 @@ describe('wiki links on item names', () => {
         ]
       }
     });
-    const { container } = render(<FrequentItems />);
+    // The page now teaches its next action (a route of its own), so it reads
+    // inside a router.
+    const { container } = render(
+      <MemoryRouter>
+        <FrequentItems />
+      </MemoryRouter>
+    );
 
-    const row = (await screen.findByText('Abyssal whip')).closest('li');
-    expectWikiAnchor(within(row).getByRole('link', { name: 'Abyssal whip' }), WIKI_URL);
-    expect(row.querySelectorAll('a[href]')).toHaveLength(1);
-    expect(screen.getByText('Coal').closest('li').querySelectorAll('a[href]')).toHaveLength(0);
+    // The list is the shared table: the item's name is its wiki link, and an
+    // item without one stays text.
+    const link = await screen.findByRole('link', { name: 'Abyssal whip' });
+    expectWikiAnchor(link, WIKI_URL);
+    expect(link.closest('.data-table-card, .data-table-row')).not.toBeNull();
+    expect(screen.queryByRole('link', { name: 'Coal' })).not.toBeInTheDocument();
+    expect(screen.getByText('Coal').closest('.data-table-card, .data-table-row')).not.toBeNull();
     expectCanonicalWikiLinks(container, [WIKI_URL]);
   });
 
@@ -292,7 +301,7 @@ describe('wiki links on item names', () => {
       data: { items: [{ id: 4151, name: 'Abyssal whip', icon: null, wiki_url: WIKI_URL }] }
     });
 
-    const { container } = render(
+    render(
       <MemoryRouter initialEntries={['/collections/1']}>
         <Routes>
           <Route path="/collections/:id" element={<CollectionDetail />} />
@@ -300,23 +309,28 @@ describe('wiki links on item names', () => {
       </MemoryRouter>
     );
 
-    const itemRow = (await screen.findByText('Abyssal whip')).closest('li');
+    // The item rows are the shared table's (a card grid in the default
+    // layout): the name is its wiki link, and the row holds no other link.
+    const itemRow = (await screen.findByText('Abyssal whip')).closest('.data-table-card, .data-table-row');
     expectWikiAnchor(within(itemRow).getByRole('link', { name: 'Abyssal whip' }), WIKI_URL);
     expect(itemRow.querySelectorAll('a[href]')).toHaveLength(1);
-    expect(screen.getByText('Coal').closest('li').querySelectorAll('a[href]')).toHaveLength(0);
+    expect(screen.getByText('Coal').closest('.data-table-card, .data-table-row').querySelectorAll('a[href]')).toHaveLength(0);
 
-    await user.click(screen.getByRole('button', { name: 'Add Item' }));
-    await user.type(screen.getByPlaceholderText('Search for items...'), 'whip');
+    // The add dialog holds the shared picker: its answers are the shared
+    // table too, and a row's name is its wiki link. The dialog renders into
+    // the body, outside this container.
+    await user.click(screen.getByRole('button', { name: 'Add item' }));
+    await user.type(screen.getByLabelText('Search items'), 'whip');
     await user.click(screen.getByRole('button', { name: 'Search' }));
 
-    await waitFor(() => expect(container.querySelector('.search-result')).not.toBeNull());
-    const pickerRow = container.querySelector('.search-result');
-    expectWikiAnchor(within(pickerRow).getByRole('link', { name: 'wiki ↗' }), WIKI_URL);
+    const pick = await screen.findByRole('button', { name: 'Choose this item' });
+    const pickerRow = pick.closest('.data-table-row');
+    expectWikiAnchor(within(pickerRow).getByRole('link', { name: 'Abyssal whip' }), WIKI_URL);
 
-    expectCanonicalWikiLinks(container, [WIKI_URL]);
+    expectCanonicalWikiLinks(document.body, [WIKI_URL]);
   });
 
-  it('the guide card uses the shared WikiLink and does not open the guide', async () => {
+  it('the guide row links its name with the shared WikiLink and the link does not open the guide', async () => {
     const user = userEvent.setup();
     const guide = {
       id: 3,
@@ -334,13 +348,15 @@ describe('wiki links on item names', () => {
       </MemoryRouter>
     );
 
-    const link = await screen.findByRole('link', { name: 'wiki ↗' });
+    // The list is the shared table: the guide's name is the row's wiki link.
+    const link = await screen.findByRole('link', { name: 'Cleaning guam leaves' });
     expect(link).toHaveClass('wiki-link');
-    expect(link).toHaveClass('guide-wiki-link');
+    expect(link.closest('.data-table-card, .data-table-row')).not.toBeNull();
     expectWikiAnchor(link, WIKI_URL);
 
     await user.click(link);
     expect(api.getGuide).not.toHaveBeenCalled();
+    expect(container.querySelector('.guide-detail')).toBeNull();
     expectCanonicalWikiLinks(container, [WIKI_URL]);
   });
 });

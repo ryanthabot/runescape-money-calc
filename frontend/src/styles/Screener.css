@@ -1,7 +1,8 @@
 /* Screener page layout — and nothing else. Every part on the page is a shared
-   one (the Stat strip, Panels, the FormControls toolbar, the DataTable, the
-   Money and Change figures, the shared drawer); this file only arranges them:
-   the page's rows, the one row two panels share, and its quiet captions.
+   one (the Stat strip, Panels, the ranked rows, the FormControls toolbar, the
+   badges, the DataTable, the Money and Change figures, the shared drawer);
+   this file only arranges them: the page's rows, the one row two panels
+   share, the Signal chips' place in the toolbar, and its one quiet caption.
    Built from tokens. What changes per app layout lives in
    styles/layouts/<layout>/screener.css. */
 
@@ -40,13 +41,28 @@
   gap: var(--space-2);
 }
 
-/* Two quiet captions: the count over the results, the loaded count under
-   them, the span of the stored data under the pulse. */
+/* The Signal filter takes the toolbar's whole second row, its label leading
+   the chips: seven chips never fit beside the fields on a page this width,
+   and a row that always wraps the same way never jumps. */
+.screener-page .screener-signals {
+  flex: 1 0 100%;
+}
+
+/* One quiet caption: the loaded count under the results. (The span of the
+   stored data is the age chip in each list's head since section 6.17.) */
 .screener-caption {
   margin: 0;
   font-size: var(--font-size-xs);
   line-height: var(--line-height-xs);
   color: var(--text-muted);
+}
+
+/* What a signal says in full, in the drawer: a sentence, not a figure, so it
+   reads from the left and takes the room a sentence needs. */
+.screener-page .stat-row .screener-signal-detail {
+  flex: 0 1 62%;
+  font-weight: 400;
+  text-align: left;
 }
 
 @media (max-width: 60rem) {
