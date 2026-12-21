@@ -61,7 +61,8 @@ router.get('/:itemId', async (req, res, next) => {
     // answer before anything upstream is consulted. The catalogue is only a
     // naming aid here, read from the warm cache without ever starting a
     // fetch — null when it has not been fetched yet.
-    const points = liveArchive.getSeries(getDatabase(), itemId, {
+    const db = getDatabase();
+    const points = liveArchive.getSeries(db, itemId, {
       from: from.value,
       to: to.value,
       limit: limit.value === undefined ? ARCHIVE_DEFAULT_LIMIT : limit.value
@@ -71,7 +72,11 @@ router.get('/:itemId', async (req, res, next) => {
     const item = Array.isArray(catalogue)
       ? catalogue.find((entry) => entry.id === itemId)
       : null;
-    if (points.length === 0 && !item) {
+    // The archive's unwindowed presence decides answerability (issue #648):
+    // a from/to window that excludes every stored row is an empty series, not
+    // a 404, whenever the id has rows outside it. The catalogue stays the
+    // naming condition, so an id nobody holds and it does not know is 404.
+    if (!liveArchive.hasRows(db, itemId) && !item) {
       return res.status(404).json({ error: { message: 'Item not found', status: 404 } });
     }
 
