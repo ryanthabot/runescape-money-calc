@@ -20,11 +20,14 @@ const BOSS_DROPS_COUNTS =
 const COLLECTIONS_SCAN = 'SELECT page_name, name FROM archaeology_collections ORDER BY page_name';
 const COLLECTION_ARTEFACT_COUNTS =
   'SELECT collection_page_name, COUNT(*) AS n FROM archaeology_collection_artefacts GROUP BY collection_page_name';
+const GE_CATEGORY_COUNTS =
+  'SELECT category_id, COUNT(*) AS n FROM ge_category_items GROUP BY category_id';
 
 beforeEach(() => {
   const db = getDatabase();
   db.exec(
     'DELETE FROM monsters; DELETE FROM monster_drops; DELETE FROM harvest_meta;' +
+      ' DELETE FROM ge_category_items;' +
       ' DELETE FROM archaeology_artefact_materials; DELETE FROM archaeology_artefacts;' +
       ' DELETE FROM archaeology_collection_artefacts; DELETE FROM archaeology_collections;'
   );
@@ -238,5 +241,93 @@ describe('market table list caching (issue #593)', () => {
       kind: 'boss'
     });
     expect(page.body.items).toHaveLength(2);
+  });
+});
+
+// --- the GE category membership counts (issue #724) -------------------------
+
+let categoryStamp = 0;
+
+// A harvest's store write: replace the membership rows and re-stamp the
+// catalogue's harvest_meta timestamp, uniquely per test, so a count map
+// cached for an earlier test never serves a later one.
+function seedCategoryRows(rows) {
+  const db = getDatabase();
+  db.prepare('DELETE FROM ge_category_items').run();
+  const insert = db.prepare(
+    'INSERT INTO ge_category_items (category_id, item_id, name, members) VALUES (?, ?, ?, ?)'
+  );
+  for (const [categoryId, itemId] of rows) insert.run(categoryId, itemId, `Item ${itemId}`, 1);
+  categoryStamp += 1;
+  setHarvestMeta('ge_catalogue_last_harvest', `test-${categoryStamp}`);
+}
+
+const categoryEntry = (body, id) => body.tables.find((table) => table.id === id);
+
+describe('GE category count caching (issue #724)', () => {
+  it('builds the per-category counts once and reuses them across /tables requests', async () => {
+    seedCategoryRows([
+      [1, 4151],
+      [1, 1342],
+      [1, 901],
+      [41, 1513]
+    ]);
+
+    let first;
+    const { counts } = await countScansDuring(async () => {
+      first = await request(app).get('/api/market/tables');
+      await request(app).get('/api/market/tables');
+      await request(app).get('/api/market/tables/1');
+    });
+
+    // One aggregate serves every request; the by-slug read never runs it.
+    expect(counts.get(GE_CATEGORY_COUNTS)).toBe(1);
+    expect(categoryEntry(first.body, 1)).toEqual({ id: 1, name: 'Ammo', item_count: 3 });
+    expect(categoryEntry(first.body, 41)).toEqual({
+      id: 41,
+      name: 'Archaeology materials',
+      item_count: 1
+    });
+    expect(categoryEntry(first.body, 2)).toEqual({ id: 2, name: 'Arrows', item_count: 0 });
+  });
+
+  it('rebuilds when rows are added without a re-stamp (the row count half of the stamp)', async () => {
+    seedCategoryRows([[1, 4151]]);
+    const before = await request(app).get('/api/market/tables');
+    expect(categoryEntry(before.body, 1).item_count).toBe(1);
+
+    // A direct write: the store's total moves, harvest_meta does not.
+    getDatabase()
+      .prepare(
+        'INSERT INTO ge_category_items (category_id, item_id, name, members) VALUES (?, ?, ?, ?)'
+      )
+      .run(1, 1342, 'Rune sword', 0);
+
+    const after = await request(app).get('/api/market/tables');
+    expect(categoryEntry(after.body, 1).item_count).toBe(2);
+  });
+
+  it('rebuilds on a re-stamp that moves members without moving the row count', async () => {
+    seedCategoryRows([
+      [1, 4151],
+      [1, 1342]
+    ]);
+    const before = await request(app).get('/api/market/tables');
+    expect(categoryEntry(before.body, 1).item_count).toBe(2);
+    expect(categoryEntry(before.body, 41).item_count).toBe(0);
+
+    // The sweep-write of a harvest that renumbers a membership: the total is
+    // unchanged, so only the timestamp can tell the cache it moved.
+    const db = getDatabase();
+    db.prepare('DELETE FROM ge_category_items WHERE category_id = 1 AND item_id = 1342').run();
+    db.prepare(
+      'INSERT INTO ge_category_items (category_id, item_id, name, members) VALUES (?, ?, ?, ?)'
+    ).run(41, 1342, 'Rune sword', 0);
+    categoryStamp += 1;
+    setHarvestMeta('ge_catalogue_last_harvest', `moved-${categoryStamp}`);
+
+    const after = await request(app).get('/api/market/tables');
+    expect(categoryEntry(after.body, 1).item_count).toBe(1);
+    expect(categoryEntry(after.body, 41).item_count).toBe(1);
   });
 });

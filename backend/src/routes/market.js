@@ -1176,21 +1176,25 @@ function listCollectionTables(db) {
 
 // The boss and collection lists change only when a harvest lands, so they
 // are built once and reused across requests instead of rescanning monsters,
-// monster_drops and the archaeology store on every read (issue #593). The
-// stamp pairs the source tables' row counts with the store's own
+// monster_drops and the archaeology store on every read (issue #593), and
+// the GE category membership counts are cached the same way (issue #724).
+// The stamp pairs the source tables' row counts with the store's own
 // harvest_meta timestamp — the same harvest-status gating the harvests
 // themselves use. The counts catch a harvest (or a test's direct write)
 // that adds, removes or renumbers rows, cheaply: no ordered scan, no rows
 // into JavaScript. The timestamp (drops_last_harvest /
-// archaeology_last_harvest, re-stamped on every successful run) catches a
-// harvest that renames pages without moving the counts. The stores' only
-// writers are their harvests, which always re-stamp on completion; a direct
-// write that swaps content without moving the counts must re-stamp the same
-// way (the cache tests model this). Both cached arrays
-// are shared by GET /tables and GET /tables/:slug and are read-only —
-// consumers build their own rows from them and never mutate the cache.
+// archaeology_last_harvest / ge_catalogue_last_harvest, re-stamped on every
+// successful run) catches a harvest that renames pages or moves members
+// without moving the counts. The stores' only writers are their harvests,
+// which always re-stamp on completion; a direct write that swaps content
+// without moving the counts must re-stamp the same way (the cache tests
+// model this). The cached arrays are shared by GET /tables and
+// GET /tables/:slug and the cached count map by GET /tables, and all are
+// read-only — consumers build their own rows from them and never mutate the
+// cache.
 let bossTablesCache = null;
 let collectionTablesCache = null;
+let geCategoryCountsCache = null;
 
 function harvestMetaValue(db, key) {
   const row = db.prepare('SELECT value FROM harvest_meta WHERE key = ?').get(key);
@@ -1227,6 +1231,35 @@ function listCollectionTablesCached(db) {
   return collectionTablesCache.tables;
 }
 
+// Per-category membership counts for the tables list (issue #724): the
+// GROUP BY only decorates the 51 category entries and scans the whole store,
+// so it runs once per catalogue and the map is served from memory after
+// that. geCatalogueHarvest is the store's only writer and re-stamps
+// ge_catalogue_last_harvest after every successful sweep, so the timestamp
+// alone identifies a catalogue; the row count keeps the same stamp contract
+// as the lists above (a direct write that adds or removes rows invalidates
+// without a re-stamp).
+function geCategoryCountsStamp(db) {
+  const items = db.prepare('SELECT COUNT(*) AS n FROM ge_category_items').get().n;
+  return `${items}:${harvestMetaValue(db, 'ge_catalogue_last_harvest') || ''}`;
+}
+
+function geCategoryCountsCached(db) {
+  const stamp = geCategoryCountsStamp(db);
+  if (!geCategoryCountsCache || geCategoryCountsCache.stamp !== stamp) {
+    geCategoryCountsCache = {
+      stamp,
+      counts: new Map(
+        db
+          .prepare('SELECT category_id, COUNT(*) AS n FROM ge_category_items GROUP BY category_id')
+          .all()
+          .map((row) => [row.category_id, row.n])
+      )
+    };
+  }
+  return geCategoryCountsCache.counts;
+}
+
 // Resolve one curated table from the request's raw slug. The capped slug
 // alone cannot tell apart two page names sharing their first 64 slug
 // characters (issue #685), so the exact id / name / page name and then the
@@ -1250,12 +1283,7 @@ function findCuratedTable(entries, raw) {
 // unharvested stores answer count 0 or no tables at all.
 router.get('/tables', (req, res) => {
   const db = getDatabase();
-  const counts = new Map(
-    db
-      .prepare('SELECT category_id, COUNT(*) AS n FROM ge_category_items GROUP BY category_id')
-      .all()
-      .map((row) => [row.category_id, row.n])
-  );
+  const counts = geCategoryCountsCached(db);
   const status = geCatalogueHarvest.getGeCatalogueHarvestStatus();
   const tables = [];
   for (const category of geCatalogueCategories) {
