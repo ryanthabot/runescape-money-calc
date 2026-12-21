@@ -202,7 +202,7 @@ function parseJsonMeta(db, key, fallback) {
   if (!raw) return fallback;
   try {
     return JSON.parse(raw);
-  } catch (error) {
+  } catch {
     return fallback;
   }
 }
