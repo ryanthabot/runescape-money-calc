@@ -1,0 +1,74 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest trades
+
+PASS test/tradesReadBound.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-0QrKSo\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/tradesQueryParams.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-67V7EA\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/tradesExportInjection.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-IrDnuP\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/tradesExport.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-OHSpYR\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/tradesNonIso.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-KDpoAM\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/tradesList.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-bNhqSO\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/trades.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-P0nLSh\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/tradesTimestampGrammar.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-Celq6d\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+
+Test Suites: 8 passed, 8 total
+Tests:       168 passed, 168 total
+Snapshots:   0 total
+Time:        3.621 s, estimated 5 s
+Ran all test suites matching /trades/i.
