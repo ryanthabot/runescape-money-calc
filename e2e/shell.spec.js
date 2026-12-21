@@ -80,11 +80,15 @@ const CHIP_STATES = [
       last_snapshot: ago(4 * MINUTE),
       last_live_prices: ago(70 * MINUTE),
       last_guide_prices: ago(9 * MINUTE),
+      last_archive_capture: ago(35 * MINUTE),
+      archive_capture_failed_at: null,
       last_refresh_failed: false
     },
     text: LIVE_UPDATED,
     state: 'live',
-    tone: 'neutral'
+    tone: 'neutral',
+    // The archive's own chip, aged by its own capture.
+    archive: { text: /Live · updated/, state: 'live', tone: 'neutral' }
   },
   {
     name: 'stale',
@@ -132,12 +136,24 @@ test('the data-status chip renders in the footer, above Settings, in both themes
       await settle(page);
 
       const footer = page.locator('.sidebar-footer');
-      const status = footer.locator('.rs-data-status');
+      // The price chip first, then the archive's own chip when the status
+      // carries it (an older backend sends no archive fields).
+      const status = footer.locator('.sidebar-status .rs-data-status').first();
       await expect(status).toHaveText(chip.text);
       await expect(status).toHaveAttribute('data-state', chip.state);
       await expect(status).toHaveClass(new RegExp(`rs-data-status--${chip.tone}`));
       // The dot is decoration; the words carry the state.
       await expect(status.locator('.rs-data-status-dot')).toHaveAttribute('aria-hidden', 'true');
+
+      const archiveChip = footer.locator('.sidebar-status .rs-data-status').nth(1);
+      if (chip.archive) {
+        await expect(archiveChip).toContainText('Archive');
+        await expect(archiveChip).toContainText(chip.archive.text);
+        await expect(archiveChip).toHaveAttribute('data-state', chip.archive.state);
+        await expect(archiveChip).toHaveClass(new RegExp(`rs-data-status--${chip.archive.tone}`));
+      } else {
+        await expect(footer.locator('.sidebar-status .rs-data-status')).toHaveCount(1);
+      }
 
       // Above Settings: the footer's first element is the chip's slot, and
       // the Settings link follows it.

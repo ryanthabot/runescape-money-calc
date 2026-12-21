@@ -10,6 +10,7 @@ import GlobalSearch from './GlobalSearch';
 import DataStatus, {
   DataStatusSkeleton,
   MarketStatusProvider,
+  archiveCaptureState,
   statusUpdatedAt,
   useMarketStatus
 } from './DataStatus';
@@ -204,18 +205,26 @@ function Dashboard({ children }) {
   );
 }
 
-// The shell's chip: the age of the app's prices as a whole, from the status
-// the provider reads. It says so — never a made-up age — when the status
-// itself could not be read.
+// The shell's chips: the age of the app's prices as a whole, from the status
+// the provider reads, and beside it the app's own archive capture, aged by its
+// own last success so a history that has gone quiet shows even when nothing
+// else failed. It says so — never a made-up age — when the status itself could
+// not be read.
 function ShellDataStatus() {
   const { state, status } = useMarketStatus();
   if (state === 'loading') return <DataStatusSkeleton />;
+  const archive = archiveCaptureState(status);
   return (
-    <DataStatus
-      unavailable={state !== 'ready' || status == null}
-      updatedAt={statusUpdatedAt(status)}
-      failed={Boolean(status?.last_refresh_failed)}
-    />
+    <>
+      <DataStatus
+        unavailable={state !== 'ready' || status == null}
+        updatedAt={statusUpdatedAt(status)}
+        failed={Boolean(status?.last_refresh_failed)}
+      />
+      {archive != null && (
+        <DataStatus label="Archive" updatedAt={archive.updatedAt} failed={archive.failed} />
+      )}
+    </>
   );
 }
 

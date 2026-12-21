@@ -8,6 +8,7 @@ import {
   DataStatusSkeleton,
   MarketStatusProvider,
   PageDataStatus,
+  archiveCaptureState,
   describeDataStatus,
   guidePricesUpdatedAt,
   statusUpdatedAt,
@@ -140,6 +141,76 @@ describe('describeDataStatus', () => {
     );
     expect(guidePricesUpdatedAt({ last_snapshot: snapshot })).toBe(new Date(snapshot).getTime());
     expect(guidePricesUpdatedAt({})).toBeNull();
+  });
+});
+
+describe('archiveCaptureState', () => {
+  it('is null when the status does not carry the archive fields (an older backend)', () => {
+    expect(archiveCaptureState(null)).toBeNull();
+    expect(archiveCaptureState(undefined)).toBeNull();
+    expect(archiveCaptureState({ last_snapshot: ago(HOUR), last_live_prices: ago(MINUTE) })).toBeNull();
+  });
+
+  it('is null before the archive has an outcome: no false "No data yet" on every launch', () => {
+    expect(
+      archiveCaptureState({ last_archive_capture_attempt: null, last_archive_capture: null, archive_capture_failed_at: null })
+    ).toBeNull();
+    expect(archiveCaptureState({ last_archive_capture: null })).toBeNull();
+  });
+
+  it('is aged by the last successful capture, not warning while none failed after it', () => {
+    const captured = ago(2 * HOUR);
+    expect(
+      archiveCaptureState({
+        last_archive_capture_attempt: ago(90 * MINUTE),
+        last_archive_capture: captured,
+        archive_capture_failed_at: null
+      })
+    ).toEqual({ updatedAt: new Date(captured).getTime(), failed: false });
+    // A failure the next success cleared is history, not a warning.
+    expect(archiveCaptureState({ last_archive_capture: captured, archive_capture_failed_at: ago(3 * HOUR) })).toEqual({
+      updatedAt: new Date(captured).getTime(),
+      failed: false
+    });
+  });
+
+  it('warns when the last failure is newer than the last success', () => {
+    const captured = ago(3 * HOUR);
+    const failed = ago(HOUR);
+    expect(archiveCaptureState({ last_archive_capture: captured, archive_capture_failed_at: failed })).toEqual({
+      updatedAt: new Date(captured).getTime(),
+      failed: true
+    });
+  });
+
+  it('warns with the failure’s age when there was never a success', () => {
+    const failed = ago(30 * MINUTE);
+    expect(archiveCaptureState({ last_archive_capture: null, archive_capture_failed_at: failed })).toEqual({
+      updatedAt: new Date(failed).getTime(),
+      failed: true
+    });
+  });
+
+  it('ignores values that name no moment', () => {
+    expect(archiveCaptureState({ last_archive_capture: 'not a date', archive_capture_failed_at: null })).toBeNull();
+    const failed = ago(HOUR);
+    expect(archiveCaptureState({ last_archive_capture: '', archive_capture_failed_at: failed })).toEqual({
+      updatedAt: new Date(failed).getTime(),
+      failed: true
+    });
+  });
+
+  it('never changes the moment the price chip ages by', () => {
+    const snapshot = ago(HOUR);
+    const live = ago(2 * HOUR);
+    const status = {
+      last_snapshot: snapshot,
+      last_live_prices: live,
+      last_archive_capture: ago(5 * MINUTE),
+      archive_capture_failed_at: null
+    };
+    expect(statusUpdatedAt(status)).toBe(new Date(snapshot).getTime());
+    expect(statusUpdatedAt({ ...status, last_archive_capture: ago(3 * DAY) })).toBe(new Date(snapshot).getTime());
   });
 });
 

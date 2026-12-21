@@ -560,6 +560,13 @@ and 4).
   `Refresh failed · 2 hr old` (the figures are still shown, with their age); `No data yet`;
   `Status unavailable` when the status itself could not be read — never a made-up age. Stale
   wins over failed. The dot is amber for stale and for failed, and for nothing else.
+- **The archive has its own chip.** The footer's second chip ages the app's own live-price
+  archive capture by `last_archive_capture`, in the same grammar and states; it warns when
+  `archive_capture_failed_at` is newer than the last success, and ages by the failure when
+  there never was one. The archive is deliberately not folded into the price chip's moment:
+  that chip means how fresh the prices are. Before the first capture (the outcome is this
+  process's memory, empty at every launch) and against an older backend that sends no
+  archive fields, the chip is absent rather than claiming "No data yet".
 - **The chip is not a live region.** In ordinary use its text changes with each live refresh; a
   screen reader should not be interrupted by each refresh. Its loading placeholder is
   `Checking data status`, once.

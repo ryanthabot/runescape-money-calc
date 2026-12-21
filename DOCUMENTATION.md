@@ -461,7 +461,14 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   window becomes visible and when a page reports fresh figures (`MarketStatusProvider` in
   `components/DataStatus.js`), and shows the chip in the footer above Settings: "Live ·
   updated 12:04", "Stale · 3 days" from 48 hours, "Refresh failed · 2 hr old", "No data
-  yet" or "Status unavailable", with a dot that turns amber for stale and failed. A page
+  yet" or "Status unavailable", with a dot that turns amber for stale and failed. The
+  footer stacks a second chip for the live-price archive capture once it has an outcome:
+  the same grammar and states, aged by `last_archive_capture` and warning when
+  `archive_capture_failed_at` is newer than the last success (the failure's moment is the
+  age when there never was one). The archive is deliberately not folded into the price
+  chip's moment, which keeps meaning how fresh the prices are; before the first capture
+  (the outcome is this process's memory) and against an older backend that sends no
+  archive fields, the chip is absent. A page
   whose own figures are older than the shell's shows the same chip in its header with a label
   naming them. The shared figures are `Change` (a sign and a percent, in the mono face, in
   the colour of its sign; a part that rounds to zero is flat and has neither),

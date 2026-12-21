@@ -274,15 +274,30 @@
   border-top: 1px solid var(--border-color);
 }
 
-/* The slot of the shell's data-status chip, above Settings: the chip itself
-   is the shared DataStatus (components.css); this only seats it in the
-   column and lets a long status end in an ellipsis instead of wrapping. */
+/* The slot of the shell's data-status chips, above Settings: the price chip
+   and, once the archive capture has an outcome, the archive's own chip. The
+   chips are the shared DataStatus (components.css); this stacks them in the
+   narrow column, aligned with the footer's links. The archive chip's label
+   takes its own row (a tracked label over the state, like a Stat) so the state
+   and its age are never ellipsized away; the price chip keeps one line. */
 .sidebar-status {
-  padding: var(--space-1) var(--space-2) var(--space-2);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-1) 0 var(--space-2);
 }
 
 .sidebar-status .rs-data-status {
   max-width: 100%;
+}
+
+.sidebar-status .rs-data-status--labelled {
+  flex-wrap: wrap;
+}
+
+.sidebar-status .rs-data-status--labelled .rs-data-status-label {
+  flex: 1 0 100%;
 }
 
 /* ---- Sidebar drawer state (<=1024px) --------------------------------------- */
