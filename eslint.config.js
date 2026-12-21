@@ -85,11 +85,12 @@ module.exports = [
       ...reactHooksRules,
       // The project never uses PropTypes; the API is validated on the backend.
       'react/prop-types': 'off',
-      // This compiler rule flags the app's existing "fetch in an effect"
-      // pattern (setLoading/setError before an async request). Reworking those
-      // effects is a behavioural refactor, not a lint fix, so it is left for
-      // separate work; the classic hook rules above stay on.
-      'react-hooks/set-state-in-effect': 'off',
+      // A compiler rule: state is set where the event that owns it happens
+      // (a request keyed by what it asks for, a handler, a render that
+      // adjusts state a prop owns), never from an effect's body. The design
+      // direction closed every site slice by slice and switched it on in the
+      // last one (docs/design/direction.md, section 4.3).
+      'react-hooks/set-state-in-effect': 'error',
     },
   },
 ];
