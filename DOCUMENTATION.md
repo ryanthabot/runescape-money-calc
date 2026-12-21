@@ -96,11 +96,14 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   is the on-demand refresh path, and the startup refresh (`services/wikiRefresh.js`) runs the
   same harvest when `harvest_meta.seasonal_last_harvest` is missing or older than
   `REFRESH_MAX_AGE_MS`, so the calendar keeps extending itself.
-  `GET /api/market/seasonal/harvest-status` serves the refresh's lifecycle and counters
-  (`status`, `occurrences`, `event_types`, `last_harvest`, `empty_types`, `rows_by_type`;
+  `GET /api/market/seasonal/harvest-status` serves the latest run's lifecycle
+  (`status`, `failed_at`, `last_success`) and starts no wiki work. `last_success` is the
+  last successful run's own record (`status`, `harvested_at`, `occurrences`, `event_types`,
+  `empty_types`, `rows_by_type`) or null, so its figures are never read as a later run's:
   `idle` before any run, `running` while one runs, `done` when every listing parsed,
-  `partial` when at least one type yielded rows but another came back empty, `error` for a
-  failed or crashed one) and starts no wiki work.
+  `partial` when at least one type yielded rows but another came back empty, and `error`
+  for a failed or crashed one, with `failed_at` as its own stamp when one was recorded (a
+  stored `running` with no live run reads `error` and has none).
   A refresh reads each event
   type's `wiki_url` listing through the shared
   wiki client (one page at a time, under the same politeness budget and identifying

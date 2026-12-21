@@ -21,6 +21,11 @@ const { getDatabase } = require('../models/database');
 
 const EMPTY_TYPES_KEY = 'seasonal_empty_types';
 const ROWS_BY_TYPE_KEY = 'seasonal_rows_by_type';
+// The last success's own status (done or partial) and the latest failure's
+// stamp. seasonal_status is the lifecycle of the latest run, so a failure
+// overwrites it: the success's status is kept apart for last_success.
+const LAST_SUCCESS_STATUS_KEY = 'seasonal_last_success_status';
+const FAILED_AT_KEY = 'seasonal_failed_at';
 
 // Halloween's and Easter's own listing pages are indexes of their year pages
 // with no dates on them, so those two types take their window from the newest
@@ -43,6 +48,10 @@ function setMeta(db, key, value) {
 function getMetaValue(db, key) {
   const row = db.prepare('SELECT value FROM harvest_meta WHERE key = ?').get(key);
   return row ? row.value : null;
+}
+
+function deleteMeta(db, key) {
+  db.prepare('DELETE FROM harvest_meta WHERE key = ?').run(key);
 }
 
 // A JSON value in harvest_meta, or the fallback when it is missing or was
@@ -70,10 +79,10 @@ function titleFromWikiUrl(url) {
 async function performRefresh() {
   const db = getDatabase();
   setMeta(db, 'seasonal_status', 'running');
-  // The per-type figures describe one run: clear the last run's so a running
-  // or failed run never shows them as its own.
-  setMeta(db, EMPTY_TYPES_KEY, '[]');
-  setMeta(db, ROWS_BY_TYPE_KEY, '{}');
+  // A new run owns the lifecycle from here: the previous failure's stamp is
+  // not this run's. The last success's figures stay untouched - the status
+  // read serves them only under last_success.
+  deleteMeta(db, FAILED_AT_KEY);
 
   // Fetch and parse every page first. One request at a time: the loop awaits
   // each page, and the wiki client shares the process-wide budget.
@@ -176,6 +185,7 @@ async function performRefresh() {
   setMeta(db, 'seasonal_last_harvest', harvestedAt);
   setMeta(db, EMPTY_TYPES_KEY, JSON.stringify(emptyTypes));
   setMeta(db, ROWS_BY_TYPE_KEY, JSON.stringify(rowsByType));
+  setMeta(db, LAST_SUCCESS_STATUS_KEY, status);
   setMeta(db, 'seasonal_status', status);
 
   return {
@@ -195,7 +205,11 @@ function runSeasonalRefresh() {
   currentRun = performRefresh()
     .catch((error) => {
       try {
-        setMeta(getDatabase(), 'seasonal_status', 'error');
+        const db = getDatabase();
+        setMeta(db, 'seasonal_status', 'error');
+        // The failed run's own stamp, so a client can tell it from the last
+        // success's, which stays under last_success.
+        setMeta(db, FAILED_AT_KEY, new Date().toISOString());
       } catch (metaError) {
         console.error('Seasonal refresh status update failed:', metaError && metaError.message);
       }
@@ -228,23 +242,50 @@ function getLastHarvest() {
   return last ? last.slice(0, 10) : null;
 }
 
-function getSeasonalRefreshStatus() {
-  const db = getDatabase();
-  let status = getMetaValue(db, 'seasonal_status') || 'idle';
-  if (status === 'running' && !currentRun) status = 'error';
-  if (currentRun) status = 'running';
+// The last successful run's figures, in one explicitly named record: its
+// stamp and counters describe that run, never a later failed one. A database
+// from before the success status was stored apart infers it from the counters
+// (a partial run is exactly one with an empty type).
+function readLastSuccess(db) {
+  const harvestedAt = getMetaValue(db, 'seasonal_last_harvest');
+  if (!harvestedAt) return null;
+  const emptyTypes = getJsonMeta(db, EMPTY_TYPES_KEY, [], Array.isArray);
+  const storedStatus = getMetaValue(db, LAST_SUCCESS_STATUS_KEY);
   return {
-    status,
+    status:
+      storedStatus === 'done' || storedStatus === 'partial'
+        ? storedStatus
+        : emptyTypes.length > 0
+          ? 'partial'
+          : 'done',
+    harvested_at: harvestedAt,
     occurrences: Number(getMetaValue(db, 'seasonal_occurrences')) || 0,
     event_types: Number(getMetaValue(db, 'seasonal_event_types')) || 0,
-    last_harvest: getMetaValue(db, 'seasonal_last_harvest'),
-    empty_types: getJsonMeta(db, EMPTY_TYPES_KEY, [], Array.isArray),
+    empty_types: emptyTypes,
     rows_by_type: getJsonMeta(
       db,
       ROWS_BY_TYPE_KEY,
       {},
       (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
     )
+  };
+}
+
+// The latest run's lifecycle only: status and, for a failure, its own stamp.
+// The last success is served beside it, so no figure is ever read as the
+// failed or running run's own.
+function getSeasonalRefreshStatus() {
+  const db = getDatabase();
+  let status = getMetaValue(db, 'seasonal_status') || 'idle';
+  // A stored 'running' with no live in-process run means the process died
+  // mid-harvest: report the error it is. Nothing recorded a failure time then,
+  // so failed_at stays null.
+  if (status === 'running' && !currentRun) status = 'error';
+  if (currentRun) status = 'running';
+  return {
+    status,
+    failed_at: status === 'error' ? getMetaValue(db, FAILED_AT_KEY) || null : null,
+    last_success: readLastSuccess(db)
   };
 }
 

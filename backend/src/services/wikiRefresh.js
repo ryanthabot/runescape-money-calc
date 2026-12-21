@@ -166,7 +166,8 @@ function refreshFarmingSeeds() {
 // records the failure as seasonal_status 'error'.
 function refreshSeasonal() {
   if (seasonalHarvest.isRunning()) return false;
-  if (!isStale(seasonalHarvest.getSeasonalRefreshStatus().last_harvest)) return false;
+  const lastSuccess = seasonalHarvest.getSeasonalRefreshStatus().last_success;
+  if (!isStale(lastSuccess && lastSuccess.harvested_at)) return false;
   console.log('[wiki-refresh] seasonal calendar harvest is stale or missing — starting background harvest');
   seasonalHarvest.runSeasonalRefresh().catch((err) => {
     console.log('[wiki-refresh] seasonal refresh failed, will retry next time:', err && err.message);

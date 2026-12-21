@@ -56,7 +56,11 @@ jest.mock('../src/services/updateHarvest', () => ({
 jest.mock('../src/services/seasonalHarvest', () => ({
   runSeasonalRefresh: jest.fn(),
   isRunning: jest.fn(() => false),
-  getSeasonalRefreshStatus: jest.fn(() => ({ status: 'idle', last_harvest: null }))
+  getSeasonalRefreshStatus: jest.fn(() => ({
+    status: 'idle',
+    failed_at: null,
+    last_success: null
+  }))
 }));
 
 const mockFetchGuideIndex = jest.fn();
@@ -285,9 +289,8 @@ beforeEach(() => {
   seasonalHarvest.isRunning.mockReturnValue(false);
   seasonalHarvest.getSeasonalRefreshStatus.mockReturnValue({
     status: 'done',
-    occurrences: 0,
-    event_types: 0,
-    last_harvest: recentIso()
+    failed_at: null,
+    last_success: { status: 'done', harvested_at: recentIso() }
   });
   seasonalHarvest.runSeasonalRefresh.mockResolvedValue({ status: 'done' });
   // The Update index is likewise stale by default (a missing stamp is stale),
@@ -1050,9 +1053,8 @@ describe('startup wiki refresh', () => {
     seedEveryOtherRefreshFresh();
     seasonalHarvest.getSeasonalRefreshStatus.mockReturnValue({
       status: 'done',
-      occurrences: 0,
-      event_types: 0,
-      last_harvest: staleIso()
+      failed_at: null,
+      last_success: { status: 'done', harvested_at: staleIso() }
     });
     await startApp();
 
@@ -1064,9 +1066,8 @@ describe('startup wiki refresh', () => {
     seedEveryOtherRefreshFresh();
     seasonalHarvest.getSeasonalRefreshStatus.mockReturnValue({
       status: 'idle',
-      occurrences: 0,
-      event_types: 0,
-      last_harvest: null
+      failed_at: null,
+      last_success: null
     });
     await startApp();
 
@@ -1088,9 +1089,8 @@ describe('startup wiki refresh', () => {
     seasonalHarvest.isRunning.mockReturnValue(true);
     seasonalHarvest.getSeasonalRefreshStatus.mockReturnValue({
       status: 'running',
-      occurrences: 0,
-      event_types: 0,
-      last_harvest: staleIso()
+      failed_at: null,
+      last_success: { status: 'done', harvested_at: staleIso() }
     });
 
     await startApp();
@@ -1104,9 +1104,8 @@ describe('startup wiki refresh', () => {
     seedEveryOtherRefreshFresh();
     seasonalHarvest.getSeasonalRefreshStatus.mockReturnValue({
       status: 'done',
-      occurrences: 0,
-      event_types: 0,
-      last_harvest: staleIso()
+      failed_at: null,
+      last_success: { status: 'done', harvested_at: staleIso() }
     });
     // The run rethrows on failure (its status write records 'error'); the
     // startup kick must catch it instead of leaving an unhandled rejection.
