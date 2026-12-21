@@ -766,11 +766,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   scroll-of-efficiency variant (2% of bars saved). Rows rank best-first by profit per
   XP (`ranked_by` names the key) with unpriced rows last, each listed with
   `prices_known: false` and its reason, never a folded 0. The high-alch cross-check
-  answers the catalogue mapping's own `highalch` — labelled `wiki-stated`, the same
-  figure the High Alch table prices with — and falls back to the derived
-  `floor(value × 0.6)` only when the mapping states none, labelled
-  `derived floor(value × 0.6)`; `high_alch_profit` is live-computed from that figure
-  and the item's price. A missing, blank or unknown `metal` is a 400. It states what
+  answers the catalogue mapping's own `highalch` when it states a finite one: a
+  positive figure is labelled `wiki-stated`, the same figure the High Alch table
+  prices with, and 0 (the item cannot be alchemised) answers no figure with the
+  `cannot be alchemised` kind. Only when the mapping states none does it fall back
+  to the derived `floor(value × 0.6)`, labelled `derived floor(value × 0.6)`;
+  `high_alch_profit` is live-computed from that figure and the item's price, or
+  null when there is no figure. A missing, blank or unknown `metal` is a 400. It states what
   it does not cover (smelting from ore, per-hour rates, boosts, blast-furnace
   variants, the elder rune and primal metals) and carries the response's `wiki` block —
   the wiki attribution line's source (page, module and access date). No screen yet.

@@ -126,6 +126,46 @@ describe('smithingProfit.computeRows (unit)', () => {
     }
   });
 
+  it('answers a catalogue highalch of 0 as cannot be alchemised, never the derived figure', () => {
+    const result = smithingProfit.computeRows('bronze', (name) => {
+      if (name === 'Bronze bar') return { price: 100, value: 200, highalch: 120 };
+      if (name === 'Bronze sword') return { price: 800, value: 300, highalch: 0 };
+      return null;
+    });
+    const row = result.rows.find((r) => r.name === 'Bronze sword');
+    // 0 is the catalogue's statement that the item cannot be alchemised,
+    // not a gap to guess floor(value * 0.6) into.
+    expect(row.high_alch_value).toBeNull();
+    expect(row.high_alch_kind).toBe('cannot be alchemised');
+    expect(row.high_alch_profit).toBeNull();
+  });
+
+  it('derives the figure, labelled derived, when the highalch field is absent', () => {
+    for (const absent of [undefined, null]) {
+      const result = smithingProfit.computeRows('bronze', (name) => {
+        if (name === 'Bronze bar') return { price: 100, value: 200, highalch: 120 };
+        if (name === 'Bronze sword') return { price: 800, value: 300, highalch: absent };
+        return null;
+      });
+      const row = result.rows.find((r) => r.name === 'Bronze sword');
+      expect(row.high_alch_value).toBe(Math.floor(300 * 0.6));
+      expect(row.high_alch_kind).toBe('derived floor(value × 0.6)');
+      expect(row.high_alch_profit).toBe(Math.floor(300 * 0.6) - 800);
+    }
+  });
+
+  it('keeps a positive catalogue highalch as the wiki-stated figure', () => {
+    const result = smithingProfit.computeRows('bronze', (name) => {
+      if (name === 'Bronze bar') return { price: 100, value: 200, highalch: 120 };
+      if (name === 'Bronze sword') return { price: 800, value: 300, highalch: 400 };
+      return null;
+    });
+    const row = result.rows.find((r) => r.name === 'Bronze sword');
+    expect(row.high_alch_value).toBe(400);
+    expect(row.high_alch_kind).toBe('wiki-stated');
+    expect(row.high_alch_profit).toBe(400 - 800);
+  });
+
   it('ranks priced rows before unpriced and descending by profit_per_xp (exact order)', () => {
     const getItem = (name) => {
       if (name === 'Bronze bar') return { price: 100, value: 200 };
