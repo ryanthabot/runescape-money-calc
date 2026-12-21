@@ -109,13 +109,23 @@ function storeProfile(profile, quests) {
 // sequence is matched as a subsequence of the stored rows, not position for
 // position: legacy code skipped a malformed upstream CSV row, so one missing
 // label must shift the match rather than cancel it (a clean profile's labels
-// are the same sequence without gaps and relabel identically). Every legacy
-// label is distinct, so each stored row's slot is unambiguous: an in-order
-// match of every row against LEGACY_DISPLAY_SKILLS is exactly that sequence
-// with gaps, and nothing else (a protocol-order profile's Defence/Strength
-// and Hunter/Construction pairs leave it) relabels. The values are never
-// touched, and nothing is written back: the stored rows keep their shape,
-// every read serves the labels the rest of the app expects.
+// are the same sequence without gaps and relabel identically).
+//
+// Order alone is not legacy evidence (#743): a protocol-order profile with a
+// missing row is an increasing subsequence too. Overall, Attack, Defence,
+// Ranged, Prayer (Strength's row absent) matches legacy slots 0, 1, 3, 4, 5
+// and would serve Defence's values under Strength's name. So relabel only on
+// positive evidence: a pair the two orders disagree on is stored the legacy
+// way round (Strength before Defence, Construction before Hunter). With no
+// complete such pair the profile is ambiguous and is served in protocol
+// order. The trade-off: a legacy profile so sparse that neither pair is
+// complete is no longer relabelled; today a protocol-order import is the
+// common case, so the ambiguity resolves that way.
+//
+// Every legacy label is distinct, so each stored row's slot is unambiguous
+// once the profile is judged legacy. The values are never touched, and
+// nothing is written back: the stored rows keep their shape, every read
+// serves the labels the rest of the app expects.
 function legacySlotAlignment(rows) {
   if (rows.length === 0 || rows.length > hiscores.LEGACY_DISPLAY_SKILLS.length) {
     return null;
@@ -129,6 +139,15 @@ function legacySlotAlignment(rows) {
     if (slot <= previous) return null;
     slots.push(slot);
     previous = slot;
+  }
+  // Positive legacy evidence: one of the pairs the two orders disagree on is
+  // stored the legacy way round. Every label is distinct here (a repeat fails
+  // the order check above), so a label's row is its only row.
+  const position = new Map(rows.map((row, index) => [row.skill, index]));
+  const inLegacyOrder = (first, second) =>
+    position.has(first) && position.has(second) && position.get(first) < position.get(second);
+  if (!inLegacyOrder('Strength', 'Defence') && !inLegacyOrder('Construction', 'Hunter')) {
+    return null;
   }
   return slots;
 }

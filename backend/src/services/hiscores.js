@@ -32,10 +32,10 @@ const SKILLS = [
 // this position. A historical record only — never used to parse a response.
 // Profiles imported under it carry these labels in this slot order, and the
 // profile router (routes/profile.js) relabels them from the stored slot
-// order on read. Where this list equals SKILLS at the same position that is
-// what makes the detection safe: a profile stored in protocol order differs
-// from this list at slot 2 (Defence), so it is never mistaken for one of
-// these.
+// order on read. The two lists share most labels, so a bare in-order match
+// proves nothing: the router relabels only on positive evidence, a pair the
+// orders disagree on (Strength/Defence, Construction/Hunter) stored the
+// legacy way round.
 const LEGACY_DISPLAY_SKILLS = [
   'Overall', 'Attack', 'Strength', 'Defence', 'Ranged', 'Prayer', 'Magic',
   'Runecrafting', 'Hitpoints', 'Crafting', 'Mining', 'Smithing', 'Fishing',
