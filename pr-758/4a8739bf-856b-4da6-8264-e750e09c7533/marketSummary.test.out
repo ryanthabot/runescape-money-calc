@@ -1,0 +1,25 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest --testPathPattern=marketSummary
+
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-53MpeN\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/marketSummary.test.js
+  GET /api/market/summary market-overview lists
+    ΓêÜ most_traded is capped at 100 and ties resolve by id, ranked from the own store (244 ms)
+    ΓêÜ movers_guide keeps the signed direction and breaks magnitude ties by id (14 ms)
+    ΓêÜ movers_live ranks the 5m-vs-1h average move, ties by id, and ages from the feed (5 ms)
+    ΓêÜ volume_anomalies includes the ratio boundary and ranks by ratio (7 ms)
+    ΓêÜ movers_live is empty and volume_anomalies still come from 1h when getAverages(5m) rejects (7 ms)
+    ΓêÜ movers_live and volume_anomalies are both empty when getAverages(1h) rejects (3 ms)
+    ΓêÜ guide-backed lists stay populated when both averages feeds reject (4 ms)
+    ΓêÜ never flags an item without enough stored history: absence is not zero (4 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       8 passed, 8 total
+Snapshots:   0 total
+Time:        1.435 s
+Ran all test suites matching /marketSummary/i.
