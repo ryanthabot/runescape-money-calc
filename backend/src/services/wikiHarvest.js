@@ -182,7 +182,13 @@ function variantKeyFromEntries(inputs, outputs) {
 function pageSourceRevisionId(pageMethods) {
   const sorted = (Array.isArray(pageMethods) ? pageMethods : [pageMethods])
     .map((m) => (m && typeof m === 'object' ? m : {}))
-    .sort((a, b) => String(a.variant_key || '').localeCompare(String(b.variant_key || '')));
+    // Code-unit order, not localeCompare: collation depends on the machine's
+    // locale and ICU build, which would make the fingerprint non-deterministic.
+    .sort((a, b) => {
+      const left = String(a.variant_key || '');
+      const right = String(b.variant_key || '');
+      return left < right ? -1 : left > right ? 1 : 0;
+    });
   const payload = JSON.stringify(sorted);
   const hash = crypto.createHash('sha256').update(payload).digest('hex');
   const n = parseInt(hash.slice(0, 8), 16);
@@ -754,4 +760,4 @@ function getMethodsHarvestStatus() {
   };
 }
 
-module.exports = { runMethodsHarvest, isRunning, getMethodsHarvestStatus };
+module.exports = { runMethodsHarvest, isRunning, getMethodsHarvestStatus, pageSourceRevisionId };
