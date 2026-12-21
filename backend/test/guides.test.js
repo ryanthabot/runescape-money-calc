@@ -27,6 +27,7 @@ const PAGES = {
     category: 'Processing',
     members: true,
     profitPerHourStated: 3852800,
+    pageId: 1001,
     requirements: [
       { type: 'skill', label: 'Prayer 20' },
       { type: 'other', label: 'First age outfit' }
@@ -40,6 +41,7 @@ const PAGES = {
     category: 'Collecting',
     members: null,
     profitPerHourStated: 4204000,
+    pageId: 1002,
     requirements: [{ type: 'skill', label: 'Fishing 68' }],
     description: 'Feathers are always in demand.',
     wikiUrl: 'https://runescape.wiki/w/Money_making_guide/Buying_feathers',
@@ -51,6 +53,7 @@ const PAGES = {
     category: null,
     members: null,
     profitPerHourStated: null,
+    pageId: 1003,
     requirements: [],
     description: null,
     wikiUrl: 'https://runescape.wiki/w/Money_making_guide/Agility',
@@ -208,6 +211,13 @@ describe('guides sync and listing', () => {
     ]);
     // raw wikitext never appears in list responses
     expect(res.body.guides.every((g) => g.raw_wikitext === undefined)).toBe(true);
+
+    // The stable wiki page id is stored beside the title (issue #753).
+    for (const key of KEYS) {
+      expect(dbGetOne('SELECT wiki_page_id FROM guides WHERE wiki_key = ?', [key]).wiki_page_id).toBe(
+        PAGES[key].pageId
+      );
+    }
 
     await resolveFixtureIds();
   });
@@ -389,6 +399,7 @@ describe('refresh from the wiki', () => {
               ...JSON.parse(JSON.stringify(PAGES[key])),
               name: 'Buying feathers (updated)',
               profitPerHourStated: 999999,
+              pageId: 3002,
               rawWikitext: '{{Mmgtable recurring|Activity=NEW}}'
             }
           : JSON.parse(JSON.stringify(PAGES[key]))
@@ -400,6 +411,8 @@ describe('refresh from the wiki', () => {
     expect(res.body.guide.name).toBe('Buying feathers (updated)');
     expect(res.body.guide.profit_per_hour_stated).toBe(999999);
     expect(res.body.guide.is_modified).toBe(false);
+    // The page id is identity, not content: a refresh always updates it.
+    expect(dbGetOne('SELECT wiki_page_id FROM guides WHERE id = ?', [id]).wiki_page_id).toBe(3002);
 
     const raw = await request(app).get(`/api/guides/${id}?raw=1`);
     expect(raw.body.raw_wikitext).toBe('{{Mmgtable recurring|Activity=NEW}}');
@@ -436,6 +449,8 @@ describe('refresh from the wiki', () => {
     // The wikitext anchor is refreshed
     const raw = await request(app).get(`/api/guides/${id}?raw=1`);
     expect(raw.body.raw_wikitext).toBe('FRESH WIKITEXT');
+    // A page answer without an id never erases the stored one.
+    expect(dbGetOne('SELECT wiki_page_id FROM guides WHERE id = ?', [id]).wiki_page_id).toBe(1003);
     // The stored original now holds the fresh wiki values, so reset lands there
     const reset = await request(app).post(`/api/guides/${id}/reset`);
     expect(reset.status).toBe(200);

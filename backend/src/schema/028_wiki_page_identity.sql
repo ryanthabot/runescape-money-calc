@@ -1,0 +1,23 @@
+-- Wiki page identity (Goal 2, issue #753): methods and guides gain
+--   wiki_page_id INTEGER -- the stable MediaWiki page id of the page a row
+--                        -- mirrors (methods.wiki_page / guides.wiki_key keep
+--                        -- the canonical title beside it for links)
+--
+-- The review ledger matches an entry by this id first when both the entry and
+-- the row carry one, so a renamed wiki page keeps its match (the vision's
+-- "Stable identities": ids survive renames, titles do not). The title still
+-- decides when either side has no id.
+--
+-- Re-runnable note: SQLite has no "ADD COLUMN IF NOT EXISTS", and the
+-- migration tests execute every current schema file once to build a
+-- pre-ledger database and then open it through the runner, so a plain
+-- ALTER TABLE ADD COLUMN would throw on the second pass. The column and its
+-- matching indexes are therefore added by an idempotent PRAGMA-guarded step
+-- in unprotected code: backend/src/services/reviewLedger.js
+-- (ensureReviewColumns) and backend/src/services/methodsSeed.js
+-- (ensureMethodColumns for methods), called at startup and whenever the
+-- ledger is applied. This file is the numbered migration record, the same
+-- way 006_wiki_identity.sql and 027_method_review_source_state.sql record
+-- columns added elsewhere.
+--
+-- Additive: existing columns, rows and user data are untouched.

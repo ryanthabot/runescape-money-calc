@@ -134,6 +134,10 @@ describe('pending requirement titles resolve after the writes that create them',
 
     await wikiHarvest.runMethodsHarvest();
 
+    // The harvest stores the stable wiki page id it resolved beside the title,
+    // so the review ledger can match the row after a rename (issue #753).
+    expect(getOne("SELECT wiki_page_id FROM methods WHERE wiki_page = 'Steel bar'").wiki_page_id).toBe(123);
+
     // The harvest itself is done; the debounced pass must follow without a
     // restart and cache 'Smithing' from the freshly imported row.
     const cached = await waitForCached('Smithing');
@@ -191,6 +195,10 @@ describe('pending requirement titles resolve after the writes that create them',
     // contained and logged, never propagated to the trigger.
     await wikiHarvest.runMethodsHarvest();
     expect(wikiHarvest.getMethodsHarvestStatus().status).toBe('done');
+    // And a failed pass never erases the page id an earlier harvest stored,
+    // nor caches the titles as missing.
+    expect(getOne("SELECT wiki_page_id FROM methods WHERE wiki_page = 'Steel bar'").wiki_page_id).toBe(123);
+    expect(wikiTitles.getCached('Steel bar')).toBeFalsy();
 
     const created = await request(app)
       .post('/api/methods')

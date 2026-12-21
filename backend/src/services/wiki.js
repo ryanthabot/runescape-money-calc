@@ -232,7 +232,11 @@ async function fetchGuidePage(key) {
     description: stripWikitext(params.details),
     wikiUrl: pageUrl(key),
     rawWikitext: wikitext,
-    revisionId: Number.isInteger(data.parse.revid) ? data.parse.revid : null
+    revisionId: Number.isInteger(data.parse.revid) ? data.parse.revid : null,
+    // Stable page identity for the review ledger (issue #753): the id the
+    // page has, whatever its current title.
+    pageId:
+      Number.isInteger(data.parse.pageid) && data.parse.pageid > 0 ? data.parse.pageid : null
   };
 }
 

@@ -226,8 +226,9 @@ function upsertWikiGuide(key, page) {
     const revisionId = guideSourceRevision(page);
     run(
       `INSERT INTO guides (wiki_key, origin, name, category, members, profit_per_hour_stated,
-        requirements, description, wiki_url, raw_wikitext, wiki_fetched_at, wiki_revision_id)
-       VALUES (?, 'wiki', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        requirements, description, wiki_url, raw_wikitext, wiki_fetched_at, wiki_revision_id,
+        wiki_page_id)
+       VALUES (?, 'wiki', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         key,
         page.name,
@@ -239,7 +240,8 @@ function upsertWikiGuide(key, page) {
         page.wikiUrl,
         page.rawWikitext,
         fetchedAt,
-        revisionId
+        revisionId,
+        page.pageId ?? null
       ]
     );
     return;
@@ -250,17 +252,27 @@ function upsertWikiGuide(key, page) {
 
   if (existing.is_modified) {
     // User edits win; refresh the stored original and the wikitext anchor.
+    // The page id is identity, not content, so a known one always updates.
     run(
       `UPDATE guides SET original_snapshot = ?, raw_wikitext = ?, wiki_fetched_at = ?,
-        wiki_revision_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-      [snapshotOf(merged), page.rawWikitext, fetchedAt, guideSourceRevision(page), existing.id]
+        wiki_revision_id = ?, wiki_page_id = COALESCE(?, wiki_page_id),
+        updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+      [
+        snapshotOf(merged),
+        page.rawWikitext,
+        fetchedAt,
+        guideSourceRevision(page),
+        page.pageId ?? null,
+        existing.id
+      ]
     );
   } else {
     const revisionId = guideSourceRevision(page);
     run(
       `UPDATE guides SET name = ?, category = ?, members = ?, profit_per_hour_stated = ?,
         requirements = ?, description = ?, wiki_url = ?, raw_wikitext = ?, wiki_fetched_at = ?,
-        wiki_revision_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+        wiki_revision_id = ?, wiki_page_id = COALESCE(?, wiki_page_id),
+        updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
       [
         merged.name,
         merged.category,
@@ -272,6 +284,7 @@ function upsertWikiGuide(key, page) {
         page.rawWikitext,
         fetchedAt,
         revisionId,
+        page.pageId ?? null,
         existing.id
       ]
     );

@@ -159,10 +159,28 @@ describe('fetchGuidePage response-shape classification', () => {
   test('accepts a full mmg page', async () => {
     const { wiki, axiosMock } = setup();
     axiosMock.get.mockResolvedValue({
-      data: { parse: { wikitext: '{{Mmgtable|Activity=Foo}}', text: '<th>Profit</th><td>123</td>' } }
+      data: {
+        parse: {
+          wikitext: '{{Mmgtable|Activity=Foo}}',
+          text: '<th>Profit</th><td>123</td>',
+          pageid: 4321,
+          revid: 8765
+        }
+      }
     });
     const page = await wiki.fetchGuidePage('Money making guide/Foo');
     expect(page.name).toBe('Foo');
     expect(page.rawWikitext).toBe('{{Mmgtable|Activity=Foo}}');
+    // The stable page id travels beside the revision, for the review ledger.
+    expect(page.pageId).toBe(4321);
+    expect(page.revisionId).toBe(8765);
+  });
+
+  test('a parse without a page id or revision resolves both null', async () => {
+    const { wiki, axiosMock } = setup();
+    axiosMock.get.mockResolvedValue({ data: { parse: { wikitext: '', text: '' } } });
+    const page = await wiki.fetchGuidePage('Money making guide/Agility');
+    expect(page.pageId).toBeNull();
+    expect(page.revisionId).toBeNull();
   });
 });

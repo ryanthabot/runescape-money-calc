@@ -582,16 +582,17 @@ function replaceWikiMethods(db, methods) {
          requirements = ?, inputs = ?, outputs = ?, base_xp = ?,
          iterations_per_hour = ?, wiki_url = ?, intensity = ?, stated_profit = ?,
          version = ?, version_label = ?, variant_label = ?, wiki_page = ?,
-         variant_key = ?, wiki_revision_id = ?, updated_at = CURRENT_TIMESTAMP
+         wiki_page_id = COALESCE(?, wiki_page_id), variant_key = ?,
+         wiki_revision_id = ?, updated_at = CURRENT_TIMESTAMP
        WHERE id = ?`
     );
     const insert = db.prepare(
       `INSERT INTO methods (
          slug, name, skill, category, members, description, requirements,
          inputs, outputs, base_xp, iterations_per_hour, wiki_url, intensity, source,
-         stated_profit, wiki_page, variant_key, version, version_label, variant_label,
-         wiki_revision_id
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+         stated_profit, wiki_page, wiki_page_id, variant_key, version, version_label,
+         variant_label, wiki_revision_id
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     );
 
     // A page-grain fingerprint shared by every variant of a page: any change to
@@ -627,6 +628,7 @@ function replaceWikiMethods(db, methods) {
         m.version_label ?? null,
         m.variant_label != null ? String(m.variant_label) : null,
         m.wiki_page,
+        m.wiki_page_id ?? null,
         m.variant_key,
         revisionId
       ];
@@ -651,6 +653,7 @@ function replaceWikiMethods(db, methods) {
           m.source,
           m.stated_profit ?? null,
           m.wiki_page,
+          m.wiki_page_id ?? null,
           m.variant_key,
           m.version ?? null,
           m.version_label ?? null,
@@ -677,7 +680,17 @@ async function performHarvest() {
   const mmgRows = await fetchAllRows('money_making_guide', MMG_SELECT);
   const mmg = harvestMmg(mmgRows, byName);
 
-  replaceWikiMethods(db, [...recipes.methods, ...mmg.methods]);
+  // Store the stable wiki page id beside the title (issue #753): the review
+  // ledger matches by it first, so a renamed page keeps its review. Cache
+  // first -- titles already resolved cost no request -- and a failed pass
+  // leaves ids null, which the ledger's title fallback tolerates.
+  const methods = [...recipes.methods, ...mmg.methods];
+  const pageIds = await wikiTitles.resolvePageIds(methods.map((m) => m.wiki_page));
+  for (const method of methods) {
+    method.wiki_page_id = pageIds.get(method.wiki_page) || null;
+  }
+
+  replaceWikiMethods(db, methods);
 
   // Re-apply the review ledger after the upsert (Goal 2): surviving rows keep
   // their status, new rows are unreviewed, and a row whose entry changed is

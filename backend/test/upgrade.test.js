@@ -458,6 +458,38 @@ describe('upgrade: previous-release database opens without data loss', () => {
     ).toBe(3);
   });
 
+  it('gains the wiki page id columns on methods and guides (schema 028)', () => {
+    // The 2.0.0 fixture predates page-id identities; the columns arrive through
+    // the same idempotent PRAGMA-guarded step every start uses
+    // (028_wiki_page_identity.sql records it).
+    ensureReviewColumns(upgraded);
+    ensureReviewColumns(upgraded); // re-runnable, like every schema step
+
+    for (const table of ['methods', 'guides']) {
+      const byName = new Map(
+        upgraded.prepare(`PRAGMA table_info(${table})`).all().map((c) => [c.name, c])
+      );
+      expect([...byName.keys()]).toEqual(expect.arrayContaining(['wiki_page_id']));
+      expect(byName.get('wiki_page_id')).toMatchObject({
+        type: 'INTEGER',
+        notnull: 0,
+        dflt_value: null
+      });
+      expect(
+        upgraded.prepare(`PRAGMA index_list(${table})`).all().map((i) => i.name)
+      ).toContain(`idx_${table}_wiki_page_id`);
+    }
+
+    // Every 2.0.0 row survives with a null identity until a harvest or sync
+    // knows its page: nothing is guessed.
+    expect(
+      upgraded.prepare('SELECT COUNT(*) AS n FROM methods WHERE wiki_page_id IS NOT NULL').get().n
+    ).toBe(0);
+    expect(
+      upgraded.prepare('SELECT COUNT(*) AS n FROM guides WHERE wiki_page_id IS NOT NULL').get().n
+    ).toBe(0);
+  });
+
   it('gains the live-price archive table (schema 013), empty and writable', () => {
     // The 2.0.0 fixture predates the archive; the upgrade applies migration
     // 013 additively. The table must exist, start empty (no history is
