@@ -442,6 +442,21 @@ All times are in UTC.
     ]);
   });
 
+  test('a self-closing ref between date parts does not break the date', () => {
+    const SELF_CLOSING = `{| class="wikitable"
+|-
+| [[2 January]] [[2027]]
+| [[8 January]]<ref name="start" /> [[2027]]
+| [[18 January]] [[2027]]
+|}`;
+    const [occurrence] = seasonalPatterns.parseEventTable(SELF_CLOSING);
+    expect(occurrence).toMatchObject({
+      announcement: '2027-01-02',
+      start: '2027-01-08',
+      end: '2027-01-18'
+    });
+  });
+
   test('a non-table body parses to nothing', () => {
     expect(seasonalPatterns.parseEventTable('Just prose about [[8 December]] [[2026]].')).toEqual([]);
     expect(seasonalPatterns.parseEventTable('')).toEqual([]);

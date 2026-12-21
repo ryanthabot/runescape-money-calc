@@ -266,11 +266,20 @@ function linksToText(text) {
     .replace(/\[\[([^\]]*)\]\]/g, '$1');
 }
 
+// HTML comments and ref citations dropped with their contents: neither is page
+// text, and both can hold dates or links that are not the cell's own.
+function stripCommentsAndRefs(text) {
+  return String(text)
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<ref[^>]*\/>/gi, '')
+    .replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '');
+}
+
 // Every valid date in a cell, in the order it appears. Both the day-first
 // ("8 December 2026") and month-first ("December 8, 2026") spellings are read;
 // a time of day is ignored because seasonal windows are analysed by day.
 function datesInText(text) {
-  const plain = linksToText(text);
+  const plain = linksToText(stripCommentsAndRefs(text));
   const found = [];
   const patterns = [
     { re: /(\d{1,2})\s+([A-Za-z]+)\.?,?\s+(\d{4})/g, parts: (m) => [m[3], m[2], m[1]] },
@@ -326,10 +335,7 @@ function wikiPageUrl(title) {
 // dropped), capped so a whole paragraph never lands in the store.
 function plainText(text) {
   if (!text) return '';
-  let value = String(text);
-  value = value.replace(/<!--[\s\S]*?-->/g, '');
-  value = value.replace(/<ref[^>]*\/>/gi, '');
-  value = value.replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '');
+  let value = stripCommentsAndRefs(text);
   let previous;
   do {
     previous = value;
