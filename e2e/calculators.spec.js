@@ -103,7 +103,7 @@ test('the alchemiser calculator prices an item and follows the charge assumption
     'https://runescape.wiki/w/Alchemiser'
   );
   await expect(page.getByText('Data from the RuneScape Wiki')).toBeVisible();
-  await expect(page.getByText('What this does not cover').first()).toBeVisible();
+  await expect(page.getByText('What this does not cover')).toBeVisible();
 
   // Accessible: no serious or critical axe violations on the screen.
   const violations = await scanPage(page);

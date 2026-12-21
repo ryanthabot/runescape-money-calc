@@ -756,7 +756,7 @@ function Calculators() {
             />
 
             <div className="calc-notes">
-              <h4 className="calc-subheading">What this does not cover</h4>
+              <h4 className="calc-subheading">What the Smithing calculator does not cover</h4>
               <ul className="calc-exclusions">
                 {(smithingData.not_covered || []).map((note, index) => (
                   <li key={index}>{note}</li>
