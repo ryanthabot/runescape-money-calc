@@ -18,7 +18,7 @@ const exchangeStatus = require('../services/exchangeStatus');
 const flipFinder = require('../services/flipFinder');
 const poller = require('../services/poller');
 const { pageUrl } = require('../services/wiki');
-const { slugify } = require('../services/slugify');
+const { slugify, slugKey, uniqueSlug } = require('../services/slugify');
 const {
   badRequest,
   parseIntParam,
@@ -1128,8 +1128,11 @@ function listBossTables(db) {
       .all()
       .map((r) => [r.page_name, r.n])
   );
+  // pages is in page-name order, so the first colliding name keeps the plain
+  // 64-character slug and the later ones get a hash suffix (issue #685).
+  const takenSlugs = new Set();
   return pages.map((m) => {
-    const slug = slugify(m.page_name);
+    const slug = uniqueSlug(m.page_name, takenSlugs);
     return {
       id: 'boss:' + slug,
       name: m.name || m.page_name,
@@ -1155,8 +1158,11 @@ function listCollectionTables(db) {
       .all()
       .map((r) => [r.collection_page_name, r.n])
   );
+  // rows is in page-name order: first colliding name keeps the plain slug,
+  // later ones get a hash suffix (issue #685).
+  const takenSlugs = new Set();
   return rows.map((m) => {
-    const slug = slugify(m.page_name);
+    const slug = uniqueSlug(m.page_name, takenSlugs);
     return {
       id: 'collection:' + slug,
       name: m.name || m.page_name,
@@ -1217,6 +1223,23 @@ function listCollectionTablesCached(db) {
     collectionTablesCache = { stamp, tables: listCollectionTables(db) };
   }
   return collectionTablesCache.tables;
+}
+
+// Resolve one curated table from the request's raw slug. The capped slug
+// alone cannot tell apart two page names sharing their first 64 slug
+// characters (issue #685), so the exact id / name / page name and then the
+// full (uncapped) slug are tried first; the capped fallback last keeps the
+// as-typed spellings resolving ('Giant mole', 'Giant_mole', 'boss:giant-mole').
+function findCuratedTable(entries, raw) {
+  const fields = (entry) => [entry.id, entry.name, entry._page_name].filter((value) => value != null);
+  const full = slugKey(raw);
+  const capped = slugify(raw);
+  return (
+    entries.find((entry) => fields(entry).includes(raw)) ||
+    entries.find((entry) => fields(entry).some((value) => slugKey(value) === full)) ||
+    entries.find((entry) => fields(entry).some((value) => slugify(value) === capped)) ||
+    null
+  );
 }
 
 // GET /api/market/tables - every curated table: the 51 GE catalogue
@@ -1334,13 +1357,7 @@ router.get('/tables/:slug', async (req, res, next) => {
         });
       } else {
         const bosses = listBossTablesCached(db);
-        const boss = bosses.find((b) => {
-          return (
-            slugify(b.id) === key ||
-            slugify(b.name) === key ||
-            slugify(b._page_name || b.name) === key
-          );
-        });
+        const boss = findCuratedTable(bosses, raw);
         if (boss) {
           table = { id: boss.id, name: boss.name, kind: 'boss', page_name: boss._page_name };
           const rows = db
@@ -1358,13 +1375,7 @@ router.get('/tables/:slug', async (req, res, next) => {
           }
         } else {
           const collections = listCollectionTablesCached(db);
-          const collection = collections.find((c) => {
-            return (
-              slugify(c.id) === key ||
-              slugify(c.name) === key ||
-              slugify(c._page_name) === key
-            );
-          });
+          const collection = findCuratedTable(collections, raw);
           if (collection) {
             table = {
               id: collection.id,

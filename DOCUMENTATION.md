@@ -292,7 +292,12 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   uses, so a served id always agrees with the stored slug space; issue #606), so a space-,
   underscore- or dash-spelled multi-word name (`Giant mole`, `Giant_mole`, `giant-mole`,
   case-insensitive, with or without the `boss:`/`collection:` prefix) resolves without
-  pre-slugifying. Rares and
+  pre-slugifying. Because the cap can collapse two distinct page names onto one slug, the
+  boss and collection ids are made unique per list: the first name in page-name order keeps
+  the plain capped slug and each later one appends a short hash of the full page name, so
+  the list never repeats an id and each id opens its own table (issue #685); the exact
+  id/name/page name and the full uncapped slug are matched before the capped fallback.
+  Rares and
   dyes are static named sets shipped as `src/data/rares.json` / `src/data/dyes.json`: each file
   is an attributed envelope (`source`, `sourceUrl`, `accessed`, `licence`, `attribution`,
   `items`) whose `items` are `{item_id, name}` pairs hand-transcribed from the wiki's
