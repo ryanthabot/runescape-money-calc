@@ -97,8 +97,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   same harvest when `harvest_meta.seasonal_last_harvest` is missing or older than
   `REFRESH_MAX_AGE_MS`, so the calendar keeps extending itself.
   `GET /api/market/seasonal/harvest-status` serves the refresh's lifecycle and counters
-  (`status`, `occurrences`, `event_types`, `last_harvest`; `idle` before any run, `running`
-  while one runs, `error` for a failed or crashed one) and starts no wiki work.
+  (`status`, `occurrences`, `event_types`, `last_harvest`, `empty_types`, `rows_by_type`;
+  `idle` before any run, `running` while one runs, `done` when every listing parsed,
+  `partial` when at least one type yielded rows but another came back empty, `error` for a
+  failed or crashed one) and starts no wiki work.
   A refresh reads each event
   type's `wiki_url` listing through the shared
   wiki client (one page at a time, under the same politeness budget and identifying
@@ -110,9 +112,12 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   named in the type's column and uses that page's `{{Infobox Event}}` release and end
   dates as one window - at most one year page per type, and an unreadable index or one
   naming no year page leaves the type without rows for that run. It never sweeps, so a
-  failed, empty or shrunken payload leaves the stored calendar intact; a fetch failure
-  answers 502 (504 on a timeout) through the shared handler. `accessed` is the last
-  harvest's UTC day once one has run, else the file's access date.
+  failed, empty or shrunken payload leaves the stored calendar intact. A run where some
+  types yield rows and others come back empty upserts what it has, stamps the harvest and
+  answers `partial`, naming the empty types in `empty_types` and carrying each type's
+  dated-row count in `rows_by_type`; only a run where every listing is empty fails. A
+  fetch failure answers 502 (504 on a timeout) through the shared handler. `accessed` is
+  the last harvest's UTC day once one has run, else the file's access date.
   `?api_item_id=<id>` adds that item's track record per event type from the live-price
   archive above: for each observed occurrence the 7-day pre-window run-up, the
   during-window move and the 7-day post-window drift, each figure `{value, kind, age}`;

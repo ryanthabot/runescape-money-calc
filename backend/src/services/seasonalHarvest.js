@@ -6,9 +6,10 @@
 //
 // Every request goes through services/wiki.js, so it takes a slot from the
 // shared politeness budget with the identifying User-Agent, one page at a time.
-// Every page is fetched and parsed before anything is written: a failure, an
-// unreadable page or a listing with no dated rows leaves the store and the
-// last-harvest stamp exactly as they were. Rows are upserted by (type,
+// Every page is fetched and parsed before anything is written: a failure or a
+// run where every listing has no dated rows leaves the store and the
+// last-harvest stamp exactly as they were, while a run where only some listings
+// are empty upserts the rest and answers 'partial'. Rows are upserted by (type,
 // start, end) and never swept.
 //
 // Status and counters live in harvest_meta under seasonal_* keys.
@@ -17,6 +18,9 @@ const wiki = require('./wiki');
 const seasonalPatterns = require('./seasonalPatterns');
 const seasonalEvents = require('../data/seasonal-events');
 const { getDatabase } = require('../models/database');
+
+const EMPTY_TYPES_KEY = 'seasonal_empty_types';
+const ROWS_BY_TYPE_KEY = 'seasonal_rows_by_type';
 
 // Halloween's and Easter's own listing pages are indexes of their year pages
 // with no dates on them, so those two types take their window from the newest
@@ -41,6 +45,19 @@ function getMetaValue(db, key) {
   return row ? row.value : null;
 }
 
+// A JSON value in harvest_meta, or the fallback when it is missing or was
+// written by something older or broken.
+function getJsonMeta(db, key, fallback, isValid) {
+  const raw = getMetaValue(db, key);
+  if (!raw) return fallback;
+  try {
+    const value = JSON.parse(raw);
+    return isValid(value) ? value : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 // The page title behind an event type's wiki_url:
 // https://runescape.wiki/w/Double_XP -> "Double XP".
 function titleFromWikiUrl(url) {
@@ -53,11 +70,14 @@ function titleFromWikiUrl(url) {
 async function performRefresh() {
   const db = getDatabase();
   setMeta(db, 'seasonal_status', 'running');
+  // The per-type figures describe one run: clear the last run's so a running
+  // or failed run never shows them as its own.
+  setMeta(db, EMPTY_TYPES_KEY, '[]');
+  setMeta(db, ROWS_BY_TYPE_KEY, '{}');
 
   // Fetch and parse every page first. One request at a time: the loop awaits
   // each page, and the wiki client shares the process-wide budget.
   const staged = new Map();
-  const harvestedTypes = new Set();
 
   // The holiday types have no dated rows on their own listing pages: the
   // Events index names their newest year page, and that page's Infobox Event
@@ -111,18 +131,29 @@ async function performRefresh() {
         notes: occurrence.notes,
         wiki_url: occurrence.wiki_url || null
       });
-      harvestedTypes.add(type.id);
     }
   }
 
-  // A listing with no dated rows is not a successful empty harvest: it means
-  // the page shape changed or the body was unreadable, so it goes down the
-  // error path instead of stamping a fresh access date over stale windows.
+  // Every page has been fetched and parsed. A listing with no dated rows is
+  // not a successful empty harvest: the page shape changed or the body was
+  // unreadable. The rule holds per listing, so a type that came back empty is
+  // named in empty_types and keeps its stored windows; only a run where every
+  // type is empty goes down the error path instead of stamping a fresh access
+  // date over stale windows.
   if (staged.size === 0) {
     throw Object.assign(new Error('Seasonal event listings contained no dated rows'), {
       status: 502
     });
   }
+
+  const rowsByType = {};
+  for (const type of seasonalEvents.event_types) rowsByType[type.id] = 0;
+  for (const row of staged.values()) rowsByType[row.event_type_id] += 1;
+  const emptyTypes = seasonalEvents.event_types
+    .filter((type) => rowsByType[type.id] === 0)
+    .map((type) => type.id);
+  const harvestedTypeCount = seasonalEvents.event_types.length - emptyTypes.length;
+  const status = emptyTypes.length === 0 ? 'done' : 'partial';
 
   const harvestedAt = new Date().toISOString();
   const upsert = db.prepare(
@@ -141,14 +172,18 @@ async function performRefresh() {
   })();
 
   setMeta(db, 'seasonal_occurrences', staged.size);
-  setMeta(db, 'seasonal_event_types', harvestedTypes.size);
+  setMeta(db, 'seasonal_event_types', harvestedTypeCount);
   setMeta(db, 'seasonal_last_harvest', harvestedAt);
-  setMeta(db, 'seasonal_status', 'done');
+  setMeta(db, EMPTY_TYPES_KEY, JSON.stringify(emptyTypes));
+  setMeta(db, ROWS_BY_TYPE_KEY, JSON.stringify(rowsByType));
+  setMeta(db, 'seasonal_status', status);
 
   return {
-    status: 'done',
-    event_types: harvestedTypes.size,
+    status,
+    event_types: harvestedTypeCount,
     occurrences: staged.size,
+    empty_types: emptyTypes,
+    rows_by_type: rowsByType,
     harvested_at: harvestedAt
   };
 }
@@ -202,7 +237,14 @@ function getSeasonalRefreshStatus() {
     status,
     occurrences: Number(getMetaValue(db, 'seasonal_occurrences')) || 0,
     event_types: Number(getMetaValue(db, 'seasonal_event_types')) || 0,
-    last_harvest: getMetaValue(db, 'seasonal_last_harvest')
+    last_harvest: getMetaValue(db, 'seasonal_last_harvest'),
+    empty_types: getJsonMeta(db, EMPTY_TYPES_KEY, [], Array.isArray),
+    rows_by_type: getJsonMeta(
+      db,
+      ROWS_BY_TYPE_KEY,
+      {},
+      (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
+    )
   };
 }
 

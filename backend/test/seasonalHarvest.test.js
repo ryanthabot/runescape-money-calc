@@ -76,6 +76,13 @@ function pageFor(title) {
   return NO_EVENTS;
 }
 
+function holidayPageFor(title) {
+  if (title === 'Events') return EVENTS_INDEX;
+  if (title === '2026 Halloween event') return HALLOWEEN_2026;
+  if (title === '2026 Easter event') return EASTER_2026;
+  return pageFor(title);
+}
+
 function primeWiki(page = pageFor) {
   wiki.fetchRawPage.mockImplementation(async (title) => page(title));
 }
@@ -121,7 +128,14 @@ describe('POST /api/market/seasonal/refresh', () => {
 
     const res = await request(app).post('/api/market/seasonal/refresh');
     expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ status: 'done', event_types: 2, occurrences: 3 });
+    // The holiday year pages are unfindable in this mock, so their types are
+    // named as empty while the two dated listings land.
+    expect(res.body).toMatchObject({
+      status: 'partial',
+      event_types: 2,
+      occurrences: 3,
+      empty_types: ['halloween-event', 'easter-event']
+    });
     expect(typeof res.body.harvested_at).toBe('string');
 
     // The Events index first (it names the holiday year pages), then each
@@ -245,17 +259,103 @@ describe('POST /api/market/seasonal/refresh', () => {
   });
 });
 
+// One page's shape changing must not hide behind a done: the types that parse
+// still land and the harvest is stamped, but the empty type is named.
+describe('partial runs', () => {
+  it('a type whose page has no dated rows answers partial, names it, and still stamps the harvest', async () => {
+    primeWiki((title) => (title === 'Christmas event' ? NO_EVENTS : holidayPageFor(title)));
+
+    const res = await request(app).post('/api/market/seasonal/refresh');
+    expect(res.status).toBe(200);
+    expect({ status: res.body.status, empty_types: res.body.empty_types }).toEqual({
+      status: 'partial',
+      empty_types: ['christmas-event']
+    });
+    expect(res.body.rows_by_type).toEqual({
+      'double-xp': 2,
+      'christmas-event': 0,
+      'halloween-event': 1,
+      'easter-event': 1
+    });
+    expect(res.body.occurrences).toBe(4);
+    expect(res.body.event_types).toBe(3);
+
+    // The run stamped the harvest even though one type came back empty...
+    const status = seasonalHarvest.getSeasonalRefreshStatus();
+    expect(status).toMatchObject({
+      status: 'partial',
+      empty_types: ['christmas-event'],
+      last_harvest: res.body.harvested_at
+    });
+
+    // ...and the types that parsed were upserted, while Christmas has none.
+    expect(
+      rows().some((row) => row.event_type_id === 'double-xp' && row.start === '2027-01-08')
+    ).toBe(true);
+    expect(rows().some((row) => row.event_type_id === 'halloween-event')).toBe(true);
+    expect(rows().some((row) => row.event_type_id === 'easter-event')).toBe(true);
+    expect(rows().some((row) => row.event_type_id === 'christmas-event')).toBe(false);
+  });
+
+  it('answers done with no empty types when every page parses', async () => {
+    primeWiki(holidayPageFor);
+    const res = await request(app).post('/api/market/seasonal/refresh');
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      status: 'done',
+      event_types: 4,
+      occurrences: 5,
+      empty_types: [],
+      rows_by_type: {
+        'double-xp': 2,
+        'christmas-event': 1,
+        'halloween-event': 1,
+        'easter-event': 1
+      }
+    });
+  });
+
+  it('a later run with no empties returns the status to done', async () => {
+    primeWiki((title) => (title === 'Christmas event' ? NO_EVENTS : holidayPageFor(title)));
+    const partial = await request(app).post('/api/market/seasonal/refresh');
+    expect(partial.body.status).toBe('partial');
+    expect((await request(app).get('/api/market/seasonal/harvest-status')).body.status).toBe(
+      'partial'
+    );
+
+    primeWiki(holidayPageFor);
+    const done = await request(app).post('/api/market/seasonal/refresh');
+    expect(done.body.status).toBe('done');
+    expect(done.body.empty_types).toEqual([]);
+
+    const status = await request(app).get('/api/market/seasonal/harvest-status');
+    expect(status.body).toMatchObject({ status: 'done', empty_types: [] });
+  });
+
+  it('an empty type with stored windows does not fail the run and keeps them', async () => {
+    // A first full run stores Christmas's window...
+    primeWiki(holidayPageFor);
+    const first = await request(app).post('/api/market/seasonal/refresh');
+    expect(first.body.status).toBe('done');
+    const christmas = rows().filter((row) => row.event_type_id === 'christmas-event');
+    expect(christmas.length).toBeGreaterThan(0);
+
+    // ...then its page goes to prose while the other types still parse.
+    primeWiki((title) => (title === 'Christmas event' ? NO_EVENTS : holidayPageFor(title)));
+    const second = await request(app).post('/api/market/seasonal/refresh');
+    expect(second.status).toBe(200);
+    expect(second.body.status).toBe('partial');
+    expect(second.body.empty_types).toEqual(['christmas-event']);
+    // The stored window survives (upsert only, never swept) and the run stamped.
+    expect(rows().filter((row) => row.event_type_id === 'christmas-event')).toEqual(christmas);
+    expect(seasonalHarvest.getSeasonalRefreshStatus().last_harvest).toBe(second.body.harvested_at);
+  });
+});
+
 // Halloween and Easter listing pages carry no dates: their windows come from
 // the newest year page named in the Events index, read through its Infobox
 // Event. Recorded wikitext, never the live wiki.
 describe('holiday year pages', () => {
-  function holidayPageFor(title) {
-    if (title === 'Events') return EVENTS_INDEX;
-    if (title === '2026 Halloween event') return HALLOWEEN_2026;
-    if (title === '2026 Easter event') return EASTER_2026;
-    return pageFor(title);
-  }
-
   it('lands one window per holiday type from its newest year page', async () => {
     primeWiki(holidayPageFor);
     const res = await request(app).post('/api/market/seasonal/refresh');
@@ -328,7 +428,9 @@ describe('GET /api/market/seasonal/harvest-status', () => {
       status: 'idle',
       occurrences: 0,
       event_types: 0,
-      last_harvest: null
+      last_harvest: null,
+      empty_types: [],
+      rows_by_type: {}
     });
   });
 
@@ -364,13 +466,16 @@ describe('GET /api/market/seasonal/harvest-status', () => {
     const after = await request(app).get('/api/market/seasonal/harvest-status');
     expect(after.status).toBe(200);
     expect(after.body).toEqual({
-      status: 'done',
+      status: 'partial',
       occurrences: done.body.occurrences,
       event_types: done.body.event_types,
-      last_harvest: done.body.harvested_at
+      last_harvest: done.body.harvested_at,
+      empty_types: done.body.empty_types,
+      rows_by_type: done.body.rows_by_type
     });
     expect(after.body.occurrences).toBe(3);
     expect(after.body.event_types).toBe(2);
+    expect(after.body.empty_types).toEqual(['halloween-event', 'easter-event']);
   });
 
   it("reports a stored 'running' with no live run as 'error' (crash restart)", async () => {

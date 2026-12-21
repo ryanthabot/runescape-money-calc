@@ -415,8 +415,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   deleting it, so the calendar keeps rolling past the file's last window; the startup
   refresh runs the same harvest when the stored one is older than a week, so the calendar
   keeps itself without a click. `GET /api/market/seasonal/harvest-status` reports the
-  refresh's lifecycle and counters (status, occurrences, event types, last harvest) and
-  starts no work. A failed refresh
+  refresh's lifecycle and counters (status, occurrences, event types, last harvest, empty
+  types, rows per type) and starts no work; a run that lands some types but not others
+  answers `partial` and names the empty ones instead of claiming success. A failed refresh
   answers 502 (504 on a timeout) and leaves the calendar as it was. With `api_item_id` it
   adds that item's track record from the app's own archive:
   for every observed occurrence the pre-window run-up, the during-window move and the
