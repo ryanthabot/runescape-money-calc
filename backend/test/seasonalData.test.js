@@ -37,6 +37,98 @@ describe('seasonal-events data file', () => {
     expect(ids).toEqual(expect.arrayContaining(['christmas-event', 'halloween-event', 'easter-event']));
   });
 
+  // The holiday families reach back past 2019 (#862): every year the wiki's
+  // Events navbox lists with a dated year page, down to each family's first
+  // event whose page states a real end date.
+  test('each holiday family reaches back to the wiki\'s first dated event, every occurrence on its own year page', () => {
+    const families = [
+      { id: 'christmas-event', page: 'Christmas', oldest: 2005 },
+      { id: 'halloween-event', page: 'Halloween', oldest: 2001 },
+      { id: 'easter-event', page: 'Easter', oldest: 2005 }
+    ];
+    for (const family of families) {
+      const type = seasonalEvents.event_types.find((entry) => entry.id === family.id);
+      expect(type).toBeDefined();
+      const years = type.occurrences.map((occurrence) => Number(occurrence.start.slice(0, 4)));
+      expect(Math.min(...years)).toBe(family.oldest);
+      for (const occurrence of type.occurrences) {
+        expect(occurrence.wiki_url).toMatch(
+          new RegExp(`^https://runescape\\.wiki/w/\\d{4}_${family.page}_event$`)
+        );
+      }
+    }
+  });
+
+  test('the oldest and the first added windows match the wiki\'s Infobox Event dates', () => {
+    const byId = (id) => seasonalEvents.event_types.find((entry) => entry.id === id);
+    expect(byId('christmas-event').occurrences.at(-1)).toEqual({
+      announcement: null,
+      start: '2005-12-19',
+      end: '2006-01-04',
+      notes: '',
+      wiki_url: 'https://runescape.wiki/w/2005_Christmas_event'
+    });
+    expect(byId('christmas-event').occurrences.find((entry) => entry.start === '2017-12-11')).toEqual({
+      announcement: null,
+      start: '2017-12-11',
+      end: '2018-01-08',
+      notes: '',
+      wiki_url: 'https://runescape.wiki/w/2017_Christmas_event'
+    });
+    // RuneScape's first holiday event was a one-day drop: a real window.
+    expect(byId('halloween-event').occurrences.at(-1)).toEqual({
+      announcement: null,
+      start: '2001-10-31',
+      end: '2001-10-31',
+      notes: '',
+      wiki_url: 'https://runescape.wiki/w/2001_Halloween_event'
+    });
+    expect(byId('halloween-event').occurrences.find((entry) => entry.start === '2018-10-08')).toEqual({
+      announcement: null,
+      start: '2018-10-08',
+      end: '2018-11-05',
+      notes: '',
+      wiki_url: 'https://runescape.wiki/w/2018_Halloween_event'
+    });
+    expect(byId('easter-event').occurrences.at(-1)).toEqual({
+      announcement: null,
+      start: '2005-03-21',
+      end: '2005-04-04',
+      notes: '',
+      wiki_url: 'https://runescape.wiki/w/2005_Easter_event'
+    });
+    expect(byId('easter-event').occurrences.find((entry) => entry.start === '2017-04-10')).toEqual({
+      announcement: null,
+      start: '2017-04-10',
+      end: '2017-05-15',
+      notes: '',
+      wiki_url: 'https://runescape.wiki/w/2017_Easter_event'
+    });
+  });
+
+  test('years without a real end date, and years with no event, are skipped rather than guessed', () => {
+    // Christmas 2018, 2004, 2002 and 2001 pages state no end date; 2003 had no
+    // event. Halloween 2019, 2013 and 2004 had no event. Easter 2003 and 2002
+    // pages state no end date; 2004, 2013, 2014 had no event and 2018 was the
+    // Spring Fayre.
+    const skipped = [
+      ['christmas-event', [2018, 2004, 2003, 2002, 2001]],
+      ['halloween-event', [2019, 2013, 2004]],
+      ['easter-event', [2018, 2014, 2013, 2004, 2003, 2002]]
+    ];
+    for (const [id, years] of skipped) {
+      const type = seasonalEvents.event_types.find((entry) => entry.id === id);
+      const present = new Set(type.occurrences.map((occurrence) => Number(occurrence.start.slice(0, 4))));
+      for (const year of years) {
+        expect(present.has(year)).toBe(false);
+      }
+    }
+  });
+
+  test('the note records the Events navbox as the source of the year lists', () => {
+    expect(seasonalEvents.note).toContain('https://runescape.wiki/w/Template:Events');
+  });
+
   test('a missing attribution is a named problem', () => {
     const data = clone(seasonalEvents);
     delete data.attribution;

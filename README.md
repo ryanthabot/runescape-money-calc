@@ -412,7 +412,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 - Seasonal patterns are measured, not tipped. The Double XP and holiday event calendar ships
   as attributed game data (`backend/src/data/seasonal-events.json`, from the RuneScape Wiki),
   and `GET /api/market/seasonal` lists the current and upcoming windows with their wiki
-  links. `POST /api/market/seasonal/refresh` re-reads the event types' wiki listings - for
+  links. The holiday history reaches back to each family's first dated event on the wiki
+  (Halloween 2001, Christmas and Easter 2005), the year lists taken from the wiki's Events
+  navbox; a year whose page states no end date is skipped rather than guessed.
+  `POST /api/market/seasonal/refresh` re-reads the event types' wiki listings - for
   Halloween and Easter, whose listing pages carry no dates, the newest year page named in
   the wiki's Events page, taking that page's Infobox Event release and end dates - and
   stores the windows it finds, merged under the shipped file and never replacing or

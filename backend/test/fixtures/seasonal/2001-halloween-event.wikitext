@@ -1,0 +1,14 @@
+<!-- Recorded from https://runescape.wiki/w/2001_Halloween_event (action=raw) on
+     2026-12-21; trimmed to the Infobox Event the harvest reads. RuneScape's
+     first holiday event was a one-day item drop: release and end are the same
+     day, a real window, not a missing end. -->
+{{Infobox Event
+|image = File:Pumpkinhunt.jpg
+|name = 2001 Halloween event
+|release = [[31 October]] [[2001]]
+|update = None
+|end = [[31 October]] [[2001]]
+|reward = *[[Pumpkin]]
+|more = yes
+|succeeded = 2002 Halloween event
+}}
