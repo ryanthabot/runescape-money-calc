@@ -110,6 +110,32 @@ describe('fetchGuidePage response-shape classification', () => {
     });
   });
 
+  // An absent key is the same unreadable-body signal as a wrong-shaped one:
+  // the wiki never really sent that field, so the page must not resolve as a
+  // table-less legacy page (issue #645).
+  test('rejects an absent wikitext key', async () => {
+    const { wiki, axiosMock } = setup();
+    axiosMock.get.mockResolvedValue({ data: { parse: { text: '<html></html>' } } });
+
+    await expect(wiki.fetchGuidePage('Money making guide/X')).rejects.toMatchObject({
+      name: 'UnreadableGuideResponse',
+      status: 502
+    });
+    await expect(wiki.fetchGuidePage('Money making guide/X')).rejects.toThrow(
+      /Unexpected parse response shape \(wiki parse\): /
+    );
+  });
+
+  test('rejects an absent text key', async () => {
+    const { wiki, axiosMock } = setup();
+    axiosMock.get.mockResolvedValue({ data: { parse: { wikitext: '{{Mmgtable|Activity=Foo}}' } } });
+
+    await expect(wiki.fetchGuidePage('Money making guide/X')).rejects.toMatchObject({
+      name: 'UnreadableGuideResponse',
+      status: 502
+    });
+  });
+
   test('accepts a genuine empty wikitext and text', async () => {
     const { wiki, axiosMock } = setup();
     axiosMock.get.mockResolvedValue({ data: { parse: { wikitext: '', text: '' } } });
