@@ -11,12 +11,12 @@ const {
   NAME_MAX
 } = require('../middleware/validate');
 const { parseIdParam, parsePagination } = require('../middleware/queryParams');
-const { getItemMapping } = require('../services/weirdgloop');
-const { pageUrl } = require('../services/wiki');
 const { ensureSeeded } = require('../services/methodsSeed');
 const wikiHarvest = require('../services/wikiHarvest');
 const wikiTitles = require('../services/wikiTitles');
-const { taxOnSale } = require('../services/geTax');
+const { decorateMethod, loadItemIndex } = require('../services/methodView');
+const requirementLevels = require('../services/requirementLevels');
+const { slugify } = require('../services/slugify');
 
 const CATEGORIES = ['processing', 'production', 'gathering', 'combat', 'other'];
 // Mirrors the share codec's accepted requirement types so methods imported
@@ -47,104 +47,6 @@ const ORIGIN_WHERE = {
   custom: "source = 'custom'",
   wiki: WIKI_SOURCE_SQL
 };
-
-// --- Decoration -----------------------------------------------------------
-
-// Attach live-catalogue economics to a stored method row.
-function decorateMethod(row, itemsById) {
-  const decorateList = (raw, { afterTax = false } = {}) =>
-    (raw || []).map((entry) => {
-      const item = itemsById.get(Number(entry.id));
-      // Wiki-fixed costs (e.g. shop-priced inputs) override the live catalogue.
-      const price = entry.fixed_cost != null ? entry.fixed_cost : item ? item.price : null;
-      const decorated = {
-        id: entry.id,
-        name: entry.name,
-        quantity: entry.quantity,
-        price,
-        total: price != null ? price * entry.quantity : null,
-        wiki_url: item && item.name ? pageUrl(item.name) : null
-      };
-      // Only Grand-Exchange-priced outputs pay the sale tax: a wiki fixed cost
-      // is not a GE sale. An unknown price leaves tax and after-tax total null
-      // instead of presenting a 0 gp tax as fact.
-      if (afterTax && entry.fixed_cost == null) {
-        const sale =
-          price == null
-            ? null
-            : taxOnSale({
-                unitPrice: price,
-                quantity: entry.quantity,
-                name: item && item.name ? item.name : entry.name
-              });
-        decorated.tax = sale ? sale.perItem : null;
-        decorated.totalAfterTax = sale ? sale.net : null;
-      }
-      return decorated;
-    });
-
-  const inputs = decorateList(JSON.parse(row.inputs));
-  const outputs = decorateList(JSON.parse(row.outputs), { afterTax: true });
-  // A null total means the entry's price is unknown: the item is missing
-  // from the catalogue or unpriced upstream. Folding it in as 0 would
-  // present an invented exact profit, so the economics stay null and
-  // prices_known: false signals the gap; complete prices stay exact.
-  const pricesKnown = [...inputs, ...outputs].every((e) => e.total != null);
-  const inputsTotal = inputs.reduce((sum, e) => sum + e.total, 0);
-  const profitPerIteration = pricesKnown
-    ? Math.round(outputs.reduce((sum, e) => sum + e.total, 0) - inputsTotal)
-    : null;
-  // The tax a full iteration pays on its GE outputs; unknown prices keep it
-  // null for the same reason the profit is null.
-  const taxPerIteration = pricesKnown
-    ? outputs.reduce((sum, e) => sum + (e.tax != null ? e.tax * e.quantity : 0), 0)
-    : null;
-  const profitPerIterationAfterTax =
-    profitPerIteration == null
-      ? null
-      : Math.round(
-          outputs.reduce((sum, e) => sum + (e.totalAfterTax != null ? e.totalAfterTax : e.total), 0) -
-            inputsTotal
-        );
-  const rate = row.iterations_per_hour;
-
-  return {
-    id: row.id,
-    slug: row.slug,
-    name: row.name,
-    skill: row.skill,
-    category: row.category,
-    members: !!row.members,
-    description: row.description,
-    requirements: wikiTitles.attachWiki(JSON.parse(row.requirements || '[]'), itemsById),
-    wiki_url: row.wiki_url,
-    wiki_page: row.wiki_page || null,
-    variant_key: row.variant_key || null,
-    version: row.version || row.version_label || row.variant_label || null,
-    intensity: row.intensity || null,
-    source: row.source,
-    stated_profit: row.stated_profit != null ? Number(row.stated_profit) : null,
-    inputs,
-    outputs,
-    prices_known: pricesKnown,
-    profitPerIteration,
-    taxPerIteration,
-    profitPerIterationAfterTax,
-    // Unknown prices leave the economics null; the null * rate coercion of
-    // JS must not turn that into 0.
-    profitPerHour: rate == null || profitPerIteration == null ? null : profitPerIteration * rate,
-    profitPerHourAfterTax:
-      rate == null || profitPerIterationAfterTax == null ? null : profitPerIterationAfterTax * rate,
-    xpPerHour: rate == null ? null : row.base_xp * rate,
-    base_xp: row.base_xp,
-    iterations_per_hour: rate == null ? null : rate
-  };
-}
-
-async function loadItemIndex() {
-  const items = await getItemMapping();
-  return new Map(items.map((item) => [Number(item.id), item]));
-}
 
 // --- Validation -----------------------------------------------------------
 
@@ -342,16 +244,51 @@ function validateMethodPayload(body, itemsById, { partial }) {
   return { ok: true, values };
 }
 
-// --- Persistence helpers ----------------------------------------------------
+// --- Profile filter ---------------------------------------------------------
 
-function slugify(name) {
-  const base = String(name)
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 64);
-  return base || 'method';
+// ?profile=<name> annotates the list with what the stored profile can do;
+// &can_do=1 keeps only what it can do. can_do needs a profile; a bare profile
+// only annotates, so a caller can still see what the character lacks.
+function parseProfileQuery(query) {
+  const hasProfile = query.profile !== undefined;
+  const hasCanDo = query.can_do !== undefined;
+  if (!hasProfile && !hasCanDo) return { ok: true, value: null };
+  if (!hasProfile) {
+    return { ok: false, message: 'profile is required when can_do is set' };
+  }
+  const profile = parseName(query.profile, 'profile');
+  if (!profile.ok) return profile;
+  let canDo = false;
+  if (hasCanDo) {
+    const raw = typeof query.can_do === 'string' ? query.can_do.trim().toLowerCase() : null;
+    if (raw === '1' || raw === 'true') canDo = true;
+    else if (raw === '0' || raw === 'false') canDo = false;
+    else return { ok: false, message: 'can_do must be 1 or 0' };
+  }
+  return { ok: true, value: { name: profile.value, canDo } };
 }
+
+// The stored profile's skills and quest snapshot, or null when no profile of
+// that name exists (matched case-insensitively, as the profile routes do).
+// A profile imported before the quest half has no quest rows: the filter then
+// reports quest requirements uncheckable, exactly as part 1 did.
+function loadProfile(name) {
+  const row = getOne('SELECT name FROM player_profiles WHERE LOWER(name) = LOWER(?)', [name]);
+  if (!row) return null;
+  return {
+    name: row.name,
+    skills: getAll(
+      'SELECT skill, level FROM player_profile_skills WHERE profile_name = ?',
+      [row.name]
+    ),
+    quests: getAll(
+      'SELECT quest_id, title, status FROM player_profile_quests WHERE profile_name = ? ORDER BY quest_id',
+      [row.name]
+    )
+  };
+}
+
+// --- Persistence helpers ----------------------------------------------------
 
 // Custom methods share a name-based slug space with seeds; append a counter
 // until unique.
@@ -417,39 +354,73 @@ router.get('/', async (req, res, next) => {
     }
     const { limit, offset } = pagination.value;
 
+    const profileQuery = parseProfileQuery(req.query);
+    if (!profileQuery.ok) {
+      return res.status(422).json(validationMessage(profileQuery.message));
+    }
+
     await ensureSeeded();
+    // The profile is local data: an unknown name answers 404 before any
+    // catalogue work, and a read never touches upstream.
+    let profile = null;
+    if (profileQuery.value) {
+      profile = loadProfile(profileQuery.value.name);
+      if (!profile) {
+        return res.status(404).json({ error: { message: 'Profile not found', status: 404 } });
+      }
+    }
     const { skill, category, search, members, sort, direction } = req.query;
 
     const originRaw = req.query.origin === undefined ? 'all' : String(req.query.origin);
     const origin = Object.prototype.hasOwnProperty.call(ORIGIN_WHERE, originRaw) ? originRaw : 'all';
 
-    const rows = getAll(
+    // ORDER BY id makes the pre-sort row order reproducible; the sort below
+    // falls back to id for rows whose sort key ties.
+    let rows = getAll(
       origin === 'all'
-        ? 'SELECT * FROM methods WHERE source = \'custom\' OR is_seed_visible = 1'
-        : `SELECT * FROM methods WHERE ${ORIGIN_WHERE[origin]}`
+        ? 'SELECT * FROM methods WHERE source = \'custom\' OR is_seed_visible = 1 ORDER BY id'
+        : `SELECT * FROM methods WHERE ${ORIGIN_WHERE[origin]} ORDER BY id`
     );
 
-    // A read never starts wiki work (the local API guard waves every GET
-    // through): harvesting happens on POST /harvest and in the startup refresh.
-    const itemsById = await loadItemIndex();
-    let methods = rows.map((row) => decorateMethod(row, itemsById));
-
+    // The filters read fields decoration copies verbatim off the row (skill,
+    // category, name, members), so prune the raw rows before decorating: a
+    // filtered page costs its own rows' decoration, not the whole table's.
     if (skill) {
       const wanted = String(skill).toLowerCase();
-      methods = methods.filter((m) => (m.skill || '').toLowerCase() === wanted);
+      rows = rows.filter((row) => (row.skill || '').toLowerCase() === wanted);
     }
     if (category) {
       const wanted = String(category).toLowerCase();
-      methods = methods.filter((m) => (m.category || '') === wanted);
+      rows = rows.filter((row) => (row.category || '') === wanted);
     }
     if (search) {
       const needle = String(search).toLowerCase();
-      methods = methods.filter((m) => m.name.toLowerCase().includes(needle));
+      rows = rows.filter((row) => row.name.toLowerCase().includes(needle));
     }
     if (members === 'f2p') {
-      methods = methods.filter((m) => !m.members);
+      rows = rows.filter((row) => !row.members);
     } else if (members === 'members') {
-      methods = methods.filter((m) => m.members);
+      rows = rows.filter((row) => !!row.members);
+    }
+
+    // A read never starts wiki work (the local API guard waves every GET
+    // through): harvesting happens on POST /harvest and in the startup refresh.
+    // The wiki_titles cache is read once per request and handed to decoration;
+    // per-requirement point queries here used to dominate the list's latency.
+    const itemsById = await loadItemIndex();
+    const titlesByInput = wikiTitles.getCachedAll();
+    let methods = rows.map((row) => decorateMethod(row, itemsById, titlesByInput));
+
+    if (profile) {
+      // The quest index is built once for the request, never per method.
+      const questIndex = requirementLevels.buildQuestIndex(profile.quests);
+      methods = methods.map((method) => ({
+        ...method,
+        ...requirementLevels.matchRequirements(method.requirements, profile.skills, questIndex)
+      }));
+      if (profileQuery.value.canDo) {
+        methods = methods.filter((method) => method.can_do);
+      }
     }
 
     const sortKey = ['profit_hr', 'profit_iter', 'xp_hr', 'name'].includes(sort) ? sort : 'profit_hr';
@@ -469,12 +440,17 @@ router.get('/', async (req, res, next) => {
         cmp = String(a.name).localeCompare(String(b.name));
       }
       if (cmp === 0) cmp = String(a.name).localeCompare(String(b.name));
+      // A full tie falls back to id, always ascending, so the same rows come
+      // back in the same order whichever direction was asked for.
+      if (cmp === 0) return a.id - b.id;
       return dir === 'asc' ? cmp : -cmp;
     });
 
     const total = methods.length;
     const page = methods.slice(offset, offset + limit);
-    res.json({ total, limit, offset, methods: page });
+    const body = { total, limit, offset, methods: page };
+    if (profile) body.profile = { name: profile.name };
+    res.json(body);
   } catch (error) {
     next(error);
   }

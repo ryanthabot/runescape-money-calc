@@ -102,10 +102,10 @@ function parseJsonColumn(raw) {
   }
 }
 
-// "1/130" and "1/570,653.61" are exact statements; "Always" is certainty.
-// A word rarity ("Common", "Rare") states no exact chance, so it stays null
-// rather than being guessed.
-const RARITY_FRACTION = /^1\s*\/\s*([\d,]+(?:\.\d+)?)$/;
+// "1/130", "1/570,653.61" and the common-table "7/100" are exact statements;
+// "Always" is certainty. A word rarity ("Common", "Rare") states no exact
+// chance, so it stays null rather than being guessed.
+const RARITY_FRACTION = /^([1-9]\d*)\s*\/\s*([\d,]+(?:\.\d+)?)$/;
 
 function parseRarityFraction(raw) {
   if (raw === null || raw === undefined) return null;
@@ -114,8 +114,28 @@ function parseRarityFraction(raw) {
   if (/^always$/i.test(text)) return 1;
   const match = text.match(RARITY_FRACTION);
   if (!match) return null;
-  const denominator = Number(match[1].replace(/,/g, ''));
-  return Number.isFinite(denominator) && denominator > 0 ? 1 / denominator : null;
+  const numerator = Number(match[1].replace(/,/g, ''));
+  const denominator = Number(match[2].replace(/,/g, ''));
+  if (!Number.isFinite(numerator) || !Number.isFinite(denominator)) return null;
+  // A chance is a fraction of one: 1 <= N <= M and M > 0.
+  if (denominator <= 0 || numerator < 1 || numerator > denominator) return null;
+  // The wiki's decimal denominator belongs to its 1/N shape ("1/570,653.61");
+  // N/M is an integer statement.
+  if (!Number.isInteger(denominator) && numerator !== 1) return null;
+  return numerator / denominator;
+}
+
+// Alt Rarities is the wiki's exact statement beside a main rarity that may be
+// a word or a luck-tier note, as [{value, text}] (verified live 2026-12-20).
+// Its text goes through the same parser, so one rule decides what is exact.
+function altRarityFraction(raw) {
+  if (!Array.isArray(raw)) return null;
+  for (const alt of raw) {
+    if (!alt || typeof alt !== 'object') continue;
+    const fraction = parseRarityFraction(alt.text);
+    if (fraction !== null) return fraction;
+  }
+  return null;
 }
 
 function monsterFromRow(row) {
@@ -156,6 +176,11 @@ function dropFromRow(row, catalogByName) {
   const item = catalogByName.get(normalizeName(itemName));
   const rawLine = typeof row.drop_json === 'string' ? row.drop_json : JSON.stringify(row.drop_json);
   const rarityRaw = data.Rarity == null ? null : String(data.Rarity);
+  // A parsed main fraction always wins: an alt is a luck-conditional chance
+  // stated beside it, never a correction of an exact main figure. The alt is
+  // only a fallback for a main rarity the wiki states as a word.
+  const rarityFraction =
+    parseRarityFraction(rarityRaw) ?? altRarityFraction(data['Alt Rarities']);
   const needsExact = row.needs_exact_rarity == null ? '' : String(row.needs_exact_rarity).trim();
 
   return {
@@ -169,7 +194,7 @@ function dropFromRow(row, catalogByName) {
       quantity_high: toNumberOrNull(data['Quantity High']),
       rolls: toNumberOrNull(data.Rolls),
       rarity_raw: rarityRaw,
-      rarity_fraction: parseRarityFraction(rarityRaw),
+      rarity_fraction: rarityFraction,
       rare_drop_table: isTrue(row.rare_drop_table) ? 1 : 0,
       needs_exact_rarity: needsExact === '' ? null : needsExact,
       drop_value: toNumberOrNull(data['Drop Value'])

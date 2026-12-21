@@ -73,16 +73,50 @@ const FIXTURE_ITEMS = [
 // dump fallback.
 const LATEST_PRICES = { '4151': 1600000 };
 
+// The whip's /latest entry also carries the feed's own instant: the ISO
+// timestamp the WeirdGloop /latest response sets on each entry (the instant
+// the price itself was recorded at). It sits twelve hours after the
+// catalogue's fixed fetch time, so a latest-priced figure's honest age and
+// the catalogue's differ whenever the instants do.
+const LATEST_FETCHED_AT = Date.parse('2026-12-19T12:00:00Z');
+const LATEST_TIMESTAMPS = { '4151': new Date(LATEST_FETCHED_AT).toISOString() };
+
 const HISTORY_POINTS = [{ price: 100 }, { price: 110 }, { price: 120 }];
 
 const getItemMapping = jest.fn().mockResolvedValue(FIXTURE_ITEMS);
 const getItemMappingCached = jest.fn().mockReturnValue(null);
+// The id -> item index shape services/weirdgloop.js builds with a catalogue.
+// A suite that points getItemMapping at its own catalogue stubs
+// getItemIndexCached with buildIndex(catalogue) so the pair stays consistent.
+function buildIndex(items) {
+  return {
+    byId: new Map(
+      (Array.isArray(items) ? items : []).filter((item) => item && item.id != null).map((item) => [Number(item.id), item])
+    )
+  };
+}
+// The shared catalogue index (services/weirdgloop.js), built once from the
+// fixture catalogue exactly as the service builds it with its own catalogue.
+const FIXTURE_INDEX = buildIndex(FIXTURE_ITEMS);
+const getItemIndexCached = jest.fn(() => FIXTURE_INDEX);
 
 const getLatestPrices = jest.fn().mockImplementation(async (ids) => {
   const out = {};
   for (const id of ids) {
     const key = String(id);
     if (key in LATEST_PRICES) out[key] = LATEST_PRICES[key];
+  }
+  return out;
+});
+
+// The feed's own instants for the ids a caller priced latest: the shape the
+// service exposes beside its prices (id -> ISO timestamp, or null when the
+// entry carried none). Only the whip has one.
+const getLatestTimestamps = jest.fn().mockImplementation((ids) => {
+  const out = {};
+  for (const id of Array.isArray(ids) ? ids : []) {
+    const key = String(id);
+    if (key in LATEST_TIMESTAMPS) out[key] = LATEST_TIMESTAMPS[key];
   }
   return out;
 });
@@ -104,13 +138,19 @@ const getLatestEntries = jest.fn().mockResolvedValue({});
 module.exports = {
   getItemMapping,
   getItemMappingCached,
+  buildIndex,
+  getItemIndexCached,
   getCatalogueFetchedAt,
   getCatalogueState,
   getLatestPrices,
+  getLatestTimestamps,
   getLatestEntries,
   getLast90d,
   FIXTURE_ITEMS,
+  FIXTURE_INDEX,
   LATEST_PRICES,
+  LATEST_TIMESTAMPS,
   HISTORY_POINTS,
-  CATALOG_FETCHED_AT
+  CATALOG_FETCHED_AT,
+  LATEST_FETCHED_AT
 };

@@ -36,4 +36,4 @@ function taxOnSale({ unitPrice, quantity = 1, name } = {}) {
   };
 }
 
-module.exports = { taxPerItem, taxOnSale };
+module.exports = { isBond, taxPerItem, taxOnSale };

@@ -199,9 +199,13 @@ describe('shared budget across clients', () => {
 
     const starts = [];
     const track = countdown(6);
-    axiosMock.get.mockImplementation(async () => {
+    axiosMock.get.mockImplementation(async (url, config) => {
       starts.push(Date.now());
       track.tick();
+      // A well-shaped body per request: the budget tests only care that the
+      // request starts, and an unreadable wiki body now rejects (issue #491).
+      const params = (config && config.params) || {};
+      if (params.action === 'parse') return { data: { parse: { wikitext: '' } } };
       return { data: { bucket: [] } };
     });
 
@@ -240,6 +244,9 @@ describe('shared budget across clients', () => {
         err.response = { status: 429, headers: { 'retry-after': '2' } };
         throw err;
       }
+      // A well-shaped wiki parse body: an unreadable body now rejects
+      // (issue #491), and this test awaits every job it starts.
+      if (url === WIKI_API_URL) return { data: { parse: { wikitext: '' } } };
       return { data: {} };
     });
 

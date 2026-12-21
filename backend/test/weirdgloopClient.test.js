@@ -145,6 +145,11 @@ describe('getItemMapping', () => {
       const whip = items.find((item) => item.id === 4151);
       expect(whip.price).toBeNull();
       expect(whip.volume).toBe(1234);
+      // The degrade logs the transport failure; the unreadable path (below)
+      // never takes this line — its presence or absence tells the two apart.
+      expect(errorSpy).toHaveBeenCalledWith(
+        expect.stringContaining(`[weirdgloop] bulk module ${PRICE_MODULE} unavailable`)
+      );
     } finally {
       errorSpy.mockRestore();
     }
@@ -211,6 +216,49 @@ describe('unreadable item-mapping responses (issue #241)', () => {
     expect(axiosMock.get).toHaveBeenCalledTimes(callsAfterFailure);
   });
 
+  // Issue #603: the negative cache is a WINDOW, not a permanent state. With a
+  // fake clock: an unreadable mapping throws inside CATALOG_FAILURE_TTL (the
+  // behaviour the test above pins), and a call after the TTL lapses re-fetches
+  // and succeeds, clearing the failure stamp. Without this pin the window
+  // could silently grow to a permanent negative cache and no test would notice.
+  test('the negative cache expires: past CATALOG_FAILURE_TTL the next call re-fetches and succeeds', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service, axiosMock } = setup();
+      axiosMock.get.mockImplementation(async (url) => {
+        if (url === MAPPING_URL) return { data: '<html>502</html>' };
+        throw new Error(`unexpected URL ${url}`);
+      });
+      await expect(service.getItemMapping()).rejects.toThrow(/item-mapping response shape/i);
+      expect(service.getCatalogueState()).toEqual({ fetchedAt: null, failed: true });
+
+      // Inside the window the failure stamp answers alone: no new upstream
+      // call, the same 502-class throw.
+      clock += 1000;
+      const callsAfterFailure = axiosMock.get.mock.calls.length;
+      const inside = await service.getItemMapping().catch((e) => e);
+      expect(inside.message).toContain('Item data unavailable');
+      expect(inside.status).toBe(502);
+      expect(axiosMock.get).toHaveBeenCalledTimes(callsAfterFailure);
+
+      // Past the TTL the window lapses: the next call re-fetches and succeeds.
+      clock += 5 * 60 * 1000; // CATALOG_FAILURE_TTL
+      axiosMock.get.mockImplementation(async (url) => {
+        if (url === MAPPING_URL) return { data: MAPPING };
+        throw new Error(`unexpected URL ${url}`);
+      });
+      const items = await service.getItemMapping();
+      expect(items).toHaveLength(MAPPING.length);
+      expect(items.find((item) => item.id === 4151).price).toBe(1523456);
+      expect(axiosMock.get).toHaveBeenCalledTimes(callsAfterFailure + 1);
+      // The failure stamp cleared: a fresh success's time, failed false.
+      expect(service.getCatalogueState()).toEqual({ fetchedAt: clock, failed: false });
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+
   test('serves the stale catalogue when a refresh parses to zero items', async () => {
     let clock = Date.now();
     const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
@@ -232,6 +280,81 @@ describe('unreadable item-mapping responses (issue #241)', () => {
       expect(axiosMock.get).toHaveBeenCalledTimes(callsAfterFailure);
     } finally {
       nowSpy.mockRestore();
+    }
+  });
+});
+
+// Issue #491 (re-entry of #364): an unreadable 200 body from a bulk module is
+// an integrity problem, not an outage. fetchNumericModule used to catch it
+// and return {}, so fetchCatalog merged a price-stripped catalogue and cached
+// it as a successful refresh for the full TTL. The typed UnreadableGuideResponse
+// now propagates into getItemMapping's serve-stale + negative-cache path, the
+// same treatment the mapping path gives an unreadable body; transport failures
+// keep the degrade-to-{} behaviour.
+describe('unreadable bulk-module bodies (issue #491)', () => {
+  function unreadableError() {
+    return Object.assign(new Error('Unexpected parse response shape (wiki parse): {}'), {
+      name: 'UnreadableGuideResponse',
+      status: 502
+    });
+  }
+
+  test('a cold refresh rejects with the typed unreadable error instead of caching a price-stripped catalogue', async () => {
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { service, wikiMock } = setup();
+      wikiMock.fetchRawPage.mockRejectedValue(unreadableError());
+
+      await expect(service.getItemMapping()).rejects.toMatchObject({
+        name: 'UnreadableGuideResponse',
+        status: 502
+      });
+      // The typed rejection never takes the transport-failure log line.
+      expect(errorSpy).not.toHaveBeenCalled();
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  test('a warm catalogue serves stale prices through an unreadable refresh and negative-caches', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { service, wikiMock } = setup();
+      await service.getItemMapping();
+      const fetchedAt = clock;
+
+      clock += 60 * 60 * 1000 + 1; // expire the catalogue TTL
+      wikiMock.fetchRawPage.mockRejectedValue(unreadableError());
+      const stale = await service.getItemMapping();
+      // The stale catalogue keeps its real prices and its honest age...
+      expect(stale.find((item) => item.id === 4151).price).toBe(1523456);
+      expect(service.getCatalogueState()).toEqual({ fetchedAt, failed: true });
+
+      // ...and the five-minute negative cache means no new upstream work
+      // inside the TTL. The failed refresh itself stopped at the price
+      // module (2 warm calls + 1 rejected one; no volume download follows).
+      const callsAfterFailure = wikiMock.fetchRawPage.mock.calls.length;
+      expect(callsAfterFailure).toBe(3);
+      const again = await service.getItemMapping();
+      expect(again).toBe(stale);
+      expect(wikiMock.fetchRawPage).toHaveBeenCalledTimes(callsAfterFailure);
+    } finally {
+      nowSpy.mockRestore();
+      errorSpy.mockRestore();
+    }
+  });
+
+  test('the unreadable error surfaces when nothing is cached', async () => {
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { service, wikiMock } = setup();
+      wikiMock.fetchRawPage.mockRejectedValue(unreadableError());
+      await expect(service.getItemMapping()).rejects.toThrow(/response shape/i);
+      expect(service.getCatalogueState()).toEqual({ fetchedAt: null, failed: true });
+    } finally {
+      errorSpy.mockRestore();
     }
   });
 });
@@ -306,6 +429,64 @@ describe('getCatalogueState', () => {
   });
 });
 
+describe('getItemIndexCached', () => {
+  test('is null before the first fetch, and reading it makes no request', () => {
+    const { service, axiosMock, wikiMock } = setup();
+    expect(service.getItemIndexCached()).toBeNull();
+    expect(axiosMock.get).not.toHaveBeenCalled();
+    expect(wikiMock.fetchRawPage).not.toHaveBeenCalled();
+  });
+
+  test('is built once with the catalogue and shared by every later read', async () => {
+    const { service } = setup();
+    const items = await service.getItemMapping();
+    const index = service.getItemIndexCached();
+
+    expect(index.byId.get(4151)).toBe(items.find((item) => item.id === 4151));
+
+    await service.getItemMapping();
+    expect(service.getItemIndexCached()).toBe(index);
+  });
+
+  test('is replaced together with a refreshed catalogue', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service } = setup();
+      await service.getItemMapping();
+      const first = service.getItemIndexCached();
+
+      clock += 60 * 60 * 1000 + 1; // expire the catalogue TTL
+      await service.getItemMapping();
+      const second = service.getItemIndexCached();
+
+      expect(second).not.toBe(first);
+      expect(second.byId.size).toBe(first.byId.size);
+      expect(second.byId.get(4151)).not.toBe(first.byId.get(4151));
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+
+  test('is kept when a failed refresh serves the stale catalogue', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service, axiosMock } = setup();
+      await service.getItemMapping();
+      const index = service.getItemIndexCached();
+
+      clock += 60 * 60 * 1000 + 1; // expire the catalogue TTL
+      axiosMock.get.mockRejectedValueOnce(new Error('upstream down'));
+      await service.getItemMapping();
+
+      expect(service.getItemIndexCached()).toBe(index);
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+});
+
 describe('getLatestEntries', () => {
   const INDEX_IDS = [
     'GE Common Trade Index',
@@ -370,5 +551,77 @@ describe('getLatestEntries', () => {
     // The index id is not in latestCache, so the item path asks upstream again.
     await service.getLatestPrices(['GE Metal Index']);
     expect(axiosMock.get).toHaveBeenCalledTimes(callsAfterEntries + 1);
+  });
+});
+
+// Issue #594: a latest-priced portfolio figure wore the guide-price
+// catalogue's age because the /latest path discarded the feed's own
+// timestamps. Each /latest entry carries the ISO instant its price was
+// recorded at; getLatestTimestamps exposes them beside getLatestPrices so a
+// latest-priced view can label its own age.
+describe('getLatestTimestamps', () => {
+  test('exposes the /latest payload’s own per-entry timestamps beside the prices', async () => {
+    const { service, axiosMock } = setup();
+    axiosMock.get.mockImplementation(async (url) => {
+      if (url.endsWith('/latest')) {
+        return {
+          data: {
+            4151: { id: '4151', timestamp: '2026-12-19T12:00:00.000Z', price: 73121, volume: 569 },
+            453: { id: '453', timestamp: '2026-12-19T11:43:33.000Z', price: 226, volume: 3585617 }
+          }
+        };
+      }
+      throw new Error(`unexpected URL ${url}`);
+    });
+
+    await service.getLatestPrices([4151, 453]);
+    expect(service.getLatestTimestamps([4151, 453])).toEqual({
+      4151: '2026-12-19T12:00:00.000Z',
+      453: '2026-12-19T11:43:33.000Z'
+    });
+  });
+
+  test('answers null for an entry without a timestamp, and omits ids the feed did not answer', async () => {
+    const { service, axiosMock } = setup();
+    axiosMock.get.mockImplementation(async (url) => {
+      if (url.endsWith('/latest')) {
+        return {
+          data: {
+            4151: { id: '4151', price: 73121, volume: 569 } // no timestamp field
+          }
+        };
+      }
+      throw new Error(`unexpected URL ${url}`);
+    });
+
+    await service.getLatestPrices([4151, 453]);
+    const timestamps = service.getLatestTimestamps([4151, 453]);
+    expect(timestamps[4151]).toBeNull();
+    expect(timestamps).not.toHaveProperty('453');
+  });
+
+  test('serves from the warm cache with no request of its own, on the prices’ freshness window', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service, axiosMock } = setup();
+      axiosMock.get.mockImplementation(async (url) => {
+        if (url.endsWith('/latest')) {
+          return { data: { 4151: { id: '4151', timestamp: '2026-12-19T12:00:00.000Z', price: 73121, volume: 569 } } };
+        }
+        throw new Error(`unexpected URL ${url}`);
+      });
+
+      await service.getLatestPrices([4151]);
+      const callsAfterPrices = axiosMock.get.mock.calls.length;
+      expect(service.getLatestTimestamps([4151])).toEqual({ 4151: '2026-12-19T12:00:00.000Z' });
+      expect(axiosMock.get).toHaveBeenCalledTimes(callsAfterPrices); // a warm read, never upstream
+
+      clock += 5 * 60 * 1000 + 1; // past the /latest TTL
+      // The stale entry no more serves a timestamp than it serves a price.
+      expect(service.getLatestTimestamps([4151])).toEqual({});
+    } finally {
+      nowSpy.mockRestore();
+    }
   });
 });

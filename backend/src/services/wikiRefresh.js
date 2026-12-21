@@ -22,6 +22,8 @@ const disassemblyHarvest = require('./disassemblyHarvest');
 const bonusesHarvest = require('./bonusesHarvest');
 const geCatalogueHarvest = require('./geCatalogueHarvest');
 const newsHarvest = require('./newsHarvest');
+const updateHarvest = require('./updateHarvest');
+const farmingSeedHarvest = require('./farmingSeedHarvest');
 const wikiTitles = require('./wikiTitles');
 
 // One threshold for every harvest and sync. Wiki content changes slowly; a
@@ -99,6 +101,18 @@ function refreshBonuses() {
   return true;
 }
 
+// Harvest the wiki Update index when the last run is missing or older than
+// the threshold and no run is in flight. Returns true when a harvest started.
+// Started before the news refresh: the index is what the announcement join
+// reads, so on a fresh install it begins populating while the feed downloads.
+function refreshUpdates() {
+  if (updateHarvest.isRunning()) return false;
+  if (!isStale(updateHarvest.getUpdateHarvestStatus().last_harvest)) return false;
+  console.log('[wiki-refresh] update index harvest is stale or missing - starting background harvest');
+  updateHarvest.runUpdateHarvest(); // fire-and-forget; failures land in wiki_updates_status
+  return true;
+}
+
 // Harvest Jagex news when the last run is missing or older than the feed's
 // own ttl (with a sane default) and no run is in flight. Returns true when a
 // harvest started.
@@ -130,6 +144,16 @@ function refreshGeCatalogue() {
   if (!geCatalogueHarvest.isStale()) return false;
   console.log('[wiki-refresh] GE catalogue harvest is stale or missing — starting background harvest');
   geCatalogueHarvest.runGeCatalogueHarvest(); // fire-and-forget; failures land in ge_catalogue_status
+  return true;
+}
+
+// Harvest Farming seeds when the last run is missing or older than the
+// threshold and no run is in flight. Returns true when a harvest started.
+function refreshFarmingSeeds() {
+  if (farmingSeedHarvest.isRunning()) return false;
+  if (!isStale(farmingSeedHarvest.getFarmingSeedHarvestStatus().last_harvest)) return false;
+  console.log('[wiki-refresh] farming seed harvest is stale or missing — starting background harvest');
+  farmingSeedHarvest.runFarmingSeedHarvest(); // fire-and-forget; failures land in farming_seeds_status
   return true;
 }
 
@@ -178,9 +202,19 @@ function startWikiRefresh() {
     console.error('[wiki-refresh] GE catalogue refresh could not start:', err.message);
   }
   try {
+    refreshUpdates();
+  } catch (err) {
+    console.error('[wiki-refresh] update index refresh could not start:', err.message);
+  }
+  try {
     refreshNews();
   } catch (err) {
     console.error('[wiki-refresh] news refresh could not start:', err.message);
+  }
+  try {
+    refreshFarmingSeeds();
+  } catch (err) {
+    console.error('[wiki-refresh] farming seed refresh could not start:', err.message);
   }
   // Resolve requirement labels to canonical wiki pages in the background.
   // Never blocks readiness; failures are logged and retried next time.
@@ -197,4 +231,4 @@ function startWikiRefresh() {
   }
 }
 
-module.exports = { REFRESH_MAX_AGE_MS, startWikiRefresh, refreshShops, refreshDrops, refreshArchaeology, refreshBonuses, refreshDisassembly, refreshGeCatalogue, refreshNews };
+module.exports = { REFRESH_MAX_AGE_MS, startWikiRefresh, refreshShops, refreshDrops, refreshArchaeology, refreshBonuses, refreshDisassembly, refreshGeCatalogue, refreshUpdates, refreshNews, refreshFarmingSeeds };

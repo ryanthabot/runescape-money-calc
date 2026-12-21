@@ -29,14 +29,32 @@ const HISTORY_TTL = 30 * 60 * 1000; // per-item /last90d history
 const LATEST_BATCH_SIZE = 100; // WeirdGloop /latest accepts up to 100 ids per call
 
 let catalogCache = null;
+// Lookup structures derived from catalogCache, built when it is replaced and
+// dropped with it: id -> item for the nickname matcher and every route that
+// resolves an item id. Never rebuilt per call or per keystroke.
+let catalogIndex = null;
 let catalogFetchedAt = 0;
 let catalogFailedAt = 0;
 let catalogInFlight = null;
+
+function buildItemIndex(items) {
+  const byId = new Map();
+  for (const item of Array.isArray(items) ? items : []) {
+    if (item && item.id != null) byId.set(Number(item.id), item);
+  }
+  return { byId };
+}
 
 // Warm-or-nothing accessor: returns the cached catalogue without ever
 // starting an upstream fetch. Cold (no cached catalogue) yields null.
 function getItemMappingCached() {
   return catalogCache || null;
+}
+
+// The shared index for the cached catalogue, or null before the first fetch.
+// Built with the catalogue (see getItemMapping) and read here; never fetches.
+function getItemIndexCached() {
+  return catalogIndex;
 }
 
 // itemId (string) -> { price, volume, fetchedAt }
@@ -57,13 +75,21 @@ function numbersFromCache(cache, field) {
   return values;
 }
 
-// One wiki bulk module as a numeric map. A module outage degrades price or
-// volume for the catalogue but must not take search down with it.
+// One wiki bulk module as a numeric map. A module outage (network, timeout,
+// the wiki API error envelope) degrades price or volume for the catalogue but
+// must not take search down with it. An unreadable 200 body is different:
+// the wiki client rejects it with the typed UnreadableGuideResponse, and
+// parsing it to {} here would merge a price-stripped catalogue and cache it
+// as a successful refresh for the full hour — so the typed error propagates
+// and getItemMapping serves stale (or fails cold) instead. The name match,
+// not instanceof, keeps the wholesale wiki-module mocks in the test suites
+// working (they carry fetchRawPage only, not the class).
 async function fetchNumericModule(title, parse) {
   try {
     const raw = await wiki.fetchRawPage(title);
     return parse(parseJsonDocument(raw));
   } catch (err) {
+    if (err && err.name === 'UnreadableGuideResponse') throw err;
     console.error(`[weirdgloop] bulk module ${title} unavailable: ${err.message}`);
     return {};
   }
@@ -123,6 +149,7 @@ async function getItemMapping() {
     catalogInFlight = (async () => {
       try {
         catalogCache = await fetchCatalog();
+        catalogIndex = buildItemIndex(catalogCache);
         catalogFetchedAt = Date.now();
         return catalogCache;
       } catch (err) {
@@ -169,6 +196,12 @@ async function fetchLatestPrices(ids) {
     latestCache.set(id, {
       price: Number.isFinite(entry.price) ? entry.price : null,
       volume: Number.isFinite(entry.volume) ? entry.volume : null,
+      // The feed's own instant for this price: each /latest entry carries an
+      // ISO timestamp (the instant the price itself was recorded at — the
+      // wiki updates items with the timestamp Jagex returns). Kept beside
+      // the price so a latest-priced figure can label its own age instead
+      // of the guide-price catalogue's.
+      timestamp: typeof entry.timestamp === 'string' && entry.timestamp ? entry.timestamp : null,
       fetchedAt: now
     });
   }
@@ -231,6 +264,25 @@ async function getLatestPrices(ids) {
   return result;
 }
 
+// The feed's own instants for the ids that would serve a price, beside
+// getLatestPrices: id -> the ISO timestamp the /latest response carried for
+// that item (the instant of the price itself), or null when the entry had
+// none. The same freshness window as getLatestPrices, so a timestamp is
+// only ever answered for an id whose price it describes. A warm read like
+// getItemMappingCached - never any upstream work.
+function getLatestTimestamps(ids) {
+  const now = Date.now();
+  const result = {};
+  for (const id of Array.isArray(ids) ? ids : []) {
+    const key = String(id);
+    const cached = latestCache.get(key);
+    if (cached && now - cached.fetchedAt < LATEST_TTL) {
+      result[key] = cached.timestamp || null;
+    }
+  }
+  return result;
+}
+
 // 90-day price history for one item, trimmed by the caller. Cached 30 min.
 async function getLast90d(id) {
   const key = String(id);
@@ -256,9 +308,11 @@ async function getLast90d(id) {
 module.exports = {
   getItemMapping,
   getItemMappingCached,
+  getItemIndexCached,
   getCatalogueFetchedAt,
   getCatalogueState,
   getLatestPrices,
+  getLatestTimestamps,
   getLatestEntries,
   getLast90d
 };

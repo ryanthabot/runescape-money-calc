@@ -69,6 +69,10 @@ const DAY = 24 * HOUR;
 const ago = (ms) => new Date(Date.now() - ms).toISOString();
 const json = (status, body) => ({ status, contentType: 'application/json', body: JSON.stringify(body) });
 
+// The chip names the day when the fetch was not today, and the e2e suite runs
+// on the real clock: accept either form, but keep the time asserted.
+const LIVE_UPDATED = /^Live · updated (\d{2}:\d{2}|\d{1,2} \w{3}, \d{2}:\d{2})$/;
+
 const CHIP_STATES = [
   {
     name: 'live',
@@ -78,7 +82,7 @@ const CHIP_STATES = [
       last_guide_prices: ago(9 * MINUTE),
       last_refresh_failed: false
     },
-    text: /^Live · updated \d{2}:\d{2}$/,
+    text: LIVE_UPDATED,
     state: 'live',
     tone: 'neutral'
   },

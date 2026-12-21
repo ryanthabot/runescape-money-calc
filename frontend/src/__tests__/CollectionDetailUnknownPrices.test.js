@@ -1,0 +1,181 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
+import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import * as api from '../api';
+
+vi.mock('../api', async (importOriginal) => {
+  const { mockApi } = await import('../test/apiMock');
+  return mockApi(await importOriginal());
+});
+
+import CollectionDetail from '../pages/CollectionDetail';
+
+// GET /api/prices answers { prices: { [itemId]: { price, source, ... } } }.
+// An item in the catalogue that nothing prices gets `price: null,
+// source: 'unknown'`; an id the catalogue does not know is omitted entirely
+// (backend/src/routes/prices.js).
+function pricesAnswer(entries) {
+  const prices = {};
+  entries.forEach(([id, price, source]) => {
+    prices[id] = { price, source: source || 'latest' };
+  });
+  return { data: { prices } };
+}
+
+const COLLECTION = {
+  id: 7,
+  collection_name: 'Rare picks',
+  notes: '',
+  items: [
+    {
+      id: 1,
+      item_name: 'Abyssal whip',
+      api_item_id: '4151',
+      quantity: 2,
+      sort_order: 1,
+      wiki_url: 'https://runescape.wiki/w/Abyssal_whip'
+    },
+    {
+      id: 2,
+      item_name: 'Bone brooch',
+      api_item_id: '9080',
+      quantity: 1,
+      sort_order: 2,
+      wiki_url: null
+    }
+  ]
+};
+
+function renderPage() {
+  return render(
+    <MemoryRouter initialEntries={['/collections/7']}>
+      <Routes>
+        <Route path="/collections/:id" element={<CollectionDetail />} />
+      </Routes>
+    </MemoryRouter>
+  );
+}
+
+const totalSection = () => screen.getByText('Total cost').closest('.total-section');
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  api.getCollection.mockResolvedValue({ data: COLLECTION });
+});
+
+describe('CollectionDetail with unknown prices', () => {
+  it('renders a null price (source unknown) as the missing marker, never 0 gp', async () => {
+    api.getPrices.mockResolvedValue(pricesAnswer([
+      ['4151', 1600000],
+      ['9080', null, 'unknown']
+    ]));
+
+    renderPage();
+
+    await screen.findByText('Abyssal whip');
+    // The priced row keeps its exact figures.
+    expect(await screen.findByText('1.6m gp ea')).toBeInTheDocument();
+    expect(screen.getByText('3.2m gp')).toBeInTheDocument();
+
+    // The unpriced row: unit price and subtotal are the missing marker, twice —
+    // never a fabricated "0 gp" with its silently suppressed ' ea'.
+    expect(screen.getAllByText('—')).toHaveLength(2);
+    expect(screen.queryByText('0 gp')).not.toBeInTheDocument();
+  });
+
+  it('keeps the grand total at the priced sum and says what it leaves out', async () => {
+    api.getPrices.mockResolvedValue(pricesAnswer([
+      ['4151', 1600000],
+      ['9080', null, 'unknown']
+    ]));
+
+    renderPage();
+
+    await screen.findByText('3.2m gp');
+
+    const total = within(totalSection());
+    // The total sums only the priced row (1,600,000 × 2)…
+    expect(total.getByText('3,200,000 gp')).toBeInTheDocument();
+    // …and says so, instead of silently omitting the unpriced item.
+    expect(total.getByText(/1 item unpriced/)).toBeInTheDocument();
+  });
+
+  it('shows the missing marker for the total when nothing in the collection is priced', async () => {
+    api.getCollection.mockResolvedValue({
+      data: {
+        ...COLLECTION,
+        items: [COLLECTION.items[1]]
+      }
+    });
+    api.getPrices.mockResolvedValue(pricesAnswer([['9080', null, 'unknown']]));
+
+    renderPage();
+
+    await screen.findByText('Bone brooch');
+
+    const total = within(totalSection());
+    // No priced item exists, so there is no total: the marker, never "0 gp".
+    expect(await total.findByText('—')).toBeInTheDocument();
+    expect(total.queryByText('0 gp')).not.toBeInTheDocument();
+    expect(total.getByText(/1 item unpriced/)).toBeInTheDocument();
+  });
+
+  it('labels an id the catalogue omits as unknown too, never 0 gp', async () => {
+    api.getPrices.mockResolvedValue(pricesAnswer([['4151', 1600000]]));
+
+    renderPage();
+
+    await screen.findByText('Abyssal whip');
+
+    // The brooch's id was left out of the answer entirely; its row still
+    // shows the missing marker and the total still names it.
+    expect((await screen.findAllByText('—')).length).toBe(2);
+    expect(screen.queryByText('0 gp')).not.toBeInTheDocument();
+    expect(within(totalSection()).getByText(/1 item unpriced/)).toBeInTheDocument();
+  });
+
+  it('keeps exact economics for a collection whose prices are all known', async () => {
+    api.getPrices.mockResolvedValue(pricesAnswer([
+      ['4151', 1600000],
+      ['9080', 5000]
+    ]));
+
+    renderPage();
+
+    await screen.findByText('1.6m gp ea');
+    expect(screen.getByText('5k gp ea')).toBeInTheDocument();
+    expect(screen.getByText('3.2m gp')).toBeInTheDocument();
+    expect(screen.getByText('5k gp')).toBeInTheDocument();
+
+    const total = within(totalSection());
+    expect(total.getByText('3,205,000 gp')).toBeInTheDocument();
+    // A fully priced collection needs no annotation and no marker.
+    expect(total.queryByText(/unpriced/)).not.toBeInTheDocument();
+    expect(screen.queryByText('—')).not.toBeInTheDocument();
+  });
+
+  it('shows a placeholder while prices load, never a fake 0', async () => {
+    let resolvePrices;
+    api.getPrices.mockImplementation(
+      () => new Promise((resolve) => { resolvePrices = resolve; })
+    );
+
+    renderPage();
+    await screen.findByText('Abyssal whip');
+
+    expect(screen.getAllByText('Loading…')).toHaveLength(2);
+    expect(screen.getAllByText('…')).toHaveLength(2);
+    expect(screen.getByText('Calculating…')).toBeInTheDocument();
+    expect(screen.queryByText('0 gp')).not.toBeInTheDocument();
+
+    await screen.findByText('Calculating…');
+    resolvePrices(pricesAnswer([
+      ['4151', 1600000],
+      ['9080', null, 'unknown']
+    ]));
+
+    expect(await screen.findByText('3.2m gp')).toBeInTheDocument();
+    expect(screen.getAllByText('—')).toHaveLength(2);
+    expect(screen.queryByText('0 gp')).not.toBeInTheDocument();
+  });
+});

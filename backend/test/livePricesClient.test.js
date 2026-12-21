@@ -446,7 +446,9 @@ describe('shared budget across clients', () => {
       track.tick();
       if (url === LATEST_URL) return { data: LATEST };
       if (url === FIVE_MIN_URL) return { data: FIVE_MIN };
-      return { data: {} }; // the wiki api.php calls
+      // A well-shaped wiki parse body: the budget tests only care that the
+      // request starts, and an unreadable body now rejects (issue #491).
+      return { data: { parse: { wikitext: '' } } };
     });
 
     await runRequests(
@@ -483,7 +485,9 @@ describe('shared budget across clients', () => {
         });
       }
       if (url === LATEST_URL) return { data: LATEST };
-      return { data: {} };
+      // A well-shaped wiki parse body: an unreadable body now rejects
+      // (issue #491), and this test awaits the wiki request.
+      return { data: { parse: { wikitext: '' } } };
     });
 
     const throttled = livePrices.getLatest();

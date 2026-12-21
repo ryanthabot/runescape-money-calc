@@ -339,6 +339,7 @@ describe('upgrade: previous-release database opens without data loss', () => {
       'collection_items',
       'price_history',
       'market_meta',
+      'live_price_archive',
       'methods',
       'guides',
       'guides_sync',
@@ -347,6 +348,7 @@ describe('upgrade: previous-release database opens without data loss', () => {
       'monsters',
       'monster_drops',
       'equipment_bonuses',
+      'farming_seeds',
       'wiki_titles',
       'trades',
       'archaeology_collections',
@@ -355,9 +357,46 @@ describe('upgrade: previous-release database opens without data loss', () => {
       'archaeology_artefact_materials',
       'disassembly_items',
       'ge_category_items',
-      'news_items'
+      'news_items',
+      'wiki_updates',
+      'announcement_updates',
+      'player_profiles',
+      'player_profile_skills',
+      'player_profile_quest_syncs',
+      'player_profile_quests'
     ]) {
       expect(tables).toContain(t);
+    }
+  });
+
+  // Issue #34: the schema runner records every file it applies in
+  // schema_migrations, and applies a recorded file never again. The 2.0.0
+  // fixture has no rows, so the first start under the runner baselines it:
+  // the five released files, all CREATE ... IF NOT EXISTS, run once more as
+  // no-ops and are recorded. The names are spelled out by hand, like the
+  // table list above, so this test stays pinned to the old release and never
+  // reads the live schema directory.
+  it('records the applied schema files in schema_migrations, the 2.0.0 files among them', () => {
+    const columns = upgraded
+      .prepare('PRAGMA table_info(schema_migrations)')
+      .all()
+      .map((c) => c.name);
+    expect(columns).toEqual(['name', 'checksum', 'applied_at']);
+
+    const rows = upgraded.prepare('SELECT name, checksum, applied_at FROM schema_migrations').all();
+    const names = rows.map((r) => r.name);
+    for (const file of [
+      '001_core.sql',
+      '002_market.sql',
+      '003_methods.sql',
+      '004_guides.sql',
+      '005_wiki_harvest.sql'
+    ]) {
+      expect(names).toContain(file);
+    }
+    for (const row of rows) {
+      expect(row.checksum).toMatch(/^[0-9a-f]{64}$/);
+      expect(row.applied_at).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
     }
   });
 
@@ -389,6 +428,144 @@ describe('upgrade: previous-release database opens without data loss', () => {
     expect(() => insert(null)).not.toThrow();
     insert('offer_reader:453:buy:1:100:1');
     expect(() => insert('offer_reader:453:buy:1:100:1')).toThrow(/UNIQUE/);
+  });
+
+  it('gains the live-price archive table (schema 013), empty and writable', () => {
+    // The 2.0.0 fixture predates the archive; the upgrade applies migration
+    // 013 additively. The table must exist, start empty (no history is
+    // fabricated) and accept the capture's insert shape.
+    const columns = upgraded.prepare('PRAGMA table_info(live_price_archive)').all().map((c) => c.name);
+    expect(columns).toEqual([
+      'item_id',
+      'captured_at',
+      'kind',
+      'buy',
+      'buy_time',
+      'sell',
+      'sell_time'
+    ]);
+    expect(upgraded.prepare('SELECT COUNT(*) AS n FROM live_price_archive').get().n).toBe(0);
+    upgraded
+      .prepare(
+        "INSERT OR REPLACE INTO live_price_archive (item_id, captured_at, kind, buy, buy_time, sell, sell_time) VALUES (?, ?, 'latest', ?, ?, ?, ?)"
+      )
+      .run(4151, '2026-12-20T13:00:00.000Z', 69841, '2026-12-20T12:59:01.000Z', 75000, '2026-12-20T12:58:33.000Z');
+    expect(upgraded.prepare('SELECT COUNT(*) AS n FROM live_price_archive').get().n).toBe(1);
+  });
+
+  it('gains the player-profile quest tables (schema 023), empty and writable', () => {
+    // The 2.0.0 fixture predates the quest snapshot; the upgrade applies
+    // migration 023 additively. The tables must exist, start empty (no
+    // quest history is fabricated for a part-1 profile) and accept the
+    // import's upsert shapes.
+    expect(
+      upgraded.prepare('PRAGMA table_info(player_profile_quest_syncs)').all().map((c) => c.name)
+    ).toEqual(['profile_name', 'qp', 'qp_max', 'fetched_at']);
+    expect(
+      upgraded.prepare('PRAGMA table_info(player_profile_quests)').all().map((c) => c.name)
+    ).toEqual(['profile_name', 'quest_id', 'title', 'difficulty', 'members', 'qp', 'eligible', 'status']);
+    expect(upgraded.prepare('SELECT COUNT(*) AS n FROM player_profile_quest_syncs').get().n).toBe(0);
+    expect(upgraded.prepare('SELECT COUNT(*) AS n FROM player_profile_quests').get().n).toBe(0);
+
+    upgraded
+      .prepare('INSERT INTO player_profiles (name) VALUES (?)')
+      .run('UpgradeChar');
+    upgraded
+      .prepare(
+        `INSERT INTO player_profile_quest_syncs (profile_name, qp, qp_max, fetched_at)
+         VALUES ('UpgradeChar', 471, 477, '2026-12-20T12:00:00.000Z')`
+      )
+      .run();
+    upgraded
+      .prepare(
+        `INSERT INTO player_profile_quests (profile_name, quest_id, title, difficulty, members, qp, eligible, status)
+         VALUES ('UpgradeChar', '373', 'Dimension of Disaster: Shield of Arrav', 0, 1, 1, 0, 'NOT_STARTED')
+         ON CONFLICT(profile_name, quest_id) DO UPDATE SET status = excluded.status`
+      )
+      .run();
+    // Re-running the import's upsert stays one row per quest id.
+    upgraded
+      .prepare(
+        `INSERT INTO player_profile_quests (profile_name, quest_id, title, difficulty, members, qp, eligible, status)
+         VALUES ('UpgradeChar', '373', 'Dimension of Disaster: Shield of Arrav', 0, 1, 1, 0, 'STARTED')
+         ON CONFLICT(profile_name, quest_id) DO UPDATE SET status = excluded.status`
+      )
+      .run();
+    expect(
+      upgraded.prepare('SELECT status FROM player_profile_quests WHERE profile_name = ? AND quest_id = ?')
+        .get('UpgradeChar', '373').status
+    ).toBe('STARTED');
+  });
+
+  it('gains the wiki-update tables (schema 024), empty and writable', () => {
+    // The 2.0.0 fixture predates the Update index; the upgrade applies
+    // migration 024 additively. The tables must exist, start empty (no index
+    // rows or joins are fabricated) and accept both the harvest's upsert
+    // shape and the join's insert shape.
+    expect(
+      upgraded.prepare('PRAGMA table_info(wiki_updates)').all().map((c) => c.name)
+    ).toEqual([
+      'page_name',
+      'title',
+      'type',
+      'update_date',
+      'wiki_url',
+      'page_text',
+      'official_urls_json',
+      'text_fetched_at',
+      'created_at'
+    ]);
+    expect(
+      upgraded.prepare('PRAGMA table_info(announcement_updates)').all().map((c) => c.name)
+    ).toEqual(['guid', 'page_name', 'matched_url', 'joined_at']);
+    expect(upgraded.prepare('SELECT COUNT(*) AS n FROM wiki_updates').get().n).toBe(0);
+    expect(upgraded.prepare('SELECT COUNT(*) AS n FROM announcement_updates').get().n).toBe(0);
+
+    // The index sweep's upsert by page_name, then the join's cache update and
+    // its insert, exactly as services/updateHarvest.js writes them.
+    const upsert = upgraded.prepare(
+      `INSERT INTO wiki_updates (page_name, title, type, update_date, wiki_url)
+       VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(page_name) DO UPDATE SET
+         title = excluded.title,
+         type = excluded.type,
+         update_date = excluded.update_date,
+         wiki_url = excluded.wiki_url`
+    );
+    upsert.run(
+      'Update:Upgraded Bolts',
+      'Upgraded Bolts',
+      'Game update',
+      1797249600,
+      'https://runescape.wiki/w/Update:Upgraded_Bolts'
+    );
+    upsert.run(
+      'Update:Upgraded Bolts',
+      'Upgraded Bolts (edited)',
+      'Patch notes',
+      1797249600,
+      'https://runescape.wiki/w/Update:Upgraded_Bolts'
+    );
+    expect(upgraded.prepare('SELECT COUNT(*) AS n FROM wiki_updates').get().n).toBe(1);
+    upgraded
+      .prepare('UPDATE wiki_updates SET page_text = ?, official_urls_json = ?, text_fetched_at = ? WHERE page_name = ?')
+      .run('rendered text', '[]', '2026-12-20T00:00:00.000Z', 'Update:Upgraded Bolts');
+    upgraded
+      .prepare('INSERT INTO announcement_updates (guid, page_name, matched_url) VALUES (?, ?, ?)')
+      .run(
+        'https://secure.runescape.com/m=news/upgraded-bolts',
+        'Update:Upgraded Bolts',
+        'https://rs.runescape.com/news/1-upgraded-bolts'
+      );
+    expect(upgraded.prepare('SELECT title, page_text FROM wiki_updates').get()).toEqual({
+      title: 'Upgraded Bolts (edited)',
+      page_text: 'rendered text'
+    });
+    expect(
+      upgraded.prepare('SELECT COUNT(*) AS n FROM announcement_updates WHERE guid = ?').get(
+        'https://secure.runescape.com/m=news/upgraded-bolts'
+      ).n
+    ).toBe(1);
   });
 
   // The data-loss guard: every 2.0.0 column of every row, compared with

@@ -1,0 +1,196 @@
+// The portfolio snapshot: the one computation behind both GET /api/portfolio
+// and its CSV export. It reads the stored trades, groups them per item and
+// prices each holding through the ordinary catalogue price path - no harvest,
+// no upstream work beyond getItemMapping and getLatestPrices. The trade replay
+// itself is services/positions.js, shared with the net-worth series.
+const weirdgloop = require('./weirdgloop');
+const { isBond, taxOnSale } = require('./geTax');
+const positions = require('./positions');
+const { canonicalItemId } = require('./itemIds');
+const { getAll } = require('../models/database');
+const { pageUrl } = require('./wiki');
+
+const TRADES_SELECT = `SELECT id, api_item_id, item_name, direction, quantity, price_each, traded_at
+ FROM trades`;
+
+function priceMeta(fetchedAt) {
+  const fetched = Number.isFinite(fetchedAt) ? fetchedAt : null;
+  return {
+    kind: 'guide price (daily)',
+    fetched_at: fetched === null ? null : new Date(fetched).toISOString(),
+    age_seconds: fetched === null ? null : Math.max(0, Math.round((Date.now() - fetched) / 1000))
+  };
+}
+
+// The instant a meta describes, from a feed timestamp (the ISO instant the
+// /latest entry carries) or a ms epoch. An unparseable instant yields NaN so
+// the caller falls back instead of showing a wrong age.
+function instantMs(value) {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (typeof value === 'string' && value !== '') {
+    const ms = Date.parse(value);
+    if (Number.isFinite(ms)) return ms;
+  }
+  return NaN;
+}
+
+// Each branch names the kind of price it actually used, with the age of that
+// same price: a live /latest price is labelled with the feed's own instant
+// (services/weirdgloop.js keeps it beside the price), a catalogue dump price
+// with the catalogue's fetch time. The meta is spread first so its own kind
+// field (the catalogue's guide-price label) can never overwrite the branch's
+// truthful one. A feed entry without a readable instant keeps the catalogue's
+// meta - the only age the app then knows - rather than an invented one.
+function currentPriceView(item, latestEntry, fetchedAt, latestAt) {
+  if (!item) return { value: null, ...priceMeta(fetchedAt), kind: 'unknown' };
+  if (typeof latestEntry === 'number') {
+    const instant = instantMs(latestAt);
+    return {
+      value: latestEntry,
+      ...priceMeta(Number.isFinite(instant) ? instant : fetchedAt),
+      kind: 'latest'
+    };
+  }
+  const dumpPrice = item.price || item.value || null;
+  if (dumpPrice === null) return { value: null, ...priceMeta(fetchedAt), kind: 'unknown' };
+  return { value: dumpPrice, ...priceMeta(fetchedAt), kind: 'dump' };
+}
+
+// The snapshot's summary meta: what the held, priced positions actually used,
+// never a fixed guide-price claim over live-priced holdings. One kind names
+// itself ('latest', or the catalogue label 'guide price (daily)'); kinds that
+// differ get the explicit mixed label. The summary's age is the stalest
+// instant used - as fresh as its stalest price, the prices route's rule - or
+// the catalogue's when no used price carried a readable instant.
+function summaryPriceMeta(used, fetchedAt) {
+  if (used.length === 0) return priceMeta(fetchedAt);
+  const label = { latest: 'latest', dump: 'guide price (daily)' };
+  const kinds = [...new Set(used.map((u) => u.kind))];
+  const named = kinds.map((k) => label[k] || k);
+  const instants = used.map((u) => u.instant).filter((ms) => Number.isFinite(ms));
+  const meta =
+    instants.length > 0
+      ? priceMeta(instants.reduce((a, b) => (Date.now() - a >= Date.now() - b ? a : b)))
+      : priceMeta(fetchedAt);
+  if (named.length === 1) return { ...meta, kind: named[0] };
+  return { ...meta, kind: `mixed (${named.join(' + ')})` };
+}
+
+// Minimal integer sale price that clears the held cost basis after GE tax.
+// The taxable net per unit is p - floor(p / 50), so it is within about 2% of p:
+// the answer sits a couple of gp above ceil((avgCost - 1) / 0.98), never the
+// one-gp scan from floor(avgCost) - tens of millions of steps at rare/dye
+// prices, each re-running the bond check inside taxOnSale.
+function breakEvenPrice(avgCost, itemName) {
+  if (!Number.isFinite(avgCost) || avgCost <= 0) return avgCost <= 0 ? 0 : null;
+  // Untaxed (a bond at any price, or below the 50 gp tax floor): cost itself.
+  if (isBond(itemName) || avgCost <= 49) return Math.ceil(avgCost);
+  // net(p) <= 0.98p + 1, so no solution is below this lower bound; net(p) >=
+  // 0.98p, so the ceiling above it already clears. One gp of slack each way
+  // absorbs floating-point rounding; the scan stays a few steps.
+  let p = Math.max(50, Math.floor((avgCost - 1) / 0.98));
+  const last = Math.ceil(avgCost / 0.98) + 1;
+  for (; p <= last; p += 1) {
+    const sale = taxOnSale({ unitPrice: p, quantity: 1, name: itemName });
+    const netPerUnit = sale.net == null ? p : sale.net;
+    if (netPerUnit >= avgCost) return p;
+  }
+  return null;
+}
+
+// Live snapshot: per-item positions from the stored trades, valued at the
+// current catalogue price, through the shared replay (services/positions.js).
+async function buildPortfolioSnapshot() {
+  const trades = getAll(TRADES_SELECT, []);
+
+  // Group trades by item, under the one canonical id spelling so a stored
+  // '019' and the catalogue's 19 are the same holding.
+  const byItem = new Map();
+  for (const t of trades) {
+    const key = canonicalItemId(t.api_item_id);
+    if (!byItem.has(key)) byItem.set(key, { name: t.item_name, trades: [] });
+    byItem.get(key).trades.push(t);
+    if (t.item_name) byItem.get(key).name = t.item_name;
+  }
+
+  const mapping = await weirdgloop.getItemMapping();
+  const byId = new Map(mapping.map((item) => [canonicalItemId(item.id), item]));
+  const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+  const ids = [...byItem.keys()];
+  const latest = await weirdgloop.getLatestPrices(ids);
+  // The feed's own instants beside the prices: a latest-priced position
+  // labels its age with them, not with the catalogue's.
+  const latestTimestamps = weirdgloop.getLatestTimestamps(ids);
+
+  const positionsOut = [];
+  // What the held, priced positions were valued at: { kind, instant } each,
+  // for the summary meta.
+  const usedPrices = [];
+  let totalInvested = 0;
+  let totalRealized = 0;
+  let totalUnrealized = 0;
+
+  for (const [itemId, info] of byItem) {
+    const itemTrades = [...info.trades].sort(positions.byTradedAt);
+    // The replay applies each trade's own name, exactly as the net-worth
+    // series does - the group's newest name is for display only.
+    const state = positions.replayTrades(itemTrades);
+
+    const heldQty = state.heldQty;
+    const avgCost = state.avgCost;
+    const invested = positions.investedOf(state);
+    const realizedPnl = state.realizedPnl;
+
+    const item = byId.get(itemId);
+    const cp = currentPriceView(item, latest[itemId], fetchedAt, latestTimestamps[itemId]);
+    const priceKnown = cp.value !== null;
+    if (heldQty !== 0 && priceKnown) {
+      usedPrices.push({ kind: cp.kind, instant: instantMs(cp.fetched_at) });
+    }
+    const unrealizedValue = priceKnown && heldQty !== 0 ? heldQty * cp.value : (heldQty === 0 ? 0 : null);
+    const unrealizedPnl = priceKnown && heldQty !== 0 ? unrealizedValue - invested : (heldQty === 0 ? 0 : null);
+    const be = heldQty > 0 ? breakEvenPrice(avgCost, info.name) : null;
+
+    const pricesKnown = priceKnown || heldQty === 0;
+
+    if (heldQty !== 0) {
+      totalInvested += invested;
+      if (priceKnown) totalUnrealized += (unrealizedValue - invested);
+    }
+    totalRealized += realizedPnl;
+
+    positionsOut.push({
+      api_item_id: itemId,
+      item_name: info.name || (item && item.name) || itemId,
+      wiki_url: item && item.name ? pageUrl(item.name) : (info.name ? pageUrl(info.name) : null),
+      quantity_held: heldQty,
+      average_cost_basis: avgCost,
+      cost_basis: invested,
+      realized_pnl: realizedPnl,
+      price: cp.value,
+      current_price: cp,
+      prices_known: pricesKnown,
+      unrealized_value: priceKnown ? (heldQty === 0 ? 0 : unrealizedValue) : (heldQty === 0 ? 0 : null),
+      unrealized_pnl: priceKnown ? (heldQty === 0 ? 0 : unrealizedPnl) : (heldQty === 0 ? 0 : null),
+      break_even_price: priceKnown ? be : (heldQty === 0 ? null : null)
+    });
+    // break-even depends on cost, not price; but unknown price => null per spec
+    if (!priceKnown && heldQty > 0) positionsOut[positionsOut.length - 1].break_even_price = null;
+  }
+
+  // If no held position but unknown price? prices_known true.
+  const totalNetWorth = totalRealized + totalUnrealized;
+
+  return {
+    positions: positionsOut,
+    price: summaryPriceMeta(usedPrices, fetchedAt),
+    totals: {
+      invested: totalInvested,
+      realized: totalRealized,
+      unrealized: totalUnrealized,
+      net_worth: totalNetWorth
+    }
+  };
+}
+
+module.exports = { buildPortfolioSnapshot, currentPriceView, breakEvenPrice };

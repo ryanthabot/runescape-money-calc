@@ -69,6 +69,21 @@ function getCached(inputTitle) {
   );
 }
 
+// The same rows as getCached, in one bulk read. Decorating a list runs one
+// lookup per requirement title of every row served; a route that decorates a
+// list reads this map once per request and passes it down, so the cost is one
+// prepare + query instead of one per requirement (getCached stays for the
+// single-row callers). Rows carry the same columns getCached returns, so the
+// two are interchangeable at the call site.
+function getCachedAll() {
+  const rows = getAll(
+    'SELECT input_title, title, page_id, missing, checked_at FROM wiki_titles'
+  );
+  const map = new Map();
+  for (const row of rows) map.set(row.input_title, row);
+  return map;
+}
+
 function cacheResult(inputTitle, res) {
   if (!inputTitle) return;
   const missing = res && res.missing ? 1 : 0;
@@ -87,17 +102,19 @@ function cacheResult(inputTitle, res) {
   );
 }
 
-function getRequirementWiki(type, label, itemsById) {
+function getRequirementWiki(type, label, itemsById, titlesByInput) {
   const cand = candidateTitle(type, label, itemsById);
   if (!cand) return null;
-  const cached = getCached(cand);
+  // titlesByInput (a getCachedAll map) when the caller read the cache in bulk
+  // for this request; otherwise the per-title point query.
+  const cached = titlesByInput ? titlesByInput.get(cand) || null : getCached(cand);
   if (!cached) return null;
   if (cached.missing) return null;
   if (!cached.title) return null;
   return { title: cached.title, page_id: cached.page_id, url: pageUrl(cached.title) };
 }
 
-function attachWiki(requirements, itemsById) {
+function attachWiki(requirements, itemsById, titlesByInput) {
   const list = Array.isArray(requirements) ? requirements : [];
   return list.map((r) => ({
     type: r && r.type,
@@ -105,7 +122,7 @@ function attachWiki(requirements, itemsById) {
     wiki:
       r && r.wiki !== undefined
         ? r.wiki
-        : getRequirementWiki(r && r.type, r && r.label, itemsById)
+        : getRequirementWiki(r && r.type, r && r.label, itemsById, titlesByInput)
   }));
 }
 
@@ -272,6 +289,7 @@ const resolveTitle =
 module.exports = {
   candidateTitle,
   getCached,
+  getCachedAll,
   cacheResult,
   getRequirementWiki,
   attachWiki,

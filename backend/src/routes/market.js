@@ -5,6 +5,8 @@ const { getDatabase } = require('../models/database');
 const marketStore = require('../services/marketStore');
 const marketSignals = require('../services/marketSignals');
 const livePrices = require('../services/livePrices');
+const liveArchive = require('../services/liveArchive');
+const marketHistory = require('../services/marketHistory');
 const chartStats = require('../services/chartStats');
 const backfill = require('../services/backfill');
 const marketIndexes = require('../services/marketIndexes');
@@ -13,8 +15,10 @@ const geCatalogueCategories = require('../data/geCatalogueCategories');
 const raresData = require('../data/rares');
 const dyesData = require('../data/dyes');
 const exchangeStatus = require('../services/exchangeStatus');
+const flipFinder = require('../services/flipFinder');
 const poller = require('../services/poller');
 const { pageUrl } = require('../services/wiki');
+const { slugify } = require('../services/slugify');
 const {
   badRequest,
   parseIntParam,
@@ -365,7 +369,7 @@ router.get('/alch', async (req, res, next) => {
         direction = direction === 'asc' ? 'desc' : 'asc';
         name = name.slice(1).trim();
       }
-      if (!name || !(name in ALCH_SORTS)) {
+      if (!name || !Object.prototype.hasOwnProperty.call(ALCH_SORTS, name)) {
         return badRequest(
           res,
           `sort must be one of ${Object.keys(ALCH_SORTS).join('|')} (comma-separated, '-' prefix = ascending)`
@@ -458,9 +462,146 @@ router.get('/alch', async (req, res, next) => {
   }
 });
 
+// GET /api/market/flips — the flip finder (Goal 6, part 1): rank the
+// tradeable catalogue by after-tax profit per 4-hour buy-limit window, from
+// the already-cached reported-trade snapshots and the catalogue's wiki-stated
+// buy limits. A flip buys at the instant-sell price and sells at the
+// instant-buy price; the Grand Exchange sale tax (services/geTax.js) comes
+// off the sale. services/flipFinder.js evaluates each item and excludes —
+// with a labelled reason — anything without a stored buy limit, a quote side
+// or a positive quote price; ranked items carry thin/erratic/stale risk
+// labels and a fill-time estimate per side. Read-only: it starts no upstream
+// work beyond the shared snapshot refresh any consumer triggers, and a
+// snapshot failure answers 502/504 like GET /api/prices/live.
+const FLIP_SORTS = {
+  window_profit: 'window_profit',
+  margin: 'margin_per_item',
+  margin_pct: 'margin_pct'
+};
+
+router.get('/flips', async (req, res, next) => {
+  try {
+    const sort = req.query.sort === undefined || req.query.sort === '' ? 'window_profit' : String(req.query.sort);
+    // Own keys only: `sort in FLIP_SORTS` would accept Object.prototype names
+    // (constructor, toString, ...) and sort on a key no record has.
+    if (!Object.prototype.hasOwnProperty.call(FLIP_SORTS, sort)) {
+      return badRequest(res, `sort must be one of ${Object.keys(FLIP_SORTS).join('|')}`);
+    }
+    const direction = req.query.direction === undefined ? 'desc' : String(req.query.direction);
+    if (direction !== 'asc' && direction !== 'desc') {
+      return badRequest(res, 'direction must be asc or desc');
+    }
+    const membersFilter = parseMembersFilter(req.query);
+    if (!membersFilter.ok) return badRequest(res, membersFilter.message);
+    const pagination = parsePagination(req.query);
+    if (!pagination.ok) return badRequest(res, pagination.message);
+    const { limit, offset } = pagination.value;
+
+    const [latest, avg5m, avg1h] = await Promise.all([
+      livePrices.getLatest(),
+      livePrices.getAverages('5m'),
+      livePrices.getAverages('1h')
+    ]);
+    const now = Date.now();
+    // The response is as fresh as its stalest snapshot (same rule as /live).
+    const fetchedAtMs = Math.min(
+      Date.parse(latest.fetchedAt),
+      Date.parse(avg5m.fetchedAt),
+      Date.parse(avg1h.fetchedAt)
+    );
+
+    const mapping = await weirdgloop.getItemMapping();
+    const itemById = new Map(mapping.map((item) => [item.id, item]));
+
+    const records = [];
+    const excluded = [];
+    const excludedCounts = {};
+    for (const reason of flipFinder.EXCLUSION_REASONS) excludedCounts[reason] = 0;
+
+    for (const item of mapping) {
+      if (!item.name) continue;
+      if (membersFilter.value === 'f2p' && item.members) continue;
+      if (membersFilter.value === 'members' && !item.members) continue;
+      const result = flipFinder.evaluateFlip(item, {
+        latestEntry: latest.items[item.id] || null,
+        avg5mEntry: avg5m.items[item.id] || null,
+        avg1hEntry: avg1h.items[item.id] || null,
+        now
+      });
+      if (result.ok) {
+        records.push(result.record);
+      } else {
+        excludedCounts[result.reason] += 1;
+        // The counts stay exact; the list itself is capped (the ranked list
+        // is the deliverable — the excluded names only demonstrate why).
+        if (excluded.length < flipFinder.EXCLUDED_CAP) {
+          excluded.push({ id: item.id, name: item.name, reason: result.reason });
+        }
+      }
+    }
+
+    sortByKeys(records, [{ key: FLIP_SORTS[sort], direction }]);
+    const pageRecords = records.slice(offset, offset + limit);
+
+    res.json({
+      items: pageRecords.map((record) => {
+        const item = itemById.get(record.id);
+        return {
+          ...record,
+          icon: getIconUrl(item ? item.icon : null, record.name),
+          wiki_url: record.name ? pageUrl(record.name) : null
+        };
+      }),
+      total: records.length,
+      limit,
+      offset,
+      sort,
+      direction,
+      excluded_counts: excludedCounts,
+      excluded_total: flipFinder.EXCLUSION_REASONS.reduce(
+        (sum, reason) => sum + excludedCounts[reason],
+        0
+      ),
+      excluded,
+      // Snapshot meta, the same shape and staleness rule as
+      // GET /api/prices/live and /api/market/offer_hint: the response is as
+      // fresh as its stalest snapshot.
+      source: 'reported-trades',
+      fetchedAt: new Date(fetchedAtMs).toISOString(),
+      stale: Date.now() - fetchedAtMs >= livePrices.REFRESH_INTERVAL_MS,
+      asOf: new Date(now).toISOString(),
+      blocks: {
+        '5m': { block_time: avg5m.blockTime, fetched_at: avg5m.fetchedAt },
+        '1h': { block_time: avg1h.blockTime, fetched_at: avg1h.fetchedAt }
+      },
+      assumptions: {
+        margin:
+          'Buy at the instant-sell price (instant_sell) and sell at the instant-buy price (instant_buy); the Grand Exchange sale tax (2% of the sale, rounded down per item; under 50 gp and bonds exempt) comes off the sale. Figures are estimates from reported trades, not offers that are guaranteed to fill.',
+        quantity: "The item's wiki-stated 4-hour Grand Exchange buy limit.",
+        fill:
+          'Limit ÷ recent reported volume per hour per side (the 5-minute block scaled to an hour, or the 1-hour block, whichever is higher).',
+        risks: `thin: a side cannot fill the limit within ${flipFinder.THIN_WINDOW_HOURS} hours at recent volume (or its volume is unknown); erratic: a block average disagrees with the instant quote by more than ${Math.round(
+          flipFinder.ERRATIC_FRACTION * 100
+        )}%; stale: a side last traded more than ${flipFinder.STALE_SECONDS / 60} minutes ago.`,
+        window: 'One Grand Exchange buy-limit window: 4 hours.'
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
 // GET /api/market/history/:itemId — stored daily points. Triggers an
 // opportunistic 90d backfill fire-and-forget; the response reflects what is
 // already stored.
+//
+// ?days=N (1..400) asks for a range instead of the legacy last-90 view: the
+// served series is the app's own history over the last N UTC days, hourly
+// archive rows where part 1 captured them (services/liveArchive.js's reader),
+// daily rows for the days it did not (inside the wiki's 90-day window the
+// backfill can fill those from upstream), and an explicit gap label for days
+// with neither. Each point carries its kind and age; the overlays run over
+// the served series through the unchanged chart statistics.
 router.get('/history/:itemId', async (req, res, next) => {
   try {
     const itemId = parseInt(req.params.itemId, 10);
@@ -468,43 +609,229 @@ router.get('/history/:itemId', async (req, res, next) => {
       return res.status(404).json({ error: { message: 'Item not found', status: 404 } });
     }
 
-    const mapping = await weirdgloop.getItemMapping();
-    const item = mapping.find((i) => i.id === itemId);
-    if (!item) {
+    // Stored first (issue #562): the app's own stores — the daily rows and
+    // the captured archive — decide whether the id is answerable, and their
+    // rows serve whether or not the catalogue is reachable (a fresh boot with
+    // upstream trouble included). The catalogue is only a naming aid here,
+    // read from the warm cache without ever starting a fetch; the name is
+    // null when it has not been fetched yet or lacks the id. The 404 keeps
+    // only today's healthy-catalogue shape: an id nobody holds and the warm
+    // catalogue does not know.
+    const db = getDatabase();
+    const catalogue = weirdgloop.getItemMappingCached();
+    const item = Array.isArray(catalogue)
+      ? catalogue.find((entry) => entry.id === itemId)
+      : null;
+    const hasStored =
+      marketStore.countStoredDays(db, itemId) > 0 || liveArchive.hasRows(db, itemId);
+    if (!hasStored && !item) {
       return res.status(404).json({ error: { message: 'Item not found', status: 404 } });
     }
 
-    marketStore.backfillItem(getDatabase(), itemId).catch(() => {
+    const days = parseIntParam(req.query.days, 'days', {
+      min: 1,
+      max: marketHistory.RANGE_MAX_DAYS
+    });
+    if (!days.ok) return badRequest(res, days.message);
+
+    marketStore.backfillItem(db, itemId).catch(() => {
       // Backfill is best-effort; the stored series is served either way.
     });
 
-    const db = getDatabase();
-    const series = marketStore.getHistory(db, itemId, 289);
-    const daysStored = marketStore.countStoredDays(db, itemId);
-    const points = series.slice(-90);
-    const overlaysRaw = chartStats.buildOverlays(series);
-    const overlays = {
-      ma30: overlaysRaw.ma30.slice(-points.length),
-      ma90: overlaysRaw.ma90.slice(-points.length),
-      ma200: overlaysRaw.ma200.slice(-points.length),
-      median90: overlaysRaw.median90.slice(-points.length)
-    };
-    res.json({
-      itemId: item.id,
-      name: item.name,
-      days: points.length,
+    if (days.value === undefined) {
+      const series = marketStore.getHistory(db, itemId, 289);
+      const daysStored = marketStore.countStoredDays(db, itemId);
+      const points = series.slice(-90);
+      const overlaysRaw = chartStats.buildOverlays(series);
+      const overlays = {
+        ma30: overlaysRaw.ma30.slice(-points.length),
+        ma90: overlaysRaw.ma90.slice(-points.length),
+        ma200: overlaysRaw.ma200.slice(-points.length),
+        median90: overlaysRaw.median90.slice(-points.length)
+      };
+      return res.json({
+        itemId,
+        name: item ? item.name : null,
+        days: points.length,
+        points,
+        days_stored: daysStored,
+        overlays
+      });
+    }
+
+    const now = Date.now();
+    const toDay = new Date(now).toISOString().slice(0, 10);
+    const fromDay = new Date(now - (days.value - 1) * 86400000).toISOString().slice(0, 10);
+    const from = `${fromDay}T00:00:00.000Z`;
+    const to = new Date(now).toISOString();
+
+    // The daily rows of the window: getHistory takes the newest rows, and one
+    // row per day means `days + 1` newest rows always cover the whole window.
+    const dailyRows = marketStore
+      .getHistory(db, itemId, days.value + 1)
+      .filter((row) => row.day >= fromDay && row.day <= toDay);
+    // The archive half is bounded (issue #573): a range within the default
+    // window serves every hourly row (guarded at the capture's hourly worst
+    // case), a longer range answers one point per day — the day's newest
+    // capture — so a dense item's response holds a documented constant of
+    // points instead of the window's whole hourly read. buildRange is
+    // unchanged: every covered day stays covered, so gap labels and the
+    // overlay series match the unbounded read.
+    const archiveRows =
+      days.value <= marketHistory.RANGE_HOURLY_DAYS
+        ? liveArchive.getSeries(db, itemId, { from, to, limit: marketHistory.RANGE_HOURLY_LIMIT })
+        : liveArchive.getSeriesPerDay(db, itemId, { from, to });
+    const { points, gaps } = marketHistory.buildRange({
+      dailyRows,
+      archiveRows,
+      fromDay,
+      toDay,
+      now
+    });
+
+    return res.json({
+      itemId,
+      name: item ? item.name : null,
+      range: { days: days.value, from, to },
       points,
-      days_stored: daysStored,
-      overlays
+      days_stored: marketStore.countStoredDays(db, itemId),
+      overlays: chartStats.buildOverlays(points),
+      gaps,
+      sources: marketHistory.describeSources(points, { fromDay, toDay })
     });
   } catch (error) {
     next(error);
   }
 });
 
+// --- Dashboard summary lists (Goal 5) --------------------------------------
+//
+// The summary's market-overview lists are built only from what the app already
+// holds: the catalogue's guide prices, the stored daily history
+// (marketStore.buildStatsMap), the live feed's reported averages/volumes and
+// their own timestamps. The named windows and thresholds below are pinned by
+// backend/test/marketSummary.test.js.
+
+const SUMMARY_MOST_TRADED_LIMIT = 100;
+const SUMMARY_MOVERS_LIMIT = 10;
+const SUMMARY_ANOMALY_LIMIT = 10;
+const SUMMARY_MOVER_MIN_DAYS = 2;
+// Volume anomalies compare the live 1-hour volume with the stored mean daily
+// volume converted to an hour (a day has 24), so both figures share a unit;
+// at or above twice that hourly equivalent is the anomaly. Fewer than three
+// stored days is not enough history to call anything average.
+const SUMMARY_ANOMALY_RATIO = 2;
+const SUMMARY_ANOMALY_MIN_DAYS = 3;
+
+function ageSeconds(at) {
+  if (!at) return null;
+  const ms = Date.parse(at);
+  if (!Number.isFinite(ms)) return null;
+  return Math.max(0, Math.round((Date.now() - ms) / 1000));
+}
+
+// One response figure with its kind (which source family) and age (that
+// source's own timestamp: a stored UTC day or a live ISO block time).
+function summaryFigure(value, kind, at) {
+  return {
+    value: value === undefined ? null : value,
+    kind,
+    age: { at: at || null, age_seconds: ageSeconds(at) }
+  };
+}
+
+const STORED_GUIDE_KIND = 'guide price (daily, stored)';
+
+function summaryIdentity(item) {
+  return {
+    id: item.id,
+    name: item.name,
+    icon: getIconUrl(item.icon, item.name),
+    wiki_url: item.name ? pageUrl(item.name) : null
+  };
+}
+
+function buildMostTradedView(item, stats) {
+  return {
+    ...summaryIdentity(item),
+    trailing_volume: summaryFigure(
+      round2(stats.avgVolume),
+      'stored daily volume (mean over window)',
+      stats.latestDay
+    ),
+    total_volume: summaryFigure(
+      stats.totalVolume,
+      'stored daily volume (sum over window)',
+      stats.latestDay
+    ),
+    window: { days: stats.days, from_day: stats.firstDay, to_day: stats.latestDay }
+  };
+}
+
+function buildGuideMoverView(item, stats, pct) {
+  return {
+    ...summaryIdentity(item),
+    change_pct: summaryFigure(pct, 'derived: (last - first) / first', stats.latestDay),
+    direction: pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat',
+    window: { days: stats.days, from_day: stats.firstDay, to_day: stats.latestDay },
+    first: summaryFigure(stats.firstPrice, STORED_GUIDE_KIND, stats.firstDay),
+    last: summaryFigure(stats.lastPrice, STORED_GUIDE_KIND, stats.latestDay)
+  };
+}
+
+// Mid of the two reported sides; a missing side is not a 0 quote.
+function liveMid(entry) {
+  if (!entry) return null;
+  const { buy, sell } = entry;
+  if (!Number.isFinite(buy) || !Number.isFinite(sell) || buy <= 0 || sell <= 0) return null;
+  return (buy + sell) / 2;
+}
+
+function liveVolume(entry) {
+  if (!entry) return null;
+  const buy = entry.buyVolume;
+  const sell = entry.sellVolume;
+  if (!Number.isFinite(buy) && !Number.isFinite(sell)) return null;
+  return (Number.isFinite(buy) ? buy : 0) + (Number.isFinite(sell) ? sell : 0);
+}
+
+function buildLiveMoverView(item, five, hour, pct) {
+  const fiveAt = five.blockTime || five.fetchedAt;
+  const hourAt = hour.blockTime || hour.fetchedAt;
+  return {
+    ...summaryIdentity(item),
+    change_pct: summaryFigure(pct, 'derived: (5m mid - 1h mid) / 1h mid', fiveAt),
+    direction: pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat',
+    avg_5m: summaryFigure(liveMid(five.items[item.id]), 'live reported average (5m, buy/sell mid)', fiveAt),
+    avg_1h: summaryFigure(liveMid(hour.items[item.id]), 'live reported average (1h, buy/sell mid)', hourAt)
+  };
+}
+
+function buildVolumeAnomalyView(item, stats, volume, ratio, liveAt) {
+  return {
+    ...summaryIdentity(item),
+    live_volume_1h: summaryFigure(volume, 'live reported volume (1h, buy+sell)', liveAt),
+    stored_avg_daily_volume: summaryFigure(
+      round2(stats.avgVolume),
+      'stored daily volume average',
+      stats.latestDay
+    ),
+    stored_avg_hourly_volume: summaryFigure(
+      round2(stats.avgVolume / 24),
+      'stored daily average / 24',
+      stats.latestDay
+    ),
+    ratio: summaryFigure(ratio, 'live 1h volume / stored hourly equivalent', liveAt),
+    threshold: SUMMARY_ANOMALY_RATIO,
+    window: { days: stats.days, from_day: stats.firstDay, to_day: stats.latestDay }
+  };
+}
+
 // GET /api/market/summary — dashboard digest: busiest items, the strongest
-// 30d-average deviations among liquid items, the last snapshot time, and
-// how far the bootstrap history backfill has progressed.
+// 30d-average deviations among liquid items, the four market-overview lists
+// (most traded, movers by guide price, movers by live trades, volume
+// anomalies), the last snapshot time, and how far the bootstrap history
+// backfill has progressed.
 router.get('/summary', async (req, res, next) => {
   try {
     const db = getDatabase();
@@ -532,6 +859,96 @@ router.get('/summary', async (req, res, next) => {
 
     const refresh = marketStore.getLastSnapshot(db);
 
+    // The new lists rank lightweight records (id + stats + one sort key) and
+    // build their views only for the returned rows, never per catalogue item
+    // (the #272 pattern). The id index resolves a stored row to its item
+    // once, so there is no per-row search through the mapping.
+    const itemById = new Map(named.map((item) => [item.id, item]));
+
+    // Most traded: the trailing mean daily volume from the own store (not the
+    // live feed), so it stays truthful offline. The mean, not the sum, keeps
+    // an item with 90 stored days comparable to one with 3.
+    const mostTraded = [];
+    for (const [id, stats] of statsMap) {
+      const item = itemById.get(id);
+      if (!item || !(stats.avgVolume > 0)) continue;
+      mostTraded.push({ id, item, stats, key: stats.avgVolume });
+    }
+    mostTraded.sort((a, b) => b.key - a.key || a.id - b.id);
+
+    // Guide movers: the stored window's first and last guide price, ranked by
+    // the absolute percentage change so the largest rises and falls both
+    // surface (the row keeps the signed pct and its direction). A window with
+    // one day, or a non-positive end, has no percentage to state.
+    const guideMovers = [];
+    for (const [id, stats] of statsMap) {
+      const item = itemById.get(id);
+      if (!item || stats.days < SUMMARY_MOVER_MIN_DAYS) continue;
+      if (!(stats.firstPrice > 0) || !(stats.lastPrice > 0)) continue;
+      const pct = ((stats.lastPrice - stats.firstPrice) / stats.firstPrice) * 100;
+      if (pct === 0) continue; // unchanged is not a mover
+      guideMovers.push({ id, item, stats, pct, key: Math.abs(pct) });
+    }
+    guideMovers.sort((a, b) => b.key - a.key || a.id - b.id);
+
+    // Live averages are best-effort, exactly like the screener's live quotes:
+    // an unavailable feed means no live-derived list, never a failed summary.
+    let fiveMin = null;
+    let hour = null;
+    try {
+      fiveMin = await livePrices.getAverages('5m');
+    } catch {
+      fiveMin = null;
+    }
+    try {
+      hour = await livePrices.getAverages('1h');
+    } catch {
+      hour = null;
+    }
+
+    // Live movers: the 5-minute average against the 1-hour average, both sides
+    // present; the feed's own block times are the figures' ages.
+    const liveMovers = [];
+    if (fiveMin && hour) {
+      for (const [id, five] of Object.entries(fiveMin.items)) {
+        const item = itemById.get(Number(id));
+        if (!item) continue;
+        const mid5 = liveMid(five);
+        const mid1h = liveMid(hour.items[id]);
+        if (mid5 === null || mid1h === null || mid1h <= 0) continue;
+        const pct = ((mid5 - mid1h) / mid1h) * 100;
+        if (pct === 0) continue;
+        liveMovers.push({ id: item.id, item, pct, key: Math.abs(pct) });
+      }
+      liveMovers.sort((a, b) => b.key - a.key || a.id - b.id);
+    }
+
+    // Volume anomalies: the latest live 1h volume against the stored mean
+    // daily volume per hour. Not enough stored history means not flagged.
+    const anomalies = [];
+    if (hour) {
+      for (const [id, entry] of Object.entries(hour.items)) {
+        const item = itemById.get(Number(id));
+        const stats = item ? statsMap.get(item.id) : null;
+        if (!item || !stats || stats.days < SUMMARY_ANOMALY_MIN_DAYS) continue;
+        if (!(stats.avgVolume > 0)) continue;
+        const volume = liveVolume(entry);
+        if (volume === null) continue;
+        const ratio = volume / (stats.avgVolume / 24);
+        if (ratio < SUMMARY_ANOMALY_RATIO) continue;
+        anomalies.push({
+          id: item.id,
+          item,
+          stats,
+          volume,
+          ratio,
+          key: ratio,
+          liveAt: hour.blockTime || hour.fetchedAt
+        });
+      }
+      anomalies.sort((a, b) => b.key - a.key || a.id - b.id);
+    }
+
     // One status lookup for both ranked lists (services/exchangeStatus.js):
     // items absent from the table answer exchange_status null.
     const statusMap = exchangeStatus.getStatusMap(
@@ -546,6 +963,26 @@ router.get('/summary', async (req, res, next) => {
       potential_deals: potentialDeals.map((item) =>
         buildItemView(item, statsMap.get(item.id), undefined, statusMap)
       ),
+      most_traded: mostTraded
+        .slice(0, SUMMARY_MOST_TRADED_LIMIT)
+        .map((record) => buildMostTradedView(record.item, record.stats)),
+      movers_guide: guideMovers
+        .slice(0, SUMMARY_MOVERS_LIMIT)
+        .map((record) => buildGuideMoverView(record.item, record.stats, record.pct)),
+      movers_live: liveMovers
+        .slice(0, SUMMARY_MOVERS_LIMIT)
+        .map((record) => buildLiveMoverView(record.item, fiveMin, hour, record.pct)),
+      volume_anomalies: anomalies
+        .slice(0, SUMMARY_ANOMALY_LIMIT)
+        .map((record) =>
+          buildVolumeAnomalyView(
+            record.item,
+            record.stats,
+            record.volume,
+            record.ratio,
+            record.liveAt
+          )
+        ),
       refresh,
       backfill: backfill.getProgress(db)
     });
@@ -585,26 +1022,36 @@ router.get('/indexes', async (req, res, next) => {
 //                      successfully;
 // - last_guide_prices: when the item catalogue — the wiki's guide prices —
 //                      was last fetched successfully;
+// - last_archive_capture_attempt / last_archive_capture: when the hourly
+//                      live-price archive capture last started and last
+//                      succeeded (services/liveArchive.js);
+// - archive_capture_failed_at: when that capture last failed, cleared by its
+//                      next success;
 // - last_refresh_failed: the latest attempt of any of them failed and
 //                      nothing has succeeded since.
 // A read never starts a refresh (the vision: reads stay read-only): it goes
-// nowhere near getItemMapping, getSnapshot or refreshIndexes, so it makes no
-// upstream call however cold or stale the caches are.
+// nowhere near getItemMapping, getSnapshot, refreshIndexes or the archive
+// capture, so it makes no upstream call however cold or stale the caches are.
 router.get('/status', (req, res, next) => {
   try {
     const live = livePrices.getStatus();
     const catalogue = weirdgloop.getCatalogueState();
     const pollerStatus = poller.getStatus();
+    const archive = liveArchive.getStatus();
     res.json({
       last_snapshot: marketStore.getLastSnapshot(getDatabase()),
       last_live_prices: live.lastFetchAt,
       last_guide_prices:
         catalogue.fetchedAt === null ? null : new Date(catalogue.fetchedAt).toISOString(),
+      last_archive_capture_attempt: archive.lastAttemptAt,
+      last_archive_capture: archive.lastSuccessAt,
+      archive_capture_failed_at: archive.failedAt,
       last_refresh_failed:
         live.failed.length > 0 ||
         catalogue.failed ||
         pollerStatus.snapshot_failed_at !== null ||
-        pollerStatus.indexes_failed_at !== null
+        pollerStatus.indexes_failed_at !== null ||
+        archive.failedAt !== null
     });
   } catch (error) {
     next(error);
@@ -632,14 +1079,6 @@ function priceMeta(fetchedAt) {
   };
 }
 
-function slugify(value) {
-  return String(value || '')
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
-
 function normaliseStaticEntry(entry) {
   if (entry === null || entry === undefined) return { item_id: null, name: null };
   if (typeof entry === 'number') return { item_id: entry, name: null };
@@ -654,9 +1093,24 @@ function normaliseStaticEntry(entry) {
 }
 
 function listBossTables(db) {
-  const rows = db
-    .prepare('SELECT DISTINCT page_name, name FROM monsters ORDER BY page_name')
-    .all();
+  // monsters holds one row per infobox version (schema 010: identity is
+  // (page_name, version_anchor)), so a multi-version page yields several
+  // DISTINCT (page_name, name) pairs that would all map to the same
+  // boss:<slug> id. One entry per page: dedupe by page_name, keeping one
+  // deterministic display name — the bare page title when a version carries
+  // it, else the first version by version_anchor.
+  const seen = new Map();
+  for (const row of db
+    .prepare(
+      'SELECT page_name, name, version_anchor FROM monsters ORDER BY page_name, version_anchor'
+    )
+    .all()) {
+    const kept = seen.get(row.page_name);
+    if (!kept || (kept.name !== kept.page_name && row.name === row.page_name)) {
+      seen.set(row.page_name, row);
+    }
+  }
+  const rows = [...seen.values()];
   const pages =
     rows.length > 0
       ? rows
@@ -681,9 +1135,90 @@ function listBossTables(db) {
   });
 }
 
+// One curated table per Archaeology collection in the harvested store
+// (schema 017). Serves stored rows only: an unharvested store contributes
+// no tables, and a read never starts the harvest — that stays the
+// archaeology area's POST /harvest and the startup refresh.
+function listCollectionTables(db) {
+  const rows = db
+    .prepare('SELECT page_name, name FROM archaeology_collections ORDER BY page_name')
+    .all();
+  const counts = new Map(
+    db
+      .prepare(
+        'SELECT collection_page_name, COUNT(*) AS n FROM archaeology_collection_artefacts GROUP BY collection_page_name'
+      )
+      .all()
+      .map((r) => [r.collection_page_name, r.n])
+  );
+  return rows.map((m) => {
+    const slug = slugify(m.page_name);
+    return {
+      id: 'collection:' + slug,
+      name: m.name || m.page_name,
+      item_count: counts.get(m.page_name) || 0,
+      _page_name: m.page_name
+    };
+  });
+}
+
+// The boss and collection lists change only when a harvest lands, so they
+// are built once and reused across requests instead of rescanning monsters,
+// monster_drops and the archaeology store on every read (issue #593). The
+// stamp pairs the source tables' row counts with the store's own
+// harvest_meta timestamp — the same harvest-status gating the harvests
+// themselves use. The counts catch a harvest (or a test's direct write)
+// that adds, removes or renumbers rows, cheaply: no ordered scan, no rows
+// into JavaScript. The timestamp (drops_last_harvest /
+// archaeology_last_harvest, re-stamped on every successful run) catches a
+// harvest that renames pages without moving the counts. The stores' only
+// writers are their harvests, which always re-stamp on completion; a direct
+// write that swaps content without moving the counts must re-stamp the same
+// way (the cache tests model this). Both cached arrays
+// are shared by GET /tables and GET /tables/:slug and are read-only —
+// consumers build their own rows from them and never mutate the cache.
+let bossTablesCache = null;
+let collectionTablesCache = null;
+
+function harvestMetaValue(db, key) {
+  const row = db.prepare('SELECT value FROM harvest_meta WHERE key = ?').get(key);
+  return row ? row.value : null;
+}
+
+function bossTablesStamp(db) {
+  const monsters = db.prepare('SELECT COUNT(*) AS n FROM monsters').get().n;
+  const drops = db.prepare('SELECT COUNT(*) AS n FROM monster_drops').get().n;
+  return `${monsters}:${drops}:${harvestMetaValue(db, 'drops_last_harvest') || ''}`;
+}
+
+function collectionTablesStamp(db) {
+  const collections = db.prepare('SELECT COUNT(*) AS n FROM archaeology_collections').get().n;
+  const artefacts = db
+    .prepare('SELECT COUNT(*) AS n FROM archaeology_collection_artefacts')
+    .get().n;
+  return `${collections}:${artefacts}:${harvestMetaValue(db, 'archaeology_last_harvest') || ''}`;
+}
+
+function listBossTablesCached(db) {
+  const stamp = bossTablesStamp(db);
+  if (!bossTablesCache || bossTablesCache.stamp !== stamp) {
+    bossTablesCache = { stamp, tables: listBossTables(db) };
+  }
+  return bossTablesCache.tables;
+}
+
+function listCollectionTablesCached(db) {
+  const stamp = collectionTablesStamp(db);
+  if (!collectionTablesCache || collectionTablesCache.stamp !== stamp) {
+    collectionTablesCache = { stamp, tables: listCollectionTables(db) };
+  }
+  return collectionTablesCache.tables;
+}
+
 // GET /api/market/tables - every curated table: the 51 GE catalogue
-// categories, rares, dyes, and one per boss in the drop store. Serves
-// stored rows only; unharvested categories answer count 0.
+// categories, rares, dyes, one per boss in the drop store, and one per
+// Archaeology collection in the collection store. Serves stored rows only;
+// unharvested stores answer count 0 or no tables at all.
 router.get('/tables', (req, res) => {
   const db = getDatabase();
   const counts = new Map(
@@ -704,15 +1239,18 @@ router.get('/tables', (req, res) => {
   tables.push({
     id: 'rares',
     name: 'Rares',
-    item_count: raresData.length
+    item_count: raresData.items.length
   });
   tables.push({
     id: 'dyes',
     name: 'Dyes',
-    item_count: dyesData.length
+    item_count: dyesData.items.length
   });
-  for (const boss of listBossTables(db)) {
+  for (const boss of listBossTablesCached(db)) {
     tables.push({ id: boss.id, name: boss.name, item_count: boss.item_count });
+  }
+  for (const collection of listCollectionTablesCached(db)) {
+    tables.push({ id: collection.id, name: collection.name, item_count: collection.item_count });
   }
   res.json({
     tables,
@@ -740,11 +1278,17 @@ router.get('/tables/harvest-status', (req, res) => {
 
 // GET /api/market/tables/:slug — a curated table's members priced live from
 // the app's own catalogue, ordered by name. Every price carries its kind and
-// age once in the response's `price` (identical for every row of the page —
-// one shared snapshot, not one per row), and a member the catalogue cannot
+// age once in the response's `price_meta` (identical for every row of the
+// page — one shared snapshot, not one per row), and a member the catalogue cannot
 // price is listed with prices_known: false rather than folded in as 0. The
 // members flag prefers the catalogue's own members flag when the item joins,
-// falling back to the stored (harvested) flag for unjoined rows.
+// falling back to the stored (harvested) flag for unjoined rows. Categories
+// resolve by numeric id, the named sets by rares/dyes, bosses by their drop
+// store's page name, and Archaeology collections by their collection store's
+// page name (`collection:` prefixed or bare). The request key is slugified
+// the same way as the names and ids it is matched against, so the as-typed
+// spellings resolve too: 'Giant mole', 'Giant_mole' and 'giant-mole' are the
+// same key, with or without the `boss:`/`collection:` prefix.
 router.get('/tables/:slug', async (req, res, next) => {
   try {
     const raw = req.params.slug;
@@ -766,25 +1310,29 @@ router.get('/tables/:slug', async (req, res, next) => {
       }
     }
     if (!table) {
-      const key = String(raw).trim().toLowerCase();
+      // One key, slugified exactly like the ids and page names it is matched
+      // against: the tables list publishes 'boss:giant-mole', and the
+      // prefixed spellings survive because the full ids are slugified for
+      // comparison too ('boss:Giant mole' and 'boss-giant-mole' both become
+      // 'boss-giant-mole').
+      const key = slugify(raw);
       if (key === 'rares' || key === 'rare') {
         table = { id: 'rares', name: 'Rares', kind: 'rares' };
-        stored = raresData.map((e) => {
+        stored = raresData.items.map((e) => {
           const n = normaliseStaticEntry(e);
           return { item_id: n.item_id, name: n.name, members: 1 };
         });
       } else if (key === 'dyes' || key === 'dye') {
         table = { id: 'dyes', name: 'Dyes', kind: 'dyes' };
-        stored = dyesData.map((e) => {
+        stored = dyesData.items.map((e) => {
           const n = normaliseStaticEntry(e);
           return { item_id: n.item_id, name: n.name, members: 1 };
         });
       } else {
-        const bosses = listBossTables(db);
+        const bosses = listBossTablesCached(db);
         const boss = bosses.find((b) => {
           return (
-            String(b.id).toLowerCase() === key ||
-            String(b.id).toLowerCase() === 'boss:' + key ||
+            slugify(b.id) === key ||
             slugify(b.name) === key ||
             slugify(b._page_name || b.name) === key
           );
@@ -804,6 +1352,45 @@ router.get('/tables/:slug', async (req, res, next) => {
             seen.add(key2);
             stored.push({ item_id: r.item_id, name: r.item_name, members: 1 });
           }
+        } else {
+          const collections = listCollectionTablesCached(db);
+          const collection = collections.find((c) => {
+            return (
+              slugify(c.id) === key ||
+              slugify(c.name) === key ||
+              slugify(c._page_name) === key
+            );
+          });
+          if (collection) {
+            table = {
+              id: collection.id,
+              name: collection.name,
+              kind: 'collection',
+              page_name: collection._page_name
+            };
+            // The collection's ordered membership joined to the artefacts'
+            // per-artefact chronotes. item_id is the harvest's catalogue
+            // resolution; NULL means the name never resolved — the member
+            // still lists, unpriced (prices_known: false below).
+            stored = db
+              .prepare(
+                `SELECT m.artefact_page_name, m.item_id, a.chronotes
+                 FROM archaeology_collection_artefacts m
+                 LEFT JOIN archaeology_artefacts a ON a.page_name = m.artefact_page_name
+                 WHERE m.collection_page_name = ?
+                 ORDER BY m.position, m.artefact_page_name`
+              )
+              .all(collection._page_name)
+              .map((r) => ({
+                item_id: r.item_id,
+                name: r.artefact_page_name,
+                // Archaeology is a members-only skill; when the artefact joins
+                // the catalogue the loop below prefers the item's own members
+                // flag, so 1 is only the unjoined default.
+                members: 1,
+                chronotes: r.chronotes
+              }));
+          }
         }
       }
     }
@@ -818,19 +1405,30 @@ router.get('/tables/:slug', async (req, res, next) => {
 
     const mapping = await weirdgloop.getItemMapping();
     const itemById = new Map(mapping.map((item) => [item.id, item]));
+    // One lowercase-name index per request for the rows that join by name
+    // alone — the smithing/machines pattern in routes/calculators.js — not a
+    // catalogue rescan per unresolved row. First occurrence wins, matching
+    // the Array#find it replaces.
+    const itemByName = new Map();
+    for (const item of mapping) {
+      if (item.name) {
+        const lower = String(item.name).toLowerCase();
+        if (!itemByName.has(lower)) itemByName.set(lower, item);
+      }
+    }
 
     const members = [];
     for (const row of stored) {
       let item = row.item_id !== null && row.item_id !== undefined ? itemById.get(row.item_id) : null;
       if (!item && row.name) {
-        item = mapping.find((m) => m.name && m.name.toLowerCase() === String(row.name).toLowerCase());
+        item = itemByName.get(String(row.name).toLowerCase()) || null;
       }
       const isMembers = item ? Boolean(item.members) : Boolean(row.members);
       if (membersFilter.value === 'f2p' && isMembers) continue;
       if (membersFilter.value === 'members' && !isMembers) continue;
       const name = item && item.name ? item.name : row.name;
       const price = item ? item.price || item.value || null : null;
-      members.push({
+      const member = {
         item_id: row.item_id !== null && row.item_id !== undefined ? row.item_id : item ? item.id : null,
         name,
         icon: getIconUrl(item ? item.icon : null, name),
@@ -838,7 +1436,11 @@ router.get('/tables/:slug', async (req, res, next) => {
         members: isMembers,
         price,
         prices_known: price !== null
-      });
+      };
+      // Collection tables pass the artefact's wiki-stated chronotes through;
+      // the other stored shapes carry none, so their rows stay byte-identical.
+      if (row.chronotes !== undefined) member.chronotes = row.chronotes;
+      members.push(member);
     }
 
     members.sort(
@@ -852,7 +1454,9 @@ router.get('/tables/:slug', async (req, res, next) => {
       total: members.length,
       limit,
       offset,
-      price: priceMeta(weirdgloop.getCatalogueFetchedAt()),
+      // price_meta, not price: each member row's price is a bare number, and
+      // one level up the same key would name two different things.
+      price_meta: priceMeta(weirdgloop.getCatalogueFetchedAt()),
       items: members.slice(offset, offset + limit)
     });
   } catch (error) {

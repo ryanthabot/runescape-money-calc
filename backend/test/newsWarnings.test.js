@@ -1,0 +1,533 @@
+const fs = require('fs');
+const path = require('path');
+const { useThrowawayDataDir } = require('./setup');
+useThrowawayDataDir();
+
+// Upstream is stubbed so the offline guard stays satisfied: no test here may
+// reach the network. The index sweep answers from the recorded `update` Bucket
+// slice; page fetches (the house wiki client's politeGet) answer from the
+// recorded rendered Update page — the December 14, 2026 bolts rebalance.
+jest.mock('../src/services/weirdgloop', () => {
+  const base = require('./weirdgloopMock');
+  // The catalogue entries the held-items half needs; ids are this suite's own.
+  const extra = [
+    { id: 9342, name: 'Dragonstone bolts', examine: '', members: true, icon: null, highalch: 0, lowalch: 0, limit: 10000, value: 100, price: 900, volume: 1000 },
+    { id: 9341, name: 'Onyx bolts', examine: '', members: true, icon: null, highalch: 0, lowalch: 0, limit: 10000, value: 400, price: 5000, volume: 800 },
+    { id: 9340, name: 'Diamond bolts', examine: '', members: true, icon: null, highalch: 0, lowalch: 0, limit: 10000, value: 200, price: 300, volume: 900 },
+    { id: 1603, name: 'Ruby', examine: '', members: false, icon: null, highalch: 0, lowalch: 0, limit: 10000, value: 500, price: 900, volume: 700 }
+  ];
+  return {
+    ...base,
+    getItemMapping: jest.fn().mockResolvedValue([...base.FIXTURE_ITEMS, ...extra])
+  };
+});
+jest.mock('../src/services/wikiBucket', () => ({ fetchAllRows: jest.fn() }));
+jest.mock('../src/services/upstreamPolite', () => ({ politeGet: jest.fn(), USER_AGENT: 'news-warnings-test' }));
+
+const request = require('supertest');
+const app = require('../src/index');
+const { politeGet } = require('../src/services/upstreamPolite');
+const { fetchAllRows } = require('../src/services/wikiBucket');
+const updateHarvest = require('../src/services/updateHarvest');
+const newsHarvest = require('../src/services/newsHarvest');
+const wikiRefresh = require('../src/services/wikiRefresh');
+const updateMatcher = require('../src/services/updateMatcher');
+const { getDatabase } = require('../src/models/database');
+
+// --- Recorded fixtures ---------------------------------------------------------
+
+// A recorded slice of bucket('update') — real rows, read 2026-12-20.
+const BUCKET_ROWS = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'update-bucket.json'), 'utf8')).rows;
+// A later slice the accumulation test sweeps: one row's type edited, one row
+// gone (the store must keep it), order shuffled.
+const BUCKET_ROWS_LATER = [
+  { ...BUCKET_ROWS[2] },
+  { ...BUCKET_ROWS[0], type: 'Patch notes' },
+  ...BUCKET_ROWS.slice(4)
+].filter((row) => row.page_name !== 'Update:Grandmaster Clue Scrolls Launch January 2027');
+
+// The recorded rendered Update page (trimmed) of the bolts rebalance.
+const BOLTS_HTML = fs.readFileSync(path.join(__dirname, 'fixtures', 'update-page-bolts.html'), 'utf8');
+const BOLTS_PAGE = 'Update:Enchanted Bolts Rebalance & Cosmetic Gifting';
+const BOLTS_OFFICIAL_URL = 'https://rs.runescape.com/news/19770-enchanted-bolts-rebalance--cosmetic-gifting-';
+
+// The recorded RSS feed (the existing news fixture): three announcements whose
+// links are news-page spellings no Update page embeds, so they stay unjoined.
+const FEED_XML = fs.readFileSync(path.join(__dirname, 'fixtures', 'news-feed.rss'), 'utf8');
+
+// --- Seed helpers ---------------------------------------------------------------
+
+const BOLTS = {
+  guid: 'https://secure.runescape.com/m=news/enchanted-bolts-rebalance--cosmetic-gifting-',
+  title: 'Enchanted Bolts Rebalance & Cosmetic Gifting ',
+  category: 'Game Updates',
+  link: 'https://secure.runescape.com/m=news/enchanted-bolts-rebalance--cosmetic-gifting-',
+  pub_date: '2026-12-14T00:00:00.000Z'
+};
+// The same official post spelled the wiki's own way (the rs.runescape.com form
+// carries the numeric post id) — the join must answer identically.
+const BOLTS_RS_SPELLING = {
+  guid: 'https://rs.runescape.com/news/19770-enchanted-bolts-rebalance--cosmetic-gifting-',
+  title: 'Enchanted Bolts Rebalance & Cosmetic Gifting',
+  category: 'Game Updates',
+  link: BOLTS_OFFICIAL_URL,
+  pub_date: '2026-12-14T00:00:00.000Z'
+};
+const UNMATCHED = {
+  guid: 'https://secure.runescape.com/m=news/a-post-no-page-embeds',
+  title: 'A post no Update page embeds',
+  category: 'Game Updates',
+  link: 'https://secure.runescape.com/m=news/a-post-no-page-embeds',
+  pub_date: '2026-12-14T00:00:00.000Z'
+};
+const NO_DATE = {
+  guid: 'https://secure.runescape.com/m=news/an-undated-announcement',
+  title: 'An undated announcement',
+  category: 'Community',
+  link: 'https://secure.runescape.com/m=news/an-undated-announcement',
+  pub_date: null
+};
+
+const db = () => getDatabase();
+
+function seedAnnouncement(entry) {
+  db()
+    .prepare(
+      `INSERT INTO news_items (guid, title, description, category, link, pub_date, enclosure_url)
+       VALUES (@guid, @title, NULL, @category, @link, @pub_date, NULL)`
+    )
+    .run({ description: null, category: null, link: null, pub_date: null, ...entry });
+}
+
+function seedWatch(rawId, name, position) {
+  db().prepare('INSERT INTO watchlist (item_name, api_item_id, position) VALUES (?, ?, ?)').run(name, String(rawId), position);
+}
+
+function seedTrade(rawId, name, direction, quantity, priceEach, tradedAt) {
+  db()
+    .prepare(
+      'INSERT INTO trades (api_item_id, item_name, direction, quantity, price_each, traded_at) VALUES (?, ?, ?, ?, ?, ?)'
+    )
+    .run(String(rawId), name, direction, quantity, priceEach, tradedAt);
+}
+
+function seedMeta(key, value) {
+  db().prepare('INSERT OR REPLACE INTO harvest_meta (key, value) VALUES (?, ?)').run(key, String(value));
+}
+
+// A joined announcement seeded straight into the stores, for the read-side
+// tests (the join's own mechanics are pinned by the join describe block).
+function seedJoinedAnnouncement({ guid, title, pub_date, page_name, page_title, page_text, fetched_at }) {
+  db()
+    .prepare(
+      `INSERT INTO wiki_updates (page_name, title, type, update_date, wiki_url, page_text, official_urls_json, text_fetched_at)
+       VALUES (?, ?, 'Game update', ?, ?, ?, ?, ?)`
+    )
+    .run(page_name, page_title, Math.round(Date.parse(pub_date) / 1000), `https://runescape.wiki/w/${page_name}`, page_text, '[]', fetched_at);
+  db().prepare('INSERT INTO announcement_updates (guid, page_name, matched_url) VALUES (?, ?, ?)').run(
+    guid,
+    page_name,
+    'https://secure.runescape.com/m=news/from-the-page'
+  );
+  seedAnnouncement({ guid, title, category: 'Game Updates', link: guid, pub_date });
+}
+
+function clearStores() {
+  db().exec(
+    'DELETE FROM announcement_updates; DELETE FROM wiki_updates; DELETE FROM news_items;' +
+      ' DELETE FROM watchlist; DELETE FROM trades; DELETE FROM harvest_meta;'
+  );
+}
+
+function primeWikiPageFetch() {
+  politeGet.mockImplementation((url, config) => {
+    if (url === newsHarvest.NEWS_FEED_URL) {
+      return Promise.resolve({ data: FEED_XML, status: 200, headers: {} });
+    }
+    if (url === 'https://runescape.wiki/api.php' && config && config.params && config.params.action === 'parse') {
+      if (config.params.page === BOLTS_PAGE) {
+        return Promise.resolve({ data: { parse: { title: BOLTS_PAGE, pageid: 1158755, text: BOLTS_HTML } }, status: 200, headers: {} });
+      }
+      return Promise.reject(new Error(`unexpected wiki page fetch in test: ${config.params.page}`));
+    }
+    return Promise.reject(new Error(`unexpected upstream call in test: ${url}`));
+  });
+}
+
+async function waitForUpdateStatus(expected, timeoutMs = 5000) {
+  const start = Date.now();
+  let body;
+  while (Date.now() - start < timeoutMs) {
+    body = (await request(app).get('/api/news/updates/harvest-status')).body;
+    if (body.status === expected) return body;
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  throw new Error(`update harvest status never reached "${expected}" (last: ${JSON.stringify(body)})`);
+}
+
+function joinedRows() {
+  return db().prepare('SELECT guid, page_name, matched_url FROM announcement_updates ORDER BY guid').all();
+}
+
+function parseCalls() {
+  return politeGet.mock.calls.filter((call) => call[1] && call[1].params && call[1].params.action === 'parse');
+}
+
+beforeEach(() => {
+  clearStores();
+  jest.clearAllMocks();
+  fetchAllRows.mockReset();
+  politeGet.mockReset();
+});
+
+// --- The Update index harvest -----------------------------------------------------
+
+describe('the wiki Update index harvest', () => {
+  it('answers 202 on POST, 409 while running, and stores the recorded slice by page_name', async () => {
+    // Gate the sweep so the second POST arrives while the first still runs.
+    let release;
+    const gate = new Promise((resolve) => {
+      release = resolve;
+    });
+    fetchAllRows.mockImplementation(() => gate.then(() => BUCKET_ROWS));
+    primeWikiPageFetch();
+
+    const first = await request(app).post('/api/news/updates/harvest');
+    expect(first.status).toBe(202);
+    expect(first.body).toEqual({ status: 'running' });
+
+    const second = await request(app).post('/api/news/updates/harvest');
+    expect(second.status).toBe(409);
+    expect(second.body.error.status).toBe(409);
+
+    release();
+    const status = await waitForUpdateStatus('done');
+    expect(fetchAllRows).toHaveBeenCalledWith('update', updateHarvest.UPDATE_SELECT, {}, expect.any(Function));
+    expect(status.rows_total).toBe(BUCKET_ROWS.length);
+    expect(status.imported).toBe(BUCKET_ROWS.length);
+    expect(typeof status.last_harvest).toBe('string');
+
+    const rows = db().prepare('SELECT page_name, title, type, update_date, wiki_url FROM wiki_updates ORDER BY page_name').all();
+    expect(rows).toHaveLength(BUCKET_ROWS.length);
+    const bolts = rows.find((row) => row.page_name === BOLTS_PAGE);
+    expect(bolts).toEqual({
+      page_name: BOLTS_PAGE,
+      title: 'Enchanted Bolts Rebalance & Cosmetic Gifting',
+      type: 'Game update',
+      update_date: 1797249600,
+      wiki_url: 'https://runescape.wiki/w/Update:Enchanted%20Bolts%20Rebalance%20%26%20Cosmetic%20Gifting'
+    });
+    // The wiki module's type list is open-ended: stored verbatim, not validated.
+    const technical = rows.find((row) => row.page_name === 'Update:The RuneScape Linux Launcher Beta is here!');
+    expect(technical.type).toBe('Technical');
+
+    // The index sweep fetches no page: the sweep is the bucket walk only.
+    expect(politeGet).not.toHaveBeenCalled();
+  });
+
+  it('upserts by page_name: identity kept, fields updated, the store only accumulates', async () => {
+    fetchAllRows.mockResolvedValue(BUCKET_ROWS);
+    await updateHarvest.runUpdateHarvest();
+
+    // What the join later caches must survive every later sweep untouched.
+    db().prepare('UPDATE wiki_updates SET page_text = ?, official_urls_json = ?, text_fetched_at = ? WHERE page_name = ?').run(
+      'cached page text',
+      '[]',
+      '2026-12-20T00:00:00.000Z',
+      BOLTS_PAGE
+    );
+
+    fetchAllRows.mockResolvedValue(BUCKET_ROWS_LATER);
+    await updateHarvest.runUpdateHarvest();
+
+    const rows = db().prepare('SELECT page_name, type, page_text, official_urls_json, text_fetched_at FROM wiki_updates').all();
+    expect(rows).toHaveLength(BUCKET_ROWS.length); // the dropped row kept its place
+    const bolts = rows.find((row) => row.page_name === BOLTS_PAGE);
+    expect(bolts.type).toBe('Patch notes'); // the edited field updated in place
+    expect(bolts.page_text).toBe('cached page text'); // the join's cache untouched
+    expect(bolts.text_fetched_at).toBe('2026-12-20T00:00:00.000Z');
+    expect(rows.find((row) => row.page_name === 'Update:The Golem')).toBeDefined();
+    expect(updateHarvest.getUpdateHarvestStatus().rows_total).toBe(BUCKET_ROWS.length);
+  });
+
+  it('records an error and writes nothing when the bucket sweep rejects (malformed 200)', async () => {
+    fetchAllRows.mockRejectedValue(new Error('Unexpected Bucket response shape for bucket \'update\''));
+    await expect(updateHarvest.runUpdateHarvest()).resolves.toBeUndefined();
+
+    expect(updateHarvest.getUpdateHarvestStatus().status).toBe('error');
+    expect(updateHarvest.getUpdateHarvestStatus().last_harvest).toBeNull();
+    expect(db().prepare('SELECT COUNT(*) AS n FROM wiki_updates').get().n).toBe(0);
+  });
+
+  it('reports the join status beside the sweep counters', async () => {
+    const idle = updateHarvest.getUpdateHarvestStatus();
+    expect(idle.status).toBe('idle');
+    expect(idle.join).toEqual({ status: 'idle', last_run: null, joined: 0 });
+  });
+});
+
+// --- Only the POST harvest and the startup refresh start it -----------------------
+
+describe('what starts the Update index harvest', () => {
+  beforeEach(() => {
+    primeWikiPageFetch();
+  });
+
+  it.each([
+    ['/api/news'],
+    ['/api/news/warnings'],
+    ['/api/news/harvest-status'],
+    ['/api/news/updates/harvest-status']
+  ])('GET %s starts no sweep and no page fetch', async (route) => {
+    const res = await request(app).get(route);
+    expect(res.status).toBe(200);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(fetchAllRows).not.toHaveBeenCalled();
+    expect(politeGet).not.toHaveBeenCalled();
+  });
+
+  it('the startup refresh starts it when stale and skips it when fresh', async () => {
+    fetchAllRows.mockResolvedValue(BUCKET_ROWS);
+    // No stamp at all: stale.
+    expect(wikiRefresh.refreshUpdates()).toBe(true);
+    await waitForUpdateStatus('done');
+
+    // Freshly swept: not stale.
+    seedMeta('wiki_updates_last_harvest', new Date().toISOString());
+    fetchAllRows.mockClear();
+    expect(wikiRefresh.refreshUpdates()).toBe(false);
+    expect(fetchAllRows).not.toHaveBeenCalled();
+  });
+});
+
+// --- The join: announcement -> wiki Update page ------------------------------------
+
+describe('the announcement join', () => {
+  it('joins by the exact official post address across both host spellings', async () => {
+    fetchAllRows.mockResolvedValue(BUCKET_ROWS);
+    await updateHarvest.runUpdateHarvest();
+
+    seedAnnouncement(BOLTS);
+    seedAnnouncement(BOLTS_RS_SPELLING);
+    seedAnnouncement(UNMATCHED);
+    seedAnnouncement(NO_DATE);
+    primeWikiPageFetch();
+
+    const result = await updateHarvest.joinNewsUpdates();
+    expect(result).toEqual({ joined: 2, considered: 4 });
+
+    const rows = joinedRows();
+    expect(rows).toEqual([
+      { guid: BOLTS_RS_SPELLING.guid, page_name: BOLTS_PAGE, matched_url: BOLTS_OFFICIAL_URL },
+      { guid: BOLTS.guid, page_name: BOLTS_PAGE, matched_url: BOLTS_OFFICIAL_URL }
+    ]);
+
+    // The joined page's rendered text and embedded official URLs are cached.
+    const page = db()
+      .prepare('SELECT page_text, official_urls_json, text_fetched_at FROM wiki_updates WHERE page_name = ?')
+      .get(BOLTS_PAGE);
+    expect(page.page_text).toContain('Enchanted bolts have been rebalanced');
+    expect(JSON.parse(page.official_urls_json)).toEqual([
+      'https://rs.runescape.com/news/19770-enchanted-bolts-rebalance--cosmetic-gifting-',
+      'https://rs.runescape.com/news/19771-what-happens-at-the-end-of-the-free-membership-trial',
+      'https://rs.runescape.com/news/19769-rs-plugins---behind-the-scenes-december'
+    ]);
+    expect(typeof page.text_fetched_at).toBe('string');
+
+    // Only the announcement's own day was a candidate: the December 15 index
+    // row was never fetched, and the unmatchable announcement fetched the same
+    // page once (shared cache) and stayed unjoined.
+    const parseCallsMade = parseCalls();
+    expect(parseCallsMade).toHaveLength(1);
+    expect(parseCallsMade[0][1].params.page).toBe(BOLTS_PAGE);
+
+    const join = updateHarvest.getUpdateHarvestStatus().join;
+    expect(join.status).toBe('done');
+    expect(join.joined).toBe(2);
+    expect(typeof join.last_run).toBe('string');
+  });
+
+  it('a later pass re-scans cached pages without fetching them again', async () => {
+    fetchAllRows.mockResolvedValue(BUCKET_ROWS);
+    await updateHarvest.runUpdateHarvest();
+    seedAnnouncement(BOLTS);
+    seedAnnouncement(UNMATCHED);
+    primeWikiPageFetch();
+    await updateHarvest.joinNewsUpdates();
+    expect(parseCalls()).toHaveLength(1);
+
+    await updateHarvest.joinNewsUpdates();
+
+    expect(parseCalls()).toHaveLength(1); // nothing new fetched: texts cache
+    expect(joinedRows()).toHaveLength(1); // the join is stable, never duplicated
+    expect(updateHarvest.getUpdateHarvestStatus().join.status).toBe('done');
+  });
+
+  it('a page fetch that fails leaves the announcement unjoined and records the error', async () => {
+    fetchAllRows.mockResolvedValue(BUCKET_ROWS);
+    await updateHarvest.runUpdateHarvest(); // populate the index; nothing announced yet
+    seedAnnouncement(BOLTS);
+    politeGet.mockImplementation((_url, config) =>
+      Promise.reject(new Error(`wiki parse down for ${config && config.params && config.params.page}`))
+    );
+
+    // The run never rejects (the failure is recorded, the pass answers
+    // nothing), and the fetch failure left the announcement unjoined.
+    await expect(updateHarvest.joinNewsUpdates()).resolves.toBeUndefined();
+
+    expect(joinedRows()).toEqual([]);
+    expect(updateHarvest.getUpdateHarvestStatus().join.status).toBe('error');
+    // A failed page fetch must not cache: the next pass fetches again.
+    expect(
+      db().prepare('SELECT page_text, text_fetched_at FROM wiki_updates WHERE page_name = ?').get(BOLTS_PAGE).text_fetched_at
+    ).toBeNull();
+  });
+
+  it('the news harvest chains the join after a clean feed upsert', async () => {
+    fetchAllRows.mockResolvedValue(BUCKET_ROWS);
+    await updateHarvest.runUpdateHarvest();
+    seedAnnouncement(BOLTS);
+    primeWikiPageFetch();
+
+    // The run promise covers the chained join, so one await is the whole pass.
+    await expect(newsHarvest.runNewsHarvest()).resolves.toBeUndefined();
+
+    // The feed's own announcements (news-page spellings no page embeds) stored
+    // and stayed unjoined; the seeded one joined through the recorded page.
+    expect(db().prepare('SELECT COUNT(*) AS n FROM news_items').get().n).toBe(4);
+    expect(joinedRows()).toEqual([{ guid: BOLTS.guid, page_name: BOLTS_PAGE, matched_url: BOLTS_OFFICIAL_URL }]);
+    expect(newsHarvest.getNewsHarvestStatus().status).toBe('done');
+    expect(parseCalls()).toHaveLength(1);
+  });
+});
+
+// --- GET /api/news/warnings ---------------------------------------------------------
+
+describe('GET /api/news/warnings', () => {
+  it('answers an honest empty list with nothing stored', async () => {
+    const res = await request(app).get('/api/news/warnings');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      warnings: [],
+      unjoined: [],
+      announcements_checked: 0,
+      checked_at: expect.any(String),
+      window_days: 90
+    });
+    expect(politeGet).not.toHaveBeenCalled();
+  });
+
+  it('labels matches, candidates and absent items from the recorded page (watched and held)', async () => {
+    fetchAllRows.mockResolvedValue(BUCKET_ROWS);
+    await updateHarvest.runUpdateHarvest();
+    seedAnnouncement(BOLTS);
+    seedAnnouncement(UNMATCHED);
+    seedAnnouncement(NO_DATE);
+    primeWikiPageFetch();
+    await updateHarvest.joinNewsUpdates();
+
+    seedWatch(1603, 'Ruby', 1); // watched only; the page names the gem in a table
+    seedWatch(4151, 'Abyssal whip', 2); // watched, unmentioned
+    seedWatch(995, 'Coins', 3); // watched; the page only says "RuneCoins" — no boundary
+    seedWatch(9341, 'Onyx bolts', 4); // watched AND held
+    seedTrade(9342, 'Dragonstone bolts', 'buy', 500, 900, '2026-12-10T00:00:00Z'); // held only
+    seedTrade(9341, 'Onyx bolts', 'buy', 100, 5000, '2026-12-10T00:00:00Z');
+    seedTrade(9340, 'Diamond bolts', 'buy', 10, 300, '2026-12-10T00:00:00Z');
+    seedTrade(9340, 'Diamond bolts', 'sell', 10, 300, '2026-12-11T00:00:00Z'); // sold out: holds nothing
+
+    const res = await request(app).get('/api/news/warnings');
+    expect(res.status).toBe(200);
+    expect(res.body.announcements_checked).toBe(1);
+
+    const warnings = res.body.warnings;
+    expect(warnings.map((w) => [w.item_name, w.match, w.kinds])).toEqual([
+      ['Dragonstone bolts', 'match', ['held']],
+      ['Onyx bolts', 'match', ['held', 'watched']],
+      ['Ruby', 'candidate', ['watched']]
+    ]);
+
+    const first = warnings[0];
+    expect(first.api_item_id).toBe('9342');
+    expect(first.wiki_url).toBe('https://runescape.wiki/w/Dragonstone%20bolts');
+    expect(first.announcement).toEqual({
+      guid: BOLTS.guid,
+      title: BOLTS.title,
+      category: BOLTS.category,
+      link: BOLTS.link,
+      published_at: BOLTS.pub_date,
+      age_seconds: expect.any(Number)
+    });
+    expect(first.announcement.age_seconds).toBeGreaterThan(0);
+    expect(first.update_page).toEqual({
+      title: 'Enchanted Bolts Rebalance & Cosmetic Gifting',
+      url: 'https://runescape.wiki/w/Update:Enchanted%20Bolts%20Rebalance%20%26%20Cosmetic%20Gifting',
+      matched_url: BOLTS_OFFICIAL_URL,
+      fetched_at: expect.any(String),
+      age_seconds: expect.any(Number)
+    });
+
+    // The unjoined announcement surfaces honestly; the undated one is outside
+    // every window.
+    expect(res.body.unjoined).toEqual([
+      { guid: UNMATCHED.guid, title: UNMATCHED.title, link: UNMATCHED.link, published_at: UNMATCHED.pub_date }
+    ]);
+  });
+
+  it('answers newest first across joined announcements', async () => {
+    seedJoinedAnnouncement({
+      guid: 'https://secure.runescape.com/m=news/whipsword-tune',
+      title: 'A Whipsword Tune',
+      pub_date: '2026-12-18T00:00:00.000Z',
+      page_name: 'Update:A Whipsword Tune',
+      page_title: 'A Whipsword Tune',
+      page_text: 'The abyssal whip special attack loses five percent. Whisper of the whip is unchanged.',
+      fetched_at: '2026-12-19T00:00:00.000Z'
+    });
+    seedJoinedAnnouncement({
+      guid: BOLTS.guid,
+      title: BOLTS.title,
+      pub_date: BOLTS.pub_date,
+      page_name: BOLTS_PAGE,
+      page_title: BOLTS_PAGE,
+      page_text: updateMatcher.htmlToText(BOLTS_HTML),
+      fetched_at: '2026-12-19T00:00:00.000Z'
+    });
+    seedWatch(4151, 'Abyssal whip', 1);
+    seedWatch(1603, 'Ruby', 2);
+
+    const res = await request(app).get('/api/news/warnings');
+    expect(res.status).toBe(200);
+    expect(res.body.warnings.map((w) => w.announcement.title)).toEqual(['A Whipsword Tune', BOLTS.title]);
+    expect(res.body.warnings.map((w) => w.item_name)).toEqual(['Abyssal whip', 'Ruby']);
+    expect(res.body.announcements_checked).toBe(2);
+  });
+
+  it('stays inside its window: older joined announcements are not checked', async () => {
+    const daysAgo = (days) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+    seedJoinedAnnouncement({
+      guid: 'https://secure.runescape.com/m=news/old-whipsword-news',
+      title: 'Old whipsword news',
+      pub_date: daysAgo(100),
+      page_name: 'Update:Old whipsword news',
+      page_title: 'Old whipsword news',
+      page_text: 'The abyssal whip was rebalanced a season ago.',
+      fetched_at: '2026-09-01T00:00:00.000Z'
+    });
+    seedJoinedAnnouncement({
+      guid: 'https://secure.runescape.com/m=news/recent-whipsword-news',
+      title: 'Recent whipsword news',
+      pub_date: daysAgo(5),
+      page_name: 'Update:Recent whipsword news',
+      page_title: 'Recent whipsword news',
+      page_text: 'The abyssal whip sees a fresh adjustment.',
+      fetched_at: '2026-12-19T00:00:00.000Z'
+    });
+    seedWatch(4151, 'Abyssal whip', 1);
+
+    const res = await request(app).get('/api/news/warnings');
+    expect(res.status).toBe(200);
+    expect(res.body.announcements_checked).toBe(1);
+    expect(res.body.warnings.map((w) => w.announcement.title)).toEqual(['Recent whipsword news']);
+    expect(res.body.unjoined).toEqual([]);
+  });
+});

@@ -7,6 +7,7 @@ const fs = require('fs');
 const searchRoutes = require('./routes/search');
 const pricesRoutes = require('./routes/prices');
 const savedItemsRoutes = require('./routes/savedItems');
+const itemNicknamesRoutes = require('./routes/itemNicknames');
 const tradesRoutes = require('./routes/trades');
 const frequentItemsRoutes = require('./routes/frequentItems');
 const collectionsRoutes = require('./routes/collections');
@@ -14,16 +15,21 @@ const methodsRoutes = require('./routes/methods');
 const guidesRoutes = require('./routes/guides');
 const marketRoutes = require('./routes/market');
 const offerHintRoutes = require('./routes/offerHint');
+const marketArchiveRoutes = require('./routes/marketArchive');
+const marketSeasonalRoutes = require('./routes/marketSeasonal');
 const shopsRoutes = require('./routes/shops');
 const dropsRoutes = require('./routes/drops');
 const archaeologyRoutes = require('./routes/archaeology');
 const disassemblyRoutes = require('./routes/disassembly');
 const bonusesRoutes = require('./routes/bonuses');
 const newsRoutes = require('./routes/news');
+const farmingSeedsRoutes = require('./routes/farmingSeeds');
 const itemSourcesRoutes = require('./routes/itemSources');
 const calculatorsRoutes = require('./routes/calculators');
 const buyPlanRoutes = require('./routes/buyPlan');
 const watchlistRoutes = require('./routes/watchlist');
+const profileRoutes = require('./routes/profile');
+const portfolioRoutes = require('./routes/portfolio');
 const { startPoller } = require('./services/poller');
 const { startBackfill } = require('./services/backfill');
 const { startWikiRefresh } = require('./services/wikiRefresh');
@@ -105,6 +111,7 @@ app.use(express.json());
 app.use('/api/search', searchRoutes);
 app.use('/api/prices', pricesRoutes);
 app.use('/api/saved_items', savedItemsRoutes);
+app.use('/api/item_nicknames', itemNicknamesRoutes);
 app.use('/api/trades', tradesRoutes);
 app.use('/api/trade_log', tradesRoutes);
 app.use('/api/tradelog', tradesRoutes);
@@ -118,12 +125,21 @@ app.use('/api/archaeology', archaeologyRoutes);
 app.use('/api/disassembly', disassemblyRoutes);
 app.use('/api/bonuses', bonusesRoutes);
 app.use('/api/news', newsRoutes);
+app.use('/api/farming', farmingSeedsRoutes);
 app.use('/api/items', itemSourcesRoutes);
 app.use('/api/market/offer_hint', offerHintRoutes);
 app.use('/api/market', marketRoutes);
+// Live-price archive reads (schema 013) in their own router, so market.js
+// stays exactly the daily-history surface it is on master.
+app.use('/api/market/archive', marketArchiveRoutes);
+// Seasonal patterns: the shipped event calendar and, per item, its track
+// record from the archive above. Read-only, no migration.
+app.use('/api/market/seasonal', marketSeasonalRoutes);
 app.use('/api/calculators', calculatorsRoutes);
 app.use('/api/buy_plan', buyPlanRoutes);
 app.use('/api/watchlist', watchlistRoutes);
+app.use('/api/profile', profileRoutes);
+app.use('/api/portfolio', portfolioRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

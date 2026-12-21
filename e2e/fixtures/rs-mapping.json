@@ -86,5 +86,16 @@
     "highalch": 2,
     "icon": null,
     "name": "Fire rune"
+  },
+  {
+    "examine": "A powerful sword.",
+    "id": 11698,
+    "members": true,
+    "lowalch": 160000,
+    "limit": 10,
+    "value": 400000,
+    "highalch": 240000,
+    "icon": null,
+    "name": "Saradomin godsword"
   }
 ]

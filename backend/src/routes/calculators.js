@@ -2,10 +2,20 @@ const express = require('express');
 const router = express.Router();
 const weirdgloop = require('../services/weirdgloop');
 const inventionMachines = require('../services/inventionMachines');
-const { getAll } = require('../models/database');
+const smithingProfit = require('../services/smithingProfit');
+const farmingYield = require('../services/farmingYield');
+const seedYields = require('../data/farming-seed-yields.json');
+const disassemblyCost = require('../services/disassemblyCost');
+const { getAll, getOne, getDatabase } = require('../models/database');
 const { pageUrl } = require('../services/wiki');
-const { badRequest } = require('../middleware/queryParams');
+const { badRequest, parseIntParam } = require('../middleware/queryParams');
 const { taxOnSale } = require('../services/geTax');
+const archaeologyCost = require('../services/archaeologyCost');
+const { ensureSeeded } = require('../services/methodsSeed');
+const { decorateMethod, loadItemIndex } = require('../services/methodView');
+const wikiTitles = require('../services/wikiTitles');
+const { buildXpPlan } = require('../services/xpCalculator');
+const xpCurve = require('../../../shared/xpCurve');
 
 // Machine calculators: what an item nets when a player feeds it through an
 // Invention machine, as opposed to the plain per-cast High Alch table
@@ -75,6 +85,29 @@ function parseChargeCost(raw) {
     return { ok: false, message: `charge_cost must be at most ${MAX_CHARGE_COST}` };
   }
   return { ok: true, value };
+}
+
+// Skill name for the XP calculator: required, trimmed, at most the methods'
+// own skill column length.
+function parseSkill(raw) {
+  if (raw === undefined || raw === null) {
+    return { ok: false, message: 'skill is required' };
+  }
+  const value = String(raw).trim();
+  if (!value) return { ok: false, message: 'skill is required' };
+  if (value.length > 100) {
+    return { ok: false, message: 'skill must be at most 100 characters' };
+  }
+  return { ok: true, value };
+}
+
+// Optional level, clamped into the XP curve's 1..MAX_LEVEL range (a valid
+// whole number outside it is clamped, malformed input is rejected).
+function parseLevel(raw, fieldName) {
+  const parsed = parseIntParam(raw, fieldName);
+  if (!parsed.ok) return parsed;
+  if (parsed.value === undefined) return parsed;
+  return { ok: true, value: Math.min(Math.max(parsed.value, 1), xpCurve.MAX_LEVEL) };
 }
 
 // A guide price's kind and age. The catalogue is the app's existing price
@@ -226,13 +259,35 @@ const EXCLUSION = {
   price: 'no price'
 };
 
+// What a line's Drop Value says, and why a wiki-stated value did or did not
+// enter the cross-check. A line's item may simply be absent from the
+// catalogue: that is its own kind, never an assertion of an alternative
+// currency, because the item could equally be an ordinary alchemisable item
+// the catalogue lacks.
+const DROP_VALUE_KIND = {
+  stated: 'wiki-stated',
+  sentinel: 'not stated (wiki sentinel)',
+  nonCoin: 'wiki-stated (non-coin currency)',
+  unresolvable: 'unverifiable (item absent from catalogue)'
+};
+
+const WIKI_STATED_EXCLUSION = {
+  none: 'no Drop Value',
+  sentinel: DROP_VALUE_KIND.sentinel,
+  unresolvable: DROP_VALUE_KIND.unresolvable,
+  nonCoin: 'unverifiable (non-coin currency)',
+  rarity: EXCLUSION.rarity,
+  quantity: EXCLUSION.quantity
+};
+
 const DROP_NOT_COVERED = [
   'Supply and death costs are not subtracted.',
   'Drop lines are summed across the whole monster page; the store keeps no per-version drop identity.',
-  'Rarities the store cannot parse as an exact fraction (it parses 1/N and Always) are excluded and listed with their reason.',
+  'Rarities the store cannot parse as an exact fraction (it parses N/M integers, 1/N and Always) are excluded and listed with their reason.',
   'The rare drop table is priced as the wiki states each line; its inner table is not expanded.',
   "The wiki's per-line Drop Value is the item's per-unit high-alchemy value (from Module:GEHighAlchs/data.json, then exchange._highalch, then infobox_item.high_alchemy_value); a stored non-positive value means the item cannot be alchemised and carries no wiki-stated value.",
-  "Lines whose Drop Value is an altvalue carry a distinct value whose currency drop_json never records, so those are not distinguished here."
+  "Lines whose Drop Value is an altvalue (their item has no high-alchemy value and is not Coins, which the wiki pins at 1 gp) are labelled 'wiki-stated (non-coin currency)' and kept out of the gp cross-check; the currency itself is not recorded.",
+  "A Drop Value on an item absent from the catalogue is labelled 'unverifiable (item absent from catalogue)': no currency is asserted, because the item may be an ordinary alchemisable item the catalogue lacks."
 ];
 
 function parseMonster(raw) {
@@ -351,7 +406,8 @@ router.get('/drops', async (req, res, next) => {
     let valuePerKill = 0;
     let included = 0;
     let wikiStatedTotal = 0;
-    let wikiStatedLines = 0;
+    let wikiStatedIncluded = 0;
+    const wikiStatedExcludedByReason = {};
 
     const drops = lines.map((line) => {
       const key = Number.isFinite(line.item_id) ? String(line.item_id) : null;
@@ -387,18 +443,45 @@ router.get('/drops', async (req, res, next) => {
       const rawDropValue = Number.isFinite(line.drop_value) ? line.drop_value : null;
       const isSentinel = rawDropValue !== null && rawDropValue <= 0;
       const dropValue = isSentinel ? null : rawDropValue;
+      // The module substitutes the altvalue for the alch value only when the
+      // item has no alch value anywhere. Coins are the wiki's documented
+      // exception: DropsLine pins their Drop Value at 1 precisely because
+      // coins have no alch value (schema 015), so a coin line is genuine gp.
+      // Any other Drop Value whose item has no positive catalogue highalch
+      // carries an unverifiable currency (tokkul, zemomark, ...) and must not
+      // enter the gp cross-check. An item the catalogue does not resolve at
+      // all is a different, weaker fact: say only that it is unresolvable.
+      const isCoins = Boolean(item) && String(item.id) === '995';
+      const verifiableGp = Boolean(item && (item.highalch > 0 || isCoins));
       const dropValueKind = isSentinel
-          ? 'not stated (wiki sentinel)'
-          : dropValue === null
+        ? DROP_VALUE_KIND.sentinel
+        : dropValue === null
           ? null
-          : 'wiki-stated';
+          : !item
+            ? DROP_VALUE_KIND.unresolvable
+            : verifiableGp
+              ? DROP_VALUE_KIND.stated
+              : DROP_VALUE_KIND.nonCoin;
+
+      // The wiki-stated cross-check's own coverage: every drop line is either
+      // counted or listed with the reason it was not, so a count smaller than
+      // the drop lines is self-explaining (same shape as the live coverage).
+      let wikiStatedExclusion = null;
+      if (isSentinel) wikiStatedExclusion = WIKI_STATED_EXCLUSION.sentinel;
+      else if (dropValue === null) wikiStatedExclusion = WIKI_STATED_EXCLUSION.none;
+      else if (!item) wikiStatedExclusion = WIKI_STATED_EXCLUSION.unresolvable;
+      else if (!verifiableGp) wikiStatedExclusion = WIKI_STATED_EXCLUSION.nonCoin;
+      else if (rarity === null) wikiStatedExclusion = WIKI_STATED_EXCLUSION.rarity;
+      else if (quantity.value === null) wikiStatedExclusion = WIKI_STATED_EXCLUSION.quantity;
+
       const wikiStatedValue =
-        dropValue !== null && rarity !== null && quantity.value !== null
-          ? rolls * rarity * quantity.value * dropValue
-          : null;
+        wikiStatedExclusion === null ? rolls * rarity * quantity.value * dropValue : null;
       if (wikiStatedValue !== null) {
         wikiStatedTotal += wikiStatedValue;
-        wikiStatedLines++;
+        wikiStatedIncluded++;
+      } else {
+        wikiStatedExcludedByReason[wikiStatedExclusion] =
+          (wikiStatedExcludedByReason[wikiStatedExclusion] || 0) + 1;
       }
 
       return {
@@ -465,15 +548,750 @@ router.get('/drops', async (req, res, next) => {
         kind: 'user-entered assumption'
       },
       wiki_stated_value_per_kill:
-        wikiStatedLines === 0
+        wikiStatedIncluded === 0
           ? null
           : {
               value: round2(wikiStatedTotal),
               kind: 'wiki-stated',
-              coverage: { lines: wikiStatedLines }
+              coverage: {
+                // `lines` is every drop line considered; `included` is the
+                // count that entered the sum, not the other way round.
+                lines: lines.length,
+                included: wikiStatedIncluded,
+                excluded: lines.length - wikiStatedIncluded,
+                excluded_by_reason: wikiStatedExcludedByReason
+              }
             },
       assumptions: [...assumptions],
       not_covered: DROP_NOT_COVERED
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// --- Farming money-maker --------------------------------------------------
+//
+// GET /api/calculators/farming?seed=Potato%20seed&level=50&compost=supercompost
+//
+// One seed from the harvested farming_seeds store (schema 014, the wiki's
+// infobox_seed bucket) run through the wiki's harvest-lives yield formulation
+// (services/farmingYield.js) and priced through the drops calculator's path.
+// It complements Methods - a wiki money-making guide's stated row - and never
+// duplicates one: this is a per-patch figure the wiki's formula computes at
+// live prices. The low/high stat pair is transcribed from the wiki's own
+// Module:SkillUtils/SeedData (data/farming-seed-yields.json): a seed absent
+// there is a predetermined-yield crop the lives formulation does not cover.
+
+const FARMING_WIKI = {
+  page: 'Farming',
+  url: 'https://runescape.wiki/w/Farming',
+  seed_bucket: 'https://runescape.wiki/w/Bucket:Infobox_seed',
+  accessed: '2026-12-20'
+};
+
+const COMPOSTS = ['none', 'compost', 'supercompost', 'ultracompost'];
+const SEED_COUNTS = [1, 2, 4, 7, 10];
+const OUTFITS = ['none', 'crop', 'master'];
+const BASE_LIVES = 3;
+const SEED_NAME_MAX = 200;
+
+const FARMING_ASSUMPTIONS = [
+  "cycle_length is the wiki infobox_seed bucket's growth-cycle length, in minutes.",
+  'Runs per hour = 60 / cycle_length, assuming back-to-back replanting with no planting or digging time.',
+  'Every figure is for one patch, not multiplied by the number of patches.',
+  'Protection cost counts the wiki payment entries only; flower protections are planted, not bought, so they are not costed.',
+  'Only the first harvested crop is priced.',
+  'The Grand Exchange sale tax is not subtracted.'
+];
+
+const FARMING_NOT_COVERED = [
+  'Disease, death and junk chance are not modelled.',
+  'Harvest buffs outside magic secateurs, amulet of nature, ring of whispers and the crop/master farmer outfits are not modelled.',
+  'Predetermined-yield crops (bushes, fruit trees, flowers, cactus, mushrooms) are outside the lives formulation.'
+];
+
+function normalizeSeedKey(name) {
+  return String(name === null || name === undefined ? '' : name)
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '_');
+}
+
+function parseJsonArray(raw) {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function parseFarmingSeed(raw) {
+  if (raw === undefined || raw === null) {
+    return { ok: false, message: 'seed is required' };
+  }
+  if (typeof raw !== 'string') {
+    return { ok: false, message: 'seed must be a single value' };
+  }
+  const value = raw.trim();
+  if (!value) return { ok: false, message: 'seed is required' };
+  if (value.length > SEED_NAME_MAX) {
+    return { ok: false, message: `seed must be at most ${SEED_NAME_MAX} characters` };
+  }
+  return { ok: true, value };
+}
+
+function parseFarmingLevel(raw) {
+  if (raw === undefined) return { ok: true, value: undefined };
+  const str = String(raw).trim();
+  if (!/^\d+$/.test(str)) return { ok: false, message: 'level must be a whole number' };
+  const value = Number(str);
+  if (value < 1 || value > 120) return { ok: false, message: 'level must be between 1 and 120' };
+  return { ok: true, value };
+}
+
+function parseFarmingChoice(raw, allowed, fieldName) {
+  if (raw === undefined) return { ok: true, value: undefined };
+  const value = String(raw).trim();
+  if (!allowed.includes(value)) {
+    return { ok: false, message: `${fieldName} must be one of ${allowed.join('|')}` };
+  }
+  return { ok: true, value };
+}
+
+function parseSeedsPlanted(raw) {
+  if (raw === undefined) return { ok: true, value: undefined };
+  const str = String(raw).trim();
+  if (!/^\d+$/.test(str) || !SEED_COUNTS.includes(Number(str))) {
+    return { ok: false, message: `seeds_planted must be one of ${SEED_COUNTS.join('|')}` };
+  }
+  return { ok: true, value: Number(str) };
+}
+
+function parseFarmingToggle(raw, fieldName) {
+  if (raw === undefined) return { ok: true, value: undefined };
+  const value = String(raw).trim().toLowerCase();
+  if (value === 'true' || value === '1') return { ok: true, value: true };
+  if (value === 'false' || value === '0') return { ok: true, value: false };
+  return { ok: false, message: `${fieldName} must be true or false` };
+}
+
+// A payment entry is the wiki's {name, amount, price} note. A trailing "(N)"
+// in the name is its stack note ("Tomatoes (5)"): the lookup uses the base
+// name and the amount is multiplied by N.
+function paymentNameAndAmount(entry) {
+  const amount = Number.isFinite(Number(entry.amount)) ? Number(entry.amount) : 1;
+  const rawName = entry.name === null || entry.name === undefined ? '' : String(entry.name).trim();
+  const match = rawName.match(/^(.*?)\s*\((\d+)\)$/);
+  if (!match) return { name: rawName, amount };
+  return { name: match[1].trim(), amount: amount * Number(match[2]) };
+}
+
+function numericOrText(raw) {
+  const str = String(raw).trim();
+  return /^-?\d+(\.\d+)?$/.test(str) ? Number(str) : str;
+}
+
+// The drops calculator's one price path, shaped for a named farming figure:
+// cached /latest first, then the catalogue price, then the item's value, then
+// an honest unknown (never 0), with the kind and the snapshot's age.
+function farmingPrice(role, item, name, latestById, fetchedAt) {
+  const key = item && item.id !== null && item.id !== undefined ? String(item.id) : null;
+  const view = priceView(item, key === null ? undefined : latestById[key], fetchedAt);
+  return {
+    role,
+    id: item ? item.id : null,
+    name: item ? item.name : name === null || name === undefined ? null : String(name),
+    price: view.value,
+    kind: view.kind,
+    fetched_at: view.fetched_at,
+    age_seconds: view.age_seconds
+  };
+}
+
+router.get('/farming', async (req, res, next) => {
+  try {
+    const seed = parseFarmingSeed(req.query.seed);
+    if (!seed.ok) return badRequest(res, seed.message);
+    const levelParam = parseFarmingLevel(req.query.level);
+    if (!levelParam.ok) return badRequest(res, levelParam.message);
+    const compost = parseFarmingChoice(req.query.compost, COMPOSTS, 'compost');
+    if (!compost.ok) return badRequest(res, compost.message);
+    const seedsPlanted = parseSeedsPlanted(req.query.seeds_planted);
+    if (!seedsPlanted.ok) return badRequest(res, seedsPlanted.message);
+    const secateurs = parseFarmingToggle(req.query.secateurs, 'secateurs');
+    if (!secateurs.ok) return badRequest(res, secateurs.message);
+    const amulet = parseFarmingToggle(req.query.amulet, 'amulet');
+    if (!amulet.ok) return badRequest(res, amulet.message);
+    const ring = parseFarmingToggle(req.query.ring_of_whispers, 'ring_of_whispers');
+    if (!ring.ok) return badRequest(res, ring.message);
+    const outfit = parseFarmingChoice(req.query.outfit, OUTFITS, 'outfit');
+    if (!outfit.ok) return badRequest(res, outfit.message);
+
+    const row = getOne('SELECT * FROM farming_seeds WHERE page_name = ? COLLATE NOCASE', [seed.value]);
+    if (!row) return notFound(res, `Farming seed not found: ${seed.value}`);
+
+    const level =
+      levelParam.value === undefined
+        ? Number.isInteger(row.level)
+          ? row.level
+          : 1
+        : levelParam.value;
+
+    // Resolve every item this run needs against the catalogue, then price
+    // them all in one cached /latest call (the drops calculator's path).
+    const mapping = await weirdgloop.getItemMapping();
+    const byName = new Map();
+    const byId = new Map();
+    for (const item of mapping) {
+      if (!item) continue;
+      if (item.name) byName.set(String(item.name).trim().toLowerCase(), item);
+      if (item.id !== null && item.id !== undefined) byId.set(String(item.id), item);
+    }
+    const lookup = (name) => (name ? byName.get(String(name).trim().toLowerCase()) || null : null);
+
+    const cropNames = parseJsonArray(row.crop_names_json);
+    const cropIds = parseJsonArray(row.crop_item_ids_json);
+    const cropName = cropNames.length ? String(cropNames[0]) : null;
+    const cropId = cropIds.length && cropIds[0] !== null && cropIds[0] !== undefined ? String(cropIds[0]) : null;
+    const cropItem = (cropId === null ? null : byId.get(cropId)) || lookup(cropName);
+
+    const seedItem = lookup(row.seed_name);
+    const payments = parseJsonArray(row.protections_json)
+      .filter((entry) => entry && entry.type === 'payment')
+      .map((entry) => {
+        const parsed = paymentNameAndAmount(entry);
+        return { ...parsed, item: lookup(parsed.name) };
+      });
+
+    const priceIds = [
+      ...new Set(
+        [seedItem, cropItem, ...payments.map((payment) => payment.item)]
+          .filter(Boolean)
+          .map((item) => String(item.id))
+      )
+    ];
+    const latestById = await weirdgloop.getLatestPrices(priceIds);
+    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+
+    const seedPrice = farmingPrice('seed', seedItem, row.seed_name, latestById, fetchedAt);
+    const cropPrice = farmingPrice('crop', cropItem, cropName, latestById, fetchedAt);
+    const protectionViews = payments.map((payment) => {
+      const view = farmingPrice('protection', payment.item, payment.name, latestById, fetchedAt);
+      return {
+        ...view,
+        amount: payment.amount,
+        cost: view.price === null ? null : payment.amount * view.price
+      };
+    });
+
+    const unknownPrices = [];
+    if (seedPrice.price === null) unknownPrices.push(`seed "${seedPrice.name || 'unknown'}"`);
+    if (cropPrice.price === null) unknownPrices.push(`crop "${cropPrice.name || 'unknown'}"`);
+    for (const view of protectionViews) {
+      if (view.price === null) unknownPrices.push(`protection "${view.name || 'unknown'}"`);
+    }
+    const pricesKnown = unknownPrices.length === 0;
+
+    const stats = seedYields.seeds[normalizeSeedKey(row.seed_name || row.page_name)] || null;
+    // A seed absent from the wiki's lives table is a predetermined-yield crop:
+    // base lives 0 is the module's own branch point and answers null. Never a
+    // positional null options object - the guard in farmingYield pins that.
+    const yieldAnswer = farmingYield.expectedYieldFor({
+      low: stats ? stats.low : undefined,
+      high: stats ? stats.high : undefined,
+      level,
+      compost: compost.value === undefined ? 'none' : compost.value,
+      seedsPlanted: seedsPlanted.value === undefined ? 1 : seedsPlanted.value,
+      baseLives: stats ? BASE_LIVES : 0,
+      secateurs: secateurs.value === undefined ? false : secateurs.value,
+      amulet: amulet.value === undefined ? false : amulet.value,
+      ringOfWhispers: ring.value === undefined ? false : ring.value,
+      outfit: outfit.value === undefined ? 'none' : outfit.value
+    });
+
+    const covered = yieldAnswer !== null;
+    const expectedYield = covered ? yieldAnswer.expectedYield : null;
+    const boundedYield = covered && Number.isFinite(expectedYield) ? expectedYield : null;
+
+    const seedCost =
+      seedPrice.price === null || !Number.isFinite(row.seed_amount)
+        ? null
+        : row.seed_amount * seedPrice.price;
+    const protectionCost =
+      protectionViews.length === 0
+        ? 0
+        : protectionViews.every((view) => view.cost !== null)
+          ? protectionViews.reduce((sum, view) => sum + view.cost, 0)
+          : null;
+    const cropValue =
+      boundedYield === null || cropPrice.price === null ? null : boundedYield * cropPrice.price;
+    const profitPerRun =
+      cropValue === null || seedCost === null || protectionCost === null
+        ? null
+        : cropValue - seedCost - protectionCost;
+
+    const cycleMinutes =
+      Number.isFinite(row.cycle_minutes) && row.cycle_minutes > 0 ? row.cycle_minutes : null;
+    const runsPerHour = cycleMinutes === null ? null : 60 / cycleMinutes;
+    const profitPerHour = profitPerRun === null || runsPerHour === null ? null : profitPerRun * runsPerHour;
+
+    const notCovered = [];
+    if (!covered) {
+      notCovered.push(
+        'Predetermined-yield crop: the wiki lives formulation does not cover it (the store has no harvest-life low/high pair for this seed).'
+      );
+    } else if (!Number.isFinite(expectedYield)) {
+      notCovered.push('The expected yield is unbounded at these inputs, so no profit figure is stated.');
+    }
+    if (cycleMinutes === null) {
+      notCovered.push('The store has no growth-cycle length for this seed, so no per-hour figure is stated.');
+    }
+
+    res.json({
+      seed: {
+        page_name: row.page_name,
+        seed_name: row.seed_name,
+        level_requirement: row.level,
+        patches: parseJsonArray(row.patches_json),
+        seed_amount: row.seed_amount,
+        growth_cycles: row.growth_cycles,
+        cycle_length: { value: row.cycle_minutes, unit: 'minutes', kind: 'wiki-stated' },
+        crop_names: cropNames
+      },
+      inputs: {
+        level,
+        level_kind: levelParam.value === undefined ? 'wiki-stated (seed requirement)' : 'user-entered',
+        compost: compost.value === undefined ? 'none' : compost.value,
+        seeds_planted: seedsPlanted.value === undefined ? 1 : seedsPlanted.value,
+        secateurs: secateurs.value === undefined ? false : secateurs.value,
+        amulet: amulet.value === undefined ? false : amulet.value,
+        ring_of_whispers: ring.value === undefined ? false : ring.value,
+        outfit: outfit.value === undefined ? 'none' : outfit.value
+      },
+      yield: {
+        covered,
+        kind: 'wiki-formula',
+        expected: covered ? expectedYield : null,
+        exact: covered ? yieldAnswer.expectedYieldExact : null,
+        lives: covered ? yieldAnswer.lives : null,
+        stat_roll: covered ? yieldAnswer.statRoll : null,
+        chance_to_save: covered ? yieldAnswer.chanceToSave : null,
+        unbounded: covered ? yieldAnswer.unbounded : null,
+        low: stats ? stats.low : null,
+        high: stats ? stats.high : null,
+        base_lives: stats ? BASE_LIVES : null
+      },
+      wiki_stated_yield:
+        row.yield_per_harvest_raw === null || row.yield_per_harvest_raw === undefined
+          ? null
+          : {
+              value: numericOrText(row.yield_per_harvest_raw),
+              raw: row.yield_per_harvest_raw,
+              kind: 'wiki-stated'
+            },
+      prices: {
+        known: pricesKnown,
+        unknown: unknownPrices,
+        seed: seedPrice,
+        crop: cropPrice,
+        protections: protectionViews
+      },
+      costs: {
+        seed: round2(seedCost),
+        protection: round2(protectionCost),
+        total: seedCost === null || protectionCost === null ? null : round2(seedCost + protectionCost)
+      },
+      profit_per_run: { value: round2(profitPerRun), kind: 'live-computed' },
+      profit_per_hour: {
+        value: round2(profitPerHour),
+        kind: 'live-computed (assumed runs per hour)',
+        runs_per_hour: round2(runsPerHour)
+      },
+      prices_known: pricesKnown,
+      assumptions: [...FARMING_ASSUMPTIONS, PRICE_AGE_NOTE],
+      not_covered: [...notCovered, ...FARMING_NOT_COVERED],
+      wiki: FARMING_WIKI
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// --- Archaeology collection costs ------------------------------------------
+//
+// GET /api/calculators/archaeology?collection=Zarosian%20IV
+//
+// The wiki's Module:Archaeology collection costs — the cost table on the
+// Chronotes page — over the harvested collection store (schema 017): per
+// collection the materials cost, the total chronotes and its live value,
+// the profit/loss, the XP with the archaeologist's outfit, the cost per XP
+// and the profit per XP, ranked by profit per XP. The arithmetic is the
+// wiki module's own, transcribed in services/archaeologyCost.js; prices
+// ride the drops calculator's path (/latest first, then the catalogue
+// price, then the item's value, then an honest unknown, never a 0). The
+// route serves stored rows only: a read never starts the harvest — that
+// stays the archaeology area's POST /harvest and the startup refresh. It
+// complements Methods (no money-maker row duplicates a collection table)
+// and states what it does not cover.
+
+// The response's `wiki` block carries the wiki attribution line's source:
+// the page and module this table transcribes and the access date.
+const ARCHAEOLOGY_WIKI = {
+  page: 'Chronotes',
+  url: 'https://runescape.wiki/w/Chronotes',
+  module: 'Module:Archaeology collection costs',
+  module_url: 'https://runescape.wiki/w/Module:Archaeology_collection_costs',
+  accessed: '2026-12-20'
+};
+
+const CHRONOTES_ITEM_NAME = 'Chronotes';
+
+const ARCHAEOLOGY_ASSUMPTIONS = [
+  "One complete hand-in of every artefact in the collection: each artefact's materials are bought once.",
+  'Material quantities are aggregated by name across the collection and each name is priced once, as the wiki module does.',
+  "Total chronotes is the collection's own reward plus each artefact's hand-in chronotes (a missing value counts as 0, the module's own rule).",
+  "XP with outfit is the module's own buff: floor(experience * 10 * 1.06) / 10 per artefact.",
+  'Recurring XP: a pylon-battery or rex-skeleton-fragments recurring reward adds lamp XP at the collection level, with the stored quantity x1.2 at 100 or more and x1.1 at 10 or more.',
+  PRICE_AGE_NOTE
+];
+
+const ARCHAEOLOGY_NOT_COVERED = [
+  'Disassembly of the artefacts and materials is a separate money-maker on its own route, not part of this table.',
+  'No money-maker in Methods duplicates this table: a collection row prices one complete hand-in, a Methods row prices an hourly rate.',
+  'The Grand Exchange sale tax is not subtracted.',
+  "The museum donation bin pays 40% of a collection hand-in and is not modelled.",
+  "Chronotes per hour from excavating is the wiki's separate Chronotes calculator and is not covered.",
+  "Only the outfit's flat XP buff the module itself applies (+6%) is included; no other boost is modelled."
+];
+
+// Optional collection filter: matched against the store's page name and
+// display name, case-insensitively. Absent means every collection.
+function parseArchaeologyCollection(raw) {
+  if (raw === undefined) return { ok: true, value: undefined };
+  if (typeof raw !== 'string') {
+    return { ok: false, message: 'collection must be a single value' };
+  }
+  const value = raw.trim();
+  if (!value) return { ok: false, message: 'collection must not be empty' };
+  if (value.length > 200) {
+    return { ok: false, message: 'collection must be at most 200 characters' };
+  }
+  return { ok: true, value };
+}
+
+// A priced figure with the catalogue snapshot's kind and age.
+function archaeologyPriceFigure(view) {
+  return {
+    value: view.value,
+    kind: view.kind,
+    fetched_at: view.fetched_at,
+    age_seconds: view.age_seconds
+  };
+}
+
+router.get('/archaeology', async (req, res, next) => {
+  try {
+    const collectionParam = parseArchaeologyCollection(req.query.collection);
+    if (!collectionParam.ok) return badRequest(res, collectionParam.message);
+
+    const collections = getAll(
+      `SELECT page_name, name, level, chronotes, collector, recurring, recurring_quantity
+       FROM archaeology_collections
+       ORDER BY page_name`
+    );
+    if (collections.length === 0) {
+      return res.json({
+        collections: [],
+        ranked_by: 'profit_per_xp',
+        count: 0,
+        prices_known: false,
+        note: 'The Archaeology collection store is empty - run the harvest first (POST /api/archaeology/harvest).',
+        assumptions: [...ARCHAEOLOGY_ASSUMPTIONS],
+        not_covered: ARCHAEOLOGY_NOT_COVERED,
+        wiki: ARCHAEOLOGY_WIKI
+      });
+    }
+
+    let selected = collections;
+    if (collectionParam.value !== undefined) {
+      const key = collectionParam.value.toLowerCase();
+      selected = collections.filter(
+        (c) =>
+          String(c.name).toLowerCase() === key ||
+          String(c.page_name).toLowerCase() === key
+      );
+      if (selected.length === 0) {
+        return badRequest(res, `Unknown collection: ${collectionParam.value}`);
+      }
+    }
+
+    // The store's rows: ordered membership joined to the artefacts'
+    // economics, and each artefact's stored materials. Same queries the
+    // #433 collection tables read (served stored rows only, never a run).
+    const membership = getAll(
+      `SELECT m.collection_page_name, m.artefact_page_name, m.position,
+              a.chronotes AS artefact_chronotes, a.experience AS artefact_experience,
+              a.item_id AS artefact_item_id
+       FROM archaeology_collection_artefacts m
+       LEFT JOIN archaeology_artefacts a ON a.page_name = m.artefact_page_name
+       ORDER BY m.position, m.artefact_page_name`
+    );
+    const materialRows = getAll(
+      'SELECT artefact_page_name, material_name, item_id, quantity FROM archaeology_artefact_materials'
+    );
+
+    const artefactsByCollection = new Map();
+    for (const row of membership) {
+      if (!artefactsByCollection.has(row.collection_page_name)) {
+        artefactsByCollection.set(row.collection_page_name, []);
+      }
+      artefactsByCollection.get(row.collection_page_name).push(row);
+    }
+    const materialsByArtefact = new Map();
+    for (const row of materialRows) {
+      if (!materialsByArtefact.has(row.artefact_page_name)) {
+        materialsByArtefact.set(row.artefact_page_name, []);
+      }
+      materialsByArtefact.get(row.artefact_page_name).push(row);
+    }
+
+    // The catalogue and one cached /latest call for every priced item: the
+    // route's only upstream work (the price path, nothing else).
+    const mapping = await weirdgloop.getItemMapping();
+    const itemById = new Map(mapping.map((item) => [item.id, item]));
+    const itemByName = new Map();
+    for (const item of mapping) {
+      if (item && item.name) itemByName.set(String(item.name).trim().toLowerCase(), item);
+    }
+
+    const chronotesItem = itemByName.get(CHRONOTES_ITEM_NAME.toLowerCase()) || null;
+
+    // Material name -> catalogue item: the stored item id first (any stored
+    // row of the name), then the catalogue's own name match (the same
+    // resolution the market tables' collection members use, aggregated).
+    const materialItemByName = new Map();
+    for (const row of materialRows) {
+      const key = String(row.material_name).trim().toLowerCase();
+      if (materialItemByName.has(key)) continue;
+      const item =
+        row.item_id !== null && row.item_id !== undefined ? itemById.get(row.item_id) : null;
+      if (item) materialItemByName.set(key, item);
+    }
+    for (const row of materialRows) {
+      const key = String(row.material_name).trim().toLowerCase();
+      if (materialItemByName.has(key)) continue;
+      const item = itemByName.get(key) || null;
+      if (item) materialItemByName.set(key, item);
+    }
+
+    const priceIds = [
+      ...new Set(
+        [
+          ...[...materialItemByName.values()].map((item) => String(item.id)),
+          ...(chronotesItem ? [String(chronotesItem.id)] : [])
+        ]
+      )
+    ];
+    const latestById = await weirdgloop.getLatestPrices(priceIds);
+    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+    const priceAge = priceMeta(fetchedAt);
+
+    const priceForName = (name) => {
+      const item = materialItemByName.get(String(name).trim().toLowerCase()) || null;
+      if (!item) return null;
+      return priceView(item, latestById[String(item.id)], fetchedAt).value;
+    };
+    const chronotesView = chronotesItem
+      ? priceView(chronotesItem, latestById[String(chronotesItem.id)], fetchedAt)
+      : { ...priceMeta(fetchedAt), value: null, kind: 'unknown' };
+    const chronotesPrice = chronotesView.value;
+
+    const rows = selected.map((coll) => {
+      // The collection's repeated fields are stored as JSON arrays (the
+      // harvest's toJsonArray): parse them once for the module and the view.
+      const collParsed = {
+        ...coll,
+        recurring: parseJsonArray(coll.recurring),
+        recurring_quantity: parseJsonArray(coll.recurring_quantity)
+      };
+      const artefactRows = artefactsByCollection.get(coll.page_name) || [];
+      const artefacts = artefactRows.map((row) => ({
+        page_name: row.artefact_page_name,
+        item_id: row.artefact_item_id,
+        chronotes: row.artefact_chronotes,
+        experience: row.artefact_experience,
+        materials: (materialsByArtefact.get(row.artefact_page_name) || []).map((m) => ({
+          name: m.material_name,
+          quantity: m.quantity
+        }))
+      }));
+
+      const totals = archaeologyCost.computeCollectionTotals(
+        collParsed,
+        artefacts,
+        priceForName,
+        chronotesPrice
+      );
+
+      const pricesKnown = totals.materialsCost !== null && totals.chronotesValue !== null;
+      const unpriced = [];
+      for (const name of totals.unpricedMaterials) {
+        unpriced.push({ name, reason: 'no price' });
+      }
+      if (chronotesPrice === null || chronotesPrice === undefined) {
+        unpriced.push({ name: CHRONOTES_ITEM_NAME, reason: 'no price' });
+      }
+
+      const recurringEntries = Array.isArray(collParsed.recurring) ? collParsed.recurring : [];
+      const recurringQuantities = Array.isArray(collParsed.recurring_quantity)
+        ? collParsed.recurring_quantity
+        : [];
+
+      // rankCollections reads the raw number and tie-breaks on the
+      // collection's name, per its documented row shape.
+      const rank = { collection: { name: coll.name }, profit_per_xp: totals.profitPerXp };
+
+      const row = {
+        collection: {
+          page_name: coll.page_name,
+          name: coll.name,
+          level: coll.level,
+          collector: coll.collector,
+          chronotes: coll.chronotes,
+          wiki_url: pageUrl(coll.page_name)
+        },
+        recurring: recurringEntries.map((name, idx) => ({
+          name,
+          quantity: recurringQuantities[idx] === undefined ? null : recurringQuantities[idx],
+          contributes_xp: archaeologyCost.isRecurringXpItem(name)
+        })),
+        materials_cost: {
+          value: totals.materialsCost,
+          kind: 'live-computed',
+          fetched_at: priceAge.fetched_at,
+          age_seconds: priceAge.age_seconds
+        },
+        total_chronotes: { value: totals.totalChronotes, kind: 'wiki-stated' },
+        chronotes_value: {
+          value: totals.chronotesValue,
+          kind: 'live-computed',
+          fetched_at: priceAge.fetched_at,
+          age_seconds: priceAge.age_seconds
+        },
+        profit: {
+          value: totals.profit,
+          kind: 'live-computed',
+          fetched_at: priceAge.fetched_at,
+          age_seconds: priceAge.age_seconds
+        },
+        xp_with_outfit: { value: totals.xp, kind: 'live-computed (wiki formula)' },
+        cost_per_xp: {
+          value: totals.costPerXp,
+          kind: 'live-computed',
+          fetched_at: priceAge.fetched_at,
+          age_seconds: priceAge.age_seconds
+        },
+        profit_per_xp: {
+          value: totals.profitPerXp,
+          kind: 'live-computed',
+          fetched_at: priceAge.fetched_at,
+          age_seconds: priceAge.age_seconds
+        },
+        prices_known: pricesKnown,
+        xp_known: totals.xpKnown,
+        xp_note: totals.xpNote === '' ? null : totals.xpNote,
+        unpriced,
+        xp_missing_artefacts: totals.xpMissingArtefacts,
+        chronotes_price: {
+          item_id: chronotesItem ? chronotesItem.id : null,
+          name: chronotesItem ? chronotesItem.name : CHRONOTES_ITEM_NAME,
+          ...archaeologyPriceFigure(chronotesView)
+        },
+        artefacts: artefacts.map((artefact) => ({
+          name: artefact.page_name,
+          item_id: artefact.item_id,
+          wiki_url: pageUrl(artefact.page_name),
+          chronotes: { value: artefact.chronotes, kind: 'wiki-stated' },
+          experience: { value: artefact.experience, kind: 'wiki-stated' },
+          xp_with_outfit: {
+            value: archaeologyCost.buffedArtefactXp(artefact.experience),
+            kind: 'live-computed (wiki formula)'
+          },
+          materials: artefact.materials.filter(
+            (material) => !archaeologyCost.isOwnMaterial(artefact.page_name, material.name)
+          )
+        })),
+        materials: totals.materials.map((material) => {
+          const item = materialItemByName.get(String(material.name).trim().toLowerCase()) || null;
+          const view = item
+            ? priceView(item, latestById[String(item.id)], fetchedAt)
+            : { ...priceMeta(fetchedAt), value: null, kind: 'unknown' };
+          return {
+            name: material.name,
+            item_id: item ? item.id : null,
+            wiki_url: pageUrl(material.name),
+            quantity_total: material.quantity,
+            price: archaeologyPriceFigure(view)
+          };
+        })
+      };
+      return { row, rank };
+    });
+
+    const ranked = archaeologyCost.rankCollections(rows.map((entry) => entry.rank));
+    const decorated = ranked.map((rankEntry) => rows.find((entry) => entry.rank === rankEntry).row);
+
+    res.json({
+      collections: decorated,
+      ranked_by: 'profit_per_xp',
+      count: decorated.length,
+      prices_known: decorated.every((row) => row.prices_known),
+      assumptions: [...ARCHAEOLOGY_ASSUMPTIONS],
+      not_covered: ARCHAEOLOGY_NOT_COVERED,
+      wiki: ARCHAEOLOGY_WIKI
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get('/smithing', async (req, res, next) => {
+  try {
+    const metalRaw = req.query.metal;
+    if (metalRaw === undefined || metalRaw === null || String(metalRaw).trim() === '') {
+      return badRequest(res, 'metal is required');
+    }
+    const metal = String(metalRaw).trim().toLowerCase();
+    if (!smithingProfit.metals().includes(metal)) {
+      return badRequest(res, 'metal must be one of ' + smithingProfit.metals().join('|'));
+    }
+
+    const mapping = await weirdgloop.getItemMapping();
+    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+    const byName = new Map(mapping.map((entry) => [String(entry.name).toLowerCase(), entry]));
+
+    const result = smithingProfit.computeRows(metal, (name) => byName.get(String(name).toLowerCase()));
+    if (!result) return badRequest(res, 'metal must be one of ' + smithingProfit.metals().join('|'));
+
+    res.json({
+      metal: result.metal,
+      bar_name: result.bar_name,
+      bar_price: result.bar_price,
+      ...priceMeta(fetchedAt),
+      scroll_modifier: result.scroll_modifier,
+      high_alch_multiplier: result.high_alch_multiplier,
+      rows: result.rows,
+      ranked_by: 'profit_per_xp',
+      not_covered: result.not_covered,
+      wiki: {
+        page: 'Module:Smithing profit calculator',
+        url: 'https://runescape.wiki/w/Module:Smithing_profit_calculator',
+        data_url: 'https://runescape.wiki/w/Module:Smithing_profit_calculator/Data',
+        accessed: '2026-12-20'
+      }
     });
   } catch (error) {
     next(error);
@@ -627,6 +1445,259 @@ router.get('/machines/:machine', async (req, res, next) => {
         url: machine.wikiUrl,
         accessed: machine.accessed
       }
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// GET /api/calculators/xp?skill=Smithing&from=1&to=99
+// Cost per XP and XP per hour per method of the skill, ranked cheapest first,
+// with XP-to-target from the shared curve. A profitable method's cost per XP
+// is negative: it pays you to train. No boost, wastage or tax assumptions -
+// not_covered says so, and each method's own assumptions live on the method.
+router.get('/xp', async (req, res, next) => {
+  try {
+    const skill = parseSkill(req.query.skill);
+    if (!skill.ok) return badRequest(res, skill.message);
+    const from = parseLevel(req.query.from, 'from');
+    if (!from.ok) return badRequest(res, from.message);
+    const to = parseLevel(req.query.to, 'to');
+    if (!to.ok) return badRequest(res, to.message);
+
+    const fromLevel = from.value === undefined ? 1 : from.value;
+    const toLevel = to.value === undefined ? xpCurve.MAX_LEVEL : to.value;
+    if (toLevel < fromLevel) return badRequest(res, 'to must be at least from');
+
+    await ensureSeeded();
+    // buildXpPlan ranks only the requested skill and every decorated skill is
+    // the stored row's own, so prune the raw rows before decorating: the plan
+    // costs its skill's rows' decoration, not the whole table's.
+    const wanted = String(skill.value).toLowerCase();
+    const rows = getAll(
+      "SELECT * FROM methods WHERE source = 'custom' OR is_seed_visible = 1"
+    ).filter((row) => String(row.skill || '').toLowerCase() === wanted);
+    // The wiki_titles cache is read once per request and handed to decoration;
+    // per-requirement point queries here used to dominate the route's latency.
+    const itemsById = await loadItemIndex();
+    const titlesByInput = wikiTitles.getCachedAll();
+    const methods = rows.map((row) => decorateMethod(row, itemsById, titlesByInput));
+
+    res.json(
+      buildXpPlan({
+        skill: skill.value,
+        from: fromLevel,
+        to: toLevel,
+        methods,
+        curve: xpCurve,
+        priceMeta: priceMeta(weirdgloop.getCatalogueFetchedAt()),
+        now: Date.now()
+      })
+    );
+  } catch (error) {
+    next(error);
+  }
+});
+// --- Invention disassembly: cost per component at the player's level -------
+//
+// GET /api/calculators/disassembly?component=Simple+components&invention_level=90
+// Ranks every item that disassembles into the component by cost per material.
+
+function parseArr(s) {
+  if (!s) return [];
+  try {
+    const p = JSON.parse(s);
+    return Array.isArray(p) ? p : [p];
+  } catch {
+    return [];
+  }
+}
+
+
+router.get('/disassembly', async (req, res, next) => {
+  try {
+    const component = req.query.component;
+    if (component === undefined || component === null || String(component).trim() === '') {
+      return badRequest(res, 'component is required');
+    }
+    const comp = String(component).trim();
+    const levelRaw = req.query.invention_level !== undefined
+      ? req.query.invention_level
+      : (req.query.inventionLevel !== undefined ? req.query.inventionLevel : req.query.level);
+    // Validate the level with the shared query-param parser. The default is 1
+    // (no junk-reduction research), so a call without a level answers the wiki
+    // calculator's own base numbers; pass the player's Invention level to
+    // apply the research tiers.
+    const parsedLevel = parseIntParam(levelRaw, 'invention_level', { min: 1, max: 120 });
+    if (!parsedLevel.ok) return badRequest(res, parsedLevel.message);
+    const inventionLevel = parsedLevel.value === undefined ? 1 : parsedLevel.value;
+
+    const short = disassemblyCost.stripComponentName(comp);
+    const db = getDatabase();
+    // The component match below is textual: stripComponentName only lowercases
+    // and strips a trailing 'parts'/'components' word, so an entry that
+    // matches always contains the stripped query as a case-insensitive
+    // substring of the stored JSON array (the wiki's component vocabulary is
+    // ASCII, like the chances table it maps to). LIKE pre-filters the store so
+    // the scan JSON-parses candidates only, never one parse per stored row per
+    // request; the exact per-row match is unchanged and re-checks every
+    // candidate. The JSON-escaped needle keeps rows whose stored names carry
+    // escaped quotes or backslashes reachable; LIKE wildcards in the query are
+    // escaped so user input can only ever over-match, never under-match.
+    const likeEscape = (needle) => `%${needle.replace(/[\\%_]/g, '\\$&')}%`;
+    const plainNeedle = likeEscape(short);
+    const jsonNeedle = likeEscape(JSON.stringify(short).slice(1, -1));
+    const rows = db.prepare(`
+      SELECT * FROM disassembly_items
+      WHERE normal_materials LIKE ? ESCAPE '\\'
+         OR normal_materials LIKE ? ESCAPE '\\'
+         OR special_materials LIKE ? ESCAPE '\\'
+         OR special_materials LIKE ? ESCAPE '\\'
+    `).all(plainNeedle, jsonNeedle, plainNeedle, jsonNeedle);
+    // Warm the catalogue; the shared id -> item index below is built with it
+    // (services/weirdgloop.js), never per request.
+    await weirdgloop.getItemMapping();
+    const byId = weirdgloop.getItemIndexCached().byId;
+    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+    const priceMeta = {
+      kind: 'guide price (daily)',
+      fetched_at: Number.isFinite(fetchedAt) ? new Date(fetchedAt).toISOString() : null,
+      age_seconds: Number.isFinite(fetchedAt) ? Math.max(0, Math.round((Date.now() - fetchedAt) / 1000)) : null
+    };
+
+    const results = [];
+
+    for (const row of rows) {
+      const normal = parseArr(row.normal_materials).map((x) => String(x));
+      const special = parseArr(row.special_materials).map((x) => String(x));
+      const isSpecial = special.some((m) => disassemblyCost.stripComponentName(m) === short);
+      const isNormal = normal.some((m) => disassemblyCost.stripComponentName(m) === short);
+      if (!isSpecial && !isNormal) continue;
+
+      const raw = (() => {
+        try { return row.raw_json ? JSON.parse(row.raw_json) : null; } catch { return null; }
+      })();
+      const item = row.item_id != null ? byId.get(row.item_id) : null;
+      // use catalogue price or value as last resort, matching search.js:
+      let resolvedPrice = null;
+      if (item) {
+        if (item.price != null && item.price > 0) resolvedPrice = item.price;
+        else if (item.value != null && item.value > 0) resolvedPrice = item.value;
+      }
+      const itemQty = row.required_quantity != null ? row.required_quantity : (raw && raw.item_quantity != null ? raw.item_quantity : 1);
+      const augmented = row.augmented === 1;
+
+      let entry;
+      if (isSpecial) {
+        let qty = 1;
+        let fraction = null;
+        let numerator = null;
+        let denominator = null;
+        if (raw && raw.special) {
+          const parsed = disassemblyCost.parseSpecialEntry(raw.special, comp);
+          if (parsed) {
+            qty = parsed.quantity || 1;
+            numerator = parsed.numerator;
+            denominator = parsed.denominator;
+            fraction = parsed.fraction;
+          }
+        }
+        if (augmented) qty = qty * 4;
+        const junk = 0;
+        const expected = disassemblyCost.expectedMaterials({ junk, chance: fraction != null ? fraction : 0, quantity: qty });
+        // if fraction unknown, expected 0 -> unknown
+        const expectedVal = fraction == null ? null : expected;
+        const cost = (fraction == null || resolvedPrice == null)
+          ? null
+          : disassemblyCost.costPerMaterial({ price: resolvedPrice, itemQuantity: itemQty, expected: expectedVal });
+        // An unpriced row answers no figures: null means unknown, never 0.
+        const mph = (fraction == null || resolvedPrice == null)
+          ? null
+          : disassemblyCost.materialsPerHour(expectedVal);
+        entry = {
+          item: item ? { id: item.id, name: item.name, icon: null, members: item.members } : { id: row.item_id, name: row.name },
+          profile: { name: row.name, level: row.level, category: row.category, augmented },
+          kind: 'special',
+          special_chance: fraction == null ? null : { numerator, denominator },
+          quantity: qty,
+          junk: 0,
+          price: resolvedPrice != null ? { value: resolvedPrice, ...priceMeta } : { value: null, ...priceMeta },
+          buy_limit: item ? item.limit : null,
+          expected_materials_per_disassembly: expectedVal,
+          master_modified_chance: null,
+          cost_per_material: cost,
+          materials_per_hour: mph,
+          prices_known: resolvedPrice != null
+        };
+      } else {
+        const normalQtyBase = row.normal_material_quantity != null
+          ? row.normal_material_quantity
+          : (raw && raw.mat_quantity != null ? raw.mat_quantity : 1);
+        let normalQty = normalQtyBase;
+        if (augmented) normalQty = normalQty * 4;
+        const junk = disassemblyCost.junkAtLevel(raw && raw.junk, inventionLevel, { augmented, itemLevel: row.level });
+        const chanceFraction = disassemblyCost.chanceForCategory(row.category, short, raw && raw.materials);
+        const masterMod = disassemblyCost.masterModifierForCategory(row.category, raw && raw.mastermod);
+        const rare = disassemblyCost.isRareUncommonAncient(short);
+        const masterModified = chanceFraction == null ? null : disassemblyCost.masterModifiedChance(chanceFraction, { isRareUncommonAncient: rare, masterModifier: masterMod });
+        const expected = chanceFraction == null ? null : disassemblyCost.expectedMaterials({ junk, chance: chanceFraction, quantity: normalQty });
+        const cost = (chanceFraction == null || resolvedPrice == null || expected == null)
+          ? null
+          : disassemblyCost.costPerMaterial({ price: resolvedPrice, itemQuantity: itemQty, expected });
+        // An unpriced row answers no figures: null means unknown, never 0.
+        const mph = (expected == null || resolvedPrice == null)
+          ? null
+          : disassemblyCost.materialsPerHour(expected);
+        entry = {
+          item: item ? { id: item.id, name: item.name, icon: null, members: item.members } : { id: row.item_id, name: row.name },
+          profile: { name: row.name, level: row.level, category: row.category, augmented },
+          kind: 'normal',
+          raw_chance: chanceFraction,
+          master_modified_chance: masterModified,
+          quantity: normalQty,
+          junk: junk,
+          price: resolvedPrice != null ? { value: resolvedPrice, ...priceMeta } : { value: null, ...priceMeta },
+          buy_limit: item ? item.limit : null,
+          expected_materials_per_disassembly: expected,
+          cost_per_material: cost,
+          materials_per_hour: mph,
+          prices_known: resolvedPrice != null
+        };
+      }
+
+      results.push(entry);
+    }
+
+    // rank by cost per material ascending; unknowns last
+    results.sort((a, b) => {
+      const ca = a.cost_per_material;
+      const cb = b.cost_per_material;
+      if (ca == null && cb == null) return 0;
+      if (ca == null) return 1;
+      if (cb == null) return -1;
+      return ca - cb;
+    });
+
+    // No stored profile gives this component: an unknown component name, not
+    // an empty answer.
+    if (results.length === 0) {
+      return badRequest(res, `no disassembly profile gives ${comp}`);
+    }
+
+    const allKnown = results.every((r) => r.prices_known);
+
+    res.json({
+      component: comp,
+      invention_level: inventionLevel,
+      count: results.length,
+      prices_known: allKnown,
+      results,
+      not_covered: [
+        'Disassembly XP is not computed.',
+        'Augmented item levels beyond the x4 materials rule are not modelled.',
+        'Machine specials are not covered.',
+        'A special material\'s materials per hour extrapolates the wiki module\'s 3000 disassemblies an hour.'
+      ]
     });
   } catch (error) {
     next(error);

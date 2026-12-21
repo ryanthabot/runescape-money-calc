@@ -47,6 +47,51 @@ function parseIntegerParam(value, fieldName, { min, max, fallback }) {
   return parsed;
 }
 
+// Optional ISO 8601 date or timestamp ("2026-12-20" or
+// "2026-12-20T13:00:00Z"), answered by the route that asks for it. Returns
+// {ok, value} with the value normalized to UTC ISO for string comparison
+// against stored ISO timestamps; undefined when the param was absent or blank.
+// A date-only value is midnight UTC, while a zoneless date-time
+// ("2026-12-20T10:00:00") is read by Date.parse in the host's local timezone:
+// pass a zone unless that is what you mean. endOfDay extends a date-only value
+// to the end of that UTC day (23:59:59.999) so a `to` bound includes the whole
+// day; a value that names an instant is left alone.
+function parseTimestampParam(raw, fieldName, { endOfDay = false } = {}) {
+  if (raw === undefined || String(raw).trim() === '') {
+    return { ok: true, value: undefined };
+  }
+  const str = String(raw).trim();
+  if (!/^\d{4}-\d{2}-\d{2}($|T)/.test(str)) {
+    return { ok: false, message: `${fieldName} must be an ISO 8601 date or timestamp` };
+  }
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(str);
+  const ms = Date.parse(dateOnly && endOfDay ? `${str}T23:59:59.999Z` : str);
+  if (Number.isNaN(ms)) {
+    return { ok: false, message: `${fieldName} must be an ISO 8601 date or timestamp` };
+  }
+  return { ok: true, value: new Date(ms).toISOString() };
+}
+
+// Optional UTC calendar-day query param ("2026-12-20"), answered by the route
+// that asks for it. Strict shape and a real calendar day — Date.parse of the
+// midnight spelling must round-trip to the same text, so '2026-02-30' is
+// rejected instead of silently rolling over to March. Returns {ok, value}
+// with the value undefined when the param was absent or blank.
+function parseDayParam(raw, fieldName) {
+  if (raw === undefined || String(raw).trim() === '') {
+    return { ok: true, value: undefined };
+  }
+  const str = String(raw).trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+    return { ok: false, message: `${fieldName} must be a UTC date (YYYY-MM-DD)` };
+  }
+  const ms = Date.parse(`${str}T00:00:00Z`);
+  if (Number.isNaN(ms) || new Date(ms).toISOString().slice(0, 10) !== str) {
+    return { ok: false, message: `${fieldName} must be a UTC date (YYYY-MM-DD)` };
+  }
+  return { ok: true, value: str };
+}
+
 // limit/offset pair shared by every list endpoint: limit defaults to
 // DEFAULT_LIMIT (min 1), offset to 0. Pure: the caller formats the error.
 function parsePagination(query) {
@@ -83,6 +128,8 @@ module.exports = {
   badRequest,
   parseIntParam,
   parseIntegerParam,
+  parseTimestampParam,
+  parseDayParam,
   parsePagination,
   parseMembersFilter,
   parseIdParam

@@ -13,7 +13,7 @@
 //
 // 51 categories, ids 0-50, in the documented order.
 
-module.exports = [
+const geCatalogueCategories = [
   { id: 0, name: 'Miscellaneous' },
   { id: 1, name: 'Ammo' },
   { id: 2, name: 'Arrows' },
@@ -66,3 +66,10 @@ module.exports = [
   { id: 49, name: 'Hybrid armour' },
   { id: 50, name: 'Skip tickets' }
 ];
+
+// Frozen so no consumer can reorder or edit the shared taxonomy at runtime:
+// routes/market.js serves it as the curated tables and services/geCatalogue.js
+// walks it to harvest the catalogue.
+module.exports = Object.freeze(
+  geCatalogueCategories.map((category) => Object.freeze(category))
+);

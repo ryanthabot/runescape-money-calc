@@ -67,6 +67,51 @@ function isIso8601Timestamp(value) {
   return true;
 }
 
+// The same grammar as a SQL expression over the trades.traded_at column, so a
+// read can classify rows in SQLite instead of materialising every row to do it
+// in JS (#604). It must answer exactly what isIso8601Timestamp answers:
+// tradeGrammarParity.test.js pins the two together over a corpus and fuzzed
+// spellings. Shape, calendar day (date() normalises a rolled-over day, so only
+// an exact round-trip is a real one) and the time and offset component ranges.
+const ISO_TRADED_AT_SQL = `(
+  (
+    length(traded_at) = 10
+    OR (
+      length(traded_at) >= 19
+      AND substr(traded_at, 11, 1) = 'T'
+      AND substr(traded_at, 12, 2) GLOB '[0-9][0-9]'
+      AND substr(traded_at, 14, 1) = ':'
+      AND substr(traded_at, 15, 2) GLOB '[0-9][0-9]'
+      AND substr(traded_at, 17, 1) = ':'
+      AND substr(traded_at, 18, 2) GLOB '[0-9][0-9]'
+      AND substr(traded_at, 12, 2) <= '23'
+      AND substr(traded_at, 15, 2) <= '59'
+      AND substr(traded_at, 18, 2) <= '59'
+      AND (
+        substr(traded_at, 20) = ''
+        OR substr(traded_at, 20) = 'Z'
+        OR substr(traded_at, 20) GLOB '[+-][0-9][0-9]:[0-9][0-9]'
+        OR (
+          substr(traded_at, 20, 1) = '.'
+          AND (
+            (length(traded_at) >= 21 AND trim(substr(traded_at, 21), '0123456789') = '')
+            OR (substr(traded_at, -1) = 'Z' AND length(traded_at) >= 22
+                AND trim(substr(traded_at, 21, length(traded_at) - 21), '0123456789') = '')
+            OR (substr(traded_at, -6) GLOB '[+-][0-9][0-9]:[0-9][0-9]' AND length(traded_at) >= 27
+                AND trim(substr(traded_at, 21, length(traded_at) - 26), '0123456789') = '')
+          )
+        )
+      )
+      AND (
+        substr(traded_at, -6, 1) NOT IN ('+', '-')
+        OR (substr(traded_at, -5, 2) <= '23' AND substr(traded_at, -2, 2) <= '59')
+      )
+    )
+  )
+  AND substr(traded_at, 1, 10) GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
+  AND date(substr(traded_at, 1, 10)) = substr(traded_at, 1, 10)
+)`;
+
 // Deterministic identity of one parsed Grand Exchange offer: item, side,
 // quantity, price and the instant the offer was placed. The instant must
 // already be a strict ISO-8601 spelling (isIso8601Timestamp below), and it is
@@ -111,5 +156,6 @@ module.exports = {
   SOURCE_OFFER_READER,
   offerDedupeKey,
   isIso8601Timestamp,
+  ISO_TRADED_AT_SQL,
   ensureTradeIngestColumns
 };

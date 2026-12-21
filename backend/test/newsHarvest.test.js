@@ -300,6 +300,54 @@ describe('GET /api/news', () => {
     expect(res.body.total).toBe(1);
   });
 
+  it.each([
+    ['from', 'not-a-date'],
+    ['to', 'not-a-date'],
+    ['from', '2026-13-40'],
+    ['to', '2026-13-40']
+  ])('answers 400 for a junk %s date (%s)', async (field, value) => {
+    const res = await request(app).get('/api/news').query({ [field]: value });
+    expect(res.status).toBe(400);
+    expect(res.body.error.status).toBe(400);
+    expect(res.body.error.message).toBe(`${field} must be an ISO 8601 date or timestamp`);
+  });
+
+  it('accepts an ISO date-only from/to and normalizes it before filtering', async () => {
+    const res = await request(app).get('/api/news').query({ from: '2026-12-15', to: '2026-12-15' });
+    expect(res.status).toBe(200);
+    expect(res.body.news.map((row) => row.title)).toEqual(['Middle announcement']);
+    expect(res.body.total).toBe(1);
+  });
+
+  it('a date-only to covers the whole day, not just its midnight', async () => {
+    seedNews([
+      {
+        guid: 'news-late',
+        title: 'Late announcement',
+        category: 'Game Updates',
+        pub_date: '2026-12-15T18:30:00.000Z'
+      }
+    ]);
+
+    const res = await request(app)
+      .get('/api/news')
+      .query({ from: '2026-12-15', to: '2026-12-15' });
+    expect(res.status).toBe(200);
+    expect(res.body.news.map((row) => row.title)).toEqual([
+      'Late announcement',
+      'Middle announcement'
+    ]);
+    expect(res.body.total).toBe(2);
+  });
+
+  it('answers 400 when from is after to', async () => {
+    const res = await request(app)
+      .get('/api/news')
+      .query({ from: '2026-12-18', to: '2026-12-15' });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toEqual({ message: 'from must not be after to', status: 400 });
+  });
+
   it('paginates with limit and offset', async () => {
     const res = await request(app).get('/api/news').query({ limit: 1, offset: 1 });
     expect(res.status).toBe(200);
@@ -317,5 +365,42 @@ describe('GET /api/news', () => {
     await request(app).get('/api/news');
     await request(app).get('/api/news/harvest-status');
     expect(politeGet).not.toHaveBeenCalled();
+  });
+});
+
+describe('newsHarvest.isStale', () => {
+  const minutesAgo = (minutes) => new Date(Date.now() - minutes * 60 * 1000).toISOString();
+
+  it.each([
+    ['null', null],
+    ['undefined', undefined],
+    ['an empty string', '']
+  ])('treats a missing date (%s) as stale', (_label, iso) => {
+    expect(newsHarvest.isStale(iso, 30)).toBe(true);
+  });
+
+  it('treats an unparseable date as stale', () => {
+    expect(newsHarvest.isStale('not-a-date', 30)).toBe(true);
+  });
+
+  it('treats a date inside a custom ttl as fresh', () => {
+    expect(newsHarvest.isStale(minutesAgo(5), 30)).toBe(false);
+  });
+
+  it('treats a date older than a custom ttl as stale', () => {
+    expect(newsHarvest.isStale(minutesAgo(31), 30)).toBe(true);
+  });
+
+  it('reads the ttl it is given, not a fixed one', () => {
+    const iso = minutesAgo(10);
+    expect(newsHarvest.isStale(iso, 30)).toBe(false);
+    expect(newsHarvest.isStale(iso, 5)).toBe(true);
+  });
+
+  it('falls back to the default ttl when none is given', () => {
+    const justInside = minutesAgo(newsHarvest.DEFAULT_TTL_MINUTES - 1);
+    const justOutside = minutesAgo(newsHarvest.DEFAULT_TTL_MINUTES + 1);
+    expect(newsHarvest.isStale(justInside)).toBe(false);
+    expect(newsHarvest.isStale(justOutside)).toBe(true);
   });
 });
