@@ -1,0 +1,229 @@
+// Source-scan guard for issues #659, #684 and #690: code must never check a
+// request-supplied name against a plain-object allow-list with `in`. `in`
+// walks the prototype chain, so `sort in SORT_KEYS` accepts `constructor`,
+// `toString` or `valueOf` and the route silently sorts on an inherited
+// function instead of answering 400. ESLint cannot express this rule, so this
+// reads backend/src the way the frontend's DataTable layout guard and the
+// money/api-mock guards read their sources.
+//
+// The safe shapes are the own-property tests (Object.hasOwn(SORT_KEYS, sort),
+// Object.prototype.hasOwnProperty.call(SORT_KEYS, sort)) and an array's
+// includes. A row lookup (`key in row`) and a `for (... in ...)` loop are not
+// membership tests against an allow-list and pass. Nothing here touches a
+// database or the app: it reads source files only.
+const fs = require('fs');
+const path = require('path');
+
+const SRC = path.resolve(__dirname, '..', 'src');
+const REPO_ROOT = path.resolve(__dirname, '..', '..');
+
+// The allow-list names in backend/src today. The conventions below already
+// cover them; the set pins them by name so a rename cannot quietly drop one
+// out of the scan.
+const PINNED_ALLOW_LISTS = new Set([
+  'ALCH_SORTS',
+  'ALLOWED_HOST',
+  'DEAL_SORTS',
+  'FLIP_SORTS',
+  'SCREENER_SORTS',
+  'VALID_DIRECTIONS'
+]);
+
+// The naming conventions the code uses for an allow-list, matched
+// case-insensitively: VALID_X, ALLOWED_X, X_ALLOWED, X_SORTS, X_ALLOWLIST and
+// X_KEYS (a key set is an allow-list by shape).
+const ALLOW_LIST_PATTERNS = [
+  /^VALID_/i,
+  /^ALLOWED_/i,
+  /_ALLOWED$/i,
+  /_SORTS$/i,
+  /_ALLOWLIST$/i,
+  /_KEYS$/i
+];
+
+function isAllowListName(name) {
+  return PINNED_ALLOW_LISTS.has(name) || ALLOW_LIST_PATTERNS.some((pattern) => pattern.test(name));
+}
+
+// The source with comments and the contents of string and template literals
+// blanked (newlines kept), so an `in` in prose or in a message is never read
+// as an operator and every offset still maps to its line in the file.
+function codeOnly(source) {
+  let out = '';
+  let i = 0;
+  while (i < source.length) {
+    const ch = source[i];
+    const next = source[i + 1];
+    if (ch === '/' && next === '/') {
+      const end = source.indexOf('\n', i);
+      const stop = end === -1 ? source.length : end;
+      out += ' '.repeat(stop - i);
+      i = stop;
+    } else if (ch === '/' && next === '*') {
+      const end = source.indexOf('*/', i + 2);
+      const stop = end === -1 ? source.length : end + 2;
+      out += source.slice(i, stop).replace(/[^\n]/g, ' ');
+      i = stop;
+    } else if (ch === "'" || ch === '"' || ch === '`') {
+      let j = i + 1;
+      out += ch;
+      while (j < source.length) {
+        if (source[j] === '\\') {
+          // Keep a line continuation's newline so line numbers stay exact.
+          out += source[j + 1] === '\n' ? ' \n' : '  ';
+          j += 2;
+        } else if (source[j] === ch) {
+          out += ch;
+          j += 1;
+          break;
+        } else {
+          out += source[j] === '\n' ? '\n' : ' ';
+          j += 1;
+        }
+      }
+      i = j;
+    } else {
+      out += ch;
+      i += 1;
+    }
+  }
+  return out;
+}
+
+// The [start, end] ranges of `for (...)` headers, so a for-in loop is never
+// read as a membership test.
+function forHeaders(code) {
+  const ranges = [];
+  for (const match of code.matchAll(/\bfor\s*\(/g)) {
+    let depth = 0;
+    for (let i = match.index + match[0].length - 1; i < code.length; i += 1) {
+      if (code[i] === '(') depth += 1;
+      else if (code[i] === ')') {
+        depth -= 1;
+        if (depth === 0) {
+          ranges.push([match.index, i]);
+          break;
+        }
+      }
+    }
+  }
+  return ranges;
+}
+
+// The expression on the left of an `in` at `at`, for the failure message.
+function leftOperand(code, at) {
+  let end = at;
+  while (end > 0 && /\s/.test(code[end - 1])) end -= 1;
+  let start = end;
+  while (start > 0 && /[\w$.[\]'"]/.test(code[start - 1])) start -= 1;
+  return code.slice(start, end);
+}
+
+// Every membership test in `source` whose right-hand side is allow-list-named.
+function scanSource(source, file = '<source>') {
+  const code = codeOnly(source);
+  const headers = forHeaders(code);
+  const problems = [];
+  for (const match of code.matchAll(/\bin\b/g)) {
+    const at = match.index;
+    if (headers.some(([start, end]) => at >= start && at <= end)) continue;
+    const rhs = code.slice(at + 2).match(/^\s*([A-Za-z_$][\w$]*)/);
+    if (!rhs || !isAllowListName(rhs[1])) continue;
+    const line = code.slice(0, at).split('\n').length;
+    problems.push({ file, line, name: rhs[1], expression: `${leftOperand(code, at)} in ${rhs[1]}` });
+  }
+  return problems;
+}
+
+// Every JavaScript file under backend/src, recursively.
+function sourceFiles(dir = SRC, out = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) sourceFiles(full, out);
+    else if (entry.name.endsWith('.js')) out.push(full);
+  }
+  return out;
+}
+
+function relative(file) {
+  return path.relative(REPO_ROOT, file).split(path.sep).join('/');
+}
+
+function scanTree(dir = SRC) {
+  return sourceFiles(dir).flatMap((file) => scanSource(fs.readFileSync(file, 'utf8'), relative(file)));
+}
+
+function describeProblem({ file, line, expression, name }) {
+  return (
+    `${file}:${line}: '${expression}' tests membership of an allow-list with 'in', which also ` +
+    `accepts Object.prototype names; use Object.hasOwn(${name}, key) or ${name}.includes(key)`
+  );
+}
+
+describe('the allow-list membership guard', () => {
+  it('fails an `in` test against an allow-list, naming the file, line and expression', () => {
+    const problems = scanSource('if (key in SORT_KEYS) {\n  use(key);\n}\n', 'backend/src/routes/example.js');
+    expect(problems.map(describeProblem)).toEqual([
+      "backend/src/routes/example.js:1: 'key in SORT_KEYS' tests membership of an allow-list with 'in', which also accepts Object.prototype names; use Object.hasOwn(SORT_KEYS, key) or SORT_KEYS.includes(key)"
+    ]);
+  });
+
+  it('passes an own-property test', () => {
+    expect(scanSource('if (!Object.hasOwn(SORT_KEYS, key)) return badRequest(res);\n')).toEqual([]);
+  });
+
+  it('passes an array include', () => {
+    expect(scanSource('if (!SORT_KEYS.includes(key)) return badRequest(res);\n')).toEqual([]);
+  });
+
+  it('passes a row lookup that is not an allow-list', () => {
+    expect(scanSource('if (key in row) value = row[key];\n')).toEqual([]);
+  });
+
+  it('passes a for-in loop', () => {
+    expect(scanSource('for (const key in SORT_KEYS) {\n  use(key);\n}\n')).toEqual([]);
+  });
+
+  it('passes a mention in a comment or a string', () => {
+    expect(scanSource("// never write `sort in FLIP_SORTS`\nconst message = 'sort in FLIP_SORTS';\n")).toEqual([]);
+  });
+
+  it('reads the naming conventions case-insensitively', () => {
+    expect(scanSource('if (key in allowed_hosts) use(key);\n')).toHaveLength(1);
+    expect(scanSource('if (key in valid_directions) use(key);\n')).toHaveLength(1);
+    expect(scanSource('if (key in flip_sorts) use(key);\n')).toHaveLength(1);
+    expect(scanSource('if (key in some_allowlist) use(key);\n')).toHaveLength(1);
+    expect(scanSource('if (key in hosts_allowed) use(key);\n')).toHaveLength(1);
+  });
+
+  it('scans every JavaScript file under backend/src, recursively', () => {
+    const files = sourceFiles().map((file) => path.relative(SRC, file).split(path.sep).join('/'));
+
+    // An independent walk (readdir + stat) proves the guard's own walk is
+    // recursive and complete rather than just agreeing with itself.
+    const expected = [];
+    (function walk(dir, prefix) {
+      for (const name of fs.readdirSync(dir)) {
+        const full = path.join(dir, name);
+        const rel = prefix ? `${prefix}/${name}` : name;
+        if (fs.statSync(full).isDirectory()) walk(full, rel);
+        else if (name.endsWith('.js')) expected.push(rel);
+      }
+    })(SRC, '');
+
+    expect(files.sort()).toEqual(expected.sort());
+    expect(files).toEqual(
+      expect.arrayContaining([
+        'index.js',
+        'middleware/queryParams.js',
+        'models/database.js',
+        'routes/market.js',
+        'services/weirdgloop.js'
+      ])
+    );
+  });
+
+  it('finds no allow-list membership test in backend/src', () => {
+    expect(scanTree().map(describeProblem)).toEqual([]);
+  });
+});
