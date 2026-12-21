@@ -45,9 +45,59 @@ function isAllowListName(name) {
   return PINNED_ALLOW_LISTS.has(name) || ALLOW_LIST_PATTERNS.some((pattern) => pattern.test(name));
 }
 
-// The source with comments and the contents of string and template literals
-// blanked (newlines kept), so an `in` in prose or in a message is never read
-// as an operator and every offset still maps to its line in the file.
+// Characters that can end an expression, so a `/` after one is a division: a
+// word character, a closing bracket, a quote or a backtick.
+const EXPRESSION_END = /[\w$)\]}'"`]/;
+
+// Keywords that end in a word character but still expect an operand, so a `/`
+// after one starts a regex literal.
+const REGEX_AFTER_KEYWORD = new Set([
+  'await', 'case', 'delete', 'do', 'else', 'in', 'instanceof', 'new', 'of',
+  'return', 'throw', 'typeof', 'void', 'yield'
+]);
+
+// Whether the code read so far ends an expression: its previous significant
+// character is an expression end, unless that is the last letter of a keyword
+// expecting an operand.
+function endsExpression(code) {
+  let i = code.length - 1;
+  while (i >= 0 && /\s/.test(code[i])) i -= 1;
+  if (i < 0) return false;
+  const ch = code[i];
+  if (!EXPRESSION_END.test(ch)) return false;
+  if (!/\w/.test(ch)) return true;
+  let start = i;
+  while (start > 0 && /\w/.test(code[start - 1])) start -= 1;
+  return !REGEX_AFTER_KEYWORD.has(code.slice(start, i + 1));
+}
+
+// The index of the `/` closing the regex literal opened at `start`, or -1 when
+// the line ends first. Escapes and character classes are honoured; -1 lets the
+// caller keep the `/` as code instead of blanking on a guess.
+function regexEnd(source, start) {
+  let inClass = false;
+  for (let i = start + 1; i < source.length; i += 1) {
+    const ch = source[i];
+    if (ch === '\\') {
+      if (source[i + 1] === '\n' || source[i + 1] === '\r') return -1;
+      i += 1;
+    } else if (ch === '\n' || ch === '\r') {
+      return -1;
+    } else if (ch === '[') {
+      inClass = true;
+    } else if (ch === ']') {
+      inClass = false;
+    } else if (ch === '/' && !inClass) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+// The source with comments and the contents of string, template and regex
+// literals blanked (newlines kept), so an `in` in prose, a message or a pattern
+// is never read as an operator and every offset still maps to its line in the
+// file.
 function codeOnly(source) {
   let out = '';
   let i = 0;
@@ -82,6 +132,15 @@ function codeOnly(source) {
         }
       }
       i = j;
+    } else if (ch === '/' && !endsExpression(out)) {
+      const end = regexEnd(source, i);
+      if (end === -1) {
+        out += ch;
+        i += 1;
+      } else {
+        out += `/${' '.repeat(end - i - 1)}/`;
+        i = end + 1;
+      }
     } else {
       out += ch;
       i += 1;
@@ -212,6 +271,41 @@ describe('the allow-list membership guard', () => {
 
   it('passes a mention in a comment or a string', () => {
     expect(scanSource("// never write `sort in FLIP_SORTS`\nconst message = 'sort in FLIP_SORTS';\n")).toEqual([]);
+  });
+
+  it("reads a regex literal's quote as a regex, not a string", () => {
+    expect(scanSource("const re = /'/; if (key in SORT_KEYS) use(key);\n")).toHaveLength(1);
+  });
+
+  it('reads a regex literal containing // as a regex, not a line comment', () => {
+    expect(scanSource('const re = /[//]/; if (key in SORT_KEYS) use(key);\n')).toHaveLength(1);
+  });
+
+  it('keeps a regex literal whole across an escaped slash and a character class', () => {
+    expect(scanSource("const a = /x\\/'/; if (key in FLIP_SORTS) use(key);\n")).toHaveLength(1);
+    expect(scanSource("const b = /[/']/; if (key in FLIP_SORTS) use(key);\n")).toHaveLength(1);
+  });
+
+  it('reads a regex literal after a keyword as a regex', () => {
+    expect(scanSource("function f() { return /'/; } if (key in SORT_KEYS) use(key);\n")).toHaveLength(1);
+  });
+
+  it('still reads a slash after an expression as division', () => {
+    expect(scanSource('const half = (a + b) / 2;\nif (key in SORT_KEYS) use(key);\n')).toHaveLength(1);
+    expect(scanSource('const half = total / 2;\nif (key in SORT_KEYS) use(key);\n')).toHaveLength(1);
+  });
+
+  it('ignores an allow-list mention inside a regex literal', () => {
+    expect(scanSource('const re = /in SORT_KEYS/;\n')).toEqual([]);
+  });
+
+  it('treats an unterminated regex as code instead of blanking the line', () => {
+    expect(scanSource('const re = /abc; if (key in SORT_KEYS) use(key);\n')).toHaveLength(1);
+  });
+
+  it('keeps line numbers across a regex literal', () => {
+    const problems = scanSource("const re = /'/;\nif (key in SORT_KEYS) use(key);\n");
+    expect(problems.map((problem) => problem.line)).toEqual([2]);
   });
 
   it('reads the naming conventions case-insensitively', () => {
