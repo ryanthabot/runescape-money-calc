@@ -1,4 +1,4 @@
-// The lint gate (issue #105; docs/design/direction.md, section 4.3 and slice
+// The lint gate (PR #105; docs/design/direction.md, section 4.3 and slice
 // 12 of the page plan). `react-hooks/set-state-in-effect` is on at `error`
 // for every file of frontend/src, and `npm run lint` fails on any warning in
 // backend/src, backend/test, frontend/src, shared and scripts. The design

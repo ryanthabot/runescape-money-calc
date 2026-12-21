@@ -89,7 +89,7 @@ and pinning its arrangement in every layout, and the storage route's additive
 `GET /api/storage` (the data folder); the lint rule clean in the page and in the parts it
 added. Their decisions are in section 6.20.
 
-**Done in slice 12**: the lint gate (issue #105) — `react-hooks/set-state-in-effect` on at
+**Done in slice 12**: the lint gate (PR #105) — `react-hooks/set-state-in-effect` on at
 `error` for all of `frontend/src`, where switching it on found no site left, and `npm run lint`
 failing on any warning (`--max-warnings=0`) in all five lint areas, with
 `backend/test/lint-gate.test.js` pinning the rule, the budget, the two workflows' Lint step and
