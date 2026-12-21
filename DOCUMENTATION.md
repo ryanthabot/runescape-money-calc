@@ -281,11 +281,12 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   rejects into the error path instead of reading as empty, so the store never clears.
   `GET /api/market/tables` lists the 51 documented categories plus rares, dyes, one table
   per boss in the drop store and one per Archaeology collection in the collection store,
-  each with its stored count, and the harvest lifecycle; the boss and collection lists are
-  built once and reused across requests — rebuilt when their source stores' row counts or
-  their harvest's `harvest_meta` stamp (`drops_last_harvest` / `archaeology_last_harvest`)
-  changes — so neither read rescans `monsters`, `monster_drops` or the archaeology store
-  per request;
+  each with its stored count, and the harvest lifecycle; the boss and collection lists and
+  the per-category membership counts are built once and reused across requests — rebuilt
+  when their source stores' row counts or their harvest's `harvest_meta` stamp
+  (`drops_last_harvest` / `archaeology_last_harvest` / `ge_catalogue_last_harvest`)
+  changes — so no read rescans `monsters`, `monster_drops`, the archaeology store or
+  `ge_category_items` per request;
   `GET /api/market/tables/:slug` serves the members priced live from the item catalogue per
   request — one shared `price_meta` object on the response (`guide price (daily)` with the
   catalogue snapshot's `fetched_at` and `age_seconds`; `price_meta`, not `price`, because
