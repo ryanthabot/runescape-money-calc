@@ -231,7 +231,8 @@ async function fetchGuidePage(key) {
     requirements: parseRequirements(params),
     description: stripWikitext(params.details),
     wikiUrl: pageUrl(key),
-    rawWikitext: wikitext
+    rawWikitext: wikitext,
+    revisionId: Number.isInteger(data.parse.revid) ? data.parse.revid : null
   };
 }
 

@@ -394,6 +394,19 @@ describe('applying the review ledger', () => {
     // The methods list seeds the built-in methods first (and applies the
     // ledger after them); the seed assertions below read those rows.
     await request(app).get('/api/methods?origin=seed');
+
+    // Record the harvested source state in the ledger's verified entries, so
+    // the revision check passes for rows whose source has not changed.
+    const db = getDatabase();
+    const methodRev = db.prepare('SELECT wiki_revision_id FROM methods WHERE wiki_page = ?').get(METHOD_PAGE);
+    const variantRev = db.prepare("SELECT wiki_revision_id FROM methods WHERE wiki_page = ? AND version = ?").get(VARIANT_PAGE, 'with knife');
+    const seedRev = db.prepare("SELECT wiki_revision_id FROM methods WHERE slug = 'headless-shafts'").get();
+    if (methodRev && methodRev.wiki_revision_id != null) FIXTURE_LEDGER.entries[0].wikiRevisionId = methodRev.wiki_revision_id;
+    if (variantRev && variantRev.wiki_revision_id != null) FIXTURE_LEDGER.entries[1].wikiRevisionId = variantRev.wiki_revision_id;
+    if (seedRev && seedRev.wiki_revision_id != null) FIXTURE_LEDGER.entries[4].wikiRevisionId = seedRev.wiki_revision_id;
+    fs.writeFileSync(LEDGER_PATH, JSON.stringify(FIXTURE_LEDGER, null, 2));
+    reviewLedger.loadLedger(LEDGER_PATH, { reload: true });
+    reviewLedger.applyReviewLedger({ db, ledger: FIXTURE_LEDGER });
   }, 30000);
 
   it('sets the statuses of matching methods, variants, recipes, guides and seeds', () => {
@@ -429,7 +442,7 @@ describe('applying the review ledger', () => {
 
   it('changes nothing when applied a second time', () => {
     const before = reviewSnapshot();
-    const result = reviewLedger.applyReviewLedger({ ledger: FIXTURE_LEDGER });
+    const result = reviewLedger.applyReviewLedger();
     expect(result.applied).toBe(true);
     expect(reviewSnapshot()).toEqual(before);
   });
@@ -577,6 +590,55 @@ describe('applying the review ledger', () => {
       reviewLedger.applyReviewLedger({ ledger: FIXTURE_LEDGER });
     }
   });
+
+  // --- Source-state (revision) guard --------------------------------------
+
+  it('does not verify a wiki row whose recorded source state is null', () => {
+    const db = getDatabase();
+    const row = db.prepare('SELECT wiki_revision_id FROM methods WHERE wiki_page = ?').get(METHOD_PAGE);
+    const previous = row ? row.wiki_revision_id : null;
+    db.prepare('UPDATE methods SET wiki_revision_id = NULL WHERE wiki_page = ?').run(METHOD_PAGE);
+    try {
+      const entry = validEntry({
+        identity: { game: 'rs3', page: METHOD_PAGE, version: null },
+        status: 'verified',
+        wikiRevisionId: 999999
+      });
+      reviewLedger.applyReviewLedger({ ledger: { version: 1, entries: [entry] } });
+      expect(methodByPage(METHOD_PAGE)).toMatchObject({
+        review_status: 'unreviewed',
+        review_reason: null
+      });
+    } finally {
+      db.prepare('UPDATE methods SET wiki_revision_id = ? WHERE wiki_page = ?').run(previous, METHOD_PAGE);
+      reviewLedger.applyReviewLedger({ ledger: FIXTURE_LEDGER });
+    }
+  });
+
+  it('leaves a wiki row unreviewed with a reason when the verified entry revision is stale', () => {
+    const db = getDatabase();
+    const row = db.prepare('SELECT wiki_revision_id FROM methods WHERE wiki_page = ?').get(METHOD_PAGE);
+    const recorded = row ? row.wiki_revision_id : null;
+    const stale = (recorded == null ? 0 : recorded) + 1;
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const entry = validEntry({
+        identity: { game: 'rs3', page: METHOD_PAGE, version: null },
+        status: 'verified',
+        wikiRevisionId: stale
+      });
+      reviewLedger.applyReviewLedger({ ledger: { version: 1, entries: [entry] } });
+      expect(methodByPage(METHOD_PAGE)).toMatchObject({
+        review_status: 'unreviewed',
+        review_reason: 'source changed since review'
+      });
+    } finally {
+      error.mockRestore();
+      warn.mockRestore();
+      reviewLedger.applyReviewLedger({ ledger: FIXTURE_LEDGER });
+    }
+  });
 });
 
 // --- The API fields ---------------------------------------------------------
@@ -679,13 +741,15 @@ describe('ledger entry ordering (regression)', () => {
   }, 30000);
 
   it('applies a page-wide entry and a variant entry in either file order with the same result', () => {
+    const revRow = getDatabase().prepare('SELECT wiki_revision_id FROM methods WHERE wiki_page = ?').get(VARIANT_PAGE);
+    const rev = revRow && revRow.wiki_revision_id != null ? revRow.wiki_revision_id : 99;
     const pageWideVerified = {
       kind: 'method',
       identity: { game: 'rs3', page: VARIANT_PAGE, version: null },
       status: 'verified',
       reviewer: 'Reviewer',
       reviewedAt: '2026-12-21',
-      wikiRevisionId: 99,
+      wikiRevisionId: rev,
       reason: null,
       duplicateOf: null,
       history: [{ status: 'verified', at: '2026-12-21', by: 'Reviewer' }]
@@ -736,7 +800,7 @@ describe('ledger entry ordering (regression)', () => {
       reason: null,
       reviewer: 'Reviewer',
       reviewedAt: '2026-12-21',
-      wikiRevisionId: 99,
+      wikiRevisionId: rev,
       history: [{ status: 'verified', at: '2026-12-21', by: 'Reviewer' }]
     };
 
