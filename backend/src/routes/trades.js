@@ -67,6 +67,22 @@ function parseTradedAt(value, fieldName) {
   return { ok: true, value: trimmed };
 }
 
+// The portfolio replay (services/positions.js) multiplies quantity by
+// price_each for a buy's cost and a sell's proceeds, then divides and
+// multiplies the running average again, so a stored product above
+// Number.MAX_SAFE_INTEGER silently loses precision in the cost basis and P/L.
+// Every trade write path checks its pair with this one rule.
+function parseTradeAmount(quantity, priceEach) {
+  const product = quantity * priceEach;
+  if (!Number.isSafeInteger(product)) {
+    return {
+      ok: false,
+      message: `quantity * price_each must be at most ${Number.MAX_SAFE_INTEGER}`
+    };
+  }
+  return { ok: true, value: product };
+}
+
 // api_item_id is stored as TEXT, so the filter is an exact string match.
 function parseItemIdFilter(value) {
   if (value === undefined) return { ok: true, value: null };
@@ -381,6 +397,9 @@ router.post('/ingest', (req, res, next) => {
     const price = parsePositiveInteger(price_each, 'price_each');
     if (!price.ok) return res.status(422).json(validationMessage(price.message));
 
+    const amount = parseTradeAmount(qty.value, price.value);
+    if (!amount.ok) return res.status(422).json(validationMessage(amount.message));
+
     const when = parseTradedAt(offer_placed_at, 'offer_placed_at');
     if (!when.ok) return res.status(422).json(validationMessage(when.message));
 
@@ -498,6 +517,9 @@ router.post('/', (req, res, next) => {
     const price = parsePositiveInteger(price_each, 'price_each');
     if (!price.ok) return res.status(422).json(validationMessage(price.message));
 
+    const amount = parseTradeAmount(qty.value, price.value);
+    if (!amount.ok) return res.status(422).json(validationMessage(amount.message));
+
     const when = parseTradedAt(traded_at, 'traded_at');
     if (!when.ok) return res.status(422).json(validationMessage(when.message));
 
@@ -573,9 +595,15 @@ router.put('/:id', (req, res, next) => {
       params.push(dir.value);
     }
 
+    // The pair is checked as the row will be after the update: a field on its
+    // own may be small while its product with the stored other one is not.
+    let nextQuantity = existing.quantity;
+    let nextPriceEach = existing.price_each;
+
     if (quantity !== undefined) {
       const qty = parsePositiveInteger(quantity, 'quantity');
       if (!qty.ok) return res.status(422).json(validationMessage(qty.message));
+      nextQuantity = qty.value;
       updates.push('quantity = ?');
       params.push(qty.value);
     }
@@ -583,8 +611,14 @@ router.put('/:id', (req, res, next) => {
     if (price_each !== undefined) {
       const price = parsePositiveInteger(price_each, 'price_each');
       if (!price.ok) return res.status(422).json(validationMessage(price.message));
+      nextPriceEach = price.value;
       updates.push('price_each = ?');
       params.push(price.value);
+    }
+
+    if (quantity !== undefined || price_each !== undefined) {
+      const amount = parseTradeAmount(nextQuantity, nextPriceEach);
+      if (!amount.ok) return res.status(422).json(validationMessage(amount.message));
     }
 
     if (traded_at !== undefined) {
