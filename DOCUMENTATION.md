@@ -162,9 +162,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   the way `identityKey` does, and an entry that matches no stored row is named in the
   result's `unmatched` list and logged, so a stale entry is visible instead of silently
   reported as applied. Methods and guides expose
-  `review_status`, `reviewed_at`, `review_reason`, `duplicate_of` and `wiki_revision_id`;
-  a custom method or a
-  guide copy answers null for all four. The columns are added by an idempotent
+  `review_status`, `reviewed_at`, `review_reason` and `duplicate_of`; a custom method or a
+  guide copy answers null for all four. The recorded source state (`wiki_revision_id`) is
+  stored on the row for the ledger's use and is read directly from the database; it is not
+  part of the API view. The columns are added by an idempotent
   PRAGMA-guarded step (SQLite has no `ADD COLUMN IF NOT EXISTS`; the migration file records
   it the way `006_wiki_identity.sql` and `020_offer_reader_ingest.sql` do). Nothing is
   hidden, ranked or labelled by the status yet.
