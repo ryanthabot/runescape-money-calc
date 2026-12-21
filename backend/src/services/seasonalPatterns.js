@@ -30,10 +30,9 @@ const HOLDING = 'holding';
 const BROKEN = 'broken';
 const INSUFFICIENT_HISTORY = 'insufficient_history';
 
-// Why an occurrence carries no figures: outside the archive's coverage, or a
-// window boundary the archive cannot price. Both are labels, never a 0.
+// Why an occurrence carries no figures: outside the archive's coverage. A
+// label, never a 0.
 const UNOBSERVED_OUTSIDE = 'outside archive coverage';
-const UNOBSERVED_NO_PRICE = 'no stored price at a window boundary';
 
 const MEAN_KIND = 'mean over observed occurrences';
 
@@ -529,13 +528,15 @@ function evaluateOccurrence(type, occurrence, rows, now) {
     return unobservedOccurrence(type, occurrence, UNOBSERVED_OUTSIDE);
   }
 
+  // The coverage guard above spans the whole window (rows[0] at or before
+  // preStart, the last row at or after postEnd), so every boundary has a row at
+  // or before it, and trackRecord keeps only finite timestamps and positive
+  // prices - none of these can come back null or unpriced. A caller handing in
+  // unfiltered rows must filter them itself rather than re-add a check here.
   const pre = rowAtOrBefore(rows, preStart);
   const atStart = rowAtOrBefore(rows, start);
   const atEnd = rowAtOrBefore(rows, end);
   const post = rowAtOrBefore(rows, postEnd);
-  if (!pre || !atStart || !atEnd || !post || !(pre.price > 0) || !(atStart.price > 0) || !(atEnd.price > 0)) {
-    return unobservedOccurrence(type, occurrence, UNOBSERVED_NO_PRICE);
-  }
 
   const during = (atEnd.price - atStart.price) / atStart.price;
   return {
@@ -637,7 +638,6 @@ module.exports = {
   BROKEN,
   INSUFFICIENT_HISTORY,
   UNOBSERVED_OUTSIDE,
-  UNOBSERVED_NO_PRICE,
   MEAN_KIND,
   FIGURE_KINDS,
   MAX_HARVESTED_NOTES,

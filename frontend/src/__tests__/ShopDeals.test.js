@@ -276,6 +276,33 @@ describe('Shop deals on the shared DataTable', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
+  it('hides the count on a failed load with active filters, never saying "0 match"', async () => {
+    // The unfiltered read succeeds; the filtered one fails. The count hides on
+    // any error, so the old "0 shop deals match the current filters" cannot
+    // come back unnoticed.
+    api.getShopDeals.mockImplementation(({ search } = {}) =>
+      search
+        ? Promise.reject({
+            response: { status: 502, data: { error: { message: 'Upstream unavailable' } } }
+          })
+        : Promise.resolve({ data: { items: [SNAPE, WHIP], total: 2 } })
+    );
+    renderPage();
+    await screen.findByText('Snape grass');
+    expect(screen.getByText('2 profitable shop deals')).toBeInTheDocument();
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Search items or shops' }), 'whip');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Upstream unavailable');
+    expect(api.getShopDeals).toHaveBeenLastCalledWith(expect.objectContaining({ search: 'whip' }));
+
+    // No count at all: neither the filtered wording nor a zero.
+    expect(screen.queryByText(/shop deals? match(es)? the current filters/)).not.toBeInTheDocument();
+    expect(screen.queryByText('0 shop deals match the current filters')).not.toBeInTheDocument();
+    expect(document.querySelector('.deals-count')).toBeNull();
+    // The way out of the filters is still offered beside the Retry.
+    expect(screen.getByRole('button', { name: 'Clear filters' })).toBeInTheDocument();
+  });
+
   it('opens a deal from its details button, moves focus into the drawer and back', async () => {
     const user = userEvent.setup();
     renderPage();

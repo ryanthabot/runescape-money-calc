@@ -243,6 +243,18 @@ describe('High Alch rune strip: the two prices and the one assumption', () => {
     });
   });
 
+  it('does not fold an unknown fire-rune price into 0 in the assumption tile hint', async () => {
+    const user = userEvent.setup();
+    api.getAlch.mockResolvedValue(
+      page([item()], { natureRunePrice: 10, fireRunePrice: null, fireRunes: 0 })
+    );
+    const { container } = renderHighAlch();
+    await rowsReady(container, 1);
+    await user.click(within(strip()).getByRole('button', { name: 'Increase fire runes' }));
+    await waitFor(() => expect(lastAlchCall()).toMatchObject({ fire_runes: 1 }));
+    expect(within(statTile('Fire runes per cast')).getByText('1 per cast: price unknown')).toBeInTheDocument();
+  });
+
   it('says the rune prices are unknown again when a later answer fails, keeping the strip', async () => {
     const user = userEvent.setup();
     renderHighAlch();
