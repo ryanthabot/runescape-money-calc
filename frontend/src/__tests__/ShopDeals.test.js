@@ -321,11 +321,9 @@ describe('Shop deals on the shared DataTable', () => {
 describe('Shop Deals in the design direction', () => {
   // A fixed local midday for the tests that assert the chip's words: the chip
   // ages its figures against the clock, so a harvest two hours earlier stays
-  // on the same day and reads as a time only. (The fix of the day-boundary
-  // flake, the same shape as PR #667's.)
+  // on the same day and reads as a time only.
   const NOON = new Date(2026, 11, 20, 12, 0).getTime();
-  // Pins only the Date (timers stay real, so the async waits keep working);
-  // the file's afterEach restores the real clock.
+  // Pins only the Date (timers stay real, so the async waits keep working).
   const pinClock = (time = NOON) => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(time);

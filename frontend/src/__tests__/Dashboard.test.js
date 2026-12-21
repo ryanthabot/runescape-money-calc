@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -11,6 +11,11 @@ import { ThemeProvider } from '../context/ThemeContext';
 vi.mock('../api', async (importOriginal) => {
   const { mockApi } = await import('../test/apiMock');
   return mockApi(await importOriginal());
+});
+
+// The chip tests pin the clock; every test starts and ends on real timers.
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 const NAV_LINKS = [
@@ -256,14 +261,15 @@ describe('Dashboard', () => {
   });
 
   it('carries the data status once in the footer, on every route', async () => {
-    // The chip reads the clock itself: pin it, as the test above does, so a
-    // 5-minute-old fetch never falls on the previous day.
+    // The chip reads the clock itself: pin it, and build the status from the
+    // same moment, so the fixture is "today" whenever the suite runs.
     vi.useFakeTimers({ now: NOON, shouldAdvanceTime: true });
     api.getMarketStatus.mockResolvedValue({
       data: {
         ...STATUS,
         last_snapshot: new Date(NOON - HOUR).toISOString(),
-        last_live_prices: new Date(NOON - 5 * MINUTE).toISOString()
+        last_live_prices: new Date(NOON - 5 * MINUTE).toISOString(),
+        last_guide_prices: new Date(NOON - 70 * MINUTE).toISOString()
       }
     });
     const { rerender } = renderDashboard('/search');
@@ -285,7 +291,6 @@ describe('Dashboard', () => {
     expect(document.querySelector('.sidebar-footer .rs-data-status')).toHaveAttribute('data-state', 'live');
     // One shell, one status: the route did not read it again.
     expect(api.getMarketStatus).toHaveBeenCalledTimes(1);
-    vi.useRealTimers();
   });
 
   it('toggles the theme and its label', async () => {

@@ -194,7 +194,7 @@ test('the page is composed from the shared parts, with the shared figures', asyn
   await expect(header.locator('.page-subtitle')).toHaveText(/What is moving, what is trading/);
   await expect(header.locator('.rs-data-status')).toContainText('Guide prices');
   // The chip names the day when the fetch was not today, and the e2e clock is
-  // real: accept either form, but keep the time asserted (PR #667's fix).
+  // real: accept either form, but keep the time asserted.
   await expect(header.locator('.rs-data-status')).toHaveText(
     /Live · updated (\d{2}:\d{2}|\d{1,2} \w{3}, \d{2}:\d{2})$/
   );
