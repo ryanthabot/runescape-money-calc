@@ -467,6 +467,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   `fetched_at` and `age_seconds`), unpriced members listed with `prices_known: false` (a
   collection artefact whose item id never resolved or whose catalogue row is unpriced stays
   listed), each collection row carrying the artefact's wiki-stated `chronotes`.
+  Boss and collection ids are unique per list even when two page names share their first
+  64 slug characters: the first keeps the plain slug, later ones carry a short hash suffix,
+  and each id opens its own table.
   The rares and dyes tables are hand-transcribed from the wiki's discontinued-items and
   dyes pages and shipped as attributed data files (`backend/src/data/rares.json`,
   `dyes.json`), each carrying its source page, access date, licence and the
