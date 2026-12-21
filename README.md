@@ -279,13 +279,16 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   its age. The item's name opens its item page; the link beside it opens the wiki page.
 - **Frequent items** - the items you looked at most recently, pinned ones first, each at its
   guide price. Pin, remove, or clear everything that is not pinned.
-- **Collections** - items grouped into a named collection (a gear set, a quest kit) and
-  totalled in one figure.
+- **Collections** - items grouped into a named collection (a gear set, a quest kit): the list
+  shows each set's item count, notes and total at guide prices, and a set's own page is a
+  ledger of its items - reorder them, edit a quantity, add items through the item search, set
+  notes, export the set. An unpriced item's figures are the em dash in the muted ink, never 0.
 - **Settings** - switch between the Cards (default), Ledger and Panels layouts; the choice
   is saved on this machine and applied app-wide, with non-default layouts loaded on demand.
-  A data page (Shop deals, High Alch, Saved, Frequent, the Watchlist) opens on its layout's own
-  arrangement - the dense table in Ledger and Panels, the card grid in Cards - and a
-  Table | Cards switch beside its sort controls flips it. The Screener opens the same way.
+  A data page (Shop deals, High Alch, Saved, Frequent, the Watchlist, Collections) opens on
+  its layout's own arrangement - the dense table in Ledger and Panels, the card grid in Cards
+  - and a Table | Cards switch beside its sort controls flips it. The Screener opens the same
+  way.
 
 ### Look and feel
 - The look takes after pricecheck.gg: warm charcoal surfaces in the dark theme and warm paper

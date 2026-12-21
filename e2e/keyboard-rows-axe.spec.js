@@ -212,19 +212,19 @@ test('changed pages are accessible in default layout: empty states and the conve
   await expect(page.getByText('Collection not found')).toBeVisible();
   expect(await scan(page, '.collection-detail-page')).toEqual([]);
 
-  // CollectionDetail, the rendered item rows, then the add-item picker whose
-  // .search-result rows #212 converted.
+  // CollectionDetail, the rendered item rows, then the add-item picker in its
+  // dialog (the shared ItemPicker).
   const collectionId = await createCollectionWithItems(page.request);
   await page.goto(`/collections/${collectionId}`);
-  await page.locator('.collection-item').first().waitFor();
-  await expect(page.locator('.collection-detail-page .collection-item')).toHaveCount(2);
+  await page.locator('.collection-detail-page .data-table-card, .collection-detail-page .data-table-row').first().waitFor();
+  await expect(page.locator('.collection-detail-page .data-table-card, .collection-detail-page .data-table-row')).toHaveCount(2);
   expect(await scan(page, '.collection-detail-page')).toEqual([]);
 
-  await page.locator('.items-header').getByRole('button', { name: 'Add Item' }).click();
-  const addForm = page.locator('.add-item-form');
-  await addForm.getByPlaceholder('Search for items...').fill('rune');
-  await addForm.getByRole('button', { name: 'Search' }).click();
-  await expect(page.locator('.collection-detail-page .search-result-button')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Add item' }).first().click();
+  const addDialog = page.getByRole('dialog', { name: 'Add item' });
+  await addDialog.getByLabel('Search items').fill('rune');
+  await addDialog.getByRole('button', { name: 'Search', exact: true }).click();
+  await expect(addDialog.getByRole('button', { name: 'Choose this item' })).toHaveCount(2);
   expect(await scan(page, '.collection-detail-page')).toEqual([]);
 
   // MyMethods, designed empty state with the dialog closed (kept as an

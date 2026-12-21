@@ -671,6 +671,24 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   each of the layout's other arrangement stylesheets last in turn, because those files land
   in no fixed order and a page's rule at a shared rule's own weight is won by whichever
   loaded last.
+- **The Collections pages in the design direction** (round 2, slice 9 of
+  `docs/design/direction.md`; its section 6.19 holds every decision): the two pages join the
+  Yours family (slice 8). **The list** is the shared page header with New collection as its one
+  primary action, a strip of three `Stat`s (the collections, their item rows, and the guide
+  price total in the sheen with how many sets are not fully priced), and the collections as
+  the shared `DataTable` in the layout's own arrangement: each row's item count, notes and
+  total, with Rename and Delete. Rename and New collection are dialogs on the shared form
+  controls; Delete asks through `ConfirmModal`. **A collection's page** reads its name from the
+  address, leads with its total in a hero region, edits its notes and each row's quantity in
+  place, reorders a row with Move up / Move down (the whole order renumbered 1 to n, the list
+  read again after), adds items through the shared `ItemPicker` in a dialog with a quantity,
+  exports the set as JSON, and asks before removing an item. Every price says its kind
+  (`priceKind.js`'s words) and the page's guide-prices chip ages them; an unknown figure is the
+  em dash with its reason, never 0. `GET /api/collections` now also answers each collection's
+  items (their id and quantity), so one `GET /api/prices` request prices every set on the list.
+  The files are clean under `react-hooks/set-state-in-effect`, and
+  `e2e/yours-arrangements.spec.js` pins the two pages' Ledger and Panels arrangement with the
+  other Yours pages'.
 - **Saved items and frequent items prices**: the Saved and Frequent pages price every row
   from the batch `GET /api/prices` endpoint (chunks of 100 ids, all chunks at once, once per
   visit, keyed by the ids — `frontend/src/useCataloguePrices.js`). Each row names its

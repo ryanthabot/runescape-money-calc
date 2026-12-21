@@ -91,6 +91,28 @@ describe('collections CRUD', () => {
     expect(res.body.item.quantity).toBe(7);
   });
 
+  it('lists each collection’s items (id and quantity) with its count, so a page can price them once', async () => {
+    const res = await request(app).get('/api/collections');
+    expect(res.status).toBe(200);
+    const mine = res.body.collections.find((c) => c.id === collectionId);
+    expect(mine.item_count).toBe(2);
+    // The stored order (sort_order), the id as stored (text), and the
+    // quantity the update above wrote.
+    expect(mine.items).toEqual([
+      { api_item_id: '4151', quantity: 7 },
+      { api_item_id: '453', quantity: 25 }
+    ]);
+    // A collection with nothing in it answers an empty list, never nothing.
+    const created = await request(app)
+      .post('/api/collections')
+      .send({ collection_name: 'Empty on purpose' });
+    const listed = await request(app).get('/api/collections');
+    const empty = listed.body.collections.find((c) => c.id === created.body.collection.id);
+    expect(empty.item_count).toBe(0);
+    expect(empty.items).toEqual([]);
+    await request(app).delete(`/api/collections/${created.body.collection.id}`);
+  });
+
   it('rejects invalid sort_order on item update with 422', async () => {
     const res = await request(app)
       .put(`/api/collections/${collectionId}/items/${firstItemId}`)

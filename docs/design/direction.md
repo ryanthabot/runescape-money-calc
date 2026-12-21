@@ -76,8 +76,14 @@ following their page onto the shared table, and `e2e/yours-arrangements.spec.js`
 pages' Ledger and Panels arrangement; the lint rule closed in `SavedItems.js` (1 site)
 and `FrequentItems.js` (1 site). Their decisions are in section 6.18.
 
-**Not done yet** (each is a slice in section 3): the other pages' own slices — Collections
-(9) and Settings (11); and the lint gate of section 4.3.
+**Done in slice 9**: the Collections pages (`/collections` and `/collections/:id`) on the
+shared parts, in all three layouts, with `CollectionsPage.test.js`, `CollectionDetail.test.js`,
+`e2e/collections.spec.js`, the Yours arrangement pins extended to the two pages, and the
+collections list route's additive `items`; the lint rule closed in `Collections.js` (1 site)
+and `CollectionDetail.js` (2 sites). Their decisions are in section 6.19.
+
+**Not done yet** (each is a slice in section 3): the Settings page (11); and the lint gate of
+section 4.3.
 
 **Left for the owner or for later** (section 5): bundled fonts, the desktop icon, the two
 remaining non-text-contrast gaps, and anything a slice discovers.
@@ -371,7 +377,7 @@ the shell's own components clean under the lint rule: `GlobalSearch.js` (3 sites
 | `/saved` | 8 | Saved Items on the shared parts: the page header, a strip of three `Stat`s (the items the filter shows, how many are priced, the guide price total), the group filter as press-chips with their counts, and the shared `DataTable` with a cards arrangement on the default layout — the guide price with its kind and the line total as `Money` (in full, the unit in the header), an unknown price as the em dash — with Edit (quantity and group, in place), Delete and Export items. **Done** (section 6.18). |
 | `/frequent` | 8 | The same shape: pinned items first with the gold `Pinned` badge, "last viewed" in the shared clock, the searches count, the guide price with its kind; Pin / Unpin and Remove on each row, Clear unpinned behind `ConfirmModal`. **Done** (section 6.18). |
 | `/watchlist` | 8 | New (issue #459): the player's tracked items in their order over `GET /api/watchlist` — Add item through the shared `ItemPicker` in the shared dialog, Move up / Move down on each row, the note edited in place, Remove behind `ConfirmModal`, every price with its kind and age — the name opening the item's page and the glyph beside it the wiki page. **Done** (section 6.18). |
-| `/collections`, `/collections/:id` | 9 | The list of collections as cards (name, item count, total value in the gold sheen); the detail page as a ledger with the total in a hero card and reorder handles that are keyboard-operable. `Collections.js` (1), `CollectionDetail.js` (2). |
+| `/collections`, `/collections/:id` | 9 | The list of collections as cards (name, item count, total value in the gold sheen); the detail page as a ledger with the total in a hero card and reorder handles that are keyboard-operable. `Collections.js` (1), `CollectionDetail.js` (2). **Done** (section 6.19). |
 
 ### Family: calculators
 
@@ -478,8 +484,8 @@ started from):
 | `pages/SavedItems.js` | 0, clean since slice 8 | 8 |
 | `pages/FrequentItems.js` | 0, clean since slice 8 | 8 |
 | `pages/Watchlist.js` | 0, clean since it was added | 8 |
-| `pages/Collections.js` | 1 | 9 |
-| `pages/CollectionDetail.js` | 2 | 9 |
+| `pages/Collections.js` | 0, clean since slice 9 | 9 |
+| `pages/CollectionDetail.js` | 0, clean since slice 9 | 9 |
 | `pages/Calculators.js` | 0, clean since slice 10 | 10 |
 
 **Clean since the second slice** (the rule at `error` finds nothing in them): the five files of
@@ -514,14 +520,18 @@ Slice 8 closed its two the same way: each list answer belongs to one attempt and
 only under it, the guide prices of a list are one request keyed by the ids it asks for
 (`useCataloguePrices`), and a change's outcome is set in the handler that made it.
 
-Together that is 24 of the 27 sites closed in 17 files (counted again with the rule at
-`error` on the tree that holds every slice). What remains is 3 sites in 2 files:
-`Collections.js` (1) and `CollectionDetail.js` (2).
+Slice 9 closed the last three the same way: each answer belongs to one collection and one
+attempt and is shown only under them, the prices of a set are one request keyed by its ids,
+and a change's outcome is set in the handler that made it.
+
+Together that is all 27 sites closed in 19 files (counted again with the rule at `error` on
+the tree that holds every slice). Nothing remains for the gate: slice 12 switches the rule on
+and makes warnings fail.
 
 `Dashboard.js`, `DataTable.js`, `Settings.js` and every other component are already clean.
 Slice 6b adds no site: `pages/Screener.js` stays clean and `components/MarketMovers.js`, with
 the parts it added, is clean too (6.17); slice 8's new `pages/Watchlist.js` is clean from its
-first line. The patterns are React's "You Might Not Need an Effect": request state keyed by the
+first line, and slice 9's two pages are clean too. The patterns are React's "You Might Not Need an Effect": request state keyed by the
 request (loading, error and data reset during render when the key changes), setters in the
 callback that owns the event (a promise chain, an observer, a handler), and prop-owned state
 adjusted during render. A slice that must keep an effect for a subscription keeps the
@@ -1868,3 +1878,154 @@ zero serious or critical violations on every screen. One after-screen is supplie
 script and named so (`watchlist-add-item-not-found-404-*`): every item the picker finds is in
 the catalogue, so the API's own 404 cannot be reached from the search, and the script answers
 it in the route's shape.
+
+### 6.19 The Collections pages
+
+Slice 9 (`/collections`, `/collections/:id`) was built on slice 8's tree, on sections 1 to 4
+and the parts of 6.9 to 6.18, as the slices before it. The two pages are the Yours family's
+last members (6.18): the player's own lists, one shape composed twice. Each composes the
+shared parts, its stylesheet keeps only layout, and every answer belongs to one request and is
+shown only under it. One backend field was added, `items` on the collections list, because the
+page's totals need the item ids the route did not answer. What follows records what the slice
+decided where the direction left a choice.
+
+**The list (`/collections`)**
+
+- **The header** is the shared `PageHeader`: the title, the subtitle "Your items grouped into
+  sets, each totalled at guide prices.", the wiki attribution line and the guide-prices chip
+  in the `meta` row. **New collection** is its one primary action while there are
+  collections; with none, the empty state carries it (6.14's rule). *Set aside:* keeping the
+  old inline form under the header (a form that pushes the list down on every open, with no
+  dialog frame for its error); and offering the action twice.
+- **The list is the shared `DataTable`** in the layout's own arrangement with the
+  Table | Cards switch: Collection (the folder glyph and the name, a link to the collection's
+  page), Items, Notes, Total value (gp) and the row's own controls. *Set aside:* the
+  hand-drawn plates the page had (a row of the player's own is a row of the shared table, and
+  the plates painted their own ink, chips and buttons); and a whole-card link with a details
+  button (a card here holds two buttons, and a clickable card would have swallowed them).
+- **The strip is three `Stat`s**: Collections, Items (its hint the units in them) and Total
+  value in the sheen, with the hint saying how many collections are not fully priced. The
+  total is null while nothing is priced, so an unpriced set never reads as a real 0 gp.
+  *Set aside:* two tiles (a total alone raises "is it complete?"); and the total in the
+  header, where the page plan first put it (the header holds the title and the page's
+  actions, 4.2).
+- **One price request prices every collection.** The list route now answers each collection's
+  items (their id and quantity, in the collection's order) beside the count it already had,
+  and the page prices them all at once through `useCataloguePrices`, as Saved does. The key is
+  the ids sorted, so a re-read or a rename never asks again. *Set aside:* a total computed by
+  the route (it would need a second copy of the prices route's resolution rule, or a shared
+  service extracted from it); reading each collection's own page for its items (one request
+  per collection, each resolving wiki links for a total); and no total in the list at all
+  (the page plan asks for the figure, and a player scanning sets wants it).
+- **A collection's total is the priced rows' sum**, the em dash when nothing in it is priced,
+  and the quiet line under it names the rows it leaves out ("1 item unpriced"). *Set aside:*
+  counting an unpriced row as nothing without saying so (a total that looks whole); and
+  colouring the figure as a loss (nothing about it is a change).
+- **Create and Rename are dialogs** on the shared form controls, the name required and said
+  in the field, each dialog's one primary action in its footer. *Set aside:* the old inline
+  create form; and renaming in the row's title cell (a field inside an `h3` is invalid
+  nesting, and a heading that becomes a form stops being a heading).
+- **Delete asks first** (`ConfirmModal`, naming the collection), as before.
+- **No filter.** A player's collections are few, and the table's sort finds one by name.
+  *Set aside:* a search field, the shape Saved's group chips take; it would filter a list
+  already short enough to read.
+- **The states**: the table's own skeleton; a failed read is the red plate with Retry, never
+  "No collections yet"; a failed price request keeps the list with one `ErrorState` and
+  Retry, every total the em dash; the empty state teaches New collection.
+
+**One collection (`/collections/:id`)**
+
+- **The header** is the shared `PageHeader`, the collection's name as the page title (it is
+  read from the address, so the page can be refreshed and shared), the subtitle, the wiki
+  attribution line, the guide-prices chip, and the actions: Collections (back), Export and
+  Add item (the last two only while the collection holds items; the empty state carries Add
+  item otherwise).
+- **The total is a hero `Section`**: the figure at the top of the scale in the sheen, and the
+  line that qualifies it ("At guide prices, every item counted", "1 item unpriced · not
+  counted in the total", "Reading guide prices…", "Prices could not be read", "No items to
+  price yet"). It is a live region, so a total that changes is heard to change. *Set aside:*
+  the old sticky gold plate at the foot of the page (a total that follows the scroll covers
+  the rows it totals, and every page's summary belongs at its head); and a strip of four
+  Stats (the total is one figure, and the counts are the Items region's badge and the rows).
+- **The items are the shared `DataTable`** in the page's own order (`sortable={false}`: the
+  order is the player's), under the shared `Region` ("Items", the count as its badge, the
+  units as the table's summary): Order (Move up / Move down and the row's number), Item (the
+  sprite and the wiki-linked name), Qty (edited in place), Unit price (gp), Kind, Subtotal
+  (gp) and the row's controls (Edit, Remove). The unit is in each gp header and the cell
+  carries the bare figure in full. *Set aside:* keeping the old row's fixed grid of five
+  slots (one cell per thing, no header, so a stranger needed a legend).
+- **A move writes the whole order** (positions 1 to n in the new order), the list is read
+  again after it, success or failure, so the screen never disagrees with the store, and the
+  move is said in the status line. *Set aside:* drag handles (no keyboard path; the page plan
+  asked for keyboard-operable handles, which these buttons are); and writing only the changed
+  rows (the route's index on position is not unique, and a whole numbering heals a list a
+  failure left half moved).
+- **Add item is the shared `ItemPicker` in a dialog** (`Modal size="lg"`): search, then a row
+  picks the item; the chosen one shows with a quantity field and Add to collection.
+  *Set aside:* the old inline search form with its results list; and a pick that adds at once
+  with quantity 1 (a player adding a thousand runes would have to add and then edit).
+- **The notes are a `Section` edited in place**: the note as it was written, Edit notes
+  turning it into a `TextArea` with Save and Cancel (Escape leaves, the focus returns to the
+  button). *Set aside:* a dialog for one paragraph (the family edits in place, 6.18).
+- **Export** stays the header's outline button (the JSON download, unchanged).
+- **The states**: `SkeletonStats` and the table's skeleton while the collection is read; a
+  collection that is not there is "Collection not found" with a way back (a 404 is no data,
+  not a fault, so no Retry); a failed read is the red plate with Retry; a failed price request
+  keeps the rows with one `ErrorState` and Retry; a failed move is the red plate above the
+  list with Retry.
+
+**The three layouts**
+
+- **Cards** (the default): the base composition of both pages, their regions in a column
+  16px apart; the list a card grid.
+- **Ledger** (`layouts/ledger/yours.css`): 8px gaps, the pages' regions edge to edge; the
+  Collections strip one band of three two-line stats, as Saved's, its rules scoped under the
+  page (the lesson of 6.18's first captures); the items table at the shared Ledger density.
+- **Panels** (`layouts/panels/yours.css`): 20px gaps; the Collections strip framed as the
+  page's summary panel, its tiles flat on it as tinted plates; a collection's page on twelve
+  columns, its total (4) and notes (8) on one row and the items full width under them.
+
+**What the slice retired.** The list's hand-drawn plates, its count stat and its delete
+buttons, and its inline create form; the collection page's hand-drawn rows (the quantity chip
+and its edit, the reorder chevrons' styles), its sticky total plate, and the buttons it
+painted itself (Back, Export, Add Item, Save, Cancel, Remove); `SkeletonList` on the
+collection page (6.18 expected it to stay here; the table's own skeleton is the right shape,
+and Guides keeps the component).
+
+**The parts the slice added**: `GET /api/collections`'s `items` (the only backend change:
+each collection's item ids and quantities in one read, and `item_count` from the same rows).
+No new shared part: the pages compose `PageHeader`, `Section` (`hero`), `Region`,
+`DataTable` (its `actions` card role), `Modal`, `ConfirmModal`, `ItemPicker`, `Field`,
+`TextInput`, `TextArea`, `Money`, `PendingFigure`, `UnknownFigure`, `Stat`, `SkeletonStats`,
+`priceKind.js`'s `cataloguePrice`, `useCataloguePrices`, `useEditFocus`, and the Ledger and
+Panels arrangement `yours.css`.
+
+**Found and left open.**
+
+- **The rows' prices carry no age of their own**: `GET /api/prices` answers none, so the
+  guide-prices chip ages the page once, as on Saved (6.18).
+- **A collection's total in the list is the priced rows' sum**: a row nothing prices is named
+  but cannot be valued until the catalogue prices it, and the collection's own page is where
+  the reason per row is read.
+- **The list route sends every collection's items** to the page, which reads a slim
+  projection (ids and quantities). A player with very large collections sends more than a
+  total needs; a route that answered the totals itself would send less, at the cost noted
+  above.
+
+**What it costs, said plainly.** At 1440×900 the first collection sits 295px down the list in
+Cards (293 in Ledger, 370 in Panels, where the strip takes its panel frame), and a
+collection's first item row 484px down its page in Cards (453 in Ledger, 416 in Panels,
+where the total and the notes share a row). The strip above the list costs about a hundred
+pixels; in exchange the page says what the sets are worth before one is opened, and every row
+carries its own total.
+
+**Evidence**, in section 6.7's shape: the capture script, kept outside the repository, was run
+on the merged base before the change and on the branch after it — light and dark, Cards,
+Ledger and Panels, 1440×900, reduced motion, axe over the whole document. Collections are
+seeded through the app's own API, so the real routes answer the prices; item sprites are not
+loaded (the app draws its own letter tile). The screens: the list's empty state and its rows,
+a collection with priced, unpriced and unknown rows, the add dialog with answers, a collection
+that is not there, and after only the rename dialog and the notes edited in place. The figures
+are the end-to-end fixtures' values (test data), not live prices: 30 screens before, six of
+them with one serious `color-contrast` violation on the old list, and 42 after, zero serious or
+critical violations on every screen.

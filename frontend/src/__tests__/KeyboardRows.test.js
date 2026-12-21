@@ -109,58 +109,46 @@ describe('Keyboard rows', () => {
     expect(getGuide).not.toHaveBeenCalled();
   });
 
-  // CollectionDetail
-  it('CollectionDetail: Enter selects like click', async () => {
-    const user = userEvent.setup();
+  // CollectionDetail. The add dialog holds the shared item picker: its search
+  // field, then the catalogue's answers as the shared table, where a row's
+  // pick button is the keyboard way in. Picking fills the dialog's chosen row.
+  async function openCollectionPicker(user) {
     render(<MemoryRouter initialEntries={['/collections/1']}><Routes><Route path="/collections/:id" element={<CollectionDetail />} /></Routes></MemoryRouter>);
-    await user.click((await screen.findAllByRole('button', { name: 'Add Item' }))[0]);
-    await user.type(screen.getByPlaceholderText('Search for items...'), 'whip');
+    await user.click(await screen.findByRole('button', { name: 'Add item' }));
+    await user.type(screen.getByLabelText('Search items'), 'whip');
     await user.click(screen.getByRole('button', { name: 'Search' }));
-    const row = await waitFor(() => screen.getByRole('button', { name: /Abyssal whip/ }));
+    return screen.findByRole('button', { name: 'Choose this item' });
+  }
+  const expectChosen = async () => {
+    expect(await screen.findByLabelText('Quantity')).toBeInTheDocument();
+    expect(document.querySelector('.collection-chosen-item')).toHaveTextContent('Abyssal whip');
+  };
+  it('CollectionDetail: Enter chooses like click', async () => {
+    const user = userEvent.setup();
+    const row = await openCollectionPicker(user);
     row.focus();
     await user.keyboard('{Enter}');
-    expect(await screen.findByText(/Selected:/)).toBeInTheDocument();
+    await expectChosen();
   });
-  it('CollectionDetail: Space selects', async () => {
+  it('CollectionDetail: Space chooses', async () => {
     const user = userEvent.setup();
-    render(<MemoryRouter initialEntries={['/collections/1']}><Routes><Route path="/collections/:id" element={<CollectionDetail />} /></Routes></MemoryRouter>);
-    await user.click((await screen.findAllByRole('button', { name: 'Add Item' }))[0]);
-    await user.type(screen.getByPlaceholderText('Search for items...'), 'whip');
-    await user.click(screen.getByRole('button', { name: 'Search' }));
-    const row = await waitFor(() => screen.getByRole('button', { name: /Abyssal whip/ }));
+    const row = await openCollectionPicker(user);
     row.focus();
     await user.keyboard(' ');
-    expect(await screen.findByText(/Selected:/)).toBeInTheDocument();
+    await expectChosen();
   });
-  it('CollectionDetail: click selects', async () => {
+  it('CollectionDetail: click chooses', async () => {
     const user = userEvent.setup();
-    render(<MemoryRouter initialEntries={['/collections/1']}><Routes><Route path="/collections/:id" element={<CollectionDetail />} /></Routes></MemoryRouter>);
-    await user.click((await screen.findAllByRole('button', { name: 'Add Item' }))[0]);
-    await user.type(screen.getByPlaceholderText('Search for items...'), 'whip');
-    await user.click(screen.getByRole('button', { name: 'Search' }));
-    const row = await waitFor(() => screen.getByRole('button', { name: /Abyssal whip/ }));
+    const row = await openCollectionPicker(user);
     await user.click(row);
-    expect(await screen.findByText(/Selected:/)).toBeInTheDocument();
+    await expectChosen();
   });
-  it('CollectionDetail: wiki link click does not select', async () => {
+  it('CollectionDetail: wiki link click does not choose', async () => {
     const user = userEvent.setup();
-    render(<MemoryRouter initialEntries={['/collections/1']}><Routes><Route path="/collections/:id" element={<CollectionDetail />} /></Routes></MemoryRouter>);
-    await user.click((await screen.findAllByRole('button', { name: 'Add Item' }))[0]);
-    await user.type(screen.getByPlaceholderText('Search for items...'), 'whip');
-    await user.click(screen.getByRole('button', { name: 'Search' }));
-    await waitFor(() => screen.getByRole('link', { name: 'wiki ↗' }));
-    const link = screen.getByRole('link', { name: 'wiki ↗' });
+    await openCollectionPicker(user);
+    const link = screen.getByRole('link', { name: 'Abyssal whip' });
     await user.click(link);
-    expect(screen.queryByText(/Selected:/)).not.toBeInTheDocument();
-  });
-  it('CollectionDetail: name appears once', async () => {
-    const user = userEvent.setup();
-    render(<MemoryRouter initialEntries={['/collections/1']}><Routes><Route path="/collections/:id" element={<CollectionDetail />} /></Routes></MemoryRouter>);
-    await user.click((await screen.findAllByRole('button', { name: 'Add Item' }))[0]);
-    await user.type(screen.getByPlaceholderText('Search for items...'), 'whip');
-    await user.click(screen.getByRole('button', { name: 'Search' }));
-    const row = await waitFor(() => screen.getByRole('button', { name: /Abyssal whip/ }));
-    expect(row.textContent?.match(/Abyssal whip/g)?.length).toBe(1);
+    expect(screen.queryByLabelText('Quantity')).not.toBeInTheDocument();
   });
 
   // MyMethods. The editor opens as a dialog and its picker is the shared

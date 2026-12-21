@@ -8,7 +8,7 @@ const {
   normaliseTracks
 } = require('./layout-arrangements');
 
-// The arrangement of the three Yours pages, in the shape of the Settings
+// The arrangement of the Yours pages, in the shape of the Settings
 // arrangement pins (settings.spec.js and settings-arrangement-probe.spec.js):
 // the computed track list is what a layout's stylesheet owns, and a broken
 // arrangement changes the list, not just how many tracks it has.
@@ -20,15 +20,11 @@ const API = resolvePorts().backendUrl;
 
 const STYLES_DIR = path.join(__dirname, '..', 'frontend', 'src', 'styles', 'layouts');
 
-const PAGES = [
-  // Saved's summary strip renders once anything is saved.
-  { route: '/saved', root: '.saved-page', ready: '.saved-page .saved-summary' },
-  { route: '/frequent', root: '.frequent-page', ready: '.frequent-page .data-table-row, .frequent-page .data-table-card' },
-  { route: '/watchlist', root: '.watchlist-page', ready: '.watchlist-page .data-table-row, .watchlist-page .data-table-card' }
-];
+const COLLECTION_NAME = 'Arrangement set';
 
-// Rows enough for each page to show its list, seeded through the app's own
-// API (the e2e suite shares one database, so a page may already hold them).
+// Rows enough for each page to show its list, and a collection with an item
+// (so its page leads with a priced total), seeded through the app's own API
+// (the e2e suite shares one database, so a page may already hold them).
 async function seed(request) {
   const saved = await (await request.get(`${API}/api/saved_items`)).json();
   if (!saved || !saved.items || saved.items.length === 0) {
@@ -39,16 +35,46 @@ async function seed(request) {
   await request.post(`${API}/api/frequent_items/4151/view`);
   // 201, or 409 when an earlier spec left it watched.
   await request.post(`${API}/api/watchlist`, { data: { api_item_id: 4151 } });
+
+  const listed = await (await request.get(`${API}/api/collections`)).json();
+  const mine = (listed.collections || []).find((c) => c.collection_name === COLLECTION_NAME);
+  let collectionId;
+  if (mine) {
+    collectionId = mine.id;
+  } else {
+    const created = await request.post(`${API}/api/collections`, {
+      data: { collection_name: COLLECTION_NAME }
+    });
+    collectionId = (await created.json()).collection.id;
+  }
+  if (!mine || mine.item_count === 0) {
+    await request.post(`${API}/api/collections/${collectionId}/items`, {
+      data: { item_name: 'Abyssal whip', api_item_id: 4151, quantity: 2 }
+    });
+  }
+  return collectionId;
 }
 
-// What the browser applies to one page: the gap between its regions, and
-// Saved's summary strip (its tracks, its own padding and border, a tile's
-// shadow). An empty object on a page with no strip.
-function arrangementOf(page, root) {
-  return page.evaluate((rootSelector) => {
+function pages(collectionId) {
+  return [
+    // Saved's and the Collections list's summary strips render once there is
+    // anything to show.
+    { route: '/saved', root: '.saved-page', ready: '.saved-page .saved-summary', summary: '.saved-summary' },
+    { route: '/frequent', root: '.frequent-page', ready: '.frequent-page .data-table-row, .frequent-page .data-table-card' },
+    { route: '/watchlist', root: '.watchlist-page', ready: '.watchlist-page .data-table-row, .watchlist-page .data-table-card' },
+    { route: '/collections', root: '.collections-page', ready: '.collections-page .collections-summary', summary: '.collections-summary' },
+    { route: `/collections/${collectionId}`, root: '.collection-detail-page', ready: '.collection-detail-page .collection-total-figure .rs-money' }
+  ];
+}
+
+// What the browser applies to one page: the gap between its regions, and its
+// summary strip's tracks, own padding, border and a tile's shadow. An empty
+// object for the strip on a page with none.
+function arrangementOf(page, root, summarySelector) {
+  return page.evaluate(([rootSelector, stripSelector]) => {
     const style = (element, property) => getComputedStyle(element).getPropertyValue(property);
     const pageRoot = document.querySelector(rootSelector);
-    const strip = pageRoot.querySelector('.saved-summary');
+    const strip = stripSelector ? pageRoot.querySelector(stripSelector) : null;
     return {
       gap: style(pageRoot, 'gap'),
       summary: strip
@@ -60,7 +86,7 @@ function arrangementOf(page, root) {
           }
         : null
     };
-  }, root);
+  }, [root, summarySelector || null]);
 }
 
 function expectYoursArrangement(measured, layout, where) {
@@ -94,14 +120,14 @@ async function openIn(page, layout, route) {
 }
 
 test('the Yours pages own their arrangement in Ledger and Panels', async ({ page }) => {
-  await seed(page.request);
+  const collectionId = await seed(page.request);
 
   for (const layout of ['ledger', 'panels']) {
-    for (const { route, root, ready } of PAGES) {
+    for (const { route, root, ready, summary } of pages(collectionId)) {
       await openIn(page, layout, route);
       await page.locator(ready).first().waitFor();
 
-      const asLoaded = await arrangementOf(page, root);
+      const asLoaded = await arrangementOf(page, root, summary);
       expectYoursArrangement(asLoaded, layout, `${layout} ${route}, as loaded`);
     }
   }
@@ -117,7 +143,7 @@ test('the Yours pages own their arrangement in Ledger and Panels', async ({ page
 test('no arrangement stylesheet of the layout, wherever it lands, changes the Yours pages’ arrangement', async ({
   page
 }) => {
-  await seed(page.request);
+  const collectionId = await seed(page.request);
 
   for (const layout of ['ledger', 'panels']) {
     // Every arrangement file of the layout but the Yours pages' own, each
@@ -129,15 +155,19 @@ test('no arrangement stylesheet of the layout, wherever it lands, changes the Yo
       .filter((file) => file.endsWith('.css') && file !== 'yours.css');
     expect(others.length, `${layout}: files to force`).toBeGreaterThan(1);
 
-    for (const { route, root, ready } of PAGES) {
+    for (const { route, root, ready, summary } of pages(collectionId)) {
       await openIn(page, layout, route);
       await page.locator(ready).first().waitFor();
-      expectYoursArrangement(await arrangementOf(page, root), layout, `${layout} ${route}, before forcing`);
+      expectYoursArrangement(
+        await arrangementOf(page, root, summary),
+        layout,
+        `${layout} ${route}, before forcing`
+      );
 
       for (const file of others) {
         await page.addStyleTag({ content: fs.readFileSync(path.join(STYLES_DIR, layout, file), 'utf8') });
         expectYoursArrangement(
-          await arrangementOf(page, root),
+          await arrangementOf(page, root, summary),
           layout,
           `${layout} ${route}, with ${file} last`
         );
