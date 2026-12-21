@@ -1,0 +1,28 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest --testPathPattern=offerHint
+
+PASS test/offerHint.test.js
+  GET /api/market/offer_hint
+    ΓêÜ suggests both sides from a fresh, consistent feed with kind and age (44 ms)
+    ΓêÜ marks the hint stale when /latest is past its one-minute interval (8 ms)
+    ΓêÜ marks the hint stale when an average is past its five-minute interval, even with a fresh /latest (4 ms)
+    ΓêÜ clamps a buy down to the 5m average and a sell up to it (5 ms)
+    ΓêÜ answers one stale side null with its reason and keeps the fresh side (5 ms)
+    ΓêÜ answers a missing instant side null with its reason (4 ms)
+    ΓêÜ answers a side without a 5m average null with its reason (4 ms)
+    ΓêÜ keeps the price when the instant quote equals the 5m average (4 ms)
+    ΓêÜ answers margin and margin after tax from both fresh sides (4 ms)
+    ΓêÜ charges no tax on a suggested sell below 50 gp (4 ms)
+    ΓêÜ answers both margins null when one side is stale, keeping that side reason (4 ms)
+    ΓêÜ answers both margins null when one side is missing (4 ms)
+    ΓêÜ answers 404 for an item the catalogue does not know, without touching the live feed (5 ms)
+    ΓêÜ answers 400 for a missing or malformed itemId (14 ms)
+    ΓêÜ makes no upstream call beyond the live price path it reads (19 ms)
+    ΓêÜ charges no GE tax on a Bond suggested sell, but does on a taxable item at the same prices (6 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       16 passed, 16 total
+Snapshots:   0 total
+Time:        1.504 s, estimated 4 s
+Ran all test suites matching /offerHint/i.
