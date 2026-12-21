@@ -66,7 +66,7 @@ test('saved items show guide prices, line totals and the filtered total', async 
   await page.goto('/search?item=4151');
   const detail = page.locator('.item-detail');
   await expect(detail.getByRole('heading', { name: 'Abyssal whip' })).toBeVisible();
-  await detail.getByLabel('Quantity:').fill('2');
+  await detail.getByLabel('Quantity', { exact: true }).fill('2');
   await detail.getByRole('button', { name: 'Save Item' }).click();
   await expect(detail.getByText('Item saved successfully!')).toBeVisible();
 

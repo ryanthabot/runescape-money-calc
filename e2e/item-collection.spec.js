@@ -1,17 +1,20 @@
 const { test, expect } = require('./fixtures');
 
-// Search -> item detail -> save item -> create a collection -> add the item.
+// Search -> item page -> save item -> create a collection -> add the item.
 test('search an item, save it and add it to a collection', async ({ page }) => {
   await page.goto('/search');
 
   await page.getByLabel('Search items').fill('Abyssal whip');
   await page.getByRole('button', { name: 'Search' }).click();
 
-  const result = page.locator('.result-item', { hasText: 'Abyssal whip' });
+  // The results are the shared DataTable: a card grid in the Cards layout, a
+  // table in Ledger and Panels. A row (or its details button) opens the
+  // item's own page, and the address names it.
+  const result = page.locator('.data-table-card, .data-table-row', { hasText: 'Abyssal whip' }).first();
   await expect(result).toBeVisible();
   await result.click();
+  await expect(page).toHaveURL(/\/search\?item=4151/);
 
-  // The detail panel opens for the selected result.
   const detail = page.locator('.item-detail');
   await expect(detail.getByRole('heading', { name: 'Abyssal whip' })).toBeVisible();
 

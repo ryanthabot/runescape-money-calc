@@ -52,4 +52,10 @@ describe('Panel', () => {
     expect(container.querySelector('.panel')).not.toHaveAttribute('aria-label');
     expect(screen.getByRole('heading', { name: 'Most traded' })).toBeInTheDocument();
   });
+
+  it('carries panel--hero when it is the tile that leads a page, and only when asked', () => {
+    const { container } = render(<Panel hero title="Instant buy">Body</Panel>);
+    expect(screen.getByText('Instant buy').closest('.panel')).toHaveClass('panel--hero');
+    expect(container.querySelector('.panel')).not.toHaveAttribute('aria-label');
+  });
 });
