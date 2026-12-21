@@ -1,0 +1,56 @@
+PASS c1 count
+  actual:   1
+  expected: 1
+PASS c1 name
+  actual:   ["mod.SORT_KEYS"]
+  expected: ["mod.SORT_KEYS"]
+PASS c1 expression
+  actual:   ["key in mod.SORT_KEYS"]
+  expected: ["key in mod.SORT_KEYS"]
+PASS c1 message suggests Object.hasOwn(mod.SORT_KEYS, key) or mod.SORT_KEYS.includes(key)
+  actual:   ["<source>:1: 'key in mod.SORT_KEYS' tests membership of an allow-list with 'in', which also accepts Object.prototype names; use Object.hasOwn(mod.SORT_KEYS, key) or mod.SORT_KEYS.includes(key)"]
+  expected: ["<source>:1: 'key in mod.SORT_KEYS' tests membership of an allow-list with 'in', which also accepts Object.prototype names; use Object.hasOwn(mod.SORT_KEYS, key) or mod.SORT_KEYS.includes(key)"]
+PASS c2 count
+  actual:   1
+  expected: 1
+PASS c2 name
+  actual:   ["config.VALID_DIRECTIONS"]
+  expected: ["config.VALID_DIRECTIONS"]
+PASS c3 no problems
+  actual:   []
+  expected: []
+PASS c4 bare identifier still reported
+  actual:   ["SORT_KEYS"]
+  expected: ["SORT_KEYS"]
+PASS c4 own-property passes
+  actual:   []
+  expected: []
+PASS c4 includes passes
+  actual:   []
+  expected: []
+PASS c4 row lookup passes
+  actual:   []
+  expected: []
+PASS c4 for-in passes
+  actual:   []
+  expected: []
+PASS c4 comment/string passes
+  actual:   []
+  expected: []
+PASS c4 naming conventions still reported (5 inputs, 1 each)
+  actual:   [1,1,1,1,1]
+  expected: [1,1,1,1,1]
+PASS deep dotted path reported with full path
+  actual:   ["a.b.SORT_KEYS"]
+  expected: ["a.b.SORT_KEYS"]
+PASS dotted path ending mid-segment is not allow-list
+  actual:   []
+  expected: []
+PASS computed member access behaves as before (not flagged)
+  actual:   []
+  expected: []
+PASS for-in over a dotted allow-list still passes
+  actual:   []
+  expected: []
+
+18/18 checks passed
