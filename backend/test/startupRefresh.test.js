@@ -234,7 +234,13 @@ function staleIso() {
 
 // --- Waiting helpers -------------------------------------------------------------
 
-async function waitFor(fn, timeoutMs = 5000, message = 'condition not met in time') {
+// A single wait can take up to 5 s; under parallel load Jest's default 5 s
+// test timeout can fire first and surface a bare timeout instead of this
+// helper's message. Give the suite room beyond its longest wait.
+const WAIT_TIMEOUT_MS = 5000;
+jest.setTimeout(4 * WAIT_TIMEOUT_MS);
+
+async function waitFor(fn, timeoutMs = WAIT_TIMEOUT_MS, message = 'condition not met in time') {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     if (await fn()) return;
@@ -243,7 +249,7 @@ async function waitFor(fn, timeoutMs = 5000, message = 'condition not met in tim
   throw new Error(message);
 }
 
-async function waitForStatus(url, expected, timeoutMs = 5000) {
+async function waitForStatus(url, expected, timeoutMs = WAIT_TIMEOUT_MS) {
   let body;
   await waitFor(
     async () => {
