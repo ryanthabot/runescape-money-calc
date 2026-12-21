@@ -379,6 +379,19 @@ describe('applying the review ledger', () => {
     // The methods list seeds the built-in methods first (and applies the
     // ledger after them); the seed assertions below read those rows.
     await request(app).get('/api/methods?origin=seed');
+
+    // Record the harvested source state in the ledger's verified entries, so
+    // the revision check passes for rows whose source has not changed.
+    const db = getDatabase();
+    const methodRev = db.prepare('SELECT wiki_revision_id FROM methods WHERE wiki_page = ?').get(METHOD_PAGE);
+    const variantRev = db.prepare("SELECT wiki_revision_id FROM methods WHERE wiki_page = ? AND version = ?").get(VARIANT_PAGE, 'with knife');
+    const seedRev = db.prepare("SELECT wiki_revision_id FROM methods WHERE slug = 'headless-shafts'").get();
+    if (methodRev && methodRev.wiki_revision_id != null) FIXTURE_LEDGER.entries[0].wikiRevisionId = methodRev.wiki_revision_id;
+    if (variantRev && variantRev.wiki_revision_id != null) FIXTURE_LEDGER.entries[1].wikiRevisionId = variantRev.wiki_revision_id;
+    if (seedRev && seedRev.wiki_revision_id != null) FIXTURE_LEDGER.entries[4].wikiRevisionId = seedRev.wiki_revision_id;
+    fs.writeFileSync(LEDGER_PATH, JSON.stringify(FIXTURE_LEDGER, null, 2));
+    reviewLedger.loadLedger(LEDGER_PATH, { reload: true });
+    reviewLedger.applyReviewLedger({ db, ledger: FIXTURE_LEDGER });
   }, 30000);
 
   it('sets the statuses of matching methods, variants, recipes, guides and seeds', () => {
@@ -414,7 +427,7 @@ describe('applying the review ledger', () => {
 
   it('changes nothing when applied a second time', () => {
     const before = reviewSnapshot();
-    const result = reviewLedger.applyReviewLedger({ ledger: FIXTURE_LEDGER });
+    const result = reviewLedger.applyReviewLedger();
     expect(result.applied).toBe(true);
     expect(reviewSnapshot()).toEqual(before);
   });

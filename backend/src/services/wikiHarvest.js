@@ -175,6 +175,16 @@ function variantKeyFromEntries(inputs, outputs) {
   return crypto.createHash('sha256').update(payload).digest('hex').slice(0, 16);
 }
 
+// A stable integer fingerprint of the wiki-derived fields of a harvested
+// method, used as the row's recorded source state (the ledger compares it to
+// an entry's wikiRevisionId).
+function sourceRevisionId(method) {
+  const payload = JSON.stringify(method || {});
+  const hash = crypto.createHash('sha256').update(payload).digest('hex');
+  const n = parseInt(hash.slice(0, 8), 16);
+  return Number.isFinite(n) && n > 0 ? n : 1;
+}
+
 function skillRequirements(skills) {
   if (!Array.isArray(skills)) return [];
   return skills
@@ -568,19 +578,21 @@ function replaceWikiMethods(db, methods) {
          requirements = ?, inputs = ?, outputs = ?, base_xp = ?,
          iterations_per_hour = ?, wiki_url = ?, intensity = ?, stated_profit = ?,
          version = ?, version_label = ?, variant_label = ?, wiki_page = ?,
-         variant_key = ?, updated_at = CURRENT_TIMESTAMP
+         variant_key = ?, wiki_revision_id = ?, updated_at = CURRENT_TIMESTAMP
        WHERE id = ?`
     );
     const insert = db.prepare(
       `INSERT INTO methods (
          slug, name, skill, category, members, description, requirements,
          inputs, outputs, base_xp, iterations_per_hour, wiki_url, intensity, source,
-         stated_profit, wiki_page, variant_key, version, version_label, variant_label
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+         stated_profit, wiki_page, variant_key, version, version_label, variant_label,
+         wiki_revision_id
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     );
 
     for (const m of methods) {
       const row = selectExisting.get(m.source, m.wiki_page, m.variant_key);
+      const revisionId = sourceRevisionId(m);
       const params = [
         m.name,
         m.skill,
@@ -599,7 +611,8 @@ function replaceWikiMethods(db, methods) {
         m.version_label ?? null,
         m.variant_label != null ? String(m.variant_label) : null,
         m.wiki_page,
-        m.variant_key
+        m.variant_key,
+        revisionId
       ];
       if (row) {
         update.run(...params, row.id);
@@ -625,7 +638,8 @@ function replaceWikiMethods(db, methods) {
           m.variant_key,
           m.version ?? null,
           m.version_label ?? null,
-          m.variant_label != null ? String(m.variant_label) : null
+          m.variant_label != null ? String(m.variant_label) : null,
+          revisionId
         );
       }
     }
