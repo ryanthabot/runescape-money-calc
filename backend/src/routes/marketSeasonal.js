@@ -77,13 +77,17 @@ function readArchiveWindow(db, itemId, { from, to }, now = Date.now()) {
 //   never recommended.
 //
 // GET /api/market/seasonal/harvest-status
-//   The refresh's lifecycle and counters: { status, occurrences, event_types,
-//   last_harvest, empty_types, rows_by_type }. `idle` before any run, `running`
-//   while one runs, `done` when every listing parsed, `partial` when at least
-//   one type yielded rows but another came back empty (empty_types names it)
-//   and `error` for one that failed or crashed (a stored `running` with no live
-//   run reads `error`). Read-only over the harvest_meta store: it starts no
-//   refresh and no wiki work.
+//   The latest run's lifecycle: { status, failed_at, last_success }. `idle`
+//   before any run, `running` while one runs, `done` when every listing
+//   parsed, `partial` when at least one type yielded rows but another came
+//   back empty and `error` for one that failed or crashed (a stored `running`
+//   with no live run reads `error`). `failed_at` is the failed run's own stamp
+//   (null when the process died mid-run and recorded none), and `last_success`
+//   carries the last successful run's status, stamp and counters
+//   ({ status, harvested_at, occurrences, event_types, empty_types,
+//   rows_by_type }) or null - so status, stamp and counters never mix two
+//   runs. Read-only over the harvest_meta store: it starts no refresh and no
+//   wiki work.
 //
 // POST /api/market/seasonal/refresh
 //   Harvests the event types' wiki listing pages into seasonal_occurrences

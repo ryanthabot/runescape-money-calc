@@ -284,8 +284,11 @@ describe('partial runs', () => {
     const status = seasonalHarvest.getSeasonalRefreshStatus();
     expect(status).toMatchObject({
       status: 'partial',
-      empty_types: ['christmas-event'],
-      last_harvest: res.body.harvested_at
+      last_success: {
+        status: 'partial',
+        empty_types: ['christmas-event'],
+        harvested_at: res.body.harvested_at
+      }
     });
 
     // ...and the types that parsed were upserted, while Christmas has none.
@@ -329,7 +332,10 @@ describe('partial runs', () => {
     expect(done.body.empty_types).toEqual([]);
 
     const status = await request(app).get('/api/market/seasonal/harvest-status');
-    expect(status.body).toMatchObject({ status: 'done', empty_types: [] });
+    expect(status.body).toMatchObject({
+      status: 'done',
+      last_success: { status: 'done', empty_types: [] }
+    });
   });
 
   it('an empty type with stored windows does not fail the run and keeps them', async () => {
@@ -348,7 +354,9 @@ describe('partial runs', () => {
     expect(second.body.empty_types).toEqual(['christmas-event']);
     // The stored window survives (upsert only, never swept) and the run stamped.
     expect(rows().filter((row) => row.event_type_id === 'christmas-event')).toEqual(christmas);
-    expect(seasonalHarvest.getSeasonalRefreshStatus().last_harvest).toBe(second.body.harvested_at);
+    expect(seasonalHarvest.getSeasonalRefreshStatus().last_success.harvested_at).toBe(
+      second.body.harvested_at
+    );
   });
 });
 
@@ -426,11 +434,8 @@ describe('GET /api/market/seasonal/harvest-status', () => {
     expect(res.status).toBe(200);
     expect(res.body).toEqual({
       status: 'idle',
-      occurrences: 0,
-      event_types: 0,
-      last_harvest: null,
-      empty_types: [],
-      rows_by_type: {}
+      failed_at: null,
+      last_success: null
     });
   });
 
@@ -455,7 +460,8 @@ describe('GET /api/market/seasonal/harvest-status', () => {
       await waitFor(() => wiki.fetchRawPage.mock.calls.length > 0);
       const mid = await request(app).get('/api/market/seasonal/harvest-status');
       expect(mid.status).toBe(200);
-      expect(mid.body.status).toBe('running');
+      // A running first run has no counters and no last success to show.
+      expect(mid.body).toEqual({ status: 'running', failed_at: null, last_success: null });
     } finally {
       // Never leave the run hanging for the next test, even on a failure.
       release();
@@ -467,24 +473,74 @@ describe('GET /api/market/seasonal/harvest-status', () => {
     expect(after.status).toBe(200);
     expect(after.body).toEqual({
       status: 'partial',
-      occurrences: done.body.occurrences,
-      event_types: done.body.event_types,
-      last_harvest: done.body.harvested_at,
-      empty_types: done.body.empty_types,
-      rows_by_type: done.body.rows_by_type
+      failed_at: null,
+      last_success: {
+        status: 'partial',
+        harvested_at: done.body.harvested_at,
+        occurrences: done.body.occurrences,
+        event_types: done.body.event_types,
+        empty_types: done.body.empty_types,
+        rows_by_type: done.body.rows_by_type
+      }
     });
-    expect(after.body.occurrences).toBe(3);
-    expect(after.body.event_types).toBe(2);
-    expect(after.body.empty_types).toEqual(['halloween-event', 'easter-event']);
+    expect(after.body.last_success.occurrences).toBe(3);
+    expect(after.body.last_success.event_types).toBe(2);
+    expect(after.body.last_success.empty_types).toEqual(['halloween-event', 'easter-event']);
   });
 
-  it("reports a stored 'running' with no live run as 'error' (crash restart)", async () => {
+  it('reads running with no counters of its own while the last success stays named', async () => {
+    const success = await request(app).post('/api/market/seasonal/refresh');
+    expect(success.status).toBe(200);
+    const callsBefore = wiki.fetchRawPage.mock.calls.length;
+
+    let release;
+    const gate = new Promise((resolve) => {
+      release = resolve;
+    });
+    wiki.fetchRawPage.mockImplementation((title) => gate.then(() => pageFor(title)));
+    const first = request(app)
+      .post('/api/market/seasonal/refresh')
+      .then((response) => response);
+    try {
+      await waitFor(() => wiki.fetchRawPage.mock.calls.length > callsBefore);
+      const mid = (await request(app).get('/api/market/seasonal/harvest-status')).body;
+      expect(mid).toEqual({
+        status: 'running',
+        failed_at: null,
+        last_success: {
+          status: success.body.status,
+          harvested_at: success.body.harvested_at,
+          occurrences: success.body.occurrences,
+          event_types: success.body.event_types,
+          empty_types: success.body.empty_types,
+          rows_by_type: success.body.rows_by_type
+        }
+      });
+    } finally {
+      release();
+    }
+    await first;
+  });
+
+  it("reports a stored 'running' with no live run as 'error', apart from the last success", async () => {
+    const success = await request(app).post('/api/market/seasonal/refresh');
+    expect(success.status).toBe(200);
     db()
       .prepare("INSERT OR REPLACE INTO harvest_meta (key, value) VALUES ('seasonal_status', 'running')")
       .run();
     const res = await request(app).get('/api/market/seasonal/harvest-status');
     expect(res.status).toBe(200);
-    expect(res.body.status).toBe('error');
+    // The process died mid-run: no failure time was ever recorded...
+    expect(res.body).toMatchObject({ status: 'error', failed_at: null });
+    // ...and the crashed run has no counters; the last success is named.
+    expect(res.body.last_success).toEqual({
+      status: success.body.status,
+      harvested_at: success.body.harvested_at,
+      occurrences: success.body.occurrences,
+      event_types: success.body.event_types,
+      empty_types: success.body.empty_types,
+      rows_by_type: success.body.rows_by_type
+    });
   });
 });
 
@@ -502,7 +558,7 @@ describe('POST /api/market/seasonal/refresh failures', () => {
     ['a timeout answers 504', Object.assign(new Error('timeout'), { code: 'ECONNABORTED' }), 504]
   ])('%s and keeps the store and the last harvest', async (_label, error, expected) => {
     const before = rows();
-    const lastHarvest = seasonalHarvest.getSeasonalRefreshStatus().last_harvest;
+    const lastHarvest = seasonalHarvest.getSeasonalRefreshStatus().last_success.harvested_at;
     wiki.fetchRawPage.mockRejectedValue(error);
 
     const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
@@ -516,18 +572,48 @@ describe('POST /api/market/seasonal/refresh failures', () => {
     expect(res.body.error.status).toBe(expected);
 
     expect(rows()).toEqual(before);
-    expect(seasonalHarvest.getSeasonalRefreshStatus().last_harvest).toBe(lastHarvest);
-    // The failure is recorded for the startup refresh to retry next time.
-    expect(seasonalHarvest.getSeasonalRefreshStatus().status).toBe('error');
+    const status = seasonalHarvest.getSeasonalRefreshStatus();
+    expect(status.last_success.harvested_at).toBe(lastHarvest);
+    // The failure is recorded, with its own stamp, for the startup refresh to
+    // retry next time.
+    expect(status.status).toBe('error');
+    expect(typeof status.failed_at).toBe('string');
 
     // The calendar still reports the previously harvested window.
     const calendar = await request(app).get('/api/market/seasonal');
     expect(calendar.body.current.find((entry) => entry.start === '2027-01-08')).toBeDefined();
   });
 
+  it('a failed run owns its stamp and keeps the last success under last_success', async () => {
+    const expectedLastSuccess = seasonalHarvest.getSeasonalRefreshStatus().last_success;
+    expect(expectedLastSuccess.status).toBe('partial');
+    wiki.fetchRawPage.mockRejectedValue(
+      Object.assign(new Error('upstream down'), { request: {} })
+    );
+
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    let res;
+    try {
+      res = await request(app).post('/api/market/seasonal/refresh');
+    } finally {
+      errorSpy.mockRestore();
+    }
+    expect(res.status).toBe(502);
+
+    const after = (await request(app).get('/api/market/seasonal/harvest-status')).body;
+    expect(after.status).toBe('error');
+    expect(typeof after.failed_at).toBe('string');
+    // The last success keeps every figure, under an explicit name...
+    expect(after.last_success).toEqual(expectedLastSuccess);
+    // ...and none of it is served as the failed run's own counters.
+    expect(after).not.toHaveProperty('last_harvest');
+    expect(after).not.toHaveProperty('empty_types');
+    expect(after).not.toHaveProperty('rows_by_type');
+  });
+
   it('a listing with no dated rows answers 502 instead of stamping a success', async () => {
     const before = rows();
-    const lastHarvest = seasonalHarvest.getSeasonalRefreshStatus().last_harvest;
+    const lastHarvest = seasonalHarvest.getSeasonalRefreshStatus().last_success.harvested_at;
     primeWiki(() => NO_EVENTS);
 
     const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
@@ -539,6 +625,6 @@ describe('POST /api/market/seasonal/refresh failures', () => {
     }
     expect(res.status).toBe(502);
     expect(rows()).toEqual(before);
-    expect(seasonalHarvest.getSeasonalRefreshStatus().last_harvest).toBe(lastHarvest);
+    expect(seasonalHarvest.getSeasonalRefreshStatus().last_success.harvested_at).toBe(lastHarvest);
   });
 });
