@@ -1,5 +1,11 @@
 // In-process mock of the WeirdGloop service — no live network in tests.
 // Loaded via jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock')).
+//
+// The mock tracks the catalogue a suite currently answers through
+// getItemMapping's mock APIs (and through jest.spyOn) so that the two reads
+// getItemMappingCached and getItemIndexCached describe the same catalogue:
+// an override must not leave one read behind (#712/#797/#820). The cached
+// read stays cold (null) until something is fetched or a suite warms it.
 
 const FIXTURE_ITEMS = [
   { id: 4151, name: 'Abyssal whip', examine: 'A weapon from the abyss.', members: true, icon: null, highalch: 72000, lowalch: 48000, limit: 4, value: 120001, price: 1523456, volume: 1234 },
@@ -7,11 +13,8 @@ const FIXTURE_ITEMS = [
   { id: 995, name: 'Coins', examine: 'Lovely money!', members: false, icon: null, highalch: 0, lowalch: 0, limit: null, value: 1, price: 1, volume: null },
   { id: 1513, name: 'Magic logs', examine: 'Logs cut from a magic tree.', members: true, icon: null, highalch: 96, lowalch: 64, limit: 12000, value: 160, price: 211, volume: 45000 },
   { id: 453, name: 'Coal', examine: 'Hmm, a non-renewable energy source.', members: false, icon: null, highalch: 27, lowalch: 18, limit: 25000, value: 45, price: 167, volume: 999999 },
-  // Runes needed by the high-alch cost model (item ids fixed by the GE)
   { id: 562, name: 'Nature rune', examine: "Used for powerful magic spells.", members: false, icon: null, highalch: 216, lowalch: 144, limit: 25000, value: 432, price: 214, volume: 5000 },
   { id: 554, name: 'Fire rune', examine: 'One of the 4 basic elemental runes.', members: false, icon: null, highalch: 2, lowalch: 1, limit: 25000, value: 4, price: 4, volume: 9000 },
-  // Extra items referenced by the seeded money-making methods (src/data/seed-methods.json).
-  // Coal (453) and Magic logs (1513) above intentionally keep their original prices.
   { id: 314, name: 'Feather', examine: 'Used with fly fishing and fletching.', members: false, icon: null, highalch: 1, lowalch: 0, limit: 8000, value: 2, price: 4, volume: 9765625 },
   { id: 52, name: 'Shaft', examine: 'A wooden arrow shaft.', members: false, icon: null, highalch: 0, lowalch: 0, limit: 25000, value: 1, price: 25, volume: 13205757 },
   { id: 53, name: 'Headless shaft', examine: 'A wooden arrow shaft with flights attached.', members: false, icon: null, highalch: 0, lowalch: 0, limit: 25000, value: 1, price: 60, volume: 13892226 },
@@ -64,83 +67,20 @@ const FIXTURE_ITEMS = [
   { id: 47698, name: 'Infernal magic incense sticks', examine: 'A bundle of ashy incense sticks (Magic).', members: true, icon: null, highalch: 600, lowalch: 400, limit: 5000, value: 1000, price: 8494, volume: 16375 },
   { id: 29320, name: 'Lustrous energy', examine: 'A chunk of tier 7 divination energy.', members: true, icon: null, highalch: 2, lowalch: 1, limit: 25000, value: 3, price: 157, volume: 443019 },
   { id: 29253, name: 'Portent of restoration VIII', examine: 'Automatically heals you when you fall below half health.', members: true, icon: null, highalch: 600, lowalch: 400, limit: 500, value: 1000, price: 3854, volume: 5449 },
-  // Catalogued but priced nowhere: no /latest entry, no dump price and no
-  // value — the never-traded case GET /api/prices must not answer 0 for.
   { id: 901, name: 'Unpriced relic', examine: 'Nobody has ever traded this.', members: true, icon: null, highalch: 0, lowalch: 0, limit: null, value: null, price: null, volume: null }
 ];
 
-// Only the whip has a live /latest price; everything else exercises the
-// dump fallback.
 const LATEST_PRICES = { '4151': 1600000 };
-
-// The whip's /latest entry also carries the feed's own instant: the ISO
-// timestamp the WeirdGloop /latest response sets on each entry (the instant
-// the price itself was recorded at). It sits twelve hours after the
-// catalogue's fixed fetch time, so a latest-priced figure's honest age and
-// the catalogue's differ whenever the instants do.
 const LATEST_FETCHED_AT = Date.parse('2026-12-19T12:00:00Z');
 const LATEST_TIMESTAMPS = { '4151': new Date(LATEST_FETCHED_AT).toISOString() };
-
 const HISTORY_POINTS = [{ price: 100 }, { price: 110 }, { price: 120 }];
-
-// The real service's index builder: the mock's index is production's shape,
-// never a second copy of the logic that could drift from it.
 const { buildItemIndex } = jest.requireActual('../src/services/weirdgloop');
 const buildIndex = buildItemIndex;
 
-const getItemMapping = jest.fn();
-const getItemMappingCached = jest.fn().mockReturnValue(null);
+const CATALOG_FETCHED_AT = Date.parse('2026-12-18T00:00:00Z');
 
-// What getItemMapping currently answers: the fixture until a suite points it
-// at its own catalogue. getItemIndexCached builds from it, so stubbing the
-// mapping alone keeps the pair consistent.
-let currentMapping = FIXTURE_ITEMS;
+let store;
 
-function trackMapping(value) {
-  currentMapping = value;
-}
-
-// An implementation stub is only known when it runs: record what it returns
-// (a promise's resolved value, or a plain value) as it does.
-function trackImplementation(fn) {
-  if (typeof fn !== 'function') return fn;
-  return (...args) => {
-    const result = fn(...args);
-    if (result && typeof result.then === 'function') result.then(trackMapping, () => {});
-    else trackMapping(result);
-    return result;
-  };
-}
-
-// Keep the value-setting mock APIs in step, and wrap implementations so a
-// suite's own stub is followed too. The wrappers survive mockReset/mockClear,
-// which only reset Jest's own state.
-const mockImplementation = getItemMapping.mockImplementation;
-const mockImplementationOnce = getItemMapping.mockImplementationOnce;
-const mockResolvedValue = getItemMapping.mockResolvedValue;
-const mockReturnValue = getItemMapping.mockReturnValue;
-const mockReset = getItemMapping.mockReset;
-getItemMapping.mockImplementation = (fn) => mockImplementation(trackImplementation(fn));
-getItemMapping.mockImplementationOnce = (fn) => mockImplementationOnce(trackImplementation(fn));
-getItemMapping.mockResolvedValue = (value) => {
-  trackMapping(value);
-  return mockResolvedValue(value);
-};
-getItemMapping.mockReturnValue = (value) => {
-  trackMapping(value);
-  return mockReturnValue(value);
-};
-getItemMapping.mockReset = () => {
-  currentMapping = undefined;
-  return mockReset();
-};
-
-// The default answer goes through the wrappers too, so a call that falls back
-// to it after a suite's one-off stub puts the index back in step.
-getItemMapping.mockResolvedValue(FIXTURE_ITEMS);
-
-// Last mapping -> its index: the fixture is built once, and a suite that never
-// touches the mocks pays nothing beyond the identity check.
 let indexedMapping = null;
 let indexedItems = null;
 function indexFor(mapping) {
@@ -151,9 +91,7 @@ function indexFor(mapping) {
   return indexedItems;
 }
 
-const FIXTURE_INDEX = indexFor(FIXTURE_ITEMS);
-const getItemIndexCached = jest.fn(() => indexFor(currentMapping));
-
+// --- simple mocks (no tracking needed) ---
 const getLatestPrices = jest.fn().mockImplementation(async (ids) => {
   const out = {};
   for (const id of ids) {
@@ -163,9 +101,6 @@ const getLatestPrices = jest.fn().mockImplementation(async (ids) => {
   return out;
 });
 
-// The feed's own instants for the ids a caller priced latest: the shape the
-// service exposes beside its prices (id -> ISO timestamp, or null when the
-// entry carried none). Only the whip has one.
 const getLatestTimestamps = jest.fn().mockImplementation((ids) => {
   const out = {};
   for (const id of Array.isArray(ids) ? ids : []) {
@@ -176,23 +111,86 @@ const getLatestTimestamps = jest.fn().mockImplementation((ids) => {
 });
 
 const getLast90d = jest.fn().mockResolvedValue(HISTORY_POINTS);
-
-// The catalogue's fetch time: fixed so price ages are deterministic.
-const CATALOG_FETCHED_AT = Date.parse('2026-12-18T00:00:00Z');
 const getCatalogueFetchedAt = jest.fn().mockReturnValue(CATALOG_FETCHED_AT);
-
-// The catalogue's refresh bookkeeping for the status endpoint: fetched on
-// time, nothing failed. A test overrides the return value to say otherwise.
 const getCatalogueState = jest.fn().mockReturnValue({ fetchedAt: CATALOG_FETCHED_AT, failed: false });
-
-// Index ids (and any non-item id) go through this one: no entry by default,
-// so a caller must provide its own data.
 const getLatestEntries = jest.fn().mockResolvedValue({});
 
-module.exports = {
-  getItemMapping,
+// --- tracked mocks ---
+const getItemMappingImpl = jest.fn();
+
+function trackMapping(value) {
+  store.currentMapping = value;
+  store.currentCached = value;
+}
+
+function trackImplementation(fn) {
+  if (typeof fn !== 'function') return fn;
+  return (...args) => {
+    const result = fn(...args);
+    if (result && typeof result.then === 'function') result.then((v) => trackMapping(v), () => {});
+    else trackMapping(result);
+    return result;
+  };
+}
+
+// wrappers that track on the mock's own APIs (used by the proxy)
+function makeTrackedMock() {
+  const f = store.getItemMapping;
+  const w = (...args) => {
+    const r = f(...args);
+    if (r && typeof r.then === 'function') r.then((v) => trackMapping(v), () => {});
+    else trackMapping(r);
+    return r;
+  };
+  w._isMockFunction = true;
+  w.mock = f.mock;
+  w.mockClear = () => f.mockClear();
+  w.mockReset = () => {
+    f.mockReset();
+    store.currentMapping = undefined;
+    store.currentCached = null;
+  };
+  w.mockImplementation = (fn) => f.mockImplementation(trackImplementation(fn));
+  w.mockImplementationOnce = (fn) => f.mockImplementationOnce(trackImplementation(fn));
+  w.mockResolvedValue = (value) => {
+    trackMapping(value);
+    return f.mockResolvedValue(value);
+  };
+  w.mockResolvedValueOnce = (value) => f.mockResolvedValueOnce(value);
+  w.mockReturnValue = (value) => {
+    trackMapping(value);
+    return f.mockReturnValue(value);
+  };
+  w.mockReturnValueOnce = (value) => {
+    trackMapping(value);
+    return f.mockReturnValueOnce(value);
+  };
+  w.mockRejectedValue = (value) => {
+    store.currentMapping = undefined;
+    store.currentCached = null;
+    return f.mockRejectedValue(value);
+  };
+  w.mockRejectedValueOnce = (value) => {
+    return f.mockRejectedValueOnce(value);
+  };
+  w.getMockImplementation = () => f.getMockImplementation();
+  w.getMockName = () => f.getMockName();
+  w.mockName = (name) => f.mockName(name);
+  w.mockRestore = () => (typeof f.mockRestore === 'function' ? f.mockRestore() : undefined);
+  return w;
+}
+
+// getItemMappingCached: cold (null) by default, tracks store.currentCached
+const getItemMappingCached = jest.fn(() => (store.currentCached === undefined ? null : store.currentCached));
+
+// getItemIndexCached: builds from store.currentMapping
+const getItemIndexCached = jest.fn(() => indexFor(store.currentMapping));
+
+store = {
+  currentMapping: FIXTURE_ITEMS,
+  currentCached: null,
+  getItemMapping: getItemMappingImpl,
   getItemMappingCached,
-  buildIndex,
   getItemIndexCached,
   getCatalogueFetchedAt,
   getCatalogueState,
@@ -200,11 +198,40 @@ module.exports = {
   getLatestTimestamps,
   getLatestEntries,
   getLast90d,
+  buildIndex,
   FIXTURE_ITEMS,
-  FIXTURE_INDEX,
   LATEST_PRICES,
   LATEST_TIMESTAMPS,
   HISTORY_POINTS,
   CATALOG_FETCHED_AT,
   LATEST_FETCHED_AT
 };
+
+const FIXTURE_INDEX = indexFor(FIXTURE_ITEMS);
+store.FIXTURE_INDEX = FIXTURE_INDEX;
+
+// default fetch answer: warms the index (currentMapping) but leaves the cached
+// read cold, matching the intentional cold-cache default.
+store.getItemMapping.mockResolvedValue(FIXTURE_ITEMS);
+// manually keep cached cold (do not track the default fetch into currentCached)
+store.currentCached = null;
+
+// Proxy so jest.spyOn and direct property access both go through tracking.
+const proxy = new Proxy(store, {
+  get(target, prop) {
+    if (prop === 'getItemMapping') return makeTrackedMock();
+    return target[prop];
+  },
+  set(target, prop, value) {
+    target[prop] = value;
+    return true;
+  },
+  getOwnPropertyDescriptor(target, prop) {
+    if (prop === 'getItemMapping') {
+      return { value: target.getItemMapping, writable: true, enumerable: true, configurable: true };
+    }
+    return Object.getOwnPropertyDescriptor(target, prop);
+  }
+});
+
+module.exports = proxy;

@@ -15,6 +15,7 @@ describe('weirdgloopMock catalogue index', () => {
     weirdgloop.getItemMapping.mockReset();
     weirdgloop.getItemMapping.mockResolvedValue(weirdgloop.FIXTURE_ITEMS);
     weirdgloop.getItemIndexCached.mockClear();
+    weirdgloop.getItemMappingCached.mockClear();
   });
 
   it('answers the fixture index while the mapping is the fixture', () => {
@@ -58,5 +59,32 @@ describe('weirdgloopMock catalogue index', () => {
     const index = weirdgloop.getItemIndexCached();
     expect(index.byId.get(9301)).toBe(catalogue[0]);
     expect(index.byId.has(FIXTURE_WHIP)).toBe(false);
+  });
+
+  it('keeps the cached read in step with the index for a stubbed mapping', () => {
+    const catalogue = [
+      { id: 9401, name: 'Cached blade', examine: null, members: false, icon: null, highalch: 1, lowalch: 0, limit: null, value: 10, price: 10, volume: null }
+    ];
+    stubCatalogue(catalogue);
+
+    expect(weirdgloop.getItemMappingCached()).toBe(catalogue);
+    expect(weirdgloop.getItemIndexCached().byId.get(9401)).toBe(catalogue[0]);
+  });
+
+  it('keeps the cached read in step with the index for a spyOn override', async () => {
+    const catalogue = [{ id: 9501, name: 'Spy blade' }];
+    const spy = jest.spyOn(weirdgloop, 'getItemMapping').mockResolvedValue(catalogue);
+    await weirdgloop.getItemMapping();
+
+    expect(weirdgloop.getItemMappingCached()).toBe(catalogue);
+    expect(weirdgloop.getItemIndexCached().byId.get(9501)).toBe(catalogue[0]);
+    expect(weirdgloop.getItemIndexCached().byId.has(FIXTURE_WHIP)).toBe(false);
+
+    spy.mockRestore();
+  });
+
+  it('returns null from the cached read after mockReset', () => {
+    weirdgloop.getItemMapping.mockReset();
+    expect(weirdgloop.getItemMappingCached()).toBeNull();
   });
 });
