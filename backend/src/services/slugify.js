@@ -33,7 +33,9 @@ function slugify(name) {
 // taken appends a short hash of the full name (issue #685). The cap stays
 // (the slug space matches the stored method slugs), non-colliding slugs never
 // change, and the suffix is deterministic across runs. `taken` is the set of
-// slugs already assigned by this caller.
+// slugs already assigned by this caller. Distinct from uniqueMethodSlug in
+// routes/methods.js, which appends a numeric counter after checking the
+// methods table; this one never reads the database.
 function uniqueSlug(name, taken) {
   const base = slugify(name);
   if (!taken.has(base)) {

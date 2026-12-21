@@ -247,9 +247,11 @@ function validateMethodPayload(body, itemsById, { partial }) {
 
 // --- Persistence helpers ----------------------------------------------------
 
-// Custom methods share a name-based slug space with seeds; append a counter
-// until unique.
-function uniqueSlug(name) {
+// Custom methods share a name-based slug space with seeds: append a numeric
+// counter until the slug is free in the methods table. Distinct from
+// services/slugify.js's uniqueSlug(name, taken), which suffixes a short hash
+// within one caller's taken set and never reads the database.
+function uniqueMethodSlug(name) {
   const base = slugify(name);
   let candidate = base;
   let counter = 2;
@@ -267,7 +269,7 @@ function insertMethod(values) {
        inputs, outputs, base_xp, iterations_per_hour, wiki_url, intensity, source
      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'custom')`,
     [
-      uniqueSlug(values.name),
+      uniqueMethodSlug(values.name),
       values.name,
       values.skill,
       values.category,
@@ -572,7 +574,7 @@ router.post('/:id/duplicate', async (req, res, next) => {
          inputs, outputs, base_xp, iterations_per_hour, wiki_url, intensity, source
        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'custom')`,
       [
-        uniqueSlug(name),
+        uniqueMethodSlug(name),
         name,
         row.skill,
         row.category,
