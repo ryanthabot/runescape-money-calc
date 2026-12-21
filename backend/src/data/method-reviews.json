@@ -3,7 +3,7 @@
   "_format": {
     "about": "The method review ledger (Goal 2). Every wiki-sourced method, variant, guide and recipe has a status here. backend/src/services/reviewLedger.js applies this file after every methods harvest and guide sync, after the built-in seeds are inserted, and on the startup refresh. A ledger that does not validate is never applied: every row keeps its status and the problems are logged.",
     "statuses": {
-      "verified": "A reviewer checked it against the wiki revision named in wikiRevisionId.",
+      "verified": "A reviewer checked it against the source state named in wikiRevisionId.",
       "outdated": "The wiki source has moved on; reason says how.",
       "duplicate": "It duplicates the entry named by duplicateOf.",
       "unreviewed": "No review yet. The default for every wiki-sourced row."
@@ -14,12 +14,13 @@
       "status": "verified | outdated | duplicate | unreviewed.",
       "reviewer": "Who reviewed it. Required for verified.",
       "reviewedAt": "YYYY-MM-DD. Required for verified; optional for the other statuses, but when present it must be a date (a reviewed entry without one stores its history's last at).",
-      "wikiRevisionId": "The wiki revision checked. Required for verified.",
+      "wikiRevisionId": "The source state the review was checked against. Required for verified. For a guide it is the wiki revision id the page was fetched at (guides.wiki_revision_id, the parsed page's revid; guideSync falls back to a content fingerprint only when the page has no revision). For a method or recipe it is not a wiki revision id: it is a page-grain integer fingerprint of the wiki-derived fields of every harvested method on the page, shared by all of that page's variants, so any variant's change moves it for the whole page. A reviewer obtains it from methods.wiki_revision_id after a harvest (services/wikiHarvest.js pageSourceRevisionId computes it); a value copied from the wiki's revision history does not match a method row and leaves it unreviewed with 'source changed since review'.",
       "reason": "Why it is outdated. Required for outdated.",
       "duplicateOf": "The identity key of the entry it duplicates. Required for duplicate, and that entry must exist.",
       "history": "Every status change: [{status, at, by, note}]. A non-empty history must end on the entry's status."
     },
     "identityKey": "kind:seed:<slug> for a seed, otherwise kind:rs3:<page>:<version or empty>. duplicateOf stores this key.",
+    "exampleNote": "The example is a method entry: its wikiRevisionId is an illustrative page fingerprint of the kind methods.wiki_revision_id records after a harvest, not a wiki revision id. A guide entry's wikiRevisionId is the wiki's revision id.",
     "example": {
       "kind": "method",
       "identity": {
@@ -31,7 +32,7 @@
       "status": "verified",
       "reviewer": "who reviewed it",
       "reviewedAt": "2026-12-21",
-      "wikiRevisionId": 1234567,
+      "wikiRevisionId": 2873456120,
       "reason": null,
       "duplicateOf": null,
       "history": [
