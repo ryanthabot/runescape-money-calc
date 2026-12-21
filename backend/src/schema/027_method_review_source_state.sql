@@ -1,0 +1,24 @@
+-- Method review ledger source state (Goal 2, issue #694): methods and guides
+-- gain
+--   wiki_revision_id  INTEGER  -- the wiki revision id a guide was fetched at,
+--                               -- or a content fingerprint of the wiki-derived
+--                               -- fields for a harvested method; null until
+--                               -- recorded
+--
+-- A verified ledger entry is only applied when the row's recorded state
+-- matches the entry's wikiRevisionId; a mismatch leaves the row 'unreviewed'
+-- with review_reason 'source changed since review', and a row with no recorded
+-- state is not silently verified.
+--
+-- Re-runnable note: SQLite has no "ADD COLUMN IF NOT EXISTS", and the
+-- migration tests execute every current schema file once to build a
+-- pre-ledger database and then open it through the runner, so a plain
+-- ALTER TABLE ADD COLUMN would throw on the second pass. The column is
+-- therefore added by an idempotent PRAGMA-guarded step in unprotected code:
+-- backend/src/services/reviewLedger.js (ensureReviewColumns) and
+-- backend/src/services/methodsSeed.js (ensureMethodColumns), called at
+-- startup and whenever the ledger is applied. This file is the numbered
+-- migration record, the same way 006_wiki_identity.sql and
+-- 020_offer_reader_ingest.sql record columns added elsewhere.
+--
+-- Additive: existing columns, rows and user data are untouched.

@@ -126,6 +126,7 @@ function ensureMethodColumns(db) {
   ensureColumn(db, 'version', 'TEXT');
   ensureColumn(db, 'version_label', 'TEXT');
   ensureColumn(db, 'variant_label', 'TEXT');
+  ensureColumn(db, 'wiki_revision_id', 'INTEGER');
 
   backfillWikiIdentity(db);
   dedupeIdentities(db);
