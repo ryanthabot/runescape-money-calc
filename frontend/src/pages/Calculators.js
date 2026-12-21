@@ -242,6 +242,21 @@ function ucfirst(s) {
   return String(s).charAt(0).toUpperCase() + String(s).slice(1);
 }
 
+// The Smithing table's caption: the order its rows arrive in is the backend's
+// to change (`ranked_by` on the answer), so the claim about it is read from
+// the answer, never hardcoded. A token without a phrase of its own falls back
+// to its own words; an answer without the field makes no claim about order.
+const RANKED_BY_PHRASES = {
+  profit_per_xp: 'profit per XP'
+};
+
+function smithingTableCaption(data) {
+  const rankedBy = data?.ranked_by;
+  if (!rankedBy) return 'Smithing profit';
+  const phrase = RANKED_BY_PHRASES[rankedBy] ?? String(rankedBy).replace(/_/g, ' ');
+  return `Smithing profit ranked by ${phrase}`;
+}
+
 const SMITHING_COLUMNS = [
   { key: 'name', label: 'Item', card: 'title' },
   { key: 'level', label: 'Level', numeric: true },
@@ -285,6 +300,8 @@ function Calculators() {
   const [selected, setSelected] = useState(null);
 
   // --- Smithing money-maker ------------------------------------------------
+  // The metal is one of the Select's nine, never empty: bronze on mount,
+  // another metal on a switch, so a request is always in flight or answered.
   const [smithingMetal, setSmithingMetal] = useState('bronze');
   // Retry asks again for the same metal: a new attempt is a new request.
   const [smithingAttempt, setSmithingAttempt] = useState(0);
@@ -292,7 +309,7 @@ function Calculators() {
   // that no longer matches the metal and attempt asked for now means a new
   // answer is on its way.
   const [smithingAnswer, setSmithingAnswer] = useState(SMITHING_IDLE_ANSWER);
-  const smithingRequestKey = smithingMetal ? `${smithingMetal}|${smithingAttempt}` : null;
+  const smithingRequestKey = `${smithingMetal}|${smithingAttempt}`;
 
   // The charge-cost assumption: `null` is the wiki's default; a MoneyInput
   // report is what the player typed (an emptied field falls back to the
@@ -368,7 +385,6 @@ function Calculators() {
   // Smithing: fetch ranked rows for the chosen metal. The answer is stored with
   // the request it answers; what is on screen is derived from that below.
   useEffect(() => {
-    if (!smithingRequestKey) return undefined;
     let cancelled = false;
     getSmithingCalc({ metal: smithingMetal }).then(
       (response) => {
@@ -394,7 +410,7 @@ function Calculators() {
   // request made now: a switch or a retry shows the skeleton until its own
   // answer lands.
   const smithingSettled = smithingAnswer.key === smithingRequestKey;
-  const smithingLoading = Boolean(smithingRequestKey) && !smithingSettled;
+  const smithingLoading = !smithingSettled;
   const smithingData = smithingSettled ? smithingAnswer.data : null;
   const smithingError = smithingSettled ? smithingAnswer.error : null;
   // Every row is priced from the one catalogue snapshot, so the rows share a
@@ -741,14 +757,6 @@ function Calculators() {
           </Field>
         </div>
 
-        {!smithingMetal && (
-          <EmptyState
-            icon={CoinsIcon}
-            title="Pick a metal to smith"
-            hint="Choose a metal to see its smithing profit per XP, ranked best-first."
-          />
-        )}
-
         {smithingLoading && <SkeletonStats label="Loading smithing profit" />}
 
         {smithingError && <ErrorState message={smithingError} onRetry={retrySmithing} />}
@@ -766,14 +774,16 @@ function Calculators() {
               {smithingProfitKind && ` · profit figures: ${smithingProfitKind}`}
             </p>
 
+            {/* The shared table mounts with its answer — the skeleton above
+                is the section's loading state, so the table takes no loading
+                props — and its caption names the order the answer says its
+                rows are ranked by. */}
             <DataTable
               sortable={false}
               columns={SMITHING_COLUMNS}
               rows={smithingData.rows}
               rowKey={(row) => row.name}
-              caption="Smithing profit ranked by profit per XP"
-              loading={smithingLoading}
-              loadingLabel="Loading smithing profit"
+              caption={smithingTableCaption(smithingData)}
               empty={<EmptyState title="No rows" hint="This metal has no smithing rows." />}
             />
 
