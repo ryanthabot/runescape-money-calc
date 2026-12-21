@@ -1,0 +1,41 @@
+PR #728 review — local verification (reviewer session, worktree at commit ab17693)
+
+1. Full backend suite: npm test --prefix backend
+   Test Suites: 149 passed, 149 total
+   Tests:       2152 passed, 2152 total
+   Snapshots:   0 total
+   Time:        25.008 s
+   (No test files changed by the PR; suites pass unmodified.)
+
+2. Focused suites (methods, market-tables, market, slugify):
+   npx jest --config backend/jest.config.js --rootDir backend
+     test/methods.test.js test/methodsHarvest.test.js
+     test/methodsHarvestBadMapping.test.js test/methodsHarvestBadResponse.test.js
+     test/methodsProfileFilter.test.js test/methodsTax.test.js
+     test/methodsUnknownPrices.test.js test/marketTables.test.js
+     test/marketTablesCache.test.js test/marketTablesDuplicateIds.test.js
+     test/marketTablesSlugAgreement.test.js test/market.test.js
+     test/slugify.test.js
+   Test Suites: 13 passed, 13 total
+   Tests:       171 passed, 171 total
+
+3. Lint: npm run lint (root, eslint flat config)
+   eslint backend/src backend/test frontend/src shared scripts
+   → no findings, exit 0.
+
+4. Identifier checks (grep over backend/src):
+   "uniqueSlug" code matches only in
+     services/slugify.js — definition (L39) and export (L61);
+     routes/market.js  — import (L23), calls (L1137, L1167).
+   routes/methods.js has no uniqueSlug identifier; its only textual match
+   (L252) is inside the uniqueMethodSlug doc comment — the cross-reference
+   that acceptance criterion 3 and the spec explicitly require.
+   "uniqueMethodSlug" — defined once (methods.js L254), called twice
+   (L272 insertMethod, L577 POST /:id/duplicate); cross-reference comments
+   in slugify.js L36 and market.js L22.
+
+5. git merge-tree --write-tree origin/master HEAD → clean, no conflicts.
+
+6. Mojibake scan (ΓÇ | â€ | Ã | Â) of the three changed files → no matches.
+
+7. CI on the PR head at review time: success (4/4 checks passed), mergeable.
