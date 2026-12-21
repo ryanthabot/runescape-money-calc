@@ -129,10 +129,12 @@ describe('GET /api/calculators/alchemiser', () => {
   });
 
   it('answers 422 when the item has no Grand Exchange price', async () => {
-    weirdgloopMock.getItemMapping.mockResolvedValueOnce([
+    const catalogue = [
       ...weirdgloopMock.FIXTURE_ITEMS,
       { id: 1, name: 'Unpriced thing', highalch: 100, price: null, members: false }
-    ]);
+    ];
+    weirdgloopMock.getItemMapping.mockResolvedValueOnce(catalogue);
+    weirdgloopMock.getItemIndexCached.mockReturnValueOnce(weirdgloopMock.buildIndex(catalogue));
     const res = await request(app)
       .get('/api/calculators/alchemiser')
       .query({ itemId: 1 })

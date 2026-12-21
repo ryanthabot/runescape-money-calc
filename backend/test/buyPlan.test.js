@@ -118,10 +118,12 @@ describe('GET /api/buy_plan', () => {
   });
 
   it('answers 422 when the item has no Grand Exchange price', async () => {
-    weirdgloopMock.getItemMapping.mockResolvedValueOnce([
+    const catalogue = [
       ...weirdgloopMock.FIXTURE_ITEMS,
       { id: 1, name: 'Unpriced plan item', limit: 10, price: null, members: false }
-    ]);
+    ];
+    weirdgloopMock.getItemMapping.mockResolvedValueOnce(catalogue);
+    weirdgloopMock.getItemIndexCached.mockReturnValueOnce(weirdgloopMock.buildIndex(catalogue));
     const res = await request(app)
       .get('/api/buy_plan')
       .query({ itemId: 1, quantity: 10 })
@@ -130,10 +132,12 @@ describe('GET /api/buy_plan', () => {
   });
 
   it('refuses a plan whose cost cannot be represented exactly', async () => {
-    weirdgloopMock.getItemMapping.mockResolvedValueOnce([
+    const catalogue = [
       ...weirdgloopMock.FIXTURE_ITEMS,
       { id: 2, name: 'Pricy plan item', limit: 10, price: 1000000000, members: false }
-    ]);
+    ];
+    weirdgloopMock.getItemMapping.mockResolvedValueOnce(catalogue);
+    weirdgloopMock.getItemIndexCached.mockReturnValueOnce(weirdgloopMock.buildIndex(catalogue));
     const res = await request(app)
       .get('/api/buy_plan')
       .query({ itemId: 2, quantity: 1000000000 })
