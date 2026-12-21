@@ -141,3 +141,72 @@ describe('GET /api/trades filters', () => {
     expect(res.body.error.message).toMatch(/from/);
   });
 });
+
+// Legacy rows written before the id was canonicalized stay exactly as stored
+// ('0453'); the filter compares canonical forms, it never rewrites the data.
+describe('GET /api/trades api_item_id spelling', () => {
+  let countBefore;
+
+  beforeAll(async () => {
+    const res = await request(app).get('/api/trades?limit=200');
+    countBefore = res.body.count;
+    addTrade('0453', '2026-05-01T10:00:00Z', 'Zero-padded legacy');
+    addTrade('453', '2026-05-02T10:00:00Z', 'Plain');
+    addTrade('abc', '2026-05-03T10:00:00Z', 'Non-numeric');
+  });
+
+  it('matches a legacy leading-zero row under the plain spelling', async () => {
+    const res = await request(app).get('/api/trades?api_item_id=453');
+    expect(res.status).toBe(200);
+    expect(res.body.count).toBe(2);
+    expect(res.body.trades.map((t) => t.item_name).sort()).toEqual(['Plain', 'Zero-padded legacy']);
+  });
+
+  it('matches the same rows under the leading-zero spelling of the filter', async () => {
+    const res = await request(app).get('/api/trades?api_item_id=0453');
+    expect(res.status).toBe(200);
+    expect(res.body.count).toBe(2);
+    expect(res.body.trades.map((t) => t.item_name).sort()).toEqual(['Plain', 'Zero-padded legacy']);
+  });
+
+  it('matches a non-numeric id exactly, never its leading-zero spelling', async () => {
+    const exact = await request(app).get('/api/trades?api_item_id=abc');
+    expect(exact.status).toBe(200);
+    expect(exact.body.count).toBe(1);
+    expect(exact.body.trades[0].item_name).toBe('Non-numeric');
+
+    const padded = await request(app).get('/api/trades?api_item_id=0abc');
+    expect(padded.status).toBe(200);
+    expect(padded.body.count).toBe(0);
+  });
+
+  it('leaves the unfiltered list serving every row', async () => {
+    const res = await request(app).get('/api/trades?limit=200');
+    expect(res.status).toBe(200);
+    expect(res.body.count).toBe(countBefore + 3);
+    expect(res.body.trades.map((t) => t.item_name)).toEqual(
+      expect.arrayContaining(['Zero-padded legacy', 'Plain', 'Non-numeric'])
+    );
+  });
+});
+
+describe('api_item_id writes are canonical', () => {
+  it('stores the canonical spelling on create', async () => {
+    const res = await request(app)
+      .post('/api/trades')
+      .send({ item_name: 'Coal', api_item_id: '000453', direction: 'buy', price_each: 100 });
+    expect(res.status).toBe(201);
+    expect(res.body.trade.api_item_id).toBe('453');
+  });
+
+  it('stores the canonical spelling on update', async () => {
+    const created = await request(app)
+      .post('/api/trades')
+      .send({ item_name: 'Coal', api_item_id: 1, direction: 'buy', price_each: 100 });
+    const res = await request(app)
+      .put(`/api/trades/${created.body.trade.id}`)
+      .send({ api_item_id: '000453' });
+    expect(res.status).toBe(200);
+    expect(res.body.trade.api_item_id).toBe('453');
+  });
+});
