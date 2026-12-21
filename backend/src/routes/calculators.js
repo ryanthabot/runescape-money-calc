@@ -14,6 +14,7 @@ const archaeologyCost = require('../services/archaeologyCost');
 const { ensureSeeded } = require('../services/methodsSeed');
 const { decorateMethod, loadItemIndex } = require('../services/methodView');
 const wikiTitles = require('../services/wikiTitles');
+const { parseProfileQuery, loadProfile } = require('../services/profileFilter');
 const { buildXpPlan } = require('../services/xpCalculator');
 const xpCurve = require('../../../shared/xpCurve');
 
@@ -50,6 +51,36 @@ function notFound(res, message) {
 
 function unprocessable(res, message) {
   return res.status(422).json({ error: { message, status: 422 } });
+}
+
+// ?profile=&can_do= for the machine calculators: parse the params (422),
+// then load the stored profile (404 before any catalogue work). Returns
+// { handled: true } when the response has already been written, else the
+// profile (or null when no parameter was given) and the can_do flag.
+function readMachineProfile(req, res) {
+  const parsed = parseProfileQuery(req.query);
+  if (!parsed.ok) {
+    unprocessable(res, parsed.message);
+    return { handled: true };
+  }
+  if (!parsed.value) return { handled: false, profile: null, canDo: false };
+  const profile = loadProfile(parsed.value.name);
+  if (!profile) {
+    notFound(res, 'Profile not found');
+    return { handled: true };
+  }
+  return { handled: false, profile, canDo: parsed.value.canDo };
+}
+
+// One machine's requirement answer, or a 404 when can_do=1 asked for usable
+// machines only and this one is not. Returns null when the response is written.
+function gateMachine(res, machine, profile, canDo) {
+  const requirements = inventionMachines.requirementFor(machine, profile.skills);
+  if (canDo && !requirements.met) {
+    notFound(res, 'Machine not available to this profile');
+    return null;
+  }
+  return requirements;
 }
 
 function round2(value) {
@@ -144,6 +175,15 @@ router.get('/alchemiser', async (req, res, next) => {
     if (!chargeCostParam.ok) return badRequest(res, chargeCostParam.message);
 
     const machine = inventionMachines.getAlchemiser();
+    // The machine's Invention requirement is local data: a malformed profile
+    // param answers 422 and an unknown profile 404 before any catalogue read.
+    const profileState = readMachineProfile(req, res);
+    if (profileState.handled) return;
+    let requirements = null;
+    if (profileState.profile) {
+      requirements = gateMachine(res, machine, profileState.profile, profileState.canDo);
+      if (!requirements) return;
+    }
     const mapping = await weirdgloop.getItemMapping();
     const fetchedAt = weirdgloop.getCatalogueFetchedAt();
 
@@ -183,7 +223,7 @@ router.get('/alchemiser', async (req, res, next) => {
           `The alchemiser cannot process items worth more than ${machine.maxGePrice} gp on the Grand Exchange`
         ];
 
-    res.json({
+    const body = {
       item: {
         id: item.id,
         name: item.name,
@@ -229,7 +269,16 @@ router.get('/alchemiser', async (req, res, next) => {
         url: machine.wikiUrl,
         accessed: machine.accessed
       }
-    });
+    };
+    // A request without profile parameters keeps exactly the response above;
+    // the requirement fields (and the machine's level) join only when the
+    // player's profile is in play.
+    if (profileState.profile) {
+      body.profile = { name: profileState.profile.name };
+      body.invention_level = machine.inventionLevel;
+      body.requirements = requirements;
+    }
+    res.json(body);
   } catch (error) {
     next(error);
   }
@@ -1298,9 +1347,40 @@ router.get('/smithing', async (req, res, next) => {
   }
 });
 
-// GET /api/calculators/machines/:machine?charge_cost=20
+// GET /api/calculators/machines?profile=&can_do=1
+// The machines family as a list: each machine's name and Invention level. A
+// stored profile annotates each with requirements:{met, missing} and can_do=1
+// keeps only the machines it can build. Local data only - no catalogue read.
+router.get('/machines', (req, res, next) => {
+  try {
+    const profileState = readMachineProfile(req, res);
+    if (profileState.handled) return;
+    let rows = inventionMachines.listMachines().map((key) => {
+      const machine = inventionMachines.getMachine(key);
+      const view = {
+        machine: key,
+        name: machine.name,
+        invention_level: machine.inventionLevel
+      };
+      if (profileState.profile) {
+        view.requirements = inventionMachines.requirementFor(machine, profileState.profile.skills);
+      }
+      return view;
+    });
+    if (profileState.canDo) rows = rows.filter((row) => row.requirements.met);
+    const body = { machines: rows, count: rows.length };
+    if (profileState.profile) body.profile = { name: profileState.profile.name };
+    res.json(body);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// GET /api/calculators/machines/:machine?charge_cost=20&profile=&can_do=1
 // Prices every conversion a machine performs, live from the catalogue, ranked
-// by profit per hour. Reuses the alchemiser's charge-cost assumption.
+// by profit per hour. Reuses the alchemiser's charge-cost assumption. With a
+// profile it answers the machine's requirement (and can_do=1 hides what the
+// character cannot build).
 router.get('/machines/:machine', async (req, res, next) => {
   try {
     let machine;
@@ -1312,6 +1392,14 @@ router.get('/machines/:machine', async (req, res, next) => {
 
     const chargeCostParam = parseChargeCost(req.query.charge_cost);
     if (!chargeCostParam.ok) return badRequest(res, chargeCostParam.message);
+
+    const profileState = readMachineProfile(req, res);
+    if (profileState.handled) return;
+    let requirements = null;
+    if (profileState.profile) {
+      requirements = gateMachine(res, machine, profileState.profile, profileState.canDo);
+      if (!requirements) return;
+    }
 
     const chargeCost =
       chargeCostParam.value === undefined ? machine.defaultChargeCostGp : chargeCostParam.value;
@@ -1418,7 +1506,7 @@ router.get('/machines/:machine', async (req, res, next) => {
 
     const allPricesKnown = conversions.every((c) => c.prices_known);
 
-    res.json({
+    const body = {
       machine: machine.key,
       name: machine.name,
       invention_level: machine.inventionLevel,
@@ -1445,7 +1533,13 @@ router.get('/machines/:machine', async (req, res, next) => {
         url: machine.wikiUrl,
         accessed: machine.accessed
       }
-    });
+    };
+    // Without profile parameters the response is exactly the one above.
+    if (profileState.profile) {
+      body.profile = { name: profileState.profile.name };
+      body.requirements = requirements;
+    }
+    res.json(body);
   } catch (error) {
     next(error);
   }
