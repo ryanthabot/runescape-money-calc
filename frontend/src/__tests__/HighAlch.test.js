@@ -695,4 +695,45 @@ describe('High Alch loads more: a failed next chunk keeps the loaded rows', () =
     expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.getByText('Showing 250 of 600 items')).toHaveClass('list-progress');
   });
+
+  // #808: the failed next chunk names no price, but the last answer that did
+  // still stands. Clearing the rune strip turned runeCostKnown false under the
+  // kept rows: their rune cost, profit and margin, the strip's tiles and the
+  // drawer all read as unknown even though the rows were priced.
+  it('a failed later chunk keeps the rune strip and every kept row\'s figures', async () => {
+    const user = userEvent.setup();
+    api.getAlch
+      .mockResolvedValueOnce(page(first, { total: 600 }))
+      .mockRejectedValueOnce({ response: { status: 502, data: { error: { message: 'Upstream unavailable' } } } })
+      .mockResolvedValueOnce(page(tail, { total: 600, offset: 200 }));
+    vi.stubGlobal('IntersectionObserver', MockIntersectionObserver);
+    const { container } = renderHighAlch();
+    await rowsReady(container, 200);
+    expect(within(statTile('Nature rune')).getByText('10 gp')).toBeInTheDocument();
+    expect(within(statTile('Fire rune')).getByText('4 gp')).toBeInTheDocument();
+    const [row] = rows(container);
+    expect(within(row).getByText('10')).toHaveClass('rs-money'); // rune cost
+    expect(within(row).getByText('+90')).toHaveClass('rs-money', 'trend-positive');
+
+    act(() => {
+      MockIntersectionObserver.instances[0].callback([{ isIntersecting: true }]);
+    });
+    const chunkError = await screen.findByRole('alert');
+    expect(chunkError).toHaveTextContent('Upstream unavailable');
+    expect(rows(container)).toHaveLength(200);
+
+    expect(within(statTile('Nature rune')).getByText('10 gp')).toBeInTheDocument();
+    expect(within(statTile('Fire rune')).getByText('4 gp')).toBeInTheDocument();
+    const [kept] = rows(container);
+    expect(within(kept).getByText('10')).toHaveClass('rs-money');
+    expect(within(kept).getByText('+90')).toHaveClass('rs-money', 'trend-positive');
+    expect(within(kept).getByText('+90.0%')).toHaveClass('rs-change', 'trend-positive');
+
+    // The chunk's Retry does not start from blank runes either: it succeeds
+    // and the rows extend, the strip still priced.
+    await user.click(within(chunkError).getByRole('button', { name: 'Retry' }));
+    await rowsReady(container, 250);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(within(statTile('Nature rune')).getByText('10 gp')).toBeInTheDocument();
+  });
 });

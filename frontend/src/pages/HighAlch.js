@@ -264,8 +264,11 @@ function HighAlch() {
             ? { ...NO_LIST, key: listKey, attempt, status: 'error', message }
             : { ...previous, attempt, failed: offset, message }
         );
-        // A failed answer names no price: the strip says so with its dashes.
-        setRunes({ nature: null, fire: null });
+        // Only a failed first chunk clears the strip: a failed later chunk is
+        // the list's own failure, and the prices the last answer gave still
+        // price the rows it kept. Clearing them would turn every kept row's
+        // rune cost, profit and margin unknown under it.
+        if (fresh) setRunes({ nature: null, fire: null });
       });
     return () => {
       // A request still out when its effect is left belongs to no one.
