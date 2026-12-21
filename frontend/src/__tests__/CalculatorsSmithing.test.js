@@ -93,6 +93,53 @@ describe('Calculators (smithing)', () => {
     expect(screen.getByText(/profit figures: live-computed/)).toBeInTheDocument();
   });
 
+  it('names the table for the order the answer says it is ranked by', async () => {
+    renderPage();
+    await screen.findByText('Bronze sword');
+    expect(
+      screen.getByRole('table', { name: 'Smithing profit ranked by profit per XP' })
+    ).toBeInTheDocument();
+  });
+
+  it('follows the answer’s ranked_by instead of hardcoding profit per XP', async () => {
+    api.getSmithingCalc.mockResolvedValue({
+      data: { ...SMITHING_RESULT, ranked_by: 'profit_per_hour' }
+    });
+    renderPage();
+    await screen.findByText('Bronze sword');
+    expect(
+      screen.getByRole('table', { name: 'Smithing profit ranked by profit per hour' })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('table', { name: /profit per XP/ })).not.toBeInTheDocument();
+  });
+
+  it('makes no ranking claim when the answer carries no ranked_by', async () => {
+    api.getSmithingCalc.mockResolvedValue({ data: { ...SMITHING_RESULT, ranked_by: undefined } });
+    renderPage();
+    await screen.findByText('Bronze sword');
+    expect(screen.getByRole('table', { name: 'Smithing profit' })).toBeInTheDocument();
+    expect(screen.queryByRole('table', { name: /ranked/ })).not.toBeInTheDocument();
+  });
+
+  it('holds the section with the stat skeleton while the metal’s answer is out', async () => {
+    let settle;
+    api.getSmithingCalc.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          settle = resolve;
+        })
+    );
+    renderPage();
+    // The metal is always one of the Select’s, so the skeleton is the loading
+    // state: no table, and never a pick-a-metal empty state.
+    expect(screen.getByRole('status', { name: 'Loading smithing profit' })).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(screen.queryByText('Pick a metal to smith')).not.toBeInTheDocument();
+
+    settle({ data: SMITHING_RESULT });
+    await screen.findByText('Bronze sword');
+  });
+
   it('shows a failed load with a Retry that asks again', async () => {
     api.getSmithingCalc.mockRejectedValueOnce(new Error('Network Error'));
     renderPage();
