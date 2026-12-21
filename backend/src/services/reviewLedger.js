@@ -13,6 +13,9 @@
 // applied, so a malformed entry can never relabel a row. Applying a valid
 // ledger is idempotent -- every managed row is reset to unreviewed and then
 // the entries are written -- so applying it twice changes nothing.
+//
+// A page-wide entry (version null) matches every variant of its page. Variant-specific entries
+// are applied after page-wide ones, so a variant-specific status wins regardless of file order.
 const fs = require('fs');
 const path = require('path');
 
@@ -343,8 +346,16 @@ function applyReviewLedger({ db = getDatabase(), ledger } = {}) {
     ).run();
 
     let count = 0;
+    // Apply page-wide entries (version null) first and variant entries after,
+    // so a variant-specific status wins over the page-wide one regardless of
+    // the order the entries appear in the file.
+    const orderedEntries = [...data.entries].sort((a, b) => {
+      const av = a && a.identity && a.identity.version == null ? 0 : 1;
+      const bv = b && b.identity && b.identity.version == null ? 0 : 1;
+      return av - bv;
+    });
     const missing = [];
-    for (const entry of data.entries) {
+    for (const entry of orderedEntries) {
       const rows = matchingRows(db, entry);
       if (rows.length === 0) missing.push(identityKey(entry));
       const values = reviewValues(entry);

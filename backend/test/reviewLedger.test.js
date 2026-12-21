@@ -605,3 +605,95 @@ describe('review fields in the API', () => {
 });
 
 
+
+
+describe('ledger entry ordering (regression)', () => {
+  beforeAll(async () => {
+    setBuckets();
+    await harvest();
+    await syncGuides();
+    await request(app).get('/api/methods?origin=seed');
+  }, 30000);
+
+  it('applies a page-wide entry and a variant entry in either file order with the same result', () => {
+    const pageWideVerified = {
+      kind: 'method',
+      identity: { game: 'rs3', page: VARIANT_PAGE, version: null },
+      status: 'verified',
+      reviewer: 'Reviewer',
+      reviewedAt: '2026-12-21',
+      wikiRevisionId: 99,
+      reason: null,
+      duplicateOf: null,
+      history: [{ status: 'verified', at: '2026-12-21', by: 'Reviewer' }]
+    };
+    const variantOutdated = {
+      kind: 'method',
+      identity: { game: 'rs3', page: VARIANT_PAGE, version: 'with knife' },
+      status: 'outdated',
+      reviewer: null,
+      reviewedAt: null,
+      wikiRevisionId: null,
+      reason: 'wiki moved on',
+      duplicateOf: null,
+      history: [{ status: 'outdated', at: '2026-12-21', by: 'Reviewer' }]
+    };
+
+    reviewLedger.applyReviewLedger({
+      ledger: { version: 1, entries: [pageWideVerified, variantOutdated] }
+    });
+    const first = {
+      withKnife: methodByPage(VARIANT_PAGE, 'with knife').review_status,
+      withoutKnife: methodByPage(VARIANT_PAGE, 'without knife').review_status
+    };
+
+    reviewLedger.applyReviewLedger({
+      ledger: { version: 1, entries: [variantOutdated, pageWideVerified] }
+    });
+    const second = {
+      withKnife: methodByPage(VARIANT_PAGE, 'with knife').review_status,
+      withoutKnife: methodByPage(VARIANT_PAGE, 'without knife').review_status
+    };
+
+    expect(first).toEqual({ withKnife: 'outdated', withoutKnife: 'verified' });
+    expect(second).toEqual(first);
+
+    const pageWideOutdated = {
+      ...pageWideVerified,
+      status: 'outdated',
+      reason: 'wiki moved on',
+      reviewer: null,
+      reviewedAt: null,
+      wikiRevisionId: null,
+      history: [{ status: 'outdated', at: '2026-12-21', by: 'Reviewer' }]
+    };
+    const variantVerified = {
+      ...variantOutdated,
+      status: 'verified',
+      reason: null,
+      reviewer: 'Reviewer',
+      reviewedAt: '2026-12-21',
+      wikiRevisionId: 99,
+      history: [{ status: 'verified', at: '2026-12-21', by: 'Reviewer' }]
+    };
+
+    reviewLedger.applyReviewLedger({
+      ledger: { version: 1, entries: [pageWideOutdated, variantVerified] }
+    });
+    const third = {
+      withKnife: methodByPage(VARIANT_PAGE, 'with knife').review_status,
+      withoutKnife: methodByPage(VARIANT_PAGE, 'without knife').review_status
+    };
+
+    reviewLedger.applyReviewLedger({
+      ledger: { version: 1, entries: [variantVerified, pageWideOutdated] }
+    });
+    const fourth = {
+      withKnife: methodByPage(VARIANT_PAGE, 'with knife').review_status,
+      withoutKnife: methodByPage(VARIANT_PAGE, 'without knife').review_status
+    };
+
+    expect(third).toEqual({ withKnife: 'verified', withoutKnife: 'outdated' });
+    expect(fourth).toEqual(third);
+  });
+});
