@@ -1,0 +1,13 @@
+
+> runescape-calc-frontend@1.0.0 test
+> vitest run ShareImport MyMethods
+
+
+ RUN  v5.1.2 C:/Users/ourde/.codeden/wt/runescape-calc/7f11f4b5/frontend
+
+
+ Test Files  3 passed (3)
+      Tests  38 passed (38)
+   Start at  18:18:24
+   Duration  9.77s (tests 67%, environment 20%, import 6%, setup 4%, transform 2%)
+

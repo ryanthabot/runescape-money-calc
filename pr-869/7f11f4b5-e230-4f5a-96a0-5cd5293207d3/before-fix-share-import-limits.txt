@@ -1,0 +1,2527 @@
+
+> runescape-calc-frontend@1.0.0 test
+> vitest run ShareImport MyMethods
+
+
+ RUN  v5.1.2 C:/Users/ourde/.codeden/wt/runescape-calc/7f11f4b5/frontend
+
+stderr | src/__tests__/ShareImport.test.js > ShareImport import limits > refuses an oversized URL fragment before the codec decodes it
+Decode error: Error: Share code is corrupted
+    at Object.decodeMethod (C:/Users/ourde/.codeden/wt/runescape-calc/7f11f4b5/shared/methodCodec.js:151:13)
+    at Object.decodeMethod (file:///C:/Users/ourde/.codeden/wt/runescape-calc/7f11f4b5/frontend/node_modules/vitest/dist/chunks/spy.BO0hTE3G.js:377:25)
+    at readFragment (C:/Users/ourde/.codeden/wt/runescape-calc/7f11f4b5/frontend/src/pages/ShareImport.js:65:34)
+    at C:/Users/ourde/.codeden/wt/runescape-calc/7f11f4b5/frontend/src/pages/ShareImport.js:74:44
+    at mountState (C:\Users\ourde\.codeden\wt\runescape-calc\7f11f4b5\frontend\node_modules\react-dom\cjs\react-dom.development.js:16167:20)
+    at Object.useState (C:\Users\ourde\.codeden\wt\runescape-calc\7f11f4b5\frontend\node_modules\react-dom\cjs\react-dom.development.js:16880:16)
+    at useState (C:\Users\ourde\.codeden\wt\runescape-calc\7f11f4b5\frontend\node_modules\react\cjs\react.development.js:1622:21)
+    at ShareImport (C:/Users/ourde/.codeden/wt/runescape-calc/7f11f4b5/frontend/src/pages/ShareImport.js:74:29)
+    at renderWithHooks (C:\Users\ourde\.codeden\wt\runescape-calc\7f11f4b5\frontend\node_modules\react-dom\cjs\react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (C:\Users\ourde\.codeden\wt\runescape-calc\7f11f4b5\frontend\node_modules\react-dom\cjs\react-dom.development.js:20103:13)
+
+stderr | src/__tests__/ShareImport.test.js > ShareImport import limits > refuses oversized pasted text before the codec decodes it
+Decode error: Error: Share code is corrupted
+    at Object.decodeMethod (C:/Users/ourde/.codeden/wt/runescape-calc/7f11f4b5/shared/methodCodec.js:151:13)
+    at Object.decodeMethod (file:///C:/Users/ourde/.codeden/wt/runescape-calc/7f11f4b5/frontend/node_modules/vitest/dist/chunks/spy.BO0hTE3G.js:377:25)
+    at readFragment (C:/Users/ourde/.codeden/wt/runescape-calc/7f11f4b5/frontend/src/pages/ShareImport.js:65:34)
+    at handlePasteImport (C:/Users/ourde/.codeden/wt/runescape-calc/7f11f4b5/frontend/src/pages/ShareImport.js:112:18)
+    at HTMLUnknownElement.callCallback (C:\Users\ourde\.codeden\wt\runescape-calc\7f11f4b5\frontend\node_modules\react-dom\cjs\react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (C:\Users\ourde\.codeden\wt\runescape-calc\7f11f4b5\frontend\node_modules\jsdom\lib\generated\idl\EventListener.js:26:30)
+    at innerInvokeEventListeners (C:\Users\ourde\.codeden\wt\runescape-calc\7f11f4b5\frontend\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:402:16)
+    at invokeEventListeners (C:\Users\ourde\.codeden\wt\runescape-calc\7f11f4b5\frontend\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:347:3)
+    at HTMLUnknownElementImpl._dispatch (C:\Users\ourde\.codeden\wt\runescape-calc\7f11f4b5\frontend\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:296:9)
+    at HTMLUnknownElementImpl.dispatchEvent (C:\Users\ourde\.codeden\wt\runescape-calc\7f11f4b5\frontend\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:152:17)
+
+ Γ¥» src/__tests__/ShareImport.test.js (13 tests | 6 failed) 5977ms
+   Γ¥» ShareImport import limits (7)
+     ├ù refuses an oversized URL fragment before the codec decodes it 163ms
+     ├ù refuses oversized pasted text before the codec decodes it 97ms
+     ├ù refuses a link whose description is past the encode cap 1162ms
+     ├ù refuses a link whose skill is past the encode cap 1250ms
+     ├ù refuses a link whose intensity is past the encode cap 1203ms
+     ├ù refuses a link whose wiki address is past the encode cap 197ms
+ Γ¥» src/__tests__/MyMethods.test.js (24 tests | 1 failed) 10902ms
+   Γ¥» MyMethods wiki_url (6)
+     ├ù refuses an oversized pasted code instead of decoding it 290ms
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ» Failed Tests 7 ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+
+ FAIL  src/__tests__/MyMethods.test.js > MyMethods wiki_url > refuses an oversized pasted code instead of decoding it
+Error: expect(element).toHaveTextContent()
+
+Expected element to have text content:
+  /too long/i
+Received:
+  Share code is corruptedRetry
+ Γ¥» src/__tests__/MyMethods.test.js:445:21
+    443|
+    444|       const alert = await within(importer).findByRole('alert');
+    445|       expect(alert).toHaveTextContent(/too long/i);
+       |                     ^
+    446|       expect(createMethod).not.toHaveBeenCalled();
+    447|     } finally {
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[1/7]ΓÄ»
+
+ FAIL  src/__tests__/ShareImport.test.js > ShareImport import limits > refuses an oversized URL fragment before the codec decodes it
+Error: expect(element).toHaveTextContent()
+
+Expected element to have text content:
+  /too long/i
+Received:
+  Share code is corrupted ΓÇö you can paste the share code manually below.
+ Γ¥» src/__tests__/ShareImport.test.js:163:19
+    161|
+    162|     const alert = await screen.findByRole('alert');
+    163|     expect(alert).toHaveTextContent(/too long/i);
+       |                   ^
+    164|     expect(decode).not.toHaveBeenCalled();
+    165|   });
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[2/7]ΓÄ»
+
+ FAIL  src/__tests__/ShareImport.test.js > ShareImport import limits > refuses oversized pasted text before the codec decodes it
+Error: expect(element).toHaveTextContent()
+
+Expected element to have text content:
+  /too long/i
+Received:
+  Share code is corrupted ΓÇö you can paste the share code manually below.
+ Γ¥» src/__tests__/ShareImport.test.js:175:19
+    173|
+    174|     const alert = await screen.findByRole('alert');
+    175|     expect(alert).toHaveTextContent(/too long/i);
+       |                   ^
+    176|     expect(decode).not.toHaveBeenCalled();
+    177|   });
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[3/7]ΓÄ»
+
+ FAIL  src/__tests__/ShareImport.test.js > ShareImport import limits > refuses a link whose description is past the encode cap
+TestingLibraryElementError: Unable to find role="alert"
+
+Ignored nodes: comments, script, style
+<body
+  style=""
+>
+  <div>
+    <div
+      class="share-import-page"
+    >
+      <header
+        class="page-header"
+      >
+        <div
+          class="page-heading"
+        >
+          <h2
+            class="page-title"
+          >
+            Import Shared Method
+          </h2>
+          <p
+            class="page-lede"
+          >
+            Check a method someone shared with you, then save it to My Methods.
+          </p>
+        </div>
+        <div
+          class="page-actions"
+        >
+          <button
+            class="ds-btn"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class=""
+              fill="none"
+              focusable="false"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"
+              />
+              <path
+                d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+              />
+            </svg>
+            Share onward
+          </button>
+          <button
+            class="ds-btn ds-btn--primary"
+            type="button"
+          >
+            Save to My Methods
+          </button>
+        </div>
+      </header>
+      <section
+        class="card"
+      >
+        <header
+          class="card-head"
+        >
+          <h3
+            class="card-title"
+          >
+            Shared method
+          </h3>
+        </header>
+        <div
+          class="card-body"
+        >
+          <div
+            class="section-body"
+          >
+            <div
+              class="method-form"
+            >
+              <div
+                class="method-form-grid"
+              >
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r1a:"
+                    >
+                      Name 
+                      <span
+                        aria-hidden="true"
+                      >
+                        *
+                      </span>
+                    </label>
+                  </div>
+                  <input
+                    class="ds-input"
+                    disabled=""
+                    id=":r1a:"
+                    maxlength="200"
+                    required=""
+                    type="text"
+                    value="Shared"
+                  />
+                </div>
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r1b:"
+                    >
+                      Skill
+                    </label>
+                  </div>
+                  <input
+                    class="ds-input"
+                    disabled=""
+                    id=":r1b:"
+                    maxlength="100"
+                    placeholder="e.g. Herblore"
+                    type="text"
+                    value=""
+                  />
+                </div>
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r1c:"
+                    >
+                      Category
+                    </label>
+                  </div>
+                  <span
+                    class="ds-select-wrap"
+                  >
+                    <select
+                      class="ds-select"
+                      disabled=""
+                      id=":r1c:"
+                    >
+                      <option
+                        value="processing"
+                      >
+                        Processing
+                      </option>
+                      <option
+                        value="production"
+                      >
+                        Production
+                      </option>
+                      <option
+                        value="gathering"
+                      >
+                        Gathering
+                      </option>
+                      <option
+            ...
+
+Ignored nodes: comments, script, style
+<body
+  style=""
+>
+  <div>
+    <div
+      class="share-import-page"
+    >
+      <header
+        class="page-header"
+      >
+        <div
+          class="page-heading"
+        >
+          <h2
+            class="page-title"
+          >
+            Import Shared Method
+          </h2>
+          <p
+            class="page-lede"
+          >
+            Check a method someone shared with you, then save it to My Methods.
+          </p>
+        </div>
+        <div
+          class="page-actions"
+        >
+          <button
+            class="ds-btn"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class=""
+              fill="none"
+              focusable="false"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"
+              />
+              <path
+                d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+              />
+            </svg>
+            Share onward
+          </button>
+          <button
+            class="ds-btn ds-btn--primary"
+            type="button"
+          >
+            Save to My Methods
+          </button>
+        </div>
+      </header>
+      <section
+        class="card"
+      >
+        <header
+          class="card-head"
+        >
+          <h3
+            class="card-title"
+          >
+            Shared method
+          </h3>
+        </header>
+        <div
+          class="card-body"
+        >
+          <div
+            class="section-body"
+          >
+            <div
+              class="method-form"
+            >
+              <div
+                class="method-form-grid"
+              >
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r1a:"
+                    >
+                      Name 
+                      <span
+                        aria-hidden="true"
+                      >
+                        *
+                      </span>
+                    </label>
+                  </div>
+                  <input
+                    class="ds-input"
+                    disabled=""
+                    id=":r1a:"
+                    maxlength="200"
+                    required=""
+                    type="text"
+                    value="Shared"
+                  />
+                </div>
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r1b:"
+                    >
+                      Skill
+                    </label>
+                  </div>
+                  <input
+                    class="ds-input"
+                    disabled=""
+                    id=":r1b:"
+                    maxlength="100"
+                    placeholder="e.g. Herblore"
+                    type="text"
+                    value=""
+                  />
+                </div>
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r1c:"
+                    >
+                      Category
+                    </label>
+                  </div>
+                  <span
+                    class="ds-select-wrap"
+                  >
+                    <select
+                      class="ds-select"
+                      disabled=""
+                      id=":r1c:"
+                    >
+                      <option
+                        value="processing"
+                      >
+                        Processing
+                      </option>
+                      <option
+                        value="production"
+                      >
+                        Production
+                      </option>
+                      <option
+                        value="gathering"
+                      >
+                        Gathering
+                      </option>
+                      <option
+            ...
+ Γ¥» waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ Γ¥» node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ Γ¥» src/__tests__/ShareImport.test.js:190:32
+    188|     await userEvent.click(screen.getByRole('button', { name: 'Import' ΓÇª
+    189|
+    190|     const alert = await screen.findByRole('alert');
+       |                                ^
+    191|     expect(alert).toHaveTextContent(new RegExp(label, 'i'));
+    192|     expect(screen.queryByRole('button', { name: 'Save to My Methods' }ΓÇª
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[4/7]ΓÄ»
+
+ FAIL  src/__tests__/ShareImport.test.js > ShareImport import limits > refuses a link whose skill is past the encode cap
+TestingLibraryElementError: Unable to find role="alert"
+
+Ignored nodes: comments, script, style
+<body
+  style=""
+>
+  <div>
+    <div
+      class="share-import-page"
+    >
+      <header
+        class="page-header"
+      >
+        <div
+          class="page-heading"
+        >
+          <h2
+            class="page-title"
+          >
+            Import Shared Method
+          </h2>
+          <p
+            class="page-lede"
+          >
+            Check a method someone shared with you, then save it to My Methods.
+          </p>
+        </div>
+        <div
+          class="page-actions"
+        >
+          <button
+            class="ds-btn"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class=""
+              fill="none"
+              focusable="false"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"
+              />
+              <path
+                d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+              />
+            </svg>
+            Share onward
+          </button>
+          <button
+            class="ds-btn ds-btn--primary"
+            type="button"
+          >
+            Save to My Methods
+          </button>
+        </div>
+      </header>
+      <section
+        class="card"
+      >
+        <header
+          class="card-head"
+        >
+          <h3
+            class="card-title"
+          >
+            Shared method
+          </h3>
+        </header>
+        <div
+          class="card-body"
+        >
+          <div
+            class="section-body"
+          >
+            <div
+              class="method-form"
+            >
+              <div
+                class="method-form-grid"
+              >
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r1m:"
+                    >
+                      Name 
+                      <span
+                        aria-hidden="true"
+                      >
+                        *
+                      </span>
+                    </label>
+                  </div>
+                  <input
+                    class="ds-input"
+                    disabled=""
+                    id=":r1m:"
+                    maxlength="200"
+                    required=""
+                    type="text"
+                    value="Shared"
+                  />
+                </div>
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r1n:"
+                    >
+                      Skill
+                    </label>
+                  </div>
+                  <input
+                    class="ds-input"
+                    disabled=""
+                    id=":r1n:"
+                    maxlength="100"
+                    placeholder="e.g. Herblore"
+                    type="text"
+                    value="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                  />
+                </div>
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r1o:"
+                    >
+                      Category
+                    </label>
+                  </div>
+                  <span
+                    class="ds-select-wrap"
+                  >
+                    <select
+                      class="ds-select"
+                      disabled=""
+                      id=":r1o:"
+                    >
+                      <option
+                        value="processing"
+                      >
+                        Processing
+                      </option>
+                      <option
+                        value="production"
+                      >
+                        Production
+                      </option>
+                      <option
+                        value="gathering"
+                      >
+                        Gathering
+                      </option>
+                      <option
+                        value="combat"
+                      >
+                        Combat
+                      </option>
+                      <option
+                        value="other"
+                      >
+                        Other
+                      </option>
+                    </select>
+                    <svg
+                      aria-hidden="true"
+                      class="ds-select-chevron"
+                      fill="none"
+                      focusable="false"
+                      height="14"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      width="14"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="m6 9 6 6 6-6"
+                      />
+                    </svg>
+                  </span>
+                </div>
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r1p:"
+                    >
+                      Intensity
+                    </label>
+                  </div>
+                  <span
+                    class="ds-select-wrap"
+                  >
+                    <select
+                      class="ds-select"
+                      disabled=""
+                      id=":r1p:"
+                    >
+                      <option
+                        value=""
+                      >
+                        None
+                      </option>
+                      <option
+                        value="Low"
+                      >
+                        Low
+                      </option>
+                      <option
+                        value="Medium"
+                      >
+                        Medium
+                      </option>
+                      <option
+                        value="High"
+                      >
+                        High
+                      </option>
+                    </select>
+                    <svg
+                      aria-hidden="true"
+                      class="ds-select-chevron"
+                      fill="none"
+                      focusable="false"
+                      height="14"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      width="14"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="m6 9 6 6 6-6"
+                      />
+                    </svg>
+                  </span>
+                </div>
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r1q:"
+                    >
+                      Base XP / iteration
+                    </label>
+                  </div>
+                  <input
+                    class="ds-input"
+                    disabled=""
+                    id=":r1q:"
+                    min="0"
+                    placeholder="0"
+                    step="0.1"
+                    type="number"
+                    value="0"
+                  />
+                </div>
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r1r:"
+                    >
+                      Iterations / hour
+                    </label>
+                  </div>
+                  <input
+                    class="ds-input"
+                    disabled=""
+                    id=":r1r:"
+                    min="0"
+                    placeholder="0"
+                    step="1"
+                    type="number"
+                    value="0"
+                  />
+                </div>
+                <div
+                  class="ds-checkbox method-form-check"
+                >
+                  <input
+                    checked=""
+                    disabled=""
+                    id=":r1s:"
+                    type="checkbox"
+                  />
+                  <label
+                    class="ds-checkbox-label"
+                    for=":r1s:"
+                  >
+                    Members method
+                  </label>
+                </div>
+              </div>
+              <div
+                class="ds-field"
+              >
+                <div
+                  class="ds-field-head"
+                >
+                  <label
+                    class="ds-field-label-text"
+                    for=":r1t:"
+                  >
+                    Description
+                  </label>
+                </div>
+                <textarea
+                  class="ds-input ds-textarea"
+                  disabled=""
+                  id=":r1t:"
+                  maxlength="5000"
+                  placeholder="How does this method work? Assumptions, banking, boosts..."
+                  rows="3"
+                />
+              </div>
+              <div
+                class="ds-field"
+              >
+                <div
+                  class="ds-field-head"
+                >
+                  <label
+                    class="ds-field-label-text"
+                    for=":r1u:"
+                  >
+                    Wiki URL
+                  </label>
+                </div>
+                <input
+                  aria-describedby=":r1u:-hint"
+                  class="ds-input"
+                  disabled=""
+                  id=":r1u:"
+                  maxlength="500"
+                  placeholder="https://runescape.wiki/w/..."
+                  type="text"
+                  value=""
+                />
+                <p
+                  class="ds-field-hint"
+                  id=":r1u:-hint"
+                >
+                  Optional link to the runescape.wiki money-making guide for this method (copied from the browser address bar).
+                </p>
+              </div>
+              <div
+                class="tabs method-form-tabs"
+              >
+                <div
+                  class="tabs-list"
+                  role="tablist"
+                >
+                  <button
+                    aria-controls="tabpanel-r1v-0"
+                    aria-selected="true"
+                    class="tab tab--selected"
+                    id="tab-r1v-0"
+                    role="tab"
+                    tabindex="0"
+                    type="button"
+                  >
+                    Inputs (0)
+                  </button>
+                  <button
+                    aria-controls="tabpanel-r1v-1"
+                    aria-selected="false"
+                    class="tab"
+                    id="tab-r1v-1"
+                    role="tab"
+                    tabindex="-1"
+                    type="button"
+                  >
+                    Outputs (0)
+                  </button>
+                  <button
+                    aria-controls="tabpanel-r1v-2"
+                    aria-selected="false"
+                    class="tab"
+                    id="tab-r1v-2"
+                    role="tab"
+                    tabindex="-1"
+                    type="button"
+                  >
+                    Requirements (0)
+                  </button>
+                </div>
+                <div
+                  aria-labelledby="tab-r1v-0"
+                  class="tabs-panel"
+                  id="tabpanel-r1v-0"
+                  role="tabpanel"
+                >
+                  <div
+                    class="method-list"
+                  >
+                    <div
+                      class="method-list-head"
+                    >
+                      <p
+                        class="method-list-note"
+                      >
+                        What one iteration consumes.
+                      </p>
+                    </div>
+                    <div
+                      class="data-table data-table--table"
+                    >
+                      <div
+                        class="empty-state"
+                      >
+                        <div
+                          class="empty-state-icon"
+                        >
+                          <svg
+                            aria-hidden="true"
+                            class=""
+                            fill="none"
+                            focusable="false"
+                            height="28"
+                            stroke="currentColor"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            viewBox="0 0 24 24"
+                            width="28"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <path
+                              d="M22 12h-6l-2 3h-4l-2-3H2"
+                            />
+                            <path
+                              d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"
+                            />
+                          </svg>
+                        </div>
+                        <h3
+                          class="empty-state-title"
+                        >
+                          No inputs yet
+                        </h3>
+                        <p
+                          class="empty-state-hint"
+                        >
+                          This method consumes no items.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p
+                class="share-import-note"
+              >
+                Quantities only ΓÇö prices are recalculated from the live market when you save.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body
+  style=""
+>
+  <div>
+    <div
+      class="share-import-page"
+    >
+      <header
+        class="page-header"
+      >
+        <div
+          class="page-heading"
+        >
+          <h2
+            class="page-title"
+          >
+            Import Shared Method
+          </h2>
+          <p
+            class="page-lede"
+          >
+            Check a method someone shared with you, then save it to My Methods.
+          </p>
+        </div>
+        <div
+          class="page-actions"
+        >
+          <button
+            class="ds-btn"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class=""
+              fill="none"
+              focusable="false"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"
+              />
+              <path
+                d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+              />
+            </svg>
+            Share onward
+          </button>
+          <button
+            class="ds-btn ds-btn--primary"
+            type="button"
+          >
+            Save to My Methods
+          </button>
+        </div>
+      </header>
+      <section
+        class="card"
+      >
+        <header
+          class="card-head"
+        >
+          <h3
+            class="card-title"
+          >
+            Shared method
+          </h3>
+        </header>
+        <div
+          class="card-body"
+        >
+          <div
+            class="section-body"
+          >
+            <div
+              class="method-form"
+            >
+              <div
+                class="method-form-grid"
+              >
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r1m:"
+                    >
+                      Name 
+                      <span
+                        aria-hidden="true"
+                      >
+                        *
+                      </span>
+                    </label>
+                  </div>
+                  <input
+                    class="ds-input"
+                    disabled=""
+                    id=":r1m:"
+                    maxlength="200"
+                    required=""
+                    type="text"
+                    value="Shared"
+                  />
+                </div>
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r1n:"
+                    >
+                      Skill
+                    </label>
+                  </div>
+                  <input
+                    class="ds-input"
+                    disabled=""
+                    id=":r1n:"
+                    maxlength="100"
+                    placeholder="e.g. Herblore"
+                    type="text"
+                    value="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                  />
+                </div>
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r1o:"
+                    >
+                      Category
+                    </label>
+                  </div>
+                  <span
+                    class="ds-select-wrap"
+                  >
+                    <select
+                      class="ds-select"
+                      disabled=""
+                      id=":r1o:"
+                    >
+                      <option
+                        value="processing"
+                      >
+                        Processing
+                      </option>
+                      <option
+                        value="production"
+                      >
+                        Production
+                      </option>
+                      <option
+                        value="gathering"
+                      >
+                        Gathering
+                      </option>
+                      <option
+                        value="combat"
+                      >
+                        Combat
+                      </option>
+                      <option
+                        value="other"
+                      >
+                        Other
+                      </option>
+                    </select>
+                    <svg
+                      aria-hidden="true"
+                      class="ds-select-chevron"
+                      fill="none"
+                      focusable="false"
+                      height="14"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      width="14"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="m6 9 6 6 6-6"
+                      />
+                    </svg>
+                  </span>
+                </div>
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r1p:"
+                    >
+                      Intensity
+                    </label>
+                  </div>
+                  <span
+                    class="ds-select-wrap"
+                  >
+                    <select
+                      class="ds-select"
+                      disabled=""
+                      id=":r1p:"
+                    >
+                      <option
+                        value=""
+                      >
+                        None
+                      </option>
+                      <option
+                        value="Low"
+                      >
+                        Low
+                      </option>
+                      <option
+                        value="Medium"
+                      >
+                        Medium
+                      </option>
+                      <option
+                        value="High"
+                      >
+                        High
+                      </option>
+                    </select>
+                    <svg
+                      aria-hidden="true"
+                      class="ds-select-chevron"
+                      fill="none"
+                      focusable="false"
+                      height="14"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      width="14"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="m6 9 6 6 6-6"
+                      />
+                    </svg>
+                  </span>
+                </div>
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r1q:"
+                    >
+                      Base XP / iteration
+                    </label>
+                  </div>
+                  <input
+                    class="ds-input"
+                    disabled=""
+                    id=":r1q:"
+                    min="0"
+                    placeholder="0"
+                    step="0.1"
+                    type="number"
+                    value="0"
+                  />
+                </div>
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r1r:"
+                    >
+                      Iterations / hour
+                    </label>
+                  </div>
+                  <input
+                    class="ds-input"
+                    disabled=""
+                    id=":r1r:"
+                    min="0"
+                    placeholder="0"
+                    step="1"
+                    type="number"
+                    value="0"
+                  />
+                </div>
+                <div
+                  class="ds-checkbox method-form-check"
+                >
+                  <input
+                    checked=""
+                    disabled=""
+                    id=":r1s:"
+                    type="checkbox"
+                  />
+                  <label
+                    class="ds-checkbox-label"
+                    for=":r1s:"
+                  >
+                    Members method
+                  </label>
+                </div>
+              </div>
+              <div
+                class="ds-field"
+              >
+                <div
+                  class="ds-field-head"
+                >
+                  <label
+                    class="ds-field-label-text"
+                    for=":r1t:"
+                  >
+                    Description
+                  </label>
+                </div>
+                <textarea
+                  class="ds-input ds-textarea"
+                  disabled=""
+                  id=":r1t:"
+                  maxlength="5000"
+                  placeholder="How does this method work? Assumptions, banking, boosts..."
+                  rows="3"
+                />
+              </div>
+              <div
+                class="ds-field"
+              >
+                <div
+                  class="ds-field-head"
+                >
+                  <label
+                    class="ds-field-label-text"
+                    for=":r1u:"
+                  >
+                    Wiki URL
+                  </label>
+                </div>
+                <input
+                  aria-describedby=":r1u:-hint"
+                  class="ds-input"
+                  disabled=""
+                  id=":r1u:"
+                  maxlength="500"
+                  placeholder="https://runescape.wiki/w/..."
+                  type="text"
+                  value=""
+                />
+                <p
+                  class="ds-field-hint"
+                  id=":r1u:-hint"
+                >
+                  Optional link to the runescape.wiki money-making guide for this method (copied from the browser address bar).
+                </p>
+              </div>
+              <div
+                class="tabs method-form-tabs"
+              >
+                <div
+                  class="tabs-list"
+                  role="tablist"
+                >
+                  <button
+                    aria-controls="tabpanel-r1v-0"
+                    aria-selected="true"
+                    class="tab tab--selected"
+                    id="tab-r1v-0"
+                    role="tab"
+                    tabindex="0"
+                    type="button"
+                  >
+                    Inputs (0)
+                  </button>
+                  <button
+                    aria-controls="tabpanel-r1v-1"
+                    aria-selected="false"
+                    class="tab"
+                    id="tab-r1v-1"
+                    role="tab"
+                    tabindex="-1"
+                    type="button"
+                  >
+                    Outputs (0)
+                  </button>
+                  <button
+                    aria-controls="tabpanel-r1v-2"
+                    aria-selected="false"
+                    class="tab"
+                    id="tab-r1v-2"
+                    role="tab"
+                    tabindex="-1"
+                    type="button"
+                  >
+                    Requirements (0)
+                  </button>
+                </div>
+                <div
+                  aria-labelledby="tab-r1v-0"
+                  class="tabs-panel"
+                  id="tabpanel-r1v-0"
+                  role="tabpanel"
+                >
+                  <div
+                    class="method-list"
+                  >
+                    <div
+                      class="method-list-head"
+                    >
+                      <p
+                        class="method-list-note"
+                      >
+                        What one iteration consumes.
+                      </p>
+                    </div>
+                    <div
+                      class="data-table data-table--table"
+                    >
+                      <div
+                        class="empty-state"
+                      >
+                        <div
+                          class="empty-state-icon"
+                        >
+                          <svg
+                            aria-hidden="true"
+                            class=""
+                            fill="none"
+                            focusable="false"
+                            height="28"
+                            stroke="currentColor"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            viewBox="0 0 24 24"
+                            width="28"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <path
+                              d="M22 12h-6l-2 3h-4l-2-3H2"
+                            />
+                            <path
+                              d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"
+                            />
+                          </svg>
+                        </div>
+                        <h3
+                          class="empty-state-title"
+                        >
+                          No inputs yet
+                        </h3>
+                        <p
+                          class="empty-state-hint"
+                        >
+                          This method consumes no items.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p
+                class="share-import-note"
+              >
+                Quantities only ΓÇö prices are recalculated from the live market when you save.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+ Γ¥» waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ Γ¥» node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ Γ¥» src/__tests__/ShareImport.test.js:190:32
+    188|     await userEvent.click(screen.getByRole('button', { name: 'Import' ΓÇª
+    189|
+    190|     const alert = await screen.findByRole('alert');
+       |                                ^
+    191|     expect(alert).toHaveTextContent(new RegExp(label, 'i'));
+    192|     expect(screen.queryByRole('button', { name: 'Save to My Methods' }ΓÇª
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[5/7]ΓÄ»
+
+ FAIL  src/__tests__/ShareImport.test.js > ShareImport import limits > refuses a link whose intensity is past the encode cap
+TestingLibraryElementError: Unable to find role="alert"
+
+Ignored nodes: comments, script, style
+<body
+  style=""
+>
+  <div>
+    <div
+      class="share-import-page"
+    >
+      <header
+        class="page-header"
+      >
+        <div
+          class="page-heading"
+        >
+          <h2
+            class="page-title"
+          >
+            Import Shared Method
+          </h2>
+          <p
+            class="page-lede"
+          >
+            Check a method someone shared with you, then save it to My Methods.
+          </p>
+        </div>
+        <div
+          class="page-actions"
+        >
+          <button
+            class="ds-btn"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class=""
+              fill="none"
+              focusable="false"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"
+              />
+              <path
+                d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+              />
+            </svg>
+            Share onward
+          </button>
+          <button
+            class="ds-btn ds-btn--primary"
+            type="button"
+          >
+            Save to My Methods
+          </button>
+        </div>
+      </header>
+      <section
+        class="card"
+      >
+        <header
+          class="card-head"
+        >
+          <h3
+            class="card-title"
+          >
+            Shared method
+          </h3>
+        </header>
+        <div
+          class="card-body"
+        >
+          <div
+            class="section-body"
+          >
+            <div
+              class="method-form"
+            >
+              <div
+                class="method-form-grid"
+              >
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r22:"
+                    >
+                      Name 
+                      <span
+                        aria-hidden="true"
+                      >
+                        *
+                      </span>
+                    </label>
+                  </div>
+                  <input
+                    class="ds-input"
+                    disabled=""
+                    id=":r22:"
+                    maxlength="200"
+                    required=""
+                    type="text"
+                    value="Shared"
+                  />
+                </div>
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r23:"
+                    >
+                      Skill
+                    </label>
+                  </div>
+                  <input
+                    class="ds-input"
+                    disabled=""
+                    id=":r23:"
+                    maxlength="100"
+                    placeholder="e.g. Herblore"
+                    type="text"
+                    value=""
+                  />
+                </div>
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r24:"
+                    >
+                      Category
+                    </label>
+                  </div>
+                  <span
+                    class="ds-select-wrap"
+                  >
+                    <select
+                      class="ds-select"
+                      disabled=""
+                      id=":r24:"
+                    >
+                      <option
+                        value="processing"
+                      >
+                        Processing
+                      </option>
+                      <option
+                        value="production"
+                      >
+                        Production
+                      </option>
+                      <option
+                        value="gathering"
+                      >
+                        Gathering
+                      </option>
+                      <option
+                        value="combat"
+                      >
+                        Combat
+                      </option>
+                      <option
+                        value="other"
+                      >
+                        Other
+                      </option>
+                    </select>
+                    <svg
+                      aria-hidden="true"
+                      class="ds-select-chevron"
+                      fill="none"
+                      focusable="false"
+                      height="14"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      width="14"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="m6 9 6 6 6-6"
+                      />
+                    </svg>
+                  </span>
+                </div>
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r25:"
+                    >
+                      Intensity
+                    </label>
+                  </div>
+                  <span
+                    class="ds-select-wrap"
+                  >
+                    <select
+                      class="ds-select"
+                      disabled=""
+                      id=":r25:"
+                    >
+                      <option
+                        value=""
+                      >
+                        None
+                      </option>
+                      <option
+                        value="Low"
+                      >
+                        Low
+                      </option>
+                      <option
+                        value="Medium"
+                      >
+                        Medium
+                      </option>
+                      <option
+                        value="High"
+                      >
+                        High
+                      </option>
+                    </select>
+                    <svg
+                      aria-hidden="true"
+                      class="ds-select-chevron"
+                      fill="none"
+                      focusable="false"
+                      height="14"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      width="14"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="m6 9 6 6 6-6"
+                      />
+                    </svg>
+                  </span>
+                </div>
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r26:"
+                    >
+                      Base XP / iteration
+                    </label>
+                  </div>
+                  <input
+                    class="ds-input"
+                    disabled=""
+                    id=":r26:"
+                    min="0"
+                    placeholder="0"
+                    step="0.1"
+                    type="number"
+                    value="0"
+                  />
+                </div>
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r27:"
+                    >
+                      Iterations / hour
+                    </label>
+                  </div>
+                  <input
+                    class="ds-input"
+                    disabled=""
+                    id=":r27:"
+                    min="0"
+                    placeholder="0"
+                    step="1"
+                    type="number"
+                    value="0"
+                  />
+                </div>
+                <div
+                  class="ds-checkbox method-form-check"
+                >
+                  <input
+                    checked=""
+                    disabled=""
+                    id=":r28:"
+                    type="checkbox"
+                  />
+                  <label
+                    class="ds-checkbox-label"
+                    for=":r28:"
+                  >
+                    Members method
+                  </label>
+                </div>
+              </div>
+              <div
+                class="ds-field"
+              >
+                <div
+                  class="ds-field-head"
+                >
+                  <label
+                    class="ds-field-label-text"
+                    for=":r29:"
+                  >
+                    Description
+                  </label>
+                </div>
+                <textarea
+                  class="ds-input ds-textarea"
+                  disabled=""
+                  id=":r29:"
+                  maxlength="5000"
+                  placeholder="How does this method work? Assumptions, banking, boosts..."
+                  rows="3"
+                />
+              </div>
+              <div
+                class="ds-field"
+              >
+                <div
+                  class="ds-field-head"
+                >
+                  <label
+                    class="ds-field-label-text"
+                    for=":r2a:"
+                  >
+                    Wiki URL
+                  </label>
+                </div>
+                <input
+                  aria-describedby=":r2a:-hint"
+                  class="ds-input"
+                  disabled=""
+                  id=":r2a:"
+                  maxlength="500"
+                  placeholder="https://runescape.wiki/w/..."
+                  type="text"
+                  value=""
+                />
+                <p
+                  class="ds-field-hint"
+                  id=":r2a:-hint"
+                >
+                  Optional link to the runescape.wiki money-making guide for this method (copied from the browser address bar).
+                </p>
+              </div>
+              <div
+                class="tabs method-form-tabs"
+              >
+                <div
+                  class="tabs-list"
+                  role="tablist"
+                >
+                  <button
+                    aria-controls="tabpanel-r2b-0"
+                    aria-selected="true"
+                    class="tab tab--selected"
+                    id="tab-r2b-0"
+                    role="tab"
+                    tabindex="0"
+                    type="button"
+                  >
+                    Inputs (0)
+                  </button>
+                  <button
+                    aria-controls="tabpanel-r2b-1"
+                    aria-selected="false"
+                    class="tab"
+                    id="tab-r2b-1"
+                    role="tab"
+                    tabindex="-1"
+                    type="button"
+                  >
+                    Outputs (0)
+                  </button>
+                  <button
+                    aria-controls="tabpanel-r2b-2"
+                    aria-selected="false"
+                    class="tab"
+                    id="tab-r2b-2"
+                    role="tab"
+                    tabindex="-1"
+                    type="button"
+                  >
+                    Requirements (0)
+                  </button>
+                </div>
+                <div
+                  aria-labelledby="tab-r2b-0"
+                  class="tabs-panel"
+                  id="tabpanel-r2b-0"
+                  role="tabpanel"
+                >
+                  <div
+                    class="method-list"
+                  >
+                    <div
+                      class="method-list-head"
+                    >
+                      <p
+                        class="method-list-note"
+                      >
+                        What one iteration consumes.
+                      </p>
+                    </div>
+                    <div
+                      class="data-table data-table--table"
+                    >
+                      <div
+                        class="empty-state"
+                      >
+                        <div
+                          class="empty-state-icon"
+                        >
+                          <svg
+                            aria-hidden="true"
+                            class=""
+                            fill="none"
+                            focusable="false"
+                            height="28"
+                            stroke="currentColor"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            viewBox="0 0 24 24"
+                            width="28"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <path
+                              d="M22 12h-6l-2 3h-4l-2-3H2"
+                            />
+                            <path
+                              d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"
+                            />
+                          </svg>
+                        </div>
+                        <h3
+                          class="empty-state-title"
+                        >
+                          No inputs yet
+                        </h3>
+                        <p
+                          class="empty-state-hint"
+                        >
+                          This method consumes no items.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p
+                class="share-import-note"
+              >
+                Quantities only ΓÇö prices are recalculated from the live market when you save.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body
+  style=""
+>
+  <div>
+    <div
+      class="share-import-page"
+    >
+      <header
+        class="page-header"
+      >
+        <div
+          class="page-heading"
+        >
+          <h2
+            class="page-title"
+          >
+            Import Shared Method
+          </h2>
+          <p
+            class="page-lede"
+          >
+            Check a method someone shared with you, then save it to My Methods.
+          </p>
+        </div>
+        <div
+          class="page-actions"
+        >
+          <button
+            class="ds-btn"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class=""
+              fill="none"
+              focusable="false"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"
+              />
+              <path
+                d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+              />
+            </svg>
+            Share onward
+          </button>
+          <button
+            class="ds-btn ds-btn--primary"
+            type="button"
+          >
+            Save to My Methods
+          </button>
+        </div>
+      </header>
+      <section
+        class="card"
+      >
+        <header
+          class="card-head"
+        >
+          <h3
+            class="card-title"
+          >
+            Shared method
+          </h3>
+        </header>
+        <div
+          class="card-body"
+        >
+          <div
+            class="section-body"
+          >
+            <div
+              class="method-form"
+            >
+              <div
+                class="method-form-grid"
+              >
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r22:"
+                    >
+                      Name 
+                      <span
+                        aria-hidden="true"
+                      >
+                        *
+                      </span>
+                    </label>
+                  </div>
+                  <input
+                    class="ds-input"
+                    disabled=""
+                    id=":r22:"
+                    maxlength="200"
+                    required=""
+                    type="text"
+                    value="Shared"
+                  />
+                </div>
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r23:"
+                    >
+                      Skill
+                    </label>
+                  </div>
+                  <input
+                    class="ds-input"
+                    disabled=""
+                    id=":r23:"
+                    maxlength="100"
+                    placeholder="e.g. Herblore"
+                    type="text"
+                    value=""
+                  />
+                </div>
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r24:"
+                    >
+                      Category
+                    </label>
+                  </div>
+                  <span
+                    class="ds-select-wrap"
+                  >
+                    <select
+                      class="ds-select"
+                      disabled=""
+                      id=":r24:"
+                    >
+                      <option
+                        value="processing"
+                      >
+                        Processing
+                      </option>
+                      <option
+                        value="production"
+                      >
+                        Production
+                      </option>
+                      <option
+                        value="gathering"
+                      >
+                        Gathering
+                      </option>
+                      <option
+                        value="combat"
+                      >
+                        Combat
+                      </option>
+                      <option
+                        value="other"
+                      >
+                        Other
+                      </option>
+                    </select>
+                    <svg
+                      aria-hidden="true"
+                      class="ds-select-chevron"
+                      fill="none"
+                      focusable="false"
+                      height="14"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      width="14"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="m6 9 6 6 6-6"
+                      />
+                    </svg>
+                  </span>
+                </div>
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r25:"
+                    >
+                      Intensity
+                    </label>
+                  </div>
+                  <span
+                    class="ds-select-wrap"
+                  >
+                    <select
+                      class="ds-select"
+                      disabled=""
+                      id=":r25:"
+                    >
+                      <option
+                        value=""
+                      >
+                        None
+                      </option>
+                      <option
+                        value="Low"
+                      >
+                        Low
+                      </option>
+                      <option
+                        value="Medium"
+                      >
+                        Medium
+                      </option>
+                      <option
+                        value="High"
+                      >
+                        High
+                      </option>
+                    </select>
+                    <svg
+                      aria-hidden="true"
+                      class="ds-select-chevron"
+                      fill="none"
+                      focusable="false"
+                      height="14"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      width="14"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="m6 9 6 6 6-6"
+                      />
+                    </svg>
+                  </span>
+                </div>
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r26:"
+                    >
+                      Base XP / iteration
+                    </label>
+                  </div>
+                  <input
+                    class="ds-input"
+                    disabled=""
+                    id=":r26:"
+                    min="0"
+                    placeholder="0"
+                    step="0.1"
+                    type="number"
+                    value="0"
+                  />
+                </div>
+                <div
+                  class="ds-field"
+                >
+                  <div
+                    class="ds-field-head"
+                  >
+                    <label
+                      class="ds-field-label-text"
+                      for=":r27:"
+                    >
+                      Iterations / hour
+                    </label>
+                  </div>
+                  <input
+                    class="ds-input"
+                    disabled=""
+                    id=":r27:"
+                    min="0"
+                    placeholder="0"
+                    step="1"
+                    type="number"
+                    value="0"
+                  />
+                </div>
+                <div
+                  class="ds-checkbox method-form-check"
+                >
+                  <input
+                    checked=""
+                    disabled=""
+                    id=":r28:"
+                    type="checkbox"
+                  />
+                  <label
+                    class="ds-checkbox-label"
+                    for=":r28:"
+                  >
+                    Members method
+                  </label>
+                </div>
+              </div>
+              <div
+                class="ds-field"
+              >
+                <div
+                  class="ds-field-head"
+                >
+                  <label
+                    class="ds-field-label-text"
+                    for=":r29:"
+                  >
+                    Description
+                  </label>
+                </div>
+                <textarea
+                  class="ds-input ds-textarea"
+                  disabled=""
+                  id=":r29:"
+                  maxlength="5000"
+                  placeholder="How does this method work? Assumptions, banking, boosts..."
+                  rows="3"
+                />
+              </div>
+              <div
+                class="ds-field"
+              >
+                <div
+                  class="ds-field-head"
+                >
+                  <label
+                    class="ds-field-label-text"
+                    for=":r2a:"
+                  >
+                    Wiki URL
+                  </label>
+                </div>
+                <input
+                  aria-describedby=":r2a:-hint"
+                  class="ds-input"
+                  disabled=""
+                  id=":r2a:"
+                  maxlength="500"
+                  placeholder="https://runescape.wiki/w/..."
+                  type="text"
+                  value=""
+                />
+                <p
+                  class="ds-field-hint"
+                  id=":r2a:-hint"
+                >
+                  Optional link to the runescape.wiki money-making guide for this method (copied from the browser address bar).
+                </p>
+              </div>
+              <div
+                class="tabs method-form-tabs"
+              >
+                <div
+                  class="tabs-list"
+                  role="tablist"
+                >
+                  <button
+                    aria-controls="tabpanel-r2b-0"
+                    aria-selected="true"
+                    class="tab tab--selected"
+                    id="tab-r2b-0"
+                    role="tab"
+                    tabindex="0"
+                    type="button"
+                  >
+                    Inputs (0)
+                  </button>
+                  <button
+                    aria-controls="tabpanel-r2b-1"
+                    aria-selected="false"
+                    class="tab"
+                    id="tab-r2b-1"
+                    role="tab"
+                    tabindex="-1"
+                    type="button"
+                  >
+                    Outputs (0)
+                  </button>
+                  <button
+                    aria-controls="tabpanel-r2b-2"
+                    aria-selected="false"
+                    class="tab"
+                    id="tab-r2b-2"
+                    role="tab"
+                    tabindex="-1"
+                    type="button"
+                  >
+                    Requirements (0)
+                  </button>
+                </div>
+                <div
+                  aria-labelledby="tab-r2b-0"
+                  class="tabs-panel"
+                  id="tabpanel-r2b-0"
+                  role="tabpanel"
+                >
+                  <div
+                    class="method-list"
+                  >
+                    <div
+                      class="method-list-head"
+                    >
+                      <p
+                        class="method-list-note"
+                      >
+                        What one iteration consumes.
+                      </p>
+                    </div>
+                    <div
+                      class="data-table data-table--table"
+                    >
+                      <div
+                        class="empty-state"
+                      >
+                        <div
+                          class="empty-state-icon"
+                        >
+                          <svg
+                            aria-hidden="true"
+                            class=""
+                            fill="none"
+                            focusable="false"
+                            height="28"
+                            stroke="currentColor"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            viewBox="0 0 24 24"
+                            width="28"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <path
+                              d="M22 12h-6l-2 3h-4l-2-3H2"
+                            />
+                            <path
+                              d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"
+                            />
+                          </svg>
+                        </div>
+                        <h3
+                          class="empty-state-title"
+                        >
+                          No inputs yet
+                        </h3>
+                        <p
+                          class="empty-state-hint"
+                        >
+                          This method consumes no items.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p
+                class="share-import-note"
+              >
+                Quantities only ΓÇö prices are recalculated from the live market when you save.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+ Γ¥» waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ Γ¥» node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ Γ¥» src/__tests__/ShareImport.test.js:190:32
+    188|     await userEvent.click(screen.getByRole('button', { name: 'Import' ΓÇª
+    189|
+    190|     const alert = await screen.findByRole('alert');
+       |                                ^
+    191|     expect(alert).toHaveTextContent(new RegExp(label, 'i'));
+    192|     expect(screen.queryByRole('button', { name: 'Save to My Methods' }ΓÇª
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[6/7]ΓÄ»
+
+ FAIL  src/__tests__/ShareImport.test.js > ShareImport import limits > refuses a link whose wiki address is past the encode cap
+Error: expect(element).not.toBeInTheDocument()
+
+expected document not to contain element, found <button
+  class="ds-btn ds-btn--primary"
+  type="button"
+>
+  Save to My Methods
+</button> instead
+ Γ¥» src/__tests__/ShareImport.test.js:192:78
+    190|     const alert = await screen.findByRole('alert');
+    191|     expect(alert).toHaveTextContent(new RegExp(label, 'i'));
+    192|     expect(screen.queryByRole('button', { name: 'Save to My Methods' }ΓÇª
+       |                                                                              ^
+    193|   });
+    194|
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[7/7]ΓÄ»
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  7 failed | 31 passed (38)
+   Start at  18:17:25
+   Duration  13.64s (tests 69%, environment 20%, import 6%, setup 3%, transform 2%)
+
