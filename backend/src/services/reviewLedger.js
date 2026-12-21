@@ -192,12 +192,17 @@ function validateLedger(data) {
         if (!isNonEmptyString(entry.reviewer)) {
           problems.push({ path: `${at}.reviewer`, message: 'verified needs a reviewer' });
         }
-        if (!isDate(entry.reviewedAt)) {
-          problems.push({ path: `${at}.reviewedAt`, message: 'verified needs a YYYY-MM-DD reviewedAt' });
-        }
         if (!isPositiveInteger(entry.wikiRevisionId)) {
           problems.push({ path: `${at}.wikiRevisionId`, message: 'verified needs a positive wiki revision id' });
         }
+      }
+      // reviewedAt is required for verified and optional for the other
+      // statuses, but a present one is always a YYYY-MM-DD day: reviewValues
+      // stores it (or falls back to history's last at) in reviewed_at.
+      if (entry.reviewedAt !== undefined && entry.reviewedAt !== null && !isDate(entry.reviewedAt)) {
+        problems.push({ path: `${at}.reviewedAt`, message: 'reviewedAt must be a YYYY-MM-DD date' });
+      } else if (entry.status === 'verified' && !isDate(entry.reviewedAt)) {
+        problems.push({ path: `${at}.reviewedAt`, message: 'verified needs a YYYY-MM-DD reviewedAt' });
       }
       if (entry.status === 'outdated' && !isNonEmptyString(entry.reason)) {
         problems.push({ path: `${at}.reason`, message: 'outdated needs a reason' });
