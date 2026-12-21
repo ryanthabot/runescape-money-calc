@@ -272,19 +272,24 @@ function matchingRows(db, entry) {
   if (isNonEmptyString(identity.seed)) {
     return db.prepare("SELECT id FROM methods WHERE source = 'seed' AND slug = ?").all(identity.seed.trim());
   }
+  // The same page string identityKey names: a padded title is the same identity.
+  const page = isNonEmptyString(identity.page) ? identity.page.trim() : '';
   const version = identity.version == null ? null : String(identity.version);
   if (kind === 'guide') {
-    return db.prepare("SELECT id FROM guides WHERE origin = 'wiki' AND wiki_key = ?").all(identity.page);
+    return db.prepare("SELECT id FROM guides WHERE origin = 'wiki' AND wiki_key = ?").all(page);
   }
   const source = kind === 'recipe' ? 'wiki-recipe' : 'wiki-mmg';
   return db
     .prepare(`SELECT id FROM methods WHERE source = ? AND wiki_page = ? AND ${VERSION_MATCH}`)
-    .all(source, identity.page, version, version, version, version, version);
+    .all(source, page, version, version, version, version, version);
 }
 
 // Apply the ledger to the stored methods and guides. Returns
-// { applied, problems, entries, matched }. With no ledger argument the shipped
-// file is loaded; { ledger } applies data directly (tests, a preview).
+// { applied, problems, entries, matched, unmatched }: unmatched lists the
+// identity key of every entry that matched no stored row (each is logged too,
+// so a stale ledger entry is visible instead of silent). With no ledger
+// argument the shipped file is loaded; { ledger } applies data directly
+// (tests, a preview).
 function applyReviewLedger({ db = getDatabase(), ledger } = {}) {
   let data = ledger;
   if (data === undefined) {
@@ -293,7 +298,7 @@ function applyReviewLedger({ db = getDatabase(), ledger } = {}) {
     } catch (error) {
       const problems = [{ path: '', message: `could not read the ledger: ${error.message}` }];
       console.error(`[review-ledger] not applied: ${problems[0].message}`);
-      return { applied: false, problems, entries: 0, matched: 0 };
+      return { applied: false, problems, entries: 0, matched: 0, unmatched: [] };
     }
   }
 
@@ -302,7 +307,13 @@ function applyReviewLedger({ db = getDatabase(), ledger } = {}) {
     for (const problem of problems) {
       console.error(`[review-ledger] not applied: ${problem.path || '<ledger>'}: ${problem.message}`);
     }
-    return { applied: false, problems, entries: Array.isArray(data.entries) ? data.entries.length : 0, matched: 0 };
+    return {
+      applied: false,
+      problems,
+      entries: Array.isArray(data.entries) ? data.entries.length : 0,
+      matched: 0,
+      unmatched: []
+    };
   }
 
   ensureReviewColumns(db);
@@ -316,7 +327,7 @@ function applyReviewLedger({ db = getDatabase(), ledger } = {}) {
        review_reason = @reason, duplicate_of = @duplicateOf WHERE id = @id`
   );
 
-  const matched = db.transaction(() => {
+  const { matched, unmatched } = db.transaction(() => {
     // Every managed row starts over: a row with no entry stays (or returns
     // to) unreviewed. Custom methods and guide copies are the player's own
     // and are never touched.
@@ -332,18 +343,25 @@ function applyReviewLedger({ db = getDatabase(), ledger } = {}) {
     ).run();
 
     let count = 0;
+    const missing = [];
     for (const entry of data.entries) {
+      const rows = matchingRows(db, entry);
+      if (rows.length === 0) missing.push(identityKey(entry));
       const values = reviewValues(entry);
       const statement = entry.kind === 'guide' ? updateGuide : updateMethod;
-      for (const row of matchingRows(db, entry)) {
+      for (const row of rows) {
         statement.run({ id: row.id, ...values });
         count += 1;
       }
     }
-    return count;
+    return { matched: count, unmatched: missing };
   })();
 
-  return { applied: true, problems: [], entries: data.entries.length, matched };
+  for (const key of unmatched) {
+    console.error(`[review-ledger] unmatched entry ${key}: no stored row`);
+  }
+
+  return { applied: true, problems: [], entries: data.entries.length, matched, unmatched };
 }
 
 module.exports = {

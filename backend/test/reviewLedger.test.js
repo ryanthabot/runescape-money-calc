@@ -455,6 +455,65 @@ describe('applying the review ledger', () => {
       error.mockRestore();
     }
   });
+
+  // --- Stale entries --------------------------------------------------------
+
+  it('still matches when its page title is padded, the way identityKey trims it', () => {
+    const padded = {
+      version: 1,
+      entries: [
+        validEntry({
+          identity: { game: 'rs3', page: `  ${METHOD_PAGE}  `, version: null },
+          status: 'outdated',
+          reason: 'padded page title',
+          history: [{ status: 'outdated', at: '2026-12-21', by: 'Reviewer' }]
+        })
+      ]
+    };
+    const result = reviewLedger.applyReviewLedger({ ledger: padded });
+    expect(result.applied).toBe(true);
+    expect(methodByPage(METHOD_PAGE)).toMatchObject({
+      review_status: 'outdated',
+      review_reason: 'padded page title'
+    });
+    expect(result.unmatched).toEqual([]);
+    // Put the fixture statuses back for the suites that read them next.
+    reviewLedger.applyReviewLedger({ ledger: FIXTURE_LEDGER });
+  });
+
+  it('is returned and logged while a present entry still applies', () => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const absent = validEntry({
+        identity: { game: 'rs3', page: 'Money making guide/No such page', version: null }
+      });
+      const present = validEntry({
+        kind: 'guide',
+        identity: { game: 'rs3', page: OTHER_GUIDE_PAGE, version: null },
+        status: 'outdated',
+        reason: 'the guide moved on',
+        history: [{ status: 'outdated', at: '2026-12-21', by: 'Reviewer' }]
+      });
+      const result = reviewLedger.applyReviewLedger({
+        ledger: { version: 1, entries: [absent, present] }
+      });
+
+      expect(result.applied).toBe(true);
+      expect(result.matched).toBe(1);
+      expect(result.unmatched).toEqual(['method:rs3:Money making guide/No such page:']);
+      expect(
+        getDatabase()
+          .prepare('SELECT review_status, review_reason FROM guides WHERE wiki_key = ?')
+          .get(OTHER_GUIDE_PAGE)
+      ).toEqual({ review_status: 'outdated', review_reason: 'the guide moved on' });
+      const logged = error.mock.calls.map((call) => String(call[0])).join('\n');
+      expect(logged).toContain('Money making guide/No such page');
+      expect(logged).not.toContain(OTHER_GUIDE_PAGE);
+    } finally {
+      error.mockRestore();
+      reviewLedger.applyReviewLedger({ ledger: FIXTURE_LEDGER });
+    }
+  });
 });
 
 // --- The API fields ---------------------------------------------------------
@@ -544,3 +603,5 @@ describe('review fields in the API', () => {
     });
   });
 });
+
+

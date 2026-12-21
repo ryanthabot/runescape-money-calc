@@ -150,7 +150,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   invalid ledger is logged and never applied. The ledger is applied after every methods
   harvest and guides sync, after the built-in seeds are inserted and on the startup
   refresh: matching rows get their entry's status, every other wiki-sourced row is
-  `unreviewed`, and applying twice changes nothing. Methods and guides expose
+  `unreviewed`, and applying twice changes nothing. Matching trims the entry's page title
+  the way `identityKey` does, and an entry that matches no stored row is named in the
+  result's `unmatched` list and logged, so a stale entry is visible instead of silently
+  reported as applied. Methods and guides expose
   `review_status`, `reviewed_at`, `review_reason` and `duplicate_of`; a custom method or a
   guide copy answers null for all four. The columns are added by an idempotent
   PRAGMA-guarded step (SQLite has no `ADD COLUMN IF NOT EXISTS`; the migration file records
