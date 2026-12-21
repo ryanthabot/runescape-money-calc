@@ -77,14 +77,19 @@ function isOwnMaterial(artefactPageName, materialName) {
 }
 
 // The module's recurring block for one collection: the matching entries in
-// stored order, each with the raw stored quantity.
+// stored order, each with the raw stored quantity. The needle match is
+// case-insensitive (key), but the stored name keeps its case for the note.
 function matchingRecurringEntries(recurring, recurringQuantity) {
   const names = Array.isArray(recurring) ? recurring : [];
   const quantities = Array.isArray(recurringQuantity) ? recurringQuantity : [];
   const matches = [];
   names.forEach((name, idx) => {
     if (isRecurringXpItem(name)) {
-      matches.push({ name: String(name).toLowerCase(), quantity: quantities[idx] });
+      matches.push({
+        name: String(name),
+        key: String(name).toLowerCase(),
+        quantity: quantities[idx]
+      });
     }
   });
   return matches;
