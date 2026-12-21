@@ -7,25 +7,16 @@ useThrowawayDataDir();
 // reach the network. The index sweep answers from the recorded `update` Bucket
 // slice; page fetches (the house wiki client's politeGet) answer from the
 // recorded rendered Update page — the December 14, 2026 bolts rebalance.
-jest.mock('../src/services/weirdgloop', () => {
-  const base = require('./weirdgloopMock');
-  // The catalogue entries the held-items half needs; ids are this suite's own.
-  const extra = [
-    { id: 9342, name: 'Dragonstone bolts', examine: '', members: true, icon: null, highalch: 0, lowalch: 0, limit: 10000, value: 100, price: 900, volume: 1000 },
-    { id: 9341, name: 'Onyx bolts', examine: '', members: true, icon: null, highalch: 0, lowalch: 0, limit: 10000, value: 400, price: 5000, volume: 800 },
-    { id: 9340, name: 'Diamond bolts', examine: '', members: true, icon: null, highalch: 0, lowalch: 0, limit: 10000, value: 200, price: 300, volume: 900 },
-    { id: 1603, name: 'Ruby', examine: '', members: false, icon: null, highalch: 0, lowalch: 0, limit: 10000, value: 500, price: 900, volume: 700 }
-  ];
-  return {
-    ...base,
-    getItemMapping: jest.fn().mockResolvedValue([...base.FIXTURE_ITEMS, ...extra])
-  };
-});
+// The held items are read from the stored trades alone, so the base catalogue
+// is all this suite needs: a warnings test that suddenly needs a catalogue
+// entry for a held name is a regression back to the priced snapshot.
+jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
 jest.mock('../src/services/wikiBucket', () => ({ fetchAllRows: jest.fn() }));
 jest.mock('../src/services/upstreamPolite', () => ({ politeGet: jest.fn(), USER_AGENT: 'news-warnings-test' }));
 
 const request = require('supertest');
 const app = require('../src/index');
+const weirdgloop = require('../src/services/weirdgloop');
 const { politeGet } = require('../src/services/upstreamPolite');
 const { fetchAllRows } = require('../src/services/wikiBucket');
 const updateHarvest = require('../src/services/updateHarvest');
@@ -529,5 +520,39 @@ describe('GET /api/news/warnings', () => {
     expect(res.body.announcements_checked).toBe(1);
     expect(res.body.warnings.map((w) => w.announcement.title)).toEqual(['Recent whipsword news']);
     expect(res.body.unjoined).toEqual([]);
+  });
+
+  it('answers the held warnings from the trades replay when the catalogue and /latest feed fail', async () => {
+    // The held set needs neither read: a route that prices holdings through the
+    // portfolio snapshot would answer 500 here instead of the warning.
+    const published = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
+    seedJoinedAnnouncement({
+      guid: 'https://secure.runescape.com/m=news/bolt-tuning',
+      title: 'Bolt tuning',
+      pub_date: published,
+      page_name: 'Update:Bolt tuning',
+      page_title: 'Bolt tuning',
+      page_text: 'Dragonstone bolts gained a new effect.',
+      fetched_at: '2026-12-19T00:00:00.000Z'
+    });
+    seedTrade(9342, 'Dragonstone bolts', 'buy', 500, 900, '2026-12-10T00:00:00Z');
+    // Restore the shared mock's own implementations afterwards: clearAllMocks
+    // clears calls, never implementations.
+    const mappingImpl = weirdgloop.getItemMapping.getMockImplementation();
+    const latestImpl = weirdgloop.getLatestPrices.getMockImplementation();
+    weirdgloop.getItemMapping.mockRejectedValue(new Error('catalogue unavailable'));
+    weirdgloop.getLatestPrices.mockRejectedValue(new Error('latest feed unavailable'));
+    let res;
+    try {
+      res = await request(app).get('/api/news/warnings');
+    } finally {
+      weirdgloop.getItemMapping.mockImplementation(mappingImpl);
+      weirdgloop.getLatestPrices.mockImplementation(latestImpl);
+    }
+
+    expect(res.status).toBe(200);
+    expect(res.body.warnings.map((w) => [w.item_name, w.kinds])).toEqual([['Dragonstone bolts', ['held']]]);
+    expect(weirdgloop.getItemMapping).not.toHaveBeenCalled();
+    expect(weirdgloop.getLatestPrices).not.toHaveBeenCalled();
   });
 });

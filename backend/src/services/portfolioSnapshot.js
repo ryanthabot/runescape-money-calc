@@ -2,7 +2,9 @@
 // and its CSV export. It reads the stored trades, groups them per item and
 // prices each holding through the ordinary catalogue price path - no harvest,
 // no upstream work beyond getItemMapping and getLatestPrices. The trade replay
-// itself is services/positions.js, shared with the net-worth series.
+// itself is services/positions.js, shared with the net-worth series. Its light
+// read, listHeldItems, answers the held set from that same replay with no
+// catalogue or price read at all.
 const weirdgloop = require('./weirdgloop');
 const { isBond, taxOnSale } = require('./geTax');
 const positions = require('./positions');
@@ -102,13 +104,12 @@ function breakEvenPrice(avgCost, itemName) {
   return null;
 }
 
-// Live snapshot: per-item positions from the stored trades, valued at the
-// current catalogue price, through the shared replay (services/positions.js).
-async function buildPortfolioSnapshot() {
-  const trades = getAll(TRADES_SELECT, []);
-
-  // Group trades by item, under the one canonical id spelling so a stored
-  // '019' and the catalogue's 19 are the same holding.
+// Group the stored trades per item, under the one canonical id spelling so a
+// stored '019' and the catalogue's 19 are the same holding, then replay each
+// group through the shared position logic (services/positions.js). This is the
+// one first half of the priced snapshot and of the warnings route's held set,
+// so the two can never drift apart on which items are held.
+function replayPositionsByItem(trades) {
   const byItem = new Map();
   for (const t of trades) {
     const key = canonicalItemId(t.api_item_id);
@@ -117,10 +118,39 @@ async function buildPortfolioSnapshot() {
     if (t.item_name) byItem.get(key).name = t.item_name;
   }
 
+  const replayed = [];
+  for (const [itemId, info] of byItem) {
+    const itemTrades = [...info.trades].sort(positions.byTradedAt);
+    replayed.push({ api_item_id: itemId, item_name: info.name, state: positions.replayTrades(itemTrades) });
+  }
+  return replayed;
+}
+
+// The held items on their own, from the trades replay: what the player still
+// holds and how many. No catalogue read and no price - a priced read can fail
+// or wait upstream for a caller that never shows a price, like the update
+// warnings. A position holds something only when quantity_held > 0: a fully
+// sold or oversold (negative) one is not a holding. An empty stored name stays
+// unknown rather than becoming the item id, which would be a bogus wiki link.
+function listHeldItems() {
+  return replayPositionsByItem(getAll(TRADES_SELECT, []))
+    .filter(({ state }) => state.heldQty > 0)
+    .map(({ api_item_id, item_name, state }) => ({
+      api_item_id,
+      item_name: item_name || null,
+      quantity_held: state.heldQty
+    }));
+}
+
+// Live snapshot: per-item positions from the stored trades, valued at the
+// current catalogue price, through the shared replay (services/positions.js).
+async function buildPortfolioSnapshot() {
+  const replayed = replayPositionsByItem(getAll(TRADES_SELECT, []));
+
   const mapping = await weirdgloop.getItemMapping();
   const byId = new Map(mapping.map((item) => [canonicalItemId(item.id), item]));
   const fetchedAt = weirdgloop.getCatalogueFetchedAt();
-  const ids = [...byItem.keys()];
+  const ids = replayed.map((position) => position.api_item_id);
   const latest = await weirdgloop.getLatestPrices(ids);
   // The feed's own instants beside the prices: a latest-priced position
   // labels its age with them, not with the catalogue's.
@@ -134,12 +164,9 @@ async function buildPortfolioSnapshot() {
   let totalRealized = 0;
   let totalUnrealized = 0;
 
-  for (const [itemId, info] of byItem) {
-    const itemTrades = [...info.trades].sort(positions.byTradedAt);
-    // The replay applies each trade's own name, exactly as the net-worth
-    // series does - the group's newest name is for display only.
-    const state = positions.replayTrades(itemTrades);
-
+  // The replay applies each trade's own name, exactly as the net-worth series
+  // does - the group's newest name is for display only.
+  for (const { api_item_id: itemId, item_name: name, state } of replayed) {
     const heldQty = state.heldQty;
     const avgCost = state.avgCost;
     const invested = positions.investedOf(state);
@@ -153,7 +180,7 @@ async function buildPortfolioSnapshot() {
     }
     const unrealizedValue = priceKnown && heldQty !== 0 ? heldQty * cp.value : (heldQty === 0 ? 0 : null);
     const unrealizedPnl = priceKnown && heldQty !== 0 ? unrealizedValue - invested : (heldQty === 0 ? 0 : null);
-    const be = heldQty > 0 ? breakEvenPrice(avgCost, info.name) : null;
+    const be = heldQty > 0 ? breakEvenPrice(avgCost, name) : null;
 
     const pricesKnown = priceKnown || heldQty === 0;
 
@@ -165,8 +192,8 @@ async function buildPortfolioSnapshot() {
 
     positionsOut.push({
       api_item_id: itemId,
-      item_name: info.name || (item && item.name) || itemId,
-      wiki_url: item && item.name ? pageUrl(item.name) : (info.name ? pageUrl(info.name) : null),
+      item_name: name || (item && item.name) || itemId,
+      wiki_url: item && item.name ? pageUrl(item.name) : (name ? pageUrl(name) : null),
       quantity_held: heldQty,
       average_cost_basis: avgCost,
       cost_basis: invested,
@@ -197,4 +224,4 @@ async function buildPortfolioSnapshot() {
   };
 }
 
-module.exports = { buildPortfolioSnapshot, currentPriceView, breakEvenPrice };
+module.exports = { buildPortfolioSnapshot, listHeldItems, currentPriceView, breakEvenPrice };
