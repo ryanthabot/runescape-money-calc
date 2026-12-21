@@ -287,7 +287,7 @@ function DataTable({
   );
 
   const table = (
-    <div className="data-table-scroll" ref={scrollRef}>
+    <div className="data-table-scroll" ref={scrollRef} tabIndex={0}>
       <table className="data-table-table">
         {captionNode}
         <thead>
@@ -357,6 +357,7 @@ function DataTable({
     <div
       className={`data-table-cards-wrap${hasOnEndReached ? ' data-table-scroll' : ''}`}
       ref={hasOnEndReached ? scrollRef : undefined}
+      tabIndex={hasOnEndReached ? 0 : undefined}
     >
       <ul className="data-table-cards" aria-label={caption || 'Rows'}>
         {rows.map((row, index) => {
