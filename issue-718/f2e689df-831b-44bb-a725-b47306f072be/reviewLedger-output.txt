@@ -1,0 +1,280 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest reviewLedger
+
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-2bQuFr\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+  console.error
+    [review-ledger] source changed for method:rs3:Money making guide/Stringing bows:: recorded 2164149697, ledger 1234567
+
+    [0m [90m 378 |[39m               duplicateOf[33m:[39m [36mnull[39m
+     [90m 379 |[39m             })[33m;[39m
+    [31m[1m>[22m[39m[90m 380 |[39m             console[33m.[39merror(
+     [90m     |[39m                     [31m[1m^[22m[39m
+     [90m 381 |[39m               [32m`[review-ledger] source changed for ${identityKey(entry)}: `[39m [33m+[39m
+     [90m 382 |[39m                 [32m`recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`[39m
+     [90m 383 |[39m             )[33m;[39m[0m
+
+      at error (src/services/reviewLedger.js:380:21)
+      at sqliteTransaction (node_modules/better-sqlite3/lib/methods/transaction.js:65:24)
+      at Object.applyReviewLedger (src/services/reviewLedger.js:397:5)
+      at applyReviewLedger (src/services/wikiHarvest.js:671:18)
+
+  console.warn
+    [review-ledger] source changed for method:rs3:Money making guide/Stringing bows:: recorded 2164149697, ledger 1234567
+
+    [0m [90m 382 |[39m                 [32m`recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`[39m
+     [90m 383 |[39m             )[33m;[39m
+    [31m[1m>[22m[39m[90m 384 |[39m             console[33m.[39mwarn(
+     [90m     |[39m                     [31m[1m^[22m[39m
+     [90m 385 |[39m               [32m`[review-ledger] source changed for ${identityKey(entry)}: `[39m [33m+[39m
+     [90m 386 |[39m                 [32m`recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`[39m
+     [90m 387 |[39m             )[33m;[39m[0m
+
+      at warn (src/services/reviewLedger.js:384:21)
+      at sqliteTransaction (node_modules/better-sqlite3/lib/methods/transaction.js:65:24)
+      at Object.applyReviewLedger (src/services/reviewLedger.js:397:5)
+      at applyReviewLedger (src/services/wikiHarvest.js:671:18)
+
+  console.error
+    [review-ledger] source changed for method:rs3:Money making guide/Fletching logs:with knife: recorded 2523261592, ledger 2234567
+
+    [0m [90m 378 |[39m               duplicateOf[33m:[39m [36mnull[39m
+     [90m 379 |[39m             })[33m;[39m
+    [31m[1m>[22m[39m[90m 380 |[39m             console[33m.[39merror(
+     [90m     |[39m                     [31m[1m^[22m[39m
+     [90m 381 |[39m               [32m`[review-ledger] source changed for ${identityKey(entry)}: `[39m [33m+[39m
+     [90m 382 |[39m                 [32m`recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`[39m
+     [90m 383 |[39m             )[33m;[39m[0m
+
+      at error (src/services/reviewLedger.js:380:21)
+      at sqliteTransaction (node_modules/better-sqlite3/lib/methods/transaction.js:65:24)
+      at Object.applyReviewLedger (src/services/reviewLedger.js:397:5)
+      at applyReviewLedger (src/services/wikiHarvest.js:671:18)
+
+  console.warn
+    [review-ledger] source changed for method:rs3:Money making guide/Fletching logs:with knife: recorded 2523261592, ledger 2234567
+
+    [0m [90m 382 |[39m                 [32m`recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`[39m
+     [90m 383 |[39m             )[33m;[39m
+    [31m[1m>[22m[39m[90m 384 |[39m             console[33m.[39mwarn(
+     [90m     |[39m                     [31m[1m^[22m[39m
+     [90m 385 |[39m               [32m`[review-ledger] source changed for ${identityKey(entry)}: `[39m [33m+[39m
+     [90m 386 |[39m                 [32m`recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`[39m
+     [90m 387 |[39m             )[33m;[39m[0m
+
+      at warn (src/services/reviewLedger.js:384:21)
+      at sqliteTransaction (node_modules/better-sqlite3/lib/methods/transaction.js:65:24)
+      at Object.applyReviewLedger (src/services/reviewLedger.js:397:5)
+      at applyReviewLedger (src/services/wikiHarvest.js:671:18)
+
+  console.error
+    [review-ledger] unmatched entry guide:rs3:Money making guide/Buying feathers:: no stored row
+
+    [0m [90m 398 |[39m
+     [90m 399 |[39m   [36mfor[39m ([36mconst[39m key [36mof[39m unmatched) {
+    [31m[1m>[22m[39m[90m 400 |[39m     console[33m.[39merror([32m`[review-ledger] unmatched entry ${key}: no stored row`[39m)[33m;[39m
+     [90m     |[39m             [31m[1m^[22m[39m
+     [90m 401 |[39m   }
+     [90m 402 |[39m
+     [90m 403 |[39m   [36mreturn[39m { applied[33m:[39m [36mtrue[39m[33m,[39m problems[33m:[39m [][33m,[39m entries[33m:[39m data[33m.[39mentries[33m.[39mlength[33m,[39m matched[33m,[39m unmatched }[33m;[39m[0m
+
+      at Object.error [as applyReviewLedger] (src/services/reviewLedger.js:400:13)
+      at applyReviewLedger (src/services/wikiHarvest.js:671:18)
+
+  console.error
+    [review-ledger] unmatched entry method:seed:headless-shafts: no stored row
+
+    [0m [90m 398 |[39m
+     [90m 399 |[39m   [36mfor[39m ([36mconst[39m key [36mof[39m unmatched) {
+    [31m[1m>[22m[39m[90m 400 |[39m     console[33m.[39merror([32m`[review-ledger] unmatched entry ${key}: no stored row`[39m)[33m;[39m
+     [90m     |[39m             [31m[1m^[22m[39m
+     [90m 401 |[39m   }
+     [90m 402 |[39m
+     [90m 403 |[39m   [36mreturn[39m { applied[33m:[39m [36mtrue[39m[33m,[39m problems[33m:[39m [][33m,[39m entries[33m:[39m data[33m.[39mentries[33m.[39mlength[33m,[39m matched[33m,[39m unmatched }[33m;[39m[0m
+
+      at Object.error [as applyReviewLedger] (src/services/reviewLedger.js:400:13)
+      at applyReviewLedger (src/services/wikiHarvest.js:671:18)
+
+  console.error
+    [review-ledger] source changed for method:rs3:Money making guide/Stringing bows:: recorded 2164149697, ledger 1234567
+
+    [0m [90m 378 |[39m               duplicateOf[33m:[39m [36mnull[39m
+     [90m 379 |[39m             })[33m;[39m
+    [31m[1m>[22m[39m[90m 380 |[39m             console[33m.[39merror(
+     [90m     |[39m                     [31m[1m^[22m[39m
+     [90m 381 |[39m               [32m`[review-ledger] source changed for ${identityKey(entry)}: `[39m [33m+[39m
+     [90m 382 |[39m                 [32m`recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`[39m
+     [90m 383 |[39m             )[33m;[39m[0m
+
+      at error (src/services/reviewLedger.js:380:21)
+      at sqliteTransaction (node_modules/better-sqlite3/lib/methods/transaction.js:65:24)
+      at Object.applyReviewLedger (src/services/reviewLedger.js:397:5)
+      at applyReviewLedger (src/services/guideSync.js:146:20)
+
+  console.warn
+    [review-ledger] source changed for method:rs3:Money making guide/Stringing bows:: recorded 2164149697, ledger 1234567
+
+    [0m [90m 382 |[39m                 [32m`recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`[39m
+     [90m 383 |[39m             )[33m;[39m
+    [31m[1m>[22m[39m[90m 384 |[39m             console[33m.[39mwarn(
+     [90m     |[39m                     [31m[1m^[22m[39m
+     [90m 385 |[39m               [32m`[review-ledger] source changed for ${identityKey(entry)}: `[39m [33m+[39m
+     [90m 386 |[39m                 [32m`recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`[39m
+     [90m 387 |[39m             )[33m;[39m[0m
+
+      at warn (src/services/reviewLedger.js:384:21)
+      at sqliteTransaction (node_modules/better-sqlite3/lib/methods/transaction.js:65:24)
+      at Object.applyReviewLedger (src/services/reviewLedger.js:397:5)
+      at applyReviewLedger (src/services/guideSync.js:146:20)
+
+  console.error
+    [review-ledger] source changed for method:rs3:Money making guide/Fletching logs:with knife: recorded 2523261592, ledger 2234567
+
+    [0m [90m 378 |[39m               duplicateOf[33m:[39m [36mnull[39m
+     [90m 379 |[39m             })[33m;[39m
+    [31m[1m>[22m[39m[90m 380 |[39m             console[33m.[39merror(
+     [90m     |[39m                     [31m[1m^[22m[39m
+     [90m 381 |[39m               [32m`[review-ledger] source changed for ${identityKey(entry)}: `[39m [33m+[39m
+     [90m 382 |[39m                 [32m`recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`[39m
+     [90m 383 |[39m             )[33m;[39m[0m
+
+      at error (src/services/reviewLedger.js:380:21)
+      at sqliteTransaction (node_modules/better-sqlite3/lib/methods/transaction.js:65:24)
+      at Object.applyReviewLedger (src/services/reviewLedger.js:397:5)
+      at applyReviewLedger (src/services/guideSync.js:146:20)
+
+  console.warn
+    [review-ledger] source changed for method:rs3:Money making guide/Fletching logs:with knife: recorded 2523261592, ledger 2234567
+
+    [0m [90m 382 |[39m                 [32m`recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`[39m
+     [90m 383 |[39m             )[33m;[39m
+    [31m[1m>[22m[39m[90m 384 |[39m             console[33m.[39mwarn(
+     [90m     |[39m                     [31m[1m^[22m[39m
+     [90m 385 |[39m               [32m`[review-ledger] source changed for ${identityKey(entry)}: `[39m [33m+[39m
+     [90m 386 |[39m                 [32m`recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`[39m
+     [90m 387 |[39m             )[33m;[39m[0m
+
+      at warn (src/services/reviewLedger.js:384:21)
+      at sqliteTransaction (node_modules/better-sqlite3/lib/methods/transaction.js:65:24)
+      at Object.applyReviewLedger (src/services/reviewLedger.js:397:5)
+      at applyReviewLedger (src/services/guideSync.js:146:20)
+
+  console.error
+    [review-ledger] unmatched entry method:seed:headless-shafts: no stored row
+
+    [0m [90m 398 |[39m
+     [90m 399 |[39m   [36mfor[39m ([36mconst[39m key [36mof[39m unmatched) {
+    [31m[1m>[22m[39m[90m 400 |[39m     console[33m.[39merror([32m`[review-ledger] unmatched entry ${key}: no stored row`[39m)[33m;[39m
+     [90m     |[39m             [31m[1m^[22m[39m
+     [90m 401 |[39m   }
+     [90m 402 |[39m
+     [90m 403 |[39m   [36mreturn[39m { applied[33m:[39m [36mtrue[39m[33m,[39m problems[33m:[39m [][33m,[39m entries[33m:[39m data[33m.[39mentries[33m.[39mlength[33m,[39m matched[33m,[39m unmatched }[33m;[39m[0m
+
+      at Object.error [as applyReviewLedger] (src/services/reviewLedger.js:400:13)
+      at applyReviewLedger (src/services/guideSync.js:146:20)
+
+  console.error
+    [review-ledger] source changed for method:rs3:Money making guide/Stringing bows:: recorded 2164149697, ledger 1234567
+
+    [0m [90m 378 |[39m               duplicateOf[33m:[39m [36mnull[39m
+     [90m 379 |[39m             })[33m;[39m
+    [31m[1m>[22m[39m[90m 380 |[39m             console[33m.[39merror(
+     [90m     |[39m                     [31m[1m^[22m[39m
+     [90m 381 |[39m               [32m`[review-ledger] source changed for ${identityKey(entry)}: `[39m [33m+[39m
+     [90m 382 |[39m                 [32m`recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`[39m
+     [90m 383 |[39m             )[33m;[39m[0m
+
+      at error (src/services/reviewLedger.js:380:21)
+      at sqliteTransaction (node_modules/better-sqlite3/lib/methods/transaction.js:65:24)
+      at Object.applyReviewLedger (src/services/reviewLedger.js:397:5)
+      at applyReviewLedger (src/services/methodsSeed.js:229:31)
+      at seedMethods (src/services/methodsSeed.js:175:19)
+      at src/routes/methods.js:319:5
+
+  console.warn
+    [review-ledger] source changed for method:rs3:Money making guide/Stringing bows:: recorded 2164149697, ledger 1234567
+
+    [0m [90m 382 |[39m                 [32m`recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`[39m
+     [90m 383 |[39m             )[33m;[39m
+    [31m[1m>[22m[39m[90m 384 |[39m             console[33m.[39mwarn(
+     [90m     |[39m                     [31m[1m^[22m[39m
+     [90m 385 |[39m               [32m`[review-ledger] source changed for ${identityKey(entry)}: `[39m [33m+[39m
+     [90m 386 |[39m                 [32m`recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`[39m
+     [90m 387 |[39m             )[33m;[39m[0m
+
+      at warn (src/services/reviewLedger.js:384:21)
+      at sqliteTransaction (node_modules/better-sqlite3/lib/methods/transaction.js:65:24)
+      at Object.applyReviewLedger (src/services/reviewLedger.js:397:5)
+      at applyReviewLedger (src/services/methodsSeed.js:229:31)
+      at seedMethods (src/services/methodsSeed.js:175:19)
+      at src/routes/methods.js:319:5
+
+  console.error
+    [review-ledger] source changed for method:rs3:Money making guide/Fletching logs:with knife: recorded 2523261592, ledger 2234567
+
+    [0m [90m 378 |[39m               duplicateOf[33m:[39m [36mnull[39m
+     [90m 379 |[39m             })[33m;[39m
+    [31m[1m>[22m[39m[90m 380 |[39m             console[33m.[39merror(
+     [90m     |[39m                     [31m[1m^[22m[39m
+     [90m 381 |[39m               [32m`[review-ledger] source changed for ${identityKey(entry)}: `[39m [33m+[39m
+     [90m 382 |[39m                 [32m`recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`[39m
+     [90m 383 |[39m             )[33m;[39m[0m
+
+      at error (src/services/reviewLedger.js:380:21)
+      at sqliteTransaction (node_modules/better-sqlite3/lib/methods/transaction.js:65:24)
+      at Object.applyReviewLedger (src/services/reviewLedger.js:397:5)
+      at applyReviewLedger (src/services/methodsSeed.js:229:31)
+      at seedMethods (src/services/methodsSeed.js:175:19)
+      at src/routes/methods.js:319:5
+
+  console.warn
+    [review-ledger] source changed for method:rs3:Money making guide/Fletching logs:with knife: recorded 2523261592, ledger 2234567
+
+    [0m [90m 382 |[39m                 [32m`recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`[39m
+     [90m 383 |[39m             )[33m;[39m
+    [31m[1m>[22m[39m[90m 384 |[39m             console[33m.[39mwarn(
+     [90m     |[39m                     [31m[1m^[22m[39m
+     [90m 385 |[39m               [32m`[review-ledger] source changed for ${identityKey(entry)}: `[39m [33m+[39m
+     [90m 386 |[39m                 [32m`recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`[39m
+     [90m 387 |[39m             )[33m;[39m[0m
+
+      at warn (src/services/reviewLedger.js:384:21)
+      at sqliteTransaction (node_modules/better-sqlite3/lib/methods/transaction.js:65:24)
+      at Object.applyReviewLedger (src/services/reviewLedger.js:397:5)
+      at applyReviewLedger (src/services/methodsSeed.js:229:31)
+      at seedMethods (src/services/methodsSeed.js:175:19)
+      at src/routes/methods.js:319:5
+
+PASS test/reviewLedger.test.js
+  the shipped method review ledger
+    ΓêÜ is valid, documents its format and ships no entries yet (4 ms)
+  validateLedger
+    ΓêÜ accepts a well-formed entry, page id included (1 ms)
+    ΓêÜ reports an unknown kind and an unknown status at their entry path
+    ΓêÜ reports verified without a reviewer, a date or a revision
+    ΓêÜ reports outdated without a reason
+    ΓêÜ reports duplicate without duplicateOf, or pointing at no entry (1 ms)
+    ΓêÜ reports an identity that appears twice
+    ΓêÜ reports a page id that is not a positive integer (1 ms)
+    ΓêÜ reports a history that ends on another status
+    ΓêÜ reports the ledger-level problems (1 ms)
+  applying the review ledger
+    ΓêÜ sets the statuses of matching methods, variants, recipes, guides and seeds (10 ms)
+    ΓêÜ changes nothing when applied a second time (5 ms)
+    ΓêÜ keeps the statuses through a second harvest that upserts the same identities (20 ms)
+    ΓêÜ changes no row and logs every problem when the ledger is invalid (3 ms)
+    ΓêÜ still matches when its page title is padded, the way identityKey trims it (2 ms)
+    ΓêÜ is returned and logged while a present entry still applies (2 ms)
+  review fields in the API
+    ΓêÜ are on the method list and detail, and null for a custom method (34 ms)
+    ΓêÜ are on the guide list and detail, and null for a copy (13 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       18 passed, 18 total
+Snapshots:   0 total
+Time:        2.143 s
+Ran all test suites matching /reviewLedger/i.
