@@ -15,7 +15,7 @@ const VOLUMES = require('./fixtures/ge-volumes.json');
 describe('parseMapping', () => {
   test('keeps every catalogue field and normalizes ids to numbers', () => {
     const items = parseMapping(MAPPING);
-    expect(items).toHaveLength(3);
+    expect(items).toHaveLength(MAPPING.length);
     expect(items[0]).toEqual({
       id: 4151,
       name: 'Abyssal whip',
@@ -28,7 +28,7 @@ describe('parseMapping', () => {
       value: 120001
     });
     expect(items[2].icon).toBeNull();
-    expect(items.map((item) => typeof item.id)).toEqual(['number', 'number', 'number']);
+    expect(items.map((item) => typeof item.id)).toEqual(Array(MAPPING.length).fill('number'));
   });
 
   test('drops entries without a usable id and tolerates missing fields', () => {
@@ -118,7 +118,7 @@ describe('mergeItemData', () => {
 
   test('returns exactly the legacy item shape', () => {
     const merged = mergeItemData(mapping, { pricesById, volumesByName });
-    expect(merged).toHaveLength(3);
+    expect(merged).toHaveLength(MAPPING.length);
     for (const item of merged) {
       expect(Object.keys(item)).toEqual(ITEM_FIELDS);
     }

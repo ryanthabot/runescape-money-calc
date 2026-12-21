@@ -28,7 +28,15 @@ function readSyncKey(key) {
   return row ? row.value : null;
 }
 
-async function waitForCursor(value, timeoutMs = 5000) {
+// Each test can wait 5 s for the interrupted pass's cursor and another 5 s for
+// the resumed sync to finish, on top of supertest calls and module-registry
+// restarts, so Jest's 5 s default would time the test out under parallel load
+// even when both waits succeed. Give the suite room for both waits plus that
+// work; a genuinely stuck sync still fails with the wait's own message.
+const WAIT_TIMEOUT_MS = 5000;
+jest.setTimeout(4 * WAIT_TIMEOUT_MS);
+
+async function waitForCursor(value, timeoutMs = WAIT_TIMEOUT_MS) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     if (readSyncKey('sync_cursor') === String(value)) return;
@@ -37,7 +45,7 @@ async function waitForCursor(value, timeoutMs = 5000) {
   throw new Error(`sync_cursor never reached ${value} (last: ${readSyncKey('sync_cursor')})`);
 }
 
-async function waitForSyncDone(appToUse, timeoutMs = 5000) {
+async function waitForSyncDone(appToUse, timeoutMs = WAIT_TIMEOUT_MS) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     const res = await request(appToUse).get('/api/guides/sync-status');

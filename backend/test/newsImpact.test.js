@@ -126,10 +126,18 @@ describe('GET /api/news/:id/impact', () => {
     expect(weirdgloop.getItemMapping).not.toHaveBeenCalled();
   });
 
-  test('an invalid limit answers 400', async () => {
+  test('limit bounds are enforced: under-min and over-max answer 400, the cap is accepted', async () => {
     const id = seedNews();
-    const res = await request(app).get(`/api/news/${id}/impact?limit=0`);
-    expect(res.status).toBe(400);
-    expect(res.body.error.message).toBe('limit must be at least 1');
+
+    const underMin = await request(app).get(`/api/news/${id}/impact?limit=0`);
+    expect(underMin.status).toBe(400);
+    expect(underMin.body.error.message).toBe('limit must be at least 1');
+
+    const overMax = await request(app).get(`/api/news/${id}/impact?limit=101`);
+    expect(overMax.status).toBe(400);
+    expect(overMax.body.error.message).toBe('limit must be at most 100');
+
+    const atCap = await request(app).get(`/api/news/${id}/impact?limit=100`);
+    expect(atCap.status).toBe(200);
   });
 });

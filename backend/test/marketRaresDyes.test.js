@@ -84,13 +84,21 @@ describe('curated rares and dyes data', () => {
   });
 
   it('resolves every entry the shipped mapping fixture covers', () => {
-    // The shipped mapping fixture records three unrelated items (Abyssal
-    // whip, Rune sword, Coins), so it covers none of these ids today. Any id
-    // a later fixture adds is checked here for the catalogue's own name.
-    for (const entry of [...rares.items, ...dyes.items]) {
-      const match = MAPPING.find((item) => item.id === entry.item_id);
-      if (match) expect(match.name).toBe(entry.name);
+    // The shipped mapping fixture records at least one rare and one dye, so
+    // every id it covers is checked here for the catalogue's own name. The
+    // counts must stay above zero: a fixture edit that drops the coverage
+    // fails here instead of silently making this check vacuous again.
+    const resolved = { rares: 0, dyes: 0 };
+    for (const [kind, entries] of [['rares', rares.items], ['dyes', dyes.items]]) {
+      for (const entry of entries) {
+        const match = MAPPING.find((item) => item.id === entry.item_id);
+        if (!match) continue;
+        expect(match.name).toBe(entry.name);
+        resolved[kind] += 1;
+      }
     }
+    expect(resolved.rares).toBeGreaterThan(0);
+    expect(resolved.dyes).toBeGreaterThan(0);
   });
 });
 
