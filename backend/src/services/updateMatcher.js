@@ -56,23 +56,36 @@ function escapeRegExp(text) {
 }
 
 // Whole-phrase containment with word boundaries and a tolerated trailing
-// plural "s"/"es".
-function mentionedInText(name, text) {
-  const phrase = normalizePhrase(name);
-  const hay = normalizePhrase(text);
+// plural "s"/"es", over already-normalised strings. Pure match: no
+// normalisation happens here, so callers that have normalised once can reuse
+// the result.
+function mentionedInNormalizedText(phrase, hay) {
+  if (typeof phrase !== 'string' || typeof hay !== 'string') return false;
   if (!phrase || !hay) return false;
   const pattern = new RegExp(`(?<![a-z0-9])${escapeRegExp(phrase)}(?:s|es)?(?![a-z0-9])`);
   return pattern.test(hay);
 }
 
-// `match` asserts the page is about the item; `candidate` says "worth a look".
-function labelForName(name) {
+// Whole-phrase containment with word boundaries and a tolerated trailing
+// plural "s"/"es".
+function mentionedInText(name, text) {
   const phrase = normalizePhrase(name);
-  if (!phrase) return 'candidate';
+  const hay = normalizePhrase(text);
+  return mentionedInNormalizedText(phrase, hay);
+}
+
+// `match` asserts the page is about the item; `candidate` says "worth a look".
+function labelForNormalizedPhrase(phrase) {
+  if (typeof phrase !== 'string' || !phrase) return 'candidate';
   if (phrase.length < SHORT_NAME_MIN) return 'candidate';
   const words = phrase.split(' ');
   if (words.every((word) => COMMON_WORDS.has(word))) return 'candidate';
   return 'match';
+}
+
+function labelForName(name) {
+  const phrase = normalizePhrase(name);
+  return labelForNormalizedPhrase(phrase);
 }
 
 // ---------------------------------------------------------------------------
@@ -155,7 +168,9 @@ module.exports = {
   COMMON_WORDS,
   normalizePhrase,
   mentionedInText,
+  mentionedInNormalizedText,
   labelForName,
+  labelForNormalizedPhrase,
   officialPostSlug,
   extractOfficialUrls,
   htmlToText
