@@ -554,10 +554,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   lamp XP table it reads is transcribed with its attribution in
   `backend/src/data/archaeology-lamp-xp.json`. Prices ride the drops calculator's path
   (cached /latest, then the catalogue price, then the item's value, then an honest unknown
-  with kind and age, never a 0); a read serves stored rows only and never starts the
-  harvest. It states what it does not cover: disassembly is a separate money-maker on its
-  own route, no money-maker duplicates a Methods row, the Grand Exchange sale tax and the
-  donation bin's 40% are not subtracted, and only the outfit's flat XP buff is modelled.
+  with kind and the age of the source that answered it, never a 0); a read serves stored
+  rows only and never starts the harvest. It states what it does not cover: disassembly is
+  a separate money-maker on its own route, no money-maker duplicates a Methods row, the
+  Grand Exchange sale tax and the donation bin's 40% are not subtracted, and only the
+  outfit's flat XP buff is modelled.
   The response's `wiki` block carries the wiki attribution line's source (page, module and
   access date); the licence line "Data from the RuneScape Wiki" renders on the screen when
   the design lead builds it.
@@ -765,8 +766,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   resolves one seed from `farming_seeds` by page name (a blank or junk `seed` is 400, an
   unknown one 404) and prices its seed, its first harvested crop and every protection payment
   through the drops calculator's path (cached `/latest` first, then the catalogue, then the
-  item's value, then an honest unknown) with each figure's kind and the catalogue snapshot's
-  age. `level` defaults to the seed's requirement; `compost` (none/compost/supercompost/
+  item's value, then an honest unknown) with each figure's kind and the age of the source
+  that answered it (a latest price carries the `/latest` feed's own instant, a catalogue
+  price the catalogue snapshot's, an unknown price none). `level` defaults to the seed's
+  requirement; `compost` (none/compost/supercompost/
   ultracompost), `seeds_planted` (1/2/4/7/10), `outfit` (none/crop/master) and the
   `secateurs`/`amulet`/`ring_of_whispers` toggles default to the formulation's own defaults
   and every one is validated (400 on junk). The expected yield is the wiki formulation's per
@@ -784,7 +787,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   stats (every `monsters` version) and every stored drop line (`monster_drops`), each
   priced through the same path as `GET /api/prices`: the latest reported trade, then the
   catalogue price, then the item's value, then an honest unknown — never a fabricated 0 —
-  with its kind and the catalogue snapshot's age. Expected value per kill = Σ(rolls ×
+  with its kind and the age of the source that answered it (a latest price carries the
+  `/latest` feed's own instant, a catalogue price the catalogue snapshot's, an unknown
+  price none). Expected value per kill = Σ(rolls ×
   rarity fraction × expected quantity × price) over exactly-known lines; the quantity is
   the midpoint of the wiki's low..high when they differ (labelled), and a missing rolls
   value counts as one roll (labelled). A line that cannot contribute exactly (a
