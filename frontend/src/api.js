@@ -103,6 +103,10 @@ export const getMarketTables = () => api.get('/api/market/tables');
 // page asks for full chunks and appends them.
 export const getMarketTable = (id, offset = 0) =>
   api.get(`/api/market/tables/${encodeURIComponent(String(id))}`, { params: { limit: 200, offset } });
+// Where the app keeps the player's own data: the folder the database lives
+// in, for the Settings page's backup note. A read that writes nothing and
+// calls no upstream.
+export const getStorage = () => api.get('/api/storage');
 
 // Invention machine calculators: the alchemiser's per-item and per-hour profit.
 // `charge_cost` (gp per machine charge) is optional; without it the backend

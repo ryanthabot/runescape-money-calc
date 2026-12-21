@@ -40,7 +40,9 @@ and nothing else.
   version in the background and installs it when the app quits, or at once from the tray's
   **Restart to update**.
 
-Your data (database) lives at `%APPDATA%\runescape-calc\data\`. The trade log takes
+Your data (database) lives at `%APPDATA%\runescape-calc\data\`. The **Settings** page shows
+that folder with a Copy button, and how to back it up: close the app, then copy the folder
+somewhere safe. The trade log takes
 parsed Grand Exchange offers at `POST /api/trades/ingest`: each offer is keyed on its
 item, side, quantity, price and placement time, so re-reading the same open offer (or
 reading it again after a restart) answers the existing entry instead of counting it
@@ -286,12 +288,18 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   shows each set's item count, notes and total at guide prices, and a set's own page is a
   ledger of its items - reorder them, edit a quantity, add items through the item search, set
   notes, export the set. An unpriced item's figures are the em dash in the muted ink, never 0.
-- **Settings** - switch between the Cards (default), Ledger and Panels layouts; the choice
-  is saved on this machine and applied app-wide, with non-default layouts loaded on demand.
-  A data page (Shop deals, High Alch, Saved, Frequent, the Watchlist, Collections) opens on
-  its layout's own arrangement - the dense table in Ledger and Panels, the card grid in Cards
-  - and a Table | Cards switch beside its sort controls flips it. The Screener opens the same
-  way.
+- **Settings** - the look of the app and what it knows about its data. Choose the light or dark
+  theme and switch between the Cards (default), Ledger and Panels layouts - each shown as a
+  small preview of a page - applied at once everywhere and saved on this machine; the
+  sidebar's theme switch does the same. A strip shows how fresh each kind of price is (live
+  prices, guide prices, price history) with its own age and how often the app reads it, and a
+  failed refresh is said once, in the page's header. **Your data** shows the folder everything
+  is kept in (read from `GET /api/storage`) with a Copy button and how to back it up, and
+  **Sources** names where the numbers come from. There is no refresh button and no interval
+  to set: the app refreshes on its own schedule. A data page (Shop deals, High Alch, Saved,
+  Frequent, the Watchlist, Collections) opens on its layout's own arrangement - the dense
+  table in Ledger and Panels, the card grid in Cards - and a Table | Cards switch beside its
+  sort controls flips it. The Screener opens the same way.
 
 ### Look and feel
 - The look takes after pricecheck.gg: warm charcoal surfaces in the dark theme and warm paper
@@ -304,7 +312,8 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 - The sidebar's footer says how fresh the app's prices are — **Live · updated 12:04**,
   **Stale · 3 days** once they are 48 hours old, or **Refresh failed** with the age of the
   figures still on screen — read from `GET /api/market/status`, a read that never starts a
-  refresh itself. A page whose own figures are older says so in its header. An
+  refresh itself. A page whose own figures are older says so in its header, and the Settings
+  page breaks the status down into a tile for each kind of price. An
   unknown figure is a dash, never a zero.
 
 ### Experience curve

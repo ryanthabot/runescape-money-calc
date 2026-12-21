@@ -693,6 +693,37 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   The files are clean under `react-hooks/set-state-in-effect`, and
   `e2e/yours-arrangements.spec.js` pins the two pages' Ledger and Panels arrangement with the
   other Yours pages'.
+- **The Settings page in the design direction** (round 2, slice 11 of
+  `docs/design/direction.md`; its section 6.20 holds every decision): `/settings` on the shared
+  parts, in all three layouts — the shared `PageHeader` with the app's own status chip
+  (labelled Prices, the sidebar footer's chip aged by the newer of the last snapshot and the
+  last live-price fetch, with a failed refresh), then four `Section`s. **Appearance**: the
+  theme as two press-chips (`ThemeContext` gained `setTheme(name)`; the sidebar's toggle is
+  unchanged) and the layout as three `ChoiceCard`s, each with a preview of a page in that
+  layout drawn from the tokens; **Prices**: a strip of three `Stat`s, one per kind of price
+  (live, guide, the app's own hourly snapshot), each aged by the shared `DataStatus` chip with
+  what the kind is and how often it is read — an age the status cannot give is the em dash
+  with its reason, a failed refresh is said once in the header and explained under the strip;
+  **Your data**: the data folder from the new read-only `GET /api/storage`
+  (`backend/src/routes/storage.js`: `{ data_dir }`, the directory `models/database.js`
+  resolved, no upstream call and nothing written; `backend/test/storage.test.js`) as a
+  read-only field with a Copy action, its three states (a pending figure while read, the red
+  plate with Retry and the em dash when it could not be read), and the backup note;
+  **Sources**: the three upstream providers with what is read from each, the wiki
+  attribution line under the wiki's entry, and no refresh action and no interval control,
+  because no route refreshes the prices on demand and the live feed's cadence is a constant.
+  The shared parts the slice added: `ChoiceCard` (`components/ChoiceCard.js`: a radio whose
+  whole card is the label, with an optional figure, badge and description, its rows placed so
+  the radio never takes a row of its own; in the dev showcase's form section) and the stacked
+  `Fieldset`'s hint, now under its controls (the field's own order; inline, it still closes the
+  row). The page's files are clean under `react-hooks/set-state-in-effect`.
+  `Settings.test.js` renders the page in each layout's container and pins the clock for every
+  chip; `e2e/settings.spec.js` follows the page (the theme set and persisted, the chip's words
+  under a fixed clock, the folder copied to the clipboard, the sources' links, an axe scan of
+  the whole document in every layout and both themes) and pins the page's arrangement in every
+  layout (`SETTINGS_ARRANGEMENTS` in `e2e/layout-arrangements.js`, computed from the
+  arrangement files and the shell's widths), forcing each of a layout's other arrangement
+  stylesheets last in turn.
 - **Saved items and frequent items prices**: the Saved and Frequent pages price every row
   from the batch `GET /api/prices` endpoint (chunks of 100 ids, all chunks at once, once per
   visit, keyed by the ids — `frontend/src/useCataloguePrices.js`). Each row names its

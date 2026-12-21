@@ -30,6 +30,7 @@ const buyPlanRoutes = require('./routes/buyPlan');
 const watchlistRoutes = require('./routes/watchlist');
 const profileRoutes = require('./routes/profile');
 const portfolioRoutes = require('./routes/portfolio');
+const storageRoutes = require('./routes/storage');
 const { startPoller } = require('./services/poller');
 const { startBackfill } = require('./services/backfill');
 const { startWikiRefresh } = require('./services/wikiRefresh');
@@ -140,6 +141,9 @@ app.use('/api/buy_plan', buyPlanRoutes);
 app.use('/api/watchlist', watchlistRoutes);
 app.use('/api/profile', profileRoutes);
 app.use('/api/portfolio', portfolioRoutes);
+// Where the app keeps the player's own data (the Settings page's backup
+// note): one read-only route, no upstream call.
+app.use('/api/storage', storageRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

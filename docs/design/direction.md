@@ -82,8 +82,14 @@ shared parts, in all three layouts, with `CollectionsPage.test.js`, `CollectionD
 collections list route's additive `items`; the lint rule closed in `Collections.js` (1 site)
 and `CollectionDetail.js` (2 sites). Their decisions are in section 6.19.
 
-**Not done yet** (each is a slice in section 3): the Settings page (11); and the lint gate of
-section 4.3.
+**Done in slice 11**: the Settings page (`/settings`) on the shared parts, in all three
+layouts, with the shared `ChoiceCard` it needed, `Settings.test.js` (a component suite in
+each layout's arrangement), `ChoiceCard.test.js`, `e2e/settings.spec.js` following the page
+and pinning its arrangement in every layout, and the storage route's additive
+`GET /api/storage` (the data folder); the lint rule clean in the page and in the parts it
+added. Their decisions are in section 6.20.
+
+**Not done yet** (each is a slice in section 3): the lint gate of section 4.3.
 
 **Left for the owner or for later** (section 5): bundled fonts, the desktop icon, the two
 remaining non-text-contrast gaps, and anything a slice discovers.
@@ -389,7 +395,7 @@ the shell's own components clean under the lint rule: `GlobalSearch.js` (3 sites
 
 | Page | Slice | What it does |
 |------|-------|--------------|
-| `/settings` | 11 | Sections as panels: Appearance (theme, layout with its three previews), Prices (refresh interval, price kind shown first), Data (the data status chip, "Refresh now" as the one primary action, the backup note). Already clean under the lint rule. |
+| `/settings` | 11 — done | The shared page header with the app's own status chip; four regions as `Section`s: Appearance (the theme as two press-chips, the layout as three shared `ChoiceCard`s, each with a preview drawn from the tokens), Prices (a strip of three `Stat`s, one per kind of price, each aged by the shared chip), Your data (the data folder from `GET /api/storage` as a read-only field with a Copy action, the backup note) and Sources (the three providers, with the wiki attribution line where the wiki is named). No refresh and no interval: the backend exposes neither (section 6.20). Built in the second round; section 6.20. |
 
 ### Slice 12 — The lint gate
 
@@ -531,7 +537,9 @@ and makes warnings fail.
 `Dashboard.js`, `DataTable.js`, `Settings.js` and every other component are already clean.
 Slice 6b adds no site: `pages/Screener.js` stays clean and `components/MarketMovers.js`, with
 the parts it added, is clean too (6.17); slice 8's new `pages/Watchlist.js` is clean from its
-first line, and slice 9's two pages are clean too. The patterns are React's "You Might Not Need an Effect": request state keyed by the
+first line, and slice 9's two pages are clean too; slice 11 adds no site either — the
+Settings page is rebuilt clean, with `components/ChoiceCard.js` and the `setTheme` it added to
+`ThemeContext.js` (6.20). The patterns are React's "You Might Not Need an Effect": request state keyed by the
 request (loading, error and data reset during render when the key changes), setters in the
 callback that owns the event (a promise chain, an observer, a handler), and prop-owned state
 adjusted during render. A slice that must keep an effect for a subscription keeps the
@@ -573,7 +581,8 @@ after it follow it. Where a later slice has a better answer it changes it here, 
 reason. Sections 6.1 to 6.8 are the second slice's (slices 1 and 2); 6.9 to 6.13 are the
 decisions of slices 7 and 10, and the parts they added; 6.14 is the second round's (slices 3
 and 4); 6.15 is slice 5's, the item page and the market home; 6.16 is slice 6's, Methods
-and Guides.
+and Guides; 6.17 is slice 6b's, the Screener's movers, anomalies and signals; 6.18 and 6.19
+are the Yours family's (slices 8 and 9); 6.20 is slice 11's, the Settings page.
 
 ### 6.1 Tokens: the three open risks, and the scale
 
@@ -2029,3 +2038,264 @@ that is not there, and after only the rename dialog and the notes edited in plac
 are the end-to-end fixtures' values (test data), not live prices: 30 screens before, six of
 them with one serious `color-contrast` violation on the old list, and 42 after, zero serious or
 critical violations on every screen.
+
+### 6.20 The Settings page
+
+Slice 11 (`/settings`) was built on slice 9's tree, on sections 1 to 4 and the parts of 6.9 to
+6.19, as the slices before it. It is not a Yours page — it holds nothing of the player's — but
+it joins that family in spirit: the shared `PageHeader`, its regions as `Section`s in the
+layout's own container, the shared figures, and every answer belonging to one request and
+shown only under it. Its stylesheet keeps only layout. One backend read was added, because the
+page's backup note needs a fact no route answered: `GET /api/storage`, the folder the database
+lives in. What follows records what the slice decided where the direction left a choice.
+
+**The shape: the controls first, then what the page knows**
+
+- **Four regions, in this order: Appearance, Prices, Your data, Sources.** Appearance is the
+  only one with anything to set; the other three say what the app knows about itself — how
+  fresh each kind of price is, where everything is kept, where the numbers come from.
+  *Set aside*: the page plan's three groups (Appearance, Prices, Data). Its "Prices" held two
+  controls the backend does not have, and its "Data" mixed two different questions — is the
+  app's price data fresh, and where is my own data kept — that a player asks at different
+  moments; four regions answer four questions, each under its own name.
+- **The page is a twelve-column grid**, as a collection's page is in Panels, and the same DOM
+  fills it in every layout. *Set aside*: the old page's single 960px column — a column that
+  narrow leaves two thirds of a 1440px window empty beside three small options, which is what
+  the before-screens showed.
+- **Appearance comes first.** Every other page opens on its summary; a player who opens
+  Settings came to change something, and the first thing under the header is the first control
+  (222px down in Cards). The status is not lost: it is the header's chip.
+  *Set aside*: the family's order (summary strip, then the content) — it would put three status
+  tiles between the player and the theme switch.
+
+**The header**
+
+- **The title, a one-line subtitle and the app's own status chip, labelled "Prices".** The
+  subtitle is "How the app looks, how fresh its prices are, and where your data lives." — the
+  three questions, in the page's order. The chip is the one the sidebar's footer shows, the
+  age of the app's prices as a whole (6.2: the newer of the last snapshot and the last live
+  fetch, with a failed refresh), so a player who looked from the footer to the page reads the
+  same words twice. *Set aside*: no chip, because the footer already has one — the footer's
+  sits at the bottom of the sidebar, and a page's own facts belong in its header.
+- **No action.** The page plan named "Refresh now" as the one primary action; no route
+  refreshes the prices on demand (the poller, the live feed and the catalogue refresh on their
+  own schedules, and each area's harvest lives on its own page), and a button that changed
+  nothing would be a lie. The header offers nothing until that route exists (below).
+- **No wiki attribution line in the header.** Nothing on the page is wiki-derived: it shows
+  the player's own choices and the app's own facts, and names its sources. The line belongs
+  where the wiki is credited, once, under the wiki's entry in Sources (6.11's rule: the
+  header's line says "the figures below are the wiki's").
+  *Set aside*: the header line that every page showing the wiki's figures carries — here it
+  would say so about a page whose only figures are the ages of those figures.
+
+**Appearance**
+
+- **The theme is two press-chips**, Light and Dark, the current one pressed (`Chip`, the
+  app's selected state, said with `aria-pressed`), under the hint "The sidebar's switch does
+  the same." Setting one is immediate, everywhere, and saved by `ThemeContext`'s new
+  `setTheme(name)`; the sidebar's toggle stays as it was. *Set aside*: a `Select` of two
+  options (two clicks for a one-click choice); a checkbox "Dark theme" (a theme has a name,
+  and "unchecked means light" makes the player work it out); and two choice cards like the
+  layout's, which a picture would not help — a theme's picture is its colours, and the tokens
+  hold one theme at a time, so a swatch of the other theme cannot be drawn without a second
+  set of tokens.
+- **The layout is three choice cards**, each a preview of a page in that layout over its name
+  and one line, with the gold `Default` badge on Cards. The names and lines are
+  `LayoutContext`'s `LAYOUTS`, which the page is the only reader of; the Cards line lost its
+  "— the default" tail because the badge beside it says so (the hyphen in the old text is an
+  em dash now, the app's punctuation).
+- **`ChoiceCard` is the shared part the page needed** (`components/ChoiceCard.js`): a radio
+  whose whole card is the label. The radio's accessible name is the card's text; an optional
+  `figure` sits on top, hidden from assistive technology because the name says what it shows;
+  an optional `badge` rides beside the `title`; a `description` closes the card. The radio is
+  drawn like the checkbox's box (the one line that is 3:1, a gold fill with a dark dot when
+  chosen), and the chosen card wears the selected state — a gold line, the gold wash, the
+  title in gold ink — so the colour never carries the choice alone. The rows of its grid are
+  placed, not left to flow: the radio comes first in the markup, and flowing gave it the
+  first row on its own above the picture (found in the first captures, below). A page arranges
+  the cards in its own stylesheets, per layout. *Set aside*: the old page's native radios
+  with `accent-color` (each browser draws its own, and a 13px circle inside a 16px ring was
+  the only sign of the choice); a `Select` (a layout is told apart by how it looks, which is
+  what the preview is for); and whole-card links with a details button (a card here is one
+  control).
+- **The previews are drawn from the tokens**, in the page's stylesheet: the same page three
+  ways — Cards a wide card over a grid of six, Ledger a band of three tiles over five rows,
+  Panels a wide panel and a narrow one over three — as blocks one step quieter than a
+  control's line (`color-mix` of `--border-strong` and `--bg-page`) on the page surface, in a
+  2:1 frame. They hold no gold: gold marks the chosen card, never the picture inside it.
+  *Set aside*: SVG drawings (a second way to draw what a grid of boxes already draws, and
+  one more file to keep to the tokens by hand); and 16:9 frames (three of them outweighed the
+  text under them, and cost the page a row).
+- **The two groups sit on one row: the theme in three columns, the layouts in nine.** The
+  theme's chips need a third of the width and the tiles want the rest.
+  *Set aside*: the theme over the layouts, full width (the three tiles would then share the
+  whole width, and 360px of grey blocks each is a poster, not a preview); and four and eight
+  (the theme column was wider than its two chips by half).
+
+**Prices**
+
+- **A strip of three `Stat`s, one per kind of price the app reads**: Live prices, Guide prices,
+  Price history. Each tile's figure is the shared age chip of that kind, in the chip's one
+  grammar (`Live · updated 12:04`, `Stale · 3 days`), and its hint says in a few words what
+  the kind is and how often the app reads it ("Instant buy and sell · every 15 minutes",
+  "Daily figures for every item · read again hourly", "The app's own hourly snapshot"). The
+  moments are the status route's own: the guide prices age by the catalogue's last fetch,
+  falling back to the last snapshot before this run has fetched one, as every page's
+  guide-prices chip does (6.2). *Set aside*: a table of the three (Source, Refreshes, Last
+  read) — three rows and a switch for a list nobody sorts; and an age in words or a clock time
+  as the big mono figure with the chip in the hint — it said the same age twice, and a figure
+  in a Stat's value slot must be the one the player came for, which here is the chip's state.
+- **An age the status cannot give is the em dash with its reason, never 0 or a made-up time**:
+  the tile's figure is `UnknownFigure` and the chip beside it says `No data yet`; when the
+  status itself could not be read, all three are dashes with `Status unavailable`, and the
+  header says so too. While the status is being read the strip is `SkeletonStats`.
+- **A failed refresh is said once, in the header's chip** (`Refresh failed · 1 hr old`, the
+  amber dot), **and explained under the strip**: a warning `Badge` and one sentence — one of
+  the three could not be read on its last attempt, the ages above are of the last good reads,
+  the app tries again on its next refresh. No tile carries the failure: the route answers one
+  flag for all of them and cannot say which one failed, so a flag on every tile would accuse
+  two innocent ones. *Set aside*: the red plate with Retry (`ErrorState`) — there is no retry
+  to offer, the page having no refresh; and the flag on each tile.
+- **No refresh-interval control and no "price kind shown first".** The page plan's Prices
+  group named both. The live feed's interval is a constant (`REFRESH_INTERVAL_MS` in
+  `services/livePrices.js`), no route stores a cadence, and nothing in the app has a setting
+  for which price leads; a control that changes nothing would be a lie. Both wait for their
+  settings (below).
+
+**Your data**
+
+- **The folder is read from the app: `GET /api/storage` answers `data_dir`**, the directory
+  `models/database.js` resolved its file to — a plain read of a path the process already
+  holds, no upstream call, nothing written, pinned in `backend/test/storage.test.js`. It is
+  the page's one backend change. *Set aside*: the default location in words
+  (`%APPDATA%\runescape-calc\data`, the README's) — true on a default install and wrong for
+  anyone who set `RS_CALC_DATA_DIR`, and the page would be the one place a player looks to
+  find out; and a `data_dir` field on `GET /api/market/status` — that route's contract is
+  four facts about market data, carefully drawn (6.2), and a folder is not one of them.
+- **The folder is a read-only field with a Copy action** (`Field`, `TextInput`, the shared
+  outline button with the copy glyph), its hint saying what the folder holds; the field
+  selects itself when focused, so Ctrl+C works too, and carries its whole value on hover, for
+  a panel narrower than the path. *Set aside*: the path in a `Note` (a long path in running
+  text wraps mid-way and is a drag to select); and an "Open folder" button (it would be a new
+  behaviour — a write that launches something on the player's machine — which the backend does
+  not expose).
+- **Its three states**: while the folder is read, the field's shape holds (`PendingFigure`,
+  saying "Reading the data folder") and Copy waits; a folder that could not be read is the
+  red plate with Retry (`ErrorState`) and the figure is the em dash, Copy still waiting, and
+  the Retry reads it again; an answer that names no folder is the em dash too, never an empty
+  field.
+- **The outcome of a copy is said in the field's own lines**: "Copied" as a success `Badge`
+  with `role="status"` at the end of the label row, so the hint that says what the folder
+  holds stays; a clipboard that could not be reached is the field's error, never a copy that
+  silently did not happen (`ShareLinkField`'s rule). *Set aside:* `ShareLinkField`'s own
+  form, "Copied!" taking the hint's place — there the hint is a one-time explanation, and
+  here it is the sentence a player wants to read again.
+- **The backup note**: close the app, copy the folder somewhere safe, put a copy back in the
+  same place to restore; and nothing in it leaves this computer — the app only reads public
+  game data. Appearance's caption says the other half a player needs to know: the theme and
+  the layout are kept by the app window on the machine, not in the data folder, so a backup of
+  the folder does not carry them. *Set aside*: saying which file to copy (`runescape_calc.db`)
+  — SQLite's side files come and go with a connection, and the folder is the safe unit.
+
+**Sources**
+
+- **Three entries, one per provider**: the RuneScape Wiki (guide and live prices, the item
+  catalogue, methods, guides, shop stock and drop tables), Weird Gloop (ninety days of price
+  history for every item, and the six market indexes) and Jagex (the Grand Exchange's category
+  list, the news feed, and a character's levels and quests when one is imported) — the three
+  hosts the upstream clients in `backend/src/services/` call, each with what is read from it.
+  The name is a link that opens in the system browser, as every link out of the app does. The
+  region's caption says the other direction: the app reads them, and writes to none of them.
+  *Set aside*: one sentence naming the wiki (Weird Gloop's history and Jagex's catalogue are
+  half of what the charts and the tables show); and the sources as a fourth table (three lines
+  are three lines).
+- **The wiki attribution line is under the wiki's entry**, once, the shared `WikiAttribution`
+  as every page shows it. No licence prose of the page's own: the credit's wording is the
+  owner's (`ATTRIBUTION.md`), and the page repeats only the agreed line.
+
+**The three layouts**
+
+- **Cards** (the default, `Settings.css` and `layouts/cards/settings.css`): the regions in the
+  twelve-column page grid, 16px apart — Appearance and Prices whole, Your data and Sources
+  half each on the last row; the three choice cards in a row.
+- **Ledger** (`layouts/ledger/settings.css`): the regions edge to edge with 8px gaps, as flat
+  sheets; every layout choice a dense row under the last in one bordered list — a small
+  preview at the left, the radio, then the name with its badge and its description on one
+  line — and the chosen row carries the gold rule on its leading edge, as the app's selected
+  rows do; a row has no border to turn under the keyboard's focus, as a tile does, so the
+  focused row carries the ring itself, inside the list's frame; the Prices strip one band of
+  three two-line stats (the shared strip would wrap the third alone, the Yours pages' lesson of
+  6.18), its rules scoped under the page.
+- **Panels** (`layouts/panels/settings.css`): 20px gaps; Appearance takes the first row whole,
+  and Prices, Your data and Sources sit as three panels of one row on the second. In a third of
+  the width the Prices strip's tiles stack, lying flat on their panel as tinted plates with no
+  frame of their own — the panel is the plate, as the Screener's index tiles lie on theirs.
+- **Below 72rem** the last row stacks first (Sources needs room for its lines) and the three
+  Panels panels take the width; below 56rem the two Appearance groups stack (the tiles need
+  theirs). The wording and the behaviour never change.
+
+**What the slice retired.** The old page's native radios with their `layout-option` list and
+the three arrangement files' rules for it; its bare `h1` title (the page is on the shared
+`PageHeader` like every page now); and its 960px column.
+
+**The parts the slice added and changed**: `ChoiceCard` (above; in the dev showcase's form
+section with the other controls); `ThemeContext`'s `setTheme`, with `THEMES` and
+`THEME_STORAGE_KEY` named; `LAYOUTS`' descriptions; `GET /api/storage`; and the stacked
+`Fieldset`'s hint, which now sits under its controls — the field's own order, label over the
+control and hint under it — where no page had put one before (inline, it still closes the
+row). `e2e/layout-arrangements.js` holds the page's own pins now (`SETTINGS_ARRANGEMENTS`,
+per layout at 1440×900), and `e2e/settings.spec.js` forces each of a layout's other
+arrangement files last in turn, as the Yours pages' spec does.
+
+**Found and fixed by the review of the first captures.**
+
+- **A choice card's rows must be placed.** Left to flow, the grid gave the radio — first in
+  the markup — the first row on its own above the picture, and an empty radio column beside
+  the text under it. The three rows are placed now, and a card without a figure has the one.
+- **The Ledger rules looked for the picture under the list**, where it sits under the card:
+  the list took its frame and the cards stayed tiles a thousand pixels tall. The three
+  selectors are fixed; the end-to-end arrangement pins would have caught it.
+- **Panels framed the Prices strip inside its panel**, a frame within a frame, and that column
+  set the whole row's height. The tiles lie flat on the panel now and the row is one line of
+  three.
+- **The Ledger page kept the Cards' 16px gaps** between its regions; they are the layout's 8px
+  now. The measurement the pins were read from found it.
+- **The previews were too heavy and too tall** (16:9, a control's line for every block):
+  2:1, and one step quieter.
+
+**Found and left open.**
+
+- **"Refresh now".** The page plan asked for it as the page's one primary action; no route
+  refreshes the prices on demand. It waits for one — a `POST` that starts the live feed's, the
+  catalogue's and the snapshot's refresh together, under the politeness budget — and then the
+  header takes its action and the failed-refresh line takes its Retry.
+- **A refresh-interval control.** The live feed's 15 minutes is a constant; a cadence the
+  player sets needs a stored setting the backend does not have.
+- **"Price kind shown first"** (the page plan's): nothing in the app has such a setting.
+- **No version on the page.** A player reporting a bug wants the number; the renderer can
+  read none today (`app.getVersion()` needs a preload, a protected area), so no About line is
+  shown rather than one that could be wrong.
+- **The live-price archive has no tile of its own**: its capture shares the poller's hourly
+  tick, which the Price history tile ages.
+- **The wiki's home page is a plain link**, not a `WikiLink`: that part guards runescape.wiki
+  *page* addresses, and the site's root is not one.
+
+**What it costs, said plainly.** At 1440×900 the first control (the Light chip) sits 222px
+down in Cards, 204 in Ledger and 226 in Panels; the Prices strip 543, 482 and 566; and the last
+row (Your data beside Sources) 659 and 595 — in Panels it shares the Prices panel's row, at
+482. The page is 980px tall in Cards, so its last row's foot is about 30px under the fold; in
+Ledger (902) and in Panels (906) it fits the window to within its bottom padding. The before
+page was one 960px-wide option list at the top of an empty window.
+
+**Evidence**, in section 6.7's shape: the capture script, kept outside the repository, was run
+on the merged base before the change and on the branch after it — light and dark, Cards, Ledger
+and Panels, 1440×900, reduced motion, axe over the whole document, each screen the whole page.
+The screens: the page as a player opens it, with all three kinds of price freshly read; the
+last refresh failed; the status itself unreadable; the data folder unreadable; the keyboard's
+focus on the chosen layout, reached by Tab; and the folder copied. The figures are the
+end-to-end fixtures' values (test data), not live prices. 6 screens before and 36 after, zero
+serious or critical violations on every screen of both runs. Four groups of after-screens are
+supplied by the script and named so, because the fixtures' upstreams never fail: the failed
+refresh (a status answered in the route's shape), the unreadable status and folder (those two
+reads made to fail), and the data folder, shown as a neutral path in every screen because the
+capture's real one carries a personal user name (the end-to-end spec checks the real one).
