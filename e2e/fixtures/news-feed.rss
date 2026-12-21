@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RuneScape News</title>
+    <link>https://secure.runescape.com/m=news/latest_news.rss</link>
+    <description>The latest news from RuneScape.</description>
+    <language>en-gb</language>
+    <lastBuildDate>Sat, 19 Dec 2026 08:00:00 GMT</lastBuildDate>
+    <generator>JagexRssFeedGenerator</generator>
+    <ttl>30</ttl>
+    <item>
+      <title>Winter Update: The Frost Foundry</title>
+      <description><![CDATA[The Frost Foundry opens its doors, with new skilling content and a rebalanced drop table.]]></description>
+      <category>Game Updates</category>
+      <link>https://www.runescape.com/news/winter-update-frost-foundry</link>
+      <pubDate>Fri, 18 Dec 2026 12:00:00 GMT</pubDate>
+      <guid>https://www.runescape.com/news/winter-update-frost-foundry</guid>
+      <enclosure url="https://cdn.runescape.com/news/frost-foundry.jpg" length="18234" type="image/jpeg" />
+    </item>
+    <item>
+      <title>Double XP Weekend Returns</title>
+      <description><![CDATA[Double XP runs from Friday to Monday. Members and free players both take part.]]></description>
+      <category>Future Updates</category>
+      <link>https://www.runescape.com/news/double-xp-weekend</link>
+      <pubDate>Thu, 17 Dec 2026 09:30:00 GMT</pubDate>
+      <guid>https://www.runescape.com/news/double-xp-weekend</guid>
+      <enclosure url="https://cdn.runescape.com/news/double-xp.png" length="9042" type="image/png" />
+    </item>
+  </channel>
+</rss>
