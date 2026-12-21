@@ -40,8 +40,12 @@ router.post('/', async (req, res, next) => {
     const name = parseName(nickname, 'nickname');
     if (!name.ok) return res.status(422).json(validationMessage(name.message));
 
-    const mapping = await weirdgloop.getItemMapping();
-    const item = mapping.find((entry) => entry && entry.id != null && Number(entry.id) === id.value);
+    // Same catalogue membership check as before, answered by the service's
+    // shared id -> item index instead of a scan of the whole mapping. The
+    // index is built from entries with a non-null id only, exactly the
+    // entries the old predicate could match.
+    await weirdgloop.getItemMapping();
+    const item = weirdgloop.getItemIndexCached().byId.get(id.value);
     if (!item) {
       return res.status(404).json({
         error: {
