@@ -10,7 +10,8 @@ const { canonicalItemId } = require('../services/itemIds');
 const { csvField, csvNumber } = require('../services/csv');
 
 const TRADES_SELECT = `SELECT id, api_item_id, item_name, direction, quantity, price_each, traded_at
- FROM trades`;
+ FROM trades
+ ORDER BY id`;
 
 
 // The export is the snapshot's own figures, one row per position and a final

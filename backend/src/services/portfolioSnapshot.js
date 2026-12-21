@@ -13,7 +13,8 @@ const { getAll } = require('../models/database');
 const { pageUrl } = require('./wiki');
 
 const TRADES_SELECT = `SELECT id, api_item_id, item_name, direction, quantity, price_each, traded_at
- FROM trades`;
+ FROM trades
+ ORDER BY id`;
 
 function priceMeta(fetchedAt) {
   const fetched = Number.isFinite(fetchedAt) ? fetchedAt : null;
@@ -113,9 +114,17 @@ function replayPositionsByItem(trades) {
   const byItem = new Map();
   for (const t of trades) {
     const key = canonicalItemId(t.api_item_id);
-    if (!byItem.has(key)) byItem.set(key, { name: t.item_name, trades: [] });
-    byItem.get(key).trades.push(t);
-    if (t.item_name) byItem.get(key).name = t.item_name;
+    if (!byItem.has(key)) byItem.set(key, { name: null, nameTrade: null, trades: [] });
+    const info = byItem.get(key);
+    info.trades.push(t);
+    // The display name is the item_name of the newest trade by traded_at (then
+    // id), not of whichever row SQLite happens to return last. A renamed
+    // holding must not show an older name just because a later-inserted row
+    // (higher id) carried it.
+    if (t.item_name && (info.nameTrade === null || positions.byTradedAt(t, info.nameTrade) >= 0)) {
+      info.name = t.item_name;
+      info.nameTrade = t;
+    }
   }
 
   const replayed = [];
@@ -165,7 +174,7 @@ async function buildPortfolioSnapshot() {
   let totalUnrealized = 0;
 
   // The replay applies each trade's own name, exactly as the net-worth series
-  // does - the group's newest name is for display only.
+  // does - the group's newest name (by traded_at, then id) is for display only.
   for (const { api_item_id: itemId, item_name: name, state } of replayed) {
     const heldQty = state.heldQty;
     const avgCost = state.avgCost;
