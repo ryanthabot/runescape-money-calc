@@ -172,10 +172,14 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   invalid ledger is logged and never applied. The ledger is applied after every methods
   harvest and guides sync, after the built-in seeds are inserted and on the startup
   refresh: matching rows get their entry's status, every other wiki-sourced row is
-  `unreviewed`, and applying twice changes nothing. A `verified` entry is only written
-  when the row's recorded `wiki_revision_id` matches the entry's `wikiRevisionId`: a row
-  with no recorded state is left `unreviewed`, and a mismatch leaves it `unreviewed` with
-  `review_reason` 'source changed since review'. Matching trims the entry's page title
+  `unreviewed`, and applying twice changes nothing. Only a `verified` wiki entry is
+  gated by the recorded source state: it is written only when the row's
+  `wiki_revision_id` matches the entry's `wikiRevisionId`, a row with no recorded state
+  is left `unreviewed`, and a mismatch leaves it `unreviewed` with `review_reason`
+  'source changed since review'. An `outdated` or `duplicate` entry applies whatever the
+  row records: neither claims the current source was reviewed (`outdated` says the source
+  has moved on, `duplicate` that another entry supersedes it), so there is no review of
+  the current revision for a mismatch to invalidate. Matching trims the entry's page title
   the way `identityKey` does, and an entry that matches no stored row is named in the
   result's `unmatched` list and logged, so a stale entry is visible instead of silently
   reported as applied. Methods and guides expose
