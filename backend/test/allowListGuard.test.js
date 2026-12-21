@@ -94,17 +94,35 @@ function regexEnd(source, start) {
   return -1;
 }
 
-// The source with comments and the contents of string, template and regex
-// literals blanked (newlines kept), so an `in` in prose, a message or a pattern
-// is never read as an operator and every offset still maps to its line in the
-// file.
+// The source with comments and the contents of string and regex literals and
+// the text of template literals blanked (newlines kept), so an `in` in prose, a
+// message or a pattern is never read as an operator and every offset still maps
+// to its line in the file. A template's `${...}` interpolation is code, not
+// text, so it stays and is scanned like the code around it.
 function codeOnly(source) {
+  return blankCode(source, 0, false).out;
+}
+
+// Blanks code from `start`: to the end of `source`, or inside a template
+// interpolation to the `}` that closes it. `braces` counts the object and block
+// braces opened inside the interpolation so only its own closing brace ends it.
+function blankCode(source, start, inInterpolation) {
   let out = '';
-  let i = 0;
+  let i = start;
+  let braces = 0;
   while (i < source.length) {
     const ch = source[i];
     const next = source[i + 1];
-    if (ch === '/' && next === '/') {
+    if (inInterpolation && ch === '}') {
+      if (braces === 0) return { out, end: i + 1, closed: true };
+      braces -= 1;
+      out += ch;
+      i += 1;
+    } else if (inInterpolation && ch === '{') {
+      braces += 1;
+      out += ch;
+      i += 1;
+    } else if (ch === '/' && next === '/') {
       const end = source.indexOf('\n', i);
       const stop = end === -1 ? source.length : end;
       out += ' '.repeat(stop - i);
@@ -114,24 +132,14 @@ function codeOnly(source) {
       const stop = end === -1 ? source.length : end + 2;
       out += source.slice(i, stop).replace(/[^\n]/g, ' ');
       i = stop;
-    } else if (ch === "'" || ch === '"' || ch === '`') {
-      let j = i + 1;
-      out += ch;
-      while (j < source.length) {
-        if (source[j] === '\\') {
-          // Keep a line continuation's newline so line numbers stay exact.
-          out += source[j + 1] === '\n' ? ' \n' : '  ';
-          j += 2;
-        } else if (source[j] === ch) {
-          out += ch;
-          j += 1;
-          break;
-        } else {
-          out += source[j] === '\n' ? '\n' : ' ';
-          j += 1;
-        }
-      }
-      i = j;
+    } else if (ch === "'" || ch === '"') {
+      const string = blankString(source, i);
+      out += string.out;
+      i = string.end;
+    } else if (ch === '`') {
+      const template = blankTemplate(source, i);
+      out += template.out;
+      i = template.end;
     } else if (ch === '/' && !endsExpression(out)) {
       const end = regexEnd(source, i);
       if (end === -1) {
@@ -146,7 +154,58 @@ function codeOnly(source) {
       i += 1;
     }
   }
-  return out;
+  return { out, end: i, closed: false };
+}
+
+// A quoted string from its opening quote: the quotes stay, the contents become
+// spaces and escapes keep their width.
+function blankString(source, start) {
+  const quote = source[start];
+  let out = quote;
+  let i = start + 1;
+  while (i < source.length) {
+    if (source[i] === '\\') {
+      // Keep a line continuation's newline so line numbers stay exact.
+      out += source[i + 1] === '\n' ? ' \n' : '  ';
+      i += 2;
+    } else if (source[i] === quote) {
+      out += quote;
+      i += 1;
+      break;
+    } else {
+      out += source[i] === '\n' ? '\n' : ' ';
+      i += 1;
+    }
+  }
+  return { out, end: i };
+}
+
+// A template literal from its opening backtick: its text is blanked, its
+// `${...}` interpolations are blanked as code, and a template nested inside one
+// is handled by the same rules.
+function blankTemplate(source, start) {
+  let out = '`';
+  let i = start + 1;
+  while (i < source.length) {
+    const ch = source[i];
+    if (ch === '\\') {
+      out += source[i + 1] === '\n' ? ' \n' : '  ';
+      i += 2;
+    } else if (ch === '`') {
+      out += '`';
+      return { out, end: i + 1 };
+    } else if (ch === '$' && source[i + 1] === '{') {
+      const inner = blankCode(source, i + 2, true);
+      out += '${';
+      out += inner.out;
+      if (inner.closed) out += '}';
+      i = inner.end;
+    } else {
+      out += ch === '\n' ? '\n' : ' ';
+      i += 1;
+    }
+  }
+  return { out, end: i };
 }
 
 // The [start, end] ranges of `for (...)` headers, so a for-in loop is never
@@ -195,7 +254,8 @@ function scanSource(source, file = '<source>') {
     const lastSegment = name.slice(name.lastIndexOf('.') + 1);
     if (!isAllowListName(lastSegment)) continue;
     const line = code.slice(0, at).split('\n').length;
-    problems.push({ file, line, name, expression: `${leftOperand(code, at)} in ${name}` });
+    const subject = leftOperand(code, at);
+    problems.push({ file, line, name, subject, expression: `${subject} in ${name}` });
   }
   return problems;
 }
@@ -218,10 +278,18 @@ function scanTree(dir = SRC) {
   return sourceFiles(dir).flatMap((file) => scanSource(fs.readFileSync(file, 'utf8'), relative(file)));
 }
 
-function describeProblem({ file, line, expression, name }) {
+// The left operand to name in the suggested fix: the tested expression when it
+// reads as one, else a generic placeholder (`'a' in SORT_KEYS` blanks the string
+// to quotes, which is no name to suggest).
+function suggestedSubject(subject) {
+  return subject && /^[A-Za-z_$]/.test(subject) ? subject : 'value';
+}
+
+function describeProblem({ file, line, expression, name, subject }) {
+  const tested = suggestedSubject(subject);
   return (
     `${file}:${line}: '${expression}' tests membership of an allow-list with 'in', which also ` +
-    `accepts Object.prototype names; use Object.hasOwn(${name}, key) or ${name}.includes(key)`
+    `accepts Object.prototype names; use Object.hasOwn(${name}, ${tested}) or ${name}.includes(${tested})`
   );
 }
 
@@ -271,6 +339,39 @@ describe('the allow-list membership guard', () => {
 
   it('passes a mention in a comment or a string', () => {
     expect(scanSource("// never write `sort in FLIP_SORTS`\nconst message = 'sort in FLIP_SORTS';\n")).toEqual([]);
+  });
+
+  it('scans code inside a template interpolation', () => {
+    expect(scanSource("const label = `${key in SORT_KEYS ? 'a' : 'b'}`;\n")).toHaveLength(1);
+  });
+
+  it('keeps a template\'s plain text out of the scan', () => {
+    expect(scanSource('const message = `sort in FLIP_SORTS`;\n')).toEqual([]);
+  });
+
+  it('scans a template nested inside an interpolation', () => {
+    expect(scanSource("const label = `${a ? `${key in SORT_KEYS}` : ''}`;\n")).toHaveLength(1);
+  });
+
+  it('does not end an interpolation at a brace inside a string or an object', () => {
+    expect(scanSource("const label = `${fn('}')} ${ { a: 1 }.a } ${key in SORT_KEYS}`;\n")).toHaveLength(1);
+  });
+
+  it('keeps line numbers across a template interpolation', () => {
+    const problems = scanSource('const label = `\ntext ${key in SORT_KEYS}\n`;\n');
+    expect(problems.map((problem) => problem.line)).toEqual([2]);
+  });
+
+  it('names the tested expression, not a fixed `key`, in the suggestion', () => {
+    const [problem] = scanSource('if (dir in config.VALID_DIRECTIONS) use(dir);\n', 'backend/src/routes/example.js');
+    expect(describeProblem(problem)).toContain(
+      'use Object.hasOwn(config.VALID_DIRECTIONS, dir) or config.VALID_DIRECTIONS.includes(dir)'
+    );
+  });
+
+  it('falls back to a generic name when the tested expression cannot be read', () => {
+    const [problem] = scanSource("if ('a' in SORT_KEYS) use();\n");
+    expect(describeProblem(problem)).toContain('Object.hasOwn(SORT_KEYS, value) or SORT_KEYS.includes(value)');
   });
 
   it("reads a regex literal's quote as a regex, not a string", () => {
