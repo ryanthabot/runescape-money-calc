@@ -1,6 +1,8 @@
 // Starts the real backend for the end-to-end suite with every upstream
 // request intercepted from fixtures: a test run must never reach
 // runescape.wiki, weirdgloop.org or any other host.
+const fs = require('fs');
+const path = require('path');
 const nock = require('nock');
 
 const mapping = require('./fixtures/rs-mapping.json');
@@ -11,6 +13,7 @@ const liveLatest = require('../backend/test/fixtures/rs-live-latest.json');
 const live5m = require('../backend/test/fixtures/rs-live-5m.json');
 const live1h = require('../backend/test/fixtures/rs-live-1h.json');
 const marketIndexes = require('./fixtures/market-indexes.json');
+const newsFeed = fs.readFileSync(path.join(__dirname, 'fixtures', 'news-feed.rss'), 'utf8');
 
 const PRICE_MODULE = 'Module:GEPricesByIDs/data.json';
 const VOLUME_MODULE = 'Module:GEVolumes/data.json';
@@ -123,6 +126,14 @@ nock('https://secure.runescape.com')
       url.searchParams.get('page') === '1';
     return [200, matches ? geCataloguePage : { total: 0, items: [] }];
   });
+
+// Jagex's official news feed: the startup refresh harvests it into the local
+// news store. Answer it with a small recorded RSS document so the harvest
+// completes and stores rows instead of failing in the background.
+nock('https://secure.runescape.com')
+  .persist()
+  .get('/m=news/latest_news.rss')
+  .reply(200, newsFeed, { 'Content-Type': 'application/rss+xml' });
 
 // WeirdGloop exchange history: latest prices for items and market indexes,
 // and the 90-day bootstrap series (index series are objects, item series []).
