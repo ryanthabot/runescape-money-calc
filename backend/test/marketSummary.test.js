@@ -203,6 +203,46 @@ describe('GET /api/market/summary market-overview lists', () => {
     expect(body.volume_anomalies[0].ratio.value).toBe(4);
   });
 
+  it('movers_live is empty and volume_anomalies still come from 1h when getAverages(5m) rejects', async () => {
+    seedHistory(2050, [100, 100, 100], 2400);
+    const liveAt = '2026-12-17T20:00:00.000Z';
+    livePrices.getAverages
+      .mockRejectedValueOnce(new Error('5m feed down'))
+      .mockResolvedValueOnce(averages({ 2050: liveEntry(100, 100, 200, 0) }, liveAt));
+
+    weirdgloop.getItemMapping.mockResolvedValueOnce([item(2050, 'Five down')]);
+    const body = await summary();
+
+    expect(body.movers_live).toEqual([]);
+    expect(body.volume_anomalies.map((row) => row.id)).toEqual([2050]);
+  });
+
+  it('movers_live and volume_anomalies are both empty when getAverages(1h) rejects', async () => {
+    livePrices.getAverages
+      .mockResolvedValueOnce(averages({ 2051: liveEntry(110, 110) }, '2026-12-17T22:20:00.000Z'))
+      .mockRejectedValueOnce(new Error('1h feed down'));
+
+    weirdgloop.getItemMapping.mockResolvedValueOnce([item(2051, 'Hour down')]);
+    const body = await summary();
+
+    expect(body.movers_live).toEqual([]);
+    expect(body.volume_anomalies).toEqual([]);
+  });
+
+  it('guide-backed lists stay populated when both averages feeds reject', async () => {
+    seedHistory(2060, [100, 100, 150], 10);
+    livePrices.getAverages
+      .mockRejectedValueOnce(new Error('5m feed down'))
+      .mockRejectedValueOnce(new Error('1h feed down'));
+
+    weirdgloop.getItemMapping.mockResolvedValueOnce([item(2060, 'Guide mover')]);
+    const body = await summary();
+
+    expect(body.movers_live).toEqual([]);
+    expect(body.volume_anomalies).toEqual([]);
+    expect(body.movers_guide.map((row) => row.id)).toEqual([2060]);
+  });
+
   it('never flags an item without enough stored history: absence is not zero', async () => {
     seedHistory(2020, [100], 1); // one stored day
     livePrices.getAverages
