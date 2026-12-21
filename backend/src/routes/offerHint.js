@@ -121,8 +121,8 @@ router.get('/', async (req, res, next) => {
     if (!parsedId.ok) return badRequest(res, parsedId.message);
     if (parsedId.value === undefined) return badRequest(res, 'itemId is required');
 
-    const mapping = await weirdgloop.getItemMapping();
-    const item = mapping.find((entry) => entry.id === parsedId.value);
+    await weirdgloop.getItemMapping();
+    const item = weirdgloop.getItemIndexCached().byId.get(parsedId.value);
     if (!item) {
       return res.status(404).json({ error: { message: 'Item not found', status: 404 } });
     }

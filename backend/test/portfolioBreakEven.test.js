@@ -75,4 +75,25 @@ describe('break-even price', () => {
       2_100_000_000
     );
   });
+
+  it('stops instead of scanning forever once p + 1 === p (a cost at 2^53)', () => {
+    // At 2^53 and above consecutive integers are no longer representable, so
+    // p += 1 is a no-op and the scan would never advance. The tax step throws
+    // after a bounded number of calls so the pre-fix infinite loop fails fast
+    // instead of hanging the suite.
+    const realTax = jest.requireActual('../src/services/geTax').taxOnSale;
+    let calls = 0;
+    geTax.taxOnSale.mockImplementation((sale) => {
+      calls += 1;
+      if (calls > 100) throw new Error('break-even scan never advanced its counter');
+      return realTax(sale);
+    });
+    try {
+      // The first p already nets 2^53 - 1, one gp short, and cannot advance.
+      expect(breakEvenPrice(2 ** 53, 'Coal')).toBeNull();
+      expect(calls).toBeLessThanOrEqual(100);
+    } finally {
+      geTax.taxOnSale.mockImplementation(realTax);
+    }
+  });
 });

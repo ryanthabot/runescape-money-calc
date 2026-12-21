@@ -90,6 +90,22 @@ describe('GET /api/calculators/smithing truths', () => {
     expect(row.high_alch_kind).toBe('derived floor(value × 0.6)');
     expect(row.high_alch_profit).toBe(Math.floor(300 * 0.6) - 800);
   });
+
+  it('answers a catalogue highalch of 0 as cannot be alchemised at the route level', async () => {
+    const catalogue = bronzeCatalogue().map((item) =>
+      item.name === 'Bronze sword' ? { ...item, highalch: 0 } : item
+    );
+    weirdgloopMock.getItemMapping.mockResolvedValueOnce(catalogue);
+    const res = await request(app)
+      .get('/api/calculators/smithing')
+      .query({ metal: 'bronze' })
+      .expect(200);
+
+    const row = res.body.rows.find((r) => r.name === 'Bronze sword');
+    expect(row.high_alch_value).toBeNull();
+    expect(row.high_alch_kind).toBe('cannot be alchemised');
+    expect(row.high_alch_profit).toBeNull();
+  });
 });
 
 describe('smithingProfit.computeRows high-alch kinds (unit)', () => {

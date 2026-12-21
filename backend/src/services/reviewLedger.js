@@ -13,6 +13,9 @@
 // applied, so a malformed entry can never relabel a row. Applying a valid
 // ledger is idempotent -- every managed row is reset to unreviewed and then
 // the entries are written -- so applying it twice changes nothing.
+//
+// A page-wide entry (version null) matches every variant of its page. Variant-specific entries
+// are applied after page-wide ones, so a variant-specific status wins regardless of file order.
 const fs = require('fs');
 const path = require('path');
 
@@ -193,12 +196,17 @@ function validateLedger(data) {
         if (!isNonEmptyString(entry.reviewer)) {
           problems.push({ path: `${at}.reviewer`, message: 'verified needs a reviewer' });
         }
-        if (!isDate(entry.reviewedAt)) {
-          problems.push({ path: `${at}.reviewedAt`, message: 'verified needs a YYYY-MM-DD reviewedAt' });
-        }
         if (!isPositiveInteger(entry.wikiRevisionId)) {
           problems.push({ path: `${at}.wikiRevisionId`, message: 'verified needs a positive wiki revision id' });
         }
+      }
+      // reviewedAt is required for verified and optional for the other
+      // statuses, but a present one is always a YYYY-MM-DD day: reviewValues
+      // stores it (or falls back to history's last at) in reviewed_at.
+      if (entry.reviewedAt !== undefined && entry.reviewedAt !== null && !isDate(entry.reviewedAt)) {
+        problems.push({ path: `${at}.reviewedAt`, message: 'reviewedAt must be a YYYY-MM-DD date' });
+      } else if (entry.status === 'verified' && !isDate(entry.reviewedAt)) {
+        problems.push({ path: `${at}.reviewedAt`, message: 'verified needs a YYYY-MM-DD reviewedAt' });
       }
       if (entry.status === 'outdated' && !isNonEmptyString(entry.reason)) {
         problems.push({ path: `${at}.reason`, message: 'outdated needs a reason' });
@@ -348,8 +356,16 @@ function applyReviewLedger({ db = getDatabase(), ledger } = {}) {
     ).run();
 
     let count = 0;
+    // Apply page-wide entries (version null) first and variant entries after,
+    // so a variant-specific status wins over the page-wide one regardless of
+    // the order the entries appear in the file.
+    const orderedEntries = [...data.entries].sort((a, b) => {
+      const av = a && a.identity && a.identity.version == null ? 0 : 1;
+      const bv = b && b.identity && b.identity.version == null ? 0 : 1;
+      return av - bv;
+    });
     const missing = [];
-    for (const entry of data.entries) {
+    for (const entry of orderedEntries) {
       const rows = matchingRows(db, entry);
       if (rows.length === 0) missing.push(identityKey(entry));
       const values = reviewValues(entry);

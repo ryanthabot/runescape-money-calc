@@ -24,6 +24,7 @@ const {
   parseTimestampParam
 } = require('../middleware/queryParams');
 const { csvField } = require('../services/csv');
+const { canonicalItemId } = require('../services/itemIds');
 
 const VALID_DIRECTIONS = ['buy', 'sell'];
 // Same list conventions as methods.js and guides.js: one bounded page by
@@ -100,10 +101,23 @@ const TRADE_COLUMNS =
 const ISO_ROW = `COALESCE((${ISO_TRADED_AT_SQL}), 0) = 1`;
 const NON_ISO_ROW = `COALESCE((${ISO_TRADED_AT_SQL}), 0) = 0`;
 
+// api_item_id is TEXT and keeps whatever spelling a write carried: a legacy
+// row may hold '0453' for item 453. Both sides of the filter compare through
+// the one canonical form services/itemIds.js defines - trimmed, leading zeros
+// dropped keeping one digit, a non-numeric id unchanged - so the list and the
+// export match a row however it was stored, without rewriting the user's data.
+// An empty stored id canonicalizes to '' and so never matches a numeric filter.
+const CANONICAL_API_ITEM_ID_SQL = `CASE
+    WHEN trim(api_item_id) = '' THEN ''
+    WHEN trim(api_item_id) GLOB '*[^0-9]*' THEN trim(api_item_id)
+    WHEN ltrim(trim(api_item_id), '0') = '' THEN '0'
+    ELSE ltrim(trim(api_item_id), '0')
+  END`;
+
 function tradeWhere(itemId) {
   return itemId === null
     ? { sql: '', params: [] }
-    : { sql: ' AND api_item_id = ?', params: [itemId] };
+    : { sql: ` AND ${CANONICAL_API_ITEM_ID_SQL} = ?`, params: [canonicalItemId(itemId)] };
 }
 
 // The same inclusive range the filtered SQL always used. from/to arrive from
@@ -499,7 +513,7 @@ router.post('/', (req, res, next) => {
     const result = run(
       `INSERT INTO trades (item_name, api_item_id, direction, quantity, price_each, traded_at, note)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [name.value, apiItemId.value.toString(), dir.value, qty.value, price.value, tradedAt, noteParsed.value]
+      [name.value, canonicalItemId(apiItemId.value), dir.value, qty.value, price.value, tradedAt, noteParsed.value]
     );
 
     const newTrade = getOne('SELECT * FROM trades WHERE id = ?', [Number(result.lastInsertRowid)]);
@@ -549,7 +563,7 @@ router.put('/:id', (req, res, next) => {
       const parsedApiItemId = parseApiItemId(api_item_id, 'api_item_id');
       if (!parsedApiItemId.ok) return res.status(422).json(validationMessage(parsedApiItemId.message));
       updates.push('api_item_id = ?');
-      params.push(parsedApiItemId.value.toString());
+      params.push(canonicalItemId(parsedApiItemId.value));
     }
 
     if (direction !== undefined) {

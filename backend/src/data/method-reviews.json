@@ -10,10 +10,10 @@
     },
     "entry": {
       "kind": "method | guide | recipe. method is a wiki money-making method (or a seed), recipe a wiki production recipe, guide a wiki guides-table row.",
-      "identity": "Either a wiki key or a seed key. The wiki key is {game: 'rs3', page, version, pageId?}: page is the canonical wiki page title (methods.wiki_page / guides.wiki_key), version is the wiki's version label for a folded variant (null for a page with one variant, and null matches every variant of the page), and pageId is optional but must be a positive integer when present. Rows store titles today, so matching uses page. A seed is {seed: '<slug>'} and belongs to kind method.",
+      "identity": "Either a wiki key or a seed key. The wiki key is {game: 'rs3', page, version, pageId?}: page is the canonical wiki page title (methods.wiki_page / guides.wiki_key), version is the wiki's version label for a folded variant (null for a page with one variant, and null matches every variant of the page), and pageId is optional but must be a positive integer when present. Rows store titles today, so matching uses page. A seed is {seed: '<slug>'} and belongs to kind method. A page-wide entry (version null) matches every variant of its page; variant-specific entries apply after page-wide ones, so a variant-specific status wins regardless of file order.",
       "status": "verified | outdated | duplicate | unreviewed.",
       "reviewer": "Who reviewed it. Required for verified.",
-      "reviewedAt": "YYYY-MM-DD. Required for verified.",
+      "reviewedAt": "YYYY-MM-DD. Required for verified; optional for the other statuses, but when present it must be a date (a reviewed entry without one stores its history's last at).",
       "wikiRevisionId": "The wiki revision checked. Required for verified.",
       "reason": "Why it is outdated. Required for outdated.",
       "duplicateOf": "The identity key of the entry it duplicates. Required for duplicate, and that entry must exist.",

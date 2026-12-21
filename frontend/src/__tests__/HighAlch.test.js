@@ -205,6 +205,62 @@ describe('High Alch rune strip: the two prices and the one assumption', () => {
     expect(within(row).getByText('100')).toHaveClass('rs-money'); // the item's own price stands
   });
 
+  it('keeps the rune cost and every profit unknown while a fire rune a cast needs has no price', async () => {
+    const user = userEvent.setup();
+    // Nature is priced, fire is not; the row carries the server's figures,
+    // which it worked out from the missing fire price as if it were free.
+    api.getAlch.mockResolvedValue(
+      page([item()], { natureRunePrice: 10, fireRunePrice: null, fireRunes: 0 })
+    );
+    const { container } = renderHighAlch();
+    const [row] = await rowsReady(container, 1);
+
+    // No fire rune a cast: the fire price is not needed, so the figures stand.
+    expect(within(statTile('Fire rune')).getByText('Not used: a fire staff supplies it')).toBeInTheDocument();
+    expect(within(row).getByText('10')).toHaveClass('rs-money'); // rune cost
+    expect(within(row).getByText('+90')).toHaveClass('rs-money', 'trend-positive');
+    expect(within(row).getByText('+90.0%')).toHaveClass('rs-change', 'trend-positive');
+
+    // One fire rune a cast, and no price for it: the cost, the profit and the
+    // margin are unknown, never the figure built on a zero.
+    await user.click(within(strip()).getByRole('button', { name: 'Increase fire runes' }));
+    await waitFor(() => {
+      expect(lastAlchCall()).toMatchObject({ fire_runes: 1 });
+      const [charged] = rows(container);
+      const dashes = within(charged).getAllByText('—');
+      expect(dashes).toHaveLength(3); // rune cost, profit, profit %
+      for (const dash of dashes) expect(dash.className).toMatch(/rs-figure--unknown|trend-neutral/);
+      expect(within(charged).queryByText('+90')).toBeNull();
+    });
+    expect(within(statTile('Fire rune')).getByText('1 per cast: price unknown')).toBeInTheDocument();
+
+    // Back to none: the price is not needed again and the figures return.
+    await user.click(within(strip()).getByRole('button', { name: 'Decrease fire runes' }));
+    await waitFor(() => {
+      expect(lastAlchCall()).toMatchObject({ fire_runes: 0 });
+      const [free] = rows(container);
+      expect(within(free).getByText('+90')).toHaveClass('rs-money', 'trend-positive');
+    });
+  });
+
+  it('says the rune prices are unknown again when a later answer fails, keeping the strip', async () => {
+    const user = userEvent.setup();
+    renderHighAlch();
+    await screen.findByRole('link', { name: 'Abyssal whip' });
+    expect(within(statTile('Nature rune')).getByText('10 gp')).toBeInTheDocument();
+    expect(within(statTile('Fire rune')).getByText('4 gp')).toBeInTheDocument();
+
+    api.getAlch.mockRejectedValueOnce(new Error('wiki did not answer'));
+    await user.click(within(strip()).getByRole('button', { name: 'Increase fire runes' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('wiki did not answer');
+
+    // The strip stays where it was (no skeleton), its prices now unknown.
+    expect(screen.queryByRole('status', { name: 'Loading rune prices' })).toBeNull();
+    expect(within(statTile('Nature rune')).getByText('—')).toHaveClass('rs-figure--unknown');
+    expect(within(statTile('Nature rune')).getByText('No Grand Exchange price yet')).toBeInTheDocument();
+    expect(within(statTile('Fire rune')).getByText('—')).toHaveClass('rs-figure--unknown');
+  });
+
   it('loads as the shape of the strip, once, and stays through every later query', async () => {
     let releaseFirst;
     api.getAlch.mockImplementationOnce(

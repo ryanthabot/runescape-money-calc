@@ -94,6 +94,10 @@ function breakEvenPrice(avgCost, itemName) {
     const sale = taxOnSale({ unitPrice: p, quantity: 1, name: itemName });
     const netPerUnit = sale.net == null ? p : sale.net;
     if (netPerUnit >= avgCost) return p;
+    // Above 2^53 consecutive integers are no longer representable and p += 1
+    // is a no-op, so the scan would never advance. The exact answer is not
+    // representable there: answer unknown instead of looping forever.
+    if (p + 1 === p) return null;
   }
   return null;
 }

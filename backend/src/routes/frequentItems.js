@@ -31,8 +31,8 @@ router.post('/:itemId/view', async (req, res, next) => {
   try {
     const { itemId } = req.params;
 
-    const mapping = await weirdgloop.getItemMapping();
-    const item = mapping.find((i) => i.id === parseInt(itemId));
+    await weirdgloop.getItemMapping();
+    const item = weirdgloop.getItemIndexCached().byId.get(parseInt(itemId));
 
     if (!item) {
       return res.status(404).json({

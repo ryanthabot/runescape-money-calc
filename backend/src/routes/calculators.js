@@ -187,7 +187,7 @@ router.get('/alchemiser', async (req, res, next) => {
     const mapping = await weirdgloop.getItemMapping();
     const fetchedAt = weirdgloop.getCatalogueFetchedAt();
 
-    const item = mapping.find((entry) => entry.id === itemId.value);
+    const item = weirdgloop.getItemIndexCached().byId.get(itemId.value);
     if (!item) return notFound(res, 'Item not found');
     if (!(item.highalch > 0)) {
       return unprocessable(res, 'This item has no High Alch value, so the alchemiser cannot process it');

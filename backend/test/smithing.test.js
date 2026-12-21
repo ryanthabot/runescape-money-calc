@@ -67,6 +67,19 @@ describe('GET /api/calculators/smithing', () => {
     weirdgloopMock.getItemMapping.mockRejectedValueOnce(upstreamError);
     await request(app).get('/api/calculators/smithing').query({ metal: 'bronze' }).expect(502);
   });
+
+  it('carries the cannot-be-alchemised kind and nulls for a catalogue highalch of 0', async () => {
+    weirdgloopMock.getItemMapping.mockResolvedValueOnce([
+      { id: 5001, name: 'Bronze bar', examine: 'It is a bar.', members: false, icon: null, highalch: 60, lowalch: 40, limit: null, value: 100, price: 100, volume: null },
+      { id: 5002, name: 'Bronze sword', examine: 'A razor sharp sword.', members: false, icon: null, highalch: 0, lowalch: 0, limit: null, value: 300, price: 800, volume: null }
+    ]);
+    const res = await request(app).get('/api/calculators/smithing').query({ metal: 'bronze' }).expect(200);
+    const row = res.body.rows.find((r) => r.name === 'Bronze sword');
+    expect(row).toBeDefined();
+    expect(row.high_alch_value).toBeNull();
+    expect(row.high_alch_kind).toBe('cannot be alchemised');
+    expect(row.high_alch_profit).toBeNull();
+  });
 });
 
 describe('smithing-profit.json consistency', () => {
