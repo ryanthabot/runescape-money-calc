@@ -1,0 +1,69 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest --testPathPattern=seasonalHarvest
+
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-D1kXEU\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+FAIL test/seasonalHarvest.test.js
+  POST /api/market/seasonal/refresh
+    ├ù harvests the event pages one at a time and lands a window past 2027-01-03 (325 ms)
+    ├ù the read keeps its shape and reports the harvest day as accessed (69 ms)
+    ΓêÜ no GET starts a refresh (with or without api_item_id) (24 ms)
+    ΓêÜ keeps a stored window the next payload no longer lists (upsert only) (28 ms)
+    ΓêÜ a harvested window equal to a curated one appears once (19 ms)
+    ΓêÜ answers 409 while a refresh is running, then completes (18 ms)
+    ΓêÜ an unrefreshed calendar still answers from the shipped file (10 ms)
+  POST /api/market/seasonal/refresh failures
+    ΓêÜ an upstream error answers 502 and keeps the store and the last harvest (38 ms)
+    ΓêÜ a timeout answers 504 and keeps the store and the last harvest (46 ms)
+    ΓêÜ a listing with no dated rows answers 502 instead of stamping a success (22 ms)
+
+  ΓùÅ POST /api/market/seasonal/refresh ΓÇ║ harvests the event pages one at a time and lands a window past 2027-01-03
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "event_types": 2,
+        "occurrences": 3,
+    -   "status": "done",
+    +   "status": "error",
+      }
+
+      110 |     const res = await request(app).post('/api/market/seasonal/refresh');
+      111 |     expect(res.status).toBe(200);
+    > 112 |     expect(res.body).toMatchObject({ status: 'done', event_types: 2, occurrences: 3 });
+          |                      ^
+      113 |     expect(typeof res.body.harvested_at).toBe('string');
+      114 |
+      115 |     // Every type's own wiki_url page, in file order, never two at once.
+
+      at Object.toMatchObject (test/seasonalHarvest.test.js:112:22)
+
+  ΓùÅ POST /api/market/seasonal/refresh ΓÇ║ the read keeps its shape and reports the harvest day as accessed
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "2026-12-21"
+    Received: "2026-12-20"
+
+      166 |     // The harvest stamp is the real clock (only Date.now is faked here), so the
+      167 |     // day comes from the run's own answer.
+    > 168 |     expect(res.body.accessed).toBe(refresh.body.harvested_at.slice(0, 10));
+          |                               ^
+      169 |   });
+      170 |
+      171 |   it('no GET starts a refresh (with or without api_item_id)', async () => {
+
+      at Object.toBe (test/seasonalHarvest.test.js:168:31)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 8 passed, 10 total
+Snapshots:   0 total
+Time:        2.727 s, estimated 7 s
+Ran all test suites matching /seasonalHarvest/i.
