@@ -162,7 +162,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   stores `reviewLedger.identityKey`. Matching prefers the page id: when both the entry and
   the stored row carry one, the id decides (a renamed page keeps its id), and the title
   only matches a row with no id (or an entry with none) — a known id mismatch is never
-  papered over by the title. `validateLedger` reports every problem with the
+  papered over by the title. A page-wide entry (version null) matches every variant of
+  its page, and entries are applied page-wide first and variant-specific after, so a
+  variant's own status wins regardless of the entries' order in the file.
+  `validateLedger` reports every problem with the
   entry's path (unknown kind or status, a `verified` entry without reviewer/date/revision,
   `outdated` without a reason, `duplicate` without a target or with an unknown one, a
   repeated identity, a non-positive page id, a history that ends on another status), and an
