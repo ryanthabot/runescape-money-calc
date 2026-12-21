@@ -343,6 +343,32 @@ All times are in UTC.
     ]);
   });
 
+  test('a five-column holiday row takes its window from the leading dated cells, not a mid-row note', () => {
+    const FIVE_COLUMNS = `{| class="wikitable"
+! Event !! Start date !! End date !! Notes !! Source
+|-
+| [[2027 Christmas event]] || [[8 December]] [[2027]] || [[3 January]] [[2028]] || Runs until [[5 January]] [[2028]]. || [[Some page]]
+|}`;
+    expect(seasonalPatterns.parseEventTable(FIVE_COLUMNS)).toEqual([
+      {
+        announcement: null,
+        start: '2027-12-08',
+        end: '2028-01-03',
+        notes: 'Runs until 5 January 2028.',
+        wiki_url: 'https://runescape.wiki/w/2027_Christmas_event'
+      }
+    ]);
+  });
+
+  test('a row whose real end is absent is skipped, never guessed from a dated note', () => {
+    const NO_END = `{| class="wikitable"
+! Event !! Start date !! End date !! Notes !! Source
+|-
+| [[2027 Christmas event]] || [[8 December]] [[2027]] || Unknown || Runs until [[5 January]] [[2028]]. || [[Some page]]
+|}`;
+    expect(seasonalPatterns.parseEventTable(NO_END)).toEqual([]);
+  });
+
   test('a dated announcement still needs a dated end', () => {
     const UNKNOWN_END = `{| class="wikitable"
 |-
