@@ -186,6 +186,142 @@ describe('PUT /api/trades traded_at and api_item_id validation', () => {
   });
 });
 
+describe('trade product stays a safe integer', () => {
+  const MAX_SAFE = Number.MAX_SAFE_INTEGER;
+  // The largest product the portfolio replay can multiply and divide without
+  // losing precision, and the first one it cannot (2^53).
+  const AT_LIMIT = { quantity: 20394401, price_each: 441650591 };
+  const ABOVE_LIMIT = { quantity: 16777216, price_each: 536870912 };
+
+  async function tradeCount() {
+    const res = await request(app).get('/api/trades');
+    return res.body.count;
+  }
+
+  async function tradeById(id) {
+    const res = await request(app).get('/api/trades?limit=200');
+    return res.body.trades.find((trade) => trade.id === id);
+  }
+
+  function postIngest(body) {
+    return request(app).post('/api/trades/ingest').send({
+      api_item_id: 4151,
+      direction: 'buy',
+      offer_placed_at: '2026-03-01T12:00:00Z',
+      ...body
+    });
+  }
+
+  it('pins the boundary arithmetic', () => {
+    expect(AT_LIMIT.quantity * AT_LIMIT.price_each).toBe(MAX_SAFE);
+    expect(ABOVE_LIMIT.quantity * ABOVE_LIMIT.price_each).toBe(MAX_SAFE + 1);
+  });
+
+  it('rejects a 1e9 x 1e9 trade with 422 and stores nothing', async () => {
+    const before = await tradeCount();
+    const res = await postTrade({
+      item_name: 'Coal',
+      api_item_id: 453,
+      direction: 'buy',
+      quantity: 1000000000,
+      price_each: 1000000000
+    });
+    expect(res.status).toBe(422);
+    expect(res.body.error.message).toMatch(/9007199254740991/);
+    expect(await tradeCount()).toBe(before);
+  });
+
+  it('accepts a product of exactly Number.MAX_SAFE_INTEGER', async () => {
+    const res = await postTrade({
+      item_name: 'Coal',
+      api_item_id: 453,
+      direction: 'buy',
+      ...AT_LIMIT
+    });
+    expect(res.status).toBe(201);
+    expect(res.body.trade.quantity * res.body.trade.price_each).toBe(MAX_SAFE);
+  });
+
+  it('rejects one above Number.MAX_SAFE_INTEGER', async () => {
+    const before = await tradeCount();
+    const res = await postTrade({
+      item_name: 'Coal',
+      api_item_id: 453,
+      direction: 'buy',
+      ...ABOVE_LIMIT
+    });
+    expect(res.status).toBe(422);
+    expect(res.body.error.message).toMatch(/9007199254740991/);
+    expect(await tradeCount()).toBe(before);
+  });
+
+  it('applies the same rule to POST /api/trades/ingest', async () => {
+    const before = await tradeCount();
+    const res = await postIngest({ quantity: 1000000000, price_each: 1000000000 });
+    expect(res.status).toBe(422);
+    expect(res.body.error.message).toMatch(/9007199254740991/);
+    expect(await tradeCount()).toBe(before);
+  });
+
+  it('accepts the boundary on ingest', async () => {
+    const res = await postIngest(AT_LIMIT);
+    expect(res.status).toBe(201);
+  });
+
+  it('rejects a PUT whose effective row exceeds the limit', async () => {
+    const created = await postTrade({
+      item_name: 'Coal',
+      api_item_id: 453,
+      direction: 'buy',
+      quantity: 2,
+      price_each: 1000000000
+    });
+    expect(created.status).toBe(201);
+    const id = created.body.trade.id;
+
+    // Each field alone is under the cap; merged with the stored other one it is not.
+    const byQuantity = await request(app).put(`/api/trades/${id}`).send({ quantity: 1000000000 });
+    expect(byQuantity.status).toBe(422);
+    expect(byQuantity.body.error.message).toMatch(/9007199254740991/);
+
+    const priceRow = await postTrade({
+      item_name: 'Coal',
+      api_item_id: 453,
+      direction: 'buy',
+      quantity: 1000000000,
+      price_each: 2
+    });
+    expect(priceRow.status).toBe(201);
+    const byPrice = await request(app)
+      .put(`/api/trades/${priceRow.body.trade.id}`)
+      .send({ price_each: 1000000000 });
+    expect(byPrice.status).toBe(422);
+
+    const row = await tradeById(id);
+    expect(row.quantity).toBe(2);
+    expect(row.price_each).toBe(1000000000);
+    const priceUnchanged = await tradeById(priceRow.body.trade.id);
+    expect(priceUnchanged.quantity).toBe(1000000000);
+    expect(priceUnchanged.price_each).toBe(2);
+  });
+
+  it('accepts a PUT that lands exactly on the boundary', async () => {
+    const created = await postTrade({
+      item_name: 'Coal',
+      api_item_id: 453,
+      direction: 'buy',
+      quantity: AT_LIMIT.quantity,
+      price_each: 1
+    });
+    expect(created.status).toBe(201);
+    const res = await request(app)
+      .put(`/api/trades/${created.body.trade.id}`)
+      .send({ price_each: AT_LIMIT.price_each });
+    expect(res.status).toBe(200);
+    expect(res.body.trade.quantity * res.body.trade.price_each).toBe(MAX_SAFE);
+  });
+});
+
 describe('no upstream', () => {
   it('does not call weirdgloop', () => {
     const weirdgloop = require('../src/services/weirdgloop');
