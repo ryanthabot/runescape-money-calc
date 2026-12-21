@@ -888,7 +888,12 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
 - **Trade log and its CSV export** (`backend/src/routes/trades.js`):
   `GET /api/trades` serves one bounded page of trades, newest first, with an inclusive
   `from`/`to` `traded_at` range (a date-only `to` covers the whole day) and an
-  `api_item_id` filter. `limit`/`offset` and the range come from the shared
+  `api_item_id` filter. The `api_item_id` filter compares canonical item ids
+  (`services/itemIds.js`): leading zeros are stripped keeping one digit, so a
+  legacy row stored as `0453` answers `?api_item_id=453` and a row stored as
+  `453` answers `0453`; a non-numeric id is matched exactly, an empty stored id
+  never matches a numeric filter, and new trades store the canonical spelling.
+  `limit`/`offset` and the range come from the shared
   `middleware/queryParams.js` helpers (`parseIntegerParam`, and `parseTimestampParam` in
   its strict mode, which keeps the calendar grammar: a `2026-02-30` bound is 422, never
   March 2); the defaults are 50/0, `limit` is capped at 200 and `offset` at 1,000,000.
