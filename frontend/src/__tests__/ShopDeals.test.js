@@ -319,11 +319,22 @@ describe('Shop deals on the shared DataTable', () => {
 // one harvest action, the filters as the shared toolbar, the figures as the
 // shared Money and Change.
 describe('Shop Deals in the design direction', () => {
+  // A fixed local midday for the tests that assert the chip's words: the chip
+  // ages its figures against the clock, so a harvest two hours earlier stays
+  // on the same day and reads as a time only.
+  const NOON = new Date(2026, 11, 20, 12, 0).getTime();
+  // Pins only the Date (timers stay real, so the async waits keep working).
+  const pinClock = (time = NOON) => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(time);
+  };
+
   // A harvest that finished two hours ago, so the chip reads live whatever the
   // clock says when the test runs.
   const harvestedAt = () => new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
 
   it('is the direction\'s page header: title, subtitle, licence line, the harvest chip and the count', async () => {
+    pinClock();
     api.getShopsHarvestStatus.mockResolvedValue({
       data: { status: 'idle', imported: 7, last_harvest: harvestedAt() }
     });
@@ -344,6 +355,23 @@ describe('Shop Deals in the design direction', () => {
     expect(count).toHaveClass('deals-count');
     expect(count).toHaveAttribute('aria-live', 'polite');
     expect(screen.queryByText(/^Last harvested:/)).toBeNull();
+  });
+
+  // The regression pin for the chip's day prefix: the same harvest stamp reads
+  // as a time at midday and as a day and time just after midnight, so the test
+  // never depends on when it runs.
+  it.each([
+    ['midday of the harvest day', NOON, /^Shop pricesLive · updated 10:00$/],
+    ['just after midnight', new Date(2026, 11, 21, 0, 30).getTime(), /^Shop pricesLive · updated 20 Dec, 22:30$/]
+  ])('ages the harvest chip at %s independently of the wall clock', async (_name, now, text) => {
+    pinClock(now);
+    api.getShopsHarvestStatus.mockResolvedValue({
+      data: { status: 'idle', imported: 7, last_harvest: harvestedAt() }
+    });
+    renderPage();
+    await screen.findByText('Snape grass');
+    const chip = screen.getByText('2 profitable shop deals').closest('.page-meta').querySelector('.rs-data-status');
+    expect(chip).toHaveTextContent(text);
   });
 
   it('offers the harvest once: the header\'s action while there are deals, nowhere twice', async () => {
@@ -370,6 +398,7 @@ describe('Shop Deals in the design direction', () => {
   });
 
   it('a harvest that failed is the chip\'s warning and an error whose Retry starts the next one', async () => {
+    pinClock();
     api.getShopsHarvestStatus
       // The last run's outcome is read on mount; the read after the Retry
       // follows the new run.
