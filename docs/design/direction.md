@@ -758,6 +758,7 @@ these before it draws.
 | `UnknownFigure` | `components/UnknownFigure.js` | An unknown plain figure (a count, a limit, a name): the em dash in the muted ink, as `Money` and `Change` write theirs. Slices 3 and 4. |
 | `DataTable` (changed) | `components/DataTable.js`, `styles/DataTable.css`, `styles/components.css` | A card's title wraps a long item name instead of clipping it (whatever one-line rule the name inherits elsewhere). In a stat strip, a value centres in its row when a tile beside it holds a control there. Slices 3 and 4. |
 | Icons | `components/icons.js` | `MinusIcon` (a stepper's step down), `RefreshIcon` (read the data again). Slices 3 and 4. |
+| `DataTable` prop `loadMoreError` | `components/DataTable.js`, `styles/DataTable.css`; `components.css` for `.error-state-detail` | The caller's node shown where "Loading more…" sits when the next chunk failed instead: under the rows, which stay. The caller passes an `ErrorState` whose Retry asks for that chunk again (section 6.14). |
 
 ### 6.10 The form controls
 
@@ -955,6 +956,22 @@ decided where the direction left a choice.
   table's emphasis and the card's figure. A GE price of 0 is the catalogue's unknown and
   reads as the em dash, with the margin and the profit per stock it would give. The shop
   column keeps its fixed width in the table and wraps in a card.
+
+**Both pages' next chunk** (the fix for #698)
+
+- **A failed later chunk is the list's own failure, never the page's.** Both lists load
+  in chunks of 200 as the table's sentinel comes into view. When the request for a later
+  chunk fails (a 502, a dropped connection), the rows on screen, the count and the loaded
+  count stay, and the failure takes the loading line's place: `DataTable`'s `loadMoreError`
+  slot, under the rows inside the table's own scroll frame, in both arrangements (the
+  table's inset in the table, the cards' edges in the grid). The node is the shared
+  `ErrorState`, because errors sit where they happened (6.11): the red plate, the ink's
+  message ("The rest of this list did not load."), the cause under it as the detail
+  (`.error-state-detail`, the secondary ink) and the ordinary small Retry. Its Retry asks
+  for that chunk again at its own offset, never from the first; while it is out the plate
+  gives way to "Loading more…" and the rows stay. Only a failed first chunk is the page's
+  error, as before. The page keeps the sentinel quiet while a chunk is out or has failed,
+  so a sentinel still in view never asks again.
 
 **The three layouts**
 

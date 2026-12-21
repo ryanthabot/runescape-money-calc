@@ -138,6 +138,27 @@ export default function DevDataTable() {
         />
       </section>
 
+      <section aria-labelledby="data-table-load-more-error-heading">
+        <h2 id="data-table-load-more-error-heading">Infinite scroll: a failed next chunk</h2>
+        <p>
+          The next chunk failed: the rows stay and the owner&apos;s error node takes the loading
+          line&apos;s place under them, with a Retry for that chunk.
+        </p>
+        <DataTable
+          columns={COLUMNS}
+          rows={SAMPLE_ITEMS}
+          rowKey={rowKey}
+          caption="Sample items"
+          defaultSort={DEFAULT_SORT}
+          onEndReached={() => {}}
+          loadMoreError={
+            <ErrorState message="The rest of this list did not load." onRetry={() => {}}>
+              <p className="error-state-detail">Upstream unavailable</p>
+            </ErrorState>
+          }
+        />
+      </section>
+
       <section aria-labelledby="data-table-max-height-heading">
         <h2 id="data-table-max-height-heading">
           Scroll container height (--data-table-max-height, default 70vh)

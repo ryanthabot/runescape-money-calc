@@ -104,6 +104,8 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   with buy limits and volumes. The nature and fire rune prices head the page, and the one
   assumption — fire runes per cast (0 with a fire staff) — is a stepper: every row's rune
   cost and profit follow it. An item without a Grand Exchange price shows dashes, never a 0.
+  The list loads in chunks as you scroll: a later chunk that fails leaves the rows on screen
+  in place, with a Retry under them for that chunk.
 - **Calculators** — Invention machine calculators at live prices: the alchemiser
   (`GET /api/calculators/alchemiser`) plus plank maker, automatic hide tanner and
   partial potion producer (`GET /api/calculators/machines/:machine`), each pricing
@@ -227,7 +229,8 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   a 90-day price chart. The page header says how old the shop prices are (the harvest's stamp,
   amber once stale or after a failed harvest) and offers **Harvest shop prices**; a line sold
   for another currency names it. A failed load offers a Retry, and filters that match nothing
-  offer Clear filters.
+  offer Clear filters. The list loads in chunks as you scroll: a later chunk that fails leaves
+  the rows on screen in place, with a Retry under them for that chunk.
 - **My Methods + Share links** — build your own methods (any inputs → any outputs),
   then share them: one click produces a link (`…/share#RS3M1.…`) that encodes the entire
   method. Anyone using this app can open that link and save the method. No server involved.

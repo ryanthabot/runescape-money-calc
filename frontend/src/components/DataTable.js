@@ -36,6 +36,10 @@ import '../styles/DataTable.css';
 //   how many rows there are, say (a page makes it a live region itself)
 // - onEndReached, loadingMore: with a handler the component owns the scroll
 //   container and the sentinel that calls it
+// - loadMoreError: the node shown where "Loading more…" sits when the next
+//   chunk failed instead — under the rows, which stay (the owner's
+//   `ErrorState` with a Retry for that chunk); the owner keeps the sentinel
+//   quiet while it shows
 
 const FALLBACK_SORT = [{ name: 'name', direction: 'asc' }];
 const TABLE_SORT_HINT = 'Click a column to sort — click several to combine';
@@ -54,6 +58,15 @@ function LoadingMore() {
       <span>Loading more…</span>
     </div>
   );
+}
+
+// What is happening with the next chunk, in the place that chunk would land:
+// the status line while it is out, or the owner's node when it failed. The
+// rows above stay for both.
+function LoadMoreSlot({ loadingMore, error }) {
+  if (loadingMore) return <LoadingMore />;
+  if (error == null) return null;
+  return <div className="data-table-load-more">{error}</div>;
 }
 
 // Table | Cards: real radios, so the group is one tab stop and the arrow
@@ -189,6 +202,7 @@ function DataTable({
   empty = <EmptyState title="Nothing to show" hint="There are no rows yet." />,
   onEndReached,
   loadingMore = false,
+  loadMoreError = null,
   summary = null,
   className = '',
 }) {
@@ -348,7 +362,7 @@ function DataTable({
           })}
         </tbody>
       </table>
-      {loadingMore && <LoadingMore />}
+      <LoadMoreSlot loadingMore={loadingMore} error={loadMoreError} />
       {hasOnEndReached && <div ref={sentinelRef} className="data-table-sentinel" aria-hidden="true" />}
     </div>
   );
@@ -406,7 +420,7 @@ function DataTable({
           );
         })}
       </ul>
-      {loadingMore && <LoadingMore />}
+      <LoadMoreSlot loadingMore={loadingMore} error={loadMoreError} />
       {hasOnEndReached && <div ref={sentinelRef} className="data-table-sentinel" aria-hidden="true" />}
     </div>
   );
