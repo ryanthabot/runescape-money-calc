@@ -394,30 +394,39 @@ function tableRows(wikitext) {
 
 // Occurrences from one event listing page, in the shipped file's shape:
 // { announcement, start, end, notes, wiki_url? }. A row needs a start and an
-// end date; the last dated cell is the end, the one before it the start and an
-// earlier one (Double XP's announcement column) the announcement. Rows without
-// a real end date ("Unknown") and impossible windows are skipped, never
-// guessed.
+// end date in its window cells. The window is the leading run of dated cells -
+// from the row's first dated cell, stopping at the first cell without a date -
+// cut to the listing's shape (a Double XP row's announcement, start and end; a
+// holiday row's start and end), so a later dated cell (a note) is never read
+// as the end. Rows without a real end date ("Unknown") and impossible windows
+// are skipped, never guessed.
 function parseEventTable(wikitext) {
   const occurrences = [];
   const seen = new Set();
   for (const row of tableRows(wikitext)) {
     // The notes cell is the row's last cell (when there are four or more); it
     // may mention dates, so it never takes part in start/end detection.
-    const dated = [];
     const cells = row.length > 3 ? row.slice(0, -1) : row;
-    cells.forEach((cell, index) => {
+    const leading = [];
+    for (const [index, cell] of cells.entries()) {
       const dates = datesInText(cell);
-      if (dates.length) dated.push({ index, dates });
-    });
-    // The first cell decides the listing's shape. A dated first cell is Double
-    // XP's announcement column, where two dates mean the end is missing
+      if (dates.length === 0) {
+        if (leading.length) break;
+        continue;
+      }
+      leading.push({ index, dates });
+    }
+    if (leading.length === 0) continue;
+    // The first dated cell decides the listing's shape. A dated first cell is
+    // Double XP's announcement column, where two dates mean the end is missing
     // ("Unknown"), not a one-day event. An undated first cell is a holiday
-    // listing (event | start | end | notes), where the last two dated cells are
-    // the window and a notes column is fine.
-    const firstCellDated = dated.length > 0 && dated[0].index === 0;
-    if (cells.length >= 3 && firstCellDated && dated.length < 3) continue;
-    const all = dated.flatMap((entry) => entry.dates.map((value) => ({ index: entry.index, value })));
+    // listing (event | start | end | notes), where a notes column is fine.
+    const firstCellDated = leading[0].index === 0;
+    if (firstCellDated && cells.length >= 3 && leading.length < 3) continue;
+    const windowCells = leading.slice(0, firstCellDated && cells.length >= 3 ? 3 : 2);
+    const all = windowCells.flatMap((entry) =>
+      entry.dates.map((value) => ({ index: entry.index, value }))
+    );
     if (all.length < 2) continue;
 
     const end = all[all.length - 1];
