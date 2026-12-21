@@ -1,0 +1,9 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest --testPathPattern=newsImpact
+
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-vRfRjW\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
