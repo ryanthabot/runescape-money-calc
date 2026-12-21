@@ -1,0 +1,6 @@
+$ npx eslint --rule "react-hooks/set-state-in-effect: error" frontend/src/pages/Screener.js
+exit: 0 (reports nothing)
+
+$ git merge-tree --write-tree origin/master HEAD   # origin/master = 0a1cfe6
+fe184fe3172ad33b83bb83be6891e8ef4ea91fb7
+exit: 0 (no conflict)
