@@ -1,7 +1,8 @@
 const livePrices = require('./livePrices');
 
 // The app's own live-price archive (Vision Goal 9, part 1). The livePrices
-// service refreshes the wiki's reported-trade feed every 15 minutes and serves
+// service refreshes the wiki's reported-trade feed (about a minute for the
+// instant snapshot while the app is in use, 15 minutes idle) and serves
 // the current snapshot; nothing kept the past. This store captures that feed's
 // /latest instant buy/sell prices on the hourly poller tick, CHANGE-ONLY: a
 // row is written only when an item's buy or sell differs from its last stored

@@ -10,7 +10,7 @@ const weirdgloopMock = require('./weirdgloopMock');
 
 // Fixed clock so every age is exact: 22:30 on the feed's own day.
 const NOW = Date.parse('2026-12-17T22:30:00.000Z');
-const LATEST_FETCHED_AT = '2026-12-17T22:29:00.000Z';
+const LATEST_FETCHED_AT = '2026-12-17T22:29:30.000Z';
 const FIVE_FETCHED_AT = '2026-12-17T22:29:30.000Z';
 const HOUR_FETCHED_AT = '2026-12-17T22:29:40.000Z';
 const FIVE_BLOCK = '2026-12-17T22:25:00.000Z';
@@ -18,12 +18,19 @@ const HOUR_BLOCK = '2026-12-17T21:00:00.000Z';
 const BUY_TIME = '2026-12-17T22:25:00.000Z';
 const SELL_TIME = '2026-12-17T22:26:00.000Z';
 
-function stubFeed({ latest = {}, five = {}, hour = {} } = {}) {
-  livePricesMock.getLatest.mockResolvedValue({ fetchedAt: LATEST_FETCHED_AT, items: latest });
+function stubFeed({
+  latest = {},
+  five = {},
+  hour = {},
+  latestAt = LATEST_FETCHED_AT,
+  fiveAt = FIVE_FETCHED_AT,
+  hourAt = HOUR_FETCHED_AT
+} = {}) {
+  livePricesMock.getLatest.mockResolvedValue({ fetchedAt: latestAt, items: latest });
   livePricesMock.getAverages.mockImplementation(async (step) =>
     step === '5m'
-      ? { fetchedAt: FIVE_FETCHED_AT, blockTime: FIVE_BLOCK, items: five }
-      : { fetchedAt: HOUR_FETCHED_AT, blockTime: HOUR_BLOCK, items: hour }
+      ? { fetchedAt: fiveAt, blockTime: FIVE_BLOCK, items: five }
+      : { fetchedAt: hourAt, blockTime: HOUR_BLOCK, items: hour }
   );
 }
 
@@ -94,6 +101,30 @@ describe('GET /api/market/offer_hint', () => {
       age_seconds: 240
     });
     expect(res.body.sell.reason).toBeNull();
+  });
+
+  it("marks the hint stale when /latest is past its one-minute interval", async () => {
+    stubFeed({
+      latest: { '4151': { buy: 100, buyTime: BUY_TIME, sell: 200, sellTime: SELL_TIME } },
+      five: { '4151': { buy: 110, sell: 190, buyVolume: 5, sellVolume: 6 } },
+      latestAt: '2026-12-17T22:28:00.000Z' // two minutes before NOW
+    });
+
+    const res = await getHint('4151');
+    expect(res.status).toBe(200);
+    expect(res.body.stale).toBe(true);
+  });
+
+  it('marks the hint stale when an average is past its five-minute interval, even with a fresh /latest', async () => {
+    stubFeed({
+      latest: { '4151': { buy: 100, buyTime: BUY_TIME, sell: 200, sellTime: SELL_TIME } },
+      five: { '4151': { buy: 110, sell: 190, buyVolume: 5, sellVolume: 6 } },
+      fiveAt: '2026-12-17T22:24:59.000Z' // 5 minutes 1 second before NOW
+    });
+
+    const res = await getHint('4151');
+    expect(res.status).toBe(200);
+    expect(res.body.stale).toBe(true);
   });
 
   it('clamps a buy down to the 5m average and a sell up to it', async () => {

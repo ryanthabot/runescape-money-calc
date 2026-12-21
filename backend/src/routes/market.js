@@ -503,7 +503,8 @@ router.get('/flips', async (req, res, next) => {
       livePrices.getAverages('1h')
     ]);
     const now = Date.now();
-    // The response is as fresh as its stalest snapshot (same rule as /live).
+    // The response is as fresh as its stalest snapshot, each against its own
+    // endpoint's interval (same rule as /live).
     const fetchedAtMs = Math.min(
       Date.parse(latest.fetchedAt),
       Date.parse(avg5m.fetchedAt),
@@ -568,7 +569,10 @@ router.get('/flips', async (req, res, next) => {
       // fresh as its stalest snapshot.
       source: 'reported-trades',
       fetchedAt: new Date(fetchedAtMs).toISOString(),
-      stale: Date.now() - fetchedAtMs >= livePrices.REFRESH_INTERVAL_MS,
+      stale:
+        livePrices.isStale('latest', latest.fetchedAt) ||
+        livePrices.isStale('5m', avg5m.fetchedAt) ||
+        livePrices.isStale('1h', avg1h.fetchedAt),
       asOf: new Date(now).toISOString(),
       blocks: {
         '5m': { block_time: avg5m.blockTime, fetched_at: avg5m.fetchedAt },

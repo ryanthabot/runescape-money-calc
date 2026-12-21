@@ -304,11 +304,13 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 - [RuneScape Wiki reported-trade feed](https://prices.runescape.wiki/api/v2/rs) — the live
   market: instant-buy and instant-sell prices with the time each side last traded (`/latest`)
   and 5-minute/1-hour averages with per-side volumes (`/5m`, `/1h`). One bulk request per
-  endpoint per 15-minute refresh — on demand and on the unref'd 15-minute timer started
-  from `startServer()` (`startLiveRefresh()` / `stopLiveRefresh()` for tests), which walks
-  the same shared snapshot as a page view, so the two never duplicate a request — served by
-  `GET /api/prices/live` with the snapshot's `fetchedAt` and a `stale` flag once it is a
-  full interval old. The item detail page renders both sides of this market
+  endpoint per refresh, shared by every caller. While the app is in use (a read of a
+  live-prices route after the endpoint's interval) `/latest` refreshes about once a minute
+  and `/5m`/`/1h` about every 5 minutes; the unref'd 15-minute timer started from
+  `startServer()` keeps the idle cadence (`startLiveRefresh()` / `stopLiveRefresh()` for
+  tests), so reads and the timer never duplicate a request. Served by
+  `GET /api/prices/live` with the snapshot's `fetchedAt` and a `stale` flag once an
+  endpoint is past its own interval. The item detail page renders both sides of this market
   in the `LivePricesPanel` (instant buy and instant sell with their trade ages,
   5-minute and 1-hour averages with per-side volumes and block start times in one fixed
   clock format), always shows the snapshot's age, and marks a stale snapshot "may be out

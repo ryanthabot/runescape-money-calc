@@ -14,8 +14,9 @@ import { toMilliseconds, formatClock, formatTimeAgo } from '../timeAgo';
 export const STALE_AFTER_MS = 48 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// How often the shell re-reads the status: a local read of stored facts, far
-// slower than any refresh it reports (the live feed's is 15 minutes).
+// How often the shell re-reads the status: a local read of stored facts, on a
+// slow schedule of its own (the live feed refreshes faster than this while the
+// app is in use, and the chip simply shows the newest fetch it sees).
 export const STATUS_POLL_MS = 5 * 60 * 1000;
 
 const noop = () => {};

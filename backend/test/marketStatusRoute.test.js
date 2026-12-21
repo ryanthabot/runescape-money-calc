@@ -218,7 +218,7 @@ describe('GET /api/market/status', () => {
 
       // Past the interval the next refresh fails; the old snapshot keeps
       // being served, so the time stays where the last success left it.
-      clock += context.livePrices.REFRESH_INTERVAL_MS + 1;
+      clock += context.livePrices.IN_USE_INTERVAL_MS.latest + 1;
       context.axiosMock.get.mockRejectedValueOnce(new Error('upstream down'));
       await context.livePrices.getLatest();
 
