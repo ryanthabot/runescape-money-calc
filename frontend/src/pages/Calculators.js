@@ -233,6 +233,10 @@ const SMITHING_METALS = [
   'orikalkum', 'necronium', 'bane'
 ];
 
+// The last Smithing answer: `key` is the metal it answered, so a key that no
+// longer matches the chosen metal means a new answer is on its way.
+const SMITHING_IDLE_ANSWER = { key: null, status: 'idle', data: null, error: null };
+
 function ucfirst(s) {
   if (!s) return s;
   return String(s).charAt(0).toUpperCase() + String(s).slice(1);
@@ -282,9 +286,9 @@ function Calculators() {
 
   // --- Smithing money-maker ------------------------------------------------
   const [smithingMetal, setSmithingMetal] = useState('bronze');
-  const [smithingData, setSmithingData] = useState(null);
-  const [smithingLoading, setSmithingLoading] = useState(false);
-  const [smithingError, setSmithingError] = useState(null);
+  // The last answer the page received, keyed by the metal it answers: a key
+  // that no longer matches the chosen metal means a new answer is on its way.
+  const [smithingAnswer, setSmithingAnswer] = useState(SMITHING_IDLE_ANSWER);
 
   // The charge-cost assumption: `null` is the wiki's default; a MoneyInput
   // report is what the player typed (an emptied field falls back to the
@@ -357,33 +361,37 @@ function Calculators() {
     };
   }, [requestKey, selected, chargeInvalid, chargeValue]);
 
-  // Smithing: fetch ranked rows for the chosen metal.
+  // Smithing: fetch ranked rows for the chosen metal. The answer is stored with
+  // the metal it answers; what is on screen is derived from that below.
   useEffect(() => {
-    if (!smithingMetal) {
-      setSmithingData(null);
-      setSmithingError(null);
-      setSmithingLoading(false);
-      return undefined;
-    }
+    if (!smithingMetal) return undefined;
     let cancelled = false;
-    setSmithingLoading(true);
-    setSmithingError(null);
     getSmithingCalc({ metal: smithingMetal }).then(
       (response) => {
         if (cancelled) return;
-        setSmithingData(response.data);
-        setSmithingLoading(false);
+        setSmithingAnswer({ key: smithingMetal, status: 'ready', data: response.data, error: null });
       },
       (err) => {
         if (cancelled) return;
-        setSmithingError(getApiErrorMessage(err, 'Unable to load smithing profit.'));
-        setSmithingLoading(false);
+        setSmithingAnswer({
+          key: smithingMetal,
+          status: 'error',
+          data: null,
+          error: getApiErrorMessage(err, 'Unable to load smithing profit.')
+        });
       }
     );
     return () => {
       cancelled = true;
     };
   }, [smithingMetal]);
+
+  // What the Smithing screen shows, derived from the answer on hand and the
+  // metal chosen now: a switch shows the skeleton until its own answer lands.
+  const smithingSettled = smithingAnswer.key === smithingMetal;
+  const smithingLoading = Boolean(smithingMetal) && !smithingSettled;
+  const smithingData = smithingSettled ? smithingAnswer.data : null;
+  const smithingError = smithingSettled ? smithingAnswer.error : null;
 
   // What is on screen, derived from the answer on hand and the request the
   // form asks for now.
