@@ -48,6 +48,13 @@ describe('recurringXp (pylon battery / rex skeleton fragments)', () => {
   const xpFor = (level, names, quantities) =>
     archaeologyCost.recurringXp(level, names, quantities);
 
+  it('keeps the stored item name case in the note (the wiki renders it capitalised)', () => {
+    // The bucket's stored value is 'Kharid-et pylon battery': only the needle
+    // matching is case-insensitive, the note shows the name as stored.
+    const answer = xpFor(118, ['Kharid-et pylon battery'], [100]);
+    expect(answer.note).toBe(' Includes XP from Kharid-et pylon batteries at level 118.');
+  });
+
   it('reproduces the wiki-recorded Zarosian IV component', () => {
     // The bucket's raw value is singular ('battery'): the rendered note's
     // 'batteries' is the module's own gsub. 0.1 * floor(0.5 * lamp_xp(118))
@@ -56,7 +63,7 @@ describe('recurringXp (pylon battery / rex skeleton fragments)', () => {
     const answer = xpFor(118, ['Kharid-et pylon battery'], [100]);
     expect(answer.xp).toBe(75552);
     // The module's own footnote, battery pluralised by its gsub.
-    expect(answer.note).toBe(' Includes XP from kharid-et pylon batteries at level 118.');
+    expect(answer.note).toBe(' Includes XP from Kharid-et pylon batteries at level 118.');
     expect(answer.known).toBe(true);
   });
 
@@ -290,7 +297,7 @@ describe('computeCollectionTotals (the module per-collection totals)', () => {
     expect(answer.xp).toBe(329951.7);
     expect(answer.costPerXp).toBe(-8.33);
     expect(answer.profitPerXp).toBe(3.31);
-    expect(answer.xpNote).toBe(' Includes XP from kharid-et pylon batteries at level 118.');
+    expect(answer.xpNote).toBe(' Includes XP from Kharid-et pylon batteries at level 118.');
     expect(answer.unpricedMaterials).toEqual([]);
   });
 

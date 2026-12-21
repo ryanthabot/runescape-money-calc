@@ -284,7 +284,7 @@ describe('GET /api/calculators/archaeology over the recorded fixture', () => {
     expect(row.xp_with_outfit.value).toBe(329951.7);
     expect(row.cost_per_xp.value).toBe(-8.33);
     expect(row.profit_per_xp.value).toBe(3.31);
-    expect(row.xp_note).toBe(' Includes XP from kharid-et pylon batteries at level 118.');
+    expect(row.xp_note).toBe(' Includes XP from Kharid-et pylon batteries at level 118.');
     expect(row.xp_known).toBe(true);
     expect(row.prices_known).toBe(true);
     expect(row.recurring).toEqual([
