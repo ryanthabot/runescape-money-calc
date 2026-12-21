@@ -3,7 +3,7 @@
 > jest reviewLedger
 
   console.log
-    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-456NkY\runescape_calc.db
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-Q53TOC\runescape_calc.db
 
       at log (src/models/database.js:151:11)
 
@@ -151,37 +151,37 @@
 
 PASS test/reviewLedger.test.js
   the shipped method review ledger
-    ΓêÜ is valid, documents its format and ships no entries yet (4 ms)
+    ΓêÜ is valid, documents its format and ships no entries yet (11 ms)
   validateLedger
-    ΓêÜ accepts a well-formed entry, page id included (1 ms)
-    ΓêÜ reports an unknown kind and an unknown status at their entry path
+    ΓêÜ accepts a well-formed entry, page id included (2 ms)
+    ΓêÜ reports an unknown kind and an unknown status at their entry path (1 ms)
     ΓêÜ reports verified without a reviewer, a date or a revision (1 ms)
-    ΓêÜ reports a malformed reviewedAt on an outdated or duplicate entry
-    ΓêÜ reports outdated without a reason
+    ΓêÜ reports a malformed reviewedAt on an outdated or duplicate entry (1 ms)
+    ΓêÜ reports outdated without a reason (1 ms)
     ΓêÜ reports duplicate without duplicateOf, or pointing at no entry (1 ms)
     ΓêÜ reports an identity that appears twice
     ΓêÜ reports a page id that is not a positive integer (1 ms)
     ΓêÜ reports a history that ends on another status
-    ΓêÜ reports the ledger-level problems (1 ms)
+    ΓêÜ reports the ledger-level problems (4 ms)
   applying the review ledger
-    ΓêÜ sets the statuses of matching methods, variants, recipes, guides and seeds (8 ms)
-    ΓêÜ changes nothing when applied a second time (3 ms)
-    ΓêÜ stores the history date when a reviewed entry has no reviewedAt (2 ms)
-    ΓêÜ keeps the statuses through a second harvest that upserts the same identities (17 ms)
-    ΓêÜ does not apply a malformed reviewedAt on an outdated entry (2 ms)
-    ΓêÜ changes no row and logs every problem when the ledger is invalid (2 ms)
-    ΓêÜ still matches when its page title is padded, the way identityKey trims it (2 ms)
-    ΓêÜ is returned and logged while a present entry still applies (2 ms)
-    ΓêÜ does not verify a wiki row whose recorded source state is null (3 ms)
-    ΓêÜ leaves a wiki row unreviewed with a reason when the verified entry revision is stale (3 ms)
+    ΓêÜ sets the statuses of matching methods, variants, recipes, guides and seeds (11 ms)
+    ΓêÜ changes nothing when applied a second time (6 ms)
+    ΓêÜ stores the history date when a reviewed entry has no reviewedAt (3 ms)
+    ΓêÜ keeps the statuses through a second harvest that upserts the same identities (24 ms)
+    ΓêÜ does not apply a malformed reviewedAt on an outdated entry (4 ms)
+    ΓêÜ changes no row and logs every problem when the ledger is invalid (5 ms)
+    ΓêÜ still matches when its page title is padded, the way identityKey trims it (3 ms)
+    ΓêÜ is returned and logged while a present entry still applies (4 ms)
+    ΓêÜ does not verify a wiki row whose recorded source state is null (4 ms)
+    ΓêÜ leaves a wiki row unreviewed with a reason when the verified entry revision is stale (4 ms)
   review fields in the API
-    ΓêÜ are on the method list and detail, and null for a custom method (30 ms)
-    ΓêÜ are on the guide list and detail, and null for a copy (19 ms)
+    ΓêÜ are on the method list and detail, and null for a custom method (44 ms)
+    ΓêÜ are on the guide list and detail, and null for a copy (18 ms)
   ledger entry ordering (regression)
-    ΓêÜ applies a page-wide entry and a variant entry in either file order with the same result (10 ms)
+    ΓêÜ applies a page-wide entry and a variant entry in either file order with the same result (15 ms)
 
 Test Suites: 1 passed, 1 total
 Tests:       24 passed, 24 total
 Snapshots:   0 total
-Time:        1.896 s, estimated 6 s
+Time:        5.345 s
 Ran all test suites matching /reviewLedger/i.
