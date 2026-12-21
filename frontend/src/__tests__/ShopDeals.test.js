@@ -651,4 +651,82 @@ describe('Shop deals load more', () => {
     act(() => observer.callback([{ isIntersecting: true }]));
     expect(api.getShopDeals).toHaveBeenCalledTimes(2);
   });
+
+  // The regression pin for a failed next chunk (#698): the sentinel's request
+  // for chunk 2 can fail like any other (a 502, a dropped connection). That is
+  // the list's own failure — the rows, the count and the loaded count stay,
+  // and the chunk gets its own Retry at its own offset — never the page's
+  // error, which only a failed first chunk is.
+  it('a failed first chunk is the page error; a failed later chunk keeps the rows and retries that chunk at its offset', async () => {
+    const user = userEvent.setup();
+    let releaseRetry;
+    api.getShopDeals
+      .mockRejectedValueOnce(new Error('Connection dropped'))
+      .mockResolvedValueOnce({ data: { items: [SNAPE, WHIP], total: 3 } })
+      // The sentinel's chunk: the connection drops.
+      .mockRejectedValueOnce(new Error('Network Error'))
+      // Its Retry hangs until the test releases it.
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            releaseRetry = () => resolve({ data: { items: [DRAGON_SCIMITAR], total: 3 } });
+          })
+      );
+    renderPage();
+
+    // A failed first chunk is still the page's error, with its Retry.
+    const pageError = await screen.findByRole('alert');
+    expect(pageError).toHaveTextContent('Connection dropped');
+    expect(screen.queryByRole('table')).toBeNull();
+    await user.click(within(pageError).getByRole('button', { name: 'Retry' }));
+    await screen.findByText('Snape grass');
+    expect(api.getShopDeals).toHaveBeenCalledTimes(2);
+    expect(api.getShopDeals).toHaveBeenLastCalledWith(expect.objectContaining({ offset: 0 }));
+    expect(screen.getByText('Showing 2 of 3 deals')).toHaveClass('list-progress');
+
+    // The sentinel asks for chunk 2, and that one request fails.
+    act(() => MockIntersectionObserver.instances[0].callback([{ isIntersecting: true }]));
+    const chunkError = await screen.findByRole('alert');
+    expect(chunkError).toHaveTextContent('Network Error');
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+
+    // The rows, the count and the loaded count stay: the table is still the
+    // table.
+    expect(screen.getByText('Snape grass')).toBeInTheDocument();
+    expect(screen.getByText('Abyssal whip')).toBeInTheDocument();
+    expect(screen.getByText('3 profitable shop deals')).toHaveClass('deals-count');
+    expect(screen.getByText('Showing 2 of 3 deals')).toHaveClass('list-progress');
+    // The failure sits where the chunk would have landed — under the rows,
+    // inside the table's own scroll frame — as the shared ErrorState with the
+    // shared small Retry.
+    expect(chunkError).toHaveClass('error-state');
+    expect(chunkError.closest('.data-table-scroll')).not.toBeNull();
+    expect(within(chunkError).getByRole('button', { name: 'Retry' })).toHaveClass('ds-btn', 'ds-btn--sm');
+
+    // The sentinel is still in view and keeps reporting it: nothing is asked
+    // again until Retry — no retry storm.
+    const observer = MockIntersectionObserver.instances[0];
+    act(() => observer.callback([{ isIntersecting: true }]));
+    act(() => observer.callback([{ isIntersecting: true }]));
+    expect(api.getShopDeals).toHaveBeenCalledTimes(3);
+
+    // Retry asks for the same chunk, never from the first: the plate gives
+    // way to the loading line and the rows stay while it is out.
+    await user.click(within(chunkError).getByRole('button', { name: 'Retry' }));
+    expect(api.getShopDeals).toHaveBeenCalledTimes(4);
+    expect(api.getShopDeals).toHaveBeenLastCalledWith(
+      expect.objectContaining({ limit: 200, offset: 2, sort: 'profit_per_unit', direction: 'desc' })
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByRole('status')).toHaveTextContent('Loading more');
+    expect(screen.getByText('Snape grass')).toBeInTheDocument();
+    expect(screen.getByText('Abyssal whip')).toBeInTheDocument();
+    expect(screen.getByText('Showing 2 of 3 deals')).toHaveClass('list-progress');
+
+    // A success appends its rows and clears the failure.
+    releaseRetry();
+    await screen.findByText('Dragon scimitar');
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByText(/^Showing /)).toBeNull(); // the whole list is on screen
+  });
 });

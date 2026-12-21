@@ -47,8 +47,10 @@ const MEMBERS_OPTIONS = [
 ];
 
 // A list answer belongs to one query and one attempt: an answer to anything
-// older is kept but never shown, so a new query, a retry, or a newer chunk
-// reads as loading until its own answer lands.
+// older is kept but never shown, so a new query, or a retry from the first
+// chunk, reads as loading until its own answer lands. `failed` is the offset
+// of a chunk whose request failed: the rows before it stay, and the sentinel
+// waits for that chunk's own Retry.
 const NO_LIST = Object.freeze({
   key: null,
   attempt: null,
@@ -56,8 +58,13 @@ const NO_LIST = Object.freeze({
   items: [],
   total: 0,
   loaded: 0,
+  failed: null,
   message: null
 });
+
+// What a failed later chunk says: the rows on screen are all that loaded, and
+// the cause follows as the detail.
+const CHUNK_FAILED_MESSAGE = 'The rest of this list did not load.';
 
 // A Grand Exchange price is never really zero: the catalogue's 0 is an unknown
 // price and is shown as one.
@@ -164,7 +171,8 @@ function HighAlch() {
   const [sortQuery, setSortQuery] = useState(() => sortKeysToString(DEFAULT_SORT));
   // Offset of the chunk being fetched; 0 means a fresh query.
   const [offset, setOffset] = useState(0);
-  // Bumped by Retry: the same query asked again.
+  // Bumped by Retry: the same query asked again — from its first chunk, or
+  // (the offset kept) the chunk that failed.
   const [attempt, setAttempt] = useState(0);
   const [list, setList] = useState(NO_LIST);
   // The rune prices, as the answers name them: null until the first one.
@@ -235,6 +243,7 @@ function HighAlch() {
           items: fresh ? chunk : [...(previous.key === listKey ? previous.items : []), ...chunk],
           total: data.total || 0,
           loaded: offset,
+          failed: null,
           message: null
         }));
         // The rune prices come with every answer; the first one names them.
@@ -246,13 +255,15 @@ function HighAlch() {
       .catch((err) => {
         if (requestId !== fetchRef.current) return;
         console.error('Alch error:', err);
-        setList({
-          ...NO_LIST,
-          key: listKey,
-          attempt,
-          status: 'error',
-          message: getApiErrorMessage(err, 'Unable to load high-alch results.')
-        });
+        const message = getApiErrorMessage(err, 'Unable to load high-alch results.');
+        setList((previous) =>
+          // Only a failed first chunk is the page's error. A failed later
+          // chunk is the list's own: the rows, the count and the loaded count
+          // stay, and the failure is marked against that chunk for its Retry.
+          fresh || previous.key !== listKey || previous.status !== 'ready'
+            ? { ...NO_LIST, key: listKey, attempt, status: 'error', message }
+            : { ...previous, attempt, failed: offset, message }
+        );
         // A failed answer names no price: the strip says so with its dashes.
         setRunes({ nature: null, fire: null });
       });
@@ -264,10 +275,17 @@ function HighAlch() {
 
   // The answer shown is the one to the latest request. Everything about the
   // list's state follows from that: no answer yet is loading, an answer whose
-  // chunk is still out is loading more.
-  const current = list.key === listKey && list.attempt === attempt ? list : NO_LIST;
+  // chunk is still out is loading more. A failed chunk's Retry keeps the
+  // offset, and the rows on screen are already the query's own, so they stay
+  // under it; only a retry from the first chunk reads as loading again.
+  const current = list.key === listKey && (list.attempt === attempt || offset > 0) ? list : NO_LIST;
   const loading = current.status === 'idle';
-  const loadingMore = current.status === 'ready' && offset > current.loaded;
+  // A later chunk is out: being answered, or failed and waiting for its Retry.
+  const chunkOut = current.status === 'ready' && offset > current.loaded;
+  // The failure belongs to the attempt that met it: once Retry moves the
+  // attempt on, the same chunk reads as loading again.
+  const chunkFailed = chunkOut && current.failed === offset && current.attempt === attempt;
+  const loadingMore = chunkOut && !chunkFailed;
   const items = current.status === 'ready' ? current.items : [];
   const total = current.total;
 
@@ -282,6 +300,9 @@ function HighAlch() {
     setAttempt((n) => n + 1);
     setOffset(0);
   };
+  // The failed chunk's Retry asks for it again where it is: the offset stays
+  // and the attempt moves, so the rows stay and the chunk reads as loading.
+  const retryChunk = () => setAttempt((n) => n + 1);
 
   const changeMinProfit = (gp) => {
     setMinProfit(gp);
@@ -310,7 +331,9 @@ function HighAlch() {
     setFiltersEpoch((n) => n + 1);
   };
   const loadMore = () => {
-    if (current.status === 'ready' && !loadingMore && items.length < total) {
+    // The sentinel waits while a chunk is out or has failed: its Retry is the
+    // way on, so a sentinel still in view never asks again.
+    if (current.status === 'ready' && !chunkOut && items.length < total) {
       setOffset(items.length);
     }
   };
@@ -483,6 +506,14 @@ function HighAlch() {
         error={
           current.status === 'error' ? (
             <ErrorState message={current.message} onRetry={retryList} />
+          ) : null
+        }
+        // A failed later chunk is the list's own failure, under the rows.
+        loadMoreError={
+          chunkFailed ? (
+            <ErrorState message={CHUNK_FAILED_MESSAGE} onRetry={retryChunk}>
+              <p className="error-state-detail">{current.message}</p>
+            </ErrorState>
           ) : null
         }
         empty={

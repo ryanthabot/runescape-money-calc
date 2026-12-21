@@ -508,6 +508,12 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   as the header's one action — offered once on a screen: the empty state carries it when there
   is nothing yet, and a failed harvest is the red plate whose Retry is the way. The columns
   are the shared figures; a line sold for another currency names it (`90k tokkul`).
+   Both lists load in chunks of 200 as the table's sentinel comes into view. A failed
+   later chunk is the list's own failure, never the page's: the rows, the count and the
+   loaded count stay, and the shared `ErrorState` takes the loading line's place under the
+   rows (`DataTable`'s `loadMoreError`) with a Retry that asks for that chunk again at its
+   own offset; the sentinel stays quiet until then. Only a failed first chunk is the page's
+   error (#698).
 - **Archaeology collection costs** (backend only; the screen waits for the design lead):
   `GET /api/calculators/archaeology` transcribes the wiki's `Module:Archaeology collection
   costs` (the cost table on the Chronotes page) over the harvested `archaeology_*` store
@@ -604,7 +610,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   loading skeleton (`loadingLabel`; shaped like the arrangement), the caller's
   empty node, the caller's `error` node (shown with its Retry instead of rows,
   skeleton or empty state) and, when `onEndReached` is given, the scroll
-  container and sentinel for infinite scroll. Its scroll container is the one
+  container and sentinel for infinite scroll: `loadingMore` is the status line
+  while a chunk is out, and `loadMoreError` is the caller's node in the same
+  place, under the rows (which stay), when that chunk failed instead. Its
+  scroll container is the one
   thing a page tunes: override the `--data-table-max-height` CSS variable on an
   ancestor to change its maximum height (default `70vh`). The sort controls and
   the switch show only over rows (they stay through a re-query so the control

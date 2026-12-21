@@ -604,3 +604,83 @@ describe('High Alch filters: the shared FormControls at the small size', () => {
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Clear filters' })).toBeNull());
   });
 });
+
+// The regression pin for a failed next chunk (#698): the sentinel's request
+// for chunk 2 can fail like any other (a 502, a dropped connection). That is
+// the list's own failure — the rows, the count and the loaded count stay, and
+// the chunk gets its own Retry at its own offset — never the page's error,
+// which only a failed first chunk is.
+describe('High Alch loads more: a failed next chunk keeps the loaded rows', () => {
+  const first = Array.from({ length: 200 }, (_, i) => item({ id: i + 1, name: `Item ${i + 1}`, wiki_url: null }));
+  const tail = Array.from({ length: 50 }, (_, i) => item({ id: 1000 + i, name: `Tail ${i}`, wiki_url: null }));
+
+  it('a failed first chunk is the page error; a failed later chunk keeps the rows and retries that chunk at its offset', async () => {
+    const user = userEvent.setup();
+    let releaseRetry;
+    api.getAlch
+      .mockRejectedValueOnce(new Error('wiki did not answer'))
+      .mockResolvedValueOnce(page(first, { total: 600 }))
+      // The sentinel's chunk: a 502.
+      .mockRejectedValueOnce({ response: { status: 502, data: { error: { message: 'Upstream unavailable' } } } })
+      // Its Retry hangs until the test releases it.
+      .mockImplementationOnce(
+        () => new Promise((resolve) => {
+          releaseRetry = () => resolve(page(tail, { total: 600, offset: 200 }));
+        })
+      );
+    vi.stubGlobal('IntersectionObserver', MockIntersectionObserver);
+    const { container } = renderHighAlch();
+
+    // A failed first chunk is still the page's error, with its Retry.
+    const pageError = await screen.findByRole('alert');
+    expect(pageError).toHaveTextContent('wiki did not answer');
+    expect(screen.queryByRole('table')).toBeNull();
+    await user.click(within(pageError).getByRole('button', { name: 'Retry' }));
+    expect(api.getAlch).toHaveBeenCalledTimes(2);
+    expect(lastAlchCall()).toMatchObject({ offset: 0 });
+    await rowsReady(container, 200);
+    expect(screen.getByText('Showing 200 of 600 items')).toHaveClass('list-progress');
+
+    // The sentinel asks for chunk 2, and that one request fails.
+    act(() => {
+      MockIntersectionObserver.instances[0].callback([{ isIntersecting: true }]);
+    });
+    const chunkError = await screen.findByRole('alert');
+    expect(chunkError).toHaveTextContent('Upstream unavailable');
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+
+    // The rows, the count and the loaded count stay: the table is still the table.
+    expect(rows(container)).toHaveLength(200);
+    expect(screen.getByText('Every item with a High Alch value — 600 items')).toHaveClass('alch-count');
+    expect(screen.getByText('Showing 200 of 600 items')).toHaveClass('list-progress');
+    // The failure sits where the chunk would have landed — under the rows,
+    // inside the table's own scroll frame — as the shared ErrorState with the
+    // shared small Retry.
+    expect(chunkError).toHaveClass('error-state');
+    expect(chunkError.closest('.data-table-scroll')).not.toBeNull();
+    expect(within(chunkError).getByRole('button', { name: 'Retry' })).toHaveClass('ds-btn', 'ds-btn--sm');
+
+    // The sentinel is still in view and keeps reporting it: nothing is asked
+    // again until Retry — no retry storm.
+    const observer = MockIntersectionObserver.instances[0];
+    act(() => observer.callback([{ isIntersecting: true }]));
+    act(() => observer.callback([{ isIntersecting: true }]));
+    expect(api.getAlch).toHaveBeenCalledTimes(3);
+
+    // Retry asks for the same chunk, never from the first: the plate gives
+    // way to the loading line and the rows stay while it is out.
+    await user.click(within(chunkError).getByRole('button', { name: 'Retry' }));
+    expect(api.getAlch).toHaveBeenCalledTimes(4);
+    expect(lastAlchCall()).toMatchObject({ offset: 200, sort: 'profit' });
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByRole('status')).toHaveTextContent('Loading more');
+    expect(rows(container)).toHaveLength(200);
+    expect(screen.getByText('Showing 200 of 600 items')).toHaveClass('list-progress');
+
+    // A success appends its rows and clears the failure.
+    releaseRetry();
+    await rowsReady(container, 250);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByText('Showing 250 of 600 items')).toHaveClass('list-progress');
+  });
+});
