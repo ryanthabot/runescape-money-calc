@@ -37,6 +37,23 @@ describe('bucket query building', () => {
     );
   });
 
+  // Issue #841: escaping only the quote assumes a backslash-escaped string
+  // literal, so a backslash in the value must be escaped too. Otherwise a
+  // value ending in `\` escapes the closing quote and the whole query breaks.
+  it('escapes the backslash itself so a value ending in one cannot break the literal', () => {
+    const query = buildQuery('recipe', null, {
+      whereAny: { column: 'production_main_output', values: ['C:\\temp\\'] }
+    });
+    expect(query).toContain(`{'production_main_output','C:\\\\temp\\\\'}`);
+  });
+
+  it('escapes a backslash next to a quote', () => {
+    const query = buildQuery('infobox_item', null, {
+      where: { column: 'item_name', value: "a\\'b" }
+    });
+    expect(query).toContain(`.where('item_name','a\\\\\\'b')`);
+  });
+
   it('adds no condition for an empty whereAny list', () => {
     const query = buildQuery('recipe', ['page_name'], { whereAny: { column: 'production_main_output', values: [] } });
     expect(query).toBe(`bucket('recipe').select('page_name').limit(500).offset(0).run()`);

@@ -11,6 +11,11 @@ const { USER_AGENT } = require('./upstreamPolite');
 const API_URL = 'https://runescape.wiki/api.php';
 const PAGE_SIZE = 500;
 const MAX_RETRIES = 4;
+// Hard ceiling for one bucket read. The buckets this app fetches are bounded
+// (<= ~20k rows), so hitting it means the upstream is not advancing the
+// offset (or the bucket is growing under the read) and the paginator must
+// stop instead of looping forever and growing its rows without bound.
+const MAX_ROWS = 100000;
 
 // A 200 response whose body is neither {error} nor {bucket: [...]} is
 // UNREADABLE, not empty: reading it as [] makes fetchAllRows report
@@ -42,8 +47,11 @@ const http = axios.create({
   }
 });
 
+// The Bucket string literal is backslash-escaped, so the backslash itself is
+// escaped before the quote: escaping only the quote lets a value ending in
+// `\` escape the closing quote and break the whole query.
 function quote(value) {
-  return String(value).replace(/'/g, "\\'");
+  return String(value).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 }
 
 // One Bucket condition table: {'column','value'}.
@@ -128,18 +136,28 @@ async function fetchPage(bucket, select, options, offset) {
 
 /**
  * Fetch every row of a bucket in paginated batches. Calls onProgress(done)
- * after each page. Rows are accumulated and returned whole — buckets used
- * here are bounded (<= ~20k rows), so this stays comfortably in memory.
+ * after each page. Rows are accumulated and returned whole; the buckets used
+ * here are bounded, and a read that passes MAX_ROWS is rejected rather than
+ * accumulated further.
  */
 async function fetchAllRows(bucket, select, options = {}, onProgress = null) {
   const all = [];
+  const limit = options.limit || PAGE_SIZE;
   let offset = 0;
-  // Iterate until a page comes back short; the API has no total count.
+  // Iterate until a page comes back short; the API has no total count. A
+  // full page past the row cap means the upstream is not advancing: stop
+  // with an error naming the cap and the bucket instead of looping forever.
   for (;;) {
     const page = await fetchPage(bucket, select, options, offset);
     all.push(...page);
     if (onProgress) onProgress(all.length);
-    if (page.length < (options.limit || PAGE_SIZE)) break;
+    if (page.length < limit) break;
+    if (all.length > MAX_ROWS) {
+      throw new Error(
+        `Bucket '${bucket}' exceeded the ${MAX_ROWS}-row fetch cap after ${all.length} rows ` +
+          `(offset ${offset}): the API keeps returning full pages, so the read was stopped.`
+      );
+    }
     offset += page.length;
   }
   return all;
