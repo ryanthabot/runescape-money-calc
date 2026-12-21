@@ -21,7 +21,7 @@
 const wiki = require('./wiki');
 const wikiTitles = require('./wikiTitles');
 const reviewLedger = require('./reviewLedger');
-const { getOne, run } = require('../models/database');
+const { getDatabase, getOne, run } = require('../models/database');
 
 let syncRunning = false;
 
@@ -191,7 +191,29 @@ function mergeNullFields(page, stored) {
   return merged;
 }
 
+// The recorded source state for a guide row: prefer the wiki revision id the
+// page was fetched at, fall back to a content fingerprint of the wiki-derived
+// fields when no revision is available.
+function guideSourceRevision(page) {
+  const candidate = page && (page.revisionId || page.revid || page.wikiRevisionId);
+  if (Number.isInteger(candidate) && candidate > 0) return candidate;
+  const crypto = require('crypto');
+  const payload = JSON.stringify({
+    name: page && page.name,
+    category: page && page.category,
+    members: page && page.members,
+    profitPerHourStated: page && page.profitPerHourStated,
+    requirements: page && page.requirements,
+    description: page && page.description,
+    rawWikitext: page && page.rawWikitext
+  });
+  const hash = crypto.createHash('sha256').update(payload).digest('hex');
+  const n = parseInt(hash.slice(0, 8), 16);
+  return Number.isFinite(n) && n > 0 ? n : 1;
+}
+
 function upsertWikiGuide(key, page) {
+  reviewLedger.ensureReviewColumns(getDatabase());
   // A readable page always carries wikitext; an empty parse is an unreadable
   // shape that slipped through (or a transient null result) and must never
   // overwrite a stored guide with null fields.
@@ -201,10 +223,11 @@ function upsertWikiGuide(key, page) {
 
   if (!existing) {
     const requirementsJson = JSON.stringify(page.requirements || []);
+    const revisionId = guideSourceRevision(page);
     run(
       `INSERT INTO guides (wiki_key, origin, name, category, members, profit_per_hour_stated,
-        requirements, description, wiki_url, raw_wikitext, wiki_fetched_at)
-       VALUES (?, 'wiki', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        requirements, description, wiki_url, raw_wikitext, wiki_fetched_at, wiki_revision_id)
+       VALUES (?, 'wiki', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         key,
         page.name,
@@ -215,7 +238,8 @@ function upsertWikiGuide(key, page) {
         page.description,
         page.wikiUrl,
         page.rawWikitext,
-        fetchedAt
+        fetchedAt,
+        revisionId
       ]
     );
     return;
@@ -228,14 +252,15 @@ function upsertWikiGuide(key, page) {
     // User edits win; refresh the stored original and the wikitext anchor.
     run(
       `UPDATE guides SET original_snapshot = ?, raw_wikitext = ?, wiki_fetched_at = ?,
-        updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-      [snapshotOf(merged), page.rawWikitext, fetchedAt, existing.id]
+        wiki_revision_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+      [snapshotOf(merged), page.rawWikitext, fetchedAt, guideSourceRevision(page), existing.id]
     );
   } else {
+    const revisionId = guideSourceRevision(page);
     run(
       `UPDATE guides SET name = ?, category = ?, members = ?, profit_per_hour_stated = ?,
         requirements = ?, description = ?, wiki_url = ?, raw_wikitext = ?, wiki_fetched_at = ?,
-        updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+        wiki_revision_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
       [
         merged.name,
         merged.category,
@@ -246,6 +271,7 @@ function upsertWikiGuide(key, page) {
         merged.wikiUrl,
         page.rawWikitext,
         fetchedAt,
+        revisionId,
         existing.id
       ]
     );
