@@ -203,18 +203,28 @@ router.get('/warnings', async (req, res, next) => {
       [windowStartIso]
     );
 
+    // Normalise each target's name once for the whole request, so the matcher
+    // and the label do not re-normalise it per announcement.
+    for (const item of targets.values()) {
+      item.normalized_name = item.item_name ? updateMatcher.normalizePhrase(item.item_name) : '';
+      item.label = updateMatcher.labelForNormalizedPhrase(item.normalized_name);
+    }
+
     const warnings = [];
     for (const announcement of announcements) {
       const text = typeof announcement.page_text === 'string' ? announcement.page_text : '';
       if (!text) continue;
+      const hay = updateMatcher.normalizePhrase(text);
+      if (!hay) continue;
       for (const item of targets.values()) {
-        if (!item.item_name || !updateMatcher.mentionedInText(item.item_name, text)) continue;
+        if (!item.item_name || !item.normalized_name) continue;
+        if (!updateMatcher.mentionedInNormalizedText(item.normalized_name, hay)) continue;
         warnings.push({
           api_item_id: item.api_item_id,
           item_name: item.item_name,
           wiki_url: item.wiki_url,
           kinds: [...item.kinds].sort(),
-          match: updateMatcher.labelForName(item.item_name),
+          match: item.label,
           announcement: {
             guid: announcement.guid,
             title: announcement.title,
