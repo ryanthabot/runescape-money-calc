@@ -1,0 +1,68 @@
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-zDj6Nl\runescape_calc.db
+
+      at log (src/models/database.js:77:11)
+
+FAIL test/watchlistLatestAge.test.js
+  GET /api/watchlist price age
+    ├ù ages a latest-priced row by the feedΓÇÖs own instant, not the catalogueΓÇÖs (163 ms)
+    ΓêÜ keeps the catalogue meta for a guide-priced row (8 ms)
+    ΓêÜ keeps an unknown row null with its reason and the catalogue meta (7 ms)
+    ΓêÜ falls back to the catalogue meta when the feed entry carries no instant (9 ms)
+    ├ù keeps the response field for field unchanged apart from the corrected ages (15 ms)
+
+  ΓùÅ GET /api/watchlist price age ΓÇ║ ages a latest-priced row by the feedΓÇÖs own instant, not the catalogueΓÇÖs
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "2026-12-19T12:00:00.000Z"
+    Received: "2026-12-18T00:00:00.000Z"
+
+      50 |     expect(price.kind).toBe('latest');
+      51 |     // Its meta is the feed's, not the catalogue's.
+    > 52 |     expect(price.fetched_at).toBe(FEED_INSTANT);
+         |                              ^
+      53 |     expect(price.age_seconds).toBe(FEED_AGE_SECONDS);
+      54 |     expect(price.fetched_at).not.toBe(CATALOG_INSTANT);
+      55 |     expect(price.age_seconds).not.toBe(CATALOG_AGE_SECONDS);
+
+      at Object.toBe (test/watchlistLatestAge.test.js:52:30)
+
+  ΓùÅ GET /api/watchlist price age ΓÇ║ keeps the response field for field unchanged apart from the corrected ages
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+    @@ -7,12 +7,12 @@
+            "id": 5,
+            "item_name": "Abyssal whip",
+            "note": null,
+            "position": 1,
+            "price": Object {
+    -         "age_seconds": 7200,
+    -         "fetched_at": "2026-12-19T12:00:00.000Z",
+    +         "age_seconds": 136800,
+    +         "fetched_at": "2026-12-18T00:00:00.000Z",
+              "kind": "latest",
+              "value": 1600000,
+            },
+            "wiki_url": "https://runescape.wiki/w/Abyssal%20whip",
+          },
+
+       98 |
+       99 |     const res = await request(app).get('/api/watchlist').expect(200);
+    > 100 |     expect(res.body).toEqual({
+          |                      ^
+      101 |       count: 2,
+      102 |       items: [
+      103 |         {
+
+      at Object.toEqual (test/watchlistLatestAge.test.js:100:22)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 3 passed, 5 total
+Snapshots:   0 total
+Time:        2.794 s
+Ran all test suites matching /test\\watchlistLatestAge.test.js/i.
