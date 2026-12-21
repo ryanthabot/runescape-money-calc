@@ -1,0 +1,82 @@
+// stripWikitext is the plain-text step of a guide sync. It is not exported,
+// so these tests drive it through fetchGuidePage, its real caller.
+//
+// Issue #839: the template stripper used to remove only the innermost level
+// per pass and loop until nothing changed, so N nested {{ took N passes over
+// an O(N) string: quadratic. One deeply nested wiki page stalled the whole
+// guide sync.
+jest.mock('axios', () => {
+  const get = jest.fn();
+  return { __esModule: true, default: { get }, get };
+});
+
+function setup() {
+  jest.clearAllMocks();
+  let wiki;
+  let axiosMock;
+  jest.isolateModules(() => {
+    axiosMock = require('axios').default;
+    wiki = require('../src/services/wiki');
+  });
+  return { wiki, axiosMock };
+}
+
+function serveParsedPage(axiosMock, wikitext) {
+  axiosMock.get.mockResolvedValue({
+    data: { parse: { wikitext, text: '' } }
+  });
+}
+
+// {{t|{{t|...x...}}}} at the given depth.
+function nestedTemplate(depth) {
+  let inner = 'x';
+  for (let i = 0; i < depth; i++) inner = `{{t|${inner}}}`;
+  return inner;
+}
+
+describe('stripWikitext', () => {
+  test('ordinary wikitext keeps its plain text', async () => {
+    const { wiki, axiosMock } = setup();
+    serveParsedPage(
+      axiosMock,
+      '{{Mmgtable|Activity=[[Mining]] iron ore|Details=' +
+        'Mine [[Iron ore]] at the [[Mining site|mine]] {{Cleanup}} ' +
+        '<ref name="x">source</ref> for {{Coins|500}} profit}}'
+    );
+
+    const page = await wiki.fetchGuidePage('Money making guide/Test');
+
+    expect(page.name).toBe('Mining iron ore');
+    expect(page.description).toBe('Mine Iron ore at the mine for profit');
+  });
+
+  test('nested templates are removed outermost with their content', async () => {
+    const { wiki, axiosMock } = setup();
+    serveParsedPage(
+      axiosMock,
+      '{{Mmgtable|Activity=Test|Details=A {{outer|{{inner|{{deepest|v}}}}}} B}}'
+    );
+
+    const page = await wiki.fetchGuidePage('Money making guide/Test');
+
+    expect(page.description).toBe('A B');
+  });
+
+  // The regression test for issue #839: a linear stripper answers a deeply
+  // nested page in milliseconds, the old one level per pass loop took
+  // seconds. The bound is loose (about 100x the linear time) so a slow CI
+  // machine cannot fail it; the quadratic code is far over it.
+  test('deeply nested wikitext is stripped in linear time', async () => {
+    const { wiki, axiosMock } = setup();
+    serveParsedPage(
+      axiosMock,
+      `{{Mmgtable|Activity=Test|Details=${nestedTemplate(20000)}}}`
+    );
+
+    const start = process.hrtime.bigint();
+    await wiki.fetchGuidePage('Money making guide/Test');
+    const elapsedMs = Number(process.hrtime.bigint() - start) / 1e6;
+
+    expect(elapsedMs).toBeLessThan(1000);
+  }, 30000);
+});
