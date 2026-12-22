@@ -2,6 +2,7 @@ import { useState, useEffect, useId, useLayoutEffect, useRef } from 'react';
 import { getItemHistory, getApiErrorMessage } from '../api';
 import { formatGp, formatNumber } from '../money';
 import { formatChartDay, formatChartMonth } from '../dateTime';
+import ErrorState from './ErrorState';
 import '../styles/PriceChart.css';
 
 // One source of truth for each overlay line's dash pattern; the legend swatches
@@ -518,12 +519,14 @@ function LegendItem({ swatch, label, value }) {
   );
 }
 
-// One answer per item: an answer that belongs to another item is kept but
-// never shown, so a new item reads as loading until its own history lands and
-// a slow request for the previous item cannot replace it. The state is keyed
-// by the request instead of being reset from an effect.
+// One answer per item and attempt: an answer that belongs to another item or
+// an earlier attempt is kept but never shown, so a new item — and a retry —
+// read as loading until their own history lands and a slow request for the
+// previous attempt cannot replace it. The state is keyed by the request
+// instead of being reset from an effect.
 const NO_HISTORY = Object.freeze({
   itemId: null,
+  attempt: 0,
   status: 'loading',
   points: null,
   overlays: null,
@@ -533,6 +536,9 @@ const NO_HISTORY = Object.freeze({
 
 export function ItemHistoryChart({ itemId, ranges = null, defaultRange = null }) {
   const [history, setHistory] = useState(NO_HISTORY);
+  // The attempt: bumped by the error state's Retry, so asking again is the
+  // player's click on a control, never an effect of its own.
+  const [attempt, setAttempt] = useState(0);
   // The range shown: the caller's default, else the longest offered. A
   // change is the player's click on a range chip, so it is set in that
   // handler and never from an effect.
@@ -557,6 +563,7 @@ export function ItemHistoryChart({ itemId, ranges = null, defaultRange = null })
         }
         setHistory({
           itemId,
+          attempt,
           status: 'ready',
           points: pts,
           overlays: response.data && response.data.overlays ? response.data.overlays : null,
@@ -570,6 +577,7 @@ export function ItemHistoryChart({ itemId, ranges = null, defaultRange = null })
         if (cancelled) return;
         setHistory({
           itemId,
+          attempt,
           status: 'error',
           points: null,
           overlays: null,
@@ -584,9 +592,9 @@ export function ItemHistoryChart({ itemId, ranges = null, defaultRange = null })
       cancelled = true;
       if (retryTimer) clearTimeout(retryTimer);
     };
-  }, [itemId]);
+  }, [itemId, attempt]);
 
-  const current = history.itemId === itemId ? history : NO_HISTORY;
+  const current = history.itemId === itemId && history.attempt === attempt ? history : NO_HISTORY;
 
   if (current.status === 'loading') {
     return (
@@ -604,7 +612,7 @@ export function ItemHistoryChart({ itemId, ranges = null, defaultRange = null })
     );
   }
   if (current.status === 'error') {
-    return <div className="error-message history-chart-error" role="alert" aria-live="assertive">{current.error}</div>;
+    return <ErrorState message={current.error} onRetry={() => setAttempt((n) => n + 1)} />;
   }
   if (!current.points || current.points.length === 0) {
     return (

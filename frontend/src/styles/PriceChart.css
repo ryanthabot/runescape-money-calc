@@ -196,10 +196,6 @@
   line-height: var(--line-height-sm);
 }
 
-.history-chart-error {
-  margin-bottom: 0;
-}
-
 /* --- Overlay chips ----------------------------------------------------------
    One pill per overlay, each carrying a dash of its own line colour, so the
    key to the chart is on the chart. */
