@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { act, render, screen, fireEvent, within } from '@testing-library/react';
+import { act, render, screen, fireEvent, within, waitFor } from '@testing-library/react';
 import * as api from '../api';
 import { ItemHistoryChart, OVERLAY_DASH, CHART_RANGES } from '../components/PriceChart';
 import { formatNumber } from '../money';
@@ -44,6 +44,42 @@ function quarter() {
   return {
     points,
     overlays: { ma30: ma(30), ma90: ma(90), ma200: ma(200), median90: ma(90) }
+  };
+}
+
+// The answer the history route serves for an asked window: that window's
+// points with the overlays recomputed over them (the mock cuts the same
+// arrays), and the range meta alongside. `days == null` is the legacy view:
+// the whole series, no range meta.
+function ranged(data, days) {
+  const offset = days == null ? 0 : Math.max(0, data.points.length - days);
+  const points = data.points.slice(offset);
+  const cut = (values) => values.slice(offset);
+  return {
+    data: {
+      points,
+      days_stored: 90,
+      ...(days != null
+        ? {
+            range: {
+              days,
+              from: `${points[0].day}T00:00:00.000Z`,
+              to: `${points[points.length - 1].day}T00:00:00.000Z`
+            },
+            gaps: [],
+            sources: {
+              archive: { points: 0, first: null, last: null },
+              daily: { points: points.length, first: points[0].day, last: points[points.length - 1].day }
+            }
+          }
+        : {}),
+      overlays: {
+        ma30: cut(data.overlays.ma30),
+        ma90: cut(data.overlays.ma90),
+        ma200: cut(data.overlays.ma200),
+        median90: cut(data.overlays.median90)
+      }
+    }
   };
 }
 
@@ -546,57 +582,170 @@ describe('PriceChart', () => {
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
   });
 
-  it('a chart without ranges shows no range chips and draws the last 90 days', async () => {
+  it('a chart without ranges shows no range chips, asks the legacy view, and draws the last 90 days', async () => {
     const data = quarter();
     api.getItemHistory.mockResolvedValue({ data: { points: data.points, overlays: data.overlays } });
     const { container } = render(<ItemHistoryChart itemId={4151} />);
     await screen.findByRole('img');
+    expect(api.getItemHistory).toHaveBeenCalledWith(4151);
     expect(screen.queryByRole('group', { name: 'Chart range' })).not.toBeInTheDocument();
     expect(container.querySelectorAll('.history-vol-bar').length).toBe(90);
     expect(screen.getByRole('img')).toHaveAccessibleName(/last 90 days/);
   });
 
-  it('offers a range chip per range, draws the longest until another is pressed, and reads once for all of them', async () => {
+  it('offers the ranges the route answers, shortest first, inside its 400-day ceiling', () => {
+    expect(CHART_RANGES.map((entry) => `${entry.label}=${entry.days}`)).toEqual([
+      '7D=7',
+      '1M=30',
+      '3M=90',
+      '6M=180',
+      '1Y=365'
+    ]);
+  });
+
+  it('offers a chip per range, fetches each one its own window, and draws that answer', async () => {
     const data = quarter();
-    api.getItemHistory.mockResolvedValue({ data: { points: data.points, overlays: data.overlays } });
+    api.getItemHistory.mockImplementation((_itemId, params) =>
+      Promise.resolve(ranged(data, params ? params.days : null))
+    );
     const { container } = render(<ItemHistoryChart itemId={4151} ranges={CHART_RANGES} />);
     await screen.findByRole('img');
     const group = () => screen.getByRole('group', { name: 'Chart range' });
-    expect(within(group()).getAllByRole('button')).toHaveLength(3);
-    expect(within(group()).getByRole('button', { name: '3M' })).toHaveAttribute('aria-pressed', 'true');
+    // The longest range is asked first, with its own days.
+    expect(within(group()).getAllByRole('button')).toHaveLength(5);
+    expect(api.getItemHistory).toHaveBeenCalledWith(4151, { days: 365 });
+    expect(within(group()).getByRole('button', { name: '1Y' })).toHaveAttribute('aria-pressed', 'true');
+    // The stored series answers the 1Y ask with its 90 days, drawn whole.
     expect(container.querySelectorAll('.history-vol-bar').length).toBe(90);
     expect(screen.getByRole('img')).toHaveAccessibleName(/last 90 days/);
 
+    // Another chip is another read, of its own window, drawn whole.
     fireEvent.click(within(group()).getByRole('button', { name: '7D' }));
-    expect(container.querySelectorAll('.history-vol-bar').length).toBe(7);
+    await waitFor(() => expect(container.querySelectorAll('.history-vol-bar').length).toBe(7));
+    expect(api.getItemHistory).toHaveBeenLastCalledWith(4151, { days: 7 });
     expect(within(group()).getByRole('button', { name: '7D' })).toHaveAttribute('aria-pressed', 'true');
-    expect(within(group()).getByRole('button', { name: '3M' })).toHaveAttribute('aria-pressed', 'false');
+    expect(within(group()).getByRole('button', { name: '1Y' })).toHaveAttribute('aria-pressed', 'false');
     expect(screen.getByRole('img')).toHaveAccessibleName(/last 7 days/);
 
     fireEvent.click(within(group()).getByRole('button', { name: '1M' }));
-    expect(container.querySelectorAll('.history-vol-bar').length).toBe(30);
-    expect(api.getItemHistory).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(container.querySelectorAll('.history-vol-bar').length).toBe(30));
+    expect(api.getItemHistory).toHaveBeenLastCalledWith(4151, { days: 30 });
+    expect(screen.getByRole('img')).toHaveAccessibleName(/last 30 days/);
   });
 
-  it('the overlay lines are cut to the drawn range, so they stay aligned with the points', async () => {
+  it('a range ask in flight keeps the previous range drawn with a quiet loading note', async () => {
     const data = quarter();
-    api.getItemHistory.mockResolvedValue({ data: { points: data.points, overlays: data.overlays } });
+    let release;
+    const pending = new Promise((resolve) => {
+      release = resolve;
+    });
+    api.getItemHistory.mockResolvedValueOnce(ranged(data, 365)).mockReturnValueOnce(pending);
     const { container } = render(<ItemHistoryChart itemId={4151} ranges={CHART_RANGES} />);
+    await screen.findByRole('img');
+    expect(container.querySelectorAll('.history-vol-bar').length).toBe(90);
+
+    fireEvent.click(within(screen.getByRole('group', { name: 'Chart range' })).getByRole('button', { name: '7D' }));
+    // The previous range stays drawn — no skeleton, a quiet note.
+    expect(container.querySelector('.chart-skeleton')).toBeNull();
+    expect(container.querySelectorAll('.history-vol-bar').length).toBe(90);
+    expect(screen.getByText('Loading the 7D history…')).toHaveAttribute('role', 'status');
+
+    release(ranged(data, 7));
+    await waitFor(() => expect(container.querySelectorAll('.history-vol-bar').length).toBe(7));
+    expect(screen.queryByText('Loading the 7D history…')).toBeNull();
+  });
+
+  it('a failed range ask keeps the previous range drawn and offers its own Retry', async () => {
+    const data = quarter();
+    api.getItemHistory
+      .mockResolvedValueOnce(ranged(data, 365))
+      .mockRejectedValueOnce(new Error('The price source did not answer.'));
+    const { container } = render(<ItemHistoryChart itemId={4151} ranges={CHART_RANGES} />);
+    await screen.findByRole('img');
+    fireEvent.click(within(screen.getByRole('group', { name: 'Chart range' })).getByRole('button', { name: '7D' }));
+    // The 1Y answer stays drawn; the failure is the ask's own, retryable.
+    await screen.findByRole('alert');
+    expect(container.querySelectorAll('.history-vol-bar').length).toBe(90);
+    expect(screen.getByRole('alert')).toHaveTextContent('The price source did not answer.');
+    expect(within(screen.getByRole('alert')).getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+
+    api.getItemHistory.mockResolvedValueOnce(ranged(data, 7));
+    fireEvent.click(within(screen.getByRole('alert')).getByRole('button', { name: 'Retry' }));
+    await waitFor(() => expect(container.querySelectorAll('.history-vol-bar').length).toBe(7));
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(api.getItemHistory).toHaveBeenLastCalledWith(4151, { days: 7 });
+  });
+
+  it('a ranged answer draws all of its points, the archive’s intraday rows included', async () => {
+    // Seven days answered hourly: eight captures a day, a point with no `day`
+    // and no volume — the archive's own shape.
+    const points = Array.from({ length: 7 * 8 }, (_, i) => {
+      const at = new Date(Date.UTC(2026, 11, 12 + Math.floor(i / 8), (i % 8) * 3)).toISOString();
+      return {
+        at,
+        kind: 'latest',
+        price: 1000 + i,
+        capturedAt: at,
+        buy: 1000 + i,
+        sell: 1002 + i,
+        age: { at, age_seconds: 60 }
+      };
+    });
+    api.getItemHistory.mockResolvedValue({
+      data: {
+        points,
+        days_stored: 90,
+        range: { days: 7, from: points[0].at, to: points[points.length - 1].at },
+        gaps: [],
+        sources: { archive: { points: points.length, first: points[0].at, last: points[points.length - 1].at } },
+        overlays: { ma30: [], ma90: [], ma200: [], median90: [] }
+      }
+    });
+    // The asked range is 7D (`defaultRange`), so the answer's 56 points
+    // exceed the window's days: a component that cut a ranged answer to its
+    // asked days would draw 7 bars here, not 56.
+    const { container } = render(
+      <ItemHistoryChart itemId={4151} ranges={CHART_RANGES} defaultRange="7d" />
+    );
+    await screen.findByRole('img');
+    // 56 points drawn whole — never cut to the 7 asked days.
+    expect(container.querySelectorAll('.history-vol-bar').length).toBe(56);
+    // The name says the days the window spans, not the points it draws.
+    expect(screen.getByRole('img')).toHaveAccessibleName(/last 7 days/);
+    // An intraday point has no volume: the legend reads the em dash, never a 0.
+    const volume = Array.from(container.querySelectorAll('.legend-item')).find((el) =>
+      el.textContent.includes('Volume')
+    );
+    expect(volume).toHaveTextContent('—');
+  });
+
+  it('the overlays arrive aligned with their range, so they stay aligned with the drawn points', async () => {
+    const data = quarter();
+    api.getItemHistory.mockImplementation((_itemId, params) =>
+      Promise.resolve(ranged(data, params ? params.days : null))
+    );
+    const { container } = render(<ItemHistoryChart itemId={4151} ranges={CHART_RANGES} />);
+    await screen.findByRole('img');
     fireEvent.click(await screen.findByRole('button', { name: '30-day MA' }));
     fireEvent.click(within(screen.getByRole('group', { name: 'Chart range' })).getByRole('button', { name: '1M' }));
-    // The latest day is the 90th; its 30-day average is the 90th value, which
-    // over the 30-day window is the index-30 series' last point, not the 30th.
+    await waitFor(() => expect(container.querySelectorAll('.history-vol-bar').length).toBe(30));
+    // The 1M answer carries its own overlays over its own window: the latest
+    // day's average is the answer's last value (the full series' 90th), not
+    // the 30th.
     const entry = Array.from(container.querySelectorAll('.legend-item')).find((el) =>
       el.textContent.includes('30-day MA')
     );
     expect(entry).toHaveTextContent(`30-day MA${formatNumber(89, { compact: true })}`);
   });
 
-  it('opens on the caller’s default range when it gives one', async () => {
+  it('opens on the caller’s default range and fetches its window', async () => {
     const data = quarter();
-    api.getItemHistory.mockResolvedValue({ data: { points: data.points, overlays: data.overlays } });
+    api.getItemHistory.mockImplementation((_itemId, params) =>
+      Promise.resolve(ranged(data, params ? params.days : null))
+    );
     const { container } = render(<ItemHistoryChart itemId={4151} ranges={CHART_RANGES} defaultRange="1m" />);
     await screen.findByRole('img');
+    expect(api.getItemHistory).toHaveBeenCalledWith(4151, { days: 30 });
     expect(container.querySelectorAll('.history-vol-bar').length).toBe(30);
     expect(
       within(screen.getByRole('group', { name: 'Chart range' })).getByRole('button', { name: '1M' })
@@ -689,30 +838,51 @@ describe('PriceChart', () => {
   it('keeps a mid-window gap’s own days when the drawn points reach back past the pressed window', async () => {
     const data = quarter();
     const gap = { from: '2026-12-09', to: '2026-12-14', days: 6, kind: 'no stored data' };
-    const stored = data.points.map((point) => point.day < gap.from || point.day > gap.to);
-    api.getItemHistory.mockResolvedValue({
-      data: {
-        points: data.points.filter((_, i) => stored[i]),
-        overlays: Object.fromEntries(
-          Object.entries(data.overlays).map(([key, values]) => [key, values.filter((_, i) => stored[i])])
-        ),
-        gaps: [gap],
-        // 20 Sep to 18 Dec: the 90 days the fixture holds.
-        range: { days: 90, from: '2026-09-20T00:00:00.000Z', to: '2026-12-18T23:59:59.999Z' }
-      }
+    // Each range is its own read: the route answers the window's own points —
+    // a gap day never a point (#943) — its overlays cut to the same span, and
+    // the window's gaps clipped to it. Even a served gap wider than its
+    // window is narrowed to the answer's range here, so it is counted over
+    // the drawn days only.
+    api.getItemHistory.mockImplementation((_itemId, params) => {
+      const days = params ? params.days : null;
+      const first =
+        days == null ? data.points[0].day : data.points[Math.max(0, data.points.length - days)].day;
+      const inWindow = data.points
+        .map((point, i) => ({ point, i }))
+        .filter(({ point }) => point.day >= first && (point.day < gap.from || point.day > gap.to));
+      return Promise.resolve({
+        data: {
+          points: inWindow.map(({ point }) => point),
+          overlays: Object.fromEntries(
+            Object.entries(data.overlays).map(([key, values]) => [key, inWindow.map(({ i }) => values[i])])
+          ),
+          gaps: [gap],
+          range: {
+            days,
+            from: `${first}T00:00:00.000Z`,
+            to: `${data.points[data.points.length - 1].day}T00:00:00.000Z`
+          }
+        }
+      });
     });
     render(<ItemHistoryChart itemId={4151} ranges={CHART_RANGES} />);
     const chart = await screen.findByRole('img');
+    // The 1Y window opens on the series' first day: the whole gap.
     expect(chart).toHaveAccessibleDescription(/Dec 9, 2026 to Dec 14, 2026 \(6 days\)/);
 
     fireEvent.click(
       within(screen.getByRole('group', { name: 'Chart range' })).getByRole('button', { name: '7D' })
     );
-    // The 7-day window is Dec 12 to Dec 18. Its seven points reach back to
-    // Dec 6, because the gap's days hold none: the plot draws them, so the
-    // gap keeps the days it really covers, Dec 9-14.
-    expect(screen.getByRole('img')).toHaveAccessibleDescription(
-      /Dec 9, 2026 to Dec 14, 2026 \(6 days\)/
+    // The 7-day window is Dec 12 to Dec 18: the route serves the window's own
+    // gap, clipped to it, and the served span is narrowed to Dec 12-14 and
+    // recounted. Its four points are under five days, so the chart asks once
+    // more before drawing — the follow-up is given time.
+    await waitFor(
+      () =>
+        expect(screen.getByRole('img')).toHaveAccessibleDescription(
+          /Dec 12, 2026 to Dec 14, 2026 \(3 days\)/
+        ),
+      { timeout: 4000 }
     );
   });
 
@@ -744,15 +914,32 @@ describe('PriceChart', () => {
       { from: '2026-09-21', to: '2026-09-22', days: 2, kind: 'no stored data' },
       { from: '2026-12-16', to: '2026-12-17', days: 2, kind: 'no stored data' }
     ];
-    const points = data.points.filter((p) => !gaps.some((g) => p.day >= g.from && p.day <= g.to));
-    api.getItemHistory.mockResolvedValue({ data: { points, overlays: data.overlays, gaps } });
+    // Each range is its own read, and the route answers the window's own
+    // points and its own gaps: the 1Y ask carries both gaps, the 7D ask only
+    // the December one. The client still clamps a served gap to the drawn
+    // span, so one reaching past the window shades its edge only.
+    api.getItemHistory.mockImplementation((_itemId, params) => {
+      const days = params ? params.days : null;
+      const first =
+        days == null ? data.points[0].day : data.points[Math.max(0, data.points.length - days)].day;
+      return Promise.resolve({
+        data: {
+          points: data.points.filter(
+            (p) => p.day >= first && !gaps.some((g) => p.day >= g.from && p.day <= g.to)
+          ),
+          overlays: null,
+          gaps: gaps.filter((g) => g.to >= first)
+        }
+      });
+    });
     const { container } = render(<ItemHistoryChart itemId={4151} ranges={CHART_RANGES} />);
     await screen.findByRole('img');
     expect(container.querySelectorAll('.chart-gap-band')).toHaveLength(2);
 
     fireEvent.click(within(screen.getByRole('group', { name: 'Chart range' })).getByRole('button', { name: '7D' }));
-    // The September gap is outside the last seven days; the December one is in.
-    expect(container.querySelectorAll('.chart-gap-band')).toHaveLength(1);
+    // The September gap is outside the 7D window, so its own answer does not
+    // carry it; the December one is in.
+    await waitFor(() => expect(container.querySelectorAll('.chart-gap-band')).toHaveLength(1));
   });
 
   // Issue #1102, tail 1: in a dense chart a gap band is only a few pixels
@@ -943,8 +1130,37 @@ describe('PriceChart', () => {
   }
 
   function renderHistory(data) {
-    api.getItemHistory.mockResolvedValue({
-      data: { points: data.points, gaps: data.gaps, range: data.range }
+    // Each range is its own read: the route answers the window's own points —
+    // clipped to the window's calendar days — and the window's own gaps,
+    // counted over it. The dense case's leading stretch therefore arrives
+    // already the pressed window's own missing days.
+    api.getItemHistory.mockImplementation((_itemId, params) => {
+      const days = params ? params.days : null;
+      const last = data.range.to.slice(0, 10);
+      const first =
+        days == null
+          ? data.range.from.slice(0, 10)
+          : new Date(Date.parse(`${last}T00:00:00Z`) - (days - 1) * 86400000).toISOString().slice(0, 10);
+      const served = data.gaps
+        .map((gap) => {
+          const from = gap.from < first ? first : gap.from;
+          const to = gap.to > last ? last : gap.to;
+          if (from > to) return null;
+          return {
+            ...gap,
+            from,
+            to,
+            days: Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000) + 1
+          };
+        })
+        .filter(Boolean);
+      return Promise.resolve({
+        data: {
+          points: data.points.filter((p) => p.day >= first && p.day <= last),
+          gaps: served,
+          range: { days: days ?? 90, from: `${first}T00:00:00.000Z`, to: data.range.to }
+        }
+      });
     });
     return render(<ItemHistoryChart itemId={4151} ranges={CHART_RANGES} />).container;
   }
@@ -965,8 +1181,10 @@ describe('PriceChart', () => {
     fireEvent.click(
       within(screen.getByRole('group', { name: 'Chart range' })).getByRole('button', { name: '1M' })
     );
-    expect(screen.getByRole('img')).toHaveAccessibleDescription(
-      /Nov 19, 2026 to Dec 13, 2026 \(25 days\)/
+    await waitFor(() =>
+      expect(screen.getByRole('img')).toHaveAccessibleDescription(
+        /Nov 19, 2026 to Dec 13, 2026 \(25 days\)/
+      )
     );
     expect(container.querySelectorAll('.chart-gap-band')).toHaveLength(1);
   });
@@ -985,24 +1203,39 @@ describe('PriceChart', () => {
   });
 
   // A dense quarter minus Dec 10-11, 7D pressed: the window's seven days all
-  // hold a point, so a gap ending the day before it has no place on the
-  // drawn chart.
+  // hold a point, so the window's own answer carries no gap at all — a gap
+  // ending the day before it has no place on the drawn chart.
   it('draws no band for a gap wholly before a dense pressed window', async () => {
     const data = quarter();
     const gap = { from: '2026-12-10', to: '2026-12-11', days: 2, kind: 'no stored data' };
-    const stored = data.points.map((point) => point.day < gap.from || point.day > gap.to);
-    api.getItemHistory.mockResolvedValue({
-      data: {
-        points: data.points.filter((_, i) => stored[i]),
-        gaps: [gap],
-        range: { days: 90, from: '2026-09-20T00:00:00.000Z', to: '2026-12-18T23:59:59.999Z' }
-      }
+    // Each range is its own read: the 1Y ask carries the gap, the 7D ask
+    // (Dec 12-18) does not — the gap ends the day before its window starts.
+    api.getItemHistory.mockImplementation((_itemId, params) => {
+      const days = params ? params.days : null;
+      const first =
+        days == null ? data.points[0].day : data.points[Math.max(0, data.points.length - days)].day;
+      return Promise.resolve({
+        data: {
+          points: data.points.filter((p) => p.day >= first && (p.day < gap.from || p.day > gap.to)),
+          overlays: null,
+          gaps: gap.to >= first ? [gap] : [],
+          ...(days != null
+            ? {
+                range: {
+                  days,
+                  from: `${first}T00:00:00.000Z`,
+                  to: `${data.points[data.points.length - 1].day}T00:00:00.000Z`
+                }
+              }
+            : {})
+        }
+      });
     });
     const { container } = render(<ItemHistoryChart itemId={4151} ranges={CHART_RANGES} />);
     await screen.findByRole('img');
     fireEvent.click(
       within(screen.getByRole('group', { name: 'Chart range' })).getByRole('button', { name: '7D' })
     );
-    expect(container.querySelectorAll('.chart-gap-band')).toHaveLength(0);
+    await waitFor(() => expect(container.querySelectorAll('.chart-gap-band')).toHaveLength(0));
   });
 });
