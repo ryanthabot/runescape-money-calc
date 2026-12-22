@@ -12,21 +12,11 @@ import ItemName from '../components/ItemName';
 import SkeletonList from '../components/SkeletonList';
 import UnknownFigure from '../components/UnknownFigure';
 import { StarIcon } from '../components/icons';
+import { oldestInstant, priceAgeAt } from '../priceAge';
 import '../styles/SavedItems.css';
 
 // GET /api/prices accepts at most 100 ids per request.
 const PRICE_CHUNK = 100;
-
-// The oldest of the chunks' instants: the page's figures are as fresh as its
-// stalest chunk. null when none of them names a readable time.
-function oldestInstant(instants) {
-  let oldest = null;
-  for (const value of instants) {
-    const ms = Date.parse(value);
-    if (Number.isFinite(ms) && (oldest === null || ms < oldest)) oldest = ms;
-  }
-  return oldest === null ? null : new Date(oldest).toISOString();
-}
 
 function SavedItems() {
   const navigate = useNavigate();
@@ -172,15 +162,11 @@ function SavedItems() {
     return Boolean(entry && Number.isFinite(entry.price));
   };
 
-  // The instant a row's priced figures age by: the /latest block's own for
-  // the item when it carries one, else the catalogue fetch the response named
-  // (the guide prices' age). null when no instant is known — never a guessed
-  // age; the row marks that unknown with the shared em dash.
-  const priceAgeAt = (item) => {
-    const entry = priceEntry(item);
-    if (!entry) return null;
-    return entry.timestamp || pricesFetchedAt || null;
-  };
+  // The instant a row's priced figures age by (priceAge.js): the feed's own
+  // for a feed-priced figure, the catalogue fetch for a catalogue-priced one,
+  // null when none is known — the shared em dash stands in, never a guessed
+  // age.
+  const priceAge = (item) => priceAgeAt(priceEntry(item), pricesFetchedAt);
 
   // A row's line total is price × quantity; null when its price is unknown,
   // so an unknown id can never quietly count as zero.
@@ -201,10 +187,12 @@ function SavedItems() {
   const hasPrices = Object.keys(prices).length > 0;
 
   // The header total is as old as its stalest priced row shown (the app's
-  // rule: a summary is as fresh as its stalest figure); rows whose instant is
-  // unknown are outside the comparison, as the portfolio's summary does.
-  // null when none of the shown rows names an instant.
-  const headerAgeAt = oldestInstant(filteredItems.map(priceAgeAt).filter(Boolean));
+  // rule: a summary is as fresh as its stalest figure); rows with no figure
+  // or no instant stand outside the comparison, as the portfolio's summary
+  // does. null when none of the shown priced rows names an instant.
+  const headerAgeAt = oldestInstant(
+    filteredItems.filter(hasPrice).map(priceAge).filter(Boolean)
+  );
 
   const totalDisplay = pricesLoading
     ? 'Loading…'
@@ -332,13 +320,13 @@ function SavedItems() {
                 <div className="item-pricing">
                   <span className="price-line">
                     <span className="price-kind">Guide price (daily)</span>
-                    {/* The figure's age: the shared chip — the /latest block's
-                        own instant for the item when it carries one, else the
-                        catalogue fetch the response named — or the shared em
-                        dash when no instant is known. Never a guessed age. */}
+                    {/* The figure's age: the shared chip — the feed instant
+                        for a feed-priced figure, the catalogue fetch for a
+                        catalogue-priced one — or the shared em dash when no
+                        instant is known. Never a guessed age. */}
                     {hasPrice(item) && (
-                      priceAgeAt(item)
-                        ? <DataStatus updatedAt={priceAgeAt(item)} />
+                      priceAge(item)
+                        ? <DataStatus updatedAt={priceAge(item)} />
                         : <UnknownFigure />
                     )}
                     <span className={`item-price${priceEntry(item) ? '' : ' item-price-missing'}`}>

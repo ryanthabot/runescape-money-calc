@@ -312,8 +312,17 @@
   white-space: nowrap;
 }
 
-.collection-item .item-unit-price {
+/* The unit price and its age marker share the line under the name: the age
+   is the shared chip (or the shared em dash); this rule only arranges them. */
+.collection-item .unit-line {
   grid-area: unit;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.collection-item .item-unit-price {
   font-size: 0.78rem;
   color: var(--text-secondary);
   font-family: var(--font-mono);

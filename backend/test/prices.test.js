@@ -93,11 +93,13 @@ describe('GET /api/prices', () => {
     // usable number, so the price falls back to the catalogue ('dump'); the
     // timestamp still answers — it is the block's own fact about the item,
     // not a property of which source priced it. The rune sword has no block
-    // entry at all: no timestamp is invented for it.
-    jest.spyOn(require('./weirdgloopMock'), 'getLatestPrices').mockResolvedValueOnce({ '995': null });
-    jest
-      .spyOn(require('./weirdgloopMock'), 'getLatestTimestamps')
-      .mockReturnValueOnce({ '995': '2026-12-19T09:30:00.000Z' });
+    // entry at all: no timestamp is invented for it. The once-values are
+    // queued on the mock directly (no spyOn: a spy's restore resets the
+    // underlying jest.fn's default implementation for the tests after it)
+    // and are consumed by this request.
+    const weirdgloopMock = require('./weirdgloopMock');
+    weirdgloopMock.getLatestPrices.mockResolvedValueOnce({ '995': null });
+    weirdgloopMock.getLatestTimestamps.mockReturnValueOnce({ '995': '2026-12-19T09:30:00.000Z' });
 
     const res = await request(app).get('/api/prices').query({ ids: '995,1342' });
     expect(res.status).toBe(200);
@@ -112,7 +114,7 @@ describe('GET /api/prices', () => {
     // Before the first successful catalogue fetch of this process there is no
     // guide-price age to name: null, never a guessed one. The feed instants
     // still answer — they are the block's own.
-    jest.spyOn(require('./weirdgloopMock'), 'getCatalogueFetchedAt').mockReturnValueOnce(null);
+    require('./weirdgloopMock').getCatalogueFetchedAt.mockReturnValueOnce(null);
     const res = await request(app).get('/api/prices').query({ ids: '4151' });
     expect(res.status).toBe(200);
     expect(res.body.fetchedAt).toBeNull();

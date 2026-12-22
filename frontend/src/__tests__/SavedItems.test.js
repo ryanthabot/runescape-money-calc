@@ -18,20 +18,27 @@ const ITEMS = [
 
 // Ages relative to the test run: the catalogue (the guide prices) fetched an
 // hour ago, the whip's /latest entry three days old — past the 48-hour stale
-// line, so its chip's wording is deterministic.
-const HOUR_MS = 60 * 60 * 1000;
+// line, so its chip's wording is deterministic — and a fresh feed entry two
+// minutes old.
+const MIN_MS = 60 * 1000;
+const HOUR_MS = 60 * MIN_MS;
 const DAY_MS = 24 * HOUR_MS;
 const CATALOGUE_FETCHED_AT = new Date(Date.now() - HOUR_MS).toISOString();
 const FEED_STALE_AT = new Date(Date.now() - 3 * DAY_MS).toISOString();
+const FEED_FRESH_AT = new Date(Date.now() - 2 * MIN_MS).toISOString();
 
 // The backend's answer shape: { fetchedAt, prices: { [itemId]: { price,
-// timestamp, source, ... } } }. The default answer names the catalogue fetch
-// an hour ago and no per-item instants, so a figure without its own
-// timestamp ages by the catalogue fetch.
+// timestamp, source, ... } } }. The default entry is feed-priced with a fresh
+// block instant, so a figure's age is known unless a test says otherwise; a
+// catalogue-priced figure (source 'dump') ages by the catalogue fetch.
 function pricesAnswer(entries) {
   const prices = {};
-  entries.forEach(([id, price]) => {
-    prices[id] = { price, source: 'latest', timestamp: null };
+  entries.forEach(([id, price, timestamp]) => {
+    prices[id] = {
+      price,
+      source: 'latest',
+      timestamp: timestamp === undefined ? FEED_FRESH_AT : timestamp
+    };
   });
   return { data: { fetchedAt: CATALOGUE_FETCHED_AT, prices } };
 }
@@ -144,7 +151,7 @@ describe('saved items prices', () => {
       data: {
         fetchedAt: CATALOGUE_FETCHED_AT,
         prices: {
-          4151: { price: 1600000, source: 'latest', timestamp: null },
+          4151: { price: 1600000, source: 'latest', timestamp: FEED_FRESH_AT },
           536: { price: null, source: 'unknown', timestamp: null }
         }
       }
@@ -158,11 +165,58 @@ describe('saved items prices', () => {
     // An unpriced row has no figure to age, so no age marker joins them.
     expect(screen.getAllByText('—')).toHaveLength(2);
     expect(screen.queryByText('0 gp')).not.toBeInTheDocument();
-    // The priced whip has no instant of its own: it ages by the catalogue
-    // fetch — the row's chip and the total's.
+    // The priced whip ages by its feed instant: the row's chip and the
+    // total's.
     expect(screen.getAllByText(/^Live · updated /)).toHaveLength(2);
     // Only the priced row counts toward the header total (1,600,000 × 2).
     expect(total().getByText('3,200,000 gp')).toBeInTheDocument();
+  });
+
+  it('ages a feed-priced figure with no block instant as unknown, not by the catalogue fetch', async () => {
+    // fetchedAt describes the catalogue's guide prices, not this /latest
+    // price — without the block's own instant the age is unknown: the shared
+    // em dash, never the catalogue's fetch posing as this price's age.
+    api.getSavedItems.mockResolvedValue({
+      data: { items: [ITEMS[0]] }
+    });
+    api.getPrices.mockResolvedValue({
+      data: {
+        fetchedAt: CATALOGUE_FETCHED_AT,
+        prices: {
+          4151: { price: 1600000, source: 'latest', timestamp: null }
+        }
+      }
+    });
+
+    renderPage();
+
+    await screen.findByText('1,600,000 gp');
+    // One em dash for the row's age, one for the total's.
+    expect(screen.getAllByText('—')).toHaveLength(2);
+    expect(screen.queryByText(/^Live · updated /)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Stale · /)).not.toBeInTheDocument();
+  });
+
+  it('ages the header total by its priced rows only, never an unpriced row', async () => {
+    // The catalogue fetch is three days stale and the whip's feed instant is
+    // fresh; the unpriced bones row has an entry but no figure, so it must
+    // not drag the total's age back to the stale catalogue fetch.
+    api.getPrices.mockResolvedValue({
+      data: {
+        fetchedAt: FEED_STALE_AT,
+        prices: {
+          4151: { price: 1600000, source: 'latest', timestamp: FEED_FRESH_AT },
+          536: { price: null, source: 'unknown', timestamp: null }
+        }
+      }
+    });
+
+    renderPage();
+
+    await screen.findByText('1,600,000 gp');
+    // The whip's row and the total are both aged by the feed instant.
+    expect(screen.getAllByText(/^Live · updated /)).toHaveLength(2);
+    expect(screen.queryByText(/^Stale · /)).not.toBeInTheDocument();
   });
 
   it('ages each priced figure: the feed instant for a latest price, the catalogue fetch otherwise', async () => {

@@ -802,10 +802,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   Each row names its figure's kind — "Guide price (daily)" — beside the line total
   (price × quantity), and the header shows the guide-price total of the rows the group
   filter currently shows, recomputed from the loaded prices. Every priced figure carries
-  its age as the shared `DataStatus` chip — the `/latest` block's own instant for the item
-  when the response carries one, the catalogue fetch the response names otherwise, the
-  stalest shown instant for the header total — and the shared em dash when no instant is
-  known, never a guessed age. An id the catalogue no
+  its age as the shared `DataStatus` chip — the feed instant for a feed-priced figure, the
+  catalogue fetch for a catalogue-priced one, the stalest shown instant for the header
+  total — and the shared em dash when no instant describes the figure, never a guessed
+  age (`frontend/src/priceAge.js`, shared with the collection detail page). An id the
+  catalogue no
   longer knows is labelled "Not in the catalogue" and counts nothing toward the total;
   an item the catalogue knows but prices nowhere (`price: null`, `source: 'unknown'`)
   renders the unknown marker, never a fabricated 0 gp; a failed price request keeps
@@ -1296,11 +1297,13 @@ spoke for the item, whatever ended up pricing it (read from the cache through
 `getLatestTimestamps` after the prices resolve, so an id fetched for the request carries its
 timestamp too), and null when the block carried none or never spoke for the id; the top-level
 `fetchedAt` is the catalogue's last fetch, the age of the guide prices a `dump` fallback used,
-null before the first successful fetch of this process. The Saved page ages each row's figures
-with them — the feed instant for an item the block spoke for, the catalogue fetch otherwise,
-the stalest shown instant for the header total — through the shared `DataStatus` chip, with
-the shared em dash when no instant is known. Other `/api/prices` consumers can adopt the
-fields when they need them.
+null before the first successful fetch of this process. The two views the endpoint prices —
+the Saved page and the collection detail page — age each priced figure with them
+(`frontend/src/priceAge.js`): the feed instant for a feed-priced figure, the catalogue fetch
+for a catalogue-priced one (an instant that describes the figure, never one that describes
+something else), the stalest shown instant for each page's total, through the shared
+`DataStatus` chip with the shared em dash when no instant is known. Other `/api/prices`
+consumers can adopt the fields when they need them.
 
 ## Where an item comes from (`GET /api/items/:itemId/sources`)
 
