@@ -1,0 +1,88 @@
+FAIL test/marketTickBounded.test.js
+  ├ù snapshotMarket: a full-catalogue snapshot stalls for one batch, never for the whole catalogue (783 ms)
+  ├ù liveArchive.capture: a market-wide capture stalls for one batch, never for the whole feed (679 ms)
+  ├ù snapshotMarket commits one bounded transaction per batch, writing every row (24 ms)
+  ├ù inBatches yields between batches: interleaved work runs before the next batch (21 ms)
+  ΓêÜ the unbounded-write demonstrator: one transaction over the whole catalogue stalls for its full cost, intentionally over the 100 ms budget (384 ms)
+
+  ΓùÅ snapshotMarket: a full-catalogue snapshot stalls for one batch, never for the whole catalogue
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 300
+    Received:   756.1646000000001
+
+      157 |   );
+      158 |
+    > 159 |   expect(stall).toBeLessThan(SNAPSHOT_UNBOUNDED_MS / 2);
+          |                 ^
+      160 |   // The same final rows and stamp as before any batching.
+      161 |   expect(db.prepare('SELECT COUNT(*) AS n FROM price_history').get().n).toBe(SNAPSHOT_ROWS);
+      162 |   expect(Number.isNaN(Date.parse(marketStore.getLastSnapshot(db)))).toBe(false);
+
+      at Object.toBeLessThan (test/marketTickBounded.test.js:159:17)
+
+  ΓùÅ liveArchive.capture: a market-wide capture stalls for one batch, never for the whole feed
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 240
+    Received:   654.4346999999998
+
+      183 |   );
+      184 |
+    > 185 |   expect(stall).toBeLessThan(CAPTURE_UNBOUNDED_MS / 2);
+          |                 ^
+      186 |   expect(db.prepare('SELECT COUNT(*) AS n FROM live_price_archive').get().n).toBe(CAPTURE_ENTRIES);
+      187 | }, TEST_TIMEOUT_MS);
+      188 |
+
+      at Object.toBeLessThan (test/marketTickBounded.test.js:185:17)
+
+  ΓùÅ snapshotMarket commits one bounded transaction per batch, writing every row
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 4
+    Received: 1
+
+      209 |   }
+      210 |
+    > 211 |   expect(transactions).toBe(Math.ceil(total / BATCH_SIZE));
+          |                        ^
+      212 |   expect(db.prepare('SELECT COUNT(*) AS n FROM price_history').get().n).toBe(total);
+      213 | });
+      214 |
+
+      at Object.toBe (test/marketTickBounded.test.js:211:24)
+
+  ΓùÅ inBatches yields between batches: interleaved work runs before the next batch
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 0
+
+      Array [
+        "batch:0",
+    -   "turn",
+    -   "batch:250",
+    -   "turn",
+    -   "batch:500",
+      ]
+
+      228 |   running = false;
+      229 |   // A turn of the event loop between each pair, and none after the last batch.
+    > 230 |   expect(events).toEqual(['batch:0', 'turn', `batch:${BATCH_SIZE}`, 'turn', `batch:${2 * BATCH_SIZE}`]);
+          |                  ^
+      231 | });
+      232 |
+      233 | test('the unbounded-write demonstrator: one transaction over the whole catalogue stalls for its full cost, intentionally over the 100 ms budget', async () => {
+
+      at Object.toEqual (test/marketTickBounded.test.js:230:18)
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 1 passed, 5 total
+Snapshots:   0 total
+Time:        2.52 s, estimated 5 s
+Ran all test suites matching /test\\marketTickBounded.test.js/i.

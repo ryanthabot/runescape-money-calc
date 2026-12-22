@@ -1,0 +1,33 @@
+Revision 2 verification (commit 8aacfa3): ROW_COST_MS 0.02 + explicit TEST_TIMEOUT_MS = 60000 on the three injected-cost tests. All runs against the COMMITTED tree.
+
+Protocol: 2 runs alone, then 10 consecutive runs under CPU saturation (15 x `node -e "for(;;){Math.random()}"` on 16 logical cores; jest --runInBand) - the issue's own protocol, the same one under which revision 1 red 4/10 on Jest's implicit 5000 ms timeout.
+
+=== alone ===
+run 1: GREEN suite=  4339ms
+run 2: GREEN suite=  4329ms
+
+=== under CPU saturation (15 spinning processes) ===
+run  1: GREEN suite= 10930ms
+run  2: GREEN suite= 10263ms
+run  3: GREEN suite= 16094ms
+run  4: GREEN suite= 17599ms
+run  5: GREEN suite= 11499ms
+run  6: GREEN suite= 11600ms
+run  7: GREEN suite= 11317ms
+run  8: GREEN suite= 12466ms
+run  9: GREEN suite= 12297ms
+run 10: GREEN suite= 11346ms
+
+summary: 12/12 GREEN (0 red) - no stall-ceiling failure, no timeout failure.
+
+=== raw saturated run (committed file, jest's own per-test durations) ===
+  snapshotMarket: a full-catalogue snapshot stalls for one batch, never for the whole catalogue (1063 ms)
+  liveArchive.capture: a market-wide capture stalls for one batch, never for the whole feed (1055 ms)
+  snapshotMarket commits one bounded transaction per batch, writing every row (81 ms)
+  inBatches yields between batches: interleaved work runs before the next batch (55 ms)
+  the unbounded-write demonstrator: one transaction over the whole catalogue stalls for its full cost, intentionally over the 100 ms budget (601 ms)
+Test Suites: 1 passed, 5 tests passed. Suite wall 10411 ms under saturation, 3722 ms alone.
+
+Timeout headroom: the explicit per-test timeout is 60000 ms; the slowest test observed under saturation is 1063 ms (56x). At the review's worst observed suite inflation (4.3x), the slowest test lands near 3.5 s - 17x inside. Jest's implicit 5000 ms ceiling no longer applies to these tests; the structural tests (81/55 ms) keep the default with ~60x headroom.
+
+Stall-ceiling headroom (unchanged design, smaller cost): ceilings are half the unbounded total - snapshot < 300 ms (fixture 30000 rows, ~600 ms unbounded, ~5 ms a batch), capture < 240 ms (24000 entries, ~480 ms unbounded). Ratio to the expected one-batch stall: 60x / 48x, against the 6-11x load inflation measured during the #927 verification; the review's independent saturated readings at the same fixture sizes (41.6-72.8 ms vs < 750 at ROW_COST_MS 0.05, scaling to ~17-29 ms at 0.02) stay far inside.
