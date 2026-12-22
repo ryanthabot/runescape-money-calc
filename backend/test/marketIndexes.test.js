@@ -336,6 +336,24 @@ describe('refreshIndexes', () => {
       await service.refreshIndexes();
       expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(3);
       expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(13);
+
+      // The restored wait is the series' own 30-minute TTL, not the back-off
+      // again: five minutes after the recovery nothing is due yet.
+      clock += 5 * 60 * 1000;
+      await service.refreshIndexes();
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(3);
+      expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(13);
+
+      // At the 30-minute mark the recovered series is due like any healthy
+      // series and the refresh runs again (the other five are past their own
+      // TTL by then too, so they refetch in the same run).
+      clock += 30 * 60 * 1000;
+      await service.refreshIndexes();
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(4);
+      const runeCallsAfterRecovery = () =>
+        weirdgloop.getLast90d.mock.calls.filter(([id]) => id === 'GE Rune Index').length;
+      expect(runeCallsAfterRecovery()).toBe(4);
+      expect(weirdgloop.getLast90d).toHaveBeenLastCalledWith('GE Rune Index');
     } finally {
       nowSpy.mockRestore();
       errorSpy.mockRestore();
