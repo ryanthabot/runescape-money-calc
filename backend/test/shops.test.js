@@ -222,9 +222,10 @@ describe('GET /api/shops/deals', () => {
       currency: 'coins',
       stock: 1000,
       stock_infinite: false,
-      profit_per_unit: 328,
-      margin_pct: 99.4,
-      profit_per_stock: 328000,
+      profit_per_unit: 322,
+      tax_per_unit: 6,
+      margin_pct: 97.6,
+      profit_per_stock: 322000,
       shop_page: 'Nardah Herbologist',
       wiki_url: 'https://runescape.wiki/w/Snape%20grass',
       shop_wiki_url: 'https://runescape.wiki/w/Nardah%20Herbologist'
@@ -238,15 +239,15 @@ describe('GET /api/shops/deals', () => {
       margin_pct: 77.8 // 1dp rounding
     });
 
-    // profit desc: snape 328, newt@Betty 11, newt@Lowercase 10, vial 7
-    expect(res.body.items.map((i) => i.profit_per_unit)).toEqual([328, 11, 10, 7]);
+    // profit desc: snape 322, newt@Betty 11, newt@Lowercase 10, vial 7
+    expect(res.body.items.map((i) => i.profit_per_unit)).toEqual([322, 11, 10, 7]);
   });
 
   it('min_profit below zero surfaces loss-makers', async () => {
     const res = await request(app).get('/api/shops/deals').query({ min_profit: -1000000 });
     expect(res.status).toBe(200);
     expect(res.body.total).toBe(5);
-    expect(res.body.items.at(-1)).toMatchObject({ name: 'Magic logs', profit_per_unit: -189, margin_pct: -89.6 });
+    expect(res.body.items.at(-1)).toMatchObject({ name: 'Magic logs', profit_per_unit: -193, margin_pct: -91.5 });
   });
 
   it('min_price floors the GE price', async () => {
@@ -271,7 +272,7 @@ describe('GET /api/shops/deals', () => {
 
   it('sorts by every supported key with nulls last and both directions', async () => {
     const ppsDesc = await request(app).get('/api/shops/deals').query({ sort: 'profit_per_stock' });
-    expect(ppsDesc.body.items.map((i) => i.profit_per_stock)).toEqual([328000, 3300, 100, null]); // vial's null sinks
+    expect(ppsDesc.body.items.map((i) => i.profit_per_stock)).toEqual([322000, 3300, 100, null]); // vial's null sinks
 
     const priceAsc = await request(app).get('/api/shops/deals').query({ sort: 'shop_price', direction: 'asc' });
     // 2gp tie between vial (id 227) and snape (id 231) breaks by item_id
@@ -281,7 +282,7 @@ describe('GET /api/shops/deals', () => {
     expect(geAsc.body.items.map((i) => i.ge_price)).toEqual([9, 14, 14, 330]);
 
     const marginAsc = await request(app).get('/api/shops/deals').query({ sort: 'margin_pct', direction: 'asc' });
-    expect(marginAsc.body.items.map((i) => i.margin_pct)).toEqual([71.4, 77.8, 78.6, 99.4]);
+    expect(marginAsc.body.items.map((i) => i.margin_pct)).toEqual([71.4, 77.8, 78.6, 97.6]);
   });
 
   it('paginates with limit/offset against the unpaginated total', async () => {
@@ -310,6 +311,88 @@ describe('GET /api/shops/deals', () => {
       expect(res.status).toBe(400);
       expect(res.body.error.status).toBe(400);
     }
+  });
+});
+
+// A shop deal sells on the Grand Exchange, so its profit is the GE price
+// after the sale tax minus the shop price. This suite answers its own
+// catalogue so each tax rule (the 2% rate, the 50 gp floor, the Bond
+// exemption) is pinned on its own figures.
+describe('GET /api/shops/deals after the Grand Exchange sale tax', () => {
+  const TAX_ITEMS = [
+    { id: 90001, name: 'Taxed item', examine: 'fixture', members: false, icon: null, highalch: 0, lowalch: 0, limit: 10, value: 1, price: 1000, volume: 10 },
+    { id: 90002, name: 'Thin margin', examine: 'fixture', members: false, icon: null, highalch: 0, lowalch: 0, limit: 10, value: 1, price: 1000, volume: 10 },
+    { id: 90003, name: 'Cheap item', examine: 'fixture', members: false, icon: null, highalch: 0, lowalch: 0, limit: 10, value: 1, price: 40, volume: 10 },
+    { id: 90004, name: 'Bond', examine: 'fixture', members: false, icon: null, highalch: 0, lowalch: 0, limit: 10, value: 1, price: 1000, volume: 10 }
+  ];
+  const TAX_ROWS = [
+    { sold_item: 'Taxed item', store_sell_price: '900', store_stock: '5', store_currency: ['coins'], page_name: 'Taxed shop' },
+    // GE 1,000, shop 990: the untaxed spread is +10, the after-tax one is -10.
+    { sold_item: 'Thin margin', store_sell_price: '990', store_stock: '1', store_currency: ['coins'], page_name: 'Taxed shop' },
+    { sold_item: 'Cheap item', store_sell_price: '1', store_stock: '1', store_currency: ['coins'], page_name: 'Taxed shop' },
+    { sold_item: 'Bond', store_sell_price: '900', store_stock: '1', store_currency: ['coins'], page_name: 'Taxed shop' }
+  ];
+
+  beforeAll(async () => {
+    fetchAllRows.mockReset();
+    fetchAllRows.mockResolvedValue([]);
+    fetchAllRows.mockResolvedValueOnce(TAX_ROWS);
+    weirdgloop.getItemMapping.mockReset();
+    weirdgloop.getItemMapping.mockResolvedValue(TAX_ITEMS);
+    weirdgloop.getItemIndexCached.mockImplementation(() => weirdgloop.buildIndex(TAX_ITEMS));
+    await shopHarvest.runShopHarvest();
+  });
+
+  afterAll(() => {
+    weirdgloop.getItemMapping.mockReset();
+    weirdgloop.getItemIndexCached.mockReset();
+    weirdgloop.getItemMapping.mockResolvedValue(require('./weirdgloopMock').FIXTURE_ITEMS);
+    weirdgloop.getItemIndexCached.mockImplementation(() => weirdgloop.buildIndex(require('./weirdgloopMock').FIXTURE_ITEMS));
+  });
+
+  it('drops the line whose untaxed spread turns into a loss after tax', async () => {
+    const res = await request(app).get('/api/shops/deals');
+    expect(res.status).toBe(200);
+    // 1,000 GE / 990 shop is not a +10 deal by default: it is -10 after tax.
+    expect(res.body.items.map((i) => i.name)).toEqual(['Bond', 'Taxed item', 'Cheap item']);
+    expect(res.body.items.find((i) => i.name === 'Thin margin')).toBeUndefined();
+  });
+
+  it('pins the profit, margin and stock figures on the after-tax sale', async () => {
+    const res = await request(app).get('/api/shops/deals');
+    const taxed = res.body.items.find((i) => i.name === 'Taxed item');
+    expect(taxed).toMatchObject({
+      ge_price: 1000,
+      shop_price: 900,
+      tax_per_unit: 20,
+      profit_per_unit: 80, // not the untaxed 100
+      margin_pct: 8.0,
+      profit_per_stock: 400
+    });
+  });
+
+  it('exempts a GE price under 50 gp and a Bond from the tax', async () => {
+    const res = await request(app).get('/api/shops/deals');
+    expect(res.body.items.find((i) => i.name === 'Cheap item')).toMatchObject({
+      ge_price: 40,
+      tax_per_unit: 0,
+      profit_per_unit: 39
+    });
+    expect(res.body.items.find((i) => i.name === 'Bond')).toMatchObject({
+      ge_price: 1000,
+      tax_per_unit: 0,
+      profit_per_unit: 100
+    });
+  });
+
+  it('carries the per-unit tax on every row, including a loss-maker', async () => {
+    const res = await request(app).get('/api/shops/deals').query({ min_profit: -100 });
+    expect(res.body.items.every((i) => typeof i.tax_per_unit === 'number')).toBe(true);
+    expect(res.body.items.find((i) => i.name === 'Thin margin')).toMatchObject({
+      tax_per_unit: 20,
+      profit_per_unit: -10,
+      margin_pct: -1.0
+    });
   });
 });
 
