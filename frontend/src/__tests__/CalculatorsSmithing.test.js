@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import * as api from '../api';
@@ -156,5 +156,57 @@ describe('Calculators (smithing)', () => {
   it('carries wiki attribution', () => {
     renderPage();
     expect(screen.getByText('Data from the RuneScape Wiki')).toBeInTheDocument();
+  });
+
+  // --- Issue #904 ----------------------------------------------------------
+
+  it('says so when the catalogue snapshot behind it is stale', async () => {
+    // The caption would name the age ("3 days ago") without ever saying the
+    // word stale, so a player can read a stale table with no warning. The
+    // alchemiser computes stale at 48 hours and renders an explicit notice.
+    api.getSmithingCalc.mockResolvedValue({
+      data: { ...SMITHING_RESULT, age_seconds: 3 * 24 * 60 * 60 }
+    });
+    renderPage();
+    await screen.findByText('Bronze sword');
+    expect(await screen.findByText(/Prices are stale/)).toHaveTextContent('3 days ago');
+  });
+
+  it('signs the profit figures and colours them with their sign', async () => {
+    renderPage();
+    const table = await screen.findByRole('table', { name: /Smithing profit/ });
+    const row = within(table).getByRole('row', { name: /Bronze sword/ });
+
+    // A gain carries its sign in the profit green, a loss its sign in the
+    // loss red; today both render unsigned and uncoloured.
+    const perItem = within(row).getByText('+300 gp');
+    expect(perItem).toHaveClass('gp-figure');
+    expect(perItem.closest('td')).toHaveClass('trend-positive');
+
+    const perXp = within(row).getByText('+10 gp');
+    expect(perXp.closest('td')).toHaveClass('trend-positive');
+
+    const haProfit = within(row).getByText('-240 gp');
+    expect(haProfit).toHaveClass('gp-figure');
+    expect(haProfit.closest('td')).toHaveClass('trend-negative');
+  });
+
+  it('puts its wiki page in the Section head, as the alchemiser does', async () => {
+    renderPage();
+    await screen.findByText('Bronze sword');
+
+    const section = screen.getByRole('heading', { level: 3, name: 'Smithing' }).closest('section');
+    const head = section.querySelector('.card-head');
+    expect(head).not.toBeNull();
+    const link = within(head).getByRole('link', {
+      name: /The Smithing profit calculator on the RuneScape Wiki/
+    });
+    expect(link).toHaveAttribute('href', 'https://runescape.wiki/w/Module:Smithing_profit_calculator');
+    // Not at the bottom of the body any more.
+    expect(
+      within(section.querySelector('.card-body')).queryByRole('link', {
+        name: /The Smithing profit calculator/
+      })
+    ).not.toBeInTheDocument();
   });
 });

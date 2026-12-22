@@ -266,13 +266,19 @@ const SMITHING_COLUMNS = [
     key: 'profit_per_item',
     label: 'Profit/item',
     numeric: true,
-    render: (row) => (row.profit_per_item == null ? MISSING : <GpFigure value={row.profit_per_item} />)
+    // A profit carries its sign and its colour: a loss is never a gain's
+    // twin (the alchemiser's figures do the same).
+    render: (row) =>
+      row.profit_per_item == null ? MISSING : <GpFigure signed value={row.profit_per_item} />,
+    className: (row) => trendClass(row.profit_per_item)
   },
   {
     key: 'profit_per_xp',
     label: 'Profit/XP',
     numeric: true,
-    render: (row) => (row.profit_per_xp == null ? MISSING : <GpFigure value={row.profit_per_xp} />)
+    render: (row) =>
+      row.profit_per_xp == null ? MISSING : <GpFigure signed value={row.profit_per_xp} />,
+    className: (row) => trendClass(row.profit_per_xp)
   },
   {
     key: 'high_alch_value',
@@ -284,7 +290,9 @@ const SMITHING_COLUMNS = [
     key: 'high_alch_profit',
     label: 'HA profit',
     numeric: true,
-    render: (row) => (row.high_alch_profit == null ? MISSING : <GpFigure value={row.high_alch_profit} />)
+    render: (row) =>
+      row.high_alch_profit == null ? MISSING : <GpFigure signed value={row.high_alch_profit} />,
+    className: (row) => trendClass(row.high_alch_profit)
   },
   {
     key: 'high_alch_kind',
@@ -416,6 +424,16 @@ function Calculators() {
   // Every row is priced from the one catalogue snapshot, so the rows share a
   // profit kind; it is read from them, never assumed.
   const smithingProfitKind = smithingData?.rows?.find((row) => row.profit_kind)?.profit_kind;
+  // The snapshot the rows are priced from can be old: past the vision's 48
+  // hours the section says so, as the alchemiser does, instead of naming an
+  // age and letting the player work out that it is stale.
+  const smithingStale =
+    smithingData &&
+    Number.isFinite(smithingData.age_seconds) &&
+    smithingData.age_seconds >= STALE_AFTER_SECONDS;
+  // The wiki page travels in the answer; the head's action carries it once
+  // the answer has named it, like the alchemiser's.
+  const smithingWikiUrl = smithingData?.wiki?.url || null;
 
   const retrySmithing = () => setSmithingAttempt((value) => value + 1);
 
@@ -743,7 +761,19 @@ function Calculators() {
         </div>
       </Section>
 
-      <Section title="Smithing" className="calc-smithing">
+      <Section
+        title="Smithing"
+        className="calc-smithing"
+        action={
+          smithingWikiUrl && (
+            <WikiLink
+              className="ds-btn ds-btn--sm"
+              href={smithingWikiUrl}
+              label="The Smithing profit calculator on the RuneScape Wiki"
+            />
+          )
+        }
+      >
         <div className="calc-machine-form">
           <Field label="Metal">
             <Select
@@ -773,6 +803,11 @@ function Calculators() {
               Prices: {priceMeta(smithingData)}
               {smithingProfitKind && ` · profit figures: ${smithingProfitKind}`}
             </p>
+            {smithingStale && (
+              <p className="calc-notice">
+                Prices are stale: the item catalogue was last fetched {ageOf(smithingData)}.
+              </p>
+            )}
 
             {/* The shared table mounts with its answer — the skeleton above
                 is the section's loading state, so the table takes no loading
@@ -795,14 +830,6 @@ function Calculators() {
                 ))}
               </ul>
             </div>
-
-            {smithingData.wiki?.url && (
-              <WikiLink
-                className="ds-btn ds-btn--sm"
-                href={smithingData.wiki.url}
-                label="The Smithing profit calculator on the RuneScape Wiki"
-              />
-            )}
           </>
         )}
       </Section>
