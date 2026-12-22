@@ -219,6 +219,14 @@ function buildIndex(index) {
     previous,
     change,
     change_pct: changePct,
+    // When the series behind previous (and so the change) was last fetched,
+    // as an ISO time; null when it never landed. A run whose series failed
+    // and backed off still moves the response's fetched_at, so a stale day
+    // change carries its own age instead of dressing in that freshness.
+    series_fetched_at:
+      Number.isFinite(entry.seriesFetchedAt) && entry.seriesFetchedAt > 0
+        ? new Date(entry.seriesFetchedAt).toISOString()
+        : null,
     wiki_url: pageUrl(index.page)
   };
 }

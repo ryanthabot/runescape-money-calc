@@ -35,7 +35,8 @@
   min-width: 0;
 }
 
-/* The age of the figure and the way out to its page: one quiet line. */
+/* Each figure's age (the day change's own, then the value's) and the way out
+   to its page: one quiet line, wrapping as units. */
 .market-index-age {
   font-size: var(--font-size-xs);
   line-height: var(--line-height-xs);

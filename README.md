@@ -111,8 +111,8 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   Click any item for a
   90-day price/volume chart with 30/90/200-day moving averages and the 90-day median as toggles;
   the legend reads the latest day, or any day under the pointer (arrow keys once the chart has focus).
-  The page opens with the six wiki Grand Exchange market indexes (value, day change, age of
-  the figure), served by `GET /api/market/indexes` from a cache the hourly poller keeps warm.
+  The page opens with the six wiki Grand Exchange market indexes (value, day change, each
+  figure's own age), served by `GET /api/market/indexes` from a cache the hourly poller keeps warm.
   Above the list, **Most traded** and **Potential deals** are two panels, then three more:
   **Guide price movers** (the largest moves over each item's stored history, with the two
   prices), **Live trade movers** (the 5-minute against the 1-hour reported average) and
@@ -387,10 +387,13 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   Index`, `GE Herb Index`, `GE Log Index`, `GE Metal Index`, `GE Rune Index`) supply the six
   market indexes the wiki's Market Watch shows: one `/latest` request for all six and each
   index's `/last90d` series, cached in `backend/src/services/marketIndexes.js`, refreshed on
-  the hourly poller tick and served by `GET /api/market/indexes`. A read refreshes only what
-  is due (a cold cache, a missing price, a series past its 30-minute TTL or failure
-  back-off), so one unavailable index series is marked stale instead of re-running the whole
-  refresh on every read; only an empty cache turns an upstream failure into a 502/504.
+  the hourly poller tick and served by `GET /api/market/indexes`. Each served index names
+  the moment its own 90-day series was last fetched (`series_fetched_at`), so a day change
+  from a backed-off series carries its own age rather than the response's `fetched_at`. A
+  read refreshes only what is due (a cold cache, a missing price, a series past its
+  30-minute TTL or failure back-off), so one unavailable index series is marked stale
+  instead of re-running the whole refresh on every read; only an empty cache turns an
+  upstream failure into a 502/504.
 - [runescape.wiki](https://runescape.wiki) MediaWiki API for the money-making guides, shops,
   drop tables, equipment stats, Farming seed data, Archaeology collections and Invention
   disassembly.

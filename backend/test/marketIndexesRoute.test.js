@@ -74,6 +74,8 @@ describe('GET /api/market/indexes', () => {
       change: 5,
       change_pct: 1.71
     });
+    // The day change carries its own fetch age (#931), not the run's stamp.
+    expect(metal.series_fetched_at).toBeTruthy();
     expect(metal.wiki_url).toBe(
       'https://runescape.wiki/w/RuneScape:Grand%20Exchange%20Market%20Watch/Metal%20Index'
     );
