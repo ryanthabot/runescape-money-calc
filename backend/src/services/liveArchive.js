@@ -1,4 +1,5 @@
 const livePrices = require('./livePrices');
+const { inBatches } = require('./boundedWrite');
 
 // The app's own live-price archive (Vision Goal 9, part 1). The livePrices
 // service refreshes the wiki's reported-trade feed (about a minute for the
@@ -76,28 +77,35 @@ async function captureOnce(db) {
   // feed reported it. A null side stays null — never folded into 0.
   const side = (value) => (value === undefined ? null : value);
 
-  db.transaction(() => {
-    for (const [id, entry] of Object.entries(entries)) {
-      const buy = entry ? side(entry.buy) : null;
-      const sell = entry ? side(entry.sell) : null;
-      // An entry the feed knows no price for on either side stores nothing.
-      if (buy === null && sell === null) continue;
-      // Change-only: compare with the item's last stored row. A re-trade at
-      // the same prices (times refreshed) is not a change — the ages already
-      // stored with that row remain the honest ones.
-      const last = lastStmt.get(Number(id));
-      if (last && last.buy === buy && last.sell === sell) continue;
-      insertStmt.run(
-        Number(id),
-        capturedAt,
-        buy,
-        entry ? side(entry.buyTime) : null,
-        sell,
-        entry ? side(entry.sellTime) : null
-      );
-      written += 1;
-    }
-  })();
+  // Bounded transactions with an event-loop yield between them: the hourly
+  // tick must never block a request for more than 100 ms, and one transaction
+  // over the whole feed would block for its entire duration. One capture runs
+  // at a time (the poller's own guard), so the change-only comparisons are
+  // never racing another capture.
+  await inBatches(Object.entries(entries), (batch) => {
+    db.transaction(() => {
+      for (const [id, entry] of batch) {
+        const buy = entry ? side(entry.buy) : null;
+        const sell = entry ? side(entry.sell) : null;
+        // An entry the feed knows no price for on either side stores nothing.
+        if (buy === null && sell === null) continue;
+        // Change-only: compare with the item's last stored row. A re-trade at
+        // the same prices (times refreshed) is not a change — the ages already
+        // stored with that row remain the honest ones.
+        const last = lastStmt.get(Number(id));
+        if (last && last.buy === buy && last.sell === sell) continue;
+        insertStmt.run(
+          Number(id),
+          capturedAt,
+          buy,
+          entry ? side(entry.buyTime) : null,
+          sell,
+          entry ? side(entry.sellTime) : null
+        );
+        written += 1;
+      }
+    })();
+  });
 
   outcome.lastSuccessAt = new Date().toISOString();
   outcome.failedAt = null;

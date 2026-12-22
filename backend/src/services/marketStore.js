@@ -1,5 +1,6 @@
 const weirdgloop = require('./weirdgloop');
 const { median } = require('./chartStats');
+const { inBatches } = require('./boundedWrite');
 
 // Full-market price history store. The hourly item catalogue already contains
 // a price + daily volume for EVERY item, so snapshotting it once per day (and
@@ -20,9 +21,11 @@ function utcDay(date = new Date()) {
 }
 
 // Write one price_history row per item that actually trades (volume > 0 or
-// price > 0) for today's UTC day, all in a single transaction. INSERT OR
-// REPLACE means the hourly poller refreshes today's row in place instead of
-// duplicating it. Returns the number of rows written.
+// price > 0) for today's UTC day. INSERT OR REPLACE means the hourly poller
+// refreshes today's row in place instead of duplicating it. The write is split
+// into bounded transactions with an event-loop yield between them (the vision
+// budgets 100 ms of blocking for the hourly snapshot); the last_snapshot stamp
+// is written once, after every batch. Returns the number of rows written.
 async function snapshotMarket(db) {
   const items = await weirdgloop.getItemMapping();
   const day = utcDay();
@@ -40,11 +43,15 @@ async function snapshotMarket(db) {
     'INSERT OR REPLACE INTO price_history (item_id, day, price, volume) VALUES (?, ?, ?, ?)'
   );
   const upsertMeta = db.prepare('INSERT OR REPLACE INTO market_meta (key, value) VALUES (?, ?)');
-  db.transaction(() => {
-    for (const row of rows) insert.run(row);
-    upsertMeta.run('last_snapshot', new Date().toISOString());
-  })();
-  if (rows.length > 0) statsWriteEpoch += 1;
+  await inBatches(rows, (batch) => {
+    db.transaction(() => {
+      for (const row of batch) insert.run(row);
+    })();
+    // Every batch's write invalidates the stats cache; bumping per batch also
+    // covers a later batch failing after earlier ones committed.
+    statsWriteEpoch += 1;
+  });
+  upsertMeta.run('last_snapshot', new Date().toISOString());
 
   return rows.length;
 }
