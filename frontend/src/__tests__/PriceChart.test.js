@@ -427,6 +427,32 @@ describe('PriceChart', () => {
     expect(container.querySelector('.chart-skeleton-plot')).not.toBeNull();
   });
 
+  it('a failed history read offers the shared ErrorState with a Retry', async () => {
+    api.getItemHistory.mockRejectedValue(new Error('The price source did not answer.'));
+    render(<ItemHistoryChart itemId={4151} />);
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('The price source did not answer.');
+    expect(within(alert).getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+  });
+
+  it('retrying a failed read asks again and draws the chart when it answers', async () => {
+    api.getItemHistory.mockRejectedValueOnce(new Error('The price source did not answer.'));
+    api.getItemHistory.mockResolvedValue({ data: { points: POINTS } });
+    render(<ItemHistoryChart itemId={4151} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
+    expect(await screen.findByRole('img')).toBeInTheDocument();
+    expect(api.getItemHistory).toHaveBeenCalledTimes(2);
+  });
+
+  it('a retry that fails again keeps the error visible and stays retryable', async () => {
+    api.getItemHistory.mockRejectedValue(new Error('The price source did not answer.'));
+    render(<ItemHistoryChart itemId={4151} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
+    expect(api.getItemHistory).toHaveBeenCalledTimes(2);
+    expect(await screen.findByRole('alert')).toHaveTextContent('The price source did not answer.');
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+  });
+
   it('a chart without ranges shows no range chips and draws the last 90 days', async () => {
     const data = quarter();
     api.getItemHistory.mockResolvedValue({ data: { points: data.points, overlays: data.overlays } });

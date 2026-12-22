@@ -28,7 +28,6 @@ const CHART_STYLE_CLASSES = [
   'history-chart-note',
   'history-chart-loading',
   'history-chart-empty',
-  'history-chart-error',
   'chart-controls',
   'chart-overlays',
   'chart-toggle',
