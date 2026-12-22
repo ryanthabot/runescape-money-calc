@@ -839,6 +839,7 @@ these before it draws.
 | `tradeDates` | `frontend/src/tradeDates.js` | A trade's `traded_at` split into the day and time its form shows, and built back for the server; the local day and time spelled as the date and time controls spell them. Slice 13. |
 | `downloadBlob` | `frontend/src/download.js` | A Blob handed to the browser as a named file, without navigating. Slice 13. |
 | Icons | `components/icons.js` | `SwapIcon` (a trade: two arrows, opposite ways), `DownloadIcon` (an export). Slice 13. |
+| `DataTable` prop `canOpenRow` | `components/DataTable.js` | A row the owner cannot open (a price table's unresolved drop: no item id) presents no action at all — not clickable, no details button, no keyboard stop that would do nothing. The action column itself stays, for the rows beside it that can open. Issue #897. |
 
 ### 6.10 The form controls
 
