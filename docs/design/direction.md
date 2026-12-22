@@ -249,7 +249,12 @@ the page's own glass (11px, uppercase, tracked, muted; 600 weight when sorted); 
 a 2px gold rule in the header and a 5–7% gold wash down the body. Hover: a 2px gold rule on the
 row's leading edge and a 6% wash; the open row: a 3px rule and 12%. Item names are links that
 keep the row's ink with a dotted underline. A sort state is a row of gold pills (name, arrow,
-rank when several columns sort); the Table | Cards switch is a two-segment control.
+rank when several columns sort); the Table | Cards switch is a two-segment control. A long
+list is windowed: the table mounts only the rows around its scroll viewport (the cards only the
+grid rows around theirs) and spacer rows or the grid's own padding reserve the rest, so a full
+Screener scroll stays a few dozen rows of DOM. The sort, the selection and the keyboard path
+are unchanged, a short list renders whole, and the table's `aria-rowcount`/`aria-rowindex` say
+where a mounted row sits in the whole list.
 
 **Change and profit** (the reference's signature; the shared `Change` is
 `components/Change.js`, built in the second slice): always a sign and a percent —
