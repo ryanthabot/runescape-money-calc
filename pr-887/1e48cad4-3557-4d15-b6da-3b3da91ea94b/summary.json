@@ -1,0 +1,164 @@
+[
+  {
+    "screen": "trades-cards-dark",
+    "theme": "dark",
+    "layout": "cards",
+    "axe": []
+  },
+  {
+    "screen": "trades-ledger-dark",
+    "theme": "dark",
+    "layout": "ledger",
+    "axe": []
+  },
+  {
+    "screen": "trades-panels-dark",
+    "theme": "dark",
+    "layout": "panels",
+    "axe": []
+  },
+  {
+    "screen": "trades-cards-dark-full",
+    "theme": "dark",
+    "layout": "cards",
+    "axe": []
+  },
+  {
+    "screen": "trades-filter-picker-dark",
+    "theme": "dark",
+    "layout": "cards",
+    "axe": []
+  },
+  {
+    "screen": "trades-add-dialog-dark",
+    "theme": "dark",
+    "layout": "cards",
+    "axe": []
+  },
+  {
+    "screen": "trades-add-dialog-picker-dark",
+    "theme": "dark",
+    "layout": "cards",
+    "axe": []
+  },
+  {
+    "screen": "trades-add-dialog-filled-dark",
+    "theme": "dark",
+    "layout": "cards",
+    "axe": []
+  },
+  {
+    "screen": "trades-add-dialog-errors-dark",
+    "theme": "dark",
+    "layout": "cards",
+    "axe": []
+  },
+  {
+    "screen": "trades-edit-dialog-dark",
+    "theme": "dark",
+    "layout": "cards",
+    "axe": []
+  },
+  {
+    "screen": "trades-delete-confirm-dark",
+    "theme": "dark",
+    "layout": "cards",
+    "axe": []
+  },
+  {
+    "screen": "trades-filtered-dark",
+    "theme": "dark",
+    "layout": "ledger",
+    "axe": []
+  },
+  {
+    "screen": "trades-cards-light",
+    "theme": "light",
+    "layout": "cards",
+    "axe": []
+  },
+  {
+    "screen": "trades-ledger-light",
+    "theme": "light",
+    "layout": "ledger",
+    "axe": []
+  },
+  {
+    "screen": "trades-panels-light",
+    "theme": "light",
+    "layout": "panels",
+    "axe": []
+  },
+  {
+    "screen": "trades-cards-light-full",
+    "theme": "light",
+    "layout": "cards",
+    "axe": []
+  },
+  {
+    "screen": "trades-filter-picker-light",
+    "theme": "light",
+    "layout": "cards",
+    "axe": []
+  },
+  {
+    "screen": "trades-add-dialog-light",
+    "theme": "light",
+    "layout": "cards",
+    "axe": []
+  },
+  {
+    "screen": "trades-add-dialog-picker-light",
+    "theme": "light",
+    "layout": "cards",
+    "axe": []
+  },
+  {
+    "screen": "trades-add-dialog-filled-light",
+    "theme": "light",
+    "layout": "cards",
+    "axe": []
+  },
+  {
+    "screen": "trades-add-dialog-errors-light",
+    "theme": "light",
+    "layout": "cards",
+    "axe": []
+  },
+  {
+    "screen": "trades-edit-dialog-light",
+    "theme": "light",
+    "layout": "cards",
+    "axe": []
+  },
+  {
+    "screen": "trades-delete-confirm-light",
+    "theme": "light",
+    "layout": "cards",
+    "axe": []
+  },
+  {
+    "screen": "trades-filtered-light",
+    "theme": "light",
+    "layout": "ledger",
+    "axe": []
+  },
+  {
+    "screen": "trades-error-dark",
+    "theme": "dark",
+    "layout": "cards",
+    "axe": []
+  },
+  {
+    "screen": "trades-empty-dark",
+    "theme": "dark",
+    "layout": "cards",
+    "axe": []
+  },
+  {
+    "screen": "trades-empty-light",
+    "theme": "light",
+    "layout": "cards",
+    "axe": []
+  }
+]
