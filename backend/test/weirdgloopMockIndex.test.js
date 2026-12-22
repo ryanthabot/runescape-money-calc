@@ -86,5 +86,8 @@ describe('weirdgloopMock catalogue index', () => {
   it('returns null from the cached read after mockReset', () => {
     weirdgloop.getItemMapping.mockReset();
     expect(weirdgloop.getItemMappingCached()).toBeNull();
+    // The index read goes cold with it: null, like the real service before
+    // its first fetch — never an empty index (#901).
+    expect(weirdgloop.getItemIndexCached()).toBeNull();
   });
 });
