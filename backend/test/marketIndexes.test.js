@@ -240,6 +240,85 @@ describe('refreshIndexes', () => {
     }
   });
 
+  test('a series that fails after a success backs off instead of retrying on every read', async () => {
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service, weirdgloop } = setup();
+      // First refresh: every series succeeds.
+      await service.refreshIndexes();
+      expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(6);
+
+      // After the TTL, the rune series fails while the other five succeed.
+      clock += 30 * 60 * 1000 + 1;
+      weirdgloop.getLast90d.mockImplementation((id) =>
+        id === 'GE Rune Index' ? Promise.reject(new Error('rune down')) : Promise.resolve(series())
+      );
+      await service.refreshIndexes();
+      expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(12);
+
+      // The failure sets the back-off even though the series succeeded once:
+      // a read right after it starts no refresh at all.
+      await service.refreshIndexes();
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(2);
+      expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(12);
+
+      // Past the 5-minute back-off, only the failed series is retried; its
+      // success clears the failure count and restores the 30-minute TTL.
+      clock += 5 * 60 * 1000 + 1;
+      weirdgloop.getLast90d.mockResolvedValue(series());
+      await service.refreshIndexes();
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(3);
+      expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(13);
+      expect(weirdgloop.getLast90d).toHaveBeenLastCalledWith('GE Rune Index');
+
+      await service.refreshIndexes();
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(3);
+      expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(13);
+    } finally {
+      nowSpy.mockRestore();
+      errorSpy.mockRestore();
+    }
+  });
+
+  test('a series failing after a success backs off 5, 10, 20, then 30 minutes', async () => {
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service, weirdgloop } = setup();
+      await service.refreshIndexes();
+      expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(6);
+
+      weirdgloop.getLast90d.mockImplementation((id) =>
+        id === 'GE Rune Index' ? Promise.reject(new Error('rune down')) : Promise.resolve(series())
+      );
+      clock += 30 * 60 * 1000 + 1;
+      await service.refreshIndexes();
+      const runeSeriesCalls = () =>
+        weirdgloop.getLast90d.mock.calls.filter(([id]) => id === 'GE Rune Index').length;
+      // One success, then the failure the back-off now follows.
+      let expectedRuneCalls = 2;
+      expect(runeSeriesCalls()).toBe(expectedRuneCalls);
+
+      // Each failed retry doubles the wait, capped at 30 minutes.
+      for (const minutes of [5, 10, 20, 30]) {
+        clock += minutes * 60 * 1000 - 1;
+        await service.refreshIndexes();
+        expect(runeSeriesCalls()).toBe(expectedRuneCalls);
+
+        clock += 2;
+        await service.refreshIndexes();
+        expectedRuneCalls += 1;
+        expect(runeSeriesCalls()).toBe(expectedRuneCalls);
+      }
+    } finally {
+      nowSpy.mockRestore();
+      errorSpy.mockRestore();
+    }
+  });
+
   test('a recovered series is refilled on the next bounded refresh', async () => {
     const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     let clock = Date.now();
