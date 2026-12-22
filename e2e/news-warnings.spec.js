@@ -100,7 +100,10 @@ test('a joined Update page warns about held items it mentions', async ({ request
     const answer = await getJson(request, '/api/news/warnings');
 
     // Only the Frost Foundry announcement has a matching Update page. The
-    // Double XP post has none and is surfaced honestly as unjoined.
+    // Double XP post carries the secure.runescape.com/m=news spelling the
+    // join resolves slugs from (backend/test/e2eNewsFeedFixture.test.js pins
+    // that), so its unjoined classification is the no-embed branch — no
+    // Update page embeds its slug — never the unreadable-address skip (#953).
     expect(answer.announcements_checked).toBe(1);
     expect(answer.unjoined.map((row) => row.title)).toEqual(['Double XP Weekend Returns']);
 
