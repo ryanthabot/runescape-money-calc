@@ -215,6 +215,42 @@ describe('DataTable', () => {
     expect(onRowClick).toHaveBeenCalledTimes(1); // no double fire from the row
   });
 
+  // A row the owner cannot open (a price table's unresolved drop: no item id)
+  // must not look, announce or stop the keyboard as openable — clicking it
+  // would do nothing (#897).
+  it('a row canOpenRow rejects is not clickable and carries no details button, in both arrangements', async () => {
+    const onRowClick = vi.fn();
+    const canOpenRow = (row) => row.id != null;
+    const rows = [
+      ...ROWS,
+      { id: null, name: 'Unresolved drop', price: 0, volume: 0, profit: 0, notes: 'unpriced' },
+    ];
+    const props = { rows, rowKey: (row) => row.id ?? row.name, onRowClick, canOpenRow };
+    const { rerender } = renderTable(props);
+
+    const openable = screen.getByRole('row', { name: /Abyssal whip/ });
+    expect(openable).toHaveClass('is-clickable');
+    expect(within(openable).getByRole('button', { name: 'View details' })).toBeInTheDocument();
+
+    const closed = screen.getByRole('row', { name: /Unresolved drop/ });
+    expect(closed).not.toHaveClass('is-clickable');
+    expect(within(closed).queryByRole('button')).not.toBeInTheDocument();
+    await user.click(closed);
+    expect(onRowClick).not.toHaveBeenCalled();
+
+    // The cards arrangement agrees.
+    rerender(<DataTable {...tableProps({ ...props, arrangement: 'cards' })} />);
+    const card = screen.getByText('Unresolved drop').closest('article');
+    expect(card).not.toHaveClass('is-clickable');
+    expect(within(card).queryByRole('button')).not.toBeInTheDocument();
+    await user.click(card);
+    expect(onRowClick).not.toHaveBeenCalled();
+    // The openable rows keep their way in beside it.
+    const openCard = screen.getByText('Abyssal whip').closest('article');
+    expect(openCard).toHaveClass('is-clickable');
+    expect(within(openCard).getByRole('button', { name: 'View details' })).toBeInTheDocument();
+  });
+
   it('marks the sorted column down the body and the emphasis column', () => {
     renderTable();
     const cells = within(screen.getByRole('row', { name: /Abyssal whip/ })).getAllByRole('cell');
