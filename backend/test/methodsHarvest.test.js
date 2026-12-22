@@ -623,8 +623,33 @@ describe('POST /api/methods/harvest (wiki import)', () => {
     // A page the resolution never answers an id for must stay null, so the
     // surviving ids below are the stored ones, not any non-null value.
     const neverResolvedPage = 'Money making guide/Spinning wool';
+    // Each queried page's row count per the fixtures (two variants each for
+    // the pages above, one for the never-resolved page), asserted before the
+    // loops: on an empty result the loops would run zero iterations and pass
+    // vacuously (#940), so the length guard is what makes a drift — a column
+    // rename, a seed that stops matching, a page spelling change — fail here.
+    const expectedRowCount = new Map([
+      ['Air rune', 2],
+      ['Money making guide/Farming torstol', 2],
+      [neverResolvedPage, 1]
+    ]);
     const variantRows = (page) =>
       dbGetAll('SELECT variant_key, wiki_page_id FROM methods WHERE wiki_page = ?', [page]);
+    const expectPageIds = (page, pageId) => {
+      const rows = variantRows(page);
+      expect(rows).toHaveLength(expectedRowCount.get(page));
+      for (const row of rows) expect(row.wiki_page_id).toBe(pageId);
+    };
+    const expectNeverResolved = () => {
+      const rows = variantRows(neverResolvedPage);
+      expect(rows).toHaveLength(expectedRowCount.get(neverResolvedPage));
+      for (const row of rows) expect(row.wiki_page_id).toBeNull();
+    };
+
+    // This test seeds its own buckets: its phases' preconditions live here,
+    // not in whatever implementation a previous test's setBuckets left
+    // behind (#940).
+    setBuckets({ recipes: RECIPE_FIXTURES, mmg: MMG_FIXTURES });
 
     // Precondition: the rows carry their page ids, resolved cache-first.
     wikiTitles.cancelPendingTitlesResolution();
@@ -633,10 +658,8 @@ describe('POST /api/methods/harvest (wiki import)', () => {
       wikiTitles.cacheResult(page, { title: page, page_id: pageId });
     }
     await harvestAndWait();
-    for (const [page, pageId] of pages) {
-      for (const row of variantRows(page)) expect(row.wiki_page_id).toBe(pageId);
-    }
-    for (const row of variantRows(neverResolvedPage)) expect(row.wiki_page_id).toBeNull();
+    for (const [page, pageId] of pages) expectPageIds(page, pageId);
+    expectNeverResolved();
 
     // The next pass fails to resolve: the cached rows are gone, so every page
     // is pending, and the wiki client throws. resolvePageIds never fails the
@@ -646,17 +669,19 @@ describe('POST /api/methods/harvest (wiki import)', () => {
     const resolveSpy = jest
       .spyOn(wiki, 'resolveTitles')
       .mockRejectedValueOnce(new Error('simulated transient wiki outage'));
-    const body = await harvestAndWait();
-    resolveSpy.mockRestore();
+    let body;
+    try {
+      body = await harvestAndWait();
+    } finally {
+      resolveSpy.mockRestore(); // a rejected harvest must not leak the mock (#940)
+    }
     expect(body.last_success.imported_recipes).toBe(3); // the harvest still succeeded
     expect(body.last_success.imported_mmg).toBe(7);
 
     // The stored ids survive the failed pass on every variant row; the page
     // that never resolved stays null (kept null, not folded into a value).
-    for (const [page, pageId] of pages) {
-      for (const row of variantRows(page)) expect(row.wiki_page_id).toBe(pageId);
-    }
-    for (const row of variantRows(neverResolvedPage)) expect(row.wiki_page_id).toBeNull();
+    for (const [page, pageId] of pages) expectPageIds(page, pageId);
+    expectNeverResolved();
 
     // Recovery: once resolution works again, the same ids are still in place —
     // identity unchanged across the failed pass and the next success.
@@ -664,9 +689,7 @@ describe('POST /api/methods/harvest (wiki import)', () => {
       wikiTitles.cacheResult(page, { title: page, page_id: pageId });
     }
     await harvestAndWait();
-    for (const [page, pageId] of pages) {
-      for (const row of variantRows(page)) expect(row.wiki_page_id).toBe(pageId);
-    }
-    for (const row of variantRows(neverResolvedPage)) expect(row.wiki_page_id).toBeNull();
+    for (const [page, pageId] of pages) expectPageIds(page, pageId);
+    expectNeverResolved();
   });
 });
