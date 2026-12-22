@@ -960,7 +960,8 @@ decided where the direction left a choice.
 **Shop Deals (`/shops`)**
 
 - **The header** is the shared `PageHeader`: the title, the subtitle "Buy from in-game shops,
-  sell on the Grand Exchange — every shop line from the wiki.", the licence line, and under
+  sell on the Grand Exchange (profit after tax) — every shop line from the wiki.", the licence
+  line, and under
   them the page's `meta` row: the age of the shop prices as the one `DataStatus` chip,
   labelled "Shop prices" (`Live · updated 09:41`, `Stale · 2 days` from 48 hours, `Refresh
   failed · 2 hr old` when the last attempt failed, `No data yet` before the first harvest),
