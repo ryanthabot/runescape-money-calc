@@ -265,7 +265,7 @@ router.get('/screener', async (req, res, next) => {
 
     const db = getDatabase();
     const mapping = await weirdgloop.getItemMapping();
-    const statsMap = marketStore.buildStatsMap(db); // one aggregate scan, not per-item queries
+    const statsMap = await marketStore.buildStatsMap(db); // one aggregate scan, not per-item queries
     const runes = resolveRunePrices(mapping);
 
     // Live quotes feed the spread signal; they are best-effort, so an
@@ -849,7 +849,7 @@ router.get('/summary', async (req, res, next) => {
   try {
     const db = getDatabase();
     const mapping = await weirdgloop.getItemMapping();
-    const statsMap = marketStore.buildStatsMap(db);
+    const statsMap = await marketStore.buildStatsMap(db);
 
     // Rank raw items on the values the views would carry (volume, and the
     // round2'd 30d deviation for deals), keeping the exact former order —
