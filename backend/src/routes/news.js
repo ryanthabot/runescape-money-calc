@@ -6,6 +6,7 @@ const updateImpact = require('../services/updateImpact');
 const updateHarvest = require('../services/updateHarvest');
 const portfolioSnapshot = require('../services/portfolioSnapshot');
 const updateMatcher = require('../services/updateMatcher');
+const { compareCodeUnits } = require('../services/compareCodeUnits');
 const { canonicalItemId } = require('../services/itemIds');
 const { pageUrl } = require('../services/wiki');
 const { getAll, getOne, getDatabase } = require('../models/database');
@@ -244,10 +245,13 @@ router.get('/warnings', (req, res, next) => {
         });
       }
     }
+    // Newest first, then the item name and the id in code-unit order
+    // (services/compareCodeUnits.js): the same rows answer in the same
+    // order whatever the machine's locale is.
     warnings.sort(
       (a, b) =>
-        b.announcement.published_at.localeCompare(a.announcement.published_at) ||
-        a.item_name.localeCompare(b.item_name) ||
+        compareCodeUnits(b.announcement.published_at, a.announcement.published_at) ||
+        compareCodeUnits(a.item_name, b.item_name) ||
         (a.api_item_id < b.api_item_id ? -1 : a.api_item_id > b.api_item_id ? 1 : 0)
     );
 

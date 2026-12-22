@@ -9,6 +9,8 @@
 // prices or no positive XP rate is excluded with its reason, never folded in
 // as 0 (the #256 convention).
 
+const { compareCodeUnits } = require('./compareCodeUnits');
+
 const XP_RATE_KIND_BY_SOURCE = { custom: 'user-entered' };
 
 // Anything else is wiki-derived: wiki-harvested rows state their XP entry
@@ -114,8 +116,10 @@ function buildXpPlan({ skill, from, to, methods, curve, priceMeta, now }) {
   }
 
   // Cheapest training first: a profitable method's cost per XP is negative,
-  // so it pays you to train and leads the list. Name breaks ties.
-  ranked.sort((a, b) => a.cost_per_xp - b.cost_per_xp || a.name.localeCompare(b.name));
+  // so it pays you to train and leads the list. Name breaks ties, in
+  // code-unit order (services/compareCodeUnits.js) so the ranking is the
+  // same on every machine.
+  ranked.sort((a, b) => a.cost_per_xp - b.cost_per_xp || compareCodeUnits(a.name, b.name));
 
   return {
     skill,

@@ -160,9 +160,77 @@ describe('GET /api/methods (filters, sorting, pagination)', () => {
     }
 
     const byName = await listMethods('?sort=name&direction=asc&limit=200');
-    const names = byName.body.methods.map((m) => m.name.toLowerCase());
-    const sorted = [...names].sort((a, b) => a.localeCompare(b));
+    const names = byName.body.methods.map((m) => m.name);
+    // Against code-unit order (services/compareCodeUnits.js), not this test
+    // machine's own localeCompare — the very locale coupling this PR removes.
+    const sorted = [...names].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
     expect(names).toEqual(sorted);
+  });
+
+  it('orders the name sort in code-unit order, not the machine locale (#879)', async () => {
+    // Two custom methods whose names differ in case at the first letter.
+    // 'B' sorts before 'a' as UTF-16 code units, but every locale-aware
+    // collation orders the lowercase word first at primary strength, so
+    // localeCompare would flip this pair depending on the machine's locale.
+    for (const name of ['apple bar method', 'Banana bar method']) {
+      await request(app).post('/api/methods').send({
+        name,
+        inputs: [{ id: 995, quantity: 1 }],
+        outputs: [{ id: 1342, quantity: 1 }],
+        iterations_per_hour: null
+      });
+    }
+
+    const res = await listMethods('?sort=name&direction=asc&limit=200');
+    expect(res.status).toBe(200);
+    const names = res.body.methods.map((m) => m.name);
+    expect(names.indexOf('Banana bar method')).toBeLessThan(names.indexOf('apple bar method'));
+  });
+
+  it('breaks equal-numeric-key ties by name, then id (DOCUMENTATION.md), in code-unit order (#879)', async () => {
+    // The numeric sorts tie-break on the name before the id. Each pair is
+    // created so that name order differs from id order, which is what makes
+    // the assertions bite: without the name tie-break the rows fall back to
+    // id, answering the opposite order.
+    const sameEconomics = {
+      // 2963 - 2133 = 830 per iteration for both, so profitPerIteration and
+      // profitPerHour tie exactly.
+      inputs: [{ id: 99, quantity: 1 }],
+      outputs: [{ id: 139, quantity: 1 }],
+      iterations_per_hour: 2000
+    };
+    // Created Zulu then Aaa: on an ascending sort the id order (Zulu first)
+    // is the opposite of the name tie-break (Aaa first).
+    for (const name of ['Zulu tied method', 'Aaa tied method']) {
+      await request(app).post('/api/methods').send({ name, ...sameEconomics });
+    }
+    // Created Aaa then Zulu, so on the default descending sort the id order
+    // (Aaa first) is the opposite of the negated name tie-break (Zulu first).
+    for (const name of ['Aaa null method', 'Zulu null method']) {
+      await request(app).post('/api/methods').send({
+        name,
+        inputs: [{ id: 99, quantity: 1 }],
+        outputs: [{ id: 139, quantity: 1 }],
+        iterations_per_hour: null
+      });
+    }
+
+    // Ascending: the tied pair answers by name, Aaa before Zulu — not by id.
+    const asc = await listMethods('?sort=profit_iter&direction=asc&limit=200');
+    expect(asc.status).toBe(200);
+    const ascNames = asc.body.methods.map((m) => m.name);
+    expect(ascNames.indexOf('Aaa tied method')).toBeLessThan(ascNames.indexOf('Zulu tied method'));
+
+    // Default profit_hr (descending): the name tie-break follows the
+    // direction, so within the null block Zulu answers before Aaa — not id
+    // order. DOCUMENTATION.md: rows with equal sort keys fall back to name
+    // then id so results reproduce.
+    const desc = await listMethods('?limit=200');
+    expect(desc.status).toBe(200);
+    const descNames = desc.body.methods.map((m) => m.name);
+    expect(descNames.indexOf('Zulu null method')).toBeLessThan(descNames.indexOf('Aaa null method'));
+    // And the tied pair on the same default sort answers name-descending too.
+    expect(descNames.indexOf('Zulu tied method')).toBeLessThan(descNames.indexOf('Aaa tied method'));
   });
 
   it('paginates with limit and offset', async () => {
@@ -254,7 +322,7 @@ describe('POST /api/methods', () => {
     expect(res.body.method.intensity).toBe('Medium');
 
     const list = await listMethods('?limit=200');
-    expect(list.body.total).toBe(SEED_COUNT + 2); // + 'No rate method' from sorting test
+    expect(list.body.total).toBe(SEED_COUNT + 8); // + 'No rate method', the #879 name-sort pair and the #879 tie-break quartet from sorting tests
   });
 
   it('allows a null iterations_per_hour and reports null economics', async () => {

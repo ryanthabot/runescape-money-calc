@@ -499,6 +499,29 @@ describe('GET /api/news/warnings', () => {
     expect(res.body.announcements_checked).toBe(2);
   });
 
+  it('breaks same-time ties by item name in code-unit order, not the machine locale (#879)', async () => {
+    // One joined announcement, two held items: the warnings share a
+    // published_at, so the item-name tie-break decides. 'B' sorts before 'a'
+    // as UTF-16 code units, but every locale-aware collation orders the
+    // lowercase name first at primary strength, so localeCompare would flip
+    // this pair depending on the machine's locale.
+    seedJoinedAnnouncement({
+      guid: 'https://secure.runescape.com/m=news/charms-of-a-dual-name',
+      title: 'Charms of a Dual Name',
+      pub_date: '2026-12-15T00:00:00.000Z',
+      page_name: 'Update:Charms of a Dual Name',
+      page_title: 'Charms of a Dual Name',
+      page_text: 'The apple charm joins the Banana charm on the drop table.',
+      fetched_at: '2026-12-19T00:00:00.000Z'
+    });
+    seedTrade(91001, 'apple charm', 'buy', 10, 100, '2026-12-16T00:00:00Z');
+    seedTrade(91002, 'Banana charm', 'buy', 10, 100, '2026-12-16T00:00:00Z');
+
+    const res = await request(app).get('/api/news/warnings');
+    expect(res.status).toBe(200);
+    expect(res.body.warnings.map((w) => w.item_name)).toEqual(['Banana charm', 'apple charm']);
+  });
+
   it('stays inside its window: older joined announcements are not checked', async () => {
     const daysAgo = (days) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
     seedJoinedAnnouncement({

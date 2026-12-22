@@ -17,6 +17,7 @@ const wikiTitles = require('../services/wikiTitles');
 const { decorateMethod, loadItemIndex } = require('../services/methodView');
 const requirementLevels = require('../services/requirementLevels');
 const { slugify } = require('../services/slugify');
+const { compareCodeUnits } = require('../services/compareCodeUnits');
 const { parseProfileQuery, loadProfile } = require('../services/profileFilter');
 
 const CATEGORIES = ['processing', 'production', 'gathering', 'combat', 'other'];
@@ -394,11 +395,14 @@ router.get('/', async (req, res, next) => {
       }
       let cmp;
       if (numericKey) {
-        cmp = a[numericKey] - b[numericKey];
+        // Equal numeric keys fall back to the name (code-unit order,
+        // services/compareCodeUnits.js) before the id below — the documented
+        // reproducible tie order, so the same rows answer in the same order
+        // on every machine.
+        cmp = a[numericKey] - b[numericKey] || compareCodeUnits(a.name, b.name);
       } else {
-        cmp = String(a.name).localeCompare(String(b.name));
+        cmp = compareCodeUnits(a.name, b.name);
       }
-      if (cmp === 0) cmp = String(a.name).localeCompare(String(b.name));
       // A full tie falls back to id, always ascending, so the same rows come
       // back in the same order whichever direction was asked for.
       if (cmp === 0) return a.id - b.id;

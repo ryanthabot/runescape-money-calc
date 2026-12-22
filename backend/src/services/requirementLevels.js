@@ -10,6 +10,8 @@
 // This module reads the skill and quest shapes and leaves every other type
 // exactly {type, label} - it never guesses that an item label is a skill.
 
+const { compareCodeUnits } = require('./compareCodeUnits');
+
 // " (recommended)", "(Recommended)", "( recommended )" at the end of a label.
 const RECOMMENDED_SUFFIX = /\s*\(\s*recommended\s*\)\s*$/i;
 // A skill label ends in its level: "Attack 70", "Runecrafting 120".
@@ -90,14 +92,16 @@ function normalizeQuestTitle(title) {
 }
 
 // Least progressed first, then Jagex's quest id, then title: the one order
-// that makes a duplicate title resolve the same way on every request.
+// that makes a duplicate title resolve the same way on every request. The
+// title tie-break is code-unit order (services/compareCodeUnits.js), not
+// localeCompare — the machine's locale would decide it otherwise.
 function compareQuestEntries(a, b) {
   const rank = questStatusRank(a.status) - questStatusRank(b.status);
   if (rank !== 0) return rank;
   const aId = a.quest_id == null ? '' : String(a.quest_id);
   const bId = b.quest_id == null ? '' : String(b.quest_id);
   if (aId !== bId) return aId < bId ? -1 : 1;
-  return String(a.title).localeCompare(String(b.title));
+  return compareCodeUnits(a.title, b.title);
 }
 
 // Stored quests ([{quest_id, title, status}]) grouped by normalized title.

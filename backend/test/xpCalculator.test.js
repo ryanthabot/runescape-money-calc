@@ -75,6 +75,15 @@ describe('buildXpPlan', () => {
     expect(sameLevel.xp_needed).toBe(0);
   });
 
+  it('breaks cost-per-XP ties by name in code-unit order, not the machine locale (#879)', () => {
+    // Identical economics, so the cost-per-XP ratio ties and the name
+    // decides. 'B' sorts before 'a' as UTF-16 code units, but every
+    // locale-aware collation orders the lowercase word first at primary
+    // strength, so localeCompare would flip this pair by machine.
+    const result = plan([method({ id: 2, name: 'apple herb' }), method({ id: 3, name: 'Banana herb' })]);
+    expect(result.methods.map((entry) => entry.name)).toEqual(['Banana herb', 'apple herb']);
+  });
+
   it('computes cost per XP, hours to target and total cost from the method economics', () => {
     const result = plan([method()]);
     const entry = result.methods[0];

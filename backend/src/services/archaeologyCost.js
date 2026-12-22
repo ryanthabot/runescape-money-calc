@@ -40,6 +40,7 @@
 // boost beyond the outfit's flat XP buff the module itself applies.
 
 const LAMP_DATA = require('../data/archaeology-lamp-xp.json');
+const { compareCodeUnits } = require('./compareCodeUnits');
 const LAMP_XPS = LAMP_DATA.lamp_xps;
 
 // The module's recurring-XP triggers, matched as substring finds on the
@@ -230,17 +231,19 @@ function computeCollectionTotals(collection, artefacts, priceForName, chronotesP
 }
 
 // The response's ranking: profit per XP, best first; a collection with no
-// computable figure ranks last; ties break on the collection's name.
+// computable figure ranks last; ties break on the collection's name, in
+// code-unit order (services/compareCodeUnits.js) so the ranking is the same
+// on every machine.
 function rankCollections(rows) {
   return [...rows].sort((a, b) => {
     const av = a.profit_per_xp;
     const bv = b.profit_per_xp;
     if (av === null && bv === null) {
-      return String(a.collection.name).localeCompare(String(b.collection.name));
+      return compareCodeUnits(a.collection.name, b.collection.name);
     }
     if (av === null) return 1;
     if (bv === null) return -1;
-    return bv - av || String(a.collection.name).localeCompare(String(b.collection.name));
+    return bv - av || compareCodeUnits(a.collection.name, b.collection.name);
   });
 }
 
