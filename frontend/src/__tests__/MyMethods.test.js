@@ -427,6 +427,27 @@ describe('MyMethods wiki_url', () => {
     expect(createMethod).not.toHaveBeenCalled();
     expect(within(importer).getByRole('button', { name: 'Retry' })).toBeInTheDocument();
   });
+
+  it('refuses an oversized pasted code instead of decoding it', async () => {
+    const original = getApiErrorMessage.getMockImplementation();
+    getApiErrorMessage.mockImplementation((err, fallback) => err?.message || fallback);
+    try {
+      renderPage();
+      await screen.findByText('No custom methods yet');
+      await userEvent.click(screen.getByRole('button', { name: 'Import from link' }));
+      const importer = await screen.findByRole('dialog', { name: 'Import from share link' });
+
+      await userEvent.click(within(importer).getByPlaceholderText('http://.../share#RS3M1... or RS3M1...'));
+      await userEvent.paste('RS3M1.' + 'A'.repeat(200000));
+      await userEvent.click(within(importer).getByRole('button', { name: 'Import' }));
+
+      const alert = await within(importer).findByRole('alert');
+      expect(alert).toHaveTextContent(/too long/i);
+      expect(createMethod).not.toHaveBeenCalled();
+    } finally {
+      getApiErrorMessage.mockImplementation(original);
+    }
+  });
 });
 
 const LIST_METHODS = [

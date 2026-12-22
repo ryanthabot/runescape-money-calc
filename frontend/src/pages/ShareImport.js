@@ -12,6 +12,7 @@ import { ShareLinkDialog } from '../components/MethodShare';
 import { Field, TextArea } from '../components/FormControls';
 import { LinkIcon } from '../components/icons';
 import { isWikiPageUrl } from '../isWikiPage';
+import { checkDecodedMethod, checkShareCodeLength } from '../shareCodeLimits';
 import '../styles/ShareImport.css';
 
 const MethodCodec = typeof self !== 'undefined' ? self.MethodCodec : undefined;
@@ -62,7 +63,8 @@ function decodedToForm(decoded) {
 function readFragment(hash) {
   if (!hash || hash.length <= 1 || !MethodCodec) return { method: null, error: null };
   try {
-    return { method: MethodCodec.decodeMethod(hash), error: null };
+    checkShareCodeLength(hash);
+    return { method: checkDecodedMethod(MethodCodec.decodeMethod(hash)), error: null };
   } catch (err) {
     console.error('Decode error:', err);
     return { method: null, error: err.message || 'This share link is invalid or corrupted.' };
