@@ -27,8 +27,8 @@ test('prices an item within three interactions from a fresh install', async ({ p
   await expect(page).toHaveURL(/\/search\?item=4151/);
   const detail = page.locator('.item-detail');
   await expect(detail.getByRole('heading', { name: 'Abyssal whip' })).toBeVisible();
-  await expect(page.getByText('Instant buy')).toBeVisible();
-  await expect(page.getByText('Instant sell')).toBeVisible();
+  await expect(detail.getByRole('heading', { name: 'Instant buy', exact: true })).toBeVisible();
+  await expect(detail.getByRole('heading', { name: 'Instant sell', exact: true })).toBeVisible();
   await expect(detail.locator('.live-prices-value', { hasText: '69,841 gp' })).toBeVisible();
   await expect(detail.locator('.live-prices-caption')).toHaveText(
     /^Live prices — reported trades · fetched /

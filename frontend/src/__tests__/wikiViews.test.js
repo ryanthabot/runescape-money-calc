@@ -105,7 +105,9 @@ describe('item detail drawers', () => {
 
     await userEvent.type(screen.getByLabelText('Search items'), 'whip');
     await userEvent.click(screen.getByRole('button', { name: 'Search' }));
-    await userEvent.click(await screen.findByText('Abyssal whip'));
+    // The results are the shared table: the item's name is its wiki link, and
+    // the row's button opens the item page.
+    await userEvent.click(await screen.findByRole('button', { name: 'Open this item' }));
 
     expectWikiLink();
     expectAttribution();

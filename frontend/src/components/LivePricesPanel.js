@@ -1,50 +1,38 @@
 import { useEffect, useRef, useState } from 'react';
 import { getLivePrices, getApiErrorMessage } from '../api';
-import { formatGp, formatNumber } from '../money';
+import { formatNumber } from '../money';
 import { formatClock, formatTimeAgo } from '../timeAgo';
+import Badge from './Badge';
 import EmptyState from './EmptyState';
 import ErrorState from './ErrorState';
+import Money from './Money';
+import Region from './Region';
+import Section from './Section';
+import SkeletonStats from './SkeletonStats';
+import Stat from './Stat';
 import WikiAttribution from './WikiAttribution';
-import { AlertIcon } from './icons';
+import { AlertIcon, RefreshIcon } from './icons';
 import '../styles/LivePricesPanel.css';
+
+// The item page's view of the reported-trade market (docs/design/direction.md,
+// section 6.15), composed from the shared parts: a head that says what is
+// shown and how old the snapshot is; the hero row — Instant buy and Instant
+// sell as two hero tiles, each a Money figure with its trade age; then the
+// block averages as a strip of Stats. Every figure is read after its kind and
+// age, and one the feed does not know is an em dash, never a 0.
 
 function sideAge(time, now) {
   return time ? `traded ${formatTimeAgo(time, now)}` : 'never seen';
 }
 
-// A circular arrow for the Refresh control, drawn here because the shared icon
-// set has no refresh glyph yet; it moves to icons.js when a second view needs
-// one.
-function RefreshIcon({ className = '' }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M12 4a8 8 0 1 1-5.66 2.34" />
-      <path d="M9 1.5 12 4 9 6.5" />
-    </svg>
-  );
-}
-
-// The head: what the panel shows (reported trades) and how old the snapshot
-// is. A stale snapshot says so — silently stale numbers are never honest —
-// turns the head into a warning plate, and offers a Refresh that asks the
-// backend once per click; inside the failure hold-off it answers the same
-// snapshot, and the age shows it.
+// The head: what the region shows (reported trades) and how old the snapshot
+// is. A stale snapshot says so — silently stale numbers are never honest — as
+// a warning badge, and offers a Refresh that asks the backend once per
+// click; inside the failure hold-off it answers the same snapshot, and the
+// age shows it.
 function SnapshotHead({ fetchedAt, stale, now, loading, refreshing, onRefresh, refreshRef }) {
   return (
-    <header className={`live-prices-head${stale ? ' live-prices-head--stale' : ''}`}>
+    <header className="live-prices-head">
       <p className="live-prices-caption">
         <span className="live-prices-title">Live prices</span>
         <span className="live-prices-kind"> — reported trades</span>
@@ -58,22 +46,23 @@ function SnapshotHead({ fetchedAt, stale, now, loading, refreshing, onRefresh, r
             )}
           </span>
         )}
-        {stale && (
-          <span className="live-prices-stale">
-            <AlertIcon size={16} className="live-prices-stale-icon" />
-            {' — may be out of date'}
-          </span>
-        )}
       </p>
+      {stale && (
+        <Badge variant="warning" className="live-prices-stale">
+          <AlertIcon size={14} className="live-prices-stale-icon" />
+          May be out of date
+        </Badge>
+      )}
       {stale && (
         <button
           type="button"
-          className="live-prices-refresh"
+          className="ds-btn ds-btn--sm live-prices-refresh"
           ref={refreshRef}
           aria-disabled={refreshing || undefined}
           onClick={onRefresh}
         >
           <RefreshIcon
+            size={14}
             className={`live-prices-refresh-icon${refreshing ? ' live-prices-refresh-icon--spinning' : ''}`}
           />
           {refreshing ? 'Refreshing…' : 'Refresh'}
@@ -83,125 +72,85 @@ function SnapshotHead({ fetchedAt, stale, now, loading, refreshing, onRefresh, r
   );
 }
 
-// One side of the market: kind, price, when that side last traded.
+// One side of the market: the hero tile with its price and when that side
+// last traded. The tile's title is the figure's kind.
 function Quote({ label, value, age }) {
   return (
-    <div className="live-prices-quote">
-      <dt className="live-prices-label">{label}</dt>
-      <dd className="live-prices-value">{value}</dd>
-      <dd className="live-prices-age">{age}</dd>
-    </div>
+    <li className="live-prices-quote">
+      <Section hero title={label}>
+        <p className="live-prices-figure">
+          <Money value={value} hero className="live-prices-value" />
+        </p>
+        <p className="live-prices-age">{age}</p>
+      </Section>
+    </li>
   );
 }
 
-function SkeletonLine({ className }) {
-  return <span className={`skeleton-line ${className}`} />;
-}
+// The block averages: one tile per window and side, each with the volume
+// traded on that side and when its block started, in the one fixed clock.
+const AVERAGE_TILES = [
+  { key: '5m-buy', window: '5-minute', side: 'buy', label: '5-minute buy average' },
+  { key: '5m-sell', window: '5-minute', side: 'sell', label: '5-minute sell average' },
+  { key: '1h-buy', window: '1-hour', side: 'buy', label: '1-hour buy average' },
+  { key: '1h-sell', window: '1-hour', side: 'sell', label: '1-hour sell average' }
+];
 
-// The averages: one row per side, one column per window. A column header names
-// the window and when its block started, in the one fixed clock.
 function Averages({ avg5m, avg1h, now }) {
-  const windows = [
-    { name: '5-minute', avg: avg5m },
-    { name: '1-hour', avg: avg1h },
-  ];
-  const hasBlocks = windows.some(({ avg }) => avg?.blockTime);
-
+  const blocks = { '5-minute': avg5m, '1-hour': avg1h };
   return (
-    <table className={`live-prices-averages${hasBlocks ? ' live-prices-averages--blocks' : ''}`}>
-      <thead>
-        <tr>
-          <td className="live-prices-corner" rowSpan={hasBlocks ? 2 : undefined} />
-          {windows.map(({ name }) => (
-            <th key={name} scope="col" className="live-prices-window">
-              {name}
-            </th>
-          ))}
-        </tr>
-        {hasBlocks && (
-          <tr>
-            {windows.map(({ name, avg }) =>
-              avg?.blockTime ? (
-                <th key={name} scope="col" className="live-prices-block-cell">
-                  <time className="live-prices-block" dateTime={avg.blockTime}>
-                    Block started <span className="live-prices-clock">{formatClock(avg.blockTime, now)}</span>
-                  </time>
-                </th>
-              ) : (
-                <td key={name} />
-              )
-            )}
-          </tr>
-        )}
-      </thead>
-      <tbody>
-        <tr>
-          <th scope="row" className="live-prices-side">Buy avg</th>
-          {windows.map(({ name, avg }) => (
-            <td key={name} className="live-prices-cell">
-              <span className="live-prices-average">{formatGp(avg?.buy)}</span>
-              <span className="live-prices-volume">{formatNumber(avg?.buyVolume)} traded</span>
-            </td>
-          ))}
-        </tr>
-        <tr>
-          <th scope="row" className="live-prices-side">Sell avg</th>
-          {windows.map(({ name, avg }) => (
-            <td key={name} className="live-prices-cell">
-              <span className="live-prices-average">{formatGp(avg?.sell)}</span>
-              <span className="live-prices-volume">{formatNumber(avg?.sellVolume)} traded</span>
-            </td>
-          ))}
-        </tr>
-      </tbody>
-    </table>
+    <Region title="Trade averages" kind="reported trades">
+      <ul className="stat-strip live-prices-averages">
+        {AVERAGE_TILES.map(({ key, window, side, label }) => {
+          const block = blocks[window];
+          const volume = block ? block[`${side}Volume`] : null;
+          return (
+            <li key={key}>
+              <Stat
+                label={label}
+                value={<Money value={block ? block[side] : null} compact />}
+                hint={
+                  <>
+                    <span className="live-prices-volume">
+                      {Number.isFinite(volume) ? `${formatNumber(volume)} traded` : '—'}
+                    </span>
+                    {block && block.blockTime && (
+                      <time className="live-prices-block" dateTime={block.blockTime}>
+                        Block started <span className="live-prices-clock">{formatClock(block.blockTime, now)}</span>
+                      </time>
+                    )}
+                  </>
+                }
+              />
+            </li>
+          );
+        })}
+      </ul>
+    </Region>
   );
 }
 
-// The loaded panel's shape with shimmer in place of every line of text.
+// The loaded shape with shimmer in place of every line: the two hero tiles
+// and the strip of averages.
 function SkeletonBody() {
   return (
     <>
-      <div className="live-prices-body live-prices-skeleton" aria-hidden="true">
-        <dl className="live-prices-quotes">
-          {[0, 1].map((index) => (
-            <div className="live-prices-quote" key={index}>
-              <dt className="live-prices-label"><SkeletonLine className="live-prices-skeleton-label" /></dt>
-              <dd className="live-prices-value"><SkeletonLine className="live-prices-skeleton-price" /></dd>
-              <dd className="live-prices-age"><SkeletonLine className="live-prices-skeleton-age" /></dd>
-            </div>
-          ))}
-        </dl>
-        <table className="live-prices-averages live-prices-averages--blocks">
-          <thead>
-            <tr>
-              <td className="live-prices-corner" rowSpan={2} />
-              <td className="live-prices-window"><SkeletonLine className="live-prices-skeleton-window" /></td>
-              <td className="live-prices-window"><SkeletonLine className="live-prices-skeleton-window" /></td>
-            </tr>
-            <tr>
-              <td className="live-prices-block-cell">
-                <span className="live-prices-block"><SkeletonLine className="live-prices-skeleton-block" /></span>
-              </td>
-              <td className="live-prices-block-cell">
-                <span className="live-prices-block"><SkeletonLine className="live-prices-skeleton-block" /></span>
-              </td>
-            </tr>
-          </thead>
-          <tbody>
-            {[0, 1].map((index) => (
-              <tr key={index}>
-                <td className="live-prices-side"><SkeletonLine className="live-prices-skeleton-side" /></td>
-                <td className="live-prices-cell"><SkeletonLine className="live-prices-skeleton-average" /></td>
-                <td className="live-prices-cell"><SkeletonLine className="live-prices-skeleton-average" /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <ul className="live-prices-quotes live-prices-skeleton" aria-hidden="true">
+        {[0, 1].map((index) => (
+          <li className="live-prices-quote" key={index}>
+            <Section hero>
+              <span className="skeleton-line rs-skeleton-label" />
+              <span className="skeleton-line live-prices-skeleton-price" />
+              <span className="skeleton-line rs-skeleton-hint" />
+            </Section>
+          </li>
+        ))}
+      </ul>
+      <div className="live-prices-skeleton" aria-hidden="true">
+        <Region title="Trade averages">
+          <SkeletonStats count={AVERAGE_TILES.length} />
+        </Region>
       </div>
-      <footer className="live-prices-foot live-prices-skeleton" aria-hidden="true">
-        <SkeletonLine className="live-prices-skeleton-attribution" />
-      </footer>
     </>
   );
 }
@@ -231,37 +180,27 @@ function LiveBody({ busy, children }) {
 
 export default function LivePricesPanel({ itemId, id, item }) {
   const resolvedId = itemId ?? id ?? item?.id ?? item?.api_item_id;
-  // Nothing on screen yet for this item: the panel shows its own shape.
-  const [loading, setLoading] = useState(true);
+  // The snapshot a reload keeps on screen: a Refresh. Anything else (a new
+  // item, a Retry after an error) starts from nothing. The loading state
+  // follows from whether an answer for this item is on screen, so nothing is
+  // reset from an effect.
+  const keepSnapshotFor = useRef(null);
+  const [reload, setReload] = useState(0);
+  const [answer, setAnswer] = useState({ itemId: null, reload: -1, snapshot: null, error: null });
   // A Refresh is in flight and the snapshot stays on screen until the next one.
   const [refreshing, setRefreshing] = useState(false);
-  const [data, setData] = useState(null);
-  const [error, setError] = useState(null);
-  const [reload, setReload] = useState(0);
   const [now, setNow] = useState(() => Date.now());
-  const [status, setStatus] = useState('Loading live prices…');
-  const [focusPanel, setFocusPanel] = useState(false);
+  // What a Refresh ended in, for the status line once it has ended; the
+  // loading and refreshing announcements are derived from the request state.
+  const [notice, setNotice] = useState('');
   const panelRef = useRef(null);
   const refreshRef = useRef(null);
-  // The item a reload keeps the snapshot for: a Refresh. A new item, or a
-  // Retry after an error, starts from nothing.
-  const keepSnapshotFor = useRef(null);
 
   useEffect(() => {
     if (resolvedId == null) return undefined;
     let cancelled = false;
     const keep = keepSnapshotFor.current === resolvedId;
     keepSnapshotFor.current = null;
-    if (keep) {
-      setRefreshing(true);
-      setStatus('Refreshing live prices…');
-    } else {
-      setLoading(true);
-      setRefreshing(false);
-      setError(null);
-      setData(null);
-      setStatus('Loading live prices…');
-    }
     Promise.resolve()
       .then(() => getLivePrices([resolvedId]))
       .then((response) => {
@@ -269,18 +208,17 @@ export default function LivePricesPanel({ itemId, id, item }) {
         const snapshot = response?.data ?? null;
         const refreshHadFocus = refreshRef.current != null
           && document.activeElement === refreshRef.current;
-        setData(snapshot);
-        setLoading(false);
+        setAnswer({ itemId: resolvedId, reload, snapshot, error: null });
         setRefreshing(false);
         setNow(Date.now());
         if (!keep) {
-          setStatus('');
+          setNotice('');
           return;
         }
         // A fresh answer takes the Refresh away with the stale notice:
         // keyboard focus stays in the panel rather than falling to the page.
-        setFocusPanel(refreshHadFocus && !snapshot?.stale);
-        setStatus(
+        if (refreshHadFocus && !snapshot?.stale) panelRef.current?.focus();
+        setNotice(
           snapshot?.stale
             ? `These prices may be out of date — fetched ${formatTimeAgo(snapshot.fetchedAt)}.`
             : 'The prices are up to date.'
@@ -290,38 +228,47 @@ export default function LivePricesPanel({ itemId, id, item }) {
         if (cancelled) return;
         const refreshHadFocus = refreshRef.current != null
           && document.activeElement === refreshRef.current;
-        setError(getApiErrorMessage(err, 'Unable to load live prices.'));
-        setLoading(false);
+        setAnswer({ itemId: resolvedId, reload, snapshot: null, error: getApiErrorMessage(err, 'Unable to load live prices.') });
         setRefreshing(false);
-        setData(null);
-        setStatus('');
-        setFocusPanel(refreshHadFocus);
+        setNotice('');
+        if (refreshHadFocus) panelRef.current?.focus();
       });
     return () => { cancelled = true; };
   }, [resolvedId, reload]);
 
   // The age ticks over in place: re-render every 30 seconds, never a request.
+  const hasSnapshot = answer.snapshot != null;
   useEffect(() => {
-    if (!data) return undefined;
+    if (!hasSnapshot) return undefined;
     const timer = setInterval(() => setNow(Date.now()), 30_000);
     return () => clearInterval(timer);
-  }, [data]);
-
-  useEffect(() => {
-    if (!focusPanel) return;
-    setFocusPanel(false);
-    panelRef.current?.focus();
-  }, [focusPanel]);
+  }, [hasSnapshot]);
 
   if (resolvedId == null) return null;
 
   const reloadPanel = (keepSnapshot) => {
     if (refreshing) return;
     keepSnapshotFor.current = keepSnapshot ? resolvedId : null;
+    // A Refresh keeps the figures on screen, marked busy, until the next
+    // snapshot; a Retry starts from nothing.
+    setRefreshing(keepSnapshot);
     setReload((value) => value + 1);
   };
 
+  // The answer on screen: this item's answer to the latest request — or, while
+  // a Refresh is in flight, the one before it, so the figures stay (marked
+  // busy) until the next snapshot lands. Anything else is loading: a new item,
+  // or a Retry after an error. An answer to anything older is kept but never
+  // shown.
+  const sameItem = answer.itemId === resolvedId;
+  const current =
+    sameItem && (answer.reload === reload || (refreshing && answer.reload === reload - 1)) ? answer : null;
+  const data = current ? current.snapshot : null;
+  const error = current ? current.error : null;
+  const loading = current == null;
   const stale = Boolean(data?.stale);
+  const status = loading ? 'Loading live prices…' : refreshing ? 'Refreshing live prices…' : notice;
+
   const head = (
     <SnapshotHead
       fetchedAt={data?.fetchedAt}
@@ -345,52 +292,43 @@ export default function LivePricesPanel({ itemId, id, item }) {
   if (error) {
     return (
       <Frame panelRef={panelRef} head={head} status={status}>
-        <div className="live-prices-body">
-          <ErrorState message={error} onRetry={() => reloadPanel(false)} />
-        </div>
+        <ErrorState message={error} onRetry={() => reloadPanel(false)} />
       </Frame>
     );
   }
 
-  const frame = { panelRef, head, status };
-
   const price = data?.prices?.[String(resolvedId)];
   if (!price) {
     return (
-      <Frame {...frame}>
+      <Frame panelRef={panelRef} head={head} status={status}>
         <LiveBody busy={refreshing}>
           <EmptyState
             title="No live trades known for this item"
             hint="The reported-trade feed has no data for this item yet."
           />
         </LiveBody>
-        <footer className="live-prices-foot">
-          <WikiAttribution className="live-prices-attribution" />
-        </footer>
       </Frame>
     );
   }
 
   return (
-    <Frame {...frame}>
+    <Frame panelRef={panelRef} head={head} status={status}>
       <LiveBody busy={refreshing}>
-        <dl className="live-prices-quotes">
+        <ul className="live-prices-quotes">
           <Quote
             label="Instant buy"
-            value={formatGp(price.buy)}
+            value={price.buy}
             age={price.buy == null ? 'never seen' : sideAge(price.buyTime, now)}
           />
           <Quote
             label="Instant sell"
-            value={formatGp(price.sell)}
+            value={price.sell}
             age={price.sell == null ? 'never seen' : sideAge(price.sellTime, now)}
           />
-        </dl>
+        </ul>
         <Averages avg5m={price.avg5m} avg1h={price.avg1h} now={now} />
       </LiveBody>
-      <footer className="live-prices-foot">
-        <WikiAttribution className="live-prices-attribution" />
-      </footer>
+      <WikiAttribution className="live-prices-attribution" />
     </Frame>
   );
 }

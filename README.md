@@ -218,7 +218,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   price. It also answers `margin` (suggested sell minus suggested buy) and
   `margin_after_tax` (that margin less the Grand Exchange sale tax on the suggested sell),
   each `profit_kind: live-computed` with the older of the two sides' ages, and both null
-  while either side is. No screen yet.
+  while either side is. The item page shows it as **What to offer**: the two offers, the
+  margin and the margin after tax — and the em dash with the route's reason for any of them
+  it answers null.
 - **Flip finder (backend)** — `GET /api/market/flips` ranks the catalogue by after-tax
   profit per 4-hour buy-limit window: buy at the instant-sell price, sell at the
   instant-buy price, the Grand Exchange sale tax off the sale, quantity = the item's
@@ -249,11 +251,18 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   `backend/src/data/item-nicknames.json` (checked against the live catalogue with
   `npm run verify:nicknames --prefix backend`), the short names you add yourself are stored
   locally through `POST /api/item_nicknames`, and each result says how it matched
-  (`matched_by: 'nickname' | 'name'`). Opening an item shows **Where it comes from**: the
-  shops that sell it (cheapest first, from the harvested wiki storeline stock) and the methods
-  that make it (shipped seeds, wiki-harvested recipes and your own custom methods), each row
-  deep-linking into the method. Served by `GET /api/items/:itemId/sources` from the app's own
-  tables — no extra upstream traffic.
+  (`matched_by: 'nickname' | 'name'`). The market home searches the Grand Exchange; a result
+  opens the item's own page (`/search?item=<id>`): both sides of the live market with their
+  trade ages, the margin after tax and what to offer, the 90-day price chart with 7D / 1M /
+  3M ranges, the facts (guide price, High Alch, Low Alch, buy limit, members), a quantity or
+  budget calculator, and **Where it comes from**: the shops that sell the item (cheapest
+  first, from the harvested wiki storeline stock) and the methods that make it (shipped
+  seeds, wiki-harvested recipes and your own custom methods), each row deep-linking into the
+  method. Served by `GET /api/items/:itemId/sources` from the app's own tables — no extra
+  upstream traffic. Beside the search sit the curated price tables — rares, dyes, each boss's
+  drops and each collection the app has harvested, and Jagex's Grand Exchange categories —
+  as chips over the shared table, priced live from the catalogue (`GET /api/market/tables`);
+  a row opens its item.
 - **Equipment stats** - an item's equipment bonuses as the RuneScape Wiki states them
   (combat class, slot and type, weapon damage/accuracy/style/speed and range, armour, life
   points, style bonuses, tier and the rest), served by `GET /api/items/:itemId/bonuses`
@@ -495,7 +504,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   dyes pages and shipped as attributed data files (`backend/src/data/rares.json`,
   `dyes.json`), each carrying its source page, access date, licence and the
   "Data from the RuneScape Wiki" line as data fields beside its items.
-  No UI yet: the tables' visual waits for the design lead.
+  The market home shows them beside the item search: rares, dyes, boss drops and collections
+  as chips with their counts, Jagex's categories as one select, and the open table as the
+  shared table priced at the guide price.
 - Items Jagex removes from the exchange are labelled (Goal 5): after each full successful
   catalogue sweep the app's wiki catalogue is diffed against the fresh membership
   (`backend/src/services/exchangeStatus.js`, schema `022_exchange_status.sql`) — an item the
@@ -639,6 +650,3 @@ Item and price data come from the RuneScape Wiki (WeirdGloop) APIs. Content deri
 ## License
 
 MIT
-
-
-

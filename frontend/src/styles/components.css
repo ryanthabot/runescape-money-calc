@@ -193,6 +193,16 @@
   font-weight: 700;
 }
 
+/* The figure of a hero card: the same mono figure at the top of the scale,
+   so the two prices a player came for lead the page. Still a price: it never
+   takes the sheen. */
+.rs-money--hero {
+  font-size: var(--font-size-2xl);
+  line-height: var(--line-height-2xl);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
 /* The age chip: a dot, the status, and on a page a label naming the figures
    it ages. The dot is neutral and turns amber for anything that needs the
    player's eye: stale data, or a refresh that failed. */
@@ -337,6 +347,127 @@
   height: var(--space-2);
 }
 
+/* ---- Chip: a pill button that chooses one of a few named things -----------
+    The same pill as the chart's overlay chips. Pressed reads like every
+    selected control in the app: gold ink on the gold wash. The meta figure at
+    the end is a count (how many items a table holds), in the mono face. */
+.rs-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-h-sm);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--motion-fast),
+    border-color var(--motion-fast),
+    background-color var(--motion-fast);
+}
+
+.rs-chip:hover:not(:disabled, .is-pressed) {
+  border-color: var(--border-control);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.rs-chip:active:not(:disabled) {
+  background-color: var(--bg-tertiary);
+}
+
+.rs-chip.is-pressed,
+.rs-chip.is-pressed:hover:not(:disabled) {
+  border-color: var(--gold-border);
+  background-color: var(--gold-soft);
+  color: var(--gold-text);
+  font-weight: 600;
+}
+
+.rs-chip.is-pressed:hover:not(:disabled) {
+  border-color: var(--gold-hover);
+  background-color: color-mix(in srgb, var(--gold) 26%, transparent);
+}
+
+.rs-chip.is-pressed:active:not(:disabled) {
+  background-color: color-mix(in srgb, var(--gold) 34%, transparent);
+}
+
+.rs-chip:disabled {
+  border-style: dashed;
+  background-color: transparent;
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.rs-chip-meta {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-muted);
+}
+
+.rs-chip.is-pressed .rs-chip-meta {
+  color: var(--gold-text);
+}
+
+/* ---- Region: a named band that sits directly on the page -------------------
+    A tracked label with an optional kind badge at the left, its action at the
+    right, then the band's content (components/Region.js). It draws no frame:
+    Section is the part that frames a region in its layout's container. */
+.rs-region {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.rs-region-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+}
+
+.rs-region-name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* The band's name: a tracked label, not a heading in the display voice, so
+   the page's title and its sections' titles stay the headings of the page. */
+.rs-region-title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+}
+
+.rs-region-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
 /* ---- Note: a quiet line that says what is happening -------------------------
    Neither an error nor an empty state: a first-run explanation, a progress
    line. The secondary surface and a hairline, the icon in the muted ink. */
@@ -413,16 +544,21 @@
   box-shadow: var(--shadow-card);
 }
 
-/* An empty state inside a panel is the panel's own empty: the panel is
-   already the plate, so it draws no second one — only the icon tile, the
-   title and the hint that teaches the next action. */
+/* An empty state inside a card or a panel is the container's own empty: the
+   container is already the plate, so it draws no second one — only the icon
+   tile, the title and the hint that teaches the next action. (The Ledger
+   layout's sheet says the same in Section.css.) */
+.card .empty-state,
 .panel .empty-state {
   padding: var(--space-6) var(--space-4);
   border: 0;
   background-color: transparent;
 }
 
-.card--hero {
+/* A hero card rises a level and takes the secondary surface; a hero panel is
+   the same tile in the Panels layout (Section passes `hero` to either). */
+.card--hero,
+.panel--hero {
   padding: var(--space-5);
   background-color: var(--bg-secondary);
   box-shadow: var(--shadow-raised);
@@ -451,7 +587,8 @@
   color: var(--text-primary);
 }
 
-.card--hero .card-title {
+.card--hero .card-title,
+.panel--hero .panel-title {
   font-size: var(--font-size-md);
   line-height: var(--line-height-md);
 }
@@ -573,6 +710,7 @@
   line-height: 1;
   font-weight: 600;
   white-space: nowrap;
+  text-decoration: none;
   cursor: pointer;
   transition:
     background-color var(--motion-fast),
@@ -580,6 +718,12 @@
     color var(--motion-fast),
     box-shadow var(--motion-fast) var(--ease-out-soft),
     transform var(--motion-fast) var(--ease-out-soft);
+}
+
+/* The family serves a link shaped as a button too (a "View on wiki" outline
+   button, a primary that navigates): an anchor keeps no underline. */
+.ds-btn:hover {
+  text-decoration: none;
 }
 
 .ds-btn:not(.ds-btn--primary, .ds-btn--danger):hover:not(:disabled, [aria-disabled='true']) {

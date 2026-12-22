@@ -58,6 +58,15 @@ describe('Money', () => {
     expect(figure({ value: 1234, emphasis: true })).toHaveTextContent(/^1,234 gp$/);
   });
 
+  it('the hero variant is the figure of a hero card: large, and still a price (no sheen)', () => {
+    expect(figure({ value: 69841, hero: true })).toHaveClass('rs-money--hero');
+    expect(figure({ value: 69841, hero: true })).not.toHaveClass('rs-money--emphasis');
+    expect(figure({ value: 69841, hero: true })).toHaveTextContent(/^69,841 gp$/);
+    // An unknown price stays the em dash at any size.
+    expect(figure({ value: null, hero: true })).toHaveTextContent(/^—$/);
+    expect(figure({ value: 1234 })).not.toHaveClass('rs-money--hero');
+  });
+
   it('carries an extra class and the other attributes through', () => {
     render(<Money value={5} className="profit" data-testid="total" title="5" />);
     expect(screen.getByTestId('total')).toHaveClass('rs-money', 'profit');

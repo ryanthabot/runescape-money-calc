@@ -1,20 +1,13 @@
-/* "Where it comes from" on the item page. Built only on tokens.css.
-   The container rhymes with the live-prices box above it — one outlined box
-   in the item card — so the card reads as one surface. How the groups are
-   arranged per layout lives in styles/layouts/<layout>/item-sources.css. */
+/* "Where it comes from" on the item page (components/ItemSourcesPanel.js).
+   The container is the shared Section and every part inside is shared too —
+   the Badge, the button, the EmptyState and ErrorState, the Money figures —
+   so this file only arranges the rows: a group's head, its rows of
+   [ name ][ figure ], the fold, the foot, and the skeleton in the shape of
+   the answer. Built only on tokens.css. How the groups are arranged per app
+   layout lives in styles/layouts/<layout>/item-sources.css. */
 
 .item-sources-panel {
-  /* Row rhythm: one place to set, so every kind of row shares it */
-  --item-sources-row-padding: var(--space-2);
-
-  margin: var(--space-3) 0 var(--space-5);
-  padding: var(--space-4);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-card);
-  background-color: var(--bg-secondary);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-sm);
-  color: var(--text-primary);
+  min-width: 0;
 }
 
 /* Screen-reader-only text: the loading announcement under its skeleton. */
@@ -30,52 +23,14 @@
   border: 0;
 }
 
-/* --- Section title --------------------------------------------------------- */
-
-/* The gold tick that marks a section inside a detail view (Methods, the
-   shop drawer), so the panel reads as a section of this card. */
-.item-sources-title {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  font-size: var(--font-size-base);
-  line-height: var(--line-height-md);
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.item-sources-title::before {
-  content: '';
-  flex: none;
-  width: var(--space-3);
-  height: 2px;
-  border-radius: var(--radius-chip);
-  background: linear-gradient(
-    90deg,
-    var(--gold),
-    color-mix(in srgb, var(--gold) 20%, transparent)
-  );
-}
-
-/* The answer lands once per item: a quick rise, then still. */
 .item-sources-body {
-  margin-top: var(--space-3);
-  animation: item-sources-in var(--motion-med) var(--ease-out-soft) both;
-}
-
-@keyframes item-sources-in {
-  from {
-    opacity: 0;
-    transform: translateY(var(--space-1));
-  }
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
 }
 
 /* --- Groups ---------------------------------------------------------------- */
-
-.item-sources-group + .item-sources-group {
-  margin-top: var(--space-4);
-}
 
 /* A group's head is its table header: the group label at the left and the
    label of the figure column at the right, over the figures themselves. */
@@ -84,8 +39,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-3);
-  margin: 0 calc(var(--space-2) * -1);
-  padding: 0 var(--space-2) var(--space-1);
+  padding-bottom: var(--space-1);
   border-bottom: 1px solid var(--border-strong);
   font-size: var(--font-size-xs);
   line-height: var(--line-height-sm);
@@ -95,6 +49,7 @@
 
 .item-sources-group-title {
   margin: 0;
+  font-family: var(--font-body);
   font-size: inherit;
   line-height: inherit;
   font-weight: 600;
@@ -117,15 +72,12 @@
   padding: 0;
 }
 
-/* Every row is [ name and its qualifiers ][ figure ]. The rows bleed one
-   notch past the text column, so a row's hover surface never ends on its own
-   text and every rule in the panel shares one width. */
+/* Every row is [ name and its qualifiers ][ figure ], on one rule. */
 .item-sources-row {
   display: flex;
   align-items: baseline;
   gap: var(--space-3);
-  margin: 0 calc(var(--space-2) * -1);
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-1);
   border-bottom: 1px solid var(--border-color);
 }
 
@@ -138,7 +90,7 @@
 .item-sources-main {
   flex: 1 1 auto;
   min-width: 0;
-  padding-block: var(--item-sources-row-padding);
+  padding-block: var(--space-2);
   overflow-wrap: anywhere;
 }
 
@@ -151,8 +103,9 @@
   margin-right: var(--space-1);
 }
 
-/* Shop name: the wiki link. Blue like every link in the app; the outbound
-   mark sits in the text line, muted until the link is addressed. */
+/* Shop name: the wiki link, an ordinary link; the outbound mark sits in the
+   text line, muted until the link is addressed. The row's full height is the
+   target, not the text line alone. */
 .item-sources-panel .item-sources-link {
   position: relative;
   display: inline;
@@ -171,11 +124,10 @@
   color: var(--accent-hover);
 }
 
-/* The row's full height is the target, not the text line alone. */
 .item-sources-panel .item-sources-link::after {
   content: '';
   position: absolute;
-  inset: calc(var(--item-sources-row-padding) * -1) calc(var(--space-1) * -1);
+  inset: calc(var(--space-2) * -1) calc(var(--space-1) * -1);
 }
 
 .item-sources-stock {
@@ -189,27 +141,22 @@
   vertical-align: baseline;
 }
 
-/* The figure: a price or a count, in the app's mono money face, set on one
-   right-hand line down the group. A price in a long-winded currency may wrap,
-   but never takes the name's room away. */
+/* The figure: a price or a count, set on one right-hand line down the group.
+   A price in a long-winded currency may wrap, but never takes the name's
+   room away. */
 .item-sources-figure {
   flex: none;
   max-width: 60%;
   margin-left: auto;
-  font-family: var(--font-mono);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  color: var(--text-primary);
   text-align: right;
 }
 
 .item-sources-figure-quiet {
-  font-weight: 500;
   color: var(--text-secondary);
 }
 
-/* A method row is one link — the whole row is the target — and lights on its
-   leading edge like a table row. */
+/* A method row is one link — the whole row is the target — and underlines its
+   name when addressed, like any link. */
 .item-sources-method {
   display: block;
   padding: 0;
@@ -219,70 +166,25 @@
   display: flex;
   align-items: baseline;
   gap: var(--space-3);
-  padding: 0 var(--space-2);
-  margin: 0 calc(var(--space-2) * -1);
+  padding: 0 var(--space-1);
   color: var(--text-primary);
   text-decoration: none;
-  transition:
-    background-color var(--motion-fast),
-    box-shadow var(--motion-fast);
-}
-
-.item-sources-method-link .item-sources-name {
-  color: var(--accent-color);
-}
-
-.item-sources-method-link:hover,
-.item-sources-method-link:focus-visible {
-  background-color: color-mix(in srgb, var(--gold) 5%, transparent);
-  box-shadow: inset 2px 0 0 var(--gold);
-  text-decoration: none;
-}
-
-.item-sources-method-link:active {
-  background-color: color-mix(in srgb, var(--gold) 11%, transparent);
 }
 
 .item-sources-method-link:hover .item-sources-name,
 .item-sources-method-link:focus-visible .item-sources-name {
   text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 
 /* The fold: rows past the first eight wait behind this control. */
 .item-sources-more {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  width: calc(100% + var(--space-2) * 2);
-  margin: 0 calc(var(--space-2) * -1);
-  padding: var(--item-sources-row-padding);
-  border: 0;
-  border-top: 1px solid var(--border-color);
-  background: none;
-  color: var(--accent-color);
-  font: inherit;
-  font-weight: 500;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    color var(--motion-fast),
-    background-color var(--motion-fast);
-}
-
-.item-sources-more:hover,
-.item-sources-more:focus-visible {
-  color: var(--accent-hover);
-  text-decoration: underline;
-  background-color: color-mix(in srgb, var(--gold) 5%, transparent);
-}
-
-.item-sources-more:active {
-  background-color: color-mix(in srgb, var(--gold) 11%, transparent);
+  align-self: flex-start;
+  margin-top: var(--space-2);
 }
 
 .item-sources-more-icon {
   flex: none;
-  color: var(--text-muted);
   transition: transform var(--motion-fast) var(--ease-out-soft);
 }
 
@@ -297,8 +199,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   column-gap: var(--space-2);
-  margin: var(--space-3) calc(var(--space-2) * -1) 0;
-  padding: var(--space-2) var(--space-2) 0;
+  padding-top: var(--space-2);
   border-top: 1px solid var(--border-color);
   font-size: var(--font-size-xs);
   line-height: var(--line-height-sm);
@@ -321,10 +222,6 @@
 
 /* A skeleton in the shape of the answer: a label, rows with a figure at the
    right, on the same rules. */
-.item-sources-loading {
-  margin-top: var(--space-3);
-}
-
 .item-sources-loading-group {
   display: flex;
   flex-direction: column;
@@ -334,8 +231,7 @@
   display: flex;
   justify-content: space-between;
   gap: var(--space-3);
-  margin: 0 calc(var(--space-2) * -1);
-  padding: var(--space-2) var(--space-2);
+  padding: var(--space-2) var(--space-1);
   border-bottom: 1px solid var(--border-color);
 }
 
@@ -368,65 +264,25 @@
 
 /* --- Empty ----------------------------------------------------------------- */
 
-/* Most items have no source in the app's data yet, so the empty state is a
-   quiet note that teaches the next step, not a plate of its own. */
-.item-sources-empty {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  margin-top: var(--space-3);
-}
-
-.item-sources-empty-icon {
-  flex: none;
-  margin-top: var(--space-1);
-  color: var(--text-muted);
-}
-
-.item-sources-empty-text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
-.item-sources-empty-title {
-  color: var(--text-primary);
-  font-weight: 500;
-}
-
-.item-sources-empty-hint {
-  font-size: var(--font-size-xs);
+/* Most items have no source in the app's data yet: the shared empty state,
+   its one sentence teaching the next step. A link inside a sentence carries
+   an underline: colour alone does not set it apart from the words around it. */
+.item-sources-hint {
+  max-width: 44ch;
+  margin-bottom: var(--space-3);
+  font-size: var(--font-size-sm);
   line-height: var(--line-height-sm);
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
-/* A link inside a sentence carries an underline: colour alone does not set
-   it apart from the words around it. The line takes the sentence's own ink
-   until the link is addressed. */
 .item-sources-empty-link {
-  color: var(--accent-color);
   text-decoration: underline;
   text-decoration-color: var(--text-muted);
   text-underline-offset: var(--space-1);
-  transition:
-    color var(--motion-fast),
-    text-decoration-color var(--motion-fast);
+  transition: text-decoration-color var(--motion-fast);
 }
 
 .item-sources-empty-link:hover,
 .item-sources-empty-link:focus-visible {
-  color: var(--accent-hover);
   text-decoration-color: currentColor;
-}
-
-/* --- Error ----------------------------------------------------------------- */
-
-/* The shared error state sits flat inside the titled panel: the panel's own
-   border is the frame, so the message needs no second box. */
-.item-sources-panel .item-sources-error {
-  margin-top: var(--space-3);
-  padding: 0;
-  border: 0;
-  background: transparent;
 }

@@ -349,7 +349,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   per-collection tables join the harvest's membership (`archaeology_collection_artefacts.item_id`)
   to the catalogue and carry each artefact's wiki-stated `chronotes`, a member whose item id
   never resolved or whose catalogue row is unpriced staying listed with `prices_known: false` —
-  all with no new upstream calls. No UI yet: the tables' visual waits for the design lead. The
+  all with no new upstream calls. The market home shows the tables beside the item search (the
+  design direction's slice 5): rares, dyes, boss drops and collections as chips with their
+  counts, Jagex's categories as one select, and the open table as the shared table priced at
+  the guide price. The
   same harvest labels items Jagex removes from the exchange (`services/exchangeStatus.js`,
   schema `022_exchange_status.sql`): after each full successful sweep the app's wiki catalogue
   is diffed against the fresh membership — a catalogue item the walk lacked is stored 'removed'
@@ -523,9 +526,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   the colour of its sign; a part that rounds to zero is flat and has neither),
   `Money` (`money.js`'s formats; the unit in the column header when the column is narrow)
   and `Note`, with the stat strip, the pill and the toolbar in `components.css`, a `summary`
-  slot on the shared `DataTable`, and the Screener rebuilt from them (`e2e/screener.spec.js`);
-  the older market widgets High Alch and Shop Deals still draw moved unchanged to
-  `styles/MarketLegacy.css` until their own slices.
+  slot on the shared `DataTable`, and the Screener rebuilt from them (`e2e/screener.spec.js`).
 - **High Alch and Shop Deals in the design direction** (slices 3 and 4 of
   `docs/design/direction.md`; its section 6.14 holds every decision): both pages are composed
   from the shared parts and their stylesheets keep only layout; `styles/MarketLegacy.css` is
@@ -550,6 +551,25 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
    rows (`DataTable`'s `loadMoreError`) with a Retry that asks for that chunk again at its
    own offset; the sentinel stays quiet until then. Only a failed first chunk is the page's
    error (#698).
+- **The item page and the market home in the design direction** (slice 5 of
+  `docs/design/direction.md`; its section 6.15 holds every decision): `/search` is two views on
+  one route. **`/search?item=<id>` is the item page**: the item header (sprite, the name as the
+  page title, the neutral members badge, "View on wiki" as an outline button), the live prices
+  as a caption, a hero row of two tiles (Instant buy, Instant sell, each a `Money` with its
+  trade age) and the block averages as a strip of `Stat`s; **What to offer** as a strip of four
+  (`components/OfferHint.js`: the margin after tax, the margin, the two offers — a side with no
+  suggestion is the em dash with the route's reason, and so are both margins until the route
+  answers `margin` / `margin_after_tax`); the price history in a `Section` with range chips;
+  the facts as a strip; "Where it comes from" as a shared `Section`; and a quantity calculator
+  whose "Spend (gp)" field is the shared `MoneyInput` (a budget sets the quantity it buys).
+  **`/search` is the market home**: the item search (the shared `ItemPicker`, controlled by the
+  page so its results survive an item page) and, beside it, the curated price tables of
+  `GET /api/market/tables` — rares, dyes, boss drops and collections as chips, Jagex's
+  categories as one select — each one the shared `DataTable` over `GET /api/market/tables/:id`,
+  loaded in chunks of 200. The parts the slice added to the design system are in the
+  direction's section 6.9 (`Chip`, `Region`, the hero `Section` and `Money`, the chart's
+  ranges). A result row opens the item's own page and the address names it; the page's three
+  files are clean under `react-hooks/set-state-in-effect`.
 - **Archaeology collection costs** (backend only; the screen waits for the design lead):
   `GET /api/calculators/archaeology` transcribes the wiki's `Module:Archaeology collection
   costs` (the cost table on the Chronotes page) over the harvested `archaeology_*` store
@@ -1156,15 +1176,16 @@ output's quantity and an "is yours" flag for custom methods. One cached catalogu
 starts no harvest; drops are harvested into the local drop store
 (`services/dropHarvest.js`) but no route serves them yet.
 
-The panel is one outlined box in the item card, like the live-prices box above it, with a
-header row per group — its label and the label of the figure column ("store price (wiki)",
+The panel is a shared `Section` (`frontend/src/components/Section.js`: a card in Cards, a
+panel in Panels, a flat sheet in Ledger) with
+a header row per group — its label and the label of the figure column ("store price (wiki)",
 "per iteration") — and one line of rows: the shop's name as a wiki link with its stock beside
 it, or the method's name as a deep link to its detail with a "your method" badge. Each group
-lists eight rows; the rest fold behind a "Show n more" control, so a long list neither pushes
-the calculator below away nor adds dozens of tab stops. Stock sold in another currency is
-priced in that currency, never in gp. Loading is a skeleton in the shape of the answer, the
-empty state a short note that links to the Shops and Methods pages, and the error state is the
-shared `ErrorState` with its Retry. Each layout arranges it in
+lists eight rows; the rest fold behind a "Show n more" control (the small shared button), so a
+long list neither pushes the calculator below away nor adds dozens of tab stops. Stock sold in
+another currency is priced in that currency, never in gp. Loading is a skeleton in the shape of
+the answer, the empty state the shared `EmptyState` that links to the Shops and Methods pages,
+and the error state is the shared `ErrorState` with its Retry. Each layout arranges it in
 `frontend/src/styles/layouts/<layout>/item-sources.css` (Cards is the base): Ledger keeps
 every row on one line at table density, and Panels marks each group with a leading rule and
 sets the groups side by side when the card is wide enough.

@@ -86,3 +86,11 @@ export function useLayout() {
   }
   return context;
 }
+
+// The layout a shared part renders in (Section picks its container by it):
+// the shell's, or the default where there is no shell — a part rendered on
+// its own, as a component test does. Like useMarketStatus in DataStatus.js,
+// which answers an idle status outside the shell.
+export function useAppLayout() {
+  return useContext(LayoutContext)?.layout ?? DEFAULT_LAYOUT;
+}

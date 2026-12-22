@@ -24,6 +24,14 @@
   line-height: var(--line-height-sm);
 }
 
+/* The sheet is the plate: an empty state inside it draws no second one, as in
+   a card or a panel (components.css). */
+.section--ledger .empty-state {
+  padding: var(--space-4) var(--space-2);
+  border: 0;
+  background-color: transparent;
+}
+
 .section-ledger-head {
   display: flex;
   align-items: center;

@@ -117,8 +117,10 @@ test('the open palette is accessible and renders in both themes', async ({ page 
     await page.reload();
 
     await page.getByRole('button', { name: 'Quick find' }).click();
-    await page.getByRole('combobox').fill('whip');
-    await expect(page.getByRole('option').first()).toBeVisible();
+    // Scoped to the palette: the market home it opens over has a select of
+    // its own (Jagex's categories), which is a combobox too.
+    await page.getByRole('dialog', { name: 'Global search' }).getByRole('combobox').fill('whip');
+    await expect(page.getByRole('dialog', { name: 'Global search' }).getByRole('option').first()).toBeVisible();
 
     const violations = await scanPalette(page);
     expect(blockingViolations(violations), JSON.stringify(violations, null, 2)).toEqual([]);

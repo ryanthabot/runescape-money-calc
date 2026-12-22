@@ -179,12 +179,13 @@ test('changed pages are accessible in default layout: empty states and the conve
 
   await deleteSeededRows();
 
-  // Search: the converted .result-item rows render for a real query.
+  // Search: the results render for a real query, as the shared DataTable (a
+  // card grid in the default layout, a table in the others).
   await page.goto('/search');
   await page.getByLabel('Search items').fill('Abyssal whip');
   await page.getByRole('button', { name: 'Search' }).click();
-  await page.locator('.result-item').first().waitFor();
-  await expect(page.locator('.search-page .result-item').first()).toBeVisible();
+  await page.locator('.data-table-card, .data-table-row').first().waitFor();
+  await expect(page.locator('.search-page .data-table-card, .search-page .data-table-row').first()).toBeVisible();
   expect(await scan(page, '.search-page')).toEqual([]);
 
   // Guides, designed empty state (kept as an additional case).

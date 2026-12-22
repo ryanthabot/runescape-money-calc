@@ -151,4 +151,32 @@ describe('ItemPicker', () => {
     await screen.findByRole('row', { name: /Abyssal whip/ });
     expect(screen.getByRole('button', { name: 'Search' })).toBeEnabled();
   });
+
+  it('with `request` the owner keeps the request state: the picker opens on its term and reports every request it makes', async () => {
+    const request = { term: 'arrow', status: 'ready', items: ITEMS, error: null };
+    const onRequestChange = vi.fn();
+    render(<ItemPicker onPick={vi.fn()} request={request} onRequestChange={onRequestChange} />);
+    expect(screen.getByRole('textbox', { name: 'Search items' })).toHaveValue('arrow');
+    expect(screen.getByRole('row', { name: /Iron arrow/ })).toBeInTheDocument();
+    expect(searchItems).not.toHaveBeenCalled();
+
+    await user.type(screen.getByRole('textbox', { name: 'Search items' }), 'head');
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    await waitFor(() => expect(searchItems).toHaveBeenCalledWith('arrowhead'));
+    expect(onRequestChange).toHaveBeenCalledWith({ term: 'arrowhead', status: 'loading', items: [], error: null });
+    await waitFor(() =>
+      expect(onRequestChange).toHaveBeenCalledWith({
+        term: 'arrowhead',
+        status: 'ready',
+        items: ITEMS,
+        error: null
+      })
+    );
+  });
+
+  it('passes its class and the arrangement through, to the table', () => {
+    render(<ItemPicker className="home-picker" arrangement="cards" onArrangementChange={vi.fn()} />);
+    expect(document.querySelector('.item-picker')).toHaveClass('home-picker');
+    expect(document.querySelector('.data-table')).toHaveClass('data-table--cards');
+  });
 });
