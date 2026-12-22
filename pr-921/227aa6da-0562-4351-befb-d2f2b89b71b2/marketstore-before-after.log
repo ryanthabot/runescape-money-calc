@@ -1,0 +1,175 @@
+### BEFORE the fix (old statsFromSeries + the new regression tests)
+
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-aC78R8\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+FAIL test/marketStore.test.js
+  marketStore.getLastSnapshot
+    ΓêÜ is null before the first snapshot of a database (60 ms)
+    ΓêÜ is the time of the latest snapshot, and reading it writes nothing (2 ms)
+  marketStore.snapshotMarket
+    ΓêÜ writes a row per item with volume > 0 or price > 0 and skips fully-empty items (2 ms)
+    ΓêÜ replaces rather than duplicates rows when re-snapshotting the same day (1 ms)
+  marketStore.getHistory
+    ΓêÜ returns points ascending, limited to the most recent days (2 ms)
+  marketStore.computeStats
+    ΓêÜ computes averages, min/max and deviations from stored history (4 ms)
+    ΓêÜ uses the available window when fewer than 7/30 days are stored (1 ms)
+    ΓêÜ reports daysStored as the true stored count beyond the 90-day stats window (9 ms)
+    ΓêÜ returns nulls for every statistic with fewer than 2 days stored
+    ΓêÜ adds the market-signal inputs: window median, volume means and the latest day
+  marketStore.backfillItem
+    ΓêÜ inserts missing days from upstream history without overwriting stored days (1 ms)
+    ΓêÜ accepts second-granularity timestamps (1 ms)
+    ΓêÜ is rate-limited to once per 6 hours per item (1 ms)
+    ΓêÜ skips the upstream fetch when the item already has 5+ stored days (1 ms)
+    ΓêÜ does not spend the 6-hour window on a failed fetch (16 ms)
+    ΓêÜ does not mark a non-array upstream answer as backfilled (1 ms)
+    ΓêÜ fetches an item once when two calls race before any marker is written
+  marketStore.buildStatsMap window
+    ΓêÜ reads 90 stored days so the signal median sees history beyond 30 days (2 ms)
+  marketStore stats with stored 0-price days
+    ├ù leaves a 0-price day out of the price figures but keeps it for volume and day counts (2 ms)
+    ├ù does not read a 0-price latest day as a dump (1 ms)
+    ├ù reads the window-end prices as the nearest real quotes past stored 0s (1 ms)
+    ├ù nulls every price figure for an entirely unpriced series, keeping volumes (1 ms)
+    ├ù emits no surge or overpriced signal from baselines a stored 0 used to drag (1 ms)
+
+  ΓùÅ marketStore stats with stored 0-price days ΓÇ║ leaves a 0-price day out of the price figures but keeps it for volume and day counts
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 57.142857142857146
+
+      352 |     const stats = marketStore.computeStats(getDatabase(), 860);
+      353 |     // Price figures read the priced rows only ...
+    > 354 |     expect(stats.avg7d).toBe(200); // (100 + 300) / 2, not (100 + 5x0 + 300) / 7
+          |                         ^
+      355 |     expect(stats.avg30d).toBeCloseTo(500 / 3, 4);
+      356 |     expect(stats.min30d).toBe(100); // never the stored 0
+      357 |     expect(stats.max30d).toBe(300);
+
+      at Object.toBe (test/marketStore.test.js:354:25)
+
+  ΓùÅ marketStore stats with stored 0-price days ΓÇ║ does not read a 0-price latest day as a dump
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 100
+    Received: 0
+
+      374 |
+      375 |     const stats = marketStore.computeStats(getDatabase(), 861);
+    > 376 |     expect(stats.lastPrice).toBe(100); // the last priced day's quote, not the stored 0
+          |                             ^
+      377 |     expect(stats.deviation7dPct).toBeNull(); // no fake -100% off the unpriced day
+      378 |     expect(stats.deviation30dPct).toBeNull();
+      379 |     expect(stats.avg7d).toBe(100); // the three priced days
+
+      at Object.toBe (test/marketStore.test.js:376:29)
+
+  ΓùÅ marketStore stats with stored 0-price days ΓÇ║ reads the window-end prices as the nearest real quotes past stored 0s
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 100
+    Received: 0
+
+      390 |
+      391 |     const stats = marketStore.computeStats(getDatabase(), 862);
+    > 392 |     expect(stats.firstPrice).toBe(100); // the first priced day's quote, not the stored 0
+          |                              ^
+      393 |     expect(stats.firstDay).toBe(dayOffset(2)); // the day itself is kept
+      394 |     expect(stats.avg30d).toBe(100); // priced rows only, not (0 + 100 + 100) / 3
+      395 |     expect(stats.lastPrice).toBe(100);
+
+      at Object.toBe (test/marketStore.test.js:392:30)
+
+  ΓùÅ marketStore stats with stored 0-price days ΓÇ║ nulls every price figure for an entirely unpriced series, keeping volumes
+
+    expect(received).toBeNull()
+
+    Received: 0
+
+      411 |       'lastPrice'
+      412 |     ]) {
+    > 413 |       expect(stats[key]).toBeNull();
+          |                          ^
+      414 |     }
+      415 |     expect(stats.days).toBe(2);
+      416 |     expect(stats.avgVolume).toBe(50);
+
+      at Object.toBeNull (test/marketStore.test.js:413:26)
+
+  ΓùÅ marketStore stats with stored 0-price days ΓÇ║ emits no surge or overpriced signal from baselines a stored 0 used to drag
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 110
+    Received: 55
+
+      434 |     ]);
+      435 |     const stats = marketStore.computeStats(getDatabase(), 864);
+    > 436 |     expect(stats.avg7d).toBe(110);
+          |                         ^
+      437 |     expect(stats.median90).toBe(110);
+      438 |
+      439 |     const signals = marketSignals.computeSignals({
+
+      at Object.toBe (test/marketStore.test.js:436:25)
+
+Test Suites: 1 failed, 1 total
+Tests:       5 failed, 18 passed, 23 total
+Snapshots:   0 total
+Time:        0.76 s, estimated 1 s
+Ran all test suites matching /test\\marketStore.test.js/i.
+
+
+### AFTER the fix
+
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-NwA6CM\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/marketStore.test.js
+  marketStore.getLastSnapshot
+    ΓêÜ is null before the first snapshot of a database (61 ms)
+    ΓêÜ is the time of the latest snapshot, and reading it writes nothing (2 ms)
+  marketStore.snapshotMarket
+    ΓêÜ writes a row per item with volume > 0 or price > 0 and skips fully-empty items (2 ms)
+    ΓêÜ replaces rather than duplicates rows when re-snapshotting the same day (1 ms)
+  marketStore.getHistory
+    ΓêÜ returns points ascending, limited to the most recent days (1 ms)
+  marketStore.computeStats
+    ΓêÜ computes averages, min/max and deviations from stored history (2 ms)
+    ΓêÜ uses the available window when fewer than 7/30 days are stored (1 ms)
+    ΓêÜ reports daysStored as the true stored count beyond the 90-day stats window (7 ms)
+    ΓêÜ returns nulls for every statistic with fewer than 2 days stored (1 ms)
+    ΓêÜ adds the market-signal inputs: window median, volume means and the latest day (1 ms)
+  marketStore.backfillItem
+    ΓêÜ inserts missing days from upstream history without overwriting stored days (1 ms)
+    ΓêÜ accepts second-granularity timestamps
+    ΓêÜ is rate-limited to once per 6 hours per item (1 ms)
+    ΓêÜ skips the upstream fetch when the item already has 5+ stored days
+    ΓêÜ does not spend the 6-hour window on a failed fetch (17 ms)
+    ΓêÜ does not mark a non-array upstream answer as backfilled (3 ms)
+    ΓêÜ fetches an item once when two calls race before any marker is written (1 ms)
+  marketStore.buildStatsMap window
+    ΓêÜ reads 90 stored days so the signal median sees history beyond 30 days (2 ms)
+  marketStore stats with stored 0-price days
+    ΓêÜ leaves a 0-price day out of the price figures but keeps it for volume and day counts (1 ms)
+    ΓêÜ does not read a 0-price latest day as a dump (1 ms)
+    ΓêÜ reads the window-end prices as the nearest real quotes past stored 0s
+    ΓêÜ nulls every price figure for an entirely unpriced series, keeping volumes (1 ms)
+    ΓêÜ emits no surge or overpriced signal from baselines a stored 0 used to drag (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       23 passed, 23 total
+Snapshots:   0 total
+Time:        0.701 s, estimated 1 s
+Ran all test suites matching /test\\marketStore.test.js/i.
+
