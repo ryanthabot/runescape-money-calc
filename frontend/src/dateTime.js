@@ -61,6 +61,35 @@ export function formatDate(value) {
   return date.toLocaleDateString(EN_US);
 }
 
+// The month names as a fixed list, the spellings the en-US medium date uses.
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/**
+ * Format a date without a time, in words: `Jan 5, 2026` — the date part of
+ * `formatTimestamp`, for a moment known to the day only. A date-only string
+ * (`2026-01-05`) is read as written, never as midnight in some zone: the day
+ * it names is the day it shows, wherever the player is. Missing input
+ * renders nothing; an unparseable value falls back to the raw string.
+ */
+export function formatDateLong(value) {
+  if (typeof value === 'string') {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+    if (match) {
+      const [, year, month, day] = match;
+      const probe = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+      // A real calendar day only: a day the calendar does not have is not
+      // formatted into the one it would roll over to.
+      return probe.getUTCMonth() === Number(month) - 1 && probe.getUTCDate() === Number(day)
+        ? `${MONTHS[Number(month) - 1]} ${Number(day)}, ${year}`
+        : value;
+    }
+  }
+  const date = toDate(value);
+  if (!date) return null;
+  if (isInvalid(date)) return String(value);
+  return date.toLocaleDateString(EN_US, { dateStyle: 'medium' });
+}
+
 // Chart axes label whole UTC days: the input is the `YYYY-MM-DD` day string
 // the price history is keyed by, and any non-day falls back to the raw text.
 

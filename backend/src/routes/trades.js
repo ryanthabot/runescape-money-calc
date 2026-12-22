@@ -25,6 +25,7 @@ const {
 } = require('../middleware/queryParams');
 const { csvField } = require('../services/csv');
 const { canonicalItemId } = require('../services/itemIds');
+const { pageUrl } = require('../services/wiki');
 
 const VALID_DIRECTIONS = ['buy', 'sell'];
 // Same list conventions as methods.js and guides.js: one bounded page by
@@ -153,6 +154,22 @@ function tradedAtRange(from, to) {
     params.push(to);
   }
   return { sql, params };
+}
+
+// The wiki page of a listed trade's item, for the link its row carries (the
+// saved, frequent and collection lists answer the same field). It comes from
+// the official mapping's exact name for the canonical item id, never from the
+// stored text and never from a guessed slug. Only the warm catalogue is read
+// (getItemIndexCached): a list is a GET, so it starts no upstream work, and
+// answers null while the catalogue is cold or holds no such id.
+function catalogueWikiUrl(apiItemId) {
+  const text = canonicalItemId(apiItemId);
+  if (!/^\d+$/.test(text)) return null;
+  const index = weirdgloop.getItemIndexCached();
+  const known = index && index.byId ? index.byId.get(Number(text)) : null;
+  return known && typeof known.name === 'string' && known.name.trim() !== ''
+    ? pageUrl(known.name)
+    : null;
 }
 
 // Both grammars' totals in one pass. The range narrows only the ISO count.
@@ -348,10 +365,12 @@ router.get('/', (req, res, next) => {
     // A from/to filter cannot place a non-ISO row, so it is excluded and
     // non_iso_count is how many were dropped that way; without a filter the
     // rows are served (flagged, after the ISO ones) and the same count says
-    // how many there are.
+    // how many there are. wiki_url links the row's item to the wiki when the
+    // warm catalogue knows its id (the Trades page's item link), else null.
     const trades = page.map((trade) => ({
       ...trade,
-      traded_at_iso: isIso8601Timestamp(trade.traded_at)
+      traded_at_iso: isIso8601Timestamp(trade.traded_at),
+      wiki_url: catalogueWikiUrl(trade.api_item_id)
     }));
 
     res.json({ count, trades, non_iso_count: nonIsoCount });

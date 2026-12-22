@@ -266,11 +266,21 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   guide price with a line total and a total for the current group filter; group items,
   set quantities, export. An unpriced item's figures are the em dash in the muted ink,
   never 0.
+- **Trades** - your trade log, under **Yours**: every Grand Exchange buy and sell you
+  record, at the prices you enter (nothing on the page is a live price). Pick the item
+  from the catalogue, choose the side, enter the quantity and the price (`500k`, `2.5m`,
+  `1b` work), the day and - if you know it - the time; the dialog shows the total as you
+  type. The list is newest first, with what the loaded trades bought and sold above it;
+  filter it to one item and a From/To range of days, and **Export CSV** takes exactly what
+  the filters match (`GET /api/trades/export`, the server's own file). Each row's item
+  links to its wiki page when the catalogue knows its id. A trade recorded before the app
+  read dates strictly shows the spelling it was given with an **Unreadable date** flag:
+  open it and save it to fix the date. Deleting asks first and names the trade.
 - **Settings** - switch between the Cards (default), Ledger and Panels layouts; the choice
   is saved on this machine and applied app-wide, with non-default layouts loaded on demand.
-  A data page (Shop deals, High Alch) opens on its layout's own arrangement - the dense table
-  in Ledger and Panels, the card grid in Cards - and a Table | Cards switch beside its sort
-  controls flips it. The Screener opens the same way.
+  A data page (Shop deals, High Alch, Trades) opens on its layout's own arrangement - the
+  dense table in Ledger and Panels, the card grid in Cards - and a Table | Cards switch
+  beside its sort controls flips it. The Screener opens the same way.
 
 ### Look and feel
 - The look takes after pricecheck.gg: warm charcoal surfaces in the dark theme and warm paper
@@ -622,7 +632,7 @@ detail GET.
 │       ├── dateTime.js  # the one date/time formatter: en-US pinned, chart days in UTC
 │       ├── components/ # shared shell and controls (MoneyInput, EmptyState, …)
 │       └── pages/      # Search, Saved, Frequent, Collections, Methods, Guides,
-│                       # Screener, HighAlch, Calculators, MyMethods, ShareImport
+│                       # Screener, HighAlch, Calculators, MyMethods, ShareImport, Trades
 └── shared/         # isomorphic method share codec (used by frontend + tests)
 ```
 

@@ -1,0 +1,143 @@
+/* Trades page layout — and nothing else. Every part on the page is a shared
+   one (the page header with its count and actions, the Stat strip, the
+   Section holding the FormControls toolbar, the DataTable, the Money figure,
+   the Badge, the Note, the dialog with its form controls and the item
+   picker); this file only arranges them: the page's rows, the filter bar's
+   button beside its fields, the note column's one line, the row actions at
+   the trailing edge, and the dialog form's field grid with its total on one
+   line. Built from tokens. What changes per app layout lives in
+   styles/layouts/<layout>/trades.css. */
+
+.trades-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  max-width: 1200px;
+}
+
+/* The page header closes with the column's own gap. */
+.trades-page > .page-header {
+  margin-bottom: 0;
+}
+
+/* So does the status line under it. */
+.trades-page > .success-message,
+.trades-page > .error-message {
+  margin-bottom: 0;
+}
+
+/* How many trades the screen holds, under the title. */
+.trades-count {
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-secondary);
+}
+
+/* The list's region: the table, and the loaded count under it. */
+.trades-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* A quiet caption: the loaded count under the list. */
+.trades-caption {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-muted);
+}
+
+/* The Clear filters button sits level with the controls beside it, one label
+   line down (the toolbar aligns its fields to the top). */
+.trades-filters .ds-toolbar > .ds-btn {
+  margin-top: calc(var(--font-size-xs) * var(--line-height-xs) + var(--space-1));
+}
+
+/* A date field keeps room for the day the control spells out and its
+   calendar, whatever the layout's density. */
+.trades-filter-date {
+  min-width: 10rem;
+}
+
+/* An item field shows its item's sprite in the control's icon slot. */
+.trades-page .ds-text-input-icon .item-icon,
+.trades-form .ds-text-input-icon .item-icon {
+  width: 100%;
+  height: 100%;
+}
+
+/* The note column keeps one line in the table, the whole note under the
+   pointer; a card wraps it under itself. */
+.trades-table td.trades-note-cell {
+  max-width: 20rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trades-table dd.trades-note-cell {
+  overflow-wrap: anywhere;
+}
+
+/* The row's actions sit at the trailing edge of the table row and of the
+   card's receipt line. */
+.trades-table td.trades-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.trades-table dd.trades-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* The dialog's form: the item, then Side, Quantity and Price on one row, the
+   day and the time on another, the note, and the total on one line. Its own
+   width decides how many columns the rows take (the dialog at its 44rem;
+   narrower, two and then one). */
+.trades-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  container: trade-form / inline-size;
+}
+
+.trades-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-4);
+}
+
+.trades-form-when {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-4);
+}
+
+@container trade-form (max-width: 36rem) {
+  .trades-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container trade-form (max-width: 24rem) {
+  .trades-form-grid,
+  .trades-form-when {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The total reads as one line — its label, its figure, its kind chip —
+   rather than as a tile. */
+.trades-form .trades-form-total.stat {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+}

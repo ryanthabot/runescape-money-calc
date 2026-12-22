@@ -1,0 +1,13 @@
+/* Ledger layout: the page's regions sit edge to edge with the layout's 8px
+   gaps. The tiles are flat (surfaces.css) and the table's rows and sprite are
+   the shared table's own Ledger density (data-table.css in this folder). The
+   two tiles of the totals strip each fill their half of the band (the shared
+   Ledger tile is a flex item that would otherwise keep to its content). */
+
+html[data-layout='ledger'] .trades-page {
+  gap: var(--space-2);
+}
+
+html[data-layout='ledger'] .trades-totals > li > .stat {
+  flex: 1 1 auto;
+}

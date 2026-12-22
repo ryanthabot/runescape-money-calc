@@ -1,0 +1,23 @@
+/* Panels layout: the totals strip is the page's one summary panel, framed
+   like the filters panel below it, and its tiles lie flat on it as tinted
+   plates (as the Screener's index strip and High Alch's rune strip do: no
+   frame inside a frame). The filters and the results each take the full
+   width, at 20px gaps. */
+
+html[data-layout='panels'] .trades-page {
+  gap: var(--space-5);
+}
+
+html[data-layout='panels'] .trades-totals {
+  padding: var(--space-4);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-primary);
+  box-shadow: var(--shadow-card);
+}
+
+html[data-layout='panels'] .trades-totals .stat {
+  border-color: transparent;
+  background-color: var(--bg-secondary);
+  box-shadow: none;
+}

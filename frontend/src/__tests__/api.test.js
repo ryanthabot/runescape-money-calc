@@ -2,13 +2,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // The api module builds its axios instance at import time; mock the instance
 // so no request ever leaves the test.
-const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
+const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() }));
 
 vi.mock('axios', () => ({
   default: { create: vi.fn(() => http) }
 }));
 
-import { getItemDetail, getLivePrices } from '../api';
+import { getItemDetail, getLivePrices, getTrades, createTrade, updateTrade, deleteTrade, exportTrades } from '../api';
 
 describe('getItemDetail', () => {
   beforeEach(() => {
@@ -56,5 +56,47 @@ describe('getLivePrices', () => {
     http.get.mockResolvedValue({ data: { prices: {} } });
     await getLivePrices([4151, 1513]);
     expect(http.get).toHaveBeenCalledWith('/api/prices/live', { params: { ids: '4151,1513' } });
+  });
+});
+
+// The trade log (backend/src/routes/trades.js): the Trades page's calls.
+describe('the trade log calls', () => {
+  beforeEach(() => {
+    http.get.mockReset();
+    http.post.mockReset();
+    http.put.mockReset();
+    http.delete.mockReset();
+  });
+
+  it('lists one bounded page with the filters and the page as query params', async () => {
+    http.get.mockResolvedValue({ data: { count: 0, trades: [], non_iso_count: 0 } });
+    await getTrades({ api_item_id: 4151, from: '2026-12-01', to: '2026-12-20', limit: 200, offset: 0 });
+    expect(http.get).toHaveBeenCalledWith('/api/trades', {
+      params: { api_item_id: 4151, from: '2026-12-01', to: '2026-12-20', limit: 200, offset: 0 }
+    });
+  });
+
+  it('reads the CSV export as a Blob, with the same filters and no page', async () => {
+    const blob = new Blob(['id\n'], { type: 'text/csv' });
+    http.get.mockResolvedValue({ data: blob, headers: { 'x-trades-excluded-non-iso': '0' } });
+    const res = await exportTrades({ api_item_id: 4151, from: '2026-12-01' });
+    expect(http.get).toHaveBeenCalledWith('/api/trades/export', {
+      params: { api_item_id: 4151, from: '2026-12-01' },
+      responseType: 'blob'
+    });
+    expect(res.data).toBe(blob);
+    expect(res.headers['x-trades-excluded-non-iso']).toBe('0');
+  });
+
+  it('records, updates and deletes a trade on its own route', async () => {
+    http.post.mockResolvedValue({ data: {} });
+    http.put.mockResolvedValue({ data: {} });
+    http.delete.mockResolvedValue({ data: {} });
+    await createTrade({ item_name: 'Coal', api_item_id: 453, direction: 'buy', price_each: 100 });
+    await updateTrade(7, { note: 'flipped' });
+    await deleteTrade(7);
+    expect(http.post).toHaveBeenCalledWith('/api/trades', expect.objectContaining({ api_item_id: 453 }));
+    expect(http.put).toHaveBeenCalledWith('/api/trades/7', { note: 'flipped' });
+    expect(http.delete).toHaveBeenCalledWith('/api/trades/7');
   });
 });
