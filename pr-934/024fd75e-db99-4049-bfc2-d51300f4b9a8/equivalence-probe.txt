@@ -1,0 +1,1 @@
+EQUIVALENT: 20020 inputs, zero mismatches
