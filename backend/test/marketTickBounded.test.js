@@ -35,18 +35,29 @@ const { BATCH_SIZE, inBatches } = require('../src/services/boundedWrite');
 //   is why the demonstrator asserts a LOWER bound: it cannot red because the
 //   machine was busy - a red there means the instrument or the shape changed,
 //   never flake.
+// - Every wall clock the tests themselves run on is named and generous. The
+//   injected-cost tests burn several hundred ms of real busy-wait by
+//   construction and load inflates a test's wall time 2-4.3x, so each carries
+//   an explicit 60 s Jest timeout: Jest's implicit 5000 ms is itself a
+//   wall-clock ceiling (the first revision of this suite red on "Exceeded
+//   timeout of 5000 ms" under saturation - the #927 review caught it).
 
 // The stall cost each wrapped row write burns: one fixed slice of wall time,
-// so the measurement is the write's shape and not this machine's speed.
-const ROW_COST_MS = 0.05;
+// so the measurement is the write's shape and not this machine's speed. Small
+// by design - each injected-cost test alone must stay a few hundred ms, far
+// under any timeout, however loaded the box.
+const ROW_COST_MS = 0.02;
+
+// Jest's timeout for the three injected-cost tests (see the header above).
+const TEST_TIMEOUT_MS = 60000;
 
 // The vision's ceiling for the hourly tick. No batched-write test asserts it
 // directly - it is what the demonstrator shows the unbounded shape violating.
 const BUDGET_MS = 100;
 
-// Snapshot fixture: 30000 rows = 120 batches of 250. One batch costs ~12.5 ms
-// of injected stall; the whole catalogue in one transaction costs ~1500 ms.
-// The size is headroom, not realism: the ceiling sits at half the unbounded
+// Snapshot fixture: 30000 rows = 120 batches of 250. One batch costs ~5 ms of
+// injected stall; the whole catalogue in one transaction costs ~600 ms. The
+// size is headroom, not realism: the ceiling sits at half the unbounded
 // total, ~60x above one batch's stall, so the 6-11x inflation the #927
 // verification measured on a saturated 16-core box stays well inside it while
 // a lost batching still misses it by 2x.
@@ -54,12 +65,12 @@ const SNAPSHOT_ROWS = 30000;
 const SNAPSHOT_UNBOUNDED_MS = SNAPSHOT_ROWS * ROW_COST_MS;
 
 // Capture fixture: 24000 entries, each a first capture (one row write) = 96
-// batches. One batch costs ~12.5 ms; the whole feed unbounded costs ~1200 ms,
-// so its ceiling (half the unbounded total) sits ~48x above one batch.
+// batches. One batch costs ~5 ms; the whole feed unbounded costs ~480 ms, so
+// its ceiling (half the unbounded total) sits ~48x above one batch.
 const CAPTURE_ENTRIES = 24000;
 const CAPTURE_UNBOUNDED_MS = CAPTURE_ENTRIES * ROW_COST_MS;
 
-// The demonstrator's own fixture: 15000 rows in ONE transaction costs ~750 ms.
+// The demonstrator's own fixture: 15000 rows in ONE transaction costs ~300 ms.
 const DEMO_ROWS = 15000;
 const DEMO_UNBOUNDED_MS = DEMO_ROWS * ROW_COST_MS;
 
@@ -136,9 +147,9 @@ test('snapshotMarket: a full-catalogue snapshot stalls for one batch, never for 
   }));
   weirdgloop.getItemMapping.mockResolvedValueOnce(items);
 
-  // 0.05 ms a row: ~1500 ms if the whole catalogue is one transaction, ~12.5 ms
+  // 0.02 ms a row: ~600 ms if the whole catalogue is one transaction, ~5 ms
   // at 250 rows a batch. The ceiling is half the unbounded total: a batched
-  // write reaches it only if load inflates a ~13 ms stall ~60-fold (the #927
+  // write reaches it only if load inflates a ~5 ms stall ~60-fold (the #927
   // verification measured 6-11x on a saturated 16-core box, disk included in
   // the old suite's readings), while the unbounded regression misses it by 2x.
   const stall = await withRowCost(db, 'INSERT OR REPLACE INTO price_history', ROW_COST_MS, () =>
@@ -149,7 +160,7 @@ test('snapshotMarket: a full-catalogue snapshot stalls for one batch, never for 
   // The same final rows and stamp as before any batching.
   expect(db.prepare('SELECT COUNT(*) AS n FROM price_history').get().n).toBe(SNAPSHOT_ROWS);
   expect(Number.isNaN(Date.parse(marketStore.getLastSnapshot(db)))).toBe(false);
-});
+}, TEST_TIMEOUT_MS);
 
 test('liveArchive.capture: a market-wide capture stalls for one batch, never for the whole feed', async () => {
   const items = {};
@@ -163,8 +174,8 @@ test('liveArchive.capture: a market-wide capture stalls for one batch, never for
   }
   livePrices.getLatest.mockResolvedValueOnce({ fetchedAt: '2026-12-17T22:00:00.000Z', items });
 
-  // Every entry is a first capture (one stored read and one row write), 0.05 ms
-  // a write: ~1200 ms if they are one transaction, ~12.5 ms at 250 a batch. The
+  // Every entry is a first capture (one stored read and one row write), 0.02 ms
+  // a write: ~480 ms if they are one transaction, ~5 ms at 250 a batch. The
   // ceiling is half the unbounded total, ~48x above the expected one-batch
   // stall, for the same reason as the snapshot test above.
   const stall = await withRowCost(db, 'INSERT OR REPLACE INTO live_price_archive', ROW_COST_MS, () =>
@@ -173,7 +184,7 @@ test('liveArchive.capture: a market-wide capture stalls for one batch, never for
 
   expect(stall).toBeLessThan(CAPTURE_UNBOUNDED_MS / 2);
   expect(db.prepare('SELECT COUNT(*) AS n FROM live_price_archive').get().n).toBe(CAPTURE_ENTRIES);
-});
+}, TEST_TIMEOUT_MS);
 
 test('snapshotMarket commits one bounded transaction per batch, writing every row', async () => {
   // The budget analysis rests on this batch size: 250 rows a transaction keeps
@@ -223,7 +234,7 @@ test('the unbounded-write demonstrator: one transaction over the whole catalogue
   // The shape the batching exists to prevent: every row of a full catalogue
   // inside ONE synchronous transaction - the pre-#893 write (issue #878). The
   // same instrument as the tests above measures it at its full injected cost
-  // (~750 ms, ~60x one batch's stall, far past the vision's 100 ms budget),
+  // (~300 ms, ~60x one batch's stall, far past the vision's 100 ms budget),
   // which is what makes those tests' ceilings meaningful. The assertions are
   // LOWER bounds on wall time: load can only inflate the reading, so this
   // test never reds because the machine was busy (issue #927). A red here
@@ -248,4 +259,4 @@ test('the unbounded-write demonstrator: one transaction over the whole catalogue
   expect(stall).toBeGreaterThan(BUDGET_MS); // the budget violation itself ...
   // ... seen at full magnitude, with a 2x margin under the injected total.
   expect(stall).toBeGreaterThan(DEMO_UNBOUNDED_MS / 2);
-});
+}, TEST_TIMEOUT_MS);
