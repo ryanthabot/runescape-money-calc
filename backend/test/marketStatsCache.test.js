@@ -8,6 +8,7 @@ const app = require('../src/index');
 const weirdgloop = require('../src/services/weirdgloop');
 const { getDatabase } = require('../src/models/database');
 const marketStore = require('../src/services/marketStore');
+const { settleStatsRebuild } = require('./statsSettle');
 
 // Issue #260: buildStatsMap's 90-day aggregate is request-independent — it
 // depends only on the stored price_history rows — yet both hot routes
@@ -67,19 +68,6 @@ async function countStatsScans(fn) {
     if (hadOwn) db.prepare = prevPrepare;
     else delete db.prepare; // drop the shadow, restore the prototype method
   }
-}
-
-// Flush until every pending scan has finished: a call with no chunk in it
-// and a flush turn with no chunk in it, back to back. Serve-stale calls are
-// free by design, so the flush half is what observes a mid-flight rebuild;
-// one flush turn runs exactly one chunk of a chunked scan.
-async function settleStatsRebuild(db) {
-  for (let i = 0; i < 500; i += 1) {
-    const inCall = await countStatsScans(() => marketStore.buildStatsMap(db));
-    const inFlush = await countStatsScans(() => new Promise((resolve) => setImmediate(resolve)));
-    if (inCall.chunks === 0 && inFlush.chunks === 0) return;
-  }
-  throw new Error('stats rebuild did not settle within 500 flush turns');
 }
 
 describe('marketStore.buildStatsMap caching', () => {

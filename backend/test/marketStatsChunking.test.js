@@ -5,6 +5,7 @@ jest.mock('../src/services/livePrices', () => require('./livePricesMock'));
 
 const { getDatabase } = require('../src/models/database');
 const marketStore = require('../src/services/marketStore');
+const { settleStatsRebuild } = require('./statsSettle');
 
 // Issue #925: buildStatsMap's 90-day aggregate (scanStatsMap) was one
 // unbounded synchronous block. On a cold cache it ran on the request's own
@@ -20,10 +21,14 @@ const marketStore = require('../src/services/marketStore');
 // assertion would flake on a fast or a loaded machine):
 // - no single execution of the aggregate scan may materialise more than a
 //   few thousand price_history rows,
-// - the scan must span more than one event-loop turn — the yields between
-//   chunks — measured with a setImmediate heartbeat, and
+// - no single event-loop turn may carry more than one chunk read — the
+//   per-hop bound: a scan that yielded once and then ran its remaining
+//   chunks in one synchronous block fails this, not just one that never
+//   yielded at all,
 // - concurrent first views share one scan, and calls arriving during a
-//   rebuild neither pay a scan of their own nor queue a second one.
+//   rebuild neither pay a scan of their own nor queue a second one, and
+// - the chunked map equals the single-statement scan master ran, figure for
+//   figure and item for item — the items a chunk boundary splits included.
 
 const ITEMS = 500; // 500 items x 90 days = 45,000 rows: far more than one chunk
 const DAYS = 90;
@@ -46,6 +51,31 @@ function seedCatalogue(db) {
       }
     }
   })();
+}
+
+// The single-statement scan master ran before this fix, folded exactly as
+// master folded it through the exported statsFromSeries: the reference the
+// chunked map must reproduce figure for figure.
+function referenceStatsMap(db) {
+  const cutoff = new Date(Date.now() - 90 * 86400000).toISOString().slice(0, 10);
+  const rows = db
+    .prepare(
+      'SELECT item_id, day, price, volume FROM price_history WHERE day >= ? ORDER BY item_id, day ASC'
+    )
+    .all(cutoff);
+  const statsById = new Map();
+  let currentId = null;
+  let series = [];
+  for (const row of rows) {
+    if (row.item_id !== currentId) {
+      if (currentId !== null) statsById.set(currentId, marketStore.statsFromSeries(series));
+      currentId = row.item_id;
+      series = [];
+    }
+    series.push(row);
+  }
+  if (currentId !== null) statsById.set(currentId, marketStore.statsFromSeries(series));
+  return statsById;
 }
 
 // One event-loop turn counter: the heartbeat's ticks only run when the
@@ -101,19 +131,29 @@ function trackScanReads(db, turns) {
 
 function expectBoundedChunks(reads) {
   // The scan ran in chunks: no single execution materialised the whole
-  // 45,000-row window, and the chunks yielded to the event loop between
-  // themselves — the scan spans more than one heartbeat turn.
+  // 45,000-row window.
   expect(reads.length).toBeGreaterThanOrEqual(2);
   const biggest = Math.max(...reads.map((r) => r.rows));
   expect(biggest).toBeLessThanOrEqual(MAX_CHUNK_ROWS);
+  // The per-hop bound: one chunk read per event-loop turn — no turn carried
+  // two chunks' work, so no synchronous hop grew past one chunk. (A scan
+  // that yielded once and then ran its remaining chunks in one block puts
+  // two-plus reads on one turn and fails here.)
+  expect(new Set(reads.map((r) => r.turn)).size).toBe(reads.length);
+  // …and the chunks yielded between themselves: the scan spans one turn per
+  // chunk (plus any idle turns).
   const span = reads[reads.length - 1].turn - reads[0].turn;
-  expect(span).toBeGreaterThanOrEqual(1);
+  expect(span).toBeGreaterThanOrEqual(reads.length - 1);
 }
 
 describe('marketStore.buildStatsMap chunked 90-day scan (issue #925)', () => {
   it('builds the cold map in bounded chunks that yield to the event loop, shared by concurrent first views', async () => {
     const db = getDatabase();
     seedCatalogue(db);
+
+    // The whole-figure reference, computed before any instrumentation: the
+    // single-statement scan master ran, folded as master folded it.
+    const reference = referenceStatsMap(db);
 
     const turns = trackTurns();
     const scan = trackScanReads(db, turns);
@@ -124,13 +164,22 @@ describe('marketStore.buildStatsMap chunked 90-day scan (issue #925)', () => {
         marketStore.buildStatsMap(db)
       ]);
 
-      // Correctness is unchanged: every item is in the map with the same
-      // figures a per-item computeStats would give — chunk boundaries
-      // included (a boundary may split an item's series).
-      expect(map.size).toBe(ITEMS);
-      for (const id of [1000, 1250, 1499]) {
-        expect(map.get(id).avg30d).toBe(marketStore.computeStats(db, id).avg30d);
-      }
+      // Every figure of every item is unchanged by the chunking — the items
+      // a chunk boundary splits included.
+      expect(map).toEqual(reference);
+
+      // Readable failure at the first boundary: item 1044 straddles the
+      // 4,000-row chunk 1/2 boundary, so its series head (the oldest days)
+      // is only right if the fold carried the accumulators across chunks.
+      const split = map.get(1044);
+      expect(split.days).toBe(DAYS);
+      expect(split.firstDay).toBe(dayOffset(DAYS - 1));
+      expect(split.firstPrice).toBe(100 + (DAYS - 1)); // 189, the oldest day
+      expect(split.lastPrice).toBe(100); // today
+      expect(split.totalVolume).toBe(10 * DAYS); // 900
+      expect(split.median90).toBe(144.5); // median of 100..189
+      expect(split.avg30d).toBe(114.5); // mean of 100..129
+
       expect(mapAgain).toBe(map); // one map, one scan
       expect(scan.scansStarted()).toBe(1);
 
@@ -146,16 +195,9 @@ describe('marketStore.buildStatsMap chunked 90-day scan (issue #925)', () => {
     await marketStore.buildStatsMap(db); // warm: the previous test's rows
     const turns = trackTurns();
     const scan = trackScanReads(db, turns);
+    let settledMap = null;
     try {
-      // Settle whatever the previous test left: a call and a flush turn with
-      // no chunk of the aggregate scan in either.
-      let quiet = false;
-      for (let i = 0; i < 500 && !quiet; i += 1) {
-        await marketStore.buildStatsMap(db);
-        const before = scan.reads.length;
-        await new Promise((resolve) => setImmediate(resolve));
-        quiet = scan.reads.length === before;
-      }
+      await settleStatsRebuild(db); // settle whatever the previous test left
       scan.reads.length = 0;
 
       const stmt = db.prepare(
@@ -179,10 +221,14 @@ describe('marketStore.buildStatsMap chunked 90-day scan (issue #925)', () => {
       // One rebuild served the whole window — the polling calls queued none.
       expect(scan.scansStarted()).toBe(1);
       expectBoundedChunks(scan.reads);
+      settledMap = await marketStore.buildStatsMap(db);
     } finally {
       scan.stop();
       turns.stop();
     }
+    // Outside the instrumented window: the rebuilt map matches the
+    // single-statement reference, 91st day included.
+    expect(settledMap).toEqual(referenceStatsMap(db));
   });
 
   it('does not lose a write that lands between two chunks of a running rebuild', async () => {
@@ -190,14 +236,9 @@ describe('marketStore.buildStatsMap chunked 90-day scan (issue #925)', () => {
     await marketStore.buildStatsMap(db); // warm: the 45,000-row window
     const turns = trackTurns();
     const scan = trackScanReads(db, turns);
+    let finalMap = null;
     try {
-      let quiet = false;
-      for (let i = 0; i < 500 && !quiet; i += 1) {
-        await marketStore.buildStatsMap(db);
-        const before = scan.reads.length;
-        await new Promise((resolve) => setImmediate(resolve));
-        quiet = scan.reads.length === before;
-      }
+      await settleStatsRebuild(db); // settle whatever the previous test left
       scan.reads.length = 0;
 
       const stmt = db.prepare(
@@ -250,9 +291,9 @@ describe('marketStore.buildStatsMap chunked 90-day scan (issue #925)', () => {
         expect(wrote).toBe(true); // the write really landed mid-scan
         expect(chunkReads).toBeGreaterThanOrEqual(3); // the rebuild really was chunked
 
-        const final = await marketStore.buildStatsMap(db);
-        expect(final.get(500).lastPrice).toBe(400); // the mid-scan write is served
-        expect(final.get(1002).days).toBe(DAYS + 1); // the write that scheduled it, too
+        finalMap = await marketStore.buildStatsMap(db);
+        expect(finalMap.get(500).lastPrice).toBe(400); // the mid-scan write is served
+        expect(finalMap.get(1002).days).toBe(DAYS + 1); // the write that scheduled it, too
       } finally {
         if (hadOwn) db.prepare = prevPrepare;
         else delete db.prepare; // drop this test's shadow, restore the prototype method
@@ -261,5 +302,8 @@ describe('marketStore.buildStatsMap chunked 90-day scan (issue #925)', () => {
       scan.stop();
       turns.stop();
     }
+    // Outside the instrumented window: the converged map matches the
+    // single-statement reference — nothing written mid-rebuild was lost.
+    expect(finalMap).toEqual(referenceStatsMap(db));
   });
 });
