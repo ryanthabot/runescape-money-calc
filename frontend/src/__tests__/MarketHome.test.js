@@ -259,6 +259,19 @@ describe('the market home (/search)', () => {
     expect(screen.queryByText(/Walking Jagex's Grand Exchange catalogue/)).not.toBeInTheDocument();
   });
 
+  it('a failed first read is the error plate with a Retry that asks for the table again', async () => {
+    api.getMarketTables.mockResolvedValue({ data: TABLES });
+    api.getMarketTable.mockRejectedValueOnce({ response: { data: { error: { message: 'The table could not be read.' } } } });
+    api.getMarketTable.mockResolvedValue(tableAnswer('Rares', RARES));
+    renderAt();
+    const retry = await screen.findByRole('button', { name: 'Retry' });
+    expect(screen.getByText('The table could not be read.')).toBeInTheDocument();
+
+    fireEvent.click(retry);
+    expect(await screen.findByRole('table', { name: 'Rares price table' })).toBeInTheDocument();
+    expect(api.getMarketTable).toHaveBeenNthCalledWith(2, 'rares', 0);
+  });
+
   it('a long table asks for its next chunk when its end is reached, and joins it to the rows on screen', async () => {
     vi.stubGlobal('IntersectionObserver', MockIntersectionObserver);
     const chunk = Array.from({ length: 200 }, (_, index) => ({
@@ -287,5 +300,55 @@ describe('the market home (/search)', () => {
     // The next chunk joins the rows on screen, and the count follows.
     expect(screen.getByText('Showing 201 of 203 items')).toBeInTheDocument();
     expect(screen.getAllByRole('row')).toHaveLength(202);
+  });
+
+  it('a failed later chunk keeps the loaded rows, the sort and the count, and its Retry asks for that chunk again', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal('IntersectionObserver', MockIntersectionObserver);
+    MockIntersectionObserver.instances.length = 0;
+    const chunk = Array.from({ length: 200 }, (_, index) => ({
+      item_id: 1000 + index,
+      name: `Artefact ${index}`,
+      wiki_url: WIKI_URL,
+      members: true,
+      price: index + 1,
+      prices_known: true
+    }));
+    api.getMarketTables.mockResolvedValue({ data: TABLES });
+    api.getMarketTable.mockImplementation((id, offset) =>
+      offset === 0
+        ? Promise.resolve(tableAnswer('Rares', chunk, { total: 400 }))
+        : Promise.reject({ response: { data: { error: { message: 'The next chunk failed.' } } } })
+    );
+    renderAt();
+    await screen.findByRole('table', { name: 'Rares price table' });
+    expect(screen.getByText('Showing 200 of 400 items')).toBeInTheDocument();
+
+    act(() => MockIntersectionObserver.instances[0].callback([{ isIntersecting: true }]));
+    await waitFor(() => expect(api.getMarketTable).toHaveBeenCalledWith('rares', 200));
+
+    // The failure belongs to the chunk, not the table: the 200 rows stay,
+    // with the sort chips and the count over them, and the failure sits where
+    // the chunk would have landed.
+    expect(await screen.findByText('The next chunk failed.')).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: 'Rares price table' })).toBeInTheDocument();
+    expect(screen.getByText('Artefact 0')).toBeInTheDocument();
+    expect(screen.getByText('Sorted by')).toBeInTheDocument();
+    expect(screen.getByText('Showing 200 of 400 items')).toBeInTheDocument();
+
+    // Its Retry asks for the failed chunk again — never the top.
+    api.getMarketTable.mockImplementation((id, offset) =>
+      Promise.resolve(
+        offset === 0
+          ? tableAnswer('Rares', chunk, { total: 400 })
+          : tableAnswer('Rares', [{ item_id: 5000, name: 'Last one', wiki_url: WIKI_URL, members: true, price: 1, prices_known: true }], { total: 400 })
+      )
+    );
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText('Last one')).toBeInTheDocument();
+    // The third read is the failed chunk's offset, not the first.
+    expect(api.getMarketTable).toHaveBeenNthCalledWith(3, 'rares', 200);
+    expect(api.getMarketTable).toHaveBeenCalledTimes(3);
+    expect(screen.getByText('Showing 201 of 400 items')).toBeInTheDocument();
   });
 });
