@@ -640,6 +640,54 @@ describe('applying the review ledger', () => {
     }
   });
 
+  // Only `verified` is gated by the recorded source state (DOCUMENTATION.md,
+  // method-reviews.json's _format): outdated and duplicate make no claim about
+  // the current source, so a recorded revision that differs from the entry's
+  // must not stop them.
+  it('applies outdated and duplicate entries whatever the recorded source state is', () => {
+    const db = getDatabase();
+    const method = db.prepare('SELECT wiki_revision_id FROM methods WHERE wiki_page = ?').get(METHOD_PAGE);
+    const variant = db
+      .prepare('SELECT wiki_revision_id FROM methods WHERE wiki_page = ? AND version = ?')
+      .get(VARIANT_PAGE, 'with knife');
+    const staleFor = (row) => (row && row.wiki_revision_id != null ? row.wiki_revision_id : 1000) + 1;
+    const variantTarget = `method:rs3:${VARIANT_PAGE}:with knife`;
+    try {
+      const outdated = validEntry({
+        identity: { game: 'rs3', page: VARIANT_PAGE, version: 'with knife' },
+        status: 'outdated',
+        reviewer: null,
+        reviewedAt: '2026-12-21',
+        reason: 'the wiki moved on',
+        wikiRevisionId: staleFor(variant),
+        history: [{ status: 'outdated', at: '2026-12-21', by: 'Reviewer' }]
+      });
+      const duplicate = validEntry({
+        identity: { game: 'rs3', page: METHOD_PAGE, version: null },
+        status: 'duplicate',
+        duplicateOf: variantTarget,
+        wikiRevisionId: staleFor(method),
+        history: [{ status: 'duplicate', at: '2026-12-21', by: 'Reviewer' }]
+      });
+      const result = reviewLedger.applyReviewLedger({
+        ledger: { version: 1, entries: [outdated, duplicate] }
+      });
+
+      expect(result.applied).toBe(true);
+      expect(result.matched).toBe(2);
+      expect(methodByPage(METHOD_PAGE)).toMatchObject({
+        review_status: 'duplicate',
+        duplicate_of: variantTarget
+      });
+      expect(methodByPage(VARIANT_PAGE, 'with knife')).toMatchObject({
+        review_status: 'outdated',
+        review_reason: 'the wiki moved on'
+      });
+    } finally {
+      reviewLedger.applyReviewLedger({ ledger: FIXTURE_LEDGER });
+    }
+  });
+
   // --- Page-id identity (issue #753) -----------------------------------------
 
   const outdatedEntry = (identity, reason, overrides = {}) =>
