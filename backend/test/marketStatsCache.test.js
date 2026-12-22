@@ -67,28 +67,110 @@ describe('marketStore.buildStatsMap caching', () => {
     expect(first.get(4151).avg30d).toBe(20);
   });
 
-  it('recomputes when rows are added without going through marketStore writers', async () => {
+  it('rebuilds when rows are added without going through marketStore writers', async () => {
     const db = getDatabase();
     seedHistory(2603, [10, 20, 30]);
     marketStore.buildStatsMap(db); // warm the cache
+    await new Promise((resolve) => setImmediate(resolve)); // settle any rebuild
 
     seedHistory(2604, [70, 80, 90]); // raw SQL insert — an external writer
-    const { count, result: after } = await countStatsScans(() =>
+    const { count } = await countStatsScans(() => marketStore.buildStatsMap(db));
+
+    expect(count).toBe(0); // the change is noticed, not paid inside the call
+    await new Promise((resolve) => setImmediate(resolve)); // the rebuild runs
+    expect(marketStore.buildStatsMap(db).get(2604).avg30d).toBe(80);
+  });
+});
+
+// Issue #874: every marketStore write (the hourly snapshot, each backfilled
+// item) bumps the epoch, so during the history backfill every Screener poll
+// after a write paid the whole 90-day scan synchronously and blocked the event
+// loop. A marker change must keep serving the previous map and schedule one
+// coalesced rebuild out of band instead.
+describe('marketStore.buildStatsMap out-of-band rebuild (issue #874)', () => {
+  const flushImmediates = () => new Promise((resolve) => setImmediate(resolve));
+
+  it('serves the previous map after a write and rebuilds once, out of band', async () => {
+    const db = getDatabase();
+    seedHistory(4151, [100, 100, 100]);
+    await marketStore.snapshotMarket(db);
+    marketStore.buildStatsMap(db);
+    await flushImmediates(); // settle any rebuild an earlier test scheduled
+    const warm = marketStore.buildStatsMap(db); // the settled map
+
+    const repriced = weirdgloop.FIXTURE_ITEMS.map((item) =>
+      item.id === 4151 ? { ...item, price: 1600000 } : item
+    );
+    weirdgloop.getItemMapping.mockResolvedValueOnce(repriced);
+    await marketStore.snapshotMarket(db); // in-place write: the epoch bumps, rows don't
+
+    const { count, result: served } = await countStatsScans(() =>
       marketStore.buildStatsMap(db)
     );
+    expect(count).toBe(0); // the request never pays the scan
+    expect(served).toBe(warm); // it keeps serving the previous map
 
-    expect(count).toBe(1); // the change must be noticed
-    expect(after.get(2604).avg30d).toBe(80);
+    await flushImmediates(); // the scheduled rebuild runs
+
+    const { count: afterRebuildCount, result: rebuilt } = await countStatsScans(() =>
+      marketStore.buildStatsMap(db)
+    );
+    expect(afterRebuildCount).toBe(0); // the rebuild already paid it
+    expect(rebuilt).not.toBe(warm);
+    expect(rebuilt.get(4151).avg7d).toBeCloseTo((100 + 100 + 1600000) / 3, 6);
+  });
+
+  it('coalesces a burst of calls after one change into one rebuild', async () => {
+    const db = getDatabase();
+    seedHistory(4152, [10, 20, 30]);
+    marketStore.buildStatsMap(db);
+    await flushImmediates();
+
+    seedHistory(4153, [70, 80, 90]); // external write changes the marker
+
+    const { count } = await countStatsScans(async () => {
+      marketStore.buildStatsMap(db);
+      marketStore.buildStatsMap(db);
+      marketStore.buildStatsMap(db);
+    });
+    expect(count).toBe(0); // none of the three pays the scan
+
+    const { count: rebuildCount } = await countStatsScans(() => flushImmediates());
+    expect(rebuildCount).toBe(1); // one coalesced rebuild, not three
+
+    const { count: nextCount, result } = await countStatsScans(() =>
+      marketStore.buildStatsMap(db)
+    );
+    expect(nextCount).toBe(0); // a plain cache hit afterwards
+    expect(result.get(4153).avg30d).toBe(80);
+  });
+
+  it('rebuilds on the rows as they are when it runs, not when it was scheduled', async () => {
+    const db = getDatabase();
+    seedHistory(4154, [10, 20, 30]);
+    marketStore.buildStatsMap(db);
+    await flushImmediates();
+
+    seedHistory(4155, [10, 20, 30]);
+    marketStore.buildStatsMap(db); // schedules the rebuild
+    seedHistory(4156, [40, 50, 60]); // a second write lands before it runs
+    await flushImmediates();
+
+    const { count, result } = await countStatsScans(() => marketStore.buildStatsMap(db));
+    expect(count).toBe(0); // the rebuild stored the marker it actually scanned
+    expect(result.get(4155).avg30d).toBe(20);
+    expect(result.get(4156).avg30d).toBe(50);
   });
 });
 
 describe('GET /api/market routes with the stats cache', () => {
-  it('recomputes once after an in-place refresh of today\'s snapshot rows', async () => {
+  it('rebuilds after an in-place refresh of today\'s snapshot rows, out of band', async () => {
     seedHistory(4151, [100, 100, 300]);
     // First snapshot: every fixture item gets today's row (whip: 1523456).
     await marketStore.snapshotMarket(getDatabase());
 
     await request(app).get('/api/market/screener'); // warm: aggregate computed
+    await new Promise((resolve) => setImmediate(resolve)); // settle its rebuild
 
     // Second snapshot: same day, same rows — only prices move (whip 1600000).
     // A pure in-place REPLACE: row count and day set stay identical, so the
@@ -99,13 +181,17 @@ describe('GET /api/market routes with the stats cache', () => {
     weirdgloop.getItemMapping.mockResolvedValueOnce(repriced);
     await marketStore.snapshotMarket(getDatabase());
 
-    const { count, result } = await countStatsScans(() =>
-      request(app).get('/api/market/screener')
-    );
-    expect(result.status).toBe(200);
-    expect(count).toBe(1); // exactly one recompute for the change
+    // The request after the write serves the previous map: the figures are
+    // still the old snapshot's, and the rebuild runs off the request's stack.
+    const before = await request(app).get('/api/market/screener');
+    expect(before.status).toBe(200);
+    const staleWhip = before.body.items.find((i) => i.id === 4151);
+    expect(staleWhip.avg7d).toBeCloseTo((100 + 100 + 1523456) / 3, 2);
+    await new Promise((resolve) => setImmediate(resolve)); // the rebuild runs
 
-    // …and the recompute reflects the new rows, not the pre-change cache.
+    // …and the next view reflects the new rows, not the pre-change cache.
+    const result = await request(app).get('/api/market/screener');
+    expect(result.status).toBe(200);
     const whip = result.body.items.find((i) => i.id === 4151);
     expect(whip.avg7d).toBeCloseTo((100 + 100 + 1600000) / 3, 6); // 533400
     expect(whip.deviation7dPct).not.toBeNull();

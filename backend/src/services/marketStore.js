@@ -229,16 +229,23 @@ function computeStats(db, itemId) {
 // the write epoch above (catches in-place REPLACEs of today's row), and a
 // plain COUNT(*) — an index-only scan, ~0.04 ms at 210k rows — that also
 // catches row adds/removes by writers outside this module.
+//
+// A changed marker never triggers the scan inside the request: during the
+// history backfill every item writes, and each Screener poll after a write
+// would otherwise block the event loop for the whole aggregate. Instead the
+// previous map keeps being served and one coalesced rebuild runs on the next
+// turn of the event loop (setImmediate). Only the first call, when there is
+// no previous map for this database, builds synchronously.
 let statsCache = { db: null, marker: null, map: null };
+let statsRebuildScheduled = false;
 
-function buildStatsMap(db) {
-  const marker = `${utcDay()}|${statsWriteEpoch}|${db
+function statsMarker(db) {
+  return `${utcDay()}|${statsWriteEpoch}|${db
     .prepare('SELECT COUNT(*) AS n FROM price_history')
     .get().n}`;
-  if (statsCache.db === db && statsCache.marker === marker) {
-    return statsCache.map;
-  }
+}
 
+function scanStatsMap(db, marker) {
   const cutoff = utcDay(new Date(Date.now() - 90 * 86400000));
   const rows = db
     .prepare(
@@ -261,6 +268,36 @@ function buildStatsMap(db) {
 
   statsCache = { db, marker, map: statsById };
   return statsById;
+}
+
+function buildStatsMap(db) {
+  const marker = statsMarker(db);
+  if (statsCache.db === db && statsCache.marker === marker) {
+    return statsCache.map;
+  }
+
+  // Nothing cached for this database yet: the first view pays the scan.
+  if (statsCache.db !== db || !statsCache.map) {
+    return scanStatsMap(db, marker);
+  }
+
+  // Stored rows changed: serve the previous map and rebuild once, off the
+  // request's stack. The rebuild re-reads the marker so a write that lands
+  // while it waits is not missed.
+  if (!statsRebuildScheduled) {
+    statsRebuildScheduled = true;
+    setImmediate(() => {
+      statsRebuildScheduled = false;
+      if (statsCache.db !== db) return; // another database replaced the cache
+      try {
+        scanStatsMap(db, statsMarker(db));
+      } catch (err) {
+        // The next request sees the stale marker and schedules another try.
+        console.error('[market-store] stats rebuild failed:', err.message);
+      }
+    });
+  }
+  return statsCache.map;
 }
 
 module.exports = {
