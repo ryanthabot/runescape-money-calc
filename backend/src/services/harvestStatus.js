@@ -72,14 +72,19 @@ function failHarvest(db, config) {
 // The run succeeded: its counters are final now, so snapshot them whole with
 // its stamp - the one record last_success is read from - then close the
 // lifecycle. `harvestedAt` lets a caller reuse the stamp of its own write.
+// One transaction: stamp, snapshot and closing status commit together, so a
+// crash mid-finish leaves the previous success whole instead of a torn
+// record - a fresh snapshot under a status that never closed (#902).
 function finishHarvest(db, config, harvestedAt = new Date().toISOString()) {
-  setMeta(db, `${config.prefix}_last_harvest`, harvestedAt);
-  setMeta(
-    db,
-    `${config.prefix}_last_success`,
-    JSON.stringify({ status: 'done', harvested_at: harvestedAt, ...readCounters(db, config.counters) })
-  );
-  setMeta(db, `${config.prefix}_status`, 'done');
+  db.transaction(() => {
+    setMeta(db, `${config.prefix}_last_harvest`, harvestedAt);
+    setMeta(
+      db,
+      `${config.prefix}_last_success`,
+      JSON.stringify({ status: 'done', harvested_at: harvestedAt, ...readCounters(db, config.counters) })
+    );
+    setMeta(db, `${config.prefix}_status`, 'done');
+  })();
 }
 
 function readLastSuccess(db, config) {

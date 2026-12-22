@@ -239,6 +239,62 @@ describe('the shared harvest-status helper', () => {
     expect(failed.last_success.imported).toBe(4);
   });
 
+  it('the snapshot and the closing status commit together: a mid-finish crash leaves the previous success whole', () => {
+    const db = getDatabase();
+    const PREVIOUS_STAMP = '2026-12-20T09:00:00.000Z';
+    const previousSnapshot = {
+      status: 'done',
+      harvested_at: PREVIOUS_STAMP,
+      imported: 4,
+      progress: { drops: 2 }
+    };
+    const meta = (key) => {
+      const row = db.prepare('SELECT value FROM harvest_meta WHERE key = ?').get(key);
+      return row ? row.value : null;
+    };
+
+    // A previous success, closed whole.
+    harvestStatus.beginHarvest(db, CONFIG);
+    put('probe_imported', 4);
+    put('probe_progress_drops', 2);
+    harvestStatus.finishHarvest(db, CONFIG, PREVIOUS_STAMP);
+    expect(harvestStatus.readHarvestStatus(db, CONFIG, false).last_success).toEqual(previousSnapshot);
+
+    // The next run began, its counters moved, and the process died while the
+    // finish wrote its closing status. The finish is all-or-nothing: nothing
+    // it wrote commits, so the one record last_success is read from stays the
+    // previous success, and no fresh stamp appears under a status that never
+    // closed.
+    harvestStatus.beginHarvest(db, CONFIG);
+    put('probe_imported', 9);
+    put('probe_progress_drops', 5);
+
+    const realPrepare = db.prepare.bind(db);
+    db.prepare = (sql) => {
+      const statement = realPrepare(sql);
+      if (sql.includes('harvest_meta')) {
+        const realRun = statement.run.bind(statement);
+        statement.run = (...args) => {
+          if (args[0] === `${CONFIG.prefix}_status`) throw new Error('simulated crash mid-finish');
+          return realRun(...args);
+        };
+      }
+      return statement;
+    };
+    try {
+      expect(() => harvestStatus.finishHarvest(db, CONFIG, STAMP)).toThrow('simulated crash mid-finish');
+    } finally {
+      delete db.prepare; // drop the shadow, restore the prototype method
+    }
+
+    expect(meta('probe_last_harvest')).toBe(PREVIOUS_STAMP);
+    const read = harvestStatus.readHarvestStatus(db, CONFIG, false);
+    // The dead run is read as the error it is; the last success under it is
+    // still the previous one, never the crashed run's torn figures.
+    expect(read.status).toBe('error');
+    expect(read.last_success).toEqual(previousSnapshot);
+  });
+
   it('a database from before the snapshot reads its flat counters as the last success', () => {
     put('probe_last_harvest', STAMP);
     put('probe_imported', 3);
