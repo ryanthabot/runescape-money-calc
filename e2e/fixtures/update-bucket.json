@@ -1,0 +1,14 @@
+{
+  "source": "https://runescape.wiki/api.php (action=bucket, bucket('update').select('page_name','date','type','year','month','day')) - one stand-in row for the e2e suite, dated on the first announcement's UTC day",
+  "attribution": "Data from the RuneScape Wiki",
+  "rows": [
+    {
+      "page_name": "Update:Winter Update: The Frost Foundry",
+      "date": 1797595200,
+      "type": "Game update",
+      "year": 2026,
+      "month": 12,
+      "day": 18
+    }
+  ]
+}

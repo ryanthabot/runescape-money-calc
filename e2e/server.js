@@ -14,6 +14,12 @@ const live5m = require('../backend/test/fixtures/rs-live-5m.json');
 const live1h = require('../backend/test/fixtures/rs-live-1h.json');
 const marketIndexes = require('./fixtures/market-indexes.json');
 const newsFeed = fs.readFileSync(path.join(__dirname, 'fixtures', 'news-feed.rss'), 'utf8');
+const updateBucket = require('./fixtures/update-bucket.json');
+const updatePageHtml = fs.readFileSync(
+  path.join(__dirname, 'fixtures', 'update-page-frost-foundry.html'),
+  'utf8'
+);
+const UPDATE_PAGE = 'Update:Winter Update: The Frost Foundry';
 
 const PRICE_MODULE = 'Module:GEPricesByIDs/data.json';
 const VOLUME_MODULE = 'Module:GEVolumes/data.json';
@@ -76,7 +82,14 @@ nock('https://runescape.wiki')
     if (page === VOLUME_MODULE) {
       return [200, { parse: { wikitext: JSON.stringify(geVolumes) } }];
     }
-    if (action === 'bucket') return [200, { bucket: [] }];
+    if (action === 'bucket') {
+      // The update index is the one bucket with rows: the announcement join
+      // needs a candidate page on the announcement's UTC day. Every other
+      // harvest keeps the empty answer it had before.
+      const query = url.searchParams.get('query') || '';
+      if (query.startsWith("bucket('update')")) return [200, { bucket: updateBucket.rows }];
+      return [200, { bucket: [] }];
+    }
     if (url.searchParams.get('list') === 'embeddedin') {
       return [200, { query: { embeddedin: [] } }];
     }
@@ -86,6 +99,11 @@ nock('https://runescape.wiki')
     // shipped calendar file stays the baseline the read route merges under.
     if (action === 'parse' && SEASONAL_TITLES.has(page)) {
       return [200, { parse: { wikitext: SEASONAL_TABLE, text: '' } }];
+    }
+    // The announcement join fetches a candidate Update page's rendered text,
+    // then matches the official post URL embedded in it against the RSS item.
+    if (action === 'parse' && page === UPDATE_PAGE) {
+      return [200, { parse: { title: UPDATE_PAGE, pageid: 1158755, text: updatePageHtml } }];
     }
     if (action === 'parse') return [200, { parse: { wikitext: '', text: '' } }];
     if (action === 'query' && url.searchParams.get('titles')) {
