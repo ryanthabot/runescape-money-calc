@@ -1102,9 +1102,10 @@ function listBossTables(db) {
   // monsters holds one row per infobox version (schema 010: identity is
   // (page_name, version_anchor)), so a multi-version page yields several
   // DISTINCT (page_name, name) pairs that would all map to the same
-  // boss:<slug> id. One entry per page: dedupe by page_name, keeping one
-  // deterministic display name — the bare page title when a version carries
-  // it, else the first version by version_anchor.
+  // boss:<slug> id. One entry per page: dedupe by page_name. The table
+  // represents the whole page, so it is named after the page title (issue
+  // #769) — a version named exactly as the page keeps that name, but an
+  // arbitrary version's label ("... (Hard)") never becomes the table's.
   const seen = new Map();
   for (const row of db
     .prepare(
@@ -1137,7 +1138,7 @@ function listBossTables(db) {
     const slug = uniqueSlug(m.page_name, takenSlugs);
     return {
       id: 'boss:' + slug,
-      name: m.name || m.page_name,
+      name: m.page_name || m.name,
       item_count: counts.get(m.page_name) || 0,
       _page_name: m.page_name
     };
