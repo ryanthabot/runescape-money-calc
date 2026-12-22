@@ -26,7 +26,7 @@ describe('ShopDeals on-demand harvest', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     api.getShopDeals.mockResolvedValue({ data: { items: [], total: 0 } });
-    api.getShopsHarvestStatus.mockResolvedValue({ data: { status: 'idle', imported: 7 } });
+    api.getShopsHarvestStatus.mockResolvedValue({ data: { status: 'idle', progress: { rows: 7 } } });
     api.harvestShops.mockResolvedValue({ data: { status: 'running' } });
   });
 
@@ -68,7 +68,7 @@ describe('ShopDeals on-demand harvest', () => {
     expect(api.harvestShops).toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Harvest shop prices' })).toBeDisabled();
     expect(screen.getByText(/Harvesting shop prices/)).toBeInTheDocument();
-    expect(screen.getByText(/7 imported/)).toBeInTheDocument();
+    expect(screen.getByText(/7 shop rows read/)).toBeInTheDocument();
   });
 
   it('reloads the list once and re-enables the button when the harvest ends in done', async () => {
@@ -80,8 +80,13 @@ describe('ShopDeals on-demand harvest', () => {
 
     api.getShopsHarvestStatus.mockReset();
     api.getShopsHarvestStatus
-      .mockResolvedValueOnce({ data: { status: 'running', imported: 1 } })
-      .mockResolvedValueOnce({ data: { status: 'done', imported: 5, last_harvest: '2026-01-01T00:00:00.000Z' } });
+      .mockResolvedValueOnce({ data: { status: 'running', progress: { rows: 1 } } })
+      .mockResolvedValueOnce({
+        data: {
+          status: 'done',
+          last_success: { status: 'done', harvested_at: '2026-01-01T00:00:00.000Z', imported: 5 }
+        }
+      });
 
     const btn = screen.getByRole('button', { name: 'Harvest shop prices' });
     await act(async () => {
@@ -109,8 +114,8 @@ describe('ShopDeals on-demand harvest', () => {
     vi.useFakeTimers();
     api.harvestShops.mockRejectedValueOnce({ response: { status: 409 } });
     api.getShopsHarvestStatus
-      .mockResolvedValueOnce({ data: { status: 'idle', imported: 0 } })
-      .mockResolvedValueOnce({ data: { status: 'running', imported: 7 } });
+      .mockResolvedValueOnce({ data: { status: 'idle' } })
+      .mockResolvedValueOnce({ data: { status: 'running', progress: { rows: 7 } } });
 
     const { container } = renderPage();
     await act(async () => {
@@ -127,7 +132,7 @@ describe('ShopDeals on-demand harvest', () => {
 
     expect(api.harvestShops).toHaveBeenCalledTimes(1);
     expect(screen.getByText(/Harvesting shop prices/)).toBeInTheDocument();
-    expect(screen.getByText(/7 imported/)).toBeInTheDocument();
+    expect(screen.getByText(/7 shop rows read/)).toBeInTheDocument();
     expect(container.querySelector('.error-message')).toBeNull();
     expect(screen.getByRole('button', { name: 'Harvest shop prices' })).toBeDisabled();
   });

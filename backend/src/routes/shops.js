@@ -202,7 +202,8 @@ router.post('/harvest', (req, res) => {
   return res.status(202).json({ status: 'running' });
 });
 
-// GET /api/shops/harvest-status — lifecycle + counters of the last run.
+// GET /api/shops/harvest-status — the latest run's lifecycle ({ status,
+// failed_at, progress while running) and the last success under last_success.
 router.get('/harvest-status', (req, res) => {
   res.json(shopHarvest.getShopHarvestStatus());
 });

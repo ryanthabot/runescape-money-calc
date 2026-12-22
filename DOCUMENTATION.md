@@ -203,6 +203,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   of restarting — the cursor is only trusted when the freshly fetched index still has the
   anchor entry (`guides_sync.sync_cursor_anchor`) at the cursor position, so a wiki index
   that changed between passes restarts the pass rather than skipping a page.
+  Every harvest-status read answers the shared shape (`services/harvestStatus.js`): the
+  latest run's `status` and, for a failure, its own `failed_at`; the running run's
+  `progress` while it runs; and the last success's stamp and counters under `last_success`
+  (a snapshot written only by a successful run), never at the top level, so a failed run is
+  never read as having produced the previous success's figures. The flat
+  `harvest_meta.<area>_last_harvest` stamp stays beside the snapshot for the readers that
+  age a store by it.
 - **Shop prices** (`services/shopHarvest.js`): the wiki's `storeline` bucket is harvested
   into `shop_lines` on the same startup refresh when `harvest_meta.shops_last_harvest` is
   missing or older than `REFRESH_MAX_AGE_MS`, and on demand via `POST /api/shops/harvest`;
@@ -366,8 +373,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `pub_date`, the enclosure image URL and `created_at`, the store's own fetched-at stamp. The
   harvest runs on the startup refresh when `harvest_meta.news_last_harvest` is missing or
   older than the feed's own `<ttl>` (default 30 minutes) and on demand via
-  `POST /api/news/harvest`; `GET /api/news/harvest-status` reports the run and its counters
-  (`news_status`, `news_imported`, `news_progress`, `news_ttl` in `harvest_meta`).
+  `POST /api/news/harvest`; `GET /api/news/harvest-status` serves the shared status shape
+  (`news_status`, `news_failed_at`, the last success's snapshot with `news_imported` and
+  `news_progress`, and the feed's `news_ttl` in `harvest_meta`).
   `GET /api/news` serves the store newest first with `category`, `from`/`to` date filters
   (ISO 8601 dates or timestamps, normalized to UTC; a date-only `to` covers that whole
   UTC day; junk answers 400, as does a `from` after `to`) and `limit`/`offset`

@@ -199,13 +199,13 @@ function setBuckets() {
 }
 
 async function harvest() {
-  const before = (await request(app).get('/api/methods/harvest-status')).body.last_harvest;
+  const before = (await request(app).get('/api/methods/harvest-status')).body.last_success?.harvested_at;
   const res = await request(app).post('/api/methods/harvest');
   expect(res.status).toBe(202);
   const deadline = Date.now() + 10000;
   for (;;) {
     const body = (await request(app).get('/api/methods/harvest-status')).body;
-    if (body.status === 'done' && body.last_harvest !== before) return body;
+    if (body.status === 'done' && body.last_success?.harvested_at !== before) return body;
     if (Date.now() > deadline) throw new Error(`harvest did not finish: ${JSON.stringify(body)}`);
     await new Promise((resolve) => setTimeout(resolve, 20));
   }

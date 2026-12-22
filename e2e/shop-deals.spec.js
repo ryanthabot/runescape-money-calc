@@ -50,7 +50,17 @@ const json = (status, body) => ({ status, contentType: 'application/json', body:
 // Answers the two shop endpoints and returns the query of every deals request.
 // The callback may answer one request differently and hand the rest back with
 // null.
-async function answerShops(page, { deals, status = { status: 'idle', last_harvest: '2026-12-18T09:41:26Z' } } = {}) {
+async function answerShops(
+  page,
+  {
+    deals,
+    status = {
+      status: 'idle',
+      failed_at: null,
+      last_success: { status: 'done', harvested_at: '2026-12-18T09:41:26Z', imported: 8, skipped: 0 }
+    }
+  } = {}
+) {
   const requests = [];
   await page.route('**/api/shops/harvest-status**', (route) => route.fulfill(json(200, status)));
   await page.route('**/api/shops/deals**', (route) => {
@@ -346,7 +356,7 @@ test('shop deals serve the empty state from disk, poll nothing and harvest on de
   const progress = page.getByRole('status').filter({ hasText: 'Harvesting shop prices' });
   await harvestButton.click();
   await expect(progress).toBeVisible();
-  await expect(progress).toContainText('imported');
+  await expect(progress).toContainText('shop rows read');
   expect(counts.harvest - beforeFlow.harvest).toBe(1);
 
   await expect

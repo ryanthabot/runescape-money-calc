@@ -25,6 +25,7 @@
 
 const { fetchAllRows } = require('./wikiBucket');
 const weirdgloop = require('./weirdgloop');
+const harvestStatus = require('./harvestStatus');
 const { getDatabase } = require('../models/database');
 
 const COLLECTION_SELECT = [
@@ -56,18 +57,30 @@ const RECIPE_BATCH_SIZE = 40;
 
 let currentRun = null;
 
+// The status shape and the figures it records (services/harvestStatus.js).
+const STATUS = {
+  prefix: 'archaeology',
+  counters: {
+    collections: 'archaeology_collections',
+    artefacts: 'archaeology_artefacts',
+    materials: 'archaeology_materials',
+    unresolved: 'archaeology_unresolved',
+    skipped: 'archaeology_skipped',
+    progress: {
+      collections: 'archaeology_progress_collections',
+      artefacts: 'archaeology_progress_artefacts',
+      recipes: 'archaeology_progress_recipes'
+    }
+  },
+  progress: {
+    collections: 'archaeology_progress_collections',
+    artefacts: 'archaeology_progress_artefacts',
+    recipes: 'archaeology_progress_recipes'
+  }
+};
+
 function setMeta(db, key, value) {
   db.prepare('INSERT OR REPLACE INTO harvest_meta (key, value) VALUES (?, ?)').run(key, String(value));
-}
-
-function getMetaValue(db, key) {
-  const row = db.prepare('SELECT value FROM harvest_meta WHERE key = ?').get(key);
-  return row ? row.value : null;
-}
-
-function getMetaInt(db, key) {
-  const parsed = Number(getMetaValue(db, key));
-  return Number.isFinite(parsed) ? parsed : 0;
 }
 
 // Catalogue names and bucket names disagree on casing/whitespace; compare on a
@@ -278,10 +291,7 @@ function replaceStore(db, collections, memberships, artefacts, materials) {
 
 async function performHarvest() {
   const db = getDatabase();
-  setMeta(db, 'archaeology_status', 'running');
-  setMeta(db, 'archaeology_progress_collections', 0);
-  setMeta(db, 'archaeology_progress_artefacts', 0);
-  setMeta(db, 'archaeology_progress_recipes', 0);
+  harvestStatus.beginHarvest(db, STATUS);
 
   // Everything is fetched whole before anything is written: a failure
   // part-way leaves the previous store untouched.
@@ -423,8 +433,7 @@ async function performHarvest() {
   setMeta(db, 'archaeology_materials', materials.size);
   setMeta(db, 'archaeology_unresolved', unresolved);
   setMeta(db, 'archaeology_skipped', skipped);
-  setMeta(db, 'archaeology_last_harvest', new Date().toISOString());
-  setMeta(db, 'archaeology_status', 'done');
+  harvestStatus.finishHarvest(db, STATUS);
 }
 
 // Kicks (or joins) the single in-flight run. The returned promise always
@@ -435,7 +444,7 @@ function runArchaeologyHarvest() {
     .catch((error) => {
       console.error('Archaeology harvest failed:', error && error.message);
       try {
-        setMeta(getDatabase(), 'archaeology_status', 'error');
+        harvestStatus.failHarvest(getDatabase(), STATUS);
       } catch (metaError) {
         console.error('Archaeology harvest status update failed:', metaError && metaError.message);
       }
@@ -451,26 +460,7 @@ function isRunning() {
 }
 
 function getArchaeologyHarvestStatus() {
-  const db = getDatabase();
-  let status = getMetaValue(db, 'archaeology_status') || 'idle';
-  // 'running' in storage without a live in-process run means the process died
-  // mid-harvest — report it as the error it is.
-  if (status === 'running' && !currentRun) status = 'error';
-  if (currentRun) status = 'running';
-  return {
-    status,
-    collections: getMetaInt(db, 'archaeology_collections'),
-    artefacts: getMetaInt(db, 'archaeology_artefacts'),
-    materials: getMetaInt(db, 'archaeology_materials'),
-    unresolved: getMetaInt(db, 'archaeology_unresolved'),
-    skipped: getMetaInt(db, 'archaeology_skipped'),
-    progress: {
-      collections: getMetaInt(db, 'archaeology_progress_collections'),
-      artefacts: getMetaInt(db, 'archaeology_progress_artefacts'),
-      recipes: getMetaInt(db, 'archaeology_progress_recipes')
-    },
-    last_harvest: getMetaValue(db, 'archaeology_last_harvest')
-  };
+  return harvestStatus.readHarvestStatus(getDatabase(), STATUS, currentRun !== null);
 }
 
 module.exports = {

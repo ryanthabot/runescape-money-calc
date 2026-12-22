@@ -15,6 +15,7 @@
 
 const { fetchAllRows } = require('./wikiBucket');
 const weirdgloop = require('./weirdgloop');
+const harvestStatus = require('./harvestStatus');
 const { getDatabase } = require('../models/database');
 const wikiTitles = require('./wikiTitles');
 const reviewLedger = require('./reviewLedger');
@@ -39,6 +40,19 @@ const CATEGORY_MAP = {
 
 let currentRun = null;
 
+// The status shape and the figures it records (services/harvestStatus.js).
+// `imported_recipes` is written mid-run too, so it doubles as live progress;
+// the stage is the latest run's own and stays at the top level.
+const STATUS = {
+  prefix: 'methods',
+  counters: {
+    imported_recipes: 'methods_imported_recipes',
+    imported_mmg: 'methods_imported_mmg',
+    skipped: 'methods_skipped'
+  },
+  progress: { imported_recipes: 'methods_imported_recipes' }
+};
+
 function setMeta(db, key, value) {
   db.prepare('INSERT OR REPLACE INTO harvest_meta (key, value) VALUES (?, ?)').run(key, String(value));
 }
@@ -46,11 +60,6 @@ function setMeta(db, key, value) {
 function getMetaValue(db, key) {
   const row = db.prepare('SELECT value FROM harvest_meta WHERE key = ?').get(key);
   return row ? row.value : null;
-}
-
-function getMetaInt(db, key) {
-  const parsed = Number(getMetaValue(db, key));
-  return Number.isFinite(parsed) ? parsed : 0;
 }
 
 // Catalogue names and wiki names disagree on casing/whitespace; compare on a
@@ -673,7 +682,7 @@ function replaceWikiMethods(db, methods) {
 
 async function performHarvest() {
   const db = getDatabase();
-  setMeta(db, 'methods_status', 'running');
+  harvestStatus.beginHarvest(db, STATUS);
   setMeta(db, 'methods_stage', 'recipes');
 
   const byName = await buildItemIndex();
@@ -710,9 +719,8 @@ async function performHarvest() {
 
   setMeta(db, 'methods_imported_mmg', mmg.methods.length);
   setMeta(db, 'methods_skipped', recipes.skipped + mmg.skipped);
-  setMeta(db, 'methods_last_harvest', new Date().toISOString());
   setMeta(db, 'methods_stage', 'complete');
-  setMeta(db, 'methods_status', 'done');
+  harvestStatus.finishHarvest(db, STATUS);
 }
 
 // Kicks (or joins) the single in-flight run. The returned promise always
@@ -729,7 +737,7 @@ function runMethodsHarvest() {
     .catch((error) => {
       console.error('Methods harvest failed:', error && error.message);
       try {
-        setMeta(getDatabase(), 'methods_status', 'error');
+        harvestStatus.failHarvest(getDatabase(), STATUS);
       } catch (metaError) {
         console.error('Methods harvest status update failed:', metaError && metaError.message);
       }
@@ -746,17 +754,9 @@ function isRunning() {
 
 function getMethodsHarvestStatus() {
   const db = getDatabase();
-  let status = getMetaValue(db, 'methods_status') || 'idle';
-  // 'running' in storage without a live in-process run means the process
-  // died mid-harvest — report it as the error it is.
-  if (status === 'running' && !currentRun) status = 'error';
   return {
-    status: currentRun ? 'running' : status,
-    stage: getMetaValue(db, 'methods_stage') || 'complete',
-    imported_recipes: getMetaInt(db, 'methods_imported_recipes'),
-    imported_mmg: getMetaInt(db, 'methods_imported_mmg'),
-    skipped: getMetaInt(db, 'methods_skipped'),
-    last_harvest: getMetaValue(db, 'methods_last_harvest')
+    ...harvestStatus.readHarvestStatus(db, STATUS, currentRun !== null),
+    stage: getMetaValue(db, 'methods_stage') || 'complete'
   };
 }
 

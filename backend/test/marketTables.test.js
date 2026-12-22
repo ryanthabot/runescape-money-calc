@@ -49,7 +49,7 @@ describe('GET /api/market/tables', () => {
     expect(res.body.tables[1]).toEqual({ id: 1, name: 'Ammo', item_count: 4 });
     expect(res.body.tables[41]).toEqual({ id: 41, name: 'Archaeology materials', item_count: 1 });
     expect(res.body.tables[2]).toEqual({ id: 2, name: 'Arrows', item_count: 0 });
-    expect(res.body.harvest).toEqual({ status: 'idle', last_harvest: null });
+    expect(res.body.harvest).toEqual({ status: 'idle', failed_at: null, last_success: null });
   });
 
   it('serves stored rows only: reading never starts a harvest', async () => {
@@ -173,7 +173,7 @@ describe('GE catalogue harvest lifecycle routes', () => {
       await new Promise((resolve) => setTimeout(resolve, 20));
     }
     expect(body.status).toBe('done');
-    expect(body.last_harvest).toBeTruthy();
+    expect(body.last_success.harvested_at).toBeTruthy();
   });
 
   it('exposes the harvest block in the tables list after a run', async () => {
@@ -186,7 +186,7 @@ describe('GE catalogue harvest lifecycle routes', () => {
       await new Promise((resolve) => setTimeout(resolve, 20));
     }
     expect(body.harvest.status).toBe('done');
-    expect(body.harvest.last_harvest).toBeTruthy();
+    expect(body.harvest.last_success.harvested_at).toBeTruthy();
   });
 });
 

@@ -122,7 +122,9 @@ router.post('/harvest', (req, res) => {
   return res.status(202).json({ status: 'running' });
 });
 
-// GET /api/news/harvest-status — lifecycle + counters of the last run.
+// GET /api/news/harvest-status — the latest run's lifecycle ({ status,
+// failed_at, progress while running) and the last success under last_success,
+// plus the feed's ttl.
 router.get('/harvest-status', (req, res) => {
   res.json(newsHarvest.getNewsHarvestStatus());
 });
@@ -137,8 +139,9 @@ router.post('/updates/harvest', (req, res) => {
   return res.status(202).json({ status: 'running' });
 });
 
-// GET /api/news/updates/harvest-status — lifecycle + counters of the last
-// index sweep and the announcement join.
+// GET /api/news/updates/harvest-status — the latest run's lifecycle ({ status,
+// failed_at, progress while running), the last success under last_success, the
+// stored index's row count and the announcement join.
 router.get('/updates/harvest-status', (req, res) => {
   res.json(updateHarvest.getUpdateHarvestStatus());
 });

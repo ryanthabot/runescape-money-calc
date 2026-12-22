@@ -135,15 +135,7 @@ describe('drop harvest lifecycle', () => {
   it('starts idle with no counters', async () => {
     const res = await request(app).get('/api/drops/harvest-status');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({
-      status: 'idle',
-      monsters: 0,
-      imported: 0,
-      unresolved: 0,
-      skipped: 0,
-      progress: { monsters: 0, drops: 0 },
-      last_harvest: null
-    });
+    expect(res.body).toEqual({ status: 'idle', failed_at: null, last_success: null });
   });
 
   it("reports a stored 'running' with no live run as 'error' (crash restart)", () => {
@@ -185,7 +177,7 @@ describe('drop harvest lifecycle', () => {
       await new Promise((resolve) => setTimeout(resolve, 20));
     }
     expect(body.status).toBe('done');
-    expect(body.imported).toBe(0);
+    expect(body.last_success.imported).toBe(0);
   });
 });
 
@@ -251,13 +243,15 @@ describe('drop harvest store rules', () => {
 
     expect(dropHarvest.getDropsHarvestStatus()).toMatchObject({
       status: 'done',
-      monsters: 2,
-      imported: 5,
-      unresolved: 1,
-      skipped: 1,
-      progress: { monsters: MONSTER_ROWS.length, drops: DROP_ROWS.length }
+      last_success: {
+        monsters: 2,
+        imported: 5,
+        unresolved: 1,
+        skipped: 1,
+        progress: { monsters: MONSTER_ROWS.length, drops: DROP_ROWS.length }
+      }
     });
-    expect(typeof dropHarvest.getDropsHarvestStatus().last_harvest).toBe('string');
+    expect(typeof dropHarvest.getDropsHarvestStatus().last_success.harvested_at).toBe('string');
   });
 
   it('parses N/M rarities and uses Alt Rarities only when the main rarity has no fraction', async () => {
@@ -347,8 +341,8 @@ describe('drop harvest store rules', () => {
 
     const row = getDatabase().prepare('SELECT * FROM monster_drops').get();
     expect(row).toMatchObject({ item_name: 'Unknown item', item_id: null });
-    expect(dropHarvest.getDropsHarvestStatus().unresolved).toBe(1);
-    expect(dropHarvest.getDropsHarvestStatus().imported).toBe(1);
+    expect(dropHarvest.getDropsHarvestStatus().last_success.unresolved).toBe(1);
+    expect(dropHarvest.getDropsHarvestStatus().last_success.imported).toBe(1);
   });
 
   it('re-running upserts instead of duplicating and keeps row ids stable', async () => {

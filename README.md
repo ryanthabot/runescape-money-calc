@@ -422,7 +422,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   the latest refresh's lifecycle (status, a failure's own stamp) with the last success's
   stamp and counters under `last_success`, so no figure is read as a failed or running
   run's own, and starts no work; a run that lands some types but not others answers
-  `partial` and names the empty ones instead of claiming success. A failed refresh
+  `partial` and names the empty ones instead of claiming success. Every other harvest's
+  status read answers the same shape (`services/harvestStatus.js`): the latest run's
+  lifecycle with the last success under `last_success` and a running run's progress
+  beside it. A failed refresh
   answers 502 (504 on a timeout) and leaves the calendar as it was. With `api_item_id` it
   adds that item's track record from the app's own archive:
   for every observed occurrence the pre-window run-up, the during-window move and the

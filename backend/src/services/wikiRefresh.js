@@ -27,6 +27,7 @@ const farmingSeedHarvest = require('./farmingSeedHarvest');
 const seasonalHarvest = require('./seasonalHarvest');
 const wikiTitles = require('./wikiTitles');
 const reviewLedger = require('./reviewLedger');
+const harvestStatus = require('./harvestStatus');
 
 // One threshold for every harvest and sync. Wiki content changes slowly; a
 // week-old snapshot is still trustworthy context, and every restart re-checks.
@@ -46,7 +47,7 @@ function isStale(iso) {
 // run is in flight. Returns true when a harvest was started.
 function refreshMethods() {
   if (wikiHarvest.isRunning()) return false;
-  if (!isStale(wikiHarvest.getMethodsHarvestStatus().last_harvest)) return false;
+  if (!isStale(harvestStatus.lastSuccessAt(wikiHarvest.getMethodsHarvestStatus()))) return false;
   console.log('[wiki-refresh] methods harvest is stale or missing — starting background harvest');
   wikiHarvest.runMethodsHarvest(); // fire-and-forget; failures land in methods_status
   return true;
@@ -67,7 +68,7 @@ function refreshGuides() {
 // threshold and no run is in flight. Returns true when a harvest started.
 function refreshShops() {
   if (shopHarvest.isRunning()) return false;
-  if (!isStale(shopHarvest.getShopHarvestStatus().last_harvest)) return false;
+  if (!isStale(harvestStatus.lastSuccessAt(shopHarvest.getShopHarvestStatus()))) return false;
   console.log('[wiki-refresh] shop harvest is stale or missing — starting background harvest');
   shopHarvest.runShopHarvest(); // fire-and-forget; failures land in shops_status
   return true;
@@ -77,7 +78,7 @@ function refreshShops() {
 // threshold and no run is in flight. Returns true when a harvest started.
 function refreshDrops() {
   if (dropHarvest.isRunning()) return false;
-  if (!isStale(dropHarvest.getDropsHarvestStatus().last_harvest)) return false;
+  if (!isStale(harvestStatus.lastSuccessAt(dropHarvest.getDropsHarvestStatus()))) return false;
   console.log('[wiki-refresh] drop harvest is stale or missing — starting background harvest');
   dropHarvest.runDropHarvest(); // fire-and-forget; failures land in drops_status
   return true;
@@ -87,7 +88,7 @@ function refreshDrops() {
 // the threshold and no run is in flight. Returns true when a harvest started.
 function refreshArchaeology() {
   if (archaeologyHarvest.isRunning()) return false;
-  if (!isStale(archaeologyHarvest.getArchaeologyHarvestStatus().last_harvest)) return false;
+  if (!isStale(harvestStatus.lastSuccessAt(archaeologyHarvest.getArchaeologyHarvestStatus()))) return false;
   console.log('[wiki-refresh] archaeology harvest is stale or missing — starting background harvest');
   archaeologyHarvest.runArchaeologyHarvest(); // fire-and-forget; failures land in archaeology_status
   return true;
@@ -97,7 +98,7 @@ function refreshArchaeology() {
 // threshold and no run is in flight. Returns true when a harvest started.
 function refreshBonuses() {
   if (bonusesHarvest.isRunning()) return false;
-  if (!isStale(bonusesHarvest.getBonusesHarvestStatus().last_harvest)) return false;
+  if (!isStale(harvestStatus.lastSuccessAt(bonusesHarvest.getBonusesHarvestStatus()))) return false;
   console.log('[wiki-refresh] equipment bonuses harvest is stale or missing — starting background harvest');
   bonusesHarvest.runBonusesHarvest(); // fire-and-forget; failures land in bonuses_status
   return true;
@@ -109,7 +110,7 @@ function refreshBonuses() {
 // reads, so on a fresh install it begins populating while the feed downloads.
 function refreshUpdates() {
   if (updateHarvest.isRunning()) return false;
-  if (!isStale(updateHarvest.getUpdateHarvestStatus().last_harvest)) return false;
+  if (!isStale(harvestStatus.lastSuccessAt(updateHarvest.getUpdateHarvestStatus()))) return false;
   console.log('[wiki-refresh] update index harvest is stale or missing - starting background harvest');
   updateHarvest.runUpdateHarvest(); // fire-and-forget; failures land in wiki_updates_status
   return true;
@@ -121,7 +122,7 @@ function refreshUpdates() {
 function refreshNews() {
   if (newsHarvest.isRunning()) return false;
   const status = newsHarvest.getNewsHarvestStatus();
-  if (!newsHarvest.isStale(status.last_harvest, status.ttl_minutes)) return false;
+  if (!newsHarvest.isStale(harvestStatus.lastSuccessAt(status), status.ttl_minutes)) return false;
   console.log('[wiki-refresh] news harvest is stale or missing - starting background harvest');
   newsHarvest.runNewsHarvest(); // fire-and-forget; failures land in news_status
   return true;
@@ -132,7 +133,7 @@ function refreshNews() {
 // harvest started.
 function refreshDisassembly() {
   if (disassemblyHarvest.isRunning()) return false;
-  if (!isStale(disassemblyHarvest.getDisassemblyHarvestStatus().last_harvest)) return false;
+  if (!isStale(harvestStatus.lastSuccessAt(disassemblyHarvest.getDisassemblyHarvestStatus()))) return false;
   console.log('[wiki-refresh] disassembly harvest is stale or missing — starting background harvest');
   disassemblyHarvest.runDisassemblyHarvest(); // fire-and-forget; failures land in disassembly_status
   return true;
@@ -153,7 +154,7 @@ function refreshGeCatalogue() {
 // threshold and no run is in flight. Returns true when a harvest started.
 function refreshFarmingSeeds() {
   if (farmingSeedHarvest.isRunning()) return false;
-  if (!isStale(farmingSeedHarvest.getFarmingSeedHarvestStatus().last_harvest)) return false;
+  if (!isStale(harvestStatus.lastSuccessAt(farmingSeedHarvest.getFarmingSeedHarvestStatus()))) return false;
   console.log('[wiki-refresh] farming seed harvest is stale or missing — starting background harvest');
   farmingSeedHarvest.runFarmingSeedHarvest(); // fire-and-forget; failures land in farming_seeds_status
   return true;

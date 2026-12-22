@@ -218,14 +218,15 @@ function Methods() {
     fetchMethods();
   }, [fetchMethods]);
 
-  // On mount, pick up an already-running wiki harvest (and the last stamp).
+  // On mount, pick up an already-running wiki harvest (and the last success's
+  // stamp). The counters belong to the last success, never to the latest run.
   useEffect(() => {
     let cancelled = false;
     getMethodsHarvestStatus()
       .then((response) => {
         if (cancelled) return;
         const status = response.data || {};
-        if (status.last_harvest) setLastHarvest(status.last_harvest);
+        if (status.last_success?.harvested_at) setLastHarvest(status.last_success.harvested_at);
         if (status.status === 'running') {
           setHarvestProgress(status);
           setHarvestRunning(true);
@@ -249,7 +250,7 @@ function Methods() {
         setHarvestError(
           status.status === 'error' ? 'Wiki method harvest failed — try again in a moment.' : null
         );
-        if (status.last_harvest) setLastHarvest(status.last_harvest);
+        if (status.last_success?.harvested_at) setLastHarvest(status.last_success.harvested_at);
         if (offset !== 0) {
           setOffset(0);
         } else {
@@ -623,8 +624,7 @@ function Methods() {
           ? `${formatNumber(total)} of your methods`
           : null;
 
-  const importedTotal =
-    (harvestProgress?.imported_recipes || 0) + (harvestProgress?.imported_mmg || 0);
+  const importedRecipes = harvestProgress?.progress?.imported_recipes || 0;
 
   const openTabIds = new Set(openTabs.map((tab) => tab.id));
   const activeTab = openTabs.find((tab) => tab.id === activeTabId) || null;
@@ -644,7 +644,7 @@ function Methods() {
           <div className="loading-spinner harvest-spinner"></div>
           <span>
             Harvesting wiki methods… stage: {STAGE_LABELS[harvestProgress?.stage] || 'starting'} (
-            {formatNumber(importedTotal)} imported)
+            {formatNumber(importedRecipes)} imported)
           </span>
           <button type="button" className="secondary-btn harvest-refresh" onClick={fetchMethods}>
             Refresh list

@@ -21,7 +21,7 @@ test('the startup news harvest stores the mocked RSS feed', async ({ request }) 
 
   const status = await (await request.get(`${API}/api/news/harvest-status`)).json();
   expect(status.status).toBe('done');
-  expect(status.imported).toBeGreaterThanOrEqual(2);
+  expect(status.last_success.imported).toBeGreaterThanOrEqual(2);
 
   const stored = await (await request.get(`${API}/api/news`)).json();
   const titles = stored.news.map((row) => row.title);

@@ -268,14 +268,14 @@ async function getStatus() {
 // Starts a harvest via POST and resolves once THIS run finishes (a fresh
 // last_harvest stamp distinguishes it from any earlier completed run).
 async function harvestAndWait() {
-  const before = (await getStatus()).last_harvest;
+  const before = (await getStatus()).last_success?.harvested_at;
   const res = await request(app).post('/api/methods/harvest');
   expect(res.status).toBe(202);
   expect(res.body).toEqual({ status: 'running' });
   const deadline = Date.now() + 5000;
   for (;;) {
     const body = await getStatus();
-    if (body.status === 'done' && body.last_harvest !== before) return body;
+    if (body.status === 'done' && body.last_success?.harvested_at !== before) return body;
     if (Date.now() > deadline) throw new Error(`harvest did not finish: ${JSON.stringify(body)}`);
     await new Promise((resolve) => setTimeout(resolve, 20));
   }
@@ -295,20 +295,18 @@ describe('POST /api/methods/harvest (wiki import)', () => {
     const body = await getStatus();
     expect(body).toEqual({
       status: 'idle',
-      stage: 'complete',
-      imported_recipes: 0,
-      imported_mmg: 0,
-      skipped: 0,
-      last_harvest: null
+      failed_at: null,
+      last_success: null,
+      stage: 'complete'
     });
   });
 
   it('imports recipes as live-computed production methods', async () => {
     setBuckets({ recipes: RECIPE_FIXTURES, mmg: MMG_FIXTURES });
     const body = await harvestAndWait();
-    expect(body.imported_recipes).toBe(3); // steel + two Air rune variants
-    expect(body.imported_mmg).toBe(7);
-    expect(body.skipped).toBe(5); // exact dup, unresolvable x2, no outputs, obsolete
+    expect(body.last_success.imported_recipes).toBe(3); // steel + two Air rune variants
+    expect(body.last_success.imported_mmg).toBe(7);
+    expect(body.last_success.skipped).toBe(5); // exact dup, unresolvable x2, no outputs, obsolete
     expect(body.stage).toBe('complete');
 
     const steel = await findBySlug('wr-steel-bar');
@@ -515,8 +513,8 @@ describe('POST /api/methods/harvest (wiki import)', () => {
       if (Date.now() > deadline) throw new Error(`harvest did not finish: ${JSON.stringify(body)}`);
       await new Promise((resolve) => setTimeout(resolve, 20));
     }
-    expect(body.imported_recipes).toBe(1);
-    expect(body.imported_mmg).toBe(0);
+    expect(body.last_success.imported_recipes).toBe(1);
+    expect(body.last_success.imported_mmg).toBe(0);
 
     // Full replace semantics: previous wiki rows are gone, seeds and the
     // custom copy from the duplicate test survive untouched.
@@ -554,11 +552,11 @@ describe('POST /api/methods/harvest (wiki import)', () => {
     let body;
     for (;;) {
       body = await getStatus();
-      if (body.status === 'done' && body.imported_recipes === 3) break;
+      if (body.status === 'done' && body.last_success?.imported_recipes === 3) break;
       if (Date.now() > deadline) throw new Error(`harvest did not finish: ${JSON.stringify(body)}`);
       await new Promise((resolve) => setTimeout(resolve, 20));
     }
-    expect(body.imported_mmg).toBe(7);
+    expect(body.last_success.imported_mmg).toBe(7);
 
     const wikiOnly = await listMethods('?origin=wiki&limit=200');
     expect(wikiOnly.body.total).toBe(10);

@@ -127,16 +127,7 @@ describe('archaeology harvest lifecycle', () => {
   it('starts idle with no counters', async () => {
     const res = await request(app).get('/api/archaeology/harvest-status');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({
-      status: 'idle',
-      collections: 0,
-      artefacts: 0,
-      materials: 0,
-      unresolved: 0,
-      skipped: 0,
-      progress: { collections: 0, artefacts: 0, recipes: 0 },
-      last_harvest: null
-    });
+    expect(res.body).toEqual({ status: 'idle', failed_at: null, last_success: null });
   });
 
   it("reports a stored 'running' with no live run as 'error' (crash restart)", () => {
@@ -178,7 +169,7 @@ describe('archaeology harvest lifecycle', () => {
       await new Promise((resolve) => setTimeout(resolve, 20));
     }
     expect(body.status).toBe('done');
-    expect(body.collections).toBe(0);
+    expect(body.last_success.collections).toBe(0);
   });
 });
 
@@ -242,14 +233,16 @@ describe('archaeology harvest store rules', () => {
 
     expect(archaeologyHarvest.getArchaeologyHarvestStatus()).toMatchObject({
       status: 'done',
-      collections: 1,
-      artefacts: 2,
-      materials: 4,
-      unresolved: 2, // Zaros effigy + Vellum
-      skipped: 4, // two collection rows, two membership rows
-      progress: { collections: COLLECTION_ROWS.length, artefacts: MEMBERSHIP_ROWS.length, recipes: RECIPE_ROWS.length }
+      last_success: {
+        collections: 1,
+        artefacts: 2,
+        materials: 4,
+        unresolved: 2, // Zaros effigy + Vellum
+        skipped: 4, // two collection rows, two membership rows
+        progress: { collections: COLLECTION_ROWS.length, artefacts: MEMBERSHIP_ROWS.length, recipes: RECIPE_ROWS.length }
+      }
     });
-    expect(typeof archaeologyHarvest.getArchaeologyHarvestStatus().last_harvest).toBe('string');
+    expect(typeof archaeologyHarvest.getArchaeologyHarvestStatus().last_success.harvested_at).toBe('string');
   });
 
   it('re-running upserts instead of duplicating and keeps row ids stable', async () => {

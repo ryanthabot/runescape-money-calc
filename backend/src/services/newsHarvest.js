@@ -10,6 +10,7 @@
 
 const { politeGet } = require('./upstreamPolite');
 const { joinNewsUpdates } = require('./updateHarvest');
+const harvestStatus = require('./harvestStatus');
 const { getDatabase } = require('../models/database');
 
 const NEWS_FEED_URL = 'https://secure.runescape.com/m=news/latest_news.rss';
@@ -20,17 +21,20 @@ const DEFAULT_TTL_MS = DEFAULT_TTL_MINUTES * 60 * 1000;
 
 let currentRun = null;
 
+// The status shape and the figures it records (services/harvestStatus.js).
+const STATUS = {
+  prefix: 'news',
+  counters: { imported: 'news_imported', progress: 'news_progress' },
+  progress: { rows: 'news_progress' }
+};
+
 function setMeta(db, key, value) {
   db.prepare('INSERT OR REPLACE INTO harvest_meta (key, value) VALUES (?, ?)').run(key, String(value));
 }
 
-function getMetaValue(db, key) {
-  const row = db.prepare('SELECT value FROM harvest_meta WHERE key = ?').get(key);
-  return row ? row.value : null;
-}
-
 function getMetaInt(db, key) {
-  const parsed = Number(getMetaValue(db, key));
+  const row = db.prepare('SELECT value FROM harvest_meta WHERE key = ?').get(key);
+  const parsed = row ? Number(row.value) : NaN;
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
@@ -97,8 +101,7 @@ function parseTtl(xml) {
 
 async function performHarvest() {
   const db = getDatabase();
-  setMeta(db, 'news_status', 'running');
-  setMeta(db, 'news_progress', 0);
+  harvestStatus.beginHarvest(db, STATUS);
 
   const response = await politeGet(NEWS_FEED_URL);
   const xml = typeof response.data === 'string' ? response.data : String(response.data || '');
@@ -134,8 +137,7 @@ async function performHarvest() {
   setMeta(db, 'news_imported', items.length);
   setMeta(db, 'news_progress', items.length);
   setMeta(db, 'news_ttl', ttlMinutes);
-  setMeta(db, 'news_last_harvest', new Date().toISOString());
-  setMeta(db, 'news_status', 'done');
+  harvestStatus.finishHarvest(db, STATUS);
 }
 
 function runNewsHarvest() {
@@ -150,7 +152,7 @@ function runNewsHarvest() {
     .catch((error) => {
       console.error('News harvest failed:', error && error.message);
       try {
-        setMeta(getDatabase(), 'news_status', 'error');
+        harvestStatus.failHarvest(getDatabase(), STATUS);
       } catch (metaError) {
         console.error('News harvest status update failed:', metaError && metaError.message);
       }
@@ -167,15 +169,9 @@ function isRunning() {
 
 function getNewsHarvestStatus() {
   const db = getDatabase();
-  let status = getMetaValue(db, 'news_status') || 'idle';
-  if (status === 'running' && !currentRun) status = 'error';
-  if (currentRun) status = 'running';
   const ttlMinutes = getMetaInt(db, 'news_ttl') || DEFAULT_TTL_MINUTES;
   return {
-    status,
-    imported: getMetaInt(db, 'news_imported'),
-    progress: getMetaInt(db, 'news_progress'),
-    last_harvest: getMetaValue(db, 'news_last_harvest'),
+    ...harvestStatus.readHarvestStatus(db, STATUS, currentRun !== null),
     ttl_minutes: ttlMinutes
   };
 }
