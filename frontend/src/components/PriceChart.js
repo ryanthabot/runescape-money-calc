@@ -23,18 +23,24 @@ const OVERLAYS = [
 
 const SHOW_NONE = { ma30: false, ma90: false, ma200: false, median: false };
 
-// The ranges a chart may offer, shortest first: the days of recorded history
-// each draws. The history route answers the last 90 stored days, so a range
-// is a window onto those points (a longer one waits for the route to answer
-// more); one that asks for more than is recorded draws what is there. A
-// chart takes them as `ranges` and shows one pill per range.
+// The ranges the item page offers, shortest first. Each is its own read: the
+// history route answers `?days=N` for 1..400 days — the app's hourly archive
+// inside 90 days, one point per day beyond it — so every chip fetches and
+// draws its own window instead of slicing one shared answer, and a chip
+// reaches past the wiki's 90-day window onto the route's daily rows. The
+// exact set is the design lead's; these five are the wiring's first cut,
+// the longest short of the route's 400-day ceiling.
 export const CHART_RANGES = Object.freeze([
   { key: '7d', label: '7D', days: 7 },
   { key: '1m', label: '1M', days: 30 },
-  { key: '3m', label: '3M', days: 90 }
+  { key: '3m', label: '3M', days: 90 },
+  { key: '6m', label: '6M', days: 180 },
+  { key: '1y', label: '1Y', days: 365 }
 ]);
 
-// What a chart draws without ranges: the last 90 days, as the drawers do.
+// What a chart draws without ranges: the last 90 days, the legacy view the
+// history route answers without `days`. The client still cuts such an answer
+// to this window as a guard, overlays cut by the same offset.
 const DEFAULT_WINDOW = 90;
 
 // The chart is drawn in CSS pixels: the viewBox follows the width of the
@@ -306,26 +312,26 @@ function HistoryChartSvg({ points, series, show, probe, onProbe, width, gradient
 
   // Month starts between the end labels: a hairline and the month's name, only
   // where they clear their neighbours.
-  const startLabel = formatChartDay(points[0].day);
-  const endLabel = formatChartDay(points[count - 1].day);
+  const startLabel = formatChartDay(pointDay(points[0]));
+  const endLabel = formatChartDay(pointDay(points[count - 1]));
   const startClearance = startLabel.length * DATE_PILL_CHAR_WIDTH + DATE_PILL_PADDING + MONTH_LABEL_HALF_WIDTH;
   const endClearance = endLabel.length * DATE_PILL_CHAR_WIDTH + DATE_PILL_PADDING + MONTH_LABEL_HALF_WIDTH;
   const monthTicks = [];
   for (let i = 1; i < count - 1; i += 1) {
-    if (!isMonthStart(points[i].day)) continue;
+    if (!isMonthStart(pointDay(points[i]))) continue;
     const tickX = x(i);
     const previous = monthTicks.length ? monthTicks[monthTicks.length - 1].x : x(0);
     if (tickX - x(0) < startClearance || x(count - 1) - tickX < endClearance || tickX - previous < 44) {
       continue;
     }
-    monthTicks.push({ x: tickX, label: formatChartMonth(points[i].day) });
+    monthTicks.push({ x: tickX, label: formatChartMonth(pointDay(points[i])) });
   }
 
   // The day the legend reads: the probed one, or the latest. Under the probe
   // its date rides on the time axis as a tag, and any label it would land on
   // steps aside instead of peeking out from under it.
   const readoutIndex = probe == null ? count - 1 : clamp(probe, 0, count - 1);
-  const readoutLabel = formatChartDay(points[readoutIndex].day);
+  const readoutLabel = formatChartDay(pointDay(points[readoutIndex]));
   const pillW = Math.ceil(readoutLabel.length * DATE_PILL_CHAR_WIDTH + DATE_PILL_PADDING * 2);
   const pillX = clamp(x(readoutIndex) - pillW / 2, plotLeft, plotRight - pillW);
   const pillRight = pillX + pillW;
@@ -419,8 +425,12 @@ function HistoryChartSvg({ points, series, show, probe, onProbe, width, gradient
     onProbe(next);
   };
 
+  // The drawn window's true span in days, from its first and last label days:
+  // a ranged answer served hourly holds more points than days, and the name
+  // says the days it spans, not the points it draws.
+  const spanDays = firstDay && lastDay ? daysBetween(firstDay, lastDay) : count;
   const shownLabels = visible.map((overlay) => overlay.label);
-  const ariaLabel = `Daily price and volume history for the last ${count} days${
+  const ariaLabel = `Price and volume history for the last ${spanDays} days${
     shownLabels.length ? `, showing ${shownLabels.join(', ')}` : ''
   }. Use the left and right arrow keys to read a day.`;
 
@@ -687,34 +697,46 @@ function LegendItem({ swatch, label, value }) {
   );
 }
 
-// One answer per item and attempt: an answer that belongs to another item or
-// an earlier attempt is kept but never shown, so a new item — and a retry —
-// read as loading until their own history lands and a slow request for the
-// previous attempt cannot replace it. The state is keyed by the request
-// instead of being reset from an effect.
-const NO_HISTORY = Object.freeze({
+// One settled answer per request: an answer is keyed by the request it belongs
+// to — the item, the asked window (null when no ranges are offered) and the
+// attempt — and drawn only while it answers the request on screen, so a slow
+// or stale answer can never draw another request's window. While a new range
+// is in flight, or its read failed, the item's last settled answer stays
+// drawn: a chip click never blanks the chart. The state is keyed by the
+// request instead of being reset from an effect.
+const NO_ANSWER = Object.freeze({
   itemId: null,
+  days: null,
   attempt: 0,
-  status: 'loading',
   points: null,
   overlays: null,
   gaps: null,
   range: null,
   daysStored: 0,
-  error: null
+  sources: null
 });
 
 export function ItemHistoryChart({ itemId, ranges = null, defaultRange = null }) {
-  const [history, setHistory] = useState(NO_HISTORY);
-  // The attempt: bumped by the error state's Retry, so asking again is the
-  // player's click on a control, never an effect of its own.
-  const [attempt, setAttempt] = useState(0);
-  // The range shown: the caller's default, else the longest offered. A
-  // change is the player's click on a range chip, so it is set in that
-  // handler and never from an effect.
+  const offered = ranges && ranges.length > 0 ? ranges : null;
+  // The range asked: the caller's default, else the longest offered. A change
+  // is the player's click on a range chip, so it is set in that handler and
+  // never from an effect.
   const [rangeKey, setRangeKey] = useState(
-    () => defaultRange ?? (ranges && ranges.length > 0 ? ranges[ranges.length - 1].key : null)
+    () => defaultRange ?? (offered ? offered[offered.length - 1].key : null)
   );
+  const range = offered
+    ? offered.find((entry) => entry.key === rangeKey) ?? offered[offered.length - 1]
+    : null;
+  // The asked window: the range's days; null asks the legacy last-90 view.
+  const days = range ? range.days : null;
+  // The attempt: bumped by a Retry, so asking again is the player's click on a
+  // control, never an effect of its own.
+  const [attempt, setAttempt] = useState(0);
+  // The item's last settled answer, and its last failure, each keyed by the
+  // request they belong to. Neither is reset from an effect: the render reads
+  // only the parts whose key matches the request on screen.
+  const [answer, setAnswer] = useState(NO_ANSWER);
+  const [failure, setFailure] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -722,24 +744,29 @@ export function ItemHistoryChart({ itemId, ranges = null, defaultRange = null })
 
     const load = async (isRetry) => {
       try {
-        const response = await getItemHistory(itemId);
+        // A ranged chart asks for its range's window; a chart without ranges
+        // (a drawer's) asks the legacy view, exactly as before.
+        const response =
+          days != null ? await getItemHistory(itemId, { days }) : await getItemHistory(itemId);
         if (cancelled) return;
         const pts = (response.data && response.data.points) || [];
         // A series under five days has usually only just started: ask once
-        // more before drawing it. Until then the chart is still loading.
+        // more before drawing it. Until then the request has not settled.
         if (!isRetry && pts.length < 5) {
           retryTimer = setTimeout(() => load(true), 1500);
           return;
         }
-        setHistory({
+        setFailure(null);
+        setAnswer({
           itemId,
+          days,
           attempt,
-          status: 'ready',
           points: pts,
           overlays: response.data && response.data.overlays ? response.data.overlays : null,
-          // The ranged answer's spans of UTC days with no stored point and
-          // the window they were counted over (from/to). The legacy last-90
-          // answer has neither, so both stay null there.
+          // The answer's spans of UTC days with no stored point and the window
+          // they were counted over (from/to), which the drawn gaps' edges are
+          // narrowed to. The legacy last-90 answer has neither, so both stay
+          // null there.
           gaps: response.data && Array.isArray(response.data.gaps) ? response.data.gaps : null,
           range:
             response.data && response.data.range && typeof response.data.range === 'object'
@@ -749,20 +776,19 @@ export function ItemHistoryChart({ itemId, ranges = null, defaultRange = null })
             response.data && typeof response.data.days_stored === 'number'
               ? response.data.days_stored
               : pts.length,
-          error: null
+          // The sources that answered, kept on the answer for the range's
+          // presentation (the hourly-to-daily boundary) that the design pass
+          // owes; nothing draws them yet. The gaps and the window are drawn
+          // (hatched, labelled, edge slots), so they live above.
+          sources: (response.data && response.data.sources) || null
         });
       } catch (err) {
         if (cancelled) return;
-        setHistory({
+        setFailure({
           itemId,
+          days,
           attempt,
-          status: 'error',
-          points: null,
-          overlays: null,
-          gaps: null,
-          range: null,
-          daysStored: 0,
-          error: getApiErrorMessage(err, 'Unable to load price history.')
+          message: getApiErrorMessage(err, 'Unable to load price history.')
         });
       }
     };
@@ -772,11 +798,22 @@ export function ItemHistoryChart({ itemId, ranges = null, defaultRange = null })
       cancelled = true;
       if (retryTimer) clearTimeout(retryTimer);
     };
-  }, [itemId, attempt]);
+  }, [itemId, days, attempt]);
 
-  const current = history.itemId === itemId && history.attempt === attempt ? history : NO_HISTORY;
+  // The request on screen: its own settled answer, its own failure, and the
+  // item's last answer kept drawn while the ask has neither.
+  const settled =
+    answer.itemId === itemId && answer.days === days && answer.attempt === attempt ? answer : null;
+  const failed =
+    failure && failure.itemId === itemId && failure.days === days && failure.attempt === attempt
+      ? failure
+      : null;
+  const drawn = answer.itemId === itemId && answer.points ? answer : null;
 
-  if (current.status === 'loading') {
+  if (drawn == null) {
+    if (failed) {
+      return <ErrorState message={failed.message} onRetry={() => setAttempt((n) => n + 1)} />;
+    }
     return (
       <div className="history-chart history-chart-loading" role="status" aria-label="Loading price history">
         <span className="rs-visually-hidden">Loading price history…</span>
@@ -791,10 +828,7 @@ export function ItemHistoryChart({ itemId, ranges = null, defaultRange = null })
       </div>
     );
   }
-  if (current.status === 'error') {
-    return <ErrorState message={current.error} onRetry={() => setAttempt((n) => n + 1)} />;
-  }
-  if (!current.points || current.points.length === 0) {
+  if (settled && settled.points.length === 0) {
     return (
       <div className="history-chart history-chart-empty">
         No price history recorded yet — snapshots are taken while the app runs.
@@ -802,31 +836,78 @@ export function ItemHistoryChart({ itemId, ranges = null, defaultRange = null })
     );
   }
 
+  // The drawn window: a ranged answer already is its range's window (an
+  // hourly range holds more points than days, so it is never cut); only the
+  // legacy view is cut to the default window here, every overlay cut by the
+  // same offset so the series stay index-aligned with the drawn points.
+  const offset = drawn.days == null ? Math.max(0, drawn.points.length - DEFAULT_WINDOW) : 0;
+  const points = drawn.points.slice(offset);
+  const series = {};
+  for (const overlay of OVERLAYS) {
+    const values =
+      drawn.overlays && Array.isArray(drawn.overlays[overlay.series]) ? drawn.overlays[overlay.series] : [];
+    series[overlay.key] = values.slice(offset);
+  }
+  // The answer's gaps, kept for the window that is drawn: the answer's own
+  // range (from/to) — a ranged answer already is the pressed range — narrowed
+  // to it. A gap that ends before the first point or starts after the last is
+  // part of that window and stays: the plot reserves its days at the edge
+  // (HistoryChartSvg), so a range whose data stops early never reads as if it
+  // reached the end. Only a gap that touches the drawn series has a place on
+  // it. The legacy answer carries no range, so its gaps are kept only where
+  // they touch the drawn points.
+  const firstDrawnDay = points.length > 0 ? pointDay(points[0]) : '';
+  const lastDrawnDay = points.length > 0 ? pointDay(points[points.length - 1]) : '';
+  const answerFrom =
+    drawn.range && typeof drawn.range.from === 'string' ? drawn.range.from.slice(0, 10) : '';
+  const answerTo =
+    drawn.range && typeof drawn.range.to === 'string' ? drawn.range.to.slice(0, 10) : '';
+  const drawnGaps =
+    Array.isArray(drawn.gaps) && firstDrawnDay && lastDrawnDay
+      ? drawn.gaps
+          .map((gap) => {
+            const from = answerFrom && gap.from < answerFrom ? answerFrom : gap.from;
+            const to = answerTo && gap.to > answerTo ? answerTo : gap.to;
+            if (from > to) return null;
+            if (to < addDays(firstDrawnDay, -1) || from > addDays(lastDrawnDay, 1)) return null;
+            return { ...gap, from, to, days: daysBetween(from, to) };
+          })
+          .filter(Boolean)
+      : [];
+
+  // While the ask has not settled, the drawn answer stays with a quiet note;
+  // a failed ask keeps it drawn and offers the ask's own Retry.
+  const status = failed
+    ? { kind: 'error', message: failed.message, onRetry: () => setAttempt((n) => n + 1) }
+    : settled
+      ? null
+      : { kind: 'loading', label: range ? range.label : null };
+
   // The drawn chart mounts with its data, so it measures its container's width
   // in the first frame it exists.
   return (
     <PriceHistoryChart
-      points={current.points}
-      overlays={current.overlays}
-      gaps={current.gaps}
-      historyRange={current.range}
-      daysStored={current.daysStored}
+      points={points}
+      series={series}
+      gaps={drawnGaps}
+      daysStored={drawn.daysStored}
       ranges={ranges}
       rangeKey={rangeKey}
       onRangeChange={setRangeKey}
+      status={status}
     />
   );
 }
 
 function PriceHistoryChart({
   points,
-  overlays,
-  gaps = null,
-  historyRange = null,
+  series,
+  gaps = [],
   daysStored,
   ranges = null,
   rangeKey = null,
-  onRangeChange = null
+  onRangeChange = null,
+  status = null
 }) {
   const [show, setShow] = useState(SHOW_NONE);
   const [probe, setProbe] = useState(null);
@@ -835,51 +916,17 @@ function PriceHistoryChart({
   const liveId = useId();
   const [plotRef, width] = useContainerWidth();
 
-  // The range's window is drawn (90 days when no ranges are offered); every
-  // overlay is cut by the same offset so the arrays stay index-aligned with
-  // the drawn points.
+  // The points arrive already the drawn window: a ranged answer is its range's
+  // own window from the route, and the legacy view is cut by the caller. The
+  // series arrive index-aligned with them, and the gaps arrive narrowed to
+  // the drawn window, edge gaps included.
   const offered = ranges && ranges.length > 0 ? ranges : null;
   const range = offered?.find((entry) => entry.key === rangeKey) ?? offered?.[offered.length - 1];
-  const window = range ? range.days : DEFAULT_WINDOW;
-  const shown = points.slice(-window);
-  const offset = points.length - shown.length;
-  const series = {};
-  for (const overlay of OVERLAYS) {
-    const values = overlays && Array.isArray(overlays[overlay.series]) ? overlays[overlay.series] : [];
-    series[overlay.key] = values.slice(offset);
-  }
-  const count = shown.length;
-  // The ranged answer's gaps, kept for the window that is drawn: the answer's
-  // own range (from/to) narrowed to the pressed range, or the shown points'
-  // span for an answer that carries none. A gap that ends before the first
-  // point or starts after the last is part of that window and stays: the plot
-  // reserves its days at the edge (HistoryChartSvg), so a range whose data
-  // stops early never reads as if it reached the end. Only a gap that touches
-  // the drawn series has a place on it.
-  const firstDay = count > 0 ? pointDay(shown[0]) : '';
-  const lastDay = count > 0 ? pointDay(shown[count - 1]) : '';
-  const answerFrom =
-    historyRange && typeof historyRange.from === 'string' ? historyRange.from.slice(0, 10) : '';
-  const answerTo =
-    historyRange && typeof historyRange.to === 'string' ? historyRange.to.slice(0, 10) : '';
-  const pressedFrom = answerTo ? addDays(answerTo, -(window - 1)) : '';
-  const windowFrom = answerFrom && pressedFrom && pressedFrom > answerFrom ? pressedFrom : answerFrom;
-  const drawnGaps =
-    Array.isArray(gaps) && firstDay && lastDay
-      ? gaps
-          .map((gap) => {
-            const from = windowFrom && gap.from < windowFrom ? windowFrom : gap.from;
-            const to = answerTo && gap.to > answerTo ? answerTo : gap.to;
-            if (from > to) return null;
-            if (to < addDays(firstDay, -1) || from > addDays(lastDay, 1)) return null;
-            return { ...gap, from, to, days: daysBetween(from, to) };
-          })
-          .filter(Boolean)
-      : [];
+  const count = points.length;
   const recorded = daysStored || points.length;
   const safeProbe = probe != null && probe < count ? probe : null;
   const readoutIndex = safeProbe == null ? count - 1 : safeProbe;
-  const readout = shown[readoutIndex];
+  const readout = points[readoutIndex];
 
   const ready = {};
   for (const overlay of OVERLAYS) ready[overlay.key] = latestOf(series[overlay.key]) != null;
@@ -905,7 +952,7 @@ function PriceHistoryChart({
   const announcement =
     safeProbe == null
       ? ''
-      : `${formatChartDay(readout.day)}: price ${formatGp(readout.price)}, volume ${formatNumber(readout.volume)}${visible
+      : `${formatChartDay(pointDay(readout))}: price ${formatGp(readout.price)}, volume ${formatNumber(readout.volume)}${visible
           .filter((overlay) => overlay.key !== 'median' && series[overlay.key][safeProbe] != null)
           .map((overlay) => `, ${overlay.label} ${formatGp(series[overlay.key][safeProbe])}`)
           .join('')}${show.median && medianLatest != null ? `, 90-day median ${formatGp(medianLatest)}` : ''}`;
@@ -919,6 +966,13 @@ function PriceHistoryChart({
       {count < 5 && (
         <p className="history-chart-note history-chart-note-status">
           Collecting history… — only {count} day{count === 1 ? '' : 's'} recorded so far.
+        </p>
+      )}
+      {/* While a range ask is in flight the drawn answer stays, with a quiet
+          note; it is never replaced by the loading skeleton. */}
+      {status?.kind === 'loading' && (
+        <p className="history-chart-note history-chart-note-status" role="status">
+          {status.label ? `Loading the ${status.label} history…` : 'Loading history…'}
         </p>
       )}
       <div className="chart-controls">
@@ -965,14 +1019,14 @@ function PriceHistoryChart({
       </div>
       <div className="history-chart-plot" ref={plotRef}>
         <HistoryChartSvg
-          points={shown}
+          points={points}
           series={series}
           show={show}
           probe={safeProbe}
           onProbe={setProbe}
           width={width}
           gradientId={gradientId}
-          gaps={drawnGaps}
+          gaps={gaps}
         />
       </div>
       <dl className="history-chart-legend">
@@ -1001,6 +1055,16 @@ function PriceHistoryChart({
           />
         ))}
       </dl>
+      {/* A failed range ask keeps the drawn chart and offers its own Retry
+          here — the shared error state in a slot, as the tables' failed
+          later chunk is. */}
+      {status?.kind === 'error' && (
+        <ErrorState
+          className="history-chart-error"
+          message={status.message}
+          onRetry={status.onRetry}
+        />
+      )}
       <div id={liveId} className="chart-visually-hidden" role="status">
         {announcement}
       </div>
@@ -1008,10 +1072,10 @@ function PriceHistoryChart({
           and can hold no text, and hatching alone does not say which days are
           missing. The chart's description carries the same spans for a
           screen reader. */}
-      {drawnGaps.length > 0 && (
+      {gaps.length > 0 && (
         <p className="history-chart-note history-chart-gaps">
           No stored data:{' '}
-          {drawnGaps
+          {gaps
             .map((gap) => `${gapSpan(gap)} (${gap.days} ${gap.days === 1 ? 'day' : 'days'})`)
             .join('; ')}
           .

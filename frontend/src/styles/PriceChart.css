@@ -163,6 +163,12 @@
   margin: 0 0 var(--space-2);
 }
 
+/* A failed range ask keeps its chart drawn; the shared error state sits in a
+   slot under the legend (as the tables' failed later chunk does). */
+.history-chart-error {
+  margin-top: var(--space-2);
+}
+
 .history-chart-loading {
   display: flex;
   flex-direction: column;
