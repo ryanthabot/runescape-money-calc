@@ -1,0 +1,55 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest marketIndexes.test.js marketSummary.test.js shops.test.js
+
+PASS test/marketIndexes.test.js
+PASS test/shops.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-PrrLCd\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+    console.error
+      Shop harvest failed: bucket down
+
+      173 |   currentRun = performHarvest()
+      174 |     .catch((error) => {
+    > 175 |       console.error('Shop harvest failed:', error && error.message);
+          |               ^
+      176 |       try {
+      177 |         harvestStatus.failHarvest(getDatabase(), STATUS);
+      178 |       } catch (metaError) {
+
+      at error (src/services/shopHarvest.js:175:15)
+      at Object.<anonymous> (test/shops.test.js:159:5)
+
+    console.error
+      Shop harvest failed: bucket down
+
+      173 |   currentRun = performHarvest()
+      174 |     .catch((error) => {
+    > 175 |       console.error('Shop harvest failed:', error && error.message);
+          |               ^
+      176 |       try {
+      177 |         harvestStatus.failHarvest(getDatabase(), STATUS);
+      178 |       } catch (metaError) {
+
+      at error (src/services/shopHarvest.js:175:15)
+      at Object.<anonymous> (test/shops.test.js:177:5)
+
+PASS test/marketSummary.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-mYPy94\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+
+Test Suites: 3 passed, 3 total
+Tests:       51 passed, 51 total
+Snapshots:   0 total
+Time:        1.99 s, estimated 9 s
+Ran all test suites matching /marketIndexes.test.js|marketSummary.test.js|shops.test.js/i.
