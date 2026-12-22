@@ -10,16 +10,29 @@ vi.mock('../api', async (importOriginal) => {
 
 import CollectionDetail from '../pages/CollectionDetail';
 
-// GET /api/prices answers { prices: { [itemId]: { price, source, ... } } }.
-// An item in the catalogue that nothing prices gets `price: null,
-// source: 'unknown'`; an id the catalogue does not know is omitted entirely
-// (backend/src/routes/prices.js).
+// Ages relative to the test run: the catalogue (the guide prices) fetched an
+// hour ago, a fresh feed entry two minutes old — so a figure's age is known
+// unless a test says otherwise.
+const MIN_MS = 60 * 1000;
+const HOUR_MS = 60 * MIN_MS;
+const CATALOGUE_FETCHED_AT = new Date(Date.now() - HOUR_MS).toISOString();
+const FEED_FRESH_AT = new Date(Date.now() - 2 * MIN_MS).toISOString();
+
+// GET /api/prices answers { fetchedAt, prices: { [itemId]: { price, source,
+// timestamp, ... } } }. An item in the catalogue that nothing prices gets
+// `price: null, source: 'unknown'`; an id the catalogue does not know is
+// omitted entirely (backend/src/routes/prices.js). The default entry is
+// feed-priced with a fresh block instant.
 function pricesAnswer(entries) {
   const prices = {};
-  entries.forEach(([id, price, source]) => {
-    prices[id] = { price, source: source || 'latest' };
+  entries.forEach(([id, price, source, timestamp]) => {
+    prices[id] = {
+      price,
+      source: source || 'latest',
+      timestamp: timestamp === undefined ? FEED_FRESH_AT : timestamp
+    };
   });
-  return { data: { prices } };
+  return { data: { fetchedAt: CATALOGUE_FETCHED_AT, prices } };
 }
 
 const COLLECTION = {

@@ -7,14 +7,23 @@ import {
 } from '../api';
 import { formatGp, formatNumber } from '../money';
 import ConfirmModal from '../components/ConfirmModal';
+import DataStatus from '../components/DataStatus';
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/SkeletonList';
 import ItemIcon, { itemIconUrl } from '../components/ItemIcon';
 import ItemName from '../components/ItemName';
+import UnknownFigure from '../components/UnknownFigure';
 import WikiLink from '../components/WikiLink';
 import WikiAttribution from '../components/WikiAttribution';
 import { ChevronUpIcon, ChevronDownIcon, CoinsIcon, ArrowLeftIcon, InboxIcon } from '../components/icons';
+import { oldestInstant, priceAgeAt } from '../priceAge';
 import '../styles/CollectionDetail.css';
+
+// The oldest of the chunks' instants: the page's figures are as fresh as its
+// stalest chunk (priceAge.js).
+function oldestChunkInstant(responses) {
+  return oldestInstant(responses.map((response) => response.data && response.data.fetchedAt));
+}
 
 function CollectionDetail() {
   const { id } = useParams();
@@ -41,6 +50,11 @@ function CollectionDetail() {
   const [deleteConfirm, setDeleteConfirm] = useState(null);
 
   const [itemPrices, setItemPrices] = useState({});
+  // The instant the response names for its guide prices (the catalogue's last
+  // fetch): the age of every figure the rows priced from the catalogue
+  // fallback. Kept beside the prices it ages, so a refetch keeps showing the
+  // previous figures with their own instant until the new ones land.
+  const [pricesFetchedAt, setPricesFetchedAt] = useState(null);
   const [loadingPrices, setLoadingPrices] = useState(false);
 
   const fetchCollection = useCallback(async () => {
@@ -78,7 +92,7 @@ function CollectionDetail() {
       const responses = await Promise.all(chunks.map((chunk) => getPrices(chunk)));
       const prices = {};
       responses.forEach((response) => {
-        // Backend returns { prices: { [itemId]: { price, source, ... } } }.
+        // Backend returns { fetchedAt, prices: { [itemId]: { price, timestamp, source, ... } } }.
         // Keep the whole entry: price: null (source 'unknown') is the honest
         // answer for an item nothing prices and must stay distinguishable
         // from a real 0 gp, so it never folds into the totals as zero
@@ -89,6 +103,7 @@ function CollectionDetail() {
         });
       });
       setItemPrices(prices);
+      setPricesFetchedAt(oldestChunkInstant(responses));
     } catch (err) {
       console.error('Error fetching prices:', getApiErrorMessage(err));
     } finally {
@@ -281,6 +296,25 @@ function CollectionDetail() {
   const unpricedCount = collection?.items
     ? collection.items.filter((item) => getItemSubtotal(item) === null).length
     : 0;
+
+  // Whether the row shows a priced figure at all: an unpriced row has nothing
+  // to age.
+  const hasPrice = (item) => getItemPrice(item) !== null;
+
+  // The instant a row's priced figures age by (priceAge.js): the feed's own
+  // for a feed-priced figure, the catalogue fetch for a catalogue-priced one,
+  // null when none is known — the shared em dash stands in, never a guessed
+  // age. The unit price and the subtotal are priced by the same figure, so
+  // one marker ages both.
+  const priceAge = (item) => priceAgeAt(priceEntry(item), pricesFetchedAt);
+
+  // The grand total is as old as its stalest priced row (the app's rule: a
+  // summary is as fresh as its stalest figure); rows with no figure or no
+  // instant stand outside the comparison. null when no priced row names an
+  // instant.
+  const totalAgeAt = oldestInstant(
+    (collection?.items || []).filter(hasPrice).map(priceAge).filter(Boolean)
+  );
 
   // Calculate total quantity of items
   const calculateTotalQuantity = () => {
@@ -484,9 +518,21 @@ function CollectionDetail() {
                     <span className="item-name" title={item.item_name}>
                       <ItemName name={item.item_name} wikiUrl={item.wiki_url} />
                     </span>
-                    <span className={`item-unit-price${!loadingPrices && unitPrice === null ? ' rs-figure--unknown' : ''}`}>
-                      {loadingPrices ? 'Loading…' : formatGp(unitPrice, { compact: true })}
-                      {!loadingPrices && unitPrice !== null && ' ea'}
+                    <span className="unit-line">
+                      <span className={`item-unit-price${!loadingPrices && unitPrice === null ? ' rs-figure--unknown' : ''}`}>
+                        {loadingPrices ? 'Loading…' : formatGp(unitPrice, { compact: true })}
+                        {!loadingPrices && unitPrice !== null && ' ea'}
+                      </span>
+                      {/* The row figures' age: the shared chip — the feed
+                          instant for a feed-priced figure, the catalogue
+                          fetch for a catalogue-priced one — or the shared em
+                          dash when no instant is known. Never a guessed age;
+                          an unpriced row has no figure to age. */}
+                      {!loadingPrices && unitPrice !== null && (
+                        priceAge(item)
+                          ? <DataStatus updatedAt={priceAge(item)} />
+                          : <UnknownFigure />
+                      )}
                     </span>
                   </div>
 
@@ -544,6 +590,14 @@ function CollectionDetail() {
                 <span className="total-label">
                   <CoinsIcon size={20} className="grand-total-coin" />
                   Total cost
+                  {/* The total is as old as its stalest priced row: the
+                      shared age chip, or the shared em dash when none of the
+                      priced rows names an instant. Never a guessed age. */}
+                  {!loadingPrices && calculateTotalCost() !== null && (
+                    totalAgeAt
+                      ? <DataStatus updatedAt={totalAgeAt} />
+                      : <UnknownFigure />
+                  )}
                 </span>
                 <span
                   className={`total-value grand-total-value${

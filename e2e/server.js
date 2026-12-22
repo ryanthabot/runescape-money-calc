@@ -209,7 +209,11 @@ exchange
     const ids = (new URL(uri, 'https://api.weirdgloop.org').searchParams.get('id') || '').split(',');
     const body = {};
     for (const id of ids) {
-      if (latestPrices[id] !== undefined) body[id] = { price: latestPrices[id] };
+      // The real feed carries each entry's own ISO timestamp (the instant the
+      // price was recorded at); items answer with a fresh one so the views
+      // that age a figure exercise the feed-instant path, not just the
+      // catalogue fallback.
+      if (latestPrices[id] !== undefined) body[id] = { price: latestPrices[id], timestamp: new Date().toISOString() };
       else if (marketIndexes.latest[id] !== undefined) body[id] = marketIndexes.latest[id];
     }
     return body;

@@ -81,6 +81,11 @@ test('saved items show guide prices, line totals and the filtered total', async 
   await expect(row.locator('.item-price')).toHaveText('1,600,000 gp');
   await expect(row.locator('.item-line-total')).toHaveText('3,200,000 gp');
   await expect(page.locator('.saved-total-value')).toHaveText('3,200,000 gp');
+  // The answer carries the feed's own instant for the whip, so the row and
+  // the total age their figures with the shared chip (e2e/server.js answers
+  // a fresh timestamp per item).
+  await expect(row.locator('.rs-data-status-text')).toHaveText(/^Live · updated /);
+  await expect(page.locator('.saved-total .rs-data-status-text')).toHaveText(/^Live · updated /);
 
   for (const theme of ['light', 'dark']) {
     await setTheme(page, theme);

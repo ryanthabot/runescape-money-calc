@@ -6,10 +6,13 @@ import {
 } from '../api';
 import { formatGp } from '../money';
 import ConfirmModal from '../components/ConfirmModal';
+import DataStatus from '../components/DataStatus';
 import EmptyState from '../components/EmptyState';
 import ItemName from '../components/ItemName';
 import SkeletonList from '../components/SkeletonList';
+import UnknownFigure from '../components/UnknownFigure';
 import { StarIcon } from '../components/icons';
+import { oldestInstant, priceAgeAt } from '../priceAge';
 import '../styles/SavedItems.css';
 
 // GET /api/prices accepts at most 100 ids per request.
@@ -29,6 +32,11 @@ function SavedItems() {
   // visit makes. A missing entry is only "unknown" once the answer has
   // arrived: while loading it is a placeholder, after a failure it is an error.
   const [prices, setPrices] = useState({});
+  // The instant the response names for its guide prices (the catalogue's last
+  // fetch): the age of every figure the rows priced from the catalogue
+  // fallback. Kept beside the prices it ages, so a retry keeps showing the
+  // previous figures with their own instant until the new ones land.
+  const [pricesFetchedAt, setPricesFetchedAt] = useState(null);
   const [pricesLoading, setPricesLoading] = useState(false);
   const [pricesError, setPricesError] = useState(null);
 
@@ -43,6 +51,7 @@ function SavedItems() {
 
     if (ids.length === 0) {
       setPrices({});
+      setPricesFetchedAt(null);
       setPricesError(null);
       return;
     }
@@ -58,13 +67,14 @@ function SavedItems() {
       const responses = await Promise.all(chunks.map((chunk) => getPrices(chunk)));
       const loaded = {};
       responses.forEach((response) => {
-        // Backend returns { prices: { [itemId]: { price, source, ... } } }.
+        // Backend returns { fetchedAt, prices: { [itemId]: { price, timestamp, source, ... } } }.
         const priceMap = response.data.prices || {};
         Object.keys(priceMap).forEach((id) => {
           loaded[id] = priceMap[id];
         });
       });
       setPrices(loaded);
+      setPricesFetchedAt(oldestInstant(responses.map((response) => response.data.fetchedAt)));
     } catch (err) {
       console.error('Price fetch error:', err);
       setPricesError(getApiErrorMessage(err, 'Could not load prices'));
@@ -145,6 +155,19 @@ function SavedItems() {
   // The price entry the catalogue answered for a saved row, if any.
   const priceEntry = (item) => prices[String(item.api_item_id)];
 
+  // Whether the row shows a priced figure at all: loading, unavailable, not
+  // in the catalogue and unpriced rows have nothing to age.
+  const hasPrice = (item) => {
+    const entry = priceEntry(item);
+    return Boolean(entry && Number.isFinite(entry.price));
+  };
+
+  // The instant a row's priced figures age by (priceAge.js): the feed's own
+  // for a feed-priced figure, the catalogue fetch for a catalogue-priced one,
+  // null when none is known — the shared em dash stands in, never a guessed
+  // age.
+  const priceAge = (item) => priceAgeAt(priceEntry(item), pricesFetchedAt);
+
   // A row's line total is price × quantity; null when its price is unknown,
   // so an unknown id can never quietly count as zero.
   const lineTotal = (item) => {
@@ -162,6 +185,14 @@ function SavedItems() {
       : filterGroup;
 
   const hasPrices = Object.keys(prices).length > 0;
+
+  // The header total is as old as its stalest priced row shown (the app's
+  // rule: a summary is as fresh as its stalest figure); rows with no figure
+  // or no instant stand outside the comparison, as the portfolio's summary
+  // does. null when none of the shown priced rows names an instant.
+  const headerAgeAt = oldestInstant(
+    filteredItems.filter(hasPrice).map(priceAge).filter(Boolean)
+  );
 
   const totalDisplay = pricesLoading
     ? 'Loading…'
@@ -217,6 +248,14 @@ function SavedItems() {
             <div className="saved-total" role="status">
               <span className="saved-total-label">Guide price total · {filterLabel}</span>
               <span className="saved-total-value">{totalDisplay}</span>
+              {/* The total is as old as its stalest priced row shown: the
+                  shared age chip, or the shared em dash when none of the
+                  shown rows names an instant. Never a guessed age. */}
+              {hasPrices && (
+                headerAgeAt !== null
+                  ? <DataStatus updatedAt={headerAgeAt} />
+                  : <UnknownFigure />
+              )}
             </div>
             <button className="export-button" onClick={handleExport}>
               Export Items
@@ -281,6 +320,15 @@ function SavedItems() {
                 <div className="item-pricing">
                   <span className="price-line">
                     <span className="price-kind">Guide price (daily)</span>
+                    {/* The figure's age: the shared chip — the feed instant
+                        for a feed-priced figure, the catalogue fetch for a
+                        catalogue-priced one — or the shared em dash when no
+                        instant is known. Never a guessed age. */}
+                    {hasPrice(item) && (
+                      priceAge(item)
+                        ? <DataStatus updatedAt={priceAge(item)} />
+                        : <UnknownFigure />
+                    )}
                     <span className={`item-price${priceEntry(item) ? '' : ' item-price-missing'}`}>
                       {priceDisplay(item)}
                     </span>
