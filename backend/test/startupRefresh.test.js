@@ -34,7 +34,12 @@ jest.mock('../src/services/geCatalogue', () => ({ fetchWholeCatalogue: jest.fn()
 jest.mock('../src/services/newsHarvest', () => ({
   runNewsHarvest: jest.fn().mockResolvedValue(),
   isRunning: jest.fn(() => false),
-  getNewsHarvestStatus: jest.fn(() => ({ status: 'idle', imported: 0, progress: 0, last_harvest: null, ttl_minutes: 30 })),
+  getNewsHarvestStatus: jest.fn(() => ({
+    status: 'idle',
+    failed_at: null,
+    last_success: null,
+    ttl_minutes: 30
+  })),
   isStale: jest.fn(() => true)
 }));
 jest.mock('../src/services/updateHarvest', () => ({
@@ -43,9 +48,8 @@ jest.mock('../src/services/updateHarvest', () => ({
   isRunning: jest.fn(() => false),
   getUpdateHarvestStatus: jest.fn(() => ({
     status: 'idle',
-    imported: 0,
-    progress: 0,
-    last_harvest: null,
+    failed_at: null,
+    last_success: null,
     rows_total: 0,
     join: { status: 'idle', last_run: null, joined: 0 }
   }))
@@ -181,6 +185,12 @@ function primeUpstream() {
 // --- Startup-seeding helpers ---------------------------------------------------
 
 function seedMeta(key, value) {
+  // A seeded harvest stamp is the whole last-success state: drop any snapshot
+  // an earlier test's real harvest left in this shared database, so the
+  // legacy stamp and the snapshot never disagree.
+  if (key.endsWith('_last_harvest')) {
+    run('DELETE FROM harvest_meta WHERE key = ?', [`${key.slice(0, -'_last_harvest'.length)}_last_success`]);
+  }
   run('INSERT OR REPLACE INTO harvest_meta (key, value) VALUES (?, ?)', [key, String(value)]);
 }
 
@@ -304,9 +314,8 @@ beforeEach(() => {
   updateHarvest.isRunning.mockReturnValue(false);
   updateHarvest.getUpdateHarvestStatus.mockReturnValue({
     status: 'idle',
-    imported: 0,
-    progress: 0,
-    last_harvest: null,
+    failed_at: null,
+    last_success: null,
     rows_total: 0,
     join: { status: 'idle', last_run: null, joined: 0 }
   });
@@ -323,23 +332,23 @@ describe('startup wiki refresh', () => {
     expect((await request(app).get('/api/health')).status).toBe(200);
 
     const harvest = await waitForStatus('/api/methods/harvest-status', 'done');
-    expect(harvest.last_harvest).toBeTruthy();
+    expect(harvest.last_success.harvested_at).toBeTruthy();
     const sync = await waitForStatus('/api/guides/sync-status', 'done');
     expect(sync.last_sync).toBeTruthy();
     const shop = await waitForStatus('/api/shops/harvest-status', 'done');
-    expect(shop.last_harvest).toBeTruthy();
+    expect(shop.last_success.harvested_at).toBeTruthy();
     const drops = await waitForStatus('/api/drops/harvest-status', 'done');
-    expect(drops.last_harvest).toBeTruthy();
+    expect(drops.last_success.harvested_at).toBeTruthy();
     const archaeology = await waitForStatus('/api/archaeology/harvest-status', 'done');
-    expect(archaeology.last_harvest).toBeTruthy();
+    expect(archaeology.last_success.harvested_at).toBeTruthy();
     const bonuses = await waitForStatus('/api/bonuses/harvest-status', 'done');
-    expect(bonuses.last_harvest).toBeTruthy();
+    expect(bonuses.last_success.harvested_at).toBeTruthy();
     const disassembly = await waitForStatus('/api/disassembly/harvest-status', 'done');
-    expect(disassembly.last_harvest).toBeTruthy();
+    expect(disassembly.last_success.harvested_at).toBeTruthy();
     const geTables = await waitForStatus('/api/market/tables/harvest-status', 'done');
-    expect(geTables.last_harvest).toBeTruthy();
+    expect(geTables.last_success.harvested_at).toBeTruthy();
     const farmingSeeds = await waitForStatus('/api/farming/harvest-status', 'done');
-    expect(farmingSeeds.last_harvest).toBeTruthy();
+    expect(farmingSeeds.last_success.harvested_at).toBeTruthy();
 
     // One methods harvest (one item-index build), one guides sync (one index
     // fetch), one shop, drop, archaeology, equipment bonuses, disassembly and
@@ -382,9 +391,8 @@ describe('startup wiki refresh', () => {
     // The Update index's stamp is fresh too.
     updateHarvest.getUpdateHarvestStatus.mockReturnValue({
       status: 'done',
-      imported: 1,
-      progress: 1,
-      last_harvest: recentIso(),
+      failed_at: null,
+      last_success: { status: 'done', harvested_at: recentIso(), imported: 1, progress: 1 },
       rows_total: 1,
       join: { status: 'done', last_run: null, joined: 0 }
     });
@@ -607,7 +615,7 @@ describe('startup wiki refresh', () => {
     await startApp();
 
     const shop = await waitForStatus('/api/shops/harvest-status', 'done');
-    expect(shop.last_harvest).toBeTruthy();
+    expect(shop.last_success.harvested_at).toBeTruthy();
     expect(mockFetchGuideIndex).not.toHaveBeenCalled();
   });
 
@@ -721,7 +729,7 @@ describe('startup wiki refresh', () => {
       // list of storeline fetches never grew.
       releaseStoreline();
       const shop = await waitForStatus('/api/shops/harvest-status', 'done');
-      expect(shop.last_harvest).toBeTruthy();
+      expect(shop.last_success.harvested_at).toBeTruthy();
       expect(fetchAllRows.mock.calls.filter((call) => call[0] === 'storeline')).toHaveLength(1);
       // Exactly one harvest ran to the end: one item-catalogue build.
       expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(1);
@@ -784,7 +792,7 @@ describe('startup wiki refresh', () => {
 
       releaseMonsters();
       const drops = await waitForStatus('/api/drops/harvest-status', 'done');
-      expect(drops.last_harvest).toBeTruthy();
+      expect(drops.last_success.harvested_at).toBeTruthy();
       expect(fetchAllRows.mock.calls.filter((call) => call[0] === 'infobox_monster')).toHaveLength(1);
       // Exactly one drops harvest ran to the end: one item-catalogue build.
       expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(1);
@@ -845,7 +853,7 @@ describe('startup wiki refresh', () => {
 
       releaseCollections();
       const archaeology = await waitForStatus('/api/archaeology/harvest-status', 'done');
-      expect(archaeology.last_harvest).toBeTruthy();
+      expect(archaeology.last_success.harvested_at).toBeTruthy();
       expect(fetchAllRows.mock.calls.filter((call) => call[0] === 'infobox_collection')).toHaveLength(1);
       // Exactly one archaeology harvest ran to the end: one item-catalogue build.
       expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(1);
@@ -907,7 +915,7 @@ describe('startup wiki refresh', () => {
 
       releaseDisassembly();
       const disassembly = await waitForStatus('/api/disassembly/harvest-status', 'done');
-      expect(disassembly.last_harvest).toBeTruthy();
+      expect(disassembly.last_success.harvested_at).toBeTruthy();
       expect(fetchAllRows.mock.calls.filter((call) => call[0] === 'disassembly')).toHaveLength(1);
       // Exactly one disassembly harvest ran to the end: one item-catalogue build.
       expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(1);
@@ -964,7 +972,7 @@ describe('startup wiki refresh', () => {
 
       releaseWalk();
       const geTables = await waitForStatus('/api/market/tables/harvest-status', 'done');
-      expect(geTables.last_harvest).toBeTruthy();
+      expect(geTables.last_success.harvested_at).toBeTruthy();
       expect(geCatalogue.fetchWholeCatalogue).toHaveBeenCalledTimes(1);
     } finally {
       logSpy.mockRestore();
@@ -1024,7 +1032,7 @@ describe('startup wiki refresh', () => {
 
       releaseSeeds();
       const seeds = await waitForStatus('/api/farming/harvest-status', 'done');
-      expect(seeds.last_harvest).toBeTruthy();
+      expect(seeds.last_success.harvested_at).toBeTruthy();
       expect(fetchAllRows.mock.calls.filter((call) => call[0] === 'infobox_seed')).toHaveLength(1);
       // Exactly one farming seed harvest ran to the end: one item-catalogue build.
       expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(1);

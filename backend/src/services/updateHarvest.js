@@ -25,6 +25,7 @@
 const { fetchAllRows } = require('./wikiBucket');
 const wiki = require('./wiki');
 const updateMatcher = require('./updateMatcher');
+const harvestStatus = require('./harvestStatus');
 const { getDatabase } = require('../models/database');
 
 const UPDATE_BUCKET = 'update';
@@ -34,6 +35,13 @@ const PAGE_SIZE = 500;
 
 let currentRun = null;
 let currentJoin = null;
+
+// The status shape and the figures it records (services/harvestStatus.js).
+const STATUS = {
+  prefix: 'wiki_updates',
+  counters: { imported: 'wiki_updates_imported', progress: 'wiki_updates_progress' },
+  progress: { rows: 'wiki_updates_progress' }
+};
 
 function setMeta(db, key, value) {
   db.prepare('INSERT OR REPLACE INTO harvest_meta (key, value) VALUES (?, ?)').run(key, String(value));
@@ -75,8 +83,7 @@ function storeRowFromBucketRow(row) {
 
 async function performUpdateHarvest() {
   const db = getDatabase();
-  setMeta(db, 'wiki_updates_status', 'running');
-  setMeta(db, 'wiki_updates_progress', 0);
+  harvestStatus.beginHarvest(db, STATUS);
 
   const rows = await fetchAllRows(UPDATE_BUCKET, UPDATE_SELECT, {}, (done) => {
     try {
@@ -116,8 +123,7 @@ async function performUpdateHarvest() {
 
   setMeta(db, 'wiki_updates_imported', storeRows.length);
   setMeta(db, 'wiki_updates_progress', storeRows.length);
-  setMeta(db, 'wiki_updates_last_harvest', new Date().toISOString());
-  setMeta(db, 'wiki_updates_status', 'done');
+  harvestStatus.finishHarvest(db, STATUS);
 }
 
 // Fire-and-forget safe, like every harvest: after a clean sweep it attempts
@@ -130,7 +136,7 @@ function runUpdateHarvest() {
     .catch((error) => {
       console.error('Update index harvest failed:', error && error.message);
       try {
-        setMeta(getDatabase(), 'wiki_updates_status', 'error');
+        harvestStatus.failHarvest(getDatabase(), STATUS);
       } catch (metaError) {
         console.error('Update harvest status update failed:', metaError && metaError.message);
       }
@@ -162,14 +168,8 @@ function getJoinStatus(db) {
 
 function getUpdateHarvestStatus() {
   const db = getDatabase();
-  let status = getMetaValue(db, 'wiki_updates_status') || 'idle';
-  if (status === 'running' && !currentRun) status = 'error';
-  if (currentRun) status = 'running';
   return {
-    status,
-    imported: getMetaInt(db, 'wiki_updates_imported'),
-    progress: getMetaInt(db, 'wiki_updates_progress'),
-    last_harvest: getMetaValue(db, 'wiki_updates_last_harvest'),
+    ...harvestStatus.readHarvestStatus(db, STATUS, currentRun !== null),
     rows_total: countRows(db),
     join: getJoinStatus(db)
   };

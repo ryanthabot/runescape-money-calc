@@ -61,9 +61,8 @@ describe('news harvest lifecycle', () => {
     expect(res.status).toBe(200);
     expect(res.body).toEqual({
       status: 'idle',
-      imported: 0,
-      progress: 0,
-      last_harvest: null,
+      failed_at: null,
+      last_success: null,
       ttl_minutes: newsHarvest.DEFAULT_TTL_MINUTES
     });
   });
@@ -99,8 +98,8 @@ describe('news harvest lifecycle', () => {
 
     release();
     const done = await waitForStatus('done');
-    expect(done.imported).toBe(FEED_ITEMS);
-    expect(typeof done.last_harvest).toBe('string');
+    expect(done.last_success.imported).toBe(FEED_ITEMS);
+    expect(typeof done.last_success.harvested_at).toBe('string');
     expect(done.ttl_minutes).toBe(30);
   });
 });
@@ -142,8 +141,9 @@ describe('news harvest store rules', () => {
     ]);
 
     const status = newsHarvest.getNewsHarvestStatus();
-    expect(status).toMatchObject({ status: 'done', imported: FEED_ITEMS, progress: FEED_ITEMS, ttl_minutes: 30 });
-    expect(typeof status.last_harvest).toBe('string');
+    expect(status).toMatchObject({ status: 'done', ttl_minutes: 30 });
+    expect(status.last_success).toMatchObject({ imported: FEED_ITEMS, progress: FEED_ITEMS });
+    expect(typeof status.last_success.harvested_at).toBe('string');
   });
 
   it('re-harvests by guid: an edited item updates in place instead of duplicating', async () => {
@@ -181,13 +181,13 @@ describe('news harvest store rules', () => {
     const after = rows();
     expect(after).toHaveLength(FEED_ITEMS);
     expect(after.map((row) => row.guid)).toContain(droppedGuid);
-    expect(newsHarvest.getNewsHarvestStatus().imported).toBe(FEED_ITEMS - 1);
+    expect(newsHarvest.getNewsHarvestStatus().last_success.imported).toBe(FEED_ITEMS - 1);
   });
 
   it('keeps the store and records an error when the feed request fails', async () => {
     await newsHarvest.runNewsHarvest();
     const before = rows();
-    const lastHarvest = newsHarvest.getNewsHarvestStatus().last_harvest;
+    const lastHarvest = newsHarvest.getNewsHarvestStatus().last_success.harvested_at;
 
     politeGet.mockRejectedValue(new Error('feed down'));
     // The run promise always resolves: the failure is recorded, not thrown.
@@ -195,7 +195,7 @@ describe('news harvest store rules', () => {
 
     expect(newsHarvest.getNewsHarvestStatus().status).toBe('error');
     expect(rows()).toEqual(before);
-    expect(newsHarvest.getNewsHarvestStatus().last_harvest).toBe(lastHarvest);
+    expect(newsHarvest.getNewsHarvestStatus().last_success.harvested_at).toBe(lastHarvest);
 
     // A later successful run recovers the status and the store.
     politeGet.mockResolvedValue(feedResponse());
@@ -209,14 +209,14 @@ describe('news harvest store rules', () => {
   ])('keeps the store and records an error on a malformed 200 body (%s)', async (_label, body) => {
     await newsHarvest.runNewsHarvest();
     const before = rows();
-    const lastHarvest = newsHarvest.getNewsHarvestStatus().last_harvest;
+    const lastHarvest = newsHarvest.getNewsHarvestStatus().last_success.harvested_at;
 
     politeGet.mockResolvedValue({ data: body, status: 200, headers: {} });
     await expect(newsHarvest.runNewsHarvest()).resolves.toBeUndefined();
 
     expect(newsHarvest.getNewsHarvestStatus().status).toBe('error');
     expect(rows()).toEqual(before);
-    expect(newsHarvest.getNewsHarvestStatus().last_harvest).toBe(lastHarvest);
+    expect(newsHarvest.getNewsHarvestStatus().last_success.harvested_at).toBe(lastHarvest);
   });
 });
 

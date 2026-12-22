@@ -58,7 +58,7 @@ describe('shop harvest lifecycle', () => {
   it('starts idle with no counters', async () => {
     const res = await request(app).get('/api/shops/harvest-status');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ status: 'idle', imported: 0, skipped: 0, last_harvest: null });
+    expect(res.body).toEqual({ status: 'idle', failed_at: null, last_success: null });
   });
 
   it("reports a stored 'running' with no live run as 'error' (crash restart)", () => {
@@ -119,9 +119,9 @@ describe('runShopHarvest join/filter rules', () => {
 
     const status = shopHarvest.getShopHarvestStatus();
     expect(status.status).toBe('done');
-    expect(status.imported).toBe(5);
-    expect(status.skipped).toBe(6); // chimes, RuneCoins, unknown, price-0, sell-0, sell-'not'
-    expect(typeof status.last_harvest).toBe('string');
+    expect(status.last_success.imported).toBe(5);
+    expect(status.last_success.skipped).toBe(6); // chimes, RuneCoins, unknown, price-0, sell-0, sell-'not'
+    expect(typeof status.last_success.harvested_at).toBe('string');
   });
 
   it('re-running upserts instead of duplicating rows', async () => {
@@ -136,7 +136,10 @@ describe('runShopHarvest join/filter rules', () => {
     const db = getDatabase();
     const rows = db.prepare('SELECT * FROM shop_lines').all();
     expect(rows.length).toBe(1);
-    expect(shopHarvest.getShopHarvestStatus()).toMatchObject({ status: 'done', imported: 1, skipped: 0 });
+    expect(shopHarvest.getShopHarvestStatus()).toMatchObject({
+      status: 'done',
+      last_success: { imported: 1, skipped: 0 }
+    });
   });
 
   it('keeps row ids stable across a re-harvest of identical rows', async () => {
@@ -159,6 +162,26 @@ describe('runShopHarvest join/filter rules', () => {
     fetchAllRows.mockResolvedValueOnce([]);
     await shopHarvest.runShopHarvest();
     expect(shopHarvest.getShopHarvestStatus().status).toBe('done');
+  });
+
+  // The regression pin for #857: a failed run is its own error, never the
+  // previous success's counters and stamp wearing that status.
+  it('a failed run answers error with the last success kept apart', async () => {
+    fetchAllRows.mockResolvedValueOnce([]);
+    await shopHarvest.runShopHarvest();
+    const success = shopHarvest.getShopHarvestStatus();
+    expect(success.status).toBe('done');
+    expect(success.last_success).toMatchObject({ status: 'done', imported: 0, skipped: 0 });
+
+    fetchAllRows.mockRejectedValueOnce(new Error('bucket down'));
+    await shopHarvest.runShopHarvest();
+
+    const res = await request(app).get('/api/shops/harvest-status');
+    expect(res.body.status).toBe('error');
+    expect(res.body.failed_at).toEqual(expect.any(String));
+    expect(res.body.last_success).toEqual(success.last_success);
+    expect(res.body).not.toHaveProperty('imported');
+    expect(res.body).not.toHaveProperty('last_harvest');
   });
 });
 
@@ -319,6 +342,6 @@ describe('POST /api/shops/harvest', () => {
 
     release([]);
     const done = await pollStatus('done');
-    expect(done.imported).toBe(0);
+    expect(done.last_success.imported).toBe(0);
   });
 });

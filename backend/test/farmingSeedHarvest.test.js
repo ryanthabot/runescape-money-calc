@@ -47,14 +47,7 @@ describe('farming seed harvest lifecycle', () => {
   it('starts idle with no counters', async () => {
     const res = await request(app).get('/api/farming/harvest-status');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({
-      status: 'idle',
-      imported: 0,
-      unresolved_crops: 0,
-      skipped: 0,
-      progress: 0,
-      last_harvest: null
-    });
+    expect(res.body).toEqual({ status: 'idle', failed_at: null, last_success: null });
   });
 
   it("reports a stored 'running' with no live run as 'error' (crash restart)", () => {
@@ -96,7 +89,7 @@ describe('farming seed harvest lifecycle', () => {
       await new Promise((resolve) => setTimeout(resolve, 20));
     }
     expect(body.status).toBe('done');
-    expect(body.imported).toBe(0);
+    expect(body.last_success.imported).toBe(0);
   });
 });
 
@@ -150,12 +143,14 @@ describe('farming seed store rules', () => {
 
     expect(farmingSeedHarvest.getFarmingSeedHarvestStatus()).toMatchObject({
       status: 'done',
-      imported: 2,
-      unresolved_crops: 1,
-      skipped: 0,
-      progress: SEED_ROWS.length
+      last_success: {
+        imported: 2,
+        unresolved_crops: 1,
+        skipped: 0,
+        progress: SEED_ROWS.length
+      }
     });
-    expect(typeof farmingSeedHarvest.getFarmingSeedHarvestStatus().last_harvest).toBe('string');
+    expect(typeof farmingSeedHarvest.getFarmingSeedHarvestStatus().last_success.harvested_at).toBe('string');
   });
 
   it('counts an unresolved crop without dropping it or its row', async () => {
@@ -166,8 +161,8 @@ describe('farming seed store rules', () => {
     expect(row.page_name).toBe('Acorn');
     expect(JSON.parse(row.crop_names_json)).toEqual(['None']);
     expect(JSON.parse(row.crop_item_ids_json)).toEqual([null]);
-    expect(farmingSeedHarvest.getFarmingSeedHarvestStatus().unresolved_crops).toBe(1);
-    expect(farmingSeedHarvest.getFarmingSeedHarvestStatus().imported).toBe(1);
+    expect(farmingSeedHarvest.getFarmingSeedHarvestStatus().last_success.unresolved_crops).toBe(1);
+    expect(farmingSeedHarvest.getFarmingSeedHarvestStatus().last_success.imported).toBe(1);
   });
 
   it('drops a row with malformed JSON with a count and keeps sweeping', async () => {
@@ -185,8 +180,7 @@ describe('farming seed store rules', () => {
     expect(db.prepare("SELECT page_name FROM farming_seeds WHERE page_name = 'Broken crop'").get()).toBeUndefined();
     expect(farmingSeedHarvest.getFarmingSeedHarvestStatus()).toMatchObject({
       status: 'done',
-      imported: 2,
-      skipped: 3
+      last_success: { imported: 2, skipped: 3 }
     });
   });
 

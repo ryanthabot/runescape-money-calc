@@ -19,6 +19,7 @@
 
 const { fetchAllRows } = require('./wikiBucket');
 const weirdgloop = require('./weirdgloop');
+const harvestStatus = require('./harvestStatus');
 const { getDatabase } = require('../models/database');
 
 const SEED_BUCKET = 'infobox_seed';
@@ -42,18 +43,20 @@ const SEED_SELECT = [
 
 let currentRun = null;
 
+// The status shape and the figures it records (services/harvestStatus.js).
+const STATUS = {
+  prefix: 'farming_seeds',
+  counters: {
+    imported: 'farming_seeds_imported',
+    unresolved_crops: 'farming_seeds_unresolved_crops',
+    skipped: 'farming_seeds_skipped',
+    progress: 'farming_seeds_progress'
+  },
+  progress: { rows: 'farming_seeds_progress' }
+};
+
 function setMeta(db, key, value) {
   db.prepare('INSERT OR REPLACE INTO harvest_meta (key, value) VALUES (?, ?)').run(key, String(value));
-}
-
-function getMetaValue(db, key) {
-  const row = db.prepare('SELECT value FROM harvest_meta WHERE key = ?').get(key);
-  return row ? row.value : null;
-}
-
-function getMetaInt(db, key) {
-  const parsed = Number(getMetaValue(db, key));
-  return Number.isFinite(parsed) ? parsed : 0;
 }
 
 // Catalogue names and bucket names disagree on casing/whitespace; compare on a
@@ -209,8 +212,7 @@ function replaceStore(db, staged) {
 
 async function performHarvest() {
   const db = getDatabase();
-  setMeta(db, 'farming_seeds_status', 'running');
-  setMeta(db, 'farming_seeds_progress', 0);
+  harvestStatus.beginHarvest(db, STATUS);
 
   // The bucket is fetched whole before anything is written: a failure
   // part-way leaves the previous store untouched.
@@ -244,8 +246,7 @@ async function performHarvest() {
   setMeta(db, 'farming_seeds_imported', staged.size);
   setMeta(db, 'farming_seeds_unresolved_crops', unresolved);
   setMeta(db, 'farming_seeds_skipped', skipped);
-  setMeta(db, 'farming_seeds_last_harvest', new Date().toISOString());
-  setMeta(db, 'farming_seeds_status', 'done');
+  harvestStatus.finishHarvest(db, STATUS);
 }
 
 // Kicks (or joins) the single in-flight run. The returned promise always
@@ -256,7 +257,7 @@ function runFarmingSeedHarvest() {
     .catch((error) => {
       console.error('Farming seed harvest failed:', error && error.message);
       try {
-        setMeta(getDatabase(), 'farming_seeds_status', 'error');
+        harvestStatus.failHarvest(getDatabase(), STATUS);
       } catch (metaError) {
         console.error('Farming seed harvest status update failed:', metaError && metaError.message);
       }
@@ -272,20 +273,7 @@ function isRunning() {
 }
 
 function getFarmingSeedHarvestStatus() {
-  const db = getDatabase();
-  let status = getMetaValue(db, 'farming_seeds_status') || 'idle';
-  // 'running' in storage without a live in-process run means the process died
-  // mid-harvest - report it as the error it is.
-  if (status === 'running' && !currentRun) status = 'error';
-  if (currentRun) status = 'running';
-  return {
-    status,
-    imported: getMetaInt(db, 'farming_seeds_imported'),
-    unresolved_crops: getMetaInt(db, 'farming_seeds_unresolved_crops'),
-    skipped: getMetaInt(db, 'farming_seeds_skipped'),
-    progress: getMetaInt(db, 'farming_seeds_progress'),
-    last_harvest: getMetaValue(db, 'farming_seeds_last_harvest')
-  };
+  return harvestStatus.readHarvestStatus(getDatabase(), STATUS, currentRun !== null);
 }
 
 module.exports = {

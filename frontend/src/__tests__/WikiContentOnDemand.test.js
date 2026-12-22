@@ -20,12 +20,20 @@ import Methods from '../pages/Methods';
 const EMPTY_GUIDES = { data: { guides: [], total: 0, limit: 50, offset: 0 } };
 const IDLE_SYNC = { data: { status: 'idle', synced: 0, total: 0, last_sync: null } };
 const IDLE_HARVEST = {
-  data: { status: 'idle', stage: 'complete', imported_recipes: 0, imported_mmg: 0, skipped: 0, last_harvest: null }
+  data: { status: 'idle', failed_at: null, last_success: null, stage: 'complete' }
 };
 const DONE_HARVEST = {
   data: {
-    status: 'done', stage: 'complete', imported_recipes: 3, imported_mmg: 7, skipped: 5,
-    last_harvest: '2026-12-18T10:00:00Z'
+    status: 'done',
+    failed_at: null,
+    stage: 'complete',
+    last_success: {
+      status: 'done',
+      harvested_at: '2026-12-18T10:00:00Z',
+      imported_recipes: 3,
+      imported_mmg: 7,
+      skipped: 5
+    }
   }
 };
 

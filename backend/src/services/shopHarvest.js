@@ -7,6 +7,7 @@
 
 const { fetchAllRows } = require('./wikiBucket');
 const weirdgloop = require('./weirdgloop');
+const harvestStatus = require('./harvestStatus');
 const { getDatabase } = require('../models/database');
 
 // Field names verified live against the Bucket:Storeline dataset. Prices
@@ -25,16 +26,17 @@ const STORELINE_SELECT = [
 
 const UPSERT_CHUNK = 500;
 
+// The status shape and the figures it records (services/harvestStatus.js).
+const STATUS = {
+  prefix: 'shops',
+  counters: { imported: 'shops_imported', skipped: 'shops_skipped' },
+  progress: { rows: 'shops_progress' }
+};
+
 let currentRun = null;
 
 function setMeta(db, key, value) {
   db.prepare('INSERT OR REPLACE INTO harvest_meta (key, value) VALUES (?, ?)').run(key, String(value));
-}
-
-function getMetaInt(db, key) {
-  const row = db.prepare('SELECT value FROM harvest_meta WHERE key = ?').get(key);
-  const parsed = row ? Number(row.value) : NaN;
-  return Number.isFinite(parsed) ? parsed : 0;
 }
 
 // Catalogue names and bucket names disagree on casing/whitespace; compare on a
@@ -71,7 +73,7 @@ function toNumberOrNull(raw) {
 
 async function performHarvest() {
   const db = getDatabase();
-  setMeta(db, 'shops_status', 'running');
+  harvestStatus.beginHarvest(db, STATUS);
 
   const rows = await fetchAllRows('storeline', STORELINE_SELECT, {}, (done) => {
     setMeta(db, 'shops_progress', done);
@@ -161,8 +163,7 @@ async function performHarvest() {
 
   setMeta(db, 'shops_imported', stagedRows.length);
   setMeta(db, 'shops_skipped', skipped);
-  setMeta(db, 'shops_last_harvest', new Date().toISOString());
-  setMeta(db, 'shops_status', 'done');
+  harvestStatus.finishHarvest(db, STATUS);
 }
 
 // Kicks (or joins) the single in-flight run. The returned promise always
@@ -173,7 +174,7 @@ function runShopHarvest() {
     .catch((error) => {
       console.error('Shop harvest failed:', error && error.message);
       try {
-        setMeta(getDatabase(), 'shops_status', 'error');
+        harvestStatus.failHarvest(getDatabase(), STATUS);
       } catch (metaError) {
         console.error('Shop harvest status update failed:', metaError && metaError.message);
       }
@@ -189,23 +190,7 @@ function isRunning() {
 }
 
 function getShopHarvestStatus() {
-  const db = getDatabase();
-  let status = getMetaValue(db, 'shops_status') || 'idle';
-  // 'running' in storage without a live in-process run means the process died
-  // mid-harvest — report it as the error it is.
-  if (status === 'running' && !currentRun) status = 'error';
-  if (currentRun) status = 'running';
-  return {
-    status,
-    imported: getMetaInt(db, 'shops_imported'),
-    skipped: getMetaInt(db, 'shops_skipped'),
-    last_harvest: getMetaValue(db, 'shops_last_harvest')
-  };
-}
-
-function getMetaValue(db, key) {
-  const row = db.prepare('SELECT value FROM harvest_meta WHERE key = ?').get(key);
-  return row ? row.value : null;
+  return harvestStatus.readHarvestStatus(getDatabase(), STATUS, currentRun !== null);
 }
 
 module.exports = { runShopHarvest, isRunning, getShopHarvestStatus };

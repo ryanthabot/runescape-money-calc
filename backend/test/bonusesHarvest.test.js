@@ -114,14 +114,7 @@ describe('equipment bonuses harvest lifecycle', () => {
   it('starts idle with no counters', async () => {
     const res = await request(app).get('/api/bonuses/harvest-status');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({
-      status: 'idle',
-      imported: 0,
-      unresolved: 0,
-      skipped: 0,
-      progress: 0,
-      last_harvest: null
-    });
+    expect(res.body).toEqual({ status: 'idle', failed_at: null, last_success: null });
   });
 
   it("reports a stored 'running' with no live run as 'error' (crash restart)", () => {
@@ -163,7 +156,7 @@ describe('equipment bonuses harvest lifecycle', () => {
       await new Promise((resolve) => setTimeout(resolve, 20));
     }
     expect(body.status).toBe('done');
-    expect(body.imported).toBe(0);
+    expect(body.last_success.imported).toBe(0);
   });
 });
 
@@ -219,12 +212,14 @@ describe('equipment bonuses store rules', () => {
 
     expect(bonusesHarvest.getBonusesHarvestStatus()).toMatchObject({
       status: 'done',
-      imported: 4,
-      unresolved: 1,
-      skipped: 1,
-      progress: BONUS_ROWS.length
+      last_success: {
+        imported: 4,
+        unresolved: 1,
+        skipped: 1,
+        progress: BONUS_ROWS.length
+      }
     });
-    expect(typeof bonusesHarvest.getBonusesHarvestStatus().last_harvest).toBe('string');
+    expect(typeof bonusesHarvest.getBonusesHarvestStatus().last_success.harvested_at).toBe('string');
   });
 
   it('counts an unresolved page without dropping its row', async () => {
@@ -233,8 +228,8 @@ describe('equipment bonuses store rules', () => {
 
     const row = getDatabase().prepare('SELECT * FROM equipment_bonuses').get();
     expect(row).toMatchObject({ page_name: 'Mystery cape', api_item_id: null });
-    expect(bonusesHarvest.getBonusesHarvestStatus().unresolved).toBe(1);
-    expect(bonusesHarvest.getBonusesHarvestStatus().imported).toBe(1);
+    expect(bonusesHarvest.getBonusesHarvestStatus().last_success.unresolved).toBe(1);
+    expect(bonusesHarvest.getBonusesHarvestStatus().last_success.imported).toBe(1);
   });
 
   it('re-running upserts instead of duplicating and keeps row ids stable', async () => {

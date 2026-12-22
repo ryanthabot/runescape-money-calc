@@ -426,7 +426,8 @@ router.post('/harvest', (req, res) => {
   res.status(202).json({ status: 'running' });
 });
 
-// Harvest progress: {status, stage, imported_recipes, imported_mmg, skipped, last_harvest}.
+// Harvest progress: { status, failed_at, stage, progress while running } with
+// the last success's counters under last_success.
 router.get('/harvest-status', (req, res) => {
   res.json(wikiHarvest.getMethodsHarvestStatus());
 });

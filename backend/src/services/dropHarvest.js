@@ -22,6 +22,7 @@
 const crypto = require('crypto');
 const { fetchAllRows } = require('./wikiBucket');
 const weirdgloop = require('./weirdgloop');
+const harvestStatus = require('./harvestStatus');
 const { getDatabase } = require('../models/database');
 
 const MONSTER_SELECT = [
@@ -45,6 +46,19 @@ const DROPS_SELECT = [
 
 let currentRun = null;
 
+// The status shape and the figures it records (services/harvestStatus.js).
+const STATUS = {
+  prefix: 'drops',
+  counters: {
+    monsters: 'drops_monsters',
+    imported: 'drops_imported',
+    unresolved: 'drops_unresolved',
+    skipped: 'drops_skipped',
+    progress: { monsters: 'drops_monsters_progress', drops: 'drops_progress' }
+  },
+  progress: { monsters: 'drops_monsters_progress', drops: 'drops_progress' }
+};
+
 // SQLite has no "ADD COLUMN IF NOT EXISTS" and every schema file re-runs at
 // every start, so the column is added here behind a PRAGMA check, exactly like
 // methodsSeed.ensureMethodColumns (see 006_wiki_identity.sql and
@@ -58,16 +72,6 @@ function ensureDropValueColumn(db) {
 
 function setMeta(db, key, value) {
   db.prepare('INSERT OR REPLACE INTO harvest_meta (key, value) VALUES (?, ?)').run(key, String(value));
-}
-
-function getMetaValue(db, key) {
-  const row = db.prepare('SELECT value FROM harvest_meta WHERE key = ?').get(key);
-  return row ? row.value : null;
-}
-
-function getMetaInt(db, key) {
-  const parsed = Number(getMetaValue(db, key));
-  return Number.isFinite(parsed) ? parsed : 0;
 }
 
 // Catalogue names and bucket names disagree on casing/whitespace; compare on a
@@ -293,9 +297,7 @@ async function performHarvest() {
   // Before any read or write of drop_value: an upgraded database gains the
   // column here even if this run later fails.
   ensureDropValueColumn(db);
-  setMeta(db, 'drops_status', 'running');
-  setMeta(db, 'drops_monsters_progress', 0);
-  setMeta(db, 'drops_progress', 0);
+  harvestStatus.beginHarvest(db, STATUS);
 
   // Both buckets are fetched whole before anything is written: a failure
   // part-way leaves the previous store untouched.
@@ -339,8 +341,7 @@ async function performHarvest() {
   setMeta(db, 'drops_imported', drops.size);
   setMeta(db, 'drops_unresolved', unresolved);
   setMeta(db, 'drops_skipped', skipped);
-  setMeta(db, 'drops_last_harvest', new Date().toISOString());
-  setMeta(db, 'drops_status', 'done');
+  harvestStatus.finishHarvest(db, STATUS);
 }
 
 // Kicks (or joins) the single in-flight run. The returned promise always
@@ -351,7 +352,7 @@ function runDropHarvest() {
     .catch((error) => {
       console.error('Drop harvest failed:', error && error.message);
       try {
-        setMeta(getDatabase(), 'drops_status', 'error');
+        harvestStatus.failHarvest(getDatabase(), STATUS);
       } catch (metaError) {
         console.error('Drop harvest status update failed:', metaError && metaError.message);
       }
@@ -367,24 +368,7 @@ function isRunning() {
 }
 
 function getDropsHarvestStatus() {
-  const db = getDatabase();
-  let status = getMetaValue(db, 'drops_status') || 'idle';
-  // 'running' in storage without a live in-process run means the process died
-  // mid-harvest — report it as the error it is.
-  if (status === 'running' && !currentRun) status = 'error';
-  if (currentRun) status = 'running';
-  return {
-    status,
-    monsters: getMetaInt(db, 'drops_monsters'),
-    imported: getMetaInt(db, 'drops_imported'),
-    unresolved: getMetaInt(db, 'drops_unresolved'),
-    skipped: getMetaInt(db, 'drops_skipped'),
-    progress: {
-      monsters: getMetaInt(db, 'drops_monsters_progress'),
-      drops: getMetaInt(db, 'drops_progress')
-    },
-    last_harvest: getMetaValue(db, 'drops_last_harvest')
-  };
+  return harvestStatus.readHarvestStatus(getDatabase(), STATUS, currentRun !== null);
 }
 
 module.exports = {

@@ -206,11 +206,12 @@ describe('harvest consequences of an unreadable item-mapping body (issue #241)',
     expect(countSeeds()).toBe(SEED_COUNT);
 
     stubUpstream({ mapping: UNREADABLE_MAPPING });
+    const before = (await getStatus()).last_success;
     await startHarvest();
     const body = await waitFor((b) => b.status === 'error', "status 'error'");
     expect(body.stage).toBe('recipes'); // failed before any replace sweep
-    expect(body.imported_recipes).toBe(0);
-    expect(body.imported_mmg).toBe(0);
+    // The failure serves no counters of its own: the last success is unchanged.
+    expect(body.last_success).toEqual(before);
     // The unreadable mapping ends the harvest before any wiki work starts.
     expect(bucketRequests('recipe')).toHaveLength(0);
     expect(bucketRequests('money_making_guide')).toHaveLength(0);
@@ -225,8 +226,8 @@ describe('harvest consequences of an unreadable item-mapping body (issue #241)',
     stubUpstream({ mapping: VALID_MAPPING });
     await startHarvest();
     const done = await waitFor((b) => b.status === 'done', "status 'done'");
-    expect(done.imported_recipes).toBe(1);
-    expect(done.imported_mmg).toBe(1);
+    expect(done.last_success.imported_recipes).toBe(1);
+    expect(done.last_success.imported_mmg).toBe(1);
     // The sweep works as designed here: the rows seeded in the first test
     // are gone (their identities are not in the buckets), replaced by the
     // bucket rows.
@@ -240,8 +241,8 @@ describe('harvest consequences of an unreadable item-mapping body (issue #241)',
     stubUpstream({ mapping: UNREADABLE_MAPPING });
     await startHarvest();
     const second = await waitFor((b) => b.status === 'done', 'a second done harvest');
-    expect(second.imported_recipes).toBe(1);
-    expect(second.imported_mmg).toBe(1);
+    expect(second.last_success.imported_recipes).toBe(1);
+    expect(second.last_success.imported_mmg).toBe(1);
     expect(wikiIdentity()).toEqual(identityBefore);
     expect(countSeeds()).toBe(SEED_COUNT);
   });

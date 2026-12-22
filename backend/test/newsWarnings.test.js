@@ -201,8 +201,8 @@ describe('the wiki Update index harvest', () => {
     const status = await waitForUpdateStatus('done');
     expect(fetchAllRows).toHaveBeenCalledWith('update', updateHarvest.UPDATE_SELECT, {}, expect.any(Function));
     expect(status.rows_total).toBe(BUCKET_ROWS.length);
-    expect(status.imported).toBe(BUCKET_ROWS.length);
-    expect(typeof status.last_harvest).toBe('string');
+    expect(status.last_success.imported).toBe(BUCKET_ROWS.length);
+    expect(typeof status.last_success.harvested_at).toBe('string');
 
     const rows = db().prepare('SELECT page_name, title, type, update_date, wiki_url FROM wiki_updates ORDER BY page_name').all();
     expect(rows).toHaveLength(BUCKET_ROWS.length);
@@ -252,7 +252,7 @@ describe('the wiki Update index harvest', () => {
     await expect(updateHarvest.runUpdateHarvest()).resolves.toBeUndefined();
 
     expect(updateHarvest.getUpdateHarvestStatus().status).toBe('error');
-    expect(updateHarvest.getUpdateHarvestStatus().last_harvest).toBeNull();
+    expect(updateHarvest.getUpdateHarvestStatus().last_success).toBeNull();
     expect(db().prepare('SELECT COUNT(*) AS n FROM wiki_updates').get().n).toBe(0);
   });
 
