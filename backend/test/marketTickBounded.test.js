@@ -3,21 +3,65 @@ useThrowawayDataDir();
 jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
 jest.mock('../src/services/livePrices', () => require('./livePricesMock'));
 
+const Database = require('better-sqlite3');
 const { performance } = require('perf_hooks');
 const weirdgloop = require('../src/services/weirdgloop');
 const livePrices = require('../src/services/livePrices');
-const { getDatabase } = require('../src/models/database');
+const { loadSchema } = require('../src/models/database');
 const marketStore = require('../src/services/marketStore');
 const liveArchive = require('../src/services/liveArchive');
 const { BATCH_SIZE, inBatches } = require('../src/services/boundedWrite');
 
-// Issue #878: the hourly tick's two writes each ran as ONE synchronous SQLite
-// transaction. better-sqlite3 is synchronous, so the event loop was blocked for
-// the whole write - well past the vision's 100 ms ceiling at a full catalogue.
-// These tests measure the longest event-loop stall during each write and pin
-// it under the ceiling.
+// Issues #878/#893: the hourly tick's two writes each ran as ONE synchronous
+// SQLite transaction, blocking the event loop for the whole write - well past
+// the vision's 100 ms ceiling at a full catalogue. The fix writes in bounded
+// batches with an event-loop yield between them. These tests pin that shape
+// deterministically (issue #927: the earlier wall-clock budgets red under
+// load, because a busy machine's stall - disk and scheduler - was measured as
+// the app's):
+//
+// - The measurements run on an IN-MEMORY database (the real schema over
+//   `:memory:`), so no disk I/O enters a measured stall: the instrument sees
+//   the per-row cost `withRowCost` injects, however busy the disk is.
+// - The batch shape is pinned structurally and cannot flake: one transaction
+//   per batch, one event-loop turn between batches, and the batch size the
+//   budget analysis assumed.
+// - The one wall-clock ceiling that remains catches only the regression class
+//   the budget exists for - the whole catalogue back in one transaction. It
+//   sits at HALF the unbounded total, ~48-60x above the expected one-batch
+//   stall, so load inflating a reading cannot red it (the #927 verification
+//   measured 6-11x inflation on a saturated 16-core box), while the regression
+//   misses it by 2x. `longestStall` readings only inflate under load, which
+//   is why the demonstrator asserts a LOWER bound: it cannot red because the
+//   machine was busy - a red there means the instrument or the shape changed,
+//   never flake.
 
+// The stall cost each wrapped row write burns: one fixed slice of wall time,
+// so the measurement is the write's shape and not this machine's speed.
+const ROW_COST_MS = 0.05;
+
+// The vision's ceiling for the hourly tick. No batched-write test asserts it
+// directly - it is what the demonstrator shows the unbounded shape violating.
 const BUDGET_MS = 100;
+
+// Snapshot fixture: 30000 rows = 120 batches of 250. One batch costs ~12.5 ms
+// of injected stall; the whole catalogue in one transaction costs ~1500 ms.
+// The size is headroom, not realism: the ceiling sits at half the unbounded
+// total, ~60x above one batch's stall, so the 6-11x inflation the #927
+// verification measured on a saturated 16-core box stays well inside it while
+// a lost batching still misses it by 2x.
+const SNAPSHOT_ROWS = 30000;
+const SNAPSHOT_UNBOUNDED_MS = SNAPSHOT_ROWS * ROW_COST_MS;
+
+// Capture fixture: 24000 entries, each a first capture (one row write) = 96
+// batches. One batch costs ~12.5 ms; the whole feed unbounded costs ~1200 ms,
+// so its ceiling (half the unbounded total) sits ~48x above one batch.
+const CAPTURE_ENTRIES = 24000;
+const CAPTURE_UNBOUNDED_MS = CAPTURE_ENTRIES * ROW_COST_MS;
+
+// The demonstrator's own fixture: 15000 rows in ONE transaction costs ~750 ms.
+const DEMO_ROWS = 15000;
+const DEMO_UNBOUNDED_MS = DEMO_ROWS * ROW_COST_MS;
 
 // The longest stretch, in ms, with no event-loop turn while `fn()` runs. A
 // setImmediate heartbeat marks every turn; the time between two marks is
@@ -56,7 +100,7 @@ async function withRowCost(db, sqlPrefix, ms, fn) {
     stmt.run = (...runArgs) => {
       const end = performance.now() + ms;
       while (performance.now() < end) {
-        // the simulated slow disk
+        // the simulated slow row write
       }
       return realRun(...runArgs);
     };
@@ -71,37 +115,45 @@ async function withRowCost(db, sqlPrefix, ms, fn) {
   }
 }
 
+let db;
+
 beforeEach(() => {
-  const db = getDatabase();
-  db.prepare('DELETE FROM price_history').run();
-  db.prepare('DELETE FROM live_price_archive').run();
-  db.prepare('DELETE FROM market_meta').run();
+  // A fresh in-memory database per test: the real schema, no disk (issue
+  // #927 - the file-backed throwaway database let disk I/O into the stall).
+  db = new Database(':memory:');
+  loadSchema(db);
 });
 
-test('snapshotMarket: a 15k-row snapshot never blocks the event loop past the 100 ms budget', async () => {
-  const items = Array.from({ length: 15000 }, (_, i) => ({
+afterEach(() => {
+  db.close();
+});
+
+test('snapshotMarket: a full-catalogue snapshot stalls for one batch, never for the whole catalogue', async () => {
+  const items = Array.from({ length: SNAPSHOT_ROWS }, (_, i) => ({
     id: 100000 + i,
     price: 10 + i,
     volume: 1
   }));
   weirdgloop.getItemMapping.mockResolvedValueOnce(items);
-  const db = getDatabase();
 
-  // 0.05 ms a row: 750 ms if the whole catalogue is one transaction, 12.5 ms
-  // at 250 rows a batch.
-  const stall = await withRowCost(db, 'INSERT OR REPLACE INTO price_history', 0.05, () =>
+  // 0.05 ms a row: ~1500 ms if the whole catalogue is one transaction, ~12.5 ms
+  // at 250 rows a batch. The ceiling is half the unbounded total: a batched
+  // write reaches it only if load inflates a ~13 ms stall ~60-fold (the #927
+  // verification measured 6-11x on a saturated 16-core box, disk included in
+  // the old suite's readings), while the unbounded regression misses it by 2x.
+  const stall = await withRowCost(db, 'INSERT OR REPLACE INTO price_history', ROW_COST_MS, () =>
     longestStall(() => marketStore.snapshotMarket(db))
   );
 
-  expect(stall).toBeLessThan(BUDGET_MS);
+  expect(stall).toBeLessThan(SNAPSHOT_UNBOUNDED_MS / 2);
   // The same final rows and stamp as before any batching.
-  expect(db.prepare('SELECT COUNT(*) AS n FROM price_history').get().n).toBe(15000);
+  expect(db.prepare('SELECT COUNT(*) AS n FROM price_history').get().n).toBe(SNAPSHOT_ROWS);
   expect(Number.isNaN(Date.parse(marketStore.getLastSnapshot(db)))).toBe(false);
 });
 
-test('liveArchive.capture: a full feed capture never blocks the event loop past the 100 ms budget', async () => {
+test('liveArchive.capture: a market-wide capture stalls for one batch, never for the whole feed', async () => {
   const items = {};
-  for (let i = 0; i < 4000; i++) {
+  for (let i = 0; i < CAPTURE_ENTRIES; i++) {
     items[100000 + i] = {
       buy: 10 + i,
       buyTime: '2026-12-17T22:00:00.000Z',
@@ -110,23 +162,28 @@ test('liveArchive.capture: a full feed capture never blocks the event loop past 
     };
   }
   livePrices.getLatest.mockResolvedValueOnce({ fetchedAt: '2026-12-17T22:00:00.000Z', items });
-  const db = getDatabase();
 
   // Every entry is a first capture (one stored read and one row write), 0.05 ms
-  // a write: 200 ms if they are one transaction, 12.5 ms at 250 a batch.
-  const stall = await withRowCost(db, 'INSERT OR REPLACE INTO live_price_archive', 0.05, () =>
+  // a write: ~1200 ms if they are one transaction, ~12.5 ms at 250 a batch. The
+  // ceiling is half the unbounded total, ~48x above the expected one-batch
+  // stall, for the same reason as the snapshot test above.
+  const stall = await withRowCost(db, 'INSERT OR REPLACE INTO live_price_archive', ROW_COST_MS, () =>
     longestStall(() => liveArchive.capture(db))
   );
 
-  expect(stall).toBeLessThan(BUDGET_MS);
-  expect(db.prepare('SELECT COUNT(*) AS n FROM live_price_archive').get().n).toBe(4000);
+  expect(stall).toBeLessThan(CAPTURE_UNBOUNDED_MS / 2);
+  expect(db.prepare('SELECT COUNT(*) AS n FROM live_price_archive').get().n).toBe(CAPTURE_ENTRIES);
 });
 
 test('snapshotMarket commits one bounded transaction per batch, writing every row', async () => {
+  // The budget analysis rests on this batch size: 250 rows a transaction keeps
+  // one synchronous block a few ms wide at real row costs. Changing it is a
+  // deliberate act - update this pin and the stall fixtures' sizes with it.
+  expect(BATCH_SIZE).toBe(250);
+
   const total = 1000;
   const items = Array.from({ length: total }, (_, i) => ({ id: 200000 + i, price: 5, volume: 1 }));
   weirdgloop.getItemMapping.mockResolvedValueOnce(items);
-  const db = getDatabase();
 
   const realTransaction = db.transaction.bind(db);
   let transactions = 0;
@@ -160,4 +217,35 @@ test('inBatches yields between batches: interleaved work runs before the next ba
   running = false;
   // A turn of the event loop between each pair, and none after the last batch.
   expect(events).toEqual(['batch:0', 'turn', `batch:${BATCH_SIZE}`, 'turn', `batch:${2 * BATCH_SIZE}`]);
+});
+
+test('the unbounded-write demonstrator: one transaction over the whole catalogue stalls for its full cost, intentionally over the 100 ms budget', async () => {
+  // The shape the batching exists to prevent: every row of a full catalogue
+  // inside ONE synchronous transaction - the pre-#893 write (issue #878). The
+  // same instrument as the tests above measures it at its full injected cost
+  // (~750 ms, ~60x one batch's stall, far past the vision's 100 ms budget),
+  // which is what makes those tests' ceilings meaningful. The assertions are
+  // LOWER bounds on wall time: load can only inflate the reading, so this
+  // test never reds because the machine was busy (issue #927). A red here
+  // means the instrument or the injection changed - never read it as flake.
+  const rows = Array.from(
+    { length: DEMO_ROWS },
+    (_, i) => [300000 + i, '2026-12-22', 10 + i, 1]
+  );
+
+  const stall = await withRowCost(db, 'INSERT OR REPLACE INTO price_history', ROW_COST_MS, () => {
+    // Prepared inside the shadow so this statement's runs are the ones costed.
+    const insert = db.prepare(
+      'INSERT OR REPLACE INTO price_history (item_id, day, price, volume) VALUES (?, ?, ?, ?)'
+    );
+    return longestStall(() => {
+      db.transaction(() => {
+        for (const row of rows) insert.run(row);
+      })();
+    });
+  });
+
+  expect(stall).toBeGreaterThan(BUDGET_MS); // the budget violation itself ...
+  // ... seen at full magnitude, with a 2x margin under the injected total.
+  expect(stall).toBeGreaterThan(DEMO_UNBOUNDED_MS / 2);
 });
