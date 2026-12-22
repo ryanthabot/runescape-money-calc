@@ -568,6 +568,44 @@ describe('DataTable summary', () => {
 
   it('is not there when a page passes none', () => {
     renderTable();
-    expect(document.querySelector('.data-table-summary')).toBeNull();
+    expect(document.querySelector('.data-table-summary')).not.toBeInTheDocument();
+  });
+});
+
+// A list in the page's own order (a ledger, the trade log) sorts nothing,
+// but still says how many rows it holds and still offers the switch.
+describe('DataTable toolbar on a list that does not sort', () => {
+  it('shows no sort controls, but the summary and the Table | Cards switch', () => {
+    const { container } = renderTable({
+      sortable: false,
+      summary: <span>12 trades</span>,
+      onArrangementChange: vi.fn()
+    });
+    expect(screen.getByText('12 trades').closest('.data-table-summary')).not.toBeNull();
+    expect(screen.getByRole('group', { name: 'View' })).toBeInTheDocument();
+    // No chips row, no header buttons, no sort hint.
+    expect(screen.queryByText('Sorted by')).toBeNull();
+    expect(within(screen.getByRole('table')).queryAllByRole('button')).toHaveLength(0);
+    expect(container.querySelector('.sort-reset')).toBeNull();
+    // The column headers are plain cells.
+    expect(screen.getByRole('columnheader', { name: 'Price' })).toBeInTheDocument();
+  });
+
+  it('draws no toolbar when there is no summary and no switch either', () => {
+    const { container } = renderTable({ sortable: false });
+    expect(container.querySelector('.data-table-toolbar')).toBeNull();
+    expect(screen.getByRole('table')).toBeInTheDocument();
+  });
+
+  it('keeps the toolbar through a re-query, and drops it with an error', () => {
+    const { rerender } = renderTable({ sortable: false, summary: <span>3 trades</span>, onArrangementChange: vi.fn() });
+    rerender(<DataTable {...tableProps({ sortable: false, rows: [], loading: true, summary: <span>3 trades</span>, onArrangementChange: vi.fn() })} />);
+    expect(document.querySelector('.data-table-toolbar')).not.toBeNull();
+    rerender(
+      <DataTable
+        {...tableProps({ sortable: false, summary: <span>3 trades</span>, onArrangementChange: vi.fn(), error: <div role="alert">No answer</div> })}
+      />
+    );
+    expect(document.querySelector('.data-table-toolbar')).toBeNull();
   });
 });

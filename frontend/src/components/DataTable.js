@@ -28,7 +28,8 @@ import '../styles/DataTable.css';
 //   row does something other than open details (a picker picks its item).
 // - sortable (default true): false for a table whose order is the page's — a
 //   ledger, a list being edited — which then shows no sort controls and no
-//   sort buttons in its headers, whatever the columns say.
+//   sort buttons in its headers, whatever the columns say. Its `summary`
+//   and its Table | Cards switch still show: neither depends on sorting.
 // - loading, loadingLabel, empty, error: the skeleton state, the node shown
 //   when there are no rows, and the node (with its Retry) shown instead of
 //   everything when the owner's request failed
@@ -432,22 +433,26 @@ function DataTable({
     </div>
   );
 
-  // The sort controls and the view switch only make sense over rows (and
-  // where the table sorts); they also stay through a re-query so the control
-  // just used does not jump.
-  const hasControls = sortable && !error && (loading || rows.length > 0);
+  // The toolbar's parts only make sense over rows, and they stay through a
+  // re-query so the control just used does not jump. The sort controls need
+  // a table that sorts; the summary and the Table | Cards switch do not: a
+  // list in the page's own order (a ledger) still says how many rows it
+  // holds and still offers the switch.
+  const hasRows = !error && (loading || rows.length > 0);
+  const hasToolbar = hasRows && (sortable || summary != null || typeof onArrangementChange === 'function');
   const switchable = typeof onArrangementChange === 'function';
 
   return (
     <div className={`data-table data-table--${isCards ? 'cards' : 'table'} ${className}`.trim()}>
-      {hasControls && (
+      {hasToolbar && (
         <div className="data-table-toolbar">
           <div className="data-table-toolbar-start">
-            {isCards ? (
-              <SortButtons columns={columns} sort={sort} hint={CARDS_SORT_HINT} />
-            ) : (
-              <SortChips columns={columns} sort={sort} hint={TABLE_SORT_HINT} />
-            )}
+            {sortable &&
+              (isCards ? (
+                <SortButtons columns={columns} sort={sort} hint={CARDS_SORT_HINT} />
+              ) : (
+                <SortChips columns={columns} sort={sort} hint={TABLE_SORT_HINT} />
+              ))}
           </div>
           {summary != null && <div className="data-table-summary">{summary}</div>}
           {switchable && (
