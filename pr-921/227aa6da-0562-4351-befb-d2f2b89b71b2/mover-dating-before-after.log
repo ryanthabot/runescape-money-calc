@@ -1,0 +1,49 @@
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-oN7IhW\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+FAIL test/marketSummary.test.js
+  GET /api/market/summary market-overview lists
+    ├ù movers_guide dates each end with its own priced day past stored 0-price days (365 ms)
+    Γùï skipped most_traded is capped at 100 and ties resolve by id, ranked from the own store
+    Γùï skipped movers_guide keeps the signed direction and breaks magnitude ties by id
+    Γùï skipped movers_live ranks the 5m-vs-1h average move, ties by id, and ages from the feed
+    Γùï skipped volume_anomalies includes the ratio boundary and ranks by ratio
+    Γùï skipped movers_live is empty and volume_anomalies still come from 1h when getAverages(5m) rejects
+    Γùï skipped movers_live and volume_anomalies are both empty when getAverages(1h) rejects
+    Γùï skipped guide-backed lists stay populated when both averages feeds reject
+    Γùï skipped never flags an item without enough stored history: absence is not zero
+
+  ΓùÅ GET /api/market/summary market-overview lists ΓÇ║ movers_guide dates each end with its own priced day past stored 0-price days
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "2026-12-21"
+    Received: "2026-12-22"
+
+      134 |     expect(trailing.first.age.at).toBe(dayOffset(3));
+      135 |     expect(trailing.last.value).toBe(150);
+    > 136 |     expect(trailing.last.age.at).toBe(dayOffset(1)); // the priced day, not the stored 0
+          |                                  ^
+      137 |     expect(trailing.change_pct.age.at).toBe(dayOffset(1)); // the move completed there
+      138 |     expect(trailing.window).toEqual({
+      139 |       days: 4,
+
+      at Object.toBe (test/marketSummary.test.js:136:34)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 8 skipped, 9 total
+Snapshots:   0 total
+Time:        3.563 s, estimated 9 s
+Ran all test suites matching /test\\marketSummary.test.js/i with tests matching "dates each end".
+
+### AFTER the revision (both fixes in the working tree)
+
+PASS backend/test/marketStore.test.js + backend/test/marketSummary.test.js
+Test Suites: 2 passed, 2 total
+Tests:       32 passed, 32 total
+
+### Full backend suite (npm test --prefix backend)
+Test Suites: 160 passed, 160 total
+Tests:       2336 passed, 2336 total
