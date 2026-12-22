@@ -175,7 +175,10 @@ describe('GET /api/portfolio/export', () => {
     ['-', '-2+3'],
     ['tab', '\t=SUM(A1)']
   ])('neutralizes a stored name that begins with %s', async (label, name) => {
-    addTradeDirect({ itemId: 453, name, quantity: 1, price: 100, tradedAt: '2026-01-01T00:00:00Z' });
+    // An unresolved id: the stored name is the served label, so the dangerous
+    // cell reaches the export and must be neutralized. A resolved id shows the
+    // catalogue's current name, so a stored spelling never reaches the cell.
+    addTradeDirect({ itemId: 999999, name, quantity: 1, price: 100, tradedAt: '2026-01-01T00:00:00Z' });
 
     const res = await request(app).get('/api/portfolio/export').expect(200);
     expect(res.text).toContain(`,'${name},`);

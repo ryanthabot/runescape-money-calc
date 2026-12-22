@@ -117,10 +117,13 @@ function replayPositionsByItem(trades) {
     if (!byItem.has(key)) byItem.set(key, { name: null, nameTrade: null, trades: [] });
     const info = byItem.get(key);
     info.trades.push(t);
-    // The display name is the item_name of the newest trade by traded_at (then
-    // id), not of whichever row SQLite happens to return last. A renamed
-    // holding must not show an older name just because a later-inserted row
-    // (higher id) carried it.
+    // The stored display name is the item_name of the newest trade by
+    // traded_at (then id), not of whichever row SQLite happens to return last.
+    // A renamed holding must not show an older name just because a
+    // later-inserted row (higher id) carried it. This stored name is the held
+    // set's label (which reads no catalogue) and the priced snapshot's
+    // fallback; the snapshot's own label prefers the catalogue's current name
+    // for a resolved id, below.
     if (t.item_name && (info.nameTrade === null || positions.byTradedAt(t, info.nameTrade) >= 0)) {
       info.name = t.item_name;
       info.nameTrade = t;
@@ -174,7 +177,9 @@ async function buildPortfolioSnapshot() {
   let totalUnrealized = 0;
 
   // The replay applies each trade's own name, exactly as the net-worth series
-  // does - the group's newest name (by traded_at, then id) is for display only.
+  // does. The group's newest stored name (by traded_at, then id) is the
+  // display fallback; the catalogue's current name wins the served label for a
+  // resolved id, below.
   for (const { api_item_id: itemId, item_name: name, state } of replayed) {
     const heldQty = state.heldQty;
     const avgCost = state.avgCost;
@@ -201,7 +206,13 @@ async function buildPortfolioSnapshot() {
 
     positionsOut.push({
       api_item_id: itemId,
-      item_name: name || (item && item.name) || itemId,
+      // The served label is the catalogue's current name for a resolved id: a
+      // stored trade name is a typo, an old name or a rename that would
+      // otherwise stick to the holding's label forever. The newest stored
+      // name stays the fallback for an unresolved id or a catalogue miss
+      // (legacy name-only trades keep working), and the bare id is the last
+      // resort when even that is missing.
+      item_name: (item && item.name) || name || itemId,
       wiki_url: item && item.name ? pageUrl(item.name) : (name ? pageUrl(name) : null),
       quantity_held: heldQty,
       average_cost_basis: avgCost,
