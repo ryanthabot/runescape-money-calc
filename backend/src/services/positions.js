@@ -22,8 +22,15 @@ function applyTrade(state, trade) {
   const qty = Number(trade.quantity) || 0;
   const price = Number(trade.price_each) || 0;
   if (trade.direction === 'buy') {
-    state.boughtQty += qty;
-    state.boughtCost += qty * price;
+    // A buy into a short (negative) holding covers the oversold units first.
+    // Those covering units' basis already left with the oversell at the going
+    // average, so only the units beyond the cover may carry basis - otherwise
+    // they keep a phantom basis the next partial sale and buy would average
+    // in.
+    const covering = state.heldQty < 0 ? Math.min(qty, -state.heldQty) : 0;
+    const basisQty = qty - covering;
+    state.boughtQty += basisQty;
+    state.boughtCost += basisQty * price;
     state.avgCost = state.boughtQty > 0 ? state.boughtCost / state.boughtQty : 0;
     state.heldQty += qty;
   } else {
@@ -32,15 +39,20 @@ function applyTrade(state, trade) {
     const costBasis = qty * state.avgCost;
     state.realizedPnl += proceeds - tax.total - costBasis;
     state.heldQty -= qty;
-    // Retire the sold quantity's basis at the going average, so a sale leaves
-    // the average unchanged and a later buy averages the remaining holding plus
-    // the new one. A non-positive holding keeps no basis: an oversell still
-    // realizes its whole sold quantity at the average above, but the next buy
-    // starts from itself alone.
-    if (state.heldQty > 0) {
-      state.boughtQty -= qty;
-      state.boughtCost -= costBasis;
-    } else {
+    // Retire the sold quantity's basis at the going average, by bought
+    // quantities: at most boughtQty can retire, so boughtQty always tracks
+    // bought-not-sold units and a sale never leaves basis on units it has
+    // already realized. A sale leaves the average unchanged and a later buy
+    // averages the remaining holding plus the new one.
+    const retired = Math.min(qty, state.boughtQty);
+    state.boughtQty -= retired;
+    state.boughtCost -= retired * state.avgCost;
+    // A non-positive holding keeps no basis: an oversell still realizes its
+    // whole sold quantity at the average above, but the next buy starts from
+    // itself alone. (A sale that dips the holding non-positive has already
+    // retired boughtQty to 0 above; this zeroes the genuinely basis-less case
+    // and any rounding dust the division left.)
+    if (state.heldQty <= 0) {
       state.boughtQty = 0;
       state.boughtCost = 0;
     }
