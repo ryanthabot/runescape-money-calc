@@ -514,7 +514,7 @@ function ShopDeals() {
     <div className="shop-deals-page">
       <PageHeader
         title="Shop Deals"
-        subtitle="Buy from in-game shops, sell on the Grand Exchange — every shop line from the wiki."
+        subtitle="Buy from in-game shops, sell on the Grand Exchange (profit after tax) — every shop line from the wiki."
         attribution
         meta={
           <>

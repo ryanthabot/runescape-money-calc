@@ -3,6 +3,7 @@ const express = require('express');
 const router = express.Router();
 const weirdgloop = require('../services/weirdgloop');
 const shopHarvest = require('../services/shopHarvest');
+const { taxOnSale } = require('../services/geTax');
 const { pageUrl } = require('../services/wiki');
 const { getDatabase } = require('../models/database');
 const {
@@ -77,12 +78,23 @@ function sortKeyFor(sort, figures) {
   }
 }
 
+// One line's figures: the GE sale pays the sale tax (2% of each sale, rounded
+// down per item; under 50 gp and Bonds exempt), so the profit is the taxed
+// sale minus the shop price, never the untaxed spread. The per-unit tax
+// travels with the row so the figure can be explained.
+function dealFigures(gePrice, shopPrice, name) {
+  const tax = taxOnSale({ unitPrice: gePrice, quantity: 1, name }).perItem;
+  return { gePrice, shopPrice, tax, profit: gePrice - tax - shopPrice };
+}
+
 // The full response row: object, icon and wiki URLs are built only for the
 // rows the page returns, never for the whole filtered store.
 function decorateDeal(line, item, stock) {
-  const gePrice = item.price || 0;
-  const shopPrice = line.store_sell_price || 0;
-  const profit = gePrice - shopPrice;
+  const { gePrice, shopPrice, tax, profit } = dealFigures(
+    item.price || 0,
+    line.store_sell_price || 0,
+    item.name
+  );
   const shopPage = line.shop_page || '';
   return {
     item_id: line.item_id,
@@ -94,6 +106,7 @@ function decorateDeal(line, item, stock) {
     stock,
     stock_infinite: line.stock_infinite === 1,
     profit_per_unit: profit,
+    tax_per_unit: tax,
     margin_pct: gePrice > 0 ? round1((profit / gePrice) * 100) : null,
     profit_per_stock: stock !== null && stock !== undefined ? profit * stock : null,
     shop_page: shopPage,
@@ -105,7 +118,7 @@ function decorateDeal(line, item, stock) {
 }
 
 // GET /api/shops/deals — profit screener over every harvested shop line.
-// Defaults to profitable-only (min_profit=1) sorted by per-unit profit.
+// Defaults to profitable-only (min_profit=1) sorted by after-tax per-unit profit.
 router.get('/deals', async (req, res, next) => {
   try {
     const sort = req.query.sort === undefined ? 'profit_per_unit' : String(req.query.sort);
@@ -161,10 +174,12 @@ router.get('/deals', async (req, res, next) => {
         continue;
       }
 
-      const gePrice = item.price || 0;
+      const { gePrice, shopPrice, profit } = dealFigures(
+        item.price || 0,
+        line.store_sell_price || 0,
+        item.name
+      );
       if (gePrice < priceFloor) continue;
-      const shopPrice = line.store_sell_price || 0;
-      const profit = gePrice - shopPrice;
       if (profit < profitFloor) continue;
 
       const stock = line.stock_infinite === 1 ? null : line.store_stock;
