@@ -178,9 +178,11 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   the Chronotes page) over the harvested `archaeology_*` store: per collection the materials
   cost, the total chronotes and its live value, the profit/loss, the XP with the
   archaeologist's outfit, the cost per XP and the profit per XP, ranked by profit per XP. An
-  unknown collection name answers 400; every priced figure carries the catalogue snapshot's
-  kind and age; an unknown price answers `prices_known: false` for the figures it affects,
-  never a 0. It states what it does not cover (disassembly is a separate money-maker, no
+  unknown collection name answers 400; every priced figure carries its kind and the age of
+  the source that answered it (a latest price the `/latest` feed's own instant, a catalogue
+  price the catalogue snapshot's, an unknown price none); an unknown price answers
+  `prices_known: false` for the figures it affects, never a 0.
+  It states what it does not cover (disassembly is a separate money-maker, no
   Methods row duplicates it, the Grand Exchange tax and the donation bin's 40% are not
   subtracted, only the outfit's flat XP buff). No screen yet. Data from the RuneScape Wiki.
 - **Skill XP calculator** — `GET /api/calculators/xp?skill=&from=&to=` answers what
