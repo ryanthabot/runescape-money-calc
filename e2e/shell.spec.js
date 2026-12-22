@@ -108,6 +108,23 @@ const CHIP_STATES = [
     archive: { text: /Refresh failed · /, state: 'failed', tone: 'warning' }
   },
   {
+    name: 'archive stale',
+    status: {
+      last_snapshot: ago(4 * MINUTE),
+      last_live_prices: ago(70 * MINUTE),
+      last_guide_prices: ago(9 * MINUTE),
+      // The archive's own capture is 3 days old while the prices stay live:
+      // its chip ages on its own clock, and the price chip does not.
+      last_archive_capture: ago(3 * DAY),
+      archive_capture_failed_at: null,
+      last_refresh_failed: false
+    },
+    text: LIVE_UPDATED,
+    state: 'live',
+    tone: 'neutral',
+    archive: { text: /^Stale · /, state: 'stale', tone: 'warning' }
+  },
+  {
     name: 'stale',
     status: {
       last_snapshot: ago(3 * DAY + 5 * HOUR),
@@ -165,7 +182,9 @@ test('the data-status chip renders in the footer, above Settings, in both themes
       const archiveChip = footer.locator('.sidebar-status .rs-data-status').nth(1);
       if (chip.archive) {
         await expect(archiveChip).toContainText('Archive');
-        await expect(archiveChip).toContainText(chip.archive.text);
+        // The status text alone, so an anchored regex pins the chip's own
+        // wording rather than the 'Archive' label in front of it.
+        await expect(archiveChip.locator('.rs-data-status-text')).toContainText(chip.archive.text);
         await expect(archiveChip).toHaveAttribute('data-state', chip.archive.state);
         await expect(archiveChip).toHaveClass(new RegExp(`rs-data-status--${chip.archive.tone}`));
       } else {
