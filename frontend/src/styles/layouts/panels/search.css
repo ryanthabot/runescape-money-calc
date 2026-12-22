@@ -39,6 +39,13 @@ html[data-layout='panels'] .item-page .live-prices-quotes {
   align-items: stretch;
 }
 
+/* A body with a single child — the feed answered but holds no trades for the
+   item, so the body is the EmptyState alone — spans the row: the three
+   columns are the loaded shape's, not a measure every state must fill alone. */
+html[data-layout='panels'] .item-page .live-prices-body > :only-child {
+  grid-column: 1 / -1;
+}
+
 html[data-layout='panels'] .item-page .live-prices-quote > .panel--hero {
   justify-content: center;
 }

@@ -280,4 +280,19 @@ describe('LivePricesPanel', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Loading live prices…');
     expect(document.querySelector('.live-prices-skeleton')).toHaveAttribute('aria-hidden', 'true');
   });
+
+  it('renders the loading skeleton inside the shared body, as the loaded shape', () => {
+    api.getLivePrices.mockReturnValue(new Promise(() => {}));
+    render(<LivePricesPanel itemId={4151} />);
+    // Every state fills the one body, so a layout arranges loading exactly
+    // like the figures (the Panels row places its children in columns): the
+    // two hero tiles, then the strip of averages.
+    const bodyEl = body();
+    expect(bodyEl).not.toBeNull();
+    const [quotes, averages] = [...bodyEl.children];
+    expect(quotes.tagName).toBe('UL');
+    expect(quotes).toHaveClass('live-prices-quotes', 'live-prices-skeleton');
+    expect(averages.tagName).toBe('DIV');
+    expect(averages).toHaveClass('live-prices-skeleton');
+  });
 });
