@@ -1,0 +1,97 @@
+import { describe, it, expect } from 'vitest';
+import { MAX_SHARE_CODE_LENGTH, checkShareCodeLength, checkDecodedMethod } from '../shareCodeLimits';
+// The shared codec is a UMD module: importing it registers self.MethodCodec
+// (the same pattern ShareImport.test.js uses).
+import '../../../shared/methodCodec.js';
+
+const MethodCodec = typeof self !== 'undefined' ? self.MethodCodec : undefined;
+
+// A hand-built code: encodeMethod caps its fields, so only a code from outside
+// the app can carry values past them (same helpers as ShareImport.test.js).
+function codeOf(payload) {
+  const b64 = btoa(JSON.stringify(payload))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+  return 'RS3M1.' + b64;
+}
+
+function payload(overrides = {}) {
+  return { v: 1, n: 'Shared', d: '', k: '', m: 1, t: '', r: [], i: [], o: [], x: 0, h: 0, u: '', ...overrides };
+}
+
+// The longest method encodeMethod can write: every capped string filled with
+// three-byte UTF-8 characters (CJK), every list full. This code is the app's
+// own product — the import limit has to admit it, or a link the app writes is
+// refused on another machine's import with "Share code is too long".
+function worstCaseMethod() {
+  return {
+    name: '名'.repeat(200),
+    description: 'あ'.repeat(5000),
+    skill: '問'.repeat(100),
+    intensity: '強'.repeat(50),
+    requirements: Array.from({ length: 50 }, () => ({ type: 'currency', label: '要'.repeat(300) })),
+    inputs: Array.from({ length: 50 }, () => ({ id: 9007199254740991, n: '物'.repeat(200), q: 1000000 })),
+    outputs: Array.from({ length: 50 }, () => ({ id: 9007199254740991, n: '物'.repeat(200), q: 1000000 })),
+    base_xp: 87.5,
+    iterations_per_hour: 1000000,
+    wiki_url: 'https://runescape.wiki/w/' + '頁'.repeat(480)
+  };
+}
+
+describe('share code length limit', () => {
+  it('admits the longest code encodeMethod can write, multi-byte text included', () => {
+    const code = MethodCodec.encodeMethod(worstCaseMethod());
+    expect(code.length).toBeLessThanOrEqual(MAX_SHARE_CODE_LENGTH);
+    expect(() => checkShareCodeLength(code)).not.toThrow();
+    const decoded = checkDecodedMethod(MethodCodec.decodeMethod(code));
+    expect(decoded.name).toBe('名'.repeat(200));
+    expect(decoded.inputs).toHaveLength(50);
+  });
+
+  it('still refuses a hostile fragment at the limit itself', () => {
+    expect(() => checkShareCodeLength('RS3M1.' + 'A'.repeat(MAX_SHARE_CODE_LENGTH + 1))).toThrow(
+      'Share code is too long'
+    );
+  });
+});
+
+describe('decoded numeric bounds', () => {
+  it.each([
+    ['iterations_per_hour', { h: 1e12 }, /invalid iterations-per-hour rate/],
+    ['iterations_per_hour', { h: -5 }, /invalid iterations-per-hour rate/],
+    ['iterations_per_hour', { h: 12.5 }, /invalid iterations-per-hour rate/],
+    ['iterations_per_hour', { h: 1000001 }, /invalid iterations-per-hour rate/],
+    ['base_xp', { x: -1 }, /invalid base XP/],
+    ['base_xp', { x: -0.5 }, /invalid base XP/]
+  ])('refuses a hand-edited link with %s past the encode bounds', (_field, patch, message) => {
+    const decoded = MethodCodec.decodeMethod(codeOf(payload(patch)));
+    expect(() => checkDecodedMethod(decoded)).toThrow(message);
+  });
+
+  it('admits the numeric bounds encodeMethod itself writes', () => {
+    const decoded = checkDecodedMethod(MethodCodec.decodeMethod(codeOf(payload({ x: 87.5, h: 1000000 }))));
+    expect(decoded.base_xp).toBe(87.5);
+    expect(decoded.iterations_per_hour).toBe(1000000);
+    expect(checkDecodedMethod(MethodCodec.decodeMethod(codeOf(payload({ x: 0, h: 0 }))))).toBeTruthy();
+  });
+
+  it('a non-numeric base_xp arrives as 0 — decodeMethod coerces it before the checks see it', () => {
+    // x: "abc" never carries past decode: Number("abc") || 0 is 0, the same
+    // value encodeMethod writes for it, so there is nothing left to refuse;
+    // the numeric checks bound what survives the coercion.
+    const decoded = checkDecodedMethod(MethodCodec.decodeMethod(codeOf(payload({ x: 'abc' }))));
+    expect(decoded.base_xp).toBe(0);
+  });
+
+  it('the published 2.0.0 share link still imports', () => {
+    // The upgrade fixture's real link (backend/test/upgrade.test.js pins it
+    // verbatim): the bounds must never refuse what the encoder writes.
+    const LEGACY_SHARE_LINK =
+      'RS3M1.eyJ2IjoxLCJuIjoiUHJheWVyIHBvdGlvbiBtaXhpbmcgKGN1c3RvbSkiLCJkIjoiQ3VzdG9tIHRlc3QgbWV0aG9kIiwiayI6IkhlcmJsb3JlIiwibSI6MSwidCI6Ik1lZGl1bSIsInIiOlt7InR5cGUiOiJza2lsbCIsImxhYmVsIjoiSGVyYmxvcmUgMzgifV0sImkiOlt7ImlkIjo5OSwibiI6IlJhbmFyciBwb3Rpb24gKHVuZmluaXNoZWQpIiwicSI6MX0seyJpZCI6MjMxLCJuIjoiU25hcGUgZ3Jhc3MiLCJxIjoxfV0sIm8iOlt7ImlkIjoxMzksIm4iOiJQcmF5ZXIgcG90aW9uICgzKSIsInEiOjF9XSwieCI6ODcuNSwiaCI6MjAwMCwidSI6Imh0dHBzOi8vcnVuZXNjYXBlLndpa2kvdy9IZXJibG9yZSJ9';
+    const decoded = checkDecodedMethod(MethodCodec.decodeMethod(LEGACY_SHARE_LINK));
+    expect(decoded.name).toBe('Prayer potion mixing (custom)');
+    expect(decoded.base_xp).toBe(87.5);
+    expect(decoded.iterations_per_hour).toBe(2000);
+  });
+});

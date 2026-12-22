@@ -1,15 +1,21 @@
 // Limits for an imported share code (shared/methodCodec.js).
 //
 // encodeMethod caps every field it writes: name 200, description 5000,
-// skill 100, intensity 50, wiki_url 500. decodeMethod trusts whatever a link
-// carries, so the import holds the same caps itself: an oversized fragment is
-// refused before the codec decodes (and allocates) it, and a decoded field
-// past its cap is refused instead of kept.
+// skill 100, intensity 50, wiki_url 500, base_xp a finite number rounded to
+// 2 decimals, iterations_per_hour an integer clamped to 0..1 000 000.
+// decodeMethod trusts whatever a link carries (it only coerces the numbers
+// with Number()), so the import holds the same caps itself: an oversized
+// fragment is refused before the codec decodes (and allocates) it, and a
+// decoded field past its cap is refused instead of kept.
 
-// The longest method encodeMethod can write is about 63 kB (every field at its
-// cap, every list full); this leaves headroom while staying far below a
-// hostile multi-megabyte fragment.
-export const MAX_SHARE_CODE_LENGTH = 100000;
+// The longest code encodeMethod can write: every capped string filled with
+// three-byte UTF-8 characters is about 41 000 characters ≈ 124 kB of payload
+// (a 1-byte-per-character estimate said 63 kB), the JSON keys, ids, quantities
+// and punctuation add about 5 kB, and base64url turns every 3 bytes into 4
+// characters — about 171 000 characters in total (measured). The limit admits
+// the app's own worst case with headroom while still refusing a hostile
+// multi-megabyte fragment before decode.
+export const MAX_SHARE_CODE_LENGTH = 200000;
 
 export const SHARE_FIELD_CAPS = Object.freeze({
   description: 5000,
@@ -25,6 +31,29 @@ const FIELD_LABELS = {
   wiki_url: 'wiki address'
 };
 
+// The numeric bounds encodeMethod writes. A hand-edited or legacy link can
+// carry x: -1 or h: 1e12 past decode (the codec only coerces), and the save
+// endpoint would answer it with a bare 422 — the import refuses them instead,
+// with the same clear error shape as the string caps. base_xp's rounding
+// check keeps a few ulps of slack so no float magnitude makes it refuse a
+// value the encoder itself wrote.
+const MAX_ITERATIONS_PER_HOUR = 1000000;
+
+function isEncodableBaseXp(value) {
+  if (!Number.isFinite(value) || value < 0) return false;
+  const rounded = Math.round(value * 100) / 100;
+  return Math.abs(value - rounded) <= Number.EPSILON * Math.max(1, Math.abs(value)) * 8;
+}
+
+function isEncodableRate(value) {
+  return Number.isInteger(value) && value >= 0 && value <= MAX_ITERATIONS_PER_HOUR;
+}
+
+const NUMERIC_FIELD_CHECKS = Object.freeze([
+  ['base_xp', isEncodableBaseXp, 'base XP'],
+  ['iterations_per_hour', isEncodableRate, 'iterations-per-hour rate']
+]);
+
 export function checkShareCodeLength(input) {
   if (String(input ?? '').trim().length > MAX_SHARE_CODE_LENGTH) {
     throw new Error('Share code is too long');
@@ -35,6 +64,11 @@ export function checkDecodedMethod(method) {
   for (const [field, cap] of Object.entries(SHARE_FIELD_CAPS)) {
     if (String(method?.[field] ?? '').length > cap) {
       throw new Error(`Share code has an invalid ${FIELD_LABELS[field]}`);
+    }
+  }
+  for (const [field, isEncodable, label] of NUMERIC_FIELD_CHECKS) {
+    if (!isEncodable(method?.[field])) {
+      throw new Error(`Share code has an invalid ${label}`);
     }
   }
   return method;
