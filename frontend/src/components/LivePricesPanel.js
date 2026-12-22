@@ -169,7 +169,10 @@ function Frame({ panelRef, head, status, children }) {
   );
 }
 
-// The figures on screen, marked busy while a Refresh replaces them.
+// The body every state fills — the skeleton standing in for the figures, the
+// empty state when the feed knows no trades, the figures themselves — marked
+// busy while a Refresh replaces them. One container, so a layout arranges
+// every state the same way (the Panels row places its children in columns).
 function LiveBody({ busy, children }) {
   return (
     <div className="live-prices-body" aria-busy={busy || undefined}>
@@ -284,7 +287,9 @@ export default function LivePricesPanel({ itemId, id, item }) {
   if (loading) {
     return (
       <Frame panelRef={panelRef} head={head} status={status}>
-        <SkeletonBody />
+        <LiveBody busy={refreshing}>
+          <SkeletonBody />
+        </LiveBody>
       </Frame>
     );
   }
