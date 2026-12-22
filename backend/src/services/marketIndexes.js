@@ -82,16 +82,22 @@ function retryDelayMs(failures) {
   return Math.min(SERIES_RETRY_BASE_MS * 2 ** exponent, SERIES_RETRY_MAX_MS);
 }
 
-// Whether one index's 90-day series is due: never fetched, past its TTL, or
-// past the back-off after a failure. A missing entry has nothing to fetch it
-// for - the /latest response fills prices first.
+// Whether one index's 90-day series is due: after a failure, only once its
+// back-off has elapsed - even when an earlier attempt succeeded, whose old
+// seriesFetchedAt would otherwise make it due on every read; otherwise never
+// fetched or past its TTL. A missing entry has nothing to fetch it for - the
+// /latest response fills prices first.
 function seriesDue(entry, now) {
   if (!entry) return false;
+  const failures = entry.seriesFailures || 0;
+  if (failures > 0 && Number.isFinite(entry.seriesAttemptedAt)) {
+    return now - entry.seriesAttemptedAt >= retryDelayMs(failures);
+  }
   if (Number.isFinite(entry.seriesFetchedAt)) {
     return now - entry.seriesFetchedAt >= SERIES_TTL_MS;
   }
   if (!Number.isFinite(entry.seriesAttemptedAt)) return true;
-  return now - entry.seriesAttemptedAt >= retryDelayMs(entry.seriesFailures);
+  return now - entry.seriesAttemptedAt >= retryDelayMs(failures);
 }
 
 // Whether a refresh would do anything: a price is missing, or a series is
