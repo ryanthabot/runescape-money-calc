@@ -32,6 +32,18 @@ function applyTrade(state, trade) {
     const costBasis = qty * state.avgCost;
     state.realizedPnl += proceeds - tax.total - costBasis;
     state.heldQty -= qty;
+    // Retire the sold quantity's basis at the going average, so a sale leaves
+    // the average unchanged and a later buy averages the remaining holding plus
+    // the new one. A non-positive holding keeps no basis: an oversell still
+    // realizes its whole sold quantity at the average above, but the next buy
+    // starts from itself alone.
+    if (state.heldQty > 0) {
+      state.boughtQty -= qty;
+      state.boughtCost -= costBasis;
+    } else {
+      state.boughtQty = 0;
+      state.boughtCost = 0;
+    }
   }
   return state;
 }

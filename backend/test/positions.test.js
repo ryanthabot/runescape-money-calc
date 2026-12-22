@@ -27,7 +27,33 @@ describe('applyTrade', () => {
   it('keeps the average cost unchanged by a sale', () => {
     const state = replayTrades([trade(1, '2026-01-01T00:00:00Z', 'buy', 10, 100), trade(2, '2026-01-02T00:00:00Z', 'sell', 5, 300)]);
     expect(state.avgCost).toBe(100);
-    expect(state.boughtQty).toBe(10);
+    // The sold 5 retired their 500 basis with them.
+    expect(state.boughtQty).toBe(5);
+    expect(state.boughtCost).toBe(500);
+  });
+
+  it("retires a sale's basis so a later buy averages the remaining holding plus it", () => {
+    const state = replayTrades([
+      trade(1, '2026-01-01T00:00:00Z', 'buy', 10, 100),
+      trade(2, '2026-01-02T00:00:00Z', 'sell', 5, 300),
+      trade(3, '2026-01-03T00:00:00Z', 'buy', 10, 200)
+    ]);
+    // 5 units at 100 remain after the sale; the buy adds 10 at 200.
+    expect(state.heldQty).toBe(15);
+    expect(state.avgCost).toBeCloseTo(2500 / 15, 10);
+    expect(investedOf(state)).toBe(2500);
+    // At a 100 gp price the holding is worth 1500 against its 2500 basis.
+    expect(15 * 100 - investedOf(state)).toBe(-1000);
+  });
+
+  it('starts a re-buy after a full exit from the new buy alone', () => {
+    const state = replayTrades([
+      trade(1, '2026-01-01T00:00:00Z', 'buy', 10, 100),
+      trade(2, '2026-01-02T00:00:00Z', 'sell', 10, 300),
+      trade(3, '2026-01-03T00:00:00Z', 'buy', 10, 200)
+    ]);
+    expect(state.avgCost).toBe(200);
+    expect(investedOf(state)).toBe(2000);
   });
 
   it('exempts a bond sale from tax by the sale row\'s own stored name', () => {
@@ -70,6 +96,18 @@ describe('oversell conventions (pinned)', () => {
     expect(state.avgCost).toBe(100);
     expect(state.heldQty).toBe(5);
     expect(investedOf(state)).toBe(500);
+  });
+
+  it('a buy after an oversell starts from the new buy alone', () => {
+    const state = replayTrades([
+      trade(1, '2026-01-01T00:00:00Z', 'buy', 5, 100),
+      trade(2, '2026-01-02T00:00:00Z', 'sell', 8, 300),
+      trade(3, '2026-01-03T00:00:00Z', 'buy', 10, 200)
+    ]);
+    // The oversold sale left no basis to average the 200 gp buy against.
+    expect(state.avgCost).toBe(200);
+    expect(state.heldQty).toBe(7);
+    expect(investedOf(state)).toBe(1400);
   });
 
   it('investedOf is 0 for an exactly closed position', () => {
