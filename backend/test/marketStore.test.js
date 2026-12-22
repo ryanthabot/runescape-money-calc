@@ -302,7 +302,7 @@ describe('marketStore.backfillItem', () => {
 });
 
 describe('marketStore.buildStatsMap window', () => {
-  it('reads 90 stored days so the signal median sees history beyond 30 days', () => {
+  it('reads 90 stored days so the signal median sees history beyond 30 days', async () => {
     const db = getDatabase();
     const stmt = db.prepare(
       'INSERT OR REPLACE INTO price_history (item_id, day, price, volume) VALUES (?, ?, ?, ?)'
@@ -310,7 +310,7 @@ describe('marketStore.buildStatsMap window', () => {
     stmt.run(900, dayOffset(60), 100, 40); // older than the former 30-day window
     stmt.run(900, dayOffset(0), 300, 80);
 
-    const stats = marketStore.buildStatsMap(db).get(900);
+    const stats = (await marketStore.buildStatsMap(db)).get(900);
     expect(stats.median90).toBe(200); // both rows count; the 60-day-old one too
     expect(stats.avgVolume).toBe(60); // (40 + 80) / 2
     expect(stats.priorAvgVolume).toBe(40);

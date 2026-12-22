@@ -1,6 +1,6 @@
 const weirdgloop = require('./weirdgloop');
 const { median } = require('./chartStats');
-const { inBatches } = require('./boundedWrite');
+const { inBatches, yieldToEventLoop } = require('./boundedWrite');
 
 // Full-market price history store. The hourly item catalogue already contains
 // a price + daily volume for EVERY item, so snapshotting it once per day (and
@@ -248,20 +248,42 @@ function computeStats(db, itemId) {
 // The result is request-independent — it depends only on the stored rows —
 // so it is cached and both hot callers (GET /api/market/screener,
 // GET /api/market/summary) share one scan per data change instead of paying
-// the ~100 ms full-window scan on every view. Invalidation marker, cheapest
-// parts first: the UTC day (the 30-day window itself shifts at midnight),
-// the write epoch above (catches in-place REPLACEs of today's row), and a
-// plain COUNT(*) — an index-only scan, ~0.04 ms at 210k rows — that also
-// catches row adds/removes by writers outside this module.
+// the full-window scan on every view. Invalidation marker, cheapest parts
+// first: the UTC day (the 30-day window itself shifts at midnight), the
+// write epoch above (catches in-place REPLACEs of today's row), and a plain
+// COUNT(*) — an index-only scan, ~0.04 ms at 210k rows — that also catches
+// row adds/removes by writers outside this module.
 //
 // A changed marker never triggers the scan inside the request: during the
 // history backfill every item writes, and each Screener poll after a write
 // would otherwise block the event loop for the whole aggregate. Instead the
 // previous map keeps being served and one coalesced rebuild runs on the next
-// turn of the event loop (setImmediate). Only the first call, when there is
-// no previous map for this database, builds synchronously.
+// turn of the event loop (setImmediate).
+//
+// The scan itself is bounded (issue #925): the whole 90-day window is
+// ~210k rows, and materialising it in one statement — on the first view's
+// stack, or as one block inside the rebuild — held the event loop for well
+// over the vision's 100 ms budget. scanStatsMap therefore reads the window
+// in keyset-paginated chunks of a few thousand rows (the (item_id, day)
+// primary key serves both the range and the ordering, so the chunks
+// concatenate into exactly the ordered stream the single scan read) and
+// yields to the event loop between chunks — the shape #893 gave the
+// snapshot writes. The first view still waits for its map (there is no
+// previous one to serve), but no longer holds the loop for the whole
+// window; the rebuild is the same chunked scan.
 let statsCache = { db: null, marker: null, map: null };
 let statsRebuildScheduled = false;
+let statsScanInFlight = null; // { db, promise } — concurrent first views share one scan
+
+// Rows per bounded read of the window: a few thousand keeps one chunk's
+// synchronous work in the low single-digit milliseconds, far under the
+// 100 ms budget, while the whole scan still needs only a handful of turns.
+const STATS_SCAN_CHUNK_ROWS = 4000;
+
+const STATS_SCAN_FIRST_CHUNK_SQL =
+  'SELECT item_id, day, price, volume FROM price_history WHERE day >= ? ORDER BY item_id, day ASC LIMIT ?';
+const STATS_SCAN_NEXT_CHUNK_SQL =
+  'SELECT item_id, day, price, volume FROM price_history WHERE day >= ? AND (item_id, day) > (?, ?) ORDER BY item_id, day ASC LIMIT ?';
 
 function statsMarker(db) {
   return `${utcDay()}|${statsWriteEpoch}|${db
@@ -269,24 +291,32 @@ function statsMarker(db) {
     .get().n}`;
 }
 
-function scanStatsMap(db, marker) {
+async function scanStatsMap(db, marker) {
   const cutoff = utcDay(new Date(Date.now() - 90 * 86400000));
-  const rows = db
-    .prepare(
-      'SELECT item_id, day, price, volume FROM price_history WHERE day >= ? ORDER BY item_id, day ASC'
-    )
-    .all(cutoff);
-
   const statsById = new Map();
   let currentId = null;
   let series = [];
-  for (const row of rows) {
-    if (row.item_id !== currentId) {
-      if (currentId !== null) statsById.set(currentId, statsFromSeries(series));
-      currentId = row.item_id;
-      series = [];
+
+  const firstChunk = db.prepare(STATS_SCAN_FIRST_CHUNK_SQL);
+  const nextChunk = db.prepare(STATS_SCAN_NEXT_CHUNK_SQL);
+  let cursor = null; // last (item_id, day) of the previous chunk
+  while (true) {
+    const rows =
+      cursor === null
+        ? firstChunk.all(cutoff, STATS_SCAN_CHUNK_ROWS)
+        : nextChunk.all(cutoff, cursor[0], cursor[1], STATS_SCAN_CHUNK_ROWS);
+    for (const row of rows) {
+      if (row.item_id !== currentId) {
+        if (currentId !== null) statsById.set(currentId, statsFromSeries(series));
+        currentId = row.item_id;
+        series = [];
+      }
+      series.push(row);
     }
-    series.push(row);
+    if (rows.length < STATS_SCAN_CHUNK_ROWS) break; // the window is exhausted
+    const last = rows[rows.length - 1];
+    cursor = [last.item_id, last.day];
+    await yieldToEventLoop(); // one turn between chunks: pending work gets served
   }
   if (currentId !== null) statsById.set(currentId, statsFromSeries(series));
 
@@ -294,30 +324,52 @@ function scanStatsMap(db, marker) {
   return statsById;
 }
 
-function buildStatsMap(db) {
+async function buildStatsMap(db) {
   const marker = statsMarker(db);
   if (statsCache.db === db && statsCache.marker === marker) {
     return statsCache.map;
   }
 
-  // Nothing cached for this database yet: the first view pays the scan.
+  // Nothing cached for this database yet: the first view pays the scan —
+  // chunked and yielding, per the comment above — and concurrent first
+  // views share the one in-flight scan instead of racing two of them.
   if (statsCache.db !== db || !statsCache.map) {
-    return scanStatsMap(db, marker);
+    if (statsScanInFlight && statsScanInFlight.db === db) {
+      return statsScanInFlight.promise;
+    }
+    const promise = scanStatsMap(db, marker).finally(() => {
+      if (statsScanInFlight && statsScanInFlight.promise === promise) {
+        statsScanInFlight = null;
+      }
+    });
+    statsScanInFlight = { db, promise };
+    return promise;
   }
 
   // Stored rows changed: serve the previous map and rebuild once, off the
-  // request's stack. The rebuild re-reads the marker so a write that lands
-  // while it waits is not missed.
+  // request's stack. The rebuild re-reads the marker when it starts, so a
+  // write that lands while it waits is not missed; the marker it stores is
+  // the one it started from, so a write that lands DURING the chunked scan
+  // — between two chunks' yields, which is now possible — still leaves the
+  // cache's marker behind the live one, and the next request schedules
+  // another rebuild that includes it. The coalescing flag stays held until
+  // the scan finishes, so calls that arrive during a rebuild neither pay a
+  // scan of their own nor queue a second one behind the running scan.
   if (!statsRebuildScheduled) {
     statsRebuildScheduled = true;
-    setImmediate(() => {
-      statsRebuildScheduled = false;
-      if (statsCache.db !== db) return; // another database replaced the cache
+    setImmediate(async () => {
+      if (statsCache.db !== db) {
+        // another database replaced the cache
+        statsRebuildScheduled = false;
+        return;
+      }
       try {
-        scanStatsMap(db, statsMarker(db));
+        await scanStatsMap(db, statsMarker(db));
       } catch (err) {
         // The next request sees the stale marker and schedules another try.
         console.error('[market-store] stats rebuild failed:', err.message);
+      } finally {
+        statsRebuildScheduled = false;
       }
     });
   }

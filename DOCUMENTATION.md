@@ -53,10 +53,15 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   stats map behind the screener and summary is computed
   once per data change and cached in `marketStore` behind a cheap invalidation marker (UTC
   day + a write epoch bumped by every `price_history` write through the module + a
-  `COUNT(*)` row check), so the ~100 ms full-window scan is not paid per view: a changed
+  `COUNT(*)` row check), so the full-window scan is not paid per view: a changed
   marker keeps serving the previous map and schedules one coalesced rebuild on the next
   event-loop turn (`setImmediate`), so a request never runs the scan (only the first view,
-  with no map yet, builds it). Endpoints under
+  with no map yet, builds it, and concurrent first views share one in-flight scan); the
+  scan itself reads the window in keyset-paginated chunks of a few thousand rows with an
+  event-loop yield between chunks (issue #925), so no single synchronous block grows with
+  the catalogue — the first view waits for its map in bounded hops instead of holding the
+  loop for the whole window, and the rebuild holds its coalescing flag until it finishes
+  so calls arriving mid-rebuild neither pay a scan nor queue a second one. Endpoints under
   `/api/market`: `screener` (sortable deviation/volume/alch-spread ranking + filters,
   per-item `signals` from `services/marketSignals.js` (surge, dump, accumulation, wide
   spread, thin, alch, overpriced, each with the triggering figure, its kind and age),
