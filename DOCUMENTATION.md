@@ -36,8 +36,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   in `dist-desktop/` (~121 MB, better-sqlite3 asar-unpacked, backend prod-deps pruned,
   gold-coin app icon). Build: `npm run build:desktop`.
 - **Market data engine** (`backend/src/services/marketStore.js` + `poller.js`, schema
-  `002_market.sql`): hourly full-market snapshots of all traded RS3 items (7.3k) in one
-  transaction; per-item 90-day backfill (the 6h rate-limit marker is written only after a
+  `002_market.sql`): hourly full-market snapshots of all traded RS3 items (7.3k) written in
+  bounded batches (250 rows per transaction) with an event-loop yield between them
+  (`services/boundedWrite.js`), so the hourly tick never blocks a request past the vision's
+  100 ms budget; per-item 90-day backfill (the 6h rate-limit marker is written only after a
   successful pull, so a failed fetch keeps its retry window; a pass that leaves items sparse
   retries them and ends `incomplete` with the remaining count in `backfill_sparse`, never
   `done`); deviation stats. The 90-day stats map behind the screener and summary is computed
