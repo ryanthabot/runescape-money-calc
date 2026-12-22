@@ -29,6 +29,29 @@ const { getDatabase } = require('../src/models/database');
 
 // A recorded slice of bucket('update') — real rows, read 2026-12-20.
 const BUCKET_ROWS = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'update-bucket.json'), 'utf8')).rows;
+
+const BOLTS_PAGE = 'Update:Enchanted Bolts Rebalance & Cosmetic Gifting';
+
+// One captured instant for every warnings-window-relevant date (#929): the
+// warnings route checks only announcements published in the last 90 days
+// (routes/news.js WARNINGS_MAX_AGE_DAYS), so a seed pinned to a calendar date
+// goes red the day the window passes it — the pinned December 2026 dates
+// crossed it on 2027-03-18. The join carries the same clock from the other
+// side: a candidate wiki Update page is an index row dated the announcement's
+// own UTC day, so the recorded bucket row of the joined page moves with the
+// seeded announcement below. The slice's other recorded days (December 2026
+// and 2005) are fixed in the past, so the derived day never lands on one.
+const NOW = Date.now();
+const daysAgo = (days) => new Date(NOW - days * 24 * 60 * 60 * 1000).toISOString();
+const BOLTS_PUB_DATE = daysAgo(5);
+const BOLTS_DAY = new Date(Date.parse(BOLTS_PUB_DATE));
+const BOLTS_DAY_START = Date.UTC(BOLTS_DAY.getUTCFullYear(), BOLTS_DAY.getUTCMonth(), BOLTS_DAY.getUTCDate()) / 1000;
+const boltsBucketRow = BUCKET_ROWS.find((row) => row.page_name === BOLTS_PAGE);
+boltsBucketRow.date = BOLTS_DAY_START;
+boltsBucketRow.year = BOLTS_DAY.getUTCFullYear();
+boltsBucketRow.month = BOLTS_DAY.getUTCMonth() + 1;
+boltsBucketRow.day = BOLTS_DAY.getUTCDate();
+
 // A later slice the accumulation test sweeps: one row's type edited, one row
 // gone (the store must keep it), order shuffled.
 const BUCKET_ROWS_LATER = [
@@ -39,11 +62,12 @@ const BUCKET_ROWS_LATER = [
 
 // The recorded rendered Update page (trimmed) of the bolts rebalance.
 const BOLTS_HTML = fs.readFileSync(path.join(__dirname, 'fixtures', 'update-page-bolts.html'), 'utf8');
-const BOLTS_PAGE = 'Update:Enchanted Bolts Rebalance & Cosmetic Gifting';
 const BOLTS_OFFICIAL_URL = 'https://rs.runescape.com/news/19770-enchanted-bolts-rebalance--cosmetic-gifting-';
 
 // The recorded RSS feed (the existing news fixture): three announcements whose
 // links are news-page spellings no Update page embeds, so they stay unjoined.
+// Its pubDates stay as recorded — nothing here window-checks them: the join
+// has no window, and the chained-join test counts rows, not dates.
 const FEED_XML = fs.readFileSync(path.join(__dirname, 'fixtures', 'news-feed.rss'), 'utf8');
 
 // --- Seed helpers ---------------------------------------------------------------
@@ -53,7 +77,7 @@ const BOLTS = {
   title: 'Enchanted Bolts Rebalance & Cosmetic Gifting ',
   category: 'Game Updates',
   link: 'https://secure.runescape.com/m=news/enchanted-bolts-rebalance--cosmetic-gifting-',
-  pub_date: '2026-12-14T00:00:00.000Z'
+  pub_date: BOLTS_PUB_DATE
 };
 // The same official post spelled the wiki's own way (the rs.runescape.com form
 // carries the numeric post id) — the join must answer identically.
@@ -62,14 +86,14 @@ const BOLTS_RS_SPELLING = {
   title: 'Enchanted Bolts Rebalance & Cosmetic Gifting',
   category: 'Game Updates',
   link: BOLTS_OFFICIAL_URL,
-  pub_date: '2026-12-14T00:00:00.000Z'
+  pub_date: BOLTS_PUB_DATE
 };
 const UNMATCHED = {
   guid: 'https://secure.runescape.com/m=news/a-post-no-page-embeds',
   title: 'A post no Update page embeds',
   category: 'Game Updates',
   link: 'https://secure.runescape.com/m=news/a-post-no-page-embeds',
-  pub_date: '2026-12-14T00:00:00.000Z'
+  pub_date: BOLTS_PUB_DATE
 };
 const NO_DATE = {
   guid: 'https://secure.runescape.com/m=news/an-undated-announcement',
@@ -211,7 +235,7 @@ describe('the wiki Update index harvest', () => {
       page_name: BOLTS_PAGE,
       title: 'Enchanted Bolts Rebalance & Cosmetic Gifting',
       type: 'Game update',
-      update_date: 1797249600,
+      update_date: BOLTS_DAY_START,
       wiki_url: 'https://runescape.wiki/w/Update:Enchanted%20Bolts%20Rebalance%20%26%20Cosmetic%20Gifting'
     });
     // The wiki module's type list is open-ended: stored verbatim, not validated.
@@ -331,9 +355,10 @@ describe('the announcement join', () => {
     ]);
     expect(typeof page.text_fetched_at).toBe('string');
 
-    // Only the announcement's own day was a candidate: the December 15 index
-    // row was never fetched, and the unmatchable announcement fetched the same
-    // page once (shared cache) and stayed unjoined.
+    // Only the announcement's own day was a candidate: the recorded slice's
+    // other index rows sit on other days and were never fetched, and the
+    // unmatchable announcement fetched the same page once (shared cache) and
+    // stayed unjoined.
     const parseCallsMade = parseCalls();
     expect(parseCallsMade).toHaveLength(1);
     expect(parseCallsMade[0][1].params.page).toBe(BOLTS_PAGE);
@@ -427,10 +452,12 @@ describe('GET /api/news/warnings', () => {
     seedWatch(4151, 'Abyssal whip', 2); // watched, unmentioned
     seedWatch(995, 'Coins', 3); // watched; the page only says "RuneCoins" — no boundary
     seedWatch(9341, 'Onyx bolts', 4); // watched AND held
-    seedTrade(9342, 'Dragonstone bolts', 'buy', 500, 900, '2026-12-10T00:00:00Z'); // held only
-    seedTrade(9341, 'Onyx bolts', 'buy', 100, 5000, '2026-12-10T00:00:00Z');
-    seedTrade(9340, 'Diamond bolts', 'buy', 10, 300, '2026-12-10T00:00:00Z');
-    seedTrade(9340, 'Diamond bolts', 'sell', 10, 300, '2026-12-11T00:00:00Z'); // sold out: holds nothing
+    // The held set replays the trades pairwise (no window), but the seeds stay
+    // on the derived clock like the rest of the window-relevant dates (#929).
+    seedTrade(9342, 'Dragonstone bolts', 'buy', 500, 900, daysAgo(7)); // held only
+    seedTrade(9341, 'Onyx bolts', 'buy', 100, 5000, daysAgo(7));
+    seedTrade(9340, 'Diamond bolts', 'buy', 10, 300, daysAgo(7));
+    seedTrade(9340, 'Diamond bolts', 'sell', 10, 300, daysAgo(6)); // sold out: holds nothing
 
     const res = await request(app).get('/api/news/warnings');
     expect(res.status).toBe(200);
@@ -474,7 +501,7 @@ describe('GET /api/news/warnings', () => {
     seedJoinedAnnouncement({
       guid: 'https://secure.runescape.com/m=news/whipsword-tune',
       title: 'A Whipsword Tune',
-      pub_date: '2026-12-18T00:00:00.000Z',
+      pub_date: daysAgo(4), // newer than the bolts announcement below
       page_name: 'Update:A Whipsword Tune',
       page_title: 'A Whipsword Tune',
       page_text: 'The abyssal whip special attack loses five percent. Whisper of the whip is unchanged.',
@@ -508,14 +535,14 @@ describe('GET /api/news/warnings', () => {
     seedJoinedAnnouncement({
       guid: 'https://secure.runescape.com/m=news/charms-of-a-dual-name',
       title: 'Charms of a Dual Name',
-      pub_date: '2026-12-15T00:00:00.000Z',
+      pub_date: daysAgo(6),
       page_name: 'Update:Charms of a Dual Name',
       page_title: 'Charms of a Dual Name',
       page_text: 'The apple charm joins the Banana charm on the drop table.',
       fetched_at: '2026-12-19T00:00:00.000Z'
     });
-    seedTrade(91001, 'apple charm', 'buy', 10, 100, '2026-12-16T00:00:00Z');
-    seedTrade(91002, 'Banana charm', 'buy', 10, 100, '2026-12-16T00:00:00Z');
+    seedTrade(91001, 'apple charm', 'buy', 10, 100, daysAgo(4));
+    seedTrade(91002, 'Banana charm', 'buy', 10, 100, daysAgo(4));
 
     const res = await request(app).get('/api/news/warnings');
     expect(res.status).toBe(200);
@@ -523,7 +550,6 @@ describe('GET /api/news/warnings', () => {
   });
 
   it('stays inside its window: older joined announcements are not checked', async () => {
-    const daysAgo = (days) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
     seedJoinedAnnouncement({
       guid: 'https://secure.runescape.com/m=news/old-whipsword-news',
       title: 'Old whipsword news',
@@ -564,7 +590,7 @@ describe('GET /api/news/warnings', () => {
       page_text: 'Dragonstone bolts gained a new effect.',
       fetched_at: '2026-12-19T00:00:00.000Z'
     });
-    seedTrade(9342, 'Dragonstone bolts', 'buy', 500, 900, '2026-12-10T00:00:00Z');
+    seedTrade(9342, 'Dragonstone bolts', 'buy', 500, 900, daysAgo(3));
     // Restore the shared mock's own implementations afterwards: clearAllMocks
     // clears calls, never implementations.
     const mappingImpl = weirdgloop.getItemMapping.getMockImplementation();
@@ -583,5 +609,30 @@ describe('GET /api/news/warnings', () => {
     expect(res.body.warnings.map((w) => [w.item_name, w.kinds])).toEqual([['Dragonstone bolts', ['held']]]);
     expect(weirdgloop.getItemMapping).not.toHaveBeenCalled();
     expect(weirdgloop.getLatestPrices).not.toHaveBeenCalled();
+  });
+
+  it('seeds its window-relevant dates inside the window, derived from the run clock (#929)', () => {
+    // The route checks only announcements with pub_date >= now - 90 days, and
+    // the join matches a candidate wiki page on the announcement's own UTC
+    // day: a seed (or bucket row) pinned to a calendar date goes red the day
+    // the window passes it — the December 2026 fixtures crossed it on
+    // 2027-03-18. The fixtures derive from one captured instant instead, well
+    // inside the window; this pins that construction.
+    const windowMs = 90 * 24 * 60 * 60 * 1000;
+    const marginMs = 30 * 24 * 60 * 60 * 1000;
+    for (const pubDate of [BOLTS.pub_date, BOLTS_RS_SPELLING.pub_date, UNMATCHED.pub_date]) {
+      const age = NOW - Date.parse(pubDate);
+      expect(age).toBeGreaterThan(0);
+      expect(age).toBeLessThan(marginMs);
+      expect(age).toBeLessThan(windowMs);
+    }
+    // The recorded bucket row for the joined page sits on the seeded
+    // announcement's own UTC day, so the join finds its candidate at any run
+    // date (a day apart in either direction would leave the announcement
+    // unjoined and the warnings empty).
+    expect(BUCKET_ROWS.find((row) => row.page_name === BOLTS_PAGE).date).toBe(BOLTS_DAY_START);
+    // And the helper really does escape the window at 100 days, the shape the
+    // route must exclude.
+    expect(NOW - Date.parse(daysAgo(100))).toBeGreaterThan(windowMs);
   });
 });

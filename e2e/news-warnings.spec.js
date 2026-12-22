@@ -19,14 +19,18 @@ const UPDATE_PAGE = {
   matched_url: 'https://rs.runescape.com/news/19780-winter-update-frost-foundry'
 };
 
-// Held trades: the page text mentions the godsword, never the whip.
+// Held trades: the page text mentions the godsword, never the whip. The
+// trades replay compares traded_at pairwise (the held set has no window), but
+// the seeds stay on the run's clock like the rest of the warnings fixtures,
+// which e2e/server.js derives at startup (#929).
+const TRADED_AT = new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString();
 const MENTIONED = {
   item_name: 'Saradomin godsword',
   api_item_id: 11698,
   direction: 'buy',
   quantity: 1,
   price_each: 1000000,
-  traded_at: '2026-12-18T10:00:00Z'
+  traded_at: TRADED_AT
 };
 const UNMENTIONED = {
   item_name: 'Abyssal whip',
@@ -34,7 +38,7 @@ const UNMENTIONED = {
   direction: 'buy',
   quantity: 1,
   price_each: 1600000,
-  traded_at: '2026-12-18T10:00:00Z'
+  traded_at: TRADED_AT
 };
 
 async function getJson(request, path) {
@@ -120,6 +124,11 @@ test('a joined Update page warns about held items it mentions', async ({ request
     });
     expect(warning.kinds).toContain('held');
     expect(warning.update_page.fetched_at).toEqual(expect.any(String));
+    // The route checks only announcements inside its 90-day window: the
+    // served pubDate must sit inside it at this run's clock, well away from
+    // the edge, not pinned to a calendar date (#929).
+    expect(warning.announcement.age_seconds).toBeGreaterThan(0);
+    expect(warning.announcement.age_seconds).toBeLessThan(90 * 24 * 60 * 60);
 
     // The held item the page text never mentions produced no warning.
     expect(answer.warnings.map((row) => row.item_name)).not.toContain('Abyssal whip');
