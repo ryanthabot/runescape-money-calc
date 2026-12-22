@@ -28,12 +28,18 @@ import '../styles/DataTable.css';
 //   row does something other than open details (a picker picks its item).
 // - sortable (default true): false for a table whose order is the page's — a
 //   ledger, a list being edited — which then shows no sort controls and no
-//   sort buttons in its headers, whatever the columns say.
+//   sort buttons in its headers, whatever the columns say. The toolbar stays
+//   when the table has something else to hold: the view switch, or a summary.
+// - maxSortKeys: how many columns may sort at once (the default is the
+//   multi-key stack's four). A route that sorts by one key only takes `1`: a
+//   new key then replaces the one before it, and the hint says so.
 // - loading, loadingLabel, empty, error: the skeleton state, the node shown
 //   when there are no rows, and the node (with its Retry) shown instead of
 //   everything when the owner's request failed
 // - summary: a node the page shows at the end of the toolbar, over rows only —
 //   how many rows there are, say (a page makes it a live region itself)
+// - footer: a node under the rows — the totals of a working (a `tfoot` in the
+//   table, a line after the cards), never sorted and never clicked
 // - onEndReached, loadingMore: with a handler the component owns the scroll
 //   container and the sentinel that calls it
 // - loadMoreError: the node shown where "Loading more…" sits when the next
@@ -43,7 +49,9 @@ import '../styles/DataTable.css';
 
 const FALLBACK_SORT = [{ name: 'name', direction: 'asc' }];
 const TABLE_SORT_HINT = 'Click a column to sort — click several to combine';
+const SINGLE_TABLE_SORT_HINT = 'Click a column to sort — click again to reverse';
 const CARDS_SORT_HINT = 'Click to sort — click several to combine';
+const SINGLE_CARDS_SORT_HINT = 'Click to sort — click again to reverse';
 
 // The arrangement a data page opens on in each app layout (vision, Goal 4):
 // Ledger and Panels read as dense tables, Cards as a card grid.
@@ -204,11 +212,14 @@ function DataTable({
   loadingMore = false,
   loadMoreError = null,
   summary = null,
+  footer = null,
+  maxSortKeys,
   className = '',
 }) {
   const isCards = arrangement === 'cards';
   const initialSort = Array.isArray(defaultSort) && defaultSort.length > 0 ? defaultSort : FALLBACK_SORT;
-  const sort = useMultiSort(initialSort);
+  const singleKey = maxSortKeys === 1;
+  const sort = useMultiSort(initialSort, undefined, { maxKeys: maxSortKeys });
   const baseId = useId();
 
   // Report real sort changes (never the mount) with the stack and its
@@ -366,6 +377,7 @@ function DataTable({
             );
           })}
         </tbody>
+        {footer != null && <tfoot>{footer}</tfoot>}
       </table>
       <LoadMoreSlot loadingMore={loadingMore} error={loadMoreError} />
       {hasOnEndReached && <div ref={sentinelRef} className="data-table-sentinel" aria-hidden="true" />}
@@ -427,6 +439,7 @@ function DataTable({
           );
         })}
       </ul>
+      {footer != null && <div className="data-table-cards-footer">{footer}</div>}
       <LoadMoreSlot loadingMore={loadingMore} error={loadMoreError} />
       {hasOnEndReached && <div ref={sentinelRef} className="data-table-sentinel" aria-hidden="true" />}
     </div>
@@ -435,20 +448,43 @@ function DataTable({
   // The sort controls and the view switch only make sense over rows (and
   // where the table sorts); they also stay through a re-query so the control
   // just used does not jump.
-  const hasControls = sortable && !error && (loading || rows.length > 0);
+  // The toolbar holds the sort controls, the page's summary and the view
+  // switch. The sort controls and the switch only make sense over rows (and
+  // the sort controls only where the table sorts); they also stay through a
+  // re-query so the control just used does not jump. A table that does not
+  // sort but switches arrangement still gets the toolbar, for the switch.
   const switchable = typeof onArrangementChange === 'function';
+  const hasToolbar =
+    !error &&
+    (loading || rows.length > 0) &&
+    (sortable || switchable || summary != null);
 
   return (
     <div className={`data-table data-table--${isCards ? 'cards' : 'table'} ${className}`.trim()}>
-      {hasControls && (
+      {hasToolbar && (
         <div className="data-table-toolbar">
-          <div className="data-table-toolbar-start">
-            {isCards ? (
-              <SortButtons columns={columns} sort={sort} hint={CARDS_SORT_HINT} />
-            ) : (
-              <SortChips columns={columns} sort={sort} hint={TABLE_SORT_HINT} />
-            )}
-          </div>
+          {/* Without sort controls an empty start slot still takes the free
+              width, so the switch keeps its place at the end. */}
+          {!sortable && (
+            <div className="data-table-toolbar-start" aria-hidden="true" />
+          )}
+          {sortable && (
+            <div className="data-table-toolbar-start">
+              {isCards ? (
+                <SortButtons
+                  columns={columns}
+                  sort={sort}
+                  hint={singleKey ? SINGLE_CARDS_SORT_HINT : CARDS_SORT_HINT}
+                />
+              ) : (
+                <SortChips
+                  columns={columns}
+                  sort={sort}
+                  hint={singleKey ? SINGLE_TABLE_SORT_HINT : TABLE_SORT_HINT}
+                />
+              )}
+            </div>
+          )}
           {summary != null && <div className="data-table-summary">{summary}</div>}
           {switchable && (
             <ViewSwitch name={`${baseId}-view`} value={arrangement} onChange={onArrangementChange} />

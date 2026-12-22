@@ -607,6 +607,53 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   The response's `wiki` block carries the wiki attribution line's source (page, module and
   access date); the licence line "Data from the RuneScape Wiki" renders on the screen when
   the design lead builds it.
+- **Methods and Guides in the design direction** (round 2, slice 6 of
+  `docs/design/direction.md`; its section 6.16 holds every decision): both pages are composed
+  from the shared parts and their stylesheets keep only layout; the Methods page's own copy of
+  the clipboard helper is retired for `frontend/src/clipboard.js`. **Methods**: the shared
+  `PageHeader` with the harvest's stamp as the "Wiki methods" chip (amber when stale or
+  failed), the guide-prices page chip and the count, "Harvest from wiki" as the header's one
+  action (offered once on a screen: the empty state carries it when there is nothing yet, and
+  a failed harvest is the red plate whose Retry is the way), the filters on the shared
+  toolbar (search, source, skill, members, Clear filters), and the list as the shared
+  `DataTable` in the layout's own arrangement: the method (its wiki link and its skill
+  badge), its source badge, **profit per hour after tax beside the before-tax figure and the
+  figure the wiki states** (each with its unit in the header; the wiki's is the wiki's claim
+  in plain ink, the em dash where it states none), profit per iteration, XP per hour and
+  access. The route sorts by one key and honours a direction, so the table sorts by one key
+  (`maxSortKeys={1}`): profit per hour, profit per iteration, XP per hour or name, each
+  reversible. Open methods become tabs of the **Compare** panel (up to eight, the least
+  recently activated evicted), which pins to the foot of the window while any is open — it
+  comes after the list in the flow, so opening a method never moves the row clicked — and
+  whose one Close button closes the active tab (never a control inside a tab: the old pane's
+  nested-interactive violation is gone). The detail carries the wiki link as an outline
+  button in its header, six `Stat`s each saying its kind (`live-computed` chips on the live
+  figures, `wiki-stated` on the wiki's: profit per hour after tax, the wiki's profit per
+  hour, profit per hour before tax, tax per iteration, profit per iteration with the
+  before-tax figure in its hint, XP per hour), the inputs and outputs as the shared table
+  with a `tfoot` of totals (the outputs show each line's tax and total after it; an exempt
+  line's tax is a real 0; an unpriced line's is unknown), requirements as the shared
+  `RequirementChips`, and Duplicate (the one primary), Share (the shared `ShareLinkDialog`)
+  and Edit in My Methods. An answer without the after-tax fields shows the em dash for them,
+  never the before-tax figure. **Guides**: the header with the sync's stamp as the "Wiki
+  guides" chip and the count, "Sync from wiki" offered once on a screen as above, the list
+  as the shared `DataTable` (the guide's name as its wiki link with its category badge, the
+  warning `modified` and gold `copy` badges, access, the stated profit per hour as the
+  emphasis figure). The guides route names two orders and takes no direction, so the order
+  is one select in the toolbar (profit high to low, name A to Z) and the table carries no
+  sort controls; the shared table now keeps its toolbar for the view switch on a table that
+  does not sort. **The address names the open guide** (`/guides?guide=<id>`): picking a
+  guide writes it, deleting the copy clears it, a refresh keeps it, and an id that is not a
+  whole number is "Guide not found." without a request. The reading pane beside the list is
+  a `Section` that stays in view (`fill` + `scroll`), showing the wiki link as an outline
+  button, the age of the guide's own page as a chip, the stated figure with its kind, the
+  requirement chips, the description and the actions. The editor is the shared `Modal` over
+  the form controls (the stated profit through `MoneyInput`, so `1.5m` is accepted;
+  requirements added and removed in place; a failed save is the red plate inside the dialog
+  with Retry, the edit kept). Both pages' files are clean under
+  `react-hooks/set-state-in-effect`, and the shared parts the slice added are in the
+  direction's section 6.9 (`DataTable`'s `footer` and `maxSortKeys`, `Section`'s `fill` and
+  `scroll`, `Tabs`' `fill`, `RequirementChips`, `ArrowRightIcon`).
 - **Wiki links & attribution**: item names in tables, lists and chips (screener rows and
   pulse chips, high alch, shop deals, saved items, frequent items, collections and the
   collection picker) render through `ItemName`, which turns the name into the shared

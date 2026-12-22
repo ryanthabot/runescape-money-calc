@@ -470,6 +470,76 @@ describe('DataTable', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
+  it('puts a footer node under the rows as the table’s footer, with no control in it', () => {
+    renderTable({
+      footer: (
+        <tr>
+          <th scope="row" colSpan={2}>
+            Total
+          </th>
+          <td className="data-table-num">3 items</td>
+        </tr>
+      ),
+    });
+    const footer = screen.getByRole('table').querySelector('tfoot');
+    expect(footer).not.toBeNull();
+    expect(within(footer).getByText('Total')).toHaveAttribute('scope', 'row');
+    expect(footer).toHaveTextContent('Total3 items');
+    expect(footer.querySelectorAll('button')).toHaveLength(0);
+  });
+
+  it('shows the same footer after the cards, and none without a node', () => {
+    const footer = <span>Total: 3 items</span>;
+    const { container, unmount } = render(
+      <DataTable {...tableProps({ arrangement: 'cards', footer })} />
+    );
+    expect(container.querySelector('.data-table-cards-footer')).toHaveTextContent('Total: 3 items');
+    unmount();
+
+    const { container: bare } = renderTable();
+    expect(bare.querySelector('tfoot')).toBeNull();
+    expect(bare.querySelector('.data-table-cards-footer')).toBeNull();
+  });
+
+  it('sorts by one key at a time when maxSortKeys is 1, and says so in the hint', async () => {
+    const onSortChange = vi.fn();
+    renderTable({ maxSortKeys: 1, onSortChange });
+    expect(screen.getByText('Click a column to sort — click again to reverse')).toBeInTheDocument();
+
+    await userEvent.click(headerButton('Price'));
+    expect(onSortChange).toHaveBeenLastCalledWith([{ name: 'price', direction: 'desc' }], 'price');
+    // Another header replaces the key instead of joining a stack.
+    await userEvent.click(headerButton('Volume'));
+    expect(onSortChange).toHaveBeenLastCalledWith([{ name: 'volume', direction: 'desc' }], 'volume');
+    expect(within(chipsRow()).queryByRole('button', { name: /^Price/ })).toBeNull();
+    // The second click flips the key, the third drops it: the default again.
+    await userEvent.click(headerButton('Volume'));
+    expect(onSortChange).toHaveBeenLastCalledWith([{ name: 'volume', direction: 'asc' }], '-volume');
+    await userEvent.click(headerButton('Volume'));
+    expect(onSortChange).toHaveBeenLastCalledWith([{ name: 'name', direction: 'asc' }], '-name');
+  });
+
+  it('carries the cards’ hint of the one-key sort too', () => {
+    renderTable({ maxSortKeys: 1, arrangement: 'cards' });
+    expect(screen.getByText('Click to sort — click again to reverse')).toBeInTheDocument();
+    expect(screen.queryByText('Click to sort — click several to combine')).toBeNull();
+  });
+
+  it('keeps the toolbar for the view switch on a table that does not sort, with no sort control in it', () => {
+    const onArrangementChange = vi.fn();
+    const { container, unmount } = renderTable({ sortable: false, onArrangementChange });
+    expect(container.querySelector('.data-table-toolbar')).not.toBeNull();
+    expect(screen.getByRole('radio', { name: 'Table' })).toBeInTheDocument();
+    expect(screen.queryByText('Sorted by')).toBeNull();
+    expect(screen.queryByText('Sort by')).toBeNull();
+    expect(screen.getByRole('table').querySelectorAll('th button')).toHaveLength(0);
+
+    // Nothing to hold: a table that neither sorts nor switches draws none.
+    unmount();
+    const bare = renderTable({ sortable: false });
+    expect(bare.container.querySelector('.data-table-toolbar')).toBeNull();
+  });
+
   function stylesheets(dir) {
     return readdirSync(dir).flatMap((name) => {
       const full = join(dir, name);

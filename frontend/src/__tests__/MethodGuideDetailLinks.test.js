@@ -59,7 +59,10 @@ describe('method and guide detail wiki links', () => {
       </MemoryRouter>
     );
 
-    await userEvent.click(await screen.findByText('Steel bars'));
+    // The list is the shared table and the method's name is its wiki link
+    // now (the link is the target, not the row), so the row's own button
+    // opens the detail.
+    await userEvent.click(await screen.findByRole('button', { name: 'Open this method' }));
     const detail = container.querySelector('.method-detail');
     expect(detail).not.toBeNull();
 
@@ -73,9 +76,9 @@ describe('method and guide detail wiki links', () => {
     expect(coalCell.querySelectorAll('a')).toHaveLength(0);
 
     // requirement chips
-    const skillChip = Array.from(detail.querySelectorAll('.requirement-chip')).find((c) => c.textContent.includes('Smithing 40'));
+    const skillChip = Array.from(detail.querySelectorAll('.rs-requirements li')).find((c) => c.textContent.includes('Smithing 40'));
     expect(within(skillChip).getByRole('link', { name: 'Smithing 40' })).toHaveAttribute('href', REQ_URL);
-    const questChip = Array.from(detail.querySelectorAll('.requirement-chip')).find((c) => c.textContent.includes('Family Crest'));
+    const questChip = Array.from(detail.querySelectorAll('.rs-requirements li')).find((c) => c.textContent.includes('Family Crest'));
     expect(questChip.querySelectorAll('a')).toHaveLength(0);
 
     expectCanonicalWikiLinks(detail, [WIKI_URL, REQ_URL]);
@@ -102,13 +105,16 @@ describe('method and guide detail wiki links', () => {
       </MemoryRouter>
     );
 
-    await userEvent.click(await screen.findByText('Cleaning guam leaves'));
+    // The list is the shared table and the guide's name is its wiki link
+    // now (the link is the target, not the row), so the row's own button
+    // opens the detail.
+    await userEvent.click(await screen.findByRole('button', { name: 'Open this guide' }));
     const detail = container.querySelector('.guide-detail');
     expect(detail).not.toBeNull();
 
     const linked = within(detail).getByRole('link', { name: 'Herblore 3' });
     expect(linked).toHaveAttribute('href', REQ_URL);
-    const plain = Array.from(detail.querySelectorAll('.requirements-list li')).find((li) => li.textContent.includes('No wiki'));
+    const plain = Array.from(detail.querySelectorAll('.rs-requirements li')).find((li) => li.textContent.includes('No wiki'));
     expect(plain.querySelectorAll('a')).toHaveLength(0);
 
     expectCanonicalWikiLinks(detail, [WIKI_URL, REQ_URL]);

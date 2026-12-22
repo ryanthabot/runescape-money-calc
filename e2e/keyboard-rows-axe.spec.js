@@ -194,14 +194,15 @@ test('changed pages are accessible in default layout: empty states and the conve
   await expect(page.locator('.guides-page .empty-state')).toBeVisible();
   expect(await scan(page, '.guides-page')).toEqual([]);
 
-  // Guides, the converted .guide-card rows: a full-row button plus the
-  // isolated wiki link #212 put beside it must be inside the scanned root.
+  // Guides, the list on the shared DataTable (a card in the default layout):
+  // the row's own button plus the name as the isolated wiki link #212 must be
+  // inside the scanned root.
   seedGuides();
   await page.goto('/guides');
-  await page.locator('.guide-card').first().waitFor();
-  await expect(page.locator('.guides-page .guide-card')).toHaveCount(3);
-  await expect(page.locator('.guides-page .guide-card-button')).toHaveCount(3);
-  await expect(page.locator('.guides-page .guide-wiki-link')).toHaveCount(2);
+  await page.locator('.guides-page .data-table-card').first().waitFor();
+  await expect(page.locator('.guides-page .data-table-card')).toHaveCount(3);
+  await expect(page.locator('.guides-page').getByRole('button', { name: 'Open this guide' })).toHaveCount(3);
+  await expect(page.locator('.guides-page .data-table-card a.wiki-link')).toHaveCount(2);
   expect(await scan(page, '.guides-page')).toEqual([]);
 
   // CollectionDetail, not-found error state (kept as an additional case) on

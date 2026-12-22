@@ -138,6 +138,14 @@ export const ArrowLeftIcon = (props) => (
   </Svg>
 );
 
+// Forward one page (beside ArrowLeftIcon's back).
+export const ArrowRightIcon = (props) => (
+  <Svg {...props}>
+    <path d="M5 12h14" />
+    <path d="m12 5 7 7-7 7" />
+  </Svg>
+);
+
 export const TrashIcon = (props) => (
   <Svg {...props}>
     <path d="M3 6h18" />

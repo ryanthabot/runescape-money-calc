@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   getMethods, getMethod, duplicateMethod, getMethodsHarvestStatus, harvestMethods, getApiErrorMessage
@@ -7,16 +7,48 @@ import {
 // CJS inside node_modules, so this import is for the side effect of evaluating
 // it — in the browser it registers itself on `self` as MethodCodec.
 import '../../../shared/methodCodec.js';
+import { formatNumber } from '../money';
+import { useAppLayout } from '../context/LayoutContext';
+import Badge from '../components/Badge';
+import DataTable, { arrangementForLayout } from '../components/DataTable';
+import DataStatus, { PageDataStatus, guidePricesUpdatedAt, useMarketStatus } from '../components/DataStatus';
+import EmptyState from '../components/EmptyState';
+import ErrorState from '../components/ErrorState';
+import { Field, Select, TextInput } from '../components/FormControls';
+import ItemName from '../components/ItemName';
+import Money from '../components/Money';
+import Note from '../components/Note';
+import PageHeader from '../components/PageHeader';
+import Panel from '../components/Panel';
+import RequirementChips from '../components/Requirements';
+import Section from '../components/Section';
+import Stat from '../components/Stat';
+import Tabs from '../components/Tabs';
+import UnknownFigure from '../components/UnknownFigure';
+import WikiLink from '../components/WikiLink';
+import { ShareLinkDialog } from '../components/MethodShare';
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  CoinsIcon,
+  RefreshIcon,
+  SearchIcon,
+  SearchXIcon,
+  XIcon
+} from '../components/icons';
+import { isWikiPageUrl } from '../isWikiPage';
+import '../styles/Methods.css';
 
 const MethodCodec = typeof self !== 'undefined' ? self.MethodCodec : undefined;
-import { formatGp, formatNumber } from '../money';
-import { formatDateTime } from '../dateTime';
-import EmptyState from '../components/EmptyState';
-import SkeletonList from '../components/SkeletonList';
-import WikiLink from '../components/WikiLink';
-import WikiAttribution from '../components/WikiAttribution';
-import { CoinsIcon } from '../components/icons';
-import '../styles/Methods.css';
+
+// Methods: what every method makes an hour. The page is composed from the
+// shared parts (docs/design/direction.md, section 6.16): the page header with
+// the harvest's stamp as a chip, the filters as the shared toolbar, the list
+// as the shared DataTable (the after-tax figure beside the before-tax one and
+// the figure the wiki states), and the compare panel — a Section whose open
+// methods are Tabs — pinned over the foot of the page while any is open. The
+// profit is computed live on the backend from the catalogue's guide prices;
+// an unknown figure is an em dash, never 0.
 
 const PAGE_SIZE = 20;
 
@@ -39,19 +71,25 @@ const SKILL_OPTIONS = [
   'Woodcutting'
 ];
 const GATHERING_VALUE = 'category:gathering';
+const SKILL_SELECT_OPTIONS = [
+  { value: 'all', label: 'All skills' },
+  ...SKILL_OPTIONS.map((name) => ({ value: name, label: name })),
+  { value: GATHERING_VALUE, label: 'Gathering (category)' }
+];
 
 // Origin filter -> GET /api/methods?origin=… (wiki = wiki-recipe + wiki-mmg).
 const ORIGIN_OPTIONS = [
   { value: 'all', label: 'All sources' },
   { value: 'seed', label: 'Built-in' },
-  { value: 'wiki', label: 'Wiki' },
+  { value: 'wiki', label: 'From the wiki' },
   { value: 'custom', label: 'Mine' }
 ];
 
-const SOURCE_BADGES = {
-  'wiki-recipe': 'wiki recipe',
-  'wiki-mmg': 'wiki guide'
-};
+const MEMBERS_OPTIONS = [
+  { value: 'all', label: 'All methods' },
+  { value: 'f2p', label: 'Free-to-play' },
+  { value: 'members', label: 'Members' }
+];
 
 // Harvest stages reported by /api/methods/harvest-status.
 const STAGE_LABELS = {
@@ -60,24 +98,93 @@ const STAGE_LABELS = {
   complete: 'complete'
 };
 
-const SORT_OPTIONS = [
-  { value: 'profit_hr', label: 'Profit / hour' },
-  { value: 'profit_iter', label: 'Profit / iteration' },
-  { value: 'xp_hr', label: 'XP / hour' },
-  { value: 'name', label: 'Name' }
-];
-
-// List rows carry a tiny provenance dot; the label rides in the title tooltip.
-const sourceKind = (method) => {
-  if (method.source === 'custom') return 'custom';
-  if (SOURCE_BADGES[method.source]) return 'wiki';
-  return 'seed';
+// Where a method comes from: its badge, a fact in the neutral ink.
+const SOURCE_BADGES = {
+  seed: 'Built-in',
+  'wiki-recipe': 'Wiki recipe',
+  'wiki-mmg': 'Wiki guide',
+  custom: 'Yours'
 };
 
-const SOURCE_DOT_LABELS = {
-  wiki: 'From the wiki',
-  seed: 'Built-in method',
-  custom: 'Your method'
+// The kind of a method's own figures (its rate, its XP): the wiki's where it
+// was harvested from a wiki page, the app's where it ships built in, the
+// player's where it is theirs.
+const SOURCE_KIND = {
+  seed: 'built-in rate',
+  'wiki-recipe': 'wiki-stated rate',
+  'wiki-mmg': 'wiki-stated rate',
+  custom: 'your rate'
+};
+
+// The list opens on the server's own ranking. The column keys are the
+// server's sort names, so the table's header clicks are sent as they are;
+// the route sorts by one key at a time, so the table sorts by one too.
+const DEFAULT_SORT = [{ name: 'profit_hr', direction: 'desc' }];
+
+// Poll harvest-status this often while a harvest runs; on completion the list
+// is read again from its first page so the wiki methods appear.
+const HARVEST_POLL_MS = 5000;
+
+const HARVEST_FAILED_MESSAGE = 'Wiki method harvest failed — try again in a moment.';
+
+// A list answer belongs to one query and one attempt: an answer to anything
+// older is kept but never shown, so a new query, a retry, or the reload after
+// a harvest reads as loading until its own answer lands.
+const NO_LIST = Object.freeze({
+  key: null,
+  attempt: null,
+  status: 'idle',
+  methods: [],
+  total: 0,
+  message: null
+});
+
+// The harvest: whether one runs, its progress, the error of the last attempt,
+// and when the last one finished (the age of the wiki methods on screen).
+const NO_HARVEST = Object.freeze({ running: false, progress: null, error: null, lastHarvest: null });
+
+// The deep-linked method (/methods?method=<id>), keyed by the id and an
+// attempt; `message` is the API's own when it could not be read.
+const NO_DEEP_LINK = Object.freeze({ key: null, attempt: null, status: 'idle', message: null });
+
+const isKnown = (value) => typeof value === 'number' && Number.isFinite(value);
+
+// A Grand Exchange price is never really zero: the catalogue's 0 is an
+// unknown price and is shown as one.
+const priced = (value) => (isKnown(value) && value > 0 ? value : null);
+
+// What one line comes to: its total after the sale tax when the route worked
+// one out (only Grand-Exchange-priced outputs pay any, and an unpriced line
+// has none worked out), else — for a line the route says is untaxed — its
+// total; unknown when the route does not compute the tax at all.
+const lineTotal = (item, { afterTax = false, taxComputed = true } = {}) => {
+  if (!afterTax) return isKnown(item.total) ? item.total : null;
+  if (!taxComputed) return null;
+  if (isKnown(item.totalAfterTax)) return item.totalAfterTax;
+  // A line with no tax of its own (a wiki fixed cost) comes to its total.
+  return isKnown(item.tax) && priced(item.price) !== null ? priced(item.total) : null;
+};
+
+// The tax one line pays: the route's per-item tax times the quantity — a real
+// 0 for a line that owes none (sold under 50 gp, or a bond) — and unknown
+// while the line's own price is (the route's 0 there means "none worked out",
+// not "none owed").
+const lineTax = (item, { taxComputed = true } = {}) =>
+  taxComputed && isKnown(item.tax) && priced(item.price) !== null ? item.tax * item.quantity : null;
+
+// Sum over the lines of a list; null when any of them is unpriced, so a total
+// inherits the missing marker instead of a sum folded over a zero.
+const listTotal = (items, { afterTax = false, taxComputed = true } = {}) => {
+  const totals = (items || []).map((item) => lineTotal(item, { afterTax, taxComputed }));
+  return totals.some((total) => total === null) ? null : totals.reduce((sum, total) => sum + total, 0);
+};
+
+// The tax a list's lines pay in all: their sum, null when any line's is
+// unknown. The outputs table's total row carries it, so the row's three
+// figures add up on their own; the method's own tax is the route's figure.
+const listTax = (items, { taxComputed = true } = {}) => {
+  const taxes = (items || []).map((item) => lineTax(item, { taxComputed }));
+  return taxes.some((tax) => tax === null) ? null : taxes.reduce((sum, tax) => sum + tax, 0);
 };
 
 function toSharePayload(method) {
@@ -96,216 +203,520 @@ function toSharePayload(method) {
   };
 }
 
-// navigator.clipboard first, legacy execCommand fallback for older/insecure contexts
-async function copyToClipboard(text) {
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch (err) {
-    console.warn('Clipboard API failed, falling back:', err);
+// Table column -> the server's sort key. Each gp header carries its unit, so
+// the cells carry the bare compact figure. A live profit carries its sign in
+// the colour of that sign; the figure the wiki states is the wiki's claim,
+// in the plain ink, labelled as theirs beside the live ones. The route sorts
+// by the before-tax figures, so those are the sortable columns; the after-tax
+// figure stands beside, unsorted. In a card the after-tax profit per hour
+// leads and the rest follow as a receipt.
+const COLUMNS = [
+  {
+    key: 'name',
+    label: 'Method',
+    sortable: true,
+    card: 'title',
+    // A method that cites a wiki page links there by its name, as an item row
+    // does; the link is the target, not the row. The name and its skill badge
+    // sit in one wrapping row, so a long name keeps its line in a card and
+    // the badge drops under it.
+    render: (method) => (
+      <span className="methods-name">
+        {isWikiPageUrl(method.wiki_url) ? (
+          <WikiLink
+            href={method.wiki_url}
+            label={method.name}
+            showIcon={false}
+            onClick={(event) => event.stopPropagation()}
+          />
+        ) : (
+          <span>{method.name}</span>
+        )}
+        {/* The space is for the row button's description ("Name Skill"): the
+            flex row does not render a whitespace-only item, so nothing moves. */}
+        {method.skill && (
+          <>
+            {' '}
+            <Badge variant="gold">{method.skill}</Badge>
+          </>
+        )}
+      </span>
+    )
+  },
+  {
+    key: 'source',
+    label: 'Source',
+    card: 'line',
+    // Where a method comes from is a fact, in the neutral badge; the
+    // player's own is the one that is theirs, in gold.
+    render: (method) =>
+      SOURCE_BADGES[method.source] ? (
+        <Badge variant={method.source === 'custom' ? 'gold' : 'neutral'}>
+          {SOURCE_BADGES[method.source]}
+        </Badge>
+      ) : (
+        <UnknownFigure />
+      )
+  },
+  {
+    key: 'profitPerHourAfterTax',
+    label: 'Profit / hour after tax (gp)',
+    numeric: true,
+    card: 'emphasis',
+    render: (method) => (
+      <Money value={method.profitPerHourAfterTax} signed compact showUnit={false} />
+    )
+  },
+  {
+    key: 'profit_hr',
+    label: 'Profit / hour (gp)',
+    numeric: true,
+    sortable: true,
+    card: 'line',
+    render: (method) => <Money value={method.profitPerHour} signed compact showUnit={false} />
+  },
+  {
+    key: 'stated_profit',
+    label: 'Wiki stated / hour (gp)',
+    numeric: true,
+    card: 'line',
+    render: (method) => <Money value={method.stated_profit} compact showUnit={false} />
+  },
+  {
+    key: 'profit_iter',
+    label: 'Profit / iteration (gp)',
+    numeric: true,
+    sortable: true,
+    card: 'line',
+    render: (method) => <Money value={method.profitPerIteration} signed compact showUnit={false} />
+  },
+  {
+    key: 'xp_hr',
+    label: 'XP / hour',
+    numeric: true,
+    sortable: true,
+    card: 'line',
+    render: (method) =>
+      isKnown(method.xpPerHour) ? formatNumber(method.xpPerHour, { compact: true }) : <UnknownFigure />
+  },
+  {
+    key: 'members',
+    label: 'Access',
+    card: 'line',
+    render: (method) => (method.members ? 'Members' : 'F2P')
   }
-  try {
-    const el = document.createElement('textarea');
-    el.value = text;
-    el.style.position = 'fixed';
-    el.style.opacity = '0';
-    document.body.appendChild(el);
-    el.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(el);
-    return ok;
-  } catch (err) {
-    console.error('Copy failed:', err);
-    return false;
-  }
+];
+
+// One side of a method (its inputs or its outputs) as the shared table, in
+// the page's order: the item (its wiki link), the quantity, the unit price
+// and the line's totals. Only Grand-Exchange-priced outputs pay the sale tax,
+// so the outputs carry the tax and the total after it. A total row closes
+// each table; an unpriced line is the em dash and makes its total unknown.
+// `taxComputed` says whether the route works the tax out at all: a route that
+// answers without the after-tax fields leaves those cells unknown too, never
+// the before-tax figure in their place. The figures are in full (a player
+// checks a line's exact price), the unit once in each header.
+const ioColumns = ({ afterTax = false, taxComputed = true }) => [
+  {
+    key: 'item',
+    label: 'Item',
+    card: 'title',
+    render: (item) => <ItemName name={item.name} wikiUrl={item.wiki_url} />
+  },
+  {
+    key: 'quantity',
+    label: 'Qty',
+    numeric: true,
+    render: (item) => formatNumber(item.quantity)
+  },
+  {
+    key: 'price',
+    label: 'Unit price (gp)',
+    numeric: true,
+    render: (item) => <Money value={priced(item.price)} showUnit={false} />
+  },
+  {
+    key: 'total',
+    label: 'Total (gp)',
+    numeric: true,
+    render: (item) => <Money value={priced(lineTotal(item))} showUnit={false} />
+  },
+  ...(afterTax
+    ? [
+        {
+          key: 'tax',
+          label: 'Tax (gp)',
+          numeric: true,
+          render: (item) => (
+            <Money value={lineTax(item, { taxComputed })} showUnit={false} />
+          )
+        },
+        {
+          key: 'totalAfterTax',
+          label: 'After tax (gp)',
+          numeric: true,
+          render: (item) => (
+            <Money value={priced(lineTotal(item, { afterTax: true, taxComputed }))} showUnit={false} />
+          )
+        }
+      ]
+    : [])
+];
+
+const INPUT_COLUMNS = ioColumns({});
+
+function IoTable({ label, items, columns, footer }) {
+  return (
+    <DataTable
+      columns={columns}
+      rows={items}
+      rowKey={(item) => item.id}
+      caption={label}
+      sortable={false}
+      footer={footer}
+      empty={<p className="methods-caption">None</p>}
+    />
+  );
 }
 
-const profitClass = (value) =>
-  value === null || value === undefined || value === 0
-    ? 'trend-neutral'
-    : value > 0
-      ? 'trend-positive'
-      : 'trend-negative';
+// The detail of one open method: its header (the name, what it is, the wiki
+// link), the answers as a strip of Stats, the inputs and outputs, the
+// requirements, and what the player can do with it. Every figure is the
+// route's own, never recomputed here: recomputing would fold an unknown
+// price in as 0 and show an exact lie.
+function MethodDetail({ method, duplicating, message, onDuplicate, onShare }) {
+  const inputs = method.inputs || [];
+  const outputs = method.outputs || [];
+  // Whether this answer works the tax out (the route answers taxPerIteration
+  // with every method; null means the prices, not the field, are missing).
+  const taxComputed = method.taxPerIteration !== undefined;
+  const inputsTotal = listTotal(inputs);
+  const outputsTotal = listTotal(outputs);
+  const outputsAfterTax = listTotal(outputs, { afterTax: true, taxComputed });
+  const outputsTax = listTax(outputs, { taxComputed });
+  const outputColumns = ioColumns({ afterTax: true, taxComputed });
+  const rate = method.iterations_per_hour;
+  const rateKind = SOURCE_KIND[method.source] || 'stated rate';
 
-// A line total exists only when the backend priced the entry; an unknown
-// price stays missing (—) rather than folding in as 0 gp (issue 243).
-const lineTotal = (item) => (item.total != null ? item.total : null);
+  return (
+    <div className="method-detail">
+      <header className="method-header">
+        <div className="method-header-main">
+          <h4 className="detail-title">{method.name}</h4>
+          <div className="method-badges">
+            {method.skill && <Badge variant="gold">{method.skill}</Badge>}
+            {method.intensity && <Badge>Intensity: {method.intensity}</Badge>}
+            {/* Access and source are facts, not meanings: the neutral badge. */}
+            <Badge>{method.members ? 'Members' : 'F2P'}</Badge>
+            {SOURCE_BADGES[method.source] && <Badge>{SOURCE_BADGES[method.source]}</Badge>}
+          </div>
+        </div>
+        {/* The detail's header carries the wiki link: an outline button. */}
+        {method.wiki_url && <WikiLink href={method.wiki_url} className="ds-btn" />}
+      </header>
 
-// Sum over known line totals; null when any entry is unpriced, so list
-// totals and the detail math inherit the missing marker instead of a
-// folded sum.
-const listTotal = (items) => {
-  const entries = items || [];
-  return entries.some((item) => lineTotal(item) == null)
-    ? null
-    : entries.reduce((sum, item) => sum + lineTotal(item), 0);
-};
+      {method.description && <p className="method-description">{method.description}</p>}
+
+      {/* The answers, each with its kind: the live figures computed from the
+          catalogue's guide prices (aged by the page's chip), and the wiki's
+          own stated figure beside them. */}
+      <ul className="stat-strip" aria-label="What the method makes">
+        <li>
+          <Stat
+            label="Profit / hour after tax"
+            value={<Money value={method.profitPerHourAfterTax} signed />}
+            hint={
+              <>
+                <Badge>live-computed</Badge>
+                <span>guide prices, GE tax taken off</span>
+              </>
+            }
+          />
+        </li>
+        <li>
+          <Stat
+            label="Wiki's profit / hour"
+            value={<Money value={method.stated_profit} />}
+            hint={
+              <>
+                <Badge>wiki-stated</Badge>
+                <span>the wiki&apos;s own prices</span>
+              </>
+            }
+          />
+        </li>
+        <li>
+          <Stat
+            label="Profit / hour before tax"
+            value={<Money value={method.profitPerHour} signed />}
+            hint={<span>live-computed · no tax taken off</span>}
+          />
+        </li>
+        <li>
+          <Stat
+            label="Tax per iteration"
+            value={<Money value={method.taxPerIteration} />}
+            hint={
+              <span>
+                {isKnown(method.taxPerIteration) && method.taxPerIteration === 0
+                  ? 'none: every output is exempt'
+                  : 'Grand Exchange tax · 2% per item sold'}
+              </span>
+            }
+          />
+        </li>
+        <li>
+          <Stat
+            label="Profit per iteration"
+            value={<Money value={method.profitPerIterationAfterTax} signed />}
+            hint={
+              <span>
+                after tax · <Money value={method.profitPerIteration} signed /> before tax
+              </span>
+            }
+          />
+        </li>
+        <li>
+          <Stat
+            label="XP / hour"
+            value={
+              isKnown(method.xpPerHour) ? `${formatNumber(method.xpPerHour)} xp` : <UnknownFigure />
+            }
+            hint={
+              <span>
+                {rateKind}
+                {isKnown(rate) ? ` · ${formatNumber(rate)} per hour` : ''}
+              </span>
+            }
+          />
+        </li>
+      </ul>
+
+      <div className="method-io">
+        <div className="method-io-block">
+          <h5 className="methods-label">Inputs ({inputs.length})</h5>
+          <IoTable
+            label="Inputs"
+            items={inputs}
+            columns={INPUT_COLUMNS}
+            footer={
+              <tr>
+                <th scope="row" colSpan={3}>
+                  Inputs total
+                </th>
+                <td className="data-table-num">
+                  <Money value={inputsTotal} />
+                </td>
+              </tr>
+            }
+          />
+        </div>
+        <div className="method-io-block">
+          <h5 className="methods-label">Outputs ({outputs.length})</h5>
+          <IoTable
+            label="Outputs"
+            items={outputs}
+            columns={outputColumns}
+            footer={
+              <tr>
+                <th scope="row" colSpan={3}>
+                  Outputs total
+                </th>
+                <td className="data-table-num">
+                  <Money value={outputsTotal} />
+                </td>
+                <td className="data-table-num">
+                  <Money value={outputsTax} />
+                </td>
+                <td className="data-table-num">
+                  <Money value={outputsAfterTax} />
+                </td>
+              </tr>
+            }
+          />
+        </div>
+      </div>
+
+      {(method.requirements || []).length > 0 && (
+        <div className="method-block">
+          <h5 className="methods-label">Requirements</h5>
+          <RequirementChips requirements={method.requirements} />
+        </div>
+      )}
+
+      <div className="method-actions">
+        <button
+          type="button"
+          className="ds-btn ds-btn--primary"
+          onClick={() => onDuplicate(method)}
+          disabled={duplicating}
+        >
+          {duplicating && <span className="ds-btn-spinner" aria-hidden="true" />}
+          {duplicating ? 'Duplicating…' : 'Duplicate to My Methods'}
+        </button>
+        <button type="button" className="ds-btn" onClick={() => onShare(method)}>
+          Share
+        </button>
+        {method.source === 'custom' && (
+          <Link to="/my-methods" className="ds-btn">
+            Edit in My Methods
+          </Link>
+        )}
+      </div>
+
+      {message && (
+        <div
+          className={message.type === 'success' ? 'success-message' : 'error-message'}
+          role={message.type === 'success' ? 'status' : 'alert'}
+          aria-live={message.type === 'success' ? 'polite' : 'assertive'}
+        >
+          {message.text}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// The compare panel: the open methods as tabs, the active one's detail under
+// them, and the one close control — for the active tab, in the head, never
+// inside a tab (a button inside a tab button is a control in a control).
+// While a tab is open the region pins to the foot of the window and the list
+// goes on scrolling above it (Methods.css); with nothing open it is an
+// ordinary region under the list that teaches what it is for.
+function CompareRegion({
+  regionRef,
+  onPointerEnter,
+  onPointerLeave,
+  tabs,
+  activeTab,
+  activeIndex,
+  duplicating,
+  message,
+  onActivate,
+  onClose,
+  onDuplicate,
+  onShare
+}) {
+  return (
+    <div
+      ref={regionRef}
+      className={`methods-compare${activeTab ? ' is-open' : ''}`}
+      onMouseEnter={onPointerEnter}
+      onMouseLeave={onPointerLeave}
+    >
+      <Section
+        title="Compare"
+        fill
+        action={
+          activeTab ? (
+            <>
+              <Badge>{tabs.length} open</Badge>
+              <button type="button" className="ds-btn ds-btn--sm" onClick={() => onClose(activeTab.id)}>
+                <XIcon size={14} />
+                Close tab
+              </button>
+            </>
+          ) : null
+        }
+      >
+        {activeTab ? (
+          <Tabs
+            fill
+            tabs={tabs.map((tab) => ({
+              label: tab.method.name,
+              content:
+                tab.id === activeTab.id ? (
+                  <MethodDetail
+                    method={activeTab.method}
+                    duplicating={duplicating}
+                    message={message}
+                    onDuplicate={onDuplicate}
+                    onShare={onShare}
+                  />
+                ) : null
+            }))}
+            selectedIndex={activeIndex}
+            onChange={(index) => onActivate(tabs[index].id)}
+          />
+        ) : (
+          <EmptyState
+            icon={CoinsIcon}
+            title="Nothing open yet"
+            hint="Open a method to read it here — open several to compare them."
+          />
+        )}
+      </Section>
+    </div>
+  );
+}
 
 function Methods() {
+  // The layout sets the arrangement the list opens on (Cards: a card grid;
+  // Ledger and Panels: the table); the view switch overrides it for this visit.
+  const layout = useAppLayout();
+  const [view, setView] = useState(null);
+  const arrangement = view ?? arrangementForLayout(layout);
+
+  // The shell's data status: the page's own chip ages its figures against it,
+  // and the page tells the shell when a fresh query has just re-read them.
+  const { status, refresh: refreshStatus } = useMarketStatus();
+
   const [searchParams] = useSearchParams();
-  const [methods, setMethods] = useState([]);
-  const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [deepLinkError, setDeepLinkError] = useState(null);
 
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
   const [skill, setSkill] = useState('all');
   const [members, setMembers] = useState('all');
   const [origin, setOrigin] = useState('all');
-  const [sort, setSort] = useState('profit_hr');
-  const [direction, setDirection] = useState('desc');
+  // Sort is owned by DataTable; the one key is mirrored here so the fetch (a
+  // server-side sort) can follow it.
+  const [sortKeys, setSortKeys] = useState(DEFAULT_SORT);
   const [offset, setOffset] = useState(0);
+  // Bumped by Retry, and once when a harvest ends: the same query asked again.
+  const [attempt, setAttempt] = useState(0);
+  const [list, setList] = useState(NO_LIST);
+  const fetchRef = useRef(0);
+
+  const [harvest, setHarvest] = useState(NO_HARVEST);
 
   // Detail tabs: one per OPEN method, in open order. lastActivated drives the
-  // eviction cap without shuffling tabs around when the user re-activates one.
+  // eviction cap without shuffling tabs around when the player re-activates one.
   const [openTabs, setOpenTabs] = useState([]);
   const [activeTabId, setActiveTabId] = useState(null);
 
-  const [shareCode, setShareCode] = useState(null);
-  const [copied, setCopied] = useState(false);
+  // Share: null = closed, otherwise the method's name and its link.
+  const [sharing, setSharing] = useState(null);
   const [duplicatingId, setDuplicatingId] = useState(null);
   const [actionMessage, setActionMessage] = useState(null);
 
-  // Wiki harvest: it runs only when POST /api/methods/harvest starts it (the
-  // button below; the backend's startup refresh is the other trigger) — reads
-  // never start one. The UI tracks progress and refreshes the list when it
-  // lands.
-  const [harvestRunning, setHarvestRunning] = useState(false);
-  const [harvestProgress, setHarvestProgress] = useState(null);
-  const [harvestError, setHarvestError] = useState(null);
-  const [lastHarvest, setLastHarvest] = useState(null);
+  // The deep link: the method the address names, asked for once per id.
+  const methodParam = searchParams.get('method');
+  const deepLinkKey =
+    methodParam == null
+      ? null
+      : /^\d+$/.test(methodParam) && Number(methodParam) > 0
+        ? Number(methodParam)
+        : 'invalid';
+  const [deepLink, setDeepLink] = useState(NO_DEEP_LINK);
+  const [deepLinkAttempt, setDeepLinkAttempt] = useState(0);
 
-  const detailPaneRef = useRef(null);
-  const tablistRef = useRef(null);
-  const mouseInsideDetailRef = useRef(false);
-
-  // Debounce the search box by 300ms before it hits the API.
-  // A new search always lands back on the first page.
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setSearch(searchInput.trim());
-      setOffset(0);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [searchInput]);
-
-  const fetchMethods = useCallback(async () => {
-    try {
-      setLoading(true);
-      const params = { sort, direction, limit: PAGE_SIZE, offset };
-      if (search) params.search = search;
-      if (skill === GATHERING_VALUE) params.category = 'gathering';
-      else if (skill !== 'all') params.skill = skill;
-      if (members !== 'all') params.members = members;
-      if (origin !== 'all') params.origin = origin;
-      const response = await getMethods(params);
-      setMethods(response.data.methods || []);
-      setTotal(response.data.total || 0);
-      setError(null);
-    } catch (err) {
-      console.error('Fetch error:', err);
-      setError(getApiErrorMessage(err, 'Failed to load methods'));
-    } finally {
-      setLoading(false);
-    }
-  }, [search, skill, members, origin, sort, direction, offset]);
-
-  useEffect(() => {
-    fetchMethods();
-  }, [fetchMethods]);
-
-  // On mount, pick up an already-running wiki harvest (and the last success's
-  // stamp). The counters belong to the last success, never to the latest run.
-  useEffect(() => {
-    let cancelled = false;
-    getMethodsHarvestStatus()
-      .then((response) => {
-        if (cancelled) return;
-        const status = response.data || {};
-        if (status.last_success?.harvested_at) setLastHarvest(status.last_success.harvested_at);
-        if (status.status === 'running') {
-          setHarvestProgress(status);
-          setHarvestRunning(true);
-        }
-      })
-      .catch(() => { /* progress is cosmetic; ignore transient failures */ });
-    return () => { cancelled = true; };
-  }, []);
-
-  // Poll harvest-status every 5s while a harvest runs; on completion, reload
-  // the list once so the wiki methods flood in without a manual refresh.
-  useEffect(() => {
-    if (!harvestRunning) return undefined;
-    const interval = setInterval(async () => {
-      try {
-        const response = await getMethodsHarvestStatus();
-        const status = response.data || {};
-        setHarvestProgress(status);
-        if (status.status === 'running') return;
-        setHarvestRunning(false);
-        setHarvestError(
-          status.status === 'error' ? 'Wiki method harvest failed — try again in a moment.' : null
-        );
-        if (status.last_success?.harvested_at) setLastHarvest(status.last_success.harvested_at);
-        if (offset !== 0) {
-          setOffset(0);
-        } else {
-          fetchMethods();
-        }
-      } catch {
-        // Keep polling; a single failed status check isn't fatal.
-      }
-    }, 5000);
-    return () => clearInterval(interval);
-  }, [harvestRunning, fetchMethods, offset]);
-
-  // On-demand wiki import. Reads never start a harvest (the backend serves
-  // what is on disk), so this button is the page's only trigger besides the
-  // startup refresh. A 409 means a harvest is already running elsewhere —
-  // watch it instead of erroring.
-  const handleHarvest = async () => {
-    setHarvestError(null);
-    try {
-      await harvestMethods();
-      setHarvestRunning(true);
-    } catch (err) {
-      if (err.response?.status === 409) {
-        setHarvestRunning(true);
-      } else {
-        setHarvestError(getApiErrorMessage(err, 'Failed to start wiki method harvest.'));
-      }
-    }
-  };
-
-  // List refreshes/re-sorts must not close tabs: refresh their data in place
-  // and keep the last-known copy for methods no longer on the current page.
-  useEffect(() => {
-    setOpenTabs((prev) => prev.map((tab) => {
-      const fresh = methods.find((m) => m.id === tab.id);
-      return fresh ? { ...tab, method: fresh } : tab;
-    }));
-  }, [methods]);
-
-  // Any filter change should land back on the first page.
-  const resetPage = (setter) => (value) => {
-    setter(value);
-    setOffset(0);
-  };
+  const compareRef = useRef(null);
+  const mouseInsideCompareRef = useRef(false);
+  // The Escape listener's effect is mount-scoped to the active tab: the ref
+  // keeps the closeTab of the latest render.
+  const closeTabRef = useRef(() => {});
+  const focusTabAfterCloseRef = useRef(false);
 
   const openMethod = useCallback((method) => {
-    setOpenTabs((prev) => {
+    setOpenTabs((previous) => {
       const now = Date.now();
-      if (prev.some((tab) => tab.id === method.id)) {
+      if (previous.some((tab) => tab.id === method.id)) {
         // Already open: refresh its copy from the row and bump its recency.
-        return prev.map((tab) =>
+        return previous.map((tab) =>
           tab.id === method.id ? { ...tab, method, lastActivated: now } : tab
         );
       }
-      const next = [...prev, { id: method.id, method, lastActivated: now }];
+      const next = [...previous, { id: method.id, method, lastActivated: now }];
       // Cap: drop the least-recently-activated tab when exceeding the cap.
       while (next.length > MAX_OPEN_TABS) {
         let oldest = 0;
@@ -319,85 +730,310 @@ function Methods() {
     setActiveTabId(method.id);
   }, []);
 
-  // Deep link: /methods?method=<id> opens that method as the active tab even
-  // when it is not on the current list page. The effect only runs when the
-  // parameter changes, so closing the tab does not reopen it.
-  const methodParam = searchParams.get('method');
-  useEffect(() => {
-    if (!methodParam) return undefined;
-    const id = Number(methodParam);
-    if (!Number.isInteger(id) || id <= 0) {
-      setDeepLinkError('Method not found.');
-      return undefined;
-    }
-    let cancelled = false;
-    getMethod(id)
-      .then((response) => {
-        if (cancelled) return;
-        setDeepLinkError(null);
-        openMethod(response.data.method);
-      })
-      .catch((err) => {
-        if (!cancelled) setDeepLinkError(getApiErrorMessage(err, 'Method not found.'));
-      });
-    return () => { cancelled = true; };
-  }, [methodParam, openMethod]);
-
   const activateTab = useCallback((id) => {
     const now = Date.now();
     setActiveTabId(id);
-    setOpenTabs((prev) =>
-      prev.map((tab) => (tab.id === id ? { ...tab, lastActivated: now } : tab))
+    setOpenTabs((previous) =>
+      previous.map((tab) => (tab.id === id ? { ...tab, lastActivated: now } : tab))
     );
   }, []);
 
-  const closeTab = useCallback((id) => {
-    const idx = openTabs.findIndex((tab) => tab.id === id);
-    if (idx === -1) return;
+  // Debounce the search box by 300ms into the fetch-effective `search` value.
+  // Only text that changes the query starts a timer: the one that fires on
+  // mount must never reset a list that has already moved on.
+  const searchTerm = searchInput.trim();
+  useEffect(() => {
+    if (searchTerm === search) return undefined;
+    const timer = setTimeout(() => {
+      setSearch(searchTerm);
+      setOffset(0);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchTerm, search]);
+
+  // The filters as the request sends them. Computed in render, so the effect
+  // below and the key its answer carries read the same values.
+  const primarySort = sortKeys[0] || DEFAULT_SORT[0];
+  const searchFilter = search || null;
+  const membersFilter = members !== 'all' ? members : null;
+  const originFilter = origin !== 'all' ? origin : null;
+  const listKey = JSON.stringify([primarySort.name, primarySort.direction, searchFilter, skill, membersFilter, originFilter, offset]);
+  const hasActiveFilters = Boolean(searchFilter) || skill !== 'all' || membersFilter !== null || originFilter !== null;
+
+  useEffect(() => {
+    const requestId = fetchRef.current + 1;
+    fetchRef.current = requestId;
+
+    const params = { sort: primarySort.name, direction: primarySort.direction, limit: PAGE_SIZE, offset };
+    if (searchFilter) params.search = searchFilter;
+    if (skill === GATHERING_VALUE) params.category = 'gathering';
+    else if (skill !== 'all') params.skill = skill;
+    if (membersFilter) params.members = membersFilter;
+    if (originFilter) params.origin = originFilter;
+
+    getMethods(params).then(
+      (response) => {
+        if (requestId !== fetchRef.current) return; // a newer request owns the list
+        const data = response.data || {};
+        setList({
+          key: listKey,
+          attempt,
+          status: 'ready',
+          methods: data.methods || [],
+          total: data.total || 0,
+          message: null
+        });
+        // The open tabs take the fresh copy of their method (its prices); a
+        // method no longer on this page keeps what was last known.
+        const freshById = new Map((data.methods || []).map((entry) => [entry.id, entry]));
+        setOpenTabs((previous) =>
+          previous.map((tab) => {
+            const fresh = freshById.get(tab.id);
+            return fresh ? { ...tab, method: fresh } : tab;
+          })
+        );
+        // This query has just re-read the catalogue: the shell's status can
+        // age the page's figures from now.
+        if (offset === 0) refreshStatus();
+      },
+      (err) => {
+        if (requestId !== fetchRef.current) return;
+        console.error('Methods error:', err);
+        setList({
+          ...NO_LIST,
+          key: listKey,
+          attempt,
+          status: 'error',
+          message: getApiErrorMessage(err, 'Failed to load methods')
+        });
+      }
+    );
+    return () => {
+      // A request still out when its effect is left belongs to no one.
+      fetchRef.current += 1;
+    };
+  }, [listKey, offset, attempt, refreshStatus, primarySort.name, primarySort.direction, searchFilter, skill, membersFilter, originFilter]);
+
+  // The answer shown is the one to the latest request: no answer yet is
+  // loading, and anything else follows from that.
+  const current = list.key === listKey && list.attempt === attempt ? list : NO_LIST;
+  const loading = current.status === 'idle';
+  const methods = current.status === 'ready' ? current.methods : [];
+  const total = current.total;
+
+  // On mount, read the last run's outcome: a harvest already running is
+  // followed, its failure is shown, and its stamp ages the wiki methods on
+  // screen. The list itself is read above; a read never starts a harvest.
+  useEffect(() => {
+    let cancelled = false;
+    getMethodsHarvestStatus()
+      .then((response) => {
+        if (cancelled) return;
+        const status = response.data || {};
+        setHarvest((previous) => ({
+          ...previous,
+          running: status.status === 'running',
+          progress: status,
+          error: status.status === 'error' ? HARVEST_FAILED_MESSAGE : null,
+          lastHarvest: status.last_success?.harvested_at || previous.lastHarvest
+        }));
+      })
+      .catch(() => {
+        /* progress is cosmetic; ignore transient failures */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Poll harvest-status while a harvest runs. When it ends, the list is asked
+  // again from its first page — once, not on a loop — whether it ended well
+  // or badly.
+  useEffect(() => {
+    if (!harvest.running) return undefined;
+    const interval = setInterval(() => {
+      getMethodsHarvestStatus()
+        .then((response) => {
+          const status = response.data || {};
+          if (status.status === 'running') {
+            setHarvest((previous) => ({
+              ...previous,
+              progress: status,
+              lastHarvest: status.last_success?.harvested_at || previous.lastHarvest
+            }));
+            return;
+          }
+          setHarvest((previous) => ({
+            running: false,
+            progress: status,
+            error: status.status === 'error' ? HARVEST_FAILED_MESSAGE : null,
+            lastHarvest: status.last_success?.harvested_at || previous.lastHarvest
+          }));
+          setOffset(0);
+          setAttempt((n) => n + 1);
+        })
+        .catch(() => {
+          // Keep polling; a single failed status check isn't fatal.
+        });
+    }, HARVEST_POLL_MS);
+    return () => clearInterval(interval);
+  }, [harvest.running]);
+
+  // The deep link: /methods?method=<id> opens that method as the active tab
+  // even when it is not on the current list page. Asked once per id and
+  // attempt, so closing the tab does not reopen it; an id that is not a whole
+  // positive number is not found, without a request.
+  useEffect(() => {
+    if (typeof deepLinkKey !== 'number') return undefined;
+    let cancelled = false;
+    getMethod(deepLinkKey).then(
+      (response) => {
+        if (cancelled) return;
+        setDeepLink({ key: deepLinkKey, attempt: deepLinkAttempt, status: 'ready', message: null });
+        openMethod(response.data.method);
+      },
+      (err) => {
+        if (cancelled) return;
+        console.error('Method deep link error:', err);
+        setDeepLink({
+          key: deepLinkKey,
+          attempt: deepLinkAttempt,
+          status: 'error',
+          message: getApiErrorMessage(err, 'Method not found.')
+        });
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [deepLinkKey, deepLinkAttempt, openMethod]);
+
+  const deepLinkError =
+    deepLinkKey === 'invalid'
+      ? 'Method not found.'
+      : deepLink.key === deepLinkKey && deepLink.attempt === deepLinkAttempt && deepLink.status === 'error'
+        ? deepLink.message
+        : null;
+
+  // The open tabs hold the last copy of each method shown: the list's answer
+  // refreshes them in place (above), and a method no longer on the current
+  // page keeps what was last known.
+  const tabs = openTabs;
+  const activeIndex = tabs.findIndex((tab) => tab.id === activeTabId);
+  const activeTab = activeIndex === -1 ? null : tabs[activeIndex];
+  // The compare region waits for the list to have something to open: an
+  // empty or failed list teaches once, in its own state.
+  const compareShown = activeTab !== null || methods.length > 0;
+
+  // Closing hands the active seat to the neighbour that slides into the
+  // closed tab's slot (the next tab, else the previous one, else none).
+  const closeTab = (id) => {
+    const index = openTabs.findIndex((tab) => tab.id === id);
+    if (index === -1) return;
     const remaining = openTabs.filter((tab) => tab.id !== id);
     setOpenTabs(remaining);
-    // If the closed tab was active, hand off to the neighbor that slides
-    // into its slot (next tab, else the previous one, else the empty state).
     if (activeTabId === id) {
-      setActiveTabId(remaining.length ? remaining[Math.min(idx, remaining.length - 1)].id : null);
+      setActiveTabId(remaining.length ? remaining[Math.min(index, remaining.length - 1)].id : null);
     }
-    if (shareCode && shareCode.id === id) {
-      setShareCode(null);
-      setCopied(false);
-    }
-  }, [openTabs, activeTabId, shareCode]);
-
-  // Esc closes the active tab, but only when the detail pane is involved
-  // (focus or mouse inside it) and no text field owns the keystroke.
+    if (sharing && sharing.id === id) setSharing(null);
+  };
   useEffect(() => {
-    if (!activeTabId) return undefined;
-    const onKeyDown = (e) => {
-      if (e.key !== 'Escape') return;
-      const pane = detailPaneRef.current;
+    closeTabRef.current = closeTab;
+  });
+
+  // Escape closes the active tab, but only when the compare panel is involved
+  // (the focus or the pointer is inside it) and no text field owns the
+  // keystroke. The share dialog takes Escape first. When the focus was inside
+  // the closed tab's content, it moves to the tab that took its place.
+  useEffect(() => {
+    if (activeTabId === null || sharing !== null) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key !== 'Escape') return;
+      const pane = compareRef.current;
       if (!pane) return;
-      const inside = pane.contains(document.activeElement) || mouseInsideDetailRef.current;
+      const inside = pane.contains(document.activeElement) || mouseInsideCompareRef.current;
       if (!inside) return;
-      const el = e.target;
+      const el = event.target;
       const tag = el && el.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (el && el.isContentEditable)) {
         return;
       }
-      closeTab(activeTabId);
+      if (pane.querySelector('.tabs-panel')?.contains(document.activeElement)) {
+        focusTabAfterCloseRef.current = true;
+      }
+      closeTabRef.current(activeTabId);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeTabId, closeTab]);
+  }, [activeTabId, sharing]);
 
-  // Arrow keys roam the tablist (roving tabindex: only the active tab tabs in).
-  const handleTablistKeyDown = (e) => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    if (openTabs.length < 2) return;
-    const delta = e.key === 'ArrowLeft' ? -1 : 1;
-    const idx = openTabs.findIndex((tab) => tab.id === activeTabId);
-    const nextTab = openTabs[(idx + delta + openTabs.length) % openTabs.length];
-    activateTab(nextTab.id);
-    const el = tablistRef.current?.querySelector(`[data-tab-id="${nextTab.id}"]`);
-    if (el) el.focus();
+  useEffect(() => {
+    if (!focusTabAfterCloseRef.current) return;
+    focusTabAfterCloseRef.current = false;
+    compareRef.current?.querySelector('[role="tab"][aria-selected="true"]')?.focus();
+  }, [openTabs]);
+
+  const retryList = () => {
+    setAttempt((n) => n + 1);
+    setOffset(0);
+  };
+
+  // Every filter change lands back on the first page.
+  const changeSkill = (event) => {
+    setSkill(event.target.value);
+    setOffset(0);
+  };
+  const changeMembers = (event) => {
+    setMembers(event.target.value);
+    setOffset(0);
+  };
+  const changeOrigin = (event) => {
+    setOrigin(event.target.value);
+    setOffset(0);
+  };
+  const clearFilters = () => {
+    setSearchInput('');
+    setSearch('');
+    setSkill('all');
+    setMembers('all');
+    setOrigin('all');
+    setOffset(0);
+  };
+
+  // On-demand wiki import. Reads never start a harvest (the backend serves
+  // what is on disk), so the header's button is the page's only trigger
+  // besides the startup refresh. A 409 means a harvest is already running
+  // elsewhere — watch it instead of erroring.
+  const handleHarvest = () => {
+    setHarvest((previous) => ({ ...previous, error: null }));
+    harvestMethods()
+      .then(
+        () => {
+          setHarvest((previous) => ({ ...previous, running: true }));
+        },
+        (err) => {
+          if (err?.response?.status === 409) {
+            setHarvest((previous) => ({ ...previous, running: true }));
+          } else {
+            setHarvest((previous) => ({
+              ...previous,
+              error: getApiErrorMessage(err, 'Failed to start wiki method harvest.')
+            }));
+          }
+        }
+      )
+      .then(() => getMethodsHarvestStatus())
+      .then((response) => {
+        const status = response.data || {};
+        setHarvest((previous) => ({
+          ...previous,
+          progress: status,
+          lastHarvest: status.last_success?.harvested_at || previous.lastHarvest
+        }));
+      })
+      .catch(() => {
+        // progress is cosmetic; ignore transient failures
+      });
   };
 
   const handleDuplicate = async (method) => {
@@ -422,10 +1058,9 @@ function Methods() {
   };
 
   const handleShare = (method) => {
-    setCopied(false);
     try {
       const url = MethodCodec.buildShareUrl(toSharePayload(method), window.location.origin);
-      setShareCode({ id: method.id, url });
+      setSharing({ id: method.id, name: method.name, url });
     } catch (err) {
       console.error('Share encode error:', err);
       setActionMessage({
@@ -435,448 +1070,215 @@ function Methods() {
     }
   };
 
-  const handleCopyShare = async () => {
-    if (!shareCode) return;
-    const ok = await copyToClipboard(shareCode.url);
-    setCopied(ok);
-    if (!ok) {
-      setActionMessage({
-        type: 'error',
-        text: 'Could not access the clipboard — select the link and copy it manually.'
-      });
-    }
-  };
+  // The harvest action is offered once on a screen: here while there are
+  // methods to read, in the empty state when there is nothing yet, and as
+  // the Retry when the last attempt failed.
+  const showHarvestAction = harvest.error === null && methods.length > 0;
+  const offerHarvest = harvest.error === null;
 
-  const renderIoTable = (label, items) => (
-    <div className="io-block">
-      <h4>{label} ({items.length})</h4>
-      {items.length === 0 ? (
-        <p className="io-empty">None</p>
-      ) : (
-        <table className="io-table">
-          <thead>
-            <tr>
-              <th>Item</th>
-              <th className="io-num">Qty</th>
-              <th className="io-num">Unit price</th>
-              <th className="io-num">Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((item) => (
-              <tr key={item.id}>
-                <td>
-                  {item.wiki_url ? (
-                    <WikiLink href={item.wiki_url} label={item.name} />
-                  ) : (
-                    item.name
-                  )}
-                </td>
-                <td className="io-num">{formatNumber(item.quantity)}</td>
-                <td className="io-num">{formatGp(item.price)}</td>
-                <td className="io-num">{formatGp(lineTotal(item))}</td>
-              </tr>
-            ))}
-            <tr className="io-total-row">
-              <td colSpan="3">{label} total</td>
-              <td className="io-num">{formatGp(listTotal(items))}</td>
-            </tr>
-          </tbody>
-        </table>
-      )}
-    </div>
-  );
-
-  const renderDetail = (method) => {
-    const inputsTotal = listTotal(method.inputs);
-    const outputsTotal = listTotal(method.outputs);
-    // Missing on either side stays missing: null - null is 0 in JS, which
-    // would present an exact profit built on unknown prices.
-    const perIteration =
-      outputsTotal != null && inputsTotal != null ? outputsTotal - inputsTotal : null;
-
-  return (
-    <div className="method-detail" key={method.id}>
-      <div className="detail-header">
-          <h3 className="detail-title">{method.name}</h3>
-          <div className="detail-badges">
-            {method.skill && <span className="skill-badge">{method.skill}</span>}
-            {method.intensity && (
-              <span className="intensity-badge">Intensity: {method.intensity}</span>
-            )}
-            <span className={`access-tag ${method.members ? 'members' : 'f2p'}`}>
-              {method.members ? 'Members' : 'F2P'}
-            </span>
-            {method.source && SOURCE_BADGES[method.source] && (
-              <span className="source-tag source-tag-wiki">
-                {SOURCE_BADGES[method.source]}
-              </span>
-            )}
-            {method.source === 'custom' && <span className="source-tag">custom</span>}
-          </div>
-        </div>
-
-        {method.description && <p className="method-description">{method.description}</p>}
-
-        <div className="detail-columns">
-          {renderIoTable('Inputs', method.inputs || [])}
-          {renderIoTable('Outputs', method.outputs || [])}
-        </div>
-
-        <div className="math-breakdown">
-          <div className="math-row">
-            <span>Σ outputs − Σ inputs = profit per iteration:</span>
-            <span className={profitClass(perIteration)}>
-              {formatGp(outputsTotal)} − {formatGp(inputsTotal)} ={' '}
-              {formatGp(perIteration)}
-            </span>
-          </div>
-          {method.iterations_per_hour ? (
-            <div className="math-row">
-              <span>× {formatNumber(method.iterations_per_hour)} iterations/hr:</span>
-              {/* The backend figure only: recomputing from the entries would
-                  fold unknown prices in as 0 and show an exact lie. */}
-              <span className={profitClass(method.profitPerHour)}>
-                {formatGp(method.profitPerHour)}/hr
-              </span>
-            </div>
-          ) : (
-            <div className="math-row">
-              <span>Iterations per hour:</span>
-              <span className="trend-neutral">not set</span>
-            </div>
-          )}
-          {method.xpPerHour !== null && method.xpPerHour !== undefined && (
-            <div className="math-row">
-              <span>XP per hour:</span>
-              <span className="trend-neutral">{formatNumber(method.xpPerHour)} xp/hr</span>
-            </div>
-          )}
-          {method.stated_profit ? (
-            <div className="math-row math-row-wiki">
-              <span>Wiki estimate (their prices, last update):</span>
-              <span className="trend-neutral">{formatGp(method.stated_profit)}/hr</span>
-            </div>
-          ) : null}
-        </div>
-
-        {(method.requirements || []).length > 0 && (
-          <div className="detail-section">
-            <h4>Requirements</h4>
-            <div className="requirement-chips">
-              {method.requirements.map((req, index) => (
-                <span key={index} className="requirement-chip">
-                  <span className="requirement-type">{req.type}</span>{' '}
-                  {req.wiki ? (
-                    <WikiLink href={req.wiki.url} label={req.label} />
-                  ) : (
-                    req.label
-                  )}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <div className="method-actions">
-          <button
-            className="primary-btn"
-            onClick={() => handleDuplicate(method)}
-            disabled={duplicatingId === method.id}
-          >
-            {duplicatingId === method.id ? 'Duplicating...' : 'Duplicate to My Methods'}
-          </button>
-          <button className="secondary-btn" onClick={() => handleShare(method)}>
-            Share
-          </button>
-          {method.source === 'custom' && (
-            <Link to="/my-methods" className="secondary-btn link-btn">
-              Edit in My Methods
-            </Link>
-          )}
-          {method.wiki_url && (
-            <WikiLink href={method.wiki_url} className="secondary-btn link-btn" />
-          )}
-        </div>
-
-        {shareCode && shareCode.id === method.id && (
-          <div className="share-box">
-            <input type="text" readOnly value={shareCode.url} onFocus={(e) => e.target.select()} />
-            <button className="secondary-btn" onClick={handleCopyShare}>
-              Copy
-            </button>
-            {copied && <span className="copied-flag" role="status" aria-live="polite">Copied!</span>}
-          </div>
-        )}
-      </div>
+  let emptyNode;
+  if (origin === 'wiki' && !(Boolean(searchFilter) || skill !== 'all' || membersFilter !== null)) {
+    // Nothing harvested yet is the one empty that the harvest answers.
+    emptyNode = (
+      <EmptyState
+        icon={CoinsIcon}
+        title="No wiki methods yet"
+        hint="Wiki recipes and money-making guides are harvested when the app starts and from Harvest from wiki."
+        actionLabel={offerHarvest ? 'Harvest from wiki' : undefined}
+        onAction={offerHarvest ? handleHarvest : undefined}
+        actionDisabled={harvest.running}
+      />
     );
-  };
+  } else if (hasActiveFilters) {
+    emptyNode = (
+      <EmptyState
+        icon={SearchXIcon}
+        title="No methods match these filters"
+        hint="Try clearing the search or picking a different skill."
+        actionLabel="Clear filters"
+        onAction={clearFilters}
+      />
+    );
+  } else {
+    emptyNode = (
+      <EmptyState
+        icon={CoinsIcon}
+        title="No methods yet"
+        hint="The built-in methods come with the app and the wiki's are harvested when it starts. If this stays empty, harvest from the wiki again."
+        actionLabel={offerHarvest ? 'Harvest from wiki' : undefined}
+        onAction={offerHarvest ? handleHarvest : undefined}
+        actionDisabled={harvest.running}
+      />
+    );
+  }
 
+  // The counters belong to the last success, never to the latest run: live
+  // progress carries the recipes it has imported so far (#885).
+  const importedRecipes = harvest.progress?.progress?.imported_recipes || 0;
+
+  const countText = hasActiveFilters
+    ? `${formatNumber(total)} ${total === 1 ? 'method matches' : 'methods match'} the current filters`
+    : `${formatNumber(total)} ${total === 1 ? 'method' : 'methods'}`;
   const pageStart = total === 0 ? 0 : offset + 1;
   const pageEnd = Math.min(offset + PAGE_SIZE, total);
 
-  const subtitle =
-    origin === 'wiki'
-      ? `${formatNumber(total)} wiki methods — recipes and money-making guides from runescape.wiki`
-      : origin === 'seed'
-        ? `${formatNumber(total)} built-in methods`
-        : origin === 'custom'
-          ? `${formatNumber(total)} of your methods`
-          : null;
-
-  const importedRecipes = harvestProgress?.progress?.imported_recipes || 0;
-
-  const openTabIds = new Set(openTabs.map((tab) => tab.id));
-  const activeTab = openTabs.find((tab) => tab.id === activeTabId) || null;
-
   return (
     <div className="methods-page">
-      <h2 className="page-title">Methods</h2>
-      <WikiAttribution />
-      {subtitle && (
-        <p className="methods-subtitle" aria-live="polite">
-          {subtitle}
-        </p>
-      )}
+      <PageHeader
+        title="Methods"
+        subtitle="Every method's profit an hour after tax, beside the wiki's own figure."
+        attribution
+        meta={
+          <>
+            {/* The age of the wiki methods on screen, and the harvest's own
+                failure when its last attempt failed; the live figures are the
+                catalogue's guide prices, aged by the page chip. */}
+            <DataStatus
+              updatedAt={harvest.lastHarvest}
+              failed={harvest.error !== null}
+              label="Wiki methods"
+            />
+            <PageDataStatus updatedAt={guidePricesUpdatedAt(status)} label="Guide prices" />
+            {/* How wide the screen is. */}
+            <span className="methods-count" aria-live="polite">
+              {loading ? 'Loading methods…' : countText}
+            </span>
+          </>
+        }
+        actions={
+          showHarvestAction ? (
+            <button type="button" className="ds-btn" onClick={handleHarvest} disabled={harvest.running}>
+              <RefreshIcon size={16} />
+              Harvest from wiki
+            </button>
+          ) : null
+        }
+      />
 
-      {harvestRunning && (
-        <div className="harvest-progress" role="status">
-          <div className="loading-spinner harvest-spinner"></div>
-          <span>
-            Harvesting wiki methods… stage: {STAGE_LABELS[harvestProgress?.stage] || 'starting'} (
-            {formatNumber(importedRecipes)} imported)
-          </span>
-          <button type="button" className="secondary-btn harvest-refresh" onClick={fetchMethods}>
+      {harvest.running && (
+        <Note
+          className="methods-harvest"
+          role="status"
+          icon={<span className="loading-spinner" aria-hidden="true" />}
+        >
+          Harvesting wiki methods… {STAGE_LABELS[harvest.progress?.stage] || 'starting'} (
+          {formatNumber(importedRecipes)} imported)
+          <button type="button" className="ds-btn ds-btn--sm methods-harvest-refresh" onClick={retryList}>
             Refresh list
           </button>
-        </div>
+        </Note>
       )}
-      {harvestError && <div className="error-message" role="alert" aria-live="assertive">{harvestError}</div>}
-      <div className="methods-harvest-row">
-        {lastHarvest && (
-          <p className="methods-last-harvest">Last harvested: {formatDateTime(lastHarvest)}</p>
+
+      {harvest.error !== null && <ErrorState message={harvest.error} onRetry={handleHarvest} />}
+
+      {deepLinkError !== null && (
+        <ErrorState message={deepLinkError} onRetry={() => setDeepLinkAttempt((n) => n + 1)} />
+      )}
+
+      <Panel label="Filters" className="methods-filters">        <div className="ds-toolbar">
+          <Field label="Search methods" className="ds-toolbar-grow">
+            <TextInput
+              size="sm"
+              icon={<SearchIcon size={14} />}
+              placeholder="e.g. Iron arrows"
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+            />
+          </Field>
+          <Field label="Source">
+            <Select size="sm" value={origin} onChange={changeOrigin} options={ORIGIN_OPTIONS} />
+          </Field>
+          <Field label="Skill">
+            <Select size="sm" value={skill} onChange={changeSkill} options={SKILL_SELECT_OPTIONS} />
+          </Field>
+          <Field label="Members">
+            <Select size="sm" value={members} onChange={changeMembers} options={MEMBERS_OPTIONS} />
+          </Field>
+          {/* With nothing to show, the empty state carries this action itself
+              (after an error there is only the Retry, so it stays here). */}
+          {hasActiveFilters && (methods.length > 0 || current.status === 'error') && (
+            <button type="button" className="ds-btn ds-btn--sm" onClick={clearFilters}>
+              Clear filters
+            </button>
+          )}
+        </div>
+      </Panel>
+
+      <div className="methods-list">
+        <DataTable
+          className="methods-table"
+          columns={COLUMNS}
+          rows={methods}
+          caption="Methods"
+          defaultSort={DEFAULT_SORT}
+          maxSortKeys={1}
+          onSortChange={(keys) => {
+            setSortKeys(keys);
+            setOffset(0);
+          }}
+          onRowClick={openMethod}
+          selectedKey={activeTabId}
+          rowActionLabel="Open this method"
+          rowActionHeader="Open"
+          arrangement={arrangement}
+          onArrangementChange={setView}
+          loading={loading}
+          loadingLabel="Loading methods"
+          error={
+            current.status === 'error' ? <ErrorState message={current.message} onRetry={retryList} /> : null
+          }
+          empty={emptyNode}
+        />
+
+        {!loading && methods.length > 0 && (
+          <nav className="methods-pagination" aria-label="Methods pages">
+            <button
+              type="button"
+              className="ds-btn ds-btn--sm"
+              onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
+              disabled={offset === 0}
+            >
+              <ArrowLeftIcon size={14} />
+              Previous
+            </button>
+            <span className="methods-caption">
+              Showing {pageStart}–{pageEnd} of {formatNumber(total)} {total === 1 ? 'method' : 'methods'}
+            </span>
+            <button
+              type="button"
+              className="ds-btn ds-btn--sm"
+              onClick={() => setOffset(offset + PAGE_SIZE)}
+              disabled={offset + PAGE_SIZE >= total}
+            >
+              Next
+              <ArrowRightIcon size={14} />
+            </button>
+          </nav>
         )}
-        <button
-          type="button"
-          className="secondary-btn methods-harvest-btn"
-          onClick={handleHarvest}
-          disabled={harvestRunning}
-        >
-          Harvest from wiki
-        </button>
       </div>
 
-      <div className="methods-toolbar">
-        <input
-          type="text"
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-          placeholder="Search methods..."
-          className="toolbar-search"
-          aria-label="Search methods"
+      {compareShown && (
+        <CompareRegion
+          regionRef={compareRef}
+          onPointerEnter={() => {
+            mouseInsideCompareRef.current = true;
+          }}
+          onPointerLeave={() => {
+            mouseInsideCompareRef.current = false;
+          }}
+          tabs={tabs}
+          activeTab={activeTab}
+          activeIndex={activeIndex}
+          duplicating={duplicatingId === activeTab?.id}
+          message={actionMessage}
+          onActivate={activateTab}
+          onClose={closeTab}
+          onDuplicate={handleDuplicate}
+          onShare={handleShare}
         />
-        <select
-          value={origin}
-          onChange={(e) => resetPage(setOrigin)(e.target.value)}
-          aria-label="Filter by source"
-        >
-          {ORIGIN_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
-        <select
-          value={skill}
-          onChange={(e) => resetPage(setSkill)(e.target.value)}
-          aria-label="Filter by skill"
-        >
-          <option value="all">All skills</option>
-          {SKILL_OPTIONS.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-          <option value={GATHERING_VALUE}>Gathering (category)</option>
-        </select>
-        <select
-          value={members}
-          onChange={(e) => resetPage(setMembers)(e.target.value)}
-          aria-label="Filter by membership"
-        >
-          <option value="all">All (F2P + Members)</option>
-          <option value="f2p">Free-to-play</option>
-          <option value="members">Members</option>
-        </select>
-        <select
-          value={sort}
-          onChange={(e) => resetPage(setSort)(e.target.value)}
-          aria-label="Sort by"
-        >
-          {SORT_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
-        <button
-          className="direction-btn"
-          onClick={() => resetPage(setDirection)(direction === 'desc' ? 'asc' : 'desc')}
-          title={direction === 'desc' ? 'Descending' : 'Ascending'}
-        >
-          {direction === 'desc' ? '↓ Desc' : '↑ Asc'}
-        </button>
-      </div>
-
-      {actionMessage && (
-        <div className={actionMessage.type === 'success' ? 'success-message' : 'error-message'} role={actionMessage.type === 'success' ? 'status' : 'alert'} aria-live={actionMessage.type === 'success' ? 'polite' : 'assertive'}>
-          {actionMessage.text}
-        </div>
       )}
-      {error && <div className="error-message" role="alert" aria-live="assertive">{error}</div>}
-      {deepLinkError && <div className="error-message" role="alert" aria-live="assertive">{deepLinkError}</div>}
 
-      {loading ? (
-        <SkeletonList rows={6} label="Loading methods" />
-      ) : methods.length === 0 && !error ? (
-        <EmptyState
-          icon={CoinsIcon}
-          title="No methods match these filters"
-          hint="Try clearing the search or picking a different skill."
-        />
-      ) : (
-        <div className="methods-layout">
-          <section className="methods-list-pane" aria-label="Methods list">
-            <ul className="methods-list">
-              {methods.map((method) => {
-                const kind = sourceKind(method);
-                const isOpen = openTabIds.has(method.id);
-                const isActive = activeTabId === method.id;
-                return (
-                  <li key={method.id}>
-                    <button
-                      type="button"
-                      className={`method-row${isActive ? ' active' : ''}${isOpen ? ' open' : ''}`}
-                      onClick={() => openMethod(method)}
-                      aria-current={isActive ? 'true' : undefined}
-                      title={method.name}
-                    >
-                      <span
-                        className={`source-dot source-dot-${kind}`}
-                        aria-hidden="true"
-                        title={SOURCE_DOT_LABELS[kind]}
-                      ></span>
-                      <span className="method-row-main">
-                        <span className="method-row-name">{method.name}</span>
-                        <span className="method-row-values">
-                          IN {formatGp(listTotal(method.inputs), { compact: true })} → OUT{' '}
-                          {formatGp(listTotal(method.outputs), { compact: true })}
-                        </span>
-                      </span>
-                      <span className={`method-row-profit ${profitClass(method.profitPerHour)}`}>
-                        {method.profitPerHour === null || method.profitPerHour === undefined
-                          ? '—'
-                          : `${formatGp(method.profitPerHour, { compact: true })}/hr`}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-
-            <div className="methods-pagination">
-              <button
-                className="secondary-btn"
-                onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
-                disabled={offset === 0}
-              >
-                ← Prev
-              </button>
-              <span className="pagination-info">
-                Showing {pageStart}–{pageEnd} of {total}
-              </span>
-              <button
-                className="secondary-btn"
-                onClick={() => setOffset(offset + PAGE_SIZE)}
-                disabled={offset + PAGE_SIZE >= total}
-              >
-                Next →
-              </button>
-            </div>
-          </section>
-
-          <section
-            className="detail-pane"
-            ref={detailPaneRef}
-            onMouseEnter={() => { mouseInsideDetailRef.current = true; }}
-            onMouseLeave={() => { mouseInsideDetailRef.current = false; }}
-            aria-label="Method detail"
-          >
-            {openTabs.length === 0 ? (
-              <div className="detail-empty">
-                <EmptyState
-                  icon={CoinsIcon}
-                  title="Nothing open yet"
-                  hint="Click a method to open it here — open several to compare side by side."
-                />
-              </div>
-            ) : (
-              <>
-                <div
-                  className="detail-tabs"
-                  role="tablist"
-                  aria-label="Open methods"
-                  ref={tablistRef}
-                  onKeyDown={handleTablistKeyDown}
-                >
-                  {openTabs.map((tab) => (
-                    <div
-                      key={tab.id}
-                      role="tab"
-                      data-tab-id={tab.id}
-                      id={`method-tab-${tab.id}`}
-                      aria-selected={tab.id === activeTabId}
-                      aria-controls="method-detail-panel"
-                      tabIndex={tab.id === activeTabId ? 0 : -1}
-                      className={`detail-tab${tab.id === activeTabId ? ' active' : ''}`}
-                      onClick={() => activateTab(tab.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          activateTab(tab.id);
-                        }
-                      }}
-                      title={tab.method.name}
-                    >
-                      <span className="detail-tab-name">{tab.method.name}</span>
-                      <button
-                        type="button"
-                        className="detail-tab-close"
-                        aria-label={`Close ${tab.method.name}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          closeTab(tab.id);
-                        }}
-                      >
-                        ×
-                      </button>
-                    </div>
-                  ))}
-                </div>
-                <div
-                  className="detail-body"
-                  role="tabpanel"
-                  id="method-detail-panel"
-                  aria-labelledby={activeTab ? `method-tab-${activeTab.id}` : undefined}
-                  tabIndex={-1}
-                >
-                  {activeTab && renderDetail(activeTab.method)}
-                </div>
-              </>
-            )}
-          </section>
-        </div>
-      )}
+      {sharing && <ShareLinkDialog name={sharing.name} url={sharing.url} onClose={() => setSharing(null)} />}
     </div>
   );
 }
