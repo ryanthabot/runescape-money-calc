@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   getCollection, getPrices, searchItems, addCollectionItem,
@@ -30,7 +30,11 @@ function CollectionDetail() {
   const navigate = useNavigate();
 
   const [collection, setCollection] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // The id the collection on screen was loaded for. The route re-uses this
+  // component when the player moves between collections, so the skeleton
+  // reads from this: until the answer names the route's own id, nothing of
+  // a collection the route has moved past renders — its rows least of all.
+  const [loadedId, setLoadedId] = useState(null);
   const [error, setError] = useState(null);
 
   const [editingNotes, setEditingNotes] = useState(false);
@@ -49,78 +53,125 @@ function CollectionDetail() {
 
   const [deleteConfirm, setDeleteConfirm] = useState(null);
 
-  const [itemPrices, setItemPrices] = useState({});
-  // The instant the response names for its guide prices (the catalogue's last
-  // fetch): the age of every figure the rows priced from the catalogue
-  // fallback. Kept beside the prices it ages, so a refetch keeps showing the
-  // previous figures with their own instant until the new ones land.
-  const [pricesFetchedAt, setPricesFetchedAt] = useState(null);
-  const [loadingPrices, setLoadingPrices] = useState(false);
+  // The prices answer for one asking of the rows: { items, prices,
+  // fetchedAt } — the prices map and the instant it ages by (the catalogue's
+  // last fetch), kept with the exact rows array they were asked for. Figures
+  // and their instant land as one state update, so neither is ever shown
+  // without the other; what the rows on screen read is derived below.
+  const [priceAnswer, setPriceAnswer] = useState(null);
 
-  const fetchCollection = useCallback(async () => {
-    try {
-      setLoading(true);
-      const response = await getCollection(id);
-      setCollection(response.data);
-      setNotesValue(response.data.notes || '');
-      setError(null);
-    } catch (err) {
-      console.error('Fetch error:', err);
-      if (err.response?.status === 404) {
-        setError('Collection not found');
-      } else {
-        setError(getApiErrorMessage(err, 'Failed to load collection'));
-      }
-    } finally {
-      setLoading(false);
-    }
+  // The collection is fetched without touching state first: every update
+  // happens in the answer's (or the failure's) own callback, so the
+  // skeleton a move to another collection shows comes from the derivation
+  // below — the commit before the fetch starts can never render the
+  // previous collection's rows either.
+  const collectionRequestRef = useRef(0);
+  const pricesRequestRef = useRef(0);
+
+  useEffect(() => {
+    const requestId = collectionRequestRef.current + 1;
+    collectionRequestRef.current = requestId;
+
+    getCollection(id)
+      .then((response) => {
+        if (requestId !== collectionRequestRef.current) return; // a newer request owns the page
+        setCollection(response.data);
+        setLoadedId(id);
+        setNotesValue(response.data.notes || '');
+        setError(null);
+      })
+      .catch((err) => {
+        if (requestId !== collectionRequestRef.current) return;
+        console.error('Fetch error:', err);
+        setLoadedId(id);
+        if (err.response?.status === 404) {
+          setError('Collection not found');
+        } else {
+          setError(getApiErrorMessage(err, 'Failed to load collection'));
+        }
+      });
+
+    return () => {
+      // A request still out when its effect is left belongs to no one.
+      collectionRequestRef.current += 1;
+    };
   }, [id]);
 
-  // Fetch prices for all items in one batched call per 100 items
-  const fetchPrices = useCallback(async (items) => {
-    if (!items || items.length === 0) return;
+  // Fetch prices for all items in one batched call per 100 items when the
+  // collection items change. No state is written until an answer (or a
+  // failure) is in hand: while the request is out the rows read as loading
+  // (the derivation below), so their first commit — before this request
+  // even starts — is the placeholder, never the unknown marker.
+  useEffect(() => {
+    if (!collection?.items) return undefined;
+    const items = collection.items;
 
-    setLoadingPrices(true);
     const ids = items.map((item) => item.api_item_id);
+    const chunks = [];
+    for (let i = 0; i < ids.length; i += 100) {
+      chunks.push(ids.slice(i, i + 100));
+    }
 
-    try {
-      const chunks = [];
-      for (let i = 0; i < ids.length; i += 100) {
-        chunks.push(ids.slice(i, i + 100));
-      }
+    const requestId = pricesRequestRef.current + 1;
+    pricesRequestRef.current = requestId;
 
-      const responses = await Promise.all(chunks.map((chunk) => getPrices(chunk)));
-      const prices = {};
-      responses.forEach((response) => {
-        // Backend returns { fetchedAt, prices: { [itemId]: { price, timestamp, source, ... } } }.
-        // Keep the whole entry: price: null (source 'unknown') is the honest
-        // answer for an item nothing prices and must stay distinguishable
-        // from a real 0 gp, so it never folds into the totals as zero
-        // (SavedItems.js keeps the entry for the same reason).
-        const priceMap = response.data.prices || {};
-        Object.keys(priceMap).forEach((id) => {
-          prices[id] = priceMap[id];
+    Promise.all(chunks.map((chunk) => getPrices(chunk)))
+      .then((responses) => {
+        if (requestId !== pricesRequestRef.current) return; // a newer asking owns the rows
+        const prices = {};
+        responses.forEach((response) => {
+          // Backend returns { fetchedAt, prices: { [itemId]: { price, timestamp, source, ... } } }.
+          // Keep the whole entry: price: null (source 'unknown') is the honest
+          // answer for an item nothing prices and must stay distinguishable
+          // from a real 0 gp, so it never folds into the totals as zero
+          // (SavedItems.js keeps the entry for the same reason).
+          const priceMap = response.data.prices || {};
+          Object.keys(priceMap).forEach((key) => {
+            prices[key] = priceMap[key];
+          });
         });
+        setPriceAnswer({ items, prices, fetchedAt: oldestChunkInstant(responses) });
+      })
+      .catch((err) => {
+        if (requestId !== pricesRequestRef.current) return;
+        console.error('Error fetching prices:', getApiErrorMessage(err));
+        // The request failed: the rows stop loading and keep what the last
+        // answer priced them at — a failed refetch never wipes the figures
+        // it could not replace. Prices are keyed by item id, so an answer
+        // to other rows still prices these wherever the ids meet; rows no
+        // answer ever priced read as unknown.
+        setPriceAnswer((previous) => ({
+          items,
+          prices: previous ? previous.prices : null,
+          fetchedAt: previous ? previous.fetchedAt : null
+        }));
       });
-      setItemPrices(prices);
-      setPricesFetchedAt(oldestChunkInstant(responses));
-    } catch (err) {
-      console.error('Error fetching prices:', getApiErrorMessage(err));
-    } finally {
-      setLoadingPrices(false);
-    }
-  }, []);
 
-  useEffect(() => {
-    fetchCollection();
-  }, [fetchCollection]);
+    return () => {
+      // A request still out when its effect is left belongs to no one.
+      pricesRequestRef.current += 1;
+    };
+  }, [collection?.items]);
 
-  // Fetch prices when collection items change
-  useEffect(() => {
-    if (collection?.items) {
-      fetchPrices(collection.items);
-    }
-  }, [collection?.items, fetchPrices]);
+  // What the rows on screen read: the prices answer that was asked for these
+  // very rows. The commit that first shows a set of rows — before the prices
+  // effect has even run — and every later commit while that request is out
+  // have no answer for them yet, so the rows read as loading and render
+  // their placeholders: never the unknown marker, never the unpriced note,
+  // and never another asking's figures. A failed request settles its rows
+  // the same way (see fetchPrices), keeping what the last answer priced
+  // them at.
+  const pricesForRows =
+    priceAnswer && collection?.items && priceAnswer.items === collection.items
+      ? priceAnswer
+      : null;
+  const loadingPrices = Boolean(collection?.items?.length) && !pricesForRows;
+  const itemPrices = pricesForRows?.prices || {};
+  const pricesFetchedAt = pricesForRows ? pricesForRows.fetchedAt : null;
+
+  // The skeleton: until the answer names the route's own id — on mount, and
+  // while a move to another collection is out.
+  const loading = loadedId !== id;
 
   const handleSearch = async (e) => {
     e.preventDefault();
