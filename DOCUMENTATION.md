@@ -42,7 +42,12 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   100 ms budget; per-item 90-day backfill (the 6h rate-limit marker is written only after a
   successful pull, so a failed fetch keeps its retry window; a pass that leaves items sparse
   retries them and ends `incomplete` with the remaining count in `backfill_sparse`, never
-  `done`); deviation stats. The 90-day stats map behind the screener and summary is computed
+  `done`); deviation stats treat a stored non-positive price as unknown — snapshotMarket
+  stores price 0 for a day the catalogue had volume but no price (a price-module outage) and
+  the per-item backfill never overwrites it, so `statsFromSeries` reads the averages, 30d
+  range, median and window-end prices from priced rows only while volume and day counts keep
+  every row, and a stored 0 can never drag a baseline into a fake surge/dump. The 90-day
+  stats map behind the screener and summary is computed
   once per data change and cached in `marketStore` behind a cheap invalidation marker (UTC
   day + a write epoch bumped by every `price_history` write through the module + a
   `COUNT(*)` row check), so the ~100 ms full-window scan is not paid per view: a changed

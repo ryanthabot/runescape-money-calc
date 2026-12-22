@@ -5,6 +5,7 @@ jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
 const weirdgloop = require('../src/services/weirdgloop');
 const { getDatabase } = require('../src/models/database');
 const marketStore = require('../src/services/marketStore');
+const marketSignals = require('../src/services/marketSignals');
 
 // UTC YYYY-MM-DD for n days ago (n=0 -> today)
 function dayOffset(n) {
@@ -313,5 +314,136 @@ describe('marketStore.buildStatsMap window', () => {
     expect(stats.priorAvgVolume).toBe(40);
     expect(stats.latestVolume).toBe(80);
     expect(stats.latestDay).toBe(dayOffset(0));
+  });
+});
+
+// A Grand Exchange price is never really 0: snapshotMarket stores price 0 for
+// a day the catalogue had volume but no price (a price-module outage), and
+// backfill's INSERT OR IGNORE never overwrites that day. The stats must treat
+// a non-positive stored price as unknown: the price figures read only priced
+// rows, while volume and day counts keep every stored row — otherwise a 0
+// drags the averages and the median down, makes min30d 0, and turns the
+// deviations into fake surge/dump signals.
+describe('marketStore stats with stored 0-price days', () => {
+  // Ascending [price, volume] rows ending today, as snapshotMarket would have
+  // stored them.
+  function seedDays(itemId, rows) {
+    const db = getDatabase();
+    const stmt = db.prepare(
+      'INSERT OR REPLACE INTO price_history (item_id, day, price, volume) VALUES (?, ?, ?, ?)'
+    );
+    rows.forEach(([price, volume], i) => {
+      stmt.run(itemId, dayOffset(rows.length - 1 - i), price, volume);
+    });
+  }
+
+  it('leaves a 0-price day out of the price figures but keeps it for volume and day counts', () => {
+    seedDays(860, [
+      [100, 10],
+      [100, 10],
+      [0, 70],
+      [0, 70],
+      [0, 70],
+      [0, 70],
+      [0, 70], // the price-module outage days
+      [300, 10]
+    ]);
+
+    const stats = marketStore.computeStats(getDatabase(), 860);
+    // Price figures read the priced rows only ...
+    expect(stats.avg7d).toBe(200); // (100 + 300) / 2, not (100 + 5x0 + 300) / 7
+    expect(stats.avg30d).toBeCloseTo(500 / 3, 4);
+    expect(stats.min30d).toBe(100); // never the stored 0
+    expect(stats.max30d).toBe(300);
+    expect(stats.median90).toBe(100); // sorted priced rows [100, 100, 300]
+    expect(stats.deviation7dPct).toBeCloseTo(50, 4); // (300 - 200) / 200
+    expect(stats.deviation30dPct).toBeCloseTo(80, 4);
+    expect(stats.firstPrice).toBe(100);
+    expect(stats.lastPrice).toBe(300);
+    // ... while every stored row keeps counting for volume and days.
+    expect(stats.days).toBe(8);
+    expect(stats.avgVolume).toBe(47.5); // (3x10 + 5x70) / 8
+    expect(stats.totalVolume).toBe(380);
+    expect(stats.latestVolume).toBe(10);
+    expect(stats.latestDay).toBe(dayOffset(0));
+    expect(stats.firstDay).toBe(dayOffset(7));
+  });
+
+  it('does not read a 0-price latest day as a dump', () => {
+    seedDays(861, [[100, 10], [100, 10], [100, 10], [0, 500]]);
+
+    const stats = marketStore.computeStats(getDatabase(), 861);
+    expect(stats.lastPrice).toBe(100); // the last priced day's quote, not the stored 0
+    expect(stats.deviation7dPct).toBeNull(); // no fake -100% off the unpriced day
+    expect(stats.deviation30dPct).toBeNull();
+    expect(stats.avg7d).toBe(100); // the three priced days
+    expect(stats.min30d).toBe(100); // not the stored 0
+    // The unpriced day still counts for volume and days.
+    expect(stats.days).toBe(4);
+    expect(stats.latestVolume).toBe(500);
+    expect(stats.avgVolume).toBe(132.5); // (3x10 + 500) / 4
+    expect(stats.latestDay).toBe(dayOffset(0));
+  });
+
+  it('reads the window-end prices as the nearest real quotes past stored 0s', () => {
+    seedDays(862, [[0, 20], [100, 10], [100, 10]]);
+
+    const stats = marketStore.computeStats(getDatabase(), 862);
+    expect(stats.firstPrice).toBe(100); // the first priced day's quote, not the stored 0
+    expect(stats.firstDay).toBe(dayOffset(2)); // the day itself is kept
+    expect(stats.avg30d).toBe(100); // priced rows only, not (0 + 100 + 100) / 3
+    expect(stats.lastPrice).toBe(100);
+  });
+
+  it('nulls every price figure for an entirely unpriced series, keeping volumes', () => {
+    seedDays(863, [[0, 40], [0, 60]]);
+
+    const stats = marketStore.computeStats(getDatabase(), 863);
+    for (const key of [
+      'avg7d',
+      'avg30d',
+      'min30d',
+      'max30d',
+      'deviation7dPct',
+      'deviation30dPct',
+      'median90',
+      'firstPrice',
+      'lastPrice'
+    ]) {
+      expect(stats[key]).toBeNull();
+    }
+    expect(stats.days).toBe(2);
+    expect(stats.avgVolume).toBe(50);
+    expect(stats.priorAvgVolume).toBe(40);
+    expect(stats.latestVolume).toBe(60);
+    expect(stats.totalVolume).toBe(100);
+    expect(stats.latestDay).toBe(dayOffset(0));
+    expect(stats.firstDay).toBe(dayOffset(1));
+  });
+
+  it('emits no surge or overpriced signal from baselines a stored 0 used to drag', () => {
+    // True figures: avg7d 110 ((100 + 120) / 2), median90 110 -> a price of
+    // 120 deviates 9.09%, under both the surge and the overpriced threshold.
+    // The stored 0s used to drag avg7d to 55 (+118%) and the median to 100
+    // (+20%), inventing both labels.
+    seedDays(864, [
+      [100, 60],
+      [120, 10],
+      [0, 10],
+      [0, 10]
+    ]);
+    const stats = marketStore.computeStats(getDatabase(), 864);
+    expect(stats.avg7d).toBe(110);
+    expect(stats.median90).toBe(110);
+
+    const signals = marketSignals.computeSignals({
+      price: 120,
+      stats,
+      live: null,
+      highalch: 0,
+      natureRunePrice: 214
+    });
+    // Only the honest volume label fires: mean daily volume 22.5 is thin.
+    expect(signals.map((s) => s.label)).toEqual(['thin']);
   });
 });
