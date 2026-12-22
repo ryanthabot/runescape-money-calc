@@ -13,13 +13,59 @@ const liveLatest = require('../backend/test/fixtures/rs-live-latest.json');
 const live5m = require('../backend/test/fixtures/rs-live-5m.json');
 const live1h = require('../backend/test/fixtures/rs-live-1h.json');
 const marketIndexes = require('./fixtures/market-indexes.json');
-const newsFeed = fs.readFileSync(path.join(__dirname, 'fixtures', 'news-feed.rss'), 'utf8');
+const newsFeedRecorded = fs.readFileSync(path.join(__dirname, 'fixtures', 'news-feed.rss'), 'utf8');
 const updateBucket = require('./fixtures/update-bucket.json');
 const updatePageHtml = fs.readFileSync(
   path.join(__dirname, 'fixtures', 'update-page-frost-foundry.html'),
   'utf8'
 );
 const UPDATE_PAGE = 'Update:Winter Update: The Frost Foundry';
+
+// The warnings route (backend/src/routes/news.js) checks only announcements
+// published in the last 90 days, and news-warnings.spec.js asserts the served
+// announcements are checked — so the recorded feed's December pubDates are
+// recomputed at startup (#929): the joined Frost Foundry post five days back,
+// the unjoined Double XP post six, keeping their recorded order and the
+// recorded feed's shape otherwise. The join needs a candidate Update page on
+// the first announcement's own UTC day, so the stand-in bucket row moves with
+// it (the fixture file keeps the recorded December dates for provenance).
+const DAY_MS = 24 * 60 * 60 * 1000;
+function rfc1123(date) {
+  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const pad = (n) => String(n).padStart(2, '0');
+  return (
+    `${days[date.getUTCDay()]}, ${pad(date.getUTCDate())} ${months[date.getUTCMonth()]} ` +
+    `${date.getUTCFullYear()} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}:${pad(date.getUTCSeconds())} GMT`
+  );
+}
+const frostFoundryPubDate = rfc1123(new Date(Date.now() - 5 * DAY_MS));
+const doubleXpPubDate = rfc1123(new Date(Date.now() - 6 * DAY_MS));
+// One global pass over the pubDate elements: the callback consumes the next
+// computed date per match, in the feed's own item order — Frost Foundry
+// first, Double XP second.
+const feedPubDates = [frostFoundryPubDate, doubleXpPubDate];
+let feedPubDateIndex = 0;
+const newsFeed = newsFeedRecorded
+  .replace(/<lastBuildDate>[^<]*<\/lastBuildDate>/, `<lastBuildDate>${rfc1123(new Date(Date.now()))}</lastBuildDate>`)
+  .replace(/<pubDate>[^<]*<\/pubDate>/g, () => `<pubDate>${feedPubDates[feedPubDateIndex++]}</pubDate>`);
+const servedPubDates = newsFeed.match(/<pubDate>[^<]*<\/pubDate>/g) || [];
+if (
+  servedPubDates.length !== 2 ||
+  servedPubDates[0] !== `<pubDate>${frostFoundryPubDate}</pubDate>` ||
+  servedPubDates[1] !== `<pubDate>${doubleXpPubDate}</pubDate>`
+) {
+  throw new Error('e2e news feed fixture lost its <pubDate> elements — the warnings dates went stale');
+}
+const frostFoundryDay = new Date(Date.parse(frostFoundryPubDate));
+updateBucket.rows[0].date = Date.UTC(
+  frostFoundryDay.getUTCFullYear(),
+  frostFoundryDay.getUTCMonth(),
+  frostFoundryDay.getUTCDate()
+) / 1000;
+updateBucket.rows[0].year = frostFoundryDay.getUTCFullYear();
+updateBucket.rows[0].month = frostFoundryDay.getUTCMonth() + 1;
+updateBucket.rows[0].day = frostFoundryDay.getUTCDate();
 
 const PRICE_MODULE = 'Module:GEPricesByIDs/data.json';
 const VOLUME_MODULE = 'Module:GEVolumes/data.json';

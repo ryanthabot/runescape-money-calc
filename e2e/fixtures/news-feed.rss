@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Recorded feed, kept for provenance. e2e/server.js serves it with the
+     lastBuildDate and both pubDate elements recomputed at startup, so the
+     announcements stay inside the warnings route's 90-day window (#929) with
+     their recorded order: Frost Foundry (joined) before Double XP (unjoined). -->
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>RuneScape News</title>
