@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatAge, formatClock, formatTimeAgo } from '../timeAgo';
+import { formatAge, formatClock, formatDay, formatTimeAgo } from '../timeAgo';
 
 describe('formatAge', () => {
   it('writes an age in seconds in the same words formatTimeAgo uses', () => {
@@ -53,5 +53,24 @@ describe('formatTimeAgo', () => {
     const now = Date.parse('2026-12-17T15:00:00.000Z');
     expect(formatTimeAgo('2026-12-17T14:55:00.000Z', now)).toBe('5 min ago');
     expect(formatTimeAgo('not-a-date', now)).toBe('');
+  });
+});
+
+describe('formatDay', () => {
+  it('writes a stored UTC day as the day it names, whatever the clock of this machine', () => {
+    expect(formatDay('2026-12-20')).toBe('20 Dec');
+    expect(formatDay('2026-12-20'.trim())).toBe('20 Dec');
+    expect(formatDay('2027-01-03')).toBe('3 Jan');
+  });
+
+  it('writes a time as its own day on the player\'s clock, like formatClock', () => {
+    expect(formatDay(new Date(2026, 11, 17, 23, 59))).toBe('17 Dec');
+    expect(formatDay(new Date(2026, 11, 18, 0, 0))).toBe('18 Dec');
+  });
+
+  it('renders a value that names no day as an em dash', () => {
+    expect(formatDay(null)).toBe('—');
+    expect(formatDay('not-a-day')).toBe('—');
+    expect(formatDay('2026-12-20T03:00:00.000Z').length).toBeGreaterThan(0);
   });
 });

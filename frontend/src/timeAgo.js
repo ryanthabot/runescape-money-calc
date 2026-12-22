@@ -72,4 +72,21 @@ export function formatClock(value, now = Date.now()) {
   return sameDay ? hhmm : `${date.getDate()} ${MONTHS[date.getMonth()]}, ${hhmm}`;
 }
 
+// A day in words: `20 Dec`. A bare `YYYY-MM-DD` is a stored UTC day (the
+// backend's price_history day), so it is read on its own calendar — never
+// through the local clock's view of its midnight, which is the day before
+// west of UTC; anything else (a Date, a timestamp, an ISO time) is the
+// player's own day, like formatClock. `—` for none.
+const BARE_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+export function formatDay(value) {
+  const time = toMilliseconds(value);
+  if (time === null) return '—';
+  const bare = typeof value === 'string' && BARE_DAY.test(value.trim());
+  const date = new Date(time);
+  const day = bare ? date.getUTCDate() : date.getDate();
+  const month = bare ? date.getUTCMonth() : date.getMonth();
+  return `${day} ${MONTHS[month]}`;
+}
+
 export default formatTimeAgo;

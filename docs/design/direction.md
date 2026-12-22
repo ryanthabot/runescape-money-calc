@@ -63,6 +63,12 @@ figures of #461 in `MethodsUnknownPrices.test.js`; the lint rule closed in `Meth
 sites) and `Guides.js` (2); the page's own clipboard helper retired for `clipboard.js`. Their
 decisions are in section 6.16.
 
+**Done in slice 6b**: `/screener`'s movers, anomalies and signals — the summary's three lists
+the page did not show, as a band of ranked-row panels, every row's signals as badges, and a
+Signal filter in the toolbar — with `e2e/screener-signals.spec.js`, `ScreenerMarket.test.js`
+and the screener route's additive `signal_labels`; the files the slice touched stay clean
+under the lint rule. Its decisions are in section 6.18.
+
 **Done in slice 13**: `/trades`, the trade log — a page the plan gained with issue #236,
 built on master ahead of the stack of slices 5 to 12 from the parts that exist there — in all
 three layouts, with `Trades.test.js` and `e2e/trades-page.spec.js`; its one file is clean under
@@ -339,7 +345,7 @@ the shell's own components clean under the lint rule: `GlobalSearch.js` (3 sites
 
 | Page | Slice | What it does |
 |------|-------|--------------|
-| `/screener` | 2 — done | Market indexes become a strip of `Stat`s with `Change`; Most traded and Potential deals become panels of pills; the filters toolbar uses `FormControls` at `ds-sm`; the results table is the shared `DataTable` (item, price, volume, 7d/30d deviation as `Change`); the drawer keeps the chart. `Screener.js` (2 sites). Built in the second slice; how it is composed and arranged is in sections 6.4 and 6.5. |
+| `/screener` | 2 — done | Market indexes become a strip of `Stat`s with `Change`; Most traded and Potential deals become panels of pills; the filters toolbar uses `FormControls` at `ds-sm`; the results table is the shared `DataTable` (item, price, volume, 7d/30d deviation as `Change`); the drawer keeps the chart. `Screener.js` (2 sites). Built in the second slice; how it is composed and arranged is in sections 6.4 and 6.5. **6b — done**: the summary's movers and anomalies as a band of ranked-row panels, the age chip in every list's head, every row's signals as badges, and a Signal filter of press-chips in the toolbar (section 6.18). |
 | `/alch` | 3 — done | The rune strip is a strip of `Stat`s (the two rune prices, and the fire-rune count as a stepper); the table is the shared `DataTable`; profit and profit % as `Money` and `Change`; the drawer's chart. `HighAlch.js` (2 sites, closed). Built in the second round; how it is composed and arranged is in section 6.14. |
 | `/shops` | 4 — done | The page header (`PageHeader`) with its subtitle and count, the harvest status as a chip in the header, the toolbar on `FormControls`, profit columns as `Money` / `Change`. `ShopDeals.js` (1 site, closed). Built in the second round; section 6.14. |
 
@@ -509,11 +515,12 @@ Together that is 22 of the 27 sites closed in 15 files (counted again with the r
 (2).
 
 `Dashboard.js`, `DataTable.js`, `Settings.js` and every other component are already clean.
-The patterns are React's "You Might Not Need an Effect": request state keyed by the request
-(loading, error and data reset during render when the key changes), setters in the callback
-that owns the event (a promise chain, an observer, a handler), and prop-owned state adjusted
-during render. A slice that must keep an effect for a subscription keeps the subscription and
-moves the setter into its callback.
+Slice 6b adds no site: `pages/Screener.js` stays clean and `components/MarketMovers.js`, with
+the parts it added, is clean too (6.18). The patterns are React's "You Might Not Need an Effect": request state keyed by the
+request (loading, error and data reset during render when the key changes), setters in the
+callback that owns the event (a promise chain, an observer, a handler), and prop-owned state
+adjusted during render. A slice that must keep an effect for a subscription keeps the
+subscription and moves the setter into its callback.
 
 ## 5. Left for the owner or for later
 
@@ -551,7 +558,7 @@ after it follow it. Where a later slice has a better answer it changes it here, 
 reason. Sections 6.1 to 6.8 are the second slice's (slices 1 and 2); 6.9 to 6.13 are the
 decisions of slices 7 and 10, and the parts they added; 6.14 is the second round's (slices 3
 and 4); 6.15 is slice 5's, the item page and the market home; 6.16 is slice 6's, Methods
-and Guides; 6.17 is the Trades page's (slice 13).
+and Guides; 6.17 is the Trades page's (slice 13); 6.18 is slice 6b's, the Screener's movers, anomalies and signals.
 
 ### 6.1 Tokens: the three open risks, and the scale
 
@@ -665,8 +672,10 @@ and Guides; 6.17 is the Trades page's (slice 13).
 
 The order of its regions is the same DOM in every layout: the page header; the market
 indexes (six `Stat`s under a tracked label, with the figures' kind as a badge beside it);
-Most traded and Potential deals (two `Panel`s of pills, with the span of the stored data as
-a caption under them); the notes; the filters; the results.
+Most traded and Potential deals (two `Panel`s of pills; the span of the stored data was a
+caption under them until 6.18 gave every list the age chip in its head); the notes; the
+filters; the results. Since 6.18 a band of three list panels — the movers and the anomalies —
+stands between the pulse panels and the filters, and the table's last column is Signals.
 
 - **The header** is the title, the attribution, the subtitle "What is moving, what is trading
   and what is cheap against its own average.", and the page chip. It offers no action: the
@@ -772,8 +781,9 @@ critical violation. A later slice writes its own in the same shape.
   trades it for "heading-order", because that page's sections are `h3`s. It is one decision
   for the whole shell — every page's title becomes an `h1` and its sections `h2`s, in one
   slice — and stays open until a slice takes it.
-- **"Data since …"** under the Screener's panels shows the time of the *last* snapshot, not
-  of the first. The wording predates this slice and is kept: wording changes with its tests.
+- **"Data since …"** under the Screener's panels showed the time of the *last* snapshot, not
+  of the first. The wording predates this slice and was kept: wording changes with its tests.
+  Retired in 6.18, which gives every list the shared age chip in its head instead.
 - **"Needs review" in axe** on the sort chips and the chart's axis labels (a colour over a
   tint axe cannot resolve). They are the first slice's, and the contrast tests cover their
   tokens.
@@ -1551,3 +1561,197 @@ and Panels, the page's loaded list, the filter's picker, the add dialog empty, w
 picker, filled and refused, the edit dialog, the delete confirmation, the filters in use,
 the error and the empty states — 27 screens, axe over the whole document, zero serious or
 critical violations on every one.
+
+### 6.18 The Screener's movers, anomalies and signals
+
+Slice 6b (`/screener`) was built on slice 6's tree, on sections 1 to 4 and the parts of 6.9 to
+6.16. It folds into the page the second slice composed (6.4, 6.5) what the backend already
+served and the page did not show (#462): the summary's movers and volume anomalies, and every
+row's signals with the filter the route takes for them. What follows records what the slice
+decided where the direction left a choice.
+
+**Where the three lists sit**
+
+- **A band of three `Panel`s after the pulse row** — Guide price movers, Live trade movers,
+  Volume anomalies — the same DOM in every layout, between Most traded and Potential deals and
+  the filters: what is trading and what is cheap, then what is moving, then the tool. *Set
+  aside:* the band ahead of the pulse row (the subtitle's own order) — in Panels it would leave
+  the indexes alone in a third of a row and gains nothing in height; one panel with the three
+  lists as `Tabs` — it keeps a row only by hiding two lists in three; and absorbing the lists
+  into the free space under the two pulse panels in Panels — the third list is then alone on
+  its row, or has to flow across the width.
+- **Three columns from 80rem**, on the page grid's own gaps (16px in Cards, 20px in Panels,
+  8px in Ledger). **Between 60rem and 80rem two columns**, the third list taking the whole row
+  with its rows in two columns (a rule above the list starts both columns on one line); one
+  column below 60rem.
+- **Five entries a list**, the count the pulse panels show, of the ten the summary serves:
+  these lists are a glance at what is moving, and the screener beneath is the whole market. A
+  way to see all ten is left open.
+- **The panels of a band stretch to the tallest**, so a row of three keeps one foot; what makes
+  one taller is an empty state, which has more air than five rows.
+
+**A mover reads as a ranked row** (`RankedList`, `components/RankedList.js`)
+
+- **Rows, not pills.** A pill names one item and one figure (6.3); a mover carries the figure
+  the list ranks by and the one that explains it, and aligned columns let the eye run down a
+  ranked list. The row is a link to the item's page (`/search?item=<id>`, the address naming
+  it): the name at the left in the row-link language's dotted underline, the leading figure and
+  the supporting one at the right in the mono face, a hairline between rows, the row's wash
+  under the pointer. *Set aside:* pills with two figures — one to a line in a third of the
+  width, and ragged; and the shared `DataTable` inside a panel — a header row and 35px rows do
+  not fit three columns wide, and the caption under the title says what a header would.
+- **What a row shows.** A guide-price mover: the move as a `Change` (`-40.0%`), then the
+  window's first and latest price as `Money`, the unit once (`100 → 60 gp`). A live trade
+  mover: the 5-minute against the 1-hour average as a `Change`, then the two averages. A volume
+  anomaly: how many times the usual hour (`5.23×`, the plain figure in the mono face), then the
+  hour's trades against the stored hourly equivalent (`47 vs 8.99 an hour`). **A caption says
+  what the two figures are**, one line under the title: "First to latest stored guide price",
+  "1-hour to 5-minute average", "Last hour's trades vs the usual hour" — worded to fit one line
+  beside the chip, so the three heads stay level.
+- **The row's tooltip is its figures in full**, with their kind and age: `Headless shaft: 100 gp
+  on 14 Dec to 60 gp on 19 Dec — -40.0% over 6 stored days. Guide price (daily, stored).` The
+  window's length lives here, where it is exact for the item: it does not fit a row, and a
+  legend stating one window would be wrong for the item whose stored history is shorter.
+- **The row's accessible name is its visible text, as words.** The parts are separated by real
+  spaces (a flex row does not render them), the arrow is hidden from assistive technology and
+  "to" is spoken in its place, as the Calculators' operators are (6.12): `Headless shaft -40.0%
+  100 to 60 gp`. An `aria-label` sentence was built first and set aside: axe's
+  `label-content-name-mismatch` (serious) — the visible text must be part of the name (WCAG
+  2.5.3).
+- **A panel's caption is a shared prop now** (`caption` on `Panel`, `Card` and `Section`): one
+  quiet line under the title, inside the head, never part of the heading's name.
+
+**The age chip in every list's head**
+
+- **Every list panel carries the shared chip** (6.2): `Live · updated 13:43`, `Stale · 2
+  days`, `No data yet`. The "Data since …" caption under the pulse panels is retired: it named
+  the last snapshot as "since" (6.8), it said one moment in a second grammar beside the chips,
+  and it could not age the live lists.
+- **The chip ages the figure a list ranks by**: the stored lists by the summary's `refresh`
+  (the last snapshot), a live list by the oldest of its leading figures' own times (the feed's
+  block time). Each supporting figure's age is in the row's tooltip. A list with nothing to
+  age carries no chip.
+- **While a list loads the chip's shape holds its place** (`DataStatusPlaceholder`: the chip's
+  skeleton with no status of its own, since the list's loading status already speaks), so the
+  chip lands without a jump.
+
+**Signals on every row** (`SignalBadges`, `components/SignalBadges.js`)
+
+- **The Signals column closes the table** — a text column, and no sort key, because the route
+  has none. In a card it is the receipt's last line, its badges ending at the right edge as the
+  figures above them do.
+- **A row's signals are neutral `Badge`s**, in the service's order. *Set aside:* tone-coded
+  badges (surge green, dump red, thin a warning) — the row's own `Change`s already carry the up
+  and the down in colour and a second colour would only repeat them, and which signals are
+  risks and which are opportunities is a meaning the route does not state.
+- **A badge is the gold `Badge` while its label is chosen in the Signal filter** — the app's
+  selected state (6.10) — so every row says why it is in the list, and turns neutral again when
+  the filter clears.
+- **"None"**, in the muted ink, for a row with nothing flagged: a known state, not an unknown
+  figure. The em dash is for an answer that carries no signals at all.
+- **The badge's tooltip is the signal in full**, on its list item (the shared `Badge` takes no
+  attribute beyond its variant): `Surge — +21.5% against the 7-day average, flagged from 10%.
+  Stored daily history, as of 19 Dec.` **The drawer says the same**, a stat row per signal
+  after the row's figures — the keyboard's way to what a tooltip tells the pointer.
+- **The thresholds are the server's, and the frontend's words state none.** A chip's `title` is
+  one sentence on what the signal means, without a number; the figure and the threshold that
+  triggered a badge come with the row. Copy that named a threshold would go stale the day the
+  service tuned one.
+
+**The Signal filter**
+
+- **The labels come from the server.** The screener's answer gained one additive field,
+  `signal_labels`: the labels `signal=` accepts, in the service's order, on every answer with
+  or without rows. It is the smallest change that lets a screen offer exactly what this server
+  filters by — no new route, and no module shared by the build for a list the route already
+  keeps. The frontend's `marketSignals.js` holds only the words (a label's name, a sentence on
+  what it means, and what a signal says in full). A label the words have not met still renders,
+  as its own name, and is asked for; an answer without the field offers no filter.
+- **The chips are the shared press-`Chip` on one labelled row of the toolbar** — the small
+  control's height, as the fields above them — through `Fieldset`'s `inline`: the label leads
+  the row instead of standing over it, as the sort row's "Sort by" leads its chips. The label
+  is "Signals (any chosen)": the route's OR, said once, with no hint line to cost height. *Set
+  aside:* a dropdown multi-select, one 28px control in the row of fields — it would save the
+  toolbar's second row, about 40px, and hide the seven signals this page is introducing behind
+  a click, and it needs a popover part of its own (dismiss, focus, keyboard); and a native
+  multiple select — a list box has no place in a dense toolbar.
+- **The request** carries the chosen labels comma separated in the server's order
+  (`signal=surge,dump`), however they were pressed. A chip pressed again lets go of its label;
+  Clear filters clears them with the rest; and the chips stay through a re-query, so the
+  control just used does not jump.
+- **Loading and failure.** Until the first answer has named the labels the row shows its shape
+  (four chip skeletons under the label, saying "Loading signals"); after a first load that
+  failed it draws nothing until the Retry's answer names them — never a control that cannot
+  work.
+- **An empty result teaches its own way out.** With a signal chosen and no other filter, "No
+  items carry these signals" with one Clear filters; with other limits too, the filters' own
+  wording stands. The count stays the table's own ("2 items match the current filters").
+
+**The states**
+
+- **Loading** is the shape of five rows a list — a sprite, a name, two figures — with the
+  caption and the chip's shape in place. **Empty**: each list says what it waits for and what
+  unlocks it, in the wording the pulse panels use ("…a couple of days of guide prices…", "…a
+  few days of snapshots. Keep the app running."), and carries no chip. **A failed summary** is
+  the one error plate with Retry beside the pulse panels, as before: the band draws nothing,
+  and the results table stands untouched beneath it.
+- **A figure the summary lacks is the em dash** (`— → 85k gp`, `— vs — an hour`), never 0.
+
+**The three layouts**
+
+- **Cards** (the default, `Screener.css`): the band in three columns at the page's 16px; the
+  list a card grid whose receipt closes with Signals.
+- **Ledger** (`layouts/ledger/screener.css`, `ranked-list.css`, `surfaces.css`): 8px gaps;
+  **a ranked row is 24px** where it is 28px elsewhere, the step the table takes; **an empty
+  state in a panel takes the sheet's air** (half), as the Ledger sheet's does.
+- **Panels** (`layouts/panels/screener.css`): the band is a second row of three on the page
+  grid's own columns and 20px gaps, its panels lining up with the row above.
+
+**What it costs, said plainly.** At 1440×900 the first result sits 884px down in Cards, 972 in
+Ledger and 1090 in Panels with the three lists filled (622, 730 and 835 before the slice), and
+about 55px lower while one list is empty: the summary now fills the first screen in every
+layout, and the toolbar — the fields, the Signal chips and the sort row in Cards — is what
+that screen ends on. The lists are the page's first purpose (the vision's market overview),
+and five lists do not fit above a table in 900px; what would keep the table on the first
+screen (tabs, a dropdown, fewer entries, a collapsible overview) each hides or shrinks
+something this slice was asked to show.
+
+**What the slice retired.** The "Data since …" caption; the filters toolbar's single row; the
+table's last figure column being its last.
+
+**The parts the slice added** (for the slices after it): `RankedList` (with `FromTo`),
+`SignalBadges`, `MarketMovers` and `styles/MarketMovers.css`, `Panel` / `Card` / `Section`'s
+`caption`, `Fieldset`'s `inline`, `DataStatusPlaceholder`, `formatDay` (`timeAgo.js`: a stored
+UTC day in words, read on its own calendar), `BarsIcon`, `marketSignals.js`, the shared
+`.rs-ranked-*` and `.rs-signals` styles, and the Ledger arrangement `ranked-list.css`.
+
+**Found and left open.**
+
+- **Only the first five of ten** of each list are shown; the summary serves ten, and a way to
+  reach the rest (a link from a list to the screener, or a longer list) waits for a screen that
+  has somewhere to put them.
+- **A signal's explanation is a tooltip** (the chip's `title`), which a keyboard never sees; the
+  drawer says every signal in full.
+- **The overview is taller than a window** (above). A collapsible overview, or the Panels row
+  rebalanced — its indexes panel stands 460px tall above two half-empty panels, which was so
+  before this slice — is a later slice's.
+- **The recorded e2e fixtures produce five of the seven signals on rows** (no item alches for a
+  profit; no catalogue item's live quotes gap), and no live mover: the evidence shows those
+  lists through what the fixtures can answer, and once with sample figures, labelled so.
+
+The slice's files are clean under `react-hooks/set-state-in-effect`: the labels are kept from
+the fetch's own callback, the chips' state is set by the press, and the drawer's rows are
+derived in render. `pages/Screener.js` stays clean (6.4).
+
+**Evidence**, in section 6.7's shape: the capture script, kept outside the repository, was run
+on slice 6's tree (the round's base for this slice) before the change and on the branch after
+it — light and dark, Cards, Ledger and Panels, 1440×900, reduced motion, axe over the whole
+document. Stored history is seeded through the app's own database layer, so the real routes
+compute the movers, the anomaly and the signals; item sprites are answered with a 404 so the
+app's own letter tile shows. The screens: the page loaded (and once full-page), its loading
+state, a failed summary with the results standing; after only: the Signal filter pressed on
+Surge, a signal nothing carries, and the two live lists filled — 21 screens before and 39
+after, zero serious or critical violations on every screen of both runs. The last scenario is
+supplied by the script: the recorded feed holds no catalogue item with both 5-minute sides and
+one hourly volume, so the live movers and four more anomalies are sample figures in the
+route's own shape, and the file names say so (`screener-live-lists-sample-*`).
