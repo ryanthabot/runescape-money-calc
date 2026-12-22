@@ -115,6 +115,38 @@ describe('GET /api/market/summary market-overview lists', () => {
     expect(body.movers_guide[1].change_pct.value).toBe(50);
   });
 
+  it('movers_guide dates each end with its own priced day past stored 0-price days', async () => {
+    // Issue #890's outage day: a stored row with volume but no price is
+    // unknown, so the mover's end quotes keep the days they were stored on
+    // while the window stays the stored window.
+    seedHistory(2070, [100, 100, 150, 0]); // trailing 0-price day
+    seedHistory(2071, [0, 100, 100, 150]); // leading 0-price day
+
+    weirdgloop.getItemMapping.mockResolvedValueOnce([
+      item(2070, 'Trailing zero'),
+      item(2071, 'Leading zero')
+    ]);
+    const body = await summary();
+
+    const trailing = body.movers_guide.find((row) => row.id === 2070);
+    expect(trailing.change_pct.value).toBe(50); // 150 against 100
+    expect(trailing.first).toMatchObject({ value: 100, kind: 'guide price (daily, stored)' });
+    expect(trailing.first.age.at).toBe(dayOffset(3));
+    expect(trailing.last.value).toBe(150);
+    expect(trailing.last.age.at).toBe(dayOffset(1)); // the priced day, not the stored 0
+    expect(trailing.change_pct.age.at).toBe(dayOffset(1)); // the move completed there
+    expect(trailing.window).toEqual({
+      days: 4,
+      from_day: dayOffset(3),
+      to_day: dayOffset(0) // the stored window, whose day has no price
+    });
+
+    const leading = body.movers_guide.find((row) => row.id === 2071);
+    expect(leading.first.value).toBe(100);
+    expect(leading.first.age.at).toBe(dayOffset(2)); // the priced day, not the stored 0
+    expect(leading.last.age.at).toBe(dayOffset(0));
+  });
+
   it('movers_live ranks the 5m-vs-1h average move, ties by id, and ages from the feed', async () => {
     const fiveAt = '2026-12-17T22:20:00.000Z';
     const hourAt = '2026-12-17T20:00:00.000Z';

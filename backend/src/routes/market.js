@@ -780,11 +780,14 @@ function buildMostTradedView(item, stats) {
 function buildGuideMoverView(item, stats, pct) {
   return {
     ...summaryIdentity(item),
-    change_pct: summaryFigure(pct, 'derived: (last - first) / first', stats.latestDay),
+    // The end quotes are dated with their own priced days
+    // (firstPriceDay/lastPriceDay), never with the stored window's ends: a
+    // stored 0-price day inside the window is unknown, not a day at 0.
+    change_pct: summaryFigure(pct, 'derived: (last - first) / first', stats.lastPriceDay),
     direction: pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat',
     window: { days: stats.days, from_day: stats.firstDay, to_day: stats.latestDay },
-    first: summaryFigure(stats.firstPrice, STORED_GUIDE_KIND, stats.firstDay),
-    last: summaryFigure(stats.lastPrice, STORED_GUIDE_KIND, stats.latestDay)
+    first: summaryFigure(stats.firstPrice, STORED_GUIDE_KIND, stats.firstPriceDay),
+    last: summaryFigure(stats.lastPrice, STORED_GUIDE_KIND, stats.lastPriceDay)
   };
 }
 
@@ -885,10 +888,13 @@ router.get('/summary', async (req, res, next) => {
     }
     mostTraded.sort((a, b) => b.key - a.key || a.id - b.id);
 
-    // Guide movers: the stored window's first and last guide price, ranked by
-    // the absolute percentage change so the largest rises and falls both
-    // surface (the row keeps the signed pct and its direction). A window with
-    // one day, or a non-positive end, has no percentage to state.
+    // Guide movers: the stored window's first and last priced guide quotes —
+    // the nearest real quotes past any stored 0-price day (a day with volume
+    // but no price), each dated with its own priced day, not the window's
+    // ends — ranked by the absolute percentage change so the largest rises
+    // and falls both surface (the row keeps the signed pct and its
+    // direction). A window with fewer than two days, or without a priced
+    // quote at one end, has no percentage to state.
     const guideMovers = [];
     for (const [id, stats] of statsMap) {
       const item = itemById.get(id);

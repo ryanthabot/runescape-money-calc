@@ -156,6 +156,15 @@ async function backfillItem(db, itemId) {
 // stored window (up to 90 days), the mean daily volume, the mean of the days
 // before the latest one, and the latest day's volume and day. Shared by
 // computeStats and the screener so the math is identical everywhere.
+//
+// A Grand Exchange price is never really 0: snapshotMarket stores price 0 for
+// a day the catalogue had volume but no price for (a price-module outage, an
+// item missing from GEPricesByIDs), and backfill's INSERT OR IGNORE never
+// overwrites that day. The price figures therefore treat a stored non-positive
+// price as unknown — the averages, the 30d range, the median and the window
+// end prices read only priced rows — while volume and day counts keep every
+// stored row. Otherwise a 0 drags each baseline down, makes min30d 0, and
+// turns the deviations into fake surge/dump readings.
 function statsFromSeries(seriesAsc) {
   const base = {
     avg7d: null,
@@ -173,41 +182,56 @@ function statsFromSeries(seriesAsc) {
     totalVolume: null,
     firstDay: null,
     firstPrice: null,
-    lastPrice: null
+    firstPriceDay: null,
+    lastPrice: null,
+    lastPriceDay: null
   };
   if (seriesAsc.length < 2) return base;
 
-  const last7 = seriesAsc.slice(-7);
-  const last30 = seriesAsc.slice(-30);
+  const isPriced = (row) => Number.isFinite(row.price) && row.price > 0;
+  const priced = seriesAsc.filter(isPriced);
+  const priced7 = seriesAsc.slice(-7).filter(isPriced);
+  const priced30 = seriesAsc.slice(-30).filter(isPriced);
   const meanPrice = (rows) => rows.reduce((sum, r) => sum + r.price, 0) / rows.length;
   const meanVolume = (rows) =>
     rows.reduce((sum, r) => sum + (Number.isFinite(r.volume) ? r.volume : 0), 0) / rows.length;
-  const avg7d = meanPrice(last7);
-  const avg30d = meanPrice(last30);
+  const avg7d = priced7.length > 0 ? meanPrice(priced7) : null;
+  const avg30d = priced30.length > 0 ? meanPrice(priced30) : null;
   const latest = seriesAsc[seriesAsc.length - 1];
+  // The latest day's own quote: unknown when that day stored no price, so an
+  // unpriced latest day is never read as a 100% dump.
+  const latestPrice = isPriced(latest) ? latest.price : null;
 
   return {
     avg7d,
     avg30d,
-    min30d: Math.min(...last30.map((r) => r.price)),
-    max30d: Math.max(...last30.map((r) => r.price)),
-    deviation7dPct: avg7d > 0 ? ((latest.price - avg7d) / avg7d) * 100 : null,
-    deviation30dPct: avg30d > 0 ? ((latest.price - avg30d) / avg30d) * 100 : null,
-    median90: median(seriesAsc.map((r) => r.price)),
+    min30d: priced30.length > 0 ? Math.min(...priced30.map((r) => r.price)) : null,
+    max30d: priced30.length > 0 ? Math.max(...priced30.map((r) => r.price)) : null,
+    deviation7dPct: latestPrice !== null && avg7d > 0 ? ((latestPrice - avg7d) / avg7d) * 100 : null,
+    deviation30dPct:
+      latestPrice !== null && avg30d > 0 ? ((latestPrice - avg30d) / avg30d) * 100 : null,
+    median90: median(priced.map((r) => r.price)),
     avgVolume: meanVolume(seriesAsc),
     priorAvgVolume: meanVolume(seriesAsc.slice(0, -1)),
     latestVolume: Number.isFinite(latest.volume) ? latest.volume : 0,
     latestDay: latest.day || null,
     // The stored window's ends and accumulated volume, for the summary's
     // movers and most-traded lists: one scan already has the whole series.
+    // The end prices are the nearest real quotes past any stored 0s — the
+    // ends' own days are unknown-price days, not 0-price days.
     days: seriesAsc.length,
     totalVolume: seriesAsc.reduce(
       (sum, row) => sum + (Number.isFinite(row.volume) ? row.volume : 0),
       0
     ),
     firstDay: seriesAsc[0].day || null,
-    firstPrice: seriesAsc[0].price,
-    lastPrice: latest.price
+    firstPrice: priced.length > 0 ? priced[0].price : null,
+    // The end prices' own days: where each end quote was actually stored, so
+    // a consumer never dates a walked-back price with the window's (possibly
+    // unpriced) end day.
+    firstPriceDay: priced.length > 0 ? priced[0].day || null : null,
+    lastPrice: priced.length > 0 ? priced[priced.length - 1].price : null,
+    lastPriceDay: priced.length > 0 ? priced[priced.length - 1].day || null : null
   };
 }
 
