@@ -68,11 +68,16 @@ const NO_TABLE = Object.freeze({
   items: [],
   total: 0,
   price: null,
+  failed: null,
   error: null
 });
 
 // The market home's search before the first one.
 const NO_SEARCH = Object.freeze({ term: '', status: 'idle', items: [], error: null });
+
+// The message over a failed later chunk's Retry; the request's own message
+// follows as the detail (the same words the other chunked pages use).
+const CHUNK_FAILED_MESSAGE = 'The rest of this list did not load.';
 
 // The item the address names: a whole, positive number, or nothing.
 function toItemId(raw) {
@@ -530,6 +535,7 @@ function PriceTable({ id, name, onOpen }) {
 
   useEffect(() => {
     let cancelled = false;
+    const fresh = offset === 0;
     getMarketTable(id, offset).then(
       (response) => {
         if (cancelled) return;
@@ -542,24 +548,26 @@ function PriceTable({ id, name, onOpen }) {
           table: data.table || null,
           // A later chunk joins the rows already on screen for this request.
           items:
-            offset === 0
+            fresh
               ? data.items || []
               : [...(previous.id === id && previous.status === 'ready' ? previous.items : []), ...(data.items || [])],
           total: data.total || 0,
           price: data.price || null,
+          failed: null,
           error: null
         }));
       },
       (err) => {
         if (cancelled) return;
-        setAnswer({
-          ...NO_TABLE,
-          id,
-          attempt,
-          offset,
-          status: 'error',
-          error: getApiErrorMessage(err, 'Unable to load the price table.')
-        });
+        const message = getApiErrorMessage(err, 'Unable to load the price table.');
+        setAnswer((previous) =>
+          // Only a failed first chunk is the table's error. A failed later
+          // chunk is its own: the rows, the sort and the count stay, and the
+          // failure is marked against that chunk for its Retry.
+          fresh || previous.id !== id || previous.status !== 'ready'
+            ? { ...NO_TABLE, id, attempt, offset, status: 'error', error: message }
+            : { ...previous, attempt, failed: offset, error: message }
+        );
       }
     );
     return () => {
@@ -568,19 +576,30 @@ function PriceTable({ id, name, onOpen }) {
   }, [id, offset, attempt]);
 
   // The answer on screen is the one to this table's latest attempt, holding
-  // every chunk asked so far: a new table or a retry reads as loading, and a
-  // chunk still out reads as loading more.
+  // every chunk asked so far: a new table or a first-chunk retry reads as
+  // loading, and a chunk still out reads as loading more. A chunk retry
+  // (offset > 0) keeps the answer on screen — the rows there are its own —
+  // while the attempt moves.
   const current =
-    answer.id === id && answer.attempt === attempt && answer.offset <= offset ? answer : NO_TABLE;
-  const loading = current.status !== 'ready';
-  const loadingMore = current.status === 'ready' && offset > current.offset;
+    answer.id === id && (answer.attempt === attempt || offset > 0) && answer.offset <= offset
+      ? answer
+      : NO_TABLE;
+  const loading = current.status === 'loading';
+  // A later chunk is out: being answered, or failed and waiting for its Retry.
+  const chunkOut = current.status === 'ready' && offset > current.offset;
+  // The failure belongs to the attempt that met it: once Retry moves the
+  // attempt on, the same chunk reads as loading again.
+  const chunkFailed = chunkOut && current.failed === offset && current.attempt === attempt;
+  const loadingMore = chunkOut && !chunkFailed;
   const items = current.status === 'ready' ? current.items : [];
   const total = current.status === 'ready' ? current.total : 0;
   const price = current.status === 'ready' ? current.price : null;
   const title = (current.status === 'ready' && current.table && current.table.name) || name;
 
   const loadMore = () => {
-    if (current.status === 'ready' && !loadingMore && items.length < total) {
+    // The sentinel waits while a chunk is out or has failed: its Retry is the
+    // way on, so a sentinel still in view never asks again.
+    if (current.status === 'ready' && !chunkOut && items.length < total) {
       setOffset(items.length);
     }
   };
@@ -588,6 +607,9 @@ function PriceTable({ id, name, onOpen }) {
     setOffset(0);
     setAttempt((n) => n + 1);
   };
+  // The failed chunk's Retry asks for it again where it is: the offset stays
+  // and the attempt moves, so the rows stay and the chunk reads as loading.
+  const retryChunk = () => setAttempt((n) => n + 1);
 
   const rows = sortRows(items, sortKeys, { price: (row) => priced(row.price) });
   // An Archaeology collection states each artefact's chronotes; the other
@@ -640,6 +662,14 @@ function PriceTable({ id, name, onOpen }) {
         loadingLabel="Loading the price table"
         error={
           current.status === 'error' ? <ErrorState message={current.error} onRetry={retry} /> : null
+        }
+        // A failed later chunk is the chunk's own failure, under the rows.
+        loadMoreError={
+          chunkFailed ? (
+            <ErrorState message={CHUNK_FAILED_MESSAGE} onRetry={retryChunk}>
+              <p className="error-state-detail">{current.error}</p>
+            </ErrorState>
+          ) : null
         }
         empty={
           <EmptyState
