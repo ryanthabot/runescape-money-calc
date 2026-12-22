@@ -21,6 +21,7 @@ const { pageUrl } = require('../services/wiki');
 // uniqueSlug here is the caller-`taken`-set variant (hash suffix), not
 // routes/methods.js's database-counter uniqueMethodSlug.
 const { slugify, slugKey, uniqueSlug } = require('../services/slugify');
+const { compareCodeUnits } = require('../services/compareCodeUnits');
 const {
   badRequest,
   parseIntParam,
@@ -1494,9 +1495,12 @@ router.get('/tables/:slug', async (req, res, next) => {
       members.push(member);
     }
 
+    // Lowercased names in code-unit order (services/compareCodeUnits.js):
+    // the same table answers in the same order whatever the machine's
+    // locale is; the id breaks exact-name ties.
     members.sort(
       (a, b) =>
-        a.name.toLowerCase().localeCompare(b.name.toLowerCase()) || a.item_id - b.item_id
+        compareCodeUnits(a.name.toLowerCase(), b.name.toLowerCase()) || a.item_id - b.item_id
     );
 
     res.json({

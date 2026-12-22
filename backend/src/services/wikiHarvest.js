@@ -20,6 +20,7 @@ const { getDatabase } = require('../models/database');
 const wikiTitles = require('./wikiTitles');
 const reviewLedger = require('./reviewLedger');
 const { slugify } = require('./slugify');
+const { compareCodeUnits } = require('./compareCodeUnits');
 const crypto = require('crypto');
 
 const RECIPE_SELECT = ['page_name', 'production_json'];
@@ -191,13 +192,10 @@ function variantKeyFromEntries(inputs, outputs) {
 function pageSourceRevisionId(pageMethods) {
   const sorted = (Array.isArray(pageMethods) ? pageMethods : [pageMethods])
     .map((m) => (m && typeof m === 'object' ? m : {}))
-    // Code-unit order, not localeCompare: collation depends on the machine's
-    // locale and ICU build, which would make the fingerprint non-deterministic.
-    .sort((a, b) => {
-      const left = String(a.variant_key || '');
-      const right = String(b.variant_key || '');
-      return left < right ? -1 : left > right ? 1 : 0;
-    });
+    // Code-unit order via services/compareCodeUnits.js, not localeCompare:
+    // collation depends on the machine's locale and ICU build, which would
+    // make the fingerprint non-deterministic.
+    .sort((a, b) => compareCodeUnits(a.variant_key || '', b.variant_key || ''));
   const payload = JSON.stringify(sorted);
   const hash = crypto.createHash('sha256').update(payload).digest('hex');
   const n = parseInt(hash.slice(0, 8), 16);

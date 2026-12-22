@@ -277,6 +277,24 @@ describe('matchQuestRequirement', () => {
     });
   });
 
+  it('breaks title ties in code-unit order, not the machine locale (#879)', () => {
+    // Two stored rows normalizing onto one title, with the same status and
+    // quest id, so the stored title is the last tie-break. 'A' sorts before
+    // 'a' as UTF-16 code units, but every locale-aware collation orders the
+    // lowercase spelling first at tertiary strength, so localeCompare would
+    // flip this pair depending on the machine's locale.
+    const duplicates = [
+      { quest_id: '47', title: 'apple quest', status: 'COMPLETED' },
+      { quest_id: '47', title: 'Apple quest', status: 'COMPLETED' }
+    ];
+    for (const rows of [duplicates, [...duplicates].reverse()]) {
+      expect(matchQuestRequirement({ type: 'quest', label: 'Apple Quest' }, rows)).toMatchObject({
+        quest_id: '47',
+        title: 'Apple quest'
+      });
+    }
+  });
+
   it('matches a recommended suffix and answers null when nothing matches', () => {
     expect(
       matchQuestRequirement({ type: 'quest', label: 'Extinction (recommended)' }, quests)

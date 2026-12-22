@@ -99,6 +99,26 @@ describe('GET /api/market/tables/:categoryId', () => {
     expect(res.body).not.toHaveProperty('price');
   });
 
+  it('orders members by the lowercased name in code-unit order, not the machine locale (#879)', async () => {
+    // Two stored rows outside the catalogue, so the stored name is served.
+    // The route compares lowercased names: 'a' is one UTF-16 code unit and
+    // 'á' is another with a higher value, so code units put 'apple charm'
+    // first, but every locale-aware collation orders 'ábrot charm' first
+    // (b < p at primary strength) — localeCompare would flip this pair
+    // depending on the machine's locale.
+    const db = getDatabase();
+    const insert = db.prepare(
+      'INSERT INTO ge_category_items (category_id, item_id, name, members) VALUES (?, ?, ?, ?)'
+    );
+    insert.run(1, 991001, 'apple charm', 0);
+    insert.run(1, 991002, 'Ábrot charm', 0);
+
+    const res = await request(app).get('/api/market/tables/1');
+    expect(res.status).toBe(200);
+    const names = res.body.items.map((item) => item.name);
+    expect(names.indexOf('apple charm')).toBeLessThan(names.indexOf('Ábrot charm'));
+  });
+
   it('lists unpriced members with price null and prices_known false', async () => {
     const res = await request(app).get('/api/market/tables/1');
     const items = res.body.items;

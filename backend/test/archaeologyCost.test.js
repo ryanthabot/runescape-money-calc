@@ -409,4 +409,22 @@ describe('rankCollections', () => {
       'Zeta'
     ]);
   });
+
+  it('breaks ties and the null block in code-unit order, not the machine locale (#879)', () => {
+    // 'B' sorts before 'a' as UTF-16 code units, but every locale-aware
+    // collation orders the lowercase word first at primary strength, so
+    // localeCompare would flip this pair depending on the machine's locale.
+    const ranked = archaeologyCost.rankCollections([
+      row('alpha ruin', null),
+      row('Banana cache', null),
+      row('Tie a', 3.31),
+      row('Tie B', 3.31)
+    ]);
+    expect(ranked.map((r) => r.collection.name)).toEqual([
+      'Tie B',
+      'Tie a',
+      'Banana cache',
+      'alpha ruin'
+    ]);
+  });
 });
