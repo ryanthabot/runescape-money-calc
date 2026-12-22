@@ -101,6 +101,28 @@ async function waitFor(check) {
   }
 }
 
+// While the shadow is in place, the harvest_meta write whose key is named
+// throws - the process dying mid-write - and every other statement passes
+// through. Returns the restore; drop it before asserting.
+function crashMetaWrite(key, message = 'simulated crash mid-write') {
+  const dbh = db();
+  const realPrepare = dbh.prepare.bind(dbh);
+  dbh.prepare = (sql) => {
+    const statement = realPrepare(sql);
+    if (sql.includes('harvest_meta')) {
+      const realRun = statement.run.bind(statement);
+      statement.run = (...args) => {
+        if (args[0] === key) throw new Error(message);
+        return realRun(...args);
+      };
+    }
+    return statement;
+  };
+  return () => {
+    delete dbh.prepare; // drop the shadow, restore the prototype method
+  };
+}
+
 let nowSpy;
 
 beforeEach(() => {
@@ -626,5 +648,158 @@ describe('POST /api/market/seasonal/refresh failures', () => {
     expect(res.status).toBe(502);
     expect(rows()).toEqual(before);
     expect(seasonalHarvest.getSeasonalRefreshStatus().last_success.harvested_at).toBe(lastHarvest);
+  });
+});
+
+// The successful close wrote its seven meta keys (occurrences, event_types,
+// last_harvest, empty_types, rows_by_type, last_success_status, status) as
+// seven separate statements after the transactional row upserts, so a crash
+// partway left a stitched record: seasonal_last_harvest moved forward while
+// last_success_status, empty_types and rows_by_type still described the
+// previous run, and the status read served the new stamp over the old
+// counters - possibly 'done' for a run that was 'partial'.
+describe('the close is one transaction', () => {
+  it('a crash mid-close leaves the previous success whole instead of a stitched record', async () => {
+    // A first run where every listing parses: a done success with its figures.
+    primeWiki(holidayPageFor);
+    const first = await request(app).post('/api/market/seasonal/refresh');
+    expect(first.status).toBe(200);
+    expect(first.body.status).toBe('done');
+    const previous = seasonalHarvest.getSeasonalRefreshStatus().last_success;
+    expect(previous.harvested_at).toBe(first.body.harvested_at);
+
+    // The next run's listings changed (two types go empty), and the process
+    // dies partway through the close, on the per-type rows' write - the two
+    // counters and the stamp are already behind it.
+    primeWiki(pageFor);
+    const restore = crashMetaWrite('seasonal_rows_by_type', 'simulated crash mid-close');
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    let res;
+    try {
+      res = await request(app).post('/api/market/seasonal/refresh');
+    } finally {
+      restore();
+      errorSpy.mockRestore();
+    }
+    expect(res.status).toBe(500);
+
+    // The run itself is recorded failed, with its own stamp...
+    const status = seasonalHarvest.getSeasonalRefreshStatus();
+    expect(status.status).toBe('error');
+    expect(typeof status.failed_at).toBe('string');
+    // ...and the close was all-or-nothing: the last success is still the first
+    // run's whole record - stamp, counters, empty types and per-type rows
+    // together - never the crashed run's stamp over the old counters.
+    expect(status.last_success).toEqual(previous);
+    expect(status.last_success.harvested_at).toBe(first.body.harvested_at);
+  });
+});
+
+// The seasonal lifecycle helpers, pinned directly like the shared module's
+// (harvestStatus.test.js): each step is all-or-nothing, so a crash partway
+// leaves the whole previous state.
+describe('the seasonal lifecycle helpers', () => {
+  const put = (key, value) =>
+    db()
+      .prepare('INSERT OR REPLACE INTO harvest_meta (key, value) VALUES (?, ?)')
+      .run(key, String(value));
+  const meta = (key) => {
+    const row = db().prepare('SELECT value FROM harvest_meta WHERE key = ?').get(key);
+    return row ? row.value : null;
+  };
+
+  it('a crash mid-begin leaves the previous failure whole, never a dead run over its stamp', () => {
+    // A previous failure, recorded whole.
+    seasonalHarvest.failSeasonalRun(db());
+    const failedAt = meta('seasonal_failed_at');
+    expect(failedAt).toEqual(expect.any(String));
+
+    // The next run begins and the process dies between the two writes.
+    const restore = crashMetaWrite('seasonal_failed_at', 'simulated crash mid-begin');
+    try {
+      expect(() => seasonalHarvest.beginSeasonalRun(db())).toThrow('simulated crash mid-begin');
+    } finally {
+      restore();
+    }
+
+    expect(meta('seasonal_status')).toBe('error');
+    expect(meta('seasonal_failed_at')).toBe(failedAt);
+  });
+
+  it('a crash mid-fail leaves the running run, not an error with no stamp', () => {
+    seasonalHarvest.beginSeasonalRun(db());
+
+    // The run failed and the process died between the two writes.
+    const restore = crashMetaWrite('seasonal_failed_at', 'simulated crash mid-fail');
+    try {
+      expect(() => seasonalHarvest.failSeasonalRun(db())).toThrow('simulated crash mid-fail');
+    } finally {
+      restore();
+    }
+
+    expect(meta('seasonal_status')).toBe('running');
+    expect(meta('seasonal_failed_at')).toBe(null);
+  });
+
+  it('a crash mid-close rolls the whole close back', () => {
+    // A previous success's whole record.
+    put('seasonal_occurrences', 5);
+    put('seasonal_event_types', 4);
+    put('seasonal_last_harvest', '2026-12-20T10:00:00.000Z');
+    put('seasonal_empty_types', '[]');
+    put(
+      'seasonal_rows_by_type',
+      JSON.stringify({
+        'double-xp': 2,
+        'christmas-event': 1,
+        'halloween-event': 1,
+        'easter-event': 1
+      })
+    );
+    put('seasonal_last_success_status', 'done');
+    put('seasonal_status', 'done');
+
+    const restore = crashMetaWrite('seasonal_rows_by_type', 'simulated crash mid-close');
+    try {
+      expect(() =>
+        seasonalHarvest.closeSeasonalSuccess(db(), {
+          status: 'partial',
+          harvestedAt: '2026-12-21T10:00:00.000Z',
+          occurrences: 3,
+          eventTypes: 2,
+          emptyTypes: ['halloween-event', 'easter-event'],
+          rowsByType: {
+            'double-xp': 2,
+            'christmas-event': 1,
+            'halloween-event': 0,
+            'easter-event': 0
+          }
+        })
+      ).toThrow('simulated crash mid-close');
+    } finally {
+      restore();
+    }
+
+    // Every key still holds the previous record, and the status read serves
+    // the previous success whole.
+    expect(meta('seasonal_occurrences')).toBe('5');
+    expect(meta('seasonal_event_types')).toBe('4');
+    expect(meta('seasonal_last_harvest')).toBe('2026-12-20T10:00:00.000Z');
+    expect(meta('seasonal_empty_types')).toBe('[]');
+    expect(JSON.parse(meta('seasonal_rows_by_type'))['halloween-event']).toBe(1);
+    expect(meta('seasonal_last_success_status')).toBe('done');
+    expect(seasonalHarvest.getSeasonalRefreshStatus().last_success).toEqual({
+      status: 'done',
+      harvested_at: '2026-12-20T10:00:00.000Z',
+      occurrences: 5,
+      event_types: 4,
+      empty_types: [],
+      rows_by_type: {
+        'double-xp': 2,
+        'christmas-event': 1,
+        'halloween-event': 1,
+        'easter-event': 1
+      }
+    });
   });
 });

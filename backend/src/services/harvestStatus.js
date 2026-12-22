@@ -56,17 +56,26 @@ function resetCounters(db, spec) {
 // A new run owns the lifecycle: mark it running and drop the previous
 // failure's stamp (a run that dies mid-way then reads error with no
 // failed_at, never an older failure's time). Live progress starts from zero.
+// One transaction, like the finish below: a crash partway leaves the previous
+// failure's whole record instead of a dead run's 'running' beside an older
+// failure's stamp (#936).
 function beginHarvest(db, config) {
-  setMeta(db, `${config.prefix}_status`, 'running');
-  deleteMeta(db, `${config.prefix}_failed_at`);
-  resetCounters(db, config.progress);
+  db.transaction(() => {
+    setMeta(db, `${config.prefix}_status`, 'running');
+    deleteMeta(db, `${config.prefix}_failed_at`);
+    resetCounters(db, config.progress);
+  })();
 }
 
-// The run failed: record the error and its own stamp. The last success's
-// snapshot is untouched - it is served only under last_success.
+// The run failed: record the error and its own stamp, in one transaction - a
+// crash between separate writes left 'error' recorded beside no failed_at
+// (#936). The last success's snapshot is untouched - it is served only under
+// last_success.
 function failHarvest(db, config) {
-  setMeta(db, `${config.prefix}_status`, 'error');
-  setMeta(db, `${config.prefix}_failed_at`, new Date().toISOString());
+  db.transaction(() => {
+    setMeta(db, `${config.prefix}_status`, 'error');
+    setMeta(db, `${config.prefix}_failed_at`, new Date().toISOString());
+  })();
 }
 
 // The run succeeded: its counters are final now, so snapshot them whole with
