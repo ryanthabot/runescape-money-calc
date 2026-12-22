@@ -297,8 +297,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   URL (`?item=`, `?method=`, `?guide=`) can be refreshed or shared.
 - **Saved items / Collections** - the watchlist: every saved item priced at its daily
   guide price with a line total and a total for the current group filter; group items,
-  set quantities, export. An unpriced item's figures are the em dash in the muted ink,
-  never 0.
+  set quantities, export. Every priced figure carries its age (the shared chip): the
+  feed's own instant for an item the `/latest` block spoke for, the catalogue fetch
+  otherwise, and the shared em dash when no instant is known - never a guessed age. An
+  unpriced item's figures are the em dash in the muted ink, never 0.
 - **Trades** - your trade log, under **Yours**: every Grand Exchange buy and sell you
   record, at the prices you enter (nothing on the page is a live price). Pick the item
   from the catalogue, choose the side, enter the quantity and the price (`500k`, `2.5m`,

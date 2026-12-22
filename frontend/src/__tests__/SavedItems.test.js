@@ -16,13 +16,24 @@ const ITEMS = [
   { id: 2, item_name: 'Dragon bones', api_item_id: '536', quantity: 3, group_name: 'Gear' }
 ];
 
-// The backend's answer shape: { prices: { [itemId]: { price, source, ... } } }.
+// Ages relative to the test run: the catalogue (the guide prices) fetched an
+// hour ago, the whip's /latest entry three days old — past the 48-hour stale
+// line, so its chip's wording is deterministic.
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
+const CATALOGUE_FETCHED_AT = new Date(Date.now() - HOUR_MS).toISOString();
+const FEED_STALE_AT = new Date(Date.now() - 3 * DAY_MS).toISOString();
+
+// The backend's answer shape: { fetchedAt, prices: { [itemId]: { price,
+// timestamp, source, ... } } }. The default answer names the catalogue fetch
+// an hour ago and no per-item instants, so a figure without its own
+// timestamp ages by the catalogue fetch.
 function pricesAnswer(entries) {
   const prices = {};
   entries.forEach(([id, price]) => {
-    prices[id] = { price, source: 'latest' };
+    prices[id] = { price, source: 'latest', timestamp: null };
   });
-  return { data: { prices } };
+  return { data: { fetchedAt: CATALOGUE_FETCHED_AT, prices } };
 }
 
 function renderPage() {
@@ -131,9 +142,10 @@ describe('saved items prices', () => {
     // has a number — the row must not read as a real 0 gp.
     api.getPrices.mockResolvedValue({
       data: {
+        fetchedAt: CATALOGUE_FETCHED_AT,
         prices: {
-          4151: { price: 1600000, source: 'latest' },
-          536: { price: null, source: 'unknown' }
+          4151: { price: 1600000, source: 'latest', timestamp: null },
+          536: { price: null, source: 'unknown', timestamp: null }
         }
       }
     });
@@ -143,10 +155,84 @@ describe('saved items prices', () => {
     await screen.findByText('Abyssal whip');
     expect(await screen.findByText('1,600,000 gp')).toBeInTheDocument();
     // The unknown marker twice: Dragon bones' price cell and its line total.
+    // An unpriced row has no figure to age, so no age marker joins them.
     expect(screen.getAllByText('—')).toHaveLength(2);
     expect(screen.queryByText('0 gp')).not.toBeInTheDocument();
+    // The priced whip has no instant of its own: it ages by the catalogue
+    // fetch — the row's chip and the total's.
+    expect(screen.getAllByText(/^Live · updated /)).toHaveLength(2);
     // Only the priced row counts toward the header total (1,600,000 × 2).
     expect(total().getByText('3,200,000 gp')).toBeInTheDocument();
+  });
+
+  it('ages each priced figure: the feed instant for a latest price, the catalogue fetch otherwise', async () => {
+    api.getPrices.mockResolvedValue({
+      data: {
+        fetchedAt: CATALOGUE_FETCHED_AT,
+        prices: {
+          // The whip's /latest entry carries its own instant — three days
+          // old, past the 48-hour stale line.
+          4151: { price: 1600000, source: 'latest', timestamp: FEED_STALE_AT },
+          // The bones' entry has none: the figure ages by the catalogue fetch
+          // the response named (an hour ago — inside the chip's live state).
+          536: { price: 5000, source: 'dump', timestamp: null }
+        }
+      }
+    });
+
+    renderPage();
+
+    await screen.findByText('1,600,000 gp');
+    // The whip's row and the total are as old as its figure: Stale · 3 days.
+    expect(screen.getAllByText('Stale · 3 days')).toHaveLength(2);
+    // The bones' row is the only live-aged figure.
+    expect(screen.getAllByText(/^Live · updated /)).toHaveLength(1);
+  });
+
+  it('ages the header total by the stalest priced row the filter shows', async () => {
+    api.getPrices.mockResolvedValue({
+      data: {
+        fetchedAt: CATALOGUE_FETCHED_AT,
+        prices: {
+          4151: { price: 1600000, source: 'latest', timestamp: FEED_STALE_AT },
+          536: { price: 5000, source: 'dump', timestamp: null }
+        }
+      }
+    });
+
+    renderPage();
+
+    await screen.findByText('1,600,000 gp');
+    expect(screen.getAllByText('Stale · 3 days')).toHaveLength(2);
+
+    // Filtered to the fresh row, the total is as fresh as it: the stale
+    // figure is out of the comparison with the rows it priced.
+    await userEvent.selectOptions(screen.getByLabelText('Filter by group:'), 'Gear');
+    expect(screen.queryByText('Stale · 3 days')).not.toBeInTheDocument();
+    expect(screen.getAllByText(/^Live · updated /)).toHaveLength(2);
+  });
+
+  it('marks a priced figure with no age as unknown, never a guessed age', async () => {
+    // No fetchedAt and no per-item instant: no age is known. The shared em
+    // dash stands in for it — never a fabricated 0 or a made-up age.
+    api.getSavedItems.mockResolvedValue({
+      data: { items: [ITEMS[0]] }
+    });
+    api.getPrices.mockResolvedValue({
+      data: {
+        prices: {
+          4151: { price: 1600000, source: 'latest', timestamp: null }
+        }
+      }
+    });
+
+    renderPage();
+
+    await screen.findByText('1,600,000 gp');
+    // One em dash for the row's age, one for the total's.
+    expect(screen.getAllByText('—')).toHaveLength(2);
+    expect(screen.queryByText(/^Live · updated /)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Stale · /)).not.toBeInTheDocument();
   });
 
   it('shows a placeholder while prices load, never a fake 0', async () => {
@@ -159,9 +245,12 @@ describe('saved items prices', () => {
     await screen.findByText('Abyssal whip');
 
     expect(api.getPrices).toHaveBeenCalledTimes(1);
-    // The header and both price cells wait, and both line totals wait.
+    // The header and both price cells wait, and both line totals wait. No
+    // figure shows an age yet: there is no answer to age by.
     expect(screen.getAllByText('Loading…')).toHaveLength(3);
     expect(screen.getAllByText('…')).toHaveLength(2);
+    expect(screen.queryByText(/^Live · updated /)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Stale · /)).not.toBeInTheDocument();
     expect(screen.queryByText('0 gp')).not.toBeInTheDocument();
     expect(screen.queryByText('Unavailable')).not.toBeInTheDocument();
 
@@ -171,6 +260,9 @@ describe('saved items prices', () => {
 
     expect(await screen.findByText('1,600,000 gp')).toBeInTheDocument();
     expect(screen.queryByText('Loading…')).not.toBeInTheDocument();
+    // The answer's catalogue fetch ages the figures: the row chips and the
+    // total's.
+    expect(screen.getAllByText(/^Live · updated /)).toHaveLength(3);
   });
 
   it('keeps the list on a failed price request and retries on demand', async () => {

@@ -24,13 +24,20 @@ function parseIds(req) {
 }
 
 // Batch price lookup: GET /api/prices?ids=4151,1342
-// Returns {prices: {itemId: {price, highalch, lowalch, limit, volume, name, source}}}
-// where price prefers the cached /latest value and falls back to the catalogue,
-// with `source` saying which (`dump` is the historical label for the catalogue
-// price, `latest` the cached /latest value). An item no source prices — no
-// /latest entry, no catalogue price and no value — answers `price: null,
-// source: 'unknown'`, never a fabricated 0. Ids not present in the item
-// catalogue are omitted.
+// Returns {fetchedAt, prices: {itemId: {price, highalch, lowalch, limit,
+// volume, name, timestamp, source}}} where price prefers the cached /latest
+// value and falls back to the catalogue, with `source` saying which (`dump`
+// is the historical label for the catalogue price, `latest` the cached
+// /latest value). Every figure carries its age (the vision: no price is
+// shown without its kind and age): `timestamp` is the ISO instant the
+// /latest block recorded for the item — the feed's own instant whenever it
+// spoke for the item, whatever ended up pricing it — or null when the block
+// carried none or never spoke for it; a figure with no timestamp of its own
+// (a catalogue fallback) ages by the top-level `fetchedAt`, the moment the
+// guide-price catalogue was last fetched (null before the first successful
+// fetch of this process). An item no source prices — no /latest entry, no
+// catalogue price and no value — answers `price: null, source: 'unknown'`,
+// never a fabricated 0. Ids not present in the item catalogue are omitted.
 router.get('/', async (req, res, next) => {
   try {
     const parsed = parseIds(req);
@@ -41,6 +48,19 @@ router.get('/', async (req, res, next) => {
       weirdgloop.getItemMapping(),
       weirdgloop.getLatestPrices(ids)
     ]);
+    // The feed's own instants, read after the prices resolve: an id fetched
+    // for this request is in the cache by now, so its timestamp answers
+    // beside its price (the portfolio snapshot's ordering). A warm read of
+    // the cache — never any upstream work.
+    const timestamps = weirdgloop.getLatestTimestamps(ids);
+
+    // The age of the guide prices themselves: when the catalogue was last
+    // fetched (ms epoch), as ISO — null before the first successful fetch.
+    const catalogueFetchedAt = weirdgloop.getCatalogueFetchedAt();
+    const fetchedAt =
+      Number.isFinite(catalogueFetchedAt) && catalogueFetchedAt > 0
+        ? new Date(catalogueFetchedAt).toISOString()
+        : null;
 
     const byId = new Map(mapping.map((item) => [String(item.id), item]));
 
@@ -62,11 +82,14 @@ router.get('/', async (req, res, next) => {
         limit: item.limit || null,
         volume: item.volume || null,
         name: item.name,
+        // The /latest block's own instant for this item, whatever priced it;
+        // null when the block carried none or never spoke for the id.
+        timestamp: timestamps[id] || null,
         source: hasLive ? 'latest' : (dumpPrice === null ? 'unknown' : 'dump')
       };
     }
 
-    res.json({ prices });
+    res.json({ fetchedAt, prices });
   } catch (error) {
     next(error);
   }

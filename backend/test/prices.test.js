@@ -68,6 +68,57 @@ describe('GET /api/prices', () => {
     expect(trinket.source).toBe('dump');
   });
 
+  it('serves the age beside each figure: the feed timestamp and the catalogue fetch', async () => {
+    // The vision: no price is shown without its kind and age. `source` names
+    // the kind; the age is the per-item `timestamp` (the /latest feed's own
+    // instant) and the top-level `fetchedAt` (the catalogue's fetch, the age
+    // of the guide prices a dump fallback used).
+    const res = await request(app).get('/api/prices').query({ ids: '4151,995,901' });
+    expect(res.status).toBe(200);
+
+    // A latest-priced figure carries the feed's own instant for it.
+    expect(res.body.prices['4151'].timestamp).toBe('2026-12-19T12:00:00.000Z');
+    // A dump-priced figure has no instant of its own: null — its age is the
+    // response's fetchedAt.
+    expect(res.body.prices['995'].timestamp).toBeNull();
+    // An unpriced figure has nothing to age: null.
+    expect(res.body.prices['901'].timestamp).toBeNull();
+
+    // The response names when its guide prices (the catalogue) were fetched.
+    expect(res.body.fetchedAt).toBe('2026-12-18T00:00:00.000Z');
+  });
+
+  it('carries the /latest block timestamp for a dump-priced item the block spoke for, and null when it did not', async () => {
+    // The feed spoke for the coins (an entry with an instant) but gave no
+    // usable number, so the price falls back to the catalogue ('dump'); the
+    // timestamp still answers — it is the block's own fact about the item,
+    // not a property of which source priced it. The rune sword has no block
+    // entry at all: no timestamp is invented for it.
+    jest.spyOn(require('./weirdgloopMock'), 'getLatestPrices').mockResolvedValueOnce({ '995': null });
+    jest
+      .spyOn(require('./weirdgloopMock'), 'getLatestTimestamps')
+      .mockReturnValueOnce({ '995': '2026-12-19T09:30:00.000Z' });
+
+    const res = await request(app).get('/api/prices').query({ ids: '995,1342' });
+    expect(res.status).toBe(200);
+    expect(res.body.prices['995'].price).toBe(1);
+    expect(res.body.prices['995'].source).toBe('dump');
+    expect(res.body.prices['995'].timestamp).toBe('2026-12-19T09:30:00.000Z');
+    expect(res.body.prices['1342'].source).toBe('dump');
+    expect(res.body.prices['1342'].timestamp).toBeNull();
+  });
+
+  it('answers fetchedAt null before the catalogue has ever fetched', async () => {
+    // Before the first successful catalogue fetch of this process there is no
+    // guide-price age to name: null, never a guessed one. The feed instants
+    // still answer — they are the block's own.
+    jest.spyOn(require('./weirdgloopMock'), 'getCatalogueFetchedAt').mockReturnValueOnce(null);
+    const res = await request(app).get('/api/prices').query({ ids: '4151' });
+    expect(res.status).toBe(200);
+    expect(res.body.fetchedAt).toBeNull();
+    expect(res.body.prices['4151'].timestamp).toBe('2026-12-19T12:00:00.000Z');
+  });
+
   it('returns 400 when ids is missing', async () => {
     const res = await request(app).get('/api/prices');
     expect(res.status).toBe(400);
