@@ -586,6 +586,9 @@ on every request.
 npm install        # once, at the repo root
 npm run lint
 
+# Backend + Vite app together (CodeDen's "Test app" uses this)
+npm run dev        # backend http://127.0.0.1:3003, app http://127.0.0.1:5173
+
 # Backend (Express + better-sqlite3) — http://127.0.0.1:3003
 npm install --prefix backend
 npm run dev --prefix backend       # nodemon; or: npm start --prefix backend
