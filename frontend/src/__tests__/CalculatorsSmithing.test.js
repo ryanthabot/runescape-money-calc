@@ -178,17 +178,69 @@ describe('Calculators (smithing)', () => {
     const row = within(table).getByRole('row', { name: /Bronze sword/ });
 
     // A gain carries its sign in the profit green, a loss its sign in the
-    // loss red; today both render unsigned and uncoloured.
-    const perItem = within(row).getByText('+300 gp');
-    expect(perItem).toHaveClass('gp-figure');
+    // loss red — signed Money, the bare figure under the unit-carrying header.
+    const perItem = within(row).getByText('+300');
+    expect(perItem).toHaveClass('rs-money');
     expect(perItem.closest('td')).toHaveClass('trend-positive');
 
-    const perXp = within(row).getByText('+10 gp');
+    const perXp = within(row).getByText('+10');
     expect(perXp.closest('td')).toHaveClass('trend-positive');
 
-    const haProfit = within(row).getByText('-240 gp');
-    expect(haProfit).toHaveClass('gp-figure');
+    const haProfit = within(row).getByText('-240');
+    expect(haProfit).toHaveClass('rs-money');
     expect(haProfit.closest('td')).toHaveClass('trend-negative');
+  });
+
+  // --- Issue #938 ----------------------------------------------------------
+
+  it('carries the unit in the gp headers and the bare compact figure in the cells', async () => {
+    renderPage();
+    const table = await screen.findByRole('table', { name: /Smithing profit/ });
+
+    // The unit lives in the header; the cell carries the bare compact figure.
+    const headers = within(table).getAllByRole('columnheader').map((th) => th.textContent);
+    expect(headers).toEqual([
+      'Item',
+      'Level',
+      'XP',
+      'Bars',
+      'Profit/item (gp)',
+      'Profit/XP (gp)',
+      'High Alch (gp)',
+      'HA profit (gp)',
+      'HA kind'
+    ]);
+
+    const row = within(table).getByRole('row', { name: /Bronze sword/ });
+    const perItem = within(row).getByText('+300');
+    expect(perItem).toHaveClass('rs-money', 'trend-positive');
+    expect(within(row).getByText('+10')).toHaveClass('rs-money', 'trend-positive');
+    expect(within(row).getByText('60')).toHaveClass('rs-money');
+    expect(within(row).getByText('-240')).toHaveClass('rs-money', 'trend-negative');
+  });
+
+  it('shows the em dash, never 0, for a figure the answer does not carry', async () => {
+    api.getSmithingCalc.mockResolvedValue({
+      data: {
+        ...SMITHING_RESULT,
+        rows: [
+          {
+            ...SMITHING_RESULT.rows[0],
+            profit_per_item: null,
+            profit_per_xp: null,
+            high_alch_value: null,
+            high_alch_profit: null
+          }
+        ]
+      }
+    });
+    renderPage();
+    const table = await screen.findByRole('table', { name: /Smithing profit/ });
+    const row = within(table).getByRole('row', { name: /Bronze sword/ });
+
+    const dashes = within(row).getAllByText('—');
+    expect(dashes).toHaveLength(4);
+    dashes.forEach((dash) => expect(dash).toHaveClass('rs-money', 'rs-figure--unknown'));
   });
 
   it('puts its wiki page in the Section head, as the alchemiser does', async () => {

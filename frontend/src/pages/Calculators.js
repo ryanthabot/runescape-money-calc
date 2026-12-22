@@ -19,7 +19,7 @@ import Stat from '../components/Stat';
 import Badge from '../components/Badge';
 import { Field, Fieldset, Select } from '../components/FormControls';
 import { AlertIcon, CoinsIcon } from '../components/icons';
-import GpFigure from '../gpFigure';
+import Money from '../components/Money';
 import '../styles/Calculators.css';
 
 // A machine's economics, not a money-making method: the same numbers as the
@@ -91,7 +91,7 @@ const OPERATORS = {
 // The working, top to bottom: what High Alch brings in, less what the item,
 // its runes and the machine's charges cost, then the two answers. Each line
 // carries its figures raw (`amount` in gp, `profit` signed, `count` a plain
-// number); the table's render writes them through the money seam. The
+// number); the table's render writes them through the shared Money figure. The
 // operator is sighted-only; its word is what a screen reader says, so each
 // line reads as the sum it is. `meta` is the line's kind and age.
 function workingRows(result) {
@@ -195,9 +195,9 @@ const WORKING_COLUMNS = [
         .filter(Boolean)
         .join(' ') || undefined,
     render: (row) => {
-      if (row.profit != null) return <GpFigure signed value={row.profit} />;
+      if (row.profit != null) return <Money signed value={row.profit} />;
       if (row.count != null) return formatNumber(row.count);
-      return <GpFigure value={row.amount} />;
+      return <Money value={row.amount} />;
     }
   }
 ];
@@ -205,20 +205,20 @@ const WORKING_COLUMNS = [
 const PICKER_COLUMNS = [
   {
     key: 'highAlch',
-    label: 'High Alch',
+    label: 'High Alch (gp)',
     numeric: true,
     sortable: true,
     value: (item) => (item.highAlch > 0 ? item.highAlch : null),
-    render: (item) => (item.highAlch > 0 ? formatGp(item.highAlch, { compact: true }) : 'No High Alch')
+    render: (item) =>
+      item.highAlch > 0 ? <Money compact showUnit={false} value={item.highAlch} /> : 'No High Alch'
   },
   {
     key: 'ge',
-    label: 'GE price',
+    label: 'GE price (gp)',
     numeric: true,
     sortable: true,
     value: (item) => (Number.isFinite(item.current?.price) ? item.current.price : null),
-    render: (item) =>
-      Number.isFinite(item.current?.price) ? formatGp(item.current.price, { compact: true }) : MISSING
+    render: (item) => <Money compact showUnit={false} value={item.current?.price} />
   }
 ];
 
@@ -264,34 +264,33 @@ const SMITHING_COLUMNS = [
   { key: 'bars', label: 'Bars', numeric: true },
   {
     key: 'profit_per_item',
-    label: 'Profit/item',
+    label: 'Profit/item (gp)',
     numeric: true,
-    // A profit carries its sign and its colour: a loss is never a gain's
-    // twin (the alchemiser's figures do the same).
-    render: (row) =>
-      row.profit_per_item == null ? MISSING : <GpFigure signed value={row.profit_per_item} />,
+    // The unit lives in the header, the cell carries the bare compact figure;
+    // a profit carries its sign and its colour: a loss is never a gain's
+    // twin (the alchemiser's figures do the same). A figure the answer does
+    // not carry is Money's em dash in the muted ink, never 0.
+    render: (row) => <Money signed compact showUnit={false} value={row.profit_per_item} />,
     className: (row) => trendClass(row.profit_per_item)
   },
   {
     key: 'profit_per_xp',
-    label: 'Profit/XP',
+    label: 'Profit/XP (gp)',
     numeric: true,
-    render: (row) =>
-      row.profit_per_xp == null ? MISSING : <GpFigure signed value={row.profit_per_xp} />,
+    render: (row) => <Money signed compact showUnit={false} value={row.profit_per_xp} />,
     className: (row) => trendClass(row.profit_per_xp)
   },
   {
     key: 'high_alch_value',
-    label: 'High Alch',
+    label: 'High Alch (gp)',
     numeric: true,
-    render: (row) => (row.high_alch_value == null ? MISSING : <GpFigure value={row.high_alch_value} />)
+    render: (row) => <Money compact showUnit={false} value={row.high_alch_value} />
   },
   {
     key: 'high_alch_profit',
-    label: 'HA profit',
+    label: 'HA profit (gp)',
     numeric: true,
-    render: (row) =>
-      row.high_alch_profit == null ? MISSING : <GpFigure signed value={row.high_alch_profit} />,
+    render: (row) => <Money signed compact showUnit={false} value={row.high_alch_profit} />,
     className: (row) => trendClass(row.high_alch_profit)
   },
   {
@@ -611,7 +610,7 @@ function Calculators() {
                     <div>
                       <dt>Grand Exchange price cap</dt>
                       <dd>
-                        <GpFigure value={constants.assumptions.max_ge_price} />
+                        <Money value={constants.assumptions.max_ge_price} />
                       </dd>
                     </div>
                   </dl>
@@ -659,24 +658,12 @@ function Calculators() {
                 <Stat
                   className="calc-stat-lead"
                   label="Profit per hour"
-                  value={
-                    <GpFigure
-                      signed
-                      value={result.profit_per_hour}
-                      className={trendClass(result.profit_per_hour)}
-                    />
-                  }
+                  value={<Money signed value={result.profit_per_hour} />}
                   hint={`${result.profit_kind} · ${formatNumber(result.charges.items_per_hour)} items an hour`}
                 />
                 <Stat
                   label="Profit per item"
-                  value={
-                    <GpFigure
-                      signed
-                      value={result.profit_per_item}
-                      className={trendClass(result.profit_per_item)}
-                    />
-                  }
+                  value={<Money signed value={result.profit_per_item} />}
                   hint={result.profit_kind}
                 />
               </div>
