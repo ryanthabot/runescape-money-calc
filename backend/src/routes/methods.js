@@ -395,7 +395,11 @@ router.get('/', async (req, res, next) => {
       }
       let cmp;
       if (numericKey) {
-        cmp = a[numericKey] - b[numericKey];
+        // Equal numeric keys fall back to the name (code-unit order,
+        // services/compareCodeUnits.js) before the id below — the documented
+        // reproducible tie order, so the same rows answer in the same order
+        // on every machine.
+        cmp = a[numericKey] - b[numericKey] || compareCodeUnits(a.name, b.name);
       } else {
         cmp = compareCodeUnits(a.name, b.name);
       }
