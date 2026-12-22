@@ -517,7 +517,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   (`designTokens.test.js`), and every text token reaches 4.5:1 on every surface
   (`contrast.test.js`). The shell (`Dashboard.js`) groups the navigation by the vision's three
   questions — Market (Search, Screener, High Alch, Shop Deals), Money making (Methods, Guides,
-  Calculators, My Methods), Yours (Saved, Frequent, Collections) — under a field-shaped Quick
+  Calculators, My Methods), Yours (Saved, Frequent, Collections, Trades) — under a field-shaped Quick
   find, and offers a skip link as the first tab stop; `e2e/shell.spec.js` scans the whole
   document with axe (the other specs scan one page root each) and walks the skip link. The
   shared `DataTable` runs at 35px rows (28px in Ledger) with mono figures and pill sort chips;
@@ -596,6 +596,22 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   direction's section 6.9 (`Chip`, `Region`, the hero `Section` and `Money`, the chart's
   ranges). A result row opens the item's own page and the address names it; the page's three
   files are clean under `react-hooks/set-state-in-effect`.
+- **Trades in the design direction** (issue #236; `docs/design/direction.md`, section 6.17
+   holds every decision): `/trades`, the trade log, sits in **Yours** and consumes
+   `routes/trades.js` as it is — the list in chunks of 200, the filters the API has (an
+   item picked from the catalogue as `api_item_id`, and a date-only `from`/`to`), the
+   CSV export with the same filters read as a Blob and handed to the browser as
+   `trades.csv`, and create, update and delete through a dialog on the shared form
+   controls and a `ConfirmModal` that names the trade. Every figure is the player's own
+   (the strip's Bought and Sold are unsigned and uncoloured: cash moved is not profit), the
+   list is the shared `DataTable` in the log's own order (`sortable={false}`, whose toolbar
+   now still carries a summary and the Table | Cards switch), and a row the server flags
+   `traded_at_iso: false` shows its stored spelling with an "Unreadable date" badge and a
+   note saying what that means. The one backend change: each listed trade now carries
+   `wiki_url`, resolved from the warm catalogue by its canonical item id (never a fetch;
+   null while the catalogue is cold or holds no such id), as the saved, frequent and
+   collection lists do. `Trades.js` is clean under `react-hooks/set-state-in-effect`;
+   `Trades.test.js` and `e2e/trades-page.spec.js` cover it.
 - **Archaeology collection costs** (backend only; the screen waits for the design lead):
   `GET /api/calculators/archaeology` transcribes the wiki's `Module:Archaeology collection
   costs` (the cost table on the Chronotes page) over the harvested `archaeology_*` store
@@ -1048,7 +1064,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   are still served, after every ISO row and ordered by id (a leading letter would
   otherwise sort them above the dated rows); a `from`/`to` filter cannot place them, so
   it excludes them from `count` and `trades`, and `non_iso_count` is how many were
-  dropped that way. `GET /api/trades/export` streams the whole filtered set as RFC
+  dropped that way. Each listed trade also carries `wiki_url`: the wiki page of its
+  item, resolved from the warm catalogue by the canonical item id as the saved, frequent
+  and collection lists answer it (`getItemIndexCached`, so the list never starts an
+  upstream fetch; null while the catalogue is cold or holds no such id).
+  `GET /api/trades/export` streams the whole filtered set as RFC
   4180 CSV with the same order and exclusion (the older `/export.csv` spelling still
   answers), and names how many a date filter dropped
   in the `X-Trades-Excluded-Non-Iso` response header (0 when none). Any cell whose text

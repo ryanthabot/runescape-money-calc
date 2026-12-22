@@ -136,4 +136,17 @@ export const duplicateGuide = (id) => api.post(`/api/guides/${id}/duplicate`);
 export const resetGuide = (id) => api.post(`/api/guides/${id}/reset`);
 export const deleteGuide = (id) => api.delete(`/api/guides/${id}`);
 
+// Trade log. The list is one bounded page, newest first; `params` carries the
+// filters (api_item_id, from, to) and the page (limit, offset).
+export const getTrades = (params) => api.get('/api/trades', { params });
+export const createTrade = (data) => api.post('/api/trades', data);
+export const updateTrade = (id, data) => api.put(`/api/trades/${id}`, data);
+export const deleteTrade = (id) => api.delete(`/api/trades/${id}`);
+// The whole filtered set as RFC 4180 CSV, written by the server (its quoting
+// and its formula-injection guard are its own), with the list's filters. It
+// is read as a Blob so the page can hand it on as a file; the response's
+// X-Trades-Excluded-Non-Iso header says how many rows a date filter dropped.
+export const exportTrades = (params) =>
+  api.get('/api/trades/export', { params, responseType: 'blob' });
+
 export default api;

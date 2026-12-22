@@ -4,7 +4,7 @@ import { useTheme } from '../context/ThemeContext';
 import {
   CoinsIcon, SearchIcon, StarIcon, ClockIcon, FolderIcon, BookIcon,
   TrendIcon, SparkleIcon, EditIcon, MoonIcon, SunIcon, MenuIcon, XIcon, InboxIcon,
-  SettingsIcon, CalculatorIcon
+  SettingsIcon, CalculatorIcon, SwapIcon
 } from './icons';
 import GlobalSearch from './GlobalSearch';
 import DataStatus, {
@@ -45,6 +45,7 @@ const NAV_SECTIONS = [
       { to: '/saved', text: 'Saved', Icon: StarIcon },
       { to: '/frequent', text: 'Frequent', Icon: ClockIcon },
       { to: '/collections', text: 'Collections', Icon: FolderIcon },
+      { to: '/trades', text: 'Trades', Icon: SwapIcon },
     ],
   },
 ];
