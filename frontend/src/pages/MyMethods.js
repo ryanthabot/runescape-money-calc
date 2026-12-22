@@ -20,6 +20,7 @@ import GpFigure from '../gpFigure';
 import { MISSING, formatNumber } from '../money';
 import { trendClass } from '../trendClass';
 import { isWikiPageUrl } from '../isWikiPage';
+import { checkDecodedMethod, checkShareCodeLength } from '../shareCodeLimits';
 import { sortRows } from '../sortRows';
 import { useLayout } from '../context/LayoutContext';
 import '../styles/MyMethods.css';
@@ -263,7 +264,8 @@ function MyMethods() {
     if (!raw || importing) return;
     try {
       setImporting(true);
-      const decoded = MethodCodec.decodeMethod(raw);
+      checkShareCodeLength(raw);
+      const decoded = checkDecodedMethod(MethodCodec.decodeMethod(raw));
       await createMethod(decodedToPayload(decoded));
       const wikiNote =
         decoded.wiki_url && !isWikiPageUrl(decoded.wiki_url)

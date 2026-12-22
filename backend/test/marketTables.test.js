@@ -318,6 +318,36 @@ describe('GET /api/market/tables rares/dyes/bosses', () => {
     }
   });
 
+  it('names a multi-version boss table after its page when no version carries the page title', async () => {
+    const db = getDatabase();
+    const insertMonster = db.prepare(
+      'INSERT INTO monsters (page_name, version_anchor, name) VALUES (?, ?, ?)'
+    );
+    // Issue #769: every version is named differently from the page, so the
+    // first by version_anchor is an arbitrary version label. The table
+    // represents the whole page (its id is boss:<slug> of the page), so it is
+    // named after the page.
+    insertMonster.run('King Black Dragon', '', 'King Black Dragon (Normal)');
+    insertMonster.run('King Black Dragon', 'Hard', 'King Black Dragon (Hard)');
+    const insertDrop = db.prepare(
+      'INSERT INTO monster_drops (page_name, line_key, item_name, item_id) VALUES (?, ?, ?, ?)'
+    );
+    insertDrop.run('King Black Dragon', 'k1', 'Dragon bones', null);
+
+    try {
+      const res = await request(app).get('/api/market/tables');
+      expect(res.status).toBe(200);
+      expect(res.body.tables.filter((t) => t.id === 'boss:king-black-dragon')).toEqual([
+        { id: 'boss:king-black-dragon', name: 'King Black Dragon', item_count: 1 }
+      ]);
+    } finally {
+      db.exec(
+        "DELETE FROM monster_drops WHERE page_name='King Black Dragon';" +
+          " DELETE FROM monsters WHERE page_name='King Black Dragon';"
+      );
+    }
+  });
+
   it('answers 404 for unknown slug', async () => {
     expect((await request(app).get('/api/market/tables/nope-slug')).status).toBe(404);
   });

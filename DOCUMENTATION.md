@@ -454,8 +454,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   design lead.
 - **Share links** (`shared/methodCodec.js`): isomorphic base64url codec; methods encode
   into `…/share#RS3M1.<payload>` URLs (versioned, validated, utf8-safe) — zero server
-  involvement; `/share` page decodes and saves. The codec suite is
-  `backend/test/codec.test.js`, run by `npm test --prefix backend`.
+  involvement; `/share` page decodes and saves. Import holds the codec's own caps:
+  `frontend/src/shareCodeLimits.js` refuses a fragment or pasted text over 100 000
+  characters before decoding, and a decoded description (5000), skill (100), intensity
+  (50) or wiki_url (500) past its cap; the `/share` page and My Methods' import both use
+  it. The codec suite is `backend/test/codec.test.js`, run by `npm test --prefix backend`.
 - **Experience curve** (`shared/xpCurve.js`): the one implementation of the RuneScape
   XP curve (`levelForXp`, `xpForLevel`, `xpBetween`), pure and isomorphic with no I/O;
   levels 1-99 and the virtual continuation above, summed exactly with BigInt. The wiki
