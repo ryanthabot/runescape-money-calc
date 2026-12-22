@@ -1,5 +1,5 @@
 import { formatNumber, formatGp, formatPercent } from '../money';
-import { formatAge, formatDay } from '../timeAgo';
+import { figureAge, formatDay } from '../timeAgo';
 import Change from './Change';
 import DataStatus, { DataStatusPlaceholder } from './DataStatus';
 import EmptyState from './EmptyState';
@@ -25,19 +25,6 @@ const COMPACT = { compact: true };
 
 const known = (value) => typeof value === 'number' && Number.isFinite(value);
 const valueOf = (figure) => (figure && known(figure.value) ? figure.value : null);
-
-// A figure's age in the API's own words: a stored day is that day, a live
-// time is so long ago (the seconds it reports). '' when it names none.
-const BARE_DAY = /^\d{4}-\d{2}-\d{2}$/;
-
-function figureAge(figure) {
-  const age = figure && figure.age;
-  if (!age) return '';
-  const at = typeof age.at === 'string' ? age.at.trim() : '';
-  if (BARE_DAY.test(at)) return formatDay(at);
-  if (known(age.age_seconds)) return formatAge(age.age_seconds);
-  return at ? formatDay(at) : '';
-}
 
 // The earliest of a list's figure times: a list is as old as its oldest
 // figure. null when none of them names a time.
