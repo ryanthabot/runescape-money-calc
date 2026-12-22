@@ -19,7 +19,9 @@ const NO_INDEXES = Object.freeze({ attempt: null, status: 'loading', data: null,
 
 // The six wiki Grand Exchange market indexes as a strip of stats: each index's
 // value, its day change (a Change: sign and percent in the trend colour), the
-// age of the figure, and a link to the index's page. Index points are not gp,
+// age of each figure — the value's own stamp, and the day change's the moment
+// its 90-day series was last fetched, which can lag the value when a series
+// is backing off — and a link to the index's page. Index points are not gp,
 // so the value is a plain number. Fetches once when mounted - never on a timer.
 function MarketIndexes() {
   const titleId = useId();
@@ -92,6 +94,10 @@ function MarketIndexes() {
         <ul className="market-indexes-grid stat-strip">
           {indexes.map((index) => {
             const age = formatTimeAgo(index.updated_at);
+            // The day change's own age: when the series behind it was last
+            // fetched, not the response's freshness — a backed-off series is
+            // older than the run, and says so here. No series yet, no age.
+            const changeAge = formatTimeAgo(index.series_fetched_at);
             return (
               <li className="market-index-tile" key={index.id}>
                 <Stat
@@ -100,6 +106,9 @@ function MarketIndexes() {
                   hint={
                     <>
                       <Change value={index.change} percent={index.change_pct} />
+                      {changeAge && (
+                        <span className="market-index-age">day change {changeAge}</span>
+                      )}
                       <span className="market-index-age">
                         {age ? `updated ${age}` : 'age unknown'}
                       </span>

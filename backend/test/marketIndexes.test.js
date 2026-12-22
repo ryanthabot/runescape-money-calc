@@ -164,6 +164,66 @@ describe('refreshIndexes', () => {
     expect(byId['GE Metal Index'].price).toBe(298);
   });
 
+  // Regression test for #931: each served row must name when its own 90-day
+  // series was last fetched (series_fetched_at), so a day change from a
+  // backed-off series carries its own age instead of dressing in the latest
+  // run's fetched_at.
+  test('serves each series own fetch time, null when a series never fetched', async () => {
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { service, weirdgloop } = setup();
+      // First refresh: the rune series fails without ever landing, the other
+      // five succeed.
+      weirdgloop.getLast90d.mockImplementation((id) =>
+        id === 'GE Rune Index' ? Promise.reject(new Error('rune down')) : Promise.resolve(series())
+      );
+      await service.refreshIndexes();
+
+      const cached = service.getCachedIndexes();
+      const rune = cached.indexes.find((index) => index.id === 'GE Rune Index');
+      const metal = cached.indexes.find((index) => index.id === 'GE Metal Index');
+      // Never fetched: null, never the run's own stamp.
+      expect(rune.series_fetched_at).toBeNull();
+      expect(metal.series_fetched_at).toBeTruthy();
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  test('a backed-off series keeps its earlier series_fetched_at while fetched_at moves on', async () => {
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service, weirdgloop } = setup();
+      // First refresh: every series lands.
+      await service.refreshIndexes();
+      const first = service.getCachedIndexes();
+      const runeFirst = first.indexes.find((index) => index.id === 'GE Rune Index');
+      const metalFirst = first.indexes.find((index) => index.id === 'GE Metal Index');
+      expect(runeFirst.series_fetched_at).toBeTruthy();
+
+      // After the TTL, the rune series fails while /latest succeeds: the run
+      // is healthy, so every other series refetches, but the rune row's
+      // series stamp must stay at its own last fetch.
+      clock += 30 * 60 * 1000 + 1;
+      weirdgloop.getLast90d.mockImplementation((id) =>
+        id === 'GE Rune Index' ? Promise.reject(new Error('rune down')) : Promise.resolve(series())
+      );
+      await service.refreshIndexes();
+
+      const cached = service.getCachedIndexes();
+      const rune = cached.indexes.find((index) => index.id === 'GE Rune Index');
+      const metal = cached.indexes.find((index) => index.id === 'GE Metal Index');
+      expect(rune.series_fetched_at).toBe(runeFirst.series_fetched_at);
+      // A healthy series' stamp moves with its own fetch, not the rune's.
+      expect(metal.series_fetched_at).not.toBe(metalFirst.series_fetched_at);
+    } finally {
+      nowSpy.mockRestore();
+      errorSpy.mockRestore();
+    }
+  });
+
   test('computes the day change from the point before the latest one', async () => {
     const { service, weirdgloop } = setup();
     weirdgloop.getLatestEntries.mockResolvedValueOnce(

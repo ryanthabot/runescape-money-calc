@@ -71,7 +71,12 @@ test('the indexes strip is a strip of six stats with value, change, age and wiki
   const change = metal.locator('.rs-change');
   await expect(change).toHaveText('+5 (+1.7%)');
   await expect(change).toHaveClass(/trend-positive/);
-  await expect(metal.locator('.market-index-age')).toHaveText(/^updated (just now|.+ ago)$/);
+  // Each figure names its own age (#931): the day change's series fetch, then
+  // the value's stamp.
+  const ages = metal.locator('.market-index-age');
+  await expect(ages).toHaveCount(2);
+  await expect(ages.first()).toHaveText(/^day change (just now|.+ ago)$/);
+  await expect(ages.last()).toHaveText(/^updated (just now|.+ ago)$/);
   await expect(metal.getByRole('link', { name: 'Wiki' })).toHaveAttribute(
     'href',
     'https://runescape.wiki/w/RuneScape:Grand%20Exchange%20Market%20Watch/Metal%20Index'

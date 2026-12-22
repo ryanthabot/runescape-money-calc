@@ -18,6 +18,7 @@ function index(overrides = {}) {
     name: 'Common Trade Index',
     price: 100,
     updated_at: new Date(Date.now() - 3 * HOUR_MS - 60 * 1000).toISOString(),
+    series_fetched_at: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
     previous: 95,
     change: 5,
     change_pct: 5.26,
@@ -32,7 +33,7 @@ const SIX = [
   index({ id: 'GE Herb Index', name: 'Herb Index', price: 80, previous: 85, change: -5, change_pct: -5.88 }),
   index({ id: 'GE Log Index', name: 'Log Index', price: 120, previous: 120, change: 0, change_pct: 0 }),
   index({ id: 'GE Metal Index', name: 'Metal Index', price: 298, previous: 293, change: 5, change_pct: 1.71 }),
-  index({ id: 'GE Rune Index', name: 'Rune Index', price: 42.5, previous: null, change: null, change_pct: null })
+  index({ id: 'GE Rune Index', name: 'Rune Index', price: 42.5, previous: null, change: null, change_pct: null, series_fetched_at: null })
 ];
 
 function tile(name) {
@@ -88,9 +89,58 @@ describe('MarketIndexes', () => {
     expect(metal.querySelector('.stat-value')).toHaveTextContent('298');
     expect(metal.querySelector('.stat-value .rs-change')).toBeNull();
     expect(metal.querySelector('.stat-hint .rs-change')).toHaveTextContent('+5 (+1.7%)');
-    expect(metal.querySelector('.stat-hint .market-index-age')).toHaveTextContent('updated 3 hr ago');
+    // Each figure names its own age: the day change's, then the value's.
+    const ages = metal.querySelectorAll('.stat-hint .market-index-age');
+    expect(ages).toHaveLength(2);
+    expect(ages[0]).toHaveTextContent('day change 30 min ago');
+    expect(ages[1]).toHaveTextContent('updated 3 hr ago');
     // The figures' kind is said once, beside the strip's name.
     expect(strip.querySelector('.rs-badge')).toHaveTextContent('wiki index (daily guide prices)');
+  });
+
+  // Regression test for #931: a backed-off series' day change must carry its
+  // own (older) age, never the value stamp's freshness.
+  it('ages the day change by its own series fetch, not the value stamp', async () => {
+    const stale = index({
+      id: 'GE Metal Index',
+      name: 'Metal Index',
+      price: 298,
+      previous: 293,
+      change: 5,
+      change_pct: 1.71,
+      updated_at: new Date(Date.now() - 3 * 60 * 1000).toISOString(),
+      series_fetched_at: new Date(Date.now() - 6 * HOUR_MS).toISOString()
+    });
+    getMarketIndexes.mockResolvedValue({ data: { indexes: [stale] } });
+    render(<MarketIndexes />);
+    await screen.findAllByRole('listitem');
+
+    const metal = tile('Metal Index');
+    const ages = metal.querySelectorAll('.market-index-age');
+    expect(ages).toHaveLength(2);
+    expect(ages[0]).toHaveTextContent('day change 6 hr ago');
+    expect(ages[1]).toHaveTextContent('updated 3 min ago');
+  });
+
+  it('shows no day-change age for a series that never fetched', async () => {
+    const never = index({
+      id: 'GE Rune Index',
+      name: 'Rune Index',
+      previous: null,
+      change: null,
+      change_pct: null,
+      series_fetched_at: null
+    });
+    getMarketIndexes.mockResolvedValue({ data: { indexes: [never] } });
+    render(<MarketIndexes />);
+    await screen.findAllByRole('listitem');
+
+    const rune = tile('Rune Index');
+    // No series yet: the dash and the value's age only, no invented stamp.
+    const ages = rune.querySelectorAll('.market-index-age');
+    expect(ages).toHaveLength(1);
+    expect(ages[0]).toHaveTextContent(/^updated/);
+    expect(rune.querySelector('.rs-change')).toHaveTextContent('—');
   });
 
   it('loads as the shape of the strip: a tile per index, named for assistive technology', () => {
