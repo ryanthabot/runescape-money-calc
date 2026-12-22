@@ -649,10 +649,6 @@ function PriceTable({ id, name, onOpen }) {
           />
         }
         onRowClick={(row) => onOpen(row.item_id)}
-        // A drop the catalogue never resolved has no item id, so nothing to
-        // open: the row still lists (its name, unpriced) but presents no
-        // action, rather than one that does nothing.
-        canOpenRow={(row) => row.item_id != null}
         rowActionLabel="Open this item"
         onEndReached={loadMore}
         loadingMore={loadingMore}

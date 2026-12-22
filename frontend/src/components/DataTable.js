@@ -26,9 +26,6 @@ import '../styles/DataTable.css';
 //   Every row also gets a details button, so the keyboard can open it;
 //   rowActionLabel names that button and rowActionHeader its column when the
 //   row does something other than open details (a picker picks its item).
-// - canOpenRow(row): with it, a row it rejects presents no action at all —
-//   not clickable, no details button, no keyboard stop (a price table's
-//   unresolved drop has no item id, so nothing to open).
 // - sortable (default true): false for a table whose order is the page's — a
 //   ledger, a list being edited — which then shows no sort controls and no
 //   sort buttons in its headers, whatever the columns say. The toolbar stays
@@ -205,7 +202,6 @@ function DataTable({
   defaultSort = FALLBACK_SORT,
   onSortChange,
   onRowClick,
-  canOpenRow,
   selectedKey,
   rowActionLabel = 'View details',
   rowActionHeader = 'Details',
@@ -271,12 +267,6 @@ function DataTable({
 
   const isOpen = (row) =>
     selectedKey !== undefined && selectedKey !== null && rowKey(row) === selectedKey;
-
-  // A row the owner cannot open (a price table's unresolved drop: no item id)
-  // presents no action at all: not clickable, no details button, no keyboard
-  // stop that would do nothing. The action column itself stays, for the rows
-  // beside it that can open.
-  const openable = (row) => (canOpenRow ? canOpenRow(row) : true);
 
   const renderCell = (column, row) => (column.render ? column.render(row) : row[column.key]);
 
@@ -364,13 +354,12 @@ function DataTable({
           {rows.map((row, index) => {
             const key = rowKey(row);
             const open = isOpen(row);
-            const clickable = onRowClick && openable(row);
             return (
               <tr
                 key={key ?? index}
-                className={`data-table-row${open ? ' is-open' : ''}${clickable ? ' is-clickable' : ''}`}
+                className={`data-table-row${open ? ' is-open' : ''}${onRowClick ? ' is-clickable' : ''}`}
                 aria-current={open ? 'true' : undefined}
-                onClick={clickable ? () => onRowClick(row) : undefined}
+                onClick={onRowClick ? () => onRowClick(row) : undefined}
               >
                 {columns.map((column) => (
                   <td
@@ -385,11 +374,7 @@ function DataTable({
                     )}
                   </td>
                 ))}
-                {onRowClick && (
-                  <td className="data-table-row-action">
-                    {clickable ? detailsButton(row, index) : null}
-                  </td>
-                )}
+                {onRowClick && <td className="data-table-row-action">{detailsButton(row, index)}</td>}
               </tr>
             );
           })}
@@ -412,13 +397,12 @@ function DataTable({
         {rows.map((row, index) => {
           const key = rowKey(row);
           const open = isOpen(row);
-          const clickable = onRowClick && openable(row);
           return (
             <li key={key ?? index} className="data-table-card-item">
               <article
-                className={`data-table-card${open ? ' is-open' : ''}${clickable ? ' is-clickable' : ''}`}
+                className={`data-table-card${open ? ' is-open' : ''}${onRowClick ? ' is-clickable' : ''}`}
                 aria-current={open ? 'true' : undefined}
-                onClick={clickable ? () => onRowClick(row) : undefined}
+                onClick={onRowClick ? () => onRowClick(row) : undefined}
               >
                 {(titleColumn || onRowClick) && (
                   <div className="data-table-card-head">
@@ -427,7 +411,7 @@ function DataTable({
                         {renderCell(titleColumn, row)}
                       </h3>
                     )}
-                    {clickable && detailsButton(row, index)}
+                    {onRowClick && detailsButton(row, index)}
                   </div>
                 )}
                 {emphasisColumn && (

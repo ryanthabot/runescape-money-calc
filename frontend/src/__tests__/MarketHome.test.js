@@ -188,43 +188,6 @@ describe('the market home (/search)', () => {
     expect(screen.getAllByText('72k gp').length).toBeGreaterThan(0);
   });
 
-  // The drop harvest stores NULL item_id for names the catalogue cannot
-  // resolve, and the collection's unjoined artefacts join the same way: the
-  // row still lists (its name, unpriced), but nothing can open it — so it
-  // must not look, announce or stop the keyboard as openable (#897).
-  it('a price table row without an item id is listed but not offered as openable', async () => {
-    const user = userEvent.setup();
-    api.getMarketTables.mockResolvedValue({ data: TABLES });
-    api.getMarketTable.mockImplementation(() =>
-      Promise.resolve(
-        tableAnswer(
-          'Nex',
-          [
-            { item_id: 20138, name: 'Ancient ceremonial helm', icon: null, wiki_url: WIKI_URL, members: true, price: 1200, prices_known: true },
-            { item_id: null, name: 'Ancient gem', icon: null, wiki_url: WIKI_URL, members: true, price: null, prices_known: false }
-          ],
-          { id: 'boss:nex', kind: 'boss' }
-        )
-      )
-    );
-    renderAt();
-    await user.click(await screen.findByRole('button', { name: /Nex/ }));
-    await screen.findByRole('table', { name: 'Nex price table' });
-
-    // The resolvable row keeps its way in.
-    const openable = screen.getByText('Ancient ceremonial helm').closest('tr');
-    expect(openable).toHaveClass('is-clickable');
-    expect(within(openable).getByRole('button', { name: 'Open this item' })).toBeInTheDocument();
-
-    // The unresolved row is offered as nothing: not clickable, no action
-    // button, and clicking it leaves the table on screen.
-    const unresolved = screen.getByText('Ancient gem').closest('tr');
-    expect(unresolved).not.toHaveClass('is-clickable');
-    expect(within(unresolved).queryByRole('button', { name: 'Open this item' })).not.toBeInTheDocument();
-    await user.click(unresolved);
-    expect(screen.getByRole('table', { name: 'Nex price table' })).toBeInTheDocument();
-  });
-
   it('a collection table states each artefact’s chronotes', async () => {
     api.getMarketTables.mockResolvedValue({
       data: {
