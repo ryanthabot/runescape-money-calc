@@ -1,0 +1,23 @@
+Verification of the FIXED suite (PR branch): 2 runs alone + 10 consecutive runs under CPU saturation (15 spinning processes on 16 logical cores), with the measured stall values logged temporarily (removed from the committed file).
+
+machine: 16 logical cores; jest run in band against marketTickBounded.test.js
+
+=== alone ===
+run 1: GREEN    7458ms  snapshot stall=17.7ms, capture stall=24.1ms, demonstrator stall=837.8ms
+run 2: GREEN    6451ms  snapshot stall=18.9ms, capture stall=19.8ms, demonstrator stall=841.6ms
+
+=== under CPU saturation (15 spinning processes) ===
+run 1:  GREEN  14066ms  snapshot stall=38.3ms, capture stall=30.0ms, demonstrator stall=1183.4ms
+run 2:  GREEN  12718ms  snapshot stall=34.2ms, capture stall=26.3ms, demonstrator stall=1039.3ms
+run 3:  GREEN  12482ms  snapshot stall=32.4ms, capture stall=62.1ms, demonstrator stall=1052.4ms
+run 4:  GREEN  14308ms  snapshot stall=33.0ms, capture stall=26.8ms, demonstrator stall=1065.7ms
+run 5:  GREEN  12566ms  snapshot stall=62.5ms, capture stall=44.0ms, demonstrator stall=1087.1ms
+run 6:  GREEN  10506ms  snapshot stall=26.1ms, capture stall=21.9ms, demonstrator stall=1112.8ms
+run 7:  GREEN  13117ms  snapshot stall=36.6ms, capture stall=29.9ms, demonstrator stall=1074.6ms
+run 8:  GREEN  12194ms  snapshot stall=38.3ms, capture stall=36.0ms, demonstrator stall=1101.1ms
+run 9:  GREEN  12997ms  snapshot stall=31.1ms, capture stall=52.6ms, demonstrator stall=1114.1ms
+run 10: GREEN  12603ms  snapshot stall=52.3ms, capture stall=27.8ms, demonstrator stall=1075.7ms
+
+summary: 12/12 GREEN (0 red)
+ceilings: snapshot < 750 ms (worst seen 62.5 ms), capture < 600 ms (worst seen 62.1 ms); demonstrator lower bounds > 100 and > 375 ms held in every run (837.8-2149.7 ms across both probe rounds - load only ever inflates it).
+For comparison, the OLD suite under the same saturation measured 103-127 ms against a 100 ms ceiling and red in half the runs.

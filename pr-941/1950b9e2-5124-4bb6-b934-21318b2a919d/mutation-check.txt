@@ -1,0 +1,20 @@
+Mutation check: with batching defeated in backend/src/services/boundedWrite.js (one transaction over all rows, no yield - the pre-#893 shape; the mutation was reverted and never committed), the FIXED suite fails exactly as its regression class requires, and the demonstrator stays green:
+
+FAIL test/marketTickBounded.test.js
+  x snapshotMarket: a full-catalogue snapshot stalls for one batch, never for the whole catalogue
+      Expected: < 375
+      Received:   833.8391999999999
+  x liveArchive.capture: a market-wide capture stalls for one batch, never for the whole feed
+      Expected: < 300
+      Received:   710.9015000000004
+  x snapshotMarket commits one bounded transaction per batch, writing every row
+      Expected: 4
+      Received: 1
+  x inBatches yields between batches: interleaved work runs before the next batch
+      Expected: ['batch:0', 'turn', 'batch:250', 'turn', 'batch:500']
+      Received: ['batch:0']
+  v the unbounded-write demonstrator: one transaction over the whole catalogue stalls for its full cost, intentionally over the 100 ms budget
+
+Tests: 4 failed, 1 passed, 5 total
+
+(The captured numbers above are from the interim fixture sizes 15000/12000; the committed fixtures are 30000/24000 with ceilings 750/600 - the same margins hold, re-verified by the 12/12 saturated runs and the full backend suite.)

@@ -1,0 +1,32 @@
+Reproduction of issue #927 against the UNMODIFIED suite (backend/test/marketTickBounded.test.js at 0dd6c1e-era master).
+
+Probe: 2 runs alone, then 4 runs under CPU saturation (15 spinning node processes on 16 logical cores; jest run in band).
+
+machine: 16 logical cores; jest run in band against marketTickBounded.test.js
+
+=== baseline: alone ===
+run 1: exit=0     4161ms GREEN  Tests: 4 passed, 4 total
+run 2: exit=0     3473ms GREEN  Tests: 4 passed, 4 total
+
+=== under CPU saturation (15 spinning processes) ===
+run 1: exit=0    11529ms GREEN  Tests: 4 passed, 4 total
+run 2: exit=0    12510ms GREEN  Tests: 4 passed, 4 total
+run 3: exit=1    24456ms RED   Tests: 2 failed, 2 passed, 4 total
+    - snapshotMarket: a 15k-row snapshot never blocks the event loop past the 100 ms budget
+      expect(received).toBeLessThan(expected)
+      Expected: < 100
+      Received:   102.99009999999907
+    - liveArchive.capture: a full feed capture never blocks the event loop past the 100 ms budget
+      expect(received).toBeLessThan(expected)
+      Expected: < 100
+      Received:   103.58710000000065
+run 4: exit=1    38737ms RED   Tests: 2 failed, 2 passed, 4 total
+    - snapshotMarket: a 15k-row snapshot never blocks the event loop past the 100 ms budget
+      Expected: < 100
+      Received:   123.03210000000036
+    - liveArchive.capture: a full feed capture never blocks the event loop past the 100 ms budget
+      Expected: < 100
+      Received:   126.66089999999895
+
+summary: baseline red 0/2; under load red 2/4
+(the two structural tests - one bounded transaction per batch, yields between batches - stayed green in every run)
