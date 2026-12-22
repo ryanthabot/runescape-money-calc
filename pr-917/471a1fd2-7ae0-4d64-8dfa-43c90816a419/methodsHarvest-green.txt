@@ -1,0 +1,75 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest methodsHarvest
+
+PASS test/methodsHarvestBadMapping.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-VUdghZ\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+    console.error
+      Methods harvest failed: Unexpected item-mapping response shape from https://prices.runescape.wiki/api/v2/rs/mapping (expected an array of items with numeric ids): <html><body>502 Service Unavailable</body></html>
+
+      736 |     })
+      737 |     .catch((error) => {
+    > 738 |       console.error('Methods harvest failed:', error && error.message);
+          |               ^
+      739 |       try {
+      740 |         harvestStatus.failHarvest(getDatabase(), STATUS);
+      741 |       } catch (metaError) {
+
+      at error (src/services/wikiHarvest.js:738:15)
+
+    console.log
+      [wiki-titles] page id resolution failed, will retry next time: Unexpected titles response shape (wiki query): {}
+
+      at Object.log [as resolvePageIds] (src/services/wikiTitles.js:159:13)
+
+    console.log
+      [wiki-titles] page id resolution failed, will retry next time: Unexpected titles response shape (wiki query): {}
+
+      at Object.log [as resolvePageIds] (src/services/wikiTitles.js:159:13)
+
+PASS test/methodsHarvest.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-9nQgkO\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+    console.log
+      [wiki-titles] page id resolution failed, will retry next time: simulated transient wiki outage
+
+      at Object.log [as resolvePageIds] (src/services/wikiTitles.js:159:13)
+
+PASS test/methodsHarvestBadResponse.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-mUN1ln\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+    console.error
+      Methods harvest failed: Unexpected Bucket response shape for bucket 'recipe' at offset 0 (expected {bucket: [...]}): {}
+
+      736 |     })
+      737 |     .catch((error) => {
+    > 738 |       console.error('Methods harvest failed:', error && error.message);
+          |               ^
+      739 |       try {
+      740 |         harvestStatus.failHarvest(getDatabase(), STATUS);
+      741 |       } catch (metaError) {
+
+      at error (src/services/wikiHarvest.js:738:15)
+
+
+Test Suites: 3 passed, 3 total
+Tests:       16 passed, 16 total
+Snapshots:   0 total
+Time:        2.998 s, estimated 5 s
+Ran all test suites matching /methodsHarvest/i.
