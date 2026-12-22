@@ -17,17 +17,43 @@ test.use({ reducedMotion: 'reduce' });
 const ITEM_URL = 'https://runescape.wiki/w/Snape_grass';
 const SHOP_URL = 'https://runescape.wiki/w/Nardah_Herbologist';
 
+// The four figures after the price columns are that shape's after-tax
+// contract (#912), hand-computed as literals so this file stays an
+// independent oracle of the rule — never a require of services/geTax.js:
+// the GE sale pays 2% of its price rounded down per item, exempt under
+// 50 gp and for Bonds; profit_per_unit is ge - tax - shop, and the margin
+// and profit_per_stock sit on the taxed profit (null for infinite stock).
+// An infinite-stock line serves stock: null, like the route does.
 const DEALS = [
-  ['Snape grass', 231, 2, 330, 'Nardah Herbologist', 10, false, 'coins'],
-  ['Eye of newt', 221, 3, 74, "Betty's Magic Emporium", 50, false, 'coins'],
-  ['Battlestaff', 1391, 700, 8120, "Zaff's Superior Staves", 5, false, 'coins'],
-  ['Vial of water', 227, 6, 88, "Barker's Herbore", 1000, true, 'coins'],
-  ['Feather', 10088, 2, 31, "Gerrant's Fishy Business", 10000, true, 'coins'],
-  ['Air rune', 556, 17, 24, "Lundail's Arcane Rune Shop", 5000, true, 'coins'],
-  ['Pink dye', 1773, 5, 9012, 'Aggie the witch', 10, false, 'coins'],
-  ['Caviar', 11319, 42, 59, 'The Grand Tree grocer', 40, false, 'coins'],
+  // name, item_id, shop_price, ge_price, shop_page, stock, stock_infinite, currency,
+  // tax_per_unit, profit_per_unit, margin_pct, profit_per_stock
+  ['Snape grass', 231, 2, 330, 'Nardah Herbologist', 10, false, 'coins', 6, 322, 97.6, 3220],
+  ['Eye of newt', 221, 3, 74, "Betty's Magic Emporium", 50, false, 'coins', 1, 70, 94.6, 3500],
+  ['Battlestaff', 1391, 700, 8120, "Zaff's Superior Staves", 5, false, 'coins', 162, 7258, 89.4, 36290],
+  ['Vial of water', 227, 6, 88, "Barker's Herbore", null, true, 'coins', 1, 81, 92.0, null],
+  // 31 and 24 gp are under the 50 gp tax floor: no tax, the whole spread.
+  ['Feather', 10088, 2, 31, "Gerrant's Fishy Business", null, true, 'coins', 0, 29, 93.5, null],
+  ['Air rune', 556, 17, 24, "Lundail's Arcane Rune Shop", null, true, 'coins', 0, 7, 29.2, null],
+  ['Pink dye', 1773, 5, 9012, 'Aggie the witch', 10, false, 'coins', 180, 8827, 97.9, 88270],
+  ['Caviar', 11319, 42, 59, 'The Grand Tree grocer', 40, false, 'coins', 1, 16, 27.1, 640],
+  // Exempt by name, not price: a Bond well over the floor still pays no tax
+  // (the id is synthetic, as in the backend's own shops tax fixture).
+  ['Bond', 90004, 1500000, 2000000, 'Nardah Herbologist', 1, false, 'coins', 0, 500000, 25.0, 500000]
 ].map(
-  ([name, item_id, shop_price, ge_price, shop_page, stock, stock_infinite, currency]) => ({
+  ([
+    name,
+    item_id,
+    shop_price,
+    ge_price,
+    shop_page,
+    stock,
+    stock_infinite,
+    currency,
+    tax_per_unit,
+    profit_per_unit,
+    margin_pct,
+    profit_per_stock
+  ]) => ({
     item_id,
     name,
     shop_price,
@@ -37,9 +63,10 @@ const DEALS = [
     stock_infinite,
     currency,
     icon: null,
-    profit_per_unit: ge_price - shop_price,
-    margin_pct: Math.round(((ge_price - shop_price) / ge_price) * 1000) / 10,
-    profit_per_stock: stock_infinite ? null : (ge_price - shop_price) * stock,
+    tax_per_unit,
+    profit_per_unit,
+    margin_pct,
+    profit_per_stock,
     wiki_url: `https://runescape.wiki/w/${name.replace(/ /g, '_')}`,
     shop_wiki_url: `https://runescape.wiki/w/${shop_page.replace(/ /g, '_')}`
   })
@@ -170,6 +197,59 @@ test('the table re-queries the server from the first chunk on every sort change'
     'aria-sort',
     'descending'
   );
+});
+
+// The served contract after the Grand Exchange sale tax (#912): a shop deal
+// sells on the GE, so the profit is the taxed sale minus the shop price — the
+// tax is 2% of each sale rounded down per item, exempt under 50 gp and for
+// Bonds — and the per-unit tax travels on the row as tax_per_unit. The
+// expected figures are the fixture's own arithmetic, written as literals:
+// this spec answers the API itself, so it stays an independent oracle of the
+// contract (never a require of services/geTax.js) — a revert of the tax math
+// or a dropped tax_per_unit fails here instead of sailing through.
+test('served deals carry the after-tax contract figures', async ({ page }) => {
+  const served = [];
+  page.on('response', async (response) => {
+    if (new URL(response.url()).pathname === '/api/shops/deals') {
+      served.push(await response.json());
+    }
+  });
+  await answerShops(page);
+  await setPreference(page, 'runescape-calc-layout', 'ledger');
+  await page.goto('/shops');
+  await expect(rows(page)).toHaveCount(DEALS.length);
+  await expect.poll(() => served.length).toBeGreaterThan(0);
+
+  const byName = new Map(served.at(-1).items.map((item) => [item.name, item]));
+
+  // Taxed: Snape grass sells for 330, so the sale pays floor(330 * 0.02) = 6
+  // and the profit is 330 - 6 - 2 = 322 — not the untaxed 328 spread — with
+  // the margin and the full stock computed on the same taxed profit.
+  expect(byName.get('Snape grass')).toMatchObject({
+    tax_per_unit: 6,
+    profit_per_unit: 322,
+    margin_pct: 97.6,
+    profit_per_stock: 3220
+  });
+
+  // Exempt under 50 gp: a 31 gp Feather pays no tax and keeps the spread.
+  expect(byName.get('Feather')).toMatchObject({ tax_per_unit: 0, profit_per_unit: 29 });
+
+  // Exempt by name: a Bond priced well over the 50 gp floor still pays no
+  // tax (the id is synthetic, as in the backend's own shops tax fixture —
+  // the mock only uses it as a row key).
+  expect(byName.get('Bond')).toMatchObject({
+    tax_per_unit: 0,
+    profit_per_unit: 500000,
+    margin_pct: 25.0,
+    profit_per_stock: 500000
+  });
+
+  // And the page shows the taxed figures: the row reads the after-tax
+  // profit, not the spread the raw prices would suggest.
+  const snapeRow = rows(page).filter({ hasText: 'Snape grass' });
+  await expect(snapeRow).toContainText('+322');
+  await expect(snapeRow).toContainText('+97.6%');
 });
 
 test('rows link the item and the shop to the wiki, and the links open no drawer', async ({ page }) => {
