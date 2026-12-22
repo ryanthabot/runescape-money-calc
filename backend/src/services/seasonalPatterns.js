@@ -1,4 +1,8 @@
 const { archivePrice } = require('./marketHistory');
+// The template stripper is a standalone pure module (services/stripTemplates.js):
+// it must not come from wiki.js, which is the upstream client this pure service
+// may not import.
+const { stripTemplates } = require('./stripTemplates');
 
 // Seasonal patterns (Vision Goal 9): the Double XP and holiday event calendar as
 // static game data, and one item's track record around each event window from
@@ -339,15 +343,14 @@ function wikiPageUrl(title) {
 }
 
 // Short plain text for a notes cell (references, templates and markup
-// dropped), capped so a whole paragraph never lands in the store.
+// dropped), capped so a whole paragraph never lands in the store. Templates
+// go in one pass over a stack (stripTemplates.js): the one-level-per-pass
+// do/while this replaces was quadratic in nesting depth x length, so one
+// deeply nested cell could stall the harvest (#930).
 function plainText(text) {
   if (!text) return '';
   let value = stripCommentsAndRefs(text);
-  let previous;
-  do {
-    previous = value;
-    value = value.replace(/\{\{[^{}]*\}\}/g, '');
-  } while (value !== previous);
+  value = stripTemplates(value);
   value = value.replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, '$1');
   value = value.replace(/\[\[([^\]]*)\]\]/g, '$1');
   value = value.replace(/\[https?:\/\/\S+\s+([^\]]+)\]/g, '$1');

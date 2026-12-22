@@ -519,6 +519,66 @@ All times are in UTC.
     expect(seasonalPatterns.parseEventTable('')).toEqual([]);
     expect(seasonalPatterns.parseEventTable(null)).toEqual([]);
   });
+
+  // The notes cell is plainText's real caller (issue #930): nesting like
+  // {{font|{{tooltip|…}}}} is ordinary in it.
+  function notesCellTable(notes) {
+    return `{| class="wikitable"
+|-
+| Event
+| [[5 May]] [[2027]]
+| [[10 May]] [[2027]]
+| ${notes}
+|}`;
+  }
+
+  function nestedTemplate(depth) {
+    let inner = 'x';
+    for (let i = 0; i < depth; i++) inner = `{{font|${inner}}}`;
+    return inner;
+  }
+
+  test('nested templates in a notes cell are removed with their content', () => {
+    const parsed = seasonalPatterns.parseEventTable(
+      notesCellTable('Before {{font|color=red|{{tooltip|hidden|shown}}}} after')
+    );
+    expect(parsed).toHaveLength(1);
+    expect(parsed[0].notes).toBe('Before after');
+    // Six levels deep strips to the same plain text the one-level-per-pass
+    // loop produced (templates go with their content): a pure change of
+    // mechanism, not of output.
+    const deep = seasonalPatterns.parseEventTable(notesCellTable(`A ${nestedTemplate(6)} B`));
+    expect(deep[0].notes).toBe('A B');
+  });
+
+  // The regression test for issue #930: plainText used to remove only the
+  // innermost template level per pass and loop until stable, so a notes cell
+  // nested N levels deep cost N full-string passes: quadratic in depth x
+  // length. The output is capped (MAX_HARVESTED_NOTES) but the input is not,
+  // so one deeply nested cell stalled the seasonal refresh synchronously (the
+  // startup refresh and POST .../harvest), the way #839/#855 could stall the
+  // guide sync. A linear stripper answers in milliseconds; the bound is loose
+  // (about 100x) so a slow CI machine cannot fail it, and the one-pass-per-
+  // level loop is far over it.
+  function timeNotesParse(notes) {
+    const wikitext = notesCellTable(notes);
+    const start = process.hrtime.bigint();
+    const parsed = seasonalPatterns.parseEventTable(wikitext);
+    const ms = Number(process.hrtime.bigint() - start) / 1e6;
+    return { parsed, ms };
+  }
+
+  test('a deeply nested notes cell is stripped in linear time', () => {
+    const { parsed, ms } = timeNotesParse(nestedTemplate(20000));
+    expect(parsed[0].notes).toBe('');
+    expect(ms).toBeLessThan(1000);
+  }, 30000);
+
+  test('a long run of braces around text is stripped in linear time', () => {
+    const { parsed, ms } = timeNotesParse('{{'.repeat(20000) + 'x' + '}}'.repeat(20000));
+    expect(parsed[0].notes).toBe('');
+    expect(ms).toBeLessThan(1000);
+  }, 30000);
 });
 
 // The Events index names each holiday's year pages (their own listing pages
