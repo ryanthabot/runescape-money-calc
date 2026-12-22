@@ -365,7 +365,10 @@ describe('Shop Deals in the design direction', () => {
   it('is the direction\'s page header: title, subtitle, licence line, the harvest chip and the count', async () => {
     pinClock();
     api.getShopsHarvestStatus.mockResolvedValue({
-      data: { status: 'idle', imported: 7, last_harvest: harvestedAt() }
+      data: {
+        status: 'idle',
+        last_success: { status: 'done', harvested_at: harvestedAt(), imported: 7 }
+      }
     });
     renderPage();
     await screen.findByText('Snape grass');
@@ -395,7 +398,10 @@ describe('Shop Deals in the design direction', () => {
   ])('ages the harvest chip at %s independently of the wall clock', async (_name, now, text) => {
     pinClock(now);
     api.getShopsHarvestStatus.mockResolvedValue({
-      data: { status: 'idle', imported: 7, last_harvest: harvestedAt() }
+      data: {
+        status: 'idle',
+        last_success: { status: 'done', harvested_at: harvestedAt(), imported: 7 }
+      }
     });
     renderPage();
     await screen.findByText('Snape grass');
@@ -405,7 +411,10 @@ describe('Shop Deals in the design direction', () => {
 
   it('offers the harvest once: the header\'s action while there are deals, nowhere twice', async () => {
     api.getShopsHarvestStatus.mockResolvedValue({
-      data: { status: 'idle', imported: 7, last_harvest: harvestedAt() }
+      data: {
+        status: 'idle',
+        last_success: { status: 'done', harvested_at: harvestedAt(), imported: 7 }
+      }
     });
     renderPage();
     await screen.findByText('Snape grass');
@@ -418,7 +427,7 @@ describe('Shop Deals in the design direction', () => {
   it('carries no harvest action in the header when there is no stamp to sit beside', async () => {
     renderPage();
     await screen.findByText('Snape grass');
-    // The status answer carried no last_harvest: the chip says so, and the
+    // The status answer carried no last success: the chip says so, and the
     // action waits for one.
     const chip = screen.getByText('2 profitable shop deals').closest('.page-meta').querySelector('.rs-data-status');
     expect(chip).toHaveTextContent(/^Shop pricesNo data yet$/);
@@ -446,8 +455,14 @@ describe('Shop Deals in the design direction', () => {
     api.getShopsHarvestStatus
       // The last run's outcome is read on mount; the read after the Retry
       // follows the new run.
-      .mockResolvedValueOnce({ data: { status: 'error', imported: 3, last_harvest: harvestedAt() } })
-      .mockResolvedValue({ data: { status: 'running', imported: 1 } });
+      .mockResolvedValueOnce({
+        data: {
+          status: 'error',
+          failed_at: harvestedAt(),
+          last_success: { status: 'done', harvested_at: harvestedAt(), imported: 3 }
+        }
+      })
+      .mockResolvedValue({ data: { status: 'running', progress: { rows: 1 } } });
     api.harvestShops.mockResolvedValue({ data: { status: 'running' } });
     renderPage();
     await screen.findByText('Snape grass');
@@ -472,8 +487,13 @@ describe('Shop Deals in the design direction', () => {
   it('follows a running harvest with a status line, then reloads the list once and drops the line', async () => {
     vi.useFakeTimers();
     api.getShopsHarvestStatus
-      .mockResolvedValueOnce({ data: { status: 'running', imported: 1 } })
-      .mockResolvedValue({ data: { status: 'done', imported: 5, last_harvest: harvestedAt() } });
+      .mockResolvedValueOnce({ data: { status: 'running', progress: { rows: 1 } } })
+      .mockResolvedValue({
+        data: {
+          status: 'done',
+          last_success: { status: 'done', harvested_at: harvestedAt(), imported: 5 }
+        }
+      });
     api.getShopDeals.mockResolvedValue({ data: { items: [], total: 0 } });
     const { container } = renderPage();
     await act(async () => {
@@ -484,7 +504,7 @@ describe('Shop Deals in the design direction', () => {
     expect(container.querySelectorAll('[role="status"]')).toHaveLength(1);
     const line = screen.getByText(/Harvesting shop prices/);
     expect(line.closest('.rs-note')).not.toBeNull();
-    expect(screen.getByText(/1 imported/)).toBeInTheDocument();
+    expect(screen.getByText(/1 shop rows read/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Harvest shop prices' })).toBeDisabled();
 
     await act(async () => {

@@ -313,12 +313,13 @@ function ShopDeals() {
       .then((response) => {
         if (cancelled) return;
         const status = response.data || {};
+        const lastSuccess = status.last_success;
         setHarvest((previous) => ({
           ...previous,
           running: status.status === 'running',
-          progress: status,
+          progress: status.progress || null,
           error: status.status === 'error' ? HARVEST_FAILED_MESSAGE : null,
-          lastHarvest: status.last_harvest || previous.lastHarvest,
+          lastHarvest: (lastSuccess && lastSuccess.harvested_at) || previous.lastHarvest,
           statusUnavailable: false
         }));
       })
@@ -342,20 +343,21 @@ function ShopDeals() {
       getShopsHarvestStatus()
         .then((response) => {
           const status = response.data || {};
+          const lastSuccess = status.last_success;
           if (status.status === 'running') {
             setHarvest((previous) => ({
               ...previous,
-              progress: status,
-              lastHarvest: status.last_harvest || previous.lastHarvest,
+              progress: status.progress || null,
+              lastHarvest: (lastSuccess && lastSuccess.harvested_at) || previous.lastHarvest,
               statusUnavailable: false
             }));
             return;
           }
           setHarvest((previous) => ({
             running: false,
-            progress: status,
+            progress: null,
             error: status.status === 'error' ? HARVEST_FAILED_MESSAGE : null,
-            lastHarvest: status.last_harvest || previous.lastHarvest,
+            lastHarvest: (lastSuccess && lastSuccess.harvested_at) || previous.lastHarvest,
             statusUnavailable: false
           }));
           setOffset(0);
@@ -424,8 +426,8 @@ function ShopDeals() {
         const status = response.data || {};
         setHarvest((previous) => ({
           ...previous,
-          progress: status,
-          lastHarvest: status.last_harvest || previous.lastHarvest,
+          progress: status.progress || null,
+          lastHarvest: (status.last_success && status.last_success.harvested_at) || previous.lastHarvest,
           statusUnavailable: false
         }));
       })
@@ -553,7 +555,7 @@ function ShopDeals() {
           role="status"
           icon={<span className="loading-spinner" aria-hidden="true" />}
         >
-          Harvesting shop prices… {formatNumber(harvest.progress?.imported || 0)} imported
+          Harvesting shop prices… {formatNumber(harvest.progress?.rows || 0)} shop rows read
         </Note>
       )}
 

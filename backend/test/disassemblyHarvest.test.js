@@ -204,14 +204,7 @@ describe('disassembly harvest lifecycle', () => {
   it('starts idle with no counters', async () => {
     const res = await request(app).get('/api/disassembly/harvest-status');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({
-      status: 'idle',
-      imported: 0,
-      unresolved: 0,
-      skipped: 0,
-      progress: 0,
-      last_harvest: null
-    });
+    expect(res.body).toEqual({ status: 'idle', failed_at: null, last_success: null });
   });
 
   it("reports a stored 'running' with no live run as 'error' (crash restart)", () => {
@@ -253,7 +246,7 @@ describe('disassembly harvest lifecycle', () => {
       await new Promise((resolve) => setTimeout(resolve, 20));
     }
     expect(body.status).toBe('done');
-    expect(body.imported).toBe(0);
+    expect(body.last_success.imported).toBe(0);
   });
 });
 
@@ -304,12 +297,14 @@ describe('disassembly store rules', () => {
 
     expect(disassemblyHarvest.getDisassemblyHarvestStatus()).toMatchObject({
       status: 'done',
-      imported: 8,
-      unresolved: 2, // the godsword and the goo
-      skipped: 1,
-      progress: BUCKET_ROWS.length
+      last_success: {
+        imported: 8,
+        unresolved: 2, // the godsword and the goo
+        skipped: 1,
+        progress: BUCKET_ROWS.length
+      }
     });
-    expect(typeof disassemblyHarvest.getDisassemblyHarvestStatus().last_harvest).toBe('string');
+    expect(typeof disassemblyHarvest.getDisassemblyHarvestStatus().last_success.harvested_at).toBe('string');
   });
 
   it('keeps both profiles of one item at one level (Onyx amulet case)', async () => {
@@ -328,7 +323,7 @@ describe('disassembly store rules', () => {
     const rows = getDatabase().prepare('SELECT * FROM disassembly_items').all();
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ name: 'Manual', item_id: 2 });
-    expect(disassemblyHarvest.getDisassemblyHarvestStatus().imported).toBe(1);
+    expect(disassemblyHarvest.getDisassemblyHarvestStatus().last_success.imported).toBe(1);
   });
 
   it('counts an unresolved item without dropping its row', async () => {
@@ -337,8 +332,8 @@ describe('disassembly store rules', () => {
 
     const row = getDatabase().prepare('SELECT * FROM disassembly_items').get();
     expect(row).toMatchObject({ name: 'Mystery goo', item_id: null });
-    expect(disassemblyHarvest.getDisassemblyHarvestStatus().unresolved).toBe(1);
-    expect(disassemblyHarvest.getDisassemblyHarvestStatus().imported).toBe(1);
+    expect(disassemblyHarvest.getDisassemblyHarvestStatus().last_success.unresolved).toBe(1);
+    expect(disassemblyHarvest.getDisassemblyHarvestStatus().last_success.imported).toBe(1);
   });
 
   it('re-running upserts instead of duplicating and keeps row ids stable', async () => {

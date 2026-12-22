@@ -835,7 +835,7 @@ function Methods() {
           running: status.status === 'running',
           progress: status,
           error: status.status === 'error' ? HARVEST_FAILED_MESSAGE : null,
-          lastHarvest: status.last_harvest || previous.lastHarvest
+          lastHarvest: status.last_success?.harvested_at || previous.lastHarvest
         }));
       })
       .catch(() => {
@@ -859,7 +859,7 @@ function Methods() {
             setHarvest((previous) => ({
               ...previous,
               progress: status,
-              lastHarvest: status.last_harvest || previous.lastHarvest
+              lastHarvest: status.last_success?.harvested_at || previous.lastHarvest
             }));
             return;
           }
@@ -867,7 +867,7 @@ function Methods() {
             running: false,
             progress: status,
             error: status.status === 'error' ? HARVEST_FAILED_MESSAGE : null,
-            lastHarvest: status.last_harvest || previous.lastHarvest
+            lastHarvest: status.last_success?.harvested_at || previous.lastHarvest
           }));
           setOffset(0);
           setAttempt((n) => n + 1);
@@ -1028,7 +1028,7 @@ function Methods() {
         setHarvest((previous) => ({
           ...previous,
           progress: status,
-          lastHarvest: status.last_harvest || previous.lastHarvest
+          lastHarvest: status.last_success?.harvested_at || previous.lastHarvest
         }));
       })
       .catch(() => {
@@ -1112,8 +1112,9 @@ function Methods() {
     );
   }
 
-  const importedTotal =
-    (harvest.progress?.imported_recipes || 0) + (harvest.progress?.imported_mmg || 0);
+  // The counters belong to the last success, never to the latest run: live
+  // progress carries the recipes it has imported so far (#885).
+  const importedRecipes = harvest.progress?.progress?.imported_recipes || 0;
 
   const countText = hasActiveFilters
     ? `${formatNumber(total)} ${total === 1 ? 'method matches' : 'methods match'} the current filters`
@@ -1161,7 +1162,7 @@ function Methods() {
           icon={<span className="loading-spinner" aria-hidden="true" />}
         >
           Harvesting wiki methods… {STAGE_LABELS[harvest.progress?.stage] || 'starting'} (
-          {formatNumber(importedTotal)} imported)
+          {formatNumber(importedRecipes)} imported)
           <button type="button" className="ds-btn ds-btn--sm methods-harvest-refresh" onClick={retryList}>
             Refresh list
           </button>

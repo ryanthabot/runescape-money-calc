@@ -44,14 +44,7 @@ describe('GE catalogue harvest lifecycle', () => {
   it('starts idle with no counters', async () => {
     const res = await request(app).get('/api/market/tables/harvest-status');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({
-      status: 'idle',
-      items: 0,
-      skipped: 0,
-      requests: 0,
-      progress: { requests: 0 },
-      last_harvest: null
-    });
+    expect(res.body).toEqual({ status: 'idle', failed_at: null, last_success: null });
   });
 
   it("reports a stored 'running' with no live run as 'error' (crash restart)", () => {
@@ -116,11 +109,9 @@ describe('GE catalogue harvest store rules', () => {
 
     expect(geCatalogueHarvest.getGeCatalogueHarvestStatus()).toMatchObject({
       status: 'done',
-      items: 3,
-      skipped: 0,
-      requests: 7
+      last_success: { items: 3, skipped: 0, requests: 7 }
     });
-    expect(typeof geCatalogueHarvest.getGeCatalogueHarvestStatus().last_harvest).toBe('string');
+    expect(typeof geCatalogueHarvest.getGeCatalogueHarvestStatus().last_success.harvested_at).toBe('string');
   });
 
   it('re-running upserts instead of duplicating and keeps row ids stable', async () => {
@@ -215,7 +206,7 @@ describe('GE catalogue removal labelling (exchange_status)', () => {
     primeSweep(WHIP_PRESENT);
     await geCatalogueHarvest.runGeCatalogueHarvest();
 
-    const lastHarvest = geCatalogueHarvest.getGeCatalogueHarvestStatus().last_harvest;
+    const lastHarvest = geCatalogueHarvest.getGeCatalogueHarvestStatus().last_success.harvested_at;
     const rows = storedStatuses();
     // One row per catalogue item: 4151 present, every other fixture item absent.
     expect(rows.filter((row) => row.status === 'active').map((row) => row.item_id)).toEqual([4151]);
@@ -226,7 +217,7 @@ describe('GE catalogue removal labelling (exchange_status)', () => {
       expect(row.reason).toBe(`absent from Jagex's catalogue walk of ${lastHarvest}`);
     }
     // Every row's age is the sweep itself — the same stamp the status
-    // endpoint reports as last_harvest.
+    // endpoint reports under last_success.
     for (const row of rows) expect(row.sweep_at).toBe(lastHarvest);
   });
 
@@ -272,7 +263,7 @@ describe('GE catalogue removal labelling (exchange_status)', () => {
     const whip = storedStatuses().find((row) => row.item_id === 4151);
     expect(whip.status).toBe('active');
     expect(whip.reason).toBeNull();
-    expect(whip.sweep_at).toBe(geCatalogueHarvest.getGeCatalogueHarvestStatus().last_harvest);
+    expect(whip.sweep_at).toBe(geCatalogueHarvest.getGeCatalogueHarvestStatus().last_success.harvested_at);
   });
 });
 

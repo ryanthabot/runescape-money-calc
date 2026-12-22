@@ -34,6 +34,7 @@
 const crypto = require('crypto');
 const { fetchAllRows } = require('./wikiBucket');
 const weirdgloop = require('./weirdgloop');
+const harvestStatus = require('./harvestStatus');
 const { getDatabase } = require('../models/database');
 
 const DISASSEMBLY_SELECT = [
@@ -55,18 +56,20 @@ const DISASSEMBLY_SELECT = [
 
 let currentRun = null;
 
+// The status shape and the figures it records (services/harvestStatus.js).
+const STATUS = {
+  prefix: 'disassembly',
+  counters: {
+    imported: 'disassembly_imported',
+    unresolved: 'disassembly_unresolved',
+    skipped: 'disassembly_skipped',
+    progress: 'disassembly_progress'
+  },
+  progress: { rows: 'disassembly_progress' }
+};
+
 function setMeta(db, key, value) {
   db.prepare('INSERT OR REPLACE INTO harvest_meta (key, value) VALUES (?, ?)').run(key, String(value));
-}
-
-function getMetaValue(db, key) {
-  const row = db.prepare('SELECT value FROM harvest_meta WHERE key = ?').get(key);
-  return row ? row.value : null;
-}
-
-function getMetaInt(db, key) {
-  const parsed = Number(getMetaValue(db, key));
-  return Number.isFinite(parsed) ? parsed : 0;
 }
 
 // Catalogue names and bucket names disagree on casing/whitespace; compare on a
@@ -193,8 +196,7 @@ function replaceStore(db, staged) {
 
 async function performHarvest() {
   const db = getDatabase();
-  setMeta(db, 'disassembly_status', 'running');
-  setMeta(db, 'disassembly_progress', 0);
+  harvestStatus.beginHarvest(db, STATUS);
 
   // The bucket is fetched whole before anything is written: a failure
   // part-way leaves the previous store untouched.
@@ -228,8 +230,7 @@ async function performHarvest() {
   setMeta(db, 'disassembly_imported', staged.size);
   setMeta(db, 'disassembly_unresolved', unresolved);
   setMeta(db, 'disassembly_skipped', skipped);
-  setMeta(db, 'disassembly_last_harvest', new Date().toISOString());
-  setMeta(db, 'disassembly_status', 'done');
+  harvestStatus.finishHarvest(db, STATUS);
 }
 
 // Kicks (or joins) the single in-flight run. The returned promise always
@@ -240,7 +241,7 @@ function runDisassemblyHarvest() {
     .catch((error) => {
       console.error('Disassembly harvest failed:', error && error.message);
       try {
-        setMeta(getDatabase(), 'disassembly_status', 'error');
+        harvestStatus.failHarvest(getDatabase(), STATUS);
       } catch (metaError) {
         console.error('Disassembly harvest status update failed:', metaError && metaError.message);
       }
@@ -256,20 +257,7 @@ function isRunning() {
 }
 
 function getDisassemblyHarvestStatus() {
-  const db = getDatabase();
-  let status = getMetaValue(db, 'disassembly_status') || 'idle';
-  // 'running' in storage without a live in-process run means the process died
-  // mid-harvest — report it as the error it is.
-  if (status === 'running' && !currentRun) status = 'error';
-  if (currentRun) status = 'running';
-  return {
-    status,
-    imported: getMetaInt(db, 'disassembly_imported'),
-    unresolved: getMetaInt(db, 'disassembly_unresolved'),
-    skipped: getMetaInt(db, 'disassembly_skipped'),
-    progress: getMetaInt(db, 'disassembly_progress'),
-    last_harvest: getMetaValue(db, 'disassembly_last_harvest')
-  };
+  return harvestStatus.readHarvestStatus(getDatabase(), STATUS, currentRun !== null);
 }
 
 module.exports = {

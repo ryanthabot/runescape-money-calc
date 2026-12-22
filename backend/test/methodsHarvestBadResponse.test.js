@@ -144,8 +144,8 @@ describe('harvest consequences of unreadable Bucket responses (issue #224)', () 
     respondBuckets({ recipe: { bucket: RECIPE_ROWS }, mmg: { bucket: MMG_ROWS } });
     await startHarvest();
     const body = await waitFor((b) => b.status === 'done', "status 'done'");
-    expect(body.imported_recipes).toBe(1);
-    expect(body.imported_mmg).toBe(1);
+    expect(body.last_success.imported_recipes).toBe(1);
+    expect(body.last_success.imported_mmg).toBe(1);
 
     const wiki = await listMethods('?origin=wiki&limit=200');
     expect(wiki.total).toBe(2);
@@ -181,11 +181,11 @@ describe('harvest consequences of unreadable Bucket responses (issue #224)', () 
     axiosMock.get.mockClear();
     await startHarvest();
     const body = await waitFor(
-      (b) => b.status === 'done' && b.imported_recipes === 0 && b.imported_mmg === 0,
+      (b) => b.status === 'done' && b.last_success?.imported_recipes === 0 && b.last_success?.imported_mmg === 0,
       'a done empty harvest'
     );
-    expect(body.imported_recipes).toBe(0);
-    expect(body.imported_mmg).toBe(0);
+    expect(body.last_success.imported_recipes).toBe(0);
+    expect(body.last_success.imported_mmg).toBe(0);
 
     // One page per bucket: a genuine empty answer ends pagination at once.
     expect(bucketRequests('recipe')).toHaveLength(1);

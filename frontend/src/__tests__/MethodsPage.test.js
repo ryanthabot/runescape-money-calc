@@ -53,7 +53,10 @@ const METHODS = [
 
 const page = (methods, total = methods.length) => ({ data: { methods, total, limit: 20, offset: 0 } });
 
-const IDLE_HARVEST = { data: { status: 'idle', stage: 'complete', imported_recipes: 0, imported_mmg: 0, last_harvest: null } };
+// The harvest status as the route serves it (#885): the run's lifecycle at the
+// top, the last success's figures under `last_success`, live counters under
+// `progress` only while running.
+const IDLE_HARVEST = { data: { status: 'idle', stage: 'complete', last_success: null } };
 
 // The page reads the app layout (Ledger: the table arrangement, so a header
 // click and a row's cells are there). Outside the shell it has no data status
@@ -85,7 +88,7 @@ describe('Methods page header', () => {
 
   it("is the direction's page header: the title, the wiki attribution line, a one-line subtitle, the harvest chip and the count", async () => {
     api.getMethodsHarvestStatus.mockResolvedValue({
-      data: { status: 'done', last_harvest: new Date().toISOString() }
+      data: { status: 'done', last_success: { harvested_at: new Date().toISOString() } }
     });
     renderMethods();
     const title = await screen.findByRole('heading', { level: 2, name: 'Methods' });
@@ -104,7 +107,7 @@ describe('Methods page header', () => {
 
   it('carries the harvest chip as amber while the last attempt failed, with the red plate whose Retry harvests again', async () => {
     api.getMethodsHarvestStatus.mockResolvedValue({
-      data: { status: 'error', last_harvest: new Date().toISOString() }
+      data: { status: 'error', last_success: { harvested_at: new Date().toISOString() } }
     });
     renderMethods();
     const plate = await screen.findByRole('alert');
@@ -355,7 +358,7 @@ describe('Methods list: the shared table over the route', () => {
     vi.useFakeTimers();
     try {
       api.getMethodsHarvestStatus.mockResolvedValue({
-        data: { status: 'running', stage: 'recipes', imported_recipes: 12, imported_mmg: 0, last_harvest: null }
+        data: { status: 'running', stage: 'recipes', progress: { imported_recipes: 12 } }
       });
       renderMethods();
       await act(async () => {});
@@ -365,7 +368,7 @@ describe('Methods list: the shared table over the route', () => {
       expect(screen.getByRole('status')).toHaveTextContent('wiki recipes (12 imported)');
 
       api.getMethodsHarvestStatus.mockResolvedValue({
-        data: { status: 'done', stage: 'complete', imported_recipes: 12, imported_mmg: 3, last_harvest: '2026-12-18T10:00:00Z' }
+        data: { status: 'done', stage: 'complete', last_success: { harvested_at: '2026-12-18T10:00:00Z' } }
       });
       const before = api.getMethods.mock.calls.length;
       await act(async () => {

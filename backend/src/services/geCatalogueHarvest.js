@@ -19,6 +19,7 @@
 const geCatalogue = require('./geCatalogue');
 const weirdgloop = require('./weirdgloop');
 const exchangeStatus = require('./exchangeStatus');
+const harvestStatus = require('./harvestStatus');
 const { getDatabase } = require('../models/database');
 
 // Membership is stable game data: refresh on a configurable interval,
@@ -36,6 +37,18 @@ function getRefreshMaxAgeMs() {
 
 let currentRun = null;
 
+// The status shape and the figures it records (services/harvestStatus.js).
+const STATUS = {
+  prefix: 'ge_catalogue',
+  counters: {
+    items: 'ge_catalogue_items',
+    skipped: 'ge_catalogue_skipped',
+    requests: 'ge_catalogue_requests',
+    progress: { requests: 'ge_catalogue_progress_requests' }
+  },
+  progress: { requests: 'ge_catalogue_progress_requests' }
+};
+
 function setMeta(db, key, value) {
   db.prepare('INSERT OR REPLACE INTO harvest_meta (key, value) VALUES (?, ?)').run(key, String(value));
 }
@@ -45,15 +58,9 @@ function getMetaValue(db, key) {
   return row ? row.value : null;
 }
 
-function getMetaInt(db, key) {
-  const parsed = Number(getMetaValue(db, key));
-  return Number.isFinite(parsed) ? parsed : 0;
-}
-
 async function performHarvest() {
   const db = getDatabase();
-  setMeta(db, 'ge_catalogue_status', 'running');
-  setMeta(db, 'ge_catalogue_progress_requests', 0);
+  harvestStatus.beginHarvest(db, STATUS);
 
   // The walk is all-or-nothing: it collects every row before anything is
   // written, so a failure leaves the previous store untouched.
@@ -61,7 +68,7 @@ async function performHarvest() {
     (done) => setMeta(db, 'ge_catalogue_progress_requests', done)
   );
 
-  // One timestamp for the whole sweep: the lifecycle's last_harvest and
+  // One timestamp for the whole sweep: the last success's stamp and
   // every status row's age are the same moment, so a removal label's
   // reason, its stored age and the status endpoint never disagree.
   const sweptAt = new Date().toISOString();
@@ -90,8 +97,7 @@ async function performHarvest() {
   setMeta(db, 'ge_catalogue_items', rows.length);
   setMeta(db, 'ge_catalogue_requests', requests);
   setMeta(db, 'ge_catalogue_skipped', skipped);
-  setMeta(db, 'ge_catalogue_last_harvest', sweptAt);
-  setMeta(db, 'ge_catalogue_status', 'done');
+  harvestStatus.finishHarvest(db, STATUS, sweptAt);
 
   // The removal labelling (Goal 5): the app's wiki catalogue diffed against
   // the fresh membership — catalogue items the walk lacked become
@@ -122,7 +128,7 @@ function runGeCatalogueHarvest() {
     .catch((error) => {
       console.error('GE catalogue harvest failed:', error && error.message);
       try {
-        setMeta(getDatabase(), 'ge_catalogue_status', 'error');
+        harvestStatus.failHarvest(getDatabase(), STATUS);
       } catch (metaError) {
         console.error('GE catalogue harvest status update failed:', metaError && metaError.message);
       }
@@ -147,22 +153,7 @@ function isStale() {
 }
 
 function getGeCatalogueHarvestStatus() {
-  const db = getDatabase();
-  let status = getMetaValue(db, 'ge_catalogue_status') || 'idle';
-  // 'running' in storage without a live in-process run means the process died
-  // mid-harvest — report it as the error it is.
-  if (status === 'running' && !currentRun) status = 'error';
-  if (currentRun) status = 'running';
-  return {
-    status,
-    items: getMetaInt(db, 'ge_catalogue_items'),
-    skipped: getMetaInt(db, 'ge_catalogue_skipped'),
-    requests: getMetaInt(db, 'ge_catalogue_requests'),
-    progress: {
-      requests: getMetaInt(db, 'ge_catalogue_progress_requests')
-    },
-    last_harvest: getMetaValue(db, 'ge_catalogue_last_harvest')
-  };
+  return harvestStatus.readHarvestStatus(getDatabase(), STATUS, currentRun !== null);
 }
 
 module.exports = {
