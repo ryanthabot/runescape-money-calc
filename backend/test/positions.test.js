@@ -77,6 +77,9 @@ describe('oversell conventions (pinned)', () => {
     // The basis is the whole sold quantity at the average (15 * 100), not the
     // 10 actually held: 4500 - 90 - 1500.
     expect(state.realizedPnl).toBe(2910);
+    // The oversell leaves no basis for the next buy to average against.
+    expect(state.boughtQty).toBe(0);
+    expect(state.boughtCost).toBe(0);
   });
 
   it('treats a sale from an empty position as zero basis', () => {
@@ -108,6 +111,49 @@ describe('oversell conventions (pinned)', () => {
     expect(state.avgCost).toBe(200);
     expect(state.heldQty).toBe(7);
     expect(investedOf(state)).toBe(1400);
+  });
+
+  it('a partial sale after an oversell and re-buy keeps no phantom basis, so the next buy averages the held units alone', () => {
+    const state = replayTrades([
+      trade(1, '2026-01-01T00:00:00Z', 'buy', 10, 100),
+      trade(2, '2026-01-02T00:00:00Z', 'sell', 15, 120),
+      trade(3, '2026-01-03T00:00:00Z', 'buy', 10, 100),
+      trade(4, '2026-01-04T00:00:00Z', 'sell', 3, 110),
+      trade(5, '2026-01-05T00:00:00Z', 'buy', 3, 200)
+    ]);
+    // The re-buy's first 5 units only covered the oversold short; of its 10,
+    // 5 carry basis. The partial sale retires 3 of them, the last buy adds 3
+    // at 200: 2 x 100 + 3 x 200 over 5 held units.
+    expect(state.heldQty).toBe(5);
+    expect(state.avgCost).toBe(160);
+    expect(investedOf(state)).toBe(800);
+    expect(state).toMatchObject({ boughtQty: 5, boughtCost: 800 });
+  });
+
+  it('a re-buy that only partly covers the short adds basis for the units beyond the cover', () => {
+    const state = replayTrades([
+      trade(1, '2026-01-01T00:00:00Z', 'buy', 5, 100),
+      trade(2, '2026-01-02T00:00:00Z', 'sell', 8, 300),
+      trade(3, '2026-01-03T00:00:00Z', 'buy', 2, 150),
+      trade(4, '2026-01-04T00:00:00Z', 'buy', 4, 200)
+    ]);
+    // Held -3 after the oversell; the 2-unit buy is wholly covering, so it
+    // carries no basis; the 4-unit buy covers the last short unit and its
+    // other 3 carry basis at 200.
+    expect(state.heldQty).toBe(3);
+    expect(state).toMatchObject({ boughtQty: 3, boughtCost: 600, avgCost: 200 });
+    expect(investedOf(state)).toBe(600);
+  });
+
+  it('a normal buy/sell/buy round keeps the same full state it always did', () => {
+    const state = replayTrades([
+      trade(1, '2026-01-01T00:00:00Z', 'buy', 10, 100),
+      trade(2, '2026-01-02T00:00:00Z', 'sell', 5, 300),
+      trade(3, '2026-01-03T00:00:00Z', 'buy', 10, 200)
+    ]);
+    // 1500 proceeds - 30 tax - 500 basis realized; 5 x 100 plus 10 x 200 held.
+    expect(state).toMatchObject({ boughtQty: 15, boughtCost: 2500, heldQty: 15, avgCost: 2500 / 15, realizedPnl: 970 });
+    expect(investedOf(state)).toBe(2500);
   });
 
   it('investedOf is 0 for an exactly closed position', () => {
