@@ -22,12 +22,21 @@ const NO_DATA_RESPONSE = () => ({
   body: JSON.stringify({ fetchedAt: new Date().toISOString(), stale: false, prices: {} })
 });
 
-function usePanelsLayout(page) {
-  return page.addInitScript(() => {
-    window.localStorage.setItem('runescape-calc-layout', 'panels');
-    window.localStorage.setItem('runescape-calc-theme', 'light');
-  });
+// Preferences travel as the init script's payload, one call per key — never a
+// literal inside the script. addInitScript runs on every navigation AND
+// reload, so the old usePanelsLayout pinning the theme to 'light' reset the
+// theme loop's persisted 'dark' before the app remounted, and both no-data
+// screenshots read light (#944). Only the layout is pinned here; the theme
+// loop below persists its theme through page.evaluate, which a reload keeps
+// now that nothing re-pins it — asserted, so a future pin fails loudly.
+function setPreference(page, key, value) {
+  return page.addInitScript(
+    ({ key, value }) => window.localStorage.setItem(key, value),
+    { key, value }
+  );
 }
+
+const usePanelsLayout = (page) => setPreference(page, 'runescape-calc-layout', 'panels');
 
 // The body's box, its state's content box, and the grid's column gap, read
 // from the live page (jsdom cannot place grid items; the geometry is the
@@ -51,6 +60,36 @@ async function rowBoxes(page) {
   });
 }
 
+// Routes mount with a short opacity rise (Dashboard.css `page-rise`); axe
+// must read the settled colours, not a frame of the animation. Reduced motion
+// (above) collapses every animation — the skeleton's shimmer and the
+// spinner's loop included — to a single 0.01ms pass, so this resolves.
+function settle(page) {
+  return page.evaluate(() =>
+    Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {})))
+  );
+}
+
+// Runs axe over one region and expects no serious or critical violations —
+// the sibling specs' scan (trades-page, shop-deals), which this file's
+// states never got (#944).
+async function scan(page, selector) {
+  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  const violations = await page.evaluate(async (rootSelector) => {
+    const results = await window.axe.run(document.querySelector(rootSelector));
+    return results.violations
+      .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
+      .map((violation) => ({
+        id: violation.id,
+        impact: violation.impact,
+        help: violation.help,
+        targets: violation.nodes.map((node) => node.target),
+        summaries: violation.nodes.map((node) => node.failureSummary)
+      }));
+  }, selector);
+  expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
+}
+
 test('panels: the no-data state spans the live-prices row', async ({ page }) => {
   usePanelsLayout(page);
   await page.route('**/api/prices/live*', async (route) => {
@@ -70,14 +109,20 @@ test('panels: the no-data state spans the live-prices row', async ({ page }) => 
   expect(Math.abs(emptyBox.x - bodyBox.x)).toBeLessThan(1);
   expect(Math.abs(emptyBox.width - bodyBox.width)).toBeLessThan(1);
 
-  // The state itself, in both themes.
+  // The state itself, in both themes. The persisted theme must survive the
+  // reload — asserted, because an init script used to reset it silently and
+  // both screenshots read light (#944) — and each theme's screen must
+  // axe-scan clean.
   for (const theme of ['light', 'dark']) {
     await page.evaluate((value) => {
       window.localStorage.setItem('runescape-calc-theme', value);
     }, theme);
     await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     const panel = page.locator('.live-prices-panel');
     await expect(panel.locator('.empty-state')).toBeVisible();
+    await settle(page);
+    await scan(page, '.item-detail');
     await panel.screenshot({
       path: path.join(SCREENSHOT_DIR, `panels-no-data-${theme}.png`)
     });
@@ -96,6 +141,8 @@ test('panels: the loading skeleton fills the live-prices row', async ({ page }) 
 
   const body = page.locator('.live-prices-body');
   await expect(body.locator('ul.live-prices-quotes')).toBeVisible();
+  await settle(page);
+  await scan(page, '.live-prices-panel');
 
   await page.locator('.live-prices-panel').screenshot({
     path: path.join(SCREENSHOT_DIR, 'panels-loading.png')
