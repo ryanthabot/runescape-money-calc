@@ -63,6 +63,11 @@ figures of #461 in `MethodsUnknownPrices.test.js`; the lint rule closed in `Meth
 sites) and `Guides.js` (2); the page's own clipboard helper retired for `clipboard.js`. Their
 decisions are in section 6.16.
 
+**Done in slice 13**: `/trades`, the trade log — a page the plan gained with issue #236,
+built on master ahead of the stack of slices 5 to 12 from the parts that exist there — in all
+three layouts, with `Trades.test.js` and `e2e/trades-page.spec.js`; its one file is clean under
+the lint rule. Its decisions are in section 6.17.
+
 **Not done yet** (each is a slice in section 3): the other pages' own slices — Saved,
 Frequent and Collections (8 and 9) and Settings (11); and the lint gate of section 4.3.
 
@@ -358,6 +363,7 @@ the shell's own components clean under the lint rule: `GlobalSearch.js` (3 sites
 | `/saved` | 8 | The watchlist: the shared `DataTable` with a cards arrangement on the default layout, each row's value and change as `Money` and `Change`, the group heading as a panel head, a quantity `MoneyInput`, export as an outline button. `SavedItems.js` (1). |
 | `/frequent` | 8 | The same table with "last viewed" and a pin toggle; the clear action behind `ConfirmModal`. `FrequentItems.js` (1). |
 | `/collections`, `/collections/:id` | 9 | The list of collections as cards (name, item count, total value in the gold sheen); the detail page as a ledger with the total in a hero card and reorder handles that are keyboard-operable. `Collections.js` (1), `CollectionDetail.js` (2). |
+| `/trades` | 13 — done | The trade log: the page header with the count, **Export CSV** and **Add trade**; a strip of two `Stat`s (Bought, Sold — unsigned, uncoloured: cash moved is not profit); the filters the API has (an item through the shared picker, a From/To of days) as the shared toolbar in a `Section`; the shared `DataTable` in the log's own order (newest first, `sortable={false}`), in chunks of 200, a row with an unreadable date flagged; the add and edit dialog on `FormControls` with the `ItemPicker` and a live total; delete behind `ConfirmModal`. `Trades.js` (0 sites). **Done** (section 6.17). |
 
 ### Family: calculators
 
@@ -377,6 +383,13 @@ When every file above is clean: switch `react-hooks/set-state-in-effect` on in
 `eslint.config.js` and make warnings fail (`--max-warnings=0`), in one small pull request
 that changes no component. It supersedes #105, which reworked 25 sites across 16 files in one
 change.
+
+### Slice 13 — The Trades page — done
+
+`/trades` (issue #236) was not in the plan above: the backend's trade log was served and no
+screen used it. The page was built on master, independently of the stack of slices 5 to 12,
+from the parts that exist there, and joins the personal-tools family. Section 6.17 holds its
+decisions.
 
 ## 4. Rules for later sessions
 
@@ -460,6 +473,7 @@ started from):
 | `pages/Collections.js` | 1 | 9 |
 | `pages/CollectionDetail.js` | 2 | 9 |
 | `pages/Calculators.js` | 0, clean since slice 10 | 10 |
+| `pages/Trades.js` | 0, clean since slice 13 | 13 |
 
 **Clean since the second slice** (the rule at `error` finds nothing in them): the five files of
 slices 1 and 2 — `components/GlobalSearch.js` (3 sites), `components/ItemIcon.js` (1),
@@ -537,7 +551,7 @@ after it follow it. Where a later slice has a better answer it changes it here, 
 reason. Sections 6.1 to 6.8 are the second slice's (slices 1 and 2); 6.9 to 6.13 are the
 decisions of slices 7 and 10, and the parts they added; 6.14 is the second round's (slices 3
 and 4); 6.15 is slice 5's, the item page and the market home; 6.16 is slice 6's, Methods
-and Guides.
+and Guides; 6.17 is the Trades page's (slice 13).
 
 ### 6.1 Tokens: the three open risks, and the scale
 
@@ -810,6 +824,11 @@ these before it draws.
 | `Tabs` (changed) | `components/Tabs.js`, `styles/components.css` | `fill`: the tabs take the height their container gives them and the panel is the part that scrolls under the list. Slice 6. |
 | `RequirementChips` | `components/Requirements.js`, `styles/components.css` | A method's or a guide's requirements as chips: one neutral `Badge` per requirement, its type and its label, the label the requirement's `WikiLink` when the API resolved one. Slice 6. |
 | Icons | `components/icons.js` | `ArrowRightIcon` (forward one page). Slice 6. |
+| `DataTable` toolbar without sorting | `components/DataTable.js` | A table in the page's own order (`sortable={false}`) draws no sort controls, as before, but still its toolbar when it has a `summary` or an `onArrangementChange`: neither depends on sorting. Slice 13 (section 6.17). |
+| `formatDateLong` | `frontend/src/dateTime.js` | A date in words with no time (`Jan 5, 2026`), the date part of `formatTimestamp`; a date-only string is read as the day it names, whatever the zone. Slice 13. |
+| `tradeDates` | `frontend/src/tradeDates.js` | A trade's `traded_at` split into the day and time its form shows, and built back for the server; the local day and time spelled as the date and time controls spell them. Slice 13. |
+| `downloadBlob` | `frontend/src/download.js` | A Blob handed to the browser as a named file, without navigating. Slice 13. |
+| Icons | `components/icons.js` | `SwapIcon` (a trade: two arrows, opposite ways), `DownloadIcon` (an export). Slice 13. |
 
 ### 6.10 The form controls
 
@@ -1412,3 +1431,122 @@ guide open, the editor dialog, and each page's empty and error states — 54 scr
 run's six were all the old compare pane's `nested-interactive`, and a `color-contrast` in
 dark). The guide rows and the harvest and sync stamps are supplied by the script (the e2e
 feed's sync answers an empty guide index), shaped as the services store them.
+
+### 6.17 The Trades page
+
+`/trades` (issue #236) was built on master, ahead of the stack of slices 5 to 12, from the
+parts that exist there: `PageHeader`, `Section`, `Stat` on the stat strip, the `FormControls`
+toolbar, `DataTable`, `Money`, `Badge`, `Note`, `Modal` / `ConfirmModal`, `ItemPicker` and the
+shared states. The backend's trade log was already served (`routes/trades.js`); the page
+consumes it as it is, with one additive field (below). `Trades.js` is clean under
+`react-hooks/set-state-in-effect`. What follows records what the slice decided where this
+document left a choice.
+
+- **The question and the group.** The page answers "what have I bought and sold?" — the
+  vision's third question — so it joins **Yours** after Collections (Saved, Frequent,
+  Collections, Trades), with a new icon of the set, `SwapIcon`. The Portfolio page, when it
+  comes, sits beside it.
+- **The header** is the title, the subtitle "Every Grand Exchange buy and sell you record, at
+  the prices you entered." (every figure on the page is the player's own, and the subtitle
+  says so) and the count as a live region: "13 trades", "2 trades match the current filters",
+  nothing while loading or after a failed read (an error is not "0 trades"). It carries no
+  licence line: nothing on the page is wiki-derived (the item links and sprites are the
+  catalogue's, as on Saved). Its actions are **Export CSV** (an outline button,
+  `DownloadIcon`) and **Add trade** (the page's one primary). With no trade and no filter the
+  empty state carries **Add trade** itself and the header offers neither: an export of
+  nothing has nothing to take, and a view keeps one primary button.
+- **The strip is two `Stat`s on `.stat-strip`**: **Bought** and **Sold**, the coins the
+  loaded buys took out and the loaded sells brought in, unsigned `Money`, each with how many
+  of its side ("6 buys"). Cash moved is not profit, so no figure in it wears a colour (the
+  Portfolio computes profit, with the tax and the cost basis). The strip sums the rows on
+  screen: when more of the log remains it says which trades it summed ("6 buys in the 200
+  newest trades"). It is `SkeletonStats` until the first answer, dashes with "Not loaded"
+  after a failure (the page keeps its shape through a Retry), and absent with no trade and no
+  filter.
+- **The filters are the API's**: an item (as `api_item_id`) and an inclusive From/To of days
+  (date-only `from`/`to`; the server covers the whole `to` day). The API has no side filter,
+  so the page has none. They sit in a `Section` titled Filters as the `Field`s at the small
+  size on `.ds-toolbar`. The item is a read-only field with a **Choose…** action (the shared
+  field-with-action pattern) that opens the shared `ItemPicker` in a dialog — the picker the
+  form uses too, so choosing an item always works one way; its search field takes the focus
+  when the dialog opens. From and To are the shared text control at its native date type:
+  its value is the ISO day the server takes, and the browser shows it in the player's own
+  format. **Clear filters** shows while a filter stands and there are rows (or after an
+  error), and moves into the empty state when the filters match nothing. A To before its From
+  stays in its field with "To must be on or after From." and is never sent: the list keeps
+  answering the last valid filters.
+- **The list is the shared `DataTable` in the log's own order**, newest first as the server
+  serves it, with no sort controls (`sortable={false}`): a sort over part of a long log would
+  lie. Its toolbar gained the right to exist without sorting, for its summary ("Newest
+  first") and the Table | Cards switch — the one change this slice made to a shared part.
+- **The columns** are Item (the sprite and the name, a link to the wiki page the server
+  resolved from the catalogue, plain text when it holds no such id), Side (a neutral `Badge`:
+  a buy and a sell are facts, not meaning), Quantity, Price each (gp), Total (gp) — the
+  emphasis figure of a card — Traded and Note (one line in the table, the whole note under
+  the pointer), then the actions. Every gp header carries its unit and the cell the bare
+  compact figure. The Traded cell is the day and time in the app's one format; a day recorded
+  without a time says the day alone. Each row's buttons are named for the trade ("Edit the
+  buy of 2 × Abyssal whip on Dec 20, 2026, 2:30 PM"), so same-named trades are told apart.
+- **Loading in chunks** follows 6.14: chunks of 200 as the sentinel comes into view, a failed
+  later chunk the list's own failure under the rows with its Retry, only a failed first chunk
+  the page's. After a change is saved the list is read again from its first chunk and the
+  rows on screen stay, marked busy, until the new answer lands.
+- **A row whose date the app cannot read** (written before the strict grammar; the server
+  flags it `traded_at_iso: false`) shows the spelling it was given with a warning `Badge`,
+  "Unreadable date", and a `Note` under the filters says what that means: without a date
+  filter such rows sit at the end of the list and no date filter can find them — open one and
+  save it to fix the date; with one they are left out of the list and of the CSV, and the
+  note says how many (`non_iso_count`).
+- **The form is a dialog** (`Modal size="lg"`, `SwapIcon`, "Add trade" or "Edit trade") on
+  the shared controls: **Item** (required; a read-only field showing the chosen item, its
+  sprite in the control's icon slot, with a **Choose… / Change** action; the picker opens
+  alone in the dialog while it is open, so the dialog never holds both, and its Cancel
+  returns to the form with the trade as it was), **Side** (Buy / Sell), **Quantity** and
+  **Price each (gp)** (the shared `MoneyInput`: `500k`, `2.5m`, `1b`), **Traded on**
+  (required, the native date control) and **Time** (optional: "Leave the time empty to record
+  the day only"), and **Note** (optional). Required fields carry the asterisk for the eye
+  (6.10). Under them the **Total** as one line — a `Stat` laid out as a row — with the gold
+  `user-entered` chip naming its kind. A new trade starts at now on the player's clock,
+  buying one.
+- **The time is the player's own.** A day with a time is sent as `YYYY-MM-DDTHH:MM:00`, a
+  zoneless instant the app reads as local time everywhere (the portfolio's replay,
+  `Date.parse`); a day alone as `YYYY-MM-DD`. A trade therefore stays on the day the player
+  chose, which is the day a date filter finds it on. Opening a trade whose stored spelling is
+  older reads it the way the browser does, so saving it writes the grammar the server filters
+  by.
+- **Validation messages say what to do**, where the server's would only say what it refused:
+  "Choose an item from the catalogue." (also for a stored id that is not a number), "Enter
+  how many were traded.", "Quantity must be a whole number.", "Quantity must be 1 or more.",
+  "Quantity must be at most 1,000,000,000.", "Enter the price paid for each one.", "The price
+  must be more than 0 gp.", "The price must be at most 1,000,000,000 gp.", "Quantity × price
+  is too large a total." (the server's own pair rule), "Choose the day the trade happened."
+  Text that is not money is the control's own message (6.3). A refused save focuses the
+  first field to fix. The save sends the whole record in the server's shape, with a numeric
+  `api_item_id`; a failed save is an `ErrorState` inside the dialog with Retry, the edit kept.
+- **Delete asks first** (6.11): `ConfirmModal`, "Delete this trade?", "Buy 4 × Iron arrow for
+  10,000 gp on Jan 15, 2026, 9:30 AM. This cannot be undone.", **Delete trade** in red, the
+  focus on Cancel.
+- **Export CSV is the server's file**: `GET /api/trades/export` with the list's own filters,
+  read as a Blob and handed to the browser as `trades.csv` (`downloadBlob`). When its
+  `X-Trades-Excluded-Non-Iso` header says a date filter dropped rows, the status line says so
+  rather than a quietly shorter file.
+- **A success is the status line under the header** ("Recorded the buy of 4 × Iron arrow on
+  Jan 15, 2026, 9:30 AM.").
+- **The one backend change**: each listed trade carries `wiki_url`, resolved from the warm
+  catalogue by its canonical item id as the saved, frequent and collection lists answer it
+  (`getItemIndexCached`, never a fetch; null while the catalogue is cold or holds no such
+  id). Goal 3 asks for the link; `tradesListLinks.test.js` pins it.
+- **The three layouts.** Cards is the base composition: the strip bare, the filters a Card,
+  the list a card grid, the regions a column 16px apart. Ledger sits the regions edge to edge
+  at 8px gaps, each tile of the strip filling its half of the band
+  (`layouts/ledger/trades.css`). Panels frames the strip as the page's one summary panel,
+  its tiles lying flat on it as tinted plates, and spreads the regions at 20px gaps
+  (`layouts/panels/trades.css`).
+
+**Evidence**, in section 6.7's shape: the capture script, kept outside the repository, drove
+headless Chromium at 1440×900 against the e2e backend and Vite, with reduced motion and the
+wiki's sprites refused (the app's own letter tile stands in): light and dark, Cards, Ledger
+and Panels, the page's loaded list, the filter's picker, the add dialog empty, with its
+picker, filled and refused, the edit dialog, the delete confirmation, the filters in use,
+the error and the empty states — 27 screens, axe over the whole document, zero serious or
+critical violations on every one.

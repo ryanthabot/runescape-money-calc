@@ -3,6 +3,7 @@ import {
   formatDateTime,
   formatTimestamp,
   formatDate,
+  formatDateLong,
   formatChartDay,
   formatChartMonth
 } from '../dateTime';
@@ -53,6 +54,29 @@ describe('dateTime — the shared en-US date/time formatter', () => {
     it('renders nothing for missing input and falls back on garbage', () => {
       expect(formatDate(null)).toBeNull();
       expect(formatDate('nope')).toBe('nope');
+    });
+  });
+
+  describe('formatDateLong', () => {
+    it('formats a date in words, with no time', () => {
+      expect(formatDateLong(new Date(2026, 0, 5))).toBe('Jan 5, 2026');
+    });
+
+    it('reads a date-only string as the day it names, whatever the timezone', () => {
+      // Through a Date this would be midnight UTC, and the day before in any
+      // zone west of it: the string is read as written instead.
+      expect(formatDateLong('2026-01-05')).toBe('Jan 5, 2026');
+      expect(formatDateLong('2026-12-31')).toBe('Dec 31, 2026');
+      expect(formatDateLong(' 2026-01-05 ')).toBe('Jan 5, 2026');
+    });
+
+    it('renders nothing for missing input and falls back on garbage', () => {
+      expect(formatDateLong(null)).toBeNull();
+      expect(formatDateLong(undefined)).toBeNull();
+      expect(formatDateLong('')).toBeNull();
+      expect(formatDateLong('nope')).toBe('nope');
+      // A day the calendar does not have is not formatted into one.
+      expect(formatDateLong('2026-02-30')).toBe('2026-02-30');
     });
   });
 

@@ -241,6 +241,25 @@ export const CopyIcon = (props) => (
   </Svg>
 );
 
+// A trade: one thing goes out as another comes in (two arrows, opposite ways).
+export const SwapIcon = (props) => (
+  <Svg {...props}>
+    <path d="M3 7h17" />
+    <path d="m16 3 4 4-4 4" />
+    <path d="M21 17H4" />
+    <path d="m8 13-4 4 4 4" />
+  </Svg>
+);
+
+// Take a file away (an export): an arrow down into a tray.
+export const DownloadIcon = (props) => (
+  <Svg {...props}>
+    <path d="M12 3v12" />
+    <path d="m7 10 5 5 5-5" />
+    <path d="M4 20h16" />
+  </Svg>
+);
+
 // A share link: two links of a chain.
 export const LinkIcon = (props) => (
   <Svg {...props}>

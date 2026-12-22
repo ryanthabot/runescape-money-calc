@@ -14,6 +14,7 @@ import Calculators from './pages/Calculators';
 import ShopDeals from './pages/ShopDeals';
 import MyMethods from './pages/MyMethods';
 import ShareImport from './pages/ShareImport';
+import Trades from './pages/Trades';
 import Settings from './pages/Settings';
 import { useTheme } from './context/ThemeContext';
 import './styles/App.css';
@@ -49,6 +50,7 @@ function App() {
           <Route path="/shops" element={<ShopDeals />} />
           <Route path="/my-methods" element={<MyMethods />} />
           <Route path="/share" element={<ShareImport />} />
+          <Route path="/trades" element={<Trades />} />
           <Route path="/settings" element={<Settings />} />
           {import.meta.env.DEV && Mockups && (
             <>

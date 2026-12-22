@@ -30,6 +30,8 @@ import '../styles/DataTable.css';
 //   ledger, a list being edited — which then shows no sort controls and no
 //   sort buttons in its headers, whatever the columns say. The toolbar stays
 //   when the table has something else to hold: the view switch, or a summary.
+//   Its `summary` and its Table | Cards switch still show: neither depends on
+//   sorting.
 // - maxSortKeys: how many columns may sort at once (the default is the
 //   multi-key stack's four). A route that sorts by one key only takes `1`: a
 //   new key then replaces the one before it, and the hint says so.
