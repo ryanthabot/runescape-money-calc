@@ -139,9 +139,10 @@ function payload(overrides = {}) {
   return { v: 1, n: 'Shared', d: '', k: '', m: 1, t: '', r: [], i: [], o: [], x: 0, h: 0, u: '', ...overrides };
 }
 
-// Far past any legitimate method: the longest one encodeMethod can write is
-// about 63 kB, so this is unambiguously over the import cap.
-const OVERSIZED = 'A'.repeat(200000);
+// Far past anything the app's own encoder writes: the longest code
+// encodeMethod can write is about 171 000 characters (multi-byte text at the
+// field caps included), so this fragment is unambiguously hostile.
+const OVERSIZED = 'A'.repeat(2000000);
 
 describe('ShareImport import limits', () => {
   beforeEach(() => {
@@ -192,20 +193,38 @@ describe('ShareImport import limits', () => {
     expect(screen.queryByRole('button', { name: 'Save to My Methods' })).not.toBeInTheDocument();
   });
 
-  it('imports a link near the legitimate maximum', async () => {
+  it.each([
+    ['iterations_per_hour', { h: 1e12 }, /invalid iterations-per-hour rate/],
+    ['base_xp', { x: -1 }, /invalid base XP/]
+  ])('refuses a pasted link with %s past the encode bounds', async (_field, patch, message) => {
+    renderPage();
+    await userEvent.click(screen.getByPlaceholderText(PASTE_PLACEHOLDER));
+    await userEvent.paste(codeOf(payload(patch)));
+    await userEvent.click(screen.getByRole('button', { name: 'Import' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(message);
+    expect(screen.queryByRole('button', { name: 'Save to My Methods' })).not.toBeInTheDocument();
+    expect(createMethod).not.toHaveBeenCalled();
+  });
+
+  it('imports a link at the legitimate maximum (multi-byte text at every cap)', async () => {
     const code = MethodCodec.encodeMethod({
-      name: 'n'.repeat(200),
-      description: 'd'.repeat(5000),
-      skill: 's'.repeat(100),
+      name: '名'.repeat(200),
+      description: 'あ'.repeat(5000),
+      skill: '問'.repeat(100),
       members: true,
-      intensity: 't'.repeat(50),
-      requirements: Array.from({ length: 50 }, (_, i) => ({ type: 'skill', label: `${i} ` + 'r'.repeat(295) })),
-      inputs: Array.from({ length: 50 }, (_, i) => ({ id: i + 1, n: 'i'.repeat(200), q: 1000000 })),
-      outputs: Array.from({ length: 50 }, (_, i) => ({ id: i + 1, n: 'o'.repeat(200), q: 1000000 })),
+      intensity: '強'.repeat(50),
+      requirements: Array.from({ length: 50 }, (_, i) => ({ type: 'skill', label: `${i} ` + '要'.repeat(293) })),
+      inputs: Array.from({ length: 50 }, (_, i) => ({ id: i + 1, n: '物'.repeat(200), q: 1000000 })),
+      outputs: Array.from({ length: 50 }, (_, i) => ({ id: i + 1, n: '具'.repeat(200), q: 1000000 })),
       base_xp: 123456.78,
       iterations_per_hour: 1000000,
-      wiki_url: 'https://runescape.wiki/w/' + 'u'.repeat(474),
+      wiki_url: 'https://runescape.wiki/w/' + '頁'.repeat(475),
     });
+    // Three-byte UTF-8 at every cap is what pushes the code past the old
+    // 1-byte-per-character estimate (about 171 000 characters here).
+    expect(code.length).toBeGreaterThan(150000);
 
     renderPage();
     await paste(code);
