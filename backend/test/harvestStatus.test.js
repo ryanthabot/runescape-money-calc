@@ -295,6 +295,79 @@ describe('the shared harvest-status helper', () => {
     expect(read.last_success).toEqual(previousSnapshot);
   });
 
+  it('a crash mid-begin leaves the previous failure whole, never a dead run over its stamp', () => {
+    const db = getDatabase();
+    const meta = (key) => {
+      const row = db.prepare('SELECT value FROM harvest_meta WHERE key = ?').get(key);
+      return row ? row.value : null;
+    };
+
+    // A previous failure, recorded whole.
+    harvestStatus.beginHarvest(db, CONFIG);
+    harvestStatus.failHarvest(db, CONFIG);
+    const failedAt = meta('probe_failed_at');
+    expect(failedAt).toEqual(expect.any(String));
+
+    // The next run begins and the process dies between the lifecycle writes.
+    const realPrepare = db.prepare.bind(db);
+    db.prepare = (sql) => {
+      const statement = realPrepare(sql);
+      if (sql.includes('harvest_meta')) {
+        const realRun = statement.run.bind(statement);
+        statement.run = (...args) => {
+          if (args[0] === `${CONFIG.prefix}_failed_at`) throw new Error('simulated crash mid-begin');
+          return realRun(...args);
+        };
+      }
+      return statement;
+    };
+    try {
+      expect(() => harvestStatus.beginHarvest(db, CONFIG)).toThrow('simulated crash mid-begin');
+    } finally {
+      delete db.prepare; // drop the shadow, restore the prototype method
+    }
+
+    // All-or-nothing: the store still holds the previous failure's whole
+    // record, never a dead run's 'running' beside the older failure's stamp.
+    expect(meta(`${CONFIG.prefix}_status`)).toBe('error');
+    expect(meta(`${CONFIG.prefix}_failed_at`)).toBe(failedAt);
+  });
+
+  it('a crash mid-fail leaves the running run, not an error with no stamp', () => {
+    const db = getDatabase();
+    const meta = (key) => {
+      const row = db.prepare('SELECT value FROM harvest_meta WHERE key = ?').get(key);
+      return row ? row.value : null;
+    };
+
+    harvestStatus.beginHarvest(db, CONFIG);
+
+    // The run failed and the process died between the two lifecycle writes.
+    const realPrepare = db.prepare.bind(db);
+    db.prepare = (sql) => {
+      const statement = realPrepare(sql);
+      if (sql.includes('harvest_meta')) {
+        const realRun = statement.run.bind(statement);
+        statement.run = (...args) => {
+          if (args[0] === `${CONFIG.prefix}_failed_at`) throw new Error('simulated crash mid-fail');
+          return realRun(...args);
+        };
+      }
+      return statement;
+    };
+    try {
+      expect(() => harvestStatus.failHarvest(db, CONFIG)).toThrow('simulated crash mid-fail');
+    } finally {
+      delete db.prepare; // drop the shadow, restore the prototype method
+    }
+
+    // All-or-nothing: neither write commits, so the store still reads as the
+    // running run that died (served as the error it is, with no stamp) -
+    // never 'error' recorded beside no failed_at.
+    expect(meta(`${CONFIG.prefix}_status`)).toBe('running');
+    expect(meta(`${CONFIG.prefix}_failed_at`)).toBe(null);
+  });
+
   it('a database from before the snapshot reads its flat counters as the last success', () => {
     put('probe_last_harvest', STAMP);
     put('probe_imported', 3);

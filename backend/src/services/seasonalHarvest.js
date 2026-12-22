@@ -67,6 +67,51 @@ function getJsonMeta(db, key, fallback, isValid) {
   }
 }
 
+// The lifecycle steps each write their keys in one transaction, the way the
+// shared module closes its finish (#902): a crash partway through a step
+// leaves the whole previous state, never half of the new one (#936).
+
+// A new run owns the lifecycle from here: the previous failure's stamp is not
+// this run's. The last success's figures stay untouched - the status read
+// serves them only under last_success.
+function beginSeasonalRun(db) {
+  db.transaction(() => {
+    setMeta(db, 'seasonal_status', 'running');
+    deleteMeta(db, FAILED_AT_KEY);
+  })();
+}
+
+// The run failed: record the error and its own stamp. The last success's
+// figures stay under last_success.
+function failSeasonalRun(db) {
+  db.transaction(() => {
+    setMeta(db, 'seasonal_status', 'error');
+    setMeta(db, FAILED_AT_KEY, new Date().toISOString());
+  })();
+}
+
+// The successful close: the run's counters, its stamp, the per-type figures,
+// the success's own status and the closing lifecycle commit together. Written
+// as seven separate statements before #936, a crash partway left
+// seasonal_last_harvest moved forward while last_success_status, empty_types
+// and rows_by_type still described the previous run - the status read then
+// served the new stamp over the old counters, possibly 'done' for a run that
+// was 'partial'.
+function closeSeasonalSuccess(
+  db,
+  { status, harvestedAt, occurrences, eventTypes, emptyTypes, rowsByType }
+) {
+  db.transaction(() => {
+    setMeta(db, 'seasonal_occurrences', occurrences);
+    setMeta(db, 'seasonal_event_types', eventTypes);
+    setMeta(db, 'seasonal_last_harvest', harvestedAt);
+    setMeta(db, EMPTY_TYPES_KEY, JSON.stringify(emptyTypes));
+    setMeta(db, ROWS_BY_TYPE_KEY, JSON.stringify(rowsByType));
+    setMeta(db, LAST_SUCCESS_STATUS_KEY, status);
+    setMeta(db, 'seasonal_status', status);
+  })();
+}
+
 // The page title behind an event type's wiki_url:
 // https://runescape.wiki/w/Double_XP -> "Double XP".
 function titleFromWikiUrl(url) {
@@ -78,11 +123,7 @@ function titleFromWikiUrl(url) {
 
 async function performRefresh() {
   const db = getDatabase();
-  setMeta(db, 'seasonal_status', 'running');
-  // A new run owns the lifecycle from here: the previous failure's stamp is
-  // not this run's. The last success's figures stay untouched - the status
-  // read serves them only under last_success.
-  deleteMeta(db, FAILED_AT_KEY);
+  beginSeasonalRun(db);
 
   // Fetch and parse every page first. One request at a time: the loop awaits
   // each page, and the wiki client shares the process-wide budget.
@@ -180,13 +221,14 @@ async function performRefresh() {
     for (const row of staged.values()) upsert.run({ ...row, harvested_at: harvestedAt });
   })();
 
-  setMeta(db, 'seasonal_occurrences', staged.size);
-  setMeta(db, 'seasonal_event_types', harvestedTypeCount);
-  setMeta(db, 'seasonal_last_harvest', harvestedAt);
-  setMeta(db, EMPTY_TYPES_KEY, JSON.stringify(emptyTypes));
-  setMeta(db, ROWS_BY_TYPE_KEY, JSON.stringify(rowsByType));
-  setMeta(db, LAST_SUCCESS_STATUS_KEY, status);
-  setMeta(db, 'seasonal_status', status);
+  closeSeasonalSuccess(db, {
+    status,
+    harvestedAt,
+    occurrences: staged.size,
+    eventTypes: harvestedTypeCount,
+    emptyTypes,
+    rowsByType
+  });
 
   return {
     status,
@@ -205,11 +247,7 @@ function runSeasonalRefresh() {
   currentRun = performRefresh()
     .catch((error) => {
       try {
-        const db = getDatabase();
-        setMeta(db, 'seasonal_status', 'error');
-        // The failed run's own stamp, so a client can tell it from the last
-        // success's, which stays under last_success.
-        setMeta(db, FAILED_AT_KEY, new Date().toISOString());
+        failSeasonalRun(getDatabase());
       } catch (metaError) {
         console.error('Seasonal refresh status update failed:', metaError && metaError.message);
       }
@@ -292,6 +330,9 @@ function getSeasonalRefreshStatus() {
 module.exports = {
   runSeasonalRefresh,
   isRunning,
+  beginSeasonalRun,
+  failSeasonalRun,
+  closeSeasonalSuccess,
   readStoredOccurrences,
   getLastHarvest,
   getSeasonalRefreshStatus,
