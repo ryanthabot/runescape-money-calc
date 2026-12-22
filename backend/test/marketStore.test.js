@@ -171,7 +171,9 @@ describe('marketStore.computeStats', () => {
       totalVolume: null,
       firstDay: null,
       firstPrice: null,
+      firstPriceDay: null,
       lastPrice: null,
+      lastPriceDay: null,
       daysStored: 1
     });
   });
@@ -359,7 +361,9 @@ describe('marketStore stats with stored 0-price days', () => {
     expect(stats.deviation7dPct).toBeCloseTo(50, 4); // (300 - 200) / 200
     expect(stats.deviation30dPct).toBeCloseTo(80, 4);
     expect(stats.firstPrice).toBe(100);
+    expect(stats.firstPriceDay).toBe(dayOffset(7)); // the priced day itself
     expect(stats.lastPrice).toBe(300);
+    expect(stats.lastPriceDay).toBe(dayOffset(0));
     // ... while every stored row keeps counting for volume and days.
     expect(stats.days).toBe(8);
     expect(stats.avgVolume).toBe(47.5); // (3x10 + 5x70) / 8
@@ -374,6 +378,7 @@ describe('marketStore stats with stored 0-price days', () => {
 
     const stats = marketStore.computeStats(getDatabase(), 861);
     expect(stats.lastPrice).toBe(100); // the last priced day's quote, not the stored 0
+    expect(stats.lastPriceDay).toBe(dayOffset(1)); // that quote's own day
     expect(stats.deviation7dPct).toBeNull(); // no fake -100% off the unpriced day
     expect(stats.deviation30dPct).toBeNull();
     expect(stats.avg7d).toBe(100); // the three priced days
@@ -390,6 +395,7 @@ describe('marketStore stats with stored 0-price days', () => {
 
     const stats = marketStore.computeStats(getDatabase(), 862);
     expect(stats.firstPrice).toBe(100); // the first priced day's quote, not the stored 0
+    expect(stats.firstPriceDay).toBe(dayOffset(1)); // that quote's own day
     expect(stats.firstDay).toBe(dayOffset(2)); // the day itself is kept
     expect(stats.avg30d).toBe(100); // priced rows only, not (0 + 100 + 100) / 3
     expect(stats.lastPrice).toBe(100);

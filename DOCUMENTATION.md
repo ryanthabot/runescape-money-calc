@@ -45,8 +45,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `done`); deviation stats treat a stored non-positive price as unknown — snapshotMarket
   stores price 0 for a day the catalogue had volume but no price (a price-module outage) and
   the per-item backfill never overwrites it, so `statsFromSeries` reads the averages, 30d
-  range, median and window-end prices from priced rows only while volume and day counts keep
-  every row, and a stored 0 can never drag a baseline into a fake surge/dump. The 90-day
+  range, median and window-end prices from priced rows only — each end price carrying the
+  day its quote was stored on (`firstPriceDay`/`lastPriceDay`, which the summary's guide
+  movers date their figures by, while their `window` stays the stored window) — while
+  volume and day counts keep every row, and a stored 0 can never drag a baseline into a
+  fake surge/dump. The 90-day
   stats map behind the screener and summary is computed
   once per data change and cached in `marketStore` behind a cheap invalidation marker (UTC
   day + a write epoch bumped by every `price_history` write through the module + a

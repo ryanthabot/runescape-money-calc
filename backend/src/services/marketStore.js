@@ -182,7 +182,9 @@ function statsFromSeries(seriesAsc) {
     totalVolume: null,
     firstDay: null,
     firstPrice: null,
-    lastPrice: null
+    firstPriceDay: null,
+    lastPrice: null,
+    lastPriceDay: null
   };
   if (seriesAsc.length < 2) return base;
 
@@ -224,7 +226,12 @@ function statsFromSeries(seriesAsc) {
     ),
     firstDay: seriesAsc[0].day || null,
     firstPrice: priced.length > 0 ? priced[0].price : null,
-    lastPrice: priced.length > 0 ? priced[priced.length - 1].price : null
+    // The end prices' own days: where each end quote was actually stored, so
+    // a consumer never dates a walked-back price with the window's (possibly
+    // unpriced) end day.
+    firstPriceDay: priced.length > 0 ? priced[0].day || null : null,
+    lastPrice: priced.length > 0 ? priced[priced.length - 1].price : null,
+    lastPriceDay: priced.length > 0 ? priced[priced.length - 1].day || null : null
   };
 }
 
