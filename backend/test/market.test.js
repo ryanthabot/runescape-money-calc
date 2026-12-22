@@ -203,6 +203,33 @@ describe('GET /api/market/screener', () => {
     expect(res.body.items.find((i) => i.id === 104).signals).toEqual([]);
   });
 
+  it('names the labels signal= accepts, so a screen offers only what the server filters by', async () => {
+    weirdgloop.getItemMapping.mockResolvedValueOnce(SCREENER_ITEMS);
+    const res = await request(app).get('/api/market/screener');
+    expect(res.status).toBe(200);
+    expect(res.body.signal_labels).toEqual([
+      'surge',
+      'dump',
+      'accumulation',
+      'wide_spread',
+      'thin',
+      'alch',
+      'overpriced'
+    ]);
+    // The service's own list, by reference of content: a label added there
+    // is served here without this route changing.
+    expect(res.body.signal_labels).toEqual(require('../src/services/marketSignals').SIGNAL_LABELS);
+    // Every row's signals are drawn from it.
+    for (const row of res.body.items) {
+      for (const signal of row.signals) expect(res.body.signal_labels).toContain(signal.label);
+    }
+    // An answer with no rows still names them: the filter is offered before anything matches.
+    weirdgloop.getItemMapping.mockResolvedValueOnce(SCREENER_ITEMS);
+    const none = await request(app).get('/api/market/screener').query({ signal: 'alch' });
+    expect(none.body.items).toEqual([]);
+    expect(none.body.signal_labels).toEqual(res.body.signal_labels);
+  });
+
   it('filters by signal and composes with sort, direction and other filters', async () => {
     weirdgloop.getItemMapping.mockResolvedValueOnce(SCREENER_ITEMS);
     const sorted = await request(app)

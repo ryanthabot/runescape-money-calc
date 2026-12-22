@@ -347,6 +347,120 @@
   height: var(--space-2);
 }
 
+/* ---- Ranked list: a row per item, and the row is its link ------------------
+   The item at the left; the figure the list ranks by, then the figure that
+   explains it, at the right in the mono face, and a hairline between rows so
+   the eye tracks from a name to its figures (components/RankedList.js). A
+   pill names one item and one figure; this carries two. The row's wash
+   reaches into the panel's padding, so the sprite lines up with the panel's
+   title and nothing is indented. */
+.rs-ranked {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rs-ranked-item + .rs-ranked-item {
+  border-top: 1px solid var(--border-color);
+}
+
+.rs-ranked-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-h-sm);
+  margin: 0 calc(var(--space-2) * -1);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-chip);
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  transition: background-color var(--motion-fast);
+}
+
+.rs-ranked-row:hover {
+  background-color: var(--bg-secondary);
+}
+
+.rs-ranked-row .rs-ranked-icon {
+  flex: none;
+  width: var(--space-5);
+  height: var(--space-5);
+}
+
+/* The name is a link in the row-link language the table uses: the row's ink
+   under a dotted underline, an ordinary link under the pointer. */
+.rs-ranked-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 0.2em;
+  transition: color var(--motion-fast);
+}
+
+.rs-ranked-row:hover .rs-ranked-name {
+  color: var(--accent-color);
+  text-decoration-style: solid;
+  text-decoration-color: currentColor;
+}
+
+/* Both figures are set in the mono face and never wrap: the leading one is
+   the list's own (a Change brings its colour), the supporting one a step
+   quieter. */
+.rs-ranked-leading,
+.rs-ranked-support {
+  flex: none;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rs-ranked-leading {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}
+
+.rs-ranked-support {
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-secondary);
+}
+
+.rs-ranked-arrow {
+  padding: 0 var(--space-1);
+  color: var(--text-muted);
+}
+
+/* The list's place while it loads: a row per entry, each a sprite, a name
+   and the two figures at the end. */
+.skeleton-avatar.rs-ranked-icon {
+  width: var(--space-5);
+  height: var(--space-5);
+}
+
+.skeleton-line.rs-skeleton-name {
+  flex: 1 1 auto;
+  height: var(--space-3);
+}
+
+.skeleton-line.rs-skeleton-figure {
+  flex: 0 0 3rem;
+  height: var(--space-3);
+}
+
+.skeleton-line.rs-skeleton-support {
+  flex: 0 0 5rem;
+  height: var(--space-2);
+}
+
 /* ---- Chip: a pill button that chooses one of a few named things -----------
     The same pill as the chart's overlay chips. Pressed reads like every
     selected control in the app: gold ink on the gold wash. The meta figure at
@@ -480,6 +594,29 @@
   list-style: none;
 }
 
+/* ---- Signals: a row's market signals as badges -----------------------------
+   One Badge per signal (components/SignalBadges.js), the service's order;
+   they wrap inside a table cell or a card's receipt line. */
+.rs-signals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A row with nothing flagged: a known state, in the muted ink. */
+.rs-signals-none {
+  color: var(--text-muted);
+}
+
+/* In a card's receipt every value ends at the right edge; badges that wrap
+   there end there too. */
+.data-table-card-line dd .rs-signals {
+  justify-content: flex-end;
+}
+
 /* ---- Note: a quiet line that says what is happening -------------------------
    Neither an error nor an empty state: a first-run explanation, a progress
    line. The secondary surface and a hairline, the icon in the muted ink. */
@@ -588,6 +725,25 @@
 .card-head:has(.card-action),
 .panel-head:has(.panel-action) {
   min-height: var(--control-h-sm);
+}
+
+/* The title and its caption: one quiet line under the title says what the
+   region's figures are (a ranked list's two figures, what a strip measures).
+   The action stays centred on the row whatever the heading's height. */
+.card-heading,
+.panel-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.card-caption,
+.panel-caption {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-muted);
 }
 
 .card-title,
@@ -1052,6 +1208,25 @@
   font-size: var(--font-size-xs);
   line-height: var(--line-height-xs);
   color: var(--text-muted);
+}
+
+/* `inline`: the label leads the row of controls itself — a dense toolbar's
+   row of chips — instead of standing over it; the controls wrap under it. */
+.ds-fieldset--inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ds-fieldset--inline .ds-fieldset-label,
+.ds-fieldset--inline .ds-fieldset-action {
+  flex: none;
+}
+
+/* A hint closes the group on a line of its own. */
+.ds-fieldset--inline .ds-fieldset-hint {
+  flex: 1 0 100%;
 }
 
 /* ---- TextInput and Select ---------------------------------------------------

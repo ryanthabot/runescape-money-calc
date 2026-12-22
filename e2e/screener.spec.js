@@ -68,16 +68,19 @@ const ITEMS = [
   }
 ];
 
+const MINUTE = 60 * 1000;
+
+// The last snapshot four minutes ago: the chip in each list's head ages the
+// stored lists by it, so it is recent, as STATUS's figures are.
 const SUMMARY = {
   most_active: [{ ...ITEMS[1], volume: 13205757 }],
   potential_deals: [{ ...ITEMS[0], deviation30dPct: -12.34, avg30d: 1739241 }],
-  refresh: '2026-12-18T10:00:00Z',
+  refresh: new Date(Date.now() - 4 * MINUTE).toISOString(),
   backfill: { state: null, done: 0, total: 0 }
 };
 
 const INDEXES = { source: 'RuneScape Wiki: Grand Exchange Market Watch', kind: 'wiki index (daily guide prices)' };
 
-const MINUTE = 60 * 1000;
 const STATUS = {
   last_snapshot: new Date(Date.now() - 4 * MINUTE).toISOString(),
   last_live_prices: new Date(Date.now() - 70 * MINUTE).toISOString(),
@@ -214,11 +217,13 @@ test('the page is composed from the shared parts, with the shared figures', asyn
   await expect(metal.locator('.stat-value')).toHaveText('298');
   await expect(metal.locator('.rs-change')).toHaveText('+5 (+1.7%)');
 
-  // Most traded and Potential deals: two panels of pills.
-  const most = page.getByRole('heading', { name: 'Most traded' }).locator('..').locator('..');
-  const deals = page.getByRole('heading', { name: 'Potential deals' }).locator('..').locator('..');
+  // Most traded and Potential deals: two panels of pills, each aged by the
+  // chip in its head.
+  const most = page.locator('.screener-panel-most');
+  const deals = page.locator('.screener-panel-deals');
   await expect(most).toHaveClass(/panel/);
   await expect(deals).toHaveClass(/panel/);
+  await expect(most.locator('.panel-head .rs-data-status')).toContainText('Live · updated');
   await expect(most.locator('.pulse-chip')).toHaveCount(1);
   await expect(most.locator('.pulse-chip').first()).toContainText('13.2m vol');
   await expect(most.locator('.pulse-chip').first().getByRole('link', { name: 'Shaft' })).toHaveAttribute(

@@ -1,25 +1,29 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { getApiErrorMessage, getMarketSummary, getScreener } from '../api';
 import { formatGp, formatNumber } from '../money';
-import { formatTimestamp } from '../dateTime';
 import { useLayout } from '../context/LayoutContext';
 import Change from '../components/Change';
+import Chip from '../components/Chip';
 import DataTable, { arrangementForLayout } from '../components/DataTable';
+import DataStatus, { DataStatusPlaceholder } from '../components/DataStatus';
 import DetailDrawer from '../components/DetailDrawer';
 import EmptyState from '../components/EmptyState';
 import ErrorState from '../components/ErrorState';
-import { Field, Select, TextInput } from '../components/FormControls';
+import { Field, Fieldset, Select, TextInput } from '../components/FormControls';
 import ItemIcon from '../components/ItemIcon';
 import ItemName from '../components/ItemName';
 import MarketIndexes from '../components/MarketIndexes';
+import MarketMovers from '../components/MarketMovers';
 import Money from '../components/Money';
 import MoneyInput from '../components/MoneyInput';
 import Note from '../components/Note';
 import { PageDataStatus, guidePricesUpdatedAt, useMarketStatus } from '../components/DataStatus';
 import Panel from '../components/Panel';
+import SignalBadges from '../components/SignalBadges';
 import WikiAttribution from '../components/WikiAttribution';
 import WikiLink from '../components/WikiLink';
 import { ClockIcon, InboxIcon, SearchIcon, SearchXIcon, TrendIcon } from '../components/icons';
+import { signalDetail, signalHint, signalLabelsOf, signalName } from '../marketSignals';
 import '../styles/Screener.css';
 
 // The backend caps `limit` at 200 — fetch full chunks and append them with
@@ -67,6 +71,10 @@ const NO_SUMMARY = Object.freeze({ attempt: null, status: 'loading', data: null,
 // The pills each pulse panel lists, so its loading state has as many.
 const PILL_SLOTS = ['a', 'b', 'c', 'd', 'e'];
 
+// The chips the Signal filter shows while the list's first answer is out:
+// the shape of the row of chips, before the server has named the signals.
+const CHIP_SLOTS = ['a', 'b', 'c', 'd'];
+
 // The backend writes an item with no price as 0. A Grand Exchange price is
 // never really zero, so that zero is an unknown price and is shown as one.
 const priced = (value) => (value > 0 ? value : null);
@@ -81,7 +89,9 @@ const itemName = (item) => (
 // Table column -> the server's sort key. The two figures that repeat in a card
 // (the price and both deviations) say where they land; the averages and the
 // alch spread stay in the table. The unit is in each gp column's header, so
-// the cells carry the bare figure.
+// the cells carry the bare figure. The Signals column closes the table (it is
+// no sort key); the page adds it in render, because what a badge looks like
+// depends on the Signal filter (docs/design/direction.md, section 6.18).
 const COLUMNS = [
   { key: 'item', label: 'Item', card: 'title', render: itemName },
   {
@@ -133,7 +143,23 @@ const COLUMNS = [
   }
 ];
 
+const SIGNALS_COLUMN = {
+  key: 'signals',
+  label: 'Signals',
+  card: 'line'
+};
+
 const rowKey = (item) => item.id;
+
+const sameLabels = (a, b) => a.length === b.length && a.every((label, index) => label === b[index]);
+
+// The chip's place in a pulse panel's head while the summary is out, and
+// the chip itself once it has landed: the stored data is as old as the last
+// snapshot.
+function PulseAge({ status, refresh }) {
+  if (status === 'loading') return <DataStatusPlaceholder />;
+  return <DataStatus updatedAt={status === 'ready' ? refresh || null : undefined} />;
+}
 
 // --- Screener page ---------------------------------------------------------
 
@@ -153,6 +179,13 @@ function Screener() {
   const [minVolume, setMinVolume] = useState('');
   const [maxPrice, setMaxPrice] = useState(null);
   const [members, setMembers] = useState('all');
+  // The signals the player has chosen in the Signal filter, in the order
+  // they were pressed.
+  const [signals, setSignals] = useState([]);
+  // The labels the server filters by (`signal_labels`), from the first list
+  // answer that carries them and kept for the visit: the filter can only
+  // offer what this server knows.
+  const [signalLabels, setSignalLabels] = useState(null);
 
   // Sort is owned by DataTable; the primary key is mirrored here so the fetch
   // (a server-side sort) can follow it.
@@ -183,23 +216,39 @@ function Screener() {
   }, [searchTerm, search]);
 
   // The filters as the request sends them. Computed in render, so the effect
-  // below and the key its answer carries read the same values.
+  // below and the key its answer carries read the same values. A signal
+  // filter is sent as the server spells it: the chosen labels, comma
+  // separated, in the server's own order whatever order they were pressed in.
   const sort = sortKeys[0] || DEFAULT_SORT[0];
   const searchFilter = search || null;
   const minVolumeFilter = Math.max(0, parseInt(minVolume, 10) || 0);
   // The server rejects max_price below 1, so a lower amount is no filter.
   const maxPriceFilter = maxPrice !== null && maxPrice >= 1 ? maxPrice : null;
   const membersFilter = members !== 'all' ? members : null;
+  const signalFilter = useMemo(
+    () => (signalLabels ? signalLabels.filter((label) => signals.includes(label)) : [...signals].sort()),
+    [signalLabels, signals]
+  );
+  const signalParam = signalFilter.length > 0 ? signalFilter.join(',') : null;
   const listKey = JSON.stringify([
     sort.name,
     sort.direction,
     searchFilter,
     minVolumeFilter,
     maxPriceFilter,
-    membersFilter
+    membersFilter,
+    signalParam
   ]);
   const hasActiveFilters =
-    Boolean(searchFilter) || minVolumeFilter > 0 || maxPriceFilter !== null || membersFilter !== null;
+    Boolean(searchFilter) ||
+    minVolumeFilter > 0 ||
+    maxPriceFilter !== null ||
+    membersFilter !== null ||
+    signalParam !== null;
+  // With a Signal filter and nothing else, an empty list says no item is
+  // flagged — not that the other limits are too tight.
+  const onlySignalFilter =
+    signalParam !== null && !searchFilter && minVolumeFilter === 0 && maxPriceFilter === null && membersFilter === null;
 
   useEffect(() => {
     const fresh = offset === 0;
@@ -218,6 +267,7 @@ function Screener() {
     if (searchFilter) params.search = searchFilter;
     if (maxPriceFilter !== null) params.max_price = maxPriceFilter;
     if (membersFilter) params.members = membersFilter;
+    if (signalParam) params.signal = signalParam;
 
     getScreener(params)
       .then((response) => {
@@ -235,6 +285,12 @@ function Screener() {
           failed: null,
           message: null
         }));
+        // The labels the server filters by ride on every answer; the first
+        // one to carry them names the filter's choices for the visit.
+        const labels = signalLabelsOf(data);
+        if (labels.length > 0) {
+          setSignalLabels((previous) => (previous && sameLabels(previous, labels) ? previous : labels));
+        }
         // This query has just re-read the catalogue: the shell's status can
         // age the page's figures from now.
         if (fresh) refreshStatus();
@@ -256,7 +312,7 @@ function Screener() {
       // A request still out when its effect is left belongs to no one.
       fetchRef.current += 1;
     };
-  }, [listKey, offset, attempt, refreshStatus, sort.name, sort.direction, searchFilter, minVolumeFilter, maxPriceFilter, membersFilter]);
+  }, [listKey, offset, attempt, refreshStatus, sort.name, sort.direction, searchFilter, minVolumeFilter, maxPriceFilter, membersFilter, signalParam]);
 
   // The answer shown is the one to the latest request. Everything about the
   // list's state follows from that: no answer yet is loading, an answer whose
@@ -316,8 +372,16 @@ function Screener() {
   const summaryData = summary.status === 'ready' ? summary.data : null;
   const mostActive = (summaryData && summaryData.most_active) || [];
   const potentialDeals = (summaryData && summaryData.potential_deals) || [];
+  const refresh = summaryData ? summaryData.refresh || null : null;
   const backfill = summaryData && summaryData.backfill;
   const backfillRunning = Boolean(backfill && backfill.state === 'running');
+
+  // The table's columns: the Signals column last, its badges gold where they
+  // match the Signal filter (each row then says why it is in the list).
+  const columns = useMemo(
+    () => [...COLUMNS, { ...SIGNALS_COLUMN, render: (item) => <SignalBadges signals={item.signals} active={signalFilter} /> }],
+    [signalFilter]
+  );
 
   const retryList = () => {
     setAttempt((n) => n + 1);
@@ -339,12 +403,17 @@ function Screener() {
     setMembers(event.target.value);
     setOffset(0);
   };
+  const toggleSignal = (label) => {
+    setSignals((chosen) => (chosen.includes(label) ? chosen.filter((item) => item !== label) : [...chosen, label]));
+    setOffset(0);
+  };
   const clearFilters = () => {
     setSearchInput('');
     setSearch('');
     setMinVolume('');
     setMaxPrice(null);
     setMembers('all');
+    setSignals([]);
     setOffset(0);
     setFiltersEpoch((n) => n + 1);
   };
@@ -372,9 +441,45 @@ function Screener() {
         { label: 'High Alch value', value: <Money value={selected.highalch} /> },
         { label: 'Alch spread', value: <Money value={selected.alchSpread} /> },
         { label: 'Buy limit', value: formatNumber(selected.limit) },
-        { label: 'Members', value: selected.members ? 'Yes' : 'No' }
+        { label: 'Members', value: selected.members ? 'Yes' : 'No' },
+        // Each signal the row carries, said in full: the keyboard's way to
+        // what a badge's tooltip tells the pointer.
+        ...(Array.isArray(selected.signals) ? selected.signals : []).map((signal) => ({
+          label: signalName(signal.label),
+          value: signalDetail(signal, { withName: false }),
+          className: 'screener-signal-detail'
+        }))
       ]
     : [];
+
+  // The Signal filter: the server's labels as press-chips on one labelled
+  // row, an item showing when it carries any of those chosen. Until the
+  // first answer has named them the row shows its shape; after a failed
+  // first load it waits for the Retry that names them.
+  const signalFilterNode =
+    signalLabels ? (
+      <Fieldset inline label="Signals (any chosen)" className="screener-signals">
+        {signalLabels.map((label) => (
+          <Chip
+            key={label}
+            pressed={signals.includes(label)}
+            title={signalHint(label) || undefined}
+            onClick={() => toggleSignal(label)}
+          >
+            {signalName(label)}
+          </Chip>
+        ))}
+      </Fieldset>
+    ) : current.status === 'idle' ? (
+      <Fieldset inline label="Signals (any chosen)" className="screener-signals">
+        <span className="rs-visually-hidden" role="status" aria-label="Loading signals">
+          Loading signals…
+        </span>
+        {CHIP_SLOTS.map((slot) => (
+          <span className="skeleton-line rs-skeleton-pill" key={slot} aria-hidden="true" />
+        ))}
+      </Fieldset>
+    ) : null;
 
   return (
     <div className="screener-page">
@@ -399,7 +504,7 @@ function Screener() {
           onRetry={() => setPulseAttempt((n) => n + 1)}
         />
       ) : (
-        <Panel title="Most traded" className="screener-panel-most">
+        <Panel title="Most traded" className="screener-panel-most" action={<PulseAge status={summary.status} refresh={refresh} />}>
           {summary.status === 'loading' && (
             <div className="pulse-chips" role="status" aria-label="Loading most traded">
               <span className="rs-visually-hidden">Loading most traded…</span>
@@ -432,7 +537,11 @@ function Screener() {
       )}
 
       {summary.status !== 'error' && (
-        <Panel title="Potential deals" className="screener-panel-deals">
+        <Panel
+          title="Potential deals"
+          className="screener-panel-deals"
+          action={<PulseAge status={summary.status} refresh={refresh} />}
+        >
           {summary.status === 'loading' && (
             <div className="pulse-chips" role="status" aria-label="Loading potential deals">
               <span className="rs-visually-hidden">Loading potential deals…</span>
@@ -466,13 +575,9 @@ function Screener() {
         </Panel>
       )}
 
-      {summaryData && (
-        <p className="screener-caption pulse-since">
-          {summaryData.refresh
-            ? `Data since ${formatTimestamp(summaryData.refresh)}`
-            : 'Waiting for the first market snapshot…'}
-        </p>
-      )}
+      {/* What is moving: the three lists the summary serves beside the pulse,
+          each a panel of ranked rows. A failed summary is said once above. */}
+      <MarketMovers status={summary.status} data={summaryData} />
 
       {backfillRunning && backfill && (
         <Note className="screener-history" role="status" icon={<span className="loading-spinner" aria-hidden="true" />}>
@@ -528,12 +633,13 @@ function Screener() {
               Clear filters
             </button>
           )}
+          {signalFilterNode}
         </div>
       </Panel>
 
       <DataTable
         className="screener-results"
-        columns={COLUMNS}
+        columns={columns}
         rows={items}
         rowKey={rowKey}
         caption="Market screener results"
@@ -570,7 +676,15 @@ function Screener() {
           ) : null
         }
         empty={
-          hasActiveFilters ? (
+          onlySignalFilter ? (
+            <EmptyState
+              icon={TrendIcon}
+              title="No items carry these signals"
+              hint="Nothing is flagged with the chosen signal right now. Signals come from the stored history and the live feed, so more appear as the app runs."
+              actionLabel="Clear filters"
+              onAction={clearFilters}
+            />
+          ) : hasActiveFilters ? (
             <EmptyState
               icon={SearchXIcon}
               title="No items match these filters"
