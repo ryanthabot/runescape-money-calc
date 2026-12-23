@@ -24,7 +24,7 @@ function inUnit(text, unit) {
  * `signed` writes a gain or a loss with its sign, in the trend colour of that
  * sign. `emphasis` is the gold sheen, for a total the player owns (a
  * collection, a portfolio) — never for a price. An unknown amount is an em
- * dash in the muted ink, never 0.
+ * dash in the muted ink, never 0, and never sheened.
  *
  * A decimal digit string is an exact whole-gp amount past what a number holds
  * exactly (the server's `quantity_times_price`): it is grouped as text, never
@@ -52,7 +52,10 @@ function Money({
   const exact = exactGp(value);
   const known = exact !== null || isKnownNumber(value);
   const classes = ['rs-money'];
-  if (emphasis) classes.push('rs-money--emphasis');
+  // The sheen is for a total the player owns: an unknown figure keeps the
+  // muted ink of the em dash, which the later sheen rule would otherwise paint
+  // over.
+  if (emphasis && known) classes.push('rs-money--emphasis');
   if (hero) classes.push('rs-money--hero');
   if (signed) classes.push(trendClass(exact ?? value));
   if (!known) classes.push('rs-figure--unknown');

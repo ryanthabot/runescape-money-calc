@@ -82,6 +82,20 @@ describe('Money', () => {
     expect(figure({ value: 1234, emphasis: true })).toHaveTextContent(/^1,234 gp$/);
   });
 
+  it('an unknown figure keeps the muted ink when emphasis is asked for', () => {
+    // The sheen class comes after the unknown class in components.css, so an
+    // unknown figure carrying it would be painted by the gold sheen instead of
+    // the muted ink. Emphasis is for a total the player owns: a known figure.
+    for (const value of [null, undefined, NaN, '1,200', '']) {
+      const unknown = figure({ value, emphasis: true });
+      expect(unknown, String(value)).toHaveTextContent(/^—$/);
+      expect(unknown).toHaveClass('rs-figure--unknown');
+      expect(unknown).not.toHaveClass('rs-money--emphasis');
+    }
+    // An exact whole-gp string is a known figure, and keeps the sheen.
+    expect(figure({ value: '999999998000000001', emphasis: true })).toHaveClass('rs-money--emphasis');
+  });
+
   it('the hero variant is the figure of a hero card: large, and still a price (no sheen)', () => {
     expect(figure({ value: 69841, hero: true })).toHaveClass('rs-money--hero');
     expect(figure({ value: 69841, hero: true })).not.toHaveClass('rs-money--emphasis');
