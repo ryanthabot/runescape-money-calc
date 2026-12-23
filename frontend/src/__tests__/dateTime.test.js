@@ -4,8 +4,10 @@ import {
   formatTimestamp,
   formatDate,
   formatDateLong,
+  formatDateWords,
   formatChartDay,
-  formatChartMonth
+  formatChartMonth,
+  fromStoredUtc
 } from '../dateTime';
 
 // The strings are pinned: dates render in en-US on every machine, the same way
@@ -77,6 +79,52 @@ describe('dateTime — the shared en-US date/time formatter', () => {
       expect(formatDateLong('nope')).toBe('nope');
       // A day the calendar does not have is not formatted into one.
       expect(formatDateLong('2026-02-30')).toBe('2026-02-30');
+    });
+  });
+
+  // The date in words for a column that says when something was added
+  // (docs/design/direction.md, section 6.19).
+  describe('formatDateWords', () => {
+    it('formats a date in words, without a time', () => {
+      expect(formatDateWords(new Date(2026, 11, 18))).toBe('Dec 18, 2026');
+      expect(formatDateWords(new Date(2026, 0, 5))).toBe('Jan 5, 2026');
+    });
+
+    it('renders nothing for missing input and falls back on garbage', () => {
+      expect(formatDateWords(null)).toBeNull();
+      expect(formatDateWords('')).toBeNull();
+      expect(formatDateWords('nope')).toBe('nope');
+    });
+  });
+
+  // A stored row's time is SQLite's CURRENT_TIMESTAMP: UTC, with no zone
+  // marker. Read as local time it is off by the zone's offset.
+  describe('fromStoredUtc', () => {
+    it('puts the zone back on a stored datetime, whichever separator it used', () => {
+      expect(fromStoredUtc('2026-12-18 00:05:00')).toBe('2026-12-18T00:05:00Z');
+      expect(fromStoredUtc('2026-12-18T00:05')).toBe('2026-12-18T00:05Z');
+      expect(fromStoredUtc(' 2026-12-18 00:05:00.123 ')).toBe('2026-12-18T00:05:00.123Z');
+    });
+
+    it('returns a value that carries its own zone as it came', () => {
+      expect(fromStoredUtc('2026-12-18T00:05:00Z')).toBe('2026-12-18T00:05:00Z');
+      expect(fromStoredUtc('2026-12-18T00:05:00+02:00')).toBe('2026-12-18T00:05:00+02:00');
+      const date = new Date(2026, 11, 18, 0, 5);
+      expect(fromStoredUtc(date)).toBe(date);
+      expect(fromStoredUtc(1797408300000)).toBe(1797408300000);
+    });
+
+    it('leaves anything else alone', () => {
+      expect(fromStoredUtc(null)).toBeNull();
+      expect(fromStoredUtc('2026-12-18')).toBe('2026-12-18');
+      expect(fromStoredUtc('yesterday')).toBe('yesterday');
+    });
+
+    it('moves a stored time by the zone offset only when it is read without it', () => {
+      // The same moment, written the way SQLite writes it and the way
+      // JavaScript does: through the helper they name one instant.
+      const stored = fromStoredUtc('2026-12-18 00:05:00');
+      expect(new Date(stored).getTime()).toBe(Date.parse('2026-12-18T00:05:00Z'));
     });
   });
 

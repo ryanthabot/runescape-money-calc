@@ -551,7 +551,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   (`designTokens.test.js`), and every text token reaches 4.5:1 on every surface
   (`contrast.test.js`). The shell (`Dashboard.js`) groups the navigation by the vision's three
   questions — Market (Search, Screener, High Alch, Shop Deals), Money making (Methods, Guides,
-  Calculators, My Methods), Yours (Saved, Frequent, Collections, Trades) — under a field-shaped Quick
+  Calculators, My Methods), Yours (Saved, Watchlist, Frequent, Collections, Trades) — under a field-shaped Quick
   find, and offers a skip link as the first tab stop; `e2e/shell.spec.js` scans the whole
   document with axe (the other specs scan one page root each) and walks the skip link. The
   shared `DataTable` runs at 35px rows (28px in Ledger) with mono figures and pill sort chips;
@@ -850,26 +850,50 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   just used does not jump). A table wider than the page scrolls inside its own
   frame. Shop deals (`/shops`) is the first page on it. The dev showcase is
   `/components/data-table`.
-- **Saved items watchlist**: the Saved page prices every saved item from the batch
-  `GET /api/prices` endpoint (chunks of 100 ids, all chunks at once, once per visit).
-  Each row names its figure's kind — "Guide price (daily)" — beside the line total
-  (price × quantity), and the header shows the guide-price total of the rows the group
-  filter currently shows, recomputed from the loaded prices. Every priced figure carries
-  its age as the shared `DataStatus` chip — the feed instant for a feed-priced figure, the
-  catalogue fetch for a catalogue-priced one, the stalest shown instant for the header
-  total — and the shared em dash when no instant describes the figure, never a guessed
-  age (`frontend/src/priceAge.js`, shared with the collection detail page). An id the
-  catalogue no
-  longer knows is labelled "Not in the catalogue" and counts nothing toward the total;
-  an item the catalogue knows but prices nowhere (`price: null`, `source: 'unknown'`)
-  renders the unknown marker, never a fabricated 0 gp; a failed price request keeps
-  the list with one inline error and a Retry. The collections pages share the pattern:
-  a failed load (Collections, Frequent Items, Collection Detail's own load) renders its
-  error with a Retry, a load error is kept apart from mutation feedback so the Retry
-  never attaches to a failed create, pin or delete, and Collection Detail's failed
+- **Saved, Frequent and the Watchlist in the design direction** (round 2, slice 8 of
+  `docs/design/direction.md`; its section 6.19 holds every decision): the three "Yours"
+  pages are built as one family — the shared `PageHeader`, a summary where the page has a
+  total, a filter bar where it has filters, and the shared `DataTable` in the layout's own
+  arrangement with the Table | Cards switch; the list scrolls with the page. Every price
+  says its kind in the route's own words (`frontend/src/priceKind.js`: `Guide price
+  (latest)`, `Guide price (daily)`, `No Grand Exchange price`, `Not in the catalogue`), and
+  an unknown or unread figure is the em dash, never 0. **Saved**: a strip of three `Stat`s
+  (the items the filter shows, how many are priced, the guide price total of the priced
+  ones), the group filter as press-chips with their counts, and Edit changing a row's
+  quantity and group in place. **Frequent**: the guide price with its kind on each row, the
+  gold `Pinned` badge, and Clear unpinned behind `ConfirmModal` (the route had answered it
+  all along). **The Watchlist** (new, `GET /api/watchlist`, in the Yours group after
+  Saved): Add item through the shared `ItemPicker` in the shared dialog (a 409 is a friendly
+  inline line, the catalogue's 404 the API's own answer), Move up / Move down on each row
+  (positions written 1 to n in the new order, the list read again after), the note edited in
+  place, Remove behind `ConfirmModal`; the name opens the item's page and the glyph beside
+  it the wiki page. A stored time (`CURRENT_TIMESTAMP`) is read as the UTC it is
+  (`dateTime.js`'s `fromStoredUtc`). The shared parts the slice added are in the direction's
+  section 6.19 (`DataTable`'s `actions` card role, `PendingFigure`, `.rs-row-actions`,
+  `.rs-icon-link`, `useCataloguePrices`, `useEditFocus`), and its files are clean under
+  `react-hooks/set-state-in-effect`. `e2e/yours-arrangements.spec.js` pins the three pages'
+  Ledger and Panels arrangement (the gaps, and Saved's summary strip: one band of three tiles
+  in Ledger, the framed summary panel in Panels) by computed style at 1440×900, and forces
+  each of the layout's other arrangement stylesheets last in turn, because those files land
+  in no fixed order and a page's rule at a shared rule's own weight is won by whichever
+  loaded last.
+- **Saved items and frequent items prices**: the Saved and Frequent pages price every row
+  from the batch `GET /api/prices` endpoint (chunks of 100 ids, all chunks at once, once per
+  visit, keyed by the ids — `frontend/src/useCataloguePrices.js`). Each row names its
+  figure's kind in words — `Guide price (latest)`, `Guide price (daily)` — beside its figure
+  (on Saved, the line total: price × quantity), and Saved's summary strip shows how many
+  items are priced and the guide-price total of the rows the group filter currently shows,
+  recomputed from the loaded prices. An id the catalogue no longer knows is labelled "Not in
+  the catalogue" and counts nothing toward the total; an item the catalogue knows but prices
+  nowhere (`price: null`, `source: 'unknown'`) renders the em dash with "No Grand Exchange
+  price" beside it, never a fabricated 0 gp; a failed price request keeps the list with one
+  `ErrorState` and a Retry, every unread figure the em dash. The collections pages share
+  the pattern: a failed load (Collections, Frequent Items, Collection Detail's own load)
+  renders its error with a Retry, a load error is kept apart from mutation feedback so the
+  Retry never attaches to a failed create, pin or delete, and Collection Detail's failed
   prices request is an inline `price-error` with a Retry whose unanswered figures read
-  "Unavailable" — a failed request never renders the unknown marker that stands for an
-  item nothing prices.
+  "Unavailable" — a failed request never renders the unknown marker that stands for an item
+  nothing prices.
 - **Calculators: Invention machines** (`backend/src/routes/calculators.js`,
   constants in `backend/src/data/invention-machines.json` through
   `services/inventionMachines.js`, page `frontend/src/pages/Calculators.js`):

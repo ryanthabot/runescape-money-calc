@@ -1,224 +1,283 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   getSavedItems, getSavedGroups, updateSavedItem, deleteSavedItem,
-  getPrices, getApiErrorMessage
+  getApiErrorMessage
 } from '../api';
-import { formatGp } from '../money';
+import { formatNumber } from '../money';
+import { useAppLayout } from '../context/LayoutContext';
+import DataTable, { arrangementForLayout } from '../components/DataTable';
 import ConfirmModal from '../components/ConfirmModal';
-import DataStatus from '../components/DataStatus';
 import EmptyState from '../components/EmptyState';
+import ErrorState from '../components/ErrorState';
+import { Chip } from '../components/Chip';
+import { Field, Fieldset, TextInput } from '../components/FormControls';
+import { PageDataStatus, guidePricesUpdatedAt, useMarketStatus } from '../components/DataStatus';
+import ItemIcon, { itemIconUrl } from '../components/ItemIcon';
 import ItemName from '../components/ItemName';
-import SkeletonList from '../components/SkeletonList';
+import Money from '../components/Money';
+import PageHeader from '../components/PageHeader';
+import Panel from '../components/Panel';
+import PendingFigure from '../components/PendingFigure';
+import SkeletonStats from '../components/SkeletonStats';
+import Stat from '../components/Stat';
 import UnknownFigure from '../components/UnknownFigure';
-import { StarIcon } from '../components/icons';
-import { oldestInstant, priceAgeAt } from '../priceAge';
+import { StarIcon, TrashIcon } from '../components/icons';
+import { cataloguePrice } from '../priceKind';
+import { sortRows } from '../sortRows';
+import { useCataloguePrices } from '../useCataloguePrices';
+import { useEditFocus } from '../useEditFocus';
 import '../styles/SavedItems.css';
 
-// GET /api/prices accepts at most 100 ids per request.
-const PRICE_CHUNK = 100;
+// Saved Items, in the direction (docs/design/direction.md, section 6.19): the
+// shared page header; a strip of three Stats (how many items, how many of
+// them have a price, and the guide price total of the rows the group filter
+// shows); the group filter as a row of chips on the shared toolbar; and the
+// list as the shared DataTable in the layout's own arrangement. The item's
+// name is its wiki link, as before; the row's Edit changes its quantity and
+// group in place, and its delete asks first. An unknown figure is the em dash
+// or its shape while it loads — never 0.
+
+// The route's order: by group (ungrouped last), then newest first. A sort by
+// the group column is that order (a missing figure stays last), and rows that
+// compare equal keep it.
+const DEFAULT_SORT = [{ name: 'group_name', direction: 'asc' }];
+
+// An answer belongs to one attempt: kept but never shown once a newer request
+// exists, so a retry reads as loading until its own answer lands.
+const NO_LIST = Object.freeze({
+  attempt: null,
+  status: 'loading',
+  items: [],
+  groups: [],
+  error: null
+});
+
+const ALL = 'all';
+const UNGROUPED = 'ungrouped';
+
+// A quantity is a whole number of items, one at the least.
+function readQuantity(text) {
+  const trimmed = String(text).trim();
+  if (!/^\d+$/.test(trimmed)) return null;
+  const value = Number(trimmed);
+  return Number.isSafeInteger(value) && value >= 1 ? value : null;
+}
+
+function plural(count, one, many) {
+  return `${formatNumber(count)} ${count === 1 ? one : many}`;
+}
 
 function SavedItems() {
   const navigate = useNavigate();
-  const [items, setItems] = useState([]);
-  const [groups, setGroups] = useState([]);
-  const [loading, setLoading] = useState(true);
-  // The page's own load failure (the banner with the Retry) is kept apart
-  // from mutation feedback: a Retry re-runs the load, which is not what a
-  // failed update or delete wants to offer.
-  const [loadError, setLoadError] = useState(null);
-  const [error, setError] = useState(null);
-  const [editingItem, setEditingItem] = useState(null);
-  const [newGroupName, setNewGroupName] = useState('');
-  const [filterGroup, setFilterGroup] = useState('all');
-  const [deleteConfirm, setDeleteConfirm] = useState(null);
-  // Guide prices by api_item_id, plus the state of the one price request a
-  // visit makes. A missing entry is only "unknown" once the answer has
-  // arrived: while loading it is a placeholder, after a failure it is an error.
-  const [prices, setPrices] = useState({});
-  // The instant the response names for its guide prices (the catalogue's last
-  // fetch): the age of every figure the rows priced from the catalogue
-  // fallback. Kept beside the prices it ages, so a retry keeps showing the
-  // previous figures with their own instant until the new ones land.
-  const [pricesFetchedAt, setPricesFetchedAt] = useState(null);
-  const [pricesLoading, setPricesLoading] = useState(false);
-  const [pricesError, setPricesError] = useState(null);
+  const rootRef = useRef(null);
 
-  const fetchPrices = useCallback(async (savedItems) => {
-    // One id per item, however many saved rows share it.
-    const ids = [...new Set(
-      savedItems
+  // The layout sets the arrangement the list opens on (Cards: a card grid;
+  // Ledger and Panels: the table); the view switch overrides it for this
+  // visit.
+  const layout = useAppLayout();
+  const [view, setView] = useState(null);
+  const arrangement = view ?? arrangementForLayout(layout);
+
+  // The shell's data status: the page's own chip ages its guide prices
+  // against it.
+  const { status } = useMarketStatus();
+
+  // The list, read once on mount and again after every change.
+  const [attempt, setAttempt] = useState(0);
+  const [list, setList] = useState(NO_LIST);
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([getSavedItems(), getSavedGroups()]).then(
+      ([itemsRes, groupsRes]) => {
+        if (cancelled) return;
+        setList({
+          attempt,
+          status: 'ready',
+          items: itemsRes.data.items || [],
+          groups: groupsRes.data.groups || [],
+          error: null
+        });
+      },
+      (err) => {
+        if (cancelled) return;
+        console.error('Fetch error:', err);
+        setList({
+          ...NO_LIST,
+          attempt,
+          status: 'error',
+          error: getApiErrorMessage(err, 'Failed to load saved items')
+        });
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [attempt]);
+  const refresh = useCallback(() => setAttempt((value) => value + 1), []);
+  // The answer on screen is the one to the latest request. While a re-read
+  // is out the last answer stays, so the rows never flash to a skeleton after
+  // a change; the first read, and a retry after a failure, read as loading.
+  const current =
+    list.attempt === attempt
+      ? list
+      : list.status === 'ready'
+        ? { ...list, attempt, refreshing: true }
+        : NO_LIST;
+  const items = current.status === 'ready' ? current.items : [];
+  const groups = current.status === 'ready' ? current.groups : [];
+
+  // Prices are a second request, so the list paints at once with a
+  // placeholder per figure instead of waiting for the catalogue. One id per
+  // distinct item, however many saved rows share it.
+  const ids = [
+    ...new Set(
+      items
         .map((item) => item.api_item_id)
         .filter((id) => id !== null && id !== undefined && id !== '')
         .map(String)
-    )];
+    )
+  ];
+  const { prices, loading: pricesLoading, error: pricesError, retry: retryPrices } =
+    useCataloguePrices(ids);
 
-    if (ids.length === 0) {
-      setPrices({});
-      setPricesFetchedAt(null);
-      setPricesError(null);
-      return;
-    }
-
-    setPricesLoading(true);
-    setPricesError(null);
-    try {
-      const chunks = [];
-      for (let i = 0; i < ids.length; i += PRICE_CHUNK) {
-        chunks.push(ids.slice(i, i + PRICE_CHUNK));
-      }
-      // Every chunk at once: the page asks once per visit, never per chunk.
-      const responses = await Promise.all(chunks.map((chunk) => getPrices(chunk)));
-      const loaded = {};
-      responses.forEach((response) => {
-        // Backend returns { fetchedAt, prices: { [itemId]: { price, timestamp, source, ... } } }.
-        const priceMap = response.data.prices || {};
-        Object.keys(priceMap).forEach((id) => {
-          loaded[id] = priceMap[id];
-        });
-      });
-      setPrices(loaded);
-      setPricesFetchedAt(oldestInstant(responses.map((response) => response.data.fetchedAt)));
-    } catch (err) {
-      console.error('Price fetch error:', err);
-      setPricesError(getApiErrorMessage(err, 'Could not load prices'));
-    } finally {
-      setPricesLoading(false);
-    }
-  }, []);
-
-  const fetchItems = useCallback(async () => {
-    try {
-      setLoading(true);
-      const [itemsRes, groupsRes] = await Promise.all([
-        getSavedItems(),
-        getSavedGroups()
-      ]);
-      const loadedItems = itemsRes.data.items || [];
-      setItems(loadedItems);
-      setGroups(groupsRes.data.groups || []);
-      setLoadError(null);
-      // Prices are a second request, so the list paints immediately with a
-      // placeholder per row instead of waiting for the catalogue.
-      fetchPrices(loadedItems);
-    } catch (err) {
-      console.error('Fetch error:', err);
-      setLoadError(getApiErrorMessage(err, 'Failed to load saved items'));
-    } finally {
-      setLoading(false);
-    }
-  }, [fetchPrices]);
-
-  useEffect(() => {
-    fetchItems();
-  }, [fetchItems]);
-
-  const handleDelete = async (id) => {
-    setError(null);
-    try {
-      await deleteSavedItem(id);
-      setItems(items.filter(item => item.id !== id));
-      setDeleteConfirm(null);
-    } catch (err) {
-      console.error('Delete error:', err);
-      setError(getApiErrorMessage(err, 'Failed to delete item'));
-    }
-  };
-
-  const handleUpdateGroup = async (id) => {
-    setError(null);
-    try {
-      await updateSavedItem(id, {
-        group_name: newGroupName || null
-      });
-      setItems(items.map(item =>
-        item.id === id ? { ...item, group_name: newGroupName || null } : item
-      ));
-      if (newGroupName && !groups.includes(newGroupName)) {
-        setGroups([...groups, newGroupName].sort());
-      }
-      setEditingItem(null);
-      setNewGroupName('');
-    } catch (err) {
-      console.error('Update error:', err);
-      setError(getApiErrorMessage(err, 'Failed to update item'));
-    }
-  };
-
-  const startEditing = (item) => {
-    setEditingItem(item.id);
-    setNewGroupName(item.group_name || '');
-  };
-
-  const filteredItems = filterGroup === 'all'
-    ? items
-    : filterGroup === 'ungrouped'
-      ? items.filter(item => !item.group_name)
-      : items.filter(item => item.group_name === filterGroup);
-
-  // The price entry the catalogue answered for a saved row, if any.
-  const priceEntry = (item) => prices[String(item.api_item_id)];
-
-  // Whether the row shows a priced figure at all: loading, unavailable, not
-  // in the catalogue and unpriced rows have nothing to age.
-  const hasPrice = (item) => {
-    const entry = priceEntry(item);
-    return Boolean(entry && Number.isFinite(entry.price));
-  };
-
-  // The instant a row's priced figures age by (priceAge.js): the feed's own
-  // for a feed-priced figure, the catalogue fetch for a catalogue-priced one,
-  // null when none is known — the shared em dash stands in, never a guessed
-  // age.
-  const priceAge = (item) => priceAgeAt(priceEntry(item), pricesFetchedAt);
-
+  const priceOf = (item) => cataloguePrice(prices[String(item.api_item_id)]).value;
   // A row's line total is price × quantity; null when its price is unknown,
   // so an unknown id can never quietly count as zero.
   const lineTotal = (item) => {
-    const entry = priceEntry(item);
-    return entry && Number.isFinite(entry.price) ? entry.price * item.quantity : null;
+    const price = priceOf(item);
+    return price === null ? null : price * item.quantity;
   };
 
-  // The header total follows the group filter and reuses the loaded prices.
-  const filteredTotal = filteredItems.reduce((sum, item) => sum + (lineTotal(item) ?? 0), 0);
+  // The group filter. A group that is no longer there (its last row was
+  // deleted or moved) falls back to every group.
+  const [chosenGroup, setGroup] = useState(ALL);
+  const group =
+    chosenGroup !== ALL && chosenGroup !== UNGROUPED && !groups.includes(chosenGroup)
+      ? ALL
+      : chosenGroup;
+  const filteredItems =
+    group === ALL
+      ? items
+      : group === UNGROUPED
+        ? items.filter((item) => !item.group_name)
+        : items.filter((item) => item.group_name === group);
+  const ungroupedCount = items.filter((item) => !item.group_name).length;
+  const countIn = (name) => items.filter((item) => item.group_name === name).length;
 
-  const filterLabel = filterGroup === 'all'
-    ? 'all items'
-    : filterGroup === 'ungrouped'
-      ? 'ungrouped'
-      : filterGroup;
+  // Sorting is the table's own, in memory: a click on a header, the chips
+  // above it, Reset. The outcome of a change is said once, under the header.
+  const [sortKeys, setSortKeys] = useState(DEFAULT_SORT);
+  const [notice, setNotice] = useState(null);
+  const rows = sortRows(filteredItems, sortKeys, {
+    price: priceOf,
+    line_total: lineTotal
+  });
 
-  const hasPrices = Object.keys(prices).length > 0;
+  // The summary follows the filter and reuses the loaded prices. The header
+  // total follows the group filter: only priced rows count toward it.
+  const figures = filteredItems.map((item) => cataloguePrice(prices[String(item.api_item_id)]));
+  const pricedCount = figures.filter((figure) => figure.value !== null).length;
+  const unpricedCount = filteredItems.length - pricedCount;
+  const pricesSettled = !pricesLoading && pricesError == null;
+  const total =
+    pricesSettled && pricedCount > 0
+      ? filteredItems.reduce((sum, item) => sum + (lineTotal(item) ?? 0), 0)
+      : null;
 
-  // The header total is as old as its stalest priced row shown (the app's
-  // rule: a summary is as fresh as its stalest figure); rows with no figure
-  // or no instant stand outside the comparison, as the portfolio's summary
-  // does. null when none of the shown priced rows names an instant.
-  const headerAgeAt = oldestInstant(
-    filteredItems.filter(hasPrice).map(priceAge).filter(Boolean)
-  );
+  const scopeHint =
+    group === ALL ? 'in every group' : group === UNGROUPED ? 'ungrouped' : `in ${group}`;
+  const pricedHint = !pricesSettled
+    ? null
+    : unpricedCount === 0
+      ? 'at guide prices'
+      : unpricedCount === 1
+        ? '1 item has no price'
+        : `${formatNumber(unpricedCount)} items have no price`;
+  const totalHint = !pricesSettled
+    ? null
+    : unpricedCount === 0
+      ? 'every item counted'
+      : 'the priced items only';
 
-  const totalDisplay = pricesLoading
-    ? 'Loading…'
-    : pricesError && !hasPrices
-      ? 'Unavailable'
-      : formatGp(filteredTotal);
+  const countText =
+    group === ALL
+      ? plural(items.length, 'item', 'items')
+      : `${formatNumber(filteredItems.length)} of ${plural(items.length, 'item', 'items')}`;
 
-  // The per-row price cell: a price, a placeholder while loading, the error's
-  // "Unavailable", or the honest "Not in the catalogue" once an answer came
-  // back without this id.
-  const priceDisplay = (item) => {
-    const entry = priceEntry(item);
-    if (entry) return formatGp(entry.price);
-    if (pricesLoading) return 'Loading…';
-    if (pricesError) return 'Unavailable';
-    return 'Not in the catalogue';
+  // ---- Edit in place: the row's quantity and group ----
+
+  // null = closed; otherwise the row's id, the draft and whatever went wrong.
+  const [editing, setEditing] = useState(null);
+  const groupSuggestionsId = useId();
+  // When the edit ends the row's Edit button takes the focus back.
+  useEditFocus(editing ? editing.id : null, rootRef);
+
+  const startEdit = (item) => {
+    setNotice(null);
+    setEditing({
+      id: item.id,
+      name: item.item_name,
+      quantity: String(item.quantity),
+      groupName: item.group_name || '',
+      error: null,
+      saveError: null,
+      saving: false
+    });
   };
 
-  const lineTotalDisplay = (item) => {
-    const total = lineTotal(item);
-    if (total !== null) return formatGp(total);
-    return pricesLoading ? '…' : formatGp(null);
+  const setEditField = (field, value) => {
+    setEditing((prev) =>
+      prev ? { ...prev, [field]: value, [field === 'quantity' ? 'error' : 'saveError']: null } : prev
+    );
+  };
+
+  const cancelEdit = () => setEditing(null);
+
+  const saveEdit = async () => {
+    if (!editing || editing.saving) return;
+    const quantity = readQuantity(editing.quantity);
+    if (quantity === null) {
+      setEditing((prev) => (prev ? { ...prev, error: 'Enter a quantity of 1 or more' } : prev));
+      return;
+    }
+    const groupName = editing.groupName.trim();
+    try {
+      setEditing((prev) => (prev ? { ...prev, saving: true } : prev));
+      await updateSavedItem(editing.id, { quantity, group_name: groupName || null });
+      setEditing(null);
+      setNotice({ type: 'success', text: `Saved changes to ${editing.name}.` });
+      refresh();
+    } catch (err) {
+      console.error('Update error:', err);
+      setEditing((prev) =>
+        prev
+          ? { ...prev, saving: false, saveError: getApiErrorMessage(err, 'Could not save the item') }
+          : prev
+      );
+    }
+  };
+
+  // ---- Delete and export ----
+
+  const [deleteConfirm, setDeleteConfirm] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDelete = async () => {
+    if (!deleteConfirm) return;
+    try {
+      setDeleting(true);
+      await deleteSavedItem(deleteConfirm.id);
+      setDeleteConfirm(null);
+      setNotice({ type: 'success', text: `Deleted ${deleteConfirm.item_name}.` });
+      refresh();
+    } catch (err) {
+      console.error('Delete error:', err);
+      setDeleteConfirm(null);
+      setNotice({ type: 'error', text: getApiErrorMessage(err, 'Failed to delete item') });
+    } finally {
+      setDeleting(false);
+    }
   };
 
   const handleExport = () => {
@@ -234,73 +293,294 @@ function SavedItems() {
     URL.revokeObjectURL(url);
   };
 
-  if (loading) {
-    return (
-      <div className="saved-items-page">
-        <h2 className="page-title">Saved Items</h2>
-        <SkeletonList rows={5} label="Loading saved items" />
-      </div>
-    );
-  }
+  // ---- The table ----
+
+  const isEditing = (item) => editing !== null && editing.id === item.id;
+  const editKeys = (event) => {
+    if (event.key === 'Enter') {
+      // Enter in either field saves; Escape leaves the row as it was.
+      event.preventDefault();
+      if (!editing?.saving) saveEdit();
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      if (!editing?.saving) cancelEdit();
+    }
+  };
+
+  // The unit is in each gp header, so the cells carry the bare figure in
+  // full: a player checks an exact price in their own ledger. Each price says
+  // its kind; an unknown one is the em dash in the muted ink with the reason
+  // beside it. In a card the line total leads and the rest follow.
+  const columns = [
+    {
+      key: 'item_name',
+      label: 'Item',
+      sortable: true,
+      card: 'title',
+      // The item's name is its wiki link, as before; the row's own actions
+      // are the buttons in the last column.
+      render: (item) => (
+        <>
+          <ItemIcon src={itemIconUrl(item.item_name)} name={item.item_name} className="item-icon" />
+          <ItemName className="item-name" name={item.item_name} wikiUrl={item.wiki_url} />
+        </>
+      )
+    },
+    {
+      key: 'quantity',
+      label: 'Qty',
+      numeric: true,
+      sortable: true,
+      card: 'line',
+      render: (item) =>
+        isEditing(item) ? (
+          <Field
+            label="Quantity"
+            error={editing.error}
+            className="saved-edit-field saved-edit-quantity"
+          >
+            <TextInput
+              autoFocus
+              size="sm"
+              inputMode="numeric"
+              value={editing.quantity}
+              onChange={(event) => setEditField('quantity', event.target.value)}
+              onKeyDown={editKeys}
+            />
+          </Field>
+        ) : (
+          formatNumber(item.quantity)
+        )
+    },
+    {
+      key: 'group_name',
+      label: 'Group',
+      sortable: true,
+      card: 'line',
+      className: () => 'saved-group',
+      render: (item) =>
+        isEditing(item) ? (
+          <Field
+            label="Group"
+            error={editing.saveError}
+            hint="Leave empty for no group"
+            className="saved-edit-field"
+          >
+            <TextInput
+              size="sm"
+              value={editing.groupName}
+              list={groupSuggestionsId}
+              placeholder="New or existing group"
+              onChange={(event) => setEditField('groupName', event.target.value)}
+              onKeyDown={editKeys}
+            />
+          </Field>
+        ) : (
+          item.group_name || <span className="rs-none">None</span>
+        )
+    },
+    {
+      key: 'price',
+      label: 'Guide price (gp)',
+      numeric: true,
+      sortable: true,
+      card: 'line',
+      render: (item) =>
+        pricesLoading ? (
+          <PendingFigure />
+        ) : (
+          <Money value={priceOf(item)} showUnit={false} />
+        )
+    },
+    {
+      key: 'kind',
+      label: 'Kind',
+      card: 'line',
+      render: (item) => {
+        if (pricesLoading) return <PendingFigure short />;
+        // A failed read knows no kind either: it is unknown, not "missing".
+        if (pricesError) return <UnknownFigure />;
+        const figure = cataloguePrice(prices[String(item.api_item_id)]);
+        return figure.value === null ? (
+          <span className="rs-figure--unknown">{figure.kind}</span>
+        ) : (
+          figure.kind
+        );
+      }
+    },
+    {
+      key: 'line_total',
+      label: 'Line total (gp)',
+      numeric: true,
+      sortable: true,
+      card: 'emphasis',
+      render: (item) =>
+        pricesLoading ? (
+          <PendingFigure />
+        ) : (
+          <Money value={lineTotal(item)} showUnit={false} />
+        )
+    },
+    {
+      key: 'actions',
+      label: 'Actions',
+      card: 'actions',
+      render: (item) =>
+        isEditing(item) ? (
+          <span className="rs-row-actions">
+            <button
+              type="button"
+              className="ds-btn ds-btn--sm ds-btn--primary"
+              onClick={saveEdit}
+              disabled={editing.saving}
+            >
+              {editing.saving && <span className="ds-btn-spinner" aria-hidden="true" />}
+              {editing.saving ? 'Saving…' : 'Save'}
+            </button>
+            <button
+              type="button"
+              className="ds-btn ds-btn--sm"
+              onClick={cancelEdit}
+              disabled={editing.saving}
+            >
+              Cancel
+            </button>
+          </span>
+        ) : (
+          <span className="rs-row-actions">
+            <button
+              type="button"
+              className="ds-btn ds-btn--sm"
+              data-return-focus={item.id}
+              aria-label={`Edit ${item.item_name}`}
+              title="Edit quantity and group"
+              onClick={() => startEdit(item)}
+            >
+              Edit
+            </button>
+            <button
+              type="button"
+              className="ds-btn ds-btn--sm"
+              aria-label={`Delete ${item.item_name}`}
+              title="Delete"
+              onClick={() => setDeleteConfirm(item)}
+            >
+              <TrashIcon size={16} />
+            </button>
+          </span>
+        )
+    }
+  ];
 
   return (
-    <div className="saved-items-page">
-      <div className="page-header">
-        <h2 className="page-title">Saved Items</h2>
-        {items.length > 0 && (
-          <div className="saved-summary">
-            <div className="saved-total" role="status">
-              <span className="saved-total-label">Guide price total · {filterLabel}</span>
-              <span className="saved-total-value">{totalDisplay}</span>
-              {/* The total is as old as its stalest priced row shown: the
-                  shared age chip, or the shared em dash when none of the
-                  shown rows names an instant. Never a guessed age. */}
-              {hasPrices && (
-                headerAgeAt !== null
-                  ? <DataStatus updatedAt={headerAgeAt} />
-                  : <UnknownFigure />
-              )}
-            </div>
-            <button className="export-button" onClick={handleExport}>
-              Export Items
+    <div className="saved-page" ref={rootRef}>
+      <PageHeader
+        title="Saved Items"
+        subtitle="What the items you saved are worth, side by side, at guide prices."
+        attribution
+        meta={<PageDataStatus updatedAt={guidePricesUpdatedAt(status)} label="Guide prices" />}
+        actions={
+          items.length > 0 ? (
+            <button type="button" className="ds-btn" onClick={handleExport}>
+              Export items
             </button>
+          ) : null
+        }
+      />
+
+      {notice && (
+        <div
+          className={notice.type === 'success' ? 'success-message' : 'error-message'}
+          role={notice.type === 'success' ? 'status' : 'alert'}
+          aria-live={notice.type === 'success' ? 'polite' : 'assertive'}
+        >
+          {notice.text}
+        </div>
+      )}
+
+      {/* The strip appears with the list and stays while prices are read
+          again: its shape holds until the prices can be counted. */}
+      {items.length > 0 &&
+        (pricesLoading ? (
+          <SkeletonStats count={3} label="Loading prices" />
+        ) : (
+          <ul className="stat-strip saved-summary" aria-label="Saved items summary">
+            <li>
+              <Stat label="Items" value={formatNumber(filteredItems.length)} hint={scopeHint} />
+            </li>
+            <li>
+              <Stat
+                label="Priced"
+                value={pricesError ? <UnknownFigure /> : formatNumber(pricedCount)}
+                hint={pricesError ? 'prices unavailable' : pricedHint}
+              />
+            </li>
+            <li>
+              {/* A live region: the total follows the group filter, and a
+                  player using assistive technology should hear it move. */}
+              <Stat
+                label="Guide price total"
+                value={
+                  <span role="status">
+                    {total === null ? <UnknownFigure /> : <Money value={total} emphasis />}
+                  </span>
+                }
+                hint={totalHint}
+              />
+            </li>
+          </ul>
+        ))}
+
+      {/* A failed price request keeps the list and offers one Retry. */}
+      {pricesError && <ErrorState message={pricesError} onRetry={retryPrices} />}
+
+      {items.length > 0 && (
+        <Panel label="Filters" className="saved-filters">
+          <div className="ds-toolbar">
+            <Fieldset inline label="Filter by group">
+              <Chip pressed={group === ALL} meta={formatNumber(items.length)} onClick={() => setGroup(ALL)}>
+                All
+              </Chip>
+              {ungroupedCount > 0 && (
+                <Chip
+                  pressed={group === UNGROUPED}
+                  meta={formatNumber(ungroupedCount)}
+                  onClick={() => setGroup(UNGROUPED)}
+                >
+                  Ungrouped
+                </Chip>
+              )}
+              {groups.map((name) => (
+                <Chip
+                  key={name}
+                  pressed={group === name}
+                  meta={formatNumber(countIn(name))}
+                  onClick={() => setGroup(name)}
+                >
+                  {name}
+                </Chip>
+              ))}
+            </Fieldset>
           </div>
-        )}
-      </div>
-
-      {loadError && (
-        <div className="error-message" role="alert" aria-live="assertive">
-          <span>{loadError}</span>
-          <button
-            type="button"
-            className="ds-btn ds-btn--sm"
-            onClick={() => fetchItems()}
-          >
-            Retry
-          </button>
-        </div>
+        </Panel>
       )}
 
-      {error && <div className="error-message" role="alert" aria-live="assertive">{error}</div>}
-
-      {pricesError && (
-        <div className="error-message price-error" role="alert" aria-live="assertive">
-          <span>{pricesError}</span>
-          <button
-            type="button"
-            className="ds-btn ds-btn--sm"
-            onClick={() => fetchPrices(items)}
-            disabled={pricesLoading}
-          >
-            Retry
-          </button>
-        </div>
-      )}
-
-      {items.length === 0 ? (
-        // A failed load is not an empty list: the error banner stands in for
-        // what is unknown, never the empty state's "none yet".
-        !loadError && (
+      <DataTable
+        className="saved-table"
+        columns={columns}
+        rows={rows}
+        rowKey={(item) => item.id}
+        caption="Saved items"
+        defaultSort={DEFAULT_SORT}
+        onSortChange={setSortKeys}
+        arrangement={arrangement}
+        onArrangementChange={setView}
+        loading={current.status === 'loading'}
+        loadingLabel="Loading saved items"
+        error={
+          current.status === 'error' ? <ErrorState message={current.error} onRetry={refresh} /> : null
+        }
+        empty={
           <EmptyState
             icon={StarIcon}
             title="No saved items yet"
@@ -308,121 +588,25 @@ function SavedItems() {
             actionLabel="Search items"
             onAction={() => navigate('/search')}
           />
-        )
-      ) : (
-        <>
-          <div className="filter-section">
-            <label htmlFor="group-filter">Filter by group:</label>
-            <select
-              id="group-filter"
-              value={filterGroup}
-              onChange={(e) => setFilterGroup(e.target.value)}
-              className="group-filter"
-            >
-              <option value="all">All Items</option>
-              <option value="ungrouped">Ungrouped</option>
-              {groups.map(group => (
-                <option key={group} value={group}>{group}</option>
-              ))}
-            </select>
-          </div>
+        }
+        summary={items.length > 0 ? <span aria-live="polite">{countText}</span> : null}
+      />
 
-          <ul className="saved-items-list">
-            {filteredItems.map(item => (
-              <li key={item.id} className="saved-item">
-                <div className="item-info">
-                  <ItemName className="item-name" name={item.item_name} wikiUrl={item.wiki_url} />
-                  <span className="item-quantity">Qty: {item.quantity}</span>
-                  {item.group_name && (
-                    <span className="item-group">{item.group_name}</span>
-                  )}
-                </div>
-
-                <div className="item-pricing">
-                  <span className="price-line">
-                    <span className="price-kind">Guide price (daily)</span>
-                    {/* The figure's age: the shared chip — the feed instant
-                        for a feed-priced figure, the catalogue fetch for a
-                        catalogue-priced one — or the shared em dash when no
-                        instant is known. Never a guessed age. */}
-                    {hasPrice(item) && (
-                      priceAge(item)
-                        ? <DataStatus updatedAt={priceAge(item)} />
-                        : <UnknownFigure />
-                    )}
-                    <span className={`item-price${priceEntry(item) ? '' : ' item-price-missing'}`}>
-                      {priceDisplay(item)}
-                    </span>
-                  </span>
-                  <span className="price-line">
-                    <span className="price-kind">Line total</span>
-                    <span className="item-line-total">{lineTotalDisplay(item)}</span>
-                  </span>
-                </div>
-
-                <div className="item-actions">
-                  {editingItem === item.id ? (
-                    <div className="edit-group-form">
-                      <input
-                        type="text"
-                        value={newGroupName}
-                        onChange={(e) => setNewGroupName(e.target.value)}
-                        placeholder="Group name"
-                        className="group-input"
-                        list="group-suggestions"
-                      />
-                      <datalist id="group-suggestions">
-                        {groups.map(group => (
-                          <option key={group} value={group} />
-                        ))}
-                      </datalist>
-                      <button
-                        className="save-btn"
-                        onClick={() => handleUpdateGroup(item.id)}
-                      >
-                        Save
-                      </button>
-                      <button
-                        className="cancel-btn"
-                        onClick={() => {
-                          setEditingItem(null);
-                          setNewGroupName('');
-                        }}
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  ) : (
-                    <>
-                      <button
-                        className="edit-btn"
-                        onClick={() => startEditing(item)}
-                        aria-label={`Edit group for ${item.item_name}`}
-                      >
-                        Edit Group
-                      </button>
-                      <button
-                        className="delete-btn"
-                        onClick={() => setDeleteConfirm(item.id)}
-                        aria-label={`Delete ${item.item_name}`}
-                      >
-                        Delete
-                      </button>
-                    </>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      {/* The group field's suggestions: the groups the saved items already
+          use. */}
+      <datalist id={groupSuggestionsId}>
+        {groups.map((name) => (
+          <option key={name} value={name} />
+        ))}
+      </datalist>
 
       {deleteConfirm !== null && (
         <ConfirmModal
           title="Delete saved item?"
-          message={`This removes the item from your saved list. The Grand Exchange listing is not affected.`}
+          message={`This removes ${deleteConfirm.item_name} from your saved list. The Grand Exchange listing is not affected.`}
           confirmLabel="Delete item"
-          onConfirm={() => handleDelete(deleteConfirm)}
+          busy={deleting}
+          onConfirm={handleDelete}
           onCancel={() => setDeleteConfirm(null)}
         />
       )}

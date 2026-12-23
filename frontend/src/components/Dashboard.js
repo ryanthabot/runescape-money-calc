@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import {
-  CoinsIcon, SearchIcon, StarIcon, ClockIcon, FolderIcon, BookIcon,
+  CoinsIcon, SearchIcon, StarIcon, ClockIcon, FolderIcon, BookIcon, EyeIcon,
   TrendIcon, SparkleIcon, EditIcon, MoonIcon, SunIcon, MenuIcon, XIcon, InboxIcon,
   SettingsIcon, CalculatorIcon, SwapIcon
 } from './icons';
@@ -43,6 +43,7 @@ const NAV_SECTIONS = [
     label: 'Yours',
     items: [
       { to: '/saved', text: 'Saved', Icon: StarIcon },
+      { to: '/watchlist', text: 'Watchlist', Icon: EyeIcon },
       { to: '/frequent', text: 'Frequent', Icon: ClockIcon },
       { to: '/collections', text: 'Collections', Icon: FolderIcon },
       { to: '/trades', text: 'Trades', Icon: SwapIcon },

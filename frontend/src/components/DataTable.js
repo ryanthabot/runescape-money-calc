@@ -13,10 +13,10 @@ import '../styles/DataTable.css';
 // through onSortChange(sortKeys, sortKeysToString(sortKeys)).
 //
 // columns: [{ key, label, numeric, sortable, render(row),
-//             card: 'title' | 'emphasis' | 'line' | 'none', className(row) }]
+//             card: 'title' | 'emphasis' | 'line' | 'actions' | 'none', className(row) }]
 // `card` puts a column in the card arrangement: one title heading, one
-// emphasis figure (its label above it), the rest as label/value lines, and
-// 'none' keeps a column in the table only.
+// emphasis figure (its label above it), the rest as label/value lines, the
+// row's actions at the foot, and 'none' keeps a column in the table only.
 //
 // - arrangement: 'table' (default) or 'cards'
 // - onArrangementChange: with it the table shows a Table | Cards switch and
@@ -51,6 +51,16 @@ import '../styles/DataTable.css';
 //   chunk failed instead — under the rows, which stay (the owner's
 //   `ErrorState` with a Retry for that chunk); the owner keeps the sentinel
 //   quiet while it shows
+//
+// A column's `card` role (section 6.19 for the last one):
+// - 'title': the card's heading (one column)
+// - 'emphasis': the figure the card leads with, its label above (one column)
+// - 'line': a line of the card's receipt, the column's label then its value
+// - 'none': the table only
+// - 'actions': the row's own controls — at the trailing edge of the table
+//   row, and at the foot of the card with no label over them. The page puts
+//   its small buttons in a `.rs-row-actions`; while a row is edited the same
+//   place holds its Save and Cancel.
 
 const FALLBACK_SORT = [{ name: 'name', direction: 'asc' }];
 const TABLE_SORT_HINT = 'Click a column to sort — click several to combine';
@@ -171,8 +181,9 @@ function TableSkeleton({ columns, rows = 10, label }) {
 }
 
 // Loading state shaped like the card grid it replaces: one line for each of
-// the columns the cards list.
-function CardSkeleton({ lines = 4, label }) {
+// the columns the cards list, and the bar of the row's actions at the foot
+// when the cards carry them.
+function CardSkeleton({ lines = 4, actions = false, label }) {
   return (
     <div className="data-table-skeleton" role="status" aria-label={label}>
       <div className="data-table-skeleton-cards" aria-hidden="true">
@@ -188,6 +199,7 @@ function CardSkeleton({ lines = 4, label }) {
                 className={`skeleton-line data-table-skeleton-short${line % 2 ? ' is-short' : ''}`}
               />
             ))}
+            {actions && <span className="skeleton-line data-table-skeleton-actions" />}
           </div>
         ))}
       </div>
@@ -283,6 +295,7 @@ function DataTable({
   const titleColumn = columns.find((column) => column.card === 'title');
   const emphasisColumn = columns.find((column) => column.card === 'emphasis');
   const lineColumns = columns.filter((column) => column.card === 'line');
+  const actionsColumn = columns.find((column) => column.card === 'actions');
   // The sorted column's wash only means something where the table sorts.
   const sortedKey = sortable ? sort.sortKeys[0]?.name : undefined;
 
@@ -296,6 +309,7 @@ function DataTable({
     joined(
       column.numeric ? 'data-table-num' : null,
       column === emphasisColumn ? 'data-table-emphasis' : null,
+      column === actionsColumn ? 'data-table-actions' : null,
       column.key === sortedKey ? 'is-sorted' : null,
       ownClasses(column, row)
     );
@@ -452,6 +466,9 @@ function DataTable({
                     ))}
                   </dl>
                 )}
+                {actionsColumn && (
+                  <div className="data-table-card-actions">{renderCell(actionsColumn, row)}</div>
+                )}
               </article>
             </li>
           );
@@ -508,7 +525,11 @@ function DataTable({
       )}
       {loading ? (
         isCards ? (
-          <CardSkeleton lines={lineColumns.length} label={loadingLabel} />
+          <CardSkeleton
+            lines={lineColumns.length}
+            actions={actionsColumn != null}
+            label={loadingLabel}
+          />
         ) : (
           <TableSkeleton columns={columns} label={loadingLabel} />
         )
