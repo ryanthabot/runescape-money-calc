@@ -309,13 +309,47 @@ describe('MyMethods list load', () => {
 
   // Regression (#264): the load used to ask for limit 1000, which the old
   // backend silently clamped to its 200 cap and the strict query parser now
-  // answers 422 — the page rendered empty. It must ask for the cap itself.
-  it('asks for the server page cap of 200', async () => {
+  // answers 422 — the page rendered empty. It must ask for the cap itself,
+  // scoped to the player's own methods (#1128).
+  it('asks for the custom view at the server page cap of 200', async () => {
     // The list reads the app layout, so the page sits in its provider; on
     // any layout the header's "New Method" is there once the page has drawn.
     renderPage();
     await screen.findAllByRole('button', { name: 'New Method' });
-    expect(getMethods).toHaveBeenCalledWith({ limit: 200 });
+    expect(getMethods).toHaveBeenCalledWith({ origin: 'custom', limit: 200 });
+  });
+
+  // Regression (#1128): the page asked the unscoped list and kept custom
+  // methods in the browser. Once the wiki harvest had more than 200 visible
+  // methods that outranked one, the player's own method was never on the page.
+  it('asks for the custom view, so wiki methods cannot crowd a player method out', async () => {
+    const customMethod = {
+      id: 9001, name: 'My own method', source: 'custom', skill: '', category: '',
+      members: true, intensity: '', description: '', requirements: [], inputs: [], outputs: [],
+      base_xp: 0, iterations_per_hour: 0, wiki_url: '',
+      prices_known: true, profitPerIteration: 1, profitPerHour: 1
+    };
+    const wikiMethods = Array.from({ length: 201 }, (_, i) => ({
+      ...customMethod,
+      id: 1000 + i,
+      name: `Wiki method ${i}`,
+      source: 'wiki-mmg'
+    }));
+    // What the server answers: the default view is one page of custom and
+    // wiki methods together, so 201 richer wiki methods leave the custom one
+    // off it; the custom view is the player's methods only.
+    getMethods.mockImplementation((params) =>
+      Promise.resolve(
+        params?.origin === 'custom'
+          ? { data: { methods: [customMethod], total: 1 } }
+          : { data: { methods: wikiMethods.slice(0, params?.limit ?? 50), total: 202 } }
+      )
+    );
+
+    renderPage();
+
+    expect(await screen.findByRole('row', { name: /My own method/ })).toBeInTheDocument();
+    expect(screen.queryByText('No custom methods yet')).not.toBeInTheDocument();
   });
 });
 
