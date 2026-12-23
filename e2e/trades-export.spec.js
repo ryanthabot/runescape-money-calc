@@ -1,6 +1,7 @@
 const { test, expect } = require('./fixtures');
 const { request: apiRequest } = require('@playwright/test');
 const { resolvePorts } = require('./ports');
+const { deleteSeededTrades } = require('./tradesCleanup');
 
 // The backend this run started; the config pins the probed ports into the
 // environment before workers fork, so resolving here agrees with it.
@@ -44,14 +45,14 @@ test.beforeAll(async () => {
   }
 });
 
+// Every cleanup DELETE is asserted (e2e/tradesCleanup.js): one answered a
+// failure status, or one that cannot be sent, fails the run instead of
+// warning and leaving this suite's trades in the shared throwaway database
+// (#945). 404 passes — the trade was already gone.
 test.afterAll(async () => {
   const request = await apiRequest.newContext();
   try {
-    for (const id of seededIds) {
-      await request.delete(`${API}/api/trades/${id}`);
-    }
-  } catch (error) {
-    console.warn('trades-export: cleanup failed:', error.message);
+    await deleteSeededTrades({ request, ids: seededIds, baseUrl: API, label: 'trades-export' });
   } finally {
     await request.dispose();
   }
