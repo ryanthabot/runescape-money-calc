@@ -114,6 +114,29 @@ describe('GE catalogue harvest store rules', () => {
     expect(typeof geCatalogueHarvest.getGeCatalogueHarvestStatus().last_success.harvested_at).toBe('string');
   });
 
+  // The walking note on the market home says the category tables appear when
+  // the walk finishes: the store is written in one transaction after the walk,
+  // never category by category while it runs (#1027).
+  it('lands the whole sweep only when the walk finishes: nothing is written while it runs', async () => {
+    let release;
+    geCatalogue.fetchWholeCatalogue.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          release = () => resolve({ rows: SWEEP_ROWS, requests: 7, skipped: 0 });
+        })
+    );
+    const run = geCatalogueHarvest.runGeCatalogueHarvest();
+    // Let the harvest reach the walk's await.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(getDatabase().prepare('SELECT COUNT(*) AS n FROM ge_category_items').get().n).toBe(0);
+
+    release();
+    await run;
+    expect(getDatabase().prepare('SELECT COUNT(*) AS n FROM ge_category_items').get().n).toBe(
+      SWEEP_ROWS.length
+    );
+  });
+
   it('re-running upserts instead of duplicating and keeps row ids stable', async () => {
     primeSweep();
     await geCatalogueHarvest.runGeCatalogueHarvest();
