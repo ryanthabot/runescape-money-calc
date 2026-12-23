@@ -1,0 +1,17 @@
+[WebServer] (node:22080) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:4708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 5 tests using 1 worker
+
+(node:10828) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [chromium] ΓÇ║ e2e\methods-guides.spec.js:106:1 ΓÇ║ Methods: the list ranks the methods, and the compare panel holds several without moving the list (1.8s)
+Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-e2e-22780\runescape_calc.db
+  ok 2 [chromium] ΓÇ║ e2e\methods-guides.spec.js:165:1 ΓÇ║ Guides: the address names the open guide, the editor is a dialog, and an address naming none says so (1.3s)
+  ok 3 [chromium] ΓÇ║ e2e\price-chart.spec.js:23:1 ΓÇ║ screener whip drawer shows chart overlays (3.3s)
+  ok 4 [chromium] ΓÇ║ e2e\price-chart.spec.js:40:1 ΓÇ║ chart renders in both themes with axe scan (3.4s)
+  ok 5 [chromium] ΓÇ║ e2e\price-chart.spec.js:66:1 ΓÇ║ the chart reads a day under the pointer and under the arrow keys (1.6s)
+
+  5 passed (16.8s)

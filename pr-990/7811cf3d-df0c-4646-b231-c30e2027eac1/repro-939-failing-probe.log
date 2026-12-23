@@ -1,0 +1,13 @@
+REPRO #939 FAILS as expected ΓÇö the lint gate misses e2e/:
+  - package.json scripts.lint omits e2e (targets: backend/src backend/test frontend/src shared scripts)
+  - eslint.config.js declares no files block matching e2e/**/*.js
+  - eslint over e2e/ exits 1 with Γ£û 2 problems
+
+eslint e2e (probe block):
+C:\Users\ourde\.codeden\wt\runescape-calc\7811cf3d\e2e\methods-guides.spec.js
+  15:7  error  'API' is assigned a value but never used  no-unused-vars
+
+C:\Users\ourde\.codeden\wt\runescape-calc\7811cf3d\e2e\price-chart.spec.js
+  46:11  error  'drawer' is assigned a value but never used  no-unused-vars
+
+Γ£û 2 problems (2 errors, 0 warnings)
