@@ -5,12 +5,20 @@ import { XIcon } from './icons';
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+// Where focus goes when the dialog needs it: the footer's first enabled
+// control (Cancel in a confirm dialog), else the dialog itself.
+function focusTarget(dialog) {
+  return dialog.querySelector('.modal-actions')?.querySelector(FOCUSABLE) ?? dialog;
+}
+
 // The shared dialog: a dimmed window, a frame with a head, a body that scrolls
 // and a row of actions. Escape or a click on the backdrop closes it (never
 // while busy), focus starts on the footer's first control — or the dialog
-// itself when there is no footer — and Tab and Shift+Tab cycle inside.
-// Closing hands focus back to the element that had it. ConfirmModal is its
-// danger wrapper (everything centred, no close button, a red action).
+// itself when there is no footer — and Tab and Shift+Tab cycle inside: focus
+// that leaves the dialog, or stays on a control a busy action just disabled,
+// is brought back. Closing hands focus back to the element that had it.
+// ConfirmModal is its danger wrapper (everything centred, no close button, a
+// red action).
 //
 // It renders into <body>, not where it was opened: a page root keeps a
 // transform after its entrance animation (Dashboard.css, page-rise), and a
@@ -39,12 +47,33 @@ function Modal({
   useEffect(() => {
     const opener = document.activeElement;
     const dialog = dialogRef.current;
-    const firstAction = dialog?.querySelector('.modal-actions')?.querySelector(FOCUSABLE);
-    (firstAction ?? dialog)?.focus();
+    const keepFocus = () => {
+      if (dialog?.isConnected) focusTarget(dialog).focus();
+    };
+    keepFocus();
+    // The keydown handler only sees keys that reach the dialog. Focus that
+    // leaves it - taken by a script or by a page control - is pulled back
+    // here, so Tab and Shift+Tab always start inside.
+    const onFocusIn = (event) => {
+      if (dialog && !dialog.contains(event.target)) keepFocus();
+    };
+    document.addEventListener('focusin', onFocusIn);
     return () => {
+      document.removeEventListener('focusin', onFocusIn);
       if (opener instanceof HTMLElement) opener.focus();
     };
   }, []);
+
+  // A busy action disables the control that was just activated (save,
+  // confirm, delete), and Chromium then drops focus to <body> without a
+  // focusin. After any render that left focus on a disabled or detached
+  // control, bring it back into the dialog.
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const active = document.activeElement;
+    if (!dialog.contains(active) || active.matches(':disabled')) focusTarget(dialog).focus();
+  });
 
   // The page behind a dialog stays still: its scrollbar goes (the body takes
   // its width as padding, so nothing shifts) and comes back on close.
