@@ -11,10 +11,13 @@
 // The longest code encodeMethod can write: every capped string filled with
 // three-byte UTF-8 characters is about 41 000 characters ≈ 124 kB of payload
 // (a 1-byte-per-character estimate said 63 kB), the JSON keys, ids, quantities
-// and punctuation add about 5 kB, and base64url turns every 3 bytes into 4
-// characters — about 171 000 characters in total (measured). The limit admits
-// the app's own worst case with headroom while still refusing a hostile
-// multi-megabyte fragment before decode.
+// and punctuation add about 5.9 kB, and base64url turns every 3 bytes into 4
+// characters — about 171 900 characters in total (measured). The id worst
+// case is 21 digits, not the 16 of a safe integer: the codec only requires a
+// positive integer id, and JSON writes an integer below 1e21 in full (at 1e21
+// it switches to exponent form). The limit admits the app's own worst case
+// with headroom while still refusing a hostile multi-megabyte fragment before
+// decode.
 export const MAX_SHARE_CODE_LENGTH = 200000;
 
 export const SHARE_FIELD_CAPS = Object.freeze({
