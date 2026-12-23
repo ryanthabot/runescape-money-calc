@@ -243,20 +243,26 @@ function staleIso() {
 }
 
 // Re-stamp pins for the tests that seed stale stamps and start the app
-// (issue #974's audit). The old form, `Date.now() - stamp < 60 * 1000`, was a
-// DURATION: it measured this test process's own scheduling between the
-// harvest's write and the assert — the load-sensitive class #927 fixed in
-// marketTickBounded. A throwaway database has exactly one other writer per
-// key: the stale seed the test itself wrote. So "the fresh run re-stamped
-// this key" is pinned by ORDER, which load cannot invert: the stored stamp
-// must parse and be strictly newer than the seeded one. The seed is
+// (issue #974's audit; the upper bound is issue #1019). The old form,
+// `Date.now() - stamp < 60 * 1000`, was a DURATION: it measured this test
+// process's own scheduling between the harvest's write and the assert - the
+// load-sensitive class #927 fixed in marketTickBounded. A throwaway database
+// has exactly one other writer per key: the stale seed the test itself wrote.
+// So "the fresh run re-stamped this key" is pinned by ORDER, which load
+// cannot invert: the stored stamp must parse, be strictly newer than the
+// seeded one, and not predate the run - `runStartedAt` is Date.now() taken
+// just before startApp, so a stamp from a cached Date, a misread clock or the
+// last success's time written again reds even though it beats the seed. Both
+// bounds are orders, never wall-clock windows: the seed is
 // REFRESH_MAX_AGE_MS + 60 s old, so no single-test stretch and no plausible
-// clock step crosses the gap; an unwritten or corrupt stamp reds on either
-// line.
-function expectRestamped(getter, seededValue) {
+// clock step crosses the lower gap, and the upper bound only asks that the
+// stamp come from this run. An unwritten or corrupt stamp reds on a line.
+function expectRestamped(getter, seededValue, runStartedAt) {
   const stored = getter();
-  expect(Number.isNaN(Date.parse(stored))).toBe(false);
-  expect(Date.parse(stored)).toBeGreaterThan(Date.parse(seededValue));
+  const storedMs = Date.parse(stored);
+  expect(Number.isNaN(storedMs)).toBe(false);
+  expect(storedMs).toBeGreaterThan(Date.parse(seededValue));
+  expect(storedMs).toBeGreaterThanOrEqual(runStartedAt);
 }
 
 // --- Waiting helpers -------------------------------------------------------------
@@ -463,6 +469,7 @@ describe('startup wiki refresh', () => {
     seedMeta('disassembly_status', 'done');
     seedMeta('ge_catalogue_last_harvest', seedStale('ge_catalogue_last_harvest'));
     seedMeta('ge_catalogue_status', 'done');
+    const runStartedAt = Date.now();
     await startApp();
 
     await waitForStatus('/api/methods/harvest-status', 'done');
@@ -486,17 +493,17 @@ describe('startup wiki refresh', () => {
     expect(updateHarvest.runUpdateHarvest).toHaveBeenCalledTimes(1);
 
     // All nine stamps were re-stamped by the fresh runs (see expectRestamped:
-    // strictly newer than the stale seed this test wrote - an order, never a
-    // wall-clock window; issue #974).
-    expectRestamped(() => getMetaValue('methods_last_harvest'), seeded.methods_last_harvest);
-    expectRestamped(() => getSyncValue('last_sync'), seeded.last_sync);
-    expectRestamped(() => getMetaValue('shops_last_harvest'), seeded.shops_last_harvest);
-    expectRestamped(() => getMetaValue('drops_last_harvest'), seeded.drops_last_harvest);
-    expectRestamped(() => getMetaValue('archaeology_last_harvest'), seeded.archaeology_last_harvest);
-    expectRestamped(() => getMetaValue('bonuses_last_harvest'), seeded.bonuses_last_harvest);
-    expectRestamped(() => getMetaValue('disassembly_last_harvest'), seeded.disassembly_last_harvest);
-    expectRestamped(() => getMetaValue('ge_catalogue_last_harvest'), seeded.ge_catalogue_last_harvest);
-    expectRestamped(() => getMetaValue('farming_seeds_last_harvest'), seeded.farming_seeds_last_harvest);
+    // strictly newer than the stale seed this test wrote and not before the
+    // run started - orders, never wall-clock windows; issues #974, #1019).
+    expectRestamped(() => getMetaValue('methods_last_harvest'), seeded.methods_last_harvest, runStartedAt);
+    expectRestamped(() => getSyncValue('last_sync'), seeded.last_sync, runStartedAt);
+    expectRestamped(() => getMetaValue('shops_last_harvest'), seeded.shops_last_harvest, runStartedAt);
+    expectRestamped(() => getMetaValue('drops_last_harvest'), seeded.drops_last_harvest, runStartedAt);
+    expectRestamped(() => getMetaValue('archaeology_last_harvest'), seeded.archaeology_last_harvest, runStartedAt);
+    expectRestamped(() => getMetaValue('bonuses_last_harvest'), seeded.bonuses_last_harvest, runStartedAt);
+    expectRestamped(() => getMetaValue('disassembly_last_harvest'), seeded.disassembly_last_harvest, runStartedAt);
+    expectRestamped(() => getMetaValue('ge_catalogue_last_harvest'), seeded.ge_catalogue_last_harvest, runStartedAt);
+    expectRestamped(() => getMetaValue('farming_seeds_last_harvest'), seeded.farming_seeds_last_harvest, runStartedAt);
   });
 
   test('a stored syncing status with no live sync reports error and does not restart by itself', async () => {
@@ -667,12 +674,14 @@ describe('startup wiki refresh', () => {
     const shopsSeededStale = staleIso();
     seedMeta('shops_last_harvest', shopsSeededStale);
     seedMeta('shops_status', 'done');
+    const runStartedAt = Date.now();
     await startApp();
 
     await waitForStatus('/api/shops/harvest-status', 'done');
-    // Re-stamped by the fresh run - by order, not a wall-clock window (see
-    // expectRestamped; issue #974).
-    expectRestamped(() => getMetaValue('shops_last_harvest'), shopsSeededStale);
+    // Re-stamped by the fresh run - by order, not a wall-clock window: newer
+    // than the seed and not before the run (see expectRestamped; issues #974,
+    // #1019).
+    expectRestamped(() => getMetaValue('shops_last_harvest'), shopsSeededStale, runStartedAt);
   });
 
   test('a fresh shop stamp starts no shop harvest', async () => {

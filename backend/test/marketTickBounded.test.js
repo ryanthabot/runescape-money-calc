@@ -34,13 +34,15 @@ const { BATCH_SIZE, inBatches } = require('../src/services/boundedWrite');
 //   statements' real share, plus the first batch's interpreter tier-up
 //   (a withRowCost shadow is fresh per test, so each test's longest stall is
 //   its FIRST batch; issue #974) - and the measured ratios span ~20x (a
-//   loaded laptop) to ~54x (an idle machine). The lowest measured is ~20x,
-//   about 2x the 11x inflation the #927 verification measured on a saturated
-//   16-core box, so load inflating a reading cannot red it, while the
-//   regression misses it by 2x. `longestStall` readings only inflate under
-//   load, which is why the demonstrator asserts a LOWER bound: it cannot red
-//   because the machine was busy - a red there means the instrument or the
-//   shape changed, never flake.
+//   loaded laptop) to ~54x (an idle machine). The #993 review added the
+//   saturated-machine reading: at 88% CPU the snapshot one-batch stall read
+//   84 ms against the 300 ms ceiling. The ~20x ratio is about 2x the 11x
+//   inflation the #927 verification measured on a saturated 16-core box, so
+//   load inflating a reading has not red it, while the regression misses it
+//   by 2x. `longestStall` readings only inflate under load, which is why the
+//   demonstrator asserts a LOWER bound: it cannot red because the machine
+//   was busy - a red there means the instrument or the shape changed, never
+//   flake.
 // - Every wall clock the tests themselves run on is named and generous. The
 //   injected-cost tests burn several hundred ms of real busy-wait by
 //   construction and load inflates a test's wall time 2-4.3x, so each carries
@@ -67,10 +69,11 @@ const BUDGET_MS = 100;
 // sits at half the unbounded total - 60x one batch's injected cost, and
 // ~20-54x the instrument's actual one-batch reading across the machines it
 // has been measured on (the reading adds the statements' real share and the
-// first batch's tier-up to the injected 5 ms; issue #974) - the lowest
-// measured ratio is about 2x the 6-11x inflation the #927 verification
-// measured on a saturated 16-core box, while a lost batching still misses
-// it by 2x.
+// first batch's tier-up to the injected 5 ms; issue #974); at 88% CPU the
+// snapshot one-batch stall read 84 ms against the 300 ms ceiling (#993
+// review). The ~20x ratio is about 2x the 6-11x inflation the #927
+// verification measured on a saturated 16-core box, while a lost batching
+// still misses it by 2x.
 const SNAPSHOT_ROWS = 30000;
 const SNAPSHOT_UNBOUNDED_MS = SNAPSHOT_ROWS * ROW_COST_MS;
 
