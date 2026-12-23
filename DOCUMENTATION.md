@@ -627,7 +627,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   trade age) and the block averages as a strip of `Stat`s; **What to offer** as a strip of four
   (`components/OfferHint.js`: the margin after tax, the margin, the two offers — a side with no
   suggestion is the em dash with the route's reason, and so are both margins until the route
-  answers `margin` / `margin_after_tax`); the price history in a `Section` with range chips;
+  answers `margin` / `margin_after_tax`); the price history in a `Section` with range chips
+  (a ranged answer's `gaps` drawn as hatched, labelled unknown stretches, the price line broken
+  across them, and their spans named in the chart's accessible description; a day with no stored
+  price is a gap, not a point, so a volume stored for it has no bar — the chart reads a price per
+  point and its overlays are index-aligned to the points);
   the facts as a strip; "Where it comes from" as a shared `Section`; and a quantity calculator
   whose "Spend (gp)" field is the shared `MoneyInput` (a budget sets the quantity it buys).
   **`/search` is the market home**: the item search (the shared `ItemPicker`, controlled by the

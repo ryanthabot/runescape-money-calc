@@ -1,7 +1,7 @@
 import { useState, useEffect, useId, useLayoutEffect, useRef } from 'react';
 import { getItemHistory, getApiErrorMessage } from '../api';
 import { formatGp, formatNumber } from '../money';
-import { formatChartDay, formatChartMonth } from '../dateTime';
+import { formatChartDay, formatChartMonth, formatDateLong } from '../dateTime';
 import ErrorState from './ErrorState';
 import '../styles/PriceChart.css';
 
@@ -110,6 +110,20 @@ function isMonthStart(day) {
   return typeof day === 'string' && day.slice(8, 10) === '01';
 }
 
+// The UTC day a point belongs to: the stored day of a daily row, else the date
+// of the instant an archive row was captured at. Gap spans are whole UTC days,
+// so every comparison against them goes through this.
+function pointDay(point) {
+  const value = point.day || point.at || point.capturedAt;
+  return typeof value === 'string' ? value.slice(0, 10) : '';
+}
+
+const DAY_MS = 86400000;
+
+function daysBetween(from, to) {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS) + 1;
+}
+
 function LegendSwatchLine({ className, color, dash }) {
   return (
     <svg
@@ -161,7 +175,10 @@ function useContainerWidth() {
 }
 
 // `series` holds every overlay cut to the drawn points, keyed by overlay key.
-function HistoryChartSvg({ points, series, show, probe, onProbe, width, gradientId }) {
+// `gaps` are the ranged answer's spans of UTC days with no stored point, cut to
+// the drawn window: each is shaded as an unknown stretch, the line breaks
+// across it, and the chart's description names it.
+function HistoryChartSvg({ points, series, show, probe, onProbe, width, gradientId, gaps = [] }) {
   const count = points.length;
   const W = width;
   const H = chartHeight(W);
@@ -174,6 +191,8 @@ function HistoryChartSvg({ points, series, show, probe, onProbe, width, gradient
   const priceBottom = PAD.top + plotH - volH - BAND_GAP;
   const volBottom = PAD.top + plotH;
   const dateBaseline = volBottom + 17;
+  const gapPatternId = useId();
+  const gapDescId = useId();
 
   const medianLatest = latestOf(series.median);
   const medianShown = Boolean(show && show.median) && medianLatest != null;
@@ -204,6 +223,68 @@ function HistoryChartSvg({ points, series, show, probe, onProbe, width, gradient
   const y = (price) => priceTop + (1 - (price - scale.lo) / (scale.hi - scale.lo)) * (priceBottom - priceTop);
   const maxVolume = Math.max(1, ...points.map((p) => p.volume || 0));
   const barW = clamp((plotW / count) * 0.66, 1, 24);
+
+  // Each gap shades the days between the points either side of it: from the
+  // last point before it to the first point after it, or the plot's edge when
+  // it reaches past the drawn series. A gap that overlaps nothing drawn is
+  // dropped. The same boundary breaks the price line and its wash, so an
+  // outage is never drawn as one continuous line.
+  const pointDays = points.map(pointDay);
+  const gapBands = [];
+  const breakBefore = new Set();
+  gaps.forEach((gap, g) => {
+    let before = -1;
+    let after = -1;
+    for (let i = 0; i < count; i += 1) {
+      if (pointDays[i] < gap.from) before = i;
+      else if (pointDays[i] > gap.to) {
+        after = i;
+        break;
+      }
+    }
+    const left = before >= 0 ? x(before) : plotLeft;
+    const right = after >= 0 ? x(after) : plotRight;
+    if (right - left < 1) return;
+    if (after > 0) breakBefore.add(after);
+    gapBands.push({
+      key: `${gap.from}-${gap.to}-${g}`,
+      from: gap.from,
+      to: gap.to,
+      days: gap.days || daysBetween(gap.from, gap.to),
+      left,
+      width: right - left,
+      label:
+        gap.from === gap.to
+          ? formatChartDay(gap.from)
+          : `${formatChartDay(gap.from)} – ${formatChartDay(gap.to)}`
+    });
+  });
+
+  // The price line's unbroken runs: one per stretch between gaps.
+  const runs = [];
+  let run = [];
+  for (let i = 0; i < count; i += 1) {
+    if (breakBefore.has(i) && run.length > 0) {
+      runs.push(run);
+      run = [];
+    }
+    run.push(i);
+  }
+  if (run.length > 0) runs.push(run);
+
+  // The gaps in words, for the chart's accessible description (the visible
+  // labels are flattened by role="img"; this is what a screen reader reads).
+  const gapSummary = gapBands.length
+    ? `No stored price data: ${gapBands
+        .map((gap) => {
+          const span =
+            gap.from === gap.to
+              ? formatDateLong(gap.from)
+              : `${formatDateLong(gap.from)} to ${formatDateLong(gap.to)}`;
+          return `${span} (${gap.days} ${gap.days === 1 ? 'day' : 'days'})`;
+        })
+        .join('; ')}.`
+    : null;
 
   // Month starts between the end labels: a hairline and the month's name, only
   // where they clear their neighbours.
@@ -315,6 +396,7 @@ function HistoryChartSvg({ points, series, show, probe, onProbe, width, gradient
       className="history-chart-svg"
       role="img"
       aria-label={ariaLabel}
+      aria-describedby={gapSummary ? gapDescId : undefined}
       tabIndex={0}
       onPointerMove={(event) => onProbe(indexFromPointer(event))}
       onPointerLeave={() => onProbe(null)}
@@ -327,7 +409,20 @@ function HistoryChartSvg({ points, series, show, probe, onProbe, width, gradient
           <stop offset="0%" stopColor="var(--chart-price)" stopOpacity="0.18" />
           <stop offset="100%" stopColor="var(--chart-price)" stopOpacity="0" />
         </linearGradient>
+        {/* An unknown stretch reads as hatched, never as a flat surface: the
+            band is a texture, not a price area. */}
+        <pattern
+          id={gapPatternId}
+          width="7"
+          height="7"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(45)"
+        >
+          <rect width="7" height="7" fill="var(--bg-tertiary)" />
+          <line x1="0" y1="0" x2="0" y2="7" stroke="var(--border-strong)" strokeWidth="1" />
+        </pattern>
       </defs>
+      {gapSummary && <desc id={gapDescId}>{gapSummary}</desc>}
 
       {monthTicks.map((tick) => (
         <line
@@ -351,6 +446,40 @@ function HistoryChartSvg({ points, series, show, probe, onProbe, width, gradient
       ))}
       <line className="chart-grid-line chart-grid-line-base" x1={plotLeft} y1={volBottom} x2={plotRight} y2={volBottom} />
 
+      {/* The unknown stretches: one hatched band per gap, labelled with its
+          date span where the band is wide enough for the text. */}
+      {gapBands.map((gap) => (
+        <g key={gap.key} className="chart-gap">
+          <title>{`No stored price data: ${gap.label}`}</title>
+          <rect
+            className="chart-gap-band"
+            x={gap.left}
+            y={priceTop}
+            width={gap.width}
+            height={priceBottom - priceTop}
+            fill={`url(#${gapPatternId})`}
+          />
+          {gap.width >= gap.label.length * DATE_PILL_CHAR_WIDTH + DATE_PILL_PADDING * 2 && (
+            <text
+              className="chart-gap-label chart-text"
+              x={gap.left + gap.width / 2}
+              y={(priceTop + priceBottom) / 2 + 4}
+              textAnchor="middle"
+            >
+              {gap.label}
+            </text>
+          )}
+        </g>
+      ))}
+
+      {/* Volume is drawn per point. A day with no stored price is not a point:
+          the ranged answer keeps it in `gaps` (hatched above), so any volume
+          stored for it has no bar. A bar would need a point with no price,
+          which the chart's geometry does not hold - the scale, line, area,
+          dots and readout all read a point's price - and which reopens the
+          ranged answer's "a gap day is never a point" rule (#943); the day is
+          named in the gap band and the chart's description instead
+          (DOCUMENTATION.md, the history route). */}
       {points.map((p, i) => (
         <rect
           key={`vol-${i}`}
@@ -362,27 +491,30 @@ function HistoryChartSvg({ points, series, show, probe, onProbe, width, gradient
         />
       ))}
 
-      {count > 1 && (
-        <>
-          <polygon
-            className="history-area"
-            fill={`url(#${gradientId})`}
-            points={
-              points
-                .map((p, i) => `${x(i).toFixed(1)},${y(p.price).toFixed(1)}`)
-                .concat(
-                  `${x(count - 1).toFixed(1)},${priceBottom}`,
-                  `${x(0).toFixed(1)},${priceBottom}`
-                )
-                .join(' ')
-            }
-          />
-          <polyline
-            className="history-price-line"
-            points={points.map((p, i) => `${x(i).toFixed(1)},${y(p.price).toFixed(1)}`).join(' ')}
-          />
-        </>
-      )}
+      {count > 1 &&
+        runs
+          .filter((indices) => indices.length > 1)
+          .map((indices, r) => (
+            <g key={`run-${r}`}>
+              <polygon
+                className="history-area"
+                fill={`url(#${gradientId})`}
+                points={indices
+                  .map((i) => `${x(i).toFixed(1)},${y(points[i].price).toFixed(1)}`)
+                  .concat(
+                    `${x(indices[indices.length - 1]).toFixed(1)},${priceBottom}`,
+                    `${x(indices[0]).toFixed(1)},${priceBottom}`
+                  )
+                  .join(' ')}
+              />
+              <polyline
+                className="history-price-line"
+                points={indices
+                  .map((i) => `${x(i).toFixed(1)},${y(points[i].price).toFixed(1)}`)
+                  .join(' ')}
+              />
+            </g>
+          ))}
 
       {visible.filter((overlay) => overlay.key !== 'median').map(overlayLine)}
 
@@ -530,6 +662,7 @@ const NO_HISTORY = Object.freeze({
   status: 'loading',
   points: null,
   overlays: null,
+  gaps: null,
   daysStored: 0,
   error: null
 });
@@ -567,6 +700,9 @@ export function ItemHistoryChart({ itemId, ranges = null, defaultRange = null })
           status: 'ready',
           points: pts,
           overlays: response.data && response.data.overlays ? response.data.overlays : null,
+          // The ranged answer's spans of UTC days with no stored point. The
+          // legacy last-90 answer has none, so this stays null there.
+          gaps: response.data && Array.isArray(response.data.gaps) ? response.data.gaps : null,
           daysStored:
             response.data && typeof response.data.days_stored === 'number'
               ? response.data.days_stored
@@ -581,6 +717,7 @@ export function ItemHistoryChart({ itemId, ranges = null, defaultRange = null })
           status: 'error',
           points: null,
           overlays: null,
+          gaps: null,
           daysStored: 0,
           error: getApiErrorMessage(err, 'Unable to load price history.')
         });
@@ -628,6 +765,7 @@ export function ItemHistoryChart({ itemId, ranges = null, defaultRange = null })
     <PriceHistoryChart
       points={current.points}
       overlays={current.overlays}
+      gaps={current.gaps}
       daysStored={current.daysStored}
       ranges={ranges}
       rangeKey={rangeKey}
@@ -636,7 +774,15 @@ export function ItemHistoryChart({ itemId, ranges = null, defaultRange = null })
   );
 }
 
-function PriceHistoryChart({ points, overlays, daysStored, ranges = null, rangeKey = null, onRangeChange = null }) {
+function PriceHistoryChart({
+  points,
+  overlays,
+  gaps = null,
+  daysStored,
+  ranges = null,
+  rangeKey = null,
+  onRangeChange = null
+}) {
   const [show, setShow] = useState(SHOW_NONE);
   const [probe, setProbe] = useState(null);
   const gradientId = useId();
@@ -658,6 +804,22 @@ function PriceHistoryChart({ points, overlays, daysStored, ranges = null, rangeK
     series[overlay.key] = values.slice(offset);
   }
   const count = shown.length;
+  // The ranged answer's gaps, cut to the drawn window: one that began before
+  // the window still shades its left edge, and one reaching past it its right.
+  // The answer counts UTC days, so the window is the shown points' day span.
+  const firstDay = count > 0 ? pointDay(shown[0]) : '';
+  const lastDay = count > 0 ? pointDay(shown[count - 1]) : '';
+  const drawnGaps =
+    Array.isArray(gaps) && firstDay && lastDay
+      ? gaps
+          .map((gap) => {
+            const from = gap.from < firstDay ? firstDay : gap.from;
+            const to = gap.to > lastDay ? lastDay : gap.to;
+            if (from > to) return null;
+            return { ...gap, from, to, days: daysBetween(from, to) };
+          })
+          .filter(Boolean)
+      : [];
   const recorded = daysStored || points.length;
   const safeProbe = probe != null && probe < count ? probe : null;
   const readoutIndex = safeProbe == null ? count - 1 : safeProbe;
@@ -754,6 +916,7 @@ function PriceHistoryChart({ points, overlays, daysStored, ranges = null, rangeK
           onProbe={setProbe}
           width={width}
           gradientId={gradientId}
+          gaps={drawnGaps}
         />
       </div>
       <dl className="history-chart-legend">
