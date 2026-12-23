@@ -1046,7 +1046,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   in. Each served position's `item_name` is the catalogue's current name when its
   `api_item_id` resolves in the catalogue, else the newest trade's stored item name
   (newest by traded_at, then id), else the bare item id — a renamed holding shows the
-  catalogue name, not the stale log name (#948's rule). Each position's `current_price`
+  catalogue name, not the stale log name (#948's rule). Each position's `wiki_url` agrees
+  with that label: the catalogue name's page for a resolved id, the stored trade name's
+  page only when that name is a page title — a name made only of digits is the bare id
+  the offer-reader ingest stored while the catalogue was cold (routes/trades.js), and it
+  answers null rather than a wiki page that does not exist. Each position's `current_price`
   labels its own price: kind
   `latest` (a live WeirdGloop `/latest` price) carries the feed's own instant as
   `fetched_at` and its age as `age_seconds` — the response's timestamp for that entry,
