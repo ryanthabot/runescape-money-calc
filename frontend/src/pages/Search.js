@@ -711,6 +711,9 @@ function PriceTables({ onOpen }) {
   const [answer, setAnswer] = useState(NO_TABLES);
   // The table the player opened; null until then, and until the list names one.
   const [opened, setOpened] = useState(null);
+  // Every pick, including one of the already-open table: it is the refresh
+  // gesture, and it is part of the open table's key below (#1027).
+  const [pick, setPick] = useState(0);
   const labelPrefix = useId();
 
   useEffect(() => {
@@ -755,13 +758,24 @@ function PriceTables({ onOpen }) {
       : withItems.find((table) => tableKind(table) !== 'category')?.id.toString() ?? null;
   const openTable = tables.find((table) => String(table.id) === chosen) || null;
   const harvesting = harvest && harvest.status === 'running';
+  // The walk holds every row in memory and lands them in one transaction at
+  // the end, so the open table read before it landed keeps its old rows. Its
+  // last success is part of the table's key: when a walk finishes the key
+  // moves and the table is read again (#1027).
+  const walkLanded = harvest?.last_success?.harvested_at ?? '';
 
-  // While the walk runs the list is asked again on the poll beat: the walking
-  // note promises the category tables fill in as it goes, and this read is
-  // how the player watches it happen (#899). The answer carries the walk's
-  // status too, so the poll ends itself when the walk ends — its last answer
-  // is already the filled-in list — and on unmount. A failed poll read is not
-  // fatal: the list on screen stays, and the next tick asks again.
+  const pickTable = (id) => {
+    setOpened(id);
+    setPick((n) => n + 1);
+  };
+
+  // While the walk runs the list is asked again on the poll beat: the walk
+  // lands its whole store when it finishes, so this read is how the page sees
+  // it finish and the open table reloads with it (#899, #1027). The answer
+  // carries the walk's status too, so the poll ends itself when the walk ends
+  // — its last answer is already the filled-in list — and on unmount. A
+  // failed poll read is not fatal: the list on screen stays, and the next
+  // tick asks again.
   useEffect(() => {
     if (!harvesting) return undefined;
     let cancelled = false;
@@ -830,7 +844,7 @@ function PriceTables({ onOpen }) {
                         key={table.id}
                         table={table}
                         pressed={chosen === String(table.id)}
-                        onSelect={setOpened}
+                        onSelect={pickTable}
                       />
                     ))}
                   </div>
@@ -842,7 +856,7 @@ function PriceTables({ onOpen }) {
               <Field label="Jagex's category" className="home-table-category">
                 <Select
                   value={openTable && tableKind(openTable) === 'category' ? chosen : ''}
-                  onChange={(event) => setOpened(event.target.value || null)}
+                  onChange={(event) => pickTable(event.target.value || null)}
                   options={[
                     { value: '', label: 'Pick a category' },
                     ...categories.map((table) => ({
@@ -856,7 +870,8 @@ function PriceTables({ onOpen }) {
 
             {harvesting ? (
               <Note role="status" icon={<span className="loading-spinner" aria-hidden="true" />}>
-                Walking Jagex&apos;s Grand Exchange catalogue — category tables fill in as it goes.
+                Walking Jagex&apos;s Grand Exchange catalogue — the category tables appear when the
+                walk finishes.
               </Note>
             ) : (
               categories.length === 0 && (
@@ -871,7 +886,12 @@ function PriceTables({ onOpen }) {
       </Panel>
 
       {openTable && (
-        <PriceTable key={chosen} id={openTable.id} name={openTable.name} onOpen={onOpen} />
+        <PriceTable
+          key={`${chosen}:${pick}:${walkLanded}`}
+          id={openTable.id}
+          name={openTable.name}
+          onOpen={onOpen}
+        />
       )}
     </>
   );
