@@ -250,7 +250,7 @@ function staleIso() {
 // key: the stale seed the test itself wrote. So "the fresh run re-stamped
 // this key" is pinned by ORDER, which load cannot invert: the stored stamp
 // must parse and be strictly newer than the seeded one. The seed is
-// REFRESH_MAX_AGE_MS - 60 s old, so no single-test stretch and no plausible
+// REFRESH_MAX_AGE_MS + 60 s old, so no single-test stretch and no plausible
 // clock step crosses the gap; an unwritten or corrupt stamp reds on either
 // line.
 function expectRestamped(getter, seededValue) {
