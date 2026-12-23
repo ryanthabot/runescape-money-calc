@@ -78,8 +78,11 @@ const ITEM = 'Iron arrow';
 const ITEM_ID = require('./fixtures/rs-mapping.json').find((item) => item.name === ITEM).id;
 
 // The trades the accessibility pass needs on the page: one in January and one
-// in February, so a From filter shows a subset with its own summary strip. They
-// are ordinary stored rows, written through the API, and removed afterwards.
+// in February, so a From/To filter shows a subset with its own summary strip.
+// They are ordinary stored rows, written through the API, and removed
+// afterwards. The February figures are deliberately not round: the summary
+// strip is asserted by its exact text, so no other row's sub-figure can
+// satisfy it by accident.
 const AXE_NOTE = 'e2e trades axe states';
 const AXE_TRADES = [
   {
@@ -95,8 +98,8 @@ const AXE_TRADES = [
     item_name: ITEM,
     api_item_id: ITEM_ID,
     direction: 'sell',
-    quantity: 2,
-    price_each: 3000,
+    quantity: 7,
+    price_each: 1111,
     traded_at: '2026-02-20T11:00:00',
     note: AXE_NOTE
   }
@@ -340,15 +343,21 @@ test('the page, its rows, its filtered list, its dialogs and its load error have
       await scan(page, '.modal-dialog');
       await flaggedConfirm.getByRole('button', { name: 'Cancel' }).click();
 
-      // The list after a filter: a subset, with its own summary strip.
+      // The list after a filter: a subset, with its own summary strip. The To
+      // bound keeps every row another spec recorded on the shared database's
+      // clock out of the subset (a date-only To is its whole day).
       await page.getByLabel('From', { exact: true }).fill('2026-02-01');
+      await page.getByLabel('To', { exact: true }).fill('2026-02-20');
       const filtered = page
         .locator('tr.data-table-row, .data-table-card')
         .filter({ hasText: AXE_NOTE });
       await expect(filtered).toHaveCount(1);
       await expect(page.getByText(/trades? match(?:es)? the current filters/)).toBeVisible();
-      // The strip sums the filtered subset, not the whole log.
-      await expect(page.locator('.trades-totals')).toContainText('6,000 gp');
+      // The strip sums the filtered subset, not the whole log: its exact text
+      // is the February trade's own figures.
+      await expect(page.locator('.trades-totals')).toHaveText(
+        'Bought0 gp0 buysSold7,777 gp1 sell'
+      );
       await settle(page);
       await scan(page, '.trades-page');
 
@@ -357,10 +366,10 @@ test('the page, its rows, its filtered list, its dialogs and its load error have
       const edit = page.getByRole('dialog', { name: 'Edit trade' });
       await expect(edit).toBeVisible();
       await expect(edit.getByLabel(/^Item/)).toHaveValue(ITEM);
-      await expect(edit.getByLabel(/^Quantity/)).toHaveValue('2');
-      await expect(edit.getByLabel(/^Price each/)).toHaveValue('3,000');
+      await expect(edit.getByLabel(/^Quantity/)).toHaveValue('7');
+      await expect(edit.getByLabel(/^Price each/)).toHaveValue('1,111');
       await expect(edit.getByLabel(/^Traded on/)).toHaveValue('2026-02-20');
-      await expect(edit.getByText('6,000 gp')).toBeVisible();
+      await expect(edit.getByText('7,777 gp')).toBeVisible();
       await settle(page);
       await scan(page, '.modal-dialog');
       await edit.getByRole('button', { name: 'Cancel' }).click();
@@ -368,7 +377,7 @@ test('the page, its rows, its filtered list, its dialogs and its load error have
       // The delete confirmation behind ConfirmModal.
       await filtered.getByRole('button', { name: /^Delete / }).click();
       const confirm = page.getByRole('alertdialog', { name: 'Delete this trade?' });
-      await expect(confirm).toContainText('Sell 2 × Iron arrow for 6,000 gp');
+      await expect(confirm).toContainText('Sell 7 × Iron arrow for 7,777 gp');
       await settle(page);
       await scan(page, '.modal-dialog');
       await confirm.getByRole('button', { name: 'Cancel' }).click();
