@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
 import { signalDetail, signalHint, signalLabelsOf, signalName, SIGNAL_WORDS } from '../marketSignals';
 
 // The words of the backend's market signals: how a label reads, and what the
@@ -126,5 +128,17 @@ describe('signalLabelsOf', () => {
 
   it('keeps only the strings: a label that is not one cannot be asked for', () => {
     expect(signalLabelsOf({ signal_labels: ['surge', 7, null, '', 'thin'] })).toEqual(['surge', 'thin']);
+  });
+});
+
+describe('the stored-day wording', () => {
+  // A bare `YYYY-MM-DD` day is recognised by timeAgo.js's one predicate
+  // (isStoredDay); a private copy here is how the app grew three spellings of
+  // the same figure.
+  const source = fs.readFileSync(path.join(__dirname, '..', 'marketSignals.js'), 'utf8');
+
+  it('defines no bare-day pattern of its own', () => {
+    expect(source.match(/BARE_DAY/)).toBeNull();
+    expect(source.match(/\\d\{4\}-\\d\{2\}-\\d\{2\}/)).toBeNull();
   });
 });

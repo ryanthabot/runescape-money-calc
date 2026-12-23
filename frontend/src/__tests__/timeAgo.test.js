@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { figureAge, formatAge, formatClock, formatDay, formatTimeAgo } from '../timeAgo';
+import { figureAge, formatAge, formatClock, formatDay, formatTimeAgo, isStoredDay } from '../timeAgo';
 
 describe('formatAge', () => {
   it('writes an age in seconds in the same words formatTimeAgo uses', () => {
@@ -53,6 +53,28 @@ describe('formatTimeAgo', () => {
     const now = Date.parse('2026-12-17T15:00:00.000Z');
     expect(formatTimeAgo('2026-12-17T14:55:00.000Z', now)).toBe('5 min ago');
     expect(formatTimeAgo('not-a-date', now)).toBe('');
+  });
+});
+
+describe('isStoredDay', () => {
+  // The one predicate for a bare `YYYY-MM-DD` stored UTC day (the backend's
+  // price_history day), shared by formatDay, figureAge and the signals' age
+  // wording in marketSignals.js: surrounding whitespace is ignored, and only
+  // a string can name one.
+  it('recognises a bare stored day, trimmed', () => {
+    expect(isStoredDay('2026-12-20')).toBe(true);
+    expect(isStoredDay('  2026-12-20  ')).toBe(true);
+  });
+
+  it('recognises nothing else: a time, a nonsense string, or a non-string', () => {
+    expect(isStoredDay('2026-12-20T03:00:00.000Z')).toBe(false);
+    expect(isStoredDay('not-a-day')).toBe(false);
+    expect(isStoredDay('')).toBe(false);
+    expect(isStoredDay('   ')).toBe(false);
+    expect(isStoredDay(null)).toBe(false);
+    expect(isStoredDay(undefined)).toBe(false);
+    expect(isStoredDay(1739990400000)).toBe(false);
+    expect(isStoredDay(new Date(2026, 11, 20))).toBe(false);
   });
 });
 
