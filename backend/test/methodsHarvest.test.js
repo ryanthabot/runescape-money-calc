@@ -584,9 +584,7 @@ describe('POST /api/methods/harvest (wiki import)', () => {
     // the assertion below cannot pass on a stale id the update kept.
     setBuckets({ recipes: RECIPE_FIXTURES, mmg: MMG_FIXTURES });
     await harvestAndWait();
-    for (const page of pageIds.keys()) {
-      for (const row of variantRows(page)) expect(row.wiki_page_id).toBeNull();
-    }
+    for (const page of pageIds.keys()) expectEveryVariant(page, null);
 
     // The title cache knows each page id now (the cache-first path a real
     // harvest uses): the update path must write it to every variant row.
