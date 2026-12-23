@@ -97,5 +97,27 @@
     "highalch": 240000,
     "icon": null,
     "name": "Saradomin godsword"
+  },
+  {
+    "examine": "A grassy herb used in potions.",
+    "id": 231,
+    "members": true,
+    "lowalch": 1,
+    "limit": 10000,
+    "value": 3,
+    "highalch": 2,
+    "icon": null,
+    "name": "Snape grass"
+  },
+  {
+    "examine": "A tradeable membership bond.",
+    "id": 90004,
+    "members": false,
+    "lowalch": 0,
+    "limit": 10,
+    "value": 1,
+    "highalch": 0,
+    "icon": null,
+    "name": "Bond"
   }
 ]
