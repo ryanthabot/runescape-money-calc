@@ -32,11 +32,30 @@ describe('Money', () => {
   });
 
   it('an unknown price is an em dash in the muted ink, never 0', () => {
-    for (const value of [null, undefined, NaN, '1200']) {
+    for (const value of [null, undefined, NaN, '1,200', '12.5', '']) {
       const unknown = figure({ value });
       expect(unknown, String(value)).toHaveTextContent(/^—$/);
       expect(unknown).toHaveClass('rs-figure--unknown');
     }
+  });
+
+  it('renders an exact whole-gp amount past the safe integer, digit for digit', () => {
+    // A trade's exact product arrives as a decimal digit string: the shared
+    // figure groups every digit, never a rounded number.
+    const exact = figure({ value: '999999998000000001' });
+    expect(exact).toHaveTextContent(/^999,999,998,000,000,001 gp$/);
+    expect(exact).not.toHaveClass('rs-figure--unknown');
+    // It is never compacted (that form rounds), and a header carrying the unit
+    // still drops it.
+    expect(figure({ value: '999999998000000001', compact: true })).toHaveTextContent(
+      /^999,999,998,000,000,001 gp$/
+    );
+    expect(figure({ value: '999999998000000001', showUnit: false })).toHaveTextContent(
+      /^999,999,998,000,000,001$/
+    );
+    // A signed exact figure takes its sign's colour, like any other gain.
+    expect(figure({ value: '2500000', signed: true })).toHaveClass('trend-positive');
+    expect(figure({ value: '0', signed: true })).toHaveClass('trend-neutral');
   });
 
   it('rounds to the whole gp money.js rounds to', () => {

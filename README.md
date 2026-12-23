@@ -70,9 +70,10 @@ it is still flagged, but no exact product is derivable, so the string is left
 out rather than approximated. The CSV export carries both columns too, so a
 spreadsheet never has to trust its own `quantity × price_each`. The flag is
 consumed, not just served: the portfolio computes a flagged trade's cost from
-the exact product, and the Trades page shows a flagged row's total as the
-unknown figure (a dash), never a rounded one - in the row and in its delete
-confirmation.
+the exact product, and the Trades page shows a flagged row's exact total
+through the shared money figure - in the row, in its delete confirmation and in
+the summary strip's sums, which add the exact products instead of giving up
+past the safe range.
 
 ### Build it yourself
 

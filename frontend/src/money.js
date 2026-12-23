@@ -99,6 +99,28 @@ export function formatGpSigned(value, { compact = false } = {}) {
   return `${gp > 0 ? '+' : '-'}${formatGp(Math.abs(gp), { compact })}`;
 }
 
+// A whole gp amount past what a number holds exactly is carried as text - the
+// server's quantity_times_price, a decimal digit string - and summed as a
+// bigint. This is the one place that reads that spelling.
+const DIGITS = /^\d+$/;
+
+/** The exact whole-gp amount a decimal digit string carries, or null. */
+export function exactGp(value) {
+  return typeof value === 'string' && DIGITS.test(value) ? BigInt(value) : null;
+}
+
+/**
+ * Format an exact whole-gp amount, as the bigint `exactGp` reads:
+ * `999,999,998,000,000,001 gp`. Never compact: the compact form rounds, and an
+ * exact amount is shown exactly. `signed` writes a gain's plus; zero carries
+ * no sign.
+ */
+export function formatGpExact(value, { signed = false } = {}) {
+  if (typeof value !== 'bigint') return MISSING;
+  const text = `${value.toLocaleString('en-US')} gp`;
+  return signed && value > 0n ? `+${text}` : text;
+}
+
 /**
  * Format a plain number (quantity, volume, XP): `1,234,567`, or with
  * `{ compact: true }` `1.23m`. Fractions survive in full form; compact keeps

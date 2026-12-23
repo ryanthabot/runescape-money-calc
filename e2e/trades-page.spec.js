@@ -20,10 +20,10 @@ const API = resolvePorts().backendUrl;
 // A legacy trade whose quantity × price each is past what a whole number holds
 // exactly. The write paths refuse such a pair, so it is seeded through the
 // app's own database layer, pointed at this run's throwaway directory and
-// nowhere else. It carries the newest markup on the page (its total is the
-// unknown figure), so the accessibility test below scans it too, not only a
-// page without it. Item 7001 sits outside the fixture catalogue, so its wiki
-// link answers null and the name renders without one.
+// nowhere else. It carries the newest markup on the page (its exact total), so
+// the accessibility test below scans it too, not only a page without it. Item
+// 7001 sits outside the fixture catalogue, so its wiki link answers null and
+// the name renders without one.
 const FLAGGED_ITEM_ID = '7001';
 const FLAGGED_NOTE = 'e2e flagged product row';
 
@@ -234,7 +234,7 @@ test('record a trade, see it listed, export the CSV and delete it', async ({ pag
   await expect(entry(page)).toHaveCount(0);
 });
 
-test('a legacy trade whose product exceeds the safe integer is listed with an unknown total', async ({ page }) => {
+test('a legacy trade whose product exceeds the safe integer is listed with its exact total', async ({ page }) => {
   seedFlaggedTrade();
 
   await setPreference(page, 'runescape-calc-layout', 'cards');
@@ -244,21 +244,19 @@ test('a legacy trade whose product exceeds the safe integer is listed with an un
       .locator('tr.data-table-row, .data-table-card')
       .filter({ hasText: FLAGGED_NOTE });
     await expect(row).toHaveCount(1);
-    // The product is past what a whole number holds exactly: the total is
-    // the unknown figure, as the strip writes an unsafe sum, never the
-    // float's rounded digits presented as the trade's cost.
+    // The product is past what a whole number holds exactly: the server's
+    // exact digits through the shared figure, never the float's rounded ones.
     const total = row.locator('.data-table-card-emphasis .rs-money');
-    await expect(total).toHaveText('—');
-    await expect(total).toHaveClass(/rs-figure--unknown/);
+    await expect(total).toHaveText('999,999,998,000,000,001');
+    await expect(total).not.toHaveClass(/rs-figure--unknown/);
     await expect(row).not.toContainText('Unsafe product');
-    await expect(row).not.toContainText('999,999,998');
   } finally {
     removeFlaggedTrade();
   }
 });
 
 test('the page, its rows, its filtered list, its dialogs and its load error have no serious or critical axe violation', async ({ page }) => {
-  // The legacy row is seeded for the whole scan: its unknown total and the
+  // The legacy row is seeded for the whole scan: its exact total and the
   // delete confirmation that repeats it are the newest markup on the page,
   // and a scan of a page without them proves nothing about them.
   seedFlaggedTrade();
@@ -278,7 +276,9 @@ test('the page, its rows, its filtered list, its dialogs and its load error have
         .locator('tr.data-table-row, .data-table-card')
         .filter({ hasText: FLAGGED_NOTE });
       await expect(flagged).toHaveCount(1);
-      await expect(flagged.locator('.data-table-card-emphasis .rs-money')).toHaveText('—');
+      await expect(flagged.locator('.data-table-card-emphasis .rs-money')).toHaveText(
+        '999,999,998,000,000,001'
+      );
       await settle(page);
       await scan(page, '.trades-page');
       await scan(page, '.sidebar');

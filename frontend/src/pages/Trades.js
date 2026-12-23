@@ -37,7 +37,7 @@ import {
 } from '../components/icons';
 import { downloadBlob } from '../download';
 import { formatDateLong, formatTimestamp } from '../dateTime';
-import { formatGp, formatNumber } from '../money';
+import { formatNumber } from '../money';
 import { buildTradedAt, localDate, localTime, splitTradedAt } from '../tradeDates';
 import useChunkedList, { CHUNK_FAILED_MESSAGE } from '../useChunkedList';
 import '../styles/Trades.css';
@@ -94,16 +94,27 @@ const totalOf = (trade) => trade.quantity * trade.price_each;
 // is shown as one.
 const priced = (value) => (typeof value === 'number' && value > 0 ? value : null);
 
+// A flagged trade's exact total, as the digits the server derived with BigInt
+// (`quantity_times_price`, served beside `unsafe_product`): the float product
+// rounds the digits past Number.MAX_SAFE_INTEGER away, so the page shows the
+// stored truth through the shared Money figure, which groups the text.
+const exactTotalDigits = (trade) =>
+  trade.unsafe_product === true &&
+  typeof trade.quantity_times_price === 'string' &&
+  /^\d+$/.test(trade.quantity_times_price)
+    ? trade.quantity_times_price
+    : null;
+
 // A trade's total, or null when it is unknown: no price, or a product past
-// what a whole number holds exactly (`unsafe_product`, the server's rule). The
-// float product of a flagged trade rounds its digits away, so it is never
-// shown as a figure.
+// what a whole number holds exactly (`unsafe_product`, the server's rule) whose
+// exact digits were not served. The float product of a flagged trade rounds
+// its digits away, so it is never shown as a figure.
 const knownTotalOf = (trade) =>
   priced(trade.price_each) === null || trade.unsafe_product === true ? null : totalOf(trade);
 
-// A trade's total for a sentence: the unknown figure for a flagged trade,
-// else the float total in the one gp format.
-const totalTextOf = (trade) => formatGp(knownTotalOf(trade));
+// A trade's total as the page renders it: the exact digits when the server
+// served them, else the float total (or null, the shared unknown figure).
+const totalFigureOf = (trade) => exactTotalDigits(trade) ?? knownTotalOf(trade);
 
 const plural = (count, singular, pluralForm) => `${formatNumber(count)} ${count === 1 ? singular : pluralForm}`;
 
@@ -138,27 +149,49 @@ function renderTraded(trade) {
   return time ? formatTimestamp(trade.traded_at) : formatDateLong(trade.traded_at);
 }
 
+// A trade's total as an exact whole number, or null when no exact one is
+// known: a flagged product without its served digits, or a field a whole
+// number does not hold.
+const exactTotalOf = (trade) => {
+  if (trade.unsafe_product === true) {
+    const digits = exactTotalDigits(trade);
+    return digits === null ? null : BigInt(digits);
+  }
+  const total = totalOf(trade);
+  return Number.isSafeInteger(total) ? BigInt(total) : null;
+};
+
+// A sum as the strip's figures take it: a number while a whole number holds it
+// exactly, else its exact digits as text (Money groups them, never rounds).
+const sumFigure = (sum) =>
+  sum <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(sum) : sum.toString();
+
 // What the loaded trades moved: the coins buys took out and sells brought in,
-// and how many of each. A sum past what a whole number can hold exactly is
-// unknown, never a rounded figure.
+// and how many of each. The sum is exact - a flagged row's served product
+// included - so it is known past what a float holds; a side with even one
+// unknown total stays unknown, never a partial sum.
 function summarise(rows) {
-  let bought = 0;
-  let sold = 0;
+  let bought = 0n;
+  let sold = 0n;
   let buys = 0;
   let sells = 0;
+  let boughtUnknown = false;
+  let soldUnknown = false;
   for (const trade of rows) {
-    const total = totalOf(trade);
+    const total = exactTotalOf(trade);
     if (sideOf(trade) === 'buy') {
-      bought += total;
       buys += 1;
+      if (total === null) boughtUnknown = true;
+      else bought += total;
     } else {
-      sold += total;
       sells += 1;
+      if (total === null) soldUnknown = true;
+      else sold += total;
     }
   }
   return {
-    bought: Number.isSafeInteger(bought) ? bought : null,
-    sold: Number.isSafeInteger(sold) ? sold : null,
+    bought: boughtUnknown ? null : sumFigure(bought),
+    sold: soldUnknown ? null : sumFigure(sold),
     buys,
     sells
   };
@@ -800,10 +833,10 @@ function Trades() {
       label: 'Total (gp)',
       numeric: true,
       card: 'emphasis',
-      // A flagged trade's product is past what a whole number holds exactly:
-      // the same unknown figure the strip writes an unsafe sum as, never the
-      // float's rounded digits presented as the trade's cost.
-      render: (trade) => <Money value={knownTotalOf(trade)} compact showUnit={false} />
+      // A flagged trade's exact product is the server's digits, rendered by
+      // the shared figure; an unknown one is its em dash, never the float's
+      // rounded digits presented as the trade's cost.
+      render: (trade) => <Money value={totalFigureOf(trade)} compact showUnit={false} />
     },
     { key: 'traded_at', label: 'Traded', card: 'line', render: renderTraded },
     {
@@ -1002,7 +1035,12 @@ function Trades() {
       {tradeToDelete && (
         <ConfirmModal
           title="Delete this trade?"
-          message={`${sideLabel(tradeToDelete)} ${formatNumber(tradeToDelete.quantity)} × ${tradeToDelete.item_name} for ${totalTextOf(tradeToDelete)} on ${whenText(tradeToDelete)}. This cannot be undone.`}
+          message={
+            <>
+              {sideLabel(tradeToDelete)} {formatNumber(tradeToDelete.quantity)} × {tradeToDelete.item_name} for{' '}
+              <Money value={totalFigureOf(tradeToDelete)} /> on {whenText(tradeToDelete)}. This cannot be undone.
+            </>
+          }
           confirmLabel="Delete trade"
           busyLabel="Deleting…"
           busy={deleting}
