@@ -451,13 +451,19 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   day the archive's hourly captured rows when it has any, else that day's daily row
   (inside the wiki's 90-day window the backfill can fill those from upstream), with
   `gaps` labelling uncovered spans as `no stored data` rather than interpolating or
-  0-filling them. Every point carries its kind and age, and the chart overlays are
-  recomputed over the served series unchanged. The archive read is bounded: ranges up
+  0-filling them — a stored day whose price is unknown (missing or 0: a row is
+  stored when price > 0 or volume > 0) is labelled a gap too, never served as a
+  0 quote. Every point carries its kind and age, and the chart overlays are
+  recomputed over the served series unchanged, over priced points only: a window
+  with no priced day answers null instead of averaging 0s in. The archive read is
+  bounded: ranges up
   to the default 90-day window serve every hourly row (guarded at the capture's
   hourly worst case), longer ranges answer one point per UTC day — that day's newest
   capture — so a densely captured item's response holds a bounded point count, with
   fewer, coarser points the only visible difference. Without `days` the response is
-  the legacy last-90 view; no UI uses the ranged read yet.
+  the legacy last-90 view — the last 90 priced quotes, reaching past stored
+  unknown-price days to fill the window, while `days_stored` still counts every
+  stored day; no UI uses the ranged read yet.
 - Seasonal patterns are measured, not tipped. The Double XP and holiday event calendar ships
   as attributed game data (`backend/src/data/seasonal-events.json`, from the RuneScape Wiki),
   and `GET /api/market/seasonal` lists the current and upcoming windows with their wiki
