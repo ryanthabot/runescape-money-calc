@@ -3,6 +3,7 @@ const { archivePrice } = require('./marketHistory');
 // it must not come from wiki.js, which is the upstream client this pure service
 // may not import.
 const { stripTemplates } = require('./stripTemplates');
+const { compareCodeUnits } = require('./compareCodeUnits');
 
 // Seasonal patterns (Vision Goal 9): the Double XP and holiday event calendar as
 // static game data, and one item's track record around each event window from
@@ -223,7 +224,11 @@ function listCalendar(eventTypes, now = Date.now()) {
       }
     }
   }
-  const byStart = (a, b) => a.start.localeCompare(b.start) || a.type_id.localeCompare(b.type_id);
+  // Code-unit order via services/compareCodeUnits.js, not localeCompare: the
+  // calendar is a response ordering, so the same events must answer in the
+  // same order on every machine and ICU build (issue #968, the #879 sweep's
+  // tail).
+  const byStart = (a, b) => compareCodeUnits(a.start, b.start) || compareCodeUnits(a.type_id, b.type_id);
   current.sort(byStart);
   upcoming.sort(byStart);
   return { current, upcoming };
@@ -630,8 +635,11 @@ function mergeEventTypes(eventTypes, storedOccurrences) {
       if (isHttpUrl(row.wiki_url)) occurrence.wiki_url = row.wiki_url;
       occurrences.push(occurrence);
     }
-    // The file lists newest first; keep that order with harvested windows in it.
-    occurrences.sort((a, b) => b.start.localeCompare(a.start) || b.end.localeCompare(a.end));
+    // The file lists newest first; keep that order with harvested windows in
+    // it — descending code-unit order via services/compareCodeUnits.js, not
+    // localeCompare: this is a response ordering too, so it must answer the
+    // same on every machine and ICU build (issue #968).
+    occurrences.sort((a, b) => compareCodeUnits(b.start, a.start) || compareCodeUnits(b.end, a.end));
     return { ...type, occurrences };
   });
 }
