@@ -558,7 +558,8 @@ after it follow it. Where a later slice has a better answer it changes it here, 
 reason. Sections 6.1 to 6.8 are the second slice's (slices 1 and 2); 6.9 to 6.13 are the
 decisions of slices 7 and 10, and the parts they added; 6.14 is the second round's (slices 3
 and 4); 6.15 is slice 5's, the item page and the market home; 6.16 is slice 6's, Methods
-and Guides; 6.17 is the Trades page's (slice 13); 6.18 is slice 6b's, the Screener's movers, anomalies and signals.
+and Guides; 6.17 is slice 13's, the Trades page; 6.18 is slice 6b's, the Screener's
+movers, anomalies and signals.
 
 ### 6.1 Tokens: the three open risks, and the scale
 
