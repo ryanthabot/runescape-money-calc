@@ -1,0 +1,13 @@
+
+> runescape-calc-frontend@1.0.0 test
+> vitest run src/__tests__/useChunkedList.test.js
+
+
+ RUN  v5.1.2 C:/Users/ourde/.codeden/wt/runescape-calc/4623b4d7/frontend
+
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  01:10:20
+   Duration  10.22s (environment 71%, tests 16%, setup 11%, transform 1%, worker 1%, import 1%)
+
