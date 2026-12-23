@@ -477,9 +477,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   hourly worst case), longer ranges answer one point per UTC day — that day's newest
   capture — so a densely captured item's response holds a bounded point count, with
   fewer, coarser points the only visible difference. Without `days` the response is
-  the legacy last-90 view — the last 90 priced quotes, reaching past stored
-  unknown-price days to fill the window, while `days_stored` still counts every
-  stored day; no UI uses the ranged read yet.
+  the legacy last-90 view — the last 90 priced quotes, read across the
+  store's whole depth so the 200-day average covers the window even when
+  stored unknown-price days sit among the newest rows, while `days_stored`
+  still counts every stored day; no UI uses the ranged read yet.
 - Seasonal patterns are measured, not tipped. The Double XP and holiday event calendar ships
   as attributed game data (`backend/src/data/seasonal-events.json`, from the RuneScape Wiki),
   and `GET /api/market/seasonal` lists the current and upcoming windows with their wiki

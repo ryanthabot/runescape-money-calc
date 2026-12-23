@@ -57,13 +57,32 @@ function buildOverlays(seriesAsc) {
   // stay index-aligned with the input, so a caller that zips overlays with
   // points always reads the overlay for the point at the same index.
   const pricedPrices = (window) => window.filter(isPriced).map(priceOf);
-  const movingWindow = (n) =>
-    series.map((entry, i) => {
-      if (i + 1 < n) return null;
-      const window = pricedPrices(series.slice(i - n + 1, i + 1));
-      if (window.length === 0) return null;
-      return window.reduce((sum, value) => sum + value, 0) / window.length;
-    });
+  // The moving averages run on a running sum and count instead of slicing and
+  // re-summing each window (issue #1017: the per-window arrays cost ~30 ms at
+  // 2160 points). An unpriced entry contributes nothing, so it is skipped on
+  // both the way in and the way out; the output stays index-aligned with the
+  // input, and a window with no priced data stays null.
+  const movingWindow = (n) => {
+    const out = new Array(series.length).fill(null);
+    let sum = 0;
+    let count = 0;
+    for (let i = 0; i < series.length; i += 1) {
+      const entering = series[i];
+      if (isPriced(entering)) {
+        sum += priceOf(entering);
+        count += 1;
+      }
+      if (i >= n) {
+        const leaving = series[i - n];
+        if (isPriced(leaving)) {
+          sum -= priceOf(leaving);
+          count -= 1;
+        }
+      }
+      if (i + 1 >= n && count > 0) out[i] = sum / count;
+    }
+    return out;
+  };
   const ma30 = movingWindow(30);
   const ma90 = movingWindow(90);
   const ma200 = movingWindow(200);

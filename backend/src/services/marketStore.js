@@ -1,5 +1,5 @@
 const weirdgloop = require('./weirdgloop');
-const { median } = require('./chartStats');
+const { isPriced, median } = require('./chartStats');
 const { inBatches, yieldToEventLoop } = require('./boundedWrite');
 
 // Full-market price history store. The hourly item catalogue already contains
@@ -188,7 +188,6 @@ function statsFromSeries(seriesAsc) {
   };
   if (seriesAsc.length < 2) return base;
 
-  const isPriced = (row) => Number.isFinite(row.price) && row.price > 0;
   const priced = seriesAsc.filter(isPriced);
   const priced7 = seriesAsc.slice(-7).filter(isPriced);
   const priced30 = seriesAsc.slice(-30).filter(isPriced);
