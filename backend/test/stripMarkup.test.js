@@ -8,9 +8,15 @@
 // the mechanism: the old chains rescan the remainder per unclosed marker
 // start (O(starts x length)); the new passes walk the text once.
 const {
+  stripComments,
   stripCommentsAndRefs,
   stripCommentsAndClosedRefs,
-  linksToText
+  linksToText,
+  firstLinkTarget,
+  stripExternalLinks,
+  stripHtmlTags,
+  stripAngleTags,
+  stripElement
 } = require('../src/services/stripMarkup');
 
 // The regex chains #967 replaced, verbatim — the oracle only, never imported
@@ -206,6 +212,95 @@ describe('agreement with the regex chains', () => {
   test('seeded random long sequences agree', () => {
     checkAgreement(randomStrings(REF_TOKENS, 2000, 0x967));
     checkAgreement(randomStrings(LINK_TOKENS, 2000, 0x968));
+  });
+
+  // The #1015 passes, pinned the same way against their own regexes.
+  function expectSame(strings, checks) {
+    const mismatches = [];
+    for (const s of strings) {
+      for (const [label, got, want] of checks(s)) {
+        if (got !== want && mismatches.length < 5) {
+          mismatches.push(
+            `input ${JSON.stringify(s)}\n  ${label}: ${JSON.stringify(got)} (regex: ${JSON.stringify(want)})`
+          );
+        }
+      }
+    }
+    expect(mismatches).toEqual([]);
+  }
+
+  function exhaustive(tokens, depth) {
+    const all = [''];
+    let frontier = [''];
+    for (let d = 1; d <= depth; d += 1) {
+      const next = [];
+      for (const base of frontier) for (const token of tokens) next.push(base + token);
+      frontier = next;
+      all.push(...frontier);
+    }
+    return all;
+  }
+
+  function referenceFirstLinkTarget(text) {
+    const re = /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]/g;
+    let match;
+    while ((match = re.exec(text)) !== null) {
+      const target = match[1].trim();
+      if (target) return target;
+    }
+    return null;
+  }
+
+  test('comment sequences agree, with and without the space replacement', () => {
+    const strings = exhaustive(['<!--', '-->', 'a', '<', '!', '-'], 5);
+    expectSame(strings, (s) => [
+      ['stripComments', stripComments(s), s.replace(/<!--[\s\S]*?-->/g, '')],
+      ['stripComments space', stripComments(s, ' '), s.replace(/<!--[\s\S]*?-->/g, ' ')]
+    ]);
+  });
+
+  test('external-link sequences agree', () => {
+    const strings = exhaustive(['[http://', '[https://', '[', ']', ' ', 'a', ':'], 4);
+    expectSame(strings, (s) => [
+      ['stripExternalLinks', stripExternalLinks(s), s.replace(/\[https?:\/\/\S+\s+([^\]]+)\]/g, '$1')]
+    ]);
+  });
+
+  test('html-tag sequences agree, with and without the space replacement', () => {
+    const strings = exhaustive(['<', '>', '/', 'a', 'A', ' ', '!'], 5);
+    expectSame(strings, (s) => [
+      ['stripHtmlTags', stripHtmlTags(s), s.replace(/<\/?[a-z][^>]*>/gi, '')],
+      ['stripHtmlTags space', stripHtmlTags(s, ' '), s.replace(/<\/?[a-z][^>]*>/gi, ' ')]
+    ]);
+  });
+
+  test('bare angle spans agree', () => {
+    const strings = exhaustive(['<', '>', 'a', ' ', '/'], 6);
+    expectSame(strings, (s) => [
+      ['stripAngleTags space', stripAngleTags(s, ' '), s.replace(/<[^>]+>/g, ' ')]
+    ]);
+  });
+
+  test('element sequences agree', () => {
+    const strings = exhaustive(['<script', '</script>', '<SCRIPT', '</SCRIPT>', '>', 'a', '<'], 4);
+    expectSame(strings, (s) => [
+      ['stripElement script', stripElement(s, 'script'), s.replace(/<script[\s\S]*?<\/script>/gi, ' ')],
+      ['stripElement style', stripElement(s, 'style'), s.replace(/<style[\s\S]*?<\/style>/gi, ' ')]
+    ]);
+  });
+
+  test('link-target sequences agree', () => {
+    expectSame(exhaustive(['[[', ']]', ']', '|', '#', '[', 'a'], 6), (s) => [
+      ['firstLinkTarget', firstLinkTarget(s), referenceFirstLinkTarget(s)]
+    ]);
+    expectSame(randomStrings(['[[', ']]', ']', '|', '#', '[', 'a', 'b#'], 2000, 0x1015), (s) => [
+      ['firstLinkTarget', firstLinkTarget(s), referenceFirstLinkTarget(s)]
+    ]);
+  });
+
+  test('a link-target filter skips a whole rejected match, never retries inside it', () => {
+    expect(firstLinkTarget('[[x]] [[y]]', (target) => target !== 'x')).toBe('y');
+    expect(firstLinkTarget('[[a[[b]]', () => false)).toBeNull();
   });
 });
 

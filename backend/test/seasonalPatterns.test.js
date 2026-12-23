@@ -617,6 +617,25 @@ All times are in UTC.
     expect(parsed[0].notes.startsWith('[[x')).toBe(true);
     expect(ms).toBeLessThan(1000);
   }, 30000);
+
+  // The regression test for issue #1015: eventLinkIn's link regex admits '['
+  // in its target class, so on an unclosed `[[` run every start position
+  // greedily consumed the whole remainder and backtracked it before failing:
+  // O(starts x length) per dated row the harvest parses.
+  test('a long run of unclosed links in a dated row is scanned in linear time', () => {
+    const run = '[[a'.repeat(40000);
+    const wikitext = `{| class="wikitable"
+|-
+| [[8 December]] 2026 || [[10 December]] 2026 ${run}
+|}`;
+    const start = process.hrtime.bigint();
+    const parsed = seasonalPatterns.parseEventTable(wikitext);
+    const ms = Number(process.hrtime.bigint() - start) / 1e6;
+    expect(parsed).toHaveLength(1);
+    // The run never closes, so no link in it names the event page.
+    expect(parsed[0].wiki_url).toBeUndefined();
+    expect(ms).toBeLessThan(1000);
+  }, 30000);
 });
 
 // The Events index names each holiday's year pages (their own listing pages

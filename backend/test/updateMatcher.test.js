@@ -178,4 +178,33 @@ describe('updateMatcher.htmlToText', () => {
   it('answers empty for non-strings', () => {
     expect(updateMatcher.htmlToText(null)).toBe('');
   });
+
+  // The regression tests for issue #1015: the lazy comment/script/style
+  // regexes and the tag regex rescan the whole remainder per unclosed start,
+  // so one Update page holding many `<!--`, `<script` or `<tag ` opens and no
+  // closer cost O(starts x length) during the news harvest. The bound is loose
+  // (about 100x the linear time) so a slow CI machine cannot fail it.
+  function timedMs(fn) {
+    const start = process.hrtime.bigint();
+    fn();
+    return Number(process.hrtime.bigint() - start) / 1e6;
+  }
+
+  it('a long run of unclosed comments is stripped in linear time', () => {
+    const run = '<!--'.repeat(50000);
+    const start = process.hrtime.bigint();
+    const text = updateMatcher.htmlToText(run);
+    const ms = Number(process.hrtime.bigint() - start) / 1e6;
+    // An unclosed comment matches nothing, so the run survives.
+    expect(text.startsWith('<!--')).toBe(true);
+    expect(ms).toBeLessThan(1000);
+  }, 30000);
+
+  it('a long run of unclosed scripts is stripped in linear time', () => {
+    expect(timedMs(() => updateMatcher.htmlToText('<script'.repeat(50000)))).toBeLessThan(1000);
+  }, 30000);
+
+  it('a long run of unclosed tags is stripped in linear time', () => {
+    expect(timedMs(() => updateMatcher.htmlToText('<tag '.repeat(50000)))).toBeLessThan(1000);
+  }, 30000);
 });
