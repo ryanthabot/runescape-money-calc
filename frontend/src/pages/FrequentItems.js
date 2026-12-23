@@ -11,6 +11,10 @@ import '../styles/FrequentItems.css';
 function FrequentItems() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  // The page's own load failure (the banner with the Retry) is kept apart
+  // from mutation feedback: a Retry re-runs the load, which is not what a
+  // failed pin or delete wants to offer.
+  const [loadError, setLoadError] = useState(null);
   const [error, setError] = useState(null);
   const [deleteConfirm, setDeleteConfirm] = useState(null);
 
@@ -19,10 +23,10 @@ function FrequentItems() {
       setLoading(true);
       const response = await getFrequentItems();
       setItems(response.data.items || []);
-      setError(null);
+      setLoadError(null);
     } catch (err) {
       console.error('Fetch error:', err);
-      setError(getApiErrorMessage(err, 'Failed to load frequent items'));
+      setLoadError(getApiErrorMessage(err, 'Failed to load frequent items'));
     } finally {
       setLoading(false);
     }
@@ -74,6 +78,19 @@ function FrequentItems() {
   return (
     <div className="frequent-items-page">
       <h2 className="page-title">Frequent Items</h2>
+
+      {loadError && (
+        <div className="error-message" role="alert" aria-live="assertive">
+          <span>{loadError}</span>
+          <button
+            type="button"
+            className="ds-btn ds-btn--sm"
+            onClick={() => fetchItems()}
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {error && <div className="error-message" role="alert" aria-live="assertive">{error}</div>}
 

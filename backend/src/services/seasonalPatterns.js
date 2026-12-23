@@ -8,6 +8,10 @@ const { stripTemplates } = require('./stripTemplates');
 // chains these replace rescanned the whole remainder per unclosed `<!--`,
 // `<ref` or `[[` start (#967).
 const { stripCommentsAndRefs, linksToText } = require('./stripMarkup');
+// The one string ordering for machine-read sorts (#1002): code-unit order,
+// never localeCompare, whose answer moves with the machine's locale and ICU
+// build.
+const { compareCodeUnits } = require('./compareCodeUnits');
 
 // Seasonal patterns (Vision Goal 9): the Double XP and holiday event calendar as
 // static game data, and one item's track record around each event window from
@@ -228,7 +232,7 @@ function listCalendar(eventTypes, now = Date.now()) {
       }
     }
   }
-  const byStart = (a, b) => a.start.localeCompare(b.start) || a.type_id.localeCompare(b.type_id);
+  const byStart = (a, b) => compareCodeUnits(a.start, b.start) || compareCodeUnits(a.type_id, b.type_id);
   current.sort(byStart);
   upcoming.sort(byStart);
   return { current, upcoming };
@@ -621,7 +625,7 @@ function mergeEventTypes(eventTypes, storedOccurrences) {
       occurrences.push(occurrence);
     }
     // The file lists newest first; keep that order with harvested windows in it.
-    occurrences.sort((a, b) => b.start.localeCompare(a.start) || b.end.localeCompare(a.end));
+    occurrences.sort((a, b) => compareCodeUnits(b.start, a.start) || compareCodeUnits(b.end, a.end));
     return { ...type, occurrences };
   });
 }

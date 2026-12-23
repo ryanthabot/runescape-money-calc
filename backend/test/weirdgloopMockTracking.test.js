@@ -7,7 +7,11 @@
 //   suite used;
 // - while cold after mockReset or a rejected value the index read must
 //   answer null, like the real service's getItemIndexCached before its
-//   first fetch.
+//   first fetch;
+// - every configuring method must return the wrapper itself (Jest's own
+//   chain shape), so a chained second call acts through the wrapper and
+//   keeps the tracked catalogue in step instead of escaping to the inner
+//   mock (#913).
 const weirdgloop = require('./weirdgloopMock');
 
 describe('weirdgloopMock tracked wrapper (#901)', () => {
@@ -80,6 +84,51 @@ describe('weirdgloopMock tracked wrapper (#901)', () => {
     expect(weirdgloop.getItemIndexCached()).toBeNull();
 
     weirdgloop.getItemMapping.mockRejectedValue(new Error('catalogue down'));
+    expect(weirdgloop.getItemMappingCached()).toBeNull();
+    expect(weirdgloop.getItemIndexCached()).toBeNull();
+  });
+
+  it('every configuring method returns the wrapper, so a chained second call keeps tracking (#913)', () => {
+    const w = weirdgloop.getItemMapping;
+    const catalogue = [{ id: 9702, name: 'Chain pin' }];
+    const configuring = [
+      ['mockClear'],
+      ['mockReset'],
+      ['mockRestore'],
+      ['mockImplementation', () => catalogue],
+      ['mockImplementationOnce', () => catalogue],
+      ['mockResolvedValue', catalogue],
+      ['mockResolvedValueOnce', catalogue],
+      ['mockReturnValue', catalogue],
+      ['mockReturnValueOnce', catalogue],
+      ['mockRejectedValue', new Error('chain pin')],
+      ['mockRejectedValueOnce', new Error('chain pin')],
+      ['mockName', 'chain pin']
+    ];
+
+    for (const [name, arg] of configuring) {
+      expect(w[name](arg)).toBe(w);
+    }
+  });
+
+  it('a chained reset acts through the wrapper: the tracked catalogue goes with it (#913)', () => {
+    const catalogue = [{ id: 9801, name: 'Chained reset' }];
+
+    weirdgloop.getItemMapping.mockResolvedValue(catalogue).mockReset();
+
+    // The reset must clear the tracked catalogue too: a reset mock answers
+    // nothing, so neither read may keep describing the queued catalogue.
+    expect(weirdgloop.getItemMappingCached()).toBeNull();
+    expect(weirdgloop.getItemIndexCached()).toBeNull();
+  });
+
+  it('a chained rejection acts through the wrapper: the tracked catalogue goes with it (#913)', () => {
+    const catalogue = [{ id: 9802, name: 'Chained reject' }];
+
+    weirdgloop.getItemMapping.mockResolvedValue(catalogue).mockRejectedValue(new Error('catalogue down'));
+
+    // The next call rejects, so the tracked catalogue must not keep saying
+    // the queued catalogue is what the cached and index reads answer.
     expect(weirdgloop.getItemMappingCached()).toBeNull();
     expect(weirdgloop.getItemIndexCached()).toBeNull();
   });

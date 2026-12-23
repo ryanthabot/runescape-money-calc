@@ -602,7 +602,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
    loaded count stay, and the shared `ErrorState` takes the loading line's place under the
    rows (`DataTable`'s `loadMoreError`) with a Retry that asks for that chunk again at its
    own offset; the sentinel stays quiet until then. Only a failed first chunk is the page's
-   error (#698).
+   error (#698). The machine behind both lists — the query key and attempt, the offset the
+   next chunk asks for, the fresh-vs-append answer, the failed-chunk split and the sentinel
+   guard — is one shared hook, `frontend/src/useChunkedList.js`, which the pages feed their
+   own request builder, failure wording and answer side effects.
 - **The item page and the market home in the design direction** (slice 5 of
   `docs/design/direction.md`; its section 6.15 holds every decision): `/search` is two views on
   one route. **`/search?item=<id>` is the item page**: the item header (sprite, the name as the
@@ -826,7 +829,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   longer knows is labelled "Not in the catalogue" and counts nothing toward the total;
   an item the catalogue knows but prices nowhere (`price: null`, `source: 'unknown'`)
   renders the unknown marker, never a fabricated 0 gp; a failed price request keeps
-  the list with one inline error and a Retry.
+  the list with one inline error and a Retry. The collections pages share the pattern:
+  a failed load (Collections, Frequent Items, Collection Detail's own load) renders its
+  error with a Retry, a load error is kept apart from mutation feedback so the Retry
+  never attaches to a failed create, pin or delete, and Collection Detail's failed
+  prices request is an inline `price-error` with a Retry whose unanswered figures read
+  "Unavailable" — a failed request never renders the unknown marker that stands for an
+  item nothing prices.
 - **Calculators: Invention machines** (`backend/src/routes/calculators.js`,
   constants in `backend/src/data/invention-machines.json` through
   `services/inventionMachines.js`, page `frontend/src/pages/Calculators.js`):
@@ -1436,9 +1445,13 @@ machine-read sort — response orders, tie-breaks, the page fingerprint — is
 `services/compareCodeUnits.js` (UTF-16 code-unit order), because `String.prototype.localeCompare`
 answers by the machine's locale and ICU build; a second source-scan guard
 (`backend/test/compareCodeUnitsGuard.test.js`, sharing `backend/test/sourceScan.js` with the
-allow-list guard) fails the suite on any bare `.localeCompare(` under `backend/src` outside
-its allow-list, which holds exactly the two `seasonalPatterns.js` sites kept for open
-PR #934 until that PR converts them to the named comparator.
+allow-list guard) fails the suite on any `localeCompare` the code under `backend/src` reads —
+the bare dot call, a rename through `.call`, a bare binding such as
+`String.prototype.localeCompare`, or a bracket-access key (`a['localeCompare'](b)`), while a
+mention in a comment or string text passes. Its allow-list has been empty since #1002
+converted the last two `seasonalPatterns.js` sorts to the named comparator; an entry returns
+only while an open pull request owns a new site's conversion, and fails the suite once its
+call site is gone.
 The whole-service WeirdGloop mock (`backend/test/weirdgloopMock.js`) derives
 `getItemIndexCached` from the current `getItemMapping` stub with production's own index
 builder, so stubbing the catalogue alone cannot leave an index naming the fixture's items.
