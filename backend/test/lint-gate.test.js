@@ -6,6 +6,7 @@
 // covered. They read the two files with fs only, so they run in the backend
 // CI job, which installs backend dependencies but not the root's.
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..', '..');
@@ -75,6 +76,16 @@ function globalsFor(config, file) {
   }, {});
 }
 
+// Every .js file under a directory, at any depth, as repo-relative POSIX
+// paths (issue #1110: a non-recursive listing never saw a nested e2e file).
+function listJsFiles(directory, prefix) {
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const relative = `${prefix}/${entry.name}`;
+    if (entry.isDirectory()) return listJsFiles(path.join(directory, entry.name), relative);
+    return entry.isFile() && entry.name.endsWith('.js') ? [relative] : [];
+  });
+}
+
 describe('the ESLint gate covers the end-to-end suite (#939)', () => {
   test('the lint script names e2e', () => {
     const targets = packageJson.scripts.lint.split(/\s+/).filter((part) => part !== 'eslint');
@@ -91,10 +102,7 @@ describe('the ESLint gate covers the end-to-end suite (#939)', () => {
 // `window` unnoticed), and CLAUDE.md still described the gate without e2e.
 describe('the ESLint gate covers playwright.config.js and splits e2e globals (#1026)', () => {
   const eslintConfig = loadEslintConfig();
-  const e2eFiles = fs
-    .readdirSync(path.join(root, 'e2e'), { withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith('.js'))
-    .map((entry) => `e2e/${entry.name}`);
+  const e2eFiles = listJsFiles(path.join(root, 'e2e'), 'e2e');
   const e2eSpecs = e2eFiles.filter((file) => file.endsWith('.spec.js'));
   const e2eHelpers = e2eFiles.filter((file) => !file.endsWith('.spec.js'));
 
@@ -141,5 +149,36 @@ describe('the ESLint gate covers playwright.config.js and splits e2e globals (#1
       .find((line) => line.startsWith('- `eslint.config.js`'));
     expect(eslintLine).toMatch(/\be2e\b/);
     expect(eslintLine).toMatch(/playwright\.config\.js/);
+  });
+});
+
+// Issue #1110: the browser-globals block matched only top-level specs, and the
+// file list above was non-recursive, so a nested e2e file escaped both.
+describe('the ESLint gate covers nested e2e files (#1110)', () => {
+  const eslintConfig = loadEslintConfig();
+
+  test('a spec in a subdirectory keeps browser globals', () => {
+    const fileGlobals = globalsFor(eslintConfig, 'e2e/trades/page.spec.js');
+    expect(fileGlobals.window).toBeDefined();
+    expect(fileGlobals.document).toBeDefined();
+  });
+
+  test('a helper in a subdirectory gets Node globals and no browser globals', () => {
+    const fileGlobals = globalsFor(eslintConfig, 'e2e/helpers/server.js');
+    expect(fileGlobals.process).toBeDefined();
+    expect(fileGlobals.window).toBeUndefined();
+    expect(fileGlobals.document).toBeUndefined();
+  });
+
+  test('the e2e file walk descends into subdirectories', () => {
+    const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'e2e-walk-'));
+    try {
+      fs.mkdirSync(path.join(scratch, 'trades'));
+      fs.writeFileSync(path.join(scratch, 'server.js'), '');
+      fs.writeFileSync(path.join(scratch, 'trades', 'page.spec.js'), '');
+      expect(listJsFiles(scratch, 'e2e').sort()).toEqual(['e2e/server.js', 'e2e/trades/page.spec.js']);
+    } finally {
+      fs.rmSync(scratch, { recursive: true, force: true });
+    }
   });
 });
