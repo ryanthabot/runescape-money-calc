@@ -106,6 +106,17 @@ describe('listCalendar', () => {
     expect(calendar.current).toEqual([]);
     expect(calendar.upcoming).toHaveLength(4);
   });
+
+  test('same-day events list in code-unit order of type_id, not the install locale', () => {
+    // #1002: the tie-break sorted with localeCompare, whose collation moves
+    // with the machine — a Danish install tailors 'aa' as å (after 'z') and
+    // lists these two reversed. Code-unit order is fixed forever.
+    const sameDay = ['aa', 'zz1'].map((id) =>
+      eventType([occurrence('2027-01-01', '2027-01-02')], { id, name: `Event ${id}` })
+    );
+    const calendar = seasonalPatterns.listCalendar(sameDay, Date.parse('2026-06-01T00:00:00Z'));
+    expect(calendar.upcoming.map((entry) => entry.type_id)).toEqual(['aa', 'zz1']);
+  });
 });
 
 describe('archiveRange', () => {

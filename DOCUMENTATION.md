@@ -1416,9 +1416,13 @@ machine-read sort — response orders, tie-breaks, the page fingerprint — is
 `services/compareCodeUnits.js` (UTF-16 code-unit order), because `String.prototype.localeCompare`
 answers by the machine's locale and ICU build; a second source-scan guard
 (`backend/test/compareCodeUnitsGuard.test.js`, sharing `backend/test/sourceScan.js` with the
-allow-list guard) fails the suite on any bare `.localeCompare(` under `backend/src` outside
-its allow-list, which holds exactly the two `seasonalPatterns.js` sites kept for open
-PR #934 until that PR converts them to the named comparator.
+allow-list guard) fails the suite on any `localeCompare` the code under `backend/src` reads —
+the bare dot call, a rename through `.call`, a bare binding such as
+`String.prototype.localeCompare`, or a bracket-access key (`a['localeCompare'](b)`), while a
+mention in a comment or string text passes. Its allow-list has been empty since #1002
+converted the last two `seasonalPatterns.js` sorts to the named comparator; an entry returns
+only while an open pull request owns a new site's conversion, and fails the suite once its
+call site is gone.
 The whole-service WeirdGloop mock (`backend/test/weirdgloopMock.js`) derives
 `getItemIndexCached` from the current `getItemMapping` stub with production's own index
 builder, so stubbing the catalogue alone cannot leave an index naming the fixture's items.
