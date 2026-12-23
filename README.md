@@ -119,7 +119,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   90-day price/volume chart with 30/90/200-day moving averages and the 90-day median as toggles;
   the legend reads the latest day, or any day under the pointer (arrow keys once the chart has focus).
   The page opens with the six wiki Grand Exchange market indexes (value, day change, each
-  figure's own age), served by `GET /api/market/indexes` from a cache the hourly poller keeps warm.
+  figure's own age — the day-change age only when the change is known, and read as the
+  shared stale chip once its series is 48 hours or more old), served by `GET
+  /api/market/indexes` from a cache the hourly poller keeps warm.
   Above the list, **Most traded** and **Potential deals** are two panels, then three more:
   **Guide price movers** (the largest moves over each item's stored history, with the two
   prices), **Live trade movers** (the 5-minute against the 1-hour reported average) and
