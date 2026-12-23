@@ -204,6 +204,11 @@ beforeEach(() => {
   jest.clearAllMocks();
   fetchAllRows.mockReset();
   politeGet.mockReset();
+  // clearAllMocks clears calls, never implementations: a test that warms a
+  // catalogue read (mockResolvedValue tracks both reads) would otherwise hand
+  // its catalogue to every later test. Start cold; a test that needs the
+  // catalogue stubs it itself.
+  weirdgloop.getItemMapping.mockReset();
 });
 
 // --- The Update index harvest -----------------------------------------------------
@@ -721,6 +726,8 @@ describe('GET /api/news/warnings', () => {
   // the whole catalogue per request. byId is keyed Number(item.id) while the
   // route's ids are canonical strings, so a stored '04151' still resolves 4151.
   it('resolves names from the shared catalogue index without walking the catalogue (#1016)', async () => {
+    // The beforeEach starts cold: this test needs the catalogue's index.
+    weirdgloop.getItemMapping.mockResolvedValue(weirdgloop.FIXTURE_ITEMS);
     seedJoinedAnnouncement({
       guid: 'https://secure.runescape.com/m=news/abyssal-whip-tuning',
       title: 'Abyssal whip tuning',
@@ -842,5 +849,39 @@ describe('GET /api/news/warnings', () => {
     expect(res.body.warnings.map((w) => [w.item_name, w.wiki_url])).toEqual([
       ['Abyssal whip', 'https://runescape.wiki/w/Abyssal%20whip']
     ]);
+  });
+
+  // Regression for a catalogue implementation leaking out of a test above:
+  // clearAllMocks clears calls, never implementations (the neighbouring test
+  // that stubs a failed catalogue restores its own for exactly that reason),
+  // so a test that warms getItemMapping used to hand its catalogue to every
+  // later test. This test means to prove the COLD path - the stored name kept
+  // when the catalogue is unavailable - and it runs after every warming test,
+  // so its premise is asserted first: if a warm catalogue is still installed,
+  // 4151 resolves to 'Abyssal whip' and the result below would describe a warm
+  // catalogue while claiming a cold one.
+  it('keeps the stored name for a resolvable id when the catalogue is cold', async () => {
+    // Both reads are cold after the beforeEach reset: only a leaked
+    // mockResolvedValue warms them.
+    expect(weirdgloop.getItemMappingCached()).toBeNull();
+    expect(weirdgloop.getItemIndexCached()).toBeNull();
+    seedJoinedAnnouncement({
+      guid: 'https://secure.runescape.com/m=news/old-whip-tuning',
+      title: 'Old whip tuning',
+      pub_date: daysAgo(2),
+      page_name: 'Update:Old whip tuning',
+      page_title: 'Old whip tuning',
+      page_text: 'The old whip special attack changed this week.',
+      fetched_at: '2026-12-19T00:00:00.000Z'
+    });
+    // 4151 is in the fixture catalogue: a warm catalogue renames it.
+    seedTrade(4151, 'Old whip', 'buy', 1, 100, daysAgo(1));
+
+    const res = await request(app).get('/api/news/warnings');
+    expect(res.status).toBe(200);
+    expect(res.body.warnings.map((w) => [w.item_name, w.match, w.kinds])).toEqual([
+      ['Old whip', 'match', ['held']]
+    ]);
+    expect(res.body.warnings[0].wiki_url).toBe('https://runescape.wiki/w/Old%20whip');
   });
 });
