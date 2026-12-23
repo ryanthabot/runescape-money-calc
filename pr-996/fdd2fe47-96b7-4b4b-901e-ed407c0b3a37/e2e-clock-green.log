@@ -1,0 +1,13 @@
+[WebServer] (node:19500) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:22960) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:3536) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [chromium] › e2e\news-warnings-clock.spec.js:24:1 › the warnings contract still holds under a clock advanced past the warnings window (5.5s)
+  ok 2 [chromium] › e2e\news-warnings.spec.js:12:1 › a joined Update page warns about held items it mentions (424ms)
+
+  2 passed (8.6s)

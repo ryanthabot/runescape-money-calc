@@ -1,0 +1,69 @@
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-tLrZ6V\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+  console.error
+    Update index harvest failed: Unexpected Bucket response shape for bucket 'update'
+
+      135 |     .then(() => joinNewsUpdates())
+      136 |     .catch((error) => {
+    > 137 |       console.error('Update index harvest failed:', error && error.message);
+          |               ^
+      138 |       try {
+      139 |         harvestStatus.failHarvest(getDatabase(), STATUS);
+      140 |       } catch (metaError) {
+
+      at error (src/services/updateHarvest.js:137:15)
+      at Object.<anonymous> (test/newsWarnings.test.js:276:5)
+
+  console.log
+    [wiki-refresh] update index harvest is stale or missing - starting background harvest
+
+      at Object.log [as refreshUpdates] (src/services/wikiRefresh.js:114:11)
+
+  console.error
+    Announcement join failed: wiki parse down for Update:Enchanted Bolts Rebalance & Cosmetic Gifting
+
+      280 |   currentJoin = performJoin()
+      281 |     .catch((error) => {
+    > 282 |       console.error('Announcement join failed:', error && error.message);
+          |               ^
+      283 |       try {
+      284 |         setMeta(getDatabase(), 'news_join_status', 'error');
+      285 |       } catch (metaError) {
+
+      at error (src/services/updateHarvest.js:282:15)
+      at Object.<anonymous> (test/newsWarnings.test.js:398:5)
+
+PASS test/newsWarnings.test.js
+  the wiki Update index harvest
+    √ answers 202 on POST, 409 while running, and stores the recorded slice by page_name (143 ms)
+    √ upserts by page_name: identity kept, fields updated, the store only accumulates (4 ms)
+    √ records an error and writes nothing when the bucket sweep rejects (malformed 200) (8 ms)
+    √ reports the join status beside the sweep counters (2 ms)
+  what starts the Update index harvest
+    √ GET /api/news starts no sweep and no page fetch (58 ms)
+    √ GET /api/news/warnings starts no sweep and no page fetch (62 ms)
+    √ GET /api/news/harvest-status starts no sweep and no page fetch (61 ms)
+    √ GET /api/news/updates/harvest-status starts no sweep and no page fetch (62 ms)
+    √ the startup refresh starts it when stale and skips it when fresh (9 ms)
+  the announcement join
+    √ joins by the exact official post address across both host spellings (11 ms)
+    √ a later pass re-scans cached pages without fetching them again (6 ms)
+    √ a page fetch that fails leaves the announcement unjoined and records the error (8 ms)
+    √ the news harvest chains the join after a clean feed upsert (9 ms)
+  GET /api/news/warnings
+    √ answers an honest empty list with nothing stored (6 ms)
+    √ labels matches, candidates and absent items from the recorded page (watched and held) (17 ms)
+    √ answers newest first across joined announcements (11 ms)
+    √ breaks same-time ties by item name in code-unit order, not the machine locale (#879) (10 ms)
+    √ stays inside its window: older joined announcements are not checked (18 ms)
+    √ answers the held warnings from the trades replay when the catalogue and /latest feed fail (9 ms)
+    √ seeds its window-relevant dates inside the window, derived from the run clock (#929) (2 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       20 passed, 20 total
+Snapshots:   0 total
+Time:        1.678 s, estimated 2 s
+Ran all test suites matching /test\\newsWarnings.test.js/i.
