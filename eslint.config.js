@@ -3,6 +3,7 @@
 // - frontend (ESM .js files that contain JSX, React + React Hooks rules)
 // - shared (isomorphic CommonJS module)
 // - scripts (CommonJS release and packaging scripts run by Node)
+// - e2e (CommonJS Playwright suite: Node helpers and browser-context specs)
 const js = require('@eslint/js');
 const globals = require('globals');
 const react = require('eslint-plugin-react');
@@ -51,6 +52,17 @@ module.exports = [
     languageOptions: {
       sourceType: 'commonjs',
       globals: { ...globals.node },
+    },
+  },
+  {
+    // The Playwright end-to-end suite: CommonJS run by the test runner. The
+    // specs reach browser context inside page.evaluate callbacks, so browser
+    // globals are declared beside Node's; Playwright's test/expect are
+    // imported per spec, so no test globals to declare.
+    files: ['e2e/**/*.js'],
+    languageOptions: {
+      sourceType: 'commonjs',
+      globals: { ...globals.node, ...globals.browser },
     },
   },
   {
