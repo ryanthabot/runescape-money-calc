@@ -25,13 +25,24 @@ const BRANCH = 'origin/master';
 const TYPES = [
   ['feat', 'Features'],
   ['fix', 'Fixes'],
+  ['perf', 'Performance'],
   ['test', 'Tests'],
   ['docs', 'Docs'],
   ['chore', 'Chores']
 ];
 
-// A typed commit whose type is not one of the five above (ci, refactor,
-// perf, build, ...) is maintenance, so it sits with the chores.
+// The factory's pull requests also type as bug(...) and feature(...): the
+// same work under its own word, so a bug(...) title reads as a fix and a
+// feature(...) title as a feature. Without this a bug fix never reaches
+// Fixes (issue #1018).
+const ALIASES = {
+  bug: 'Fixes',
+  feature: 'Features'
+};
+
+// A typed commit whose type is none of the above — the maintenance types the
+// factory writes (tech_debt, merge, land, lint) and Conventional Commit's own
+// (ci, refactor, build, style, ...) — sits with the chores.
 const CHORES = 'Chores';
 
 // A title with no Conventional Commit type at all is listed as it is written
@@ -42,7 +53,8 @@ const USAGE = `Usage: node scripts/release-notes.js [--since <tag-or-ref>]
 
 Prints the Markdown release notes for the pull requests merged on
 ${BRANCH}: one bullet per pull request, "title (#number)", grouped by
-Conventional Commit type (Features, Fixes, Tests, Docs, Chores).
+Conventional Commit type (Features, Fixes, Performance, Tests, Docs,
+Chores).
 
   --since <ref>   Only what was merged after that tag or commit, usually
                   the previous release tag. The reference itself is left
@@ -54,8 +66,9 @@ Conventional Commit type (Features, Fixes, Tests, Docs, Chores).
 const PR_SUFFIX = /\s+\(#(\d+)\)$/;
 // A pull request merged with a merge commit instead of a squash.
 const MERGE_COMMIT = /^Merge pull request #(\d+) from \S+/;
-// "<type>[!(scope)]: " opening a Conventional Commit title.
-const COMMIT_TYPE = /^([a-z]+)(?:\([^)]*\))?!?:\s/;
+// "<type>[!(scope)]: " opening a Conventional Commit title. A multi-word
+// type is written with an underscore (tech_debt).
+const COMMIT_TYPE = /^([a-z_]+)(?:\([^)]*\))?!?:\s/;
 
 /**
  * The pull request a first-parent commit merged, or null for a direct push.
@@ -98,7 +111,8 @@ function groupOfTitle(title) {
   const match = COMMIT_TYPE.exec(title);
   if (!match) return UNTYPED;
   const known = TYPES.find(([type]) => type === match[1]);
-  return known ? known[1] : CHORES;
+  if (known) return known[1];
+  return ALIASES[match[1]] || CHORES;
 }
 
 /**
