@@ -1187,11 +1187,17 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   portfolio replay multiplies the pair in float, and a larger product silently
   loses precision in the cost basis and P/L — so a larger pair is answered 422
   (`quantity * price_each must be at most 9007199254740991`). Rows stored before
-  that cap are never rewritten: every trade the list and the single-trade
-  responses of create, update and ingest serve carries `unsafe_product`, true
-  when the stored `quantity × price_each` exceeds the safe range (computed
-  exactly, with BigInt, so it never inherits the float's error), and when it is
-  true also `quantity_times_price`, the exact product as a decimal string.
+  that cap are never rewritten: every trade the list, the single-trade
+  responses of create, update and ingest and each CSV export row serve carries
+  `unsafe_product`, true when the stored `quantity × price_each` exceeds the
+  safe range (for whole fields computed exactly, with BigInt, so it never
+  inherits the float's error), and when it is true and both stored fields are
+  whole numbers also `quantity_times_price`, the exact product as a decimal
+  string. A row stored before the write validators can hold a non-whole
+  (rounded) field: the flag is then the float rule's answer and the exact
+  string is omitted, never approximated, so a consumer reads `unsafe_product`
+  true without it as "the exact product is unavailable" (an older response
+  shape carries no `unsafe_product` at all).
   Surfacing only — recomputing or migrating the stored rows is not this route's
   job. Both fields are consumed, never ignored: the portfolio replay
   (`services/positions.js`, shared with the net-worth series) computes a flagged
@@ -1202,7 +1208,12 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `GET /api/trades/export` streams the whole filtered set as RFC
   4180 CSV with the same order and exclusion (the older `/export.csv` spelling still
   answers), and names how many a date filter dropped
-  in the `X-Trades-Excluded-Non-Iso` response header (0 when none). Any cell whose text
+  in the `X-Trades-Excluded-Non-Iso` response header (0 when none). Its rows end with
+  the same two derived columns the list serves (`unsafe_product`, then
+  `quantity_times_price`, empty when unavailable), so the export is
+  self-describing: a spreadsheet multiplying `quantity` by `price_each` can see
+  when that product lost precision, and can read the exact product where there is
+  one. Any cell whose text
   begins with `=`, `+`, `-`, `@`, a tab (0x09) or a carriage return (0x0D) — player-entered
   notes and wiki-sourced item names alike — is prefixed with a single quote so it cannot
   evaluate as a formula when the file opens in Excel or LibreOffice, at the cost that a
