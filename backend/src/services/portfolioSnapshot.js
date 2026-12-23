@@ -154,6 +154,16 @@ function listHeldItems() {
     }));
 }
 
+// The wiki link for a stored trade name used as the fallback label: a name
+// made only of digits is a stored item id, not a page title. The offer-reader
+// ingest route stores the bare id as item_name when the catalogue was cold at
+// capture time (routes/trades.js), and a link built from it would be a page
+// that does not exist - so it answers null, exactly as an unresolved id with
+// no stored name does. A stored real item name keeps its link.
+function storedNameWikiUrl(name) {
+  return name && !/^\d+$/.test(name) ? pageUrl(name) : null;
+}
+
 // Live snapshot: per-item positions from the stored trades, valued at the
 // current catalogue price, through the shared replay (services/positions.js).
 async function buildPortfolioSnapshot() {
@@ -221,7 +231,10 @@ async function buildPortfolioSnapshot() {
       // (legacy name-only trades keep working), and the bare id is the last
       // resort when even that is missing.
       item_name: (item && item.name) || name || itemId,
-      wiki_url: item && item.name ? pageUrl(item.name) : (name ? pageUrl(name) : null),
+      // The link agrees with the label: the catalogue's current name for a
+      // resolved id; the stored name only when it is a page title, not the
+      // bare digits a cold catalogue left stored (#1004).
+      wiki_url: item && item.name ? pageUrl(item.name) : storedNameWikiUrl(name),
       quantity_held: heldQty,
       average_cost_basis: avgCost,
       cost_basis: invested,
