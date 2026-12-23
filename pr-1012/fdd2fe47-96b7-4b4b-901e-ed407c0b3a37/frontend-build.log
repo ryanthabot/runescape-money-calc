@@ -1,0 +1,76 @@
+
+> runescape-calc-frontend@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/ourde/.codeden/wt/runescape-calc/fdd2fe47/frontend
+
+Error: useLayout must be used within a LayoutProvider
+    at useLayout (C:/Users/ourde/.codeden/wt/runescape-calc/fdd2fe47/frontend/src/context/LayoutContext.js:85:11)
+    at OutsideProbe (C:/Users/ourde/.codeden/wt/runescape-calc/fdd2fe47/frontend/src/__tests__/LayoutContext.test.js:31:3)
+    at renderWithHooks (C:\Users\ourde\.codeden\wt\runescape-calc\fdd2fe47\frontend\node_modules\react-dom\cjs\react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (C:\Users\ourde\.codeden\wt\runescape-calc\fdd2fe47\frontend\node_modules\react-dom\cjs\react-dom.development.js:20103:13)
+    at beginWork (C:\Users\ourde\.codeden\wt\runescape-calc\fdd2fe47\frontend\node_modules\react-dom\cjs\react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (C:\Users\ourde\.codeden\wt\runescape-calc\fdd2fe47\frontend\node_modules\react-dom\cjs\react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (C:\Users\ourde\.codeden\wt\runescape-calc\fdd2fe47\frontend\node_modules\jsdom\lib\generated\idl\EventListener.js:26:30)
+    at innerInvokeEventListeners (C:\Users\ourde\.codeden\wt\runescape-calc\fdd2fe47\frontend\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:402:16)
+    at invokeEventListeners (C:\Users\ourde\.codeden\wt\runescape-calc\fdd2fe47\frontend\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:347:3)
+    at HTMLUnknownElementImpl._dispatch (C:\Users\ourde\.codeden\wt\runescape-calc\fdd2fe47\frontend\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:296:9)
+Error: useLayout must be used within a LayoutProvider
+    at useLayout (C:/Users/ourde/.codeden/wt/runescape-calc/fdd2fe47/frontend/src/context/LayoutContext.js:85:11)
+    at OutsideProbe (C:/Users/ourde/.codeden/wt/runescape-calc/fdd2fe47/frontend/src/__tests__/LayoutContext.test.js:31:3)
+    at renderWithHooks (C:\Users\ourde\.codeden\wt\runescape-calc\fdd2fe47\frontend\node_modules\react-dom\cjs\react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (C:\Users\ourde\.codeden\wt\runescape-calc\fdd2fe47\frontend\node_modules\react-dom\cjs\react-dom.development.js:20103:13)
+    at beginWork (C:\Users\ourde\.codeden\wt\runescape-calc\fdd2fe47\frontend\node_modules\react-dom\cjs\react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (C:\Users\ourde\.codeden\wt\runescape-calc\fdd2fe47\frontend\node_modules\react-dom\cjs\react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (C:\Users\ourde\.codeden\wt\runescape-calc\fdd2fe47\frontend\node_modules\jsdom\lib\generated\idl\EventListener.js:26:30)
+    at innerInvokeEventListeners (C:\Users\ourde\.codeden\wt\runescape-calc\fdd2fe47\frontend\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:402:16)
+    at invokeEventListeners (C:\Users\ourde\.codeden\wt\runescape-calc\fdd2fe47\frontend\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:347:3)
+    at HTMLUnknownElementImpl._dispatch (C:\Users\ourde\.codeden\wt\runescape-calc\fdd2fe47\frontend\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:296:9)
+
+ Test Files  89 passed (89)
+      Tests  1269 passed (1269)
+   Start at  00:26:03
+   Duration  30.75s (environment 52%, tests 29%, setup 10%, import 8%)
+
+Environment  jsdom was created 89 times · 221.01s total, 52% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+
+> runescape-calc-frontend@1.0.0 build
+> vite build
+
+vite v7.3.7 building client environment for production...
+transforming...
+✓ 224 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                            1.23 kB │ gzip:   0.63 kB
+dist/assets/shop-deals-kNrIhVc6.css        0.06 kB │ gzip:   0.08 kB
+dist/assets/shop-deals-CiftneW3.css        0.06 kB │ gzip:   0.08 kB
+dist/assets/ranked-list-DB7wJHc7.css       0.07 kB │ gzip:   0.09 kB
+dist/assets/screener-DXKPYdXt.css          0.12 kB │ gzip:   0.10 kB
+dist/assets/trades-CmCekVwh.css            0.12 kB │ gzip:   0.11 kB
+dist/assets/guides-GMg9pQ6f.css            0.16 kB │ gzip:   0.11 kB
+dist/assets/surfaces-DiIygRwc.css          0.19 kB │ gzip:   0.13 kB
+dist/assets/methods-TKy5Ul4s.css           0.20 kB │ gzip:   0.15 kB
+dist/assets/guides-CYwEbJCx.css            0.24 kB │ gzip:   0.16 kB
+dist/assets/data-table-CLagrvhm.css        0.24 kB │ gzip:   0.14 kB
+dist/assets/high-alch-GJlXRgLo.css         0.31 kB │ gzip:   0.18 kB
+dist/assets/methods-B4C325mu.css           0.32 kB │ gzip:   0.17 kB
+dist/assets/market-indexes-DNy5yNdA.css    0.33 kB │ gzip:   0.19 kB
+dist/assets/calculators-DShH2Ojh.css       0.37 kB │ gzip:   0.22 kB
+dist/assets/high-alch-bnvD_cCW.css         0.38 kB │ gzip:   0.21 kB
+dist/assets/trades-kduNw8_M.css            0.38 kB │ gzip:   0.20 kB
+dist/assets/settings-ypsI4aqS.css          0.43 kB │ gzip:   0.23 kB
+dist/assets/item-sources-D_vtVFFF.css      0.52 kB │ gzip:   0.27 kB
+dist/assets/item-sources-RsdowBfZ.css      0.53 kB │ gzip:   0.24 kB
+dist/assets/stat-strip-tVUIwROJ.css        0.58 kB │ gzip:   0.25 kB
+dist/assets/screener-CQK1h51y.css          0.69 kB │ gzip:   0.22 kB
+dist/assets/settings-DQqFXH0i.css          0.86 kB │ gzip:   0.35 kB
+dist/assets/search-DPMi74LF.css            0.88 kB │ gzip:   0.31 kB
+dist/assets/search-B5EFcnVt.css            1.09 kB │ gzip:   0.33 kB
+dist/assets/index-DNJ-PXb5.css           121.74 kB │ gzip:  18.99 kB
+dist/assets/index-Cppw3Kj1.js            477.60 kB │ gzip: 147.47 kB
+✓ built in 7.14s
