@@ -43,7 +43,7 @@ test('chart renders in both themes with axe scan', async ({ page }) => {
     await page.evaluate((value) => {
       window.localStorage.setItem('runescape-calc-theme', value);
     }, theme);
-    const drawer = await openWhipDrawer(page);
+    await openWhipDrawer(page);
     await page.getByRole('button', { name: '30-day MA' }).click();
     await page.getByRole('button', { name: '90-day MA' }).click();
     await page.getByRole('button', { name: '90-day median' }).click();

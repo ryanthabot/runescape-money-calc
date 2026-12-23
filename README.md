@@ -606,7 +606,8 @@ on every request.
 ## Development
 
 ```bash
-# Lint backend, frontend and shared code (ESLint flat config at the repo root)
+# Lint backend, frontend, shared, scripts and the e2e suite (ESLint flat
+# config at the repo root)
 npm install        # once, at the repo root
 npm run lint
 
