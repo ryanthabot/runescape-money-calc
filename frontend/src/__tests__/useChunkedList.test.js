@@ -3,12 +3,13 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import useChunkedList from '../useChunkedList';
 
 // The chunked-list machine's own contract, at the seam the pages use
-// (HighAlch.js, ShopDeals.js) and the next adopter will: one chunk at a time,
-// appends at offset = items.length, a failed first chunk as the page's error
-// while a failed later chunk is the list's own, the sentinel quiet until that
-// chunk's Retry, a new query reading as loading from its first chunk, and an
-// answer to anything older than the current query dropped. The pages' suites
-// pin the same contract through rendering; this one pins the machine itself.
+// (HighAlch.js, ShopDeals.js, Trades.js, Search.js) and the next adopter
+// will: one chunk at a time, appends at offset = items.length, a failed first
+// chunk as the page's error while a failed later chunk is the list's own, the
+// sentinel quiet until that chunk's Retry, a new query reading as loading from
+// its first chunk, a re-read keeping the rows marked refreshing, and an answer
+// to anything older than the current query dropped. The pages' suites pin the
+// same contract through rendering; this one pins the machine itself.
 
 const item = (id) => ({ id, name: `Item ${id}` });
 
@@ -174,6 +175,76 @@ describe('useChunkedList failures', () => {
     await waitFor(() => expect(result.current.list.items).toEqual([item(1), item(2), item(3)]));
     expect(fetch).toHaveBeenLastCalledWith(2);
     expect(result.current.chunkFailed).toBe(false);
+  });
+});
+
+describe('useChunkedList re-reads', () => {
+  it('refresh asks from the first chunk while the rows stay, marked refreshing, and the sentinel waits', async () => {
+    let releaseRefresh;
+    const { result, fetch } = renderList({
+      fetchChunk: vi
+        .fn()
+        .mockResolvedValueOnce({ items: [item(1), item(2)], total: 3 })
+        .mockResolvedValueOnce({ items: [item(3)], total: 3 })
+        .mockImplementationOnce(
+          () =>
+            new Promise((resolve) => {
+              releaseRefresh = resolve;
+            })
+        )
+    });
+    await waitFor(() => expect(result.current.list.items).toEqual([item(1), item(2)]));
+    act(() => result.current.loadMore());
+    await waitFor(() => expect(result.current.list.items).toEqual([item(1), item(2), item(3)]));
+
+    // After a change is saved: the same query, read again from its first
+    // chunk, with the rows on screen kept and marked busy.
+    act(() => result.current.refresh());
+    expect(result.current.refreshing).toBe(true);
+    expect(result.current.loading).toBe(false);
+    expect(result.current.list.items).toEqual([item(1), item(2), item(3)]);
+    // The sentinel asks nothing while the re-read is on its way.
+    act(() => result.current.loadMore());
+    expect(fetch).toHaveBeenCalledTimes(3);
+    expect(fetch).toHaveBeenLastCalledWith(0);
+
+    await act(async () => {
+      releaseRefresh({ items: [item(9)], total: 1 });
+    });
+    await waitFor(() => expect(result.current.list.items).toEqual([item(9)]));
+    expect(result.current.refreshing).toBe(false);
+  });
+});
+
+describe('useChunkedList data', () => {
+  it("keeps the answer's data beside the rows, through a failed later chunk", async () => {
+    const { result } = renderList({
+      fetchChunk: vi
+        .fn()
+        .mockResolvedValueOnce({ items: [item(1)], total: 2, non_iso_count: 3 })
+        .mockRejectedValueOnce(new Error('chunk 2 dropped'))
+    });
+    await waitFor(() => expect(result.current.list.status).toBe('ready'));
+    expect(result.current.list.data).toEqual({ items: [item(1)], total: 2, non_iso_count: 3 });
+
+    act(() => result.current.loadMore());
+    await waitFor(() => expect(result.current.chunkFailed).toBe(true));
+    // The kept rows' own data outlives the failed chunk: it is the answer
+    // they came from.
+    expect(result.current.list.data).toEqual({ items: [item(1)], total: 2, non_iso_count: 3 });
+  });
+
+  it('a failed first chunk shows no data from the query before it', async () => {
+    const { result, rerenderKey } = renderList({
+      fetchChunk: vi
+        .fn()
+        .mockResolvedValueOnce({ items: [item(1)], total: 1, table: 'old' })
+        .mockRejectedValueOnce(new Error('new query failed'))
+    });
+    await waitFor(() => expect(result.current.list.status).toBe('ready'));
+    rerenderKey('q2');
+    await waitFor(() => expect(result.current.list.status).toBe('error'));
+    expect(result.current.list.data).toBeNull();
   });
 });
 

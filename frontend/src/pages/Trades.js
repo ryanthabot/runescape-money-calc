@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   getTrades,
   createTrade,
@@ -39,6 +39,7 @@ import { downloadBlob } from '../download';
 import { formatDateLong, formatTimestamp } from '../dateTime';
 import { formatGp, formatNumber } from '../money';
 import { buildTradedAt, localDate, localTime, splitTradedAt } from '../tradeDates';
+import useChunkedList, { CHUNK_FAILED_MESSAGE } from '../useChunkedList';
 import '../styles/Trades.css';
 
 // Trades: the trade log, the player's own record of what they bought and
@@ -69,28 +70,6 @@ const DIRECTION_OPTIONS = [
 // The filters: the item (as the picker chose it), and an inclusive From/To
 // range of days.
 const EMPTY_FILTERS = Object.freeze({ item: null, from: '', to: '' });
-
-// A list answer belongs to one query (`key`), one attempt (bumped by Retry)
-// and one revision (bumped by a re-read after a change): an answer to anything
-// older is kept but never shown, so a new query reads as loading until its own
-// answer lands. `failed` is the offset of a chunk whose request failed: the
-// rows before it stay, and the sentinel waits for that chunk's own Retry.
-const NO_LIST = Object.freeze({
-  key: null,
-  attempt: null,
-  revision: null,
-  status: 'idle',
-  items: [],
-  total: 0,
-  nonIso: 0,
-  loaded: 0,
-  failed: null,
-  message: null
-});
-
-// What a failed later chunk says: the rows on screen are all that loaded, and
-// the cause follows as the detail.
-const CHUNK_FAILED_MESSAGE = 'The rest of this list did not load.';
 
 const filtersKey = (filters) =>
   JSON.stringify([filters.item ? String(filters.item.id) : null, filters.from, filters.to]);
@@ -553,15 +532,6 @@ function Trades() {
   const [applied, setApplied] = useState(EMPTY_FILTERS);
   const [pickingFilter, setPickingFilter] = useState(false);
 
-  // Offset of the chunk being fetched; 0 means a fresh query.
-  const [offset, setOffset] = useState(0);
-  // Bumped by Retry, and once when a change is saved: the same query asked
-  // again, from its first chunk (or the offset kept, the chunk that failed).
-  const [attempt, setAttempt] = useState(0);
-  const [revision, setRevision] = useState(0);
-  const [list, setList] = useState(NO_LIST);
-  const fetchRef = useRef(0);
-
   const [notice, setNotice] = useState(null); // { type: 'success' | 'error', text }
   const [exporting, setExporting] = useState(false);
   // null = closed, otherwise { mode: 'new' } or { mode: 'edit', trade }.
@@ -576,106 +546,71 @@ function Trades() {
   const hasActiveFilters = hasAnyFilter(applied);
   const hasDateFilter = from !== null || to !== null;
 
-  useEffect(() => {
-    const fresh = offset === 0;
-    const requestId = fetchRef.current + 1;
-    fetchRef.current = requestId;
-    const params = { limit: CHUNK_SIZE, offset };
-    if (itemId !== null) params.api_item_id = itemId;
-    if (from !== null) params.from = from;
-    if (to !== null) params.to = to;
-
-    getTrades(params).then(
-      (response) => {
-        if (requestId !== fetchRef.current) return; // a newer request owns the list
+  // One chunk of the list: the page builds the request as the server spells
+  // it and returns the answer's data, with the route's own names for the rows
+  // and the count mapped to the machine's (`trades`/`count` →
+  // `items`/`total`); the hook owns the offset, the attempt and the revision,
+  // and a new query (any filter change) starts from the first chunk.
+  const fetchChunk = useCallback(
+    (offset) => {
+      const params = { limit: CHUNK_SIZE, offset };
+      if (itemId !== null) params.api_item_id = itemId;
+      if (from !== null) params.from = from;
+      if (to !== null) params.to = to;
+      return getTrades(params).then((response) => {
         const data = response.data || {};
-        const chunk = Array.isArray(data.trades) ? data.trades : [];
-        setList((previous) => ({
-          key: listKey,
-          attempt,
-          revision,
-          status: 'ready',
-          items: fresh ? chunk : [...(previous.key === listKey ? previous.items : []), ...chunk],
-          total: data.count || 0,
-          nonIso: data.non_iso_count || 0,
-          loaded: offset,
-          failed: null,
-          message: null
-        }));
-      },
-      (err) => {
-        if (requestId !== fetchRef.current) return;
-        console.error('Trades error:', err);
-        const message = getApiErrorMessage(err, 'Unable to load trades.');
-        setList((previous) =>
-          // Only a failed first chunk is the page's error. A failed later
-          // chunk is the list's own: the rows stay, and the failure is marked
-          // against that chunk for its Retry.
-          fresh || previous.key !== listKey || previous.status !== 'ready'
-            ? { ...NO_LIST, key: listKey, attempt, revision, status: 'error', message }
-            : { ...previous, attempt, revision, failed: offset, message }
-        );
-      }
-    );
-    return () => {
-      // A request still out when its effect is left belongs to no one.
-      fetchRef.current += 1;
-    };
-  }, [listKey, itemId, from, to, offset, attempt, revision]);
+        return {
+          ...data,
+          items: Array.isArray(data.trades) ? data.trades : [],
+          total: data.count || 0
+        };
+      });
+    },
+    [itemId, from, to]
+  );
 
-  // The answer shown is the one to the latest request. Everything about the
-  // list's state follows from that: no answer yet is loading, an answer whose
-  // chunk is still out is loading more. After a change the list is read again
-  // from its first chunk: the rows on screen are the same query's own, so
-  // they stay, marked busy, until the new answer lands; only a new query or
-  // a Retry from the first chunk reads as loading again.
-  const matches = list.key === listKey;
-  const refreshing = matches && offset === 0 && list.status === 'ready' && list.revision !== revision;
-  const current =
-    matches && (list.attempt === attempt || offset > 0) && (list.revision === revision || refreshing)
-      ? list
-      : NO_LIST;
-  const loading = current.status === 'idle';
+  const messageFromError = useCallback(
+    (err) => getApiErrorMessage(err, 'Unable to load trades.'),
+    []
+  );
+
+  const reportChunkError = useCallback((err) => {
+    console.error('Trades error:', err);
+  }, []);
+
+  const {
+    list: current,
+    loading,
+    loadingMore,
+    chunkFailed,
+    refreshing,
+    retry: retryList,
+    retryChunk,
+    refresh,
+    loadMore
+  } = useChunkedList({
+    key: listKey,
+    fetchChunk,
+    getErrorMessage: messageFromError,
+    onChunkError: reportChunkError
+  });
+
   const listError = current.status === 'error';
-  // A later chunk is out: being answered, or failed and waiting for its Retry.
-  const chunkOut = current.status === 'ready' && offset > current.loaded;
-  // The failure belongs to the attempt that met it: once Retry moves the
-  // attempt on, the same chunk reads as loading again.
-  const chunkFailed = chunkOut && current.failed === offset && current.attempt === attempt;
-  const loadingMore = chunkOut && !chunkFailed;
-  const items = current.status === 'ready' ? current.items : [];
+  const items = current.items;
   const total = current.total;
-
-  const refresh = () => {
-    setOffset(0);
-    setRevision((n) => n + 1);
-  };
-  const retryList = () => {
-    setAttempt((n) => n + 1);
-    setOffset(0);
-  };
-  // The failed chunk's Retry asks for it again where it is: the offset stays
-  // and the attempt moves, so the rows stay and the chunk reads as loading.
-  const retryChunk = () => setAttempt((n) => n + 1);
+  // How many trades a date filter leaves out because their stored date cannot
+  // be read: it arrives beside the rows, so it lives as long as their answer.
+  const nonIso = current.data?.non_iso_count || 0;
 
   const changeFilters = (next) => {
     setDraft(next);
     if (filtersValid(next)) {
       setApplied(next);
-      setOffset(0);
     }
   };
   const clearFilters = () => {
     setNotice(null);
     changeFilters(EMPTY_FILTERS);
-  };
-  const loadMore = () => {
-    // The sentinel waits while a chunk is out, has failed, or a re-read is on
-    // its way: a Retry is the way on, so a sentinel still in view never asks
-    // again.
-    if (current.status === 'ready' && !chunkOut && !refreshing && items.length < total) {
-      setOffset(items.length);
-    }
   };
 
   const startCreate = () => {
@@ -800,11 +735,11 @@ function Trades() {
   // filter can place. Without a date filter they sit at the end of the list;
   // with one they are left out, and the count says how many.
   const nonIsoNote =
-    current.status === 'ready' && current.nonIso > 0 ? (
+    current.status === 'ready' && nonIso > 0 ? (
       <Note className="trades-non-iso" icon={<AlertIcon size={16} />}>
         {hasDateFilter
-          ? `${plural(current.nonIso, 'trade has', 'trades have')} a date the app cannot read, so ${current.nonIso === 1 ? 'it is' : 'they are'} left out of this list and of the CSV.`
-          : `${plural(current.nonIso, 'trade sits', 'trades sit')} at the end of this list with a date the app cannot read, so no date filter can find ${current.nonIso === 1 ? 'it' : 'them'}. Open ${current.nonIso === 1 ? 'it' : 'one'} and choose the day it happened to fix the date.`}
+          ? `${plural(nonIso, 'trade has', 'trades have')} a date the app cannot read, so ${nonIso === 1 ? 'it is' : 'they are'} left out of this list and of the CSV.`
+          : `${plural(nonIso, 'trade sits', 'trades sit')} at the end of this list with a date the app cannot read, so no date filter can find ${nonIso === 1 ? 'it' : 'them'}. Open ${nonIso === 1 ? 'it' : 'one'} and choose the day it happened to fix the date.`}
       </Note>
     ) : null;
 
