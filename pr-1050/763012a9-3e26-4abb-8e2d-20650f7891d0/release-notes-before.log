@@ -1,0 +1,72 @@
+FAIL backend/test/release-notes.test.js
+  ΓùÅ groupOfTitle ΓÇ║ lists the factory's bug type with the fixes
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Fixes"
+    Received: "Chores"
+
+      100 |
+      101 |   it("lists the factory's bug type with the fixes", () => {
+    > 102 |     expect(groupOfTitle('bug(market): a stored 0-price day is averaged in (#921)')).toBe('Fixes');
+          |                                                                                     ^
+      103 |     expect(groupOfTitle('bug: a defect')).toBe('Fixes');
+      104 |   });
+      105 |
+
+      at Object.toBe (backend/test/release-notes.test.js:102:85)
+
+  ΓùÅ groupOfTitle ΓÇ║ places the factory's other types deliberately
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Chores"
+    Received: "Other"
+
+      110 |     expect(groupOfTitle('perf(market): chunk the 90-day scan (#959)')).toBe(CHORES);
+      111 |     expect(groupOfTitle('lint(e2e): the gate never sees the specs (#990)')).toBe(CHORES);
+    > 112 |     expect(groupOfTitle('tech_debt(frontend): one chunked-list hook (#998)')).toBe(CHORES);
+          |                                                                               ^
+      113 |     expect(groupOfTitle('merge: land the verified fix (#912)')).toBe(CHORES);
+      114 |   });
+      115 |
+
+      at Object.toBe (backend/test/release-notes.test.js:112:79)
+
+  ΓùÅ buildReleaseNotes ΓÇ║ lists a bug(...) title under Fixes and keeps an untyped title under Other
+
+    expect(received).toBe(expected) // Object.is equality
+
+    - Expected  - 2
+    + Received  + 5
+
+      ## Fixes
+
+    - - bug(market-indexes): a series fetched with no previous point (#1025)
+    - - fix(share): derive prices loading from the request (#983)
+    + - fix(share): derive prices loading from the request (#983)
+    +
+    + ## Chores
+    +
+    + - bug(market-indexes): a series fetched with no previous point (#1025)
+
+      ## Other
+
+      - Move a helper without changing behaviour (#150)
+      Γå╡
+
+      185 |       commit(1, 'Move a helper without changing behaviour (#150)')
+      186 |     ]);
+    > 187 |     expect(notes).toBe(
+          |                   ^
+      188 |       [
+      189 |         '## Fixes',
+      190 |         '',
+
+      at Object.toBe (backend/test/release-notes.test.js:187:19)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 24 passed, 27 total
+Snapshots:   0 total
+Time:        3.423 s
+Ran all test suites matching test/release-notes.test.js.
