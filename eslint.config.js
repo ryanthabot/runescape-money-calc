@@ -4,6 +4,7 @@
 // - shared (isomorphic CommonJS module)
 // - scripts (CommonJS release and packaging scripts run by Node)
 // - e2e (CommonJS Playwright suite: Node helpers and browser-context specs)
+// - playwright.config.js (CommonJS, loaded by the Playwright runner)
 const js = require('@eslint/js');
 const globals = require('globals');
 const react = require('eslint-plugin-react');
@@ -55,14 +56,32 @@ module.exports = [
     },
   },
   {
-    // The Playwright end-to-end suite: CommonJS run by the test runner. The
-    // specs reach browser context inside page.evaluate callbacks, so browser
-    // globals are declared beside Node's; Playwright's test/expect are
-    // imported per spec, so no test globals to declare.
+    // The Playwright config: CommonJS loaded by the runner, which reads the
+    // environment, probes ports and removes the run's data directory on exit.
+    files: ['playwright.config.js'],
+    languageOptions: {
+      sourceType: 'commonjs',
+      globals: { ...globals.node },
+    },
+  },
+  {
+    // The Playwright end-to-end suite's Node side: the config helpers, global
+    // setup, the mocked backend and the fixture helpers. No browser globals
+    // here, so a stray `window` or `document` fails lint instead of shipping a
+    // TypeError only a run would find.
     files: ['e2e/**/*.js'],
     languageOptions: {
       sourceType: 'commonjs',
-      globals: { ...globals.node, ...globals.browser },
+      globals: { ...globals.node },
+    },
+  },
+  {
+    // The specs reach browser context inside page.evaluate callbacks, so
+    // browser globals are declared beside Node's for them only. Playwright's
+    // test/expect are imported per spec, so no test globals to declare.
+    files: ['e2e/*.spec.js'],
+    languageOptions: {
+      globals: { ...globals.browser },
     },
   },
   {
