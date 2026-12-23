@@ -1113,6 +1113,19 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   item, resolved from the warm catalogue by the canonical item id as the saved, frequent
   and collection lists answer it (`getItemIndexCached`, so the list never starts an
   upstream fetch; null while the catalogue is cold or holds no such id).
+  Writes carry the contract from #836: `quantity` and `price_each` each pass
+  `parsePositiveInteger` (a whole number from 1 to 1,000,000,000), and their
+  product must stay at most `Number.MAX_SAFE_INTEGER` (9007199254740991) — the
+  portfolio replay multiplies the pair in float, and a larger product silently
+  loses precision in the cost basis and P/L — so a larger pair is answered 422
+  (`quantity * price_each must be at most 9007199254740991`). Rows stored before
+  that cap are never rewritten: every trade the list and the single-trade
+  responses of create, update and ingest serve carries `unsafe_product`, true
+  when the stored `quantity × price_each` exceeds the safe range (computed
+  exactly, with BigInt, so it never inherits the float's error), and when it is
+  true also `quantity_times_price`, the exact product as a decimal string.
+  Surfacing only — recomputing or migrating the stored rows is not this route's
+  job.
   `GET /api/trades/export` streams the whole filtered set as RFC
   4180 CSV with the same order and exclusion (the older `/export.csv` spelling still
   answers), and names how many a date filter dropped
