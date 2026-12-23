@@ -420,7 +420,7 @@ function DataTable({
                 aria-current={open ? 'true' : undefined}
                 onClick={clickable ? () => onRowClick(row) : undefined}
               >
-                {(titleColumn || onRowClick) && (
+                {(titleColumn || clickable) && (
                   <div className="data-table-card-head">
                     {titleColumn && (
                       <h3 className="data-table-card-title" id={titleId(index)}>
