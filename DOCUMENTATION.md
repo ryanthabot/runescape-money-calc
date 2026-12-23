@@ -1500,8 +1500,10 @@ protected-area pull requests for the owner.
   them from the first-parent history of `origin/master`. Each merged pull request is one
   commit there: a squash (`title (#number)`) or a merge commit (`Merge pull request #N from
   …`, title in its body). A direct push is neither and is left out. One bullet per pull
-  request, grouped by Conventional Commit type — Features, Fixes, Tests, Docs, Chores — with
-  an Other group for a title that carries no type, rather than a guess. No token is needed;
+  request, grouped by Conventional Commit type into Features, Fixes, Tests, Docs and
+  Chores: the factory's `bug(...)` titles join Fixes, `perf`, `lint`, `tech_debt` and
+  `merge` join Chores, and an Other group holds a title that carries no type, rather than
+  a guess. No token is needed;
   the clone must be full and fetched (`actions/checkout` with `fetch-depth: 0`). Without
   `--since` every merged pull request is listed, which is what a first release needs.
 - **Attribution and disclaimer.** `ATTRIBUTION.md` at the root ships beside the executable
