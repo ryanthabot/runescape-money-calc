@@ -76,6 +76,7 @@ describe('saved items load error', () => {
 
     expect(await screen.findByText('Database locked')).toBeInTheDocument();
     const retry = screen.getByRole('button', { name: 'Retry' });
+    expect(retry).toHaveClass('ds-btn', 'ds-btn--sm');
 
     await userEvent.click(retry);
 
@@ -399,7 +400,10 @@ describe('saved items prices', () => {
     expect(await screen.findByText('Prices unavailable')).toBeInTheDocument();
     expect(screen.getByText('Abyssal whip')).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    const retry = screen.getByRole('button', { name: 'Retry' });
+    // The shared button family, as the other pages' Retry banners use.
+    expect(retry).toHaveClass('ds-btn', 'ds-btn--sm');
+    await userEvent.click(retry);
 
     expect(await screen.findByText('1,600,000 gp')).toBeInTheDocument();
     expect(api.getPrices).toHaveBeenCalledTimes(2);
