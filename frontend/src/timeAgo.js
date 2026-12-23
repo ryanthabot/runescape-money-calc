@@ -89,4 +89,22 @@ export function formatDay(value) {
   return `${day} ${MONTHS[month]}`;
 }
 
+// A market figure's age in the API's own words, composed from the two
+// primitives above. The backend serves each figure's age as
+// `{ at, age_seconds }` (services/marketHistory.js `ageOf`): the stored UTC
+// day for daily-history figures, an ISO time plus its seconds for live ones.
+// A bare stored day is that day, an age in seconds is so long ago, any other
+// non-empty `at` is a day; a figure that names no time at all names nothing
+// (''). This is not the page-level DataStatus chip, which ages a page's own
+// figures from GET /api/market/status and keeps its own wording.
+export function figureAge(figure) {
+  const age = figure && figure.age;
+  if (!age) return '';
+  const at = typeof age.at === 'string' ? age.at.trim() : '';
+  if (BARE_DAY.test(at)) return formatDay(at);
+  const seconds = age.age_seconds;
+  if (typeof seconds === 'number' && Number.isFinite(seconds)) return formatAge(seconds);
+  return at ? formatDay(at) : '';
+}
+
 export default formatTimeAgo;
