@@ -161,13 +161,14 @@ function renderTraded(trade) {
 }
 
 // A trade's total as an exact whole number, or null when no exact one is
-// known: a flagged product without its served digits, or a field a whole
-// number does not hold.
+// known: a flagged product without its served digits, an unknown price (the
+// row's dash, from `priced`'s rule), or a field a whole number does not hold.
 const exactTotalOf = (trade) => {
   if (trade.unsafe_product === true) {
     const digits = exactTotalDigits(trade);
     return digits === null ? null : BigInt(digits);
   }
+  if (priced(trade.price_each) === null) return null;
   const total = totalOf(trade);
   return Number.isSafeInteger(total) ? BigInt(total) : null;
 };
