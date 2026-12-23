@@ -43,6 +43,34 @@ describe('ConfirmModal', () => {
     expect(onCancel).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps focus inside when the confirm action goes busy, and Tab never leaves', async () => {
+    function Harness({ busy }) {
+      return (
+        <>
+          <button type="button">Page action</button>
+          <ConfirmModal
+            busy={busy}
+            busyLabel="Saving…"
+            onConfirm={vi.fn()}
+            onCancel={vi.fn()}
+          />
+        </>
+      );
+    }
+    const { rerender } = render(<Harness busy={false} />);
+    const confirm = screen.getByRole('button', { name: 'Delete' });
+    confirm.focus();
+    rerender(<Harness busy />);
+    expect(confirm).not.toHaveFocus();
+    const dialog = screen.getByRole('alertdialog');
+    expect(dialog).toContainElement(document.activeElement);
+    for (let press = 0; press < 4; press += 1) {
+      await userEvent.tab({ shift: press % 2 === 1 });
+      expect(dialog).toContainElement(document.activeElement);
+      expect(screen.getByRole('button', { name: 'Page action' })).not.toHaveFocus();
+    }
+  });
+
   it('disables confirm and ignores Escape while busy', async () => {
     const onConfirm = vi.fn();
     const onCancel = vi.fn();
