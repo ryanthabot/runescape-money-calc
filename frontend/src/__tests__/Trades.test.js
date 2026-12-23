@@ -88,6 +88,15 @@ const FLAGGED = {
   unsafe_product: true,
   quantity_times_price: '999999998000000001'
 };
+// The same flag with no exact product to serve (a stored field is not a whole
+// number, the one case #1084 leaves the string out): the total is the unknown
+// figure, and the page has to explain it.
+const UNKNOWN_FLAGGED = {
+  ...FLAGGED,
+  id: 17,
+  quantity: 1.5,
+  quantity_times_price: undefined
+};
 
 const TRADES = [WHIP_SELL, WHIP_BUY, COALS, LEGACY];
 const page = (trades = TRADES, extra = {}) => ({
@@ -194,6 +203,8 @@ describe('Trades list', () => {
     expect(screen.queryByText('Sorted by')).toBeNull();
     expect(within(table()).queryAllByRole('button', { name: /^(Item|Side|Quantity|Traded)/ })).toHaveLength(0);
     expect(screen.getByRole('group', { name: 'View' })).toBeInTheDocument();
+    // No flagged row, nothing to explain.
+    expect(screen.queryByText(/too large to show exactly/)).toBeNull();
   });
 
   it('says how many trades the log holds, and shows the skeleton until it knows', async () => {
@@ -276,6 +287,57 @@ describe('Trades list', () => {
     expect(total).toHaveTextContent('999,999,998,000,000,001');
     expect(total).not.toHaveClass('rs-figure--unknown');
     expect(within(card).queryByText('Unsafe product')).toBeNull();
+  });
+
+  it('explains a flagged trade’s unknown total as text in the page, not a pointer-only title', async () => {
+    api.getTrades.mockResolvedValue(page([UNKNOWN_FLAGGED, WHIP_BUY]));
+    renderPage();
+    const row = await screen.findByRole('row', { name: /Legacy haul/ });
+
+    // A short flag in the row, and one sentence for the page: what the dash
+    // means for the trade and the portfolio.
+    const flag = within(row).getByText('Too large to show');
+    expect(flag).toHaveClass('rs-badge--warning');
+    const note = screen.getByText(
+      'One trade’s total cannot be shown exactly: its stored quantity or price is not a whole number. Your portfolio uses the rounded total instead.'
+    );
+    // Note renders the sentence in a span inside its paragraph, which carries
+    // the id the descriptions point at.
+    expect(note.closest('p')).toHaveAttribute('id', 'trades-unsafe-total');
+    expect(flag).toHaveAttribute('aria-describedby', 'trades-unsafe-total');
+    // The badge itself carries the accessible description - real text, never
+    // the title attribute.
+    expect(flag).toHaveAccessibleDescription(/cannot be shown exactly/);
+    expect(flag).not.toHaveAttribute('title');
+    // The figure itself points at the same sentence.
+    const total = row.querySelector('.data-table-emphasis .rs-money');
+    expect(total).toHaveAccessibleDescription(/cannot be shown exactly/);
+    expect(total).not.toHaveAttribute('title');
+  });
+
+  it('counts every unexplained flagged trade, and flags none whose exact total is shown', async () => {
+    api.getTrades.mockResolvedValue(
+      page([
+        UNKNOWN_FLAGGED,
+        { ...UNKNOWN_FLAGGED, id: 18, item_name: 'Other legacy haul' },
+        FLAGGED,
+        WHIP_BUY
+      ])
+    );
+    renderPage();
+    // The exact-total row shares the name: both are on the page.
+    await screen.findAllByRole('row', { name: /Legacy haul/ });
+    expect(screen.getByText(/^2 trades’ totals cannot be shown exactly:/)).toBeInTheDocument();
+    expect(screen.getAllByText('Too large to show')).toHaveLength(2);
+  });
+
+  it('the flagged unknown total keeps its explanation in the Cards arrangement too', async () => {
+    api.getTrades.mockResolvedValue(page([UNKNOWN_FLAGGED]));
+    renderPage('cards');
+    const card = await screen.findByRole('article');
+    const total = card.querySelector('.data-table-card-emphasis .rs-money');
+    expect(total).toHaveClass('rs-figure--unknown');
+    expect(total).toHaveAccessibleDescription(/cannot be shown exactly/);
   });
 
   it('sums the loaded trades in the strip: what buys took out, what sells brought in, and how many of each', async () => {

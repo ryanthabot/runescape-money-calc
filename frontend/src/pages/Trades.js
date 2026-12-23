@@ -116,6 +116,17 @@ const knownTotalOf = (trade) =>
 // served them, else the float total (or null, the shared unknown figure).
 const totalFigureOf = (trade) => exactTotalDigits(trade) ?? knownTotalOf(trade);
 
+// The one explanation of a flagged row whose total cannot be shown exactly
+// (no exact product was served, because a stored field is not a whole number),
+// in the player's own terms: the figure every such row writes as the em dash
+// points at it with aria-describedby, so it reaches a screen reader without a
+// pointer, and it is rendered as text, so a keyboard user reads it too.
+const UNSAFE_TOTAL_NOTE_ID = 'trades-unsafe-total';
+const unsafeTotalText = (count) =>
+  count === 1
+    ? 'One trade’s total cannot be shown exactly: its stored quantity or price is not a whole number. Your portfolio uses the rounded total instead.'
+    : `${formatNumber(count)} trades’ totals cannot be shown exactly: a stored quantity or price is not a whole number. Your portfolio uses the rounded totals instead.`;
+
 const plural = (count, singular, pluralForm) => `${formatNumber(count)} ${count === 1 ? singular : pluralForm}`;
 
 // When a trade happened, as its row and its messages say it: the day alone
@@ -728,6 +739,12 @@ function Trades() {
   // says how many of each; when more remains it says which trades it summed.
   const partial = current.status === 'ready' && items.length < total;
   const scopeHint = partial ? ` in the ${formatNumber(items.length)} newest trades` : '';
+  // How many loaded rows write a flagged total as the unknown figure (the
+  // exact product was not served): their one explanation is rendered whenever
+  // one is, so no figure ever points at nothing.
+  const unsafeCount = items.filter(
+    (trade) => trade.unsafe_product === true && totalFigureOf(trade) === null
+  ).length;
 
   let strip = null;
   if (loading) {
@@ -763,6 +780,15 @@ function Trades() {
       </ul>
     );
   }
+
+  // The unknown totals' one explanation, rendered with the rows that point at
+  // it (never a description of nothing).
+  const unsafeNote =
+    unsafeCount > 0 ? (
+      <Note id={UNSAFE_TOTAL_NOTE_ID} icon={<AlertIcon size={16} />}>
+        {unsafeTotalText(unsafeCount)}
+      </Note>
+    ) : null;
 
   // Rows written before the strict date grammar can hold a spelling no date
   // filter can place. Without a date filter they sit at the end of the list;
@@ -835,8 +861,22 @@ function Trades() {
       card: 'emphasis',
       // A flagged trade's exact product is the server's digits, rendered by
       // the shared figure; an unknown one is its em dash, never the float's
-      // rounded digits presented as the trade's cost.
-      render: (trade) => <Money value={totalFigureOf(trade)} compact showUnit={false} />
+      // rounded digits presented as the trade's cost. When no exact product
+      // was served, a short flag says why, and both it and the figure point
+      // at the note's one sentence (text, not a pointer-only title).
+      render: (trade) => {
+        const total = totalFigureOf(trade);
+        if (total !== null) return <Money value={total} compact showUnit={false} />;
+        if (trade.unsafe_product !== true) return <Money value={null} compact showUnit={false} />;
+        return (
+          <span className="trades-unsafe-total">
+            <Money value={null} compact showUnit={false} aria-describedby={UNSAFE_TOTAL_NOTE_ID} />
+            <Badge variant="warning" aria-describedby={UNSAFE_TOTAL_NOTE_ID}>
+              Too large to show
+            </Badge>
+          </span>
+        );
+      }
     },
     { key: 'traded_at', label: 'Traded', card: 'line', render: renderTraded },
     {
@@ -975,6 +1015,8 @@ function Trades() {
           )}
         </div>
       </Section>
+
+      {unsafeNote}
 
       {nonIsoNote}
 
