@@ -37,6 +37,21 @@ describe('priceAgeAt', () => {
     expect(priceAgeAt(null, FETCHED_AT)).toBeNull();
     expect(priceAgeAt({ price: null, source: 'unknown', timestamp: FEED_AT }, FETCHED_AT)).toBeNull();
   });
+
+  it('answers no instant for an unreadable feed timestamp, never the junk value', () => {
+    // A block instant that does not parse names no moment: passed through, the
+    // pages would render a chip reading 'No data yet' on a row showing a price.
+    // It degrades to the unknown figure (the em dash) instead.
+    for (const timestamp of ['not-a-date', '', '   ']) {
+      expect(priceAgeAt({ price: 100, source: 'latest', timestamp }, FETCHED_AT)).toBeNull();
+    }
+  });
+
+  it('answers no instant for an unreadable catalogue fetch either', () => {
+    for (const fetchedAt of ['not-a-date', '', '   ']) {
+      expect(priceAgeAt({ price: 1, source: 'dump', timestamp: FEED_AT }, fetchedAt)).toBeNull();
+    }
+  });
 });
 
 describe('oldestInstant', () => {

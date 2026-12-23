@@ -150,6 +150,31 @@ describe('CollectionDetail ages its guide prices', () => {
     expect(screen.queryByText(/^Stale · /)).not.toBeInTheDocument();
   });
 
+  it('marks a priced row with an unreadable feed instant as unknown, never "No data yet"', async () => {
+    // A truthy junk instant is not a moment: a chip built on it would read
+    // 'No data yet' beside a price the row shows. The shared em dash stands in.
+    api.getCollection.mockResolvedValue({
+      data: { ...COLLECTION, items: [COLLECTION.items[0]] }
+    });
+    api.getPrices.mockResolvedValue({
+      data: {
+        fetchedAt: CATALOGUE_FETCHED_AT,
+        prices: {
+          4151: { price: 1600000, source: 'latest', timestamp: 'not-a-date' }
+        }
+      }
+    });
+
+    renderPage();
+
+    await screen.findByText('1.6m gp ea');
+    expect(await whipRow()).toHaveTextContent('1.6m gp ea');
+    // One em dash for the row's age, one for the total's.
+    expect(screen.getAllByText('—')).toHaveLength(2);
+    expect(screen.queryByText('No data yet')).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Live · updated /)).not.toBeInTheDocument();
+  });
+
   it('shows no age while prices load and none for an unpriced row', async () => {
     // The page asks for prices once per chunk, so queue one deferred per call
     // and answer them all: a single captured resolver would leave the other
