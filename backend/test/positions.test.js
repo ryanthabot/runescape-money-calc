@@ -56,11 +56,19 @@ describe('applyTrade', () => {
     expect(investedOf(state)).toBe(2000);
   });
 
-  it('exempts a bond sale from tax by the sale row\'s own stored name', () => {
+  it('exempts a bond sale by the stored row name when no catalogue is given', () => {
     const bond = replayTrades([trade(1, '2026-01-01T00:00:00Z', 'buy', 5, 100, 'Bond'), trade(2, '2026-01-02T00:00:00Z', 'sell', 5, 300, 'Bond')]);
     const taxed = replayTrades([trade(1, '2026-01-01T00:00:00Z', 'buy', 5, 100, 'Coal'), trade(2, '2026-01-02T00:00:00Z', 'sell', 5, 300, 'Coal')]);
     expect(bond.realizedPnl).toBe(1000);
     expect(taxed.realizedPnl).toBe(970);
+  });
+
+  it('exempts a bond sale by its resolved catalogue name, not the stale stored row name', () => {
+    // id 13131 is the bond: the rows were logged under an old spelling, so the
+    // catalogue identity is what the sale tax must read (#1001).
+    const row = (id, direction, price) => ({ id, traded_at: `2026-01-0${id}T00:00:00Z`, direction, quantity: 5, price_each: price, item_name: 'Grand Exchange voucher', api_item_id: '13131' });
+    const itemById = new Map([['13131', { id: 13131, name: 'Bond' }]]);
+    expect(replayTrades([row(1, 'buy', 100), row(2, 'sell', 300)], itemById).realizedPnl).toBe(1000);
   });
 
   it('coerces a missing or non-numeric quantity/price to 0', () => {

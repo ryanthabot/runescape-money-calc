@@ -72,9 +72,10 @@ describe('portfolio snapshot and net worth agree', () => {
       .expect(200);
     const last = networth.body.series[networth.body.series.length - 1];
 
-    // Both sells were on the same item: the first was stored as Bond (exempt),
-    // the second as Rune sword (taxed). The snapshot must apply the same
-    // per-trade rule as the series, not the newest name to every sale.
+    // Both sells were on the same item, and id 1342 is Rune sword in the
+    // catalogue: both are taxed whichever name the row was stored under. The
+    // snapshot and the series must resolve each row the same way (#1001), not
+    // apply the newest name to every sale.
     expect(last.realized).toBe(snapshot.body.totals.realized);
   });
 
@@ -116,7 +117,8 @@ describe('portfolio snapshot and net worth agree', () => {
       .expect(200);
     const last = networth.body.series[networth.body.series.length - 1];
 
-    // The first sale was stored as Coal (taxed), the second as Bond (exempt).
+    // 13190 resolves to nothing in the catalogue, so each sale keeps its own
+    // stored name: the first was Coal (taxed), the second Bond (exempt).
     expect(last.realized).toBe(snapshot.body.totals.realized);
   });
 });
