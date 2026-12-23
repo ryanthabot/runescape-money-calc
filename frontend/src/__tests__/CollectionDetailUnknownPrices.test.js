@@ -205,10 +205,14 @@ describe('CollectionDetail with unknown prices', () => {
   });
 
   it('shows a placeholder while prices load, never a fake 0', async () => {
+    // The answer waits on a promise made at mock time, so the resolve is in
+    // hand however the effect flush lands — see the same fix in
+    // CollectionDetailPriceAges.test.js: the placeholders below render with
+    // the rows, before the prices effect has even run, so a resolve captured
+    // only inside the mock's own closure can still be undefined here.
     let resolvePrices;
-    api.getPrices.mockImplementation(
-      () => new Promise((resolve) => { resolvePrices = resolve; })
-    );
+    const pricesOnHold = new Promise((resolve) => { resolvePrices = resolve; });
+    api.getPrices.mockImplementation(() => pricesOnHold);
 
     renderPage();
     await screen.findByText('Abyssal whip');
