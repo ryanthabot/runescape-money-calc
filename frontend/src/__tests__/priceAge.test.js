@@ -27,6 +27,23 @@ describe('priceAgeAt', () => {
     expect(priceAgeAt({ price: 100, source: 'latest', timestamp: null }, FETCHED_AT)).toBeNull();
   });
 
+  it('answers no instant when the block instant does not parse', () => {
+    // A junk instant from the feed is no instant: like oldestInstant, the
+    // answer reads it through Date.parse and degrades to null, so the row
+    // shows the unknown figure — never a chip built on an unreadable moment.
+    expect(priceAgeAt({ price: 100, source: 'latest', timestamp: 'not-a-date' }, FETCHED_AT)).toBeNull();
+    expect(priceAgeAt({ price: 100, source: 'latest', timestamp: '2026-13-99T99:00:00Z' }, FETCHED_AT)).toBeNull();
+    expect(priceAgeAt({ price: 100, source: 'latest', timestamp: '' }, FETCHED_AT)).toBeNull();
+    expect(priceAgeAt({ price: 100, source: 'latest', timestamp: '   ' }, FETCHED_AT)).toBeNull();
+    expect(priceAgeAt({ price: 100, source: 'latest' }, FETCHED_AT)).toBeNull();
+    // The catalogue fetch a dump-priced figure ages by reads the same way:
+    // a fetch that names no instant leaves the figure's age unknown, and a
+    // junk block instant never reaches the answer there at all.
+    expect(priceAgeAt({ price: 1, source: 'dump', timestamp: FEED_AT }, 'not-a-date')).toBeNull();
+    expect(priceAgeAt({ price: 1, source: 'dump', timestamp: null }, '')).toBeNull();
+    expect(priceAgeAt({ price: 100, source: 'dump', timestamp: 'not-a-date' }, null)).toBeNull();
+  });
+
   it('answers no instant when the catalogue fetch is unknown either', () => {
     expect(priceAgeAt({ price: 1, source: 'dump', timestamp: null }, null)).toBeNull();
     expect(priceAgeAt({ price: 1, source: 'dump' }, undefined)).toBeNull();
