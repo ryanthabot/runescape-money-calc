@@ -157,7 +157,7 @@ test('record a trade, see it listed, export the CSV and delete it', async ({ pag
   await expect(entry(page)).toHaveCount(0);
 });
 
-test('a legacy trade whose product exceeds the safe integer is listed flagged, with its exact total', async ({ page }) => {
+test('a legacy trade whose product exceeds the safe integer is listed with an unknown total', async ({ page }) => {
   // The write paths refuse such a pair (#836), so the row is seeded the way
   // screener-signals.spec.js seeds its history: through the app's own
   // database layer, pointed at this run's throwaway directory and nowhere
@@ -183,11 +183,14 @@ test('a legacy trade whose product exceeds the safe integer is listed flagged, w
       .locator('tr.data-table-row, .data-table-card')
       .filter({ hasText: 'e2e flagged product row' });
     await expect(row).toHaveCount(1);
-    // The total is the exact product, every digit: the float product of the
-    // stored fields, 999999998000000000, is a full unit off the stored truth
-    // and cannot even be printed as a JS number.
-    await expect(row).toContainText('999,999,998,000,000,001');
-    await expect(row).toContainText('Unsafe product');
+    // The product is past what a whole number holds exactly: the total is
+    // the unknown figure, as the strip writes an unsafe sum, never the
+    // float's rounded digits presented as the trade's cost.
+    const total = row.locator('.data-table-card-emphasis .rs-money');
+    await expect(total).toHaveText('—');
+    await expect(total).toHaveClass(/rs-figure--unknown/);
+    await expect(row).not.toContainText('Unsafe product');
+    await expect(row).not.toContainText('999,999,998');
   } finally {
     run('DELETE FROM trades WHERE api_item_id = ?', ['7001']);
   }

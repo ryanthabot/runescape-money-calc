@@ -244,26 +244,30 @@ describe('Trades list', () => {
     expect(screen.getByText(/1 trade sits at the end of this list with a date the app cannot read/)).toBeInTheDocument();
   });
 
-  it('a flagged trade shows the exact total the float cannot hold, with the flag that says why', async () => {
+  it('a flagged trade shows its total as unknown, the shared em dash, never a fabricated figure', async () => {
     api.getTrades.mockResolvedValue(page([FLAGGED, WHIP_BUY]));
     renderPage();
     const row = await screen.findByRole('row', { name: /Legacy haul/ });
-    // The stored truth, all 18 digits, in the mono face — the float product
-    // 999999998000000000 is a full unit off and cannot even be printed.
-    const total = within(row).getByText('999,999,998,000,000,001');
-    expect(total).toHaveClass('rs-money');
-    expect(within(row).getByText('Unsafe product')).toHaveClass('rs-badge--warning');
+    // quantity × price_each is past what a whole number holds exactly: the
+    // same unknown figure the strip writes an unsafe sum as, never the float's
+    // rounded digits presented as the trade's cost.
+    const total = row.querySelector('.data-table-emphasis');
+    expect(total).toHaveTextContent('—');
+    expect(total.querySelector('.rs-money')).toHaveClass('rs-figure--unknown');
+    expect(within(row).queryByText('Unsafe product')).toBeNull();
     // The unflagged row keeps its compact Money total, untouched.
     const buy = rowOf(/first flip/);
     expect(within(buy).getAllByText('2m')).toHaveLength(2);
   });
 
-  it('the flagged row keeps its exact total and flag in the Cards arrangement too', async () => {
+  it('the flagged row keeps the unknown total in the Cards arrangement too', async () => {
     api.getTrades.mockResolvedValue(page([FLAGGED]));
     renderPage('cards');
     const card = await screen.findByRole('article');
-    expect(within(card).getByText('999,999,998,000,000,001')).toHaveClass('rs-money');
-    expect(within(card).getByText('Unsafe product')).toHaveClass('rs-badge--warning');
+    const total = card.querySelector('.data-table-card-emphasis .rs-money');
+    expect(total).toHaveTextContent('—');
+    expect(total).toHaveClass('rs-figure--unknown');
+    expect(within(card).queryByText('Unsafe product')).toBeNull();
   });
 
   it('sums the loaded trades in the strip: what buys took out, what sells brought in, and how many of each', async () => {
@@ -812,7 +816,7 @@ describe('Trades delete', () => {
     expect(api.getTrades).toHaveBeenCalledTimes(2);
   });
 
-  it('names a flagged trade by its exact total in the delete confirmation', async () => {
+  it('names a flagged trade by the unknown figure in the delete confirmation', async () => {
     api.deleteTrade.mockResolvedValue({ data: { id: 15 } });
     api.getTrades.mockResolvedValue(page([FLAGGED]));
     renderPage();
@@ -820,11 +824,12 @@ describe('Trades delete', () => {
     await userEvent.click(within(row).getByRole('button', { name: /^Delete the buy of 999,999,999 × Legacy haul/ }));
 
     const confirm = screen.getByRole('alertdialog', { name: 'Delete this trade?' });
-    // The exact product again: the float total would name a figure one unit
-    // off the row the player is about to delete.
+    // The same unknown figure as the row and the strip: the float total would
+    // name a figure one unit off the row the player is about to delete.
     expect(confirm).toHaveTextContent(
-      'Buy 999,999,999 × Legacy haul for 999,999,998,000,000,001 gp on Dec 18, 2026, 10:00 AM. This cannot be undone.'
+      'Buy 999,999,999 × Legacy haul for — on Dec 18, 2026, 10:00 AM. This cannot be undone.'
     );
+    expect(confirm).not.toHaveTextContent('999,999,998');
   });
 
   it('Cancel and Escape leave the trade alone', async () => {

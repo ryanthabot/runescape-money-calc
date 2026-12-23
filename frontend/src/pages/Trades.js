@@ -37,7 +37,7 @@ import {
 } from '../components/icons';
 import { downloadBlob } from '../download';
 import { formatDateLong, formatTimestamp } from '../dateTime';
-import { formatExactDigits, formatGp, formatNumber } from '../money';
+import { formatGp, formatNumber } from '../money';
 import { buildTradedAt, localDate, localTime, splitTradedAt } from '../tradeDates';
 import '../styles/Trades.css';
 
@@ -111,32 +111,20 @@ const sideOf = (trade) => (trade.direction === 'sell' ? 'sell' : 'buy');
 const sideLabel = (trade) => (sideOf(trade) === 'sell' ? 'Sell' : 'Buy');
 const totalOf = (trade) => trade.quantity * trade.price_each;
 
-// A flagged trade's exact total, as the digits the server derived with BigInt
-// (`quantity_times_price`, served beside `unsafe_product`): the float product
-// of the stored fields rounds the digits past Number.MAX_SAFE_INTEGER away,
-// so the row shows the stored truth and the flag that says why. No Number
-// formatting can print those digits — the string is formatted as text.
-const exactTotalDigits = (trade) =>
-  trade.unsafe_product === true &&
-  typeof trade.quantity_times_price === 'string' &&
-  /^\d+$/.test(trade.quantity_times_price)
-    ? trade.quantity_times_price
-    : null;
-
-// What the flag says, on the row's total and its delete confirmation.
-const UNSAFE_PRODUCT_TITLE =
-  'Quantity × price each is above what a number can hold exactly. The total shown is the exact product, and the portfolio takes this trade’s cost from it.';
-
-// A trade's total for a sentence: the exact digits of a flagged trade, else
-// the float total in the one gp format. Both carry their unit.
-const totalTextOf = (trade) => {
-  const digits = exactTotalDigits(trade);
-  return digits !== null ? `${formatExactDigits(digits)} gp` : formatGp(totalOf(trade));
-};
-
 // A Grand Exchange price is never really zero: a stored 0 is an unknown and
 // is shown as one.
 const priced = (value) => (typeof value === 'number' && value > 0 ? value : null);
+
+// A trade's total, or null when it is unknown: no price, or a product past
+// what a whole number holds exactly (`unsafe_product`, the server's rule). The
+// float product of a flagged trade rounds its digits away, so it is never
+// shown as a figure.
+const knownTotalOf = (trade) =>
+  priced(trade.price_each) === null || trade.unsafe_product === true ? null : totalOf(trade);
+
+// A trade's total for a sentence: the unknown figure for a flagged trade,
+// else the float total in the one gp format.
+const totalTextOf = (trade) => formatGp(knownTotalOf(trade));
 
 const plural = (count, singular, pluralForm) => `${formatNumber(count)} ${count === 1 ? singular : pluralForm}`;
 
@@ -859,25 +847,10 @@ function Trades() {
       label: 'Total (gp)',
       numeric: true,
       card: 'emphasis',
-      render: (trade) => {
-        // A flagged trade shows the exact product, not the float total that
-        // rounded it, with the flag that says why — the row's one mark, as
-        // the Traded cell marks an unreadable date.
-        const digits = exactTotalDigits(trade);
-        if (digits !== null) {
-          return (
-            <>
-              <span className="rs-money">{formatExactDigits(digits)}</span>
-              <span title={UNSAFE_PRODUCT_TITLE}>
-                <Badge variant="warning">Unsafe product</Badge>
-              </span>
-            </>
-          );
-        }
-        return (
-          <Money value={priced(trade.price_each) === null ? null : totalOf(trade)} compact showUnit={false} />
-        );
-      }
+      // A flagged trade's product is past what a whole number holds exactly:
+      // the same unknown figure the strip writes an unsafe sum as, never the
+      // float's rounded digits presented as the trade's cost.
+      render: (trade) => <Money value={knownTotalOf(trade)} compact showUnit={false} />
     },
     { key: 'traded_at', label: 'Traded', card: 'line', render: renderTraded },
     {

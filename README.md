@@ -66,8 +66,8 @@ precision. Those rows are never rewritten either: every trade the API serves
 carries `unsafe_product`, and when it is true the exact product as a decimal
 string, `quantity_times_price`. The flag is consumed, not just served: the
 portfolio computes a flagged trade's cost from the exact product, and the Trades
-page marks the row's total with an `Unsafe product` badge and the exact digits -
-in the delete confirmation too.
+page shows a flagged row's total as the unknown figure (a dash), never a rounded
+one - in the row and in its delete confirmation.
 
 ### Build it yourself
 
