@@ -472,13 +472,21 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `listHeldItems`: the trades replay's positions with `quantity_held > 0`, read with no
   catalogue or price call) whose names the cached page text mentions: case-, punctuation- and
   possessive-normalised whole-phrase containment with word boundaries and one tolerated
-  trailing plural `s`/`es` (irregular plurals are never guessed). Each warning is labelled
+  trailing plural `s`/`es` (irregular plurals are never guessed). Each target's name resolves
+  by id from the cached catalogue (`getItemMappingCached`, which never fetches): the
+  catalogue's current name is the identity for a resolved id (#948's rule) and the stored
+  trade name only the fallback, so a holding logged under a stale name still matches a page
+  titled with the item's current name — the stored name may additionally match (both
+  spellings are the same item by id), and the served name and wiki link carry the resolved
+  identity name. Each warning is labelled
   `match` or `candidate`: a name shorter than 8 normalised characters, or one every word of
   which is in the shipped `COMMON_WORDS` list (rune names and stack-generic words), is a
-  `candidate`, never asserted. An item watched and held yields one warning with `kinds`
+  `candidate`, never asserted; the warning takes the strongest label the page actually
+  backs across the target's names. An item watched and held yields one warning with `kinds`
   `["held","watched"]`.
-  `GET /api/news/warnings` reads the stores only (no upstream call, no catalogue or price
-  read - the held set is the trades replay): joined announcements
+  `GET /api/news/warnings` reads the stores only (no upstream call and no price read - the
+  held set is the trades replay, and the names resolve from the cached catalogue alone,
+  a cold cache falling back to the stored names): joined announcements
   within a 90-day window, newest first, each warning carrying the item (id, name, wiki link),
   its kinds and match label, the announcement (title, category, `published_at` with its age,
   canonical link) and the wiki Update page (title, link, matched URL, cached-text age); it also
@@ -1051,7 +1059,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   and would apply a sale before its buy. A legacy loose spelling the strict grammar
   rejects has no instant: it sorts after the placed trades, by stored text then id, so
   the order stays deterministic. Break-even starts from the tax-derived bound around
-  the average cost rather than scanning up from it one gp at a time. The same replay is
+  the average cost rather than scanning up from it one gp at a time, and its bond
+  exemption reads the same name the served label carries: the catalogue's current name
+  for a resolved api_item_id (#948's rule), the stored trade name only the fallback -
+  a bond logged under an old name or a typo keeps its exemption, and a non-bond whose
+  stored name says Bond gains none. The same replay is
   exposed as `listHeldItems` - the still-held item id, stored name and quantity, with no
   catalogue or price read - which the update warnings use.
 - **Portfolio CSV export** (`backend/src/routes/portfolio.js`, `backend/src/services/portfolioSnapshot.js`):

@@ -194,7 +194,15 @@ async function buildPortfolioSnapshot() {
     }
     const unrealizedValue = priceKnown && heldQty !== 0 ? heldQty * cp.value : (heldQty === 0 ? 0 : null);
     const unrealizedPnl = priceKnown && heldQty !== 0 ? unrealizedValue - invested : (heldQty === 0 ? 0 : null);
-    const be = heldQty > 0 ? breakEvenPrice(avgCost, name) : null;
+    // The exemption reads the same name the label serves below: the
+    // catalogue's current name for a resolved id, the stored trade name only
+    // the fallback for an unresolved or legacy name-only group (#948's rule).
+    // A bond logged under an old name or a typo keeps its exemption, and a
+    // non-bond whose stored name says Bond gains none. applyTrade's per-trade
+    // convention (each sale taxing by its own row's name) is deliberate and
+    // untouched.
+    const exemptionName = (item && item.name) || name || null;
+    const be = heldQty > 0 ? breakEvenPrice(avgCost, exemptionName) : null;
 
     const pricesKnown = priceKnown || heldQty === 0;
 
