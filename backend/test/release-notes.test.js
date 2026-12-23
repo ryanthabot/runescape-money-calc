@@ -21,6 +21,8 @@ const commit = (n, subject, body = '') => ({
 
 // A small history with one of everything, oldest at the bottom.
 const HISTORY = [
+  commit(11, 'bug(market-home): a failed next chunk wipes a price table\'s rows and its Retry restarts from the top (#949)'),
+  commit(10, 'perf(market): chunk the stats cache\'s 90-day scan so a poll does not block the event loop (#959)'),
   commit(9, 'Fixed e2e ports so concurrent sessions collide (#162)'),
   commit(8, 'fix(packaging): rebuild the database driver for Electron (#164)'),
   commit(7, 'feat(release): release notes from merged pull requests (#159)'),
@@ -78,9 +80,10 @@ describe('parsePullRequest', () => {
 });
 
 describe('groupOfTitle', () => {
-  it('lists the five named types under their headings', () => {
+  it('lists the six named types under their headings', () => {
     expect(groupOfTitle('feat: a feature')).toBe('Features');
     expect(groupOfTitle('fix: a fix')).toBe('Fixes');
+    expect(groupOfTitle('perf: a speedup')).toBe('Performance');
     expect(groupOfTitle('test: a test')).toBe('Tests');
     expect(groupOfTitle('docs: documentation')).toBe('Docs');
     expect(groupOfTitle('chore: a chore')).toBe(CHORES);
@@ -89,11 +92,23 @@ describe('groupOfTitle', () => {
   it('reads the type through a scope and a breaking-change mark', () => {
     expect(groupOfTitle('feat(release): notes')).toBe('Features');
     expect(groupOfTitle('fix(frontend)!: breaking')).toBe('Fixes');
+    expect(groupOfTitle('perf(market): chunked')).toBe('Performance');
     expect(groupOfTitle('docs(vision): protected paths')).toBe('Docs');
   });
 
+  it('reads the factory\'s own word for a type as its standard heading (issue #1018)', () => {
+    expect(groupOfTitle('bug(market-indexes): a backed-off series\' day change carries no age of its own')).toBe('Fixes');
+    expect(groupOfTitle('bug: a fix without a scope')).toBe('Fixes');
+    expect(groupOfTitle('feature(search): item nicknames')).toBe('Features');
+  });
+
+  it('reads a multi-word type written with an underscore', () => {
+    expect(groupOfTitle('tech_debt(figures): share the stored-day wording')).toBe(CHORES);
+    expect(groupOfTitle('tech_debt: a refactor')).toBe(CHORES);
+  });
+
   it('lists every other Conventional Commit type with the chores', () => {
-    const types = ['ci', 'refactor', 'perf', 'build', 'style'];
+    const types = ['ci', 'refactor', 'lint', 'merge', 'land', 'build', 'style'];
     const groups = Object.fromEntries(types.map((type) => [type, groupOfTitle(`${type}: maintenance`)]));
     expect(groups).toEqual(Object.fromEntries(types.map((type) => [type, CHORES])));
   });
@@ -139,7 +154,12 @@ describe('buildReleaseNotes', () => {
         '',
         '## Fixes',
         '',
+        '- bug(market-home): a failed next chunk wipes a price table\'s rows and its Retry restarts from the top (#949)',
         '- fix(packaging): rebuild the database driver for Electron (#164)',
+        '',
+        '## Performance',
+        '',
+        '- perf(market): chunk the stats cache\'s 90-day scan so a poll does not block the event loop (#959)',
         '',
         '## Tests',
         '',
@@ -172,7 +192,7 @@ describe('buildReleaseNotes', () => {
   });
 
   it('lists only the pull requests merged after the since commit', () => {
-    const sinceSha = HISTORY[6].sha; // 'docs: describe the packaging steps (#151)'
+    const sinceSha = HISTORY[8].sha; // 'docs: describe the packaging steps (#151)'
     const notes = buildReleaseNotes(HISTORY, { sinceSha });
     expect(notes).toBe(
       [
@@ -183,7 +203,12 @@ describe('buildReleaseNotes', () => {
         '',
         '## Fixes',
         '',
+        '- bug(market-home): a failed next chunk wipes a price table\'s rows and its Retry restarts from the top (#949)',
         '- fix(packaging): rebuild the database driver for Electron (#164)',
+        '',
+        '## Performance',
+        '',
+        '- perf(market): chunk the stats cache\'s 90-day scan so a poll does not block the event loop (#959)',
         '',
         '## Chores',
         '',
@@ -203,14 +228,24 @@ describe('buildReleaseNotes', () => {
 
   it('covers every merged pull request for a first release, and nothing else', () => {
     const pullRequests = collectPullRequests(HISTORY);
-    expect(pullRequests.map((pr) => pr.number)).toEqual([162, 164, 159, 46, 48, 150, 151, 37, 12]);
+    expect(pullRequests.map((pr) => pr.number)).toEqual([949, 959, 162, 164, 159, 46, 48, 150, 151, 37, 12]);
     // The direct push at the bottom of the history merged no pull request.
     expect(pullRequests.some((pr) => pr.title.startsWith('Set up ESLint'))).toBe(false);
-    expect(buildReleaseNotes(HISTORY).match(/^- /gm)).toHaveLength(9);
+    expect(buildReleaseNotes(HISTORY).match(/^- /gm)).toHaveLength(11);
   });
 
   it('reports each pull request with the group it is listed under', () => {
-    expect(collectPullRequests([HISTORY[2], HISTORY[8]])).toEqual([
+    const commits = [
+      commit(3, 'bug(market-indexes): a backed-off series\' day change carries no age of its own (#942)'),
+      commit(2, 'feat(release): release notes from merged pull requests (#159)'),
+      commit(1, 'chore: drop an unused dependency (#12)')
+    ];
+    expect(collectPullRequests(commits)).toEqual([
+      {
+        number: 942,
+        title: 'bug(market-indexes): a backed-off series\' day change carries no age of its own',
+        group: 'Fixes'
+      },
       { number: 159, title: 'feat(release): release notes from merged pull requests', group: 'Features' },
       { number: 12, title: 'chore: drop an unused dependency', group: 'Chores' }
     ]);
@@ -220,6 +255,15 @@ describe('buildReleaseNotes', () => {
     expect(buildReleaseNotes([])).toBe('');
     expect(buildReleaseNotes([commit(1, 'A direct push')])).toBe('');
     expect(buildReleaseNotes(HISTORY, { sinceSha: HISTORY[0].sha })).toBe('');
+  });
+
+  it('lists a bug(...) title under Fixes, not Chores (issue #1018)', () => {
+    const notes = buildReleaseNotes([
+      commit(1, 'bug(market-home): a failed next chunk wipes a price table\'s rows and its Retry restarts from the top (#949)')
+    ]);
+    expect(notes).toBe(
+      '## Fixes\n\n- bug(market-home): a failed next chunk wipes a price table\'s rows and its Retry restarts from the top (#949)\n'
+    );
   });
 });
 
