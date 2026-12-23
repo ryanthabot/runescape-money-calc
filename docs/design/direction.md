@@ -825,7 +825,7 @@ these before it draws.
 | `Section` (changed), `Panel` (changed) | `components/Section.js`, `components/Panel.js`, `styles/components.css` | `hero`: the tile that leads a page, on the secondary surface a level up (`card--hero`, `panel--hero`); Ledger keeps it flat like every sheet. Slice 5. |
 | `Money` (changed) | `components/Money.js`, `styles/components.css` | `hero`: the figure of a hero card, at the top of the type scale (`rs-money--hero`). Still a price, so never the sheen. Slice 5. |
 | `ItemPicker` (changed) | `components/ItemPicker.js` | `request` with `onRequestChange` makes the picker controlled: the owner keeps the request state (so it survives the picker unmounting, as the market home's does while an item page is open) and hears every request; the field opens on the request's term. `className` reaches the root; `arrangement` and `onArrangementChange` reach the table. The search landmark is no longer named after the field inside it, so the field's label is the one name. Slice 5. |
-| `ItemHistoryChart` (changed) | `components/PriceChart.js`, `styles/PriceChart.css` | `ranges` (a chip per range, `CHART_RANGES` being 7D, 1M and 3M) and `defaultRange`: one read of the history serves every range, the window slicing the points and the overlays alike. Without `ranges` the chart draws the last 90 days as before. Loading is the shape of the chart — its chips, the plot (as tall as the drawn chart), the legend — on the shared shimmer. Slice 5. |
+| `ItemHistoryChart` (changed) | `components/PriceChart.js`, `styles/PriceChart.css` | `ranges` (a chip per range, `CHART_RANGES` being 7D, 1M, 3M, 6M and 1Y) and `defaultRange`: each chip fetches its own window (`?days=`) and a ranged answer draws whole; without `ranges` the chart keeps the one legacy read of the last 90 days. While an ask is in flight the drawn chart stays with a quiet note; a failed ask keeps it drawn with the shared error state (and Retry) in a slot under the legend. Loading is the shape of the chart — its chips, the plot (as tall as the drawn chart), the legend — on the shared shimmer. Slice 5; the per-range reads are issue #926. |
 | Empty state in a card | `styles/components.css`, `styles/Section.css` | An empty state inside a card draws no second plate, as inside a panel (section 6.3); the Ledger sheet says the same. Slice 5. |
 | `.ds-btn` on a link | `styles/components.css` | The one button family serves an anchor shaped as a button ("View on wiki" as an outline button): it keeps no underline under the pointer. Slice 5. |
 | `useAppLayout` | `context/LayoutContext.js` | The layout a shared part renders in (`Section` picks its container by it): the shell's, or the default where there is no shell, as a component test renders one — the same outside-the-shell answer `useMarketStatus` gives. `useLayout` still throws there. Slice 5. |
@@ -1150,9 +1150,13 @@ decided where the direction left a choice.
   `margin` and `margin_after_tax`; **while the route answers without them the margins are the
   em dash with "No margin yet"**. A 404 is no data (the empty state, no Retry); a failure is the
   red plate with Retry; a stale answer wears the warning badge.
-- **The price history is a `Section` holding the shared chart with `ranges`**: 7D, 1M, 3M, the
-  longest drawn first. One read serves every range, the window slicing the points and the
-  overlays alike, so a line stays aligned with its days.
+- **The price history is a `Section` holding the shared chart with `ranges`**: 7D, 1M, 3M, 6M
+  and 1Y, the longest drawn first. Each chip fetches its own window (`?days=`): the route
+  answers the archive's hourly rows inside 90 days and one point per day beyond, so the
+  drawn line is its own answer's. **Open for the design pass**: how the hourly-to-daily
+  change at the 91-day boundary reads (a note, a marking, or nothing), whether five is the
+  right set, and the labelled gaps — the answer carries `range`, `gaps` and `sources` for
+  it (issue #926).
 - **The facts are a strip of five `Stat`s**: guide price (daily), High Alch value, Low Alch
   value, buy limit (per 4 hours) and members. The catalogue's `0` for a price or an alch value
   is an unknown and reads as the em dash with its reason, as everywhere.
@@ -1221,8 +1225,9 @@ landmark name, which duplicated its field's.
 
 **Found and left open.**
 
-- **The history route answers the last 90 stored days**, so the range chips stop at 3M; a
-  longer range waits for the route to answer more.
+- **The history route answers 1..400 days and every range chip fetches its own window**
+  (issue #926); how the drawn granularity's change at the 91-day boundary is presented —
+  a note, a marking, or nothing — waits for the design pass.
 - **The catalogue's `0` is read as unknown on the page**, as every page reads it, until the
   routes answer `null`.
 - **The quantity field cannot be emptied** (a controlled number that keeps its last value), as

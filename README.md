@@ -299,8 +299,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   locally through `POST /api/item_nicknames`, and each result says how it matched
   (`matched_by: 'nickname' | 'name'`). The market home searches the Grand Exchange; a result
   opens the item's own page (`/search?item=<id>`): both sides of the live market with their
-  trade ages, the margin after tax and what to offer, the 90-day price chart with 7D / 1M /
-  3M ranges, the facts (guide price, High Alch, Low Alch, buy limit, members), a quantity or
+  trade ages, the margin after tax and what to offer, the price chart with 7D / 1M /
+  3M / 6M / 1Y ranges (each chip fetched at its own window, out to what the app has
+  stored), the facts (guide price, High Alch, Low Alch, buy limit, members), a quantity or
   budget calculator, and **Where it comes from**: the shops that sell the item (cheapest
   first, from the harvested wiki storeline stock) and the methods that make it (shipped
   seeds, wiki-harvested recipes and your own custom methods), each row deep-linking into the
@@ -495,7 +496,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   the legacy last-90 view — the last 90 priced quotes, read across the
   store's whole depth so the 200-day average covers the window even when
   stored unknown-price days sit among the newest rows, while `days_stored`
-  still counts every stored day; no UI uses the ranged read yet.
+  still counts every stored day. The item page's chart reads the ranged
+  half: every range chip (7D, 1M, 3M, 6M, 1Y) fetches its own window, so a
+  range reaches past the wiki's 90-day window onto the daily rows.
 - Seasonal patterns are measured, not tipped. The Double XP and holiday event calendar ships
   as attributed game data (`backend/src/data/seasonal-events.json`, from the RuneScape Wiki),
   and `GET /api/market/seasonal` lists the current and upcoming windows with their wiki

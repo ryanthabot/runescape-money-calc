@@ -73,7 +73,11 @@ export const reorderCollection = (id, itemOrders) => api.put(`/api/collections/$
 // Market data (price history, screener, high-alch)
 export const getScreener = (params) => api.get('/api/market/screener', { params });
 export const getAlch = (params) => api.get('/api/market/alch', { params });
-export const getItemHistory = (itemId) => api.get(`/api/market/history/${itemId}`);
+// One item's price history. Without params, the legacy last-90-day view;
+// with `{ days: N }` (1..400) the ranged read — the app's own history over
+// the last N UTC days, hourly rows inside the archive's hourly serving and
+// one point per day beyond it, every point with its kind and age.
+export const getItemHistory = (itemId, params) => api.get(`/api/market/history/${itemId}`, { params });
 export const getMarketSummary = () => api.get('/api/market/summary');
 // The six wiki Grand Exchange market indexes (served from the backend cache).
 export const getMarketIndexes = () => api.get('/api/market/indexes');
