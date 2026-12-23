@@ -602,7 +602,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
    loaded count stay, and the shared `ErrorState` takes the loading line's place under the
    rows (`DataTable`'s `loadMoreError`) with a Retry that asks for that chunk again at its
    own offset; the sentinel stays quiet until then. Only a failed first chunk is the page's
-   error (#698).
+   error (#698). The machine behind both lists — the query key and attempt, the offset the
+   next chunk asks for, the fresh-vs-append answer, the failed-chunk split and the sentinel
+   guard — is one shared hook, `frontend/src/useChunkedList.js`, which the pages feed their
+   own request builder, failure wording and answer side effects.
 - **The item page and the market home in the design direction** (slice 5 of
   `docs/design/direction.md`; its section 6.15 holds every decision): `/search` is two views on
   one route. **`/search?item=<id>` is the item page**: the item header (sprite, the name as the
@@ -826,7 +829,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   longer knows is labelled "Not in the catalogue" and counts nothing toward the total;
   an item the catalogue knows but prices nowhere (`price: null`, `source: 'unknown'`)
   renders the unknown marker, never a fabricated 0 gp; a failed price request keeps
-  the list with one inline error and a Retry.
+  the list with one inline error and a Retry. The collections pages share the pattern:
+  a failed load (Collections, Frequent Items, Collection Detail's own load) renders its
+  error with a Retry, a load error is kept apart from mutation feedback so the Retry
+  never attaches to a failed create, pin or delete, and Collection Detail's failed
+  prices request is an inline `price-error` with a Retry whose unanswered figures read
+  "Unavailable" — a failed request never renders the unknown marker that stands for an
+  item nothing prices.
 - **Calculators: Invention machines** (`backend/src/routes/calculators.js`,
   constants in `backend/src/data/invention-machines.json` through
   `services/inventionMachines.js`, page `frontend/src/pages/Calculators.js`):
@@ -1038,7 +1047,20 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   realized P/L per sell (proceeds minus the Grand Exchange sale tax from geTax.js, minus
   cost basis at the average), unrealized value at the position's current price with its
   kind and age, and a break-even sale price after tax; plus totals (invested, realized,
-  unrealized, net worth). Each position's `current_price` labels its own price: kind
+  unrealized, net worth). The replay's oversell conventions are deliberate and pinned by
+  positions.test.js: a sale that takes the holding negative still realizes its whole sold
+  quantity at the going average — proceeds minus tax minus sold quantity × average — and
+  a non-positive holding keeps no basis, so a later buy's covering units (the ones that
+  just close the short) carry no cost basis and only the units beyond the cover average
+  in. Each served position's `item_name` is the catalogue's current name when its
+  `api_item_id` resolves in the catalogue, else the newest trade's stored item name
+  (newest by traded_at, then id), else the bare item id — a renamed holding shows the
+  catalogue name, not the stale log name (#948's rule). Each position's `wiki_url` agrees
+  with that label: the catalogue name's page for a resolved id, the stored trade name's
+  page only when that name is a page title — a name made only of digits is the bare id
+  the offer-reader ingest stored while the catalogue was cold (routes/trades.js), and it
+  answers null rather than a wiki page that does not exist. Each position's `current_price`
+  labels its own price: kind
   `latest` (a live WeirdGloop `/latest` price) carries the feed's own instant as
   `fetched_at` and its age as `age_seconds` — the response's timestamp for that entry,
   exposed by `services/weirdgloop.js` beside the prices (`getLatestTimestamps`), never the
@@ -1066,10 +1088,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   product; the carry ends at a partial sale (whose retired basis is float-derived),
   and fields that are not whole numbers take the float path unchanged. Break-even starts from the tax-derived bound around
   the average cost rather than scanning up from it one gp at a time, and its bond
-  exemption reads the same name the served label carries: the catalogue's current name
-  for a resolved api_item_id (#948's rule), the stored trade name only the fallback -
-  a bond logged under an old name or a typo keeps its exemption, and a non-bond whose
-  stored name says Bond gains none. The same replay is
+  exemption reads the same resolved name the served label carries - a bond logged under
+  an old name or a typo keeps its exemption, and a non-bond whose stored name says Bond
+  gains none. The same replay is
   exposed as `listHeldItems` - the still-held item id, stored name and quantity, with no
   catalogue or price read - which the update warnings use.
 - **Portfolio CSV export** (`backend/src/routes/portfolio.js`, `backend/src/services/portfolioSnapshot.js`):
@@ -1081,7 +1102,12 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `unrealized_pnl`, `break_even_price`, `price`, `price_kind`, `price_age_seconds`,
   `prices_known`, then the totals row's `invested`, `realized`, `unrealized` and
   `net_worth` (empty on position rows). A holding with an unknown price leaves its
-  price-dependent cells empty with `prices_known` false, never a 0. Text cells go through
+  price-dependent cells empty with `prices_known` false, never a 0. The `item_name`
+  column carries the same resolved label the snapshot serves (the catalogue's current
+  name for a resolved `api_item_id`, else the newest trade's stored name, else the item
+  id), and `realized_pnl` the same oversell replay: a sale taking the holding negative
+  realizes its whole sold quantity at the going average, and a later buy's covering
+  units carry no cost basis. Text cells go through
   the shared CSV writer (`services/csv.js`) the trade log's export uses too, so a text
   cell beginning with `=`, `+`, `-`, `@`, a tab or a carriage return is prefixed with a
   single quote; cells the route knows are numeric are written unguarded, so a negative P/L
@@ -1091,7 +1117,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `GET /api/portfolio/networth?from=&to=` replays the recorded trades day by day through
   the same shared position logic and values each day's holdings at the stored daily
   price_history price — one point per UTC day with invested, realized (cumulative),
-  unrealized, net worth, prices_known and price_age_days. `from`/`to` are optional UTC
+  unrealized, net worth, prices_known and price_age_days. The shared replay carries the
+  snapshot's oversell conventions: a sale taking a day's holding negative realizes its
+  whole sold quantity at the then-going average, and a later buy's covering units carry
+  no cost basis. `from`/`to` are optional UTC
   dates (YYYY-MM-DD): the default serves the stored window (the earliest stored day —
   first trade or first stored price of a traded item — through today, UTC) clamped to the
   newest 366 days; an explicit window wider than that 366-point cap answers 422 naming
@@ -1286,7 +1315,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   routes keep their normal catalogue price path, starting no harvest or wiki work).
 - **Auto-update, the updater module** (`desktop/updater.js`): the shell's update policy around electron-updater's `autoUpdater`, which the wiring (a protected-area change that follows) creates and passes in. `createUpdater({ autoUpdater, version, log, notify, onChange })` turns on background download and install-on-quit, allows prereleases only when the running version is one (a `2.0.0-beta.x` build receives beta builds), maps events to two notifications ("A new version is downloading", "Restart to update"), and installs on the spot only through `quitAndInstall()`, on an explicit request. `check()` never throws or rejects and nothing touches the network before it; the feed is the `latest.yml` electron-builder publishes to this repository's GitHub Releases. Unit-tested with a fake `autoUpdater` in `backend/test/desktop-updater.test.js`; how updates work is in `desktop/README.md`.
 - **Auto-update, the portable build** (`desktop/portable-updater.js`): the portable exe is an NSIS launcher that unpacks the app under `%TEMP%`, so electron-updater cannot update the player's own file; this module does. `createPortableUpdater({ currentVersion, launcherPath, log, notify, onChange })` — the same plain-module shape, with `fetch`, the file system and `spawn` injected — reads this repository's GitHub release list (cached for four hours per app run; the tray's "Check for updates" asks again), puts the newest published release that is newer than the running version (a beta takes betas and finals, a final takes finals) and carries `RuneScape-Money-Calc-<version>.exe` on offer, and on an explicit "Download update" streams that asset into the launcher's folder and checks its SHA-256 against the release's `digest` (no digest or a mismatch: the file is deleted and nothing is installed). On "Restart to update", or on quit with a verified download waiting, it renames the launcher to `.old`, moves the download into its name and starts a detached helper that relaunches the app about two seconds later; where the folder cannot be written, it offers the release page instead. `check()` and `download()` never reject; it is off unless `PORTABLE_EXECUTABLE_FILE` is an absolute `.exe` path. Unit-tested with fakes in `backend/test/desktop-portable-updater.test.js`; its wiring is in `desktop/main.js` (a protected area) and the details are in `desktop/README.md`.
-- **Grand Exchange sale tax** (`backend/src/services/geTax.js`, used by `decorateMethod` in `routes/methods.js`, by the shop-deals screener in `routes/shops.js` and by the Invention machine calculators in `routes/calculators.js`, each conversion's `costs.tax`; the two agree, pinned across a price spread by `backend/test/geTaxAgreement.test.js`): the rule from the RuneScape Wiki's [Grand Exchange](https://runescape.wiki/w/Grand_Exchange) article (Trade tariff) is 2% of each sale, paid by the seller, rounded down per item, with items traded below 50 gp and bonds exempt. `taxPerItem(unitPrice)` and `taxOnSale({unitPrice, quantity, name})` are pure functions with no I/O returning `{exempt, perItem, total, net}`; a null or non-finite price pays no tax and leaves the net null. Every decorated method keeps its before-tax `profitPerIteration`/`profitPerHour` and adds `tax` and `totalAfterTax` on each Grand-Exchange-priced output (an entry with `fixed_cost` gets none), plus method-level `taxPerIteration`, `profitPerIterationAfterTax` and `profitPerHourAfterTax` (null without a rate or with unknown prices). On the outputs, `tax` is the per-item tax, not the line's total: a line's tax total is `tax × quantity`, mirroring how `price` is per unit and `total = price × quantity`, and `totalAfterTax` is the line's net total — its `total` less its `tax × quantity`. Method-level `taxPerIteration` is the sum of the outputs' `tax × quantity`.
+- **Grand Exchange sale tax** (`backend/src/services/geTax.js`, used by `decorateMethod` in `routes/methods.js`, by the shop-deals screener in `routes/shops.js` and by the Invention machine calculators in `routes/calculators.js`, each conversion's `costs.tax`; the three agree, pinned across a price spread by `backend/test/geTaxAgreement.test.js`): the rule from the RuneScape Wiki's [Grand Exchange](https://runescape.wiki/w/Grand_Exchange) article (Trade tariff) is 2% of each sale, paid by the seller, rounded down per item, with items traded below 50 gp and bonds exempt. `taxPerItem(unitPrice)` and `taxOnSale({unitPrice, quantity, name})` are pure functions with no I/O returning `{exempt, perItem, total, net}`; a null or non-finite price pays no tax and leaves the net null. Every decorated method keeps its before-tax `profitPerIteration`/`profitPerHour` and adds `tax` and `totalAfterTax` on each Grand-Exchange-priced output (an entry with `fixed_cost` gets none), plus method-level `taxPerIteration`, `profitPerIterationAfterTax` and `profitPerHourAfterTax` (null without a rate or with unknown prices). On the outputs, `tax` is the per-item tax, not the line's total: a line's tax total is `tax × quantity`, mirroring how `price` is per unit and `total = price × quantity`, and `totalAfterTax` is the line's net total — its `total` less its `tax × quantity`. Method-level `taxPerIteration` is the sum of the outputs' `tax × quantity`.
 
 ## Data sources (current)
 
@@ -1426,12 +1455,23 @@ machine-read sort — response orders, tie-breaks, the page fingerprint — is
 `services/compareCodeUnits.js` (UTF-16 code-unit order), because `String.prototype.localeCompare`
 answers by the machine's locale and ICU build; a second source-scan guard
 (`backend/test/compareCodeUnitsGuard.test.js`, sharing `backend/test/sourceScan.js` with the
-allow-list guard) fails the suite on any bare `.localeCompare(` under `backend/src` outside
-its allow-list, which holds exactly the two `seasonalPatterns.js` sites kept for open
-PR #934 until that PR converts them to the named comparator.
+allow-list guard) fails the suite on any `localeCompare` the code under `backend/src` reads —
+the bare dot call, a rename through `.call`, a bare binding such as
+`String.prototype.localeCompare`, or a bracket-access key (`a['localeCompare'](b)`), while a
+mention in a comment or string text passes. Its allow-list has been empty since #1002
+converted the last two `seasonalPatterns.js` sorts to the named comparator; an entry returns
+only while an open pull request owns a new site's conversion, and fails the suite once its
+call site is gone.
 The whole-service WeirdGloop mock (`backend/test/weirdgloopMock.js`) derives
 `getItemIndexCached` from the current `getItemMapping` stub with production's own index
 builder, so stubbing the catalogue alone cannot leave an index naming the fixture's items.
+The news-warnings suites carry a permanent clock-advanced guard (#972):
+`backend/test/newsWarningsClock.test.js` re-runs `newsWarnings.test.js` in the same Jest
+pass under a `Date` shifted ~8.5 years past the 90-day warnings window, and
+`e2e/news-warnings-clock.spec.js` drives the shared scenario (`e2e/newsWarningsScenario.js`)
+against its own spawned `e2e/server-clock.js` backend under the same shift — so a
+window-relevant fixture re-pinned to a literal calendar date fails the day the pin lands,
+not months later.
 
 ## Releases (Goal 10, part 1)
 

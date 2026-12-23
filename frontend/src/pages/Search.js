@@ -79,6 +79,12 @@ const NO_SEARCH = Object.freeze({ term: '', status: 'idle', items: [], error: nu
 // follows as the detail (the same words the other chunked pages use).
 const CHUNK_FAILED_MESSAGE = 'The rest of this list did not load.';
 
+// The tables list is re-read this often while the catalogue walk runs — the
+// same 5s beat ShopDeals and Methods poll their harvest status at — so its
+// category chips, counts and select fill in while the player watches. A read
+// never starts the harvest it reports.
+const TABLES_POLL_MS = 5000;
+
 // The item the address names: a whole, positive number, or nothing.
 function toItemId(raw) {
   const id = Number(raw);
@@ -697,8 +703,9 @@ function PriceTable({ id, name, onOpen }) {
 
 // The list of curated tables beside the item search: the curated kinds as
 // chips (what the player came for), Jagex's categories as one select, and the
-// table that is open under them. Read once on mount; a read never starts the
-// harvest that fills the categories.
+// table that is open under them. Read once on mount, and again on the poll
+// below while the catalogue walk runs; a read never starts the harvest that
+// fills the categories.
 function PriceTables({ onOpen }) {
   const [attempt, setAttempt] = useState(0);
   const [answer, setAnswer] = useState(NO_TABLES);
@@ -748,6 +755,39 @@ function PriceTables({ onOpen }) {
       : withItems.find((table) => tableKind(table) !== 'category')?.id.toString() ?? null;
   const openTable = tables.find((table) => String(table.id) === chosen) || null;
   const harvesting = harvest && harvest.status === 'running';
+
+  // While the walk runs the list is asked again on the poll beat: the walking
+  // note promises the category tables fill in as it goes, and this read is
+  // how the player watches it happen (#899). The answer carries the walk's
+  // status too, so the poll ends itself when the walk ends — its last answer
+  // is already the filled-in list — and on unmount. A failed poll read is not
+  // fatal: the list on screen stays, and the next tick asks again.
+  useEffect(() => {
+    if (!harvesting) return undefined;
+    let cancelled = false;
+    const interval = setInterval(() => {
+      getMarketTables().then(
+        (response) => {
+          if (cancelled) return;
+          const data = response.data || {};
+          setAnswer({
+            attempt,
+            status: 'ready',
+            tables: Array.isArray(data.tables) ? data.tables : [],
+            harvest: data.harvest || null,
+            error: null
+          });
+        },
+        () => {
+          // Keep polling; a single failed read isn't fatal.
+        }
+      );
+    }, TABLES_POLL_MS);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [harvesting, attempt]);
 
   return (
     <>

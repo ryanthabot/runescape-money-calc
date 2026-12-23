@@ -1,47 +1,76 @@
-// Source-scan guard for issue #947: services/compareCodeUnits.js is the
+// Source-scan guard for issue #947, widened by issue #1002: services/compareCodeUnits.js is the
 // backend's one deterministic string order (UTF-16 code-unit order, issue
 // #879), and its header's rule — "never with a bare localeCompare at a call
-// site" (compareCodeUnits.js:18; wikiHarvest.js:195) — lived only in comments.
-// String.prototype.localeCompare collates by the machine's default locale, so
-// a bare call answers in a different order under another OS locale or ICU
-// build. This reads backend/src through the shared ./sourceScan blanker (so a
-// mention in a comment, a string or template text never trips it) and fails on
-// every `.localeCompare(` outside the allow-list below, naming file, line and
-// call, so a new locale-coupled sort cannot land without a word. Nothing here
-// touches a database or the app: it reads source files only.
+// site" (compareCodeUnits.js:18; wikiHarvest.js:195) — lived only in comments
+// until this guard landed (#992). String.prototype.localeCompare collates by
+// the machine's default locale, so a bare call answers in a different order
+// under another OS locale or ICU build. This reads backend/src through the
+// shared ./sourceScan blanker (so a mention in a comment, a string or
+// template text never trips it) and fails on every localeCompare the code
+// reads — the bare dot call, a rename through .call, a bare binding such as
+// String.prototype.localeCompare, a bracket-access key (a['localeCompare'](b),
+// whose name a string literal would otherwise hide) — naming file, line and
+// call, so a new locale-coupled sort cannot land, under a rename either.
+// Nothing here touches a database or the app: it reads source files only.
 const fs = require('fs');
 const { codeOnly, sourceFiles, relative } = require('./sourceScan');
 
+const NAME = 'localeCompare';
+
 // Bare localeCompare call sites allowed to stand, each anchored by its path
-// and the call line's own code text (never the line number, which any
-// unrelated edit above moves), compared against the code-only source so a
-// trailing comment on the line need not match. Exactly the two sites open PR
-// #934 holds in services/seasonalPatterns.js — that PR owns the file and
-// converts both to compareCodeUnits. When one lands, its entry no longer
-// matches a call site and the guard fails until the entry is removed, so the
-// list cannot outlive its sites.
-const ALLOWED_SITES = [
-  {
-    // listCalendar's byStart (held for PR #934).
-    file: 'backend/src/services/seasonalPatterns.js',
-    code: 'const byStart = (a, b) => a.start.localeCompare(b.start) || a.type_id.localeCompare(b.type_id);'
-  },
-  {
-    // The occurrence sort (held for PR #934).
-    file: 'backend/src/services/seasonalPatterns.js',
-    code: 'occurrences.sort((a, b) => b.start.localeCompare(a.start) || b.end.localeCompare(a.end));'
-  }
-];
+// and the call line's code (never the line number, which any unrelated edit
+// above moves). Empty since #1002 converted the last two sites
+// (services/seasonalPatterns.js): no bare localeCompare stands under
+// backend/src, and an entry returns only while an open PR owns a new site's
+// conversion. The test below fails while an entry matches no call site, so
+// the list cannot outlive its sites.
+const ALLOWED_SITES = [];
 
 const siteKey = (site) => `${site.file}\n${site.code}`;
 
-// Every line of `source` whose code carries a bare `.localeCompare(`: one
-// problem per line, naming the file, the 1-based line and the line's code text.
+// Whether the code line reads the comparator's name as a live identifier: the
+// dot call (a.localeCompare(b)), a rename through .call (localeCompare.call(a, b)),
+// a binding (String.prototype.localeCompare). Runs on the blanked line, so a
+// mention in a comment, a string or template text never reaches here; a
+// longer name that merely contains this one (localeCompareStrict) does not
+// match.
+function namesTheComparator(line) {
+  let at = line.indexOf(NAME);
+  while (at !== -1) {
+    const before = line[at - 1] || '';
+    const after = line[at + NAME.length] || '';
+    if (!/\w/.test(before) && !/\w/.test(after)) return true;
+    at = line.indexOf(NAME, at + 1);
+  }
+  return false;
+}
+
+// A computed member key that names the comparator: a['localeCompare'](b). The
+// name hides inside a string literal, which the blanker reduces to a blank of
+// the name's own width, so the shape is matched on the blanked line and then
+// confirmed against the raw line, where the name is still readable. A quoted
+// blank of any other width cannot match, and the shape inside a comment,
+// string or regex is blanked in the raw line too, so it fails the check.
+function bracketsTheComparator(line, rawLine) {
+  const shape = new RegExp(`\\[\\s*(['"\`]) {${NAME.length}}\\1\\s*\\]`, 'g');
+  let match = shape.exec(line);
+  while (match) {
+    if (rawLine.slice(match.index, match.index + match[0].length).includes(NAME)) return true;
+    match = shape.exec(line);
+  }
+  return false;
+}
+
+// Every line of `source` whose code calls or names localeCompare, in any of
+// the shapes above: one problem per line, naming the file, the 1-based line
+// and the line's own text.
 function scanSource(source, file = '<source>') {
   const problems = [];
-  codeOnly(source).split('\n').forEach((line, index) => {
-    if (line.includes('.localeCompare(')) {
-      problems.push({ file, line: index + 1, code: line.trim() });
+  const code = codeOnly(source);
+  const rawLines = source.split('\n');
+  code.split('\n').forEach((line, index) => {
+    if (namesTheComparator(line) || bracketsTheComparator(line, rawLines[index] || '')) {
+      problems.push({ file, line: index + 1, code: (rawLines[index] || '').trim() });
     }
   });
   return problems;
@@ -53,8 +82,8 @@ function scanTree() {
 
 const describeSite = ({ file, line, code }) =>
   `${file}:${line}: '${code}' sorts with a bare localeCompare, whose answer moves with the machine's ` +
-  'locale and ICU build — sort through services/compareCodeUnits.js instead; only the seasonalPatterns ' +
-  'sites held for PR #934 may stand (ALLOWED_SITES in this file)';
+  'locale and ICU build — sort through services/compareCodeUnits.js instead; no site may stand ' +
+  '(ALLOWED_SITES in this file is empty)';
 
 function countBy(items, key) {
   const counts = new Map();
@@ -69,12 +98,34 @@ describe('the compareCodeUnits guard (one sort order)', () => {
         'const ordered = names.sort((a, b) => a.localeCompare(b));\n',
         'backend/src/routes/example.js'
       );
-      expect(problems.map(describeSite)).toEqual([
+      expect(problems.map((problem) => problem.line)).toEqual([1]);
+      expect(describeSite(problems[0])).toBe(
         "backend/src/routes/example.js:1: 'const ordered = names.sort((a, b) => a.localeCompare(b));' sorts " +
           'with a bare localeCompare, whose answer moves with the machine\'s locale and ICU build — sort ' +
-          'through services/compareCodeUnits.js instead; only the seasonalPatterns sites held for PR #934 ' +
-          'may stand (ALLOWED_SITES in this file)'
-      ]);
+          'through services/compareCodeUnits.js instead; no site may stand (ALLOWED_SITES in this file is ' +
+          'empty)'
+      );
+    });
+
+    it('finds a rename through .call', () => {
+      const problems = scanSource('rows.sort(localeCompare.call(a, b));\n');
+      expect(problems).toHaveLength(1);
+      expect(problems[0].code).toBe('rows.sort(localeCompare.call(a, b));');
+    });
+
+    it('finds a bare binding off the prototype', () => {
+      expect(scanSource('const cmp = String.prototype.localeCompare;\n')).toHaveLength(1);
+    });
+
+    it('finds a bracket-access key', () => {
+      const problems = scanSource("rows.sort((a, b) => a['localeCompare'](b));\n");
+      expect(problems).toHaveLength(1);
+      expect(problems[0].code).toBe("rows.sort((a, b) => a['localeCompare'](b));");
+    });
+
+    it('finds a bracket-access key across whitespace and other quotes', () => {
+      expect(scanSource('rows.sort((a, b) => a[ "localeCompare" ](b));\n')).toHaveLength(1);
+      expect(scanSource('rows.sort((a, b) => a[`localeCompare`](b));\n')).toHaveLength(1);
     });
 
     it('passes the named comparator and any other ordering', () => {
@@ -82,13 +133,26 @@ describe('the compareCodeUnits guard (one sort order)', () => {
       expect(scanSource('rows.sort((a, b) => a.id - b.id);\n')).toEqual([]);
     });
 
+    it('passes a longer name that only contains this one', () => {
+      expect(scanSource('rows.sort((a, b) => a.localeCompareStrict(b));\n')).toEqual([]);
+    });
+
+    it('passes a quoted word of the name\'s width that is not the name', () => {
+      expect(scanSource("rows.sort((a, b) => keys[a['comparePrices']](b));\n")).toEqual([]);
+    });
+
     it('passes a mention in a comment, a string or template text', () => {
       const source = [
         '// never write a.localeCompare(b) at a call site',
         "const note = 'the old a.localeCompare(b) order';",
-        'const hint = `a bare a.localeCompare(b) fails the guard`;'
+        'const hint = `a bare a.localeCompare(b) fails the guard`;',
+        'if (/\\[\'localeCompare\'\\]/.test(line)) report(line);'
       ].join('\n');
       expect(scanSource(`${source}\n`)).toEqual([]);
+    });
+
+    it('passes the bracket-access shape inside a string', () => {
+      expect(scanSource('const hint = "never write a[\'localeCompare\'](b)";\n')).toEqual([]);
     });
 
     it('scans a call inside a template interpolation', () => {
@@ -100,14 +164,16 @@ describe('the compareCodeUnits guard (one sort order)', () => {
       expect(problems.map((problem) => problem.line)).toEqual([2]);
     });
 
-    it('anchors a call shared with a trailing comment by its code text alone', () => {
-      const [problem] = scanSource('rows.sort((a, b) => a.name.localeCompare(b.name)); // legacy order\n');
-      expect(problem.code).toBe('rows.sort((a, b) => a.name.localeCompare(b.name));');
+    it('reports the call line with its own text', () => {
+      const [problem] = scanSource(
+        'rows.sort((a, b) => a.name.localeCompare(b.name)); // legacy order\n'
+      );
+      expect(problem.code).toBe('rows.sort((a, b) => a.name.localeCompare(b.name)); // legacy order');
     });
   });
 
   describe('backend/src', () => {
-    it('holds no bare localeCompare outside the two seasonalPatterns sites held for PR #934', () => {
+    it('holds no bare localeCompare under any name or key', () => {
       const sites = scanTree();
       const siteCounts = countBy(sites, siteKey);
       const allowedCounts = countBy(ALLOWED_SITES, siteKey);

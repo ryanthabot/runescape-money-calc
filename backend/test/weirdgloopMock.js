@@ -141,6 +141,9 @@ function trackImplementation(fn) {
 // getter for the same reason — Jest deletes the state object and lazily
 // rebuilds it across mockClear/mockReset, so a snapshot taken when the
 // wrapper was built would keep reporting calls the live mock no longer has.
+// Every configuring method returns the wrapper itself, Jest's own chain
+// shape, so a chained second call acts through the wrapper and keeps the
+// tracked catalogue in step instead of escaping to the inner mock (#913).
 let trackedWrapper = null;
 
 function makeTrackedMock() {
@@ -154,11 +157,15 @@ function makeTrackedMock() {
   };
   w._isMockFunction = true;
   Object.defineProperty(w, 'mock', { get: () => store.getItemMapping.mock, enumerable: true, configurable: true });
-  w.mockClear = () => store.getItemMapping.mockClear();
+  w.mockClear = () => {
+    store.getItemMapping.mockClear();
+    return w;
+  };
   w.mockReset = () => {
     store.getItemMapping.mockReset();
     store.currentMapping = undefined;
     store.currentCached = null;
+    return w;
   };
   w.mockRestore = () => {
     const f = store.getItemMapping;
@@ -167,12 +174,20 @@ function makeTrackedMock() {
     // catalogue with the implementation.
     store.currentMapping = undefined;
     store.currentCached = null;
+    return w;
   };
-  w.mockImplementation = (fn) => store.getItemMapping.mockImplementation(trackImplementation(fn));
-  w.mockImplementationOnce = (fn) => store.getItemMapping.mockImplementationOnce(trackImplementation(fn));
+  w.mockImplementation = (fn) => {
+    store.getItemMapping.mockImplementation(trackImplementation(fn));
+    return w;
+  };
+  w.mockImplementationOnce = (fn) => {
+    store.getItemMapping.mockImplementationOnce(trackImplementation(fn));
+    return w;
+  };
   w.mockResolvedValue = (value) => {
     trackMapping(value);
-    return store.getItemMapping.mockResolvedValue(value);
+    store.getItemMapping.mockResolvedValue(value);
+    return w;
   };
   // Both once-value flavours present the queued catalogue to the cached and
   // index reads the moment the suite queues it, so the same suite sees the
@@ -181,27 +196,35 @@ function makeTrackedMock() {
   // consumed.
   w.mockResolvedValueOnce = (value) => {
     trackMapping(value);
-    return store.getItemMapping.mockResolvedValueOnce(value);
+    store.getItemMapping.mockResolvedValueOnce(value);
+    return w;
   };
   w.mockReturnValue = (value) => {
     trackMapping(value);
-    return store.getItemMapping.mockReturnValue(value);
+    store.getItemMapping.mockReturnValue(value);
+    return w;
   };
   w.mockReturnValueOnce = (value) => {
     trackMapping(value);
-    return store.getItemMapping.mockReturnValueOnce(value);
+    store.getItemMapping.mockReturnValueOnce(value);
+    return w;
   };
   w.mockRejectedValue = (value) => {
     store.currentMapping = undefined;
     store.currentCached = null;
-    return store.getItemMapping.mockRejectedValue(value);
+    store.getItemMapping.mockRejectedValue(value);
+    return w;
   };
   w.mockRejectedValueOnce = (value) => {
-    return store.getItemMapping.mockRejectedValueOnce(value);
+    store.getItemMapping.mockRejectedValueOnce(value);
+    return w;
   };
   w.getMockImplementation = () => store.getItemMapping.getMockImplementation();
   w.getMockName = () => store.getItemMapping.getMockName();
-  w.mockName = (name) => store.getItemMapping.mockName(name);
+  w.mockName = (name) => {
+    store.getItemMapping.mockName(name);
+    return w;
+  };
   trackedWrapper = w;
   return w;
 }
@@ -211,8 +234,12 @@ const getItemMappingCached = jest.fn(() => (store.currentCached === undefined ? 
 
 // getItemIndexCached: builds from store.currentMapping. Cold (undefined, as
 // after mockReset or a rejected value) answers null like the real service
-// before its first fetch — never an index of nothing (#901).
-const getItemIndexCached = jest.fn(() => (store.currentMapping === undefined ? null : indexFor(store.currentMapping)));
+// before its first fetch — never an index of nothing (#901). A null
+// catalogue (a suite stubbing a failed or empty fetch) answers null too:
+// one 'no catalogue' answer across the two reads (#913).
+const getItemIndexCached = jest.fn(() => (
+  store.currentMapping === undefined || store.currentMapping === null ? null : indexFor(store.currentMapping)
+));
 
 store = {
   currentMapping: FIXTURE_ITEMS,
