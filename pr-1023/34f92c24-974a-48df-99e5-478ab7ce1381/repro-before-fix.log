@@ -1,0 +1,59 @@
+Reproduction probe for issue #1002 — backend/test/repro1002localeCompare.test.js — run on the PRE-FIX tree:
+  npx jest test/repro1002localeCompare.test.js --runInBand   (from backend/)
+
+FAIL test/repro1002localeCompare.test.js
+  issue #1002: the last two localeCompare sorts and the stale guard
+    × no bare localeCompare stands under backend/src (fails: two live sites) (80 ms)
+    × the guard no longer carries the PR #934 wording (fails: it does) (1 ms)
+    × the scan catches a localeCompare.call rename (fails: it passes it)
+    × the scan catches a bracket-access key (fails: it passes it)
+    √ listCalendar answers the type_id tie-break in code-unit order (10 ms)
+    √ the collation really does move with the install (mechanism) (1 ms)
+
+  ● no bare localeCompare stands under backend/src (fails: two live sites)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "code": "const byStart = (a, b) => a.start.localeCompare(b.start) || a.type_id.localeCompare(b.type_id);",
+    +     "name": "backend/src/services/seasonalPatterns.js",
+    +   },
+    +   Object {
+    +     "code": "occurrences.sort((a, b) => b.start.localeCompare(a.start) || b.end.localeCompare(a.end));",
+    +     "name": "backend/src/services/seasonalPatterns.js",
+    +   },
+    + ]
+
+  ● the guard no longer carries the PR #934 wording (fails: it does)
+
+    expect(received).toBeNull()
+
+    Received: ["held for PR #934", "held for PR #934", "held for PR #934", "held for PR #934", "held for PR #934"]
+
+  ● the scan catches a localeCompare.call rename (fails: it passes it)
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+
+  ● the scan catches a bracket-access key (fails: it passes it)
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 2 passed, 6 total
+
+Collation-divergence probe (mechanism, node -e):
+  under en-US:  'aa' < 'zz1' in code-unit order AND in localeCompare order (this machine agrees)
+  under da-DK:  new Intl.Collator('da-DK').compare('aa','zz1') > 0  — 'aa' collates as å, after 'z'
+  => the same stored seasons list in the opposite order on a Danish-locale install
+  (45 divergent id pairs found across 22 locales; 0 for strict ISO-day keys)
