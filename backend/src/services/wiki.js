@@ -4,6 +4,10 @@ const { politeGet: sharedPoliteGet } = require('./upstreamPolite');
 // one-level-per-pass do/while this replaces was quadratic on deeply nested
 // pages (#839).
 const { stripTemplates } = require('./stripTemplates');
+// Comments, closed refs and links-to-text in linear passes shared with
+// seasonalPatterns.js's plainText (#967): the regex chains these replace
+// rescanned the whole remainder per unclosed `<!--`, `<ref` or `[[` start.
+const { stripCommentsAndClosedRefs, linksToText } = require('./stripMarkup');
 
 // MediaWiki API client for RS3 money-making guides on runescape.wiki.
 //
@@ -320,12 +324,11 @@ function splitTopLevel(text, separator) {
 function stripWikitext(text) {
   if (!text || typeof text !== 'string') return null;
   let s = text;
-  s = s.replace(/<!--[\s\S]*?-->/g, '');
-  s = s.replace(/<ref[^>]*\/>/gi, '');
-  s = s.replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '');
+  // An unclosed ref keeps its contents here, unlike the seasonal harvest's
+  // cells: a guide field's `</ref>` may sit in a neighbouring field.
+  s = stripCommentsAndClosedRefs(s);
   s = stripTemplates(s);
-  s = s.replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, '$1');
-  s = s.replace(/\[\[([^\]]*)\]\]/g, '$1');
+  s = linksToText(s);
   s = s.replace(/\[https?:\/\/\S+\s+([^\]]+)\]/g, '$1');
   s = s.replace(/<br\s*\/?>/gi, '\n');
   s = s.replace(/'{2,3}/g, '');

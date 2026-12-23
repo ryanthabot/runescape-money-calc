@@ -89,4 +89,25 @@ describe('stripWikitext', () => {
     const braces = '{{'.repeat(20000) + 'x' + '}}'.repeat(20000);
     expect(await timeStrip(wiki, axiosMock, braces)).toBeLessThan(1000);
   }, 30000);
+
+  // The regression tests for issue #967: stripWikitext's comment, ref and
+  // link passes each rescanned the whole remainder per unclosed `<!--`,
+  // `<ref` or `[[` start, so one field holding many opens and no closer cost
+  // O(starts x length) inside the guide sync, the way #839 stalled it with
+  // nested templates. The bound is loose (about 100x the linear time) so a
+  // slow CI machine cannot fail it; the per-start rescan is far over it.
+  test('a long run of unclosed comments is stripped in linear time', async () => {
+    const { wiki, axiosMock } = setup();
+    expect(await timeStrip(wiki, axiosMock, '<!--'.repeat(80000))).toBeLessThan(1000);
+  }, 30000);
+
+  test('a long run of unclosed refs is stripped in linear time', async () => {
+    const { wiki, axiosMock } = setup();
+    expect(await timeStrip(wiki, axiosMock, '<ref>a>'.repeat(120000))).toBeLessThan(1000);
+  }, 30000);
+
+  test('a long run of unclosed links is stripped in linear time', async () => {
+    const { wiki, axiosMock } = setup();
+    expect(await timeStrip(wiki, axiosMock, '[[x'.repeat(50000))).toBeLessThan(1000);
+  }, 30000);
 });

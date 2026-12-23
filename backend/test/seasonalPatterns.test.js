@@ -579,6 +579,33 @@ All times are in UTC.
     expect(parsed[0].notes).toBe('');
     expect(ms).toBeLessThan(1000);
   }, 30000);
+
+  // The regression tests for issue #967: plainText's comment, ref and link
+  // strippers each ran one unbounded regex scan per unclosed `<!--`, `<ref`
+  // or `[[` start, so a cell holding many opens and no closer cost
+  // O(starts x length) inside the seasonal refresh, the way #930 stalled it
+  // with nested templates. The bound is loose (about 100x the linear time)
+  // so a slow CI machine cannot fail it; the per-start rescan is far over it.
+  test('a long run of unclosed comments is stripped in linear time', () => {
+    const { parsed, ms } = timeNotesParse('<!--'.repeat(80000));
+    // An unclosed comment matches nothing, so the cell's own text survives.
+    expect(parsed[0].notes.startsWith('<!--')).toBe(true);
+    expect(ms).toBeLessThan(1000);
+  }, 30000);
+
+  test('a long run of unclosed refs is stripped in linear time', () => {
+    const { parsed, ms } = timeNotesParse('<ref a>'.repeat(120000));
+    // An unclosed ref runs to the end of the text, and nothing precedes it.
+    expect(parsed[0].notes).toBe('');
+    expect(ms).toBeLessThan(1000);
+  }, 30000);
+
+  test('a long run of unclosed links is stripped in linear time', () => {
+    const { parsed, ms } = timeNotesParse('[[x'.repeat(50000));
+    // An unclosed [[ matches nothing, so the link text survives as-is.
+    expect(parsed[0].notes.startsWith('[[x')).toBe(true);
+    expect(ms).toBeLessThan(1000);
+  }, 30000);
 });
 
 // The Events index names each holiday's year pages (their own listing pages
