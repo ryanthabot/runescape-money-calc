@@ -3,6 +3,11 @@ const { archivePrice } = require('./marketHistory');
 // it must not come from wiki.js, which is the upstream client this pure service
 // may not import.
 const { stripTemplates } = require('./stripTemplates');
+// The comment/ref stripper and the link-to-text pass live beside it in
+// services/stripMarkup.js, shared with wiki.js's stripWikitext; the regex
+// chains these replace rescanned the whole remainder per unclosed `<!--`,
+// `<ref` or `[[` start (#967).
+const { stripCommentsAndRefs, linksToText } = require('./stripMarkup');
 
 // Seasonal patterns (Vision Goal 9): the Double XP and holiday event calendar as
 // static game data, and one item's track record around each event window from
@@ -262,26 +267,12 @@ function utcDay(year, month, day) {
   return date.toISOString().slice(0, 10);
 }
 
-// Wiki links to their display text, so "[[8 December]] [[2026]]" reads as one
-// date and "[[8 December|8 Dec]] [[2026]]" still names a month.
-function linksToText(text) {
-  return String(text)
-    .replace(/\[\[([^\]|]*)\|([^\]]*)\]\]/g, '$2')
-    .replace(/\[\[([^\]]*)\]\]/g, '$1');
-}
-
-// HTML comments and ref citations dropped with their contents: neither is page
-// text, and both can hold dates or links that are not the cell's own. A ref
-// left unclosed in the text (its </ref> sits in another cell, or nowhere) runs
-// to the end of the text, so its contents go with it; what follows a stray
-// closer is the cell's own text again.
-function stripCommentsAndRefs(text) {
-  return String(text)
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<ref[^>]*\/>/gi, '')
-    .replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '')
-    .replace(/<ref[^>]*>[\s\S]*$/gi, '');
-}
+// Wiki links and comments/refs are stripped by services/stripMarkup.js
+// (imported above): linksToText turns "[[8 December]]" into its display text
+// so "[[8 December]] [[2026]]" reads as one date and "[[8 December|8 Dec]]"
+// still names a month, and stripCommentsAndRefs drops HTML comments and ref
+// citations with their contents — an unclosed ref runs to the end of the
+// text, and what follows a stray closer is the cell's own text again.
 
 // Every valid date in a cell, in the order it appears. Both the day-first
 // ("8 December 2026") and month-first ("December 8, 2026") spellings are read;
@@ -351,8 +342,7 @@ function plainText(text) {
   if (!text) return '';
   let value = stripCommentsAndRefs(text);
   value = stripTemplates(value);
-  value = value.replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, '$1');
-  value = value.replace(/\[\[([^\]]*)\]\]/g, '$1');
+  value = linksToText(value);
   value = value.replace(/\[https?:\/\/\S+\s+([^\]]+)\]/g, '$1');
   value = value.replace(/<br\s*\/?>/gi, ' ');
   value = value.replace(/''+/g, '');
