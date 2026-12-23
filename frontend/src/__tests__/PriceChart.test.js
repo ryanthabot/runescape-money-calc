@@ -384,6 +384,37 @@ describe('PriceChart', () => {
     expect(container.querySelectorAll('.history-price-dot-last').length).toBe(1);
   });
 
+  // Issue #1121: the dots' negative case alone let a chart that never draws a
+  // dot pass. A short series draws one per day, and the threshold is inclusive.
+  it('draws a dot on every day of a short series beside the end marker', async () => {
+    api.getItemHistory.mockResolvedValue({ data: { points: POINTS, overlays: OVERLAYS } });
+    const { container } = render(<ItemHistoryChart itemId={4151} />);
+    await screen.findByRole('img');
+    expect(container.querySelectorAll('.history-price-dot')).toHaveLength(POINTS.length);
+    expect(container.querySelectorAll('.history-price-dot-last')).toHaveLength(1);
+  });
+
+  it('draws the per-day dots at the threshold and drops them one day past it', async () => {
+    const days = (length) =>
+      Array.from({ length }, (_, i) => ({
+        day: new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10),
+        price: 100 + i,
+        volume: 10
+      }));
+    // MAX_DOTTED_POINTS is 40: 40 points still draw a dot each, 41 do not.
+    api.getItemHistory.mockResolvedValue({ data: { points: days(40) } });
+    const atThreshold = render(<ItemHistoryChart itemId={4151} />);
+    await screen.findByRole('img');
+    expect(atThreshold.container.querySelectorAll('.history-price-dot')).toHaveLength(40);
+    atThreshold.unmount();
+
+    api.getItemHistory.mockResolvedValue({ data: { points: days(41) } });
+    const pastThreshold = render(<ItemHistoryChart itemId={4151} />);
+    await screen.findByRole('img');
+    expect(pastThreshold.container.querySelectorAll('.history-price-dot')).toHaveLength(0);
+    expect(pastThreshold.container.querySelectorAll('.history-price-dot-last')).toHaveLength(1);
+  });
+
   it('keeps the overlays aligned with the drawn points when more than 90 days arrive', async () => {
     const data = quarter();
     const five = Array.from({ length: 5 }, (_, i) => ({
@@ -618,6 +649,51 @@ describe('PriceChart', () => {
     await screen.findByRole('img');
     expect(container.querySelectorAll('.chart-gap-band')).toHaveLength(0);
     expect(container.querySelectorAll('.chart-gap-label')).toHaveLength(0);
+  });
+
+  // Issue #1121: the description prints the inclusive day count the chart
+  // derives, not the count the answer served: a stale served value never
+  // reaches it, and a one-day gap reads "1 day".
+  it('the description counts a gap’s days inclusively', async () => {
+    const points = [
+      { day: '2026-01-01', price: 100, volume: 10 },
+      { day: '2026-01-02', price: 110, volume: 12 },
+      { day: '2026-01-06', price: 120, volume: 14 },
+      { day: '2026-01-08', price: 130, volume: 16 },
+      { day: '2026-01-09', price: 140, volume: 18 }
+    ];
+    api.getItemHistory.mockResolvedValue({
+      data: {
+        points,
+        overlays: OVERLAYS,
+        // Deliberately not the true spans: the chart recomputes every count.
+        gaps: [
+          { from: '2026-01-03', to: '2026-01-05', days: 99, kind: 'no stored data' },
+          { from: '2026-01-07', to: '2026-01-07', days: 99, kind: 'no stored data' }
+        ]
+      }
+    });
+    render(<ItemHistoryChart itemId={4151} />);
+    const chart = await screen.findByRole('img');
+    expect(chart).toHaveAccessibleDescription(/Jan 3, 2026 to Jan 5, 2026 \(3 days\)/);
+    expect(chart).toHaveAccessibleDescription(/Jan 7, 2026 \(1 day\)/);
+  });
+
+  it('counts a gap clipped by the pressed range over the drawn days only', async () => {
+    const data = quarter();
+    const gaps = [{ from: '2026-12-09', to: '2026-12-14', days: 6, kind: 'no stored data' }];
+    api.getItemHistory.mockResolvedValue({ data: { points: data.points, overlays: data.overlays, gaps } });
+    render(<ItemHistoryChart itemId={4151} ranges={CHART_RANGES} />);
+    const chart = await screen.findByRole('img');
+    expect(chart).toHaveAccessibleDescription(/Dec 9, 2026 to Dec 14, 2026 \(6 days\)/);
+
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Chart range' })).getByRole('button', { name: '7D' })
+    );
+    // The 7-day window is Dec 12 to Dec 18: the gap is cut to Dec 12-14.
+    expect(screen.getByRole('img')).toHaveAccessibleDescription(
+      /Dec 12, 2026 to Dec 14, 2026 \(3 days\)/
+    );
   });
 
   it('draws only the gaps inside the pressed range', async () => {
