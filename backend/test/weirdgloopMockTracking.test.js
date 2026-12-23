@@ -11,7 +11,9 @@
 // - every configuring method must return the wrapper itself (Jest's own
 //   chain shape), so a chained second call acts through the wrapper and
 //   keeps the tracked catalogue in step instead of escaping to the inner
-//   mock (#913).
+//   mock (#913);
+// - a permanent rejection clears the tracked catalogue, but a once rejection
+//   leaves it: the calls after it still answer the last catalogue (#1055).
 const weirdgloop = require('./weirdgloopMock');
 
 describe('weirdgloopMock tracked wrapper (#901)', () => {
@@ -120,9 +122,13 @@ describe('weirdgloopMock tracked wrapper (#901)', () => {
     // nothing, so neither read may keep describing the queued catalogue.
     expect(weirdgloop.getItemMappingCached()).toBeNull();
     expect(weirdgloop.getItemIndexCached()).toBeNull();
+    // And it reached the live mock itself, not just the tracked catalogue:
+    // no implementation is left and a call answers nothing.
+    expect(weirdgloop.getItemMapping.getMockImplementation()).toBeUndefined();
+    expect(weirdgloop.getItemMapping()).toBeUndefined();
   });
 
-  it('a chained rejection acts through the wrapper: the tracked catalogue goes with it (#913)', () => {
+  it('a chained rejection acts through the wrapper: the tracked catalogue goes with it (#913)', async () => {
     const catalogue = [{ id: 9802, name: 'Chained reject' }];
 
     weirdgloop.getItemMapping.mockResolvedValue(catalogue).mockRejectedValue(new Error('catalogue down'));
@@ -131,5 +137,29 @@ describe('weirdgloopMock tracked wrapper (#901)', () => {
     // the queued catalogue is what the cached and index reads answer.
     expect(weirdgloop.getItemMappingCached()).toBeNull();
     expect(weirdgloop.getItemIndexCached()).toBeNull();
+    // And the rejection reached the live mock itself: the next call rejects.
+    await expect(weirdgloop.getItemMapping()).rejects.toThrow('catalogue down');
+  });
+
+  it('a once rejection keeps the last catalogue, because the calls after it still answer it (#1055)', async () => {
+    // Cold: there is no catalogue to keep, so both reads stay null.
+    weirdgloop.getItemMapping.mockReset();
+    weirdgloop.getItemMapping.mockRejectedValueOnce(new Error('once down'));
+    expect(weirdgloop.getItemMappingCached()).toBeNull();
+    expect(weirdgloop.getItemIndexCached()).toBeNull();
+    await expect(weirdgloop.getItemMapping()).rejects.toThrow('once down');
+
+    // Warm: the once rejection is temporary, so both reads keep describing
+    // the implementation the following calls fall back to - before the
+    // rejected call, after it, and once a later call answers again.
+    const catalogue = [{ id: 9901, name: 'Once reject' }];
+    weirdgloop.getItemMapping.mockResolvedValue(catalogue);
+    weirdgloop.getItemMapping.mockRejectedValueOnce(new Error('once down'));
+    expect(weirdgloop.getItemMappingCached()).toBe(catalogue);
+    expect(weirdgloop.getItemIndexCached().byId.get(9901)).toBe(catalogue[0]);
+    await expect(weirdgloop.getItemMapping()).rejects.toThrow('once down');
+    expect(weirdgloop.getItemMappingCached()).toBe(catalogue);
+    expect(weirdgloop.getItemIndexCached().byId.get(9901)).toBe(catalogue[0]);
+    await expect(weirdgloop.getItemMapping()).resolves.toBe(catalogue);
   });
 });
