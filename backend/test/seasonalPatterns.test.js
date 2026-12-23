@@ -109,13 +109,32 @@ describe('listCalendar', () => {
 
   test('same-day events list in code-unit order of type_id, not the install locale', () => {
     // #1002: the tie-break sorted with localeCompare, whose collation moves
-    // with the machine — a Danish install tailors 'aa' as å (after 'z') and
-    // lists these two reversed. Code-unit order is fixed forever.
+    // with the machine. It is stubbed below with a Danish collator, which
+    // tailors 'aa' as å (after 'z') and so lists these two reversed: the stub,
+    // not the install, supplies the collation, and a reintroduced
+    // localeCompare fails here on every machine. Code-unit order is fixed
+    // forever.
     const sameDay = ['aa', 'zz1'].map((id) =>
       eventType([occurrence('2027-01-01', '2027-01-02')], { id, name: `Event ${id}` })
     );
-    const calendar = seasonalPatterns.listCalendar(sameDay, Date.parse('2026-06-01T00:00:00Z'));
-    expect(calendar.upcoming.map((entry) => entry.type_id)).toEqual(['aa', 'zz1']);
+    const installedLocaleCompare = String.prototype.localeCompare;
+    // localeCompare compares `this` with its argument, so the collator's
+    // bound compare (which compares its two ARGUMENTS) cannot be assigned
+    // directly: that would compare the argument against undefined. The
+    // wrapper keeps localeCompare's signature.
+    const danish = new Intl.Collator('da-DK');
+    String.prototype.localeCompare = function localeCompareWithDanish(that) {
+      return danish.compare(String(this), String(that));
+    };
+    try {
+      // The premise of the pin: under this collation 'aa' really does sort
+      // after 'zz1', so the assertion below can tell the two orders apart.
+      expect('aa'.localeCompare('zz1')).toBeGreaterThan(0);
+      const calendar = seasonalPatterns.listCalendar(sameDay, Date.parse('2026-06-01T00:00:00Z'));
+      expect(calendar.upcoming.map((entry) => entry.type_id)).toEqual(['aa', 'zz1']);
+    } finally {
+      String.prototype.localeCompare = installedLocaleCompare;
+    }
   });
 });
 
@@ -568,9 +587,21 @@ All times are in UTC.
   // length. The output is capped (MAX_HARVESTED_NOTES) but the input is not,
   // so one deeply nested cell stalled the seasonal refresh synchronously (the
   // startup refresh and POST .../harvest), the way #839/#855 could stall the
-  // guide sync. A linear stripper answers in milliseconds; the bound is loose
-  // (about 100x) so a slow CI machine cannot fail it, and the one-pass-per-
-  // level loop is far over it.
+  // guide sync.
+  //
+  // Issue #974's audit, as wikiStripWikitext.test.js carries it. The window
+  // measures in-process parse work only: parseEventTable over one notes cell -
+  // the table split, the date links, plainText's three linear strippers and its
+  // short regex passes, the notes cap - a pure function with no I/O, database,
+  // HTTP or timer in it, so nothing but the scheduler can stretch it. Readings
+  // on the machine it has been measured on: 3-31 ms for the five inputs (an
+  // idle Windows laptop, Node 24: nested templates 10-18, a brace run 3-7,
+  // unclosed comments 20-31, refs 9-24, links 14-20), so the 1000 ms bound sits
+  // 30-330x above them, far past the 6-11x load inflation the #927
+  // verification measured: a slow machine cannot red it by surprise. Nor can a
+  // regression hide inside it: the old forms are quadratic in the marker count
+  // (one full-string pass per template nesting level, one remainder rescan per
+  // unclosed start), so at these sizes they are far over the bound.
   function timeNotesParse(notes) {
     const wikitext = notesCellTable(notes);
     const start = process.hrtime.bigint();
@@ -595,8 +626,7 @@ All times are in UTC.
   // strippers each ran one unbounded regex scan per unclosed `<!--`, `<ref`
   // or `[[` start, so a cell holding many opens and no closer cost
   // O(starts x length) inside the seasonal refresh, the way #930 stalled it
-  // with nested templates. The bound is loose (about 100x the linear time)
-  // so a slow CI machine cannot fail it; the per-start rescan is far over it.
+  // with nested templates.
   test('a long run of unclosed comments is stripped in linear time', () => {
     const { parsed, ms } = timeNotesParse('<!--'.repeat(80000));
     // An unclosed comment matches nothing, so the cell's own text survives.
