@@ -7,9 +7,11 @@ useThrowawayDataDir();
 // reach the network. The index sweep answers from the recorded `update` Bucket
 // slice; page fetches (the house wiki client's politeGet) answer from the
 // recorded rendered Update page — the December 14, 2026 bolts rebalance.
-// The held items are read from the stored trades alone, so the base catalogue
-// is all this suite needs: a warnings test that suddenly needs a catalogue
-// entry for a held name is a regression back to the priced snapshot.
+// The held items are read from the stored trades alone (no price read). A
+// warning's identity name is the catalogue's current name for a resolved id
+// (#948/#988), with the stored trade name only the fallback and an extra match
+// phrase, so a test that seeds a catalogue entry for a held name pins that
+// rule rather than regressing to the priced snapshot.
 jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
 jest.mock('../src/services/wikiBucket', () => ({ fetchAllRows: jest.fn() }));
 jest.mock('../src/services/upstreamPolite', () => ({ politeGet: jest.fn(), USER_AGENT: 'news-warnings-test' }));
@@ -714,6 +716,57 @@ describe('GET /api/news/warnings', () => {
     ]);
   });
 
+  // Issue #1016: the route resolves names through the service's shared byId
+  // index (one O(1) lookup per target) instead of rebuilding a name map over
+  // the whole catalogue per request. byId is keyed Number(item.id) while the
+  // route's ids are canonical strings, so a stored '04151' still resolves 4151.
+  it('resolves names from the shared catalogue index without walking the catalogue (#1016)', async () => {
+    seedJoinedAnnouncement({
+      guid: 'https://secure.runescape.com/m=news/abyssal-whip-tuning',
+      title: 'Abyssal whip tuning',
+      pub_date: daysAgo(2),
+      page_name: 'Update:Abyssal whip tuning',
+      page_title: 'Abyssal whip tuning',
+      page_text: 'The abyssal whip special attack changed this week.',
+      fetched_at: '2026-12-19T00:00:00.000Z'
+    });
+    // Stored with leading zeros and under a name the catalogue no longer
+    // carries: only the index lookup resolves the current name.
+    seedWatch('04151', 'Old whip', 1);
+
+    const res = await request(app).get('/api/news/warnings');
+    expect(res.status).toBe(200);
+    expect(res.body.warnings.map((w) => [w.api_item_id, w.item_name])).toEqual([['4151', 'Abyssal whip']]);
+    // The catalogue array itself is never walked: the service's index is the
+    // one source of names.
+    expect(weirdgloop.getItemMappingCached).not.toHaveBeenCalled();
+    expect(weirdgloop.getItemIndexCached).toHaveBeenCalled();
+  });
+
+  // Issue #1016: an item seen from more than one source keeps every stored
+  // spelling as a match phrase, not just the first. The identity name stays
+  // the first spelling (the display fallback), so the warning is labelled
+  // 'Dragonstone bolts' even when the page carries the trade's 'Dstone bolts'.
+  it('matches every stored spelling an item carries across sources (#1016)', async () => {
+    seedJoinedAnnouncement({
+      guid: 'https://secure.runescape.com/m=news/dragonstone-tuning',
+      title: 'Dragonstone tuning',
+      pub_date: daysAgo(2),
+      page_name: 'Update:Dragonstone tuning',
+      page_title: 'Dragonstone tuning',
+      page_text: 'Dstone bolts gained a new effect.',
+      fetched_at: '2026-12-19T00:00:00.000Z'
+    });
+    seedWatch(9342, 'Dragonstone bolts', 1);
+    seedTrade(9342, 'Dstone bolts', 'buy', 500, 900, daysAgo(1));
+
+    const res = await request(app).get('/api/news/warnings');
+    expect(res.status).toBe(200);
+    expect(res.body.warnings.map((w) => [w.item_name, w.match, w.kinds])).toEqual([
+      ['Dragonstone bolts', 'match', ['held', 'watched']]
+    ]);
+  });
+
   it('keeps stored-name matching for an id the catalogue does not resolve, even with a warm catalogue (#969)', async () => {
     weirdgloop.getItemMapping.mockResolvedValue(weirdgloop.FIXTURE_ITEMS);
     seedJoinedAnnouncement({
@@ -747,8 +800,9 @@ describe('GET /api/news/warnings', () => {
     // catalogue was cold at capture time (routes/trades.js), and this id
     // never resolves: the label may honestly stay the id, but a link built
     // from it would be a page that does not exist.
-    const cachedImpl = weirdgloop.getItemMappingCached.getMockImplementation();
-    weirdgloop.getItemMappingCached.mockReturnValue(null);
+    // The route reads the shared index; a cold catalogue is a null index.
+    const indexImpl = weirdgloop.getItemIndexCached.getMockImplementation();
+    weirdgloop.getItemIndexCached.mockReturnValue(null);
     try {
       seedJoinedAnnouncement({
         guid: 'https://secure.runescape.com/m=news/item-204-tuning',
@@ -765,7 +819,7 @@ describe('GET /api/news/warnings', () => {
       expect(res.status).toBe(200);
       expect(res.body.warnings.map((w) => [w.item_name, w.wiki_url])).toEqual([['204', null]]);
     } finally {
-      weirdgloop.getItemMappingCached.mockImplementation(cachedImpl);
+      weirdgloop.getItemIndexCached.mockImplementation(indexImpl);
     }
   });
 

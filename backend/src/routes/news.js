@@ -169,7 +169,7 @@ router.get('/updates/harvest-status', (req, res) => {
 // starts an upstream call. The player's items come from the watchlist and the
 // held set replayed from the trade log (quantity_held > 0) - no price read,
 // which this route never shows. Each target's name resolves by id from the
-// cached catalogue (getItemMappingCached, which never fetches): the
+// shared catalogue index (getItemIndexCached, which never fetches): the
 // catalogue's current name is the identity for a resolved id (#948's rule)
 // and the stored trade name only the fallback, so a holding logged under a
 // stale name still matches a page titled with the item's current name.
@@ -180,19 +180,21 @@ router.get('/warnings', (req, res, next) => {
     const windowStartIso = new Date(now - windowMs).toISOString();
 
     // The player's items, deduped by canonical item id. The stored name seen
-    // first (watchlist order, then positions) is the display fallback; kinds
-    // accumulate. The cached catalogue (cold before the app's first fetch or
-    // after a failed one - then null, and every target keeps its stored name)
-    // resolves each id's current name.
-    const catalogue = weirdgloop.getItemMappingCached();
-    const nameById = new Map();
-    if (Array.isArray(catalogue)) {
-      for (const entry of catalogue) {
-        if (entry && entry.id != null && typeof entry.name === 'string' && entry.name) {
-          nameById.set(canonicalItemId(entry.id), entry.name);
-        }
-      }
-    }
+    // first (watchlist order, then positions) is the display fallback, but
+    // every source's spelling accumulates beside it for matching; kinds
+    // accumulate too. The service's shared byId index (cold before the app's
+    // first fetch or after a failed one - then null, and every target keeps
+    // its stored name) resolves each id's current name in O(1). byId is keyed
+    // Number(item.id) while our ids are canonical strings, so the lookup
+    // converts: never a walk over the catalogue per request, and never a
+    // string key against the numeric map.
+    const itemIndex = weirdgloop.getItemIndexCached();
+    const itemById = itemIndex && itemIndex.byId ? itemIndex.byId : null;
+    const catalogueName = (id) => {
+      const numericId = itemById ? Number(id) : NaN;
+      const item = itemById && Number.isFinite(numericId) ? itemById.get(numericId) : undefined;
+      return item && typeof item.name === 'string' && item.name ? item.name : null;
+    };
     const targets = new Map();
     const addTarget = (rawId, name, kind) => {
       const id = canonicalItemId(rawId);
@@ -202,13 +204,15 @@ router.get('/warnings', (req, res, next) => {
         entry = {
           api_item_id: id,
           stored_name: name || null,
-          resolved_name: nameById.get(id) || null,
+          stored_names: new Set(),
+          resolved_name: catalogueName(id),
           kinds: new Set()
         };
         targets.set(id, entry);
       } else if (!entry.stored_name && name) {
         entry.stored_name = name;
       }
+      if (name) entry.stored_names.add(name);
       entry.kinds.add(kind);
     };
     for (const row of getAll('SELECT item_name, api_item_id FROM watchlist ORDER BY position ASC, id ASC', [])) {
@@ -244,11 +248,11 @@ router.get('/warnings', (req, res, next) => {
     // Each target's identity name and match phrases, resolved once for the
     // whole request: the catalogue's current name for a resolved id, the
     // stored trade name only the fallback (#948's rule) - the served label,
-    // wiki link and matcher all read the same name. The stored name may
-    // additionally match an update page: both spellings are the same item by
-    // id, and a page may use either (a rename, the player's own shorthand).
-    // Each phrase carries its own assertion label; the warning takes the
-    // strongest one the page actually mentions.
+    // wiki link and matcher all read the same name. Every stored spelling may
+    // additionally match an update page: they are all the same item by id,
+    // and a page may use any (a rename, the player's own shorthand, another
+    // source's spelling). Each phrase carries its own assertion label; the
+    // warning takes the strongest one the page actually mentions.
     for (const item of targets.values()) {
       const identity = item.resolved_name || item.stored_name || null;
       item.item_name = identity;
@@ -262,7 +266,7 @@ router.get('/warnings', (req, res, next) => {
         : portfolioSnapshot.storedNameWikiUrl(item.stored_name);
       item.match_phrases = [];
       const seen = new Set();
-      for (const name of [identity, item.stored_name]) {
+      for (const name of [identity, ...item.stored_names]) {
         const phrase = name ? updateMatcher.normalizePhrase(name) : '';
         if (!phrase || seen.has(phrase)) continue;
         seen.add(phrase);
