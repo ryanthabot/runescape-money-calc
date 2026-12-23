@@ -593,12 +593,13 @@ and Guides; 6.17 is the Trades page's (slice 13); 6.18 is slice 6b's, the Screen
 - **`last_refresh_failed`** is true while the latest attempt of any refresh failed and
   nothing has succeeded since: a live endpoint, the catalogue (the stale catalogue keeps
   being served, so the app does not break), or the poller's snapshot or index refresh.
-- **The footer chip ages the app by the newer of the last snapshot and the last live-price
-  fetch**: the app's prices are as fresh as its latest successful refresh of either kind.
-  The older of the two was considered and set aside — it would have the chip report the
-  hourly guide prices while the live feed is current, which reads as a fault when
-  nothing is wrong. The page chip below is what tells a player whose page shows the slower
-  kind.
+- **The footer chip ages the app by the newest of the last snapshot, the last live-price
+  fetch and the catalogue's last fetch**: the app's prices are as fresh as its latest
+  successful refresh of any kind, so the footer is never older than the age chip of an open
+  price table (which ages the same catalogue fetch). The older of them was considered and
+  set aside — it would have the chip report the hourly guide prices while the live feed is
+  current, which reads as a fault when nothing is wrong. The page chip below is what tells
+  a player whose page shows the slower kind.
 - **One grammar, `<state> · <detail>`, and five states.** `Live · updated 12:04` (or
   `updated 16 Dec, 09:05` when the fetch was not today); `Stale · 3 days` from 48 hours; 
   `Refresh failed · 2 hr old` (the figures are still shown, with their age); `No data yet`;

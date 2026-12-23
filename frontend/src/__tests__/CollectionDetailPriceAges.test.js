@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import * as api from '../api';
 
@@ -151,23 +151,27 @@ describe('CollectionDetail ages its guide prices', () => {
   });
 
   it('shows no age while prices load and none for an unpriced row', async () => {
-    let resolvePrices;
+    // The page asks for prices once per chunk, so queue one deferred per call
+    // and answer them all: a single captured resolver would leave the other
+    // chunks of the batch pending forever.
+    const pendingPrices = [];
     api.getPrices.mockImplementation(
-      () => new Promise((resolve) => { resolvePrices = resolve; })
+      () => new Promise((resolve) => pendingPrices.push(resolve))
     );
 
     renderPage();
     await screen.findByText('Abyssal whip');
+    await waitFor(() => expect(pendingPrices.length).toBeGreaterThan(0));
 
     // While the prices wait there is no answer to age by.
     expect(screen.getAllByText('Loading…')).toHaveLength(2);
     expect(screen.queryByText(/^Live · updated /)).not.toBeInTheDocument();
     expect(screen.queryByText(/^Stale · /)).not.toBeInTheDocument();
 
-    resolvePrices(pricesAnswer([
+    pendingPrices.splice(0).forEach((resolve) => resolve(pricesAnswer([
       ['4151', 1600000],
       ['562', null, 'unknown']
-    ]));
+    ])));
 
     // The priced whip's row and the total are aged; the unpriced rune has no
     // figure, so no age marker joins its unknown markers.
