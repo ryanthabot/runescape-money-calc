@@ -477,8 +477,12 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   catalogue's current name is the identity for a resolved id (#948's rule) and the stored
   trade name only the fallback, so a holding logged under a stale name still matches a page
   titled with the item's current name — the stored name may additionally match (both
-  spellings are the same item by id), and the served name and wiki link carry the resolved
-  identity name. Each warning is labelled
+  spellings are the same item by id), and the served name carries the resolved identity
+  name. The warning's `wiki_url` agrees with that name: the catalogue name's page for a
+  resolved id, and for the stored fallback only when it is a page title — a name made only
+  of digits is the bare id the offer-reader ingest stored while the catalogue was cold
+  (`routes/trades.js`), and answers null rather than a wiki page that does not exist
+  (#1004's rule, #1040). Each warning is labelled
   `match` or `candidate`: a name shorter than 8 normalised characters, or one every word of
   which is in the shipped `COMMON_WORDS` list (rune names and stack-generic words), is a
   `candidate`, never asserted; the warning takes the strongest label the page actually

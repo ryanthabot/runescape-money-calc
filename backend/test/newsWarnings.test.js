@@ -730,5 +730,59 @@ describe('GET /api/news/warnings', () => {
     expect(res.body.warnings.map((w) => [w.item_name, w.match, w.kinds])).toEqual([
       ['Dragonstone bolts', 'match', ['held']]
     ]);
+    // A stored real item name is a page title even when the id never
+    // resolves: the legitimate fallback keeps its link.
+    expect(res.body.warnings[0].wiki_url).toBe('https://runescape.wiki/w/Dragonstone%20bolts');
+  });
+
+  // Issue #1040: the warnings' wiki link follows the same rule the portfolio
+  // snapshot set (#1004) - a stored name made only of digits is a stored item
+  // id, not a page title.
+  it('serves no wiki link for a stored bare-digit name (a stored id, not a page title)', async () => {
+    // The offer-reader ingest stores the bare id as item_name when the
+    // catalogue was cold at capture time (routes/trades.js), and this id
+    // never resolves: the label may honestly stay the id, but a link built
+    // from it would be a page that does not exist.
+    const cachedImpl = weirdgloop.getItemMappingCached.getMockImplementation();
+    weirdgloop.getItemMappingCached.mockReturnValue(null);
+    try {
+      seedJoinedAnnouncement({
+        guid: 'https://secure.runescape.com/m=news/item-204-tuning',
+        title: 'Item 204 tuning',
+        pub_date: daysAgo(2),
+        page_name: 'Update:Item 204 tuning',
+        page_title: 'Item 204 tuning',
+        page_text: 'The drop rate of item 204 changed this week.',
+        fetched_at: '2026-12-19T00:00:00.000Z'
+      });
+      seedTrade(204, '204', 'buy', 1, 100, daysAgo(1));
+
+      const res = await request(app).get('/api/news/warnings');
+      expect(res.status).toBe(200);
+      expect(res.body.warnings.map((w) => [w.item_name, w.wiki_url])).toEqual([['204', null]]);
+    } finally {
+      weirdgloop.getItemMappingCached.mockImplementation(cachedImpl);
+    }
+  });
+
+  it('keeps the catalogue name\'s wiki link for a resolved id stored as bare digits', async () => {
+    weirdgloop.getItemMapping.mockResolvedValue(weirdgloop.FIXTURE_ITEMS);
+    seedJoinedAnnouncement({
+      guid: 'https://secure.runescape.com/m=news/abyssal-whip-tuning',
+      title: 'Abyssal whip tuning',
+      pub_date: daysAgo(2),
+      page_name: 'Update:Abyssal whip tuning',
+      page_title: 'Abyssal whip tuning',
+      page_text: 'The abyssal whip special attack changed this week.',
+      fetched_at: '2026-12-19T00:00:00.000Z'
+    });
+    // Stored as the bare id; 4151 resolves to 'Abyssal whip' in the catalogue.
+    seedTrade(4151, '4151', 'buy', 1, 100, daysAgo(1));
+
+    const res = await request(app).get('/api/news/warnings');
+    expect(res.status).toBe(200);
+    expect(res.body.warnings.map((w) => [w.item_name, w.wiki_url])).toEqual([
+      ['Abyssal whip', 'https://runescape.wiki/w/Abyssal%20whip']
+    ]);
   });
 });

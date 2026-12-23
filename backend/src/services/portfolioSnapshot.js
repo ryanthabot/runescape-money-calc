@@ -265,4 +265,4 @@ async function buildPortfolioSnapshot() {
   };
 }
 
-module.exports = { buildPortfolioSnapshot, listHeldItems, currentPriceView, breakEvenPrice };
+module.exports = { buildPortfolioSnapshot, listHeldItems, currentPriceView, breakEvenPrice, storedNameWikiUrl };
