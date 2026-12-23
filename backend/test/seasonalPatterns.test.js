@@ -684,10 +684,11 @@ All times are in UTC.
   // 30-330x above them. Loaded beside that (a Windows desktop, Node 24, 16
   // Node spin loops keeping all 16 logical CPUs busy) the same five read 4-76
   // ms over three runs (nested templates 8-42, a brace run 4-26, unclosed
-  // comments 24-76, refs 18-46, links 18-52), still 13-250x under the bound,
-  // and the loaded worst stays far inside the 190-340 ms the 6-11x load
-  // inflation the #927 verification measured would predict from the idle
-  // worst: a slow or busy machine cannot red it by surprise. Nor can a
+  // comments 24-76, refs 18-46, links 18-52; each range runs from the input's
+  // best run to its worst), still 13-250x under the bound, and the loaded
+  // worst (76 ms) stays far below the 190-340 ms the 6-11x load inflation the
+  // #927 verification measured would predict from the idle worst: a slow or
+  // busy machine cannot red it by surprise. Nor can a
   // regression hide inside it: the old forms are quadratic in the marker count
   // (one full-string pass per template nesting level, one remainder rescan per
   // unclosed start), so at these sizes they are far over the bound.
