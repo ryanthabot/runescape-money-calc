@@ -55,7 +55,7 @@ market screener, high-alch table, shop deals, custom methods with share links.
 - `ATTRIBUTION.md` - the attribution and disclaimer page every release ships beside the executable (`build.extraFiles`). It may repeat only the README's "Attribution & disclaimer" wording plus the unsigned-builds line: the wording is the owner's decision, and `backend/test/release-config.test.js` keeps the two files aligned.
 - `e2e/` - Playwright specs, `server.js` (the real backend with upstream mocked), `fixtures/`, `fixtures.js`, `data-dir.js`, `ports.js` (per-run free ports, `E2E_BACKEND_PORT`/`E2E_FRONTEND_PORT` override), `global-setup.js`.
 - `playwright.config.js` - Playwright config; starts the backend and Vite itself on ports probed per run (`E2E_BACKEND_PORT`/`E2E_FRONTEND_PORT` pin them) against a throwaway data directory.
-- `eslint.config.js` - ESLint flat config for `backend/src`, `backend/test`, `frontend/src`, `shared` and `scripts`.
+- `eslint.config.js` - ESLint flat config for `backend/src`, `backend/test`, `frontend/src`, `shared`, `scripts`, `e2e` and `playwright.config.js`.
 - `.github/workflows/ci.yml` - CI: backend tests, frontend tests and build, lint, end-to-end, on every pull request and push to `master`.
 - `docs/audits/` - dated audit notes.
 
@@ -64,7 +64,7 @@ Frontend files use `.js` with JSX; `frontend/vite.config.js` routes them through
 ## Commands
 
 - Install (once per checkout): `npm install` at the root, `npm install --prefix backend`, `npm install --prefix frontend`. `init.sh` does all three.
-- Lint (ESLint flat config at the repo root): `npm run lint`. It covers `backend/src`, `backend/test`, `frontend/src`, `shared`, `scripts` and `e2e`.
+- Lint (ESLint flat config at the repo root): `npm run lint`. It covers `backend/src`, `backend/test`, `frontend/src`, `shared`, `scripts`, `e2e` and `playwright.config.js`.
 - Backend tests: `npm test --prefix backend` (Jest + Supertest; upstream is mocked and the database is a throwaway directory, and the offline guard in `backend/jest.config.js` rejects any real outbound connection that is not loopback — a suite without an axios or whole-service stub fails with an offline-guard error instead of calling a live API).
 - Frontend component tests: `npm test --prefix frontend` (Vitest + Testing Library in jsdom, one pass). New test files stub the api module through `mockApi` from `frontend/src/test/apiMock.js` (`vi.mock('../api', async (importOriginal) => { const { mockApi } = await import('../test/apiMock'); return mockApi(await importOriginal()); })`); a bare `vi.mock('../api')` or a hand-written factory fails `apiMockGuard.test.js`.
 - End-to-end tests: `npm run test:e2e` from the repo root (install the browser once with `npx playwright install chromium`). Playwright starts both servers itself.
