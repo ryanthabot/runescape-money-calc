@@ -55,6 +55,26 @@ const DEFAULT_SORT = [{ name: 'price', direction: 'desc' }];
 
 const rowKey = (item) => item.id;
 
+// The mixed case canOpenRow exists for: a price table's unresolved drop has
+// no item id and no figures, so there is nothing to open - while the rows
+// beside it still open. rowKey falls back to the name for such a row.
+const MIXED_ITEMS = [
+  ...SAMPLE_ITEMS.slice(0, 3),
+  {
+    id: null,
+    name: 'Unresolved drop',
+    icon: null,
+    price: null,
+    trend: 'neutral',
+    volume: null,
+    highAlch: null,
+    buyLimit: null,
+    members: true,
+  },
+];
+const mixedRowKey = (item) => item.id ?? item.name;
+const canOpenRow = (item) => item.id != null;
+
 export default function DevDataTable() {
   const [selectedKey, setSelectedKey] = useState(null);
   const onRowClick = (item) => setSelectedKey((current) => (current === item.id ? null : item.id));
@@ -93,6 +113,37 @@ export default function DevDataTable() {
           defaultSort={DEFAULT_SORT}
           selectedKey={selectedKey}
           onRowClick={onRowClick}
+        />
+      </section>
+
+      <section aria-labelledby="data-table-can-open-row-heading">
+        <h2 id="data-table-can-open-row-heading">Rows that cannot open (canOpenRow)</h2>
+        <p>
+          With <code>canOpenRow</code>, a row it rejects presents no action at all: it is not
+          clickable, has no details button and no keyboard stop that would do nothing. The action
+          column stays for the rows beside it that can open. Here the unresolved drop has no item
+          id, so there is nothing to open.
+        </p>
+        <DataTable
+          columns={COLUMNS}
+          rows={MIXED_ITEMS}
+          rowKey={mixedRowKey}
+          caption="Mixed sample items (table)"
+          defaultSort={DEFAULT_SORT}
+          selectedKey={selectedKey}
+          onRowClick={onRowClick}
+          canOpenRow={canOpenRow}
+        />
+        <DataTable
+          arrangement="cards"
+          columns={COLUMNS}
+          rows={MIXED_ITEMS}
+          rowKey={mixedRowKey}
+          caption="Mixed sample items (cards)"
+          defaultSort={DEFAULT_SORT}
+          selectedKey={selectedKey}
+          onRowClick={onRowClick}
+          canOpenRow={canOpenRow}
         />
       </section>
 
