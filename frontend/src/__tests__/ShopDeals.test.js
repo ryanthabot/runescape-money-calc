@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, within, act } from '@testing-library/react';
+import { render, screen, waitFor, within, act, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as api from '../api';
 import { MockIntersectionObserver } from '../test/intersectionObserverMock';
@@ -519,6 +519,103 @@ describe('Shop Deals in the design direction', () => {
     expect(api.getShopDeals).toHaveBeenCalledTimes(2);
     expect(screen.queryByText(/Harvesting shop prices/)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Harvest shop prices' })).toBeEnabled();
+  });
+
+  // The regression pin for #851: every status poll can fail (the backend
+  // restarted, a network error) while the harvest reads as running. The poll
+  // used to swallow each failure, so nothing ever set running false: the Note
+  // stayed, Harvest stayed disabled and the list never refreshed. After a
+  // small bound of consecutive failures the page must stop polling and treat
+  // the status as unknown - not absent - and offer the action again.
+  it('stops following a harvest whose status polls keep failing: unknown status, Harvest offered again', async () => {
+    vi.useFakeTimers();
+    api.getShopsHarvestStatus
+      // A harvest is running, with the previous run's stamp beside it.
+      .mockResolvedValueOnce({ data: { status: 'running', imported: 1, last_harvest: harvestedAt() } })
+      .mockRejectedValue(new Error('Network Error'));
+    const { container } = renderPage();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+
+    expect(screen.getByText(/Harvesting shop prices/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Harvest shop prices' })).toBeDisabled();
+
+    // One failed poll is not fatal: the harvest is still followed.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000);
+    });
+    expect(api.getShopsHarvestStatus).toHaveBeenCalledTimes(2);
+    expect(screen.getByText(/Harvesting shop prices/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Harvest shop prices' })).toBeDisabled();
+
+    // The bound: polling stops, the Note goes and the action is offered again.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000 * 2);
+    });
+    expect(screen.queryByText(/Harvesting shop prices/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Harvest shop prices' })).toBeEnabled();
+    const chip = container.querySelector('.page-meta .rs-data-status');
+    expect(chip).toHaveAttribute('data-state', 'unavailable');
+    expect(chip).toHaveTextContent(/^Shop pricesStatus unavailable$/);
+
+    // Nothing keeps polling in the background.
+    const calls = api.getShopsHarvestStatus.mock.calls.length;
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000 * 5);
+    });
+    expect(api.getShopsHarvestStatus).toHaveBeenCalledTimes(calls);
+  });
+
+  // The bound counts consecutive failures only: a success between them
+  // resets it. And the action offered after giving up is the Retry - its
+  // status read clears the unavailable state when it answers.
+  it('a success between failed polls resets the bound, and the action resumes following', async () => {
+    vi.useFakeTimers();
+    api.getShopsHarvestStatus
+      .mockResolvedValueOnce({ data: { status: 'running', imported: 1, last_harvest: harvestedAt() } })
+      .mockRejectedValueOnce(new Error('Network Error'))
+      .mockRejectedValueOnce(new Error('Network Error'))
+      .mockResolvedValueOnce({ data: { status: 'running', imported: 2, last_harvest: harvestedAt() } })
+      .mockRejectedValueOnce(new Error('Network Error'))
+      .mockRejectedValueOnce(new Error('Network Error'))
+      .mockRejectedValueOnce(new Error('Network Error'))
+      .mockResolvedValueOnce({ data: { status: 'running', imported: 3, last_harvest: harvestedAt() } });
+    api.harvestShops.mockResolvedValue({ data: { status: 'running' } });
+    const { container } = renderPage();
+    const chip = () => container.querySelector('.page-meta .rs-data-status');
+
+    // Two failures, a success, two more: still following - the total is four
+    // but never three in a row.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000 * 5);
+    });
+    expect(screen.getByText(/Harvesting shop prices/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Harvest shop prices' })).toBeDisabled();
+    expect(chip()).toHaveAttribute('data-state', 'live');
+
+    // The third consecutive failure trips the bound: unknown status, the
+    // action offered again as the way on.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000);
+    });
+    expect(screen.queryByText(/Harvesting shop prices/)).not.toBeInTheDocument();
+    expect(chip()).toHaveAttribute('data-state', 'unavailable');
+    const action = screen.getByRole('button', { name: 'Harvest shop prices' });
+    expect(action).toBeEnabled();
+
+    // The action posts again and reads the status afresh; that answer clears
+    // the unavailable state and the harvest is followed again.
+    await act(async () => {
+      fireEvent.click(action);
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(api.harvestShops).toHaveBeenCalledTimes(1);
+    expect(chip()).toHaveAttribute('data-state', 'live');
+    expect(screen.getByText(/Harvesting shop prices/)).toBeInTheDocument();
   });
 
   it('lists the deal with every figure in the shared faces', async () => {

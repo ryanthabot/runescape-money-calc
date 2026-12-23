@@ -48,6 +48,12 @@ const MEMBERS_OPTIONS = [
 // is read again so the deals appear without a manual refresh.
 const HARVEST_POLL_MS = 5000;
 
+// One failed status check is not fatal, but a status route that keeps failing
+// (the backend restarted, the network dropped) must not leave the page
+// following a harvest forever: after this many consecutive failures the status
+// is unknown, not absent, and the action is offered again.
+const HARVEST_POLL_MAX_FAILURES = 3;
+
 const HARVEST_FAILED_MESSAGE = 'Shop price harvest failed — try again in a moment.';
 
 // The harvest: whether one runs, its progress, the error of the last attempt,
@@ -181,6 +187,9 @@ function ShopDeals() {
   const [sortKeys, setSortKeys] = useState(DEFAULT_SORT);
 
   const [harvest, setHarvest] = useState(NO_HARVEST);
+  // Consecutive failed harvest-status polls: reset by a success (or a new
+  // harvest), and the bound after which the page gives up following.
+  const harvestPollFailures = useRef(0);
   const [selected, setSelected] = useState(null);
   // Remounts the price box, which keeps its own text, when filters are cleared.
   const [filtersEpoch, setFiltersEpoch] = useState(0);
@@ -290,12 +299,17 @@ function ShopDeals() {
 
   // Poll harvest-status while a harvest runs. When it ends, the list is asked
   // again from its first chunk — once, not on a loop — whether it ended well
-  // or badly.
+  // or badly. A poll that fails is not fatal on its own, but the bound of
+  // consecutive failures stops the loop with the status unknown: the note
+  // goes, the action is offered again, and nothing runs forever on a status
+  // route that cannot answer.
   useEffect(() => {
     if (!harvest.running) return undefined;
+    harvestPollFailures.current = 0;
     const interval = setInterval(() => {
       getShopsHarvestStatus()
         .then((response) => {
+          harvestPollFailures.current = 0;
           const status = response.data || {};
           const lastSuccess = status.last_success;
           if (status.status === 'running') {
@@ -320,7 +334,12 @@ function ShopDeals() {
           retry();
         })
         .catch(() => {
-          // Keep polling; a single failed status check isn't fatal.
+          // Keep polling through a single failure; at the bound, stop with the
+          // status marked unavailable, as the mount read does.
+          harvestPollFailures.current += 1;
+          if (harvestPollFailures.current >= HARVEST_POLL_MAX_FAILURES) {
+            setHarvest((previous) => ({ ...previous, running: false, statusUnavailable: true }));
+          }
         });
     }, HARVEST_POLL_MS);
     return () => clearInterval(interval);
