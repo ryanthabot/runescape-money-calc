@@ -6,6 +6,7 @@ const updateImpact = require('../services/updateImpact');
 const updateHarvest = require('../services/updateHarvest');
 const portfolioSnapshot = require('../services/portfolioSnapshot');
 const updateMatcher = require('../services/updateMatcher');
+const weirdgloop = require('../services/weirdgloop');
 const { compareCodeUnits } = require('../services/compareCodeUnits');
 const { canonicalItemId } = require('../services/itemIds');
 const { pageUrl } = require('../services/wiki');
@@ -27,6 +28,21 @@ function ageSeconds(iso, now) {
   const ms = Date.parse(iso);
   if (!Number.isFinite(ms)) return null;
   return Math.max(0, Math.round((now - ms) / 1000));
+}
+
+// The strongest assertion the page actually backs: the label of the most
+// distinctive target name it mentions ('match' beats 'candidate'). A page
+// naming the item only through a short or stack-generic spelling stays a
+// candidate even when another spelling of the same item would assert more,
+// and a page naming none of the target's names answers null.
+function mentionedLabel(phrases, hay) {
+  let label = null;
+  for (const { phrase, label: phraseLabel } of phrases) {
+    if (!updateMatcher.mentionedInNormalizedText(phrase, hay)) continue;
+    if (phraseLabel === 'match') return 'match';
+    if (label === null) label = phraseLabel;
+  }
+  return label;
 }
 
 // GET /api/news — newest first, with optional category and date filters and pagination.
@@ -151,27 +167,47 @@ router.get('/updates/harvest-status', (req, res) => {
 // wiki Update page mentions. Read-only over the stores: the wiki work (the
 // index sweep and the page fetches) happened at harvest time, so this never
 // starts an upstream call. The player's items come from the watchlist and the
-// held set replayed from the trade log (quantity_held > 0) - no catalogue or
-// price read, which this route never shows.
+// held set replayed from the trade log (quantity_held > 0) - no price read,
+// which this route never shows. Each target's name resolves by id from the
+// cached catalogue (getItemMappingCached, which never fetches): the
+// catalogue's current name is the identity for a resolved id (#948's rule)
+// and the stored trade name only the fallback, so a holding logged under a
+// stale name still matches a page titled with the item's current name.
 router.get('/warnings', (req, res, next) => {
   try {
     const now = Date.now();
     const windowMs = WARNINGS_MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
     const windowStartIso = new Date(now - windowMs).toISOString();
 
-    // The player's items, deduped by canonical item id. A name seen first
-    // (watchlist order, then positions) is the one shown; kinds accumulate.
+    // The player's items, deduped by canonical item id. The stored name seen
+    // first (watchlist order, then positions) is the display fallback; kinds
+    // accumulate. The cached catalogue (cold before the app's first fetch or
+    // after a failed one - then null, and every target keeps its stored name)
+    // resolves each id's current name.
+    const catalogue = weirdgloop.getItemMappingCached();
+    const nameById = new Map();
+    if (Array.isArray(catalogue)) {
+      for (const entry of catalogue) {
+        if (entry && entry.id != null && typeof entry.name === 'string' && entry.name) {
+          nameById.set(canonicalItemId(entry.id), entry.name);
+        }
+      }
+    }
     const targets = new Map();
     const addTarget = (rawId, name, kind) => {
       const id = canonicalItemId(rawId);
       if (!id) return;
       let entry = targets.get(id);
       if (!entry) {
-        entry = { api_item_id: id, item_name: name || null, wiki_url: name ? pageUrl(name) : null, kinds: new Set() };
+        entry = {
+          api_item_id: id,
+          stored_name: name || null,
+          resolved_name: nameById.get(id) || null,
+          kinds: new Set()
+        };
         targets.set(id, entry);
-      } else if (!entry.item_name && name) {
-        entry.item_name = name;
-        entry.wiki_url = pageUrl(name);
+      } else if (!entry.stored_name && name) {
+        entry.stored_name = name;
       }
       entry.kinds.add(kind);
     };
@@ -205,11 +241,26 @@ router.get('/warnings', (req, res, next) => {
       [windowStartIso]
     );
 
-    // Normalise each target's name once for the whole request, so the matcher
-    // and the label do not re-normalise it per announcement.
+    // Each target's identity name and match phrases, resolved once for the
+    // whole request: the catalogue's current name for a resolved id, the
+    // stored trade name only the fallback (#948's rule) - the served label,
+    // wiki link and matcher all read the same name. The stored name may
+    // additionally match an update page: both spellings are the same item by
+    // id, and a page may use either (a rename, the player's own shorthand).
+    // Each phrase carries its own assertion label; the warning takes the
+    // strongest one the page actually mentions.
     for (const item of targets.values()) {
-      item.normalized_name = item.item_name ? updateMatcher.normalizePhrase(item.item_name) : '';
-      item.label = updateMatcher.labelForNormalizedPhrase(item.normalized_name);
+      const identity = item.resolved_name || item.stored_name || null;
+      item.item_name = identity;
+      item.wiki_url = identity ? pageUrl(identity) : null;
+      item.match_phrases = [];
+      const seen = new Set();
+      for (const name of [identity, item.stored_name]) {
+        const phrase = name ? updateMatcher.normalizePhrase(name) : '';
+        if (!phrase || seen.has(phrase)) continue;
+        seen.add(phrase);
+        item.match_phrases.push({ phrase, label: updateMatcher.labelForNormalizedPhrase(phrase) });
+      }
     }
 
     const warnings = [];
@@ -219,14 +270,14 @@ router.get('/warnings', (req, res, next) => {
       const hay = updateMatcher.normalizePhrase(text);
       if (!hay) continue;
       for (const item of targets.values()) {
-        if (!item.item_name || !item.normalized_name) continue;
-        if (!updateMatcher.mentionedInNormalizedText(item.normalized_name, hay)) continue;
+        const match = mentionedLabel(item.match_phrases, hay);
+        if (match === null) continue;
         warnings.push({
           api_item_id: item.api_item_id,
           item_name: item.item_name,
           wiki_url: item.wiki_url,
           kinds: [...item.kinds].sort(),
-          match: item.label,
+          match,
           announcement: {
             guid: announcement.guid,
             title: announcement.title,

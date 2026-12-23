@@ -97,3 +97,90 @@ describe('break-even price', () => {
     }
   });
 });
+
+// Issue #969: the exemption keys on the same resolved name the served label
+// carries - the catalogue's current name for a resolved api_item_id, the
+// stored trade name only the fallback for an unresolved or legacy name-only
+// group (#948's rule). A bond logged under an old name or a typo keeps its
+// exemption; a non-bond whose stored name says Bond gains none. applyTrade's
+// per-trade convention (each sale taxing by its own row's stored name) is
+// deliberate and untouched here.
+describe('break-even bond exemption by resolved identity (#969)', () => {
+  // A bond as the catalogue knows it, priced so the snapshot serves a
+  // break-even at all (an unknown price leaves the figure null).
+  const BOND = {
+    id: 13131,
+    name: 'Bond',
+    examine: 'Good for one month of membership.',
+    members: false,
+    icon: null,
+    highalch: null,
+    lowalch: null,
+    limit: null,
+    value: 1_000_000,
+    price: 1_000_000,
+    volume: null
+  };
+
+  function seedHolding(name, rawId, priceEach) {
+    run(
+      `INSERT INTO trades (api_item_id, item_name, direction, quantity, price_each, traded_at)
+       VALUES (?, ?, 'buy', 1, ?, '2026-01-01T00:00:00Z')`,
+      [String(rawId), name, priceEach]
+    );
+  }
+
+  async function positionFor(id) {
+    const res = await request(app).get('/api/portfolio').expect(200);
+    return res.body.positions.find((p) => p.api_item_id === id);
+  }
+
+  it('exempts a bond whose id resolves in the catalogue even though the trade was logged under a stale name', async () => {
+    weirdgloop.getItemMapping.mockResolvedValue([...weirdgloop.FIXTURE_ITEMS, BOND]);
+    seedHolding('Grand Exchange voucher', 13131, 1_000_000);
+
+    const pos = await positionFor('13131');
+    // The served label is the catalogue's current name - the name the
+    // exemption now reads too, so the two agree.
+    expect(pos.item_name).toBe('Bond');
+    expect(pos.break_even_price).toBe(1_000_000); // untaxed: the cost itself
+  });
+
+  it('does not exempt a taxable item whose stored trade name says Bond but whose id resolves to one', async () => {
+    // 453 is 'Coal' in the fixture catalogue: taxable above 50 gp.
+    seedHolding('Bond', 453, 1_000_000);
+
+    const pos = await positionFor('453');
+    expect(pos.item_name).toBe('Coal');
+    // The smallest p with p - floor(p / 50) >= 1,000,000.
+    expect(pos.break_even_price).toBe(1_020_408);
+  });
+
+  it('falls back to the stored trade name when the catalogue entry carries no name', async () => {
+    // The only route-reachable fallback: the id resolves to a catalogue entry
+    // whose name is empty (an id the catalogue lacks entirely is never priced,
+    // so its served break-even is null whatever the exemption read). The
+    // stored trade name then keys the exemption, as the label already does.
+    weirdgloop.getItemMapping.mockResolvedValue([
+      ...weirdgloop.FIXTURE_ITEMS,
+      {
+        id: 13131,
+        name: '',
+        examine: '',
+        members: false,
+        icon: null,
+        highalch: null,
+        lowalch: null,
+        limit: null,
+        value: 1_000_000,
+        price: 1_000_000,
+        volume: null
+      }
+    ]);
+    seedHolding('Bond', 13131, 1_000_000);
+
+    const pos = await positionFor('13131');
+    expect(pos.item_name).toBe('Bond');
+    expect(pos.break_even_price).toBe(1_000_000); // untaxed: the cost itself
+  });
+});

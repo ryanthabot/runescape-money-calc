@@ -635,4 +635,100 @@ describe('GET /api/news/warnings', () => {
     // route must exclude.
     expect(NOW - Date.parse(daysAgo(100))).toBeGreaterThan(windowMs);
   });
+
+  // Issue #969: a target whose api_item_id resolves in the (cached, never
+  // fetched) catalogue matches an update page against the catalogue's current
+  // name - the stored trade name is the display fallback and may additionally
+  // match - so a holding logged under a stale name still warns. A target the
+  // catalogue does not resolve keeps its stored-name matching.
+  it('warns a held item logged under a stale name when the page carries the catalogue name (#969)', async () => {
+    weirdgloop.getItemMapping.mockResolvedValue(weirdgloop.FIXTURE_ITEMS);
+    seedJoinedAnnouncement({
+      guid: 'https://secure.runescape.com/m=news/magic-log-tuning',
+      title: 'Magic log tuning',
+      pub_date: daysAgo(3),
+      page_name: 'Update:Magic log tuning',
+      page_title: 'Magic log tuning',
+      page_text: 'Magic logs burn longer: the burn rate changed this week.',
+      fetched_at: '2026-12-19T00:00:00.000Z'
+    });
+    // Held under a stored name the catalogue no longer carries: only the
+    // resolved identity name (1513 -> 'Magic logs') matches the page.
+    seedTrade(1513, 'Magic timber', 'buy', 10, 100, daysAgo(2));
+
+    const res = await request(app).get('/api/news/warnings');
+    expect(res.status).toBe(200);
+    expect(res.body.warnings.map((w) => [w.item_name, w.match, w.kinds])).toEqual([
+      ['Magic logs', 'match', ['held']]
+    ]);
+    // The label and the wiki link agree on the catalogue's current name.
+    expect(res.body.warnings[0].wiki_url).toBe('https://runescape.wiki/w/Magic%20logs');
+  });
+
+  it('warns a watched item whose stored name the catalogue has since renamed (#969)', async () => {
+    weirdgloop.getItemMapping.mockResolvedValue(weirdgloop.FIXTURE_ITEMS);
+    seedJoinedAnnouncement({
+      guid: 'https://secure.runescape.com/m=news/shark-tuning',
+      title: 'Shark tuning',
+      pub_date: daysAgo(4),
+      page_name: 'Update:Shark tuning',
+      page_title: 'Shark tuning',
+      page_text: 'Raw shark catches improved across the board.',
+      fetched_at: '2026-12-19T00:00:00.000Z'
+    });
+    // Watched as 'Old shark'; 383 resolves to 'Raw shark' in the catalogue.
+    seedWatch(383, 'Old shark', 1);
+
+    const res = await request(app).get('/api/news/warnings');
+    expect(res.status).toBe(200);
+    expect(res.body.warnings.map((w) => [w.item_name, w.match, w.kinds])).toEqual([
+      ['Raw shark', 'match', ['watched']]
+    ]);
+  });
+
+  it('a stored name the identity does not cover still matches, and the label stays the catalogue name (#969)', async () => {
+    weirdgloop.getItemMapping.mockResolvedValue(weirdgloop.FIXTURE_ITEMS);
+    seedJoinedAnnouncement({
+      guid: 'https://secure.runescape.com/m=news/shark-demand',
+      title: 'Shark demand',
+      pub_date: daysAgo(2),
+      page_name: 'Update:Shark demand',
+      page_title: 'Shark demand',
+      page_text: 'Sharks see a drop in demand this month.',
+      fetched_at: '2026-12-19T00:00:00.000Z'
+    });
+    // Held under the player's own shorthand 'Shark' (383 resolves to
+    // 'Raw shark'): the identity phrase 'raw shark' is absent from the page,
+    // the stored phrase catches it (short name: candidate), and the served
+    // label still resolves to the catalogue name.
+    seedTrade(383, 'Shark', 'buy', 5, 100, daysAgo(1));
+
+    const res = await request(app).get('/api/news/warnings');
+    expect(res.status).toBe(200);
+    expect(res.body.warnings.map((w) => [w.item_name, w.match, w.kinds])).toEqual([
+      ['Raw shark', 'candidate', ['held']]
+    ]);
+  });
+
+  it('keeps stored-name matching for an id the catalogue does not resolve, even with a warm catalogue (#969)', async () => {
+    weirdgloop.getItemMapping.mockResolvedValue(weirdgloop.FIXTURE_ITEMS);
+    seedJoinedAnnouncement({
+      guid: 'https://secure.runescape.com/m=news/dragonstone-tuning',
+      title: 'Dragonstone tuning',
+      pub_date: daysAgo(2),
+      page_name: 'Update:Dragonstone tuning',
+      page_title: 'Dragonstone tuning',
+      page_text: 'Dragonstone bolts gained a new effect.',
+      fetched_at: '2026-12-19T00:00:00.000Z'
+    });
+    // 9342 is not in the fixture catalogue: the stored name is all the target
+    // has, and it still matches as before.
+    seedTrade(9342, 'Dragonstone bolts', 'buy', 500, 900, daysAgo(1));
+
+    const res = await request(app).get('/api/news/warnings');
+    expect(res.status).toBe(200);
+    expect(res.body.warnings.map((w) => [w.item_name, w.match, w.kinds])).toEqual([
+      ['Dragonstone bolts', 'match', ['held']]
+    ]);
+  });
 });
