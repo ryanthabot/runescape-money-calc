@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { act, render, screen, fireEvent, within } from '@testing-library/react';
 import * as api from '../api';
 import { ItemHistoryChart, OVERLAY_DASH, CHART_RANGES } from '../components/PriceChart';
 import { formatNumber } from '../money';
@@ -410,12 +410,74 @@ describe('PriceChart', () => {
   });
 
   it('notes while history is still collecting', async () => {
-    api.getItemHistory.mockResolvedValue({ data: { points: POINTS.slice(0, 3), overlays: OVERLAYS } });
-    render(<ItemHistoryChart itemId={4151} />);
-    // A series under five days is fetched once more before it is drawn.
-    expect(
-      await screen.findByText('Collecting history… — only 3 days recorded so far.', {}, { timeout: 4000 })
-    ).toBeInTheDocument();
+    vi.useFakeTimers();
+    try {
+      api.getItemHistory.mockResolvedValue({ data: { points: POINTS.slice(0, 3), overlays: OVERLAYS } });
+      render(<ItemHistoryChart itemId={4151} />);
+      // A series under five days is fetched once more before it is drawn: the
+      // first answer schedules the follow-up, the second draws the chart.
+      await act(async () => {});
+      expect(screen.queryByRole('img')).toBeNull();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1500);
+      });
+      expect(api.getItemHistory).toHaveBeenCalledTimes(2);
+      expect(
+        screen.getByText('Collecting history… — only 3 days recorded so far.')
+      ).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('an empty series draws the empty state, not a chart', async () => {
+    vi.useFakeTimers();
+    try {
+      api.getItemHistory.mockResolvedValue({ data: { points: [] } });
+      const { container } = render(<ItemHistoryChart itemId={4151} />);
+      // An empty first answer is under five days too: the follow-up asks once
+      // more, and its empty answer is what draws the empty state.
+      await act(async () => {});
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1500);
+      });
+      expect(api.getItemHistory).toHaveBeenCalledTimes(2);
+      expect(
+        screen.getByText('No price history recorded yet — snapshots are taken while the app runs.')
+      ).toBeInTheDocument();
+      expect(screen.queryByRole('img')).toBeNull();
+      expect(container.querySelector('.history-chart-empty')).not.toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a Retry that answers under five days asks its own follow-up read', async () => {
+    vi.useFakeTimers();
+    try {
+      api.getItemHistory
+        .mockRejectedValueOnce(new Error('The price source did not answer.'))
+        .mockResolvedValueOnce({ data: { points: POINTS.slice(0, 3), overlays: OVERLAYS } })
+        .mockResolvedValueOnce({ data: { points: POINTS.slice(0, 4), overlays: OVERLAYS } });
+      render(<ItemHistoryChart itemId={4151} />);
+      await act(async () => {});
+      fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+      await act(async () => {});
+      expect(api.getItemHistory).toHaveBeenCalledTimes(2);
+      // The Retry's three points are not drawn yet: its follow-up is pending.
+      expect(screen.queryByRole('img')).toBeNull();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1500);
+      });
+      expect(api.getItemHistory).toHaveBeenCalledTimes(3);
+      // The follow-up's four points are drawn, not the Retry's three.
+      expect(screen.getByRole('img')).toBeInTheDocument();
+      expect(
+        screen.getByText('Collecting history… — only 4 days recorded so far.')
+      ).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('loading is the shape of the chart, hidden from assistive technology behind one status', () => {
