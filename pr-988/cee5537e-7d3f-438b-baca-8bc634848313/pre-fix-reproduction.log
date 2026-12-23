@@ -1,0 +1,190 @@
+FAIL backend/test/portfolioBreakEven.test.js (5.303 s)
+  ● Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-bBeLkF\runescape_calc.db
+
+      at log (backend/src/models/database.js:151:11)
+
+  ● break-even bond exemption by resolved identity (#969) › exempts a bond whose id resolves in the catalogue even though the trade was logged under a stale name
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1000000
+    Received: 1020408
+
+      144 |     // exemption now reads too, so the two agree.
+      145 |     expect(pos.item_name).toBe('Bond');
+    > 146 |     expect(pos.break_even_price).toBe(1_000_000); // untaxed: the cost itself
+          |                                  ^
+      147 |   });
+      148 |
+      149 |   it('does not exempt a taxable item whose stored trade name says Bond but whose id resolves to one', async () => {
+
+      at Object.toBe (backend/test/portfolioBreakEven.test.js:146:34)
+
+  ● break-even bond exemption by resolved identity (#969) › does not exempt a taxable item whose stored trade name says Bond but whose id resolves to one
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1020408
+    Received: 1000000
+
+      154 |     expect(pos.item_name).toBe('Coal');
+      155 |     // The smallest p with p - floor(p / 50) >= 1,000,000.
+    > 156 |     expect(pos.break_even_price).toBe(1_020_408);
+          |                                  ^
+      157 |   });
+      158 |
+      159 |   it('falls back to the stored trade name when the id does not resolve in the catalogue', async () => {
+
+      at Object.toBe (backend/test/portfolioBreakEven.test.js:156:34)
+
+  ● break-even bond exemption by resolved identity (#969) › falls back to the stored trade name when the id does not resolve in the catalogue
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1000000
+    Received: null
+
+      163 |     const pos = await positionFor('13131');
+      164 |     expect(pos.item_name).toBe('Bond');
+    > 165 |     expect(pos.break_even_price).toBe(1_000_000);
+          |                                  ^
+      166 |   });
+      167 | });
+      168 |
+
+      at Object.toBe (backend/test/portfolioBreakEven.test.js:165:34)
+
+FAIL backend/test/newsWarnings.test.js (5.635 s)
+  ● Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-lxwlmg\runescape_calc.db
+
+      at log (backend/src/models/database.js:151:11)
+
+    console.error
+      Update index harvest failed: Unexpected Bucket response shape for bucket 'update'
+
+      135 |     .then(() => joinNewsUpdates())
+      136 |     .catch((error) => {
+    > 137 |       console.error('Update index harvest failed:', error && error.message);
+          |               ^
+      138 |       try {
+      139 |         harvestStatus.failHarvest(getDatabase(), STATUS);
+      140 |       } catch (metaError) {
+
+      at error (backend/src/services/updateHarvest.js:137:15)
+      at Object.<anonymous> (backend/test/newsWarnings.test.js:276:5)
+
+    console.log
+      [wiki-refresh] update index harvest is stale or missing - starting background harvest
+
+      at Object.log [as refreshUpdates] (backend/src/services/wikiRefresh.js:114:11)
+
+    console.error
+      Announcement join failed: wiki parse down for Update:Enchanted Bolts Rebalance & Cosmetic Gifting
+
+      280 |   currentJoin = performJoin()
+      281 |     .catch((error) => {
+    > 282 |       console.error('Announcement join failed:', error && error.message);
+          |               ^
+      283 |       try {
+      284 |         setMeta(getDatabase(), 'news_join_status', 'error');
+      285 |       } catch (metaError) {
+
+      at error (backend/src/services/updateHarvest.js:282:15)
+      at Object.<anonymous> (backend/test/newsWarnings.test.js:398:5)
+
+  ● GET /api/news/warnings › warns a held item logged under a stale name when the page carries the catalogue name (#969)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 9
+    + Received  + 1
+
+    - Array [
+    -   Array [
+    -     "Magic logs",
+    -     "match",
+    -     Array [
+    -       "held",
+    -     ],
+    -   ],
+    - ]
+    + Array []
+
+      659 |     const res = await request(app).get('/api/news/warnings');
+      660 |     expect(res.status).toBe(200);
+    > 661 |     expect(res.body.warnings.map((w) => [w.item_name, w.match, w.kinds])).toEqual([
+          |                                                                           ^
+      662 |       ['Magic logs', 'match', ['held']]
+      663 |     ]);
+      664 |     // The label and the wiki link agree on the catalogue's current name.
+
+      at Object.toEqual (backend/test/newsWarnings.test.js:661:75)
+
+  ● GET /api/news/warnings › warns a watched item whose stored name the catalogue has since renamed (#969)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 9
+    + Received  + 1
+
+    - Array [
+    -   Array [
+    -     "Raw shark",
+    -     "match",
+    -     Array [
+    -       "watched",
+    -     ],
+    -   ],
+    - ]
+    + Array []
+
+      682 |     const res = await request(app).get('/api/news/warnings');
+      683 |     expect(res.status).toBe(200);
+    > 684 |     expect(res.body.warnings.map((w) => [w.item_name, w.match, w.kinds])).toEqual([
+          |                                                                           ^
+      685 |       ['Raw shark', 'match', ['watched']]
+      686 |     ]);
+      687 |   });
+
+      at Object.toEqual (backend/test/newsWarnings.test.js:684:75)
+
+  ● GET /api/news/warnings › a stored name the identity does not cover still matches, and the label stays the catalogue name (#969)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -1,8 +1,8 @@
+      Array [
+        Array [
+    -     "Raw shark",
+    +     "Shark",
+          "candidate",
+          Array [
+            "held",
+          ],
+        ],
+
+      706 |     const res = await request(app).get('/api/news/warnings');
+      707 |     expect(res.status).toBe(200);
+    > 708 |     expect(res.body.warnings.map((w) => [w.item_name, w.match, w.kinds])).toEqual([
+          |                                                                           ^
+      709 |       ['Raw shark', 'candidate', ['held']]
+      710 |     ]);
+      711 |   });
+
+      at Object.toEqual (backend/test/newsWarnings.test.js:708:75)
+
+Test Suites: 2 failed, 2 total
+Tests:       6 failed, 33 passed, 39 total
+Snapshots:   0 total
+Time:        7.219 s
+Ran all test suites matching backend/test/portfolioBreakEven.test.js|backend/test/newsWarnings.test.js.
+

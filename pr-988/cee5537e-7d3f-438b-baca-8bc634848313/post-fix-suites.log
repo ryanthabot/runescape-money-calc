@@ -1,0 +1,7 @@
+
+Test Suites: 2 passed, 2 total
+Tests:       39 passed, 39 total
+Snapshots:   0 total
+Time:        1.904 s, estimated 2 s
+Ran all test suites matching backend/test/portfolioBreakEven.test.js|backend/test/newsWarnings.test.js.
+
