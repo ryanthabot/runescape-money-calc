@@ -1542,7 +1542,19 @@ protected-area pull requests for the owner.
   electron-builder uploads the installers and `latest.yml` to a draft GitHub release for the
   tag. A build on a developer's machine, or a CI run without a tag, gets `never` and uploads
   nothing. electron-builder takes the release body from `release-notes.md` at the repository
-  root (or `build.releaseInfo.releaseNotesFile`).
+  root (or `build.releaseInfo.releaseNotesFile`). Its uploaders each get or create the
+  release for the tag, and two artifact events that overlap get a publisher each, so one
+  build can leave the tag's files on two draft releases: `v2.0.0-beta.1` was published
+  without its blockmap, and `v2.0.0-beta.2` holding only the blockmap. The workflow's
+  `Publish` step therefore publishes the release that holds the artifacts. It lists the
+  releases (drafts included), keeps the one with the most files (a draft on a tie), copies
+  over what only the others have, removes every other release that names the tag, publishes
+  the keeper by its id with the generated notes as its body, and fails unless exactly one
+  published release holds the installer, the portable exe and `latest.yml`. Before the
+  build, after the tests, the workflow removes every release that names the tag —
+  electron-builder would otherwise upload into the old draft, or skip every file when the
+  tag's release is published already — so re-running it for a tag (workflow dispatch with
+  the tag as input) rebuilds that tag's release in place; the tag itself is never touched.
 - **Release notes.** `node scripts/release-notes.js --since <previous-release-tag>` prints
   them from the first-parent history of `origin/master`. Each merged pull request is one
   commit there: a squash (`title (#number)`) or a merge commit (`Merge pull request #N from
