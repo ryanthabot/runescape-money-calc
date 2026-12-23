@@ -98,7 +98,7 @@ export function formatDay(value) {
 
 // A market figure's age in the API's own words, composed from the two
 // primitives above. The backend serves each figure's age as
-// `{ at, age_seconds }` (services/marketHistory.js `ageOf`): the stored UTC
+// `{ at, age_seconds }` (routes/market.js `summaryFigure`): the stored UTC
 // day for daily-history figures, an ISO time plus its seconds for live ones.
 // A bare stored day is that day, an age in seconds is so long ago, any other
 // non-empty `at` is a day; a figure that names no time at all names nothing

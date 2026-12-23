@@ -303,8 +303,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   method. Served by `GET /api/items/:itemId/sources` from the app's own tables — no extra
   upstream traffic. Beside the search sit the curated price tables — rares, dyes, each boss's
   drops and each collection the app has harvested, and Jagex's Grand Exchange categories —
-  as chips over the shared table, priced live from the catalogue (`GET /api/market/tables`);
-  a row opens its item.
+  as chips over the shared table, priced live from the catalogue (`GET /api/market/tables`).
+  The list loads in chunks as you scroll: a later chunk that fails leaves the rows on screen
+  in place and the count and sort as they were, with a Retry under them for that chunk. A row
+  opens its item; a row without an item id is listed unpriced and offers no action.
 - **Equipment stats** — an item's equipment bonuses as the RuneScape Wiki states them
   (combat class, slot and type, weapon damage/accuracy/style/speed and range, armour, life
   points, style bonuses, tier and the rest), served by `GET /api/items/:itemId/bonuses`

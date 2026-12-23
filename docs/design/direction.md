@@ -829,6 +829,7 @@ these before it draws.
 | `.ds-btn` on a link | `styles/components.css` | The one button family serves an anchor shaped as a button ("View on wiki" as an outline button): it keeps no underline under the pointer. Slice 5. |
 | `useAppLayout` | `context/LayoutContext.js` | The layout a shared part renders in (`Section` picks its container by it): the shell's, or the default where there is no shell, as a component test renders one — the same outside-the-shell answer `useMarketStatus` gives. `useLayout` still throws there. Slice 5. |
 | `formatAge` | `frontend/src/timeAgo.js` | An age in seconds (`age_seconds` on the offer hint's figures) in `formatTimeAgo`'s words; nothing for an age it does not have. Slice 5. |
+| `figureAge` | `frontend/src/timeAgo.js` | A market figure's age in the API's own words: a stored UTC day reads as that day (`formatDay`), an age in seconds as so long ago (`formatAge`), any other non-empty `at` as a day; a figure that names no time names nothing. Not the page-level `DataStatus` chip, which ages a page's figures from the market status. Issue #973. |
 | API | `frontend/src/api.js` | `getOfferHint(itemId)`, `getMarketTables()` and `getMarketTable(id, offset)`: the table's id is encoded, since it may carry a prefix (`boss:nex`). Slice 5. |
 | `DataTable` (changed) | `components/DataTable.js`, `styles/DataTable.css` | `footer`: a node under the rows — the totals of a working, as a `tfoot` in the table and a line after the cards — closed by the header's firm line, never sorted or clicked. `maxSortKeys`: how many columns may sort at once; `1` for a route that sorts by one key (a new key replaces the one before it, and the hint says "click again to reverse"). The toolbar stays for the view switch on a table that does not sort (`sortable={false}` with `onArrangementChange`). Slice 6. |
 | `Section` (changed) | `components/Section.js`, `styles/Section.css` | `fill`: the region takes the height its parent gives it and its body fills what is left, so something in the body can keep a head of its own over a part that scrolls; `scroll` (with `fill`): the body itself is the part that scrolls. Slice 6. |
@@ -1183,9 +1184,15 @@ decided where the direction left a choice.
   prices at once; its chip is the pressed one. The open table is **a `Region`** — its name, the
   kind badge ("guide price (daily)"), the age chip and the count — over **the shared `DataTable`
   in the table arrangement in every layout**: a reference list, where the results beside it
-  take the layout's own. Its members come in chunks of 200 and load as the table is scrolled. A
-  member the catalogue cannot price is listed as the em dash, never dropped; an Archaeology
-  collection states each artefact's chronotes; a row opens the item page by its id.
+  take the layout's own. Its members come in chunks of 200 and load as the table is scrolled.
+  **A failed later chunk is the list's own failure, never the page's** (6.14; #949): the rows
+  on screen, the count and the sort stay, and the failure takes the loading line's place under
+  the rows (`DataTable`'s `loadMoreError`) as the shared `ErrorState` with a Retry that asks
+  for that chunk again at its own offset; the sentinel stays quiet until then. Only a failed
+  first chunk is the page's error. A member the catalogue cannot price is listed as the em
+  dash, never dropped; an Archaeology collection states each artefact's chronotes; a row opens
+  the item page by its id, and a row without one presents no action (`canOpenRow`, 6.9)
+  rather than a button that does nothing.
 - **The catalogue walk is reported, never started.** While it runs a `Note` says so; with no
   category filled in, the `Note` teaches that it starts at launch. The page starts no harvest —
   a read never does.

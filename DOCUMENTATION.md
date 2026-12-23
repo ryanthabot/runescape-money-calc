@@ -642,7 +642,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   page so its results survive an item page) and, beside it, the curated price tables of
   `GET /api/market/tables` — rares, dyes, boss drops and collections as chips, Jagex's
   categories as one select — each one the shared `DataTable` over `GET /api/market/tables/:id`,
-  loaded in chunks of 200. The parts the slice added to the design system are in the
+  loaded in chunks of 200. A row opens the item page by its id; a row without one (a drop the
+  catalogue never resolved) is listed unpriced and presents no action (`canOpenRow`). A
+  failed later chunk is the list's own failure, never the page's: the rows, the count, the
+  loaded count and the sort stay, and the shared `ErrorState` takes the loading line's place
+  under the rows (`DataTable`'s `loadMoreError`) with a Retry that asks for that chunk again
+  at its own offset; the sentinel stays quiet until then. Only a failed first chunk is the
+  page's error (#698, #949). The parts the slice added to the design system are in the
   direction's section 6.9 (`Chip`, `Region`, the hero `Section` and `Money`, the chart's
   ranges). A result row opens the item's own page and the address names it; the page's three
   files are clean under `react-hooks/set-state-in-effect`.
