@@ -28,13 +28,17 @@ const { BATCH_SIZE, inBatches } = require('../src/services/boundedWrite');
 //   budget analysis assumed.
 // - The one wall-clock ceiling that remains catches only the regression class
 //   the budget exists for - the whole catalogue back in one transaction. It
-//   sits at HALF the unbounded total, ~48-60x above the expected one-batch
-//   stall, so load inflating a reading cannot red it (the #927 verification
-//   measured 6-11x inflation on a saturated 16-core box), while the regression
-//   misses it by 2x. `longestStall` readings only inflate under load, which
-//   is why the demonstrator asserts a LOWER bound: it cannot red because the
-//   machine was busy - a red there means the instrument or the shape changed,
-//   never flake.
+//   sits at HALF the unbounded total: 48-60x one batch's INJECTED cost (the
+//   exact multiple the fixtures' sizes give), and never less than ~26x the
+//   instrument's measured one-batch reading on any machine this suite has
+//   run - the reading is the injected cost PLUS the statements' real share,
+//   so the exact ratio is machine-dependent (~26-54x across the machines
+//   issue #974 was measured on) - so load inflating a reading cannot red it
+//   (the #927 verification measured 6-11x inflation on a saturated 16-core
+//   box), while the regression misses it by 2x. `longestStall` readings only
+//   inflate under load, which is why the demonstrator asserts a LOWER bound:
+//   it cannot red because the machine was busy - a red there means the
+//   instrument or the shape changed, never flake.
 // - Every wall clock the tests themselves run on is named and generous. The
 //   injected-cost tests burn several hundred ms of real busy-wait by
 //   construction and load inflates a test's wall time 2-4.3x, so each carries
@@ -55,20 +59,26 @@ const TEST_TIMEOUT_MS = 60000;
 // directly - it is what the demonstrator shows the unbounded shape violating.
 const BUDGET_MS = 100;
 
-// Snapshot fixture: 30000 rows = 120 batches of 250. One batch costs ~5 ms of
-// injected stall; the whole catalogue in one transaction costs ~600 ms. The
-// size is headroom, not realism: the ceiling sits at half the unbounded
-// total, ~60x above one batch's stall, so the 6-11x inflation the #927
-// verification measured on a saturated 16-core box stays well inside it while
-// a lost batching still misses it by 2x.
+// Snapshot fixture: 30000 rows = 120 batches of 250. One batch's injected
+// cost is 250 x 0.02 ms = 5 ms; the whole catalogue in one transaction costs
+// ~600 ms of injected stall. The size is headroom, not realism: the ceiling
+// sits at half the unbounded total - 60x one batch's injected cost, and
+// ~31-54x the instrument's actual one-batch reading, which adds the
+// statements' real share to the injected 5 ms (issue #974) - so the 6-11x
+// inflation the #927 verification measured on a saturated 16-core box stays
+// well inside it while a lost batching still misses it by 2x.
 const SNAPSHOT_ROWS = 30000;
 const SNAPSHOT_UNBOUNDED_MS = SNAPSHOT_ROWS * ROW_COST_MS;
 
-// Capture fixture: 24000 entries, each a first capture (one row write) = 96
-// batches. One batch costs ~5 ms; the whole feed unbounded costs ~480 ms, so
-// its ceiling (half the unbounded total) sits ~48x above one batch.
+// Capture fixture: 24000 entries, each a first capture = one change-only read
+// plus one row write, both per-row statements of one batch transaction and
+// both costed (issue #974's read twin) = 96 batches. One batch's injected
+// cost is 250 x (0.02 read + 0.02 write) = 10 ms; the whole feed unbounded
+// costs ~960 ms, so the ceiling - half the unbounded total - is 48x that
+// injected cost and ~33-44x the instrument's measured one-batch reading
+// (issue #974), the same margin story as the snapshot fixture above.
 const CAPTURE_ENTRIES = 24000;
-const CAPTURE_UNBOUNDED_MS = CAPTURE_ENTRIES * ROW_COST_MS;
+const CAPTURE_UNBOUNDED_MS = CAPTURE_ENTRIES * 2 * ROW_COST_MS;
 
 // The demonstrator's own fixture: 15000 rows in ONE transaction costs ~300 ms.
 const DEMO_ROWS = 15000;
@@ -100,20 +110,41 @@ async function longestStall(fn) {
 // Cost each row written through one statement a fixed slice of time, so the
 // measured stall is the shape of the write and not this machine's speed: one
 // unbounded transaction blocks for rows x cost however fast the machine is,
-// while a batch of a few hundred blocks for a few ms.
+// while a batch of a few hundred blocks for a few ms. `sqlPrefix` is one SQL
+// prefix or a list of them, so one shadow can cost a table's writes and its
+// reads together. The read twin (issue #974): a costed statement's get() and
+// all() burn the same slice as its run(), so the change-only lookup
+// captureOnce runs per entry — or any future read pre-pass — is measured by
+// the same instrument instead of passing for free. iterate() stays
+// unwrapped: no measured path streams rows, and wrapping a generator buys
+// nothing this suite pins.
 async function withRowCost(db, sqlPrefix, ms, fn) {
+  const prefixes = Array.isArray(sqlPrefix) ? sqlPrefix : [sqlPrefix];
   const realPrepare = db.prepare.bind(db);
   const wrapped = [];
   db.prepare = (sql, ...args) => {
     const stmt = realPrepare(sql, ...args);
-    if (!sql.startsWith(sqlPrefix)) return stmt;
-    const realRun = stmt.run.bind(stmt);
-    stmt.run = (...runArgs) => {
+    if (!prefixes.some((prefix) => sql.startsWith(prefix))) return stmt;
+    const burn = () => {
       const end = performance.now() + ms;
       while (performance.now() < end) {
-        // the simulated slow row write
+        // the simulated slow row statement
       }
+    };
+    const realRun = stmt.run.bind(stmt);
+    stmt.run = (...runArgs) => {
+      burn();
       return realRun(...runArgs);
+    };
+    const realGet = stmt.get.bind(stmt);
+    stmt.get = (...getArgs) => {
+      burn();
+      return realGet(...getArgs);
+    };
+    const realAll = stmt.all.bind(stmt);
+    stmt.all = (...allArgs) => {
+      burn();
+      return realAll(...allArgs);
     };
     wrapped.push(stmt);
     return stmt;
@@ -122,7 +153,11 @@ async function withRowCost(db, sqlPrefix, ms, fn) {
     return await fn();
   } finally {
     delete db.prepare; // drop the shadow, restore the prototype method
-    for (const stmt of wrapped) delete stmt.run;
+    for (const stmt of wrapped) {
+      delete stmt.run;
+      delete stmt.get;
+      delete stmt.all;
+    }
   }
 }
 
@@ -147,11 +182,13 @@ test('snapshotMarket: a full-catalogue snapshot stalls for one batch, never for 
   }));
   weirdgloop.getItemMapping.mockResolvedValueOnce(items);
 
-  // 0.02 ms a row: ~600 ms if the whole catalogue is one transaction, ~5 ms
-  // at 250 rows a batch. The ceiling is half the unbounded total: a batched
-  // write reaches it only if load inflates a ~5 ms stall ~60-fold (the #927
-  // verification measured 6-11x on a saturated 16-core box, disk included in
-  // the old suite's readings), while the unbounded regression misses it by 2x.
+  // 0.02 ms a row: ~600 ms of injected stall if the whole catalogue is one
+  // transaction, 5 ms of it at 250 rows a batch (the instrument reads a few
+  // ms more - the statements' real share, issue #974). The ceiling is half
+  // the unbounded total: a batched write reaches it only if load inflates a
+  // ~6-10 ms reading 30-50-fold (the #927 verification measured 6-11x on a
+  // saturated 16-core box, disk included in the old suite's readings), while
+  // the unbounded regression misses it by 2x.
   const stall = await withRowCost(db, 'INSERT OR REPLACE INTO price_history', ROW_COST_MS, () =>
     longestStall(() => marketStore.snapshotMarket(db))
   );
@@ -174,16 +211,53 @@ test('liveArchive.capture: a market-wide capture stalls for one batch, never for
   }
   livePrices.getLatest.mockResolvedValueOnce({ fetchedAt: '2026-12-17T22:00:00.000Z', items });
 
-  // Every entry is a first capture (one stored read and one row write), 0.02 ms
-  // a write: ~480 ms if they are one transaction, ~5 ms at 250 a batch. The
-  // ceiling is half the unbounded total, ~48x above the expected one-batch
-  // stall, for the same reason as the snapshot test above.
-  const stall = await withRowCost(db, 'INSERT OR REPLACE INTO live_price_archive', ROW_COST_MS, () =>
-    longestStall(() => liveArchive.capture(db))
+  // Every entry is a first capture: one change-only read and one row write,
+  // both per-row statements inside the same batch transaction. Both are
+  // costed (issue #974's read twin), 0.02 ms each: ~10 ms of injected cost
+  // at 250 entries a batch, ~960 ms if the whole feed were one transaction.
+  // The ceiling is half the unbounded total - 48x one batch's injected cost,
+  // well past the 6-11x load inflation the #927 verification measured - for
+  // the same reason as the snapshot test above.
+  const stall = await withRowCost(
+    db,
+    ['INSERT OR REPLACE INTO live_price_archive', 'SELECT buy, sell FROM live_price_archive'],
+    ROW_COST_MS,
+    () => longestStall(() => liveArchive.capture(db))
   );
 
   expect(stall).toBeLessThan(CAPTURE_UNBOUNDED_MS / 2);
   expect(db.prepare('SELECT COUNT(*) AS n FROM live_price_archive').get().n).toBe(CAPTURE_ENTRIES);
+}, TEST_TIMEOUT_MS);
+
+test('withRowCost costs reads as well as writes: a read pre-pass is measured (issue #974)', async () => {
+  // captureOnce reads each item's last stored row (the change-only lookup)
+  // inside the same batch transaction that writes. The read twin makes that
+  // half of the per-row work visible: BATCH_SIZE costed reads stall for
+  // their injected total, lower bound only, since load can only inflate a
+  // reading. On the insert-only harness this measured 0.3-0.9 ms - the
+  // blind spot this pin closes.
+  const capturedAt = '2026-12-17T22:00:00.000Z';
+  const insert = db.prepare(
+    "INSERT OR REPLACE INTO live_price_archive (item_id, captured_at, kind, buy, buy_time, sell, sell_time) VALUES (?, ?, 'latest', ?, ?, ?, ?)"
+  );
+  const ids = Array.from({ length: BATCH_SIZE }, (_, i) => 300000 + i);
+  db.transaction(() => {
+    for (const id of ids) insert.run(id, capturedAt, 10, null, 20, null);
+  })();
+
+  const stall = await withRowCost(db, 'SELECT buy, sell FROM live_price_archive', ROW_COST_MS, () => {
+    // Prepared under the shadow, exactly as captureOnce prepares it.
+    const lastStmt = db.prepare(
+      'SELECT buy, sell FROM live_price_archive WHERE item_id = ? ORDER BY captured_at DESC LIMIT 1'
+    );
+    return longestStall(() => {
+      db.transaction(() => {
+        for (const id of ids) lastStmt.get(id);
+      })();
+    });
+  });
+
+  expect(stall).toBeGreaterThan((BATCH_SIZE * ROW_COST_MS) / 2);
 }, TEST_TIMEOUT_MS);
 
 test('snapshotMarket commits one bounded transaction per batch, writing every row', async () => {
@@ -234,8 +308,9 @@ test('the unbounded-write demonstrator: one transaction over the whole catalogue
   // The shape the batching exists to prevent: every row of a full catalogue
   // inside ONE synchronous transaction - the pre-#893 write (issue #878). The
   // same instrument as the tests above measures it at its full injected cost
-  // (~300 ms, ~60x one batch's stall, far past the vision's 100 ms budget),
-  // which is what makes those tests' ceilings meaningful. The assertions are
+  // (~300 ms: 60x one batch's injected cost, ~31-54x its measured reading,
+  // far past the vision's 100 ms budget - issue #974), which is what makes
+  // those tests' ceilings meaningful. The assertions are
   // LOWER bounds on wall time: load can only inflate the reading, so this
   // test never reds because the machine was busy (issue #927). A red here
   // means the instrument or the injection changed - never read it as flake.

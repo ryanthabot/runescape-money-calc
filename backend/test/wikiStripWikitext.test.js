@@ -64,8 +64,13 @@ describe('stripWikitext', () => {
 
   // The regression test for issue #839: a linear stripper answers a deeply
   // nested page in milliseconds, the old one level per pass loop took
-  // seconds. The bound is loose (about 100x the linear time) so a slow CI
-  // machine cannot fail it; the quadratic code is far over it.
+  // seconds. Kept as a wall-clock pin deliberately (issue #974's audit): the
+  // window measures pure synchronous CPU - the linear strip reads ~0.5 ms
+  // against this 1000 ms bound (~2000x) while the pre-#839 loop misses it by
+  // ~6x (measured 5.8 s) - so the 6-11x load inflation the #927 verification
+  // measured on a saturated 16-core box cannot red it, and nothing here can
+  // stall but the scheduler: the upstream answer is the suite's own mocked,
+  // instantaneous axios.
   async function timeStrip(wiki, axiosMock, details) {
     serveParsedPage(axiosMock, `{{Mmgtable|Activity=Test|Details=${details}}}`);
     const start = process.hrtime.bigint();

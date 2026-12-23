@@ -165,7 +165,14 @@ describe('the schema runner (issue #34)', () => {
     expectLedgerMatchesFiles(db, dir);
     expect(ledgerNames(db)).toEqual(['001_first.sql', '002_second.sql', '003_comments_only.sql']);
 
-    // applied_at is SQLite's own clock, in UTC.
+    // applied_at is SQLite's own clock, in UTC. Kept as a wall-clock window
+    // deliberately (issue #974's audit): the property under test IS two
+    // clocks agreeing - SQLite's datetime('now') against Node's Date.now() -
+    // and agreement has no order-only pin. Both clocks are read a statement
+    // apart on one machine, so the window can only flake if the process
+    // freezes the full 60 s between loadSchema and this line (the #927
+    // verification measured 6-11x inflation on sub-second stretches); a wrong
+    // default - local time or epoch - misses by at least 15 minutes.
     const appliedAt = new Date(`${ledger(db)[0].applied_at.replace(' ', 'T')}Z`);
     expect(Math.abs(Date.now() - appliedAt.getTime())).toBeLessThan(60000);
     db.close();
