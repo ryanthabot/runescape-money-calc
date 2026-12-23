@@ -66,4 +66,4 @@ function resolvePorts(env = process.env) {
   };
 }
 
-module.exports = { resolvePorts, probeFreePort };
+module.exports = { resolvePorts };
