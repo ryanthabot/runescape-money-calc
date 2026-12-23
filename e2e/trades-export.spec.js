@@ -6,7 +6,7 @@ const { resolvePorts } = require('./ports');
 // environment before workers fork, so resolving here agrees with it.
 const API = resolvePorts().backendUrl;
 
-const HEADER = 'id,api_item_id,item_name,direction,quantity,price_each,traded_at,note,created_at,updated_at';
+const HEADER = 'id,api_item_id,item_name,direction,quantity,price_each,traded_at,note,created_at,updated_at,unsafe_product,quantity_times_price';
 
 const TRADE_A = {
   item_name: 'E2E Export Alpha',

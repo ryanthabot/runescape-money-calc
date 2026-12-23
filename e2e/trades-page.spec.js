@@ -55,7 +55,7 @@ const NOTE = 'e2e trades page flow';
 // its exact name: "Iron arrow" also matches "Iron arrowheads".
 const ITEM = 'Iron arrow';
 const CSV_HEADER =
-  'id,api_item_id,item_name,direction,quantity,price_each,traded_at,note,created_at,updated_at';
+  'id,api_item_id,item_name,direction,quantity,price_each,traded_at,note,created_at,updated_at,unsafe_product,quantity_times_price';
 
 const entry = (page) => page.locator('tr.data-table-row, .data-table-card').filter({ hasText: NOTE });
 

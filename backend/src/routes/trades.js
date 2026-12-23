@@ -90,15 +90,20 @@ function parseTradeAmount(quantity, priceEach) {
 // The read half of the same rule: rows stored before the cap above still
 // exist, and they are never rewritten — like the list's legacy traded_at
 // spellings (traded_at_iso), they are surfaced at read time. Every trade the
-// API serves (the list, and the single-trade responses of create, update and
-// ingest) carries unsafe_product, true when the stored quantity × price_each
-// exceeds Number.MAX_SAFE_INTEGER (the product a float multiply rounds), and
-// when it is true also carries quantity_times_price, the exact product as a
-// decimal string. The rule lives in services/tradeProduct.js: the portfolio
-// replay (services/positions.js) takes a flagged buy's basis from that exact
-// product by the same rule, so the reader's flag and the replay's exactness
-// can never drift apart; a sale still retires a float amount, where the exact
-// carry yields.
+// API serves (the list, the single-trade responses of create, update and
+// ingest, and each CSV export row) carries unsafe_product, true when the
+// stored quantity × price_each exceeds Number.MAX_SAFE_INTEGER (the product a
+// float multiply rounds), and when it is true and both stored fields are
+// whole numbers also carries quantity_times_price, the exact product as a
+// decimal string; a row stored before the write validators can hold a rounded
+// non-whole field, and then no exact product is derivable and the string is
+// omitted rather than approximated (never a float guess). A consumer reads
+// unsafe_product true with no string as "the exact product is unavailable";
+// an older response shape carries no unsafe_product at all. The rule lives in
+// services/tradeProduct.js: the portfolio replay (services/positions.js)
+// takes a flagged buy's basis from that exact product by the same rule, so the
+// reader's flag and the replay's exactness can never drift apart; a sale still
+// retires a float amount, where the exact carry yields.
 
 // api_item_id is stored as TEXT, so the filter is an exact string match.
 function parseItemIdFilter(value) {
@@ -299,7 +304,13 @@ const CSV_COLUMNS = [
   'traded_at',
   'note',
   'created_at',
-  'updated_at'
+  'updated_at',
+  // The derived pair the JSON list serves, appended so every existing column
+  // keeps its position. unsafe_product is always true or false;
+  // quantity_times_price is the exact product when it is derivable and empty
+  // otherwise, so a spreadsheet never has to trust quantity × price_each.
+  'unsafe_product',
+  'quantity_times_price'
 ];
 
 // Export the whole filtered trade set as RFC 4180 CSV (no pagination).
@@ -332,7 +343,10 @@ router.get(['/export', '/export.csv'], (req, res, next) => {
 
     res.write(CSV_COLUMNS.join(',') + '\r\n');
     for (const trade of trades) {
-      const row = CSV_COLUMNS.map((col) => csvField(trade[col])).join(',');
+      // The export is the list's filtered set, so a row carries the list's
+      // derived fields too, by the same rule and the same decorator.
+      const decorated = decorateTradeProduct(trade);
+      const row = CSV_COLUMNS.map((col) => csvField(decorated[col])).join(',');
       res.write(row + '\r\n');
     }
     res.end();

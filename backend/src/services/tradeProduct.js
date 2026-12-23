@@ -15,8 +15,14 @@
 //
 // Pure arithmetic only: no I/O, so routes and tests can share it.
 
-// Fields that are not whole numbers cannot come from the write paths; for
-// them the write rule's own float check stands in, so the flag is total.
+// Fields that are not whole numbers cannot come from the write paths; a row
+// stored before they validated can still hold one (a rounded REAL), and then
+// no exact decimal product is derivable from the stored fields. For them the
+// write rule's own float check stands in, so the flag is total: unsafe_product
+// is still served, but quantity_times_price is omitted rather than
+// approximated. A consumer reads unsafe true with no string as "the exact
+// product is unavailable" (an older response shape has no unsafe_product at
+// all), and the replay takes the float path unchanged.
 function tradeProductSafety(quantity, priceEach) {
   const whole = Number.isInteger(quantity) && Number.isInteger(priceEach);
   const exact = whole ? BigInt(quantity) * BigInt(priceEach) : null;

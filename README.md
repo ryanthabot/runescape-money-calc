@@ -63,11 +63,16 @@ Trades recorded before the app capped `quantity × price_each` at JavaScript's
 safe-integer range (9007199254740991) can still hold a pair above it - a product
 the portfolio's cost basis and P/L sums in float, where it silently loses
 precision. Those rows are never rewritten either: every trade the API serves
-carries `unsafe_product`, and when it is true the exact product as a decimal
-string, `quantity_times_price`. The flag is consumed, not just served: the
-portfolio computes a flagged trade's cost from the exact product, and the Trades
-page shows a flagged row's total as the unknown figure (a dash), never a rounded
-one - in the row and in its delete confirmation.
+carries `unsafe_product`, and when it is true and both stored fields are whole
+numbers, the exact product as a decimal string, `quantity_times_price`. A row
+stored before the app validated whole numbers can hold a rounded value instead:
+it is still flagged, but no exact product is derivable, so the string is left
+out rather than approximated. The CSV export carries both columns too, so a
+spreadsheet never has to trust its own `quantity × price_each`. The flag is
+consumed, not just served: the portfolio computes a flagged trade's cost from
+the exact product, and the Trades page shows a flagged row's total as the
+unknown figure (a dash), never a rounded one - in the row and in its delete
+confirmation.
 
 ### Build it yourself
 
