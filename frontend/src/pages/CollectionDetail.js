@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   getCollection, getPrices, searchItems, addCollectionItem,
@@ -35,6 +35,10 @@ function CollectionDetail() {
   // reads from this: until the answer names the route's own id, nothing of
   // a collection the route has moved past renders — its rows least of all.
   const [loadedId, setLoadedId] = useState(null);
+  // The page's own load failure (the banner with the Retry) is kept apart
+  // from mutation feedback: a Retry re-runs the load, which is not what a
+  // failed search, add or remove wants to offer.
+  const [loadError, setLoadError] = useState(null);
   const [error, setError] = useState(null);
 
   const [editingNotes, setEditingNotes] = useState(false);
@@ -59,6 +63,11 @@ function CollectionDetail() {
   // and their instant land as one state update, so neither is ever shown
   // without the other; what the rows on screen read is derived below.
   const [priceAnswer, setPriceAnswer] = useState(null);
+  // The state of the one prices asking a visit makes: a failure is an error
+  // state — visible, recoverable — never silence, and never the honest
+  // unknown answer the rows would otherwise read as.
+  const [pricesLoading, setPricesLoading] = useState(false);
+  const [pricesError, setPricesError] = useState(null);
 
   // The collection is fetched without touching state first: every update
   // happens in the answer's (or the failure's) own callback, so the
@@ -68,44 +77,54 @@ function CollectionDetail() {
   const collectionRequestRef = useRef(0);
   const pricesRequestRef = useRef(0);
 
-  useEffect(() => {
+  const fetchCollection = useCallback((collectionId) => {
     const requestId = collectionRequestRef.current + 1;
     collectionRequestRef.current = requestId;
 
-    getCollection(id)
+    getCollection(collectionId)
       .then((response) => {
         if (requestId !== collectionRequestRef.current) return; // a newer request owns the page
         setCollection(response.data);
-        setLoadedId(id);
+        setLoadedId(collectionId);
         setNotesValue(response.data.notes || '');
-        setError(null);
+        setLoadError(null);
       })
       .catch((err) => {
         if (requestId !== collectionRequestRef.current) return;
         console.error('Fetch error:', err);
-        setLoadedId(id);
+        setLoadedId(collectionId);
         if (err.response?.status === 404) {
-          setError('Collection not found');
+          setLoadError('Collection not found');
         } else {
-          setError(getApiErrorMessage(err, 'Failed to load collection'));
+          setLoadError(getApiErrorMessage(err, 'Failed to load collection'));
         }
       });
+  }, []);
+
+  useEffect(() => {
+    fetchCollection(id);
 
     return () => {
       // A request still out when its effect is left belongs to no one.
       collectionRequestRef.current += 1;
     };
-  }, [id]);
+  }, [id, fetchCollection]);
 
-  // Fetch prices for all items in one batched call per 100 items when the
-  // collection items change. No state is written until an answer (or a
-  // failure) is in hand: while the request is out the rows read as loading
-  // (the derivation below), so their first commit — before this request
-  // even starts — is the placeholder, never the unknown marker.
-  useEffect(() => {
-    if (!collection?.items) return undefined;
-    const items = collection.items;
+  // Re-run the collection's own load: the page goes back to its skeleton
+  // until the retry answers.
+  const retryCollection = () => {
+    setLoadError(null);
+    setLoadedId(null);
+    fetchCollection(id);
+  };
 
+  // One asking of the rows' prices, in chunks of 100 ids. Called when the
+  // collection's items change, and again by the price-error banner's Retry.
+  // No state is written until an answer (or a failure) is in hand: while the
+  // request is out the rows read as loading (the derivation below), so
+  // their first commit — before this request even starts — is the
+  // placeholder, never the unknown marker.
+  const fetchPrices = useCallback((items) => {
     const ids = items.map((item) => item.api_item_id);
     const chunks = [];
     for (let i = 0; i < ids.length; i += 100) {
@@ -114,6 +133,8 @@ function CollectionDetail() {
 
     const requestId = pricesRequestRef.current + 1;
     pricesRequestRef.current = requestId;
+    setPricesLoading(true);
+    setPricesError(null);
 
     Promise.all(chunks.map((chunk) => getPrices(chunk)))
       .then((responses) => {
@@ -131,27 +152,36 @@ function CollectionDetail() {
           });
         });
         setPriceAnswer({ items, prices, fetchedAt: oldestChunkInstant(responses) });
+        setPricesLoading(false);
       })
       .catch((err) => {
         if (requestId !== pricesRequestRef.current) return;
-        console.error('Error fetching prices:', getApiErrorMessage(err));
+        console.error('Error fetching prices:', err);
+        setPricesError(getApiErrorMessage(err, 'Could not load prices'));
         // The request failed: the rows stop loading and keep what the last
         // answer priced them at — a failed refetch never wipes the figures
         // it could not replace. Prices are keyed by item id, so an answer
         // to other rows still prices these wherever the ids meet; rows no
-        // answer ever priced read as unknown.
+        // answer ever priced read as unavailable (the derivation below),
+        // never as the honest unknown the marker stands for.
         setPriceAnswer((previous) => ({
           items,
           prices: previous ? previous.prices : null,
           fetchedAt: previous ? previous.fetchedAt : null
         }));
+        setPricesLoading(false);
       });
+  }, []);
+
+  useEffect(() => {
+    if (!collection?.items) return undefined;
+    fetchPrices(collection.items);
 
     return () => {
       // A request still out when its effect is left belongs to no one.
       pricesRequestRef.current += 1;
     };
-  }, [collection?.items]);
+  }, [collection?.items, fetchPrices]);
 
   // What the rows on screen read: the prices answer that was asked for these
   // very rows. The commit that first shows a set of rows — before the prices
@@ -367,6 +397,43 @@ function CollectionDetail() {
     (collection?.items || []).filter(hasPrice).map(priceAge).filter(Boolean)
   );
 
+  // A prices asking that is out (the rows' first load, or a retry) or has
+  // failed reads on every figure cell: a row the last answer priced keeps
+  // its figure; one it did not shows the placeholder or the failure's
+  // 'Unavailable' — never the honest unknown marker, which is the answer
+  // for items nothing prices, not for a request that failed.
+  const pricesPending = loadingPrices || pricesLoading;
+  const showUnknownMarker = !pricesPending && !pricesError;
+
+  // A row's unit-price cell: the figure, the loading placeholder, the
+  // failure's 'Unavailable', or the honest unknown em dash — in that order.
+  const unitPriceDisplay = (item) => {
+    const price = getItemPrice(item);
+    if (price !== null) return formatGp(price, { compact: true });
+    if (pricesPending) return 'Loading…';
+    if (pricesError) return 'Unavailable';
+    return formatGp(null, { compact: true });
+  };
+
+  // A row's subtotal cell, by the same rule as its unit price.
+  const subtotalDisplay = (item) => {
+    const subtotal = getItemSubtotal(item);
+    if (subtotal !== null) return formatGp(subtotal, { compact: true });
+    if (pricesPending) return '…';
+    if (pricesError) return 'Unavailable';
+    return formatGp(null, { compact: true });
+  };
+
+  // The grand total, by the same rule; a total the previous answer could
+  // still stand on keeps standing during a failed refetch.
+  const totalCostDisplay = () => {
+    const total = calculateTotalCost();
+    if (total !== null) return formatGp(total);
+    if (pricesPending) return 'Calculating…';
+    if (pricesError) return 'Unavailable';
+    return formatGp(null);
+  };
+
   // Calculate total quantity of items
   const calculateTotalQuantity = () => {
     if (!collection?.items) return 0;
@@ -381,10 +448,15 @@ function CollectionDetail() {
     );
   }
 
-  if (error && !collection) {
+  if (loadError && !collection) {
     return (
       <div className="collection-detail-page">
-        <div className="error-message" role="alert" aria-live="assertive">{error}</div>
+        <div className="error-message" role="alert" aria-live="assertive">
+          <span>{loadError}</span>
+          <button type="button" className="ds-btn ds-btn--sm" onClick={retryCollection}>
+            Retry
+          </button>
+        </div>
         <button onClick={() => navigate('/collections')} className="back-button">
           Back to Collections
         </button>
@@ -453,6 +525,20 @@ function CollectionDetail() {
             </button>
           )}
         </div>
+
+        {pricesError && (
+          <div className="error-message price-error" role="alert" aria-live="assertive">
+            <span>{pricesError}</span>
+            <button
+              type="button"
+              className="ds-btn ds-btn--sm"
+              onClick={() => fetchPrices(collection.items)}
+              disabled={pricesLoading}
+            >
+              Retry
+            </button>
+          </div>
+        )}
 
         {showAddForm && (
           <div className="add-item-form">
@@ -570,9 +656,9 @@ function CollectionDetail() {
                       <ItemName name={item.item_name} wikiUrl={item.wiki_url} />
                     </span>
                     <span className="unit-line">
-                      <span className={`item-unit-price${!loadingPrices && unitPrice === null ? ' rs-figure--unknown' : ''}`}>
-                        {loadingPrices ? 'Loading…' : formatGp(unitPrice, { compact: true })}
-                        {!loadingPrices && unitPrice !== null && ' ea'}
+                      <span className={`item-unit-price${showUnknownMarker && unitPrice === null ? ' rs-figure--unknown' : ''}`}>
+                        {unitPriceDisplay(item)}
+                        {!pricesPending && unitPrice !== null && ' ea'}
                       </span>
                       {/* The row figures' age: the shared chip — the feed
                           instant for a feed-priced figure, the catalogue
@@ -614,8 +700,8 @@ function CollectionDetail() {
                     </button>
                   )}
 
-                  <span className={`item-subtotal${!loadingPrices && subtotal === null ? ' rs-figure--unknown' : ''}`}>
-                    {loadingPrices ? '…' : formatGp(subtotal, { compact: true })}
+                  <span className={`item-subtotal${showUnknownMarker && subtotal === null ? ' rs-figure--unknown' : ''}`}>
+                    {subtotalDisplay(item)}
                   </span>
 
                   <div className="item-actions">
@@ -652,15 +738,15 @@ function CollectionDetail() {
                 </span>
                 <span
                   className={`total-value grand-total-value${
-                    !loadingPrices && calculateTotalCost() === null
+                    showUnknownMarker && calculateTotalCost() === null
                       ? ' grand-total-unknown rs-figure--unknown'
                       : ''
                   }`}
                 >
-                  {loadingPrices ? 'Calculating…' : formatGp(calculateTotalCost())}
+                  {totalCostDisplay()}
                 </span>
               </div>
-              {!loadingPrices && unpricedCount > 0 && (
+              {!pricesPending && !pricesError && unpricedCount > 0 && (
                 <p className="total-note rs-figure--unknown">
                   {`${unpricedCount === 1 ? '1 item unpriced' : `${unpricedCount} items unpriced`} · not counted in the total`}
                 </p>

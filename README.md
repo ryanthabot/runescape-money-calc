@@ -308,7 +308,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   figure carries its age (the shared chip): the feed's own instant for a figure the
   `/latest` block priced, the catalogue fetch for a figure the catalogue priced, and the
   shared em dash when no instant is known - never a guessed age. An unpriced item's figures
-  are the em dash in the muted ink, never 0.
+  are the em dash in the muted ink, never 0. A failed load or a failed prices request is an
+  error with a Retry (Saved, Collections, Frequent Items and Collection Detail alike), and a
+  failed prices request reads Unavailable in the figures it left unanswered - never the
+  unknown dash, which is the honest answer for an item nothing prices.
 - **Trades** — your trade log, under **Yours**: every Grand Exchange buy and sell you
   record, at the prices you enter (nothing on the page is a live price). Pick the item
   from the catalogue, choose the side, enter the quantity and the price (`500k`, `2.5m`,
