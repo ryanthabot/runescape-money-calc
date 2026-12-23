@@ -61,6 +61,24 @@ const LEGACY = {
   wiki_url: 'https://runescape.wiki/w/Coal',
   traded_at_iso: false
 };
+// A row whose quantity × price_each exceeds the safe integer (both fields are
+// within the write caps; only the product is not): served with unsafe_product
+// and the exact product as a decimal string, which no Number formatting can
+// print without rounding first.
+const FLAGGED = {
+  ...COALS,
+  id: 15,
+  api_item_id: '7001',
+  item_name: 'Legacy haul',
+  direction: 'buy',
+  quantity: 999999999,
+  price_each: 999999999,
+  traded_at: '2026-12-18T10:00:00',
+  note: null,
+  wiki_url: null,
+  unsafe_product: true,
+  quantity_times_price: '999999998000000001'
+};
 
 const TRADES = [WHIP_SELL, WHIP_BUY, COALS, LEGACY];
 const page = (trades = TRADES, extra = {}) => ({
@@ -224,6 +242,28 @@ describe('Trades list', () => {
     expect(within(legacy).getByText('December 19, 2026')).toBeInTheDocument();
     expect(within(legacy).getByText('Unreadable date')).toHaveClass('rs-badge--warning');
     expect(screen.getByText(/1 trade sits at the end of this list with a date the app cannot read/)).toBeInTheDocument();
+  });
+
+  it('a flagged trade shows the exact total the float cannot hold, with the flag that says why', async () => {
+    api.getTrades.mockResolvedValue(page([FLAGGED, WHIP_BUY]));
+    renderPage();
+    const row = await screen.findByRole('row', { name: /Legacy haul/ });
+    // The stored truth, all 18 digits, in the mono face — the float product
+    // 999999998000000000 is a full unit off and cannot even be printed.
+    const total = within(row).getByText('999,999,998,000,000,001');
+    expect(total).toHaveClass('rs-money');
+    expect(within(row).getByText('Unsafe product')).toHaveClass('rs-badge--warning');
+    // The unflagged row keeps its compact Money total, untouched.
+    const buy = rowOf(/first flip/);
+    expect(within(buy).getAllByText('2m')).toHaveLength(2);
+  });
+
+  it('the flagged row keeps its exact total and flag in the Cards arrangement too', async () => {
+    api.getTrades.mockResolvedValue(page([FLAGGED]));
+    renderPage('cards');
+    const card = await screen.findByRole('article');
+    expect(within(card).getByText('999,999,998,000,000,001')).toHaveClass('rs-money');
+    expect(within(card).getByText('Unsafe product')).toHaveClass('rs-badge--warning');
   });
 
   it('sums the loaded trades in the strip: what buys took out, what sells brought in, and how many of each', async () => {
@@ -770,6 +810,21 @@ describe('Trades delete', () => {
     await screen.findByText('Deleted the buy of 1 × Abyssal whip on Dec 20, 2026, 2:30 PM.');
     expect(screen.queryByRole('alertdialog')).toBeNull();
     expect(api.getTrades).toHaveBeenCalledTimes(2);
+  });
+
+  it('names a flagged trade by its exact total in the delete confirmation', async () => {
+    api.deleteTrade.mockResolvedValue({ data: { id: 15 } });
+    api.getTrades.mockResolvedValue(page([FLAGGED]));
+    renderPage();
+    const row = await screen.findByRole('row', { name: /Legacy haul/ });
+    await userEvent.click(within(row).getByRole('button', { name: /^Delete the buy of 999,999,999 × Legacy haul/ }));
+
+    const confirm = screen.getByRole('alertdialog', { name: 'Delete this trade?' });
+    // The exact product again: the float total would name a figure one unit
+    // off the row the player is about to delete.
+    expect(confirm).toHaveTextContent(
+      'Buy 999,999,999 × Legacy haul for 999,999,998,000,000,001 gp on Dec 18, 2026, 10:00 AM. This cannot be undone.'
+    );
   });
 
   it('Cancel and Escape leave the trade alone', async () => {

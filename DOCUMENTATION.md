@@ -1058,7 +1058,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   spelling with an offset ('2026-03-25T23:00:00+02:00' is 21:00Z) sorts wrongly as text
   and would apply a sale before its buy. A legacy loose spelling the strict grammar
   rejects has no instant: it sorts after the placed trades, by stored text then id, so
-  the order stays deterministic. Break-even starts from the tax-derived bound around
+  the order stays deterministic. The replay consumes the trades list's
+  `unsafe_product` flag (services/tradeProduct.js, the one rule both sides share): a
+  flagged trade's cost enters the basis from `quantity_times_price` - the exact
+  product - carried beside the float sum as a BigInt and divided into the average
+  once, so the digits past `Number.MAX_SAFE_INTEGER` are never lost to the float
+  product; the carry ends at a partial sale (whose retired basis is float-derived),
+  and fields that are not whole numbers take the float path unchanged. Break-even starts from the tax-derived bound around
   the average cost rather than scanning up from it one gp at a time, and its bond
   exemption reads the same name the served label carries: the catalogue's current name
   for a resolved api_item_id (#948's rule), the stored trade name only the fallback -
@@ -1137,7 +1143,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   exactly, with BigInt, so it never inherits the float's error), and when it is
   true also `quantity_times_price`, the exact product as a decimal string.
   Surfacing only — recomputing or migrating the stored rows is not this route's
-  job.
+  job. Both fields are consumed, never ignored: the portfolio replay
+  (`services/positions.js`, shared with the net-worth series) computes a flagged
+  trade's cost from `quantity_times_price` instead of the float product, and the
+  Trades page shows the exact product on a flagged row's total with an
+  `Unsafe product` badge, in the row and in its delete confirmation.
   `GET /api/trades/export` streams the whole filtered set as RFC
   4180 CSV with the same order and exclusion (the older `/export.csv` spelling still
   answers), and names how many a date filter dropped
