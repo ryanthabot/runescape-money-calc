@@ -1411,7 +1411,14 @@ a forgotten stub cannot leak to the network (loopback stays open for supertest).
 guard (`backend/test/allowListGuard.test.js`) also fails the suite when any file under
 `backend/src` membership-tests a plain-object allow-list with `in` (which accepts
 `Object.prototype` names such as `constructor`); own-property tests (`Object.hasOwn`) and an
-array's `includes` are the accepted shapes.
+array's `includes` are the accepted shapes. The backend's one string ordering for every
+machine-read sort — response orders, tie-breaks, the page fingerprint — is
+`services/compareCodeUnits.js` (UTF-16 code-unit order), because `String.prototype.localeCompare`
+answers by the machine's locale and ICU build; a second source-scan guard
+(`backend/test/compareCodeUnitsGuard.test.js`, sharing `backend/test/sourceScan.js` with the
+allow-list guard) fails the suite on any bare `.localeCompare(` under `backend/src` outside
+its allow-list, which holds exactly the two `seasonalPatterns.js` sites kept for open
+PR #934 until that PR converts them to the named comparator.
 The whole-service WeirdGloop mock (`backend/test/weirdgloopMock.js`) derives
 `getItemIndexCached` from the current `getItemMapping` stub with production's own index
 builder, so stubbing the catalogue alone cannot leave an index naming the fixture's items.
