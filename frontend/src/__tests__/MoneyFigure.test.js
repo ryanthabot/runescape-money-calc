@@ -53,9 +53,14 @@ describe('Money', () => {
     expect(figure({ value: '999999998000000001', showUnit: false })).toHaveTextContent(
       /^999,999,998,000,000,001$/
     );
-    // A signed exact figure takes its sign's colour, like any other gain.
+    // A signed exact figure takes its sign's colour, like any other gain, and
+    // writes the sign itself: dropping `{ signed }` keeps the colour and loses
+    // the plus, so assert the text too. Zero carries no plus.
     expect(figure({ value: '2500000', signed: true })).toHaveClass('trend-positive');
+    expect(figure({ value: '2500000', signed: true })).toHaveTextContent(/^\+2,500,000 gp$/);
     expect(figure({ value: '0', signed: true })).toHaveClass('trend-neutral');
+    expect(figure({ value: '0', signed: true })).toHaveTextContent(/^0 gp$/);
+    expect(figure({ value: '2500000' })).toHaveTextContent(/^2,500,000 gp$/);
   });
 
   it('rounds to the whole gp money.js rounds to', () => {
