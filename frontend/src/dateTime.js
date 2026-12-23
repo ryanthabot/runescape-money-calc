@@ -90,6 +90,35 @@ export function formatDateLong(value) {
   return date.toLocaleDateString(EN_US, { dateStyle: 'medium' });
 }
 
+/**
+ * Format a date in words, without a time: `Dec 18, 2026`. For a column that
+ * says when something was added, where the numeric date is compact to a
+ * fault. Missing input renders nothing; an unparseable value falls back to
+ * the raw string.
+ */
+export function formatDateWords(value) {
+  const date = toDate(value);
+  if (!date) return null;
+  if (isInvalid(date)) return String(value);
+  return date.toLocaleDateString(EN_US, { dateStyle: 'medium' });
+}
+
+// A datetime SQLite's CURRENT_TIMESTAMP wrote ("2026-12-18 00:05:00") is UTC
+// with no zone marker, and `new Date` reads a zone-less string as the
+// player's local time: the moment moves by the zone's offset, and a row
+// stored just after midnight UTC lands on the day before. The zone is put
+// back before a formatter sees the value. Anything that carries a zone of its
+// own (an ISO string JavaScript wrote, a Date, a number) is returned as it
+// came, and so is anything that is not a stored datetime at all.
+const STORED_UTC = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/;
+
+export function fromStoredUtc(value) {
+  if (typeof value !== 'string') return value;
+  const text = value.trim();
+  if (!STORED_UTC.test(text)) return value;
+  return `${text.replace(' ', 'T')}Z`;
+}
+
 // Chart axes label whole UTC days: the input is the `YYYY-MM-DD` day string
 // the price history is keyed by, and any non-day falls back to the raw text.
 

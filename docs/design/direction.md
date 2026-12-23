@@ -74,8 +74,15 @@ built on master ahead of the stack of slices 5 to 12 from the parts that exist t
 three layouts, with `Trades.test.js` and `e2e/trades-page.spec.js`; its one file is clean under
 the lint rule. Its decisions are in section 6.17.
 
-**Not done yet** (each is a slice in section 3): the other pages' own slices — Saved,
-Frequent and Collections (8 and 9) and Settings (11); and the lint gate of section 4.3.
+**Done in slice 8**: the player's own pages — `/saved`, `/frequent` and the new `/watchlist`
+(issue #459) — on the shared parts, in all three layouts, with `SavedItems.test.js`,
+`FrequentItems.test.js`, `Watchlist.test.js`, `e2e/watchlist.spec.js`, the Saved specs
+following their page onto the shared table, and `e2e/yours-arrangements.spec.js` pinning the
+pages' Ledger and Panels arrangement; the lint rule closed in `SavedItems.js` (1 site)
+and `FrequentItems.js` (1 site). Their decisions are in section 6.19.
+
+**Not done yet** (each is a slice in section 3): the other pages' own slices — Collections
+(9) and Settings (11); and the lint gate of section 4.3.
 
 **Left for the owner or for later** (section 5): bundled fonts, the desktop icon, the two
 remaining non-text-contrast gaps, and anything a slice discovers.
@@ -204,7 +211,7 @@ area, four parts top to bottom:
    visible "Ctrl K" failed axe on every page before this slice.
 3. Groups, each a tracked label and 34px items with an 18px icon: **Market** (Search,
    Screener, High Alch, Shop Deals), **Money making** (Methods, Guides, Calculators, My
-   Methods), **Yours** (Saved, Frequent, Collections). They are the vision's three questions
+   Methods), **Yours** (Saved, Watchlist, Frequent, Collections). They are the vision's three questions
    in order: what is it worth, how do I make money, how am I doing. In development builds a
    fourth group, Dev, holds the mockups and the component showcase.
 4. The footer: Settings, then the theme toggle, both shaped as navigation items.
@@ -366,8 +373,9 @@ the shell's own components clean under the lint rule: `GlobalSearch.js` (3 sites
 
 | Page | Slice | What it does |
 |------|-------|--------------|
-| `/saved` | 8 | The watchlist: the shared `DataTable` with a cards arrangement on the default layout, each row's value and change as `Money` and `Change`, the group heading as a panel head, a quantity `MoneyInput`, export as an outline button. `SavedItems.js` (1). |
-| `/frequent` | 8 | The same table with "last viewed" and a pin toggle; the clear action behind `ConfirmModal`. `FrequentItems.js` (1). |
+| `/saved` | 8 | Saved Items on the shared parts: the page header, a strip of three `Stat`s (the items the filter shows, how many are priced, the guide price total), the group filter as press-chips with their counts, and the shared `DataTable` with a cards arrangement on the default layout — the guide price with its kind and the line total as `Money` (in full, the unit in the header), an unknown price as the em dash — with Edit (quantity and group, in place), Delete and Export items. **Done** (section 6.18). |
+| `/frequent` | 8 | The same shape: pinned items first with the gold `Pinned` badge, "last viewed" in the shared clock, the searches count, the guide price with its kind; Pin / Unpin and Remove on each row, Clear unpinned behind `ConfirmModal`. **Done** (section 6.18). |
+| `/watchlist` | 8 | New (issue #459): the player's tracked items in their order over `GET /api/watchlist` — Add item through the shared `ItemPicker` in the shared dialog, Move up / Move down on each row, the note edited in place, Remove behind `ConfirmModal`, every price with its kind and age — the name opening the item's page and the glyph beside it the wiki page. **Done** (section 6.18). |
 | `/collections`, `/collections/:id` | 9 | The list of collections as cards (name, item count, total value in the gold sheen); the detail page as a ledger with the total in a hero card and reorder handles that are keyboard-operable. `Collections.js` (1), `CollectionDetail.js` (2). |
 | `/trades` | 13 — done | The trade log: the page header with the count, **Export CSV** and **Add trade**; a strip of two `Stat`s (Bought, Sold — unsigned, uncoloured: cash moved is not profit); the filters the API has (an item through the shared picker, a From/To of days) as the shared toolbar in a `Section`; the shared `DataTable` in the log's own order (newest first, `sortable={false}`), in chunks of 200, a row with an unreadable date flagged; the add and edit dialog on `FormControls` with the `ItemPicker` and a live total; delete behind `ConfirmModal`. `Trades.js` (0 sites). **Done** (section 6.17). |
 
@@ -408,7 +416,13 @@ A page may:
   `SkeletonList`, and the figures of slice 1 (`Money`, `Change`, `DataStatus`);
 - set `--data-table-max-height` on its own root, and nothing else that another file reads;
 - keep a stylesheet for its own layout (grid, columns, the order of its panels) built from
-  `--space-*`, `--font-size-*`, `--line-height-*`, `--radius-*` and the tokens of section 2.1.
+  `--space-*`, `--font-size-*`, `--line-height-*`, `--radius-*` and the tokens of section 2.1;
+- arrange per layout in `styles/layouts/<layout>/<page>.css`, every rule scoped under the
+  page's own root class when it touches an element a shared arrangement also styles (a stat
+  strip, a card, a panel): a layout's arrangement files are fetched on first use and land in
+  the document in no fixed order, so a rule at a shared rule's own weight is won by whichever
+  file loaded last. `e2e/yours-arrangements.spec.js` forces each of a layout's files last in
+  turn and holds the Yours pages' arrangement through it (section 6.18).
 
 A page may not:
 
@@ -474,8 +488,9 @@ started from):
 | `pages/Guides.js` | 0, clean since slice 6 | 6 |
 | `pages/MyMethods.js` | 0, clean since slice 7 | 7 |
 | `pages/ShareImport.js` | 0, clean since slice 7 | 7 |
-| `pages/SavedItems.js` | 1 | 8 |
-| `pages/FrequentItems.js` | 1 | 8 |
+| `pages/SavedItems.js` | 0, clean since slice 8 | 8 |
+| `pages/FrequentItems.js` | 0, clean since slice 8 | 8 |
+| `pages/Watchlist.js` | 0, clean since it was added | 8 |
 | `pages/Collections.js` | 1 | 9 |
 | `pages/CollectionDetail.js` | 2 | 9 |
 | `pages/Calculators.js` | 0, clean since slice 10 | 10 |
@@ -509,14 +524,18 @@ names — and is shown only under it; an address that names nothing is derived f
 address during render; the open tabs take the list's fresh copy in the request's own
 callback; and Guides' detail is keyed by the address rather than set from an effect.
 
-Together that is 22 of the 27 sites closed in 15 files (counted again with the rule at
-`error` on the tree that holds every slice). What remains is 5 sites in 4 files:
-`SavedItems.js` (1), `FrequentItems.js` (1), `Collections.js` (1) and `CollectionDetail.js`
-(2).
+Slice 8 closed its two the same way: each list answer belongs to one attempt and is shown
+only under it, the guide prices of a list are one request keyed by the ids it asks for
+(`useCataloguePrices`), and a change's outcome is set in the handler that made it.
+
+Together that is 24 of the 27 sites closed in 17 files (counted again with the rule at
+`error` on the tree that holds every slice). What remains is 3 sites in 2 files:
+`Collections.js` (1) and `CollectionDetail.js` (2).
 
 `Dashboard.js`, `DataTable.js`, `Settings.js` and every other component are already clean.
 Slice 6b adds no site: `pages/Screener.js` stays clean and `components/MarketMovers.js`, with
-the parts it added, is clean too (6.18). The patterns are React's "You Might Not Need an Effect": request state keyed by the
+the parts it added, is clean too (6.18); slice 8's new `pages/Watchlist.js` is clean from its
+first line. The patterns are React's "You Might Not Need an Effect": request state keyed by the
 request (loading, error and data reset during render when the key changes), setters in the
 callback that owns the event (a promise chain, an observer, a handler), and prop-owned state
 adjusted during render. A slice that must keep an effect for a subscription keeps the
@@ -559,7 +578,7 @@ reason. Sections 6.1 to 6.8 are the second slice's (slices 1 and 2); 6.9 to 6.13
 decisions of slices 7 and 10, and the parts they added; 6.14 is the second round's (slices 3
 and 4); 6.15 is slice 5's, the item page and the market home; 6.16 is slice 6's, Methods
 and Guides; 6.17 is slice 13's, the Trades page; 6.18 is slice 6b's, the Screener's
-movers, anomalies and signals.
+movers, anomalies and signals; 6.19 is slice 8's, Saved's, Frequent's and the Watchlist's.
 
 ### 6.1 Tokens: the three open risks, and the scale
 
@@ -594,13 +613,12 @@ movers, anomalies and signals.
 - **`last_refresh_failed`** is true while the latest attempt of any refresh failed and
   nothing has succeeded since: a live endpoint, the catalogue (the stale catalogue keeps
   being served, so the app does not break), or the poller's snapshot or index refresh.
-- **The footer chip ages the app by the newest of the last snapshot, the last live-price
-  fetch and the catalogue's last fetch**: the app's prices are as fresh as its latest
-  successful refresh of any kind, so the footer is never older than the age chip of an open
-  price table (which ages the same catalogue fetch). The older of them was considered and
-  set aside — it would have the chip report the hourly guide prices while the live feed is
-  current, which reads as a fault when nothing is wrong. The page chip below is what tells
-  a player whose page shows the slower kind.
+- **The footer chip ages the app by the newer of the last snapshot and the last live-price
+  fetch**: the app's prices are as fresh as its latest successful refresh of either kind.
+  The older of the two was considered and set aside — it would have the chip report the
+  hourly guide prices while the live feed is current, which reads as a fault when
+  nothing is wrong. The page chip below is what tells a player whose page shows the slower
+  kind.
 - **One grammar, `<state> · <detail>`, and five states.** `Live · updated 12:04` (or
   `updated 16 Dec, 09:05` when the fetch was not today); `Stale · 3 days` from 48 hours; 
   `Refresh failed · 2 hr old` (the figures are still shown, with their age); `No data yet`;
@@ -1515,20 +1533,17 @@ document left a choice.
 - **A row whose date the app cannot read** (written before the strict grammar; the server
   flags it `traded_at_iso: false`) shows the spelling it was given with a warning `Badge`,
   "Unreadable date", and a `Note` under the filters says what that means: without a date
-  filter such rows sit at the end of the list and no date filter can find them — open one,
-  choose the day it happened and save it to fix the date; with one they are left out of the
-  list and of the CSV, and the note says how many (`non_iso_count`).
+  filter such rows sit at the end of the list and no date filter can find them — open one and
+  save it to fix the date; with one they are left out of the list and of the CSV, and the
+  note says how many (`non_iso_count`).
 - **The form is a dialog** (`Modal size="lg"`, `SwapIcon`, "Add trade" or "Edit trade") on
   the shared controls: **Item** (required; a read-only field showing the chosen item, its
   sprite in the control's icon slot, with a **Choose… / Change** action; the picker opens
   alone in the dialog while it is open, so the dialog never holds both, and its Cancel
   returns to the form with the trade as it was), **Side** (Buy / Sell), **Quantity** and
   **Price each (gp)** (the shared `MoneyInput`: `500k`, `2.5m`, `1b`), **Traded on**
-  (required, the native date control; a trade whose stored date the server flags
-  `traded_at_iso: false` opens with no day and no time, its stored spelling as the field's
-  hint, and a save is refused until a day is chosen, the refusal naming the spelling) and
-  **Time** (optional: "Leave the time empty to record the day only"), and **Note**
-  (optional). Required fields carry the asterisk for the eye
+  (required, the native date control) and **Time** (optional: "Leave the time empty to record
+  the day only"), and **Note** (optional). Required fields carry the asterisk for the eye
   (6.10). Under them the **Total** as one line — a `Stat` laid out as a row — with the gold
   `user-entered` chip naming its kind. A new trade starts at now on the player's clock,
   buying one.
@@ -1768,3 +1783,276 @@ after, zero serious or critical violations on every screen of both runs. The las
 supplied by the script: the recorded feed holds no catalogue item with both 5-minute sides and
 one hourly volume, so the live movers and four more anomalies are sample figures in the
 route's own shape, and the file names say so (`screener-live-lists-sample-*`).
+
+### 6.19 Saved, Frequent and the Watchlist
+
+Slice 8 (`/saved`, `/frequent` and the new `/watchlist`, issue #459) was built on slice 6b's
+tree, on sections 1 to 4 and the parts of 6.9 to 6.18, as the slices before it. The three
+pages are the "Yours" pages — what the player keeps — and are built as one family: one shape
+composed three times. Each composes the shared parts, its stylesheet keeps only layout, and
+every answer belongs to one request and is shown only under it. No backend file changed: the
+watchlist's contract answers everything the page shows. What follows records what the slice
+decided where the direction left a choice.
+
+**One shape for three siblings**
+
+- **The shape, top to bottom**: the shared `PageHeader` (the title, a one-line subtitle
+  saying what the page answers, the wiki attribution line, the guide-prices chip in the `meta`
+  row, and at the right whatever action the page has — one primary at most); a summary strip
+  where the page has a total; a filter bar where it has filters; then one `DataTable` in the
+  layout's own arrangement with the Table | Cards switch. The same DOM in every layout.
+  *Set aside*: the two hand-drawn lists Saved and Frequent had (rows of their own at 820px,
+  each with its buttons), kept and restyled — three pages that answer one question should
+  read as one family, and a row of the player's own is a row of the shared table like any
+  other; and a richer page of its own for the Watchlist (a side pane, filters) — it has one
+  job, the list, and a shape of its own would have made it the odd one among its siblings.
+- **The list scrolls with the page** (`--data-table-max-height: none`, as My Methods does),
+  and the page takes the content's whole width. *Set aside*: the market tables' frame with its
+  inner scroll and 70vh cap, built for seven thousand rows; these are the player's short
+  lists, and a frame inside the page that itself scrolls only hides rows.
+- **Figures in full, the unit once in the header** (`1,600,000` under `Guide price (gp)`).
+  *Set aside*: the compact figure of the market tables (`1.60m`) — it exists for narrow
+  columns among many, and a player opens their own ledger to check an exact price; here the
+  columns are few and none is narrow.
+- **Every price says its kind**, in a Kind column, in the route's own words: `Guide price
+  (latest)` for the exchange's latest figure, `Guide price (daily)` for the catalogue's, `No
+  Grand Exchange price` for an item nothing prices, and `Not in the catalogue` for an id
+  `GET /api/prices` leaves out altogether. The words are `frontend/src/priceKind.js`'s, so
+  Saved, Frequent and the Watchlist cannot drift; a label the words have not met is written
+  as it came. The Watchlist's is `Kind · age`, the Calculators' working-line grammar (`Guide
+  price (latest) · 5 min ago`), because its route answers an age per row; Saved's and
+  Frequent's route answers none, so their age is the page chip's, once. An unknown figure is
+  the em dash in the muted ink with its reason beside it; a figure still out holds its shape
+  (`PendingFigure`, saying "Loading" to assistive technology); a figure a failed read did not
+  reach is the em dash too — never `Not in the catalogue`, which a failed read cannot know.
+- **The sprite is read from the item's name** (`ItemIcon`'s `itemIconUrl`, as the collections
+  rows do), and the letter tile shows when the wiki has no such file. *Set aside*: an additive
+  `icon` field on the three routes — the contract answers everything else, five routers
+  already carry their own copy of the catalogue's icon rule, and a sixth was not worth a
+  backend change for a 24px sprite.
+- **The row's controls are the small shared buttons at the trailing edge**: a text button for
+  what changes the row (Edit, Pin, Edit note) and the trash glyph, named and with a tooltip,
+  for what removes it — My Methods' language, which the Yours pages now share. In a card they
+  are the card's foot (`DataTable`'s `actions` column: at the trailing edge of a table row,
+  at the foot of a card with no label over them). *Set aside*: My Methods' receipt line
+  labelled Actions (a label over buttons reads as a field); controls that appear on hover
+  only (a keyboard and a touch never hover); and one kebab menu per row (three verbs behind a
+  click, and a popover the design system does not have).
+- **Each outcome is said once**, in the shared status line under the header (`role="status"`;
+  an error is `role="alert"`), as My Methods says its own; the focus returns to the control
+  an in-place edit replaced (`useEditFocus`).
+- **Through a re-read the rows stay on screen** until the new answer lands: a change never
+  flashes the list to its skeleton. The first read, and a retry after a failure, read as
+  loading.
+
+**Saved (`/saved`)**
+
+- **The header** is the title, the subtitle "What the items you saved are worth, side by
+  side, at guide prices.", the wiki attribution line and the page chip ("Guide prices", as
+  High Alch's); **Export items** is its action, the outline button the page plan asked for.
+  With nothing saved the header offers nothing: the empty state carries the one action.
+- **The summary is a strip of three `Stat`s**: Items (the rows the filter shows, and in its
+  hint the scope — "in every group", "ungrouped", "in Gear"), Priced (how many of them have a
+  price, and in its hint how many do not), and the Guide price total — the sum of the priced
+  rows' line totals, in the sheen (a total the player owns), in a live region so it is heard
+  to move when the filter changes. *Set aside*: the total in the header row, where the page
+  had it — the direction's header holds the title and the page's actions (4.2), and a figure
+  belongs to the body's summary; and two tiles (Items and the total) — two stretch to half
+  the width each, and the third answers the question a total alone raises: is it complete?
+  An item with no price is left out of the total, and the strip says how many.
+- **The group filter is a row of press-chips with their counts** (`Chip`s on the shared
+  toolbar in a `Panel` named Filters, the `Fieldset` labelled "Filter by group", as the select
+  it replaces was named): All, Ungrouped when there are ungrouped rows, then each group —
+  every group visible at once, each with its count, one click to switch. *Set aside*: the
+  select (the groups hidden behind a click, no counts); and the page plan's "the group heading
+  as a panel head" — a table per group gives every group its own sort and its own switch, and
+  fixes the order between groups.
+- **The columns** are Item (the sprite and the name, its wiki link as before), Qty, Group
+  (`None` in the muted ink for no group: a known empty, not an unknown), Guide price (gp),
+  Kind, Line total (gp) and the actions. In a card the line total leads and the rest follow.
+  Sorting is the table's own, in memory, opening on the route's order (by group, ungrouped
+  last).
+- **Edit changes the row's quantity and group in place**: its Qty and Group cells become a
+  `Field` each (the small number control, and the group field with the existing groups as its
+  suggestions), the actions hold Save and Cancel; Enter saves, Escape leaves, and the focus
+  returns to the row's Edit button. The page plan asked for a quantity `MoneyInput`: *set
+  aside* — a quantity is not money, and that control's messages and short forms speak of gp.
+  Before this slice the quantity could only be set when an item was saved.
+- **Delete asks first** (`ConfirmModal`, naming the item), as before.
+- **The states**: the table's own skeleton while the list loads; `SkeletonStats` and each
+  cell's `PendingFigure` while the prices are out; a failed price request keeps the list with
+  one `ErrorState` and Retry and the strip's dashes; a failed list is the red plate with
+  Retry, never "No saved items yet"; the empty state teaches "Search items".
+
+**Frequent (`/frequent`)**
+
+- **The header** is the title, the subtitle "The items you looked at most recently, ready to
+  open again, with pinned ones first.", the wiki attribution line and the chip; **Clear
+  unpinned** is its action while there are unpinned items, behind `ConfirmModal`. The route
+  (`DELETE /api/frequent_items`) had answered it all along and the page plan asked for it;
+  the page had no way to reach it.
+- **Each row now shows its guide price with its kind**, asked once with every id. Before this
+  slice the page showed no figure; the page plan called it "the same table".
+- **A pinned item carries the gold `Pinned` badge** beside its name (the player's own choice:
+  the colour of a selection, 6.10's rule) and stays at the top. **The order is the page's
+  own** — pinned, then the most recent — so the table does not sort. *Set aside*: a Pinned
+  column to serve as the default sort key — it would spend a column on a glyph so that a sort
+  chip could read, for a list nobody sorts.
+- **"Last viewed" is the shared clock** (`14:35` today, `16 Dec, 09:05` before) with the full
+  moment as its tooltip, and the stored time is read as the UTC it is (`dateTime.js`'s
+  `fromStoredUtc`): SQLite's `CURRENT_TIMESTAMP` carries no zone, and `new Date` read it as
+  the player's local time, which had the moment off by the zone's offset. This is a
+  correctness fix, not a look.
+- **Pin and Unpin keep their names** and the button says which it will do; it carries no
+  pressed state ("Unpin, pressed" would say it two ways). A change is written into the list
+  on screen. The empty state teaches "Search items".
+
+**The Watchlist (`/watchlist`)**
+
+- **The contract is `routes/watchlist.js`'s, unchanged**: `GET /api/watchlist` answers the
+  rows in the player's order with a note each, a wiki URL and a price carrying its kind and
+  its age (null with kind `unknown` when nothing prices the item); `POST` adds (409 for an
+  item already watched, 404 for one the catalogue lacks); `PATCH /:id` sets the note or the
+  position; `DELETE /:id` removes.
+- **Add item is the header's one primary action**, and it opens the shared `ItemPicker` in
+  the shared `Modal` ("Add to watchlist", the wide frame): search, then a row picks. It is
+  offered once on a screen (6.14's rule): with nothing watched the empty state carries it and
+  the header offers no second. *Set aside*: the picker always open on the page, as the market
+  home's is — it pushes the list, the thing the player came for, below a search and a table
+  of answers; and an inline search field above the list whose results drop down — a popover
+  part the design system does not have, with a dismiss, a focus and a keyboard of its own.
+- **A 409 is a friendly inline line**, the shared `Note` with a check: "Abyssal whip is
+  already on your watchlist.", a status, not an error, and the search stays open. **The
+  catalogue's 404 is the API's own answer** ("Item not found"), the red line inside the
+  dialog; any other failure is the `ErrorState` with Retry inside it. *Set aside*: the red
+  plate for a duplicate — a thing the player already has is a fact, not a failure, and red is
+  for what went wrong; and a toast — it would outlive the dialog and name no item.
+- **The columns** are Order, Item, Note, Price (gp), `Kind · age`, Added and the actions. The
+  **name opens the item's own page** (`/search?item=<id>`) and **the wiki page is the glyph
+  beside it**, an icon-only `WikiLink` through the shared guard (named for the item, padded
+  to a 24px target), so the wiki is still reached at the name, where every item row reaches
+  it. A href that is not a runescape.wiki page renders no glyph. This is the one place the
+  siblings differ: Saved's and Frequent's names are their wiki links, as they were before
+  the slice (what a row links to was kept), and their rows do not open the item page.
+- **Reorder is two buttons, Move up and Move down**, the chevrons at the row's leading edge
+  beside its number, disabled at the ends — a control like any other, reachable by keyboard
+  and by touch, its name saying what it does ("Move Abyssal whip up"). A move swaps the row
+  with its neighbour and writes positions 1 to n in the new order (only the rows whose number
+  changed; the route's index on position is not unique, so no step can clash, and a list left
+  half-moved by a failure is numbered whole by the next move); the list is read again after
+  it, success or failure, so the screen never disagrees with the store; and the move is said
+  in the status line, since a row that changes place is silent to a screen reader.
+  *Set aside*: drag — HTML5 drag has no keyboard path, so the buttons were needed anyway; a
+  pointer-driven drag needs a part of its own and moves rows without a control being used;
+  and a drag handle beside the buttons — two ways to do one thing.
+- **The note is edited in place**: the row's Edit note (Add note on a row without one) turns
+  the Note cell into a `Field` labelled Note, the actions hold Save and Cancel; Enter saves,
+  Escape leaves, and the focus returns to the row's button. A note the backend refuses (422)
+  is said in the field and the edit is kept; a note that did not change is not sent; an
+  emptied note is saved as none. A row without a note reads `No note` in the muted ink.
+  *Set aside*: the note cell itself as the edit control — it would have needed a text button
+  the design system does not have, and its name would have had to hold the note's own text.
+- **A card of a tracked item reads in this order**: the order controls and the wiki glyph on
+  one quiet line; the item (sprite and name) across the whole card; the price, its label
+  above it, as the figure the card leads with; then the receipt — Note, Kind · age, Added —
+  and the row's buttons at the foot. *Set aside*: the order controls at the start of the
+  title's own line — the first capture showed the name squeezed to a sliver beside them
+  ("Abyss / al / whip"); and the controls at the foot with the other buttons — four controls
+  do not fit the narrowest card on one line. The `Kind · age` label keeps to one line (its
+  spaces do not break), where the figure beside it is long.
+- **Added** is the date in words (`Dec 20, 2026`, `dateTime.js`'s `formatDateWords`), the
+  stored UTC time read as the instant it names.
+- **The chip ages the page's figures by the oldest price on it** (`pricesFetchedAt`): a list
+  is as fresh as its oldest figure, so the chip never claims an age only the newest row has.
+- **The states**: the table's skeleton; the empty state "Nothing watched yet" teaching Add
+  item; a failed read is the red plate with Retry, never "Nothing watched yet"; a failed
+  move is the red plate above the list with Retry, which asks again.
+
+**The three layouts**
+
+- **Cards** (the default): the base composition of each page — its regions in a column 16px
+  apart; the list a card grid.
+- **Ledger** (`layouts/ledger/yours.css`): the three pages' regions sit edge to edge with 8px
+  gaps; Saved's three tiles keep one band of two-line stats, each filling its third (the
+  shared strip would wrap the third alone), and the table is the shared table's own density.
+  The strip's rules are scoped under the page's root (`.saved-page .saved-summary`), as
+  every page's strip rules are. *Found by the review of the first captures:* the band was
+  first written on `.saved-summary` alone, which has the same weight as the shared strip's
+  own column rule (`html[data-layout='ledger'] .stat-strip`), and the strip carries both
+  classes — so whichever of the two stylesheets the browser loaded last won, and a layout's
+  arrangement files are fetched on first use and injected in no fixed order: one capture
+  showed the band, the next the third tile wrapped alone at half the width. `e2e/
+  yours-arrangements.spec.js` now pins the computed track list at 1440×900 and forces each
+  of the layout's other arrangement files last in turn (section 4.1).
+- **Panels** (`layouts/panels/yours.css`): 20px gaps, as the Screener's and High Alch's; Saved's
+  strip is the page's one summary panel (its own padding, border and shadow), its tiles lying
+  flat on it as tinted plates, as High Alch's rune strip does. Its rules are scoped under the
+  page's root for the same reason, though no shared rule of that layout touches the strip
+  today. Frequent and the Watchlist have no summary of their own, so they arrange nothing
+  beyond the gaps.
+
+**What the slice retired.** Saved's hand-drawn rows, its filter plate and select, its own
+buttons (Edit Group, Delete, Save, Cancel), its gold total in the header and its 820px page;
+Frequent's hand-drawn rows, its pin indicator and its own Pin / Delete buttons, whose ink
+failed contrast on six before-screens (axe `color-contrast`, serious, in every layout and
+theme); `SkeletonList` on these pages (the component stays for Collections and Guides); and
+the word "watchlist" for the Saved page, which is now the Watchlist's own.
+
+**The parts the slice added** (for the slices after it): `DataTable`'s `actions` card role;
+`.rs-row-actions`; `.rs-icon-link` and `WikiLink` passing attributes through;
+`.rs-none` (a known empty); `PendingFigure`; `frontend/src/priceKind.js` (the kinds in words,
+`cataloguePrice`, `watchlistPrice`, `pricesFetchedAt`); `useCataloguePrices` (a list's guide
+prices, keyed by the ids); `useEditFocus`; `dateTime.js`'s `formatDateWords` and
+`fromStoredUtc`; `EyeIcon`; and the Ledger and Panels arrangement `yours.css`, its strip
+rules scoped under the page (4.1).
+
+**Found and fixed by the review of the first captures.**
+
+- **A page's arrangement rule must out-weigh the shared rule it overrides** (4.1, and the
+  Ledger note above): Saved's band was first written at the shared strip's own weight, so it
+  showed in one run and not the next. The rule is scoped under the page now and pinned by
+  `e2e/yours-arrangements.spec.js`; the other pages' arrangement files were read for the same
+  fault and already scope their strip rules under their page or region.
+
+**Found and left open.**
+
+- **No row shows a change.** The page plan asked for each saved row's "value and change";
+  neither `GET /api/prices` nor `GET /api/watchlist` answers a change, and the stored daily
+  history has one (the screener's 7-day deviation). A route that answered it would let both
+  pages show the direction's signature figure; this slice changes no backend file, and the
+  watchlist's contract answers everything else the page shows.
+- **Saved's and Frequent's rows do not open the item page.** Their names are the wiki links
+  they were (what a row links to was kept). A row action "Open this item", as the market
+  home's tables have, would give them the Watchlist's way in; it waits for a decision on
+  whether a row may carry two links and a button.
+- **The watchlist route ages every price by the catalogue's fetch**, a `latest` one included,
+  though the latest figures keep a read time of their own in their cache; the page shows the
+  age the route answers.
+- **A sprite read from the name misses** an item whose file name differs from its name, and
+  the letter tile shows; the catalogue's own icon field would fix it (above).
+- **A note is one line while it is edited**: a long note scrolls in the field and wraps once
+  saved. A field that grows with its note waits for a second page that edits paragraphs in a
+  row.
+
+The slice's files are clean under `react-hooks/set-state-in-effect`: the list is fetched by an
+effect that only sets state when its answer lands, the prices are one keyed request, and a
+change's outcome is set in the handler that made it.
+
+**Evidence**, in section 6.7's shape: the capture script, kept outside the repository, was run
+on slice 6b's tree (the round's base for this slice) before the change and on the branch after
+it — light and dark, Cards, Ledger and Panels, 1440×900, reduced motion, axe over the whole
+document. Rows are seeded through the app's own API (and one the catalogue no longer knows
+through the app's own database layer, in a capture scratch directory), so the real routes
+answer the prices; item sprites are answered with a 404 so the app's own letter tile shows.
+The screens: each page's empty state; each page loaded in every layout; and after only,
+Saved's prices failing, its edit in place and its delete question, Frequent's clear question,
+and the Watchlist's failed read, the add dialog with answers, the duplicate 409, the
+catalogue's 404, the note edited in place, the remove question and a row moved — 19 screens
+before (the Watchlist had none: one shows its route answering "Page not found") and 46 after.
+The after run was taken again on the final tree after the Ledger fix above, the twelve Ledger
+and Panels screens included, under the same names.
+Before: the six Frequent screens each carried one serious `color-contrast` violation; after:
+zero serious or critical violations on every screen. One after-screen is supplied by the
+script and named so (`watchlist-add-item-not-found-404-*`): every item the picker finds is in
+the catalogue, so the API's own 404 cannot be reached from the search, and the script answers
+it in the route's shape.
