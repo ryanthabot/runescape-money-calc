@@ -23,6 +23,10 @@ function SavedItems() {
   const [items, setItems] = useState([]);
   const [groups, setGroups] = useState([]);
   const [loading, setLoading] = useState(true);
+  // The page's own load failure (the banner with the Retry) is kept apart
+  // from mutation feedback: a Retry re-runs the load, which is not what a
+  // failed update or delete wants to offer.
+  const [loadError, setLoadError] = useState(null);
   const [error, setError] = useState(null);
   const [editingItem, setEditingItem] = useState(null);
   const [newGroupName, setNewGroupName] = useState('');
@@ -93,13 +97,13 @@ function SavedItems() {
       const loadedItems = itemsRes.data.items || [];
       setItems(loadedItems);
       setGroups(groupsRes.data.groups || []);
-      setError(null);
+      setLoadError(null);
       // Prices are a second request, so the list paints immediately with a
       // placeholder per row instead of waiting for the catalogue.
       fetchPrices(loadedItems);
     } catch (err) {
       console.error('Fetch error:', err);
-      setError(getApiErrorMessage(err, 'Failed to load saved items'));
+      setLoadError(getApiErrorMessage(err, 'Failed to load saved items'));
     } finally {
       setLoading(false);
     }
@@ -264,6 +268,19 @@ function SavedItems() {
         )}
       </div>
 
+      {loadError && (
+        <div className="error-message" role="alert" aria-live="assertive">
+          <span>{loadError}</span>
+          <button
+            type="button"
+            className="ds-btn ds-btn--sm"
+            onClick={() => fetchItems()}
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
       {error && <div className="error-message" role="alert" aria-live="assertive">{error}</div>}
 
       {pricesError && (
@@ -271,7 +288,7 @@ function SavedItems() {
           <span>{pricesError}</span>
           <button
             type="button"
-            className="save-btn"
+            className="ds-btn ds-btn--sm"
             onClick={() => fetchPrices(items)}
             disabled={pricesLoading}
           >
@@ -281,13 +298,17 @@ function SavedItems() {
       )}
 
       {items.length === 0 ? (
-        <EmptyState
-          icon={StarIcon}
-          title="No saved items yet"
-          hint="Search the Grand Exchange and save items to price them side by side."
-          actionLabel="Search items"
-          onAction={() => navigate('/search')}
-        />
+        // A failed load is not an empty list: the error banner stands in for
+        // what is unknown, never the empty state's "none yet".
+        !loadError && (
+          <EmptyState
+            icon={StarIcon}
+            title="No saved items yet"
+            hint="Search the Grand Exchange and save items to price them side by side."
+            actionLabel="Search items"
+            onAction={() => navigate('/search')}
+          />
+        )
       ) : (
         <>
           <div className="filter-section">

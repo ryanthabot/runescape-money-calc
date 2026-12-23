@@ -232,12 +232,10 @@
   color: var(--gold-text);
 }
 
-/* One inline price error, with its retry. */
+/* One inline price error, with its retry: the shared .error-message arranges
+   the row, this only pushes the action to the far end. */
 .price-error {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 1rem;
 }
 
 /* Inline group edit */

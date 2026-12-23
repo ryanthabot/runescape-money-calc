@@ -638,7 +638,14 @@ select {
 /* A tinted plate with a rule in its colour: the tint says the kind, the ink
    says what happened. */
 
+/* A message and sometimes an action beside it (a Retry): one shared row, so
+   the button never sits flush against the text. A page that wants the action
+   at the far end adds only justify-content. */
 .error-message {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
   background-color: var(--error-soft);
   color: var(--error-color);
   padding: var(--space-3) var(--space-4);
