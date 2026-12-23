@@ -1,0 +1,44 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest --testPathPattern marketHistoryZeroPrice|chartStats|marketHistoryRange|marketHistoryLocalFirst|marketStore
+
+PASS test/chartStats.test.js
+PASS test/marketStore.test.js
+  ● Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-lX2uIf\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/marketHistoryLocalFirst.test.js
+  ● Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-SL9FiL\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/marketHistoryZeroPrice.test.js
+  ● Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-KMM6ig\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/marketHistoryRange.test.js
+  ● Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-sLWsDt\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+
+Test Suites: 5 passed, 5 total
+Tests:       59 passed, 59 total
+Snapshots:   0 total
+Time:        2.966 s, estimated 3 s
+Ran all test suites matching /marketHistoryZeroPrice|chartStats|marketHistoryRange|marketHistoryLocalFirst|marketStore/i.
+
