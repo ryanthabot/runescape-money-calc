@@ -649,7 +649,12 @@ router.get('/history/:itemId', async (req, res, next) => {
     });
 
     if (days.value === undefined) {
-      const series = marketStore.getHistory(db, itemId, 289);
+      // A stored 0-price day is an unknown-price day, not a quote at 0 — the
+      // rule #921 gave the Screener's stats, applied to this chart (issue
+      // #943): the served points are the priced rows only, and the overlays
+      // run over the same priced series, so the index alignment the chart
+      // zips on holds. days_stored keeps counting every stored row.
+      const series = marketStore.getHistory(db, itemId, 289).filter(chartStats.isPriced);
       const daysStored = marketStore.countStoredDays(db, itemId);
       const points = series.slice(-90);
       const overlaysRaw = chartStats.buildOverlays(series);

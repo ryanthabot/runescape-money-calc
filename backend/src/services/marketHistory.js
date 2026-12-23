@@ -1,4 +1,5 @@
 const liveArchive = require('./liveArchive');
+const { isPriced } = require('./chartStats');
 
 // The ranged half of GET /api/market/history/:itemId (Vision Goal 9, part 2):
 // the history path reads beyond the wiki's 90-day window from the app's own
@@ -99,9 +100,10 @@ function archivePoint(row, price, now) {
 
 // Merge the two stores over [fromDay, toDay] (inclusive UTC days) into one
 // ascending series. Each day is answered by the archive's hourly rows when it
-// has any, else by its daily row, else by nothing. Only stored figures become
-// points; a day with no stored point joins a labelled gap instead. The
-// overlays later run over the returned series unchanged.
+// has any, else by its daily row, else by nothing. Only stored priced figures
+// become points; a day with no stored point — or a stored day whose price is
+// unknown (missing or 0, see the dailyByDay guard below) — joins a labelled
+// gap instead. The overlays later run over the returned series unchanged.
 function buildRange({ dailyRows = [], archiveRows = [], fromDay, toDay, now = Date.now() }) {
   const archiveByDay = new Map();
   for (const row of archiveRows) {
@@ -114,9 +116,13 @@ function buildRange({ dailyRows = [], archiveRows = [], fromDay, toDay, now = Da
 
   const dailyByDay = new Map();
   for (const row of dailyRows) {
-    // A stored row with no price is not a price point; the day stays a gap
-    // rather than becoming a fabricated 0.
-    if (!Number.isFinite(row.price)) continue;
+    // A stored row without a priced quote is not a price point; the day stays
+    // a labelled gap rather than becoming a fabricated quote. price 0 is the
+    // known shape of an unknown price: a price_history row is stored when
+    // price > 0 or volume > 0 (services/marketStore.js), so a snapshot day
+    // the catalogue had volume for but no price for stores 0 — the rule
+    // #921 gave the Screener's stats, applied to this chart (issue #943).
+    if (!isPriced(row)) continue;
     if (!dailyByDay.has(row.day)) dailyByDay.set(row.day, row);
   }
 
