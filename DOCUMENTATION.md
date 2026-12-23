@@ -1038,7 +1038,16 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   realized P/L per sell (proceeds minus the Grand Exchange sale tax from geTax.js, minus
   cost basis at the average), unrealized value at the position's current price with its
   kind and age, and a break-even sale price after tax; plus totals (invested, realized,
-  unrealized, net worth). Each position's `current_price` labels its own price: kind
+  unrealized, net worth). The replay's oversell conventions are deliberate and pinned by
+  positions.test.js: a sale that takes the holding negative still realizes its whole sold
+  quantity at the going average — proceeds minus tax minus sold quantity × average — and
+  a non-positive holding keeps no basis, so a later buy's covering units (the ones that
+  just close the short) carry no cost basis and only the units beyond the cover average
+  in. Each served position's `item_name` is the catalogue's current name when its
+  `api_item_id` resolves in the catalogue, else the newest trade's stored item name
+  (newest by traded_at, then id), else the bare item id — a renamed holding shows the
+  catalogue name, not the stale log name (#948's rule). Each position's `current_price`
+  labels its own price: kind
   `latest` (a live WeirdGloop `/latest` price) carries the feed's own instant as
   `fetched_at` and its age as `age_seconds` — the response's timestamp for that entry,
   exposed by `services/weirdgloop.js` beside the prices (`getLatestTimestamps`), never the
@@ -1060,10 +1069,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   rejects has no instant: it sorts after the placed trades, by stored text then id, so
   the order stays deterministic. Break-even starts from the tax-derived bound around
   the average cost rather than scanning up from it one gp at a time, and its bond
-  exemption reads the same name the served label carries: the catalogue's current name
-  for a resolved api_item_id (#948's rule), the stored trade name only the fallback -
-  a bond logged under an old name or a typo keeps its exemption, and a non-bond whose
-  stored name says Bond gains none. The same replay is
+  exemption reads the same resolved name the served label carries - a bond logged under
+  an old name or a typo keeps its exemption, and a non-bond whose stored name says Bond
+  gains none. The same replay is
   exposed as `listHeldItems` - the still-held item id, stored name and quantity, with no
   catalogue or price read - which the update warnings use.
 - **Portfolio CSV export** (`backend/src/routes/portfolio.js`, `backend/src/services/portfolioSnapshot.js`):
@@ -1075,7 +1083,12 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `unrealized_pnl`, `break_even_price`, `price`, `price_kind`, `price_age_seconds`,
   `prices_known`, then the totals row's `invested`, `realized`, `unrealized` and
   `net_worth` (empty on position rows). A holding with an unknown price leaves its
-  price-dependent cells empty with `prices_known` false, never a 0. Text cells go through
+  price-dependent cells empty with `prices_known` false, never a 0. The `item_name`
+  column carries the same resolved label the snapshot serves (the catalogue's current
+  name for a resolved `api_item_id`, else the newest trade's stored name, else the item
+  id), and `realized_pnl` the same oversell replay: a sale taking the holding negative
+  realizes its whole sold quantity at the going average, and a later buy's covering
+  units carry no cost basis. Text cells go through
   the shared CSV writer (`services/csv.js`) the trade log's export uses too, so a text
   cell beginning with `=`, `+`, `-`, `@`, a tab or a carriage return is prefixed with a
   single quote; cells the route knows are numeric are written unguarded, so a negative P/L
@@ -1085,7 +1098,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `GET /api/portfolio/networth?from=&to=` replays the recorded trades day by day through
   the same shared position logic and values each day's holdings at the stored daily
   price_history price — one point per UTC day with invested, realized (cumulative),
-  unrealized, net worth, prices_known and price_age_days. `from`/`to` are optional UTC
+  unrealized, net worth, prices_known and price_age_days. The shared replay carries the
+  snapshot's oversell conventions: a sale taking a day's holding negative realizes its
+  whole sold quantity at the then-going average, and a later buy's covering units carry
+  no cost basis. `from`/`to` are optional UTC
   dates (YYYY-MM-DD): the default serves the stored window (the earliest stored day —
   first trade or first stored price of a traded item — through today, UTC) clamped to the
   newest 366 days; an explicit window wider than that 366-point cap answers 422 naming
