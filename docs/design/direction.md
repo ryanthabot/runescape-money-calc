@@ -212,7 +212,9 @@ area, four parts top to bottom:
 States: hover lifts the item to the secondary surface with a short gold rule on its leading
 edge; the current item is gold ink on the gold wash with an 18px rule. Exactly one item in the
 whole shell is active, the footer's included. Below 1025px the column becomes a drawer behind
-a top bar, as before.
+a top bar: closed, it is inert (no tab stop, out of the accessibility tree); open, it takes
+the focus, keeps Tab and Shift+Tab inside it, and hands the focus back to the toggle when it
+closes.
 
 **Skip link**: the first tab stop, out of sight until focused, handing focus to
 `#main-content`, which then carries the global gold ring like any focused element.
