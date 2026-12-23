@@ -1,7 +1,9 @@
 const fs = require('fs');
+const path = require('path');
 const { test, expect } = require('./fixtures');
 const { request: apiRequest } = require('@playwright/test');
 const { resolvePorts } = require('./ports');
+const { dataDir } = require('./data-dir');
 
 // The Trades page (/trades) over the real backend: open the page, record a
 // trade through its dialog (the item picked from the fixture catalogue), see
@@ -153,6 +155,42 @@ test('record a trade, see it listed, export the CSV and delete it', async ({ pag
   await page.reload();
   await expect(page.locator('.trades-page')).toBeVisible();
   await expect(entry(page)).toHaveCount(0);
+});
+
+test('a legacy trade whose product exceeds the safe integer is listed flagged, with its exact total', async ({ page }) => {
+  // The write paths refuse such a pair (#836), so the row is seeded the way
+  // screener-signals.spec.js seeds its history: through the app's own
+  // database layer, pointed at this run's throwaway directory and nowhere
+  // else. Item 7001 sits outside the fixture catalogue, so its wiki link
+  // answers null and the name renders without one.
+  if (!path.basename(dataDir).startsWith('rscalc-e2e-')) {
+    throw new Error(`Refusing to seed the flagged row: E2E_DATA_DIR is not the e2e scratch directory (${dataDir})`);
+  }
+  process.env.RS_CALC_DATA_DIR = dataDir;
+  const { run } = require('../backend/src/models/database');
+
+  run('DELETE FROM trades WHERE api_item_id = ?', ['7001']);
+  run(
+    `INSERT INTO trades (item_name, api_item_id, direction, quantity, price_each, traded_at, note)
+     VALUES ('Legacy haul', '7001', 'buy', 999999999, 999999999, '2026-01-01T10:00:00', ?)`,
+    ['e2e flagged product row']
+  );
+
+  await setPreference(page, 'runescape-calc-layout', 'cards');
+  try {
+    await page.goto('/trades');
+    const row = page
+      .locator('tr.data-table-row, .data-table-card')
+      .filter({ hasText: 'e2e flagged product row' });
+    await expect(row).toHaveCount(1);
+    // The total is the exact product, every digit: the float product of the
+    // stored fields, 999999998000000000, is a full unit off the stored truth
+    // and cannot even be printed as a JS number.
+    await expect(row).toContainText('999,999,998,000,000,001');
+    await expect(row).toContainText('Unsafe product');
+  } finally {
+    run('DELETE FROM trades WHERE api_item_id = ?', ['7001']);
+  }
 });
 
 test('the page, its item picker and its dialog have no serious or critical axe violation in either theme', async ({ page }) => {

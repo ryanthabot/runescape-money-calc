@@ -26,6 +26,7 @@ const {
 const { csvField } = require('../services/csv');
 const { canonicalItemId } = require('../services/itemIds');
 const { pageUrl } = require('../services/wiki');
+const { decorateTradeProduct } = require('../services/tradeProduct');
 
 const VALID_DIRECTIONS = ['buy', 'sell'];
 // Same list conventions as methods.js and guides.js: one bounded page by
@@ -90,28 +91,11 @@ function parseTradeAmount(quantity, priceEach) {
 // API serves (the list, and the single-trade responses of create, update and
 // ingest) carries unsafe_product, true when the stored quantity × price_each
 // exceeds Number.MAX_SAFE_INTEGER — the product the portfolio replay sums in
-// float, where it silently loses precision. The flag is computed exactly, with
-// BigInt, so it can never inherit the float's error, and when it is true the
-// trade also carries quantity_times_price, the exact product as a decimal
-// string. Fields that are not whole numbers cannot come from the write paths;
-// for them the write rule's own float check stands in, so the flag is total.
-function tradeProductSafety(quantity, priceEach) {
-  const whole = Number.isInteger(quantity) && Number.isInteger(priceEach);
-  const exact = whole ? BigInt(quantity) * BigInt(priceEach) : null;
-  const unsafe = whole
-    ? exact > BigInt(Number.MAX_SAFE_INTEGER)
-    : !Number.isSafeInteger(quantity * priceEach);
-  return { unsafe, exact };
-}
-
-function decorateTradeProduct(trade) {
-  const { unsafe, exact } = tradeProductSafety(trade.quantity, trade.price_each);
-  return {
-    ...trade,
-    unsafe_product: unsafe,
-    ...(unsafe && exact !== null ? { quantity_times_price: exact.toString() } : {})
-  };
-}
+// float, where it silently loses precision — and when it is true also carries
+// quantity_times_price, the exact product as a decimal string. The rule lives
+// in services/tradeProduct.js: the portfolio replay (services/positions.js)
+// consumes the same flag by the same rule, so the reader's flag and the
+// replay's exactness can never drift apart.
 
 // api_item_id is stored as TEXT, so the filter is an exact string match.
 function parseItemIdFilter(value) {

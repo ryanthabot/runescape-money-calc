@@ -115,6 +115,18 @@ export function formatNumber(value, { compact = false } = {}) {
   return value.toLocaleString('en-US', { maximumFractionDigits: 4 });
 }
 
+/**
+ * Group the digits of an exact money figure a float cannot hold:
+ * `999999998000000001` → `999,999,998,000,000,001`. The server derives it
+ * with BigInt (a trade's `quantity_times_price`) and no Number formatting can
+ * print it without rounding first, so the digits arrive as text and stay
+ * text. Anything that is not a string of digits is missing (`—`).
+ */
+export function formatExactDigits(digits) {
+  if (typeof digits !== 'string' || !/^\d+$/.test(digits)) return MISSING;
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
 /** Format a percentage with one decimal: `+12.3%`, `-5.0%`, `0.0%`. */
 export function formatPercent(value) {
   if (!isFiniteNumber(value)) return MISSING;

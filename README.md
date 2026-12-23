@@ -64,7 +64,10 @@ safe-integer range (9007199254740991) can still hold a pair above it - a product
 the portfolio's cost basis and P/L sums in float, where it silently loses
 precision. Those rows are never rewritten either: every trade the API serves
 carries `unsafe_product`, and when it is true the exact product as a decimal
-string, `quantity_times_price`.
+string, `quantity_times_price`. The flag is consumed, not just served: the
+portfolio computes a flagged trade's cost from the exact product, and the Trades
+page marks the row's total with an `Unsafe product` badge and the exact digits -
+in the delete confirmation too.
 
 ### Build it yourself
 
