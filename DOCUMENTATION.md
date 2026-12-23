@@ -594,7 +594,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
    loaded count stay, and the shared `ErrorState` takes the loading line's place under the
    rows (`DataTable`'s `loadMoreError`) with a Retry that asks for that chunk again at its
    own offset; the sentinel stays quiet until then. Only a failed first chunk is the page's
-   error (#698).
+   error (#698). The machine behind both lists — the query key and attempt, the offset the
+   next chunk asks for, the fresh-vs-append answer, the failed-chunk split and the sentinel
+   guard — is one shared hook, `frontend/src/useChunkedList.js`, which the pages feed their
+   own request builder, failure wording and answer side effects.
 - **The item page and the market home in the design direction** (slice 5 of
   `docs/design/direction.md`; its section 6.15 holds every decision): `/search` is two views on
   one route. **`/search?item=<id>` is the item page**: the item header (sprite, the name as the
