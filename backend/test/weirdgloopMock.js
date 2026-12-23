@@ -209,6 +209,11 @@ function makeTrackedMock() {
     store.getItemMapping.mockReturnValueOnce(value);
     return w;
   };
+  // A rejection's rule follows what the calls after it can answer: a
+  // permanent rejection clears the tracked catalogue because no later call
+  // answers one, while a once rejection leaves it because the calls after it
+  // fall back to the implementation that answers the last catalogue (and the
+  // real service keeps serving its cache after a failed fetch).
   w.mockRejectedValue = (value) => {
     store.currentMapping = undefined;
     store.currentCached = null;
