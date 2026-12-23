@@ -1,0 +1,102 @@
+
+> runescape-calc-frontend@1.0.0 test
+> vitest run src/__tests__/priceAge.test.js src/__tests__/SavedItems.test.js src/__tests__/CollectionDetailPriceAges.test.js
+
+
+ RUN  v5.1.2 C:/Users/ourde/.codeden/wt/runescape-calc/576d2f10/frontend
+
+ Γ¥» src/__tests__/priceAge.test.js (9 tests | 2 failed) 9ms
+   Γ¥» priceAgeAt (7)
+     ├ù answers no instant for an unreadable feed timestamp, never the junk value 4ms
+     ├ù answers no instant for an unreadable catalogue fetch either 1ms
+ Γ¥» src/__tests__/CollectionDetailPriceAges.test.js (5 tests | 1 failed) 412ms
+   Γ¥» CollectionDetail ages its guide prices (5)
+     ├ù marks a priced row with an unreadable feed instant as unknown, never "No data yet" 50ms
+ Γ¥» src/__tests__/SavedItems.test.js (15 tests | 1 failed) 814ms
+   Γ¥» saved items prices (15)
+     ├ù ages a feed-priced figure with an unreadable block instant as unknown, never "No data yet" 20ms
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ» Failed Tests 4 ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+
+ FAIL  src/__tests__/CollectionDetailPriceAges.test.js > CollectionDetail ages its guide prices > marks a priced row with an unreadable feed instant as unknown, never "No data yet"
+AssertionError: expected [ <span ΓÇª(1)></span> ] to have a length of 2 but got 1
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ Γ¥» src/__tests__/CollectionDetailPriceAges.test.js:173:38
+    171|     expect(await whipRow()).toHaveTextContent('1.6m gp ea');
+    172|     // One em dash for the row's age, one for the total's.
+    173|     expect(screen.getAllByText('ΓÇö')).toHaveLength(2);
+       |                                      ^
+    174|     expect(screen.queryByText('No data yet')).not.toBeInTheDocument();
+    175|     expect(screen.queryByText(/^Live ┬╖ updated /)).not.toBeInTheDocumeΓÇª
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[1/4]ΓÄ»
+
+ FAIL  src/__tests__/priceAge.test.js > priceAgeAt > answers no instant for an unreadable feed timestamp, never the junk value
+AssertionError: expected 'not-a-date' to be null
+
+- Expected:
+null
+
++ Received:
+"not-a-date"
+
+ Γ¥» src/__tests__/priceAge.test.js:46:83
+     44|     // It degrades to the unknown figure (the em dash) instead.
+     45|     for (const timestamp of ['not-a-date', '', '   ']) {
+     46|       expect(priceAgeAt({ price: 100, source: 'latest', timestamp }, FΓÇª
+       |                                                                                   ^
+     47|     }
+     48|   });
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[2/4]ΓÄ»
+
+ FAIL  src/__tests__/priceAge.test.js > priceAgeAt > answers no instant for an unreadable catalogue fetch either
+AssertionError: expected 'not-a-date' to be null
+
+- Expected:
+null
+
++ Received:
+"not-a-date"
+
+ Γ¥» src/__tests__/priceAge.test.js:52:87
+     50|   it('answers no instant for an unreadable catalogue fetch either', ()ΓÇª
+     51|     for (const fetchedAt of ['not-a-date', '', '   ']) {
+     52|       expect(priceAgeAt({ price: 1, source: 'dump', timestamp: FEED_ATΓÇª
+       |                                                                                       ^
+     53|     }
+     54|   });
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[3/4]ΓÄ»
+
+ FAIL  src/__tests__/SavedItems.test.js > saved items prices > ages a feed-priced figure with an unreadable block instant as unknown, never "No data yet"
+AssertionError: expected [ <span ΓÇª(1)></span> ] to have a length of 2 but got 1
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ Γ¥» src/__tests__/SavedItems.test.js:219:38
+    217|     await screen.findByText('1,600,000 gp');
+    218|     // One em dash for the row's age, one for the total's.
+    219|     expect(screen.getAllByText('ΓÇö')).toHaveLength(2);
+       |                                      ^
+    220|     expect(screen.queryByText('No data yet')).not.toBeInTheDocument();
+    221|     expect(screen.queryByText(/^Live ┬╖ updated /)).not.toBeInTheDocumeΓÇª
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[4/4]ΓÄ»
+
+
+ Test Files  3 failed (3)
+      Tests  4 failed | 25 passed (29)
+   Start at  04:00:16
+   Duration  2.39s (environment 52%, tests 24%, setup 12%, import 9%, transform 3%, worker 1%)
+
