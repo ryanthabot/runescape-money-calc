@@ -54,6 +54,12 @@ const PAGE_SIZE = 20;
 // read again from its first page so the guides appear.
 const SYNC_POLL_MS = 2000;
 
+// One failed status check is not fatal, but a status route that keeps failing
+// (the backend restarted, the network dropped) must not leave the page
+// following a sync forever: after this many consecutive failures the status is
+// unknown, not absent, and the action is offered again.
+const SYNC_POLL_MAX_FAILURES = 3;
+
 const SYNC_FAILED_MESSAGE = 'Guide sync failed — try again in a moment.';
 
 const MEMBERS_OPTIONS = [
@@ -86,8 +92,15 @@ const NO_LIST = Object.freeze({
 });
 
 // The sync: whether one runs, its progress, the error of the last attempt,
-// and when the last one finished (the age of the guides on screen).
-const NO_SYNC = Object.freeze({ running: false, progress: { synced: 0, total: 0 }, error: null, lastSync: null });
+// when the last one finished (the age of the guides on screen), and whether
+// its status could not be read (unknown, not absent).
+const NO_SYNC = Object.freeze({
+  running: false,
+  progress: { synced: 0, total: 0 },
+  error: null,
+  lastSync: null,
+  statusUnavailable: false
+});
 
 // The open guide's answer, keyed by the id the address names and an attempt.
 const NO_DETAIL = Object.freeze({ key: null, attempt: null, status: 'idle', guide: null, message: null });
@@ -466,6 +479,9 @@ function Guides() {
   const fetchRef = useRef(0);
 
   const [sync, setSync] = useState(NO_SYNC);
+  // Consecutive failed sync-status polls: reset by a success (or a new sync),
+  // and the bound after which the page gives up following.
+  const syncPollFailures = useRef(0);
 
   const [detail, setDetail] = useState(NO_DETAIL);
   const [detailAttempt, setDetailAttempt] = useState(0);
@@ -568,7 +584,8 @@ function Guides() {
           running: status.status === 'syncing',
           progress: { synced: status.synced || 0, total: status.total || 0 },
           error: status.status === 'error' ? SYNC_FAILED_MESSAGE : null,
-          lastSync: status.last_sync || previous.lastSync
+          lastSync: status.last_sync || previous.lastSync,
+          statusUnavailable: false
         }));
       })
       .catch(() => {
@@ -581,18 +598,24 @@ function Guides() {
 
   // Poll sync-status while a sync runs. When it ends, the list is asked again
   // from its first page — once, not on a loop — whether it ended well or
-  // badly.
+  // badly. A poll that fails is not fatal on its own, but the bound of
+  // consecutive failures stops the loop with the status unknown: the note
+  // goes, the action is offered again, and nothing runs forever on a status
+  // route that cannot answer.
   useEffect(() => {
     if (!sync.running) return undefined;
+    syncPollFailures.current = 0;
     const interval = setInterval(() => {
       getGuidesSyncStatus()
         .then((response) => {
+          syncPollFailures.current = 0;
           const status = response.data || {};
           if (status.status === 'syncing') {
             setSync((previous) => ({
               ...previous,
               progress: { synced: status.synced || 0, total: status.total || 0 },
-              lastSync: status.last_sync || previous.lastSync
+              lastSync: status.last_sync || previous.lastSync,
+              statusUnavailable: false
             }));
             return;
           }
@@ -600,13 +623,19 @@ function Guides() {
             running: false,
             progress: { synced: status.synced || 0, total: status.total || 0 },
             error: status.status === 'error' ? SYNC_FAILED_MESSAGE : null,
-            lastSync: status.last_sync || previous.lastSync
+            lastSync: status.last_sync || previous.lastSync,
+            statusUnavailable: false
           }));
           setOffset(0);
           setAttempt((n) => n + 1);
         })
         .catch(() => {
-          // Keep polling; a single failed status check isn't fatal.
+          // Keep polling through a single failure; at the bound, stop with the
+          // status marked unavailable, as the mount read does.
+          syncPollFailures.current += 1;
+          if (syncPollFailures.current >= SYNC_POLL_MAX_FAILURES) {
+            setSync((previous) => ({ ...previous, running: false, statusUnavailable: true }));
+          }
         });
     }, SYNC_POLL_MS);
     return () => clearInterval(interval);
@@ -719,7 +748,8 @@ function Guides() {
         setSync((previous) => ({
           ...previous,
           progress: { synced: status.synced || 0, total: status.total || 0 },
-          lastSync: status.last_sync || previous.lastSync
+          lastSync: status.last_sync || previous.lastSync,
+          statusUnavailable: false
         }));
       })
       .catch(() => {
@@ -911,6 +941,7 @@ function Guides() {
             <DataStatus
               updatedAt={sync.lastSync}
               failed={sync.error !== null}
+              unavailable={sync.statusUnavailable && sync.error === null}
               label="Wiki guides"
             />
             <span className="guides-count" aria-live="polite">
