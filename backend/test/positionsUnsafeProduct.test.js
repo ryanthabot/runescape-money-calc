@@ -105,6 +105,20 @@ describe('the portfolio replay consumes unsafe_product', () => {
     expect(investedOf(state)).toBe(2999999997);
   });
 
+  it('a sale retires from the exact twin, not the drifted float sum', () => {
+    // The float sum accumulates each trade's rounded product: after the two
+    // buys it is 1009007197254740900 while the exact twin is
+    // 1009007197254740928 (Number(): 1009007197254741000). The sale retires
+    // its units from the best value known - the exact twin - so the basis it
+    // leaves behind is that value less the retired average, not the drifted
+    // sum less it (128 lower).
+    const buys = replayTrades([FLAGGED_BUY, HUGE_PRICE_BUY]);
+    const state = replayTrades([FLAGGED_BUY, HUGE_PRICE_BUY, trade(3, 'sell', 1, 2000000000)]);
+    expect(buys.boughtCost).not.toBe(Number(TWO_BUY_TRUE_TOTAL));
+    expect(state.boughtCostExact).toBeNull();
+    expect(state.boughtCost).toBe(Number(TWO_BUY_TRUE_TOTAL) - buys.avgCost);
+  });
+
   it('a sale retires basis in float and the exact carry yields to it', () => {
     // The retirement subtracts retired × average, and the average is a
     // quotient: after a partial sale the remaining basis is float-derived,

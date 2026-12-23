@@ -71,9 +71,11 @@ function parseTradedAt(value, fieldName) {
 
 // The portfolio replay (services/positions.js) multiplies quantity by
 // price_each for a buy's cost and a sell's proceeds, then divides and
-// multiplies the running average again, so a stored product above
-// Number.MAX_SAFE_INTEGER silently loses precision in the cost basis and P/L.
-// Every trade write path checks its pair with this one rule.
+// multiplies the running average again. Its buy basis takes a flagged row's
+// exact product (tradeProduct.js, below), but a sale's proceeds and retired
+// basis stay float, so a stored product above Number.MAX_SAFE_INTEGER still
+// loses precision in P/L. Every trade write path checks its pair with this
+// one rule.
 function parseTradeAmount(quantity, priceEach) {
   const product = quantity * priceEach;
   if (!Number.isSafeInteger(product)) {
@@ -90,12 +92,13 @@ function parseTradeAmount(quantity, priceEach) {
 // spellings (traded_at_iso), they are surfaced at read time. Every trade the
 // API serves (the list, and the single-trade responses of create, update and
 // ingest) carries unsafe_product, true when the stored quantity × price_each
-// exceeds Number.MAX_SAFE_INTEGER — the product the portfolio replay sums in
-// float, where it silently loses precision — and when it is true also carries
-// quantity_times_price, the exact product as a decimal string. The rule lives
-// in services/tradeProduct.js: the portfolio replay (services/positions.js)
-// consumes the same flag by the same rule, so the reader's flag and the
-// replay's exactness can never drift apart.
+// exceeds Number.MAX_SAFE_INTEGER (the product a float multiply rounds), and
+// when it is true also carries quantity_times_price, the exact product as a
+// decimal string. The rule lives in services/tradeProduct.js: the portfolio
+// replay (services/positions.js) takes a flagged buy's basis from that exact
+// product by the same rule, so the reader's flag and the replay's exactness
+// can never drift apart; a sale still retires a float amount, where the exact
+// carry yields.
 
 // api_item_id is stored as TEXT, so the filter is an exact string match.
 function parseItemIdFilter(value) {

@@ -55,10 +55,10 @@ function applyTrade(state, trade) {
     // unsafe_product consumed (issue #999): a flagged trade's cost enters the
     // basis from quantity_times_price — the exact product — not from the float
     // product that rounds the digits past Number.MAX_SAFE_INTEGER away. The
-    // carry rides beside the float sum above (which stays byte-identical) and
-    // yields whenever exactness ends: a non-whole field, a served string that
-    // disagrees with the derived product, or — because the retirement below
-    // subtracts a float amount, retired × average — any sale.
+    // carry rides beside the float sum above and yields whenever exactness
+    // ends: a non-whole field, a served string that disagrees with the derived
+    // product, or any sale (the retirement there is a float amount,
+    // retired × average; the sale first hands this value to the float sum).
     const exact = exactTotalOf(trade, qty, price);
     if (state.boughtCostExact !== null && exact !== null && Number.isInteger(basisQty)) {
       // The covering units carry no basis: the trade's contribution is the
@@ -70,18 +70,23 @@ function applyTrade(state, trade) {
     // The average divides once, from the exact total when it is held: one
     // rounding of the stored truth instead of the float chain's three
     // (product, sum, quotient). Number(exact) is the closest double to the
-    // exact total — the same rounding the string's own parse makes — so an
-    // unflagged history averages identically to before.
+    // exact total, the same rounding the string's own parse makes, so each
+    // trade's product rounds as the float product did; a total past 2^53
+    // still differs, because it rounds once here and at every addition in
+    // the float chain.
     const basis = state.boughtCostExact !== null ? Number(state.boughtCostExact) : state.boughtCost;
     state.avgCost = state.boughtQty > 0 ? basis / state.boughtQty : 0;
     state.heldQty += qty;
   } else {
     const tax = taxOnSale({ unitPrice: price, quantity: qty, name: trade.item_name });
     // The proceeds need no exact twin: Number(quantity_times_price) is the
-    // closest double to the exact product — the same value the float product
-    // already rounds to — and the realized figure passes through the average
-    // below anyway. The basis the sale retires is float-derived, so the exact
-    // carry ends here.
+    // closest double to the exact product and the realized figure passes
+    // through the average below anyway. The retirement is a float amount
+    // (retired × average), so the exact carry cannot stay exact past it: it
+    // hands its value to the float sum first - what remains starts from the
+    // best value known, not the sum's accumulated per-trade rounding - and
+    // then ends.
+    if (state.boughtCostExact !== null) state.boughtCost = Number(state.boughtCostExact);
     state.boughtCostExact = null;
     const proceeds = price * qty;
     const costBasis = qty * state.avgCost;
