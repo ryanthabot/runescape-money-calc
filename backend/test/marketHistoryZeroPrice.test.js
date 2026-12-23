@@ -143,7 +143,59 @@ describe('marketHistory.buildRange with a stored 0-price day', () => {
   });
 });
 
+describe('marketHistory.archivePrice with a stored 0 side', () => {
+  test('a 0 side is an unknown side, never a quote', () => {
+    // A Grand Exchange price is never really 0, the same rule the daily path
+    // already applies (#921/#943): the coordinate is the priced side alone.
+    expect(marketHistory.archivePrice({ buy: 0, sell: 40 })).toBe(40);
+    expect(marketHistory.archivePrice({ buy: 500, sell: 0 })).toBe(500);
+    // Both sides unknown: no coordinate at all.
+    expect(marketHistory.archivePrice({ buy: 0, sell: 0 })).toBeNull();
+    expect(marketHistory.archivePrice({ buy: 0, sell: null })).toBeNull();
+    // Two priced sides keep the midpoint.
+    expect(marketHistory.archivePrice({ buy: 400, sell: 600 })).toBe(500);
+  });
+
+  test('an archive row with both sides unknown joins the labelled gap', () => {
+    const now = Date.now();
+    const day = (n) => new Date(now - n * 86400000).toISOString().slice(0, 10);
+    const { points, gaps } = marketHistory.buildRange({
+      dailyRows: [],
+      archiveRows: [
+        { capturedAt: `${day(1)}T05:00:00.000Z`, kind: 'latest', buy: 0, buyTime: null, sell: 0, sellTime: null },
+        { capturedAt: `${day(0)}T05:00:00.000Z`, kind: 'latest', buy: 0, buyTime: null, sell: 40, sellTime: null }
+      ],
+      fromDay: day(1),
+      toDay: day(0),
+      now
+    });
+    // The first day stored no priced side: a gap label, not a 0 quote. The
+    // second serves its priced side alone, never a midpoint with the 0.
+    expect(points.map((p) => p.price)).toEqual([40]);
+    expect(gaps).toEqual([{ from: day(1), to: day(1), days: 1, kind: 'no stored data' }]);
+  });
+});
+
 describe('GET /api/market/history/:itemId (legacy last-90) with a stored 0-price day', () => {
+  test('the view reaches past unpriced rows so ma200 covers its whole window', async () => {
+    // 400 stored days, 50 of them unknown-price days inside the newest 289
+    // raw rows: 289 is only enough for a full ma200 window when every one of
+    // those rows is priced. 350 priced rows are stored, so the 200-day average
+    // is defined at the first served point (which has 260 priced
+    // predecessors) if the read reaches the whole store.
+    const rows = [];
+    for (let i = 0; i < 400; i += 1) {
+      const day = dayOffset(399 - i);
+      rows.push(i >= 150 && i < 200 ? { day, price: 0, volume: 55 } : { day, price: 1000 + i });
+    }
+    seedDaily(4151, rows);
+
+    const res = await request(app).get('/api/market/history/4151');
+    expect(res.status).toBe(200);
+    expect(res.body.points).toHaveLength(90);
+    expect(res.body.overlays.ma200[0]).not.toBeNull();
+  });
+
   test('the unknown-price day is not served as a quote; overlays stay priced and aligned', async () => {
     const rows = [];
     for (let i = 0; i < 100; i += 1) {

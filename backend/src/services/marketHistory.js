@@ -60,12 +60,15 @@ function ageOf(at, now) {
   return { at, age_seconds: ageSeconds(at, now) };
 }
 
-// One archive row's chart coordinate: the midpoint of the stored sides (the
-// known side when only one is stored). The stored buy/sell figures stay
-// verbatim on the point; a row with neither side has no price and is skipped.
+// One archive row's chart coordinate: the midpoint of the stored priced sides
+// (the priced side when only one is). A Grand Exchange price is never really
+// 0, the rule #921/#943 gave the daily path: a stored 0 side is an unknown
+// side, never a quote, so it can neither become a point at 0 nor drag a
+// midpoint toward 0. The stored buy/sell figures stay verbatim on the point;
+// a row with neither side priced has no price and is skipped.
 function archivePrice(row) {
-  const buy = Number.isFinite(row.buy) ? row.buy : null;
-  const sell = Number.isFinite(row.sell) ? row.sell : null;
+  const buy = isPriced(row.buy) ? row.buy : null;
+  const sell = isPriced(row.sell) ? row.sell : null;
   if (buy !== null && sell !== null) return (buy + sell) / 2;
   if (buy !== null) return buy;
   if (sell !== null) return sell;
