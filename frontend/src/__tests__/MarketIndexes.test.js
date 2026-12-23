@@ -143,6 +143,64 @@ describe('MarketIndexes', () => {
     expect(rune.querySelector('.rs-change')).toHaveTextContent('—');
   });
 
+  // Regression test for #1008: a series can land with no usable previous
+  // point (a single point, or an older point dropped as unpriced), and the
+  // backend answers change: null for it. A dash is no figure to stamp.
+  it('shows no day-change age when a fetched series has no previous point', async () => {
+    const single = index({
+      id: 'GE Rune Index',
+      name: 'Rune Index',
+      previous: null,
+      change: null,
+      change_pct: null,
+      series_fetched_at: new Date(Date.now() - 30 * 60 * 1000).toISOString()
+    });
+    getMarketIndexes.mockResolvedValue({ data: { indexes: [single] } });
+    render(<MarketIndexes />);
+    await screen.findAllByRole('listitem');
+
+    const rune = tile('Rune Index');
+    // The change is a dash and the fresh series stamp stays unshown beside it.
+    expect(within(rune).queryByText(/^day change/)).not.toBeInTheDocument();
+    const ages = rune.querySelectorAll('.market-index-age');
+    expect(ages).toHaveLength(1);
+    expect(ages[0]).toHaveTextContent(/^updated/);
+    expect(rune.querySelector('.rs-change')).toHaveTextContent('—');
+  });
+
+  // Regression test for #1008, second tail: a long-backed-off series' day
+  // change is no day change any more — past 48 hours it takes the shared
+  // DataStatus stale treatment ('Stale · N days', the amber dot) instead of
+  // the misnomer, per the recorded wording decision.
+  it('ages a day change older than 48 hours as stale, not as a day change', async () => {
+    const stale = index({
+      id: 'GE Metal Index',
+      name: 'Metal Index',
+      previous: 293,
+      change: 5,
+      change_pct: 1.71,
+      series_fetched_at: new Date(Date.now() - 3 * 24 * HOUR_MS).toISOString()
+    });
+    getMarketIndexes.mockResolvedValue({ data: { indexes: [stale] } });
+    render(<MarketIndexes />);
+    await screen.findAllByRole('listitem');
+
+    const metal = tile('Metal Index');
+    // The shared stale chip replaces the 'day change … ago' line.
+    const chip = metal.querySelector('.rs-data-status');
+    expect(chip).not.toBeNull();
+    expect(chip).toHaveAttribute('data-state', 'stale');
+    expect(chip).toHaveClass('rs-data-status--warning');
+    expect(chip).toHaveTextContent('Stale · 3 days');
+    expect(within(metal).queryByText(/^day change/)).not.toBeInTheDocument();
+    // The value's own age line is untouched.
+    const ages = metal.querySelectorAll('.market-index-age');
+    expect(ages).toHaveLength(1);
+    expect(ages[0]).toHaveTextContent(/^updated/);
+    // The change itself still shows.
+    expect(metal.querySelector('.rs-change')).toHaveTextContent('+5 (+1.7%)');
+  });
+
   it('loads as the shape of the strip: a tile per index, named for assistive technology', () => {
     getMarketIndexes.mockReturnValue(new Promise(() => {}));
     render(<MarketIndexes />);
