@@ -54,6 +54,34 @@ const NOTE = 'e2e trades page flow';
 // An item of the fixture catalogue (e2e/fixtures/rs-mapping.json), matched by
 // its exact name: "Iron arrow" also matches "Iron arrowheads".
 const ITEM = 'Iron arrow';
+// That catalogue entry's id, for the trades the accessibility pass seeds.
+const ITEM_ID = require('./fixtures/rs-mapping.json').find((item) => item.name === ITEM).id;
+
+// The trades the accessibility pass needs on the page: one in January and one
+// in February, so a From filter shows a subset with its own summary strip. They
+// are ordinary stored rows, written through the API, and removed afterwards.
+const AXE_NOTE = 'e2e trades axe states';
+const AXE_TRADES = [
+  {
+    item_name: ITEM,
+    api_item_id: ITEM_ID,
+    direction: 'buy',
+    quantity: 4,
+    price_each: 2500,
+    traded_at: '2026-01-15T09:30:00',
+    note: AXE_NOTE
+  },
+  {
+    item_name: ITEM,
+    api_item_id: ITEM_ID,
+    direction: 'sell',
+    quantity: 2,
+    price_each: 3000,
+    traded_at: '2026-02-20T11:00:00',
+    note: AXE_NOTE
+  }
+];
+
 const CSV_HEADER =
   'id,api_item_id,item_name,direction,quantity,price_each,traded_at,note,created_at,updated_at';
 
@@ -63,15 +91,31 @@ const entry = (page) => page.locator('tr.data-table-row, .data-table-card').filt
 // state's while there are none (offered once either way).
 const addTrade = (page) => page.getByRole('button', { name: 'Add trade' }).first();
 
-// Every trade this flow may have left behind (a run that failed after the
-// add), removed through the API so the flow starts from a clean slate.
-async function removeFlowTrades() {
+// Every trade this run may have left behind under a note (a run that failed
+// after the add), removed through the API so the flow starts from a clean slate.
+async function removeTrades(note) {
   const request = await apiRequest.newContext();
   try {
     const res = await request.get(`${API}/api/trades?limit=200`);
     const { trades } = await res.json();
     for (const trade of trades) {
-      if (trade.note === NOTE) await request.delete(`${API}/api/trades/${trade.id}`);
+      if (trade.note === note) await request.delete(`${API}/api/trades/${trade.id}`);
+    }
+  } finally {
+    await request.dispose();
+  }
+}
+
+// The accessibility pass's rows, written through the API: the edit dialog and
+// the delete confirmation need a stored trade, and the filter a second one.
+async function seedAxeTrades() {
+  const request = await apiRequest.newContext();
+  try {
+    for (const trade of AXE_TRADES) {
+      const created = await request.post(`${API}/api/trades`, { data: trade });
+      if (created.status() !== 201) {
+        throw new Error(`Seeding an axe trade answered ${created.status()}: ${await created.text()}`);
+      }
     }
   } finally {
     await request.dispose();
@@ -113,7 +157,7 @@ async function scan(page, selector) {
 }
 
 test('record a trade, see it listed, export the CSV and delete it', async ({ page }) => {
-  await removeFlowTrades();
+  await removeTrades(NOTE);
   await setPreference(page, 'runescape-calc-layout', 'ledger');
   await page.goto('/trades');
   await expect(page.locator('.trades-page')).toBeVisible();
@@ -213,11 +257,13 @@ test('a legacy trade whose product exceeds the safe integer is listed with an un
   }
 });
 
-test('the page, its flagged row, its item picker and its dialog have no serious or critical axe violation in either theme', async ({ page }) => {
+test('the page, its rows, its filtered list, its dialogs and its load error have no serious or critical axe violation', async ({ page }) => {
   // The legacy row is seeded for the whole scan: its unknown total and the
   // delete confirmation that repeats it are the newest markup on the page,
   // and a scan of a page without them proves nothing about them.
   seedFlaggedTrade();
+  await removeTrades(AXE_NOTE);
+  await seedAxeTrades();
   await setPreference(page, 'runescape-calc-layout', 'cards');
   try {
     await page.goto('/trades');
@@ -257,13 +303,65 @@ test('the page, its flagged row, its item picker and its dialog have no serious 
 
       // The flagged row's delete confirmation, which repeats its total.
       await flagged.getByRole('button', { name: /^Delete the buy/ }).click();
-      const confirm = page.getByRole('alertdialog');
-      await expect(confirm).toBeVisible();
+      const flaggedConfirm = page.getByRole('alertdialog');
+      await expect(flaggedConfirm).toBeVisible();
+      await settle(page);
+      await scan(page, '.modal-dialog');
+      await flaggedConfirm.getByRole('button', { name: 'Cancel' }).click();
+
+      // The list after a filter: a subset, with its own summary strip.
+      await page.getByLabel('From', { exact: true }).fill('2026-02-01');
+      const filtered = page
+        .locator('tr.data-table-row, .data-table-card')
+        .filter({ hasText: AXE_NOTE });
+      await expect(filtered).toHaveCount(1);
+      await expect(page.getByText(/trades? match(?:es)? the current filters/)).toBeVisible();
+      // The strip sums the filtered subset, not the whole log.
+      await expect(page.locator('.trades-totals')).toContainText('6,000 gp');
+      await settle(page);
+      await scan(page, '.trades-page');
+
+      // The edit dialog, opened from the row and prefilled from the stored trade.
+      await filtered.getByRole('button', { name: /^Edit / }).click();
+      const edit = page.getByRole('dialog', { name: 'Edit trade' });
+      await expect(edit).toBeVisible();
+      await expect(edit.getByLabel(/^Item/)).toHaveValue(ITEM);
+      await expect(edit.getByLabel(/^Quantity/)).toHaveValue('2');
+      await expect(edit.getByLabel(/^Price each/)).toHaveValue('3,000');
+      await expect(edit.getByLabel(/^Traded on/)).toHaveValue('2026-02-20');
+      await expect(edit.getByText('6,000 gp')).toBeVisible();
+      await settle(page);
+      await scan(page, '.modal-dialog');
+      await edit.getByRole('button', { name: 'Cancel' }).click();
+
+      // The delete confirmation behind ConfirmModal.
+      await filtered.getByRole('button', { name: /^Delete / }).click();
+      const confirm = page.getByRole('alertdialog', { name: 'Delete this trade?' });
+      await expect(confirm).toContainText('Sell 2 × Iron arrow for 6,000 gp');
       await settle(page);
       await scan(page, '.modal-dialog');
       await confirm.getByRole('button', { name: 'Cancel' }).click();
     }
+
+    // The load-error state, in the light theme: the error ink and the tint no
+    // other scan reads. The list request is answered with a server error.
+    await page.route('**/api/trades?*', (route) =>
+      route.fulfill({
+        status: 500,
+        contentType: 'application/json',
+        body: JSON.stringify({ error: { message: 'E2E forced load failure' } })
+      })
+    );
+    await page.goto('/trades');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    const errorState = page.locator('.trades-page').getByRole('alert');
+    await expect(errorState).toContainText('E2E forced load failure');
+    await expect(errorState.getByRole('button', { name: 'Retry' })).toBeVisible();
+    await settle(page);
+    await scan(page, '.trades-page');
+    await page.unroute('**/api/trades?*');
   } finally {
     removeFlaggedTrade();
+    await removeTrades(AXE_NOTE);
   }
 });
