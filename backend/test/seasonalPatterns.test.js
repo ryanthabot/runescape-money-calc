@@ -581,6 +581,90 @@ All times are in UTC.
     expect(deep[0].notes).toBe('A B');
   });
 
+  // The one-level-per-pass loop stripTemplates replaced (#930), verbatim: the
+  // oracle of the agreement test below, never imported by the implementation.
+  function referenceStripTemplates(text) {
+    let value = text;
+    let previous;
+    do {
+      previous = value;
+      value = value.replace(/\{\{[^{}]*\}\}/g, '');
+    } while (value !== previous);
+    return value;
+  }
+
+  // Deterministic LCG (mulberry32), as stripMarkup.test.js uses: the same
+  // strings every run, so a failure reproduces from its seed.
+  function mulberry32(seed) {
+    let a = seed;
+    return () => {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // Issue #1044: the depth-six pin above is prose about the old loop's output,
+  // not a comparison against it. The linear stripper's risk is the odd input -
+  // unbalanced braces, a closer before an opener, deep runs - where "strip
+  // every innermost template until stable" and one pass over a stack could
+  // disagree, so pin the two against each other on seeded random brace strings
+  // through the notes cell, plainText's real caller.
+  test('stripTemplates agrees with the one-level-per-pass loop on seeded random brace strings', () => {
+    const TOKENS = ['{{', '}}', '|', 'font', 'x', ' '];
+    const next = mulberry32(0x930);
+    const inputs = [
+      // The odd shapes named above, pinned by hand as well as by the randoms:
+      // unbalanced braces both ways, a closer before an opener, a lone brace
+      // between an opener and its closer, and deep runs.
+      '',
+      '{{',
+      '}}',
+      '}}{{',
+      '{{a}}',
+      '{{a}}}',
+      '{{{a}}',
+      '{{a}b}}',
+      '{{a}}{{b}}',
+      '{{font|{{tooltip|hidden|shown}}}}',
+      '{{'.repeat(40) + 'x' + '}}'.repeat(40),
+      '}}'.repeat(40) + 'x' + '{{'.repeat(40)
+    ];
+    while (inputs.length < 500) {
+      const length = 1 + Math.floor(next() * 24); // 1..24 tokens
+      let input = '';
+      for (let k = 0; k < length; k += 1) {
+        // '||' is the table's own cell separator, so never let a pipe follow
+        // a pipe: the whole random string must stay one notes cell.
+        const choices = input.endsWith('|') ? TOKENS.filter((token) => token !== '|') : TOKENS;
+        input += choices[Math.floor(next() * choices.length)];
+      }
+      inputs.push(input);
+    }
+
+    // On this alphabet plainText's other passes are no-ops (no '<', '[', ']'
+    // or apostrophes), so the notes are exactly the oracle's output with the
+    // whitespace collapse and trim plainText ends on.
+    function expectedNotes(input) {
+      return referenceStripTemplates(input).replace(/\s+/g, ' ').trim();
+    }
+
+    const mismatches = [];
+    for (const input of inputs) {
+      const parsed = seasonalPatterns.parseEventTable(notesCellTable(input));
+      const got = parsed.length === 1 ? parsed[0].notes : `${parsed.length} occurrences`;
+      const want = expectedNotes(input);
+      if (got !== want && mismatches.length < 5) {
+        mismatches.push(
+          `input ${JSON.stringify(input)}\n  got  ${JSON.stringify(got)}\n  want ${JSON.stringify(want)}`
+        );
+      }
+    }
+    expect(mismatches).toEqual([]);
+  });
+
   // The regression test for issue #930: plainText used to remove only the
   // innermost template level per pass and loop until stable, so a notes cell
   // nested N levels deep cost N full-string passes: quadratic in depth x
