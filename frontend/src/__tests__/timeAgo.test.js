@@ -100,7 +100,7 @@ describe('formatDay', () => {
 describe('figureAge', () => {
   // A market figure's age in the API's own words, composed from the two
   // primitives above. The backend serves each figure's age as
-  // `{ at, age_seconds }` (services/marketHistory.js `ageOf`): the stored
+  // `{ at, age_seconds }` (routes/market.js `summaryFigure`): the stored
   // UTC day for daily-history figures, an ISO time plus its seconds for live
   // ones. The rule is the one the Screener's movers have always shown: a
   // bare stored day is that day, an age in seconds is so long ago, any other
@@ -121,6 +121,10 @@ describe('figureAge', () => {
 
   it('prefers an age in seconds over a non-bare at', () => {
     expect(figureAge({ age: { at: '2026-12-20T03:00:00.000Z', age_seconds: 300 } })).toBe('5 min ago');
+  });
+
+  it('ignores a non-string at when it has an age in seconds', () => {
+    expect(figureAge({ age: { at: 1739990400000, age_seconds: 300 } })).toBe('5 min ago');
   });
 
   it('treats a non-bare string at as a time and writes its day, like formatDay', () => {
