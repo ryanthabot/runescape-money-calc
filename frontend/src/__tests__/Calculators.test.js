@@ -161,11 +161,11 @@ describe('Calculators (alchemiser)', () => {
     expect(screen.getByText(/65 an hour · 8\.125 per item/)).toBeInTheDocument();
     expect(screen.getByText(/wiki.s own figure is about 162 gp per item in charges/)).toBeInTheDocument();
 
-    // The picker row shows the two figures this calculator turns on, each in
-    // its own column with its unit.
+    // The picker row shows the two figures this calculator turns on: bare
+    // compact figures, the unit carried once in each column's header.
     const pickerRow = screen.getByRole('row', { name: /Rune sword/ });
-    expect(within(pickerRow).getByText('12.5k gp')).toBeInTheDocument();
-    expect(within(pickerRow).getByText('18.7k gp')).toBeInTheDocument();
+    expect(within(pickerRow).getByText('12.5k')).toBeInTheDocument();
+    expect(within(pickerRow).getByText('18.7k')).toBeInTheDocument();
   });
 
   it('answers in a result strip of two Stats: each figure with its kind', async () => {
@@ -180,9 +180,9 @@ describe('Calculators (alchemiser)', () => {
     const tiles = within(strip).getAllByText(/^(Profit per hour|Profit per item)$/).map((label) => label.closest('.stat'));
     expect(tiles).toHaveLength(2);
     expect(tiles[0]).toHaveClass('calc-stat-lead');
-    expect(within(tiles[0]).getByText('-53,124 gp')).toHaveClass('gp-figure', 'trend-negative');
+    expect(within(tiles[0]).getByText('-53,124 gp')).toHaveClass('rs-money', 'trend-negative');
     expect(within(tiles[0]).getByText('live-computed · 8 items an hour')).toBeInTheDocument();
-    expect(within(tiles[1]).getByText('-6,641 gp')).toHaveClass('gp-figure', 'trend-negative');
+    expect(within(tiles[1]).getByText('-6,641 gp')).toHaveClass('rs-money', 'trend-negative');
     expect(within(tiles[1]).getByText('live-computed')).toBeInTheDocument();
   });
 
@@ -223,7 +223,7 @@ describe('Calculators (alchemiser)', () => {
 
     const highAlch = within(table).getByRole('row', { name: /High Alch value/ });
     expect(within(highAlch).getByText('wiki-stated')).toBeInTheDocument();
-    expect(within(highAlch).getByText('12,480 gp')).toHaveClass('gp-figure');
+    expect(within(highAlch).getByText('12,480 gp')).toHaveClass('rs-money');
 
     const charges = within(table).getByRole('row', { name: /Machine charges \(8\.125\)/ });
     expect(within(charges).getByText('wiki-stated · 20 gp per charge')).toBeInTheDocument();
@@ -235,9 +235,39 @@ describe('Calculators (alchemiser)', () => {
     // The two answers are totals, signed, and coloured with their sign.
     const perItem = within(table).getByRole('row', { name: /Profit per item/ });
     const perItemFigure = within(perItem).getByText('-6,641 gp');
-    expect(perItemFigure).toHaveClass('gp-figure');
+    expect(perItemFigure).toHaveClass('rs-money');
     expect(perItemFigure.closest('td')).toHaveClass('calc-line-total', 'trend-negative');
     expect(within(table).getByRole('row', { name: /Items per hour/ })).toHaveTextContent('wiki-stated8');
+  });
+
+  it('writes every figure through the shared Money figure, not the gp-figure seam', async () => {
+    renderPage();
+    await searchAndPick();
+    await screen.findAllByText('Profit per hour');
+
+    // The result strip's two answers: Money, signed, in the colour of the sign.
+    const tiles = within(answerBlock())
+      .getAllByText(/^(Profit per hour|Profit per item)$/)
+      .map((label) => label.closest('.stat'));
+    expect(within(tiles[0]).getByText('-53,124 gp')).toHaveClass('rs-money', 'trend-negative');
+    expect(within(tiles[1]).getByText('-6,641 gp')).toHaveClass('rs-money', 'trend-negative');
+
+    // The working table's figures: Money, never the seam's gp-figure span.
+    const table = workingTable();
+    expect(within(table).getByText('12,480 gp')).toHaveClass('rs-money');
+    expect(within(table).getByText('-6,641 gp')).toHaveClass('rs-money', 'trend-negative');
+
+    // The constants block's price cap: a full Money figure in prose.
+    const constants = screen.getByText('Fixed by the wiki').closest('[role="group"]');
+    expect(within(constants).getByText('500,000 gp')).toHaveClass('rs-money');
+
+    // The picker's two figures: bare compact Money under unit-carrying headers.
+    const pickerRow = screen.getByRole('row', { name: /Rune sword/ });
+    const pickerTable = pickerRow.closest('table');
+    expect(within(pickerTable).getByRole('columnheader', { name: 'High Alch (gp)' })).toBeInTheDocument();
+    expect(within(pickerTable).getByRole('columnheader', { name: 'GE price (gp)' })).toBeInTheDocument();
+    expect(within(pickerRow).getByText('12.5k')).toHaveClass('rs-money');
+    expect(within(pickerRow).getByText('18.7k')).toHaveClass('rs-money');
   });
 
   it('holds the result’s shape with a stat skeleton while the first answer is calculated', async () => {
