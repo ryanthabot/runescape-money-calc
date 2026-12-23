@@ -1,7 +1,7 @@
-import { formatGp, formatGpSigned } from '../money';
+import { exactGp, formatGp, formatGpExact, formatGpSigned } from '../money';
 import { trendClass } from '../trendClass';
 
-const isKnown = (value) => typeof value === 'number' && Number.isFinite(value);
+const isKnownNumber = (value) => typeof value === 'number' && Number.isFinite(value);
 
 // money.js always writes the unit; where the column header carries it, the
 // figure is the same text without that ending.
@@ -26,6 +26,10 @@ function inUnit(text, unit) {
  * collection, a portfolio) — never for a price. An unknown amount is an em
  * dash in the muted ink, never 0.
  *
+ * A decimal digit string is an exact whole-gp amount past what a number holds
+ * exactly (the server's `quantity_times_price`): it is grouped as text, never
+ * compacted (that form rounds), and any other string is unknown.
+ *
  * `unit` names another currency the amount is counted in (`tokkul`): the same
  * figure, with that unit in the place of gp — kept even with `showUnit={false}`,
  * because a column header that says gp does not speak for it.
@@ -45,19 +49,23 @@ function Money({
   className = '',
   ...rest
 }) {
+  const exact = exactGp(value);
+  const known = exact !== null || isKnownNumber(value);
   const classes = ['rs-money'];
   if (emphasis) classes.push('rs-money--emphasis');
   if (hero) classes.push('rs-money--hero');
-  if (signed) classes.push(trendClass(value));
-  if (!isKnown(value)) classes.push('rs-figure--unknown');
+  if (signed) classes.push(trendClass(exact ?? value));
+  if (!known) classes.push('rs-figure--unknown');
   if (className) classes.push(className);
 
-  let text = signed ? formatGpSigned(value, { compact }) : formatGp(value, { compact });
-  if (isKnown(value)) text = inUnit(text, unit);
+  let text;
+  if (exact !== null) text = formatGpExact(exact, { signed });
+  else text = signed ? formatGpSigned(value, { compact }) : formatGp(value, { compact });
+  if (known) text = inUnit(text, unit);
 
   // Another currency is always named: a column header that says gp does not
   // speak for a line sold in tokkul.
-  const shown = showUnit || (isKnown(value) && unit !== 'gp') ? text : withoutUnit(text);
+  const shown = showUnit || (known && unit !== 'gp') ? text : withoutUnit(text);
 
   return (
     <span className={classes.join(' ')} {...rest}>

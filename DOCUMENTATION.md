@@ -1206,9 +1206,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   job. Both fields are consumed, never ignored: the portfolio replay
   (`services/positions.js`, shared with the net-worth series) computes a flagged
   trade's cost from `quantity_times_price` instead of the float product, and the
-  Trades page shows a flagged row's total as the unknown figure (the shared em
-  dash, as the summary strip writes an unsafe sum), in the row and in its delete
-  confirmation.
+  Trades page shows a flagged row's exact total through the shared money figure
+  (the row, its delete confirmation, and the summary strip, whose sums add the
+  exact products as BigInt and keep an exact sum's digits rather than going
+  unknown past the safe range; a total with no exact product stays unknown).
   `GET /api/trades/export` streams the whole filtered set as RFC
   4180 CSV with the same order and exclusion (the older `/export.csv` spelling still
   answers), and names how many a date filter dropped

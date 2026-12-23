@@ -18,6 +18,12 @@ describe('trendClass', () => {
     expect(trendClass(-0)).toBe('trend-neutral');
   });
 
+  it('classifies an exact gp amount by its sign', () => {
+    expect(trendClass(999999998000000001n)).toBe('trend-positive');
+    expect(trendClass(0n)).toBe('trend-neutral');
+    expect(trendClass(-2500000n)).toBe('trend-negative');
+  });
+
   it('maps a missing or broken value to trend-neutral, never a trend', () => {
     expect(trendClass(null)).toBe('trend-neutral');
     expect(trendClass(undefined)).toBe('trend-neutral');
