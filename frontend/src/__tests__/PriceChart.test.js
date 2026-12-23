@@ -679,10 +679,27 @@ describe('PriceChart', () => {
     expect(chart).toHaveAccessibleDescription(/Jan 7, 2026 \(1 day\)/);
   });
 
+  // The answer is a ranged one, as `GET /api/market/history/:id?days=N`
+  // serves it (routes/market.js): `gaps` and `range` come together, and a gap
+  // day is never a point (#943). The chart finds the pressed range's first
+  // day from `range` alone - with days missing it is not the seventh point's
+  // - so an answer carrying `gaps` without `range`, a shape the route never
+  // serves, clips nothing and the gap keeps its whole six days.
   it('counts a gap clipped by the pressed range over the drawn days only', async () => {
     const data = quarter();
-    const gaps = [{ from: '2026-12-09', to: '2026-12-14', days: 6, kind: 'no stored data' }];
-    api.getItemHistory.mockResolvedValue({ data: { points: data.points, overlays: data.overlays, gaps } });
+    const gap = { from: '2026-12-09', to: '2026-12-14', days: 6, kind: 'no stored data' };
+    const stored = data.points.map((point) => point.day < gap.from || point.day > gap.to);
+    api.getItemHistory.mockResolvedValue({
+      data: {
+        points: data.points.filter((_, i) => stored[i]),
+        overlays: Object.fromEntries(
+          Object.entries(data.overlays).map(([key, values]) => [key, values.filter((_, i) => stored[i])])
+        ),
+        gaps: [gap],
+        // 20 Sep to 18 Dec: the 90 days the fixture holds.
+        range: { days: 90, from: '2026-09-20T00:00:00.000Z', to: '2026-12-18T23:59:59.999Z' }
+      }
+    });
     render(<ItemHistoryChart itemId={4151} ranges={CHART_RANGES} />);
     const chart = await screen.findByRole('img');
     expect(chart).toHaveAccessibleDescription(/Dec 9, 2026 to Dec 14, 2026 \(6 days\)/);
@@ -690,7 +707,9 @@ describe('PriceChart', () => {
     fireEvent.click(
       within(screen.getByRole('group', { name: 'Chart range' })).getByRole('button', { name: '7D' })
     );
-    // The 7-day window is Dec 12 to Dec 18: the gap is cut to Dec 12-14.
+    // The 7-day window is Dec 12 to Dec 18. Its seven points reach back to
+    // Dec 6, because the gap's days hold none: only `range` says where the
+    // window starts, and the gap is cut to its Dec 12-14 days.
     expect(screen.getByRole('img')).toHaveAccessibleDescription(
       /Dec 12, 2026 to Dec 14, 2026 \(3 days\)/
     );
