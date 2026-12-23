@@ -151,10 +151,17 @@ describe('CollectionDetail ages its guide prices', () => {
   });
 
   it('shows no age while prices load and none for an unpriced row', async () => {
+    // The answer waits on a promise made at mock time, so the resolve is in
+    // hand however the effect flush lands. A resolve captured only inside
+    // the mock's own closure stays undefined until the page's prices effect
+    // runs, and waitFor can observe the rows' commit before React flushes
+    // that effect (its polls run outside act) — the dereference below then
+    // throws and the suite fails on a loaded runner, as CI did on the first
+    // landing of the Smithing head-link layouts (PR #1014's merge, where the
+    // dice landed; the race is this suite's, not that change's).
     let resolvePrices;
-    api.getPrices.mockImplementation(
-      () => new Promise((resolve) => { resolvePrices = resolve; })
-    );
+    const pricesOnHold = new Promise((resolve) => { resolvePrices = resolve; });
+    api.getPrices.mockImplementation(() => pricesOnHold);
 
     renderPage();
     await screen.findByText('Abyssal whip');
