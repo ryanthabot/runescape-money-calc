@@ -1,0 +1,28 @@
+[WebServer] (node:24584) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:20892) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 17 tests using 1 worker
+
+(node:4832) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [chromium] ΓÇ║ e2e\high-alch.spec.js:154:1 ΓÇ║ the table re-queries the server from the first chunk on every sort change (608ms)
+  ok  2 [chromium] ΓÇ║ e2e\high-alch.spec.js:171:1 ΓÇ║ the fire-rune stepper sends its count, and the strip follows it (595ms)
+  ok  3 [chromium] ΓÇ║ e2e\high-alch.spec.js:199:1 ΓÇ║ rows link the item to the wiki, and the link opens no drawer; an unknown price is a dash (3.3s)
+  ok  4 [chromium] ΓÇ║ e2e\high-alch.spec.js:230:1 ΓÇ║ the details button opens the drawer, Escape closes it and focus comes back (696ms)
+  ok  5 [chromium] ΓÇ║ e2e\high-alch.spec.js:255:1 ΓÇ║ every layout opens on its own arrangement and the view switch flips it (1.1s)
+  ok  6 [chromium] ΓÇ║ e2e\high-alch.spec.js:275:1 ΓÇ║ a failed load is an error with a Retry, never "no matches" (421ms)
+  ok  7 [chromium] ΓÇ║ e2e\high-alch.spec.js:299:1 ΓÇ║ a failed next chunk keeps the loaded rows and offers a Retry for that chunk (3.9s)
+  ok  8 [chromium] ΓÇ║ e2e\high-alch.spec.js:358:1 ΓÇ║ High Alch is accessible in both themes, in every layout and both arrangements (6.9s)
+  ok  9 [chromium] ΓÇ║ e2e\shop-deals.spec.js:175:1 ΓÇ║ the table re-queries the server from the first chunk on every sort change (574ms)
+  ok 10 [chromium] ΓÇ║ e2e\shop-deals.spec.js:210:1 ΓÇ║ served deals carry the after-tax contract figures (357ms)
+  ok 11 [chromium] ΓÇ║ e2e\shop-deals.spec.js:255:1 ΓÇ║ rows link the item and the shop to the wiki, and the links open no drawer (440ms)
+  ok 12 [chromium] ΓÇ║ e2e\shop-deals.spec.js:279:1 ΓÇ║ the details button opens the deal, Escape closes it and focus comes back (605ms)
+  ok 13 [chromium] ΓÇ║ e2e\shop-deals.spec.js:305:1 ΓÇ║ every layout opens on its own arrangement and the view switch flips it (1.0s)
+  ok 14 [chromium] ΓÇ║ e2e\shop-deals.spec.js:325:1 ΓÇ║ the header ages the shop prices, counts the deals and offers the harvest once (364ms)
+  ok 15 [chromium] ΓÇ║ e2e\shop-deals.spec.js:345:1 ΓÇ║ a failed load is an error with a Retry, never "no matches" (402ms)
+  ok 16 [chromium] ΓÇ║ e2e\shop-deals.spec.js:360:1 ΓÇ║ Shop deals is accessible in both themes, in every layout and both arrangements (7.6s)
+  ok 17 [chromium] ΓÇ║ e2e\shop-deals.spec.js:406:1 ΓÇ║ shop deals serve the empty state from disk, poll nothing and harvest on demand (20.6s)
+
+  17 passed (52.4s)
