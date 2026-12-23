@@ -378,6 +378,24 @@ describe('Trades list', () => {
     expect(within(strip).getByText('2 buys')).toBeInTheDocument();
   });
 
+  it('keeps a side unknown when a trade’s price is unknown, never summing it as 0', async () => {
+    // A stored 0 (and no price at all) is an unknown, as the row's dash says:
+    // the strip must not show a confident sum that silently omits the trade.
+    api.getTrades.mockResolvedValue(
+      page([
+        { ...WHIP_BUY, id: 21, item_name: 'Zero-priced buy', price_each: 0 },
+        WHIP_BUY,
+        { ...WHIP_SELL, id: 22, item_name: 'Null-priced sell', price_each: null },
+        WHIP_SELL
+      ])
+    );
+    renderPage();
+    const strip = await screen.findByRole('list', { name: 'Trade totals' });
+    expect(within(strip).getAllByText('—')).toHaveLength(2);
+    expect(within(strip).getByText('2 buys')).toBeInTheDocument();
+    expect(within(strip).getByText('2 sells')).toBeInTheDocument();
+  });
+
   it('says which trades the strip summed when more of the log remains to load', async () => {
     api.getTrades.mockResolvedValue(page(TRADES, { count: 10 }));
     renderPage();
