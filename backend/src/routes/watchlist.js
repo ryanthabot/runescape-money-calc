@@ -45,24 +45,46 @@ function priceMeta(fetchedAt) {
   };
 }
 
+// The instant a meta describes, from a feed timestamp (the ISO instant the
+// /latest entry carries) or a ms epoch. An unparseable instant yields NaN so
+// the caller falls back instead of showing a wrong age.
+function instantMs(value) {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (typeof value === 'string' && value !== '') {
+    const ms = Date.parse(value);
+    if (Number.isFinite(ms)) return ms;
+  }
+  return NaN;
+}
+
 // Same price path as GET /api/prices: /latest first, then the catalogue price,
 // then null/'unknown' when no source has a number (#257). Never fabricate 0.
 // A row whose item is no longer in the catalogue mapping is reported as
 // unknown (honest, no crash) rather than guessing.
-function buildPrice(item, latestEntry, fetchedAt) {
-  const meta = priceMeta(fetchedAt);
+//
+// Each branch ages the figure it actually used: a latest price carries the
+// feed's own instant (services/weirdgloop.js keeps it beside the price as the
+// wiki attribution line for that trade), a catalogue price the catalogue's
+// fetch time. Values never change - only the meta that describes them. A feed
+// entry without a readable instant keeps the catalogue's meta, the only age
+// the app then knows, rather than an invented one.
+function buildPrice(item, latestEntry, fetchedAt, latestAt) {
   if (!item) {
-    return { value: null, kind: 'unknown', ...meta };
+    return { value: null, kind: 'unknown', ...priceMeta(fetchedAt) };
   }
-  const hasLive = typeof latestEntry === 'number';
   const dumpPrice = item.price || item.value || null;
-  if (hasLive) {
-    return { value: latestEntry, kind: 'latest', ...meta };
+  if (typeof latestEntry === 'number') {
+    const instant = instantMs(latestAt);
+    return {
+      value: latestEntry,
+      kind: 'latest',
+      ...priceMeta(Number.isFinite(instant) ? instant : fetchedAt)
+    };
   }
   if (dumpPrice === null) {
-    return { value: null, kind: 'unknown', ...meta };
+    return { value: null, kind: 'unknown', ...priceMeta(fetchedAt) };
   }
-  return { value: dumpPrice, kind: 'dump', ...meta };
+  return { value: dumpPrice, kind: 'dump', ...priceMeta(fetchedAt) };
 }
 
 // GET /api/watchlist
@@ -80,6 +102,9 @@ router.get('/', async (req, res, next) => {
       weirdgloop.getLatestPrices(ids)
     ]);
     const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+    // The feed's own instants beside the prices: a latest-priced row labels
+    // its age with them, not with the catalogue's.
+    const latestTimestamps = weirdgloop.getLatestTimestamps(ids);
     const byId = new Map(mapping.map((item) => [String(item.id), item]));
 
     const items = rows.map((row) => {
@@ -87,7 +112,7 @@ router.get('/', async (req, res, next) => {
       const item = byId.get(key);
       return {
         ...row,
-        price: buildPrice(item, latest[key], fetchedAt)
+        price: buildPrice(item, latest[key], fetchedAt, latestTimestamps[key])
       };
     });
 

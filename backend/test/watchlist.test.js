@@ -7,7 +7,12 @@ const app = require('../src/index');
 const weirdgloop = require('../src/services/weirdgloop');
 const { getDatabase } = require('../src/models/database');
 
-const NOW = Date.parse('2026-12-18T00:05:00Z');
+const FEED_AGE_SECONDS = 2 * 60 * 60;
+const CATALOG_AGE_SECONDS = 38 * 60 * 60;
+// Two hours after the feed's instant, so every price age is positive and exact.
+const NOW = weirdgloop.LATEST_FETCHED_AT + FEED_AGE_SECONDS * 1000;
+const FEED_INSTANT = weirdgloop.LATEST_TIMESTAMPS['4151'];
+const CATALOG_INSTANT = new Date(weirdgloop.CATALOG_FETCHED_AT).toISOString();
 
 describe('/api/watchlist', () => {
   beforeEach(() => {
@@ -61,12 +66,13 @@ describe('/api/watchlist', () => {
 
     const whip = res.body.items[0];
     expect(whip.wiki_url).toBe('https://runescape.wiki/w/Abyssal%20whip');
-    // 4151 has a latest price in the mock -> kind latest, value from latest
+    // 4151 has a latest price in the mock -> kind latest, value from latest,
+    // aged by the feed's own instant (not the catalogue's).
     expect(whip.price).toEqual({
       value: 1600000,
       kind: 'latest',
-      fetched_at: '2026-12-18T00:00:00.000Z',
-      age_seconds: 300
+      fetched_at: FEED_INSTANT,
+      age_seconds: FEED_AGE_SECONDS
     });
 
     const coins = res.body.items[1];
@@ -74,8 +80,8 @@ describe('/api/watchlist', () => {
     expect(coins.price).toEqual({
       value: 1,
       kind: 'dump',
-      fetched_at: '2026-12-18T00:00:00.000Z',
-      age_seconds: 300
+      fetched_at: CATALOG_INSTANT,
+      age_seconds: CATALOG_AGE_SECONDS
     });
   });
 
@@ -87,8 +93,8 @@ describe('/api/watchlist', () => {
     expect(item.item_name).toBe('Unpriced relic');
     expect(item.price.value).toBeNull();
     expect(item.price.kind).toBe('unknown');
-    expect(item.price.fetched_at).toBe('2026-12-18T00:00:00.000Z');
-    expect(item.price.age_seconds).toBe(300);
+    expect(item.price.fetched_at).toBe(CATALOG_INSTANT);
+    expect(item.price.age_seconds).toBe(CATALOG_AGE_SECONDS);
   });
 
   it('keeps a row honest when its item is missing from the catalogue', async () => {
@@ -105,8 +111,8 @@ describe('/api/watchlist', () => {
     expect(item.price).toEqual({
       value: null,
       kind: 'unknown',
-      fetched_at: '2026-12-18T00:00:00.000Z',
-      age_seconds: 300
+      fetched_at: CATALOG_INSTANT,
+      age_seconds: CATALOG_AGE_SECONDS
     });
   });
 
