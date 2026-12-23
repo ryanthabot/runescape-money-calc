@@ -1220,6 +1220,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   (the row, its delete confirmation, and the summary strip, whose sums add the
   exact products as BigInt and keep an exact sum's digits rather than going
   unknown past the safe range; a total with no exact product stays unknown).
+  The unknown case carries a short "Too large to show" flag, and one `Note`
+  under the strip explains it in the player's terms (no exact product was
+  stored, so the portfolio uses the rounded total). The flag and the figure
+  point at that note with `aria-describedby`, so the explanation is real text
+  in the accessibility tree, never a pointer-only `title`.
   `GET /api/trades/export` streams the whole filtered set as RFC
   4180 CSV with the same order and exclusion (the older `/export.csv` spelling still
   answers), and names how many a date filter dropped

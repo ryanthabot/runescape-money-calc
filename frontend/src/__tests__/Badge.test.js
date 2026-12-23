@@ -18,4 +18,16 @@ describe('Badge', () => {
     render(<Badge>neutral</Badge>);
     expect(screen.getByText('neutral')).toHaveClass('rs-badge--neutral');
   });
+
+  it('forwards the attributes it is given, so a badge can carry its own description', () => {
+    render(
+      <>
+        <Badge aria-describedby="why-flagged">flagged</Badge>
+        <p id="why-flagged">The reason it is flagged.</p>
+      </>
+    );
+    const badge = screen.getByText('flagged');
+    expect(badge).toHaveAttribute('aria-describedby', 'why-flagged');
+    expect(badge).toHaveAccessibleDescription('The reason it is flagged.');
+  });
 });

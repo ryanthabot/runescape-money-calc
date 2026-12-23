@@ -50,6 +50,26 @@ function removeFlaggedTrade() {
   flaggedTradeDb().run('DELETE FROM trades WHERE api_item_id = ?', [FLAGGED_ITEM_ID]);
 }
 
+// The same flag with no exact product to serve: a stored field is not a whole
+// number, so the API leaves quantity_times_price out and the page writes the
+// unknown figure with its flag. The accessibility pass scans that flag too.
+const NON_WHOLE_ITEM_ID = '7002';
+const NON_WHOLE_NOTE = 'e2e non-whole product row';
+
+function seedNonWholeTrade() {
+  const { run } = flaggedTradeDb();
+  run('DELETE FROM trades WHERE api_item_id = ?', [NON_WHOLE_ITEM_ID]);
+  run(
+    `INSERT INTO trades (item_name, api_item_id, direction, quantity, price_each, traded_at, note)
+     VALUES ('Rounded haul', ?, 'buy', 1.5, 999999999, '2026-01-01T10:00:00', ?)`,
+    [NON_WHOLE_ITEM_ID, NON_WHOLE_NOTE]
+  );
+}
+
+function removeNonWholeTrade() {
+  flaggedTradeDb().run('DELETE FROM trades WHERE api_item_id = ?', [NON_WHOLE_ITEM_ID]);
+}
+
 const NOTE = 'e2e trades page flow';
 // An item of the fixture catalogue (e2e/fixtures/rs-mapping.json), matched by
 // its exact name: "Iron arrow" also matches "Iron arrowheads".
@@ -250,6 +270,7 @@ test('a legacy trade whose product exceeds the safe integer is listed with its e
     await expect(total).toHaveText('999,999,998,000,000,001');
     await expect(total).not.toHaveClass(/rs-figure--unknown/);
     await expect(row).not.toContainText('Unsafe product');
+
   } finally {
     removeFlaggedTrade();
   }
@@ -260,6 +281,7 @@ test('the page, its rows, its filtered list, its dialogs and its load error have
   // delete confirmation that repeats it are the newest markup on the page,
   // and a scan of a page without them proves nothing about them.
   seedFlaggedTrade();
+  seedNonWholeTrade();
   await removeTrades(AXE_NOTE);
   await seedAxeTrades();
   await setPreference(page, 'runescape-calc-layout', 'cards');
@@ -278,6 +300,15 @@ test('the page, its rows, its filtered list, its dialogs and its load error have
       await expect(flagged).toHaveCount(1);
       await expect(flagged.locator('.data-table-card-emphasis .rs-money')).toHaveText(
         '999,999,998,000,000,001'
+      );
+      // The flag on a total that cannot be shown exactly: its description is
+      // text on the page, and the scan below sees it.
+      const rounded = page
+        .locator('tr.data-table-row, .data-table-card')
+        .filter({ hasText: NON_WHOLE_NOTE });
+      await expect(rounded).toHaveCount(1);
+      await expect(rounded.getByText('Too large to show')).toHaveAccessibleDescription(
+        /cannot be shown exactly/
       );
       await settle(page);
       await scan(page, '.trades-page');
@@ -362,6 +393,7 @@ test('the page, its rows, its filtered list, its dialogs and its load error have
     await page.unroute('**/api/trades?*');
   } finally {
     removeFlaggedTrade();
+    removeNonWholeTrade();
     await removeTrades(AXE_NOTE);
   }
 });

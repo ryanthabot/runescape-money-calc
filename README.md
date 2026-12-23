@@ -73,7 +73,11 @@ consumed, not just served: the portfolio computes a flagged trade's cost from
 the exact product, and the Trades page shows a flagged row's exact total
 through the shared money figure - in the row, in its delete confirmation and in
 the summary strip's sums, which add the exact products instead of giving up
-past the safe range.
+past the safe range. A row with no exact product to serve shows the unknown
+dash with a short **Too large to show** flag, and one note explains it: the
+portfolio uses the rounded total instead. The note is the figure's and the
+flag's accessible description, so the explanation is text on the page, never a
+pointer-only tooltip.
 
 ### Build it yourself
 
@@ -335,8 +339,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   the filters match (`GET /api/trades/export`, the server's own file). Each row's item
   links to its wiki page when the catalogue knows its id. A trade recorded before the app
   read dates strictly shows the spelling it was given with an **Unreadable date** flag:
-  open it, choose the day it happened and save it to fix the date. Deleting asks first and
-  names the trade.
+  open it, choose the day it happened and save it to fix the date. A trade whose
+  exact total cannot be shown (a stored quantity or price is not a whole number)
+  shows a dash with a **Too large to show** flag, explained in a note: the portfolio
+  uses the rounded total. Deleting asks first and names the trade.
 - **Settings** — switch between the Cards (default), Ledger and Panels layouts; the choice
   is saved on this machine and applied app-wide, with non-default layouts loaded on demand.
   A data page (Shop deals, High Alch, Trades) opens on its layout's own arrangement - the
