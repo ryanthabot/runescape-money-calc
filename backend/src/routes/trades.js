@@ -84,6 +84,35 @@ function parseTradeAmount(quantity, priceEach) {
   return { ok: true, value: product };
 }
 
+// The read half of the same rule: rows stored before the cap above still
+// exist, and they are never rewritten — like the list's legacy traded_at
+// spellings (traded_at_iso), they are surfaced at read time. Every trade the
+// API serves (the list, and the single-trade responses of create, update and
+// ingest) carries unsafe_product, true when the stored quantity × price_each
+// exceeds Number.MAX_SAFE_INTEGER — the product the portfolio replay sums in
+// float, where it silently loses precision. The flag is computed exactly, with
+// BigInt, so it can never inherit the float's error, and when it is true the
+// trade also carries quantity_times_price, the exact product as a decimal
+// string. Fields that are not whole numbers cannot come from the write paths;
+// for them the write rule's own float check stands in, so the flag is total.
+function tradeProductSafety(quantity, priceEach) {
+  const whole = Number.isInteger(quantity) && Number.isInteger(priceEach);
+  const exact = whole ? BigInt(quantity) * BigInt(priceEach) : null;
+  const unsafe = whole
+    ? exact > BigInt(Number.MAX_SAFE_INTEGER)
+    : !Number.isSafeInteger(quantity * priceEach);
+  return { unsafe, exact };
+}
+
+function decorateTradeProduct(trade) {
+  const { unsafe, exact } = tradeProductSafety(trade.quantity, trade.price_each);
+  return {
+    ...trade,
+    unsafe_product: unsafe,
+    ...(unsafe && exact !== null ? { quantity_times_price: exact.toString() } : {})
+  };
+}
+
 // api_item_id is stored as TEXT, so the filter is an exact string match.
 function parseItemIdFilter(value) {
   if (value === undefined) return { ok: true, value: null };
@@ -368,7 +397,7 @@ router.get('/', (req, res, next) => {
     // how many there are. wiki_url links the row's item to the wiki when the
     // warm catalogue knows its id (the Trades page's item link), else null.
     const trades = page.map((trade) => ({
-      ...trade,
+      ...decorateTradeProduct(trade),
       traded_at_iso: isIso8601Timestamp(trade.traded_at),
       wiki_url: catalogueWikiUrl(trade.api_item_id)
     }));
@@ -474,7 +503,7 @@ router.post('/ingest', (req, res, next) => {
       const existing = getOne('SELECT * FROM trades WHERE dedupe_key = ?', [dedupeKey]);
       return res.status(200).json({
         message: 'Offer already recorded',
-        trade: existing,
+        trade: decorateTradeProduct(existing),
         duplicate: true
       });
     }
@@ -483,7 +512,7 @@ router.post('/ingest', (req, res, next) => {
 
     res.status(201).json({
       message: 'Offer recorded successfully',
-      trade: newTrade,
+      trade: decorateTradeProduct(newTrade),
       duplicate: false
     });
   } catch (error) {
@@ -561,7 +590,7 @@ router.post('/', (req, res, next) => {
 
     res.status(201).json({
       message: 'Trade recorded successfully',
-      trade: newTrade
+      trade: decorateTradeProduct(newTrade)
     });
   } catch (error) {
     next(error);
@@ -674,7 +703,7 @@ router.put('/:id', (req, res, next) => {
 
     res.json({
       message: 'Trade updated successfully',
-      trade: updatedTrade
+      trade: decorateTradeProduct(updatedTrade)
     });
   } catch (error) {
     next(error);

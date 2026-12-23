@@ -59,6 +59,13 @@ after the dated trades. A `from`/`to` filter cannot place them, so it leaves the
 out and `non_iso_count` says how many; the CSV export names how many a date filter
 dropped in its `X-Trades-Excluded-Non-Iso` response header.
 
+Trades recorded before the app capped `quantity × price_each` at JavaScript's
+safe-integer range (9007199254740991) can still hold a pair above it - a product
+the portfolio's cost basis and P/L sums in float, where it silently loses
+precision. Those rows are never rewritten either: every trade the API serves
+carries `unsafe_product`, and when it is true the exact product as a decimal
+string, `quantity_times_price`.
+
 ### Build it yourself
 
 ```bash
