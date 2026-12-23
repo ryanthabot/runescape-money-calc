@@ -1,4 +1,4 @@
-const { test, expect } = require('./fixtures');
+const { test } = require('./fixtures');
 const { spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');

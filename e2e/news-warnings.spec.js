@@ -1,4 +1,4 @@
-const { test, expect } = require('./fixtures');
+const { test } = require('./fixtures');
 const { resolvePorts } = require('./ports');
 const { runNewsWarningsScenario } = require('./newsWarningsScenario');
 
