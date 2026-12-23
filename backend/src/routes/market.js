@@ -191,6 +191,58 @@ function sortByKeys(items, sortDefs) {
   });
 }
 
+// Ranked-list cache for the two paginated catalogue routes below (screener
+// and alch, issue #876): both rank the WHOLE catalogue per request while the
+// UI pages through it 200 rows at a time, so without this a full scroll
+// repeats the identical pass ~37 times. An entry is the sorted record list for
+// one query, served to every later offset of that query; the page slice, its
+// exchange-status decoration and the totals are still built per request.
+//
+// The key carries every ranking input: the route's parsed parameters (never
+// limit/offset, which only slice) and one epoch per source object. The
+// catalogue array, the stats map and the live-quote map are replaced - never
+// mutated in place - when their data changes, so object identity is the
+// epoch; the rune prices and snapshot age the pass reads are in the key too.
+// Entries are shared read-only: routes slice them and build fresh views.
+const RANKED_LIST_CACHE_LIMIT = 4;
+const rankedLists = new Map();
+const epochIds = new WeakMap();
+let nextEpochId = 1;
+
+function epochOf(value) {
+  if (value === null || value === undefined) return 'none';
+  if (typeof value !== 'object' && typeof value !== 'function') return String(value);
+  let id = epochIds.get(value);
+  if (id === undefined) {
+    id = nextEpochId;
+    nextEpochId += 1;
+    epochIds.set(value, id);
+  }
+  return id;
+}
+
+function rankedListKey(route, params, epochs) {
+  return `${route}|${params.join('|')}|${epochs}`;
+}
+
+function readRankedList(key) {
+  const records = rankedLists.get(key);
+  if (records === undefined) return null;
+  // Least-recently-used eviction: a served query moves to the newest slot so
+  // the list being scrolled survives while older queries age out.
+  rankedLists.delete(key);
+  rankedLists.set(key, records);
+  return records;
+}
+
+function writeRankedList(key, records) {
+  rankedLists.delete(key);
+  rankedLists.set(key, records);
+  while (rankedLists.size > RANKED_LIST_CACHE_LIMIT) {
+    rankedLists.delete(rankedLists.keys().next().value);
+  }
+}
+
 // The screener's sort key for a raw item, derived exactly as buildItemView
 // derives the matching view field (deviations are round2'd, alchSpread
 // computed against the nature-rune price), so sorting raw records keeps
@@ -284,38 +336,56 @@ router.get('/screener', async (req, res, next) => {
     // Filter first, keeping raw items plus their view-equivalent sort key;
     // sorting these lightweight records costs a fraction of building a full
     // response view per catalogue item, and the views are then built only
-    // for the returned page.
-    const records = [];
+    // for the returned page. The ranked list is cached per query (see
+    // rankedLists): a later chunk of the same query reuses it.
     const volumeFloor = minVolume.value === undefined ? 0 : minVolume.value;
-    for (const item of mapping) {
-      if (!item.name) continue;
-      const volume = item.volume || 0;
-      // Default 0 = the whole catalogue ("every item"), even never-traded ones.
-      if (volume < volumeFloor) continue;
-      const price = item.price || 0;
-      if (maxPrice.value !== undefined && price > maxPrice.value) continue;
-      if (search && !item.name.toLowerCase().includes(search)) continue;
-      if (membersFilter.value === 'f2p' && item.members) continue;
-      if (membersFilter.value === 'members' && !item.members) continue;
-      const stats = statsMap.get(item.id);
-      const signals = marketSignals.computeSignals({
-        price,
-        stats,
-        live: liveItems ? liveItems[item.id] || null : null,
-        highalch: item.highalch,
-        natureRunePrice: runes.nature,
-        priceAge
-      });
-      if (
-        signalFilter.value.length > 0 &&
-        !marketSignals.matchesSignalFilter(signals, signalFilter.value)
-      ) {
-        continue;
+    const cacheKey = rankedListKey(
+      'screener',
+      [
+        sort,
+        direction,
+        membersFilter.value,
+        signalFilter.value.join(','),
+        volumeFloor,
+        maxPrice.value === undefined ? '' : maxPrice.value,
+        search || ''
+      ],
+      `${epochOf(mapping)}|${epochOf(statsMap)}|${epochOf(liveItems)}|${runes.nature}|${runes.fire}|${priceAge || ''}`
+    );
+    let records = readRankedList(cacheKey);
+    if (!records) {
+      records = [];
+      for (const item of mapping) {
+        if (!item.name) continue;
+        const volume = item.volume || 0;
+        // Default 0 = the whole catalogue ("every item"), even never-traded ones.
+        if (volume < volumeFloor) continue;
+        const price = item.price || 0;
+        if (maxPrice.value !== undefined && price > maxPrice.value) continue;
+        if (search && !item.name.toLowerCase().includes(search)) continue;
+        if (membersFilter.value === 'f2p' && item.members) continue;
+        if (membersFilter.value === 'members' && !item.members) continue;
+        const stats = statsMap.get(item.id);
+        const signals = marketSignals.computeSignals({
+          price,
+          stats,
+          live: liveItems ? liveItems[item.id] || null : null,
+          highalch: item.highalch,
+          natureRunePrice: runes.nature,
+          priceAge
+        });
+        if (
+          signalFilter.value.length > 0 &&
+          !marketSignals.matchesSignalFilter(signals, signalFilter.value)
+        ) {
+          continue;
+        }
+        records.push({ id: item.id, item, stats, key: screenerSortKey(sort, item, stats, runes), signals });
       }
-      records.push({ id: item.id, item, stats, key: screenerSortKey(sort, item, stats, runes), signals });
-    }
 
-    sortByKey(records, 'key', direction);
+      sortByKey(records, 'key', direction);
+      writeRankedList(cacheKey, records);
+    }
 
     const coverage = db.prepare('SELECT COUNT(DISTINCT day) AS n FROM price_history').get().n;
     const pageRecords = records.slice(offset, offset + limit);
@@ -420,32 +490,52 @@ router.get('/alch', async (req, res, next) => {
     const profitFloor = minProfit.value === undefined ? null : minProfit.value;
     const volumeFloor = minVolume.value === undefined ? 0 : minVolume.value;
 
-    const items = [];
-    for (const item of mapping) {
-      if (!item.name || !(item.highalch > 0)) continue;
-      const price = item.price || 0;
-      const volume = item.volume || 0;
-      if (volume < volumeFloor) continue;
-      if (search && !item.name.toLowerCase().includes(search)) continue;
-      if (membersFilter.value === 'f2p' && item.members) continue;
-      if (membersFilter.value === 'members' && !item.members) continue;
+    // The ranked list is cached per query (see rankedLists): a later chunk of
+    // the same query reuses it. The normalized sort definitions carry both the
+    // keys and their directions, so `sort=volume,-profit` and its spelling
+    // variants share one entry while a different ranking never does.
+    const cacheKey = rankedListKey(
+      'alch',
+      [
+        sortDefs.map(({ key, direction }) => `${key}:${direction}`).join(','),
+        fireRuneCount,
+        profitFloor === null ? '' : profitFloor,
+        volumeFloor,
+        membersFilter.value,
+        search || ''
+      ],
+      `${epochOf(mapping)}|${runes.nature}|${runes.fire}`
+    );
+    let items = readRankedList(cacheKey);
+    if (!items) {
+      items = [];
+      for (const item of mapping) {
+        if (!item.name || !(item.highalch > 0)) continue;
+        const price = item.price || 0;
+        const volume = item.volume || 0;
+        if (volume < volumeFloor) continue;
+        if (search && !item.name.toLowerCase().includes(search)) continue;
+        if (membersFilter.value === 'f2p' && item.members) continue;
+        if (membersFilter.value === 'members' && !item.members) continue;
 
-      const hasPrice = price > 0;
-      const profit = hasPrice ? item.highalch - price - runeCost : null;
+        const hasPrice = price > 0;
+        const profit = hasPrice ? item.highalch - price - runeCost : null;
 
-      if (profitFloor !== null && (profit === null || profit < profitFloor)) continue;
+        if (profitFloor !== null && (profit === null || profit < profitFloor)) continue;
 
-      // Keep the raw item plus the view-equivalent values the sort keys
-      // need (profit here, the sorted-on fields below) — the response view
-      // itself is built only for the returned page.
-      const record = { id: item.id, item, profit };
-      for (const { key } of sortDefs) {
-        if (!(key in record)) record[key] = ALCH_KEY_OF[key](item, profit);
+        // Keep the raw item plus the view-equivalent values the sort keys
+        // need (profit here, the sorted-on fields below) — the response view
+        // itself is built only for the returned page.
+        const record = { id: item.id, item, profit };
+        for (const { key } of sortDefs) {
+          if (!(key in record)) record[key] = ALCH_KEY_OF[key](item, profit);
+        }
+        items.push(record);
       }
-      items.push(record);
-    }
 
-    sortByKeys(items, sortDefs);
+      sortByKeys(items, sortDefs);
+      writeRankedList(cacheKey, items);
+    }
 
     const pageRecords = items.slice(offset, offset + limit);
     const statusMap = exchangeStatus.getStatusMap(

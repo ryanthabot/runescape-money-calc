@@ -85,7 +85,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   upstream failure into a 502/504), and `tables` (the curated price tables over Jagex's GE
   catalogue categories: `tables` lists the 51 documented categories with their stored
   counts, `tables/:categoryId` serves a category's members priced live from the item
-  catalogue — see Curated price tables below). The `screener`, `alch` and `summary` item
+  catalogue — see Curated price tables below). The `screener` and `alch` ranked lists are cached per query
+  (every parameter plus the catalogue/stats/live epochs in the key, never `limit`/`offset`),
+  so a later scroll chunk slices the same ranking instead of repeating the whole-catalogue
+  pass (issue #876). The `screener`, `alch` and `summary` item
   views (and the search routes' item views) carry the additive `exchange_status` field —
   items Jagex removes from the exchange, labelled from the GE catalogue membership walk;
   see Curated price tables below. `GET /api/market/offer_hint?itemId=` (its own
