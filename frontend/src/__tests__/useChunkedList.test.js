@@ -333,4 +333,45 @@ describe('useChunkedList queries', () => {
     await waitFor(() => expect(result.current.list.items).toEqual([item(2)]));
     expect(result.current.list.status).toBe('ready');
   });
+
+  it('an older answer landing after the newest one is dropped too: the shown list keeps the newest answer', async () => {
+    let resolveOld;
+    let resolveNew;
+    const { result, rerenderKey } = renderList({
+      fetchChunk: vi
+        .fn()
+        .mockImplementationOnce(
+          () =>
+            new Promise((resolve) => {
+              resolveOld = resolve;
+            })
+        )
+        .mockImplementationOnce(
+          () =>
+            new Promise((resolve) => {
+              resolveNew = resolve;
+            })
+        )
+    });
+    // A second query starts while the first's chunk is still out.
+    rerenderKey('q2');
+    await waitFor(() => expect(result.current.loading).toBe(true));
+
+    // The newest request answers first: its rows are the list.
+    await act(async () => {
+      resolveNew({ items: [item(2)], total: 1 });
+    });
+    await waitFor(() => expect(result.current.list.items).toEqual([item(2)]));
+    expect(result.current.list.status).toBe('ready');
+
+    // The older request answers last. The derived `current` alone would mask a
+    // raw write under the old key (it is never shown), so this order is what
+    // pins the in-flight guard itself: the newest answer must still be shown.
+    await act(async () => {
+      resolveOld({ items: [item(1)], total: 1 });
+    });
+    expect(result.current.list.items).toEqual([item(2)]);
+    expect(result.current.list.status).toBe('ready');
+    expect(result.current.loading).toBe(false);
+  });
 });
