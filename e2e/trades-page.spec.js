@@ -17,6 +17,39 @@ const { dataDir } = require('./data-dir');
 // environment before workers fork, so resolving here agrees with it.
 const API = resolvePorts().backendUrl;
 
+// A legacy trade whose quantity × price each is past what a whole number holds
+// exactly. The write paths refuse such a pair, so it is seeded through the
+// app's own database layer, pointed at this run's throwaway directory and
+// nowhere else. It carries the newest markup on the page (its total is the
+// unknown figure), so the accessibility test below scans it too, not only a
+// page without it. Item 7001 sits outside the fixture catalogue, so its wiki
+// link answers null and the name renders without one.
+const FLAGGED_ITEM_ID = '7001';
+const FLAGGED_NOTE = 'e2e flagged product row';
+
+function flaggedTradeDb() {
+  if (!path.basename(dataDir).startsWith('rscalc-e2e-')) {
+    throw new Error(`Refusing to seed the flagged row: E2E_DATA_DIR is not the e2e scratch directory (${dataDir})`);
+  }
+  process.env.RS_CALC_DATA_DIR = dataDir;
+  return require('../backend/src/models/database');
+}
+
+function seedFlaggedTrade() {
+  const { run } = flaggedTradeDb();
+  // A retried run must not find an earlier copy.
+  run('DELETE FROM trades WHERE api_item_id = ?', [FLAGGED_ITEM_ID]);
+  run(
+    `INSERT INTO trades (item_name, api_item_id, direction, quantity, price_each, traded_at, note)
+     VALUES ('Legacy haul', ?, 'buy', 999999999, 999999999, '2026-01-01T10:00:00', ?)`,
+    [FLAGGED_ITEM_ID, FLAGGED_NOTE]
+  );
+}
+
+function removeFlaggedTrade() {
+  flaggedTradeDb().run('DELETE FROM trades WHERE api_item_id = ?', [FLAGGED_ITEM_ID]);
+}
+
 const NOTE = 'e2e trades page flow';
 // An item of the fixture catalogue (e2e/fixtures/rs-mapping.json), matched by
 // its exact name: "Iron arrow" also matches "Iron arrowheads".
@@ -158,30 +191,14 @@ test('record a trade, see it listed, export the CSV and delete it', async ({ pag
 });
 
 test('a legacy trade whose product exceeds the safe integer is listed with an unknown total', async ({ page }) => {
-  // The write paths refuse such a pair (#836), so the row is seeded the way
-  // screener-signals.spec.js seeds its history: through the app's own
-  // database layer, pointed at this run's throwaway directory and nowhere
-  // else. Item 7001 sits outside the fixture catalogue, so its wiki link
-  // answers null and the name renders without one.
-  if (!path.basename(dataDir).startsWith('rscalc-e2e-')) {
-    throw new Error(`Refusing to seed the flagged row: E2E_DATA_DIR is not the e2e scratch directory (${dataDir})`);
-  }
-  process.env.RS_CALC_DATA_DIR = dataDir;
-  const { run } = require('../backend/src/models/database');
-
-  run('DELETE FROM trades WHERE api_item_id = ?', ['7001']);
-  run(
-    `INSERT INTO trades (item_name, api_item_id, direction, quantity, price_each, traded_at, note)
-     VALUES ('Legacy haul', '7001', 'buy', 999999999, 999999999, '2026-01-01T10:00:00', ?)`,
-    ['e2e flagged product row']
-  );
+  seedFlaggedTrade();
 
   await setPreference(page, 'runescape-calc-layout', 'cards');
   try {
     await page.goto('/trades');
     const row = page
       .locator('tr.data-table-row, .data-table-card')
-      .filter({ hasText: 'e2e flagged product row' });
+      .filter({ hasText: FLAGGED_NOTE });
     await expect(row).toHaveCount(1);
     // The product is past what a whole number holds exactly: the total is
     // the unknown figure, as the strip writes an unsafe sum, never the
@@ -192,38 +209,61 @@ test('a legacy trade whose product exceeds the safe integer is listed with an un
     await expect(row).not.toContainText('Unsafe product');
     await expect(row).not.toContainText('999,999,998');
   } finally {
-    run('DELETE FROM trades WHERE api_item_id = ?', ['7001']);
+    removeFlaggedTrade();
   }
 });
 
-test('the page, its item picker and its dialog have no serious or critical axe violation in either theme', async ({ page }) => {
+test('the page, its flagged row, its item picker and its dialog have no serious or critical axe violation in either theme', async ({ page }) => {
+  // The legacy row is seeded for the whole scan: its unknown total and the
+  // delete confirmation that repeats it are the newest markup on the page,
+  // and a scan of a page without them proves nothing about them.
+  seedFlaggedTrade();
   await setPreference(page, 'runescape-calc-layout', 'cards');
-  await page.goto('/trades');
-  for (const theme of ['dark', 'light']) {
-    await page.evaluate((value) => window.localStorage.setItem('runescape-calc-theme', value), theme);
+  try {
     await page.goto('/trades');
-    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-    await expect(page.locator('.trades-page')).toBeVisible();
-    await settle(page);
-    await scan(page, '.trades-page');
-    await scan(page, '.sidebar');
+    for (const theme of ['dark', 'light']) {
+      await page.evaluate((value) => window.localStorage.setItem('runescape-calc-theme', value), theme);
+      await page.goto('/trades');
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      await expect(page.locator('.trades-page')).toBeVisible();
+      // The flagged row is inside the scanned root, with the figure and the
+      // action the scan must see - not merely seeded in the database.
+      const flagged = page
+        .locator('tr.data-table-row, .data-table-card')
+        .filter({ hasText: FLAGGED_NOTE });
+      await expect(flagged).toHaveCount(1);
+      await expect(flagged.locator('.data-table-card-emphasis .rs-money')).toHaveText('—');
+      await settle(page);
+      await scan(page, '.trades-page');
+      await scan(page, '.sidebar');
 
-    // The filter's item picker, in its dialog.
-    await page.getByRole('button', { name: 'Choose…' }).click();
-    await expect(page.getByRole('dialog', { name: 'Show one item’s trades' })).toBeVisible();
-    await settle(page);
-    await scan(page, '.modal-dialog');
-    await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+      // The filter's item picker, in its dialog.
+      await page.getByRole('button', { name: 'Choose…' }).click();
+      await expect(page.getByRole('dialog', { name: 'Show one item’s trades' })).toBeVisible();
+      await settle(page);
+      await scan(page, '.modal-dialog');
+      await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
 
-    // The add dialog, with its fields and a refused save.
-    await addTrade(page).click();
-    const editor = page.getByRole('dialog', { name: 'Add trade' });
-    await expect(editor).toBeVisible();
-    await editor.getByLabel(/^Quantity/).fill('');
-    await editor.getByRole('button', { name: 'Add trade' }).click();
-    await expect(editor.getByText('Choose an item from the catalogue.')).toBeVisible();
-    await settle(page);
-    await scan(page, '.modal-dialog');
-    await editor.getByRole('button', { name: 'Cancel' }).click();
+      // The add dialog, with its fields and a refused save.
+      await addTrade(page).click();
+      const editor = page.getByRole('dialog', { name: 'Add trade' });
+      await expect(editor).toBeVisible();
+      await editor.getByLabel(/^Quantity/).fill('');
+      await editor.getByRole('button', { name: 'Add trade' }).click();
+      await expect(editor.getByText('Choose an item from the catalogue.')).toBeVisible();
+      await settle(page);
+      await scan(page, '.modal-dialog');
+      await editor.getByRole('button', { name: 'Cancel' }).click();
+
+      // The flagged row's delete confirmation, which repeats its total.
+      await flagged.getByRole('button', { name: /^Delete the buy/ }).click();
+      const confirm = page.getByRole('alertdialog');
+      await expect(confirm).toBeVisible();
+      await settle(page);
+      await scan(page, '.modal-dialog');
+      await confirm.getByRole('button', { name: 'Cancel' }).click();
+    }
+  } finally {
+    removeFlaggedTrade();
   }
 });
