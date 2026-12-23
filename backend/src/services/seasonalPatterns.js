@@ -3,11 +3,18 @@ const { archivePrice } = require('./marketHistory');
 // it must not come from wiki.js, which is the upstream client this pure service
 // may not import.
 const { stripTemplates } = require('./stripTemplates');
-// The comment/ref stripper and the link-to-text pass live beside it in
-// services/stripMarkup.js, shared with wiki.js's stripWikitext; the regex
-// chains these replace rescanned the whole remainder per unclosed `<!--`,
-// `<ref` or `[[` start (#967).
-const { stripCommentsAndRefs, linksToText } = require('./stripMarkup');
+// The comment/ref stripper, the link-to-text pass and the linear markup passes
+// live beside it in services/stripMarkup.js, shared with wiki.js's
+// stripWikitext; the regex chains these replace rescanned the whole remainder
+// per unclosed `<!--`, `<ref`, `[[`, `[http://` or `<tag` start (#967,
+// #1015).
+const {
+  stripCommentsAndRefs,
+  linksToText,
+  firstLinkTarget,
+  stripExternalLinks,
+  stripHtmlTags
+} = require('./stripMarkup');
 // The one string ordering for machine-read sorts (#1002): code-unit order,
 // never localeCompare, whose answer moves with the machine's locale and ICU
 // build.
@@ -311,20 +318,18 @@ function datesInText(text) {
 // The first wiki link in a row that is not a date part or a media/category
 // link: the event page the occurrence belongs to ("2026 Christmas event").
 // Comments and refs are stripped first, so a link cited as a source inside
-// <ref>[[Some source]]</ref> never stands in for the event page.
+// <ref>[[Some source]]</ref> never stands in for the event page. The link
+// walk is linear (firstLinkTarget): the regex it replaces admitted '[' in its
+// target class, so an unclosed `[[` run made every start consume the whole
+// remainder before failing (#1015).
 function eventLinkIn(text) {
   const stripped = stripCommentsAndRefs(text);
-  const re = /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]/g;
-  let match;
-  while ((match = re.exec(stripped)) !== null) {
-    const target = match[1].trim();
-    if (!target) continue;
-    if (/^\d{1,2}\s+[A-Za-z]+$/.test(target)) continue; // [[8 December]]
-    if (/^\d{4}$/.test(target)) continue; // [[2026]]
-    if (/^(file|image|category|template|special|media):/i.test(target)) continue;
-    return target;
-  }
-  return null;
+  return firstLinkTarget(stripped, (target) => {
+    if (/^\d{1,2}\s+[A-Za-z]+$/.test(target)) return false; // [[8 December]]
+    if (/^\d{4}$/.test(target)) return false; // [[2026]]
+    if (/^(file|image|category|template|special|media):/i.test(target)) return false;
+    return true;
+  });
 }
 
 function wikiPageUrl(title) {
@@ -347,10 +352,10 @@ function plainText(text) {
   let value = stripCommentsAndRefs(text);
   value = stripTemplates(value);
   value = linksToText(value);
-  value = value.replace(/\[https?:\/\/\S+\s+([^\]]+)\]/g, '$1');
+  value = stripExternalLinks(value);
   value = value.replace(/<br\s*\/?>/gi, ' ');
   value = value.replace(/''+/g, '');
-  value = value.replace(/<\/?[a-z][^>]*>/gi, '');
+  value = stripHtmlTags(value);
   value = value.replace(/\s+/g, ' ').trim();
   if (value.length <= MAX_HARVESTED_NOTES) return value;
   return `${value.slice(0, MAX_HARVESTED_NOTES - 1)}…`;

@@ -110,4 +110,18 @@ describe('stripWikitext', () => {
     const { wiki, axiosMock } = setup();
     expect(await timeStrip(wiki, axiosMock, '[[x'.repeat(50000))).toBeLessThan(1000);
   }, 30000);
+
+  // The regression tests for issue #1015: the external-link and html-tag
+  // regexes still rescanned the whole remainder per unclosed start, so one
+  // field holding many `[http://` or `<tag ` opens and no closer cost
+  // O(starts x length) inside the guide sync, like the #967 passes before.
+  test('a long run of unclosed external links is stripped in linear time', async () => {
+    const { wiki, axiosMock } = setup();
+    expect(await timeStrip(wiki, axiosMock, '[http://a '.repeat(40000))).toBeLessThan(1000);
+  }, 30000);
+
+  test('a long run of unclosed tags is stripped in linear time', async () => {
+    const { wiki, axiosMock } = setup();
+    expect(await timeStrip(wiki, axiosMock, '<tag '.repeat(40000))).toBeLessThan(1000);
+  }, 30000);
 });

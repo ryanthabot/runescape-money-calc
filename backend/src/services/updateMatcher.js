@@ -19,6 +19,10 @@
 //
 // Pure functions, no I/O; the harvest and the read route share this module.
 
+// The linear script/style/comment/tag passes (#1015): the lazy regexes they
+// replace rescanned the whole remainder per unclosed marker start.
+const { stripComments, stripElement, stripAngleTags } = require('./stripMarkup');
+
 // Below this many normalised characters a name is never asserted: "Ruby",
 // "Opal", "Coal", "Bond" all appear as words of other phrases.
 const SHORT_NAME_MIN = 8;
@@ -151,16 +155,17 @@ function extractOfficialUrls(html) {
   return urls;
 }
 
-// The page's rendered text as plain words, for the matcher.
+// The page's rendered text as plain words, for the matcher. The script,
+// style and comment passes are the shared linear walkers (#1015), with the
+// regex chain's space replacements.
 function htmlToText(html) {
   if (typeof html !== 'string') return '';
-  return decodeEntities(html)
-    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<!--[\s\S]*?-->/g, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  let text = decodeEntities(html);
+  text = stripElement(text, 'script', ' ');
+  text = stripElement(text, 'style', ' ');
+  text = stripComments(text, ' ');
+  text = stripAngleTags(text, ' ');
+  return text.replace(/\s+/g, ' ').trim();
 }
 
 module.exports = {
