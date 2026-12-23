@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import EmptyState from './EmptyState';
 import { useMultiSort, SortableTh, SortChips, sortKeysToString } from './useMultiSort';
 import { ChevronDownIcon } from './icons';
@@ -51,12 +51,61 @@ import '../styles/DataTable.css';
 //   chunk failed instead — under the rows, which stay (the owner's
 //   `ErrorState` with a Retry for that chunk); the owner keeps the sentinel
 //   quiet while it shows
+// - A long list is windowed with no prop: past a few hundred rows only the
+//   slice around the scroll viewport is mounted (both arrangements; the cards
+//   only when the component owns their scroll with onEndReached), and spacer
+//   rows or the grid's padding reserve the rest, so the scrollbar and the
+//   sentinel still measure the whole list. Short lists render whole.
 
 const FALLBACK_SORT = [{ name: 'name', direction: 'asc' }];
 const TABLE_SORT_HINT = 'Click a column to sort — click several to combine';
 const SINGLE_TABLE_SORT_HINT = 'Click a column to sort — click again to reverse';
 const CARDS_SORT_HINT = 'Click to sort — click several to combine';
 const SINGLE_CARDS_SORT_HINT = 'Click to sort — click again to reverse';
+
+// --- Windowing ---------------------------------------------------------------
+// A long list mounts only the slice around the scroll viewport; the rows above
+// and below it are reserved by spacer rows (the table) or the grid's padding
+// (the cards), so the scrollbar and the sentinel still measure the whole list.
+// A list at or under this many rows renders whole: no listener, no spacers.
+const WINDOW_MIN_ROWS = 400;
+// Rows kept mounted above and below the viewport, so a fast scroll finds its
+// rows already rendered.
+const WINDOW_OVERSCAN = 8;
+// Until a mounted row can be measured, the window estimates. jsdom has no
+// layout, so the component tests run on these.
+const FALLBACK_ROW_HEIGHT = 32;
+const FALLBACK_CARD_HEIGHT = 180;
+const FALLBACK_VIEWPORT_HEIGHT = 600;
+
+// The slice a scroll viewport needs: the first index to mount, the index after
+// the last, and the heights the spacers reserve above and below. `perRow` is
+// how many items share one grid row (1 in the table); the slice always starts
+// and ends on a row boundary.
+export function windowRange({
+  count,
+  scrollTop = 0,
+  viewportHeight,
+  itemHeight,
+  perRow = 1,
+  overscan = WINDOW_OVERSCAN
+}) {
+  if (!(count > 0) || !(itemHeight > 0) || !(viewportHeight > 0)) {
+    return { start: 0, end: count, top: 0, bottom: 0 };
+  }
+  const columns = Math.max(1, Math.floor(perRow) || 1);
+  const totalRows = Math.ceil(count / columns);
+  const firstRow = Math.min(totalRows - 1, Math.max(0, Math.floor(scrollTop / itemHeight)));
+  const visibleRows = Math.ceil(viewportHeight / itemHeight) + 1;
+  const startRow = Math.max(0, firstRow - overscan);
+  const endRow = Math.min(totalRows, firstRow + visibleRows + overscan);
+  return {
+    start: startRow * columns,
+    end: Math.min(count, endRow * columns),
+    top: startRow * itemHeight,
+    bottom: (totalRows - endRow) * itemHeight
+  };
+}
 
 // The arrangement a data page opens on in each app layout (vision, Goal 4):
 // Ledger and Panels read as dense tables, Cards as a card grid.
@@ -269,6 +318,103 @@ function DataTable({
     return () => observer.disconnect();
   }, [sentinelPresent, arrangement]);
 
+  // --- Windowing -------------------------------------------------------------
+  // The scroll frame is the component's own (the table's wrapper always, the
+  // cards' when it scrolls for the sentinel), so a long list mounts only the
+  // slice around its viewport. Metrics come from the mounted rows: one item's
+  // height, how many cards share a grid row, and the viewport height. A ref
+  // keeps them for the scroll handler; the state re-renders the slice once a
+  // measurement actually changes.
+  const windowing = rows.length > WINDOW_MIN_ROWS && (!isCards || hasOnEndReached);
+  const [metrics, setMetrics] = useState({ itemHeight: 0, perRow: 1, viewportHeight: 0 });
+  const metricsRef = useRef(metrics);
+  const [scrollTop, setScrollTop] = useState(0);
+  const resizeObserverRef = useRef(null);
+  const scrollListenerRef = useRef(null);
+
+  const measure = useCallback(() => {
+    const scroll = scrollRef.current;
+    if (!scroll) return;
+    const items = scroll.querySelectorAll(
+      isCards ? '.data-table-card-item' : 'tbody .data-table-row'
+    );
+    const first = items[0];
+    let itemHeight = first ? first.offsetHeight : 0;
+    let perRow = 1;
+    if (isCards && first && first.offsetWidth > 0) {
+      // One entry per mounted grid row: the widest set of cards sharing a
+      // top is the column count, and the median row height is the estimate
+      // the reserved space is sized from.
+      const gridRows = new Map();
+      const counts = new Map();
+      for (const item of items) {
+        gridRows.set(item.offsetTop, item.offsetHeight);
+        counts.set(item.offsetTop, (counts.get(item.offsetTop) || 0) + 1);
+      }
+      perRow = Math.max(1, ...counts.values());
+      const heights = [...gridRows.values()].sort((a, b) => a - b);
+      itemHeight = heights[Math.floor(heights.length / 2)] || itemHeight;
+    }
+    const next = { itemHeight, perRow, viewportHeight: scroll.clientHeight || 0 };
+    const prev = metricsRef.current;
+    if (
+      next.itemHeight === prev.itemHeight &&
+      next.perRow === prev.perRow &&
+      next.viewportHeight === prev.viewportHeight
+    ) {
+      return;
+    }
+    metricsRef.current = next;
+    setMetrics(next);
+  }, [isCards]);
+
+  // The scroll frame's ref: keeps scrollRef for the sentinel, follows the
+  // node's scroll while the window is on, and measures the frame (re-seeding
+  // the scroll position a list that just grew past the threshold was at). It
+  // is re-attached when the window turns on or the frame remounts, so the
+  // listener always belongs to the node on screen.
+  const setScrollNode = useCallback(
+    (node) => {
+      const previous = scrollListenerRef.current;
+      if (previous) {
+        previous.node.removeEventListener('scroll', previous.handler);
+        scrollListenerRef.current = null;
+      }
+      if (resizeObserverRef.current) {
+        resizeObserverRef.current.disconnect();
+        resizeObserverRef.current = null;
+      }
+      scrollRef.current = node;
+      if (!node) return;
+      setScrollTop(node.scrollTop);
+      if (!windowing) return;
+      const handler = () => setScrollTop(node.scrollTop);
+      node.addEventListener('scroll', handler, { passive: true });
+      scrollListenerRef.current = { node, handler };
+      measure();
+      if (typeof ResizeObserver !== 'undefined') {
+        const observer = new ResizeObserver(measure);
+        observer.observe(node);
+        resizeObserverRef.current = observer;
+      }
+    },
+    [measure, windowing]
+  );
+
+  const range = windowing
+    ? windowRange({
+        count: rows.length,
+        scrollTop,
+        viewportHeight: metrics.viewportHeight || FALLBACK_VIEWPORT_HEIGHT,
+        itemHeight: metrics.itemHeight || (isCards ? FALLBACK_CARD_HEIGHT : FALLBACK_ROW_HEIGHT),
+        perRow: isCards ? metrics.perRow : 1
+      })
+    : null;
+  // The rendered slice; the index is the row's own, so title ids and the
+  // sorted-column marks stay those of the whole list.
+  const visibleRows = range ? rows.slice(range.start, range.end) : rows;
+  const firstIndex = range ? range.start : 0;
+
   const isOpen = (row) =>
     selectedKey !== undefined && selectedKey !== null && rowKey(row) === selectedKey;
 
@@ -326,11 +472,14 @@ function DataTable({
   const table = (
     <div
       className="data-table-scroll"
-      ref={scrollRef}
+      ref={setScrollNode}
       tabIndex={0}
       aria-label={caption || 'Data table'}
     >
-      <table className="data-table-table">
+      <table
+        className="data-table-table"
+        aria-rowcount={range ? rows.length + 1 : undefined}
+      >
         {captionNode}
         <thead>
           <tr>
@@ -361,15 +510,23 @@ function DataTable({
           </tr>
         </thead>
         <tbody>
-          {rows.map((row, index) => {
+          {range && (
+            <tr className="data-table-spacer" aria-hidden="true">
+              <td colSpan={columns.length + (onRowClick ? 1 : 0)} style={{ height: range.top }} />
+            </tr>
+          )}
+          {visibleRows.map((row, offset) => {
+            const index = firstIndex + offset;
             const key = rowKey(row);
             const open = isOpen(row);
             const clickable = onRowClick && openable(row);
             return (
               <tr
                 key={key ?? index}
+                ref={windowing && offset === 0 ? measure : undefined}
                 className={`data-table-row${open ? ' is-open' : ''}${clickable ? ' is-clickable' : ''}`}
                 aria-current={open ? 'true' : undefined}
+                aria-rowindex={range ? index + 2 : undefined}
                 onClick={clickable ? () => onRowClick(row) : undefined}
               >
                 {columns.map((column) => (
@@ -393,6 +550,11 @@ function DataTable({
               </tr>
             );
           })}
+          {range && (
+            <tr className="data-table-spacer" aria-hidden="true">
+              <td colSpan={columns.length + (onRowClick ? 1 : 0)} style={{ height: range.bottom }} />
+            </tr>
+          )}
         </tbody>
         {footer != null && <tfoot>{footer}</tfoot>}
       </table>
@@ -404,17 +566,28 @@ function DataTable({
   const cards = (
     <div
       className={`data-table-cards-wrap${hasOnEndReached ? ' data-table-scroll' : ''}`}
-      ref={hasOnEndReached ? scrollRef : undefined}
+      ref={hasOnEndReached ? setScrollNode : undefined}
       tabIndex={hasOnEndReached ? 0 : undefined}
       aria-label={hasOnEndReached ? caption || 'Rows' : undefined}
     >
-      <ul className="data-table-cards" aria-label={caption || 'Rows'}>
-        {rows.map((row, index) => {
+      <ul
+        className="data-table-cards"
+        aria-label={caption || 'Rows'}
+        style={range ? { paddingTop: range.top, paddingBottom: range.bottom } : undefined}
+      >
+        {visibleRows.map((row, offset) => {
+          const index = firstIndex + offset;
           const key = rowKey(row);
           const open = isOpen(row);
           const clickable = onRowClick && openable(row);
           return (
-            <li key={key ?? index} className="data-table-card-item">
+            <li
+              key={key ?? index}
+              ref={windowing && offset === 0 ? measure : undefined}
+              className="data-table-card-item"
+              aria-setsize={range ? rows.length : undefined}
+              aria-posinset={range ? index + 1 : undefined}
+            >
               <article
                 className={`data-table-card${open ? ' is-open' : ''}${clickable ? ' is-clickable' : ''}`}
                 aria-current={open ? 'true' : undefined}
