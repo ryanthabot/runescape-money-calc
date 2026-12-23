@@ -79,10 +79,17 @@ export function formatClock(value, now = Date.now()) {
 // player's own day, like formatClock. `—` for none.
 const BARE_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
+// Whether a value names a bare stored UTC day, surrounding whitespace
+// ignored. Exported for the figures that compose their own wording from
+// formatDay (marketSignals.js), so a day is read the same way everywhere.
+export function isStoredDay(value) {
+  return typeof value === 'string' && BARE_DAY.test(value.trim());
+}
+
 export function formatDay(value) {
   const time = toMilliseconds(value);
   if (time === null) return '—';
-  const bare = typeof value === 'string' && BARE_DAY.test(value.trim());
+  const bare = isStoredDay(value);
   const date = new Date(time);
   const day = bare ? date.getUTCDate() : date.getDate();
   const month = bare ? date.getUTCMonth() : date.getMonth();
@@ -101,7 +108,7 @@ export function figureAge(figure) {
   const age = figure && figure.age;
   if (!age) return '';
   const at = typeof age.at === 'string' ? age.at.trim() : '';
-  if (BARE_DAY.test(at)) return formatDay(at);
+  if (isStoredDay(at)) return formatDay(at);
   const seconds = age.age_seconds;
   if (typeof seconds === 'number' && Number.isFinite(seconds)) return formatAge(seconds);
   return at ? formatDay(at) : '';
