@@ -552,7 +552,10 @@ function PriceTable({ id, name, onOpen }) {
               ? data.items || []
               : [...(previous.id === id && previous.status === 'ready' ? previous.items : []), ...(data.items || [])],
           total: data.total || 0,
-          price: data.price || null,
+          // The route answers the table's price meta under price_meta, not
+          // price: each member row's price is a bare number, and one level up
+          // the same key would name two different things.
+          price: data.price_meta || null,
           failed: null,
           error: null
         }));

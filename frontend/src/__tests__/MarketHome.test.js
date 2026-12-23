@@ -41,7 +41,7 @@ function tableAnswer(name, items, { total, kind = 'rares', id = 'rares' } = {}) 
       total: total ?? items.length,
       limit: 200,
       offset: 0,
-      price: { kind: 'guide price (daily)', fetched_at: '2026-12-20T11:00:00Z', age_seconds: 3600 },
+      price_meta: { kind: 'guide price (daily)', fetched_at: '2026-12-20T11:00:00Z', age_seconds: 3600 },
       items
     }
   };
@@ -133,6 +133,59 @@ describe('the market home (/search)', () => {
     const yellow = screen.getByText('Yellow partyhat').closest('tr');
     expect(within(yellow).getByText('—')).toBeInTheDocument();
     expect(within(screen.getByText('Red partyhat').closest('tr')).getByText('2b')).toBeInTheDocument();
+  });
+
+  // The route answers the table's price meta under `price_meta` — each member
+  // row's price is a bare number, so `price` one level up would name two
+  // things (backend/src/routes/market.js). A real-shaped answer must give the
+  // region its kind badge and its age chip (#965): the vision carries the age
+  // of every price.
+  it('the table says what its prices are and how old they are, from the answer price_meta', async () => {
+    api.getMarketTables.mockResolvedValue({ data: TABLES });
+    api.getMarketTable.mockResolvedValue({
+      data: {
+        table: { id: 'rares', name: 'Rares', kind: 'rares' },
+        category: { id: 'rares', name: 'Rares' },
+        total: RARES.length,
+        limit: 200,
+        offset: 0,
+        price_meta: { kind: 'guide price (daily)', fetched_at: new Date().toISOString(), age_seconds: 30 },
+        items: RARES
+      }
+    });
+    renderAt();
+
+    await screen.findByRole('table', { name: 'Rares price table' });
+    const region = screen.getByRole('region', { name: 'Rares' });
+    expect(within(region).getByText('guide price (daily)')).toHaveClass('rs-badge');
+    const ageChip = within(region).getByText(/Live · updated/).closest('.rs-data-status');
+    expect(ageChip).toHaveAttribute('data-state', 'live');
+  });
+
+  // An answer without the meta (an older backend) fabricates neither: no
+  // badge, and the chip reads No data yet rather than an invented age.
+  it('a table answer without price_meta shows neither a kind badge nor an age', async () => {
+    api.getMarketTables.mockResolvedValue({ data: TABLES });
+    api.getMarketTable.mockResolvedValue({
+      data: {
+        table: { id: 'rares', name: 'Rares', kind: 'rares' },
+        category: { id: 'rares', name: 'Rares' },
+        total: RARES.length,
+        limit: 200,
+        offset: 0,
+        items: RARES
+      }
+    });
+    renderAt();
+
+    await screen.findByRole('table', { name: 'Rares price table' });
+    const region = screen.getByRole('region', { name: 'Rares' });
+    expect(within(region).queryByText('guide price (daily)')).not.toBeInTheDocument();
+    expect(within(region).queryByText(/Live · updated/)).not.toBeInTheDocument();
+    expect(within(region).getByText('No data yet').closest('.rs-data-status')).toHaveAttribute(
+      'data-state',
+      'none'
+    );
   });
 
   it('a chip opens its table and becomes the pressed one; a category is asked for by its id', async () => {
