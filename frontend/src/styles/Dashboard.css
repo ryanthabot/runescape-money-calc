@@ -464,6 +464,8 @@
     font-size: var(--font-size-md);
   }
 
+  /* While closed the drawer is off-screen and `inert` (Dashboard.js), so it
+     takes no tab stop and is out of the accessibility tree (issue 1132). */
   .sidebar {
     transform: translateX(-100%);
     box-shadow: var(--shadow-pop);
