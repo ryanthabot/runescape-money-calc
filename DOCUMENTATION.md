@@ -1383,7 +1383,7 @@ from documented RuneScape Wiki sources
 | Field | Source |
 |---|---|
 | id, name, examine, members, icon, highalch, lowalch, buy limit, value | `https://prices.runescape.wiki/api/v2/rs/mapping` (1 h cache) |
-| price | per-item `/latest` price (5 min cache), then `Module:GEPricesByIDs/data.json`; `routes/search.js` falls back to the item's value |
+| price | per-item `/latest` price (5 min cache; a non-positive price is absent, never a quote), then `Module:GEPricesByIDs/data.json`; `routes/search.js` falls back to the item's value |
 | volume | `/latest` volume, then the last `/last90d` point, then `Module:GEVolumes/data.json` |
 | latest price, 90-day history | `https://api.weirdgloop.org/exchange/history/rs/{latest,last90d}` (5 min / 30 min cache) |
 | the six wiki market indexes (value, day change, each figure's own age) | the exchange API's index ids (`GE Common Trade Index`, `GE Food Index`, `GE Herb Index`, `GE Log Index`, `GE Metal Index`, `GE Rune Index`): one `/latest` request for all six plus each index's `/last90d` series, cached in `services/marketIndexes.js`, refreshed on the hourly poller tick, served by `GET /api/market/indexes` — a read refreshes only what is due (30-minute series TTL, 5-to-30-minute failure back-off, 5-minute hold after a failed `/latest`), so one failing series stays marked stale without failing the endpoint; each served index names its own series fetch (`series_fetched_at`), so a backed-off day change carries its age rather than the run's `fetched_at` |
