@@ -633,7 +633,8 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 `getItemMapping()` merges the sources into one item shape in
 `backend/src/services/itemData.js` (`mergeItemData`): the mapping supplies everything except
 price and volume. Price is the per-item `/latest` price first (cached five minutes, so it only
-wins for items looked up recently) and the wiki's bulk price module second; volume is `/latest`,
+wins for items looked up recently; a non-positive price is treated as absent, never a quote)
+and the wiki's bulk price module second; volume is `/latest`,
 then the last `/last90d` point, then the bulk volume module. The item's `value` is not part of
 that merge: the routes use it as the last resort for a price (`backend/src/routes/search.js`).
 An item no source prices — no `/latest` entry, no catalogue price, no value — gets `price: null`
