@@ -18,24 +18,15 @@
 // waits, jest's own timeouts) compares two shifted readings and keeps
 // working; only the absolute position moved. The shift covers this test
 // file's whole jest sandbox (each file gets its own globals), so the normal
-// newsWarnings run beside it is untouched.
-const OFFSET_MS = 3100 * 24 * 60 * 60 * 1000; // ~8.5 years: 2026 -> 2035
+// newsWarnings run beside it is untouched. Its one definition is
+// backend/test/clockShift.js, which the e2e backend (e2e/server-clock.js)
+// requires too, so the two harnesses cannot drift apart.
+const { OFFSET_MS, installShiftedClock } = require('./clockShift');
 
 const RealDate = Date;
 const REAL_NOW_AT_LOAD = RealDate.now();
 
-// A drop-in replacement: the bare `Date()` string form, `new Date(...)` with
-// every argument shape, `instanceof Date` and the statics all keep behaving.
-function ShiftedDate(...args) {
-  if (!new.target) return RealDate(...args);
-  if (args.length === 0) args = [RealDate.now() + OFFSET_MS];
-  return Reflect.construct(RealDate, args, ShiftedDate);
-}
-Object.setPrototypeOf(ShiftedDate, RealDate); // .parse / .UTC inherit
-ShiftedDate.prototype = RealDate.prototype; // instanceof Date still holds
-ShiftedDate.now = () => RealDate.now() + OFFSET_MS;
-
-global.Date = ShiftedDate;
+installShiftedClock(global);
 
 // The harness must actually be live before the guarded suite runs: a change
 // that quietly disables the shift (or shrinks it inside the window) would
@@ -54,6 +45,30 @@ describe('the clock-advanced harness itself (#972)', () => {
     // assertions fail immediately instead of on 2027-03-18.
     const age = Date.now() - Date.parse('2026-12-18T12:00:00.000Z');
     expect(age).toBeGreaterThan(90 * 24 * 60 * 60 * 1000);
+  });
+
+  it('reads the bare no-argument Date() from the shifted clock too (#1029)', () => {
+    // `Date()` is the one call shape that would otherwise hand out the real
+    // now: a code path taking it would derive from the real clock while
+    // Date.now() reads the shifted one, and the guard could not see it.
+    const bare = Date.parse(Date());
+    expect(bare).toBeGreaterThanOrEqual(REAL_NOW_AT_LOAD + OFFSET_MS - 1000);
+    expect(Date.now() - bare).toBeLessThan(1000);
+  });
+
+  it('leaves the bare argument forms as the real Date has them (#1029)', () => {
+    // ECMA-262: the bare form ignores its arguments and answers the current
+    // time as a string, so there is no passed instant for it to return.
+    // Only the no-argument answer is shifted; the argument forms stay the
+    // real Date's, and the parsing helpers (new Date(value), Date.parse)
+    // keep reading the passed instant.
+    const iso = '2026-12-18T12:00:00.000Z';
+    const before = RealDate.now();
+    const bare = Date.parse(Date(iso));
+    expect(bare).toBeGreaterThanOrEqual(before - 1000);
+    expect(bare).toBeLessThanOrEqual(RealDate.now() + 1000);
+    expect(new Date(iso).toISOString()).toBe(iso);
+    expect(Date.parse(iso)).toBe(RealDate.parse(iso));
   });
 });
 

@@ -1475,7 +1475,11 @@ pass under a `Date` shifted ~8.5 years past the 90-day warnings window, and
 `e2e/news-warnings-clock.spec.js` drives the shared scenario (`e2e/newsWarningsScenario.js`)
 against its own spawned `e2e/server-clock.js` backend under the same shift — so a
 window-relevant fixture re-pinned to a literal calendar date fails the day the pin lands,
-not months later.
+not months later. The shift has one definition, `backend/test/clockShift.js` (`OFFSET_MS`
+and the `ShiftedDate` drop-in), required by both harnesses so they cannot drift apart; the
+bare no-argument `Date()` reads the shifted clock like `Date.now()`, while argument-taking
+forms keep the real Date's behaviour and `new Date(value)` / `Date.parse` stay unshifted
+(#1029).
 
 ## Releases (Goal 10, part 1)
 
