@@ -116,9 +116,10 @@ describe('describeDataStatus', () => {
     expect(describeDataStatus(new Date(time).getTime(), { now: NOW })).toEqual(expected);
   });
 
-  it('the shell ages the app by its newest successful refresh of either kind', () => {
+  it('the shell ages the app by its newest successful refresh of any kind', () => {
     const snapshot = ago(HOUR);
     const live = ago(5 * MINUTE);
+    const guide = ago(70 * MINUTE);
     expect(statusUpdatedAt({ last_snapshot: snapshot, last_live_prices: live })).toBe(
       new Date(live).getTime()
     );
@@ -129,8 +130,34 @@ describe('describeDataStatus', () => {
       new Date(snapshot).getTime()
     );
     expect(statusUpdatedAt({ last_live_prices: live })).toBe(new Date(live).getTime());
+    // The guide prices are a price source too: the catalogue's fetch can be
+    // the newest moment, and a lone guide fetch is a moment, not 'No data yet'.
+    expect(statusUpdatedAt({ last_guide_prices: guide })).toBe(new Date(guide).getTime());
+    expect(
+      statusUpdatedAt({ last_snapshot: snapshot, last_live_prices: live, last_guide_prices: guide })
+    ).toBe(new Date(live).getTime());
+    expect(
+      statusUpdatedAt({ last_snapshot: guide, last_live_prices: guide, last_guide_prices: live })
+    ).toBe(new Date(live).getTime());
     expect(statusUpdatedAt({})).toBeNull();
     expect(statusUpdatedAt(null)).toBeNull();
+  });
+
+  it('a fresh install with only the guide prices reads live, not No data yet beside the table chip', () => {
+    // GET /api/market/status just after a table read warmed the catalogue: no
+    // snapshot and no live fetch yet, the guide prices fetched. The open
+    // table's chip ages the same catalogue instant (price_meta.fetched_at).
+    const guide = ago(HOUR);
+    const status = {
+      last_snapshot: null,
+      last_live_prices: null,
+      last_guide_prices: guide,
+      last_refresh_failed: false
+    };
+    const footer = describeDataStatus(statusUpdatedAt(status), { now: NOW });
+    expect(footer.state).toBe('live');
+    expect(footer.state).toBe(describeDataStatus(guide, { now: NOW }).state);
+    expect(statusUpdatedAt(status)).toBeGreaterThanOrEqual(Date.parse(guide));
   });
 
   it('a page ages its guide prices by the catalogue fetch, falling back to the last snapshot', () => {
