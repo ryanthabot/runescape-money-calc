@@ -6,16 +6,25 @@
 // describes it, never by one that describes something else, and never by a
 // guessed one: no instant known is the shared em dash (components/UnknownFigure).
 
+// A value the feed or the response carried, or null when it names no instant:
+// read through a finite Date.parse, the way oldestInstant reads its values, so
+// an unreadable moment degrades to the unknown figure instead of reaching a
+// chip that would label a priced row 'No data yet'.
+function readableInstant(value) {
+  const ms = Date.parse(value);
+  return Number.isFinite(ms) ? value : null;
+}
+
 // The instant a priced figure ages by, or null when none is known. An entry
 // with no finite price has no figure to age — null, not an instant. A figure
 // the catalogue priced (source 'dump') ages by the catalogue fetch; a figure
 // the feed priced ages by the block's own instant for the item, and when the
-// block carried none the age is unknown — the catalogue's fetch describes the
-// guide prices, not this price.
+// block carried none — or one that does not parse — the age is unknown: the
+// catalogue's fetch describes the guide prices, not this price.
 export function priceAgeAt(entry, fetchedAt) {
   if (!entry || !Number.isFinite(entry.price)) return null;
-  if (entry.source === 'dump') return fetchedAt || null;
-  return entry.timestamp || null;
+  if (entry.source === 'dump') return readableInstant(fetchedAt);
+  return readableInstant(entry.timestamp);
 }
 
 // The oldest of ISO instants, as ISO; null when none is readable. A summary
