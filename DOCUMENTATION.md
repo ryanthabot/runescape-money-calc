@@ -1077,8 +1077,12 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   change with the meta: an item with an unknown price answers prices_known: false with null
   price-dependent figures. Read-only GET; no harvest or upstream work beyond the normal
   price path. Both portfolio routes replay through the one position logic in
-  services/positions.js (average-cost buys, tax-aware sells), each sale taxed by its own
-  trade row's stored item name, so a mid-log rename cannot move a sale's exemption. A
+  services/positions.js (average-cost buys, tax-aware sells). Each sale's bond
+  exemption resolves like the served label: the catalogue's current name for the row's
+  resolved api_item_id, the stored row name only for a row with no resolvable id
+  (#1001), per trade, so a mid-log rename cannot move a sale's exemption. The
+  net-worth series reads that identity from the cached catalogue only (never a fetch),
+  keeping its stored-only contract. A
   stored api_item_id spelling is canonicalized (services/itemIds.js) before it is joined
   to the catalogue or price_history, so a leading-zero id prices like its plain form.
   Trades replay in instant order, then record id - the same `byTradedAt` order the
@@ -1096,7 +1100,8 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   the average cost rather than scanning up from it one gp at a time, and its bond
   exemption reads the same resolved name the served label carries - a bond logged under
   an old name or a typo keeps its exemption, and a non-bond whose stored name says Bond
-  gains none. The same replay is
+  gains none - and the replay's sale tax reads it too, so realized P/L, break-even and
+  the net-worth series agree about one holding. The same replay is
   exposed as `listHeldItems` - the still-held item id, stored name and quantity, with no
   catalogue or price read - which the update warnings use.
 - **Portfolio CSV export** (`backend/src/routes/portfolio.js`, `backend/src/services/portfolioSnapshot.js`):

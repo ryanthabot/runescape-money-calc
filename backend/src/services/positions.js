@@ -1,6 +1,7 @@
 const { taxOnSale } = require('./geTax');
 const { isIso8601Timestamp } = require('./tradeIngest');
 const { tradeProductSafety } = require('./tradeProduct');
+const { canonicalItemId } = require('./itemIds');
 
 // The one implementation of the trade replay behind the portfolio: average-cost
 // basis from the buys, and realized P/L per sell as the proceeds minus the
@@ -35,11 +36,23 @@ function exactTotalOf(trade, qty, price) {
   return exact;
 }
 
-// Apply one trade to a state. The trade's own stored item name is what geTax
-// reads to exempt bonds - per trade, never one name for a whole item - so a log
-// that renames an item mid-way taxes each sale by its own row. The Number() || 0
+// The name one trade's sale tax keys the bond exemption on: the catalogue's
+// current name when the row's api_item_id resolves in itemById (a Map keyed by
+// canonicalItemId), the stored row name only the fallback for a row with no
+// resolvable id. The same rule the break-even reads (#988), so realized P/L,
+// break-even and the net-worth replay cannot disagree about one holding
+// (#1001). Per trade, never one name for a whole item: an unresolved log that
+// renames an item mid-way still taxes each sale by its own row.
+function exemptionName(trade, itemById) {
+  const item = itemById ? itemById.get(canonicalItemId(trade.api_item_id)) : null;
+  return (item && item.name) || trade.item_name;
+}
+
+// Apply one trade to a state. exemption is the name geTax reads to exempt
+// bonds, already resolved by the caller (see exemptionName); it defaults to
+// the trade's own stored name for a caller with no catalogue. The Number() || 0
 // coercions are the snapshot's original conventions, kept byte-identical here.
-function applyTrade(state, trade) {
+function applyTrade(state, trade, exemption = trade.item_name) {
   const qty = Number(trade.quantity) || 0;
   const price = Number(trade.price_each) || 0;
   if (trade.direction === 'buy') {
@@ -78,7 +91,7 @@ function applyTrade(state, trade) {
     state.avgCost = state.boughtQty > 0 ? basis / state.boughtQty : 0;
     state.heldQty += qty;
   } else {
-    const tax = taxOnSale({ unitPrice: price, quantity: qty, name: trade.item_name });
+    const tax = taxOnSale({ unitPrice: price, quantity: qty, name: exemption });
     // The proceeds need no exact twin: Number(quantity_times_price) is the
     // closest double to the exact product and the realized figure passes
     // through the average below anyway. The retirement is a float amount
@@ -150,11 +163,13 @@ function byTradedAt(a, b) {
   return aInstant !== null ? -1 : 1;
 }
 
-// Replay a whole pre-sorted trade list for one item.
-function replayTrades(trades) {
+// Replay a whole pre-sorted trade list for one item. itemById is the optional
+// catalogue Map exemptionName resolves through; without it each row's stored
+// name is the exemption, as before.
+function replayTrades(trades, itemById) {
   const state = newState();
-  for (const trade of trades) applyTrade(state, trade);
+  for (const trade of trades) applyTrade(state, trade, exemptionName(trade, itemById));
   return state;
 }
 
-module.exports = { newState, applyTrade, investedOf, byTradedAt, replayTrades };
+module.exports = { newState, applyTrade, investedOf, byTradedAt, replayTrades, exemptionName };

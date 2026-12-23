@@ -102,9 +102,10 @@ describe('break-even price', () => {
 // carries - the catalogue's current name for a resolved api_item_id, the
 // stored trade name only the fallback for an unresolved or legacy name-only
 // group (#948's rule). A bond logged under an old name or a typo keeps its
-// exemption; a non-bond whose stored name says Bond gains none. applyTrade's
-// per-trade convention (each sale taxing by its own row's stored name) is
-// deliberate and untouched here.
+// exemption; a non-bond whose stored name says Bond gains none. Since #1001
+// the replay's sale tax resolves each row the same way, so realized P/L agrees
+// with the break-even pinned here; a row with no resolvable id still keeps its
+// own stored name, per trade.
 describe('break-even bond exemption by resolved identity (#969)', () => {
   // A bond as the catalogue knows it, priced so the snapshot serves a
   // break-even at all (an unknown price leaves the figure null).
