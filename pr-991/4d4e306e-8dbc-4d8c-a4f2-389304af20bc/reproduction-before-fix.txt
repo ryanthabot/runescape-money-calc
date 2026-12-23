@@ -1,0 +1,65 @@
+FAIL backend/test/tradesUnsafeProduct.test.js (before the fix, on unfixed backend/src/routes/trades.js)
+  ● GET /api/trades surfaces legacy rows whose product exceeds the safe integer › flags the stored row and carries the exact product the float product loses
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: undefined
+
+      52 |     expect(trade.quantity).toBe(LEGACY_QUANTITY);
+      53 |     expect(trade.price_each).toBe(LEGACY_PRICE_EACH);
+    > 54 |     expect(trade.unsafe_product).toBe(true);
+         |                                  ^
+      55 |     expect(trade.quantity_times_price).toBe(LEGACY_TRUE_PRODUCT);
+
+  ● GET /api/trades surfaces legacy rows whose product exceeds the safe integer › serves safe trades unflagged, without the exact-product string
+
+    Expected: false
+    Received: undefined
+
+      > 73 |     expect(trade.unsafe_product).toBe(false);
+
+  ● GET /api/trades surfaces legacy rows whose product exceeds the safe integer › keeps a product of exactly Number.MAX_SAFE_INTEGER unflagged
+
+    Expected: false
+    Received: undefined
+
+      > 81 |     expect(trade.unsafe_product).toBe(false);
+
+  ● GET /api/trades surfaces legacy rows whose product exceeds the safe integer › flags through the legacy non-ISO branch of the page too
+
+    Expected: true
+    Received: undefined
+
+      > 89 |     expect(trade.unsafe_product).toBe(true);
+
+  ● single-trade responses carry the same unsafe-product flag › a note-only edit serves the still-unsafe legacy row flagged
+
+    Expected: true
+    Received: undefined
+
+      > 107 |     expect(res.body.trade.unsafe_product).toBe(true);
+
+  ● single-trade responses carry the same unsafe-product flag › a PUT that brings the pair back under the cap serves it unflagged
+
+    Expected: false
+    Received: undefined
+
+      > 115 |     expect(res.body.trade.unsafe_product).toBe(false);
+
+  ● single-trade responses carry the same unsafe-product flag › a created trade answers unsafe_product false
+
+    Expected: false
+    Received: undefined
+
+      > 128 |     expect(res.body.trade.unsafe_product).toBe(false);
+
+  ● single-trade responses carry the same unsafe-product flag › an ingest answer carries the flag too
+
+    Expected: false
+    Received: undefined
+
+      > 141 |     expect(res.body.trade.unsafe_product).toBe(false);
+
+Test Suites: 1 failed, 1 total
+Tests:       8 failed, 1 passed, 9 total

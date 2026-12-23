@@ -1,0 +1,12 @@
+node -e "const positions = require('./backend/src/services/positions'); const state = positions.newState(); positions.applyTrade(state, { direction: 'buy', quantity: 999999999, price_each: 999999999, item_name: 'Legacy haul', id: 1, traded_at: '2026-01-01T10:00:00Z' }); ..."
+
+boughtCost (float): 999999998000000000
+true cost        : 999999998000000001
+avgCost: 999999999
+
+node -e "const q=999999999,p=999999999; ..."
+
+true product: 999999998000000001n
+float product: 999999998000000000
+diff: 1n
+isSafeInteger: false
