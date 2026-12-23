@@ -829,7 +829,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   longer knows is labelled "Not in the catalogue" and counts nothing toward the total;
   an item the catalogue knows but prices nowhere (`price: null`, `source: 'unknown'`)
   renders the unknown marker, never a fabricated 0 gp; a failed price request keeps
-  the list with one inline error and a Retry.
+  the list with one inline error and a Retry. The collections pages share the pattern:
+  a failed load (Collections, Frequent Items, Collection Detail's own load) renders its
+  error with a Retry, a load error is kept apart from mutation feedback so the Retry
+  never attaches to a failed create, pin or delete, and Collection Detail's failed
+  prices request is an inline `price-error` with a Retry whose unanswered figures read
+  "Unavailable" — a failed request never renders the unknown marker that stands for an
+  item nothing prices.
 - **Calculators: Invention machines** (`backend/src/routes/calculators.js`,
   constants in `backend/src/data/invention-machines.json` through
   `services/inventionMachines.js`, page `frontend/src/pages/Calculators.js`):
