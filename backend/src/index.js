@@ -34,6 +34,7 @@ const { startPoller } = require('./services/poller');
 const { startBackfill } = require('./services/backfill');
 const { startWikiRefresh } = require('./services/wikiRefresh');
 const { startLiveRefresh } = require('./services/livePrices');
+const { warmStatsMap } = require('./services/marketStore');
 
 // Import database initialization
 const { initializeDatabase, getDbPath } = require('./models/database');
@@ -213,6 +214,10 @@ function startServer(options = {}) {
   initializeDatabase();
   try { ensureMethodColumns(require('./models/database').getDatabase()); } catch { /* best effort */ }
   try { ensureReviewColumns(require('./models/database').getDatabase()); } catch { /* best effort */ }
+  // The market stats map is request-independent: build it off the request
+  // path now, so the first Screener/High Alch/summary view after a restart
+  // serves it (or joins it) instead of paying the whole cold scan itself.
+  warmStatsMap(require('./models/database').getDatabase());
   startPoller(); // background market snapshots (hourly, unref'd timers)
   startBackfill(); // bootstrap 90-day history after the first snapshot (unref'd)
   startWikiRefresh(); // re-harvest / re-sync stale wiki content in the background

@@ -376,6 +376,22 @@ async function buildStatsMap(db) {
   return statsCache.map;
 }
 
+// Warm the aggregate at startup, off the request path: the first market view
+// after a restart or a fresh install would otherwise start (and wait out) the
+// whole cold scan on its own stack. Same shape as the stale-marker rebuild
+// above: the scan is kicked on a later turn of the event loop, a view that
+// arrives meanwhile joins the in-flight scan in buildStatsMap, and a write
+// that lands during the scan leaves the cache's marker behind the live one, so
+// the next request rebuilds through the existing path.
+function warmStatsMap(db) {
+  setImmediate(() => {
+    buildStatsMap(db).catch((err) => {
+      // The next view's cold path retries the scan and reports its own error.
+      console.error('[market-store] stats warm-up failed:', err.message);
+    });
+  });
+}
+
 module.exports = {
   snapshotMarket,
   getLastSnapshot,
@@ -384,5 +400,6 @@ module.exports = {
   backfillItem,
   computeStats,
   statsFromSeries,
-  buildStatsMap
+  buildStatsMap,
+  warmStatsMap
 };
