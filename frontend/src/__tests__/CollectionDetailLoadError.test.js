@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { MemoryRouter, Routes, Route, useNavigate } from 'react-router-dom';
 import * as api from '../api';
 
 vi.mock('../api', async (importOriginal) => {
@@ -18,9 +18,17 @@ const COLLECTION = {
   items: []
 };
 
-function renderPage() {
+// The route re-uses the component between collections, so a test can walk
+// the detail → detail move the way the page is written for.
+function NavigateButton({ to }) {
+  const navigate = useNavigate();
+  return <button onClick={() => navigate(to)}>{`go to ${to}`}</button>;
+}
+
+function renderPage({ startAt = '/collections/7', navigateTo } = {}) {
   return render(
-    <MemoryRouter initialEntries={['/collections/7']}>
+    <MemoryRouter initialEntries={[startAt]}>
+      {navigateTo && <NavigateButton to={navigateTo} />}
       <Routes>
         <Route path="/collections/:id" element={<CollectionDetail />} />
       </Routes>
@@ -55,5 +63,25 @@ describe('CollectionDetail load error', () => {
 
     expect(await screen.findByText('Collection not found')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+  });
+
+  it('a failed load on a route move replaces the collection already on screen', async () => {
+    // The first collection loads; the one the route moves to does not.
+    api.getCollection
+      .mockResolvedValueOnce({ data: { ...COLLECTION, collection_name: 'First picks' } })
+      .mockRejectedValueOnce(new Error('Backend down'));
+
+    renderPage({ navigateTo: '/collections/8' });
+
+    expect(await screen.findByText('First picks')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'go to /collections/8' }));
+
+    // The failure is the error state with its Retry, and the previous
+    // collection's title and rows are gone — never silent rows under the
+    // new URL.
+    expect(await screen.findByText('Backend down')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+    expect(screen.queryByText('First picks')).not.toBeInTheDocument();
   });
 });

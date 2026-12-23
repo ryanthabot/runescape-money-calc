@@ -448,7 +448,14 @@ function CollectionDetail() {
     );
   }
 
-  if (loadError && !collection) {
+  // The load error replaces whatever is on screen: a failure always belongs
+  // to the route's own id (the request guard sees to it), so when the route
+  // moves here from a collection that did load, its rows must not stay
+  // under the new URL while the load failed — master showed the error line
+  // in that case, and this page must never show less than it did. `loading`
+  // is checked first, so a move on from the error page is still the
+  // skeleton, and retryCollection resets loadedId for the same reason.
+  if (loadError) {
     return (
       <div className="collection-detail-page">
         <div className="error-message" role="alert" aria-live="assertive">
