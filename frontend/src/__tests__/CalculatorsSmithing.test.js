@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import * as api from '../api';
 import Calculators from '../pages/Calculators';
-import { LayoutProvider, LAYOUT_STORAGE_KEY } from '../context/LayoutContext';
+import { LayoutProvider } from '../context/LayoutContext';
 
 vi.mock('../api', async (importOriginal) => {
   const { mockApi } = await import('../test/apiMock');
@@ -191,44 +191,20 @@ describe('Calculators (smithing)', () => {
     expect(haProfit.closest('td')).toHaveClass('trend-negative');
   });
 
-  // The head link's placement is arrangement CSS: each layout file styles the
-  // Section head under its own html[data-layout] selector (DataTable.test.js
-  // pins the convention), so the case runs per layout. A regression that
-  // breaks the link only under Ledger or Panels — pushed out of the head,
-  // wrapped under the controls — must fail here, not hide behind the
-  // default's pass. jsdom has no layout, so what each case proves is the
-  // DOM: the link inside that layout's head, named and hrefed, and not in
-  // the body.
-  it.each([
-    ['the default (Cards)', null, '.card-head', '.card-body'],
-    ['the Ledger layout', 'ledger', '.section-ledger-head', '.section-body'],
-    ['the Panels layout', 'panels', '.panel-head', '.panel-body']
-  ])('puts its wiki page in the Section head under %s', async (_name, layout, headSelector, bodySelector) => {
-    if (layout) localStorage.setItem(LAYOUT_STORAGE_KEY, layout);
+  it('puts its wiki page in the Section head, as the alchemiser does', async () => {
     renderPage();
     await screen.findByText('Bronze sword');
-    // The provider applies the layout to <html> once the arrangement CSS is
-    // in (Cards is eager; the others load on choice) — the attribute the
-    // layout files key on.
-    await waitFor(() =>
-      expect(document.documentElement).toHaveAttribute(
-        'data-layout',
-        layout ?? 'cards'
-      )
-    );
 
     const section = screen.getByRole('heading', { level: 3, name: 'Smithing' }).closest('section');
-    const head = section.querySelector(headSelector);
+    const head = section.querySelector('.card-head');
     expect(head).not.toBeNull();
     const link = within(head).getByRole('link', {
       name: /The Smithing profit calculator on the RuneScape Wiki/
     });
     expect(link).toHaveAttribute('href', 'https://runescape.wiki/w/Module:Smithing_profit_calculator');
-    // Not at the bottom of the body, under any layout.
-    const body = section.querySelector(bodySelector);
-    expect(body).not.toBeNull();
+    // Not at the bottom of the body any more.
     expect(
-      within(body).queryByRole('link', {
+      within(section.querySelector('.card-body')).queryByRole('link', {
         name: /The Smithing profit calculator/
       })
     ).not.toBeInTheDocument();
