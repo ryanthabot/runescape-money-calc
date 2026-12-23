@@ -106,6 +106,27 @@ describe('listCalendar', () => {
     expect(calendar.current).toEqual([]);
     expect(calendar.upcoming).toHaveLength(4);
   });
+
+  test('the start tie-break is code-unit order, not the machine locale', () => {
+    // Two rows sharing a start are ordered by type_id — a machine-read
+    // response ordering, so it must answer in UTF-16 code-unit order
+    // (services/compareCodeUnits.js), never bare localeCompare: a pair
+    // differing only in case collates lower-case first at collation's
+    // tertiary strength, the opposite of code units, so the same two rows
+    // answer in a different order under another machine's locale (issue
+    // #968, the #879 sweep's tail).
+    const now = Date.parse('2027-06-01T00:00:00Z');
+    const pair = [
+      eventType([occurrence('2027-06-10', '2027-06-12')], { id: 'double-xp-weekend' }),
+      eventType([occurrence('2027-06-10', '2027-06-12')], { id: 'Double-Xp-Weekend' })
+    ];
+
+    const calendar = seasonalPatterns.listCalendar(pair, now);
+    expect(calendar.upcoming.map((entry) => entry.type_id)).toEqual([
+      'Double-Xp-Weekend',
+      'double-xp-weekend'
+    ]);
+  });
 });
 
 describe('archiveRange', () => {
@@ -727,5 +748,55 @@ describe('mergeEventTypes', () => {
     const types = [eventType([occurrence('2026-11-06', '2026-11-16')])];
     expect(seasonalPatterns.mergeEventTypes(types, [])).toEqual(types);
     expect(seasonalPatterns.mergeEventTypes(types, null)).toEqual(types);
+  });
+
+  test('merged windows come out newest first, ties by the longer window first', () => {
+    // The merged sort is descending by start, then by end (the file lists
+    // newest first and harvested windows join that order). Both keys are
+    // validated UTC days, so the order must be the same on every machine —
+    // a machine-read ordering like the calendar's (issue #968).
+    const types = [
+      eventType([
+        occurrence('2026-11-06', '2026-11-16', { notes: 'curated November' }),
+        occurrence('2027-01-08', '2027-01-18', { notes: 'curated January' })
+      ])
+    ];
+    const stored = [
+      { event_type_id: 'test-event', start: '2026-05-01', end: '2026-05-04', announcement: null, notes: 'oldest' },
+      { event_type_id: 'test-event', start: '2027-01-08', end: '2027-01-20', announcement: null, notes: 'same start, longer end' },
+      { event_type_id: 'test-event', start: '2027-02-01', end: '2027-02-05', announcement: null, notes: 'newest' }
+    ];
+
+    const merged = seasonalPatterns.mergeEventTypes(types, stored);
+    expect(merged[0].occurrences.map((entry) => [entry.start, entry.end])).toEqual([
+      ['2027-02-01', '2027-02-05'],
+      ['2027-01-08', '2027-01-20'],
+      ['2027-01-08', '2027-01-18'],
+      ['2026-11-06', '2026-11-16'],
+      ['2026-05-01', '2026-05-04']
+    ]);
+    expect(merged[0].occurrences.map((entry) => entry.notes)).toEqual([
+      'newest',
+      'same start, longer end',
+      'curated January',
+      'curated November',
+      'oldest'
+    ]);
+  });
+});
+
+// The #879 sweep's invariant for this module: every machine-read sort goes
+// through services/compareCodeUnits.js, so the responses answer in the same
+// order on every machine and ICU build. seasonalPatterns.js was the last
+// module holding bare localeCompare call sites (issue #968); this guard
+// keeps it out for good.
+describe('seasonalPatterns order guard', () => {
+  test('the module never collates by the machine locale', () => {
+    const source = fs.readFileSync(
+      path.join(__dirname, '..', 'src', 'services', 'seasonalPatterns.js'),
+      'utf8'
+    );
+    expect(source.includes('.localeCompare(')).toBe(false);
+    expect(source.includes("require('./compareCodeUnits')")).toBe(true);
   });
 });
