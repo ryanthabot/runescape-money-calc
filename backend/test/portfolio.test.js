@@ -39,17 +39,23 @@ describe('GET /api/portfolio', () => {
   });
 
   it('deducts tax on a taxable sale and none on an exempt (bond) sale', async () => {
+    // The exemption resolves through the item id (#1001), so the bond needs a
+    // catalogue identity of its own: a stored 'Bond' name on a non-bond id is
+    // taxed by that id's catalogue name.
+    const bondItem = { id: 13131, name: 'Bond', examine: '', members: false, icon: null, highalch: null, lowalch: null, limit: null, value: 1_000_000, price: 1_000_000, volume: null };
+    weirdgloop.getItemMapping.mockResolvedValue([...weirdgloop.FIXTURE_ITEMS, bondItem]);
+
     // taxable
     await postTrade({ item_name: 'Coal', api_item_id: 1342, direction: 'buy', quantity: 5, price_each: 100, traded_at: '2026-01-01T00:00:00Z' });
     await postTrade({ item_name: 'Coal', api_item_id: 1342, direction: 'sell', quantity: 5, price_each: 300, traded_at: '2026-01-02T00:00:00Z' });
 
     // exempt bond, same price and cost, different item id
-    await postTrade({ item_name: 'Bond', api_item_id: 4151, direction: 'buy', quantity: 5, price_each: 100, traded_at: '2026-01-01T00:00:00Z' });
-    await postTrade({ item_name: 'Bond', api_item_id: 4151, direction: 'sell', quantity: 5, price_each: 300, traded_at: '2026-01-02T00:00:00Z' });
+    await postTrade({ item_name: 'Bond', api_item_id: 13131, direction: 'buy', quantity: 5, price_each: 100, traded_at: '2026-01-01T00:00:00Z' });
+    await postTrade({ item_name: 'Bond', api_item_id: 13131, direction: 'sell', quantity: 5, price_each: 300, traded_at: '2026-01-02T00:00:00Z' });
 
     const res = await request(app).get('/api/portfolio').expect(200);
     const coal = res.body.positions.find((p) => p.api_item_id === '1342');
-    const bond = res.body.positions.find((p) => p.api_item_id === '4151');
+    const bond = res.body.positions.find((p) => p.api_item_id === '13131');
     expect(coal.realized_pnl).toBe(970);
     expect(bond.realized_pnl).toBe(1000);
     expect(bond.realized_pnl - coal.realized_pnl).toBe(30);

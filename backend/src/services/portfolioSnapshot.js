@@ -109,8 +109,11 @@ function breakEvenPrice(avgCost, itemName) {
 // stored '019' and the catalogue's 19 are the same holding, then replay each
 // group through the shared position logic (services/positions.js). This is the
 // one first half of the priced snapshot and of the warnings route's held set,
-// so the two can never drift apart on which items are held.
-function replayPositionsByItem(trades) {
+// so the two can never drift apart on which items are held. itemById is the
+// catalogue Map the replay's bond exemption resolves through (#1001); a caller
+// that reads no catalogue (listHeldItems) omits it and gets the stored-name
+// fallback.
+function replayPositionsByItem(trades, itemById) {
   const byItem = new Map();
   for (const t of trades) {
     const key = canonicalItemId(t.api_item_id);
@@ -133,7 +136,7 @@ function replayPositionsByItem(trades) {
   const replayed = [];
   for (const [itemId, info] of byItem) {
     const itemTrades = [...info.trades].sort(positions.byTradedAt);
-    replayed.push({ api_item_id: itemId, item_name: info.name, state: positions.replayTrades(itemTrades) });
+    replayed.push({ api_item_id: itemId, item_name: info.name, state: positions.replayTrades(itemTrades, itemById) });
   }
   return replayed;
 }
@@ -167,10 +170,12 @@ function storedNameWikiUrl(name) {
 // Live snapshot: per-item positions from the stored trades, valued at the
 // current catalogue price, through the shared replay (services/positions.js).
 async function buildPortfolioSnapshot() {
-  const replayed = replayPositionsByItem(getAll(TRADES_SELECT, []));
-
+  // The catalogue is read before the replay: the replay's sale tax resolves
+  // its bond exemption through the same identity the break-even and the
+  // served label use (#1001).
   const mapping = await weirdgloop.getItemMapping();
   const byId = new Map(mapping.map((item) => [canonicalItemId(item.id), item]));
+  const replayed = replayPositionsByItem(getAll(TRADES_SELECT, []), byId);
   const fetchedAt = weirdgloop.getCatalogueFetchedAt();
   const ids = replayed.map((position) => position.api_item_id);
   const latest = await weirdgloop.getLatestPrices(ids);
@@ -208,9 +213,9 @@ async function buildPortfolioSnapshot() {
     // catalogue's current name for a resolved id, the stored trade name only
     // the fallback for an unresolved or legacy name-only group (#948's rule).
     // A bond logged under an old name or a typo keeps its exemption, and a
-    // non-bond whose stored name says Bond gains none. applyTrade's per-trade
-    // convention (each sale taxing by its own row's name) is deliberate and
-    // untouched.
+    // non-bond whose stored name says Bond gains none. The replay's own sale
+    // tax resolves each row the same way now (#1001), so realized P/L,
+    // break-even and the net-worth series agree about one holding.
     const exemptionName = (item && item.name) || name || null;
     const be = heldQty > 0 ? breakEvenPrice(avgCost, exemptionName) : null;
 
