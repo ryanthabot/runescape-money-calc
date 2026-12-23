@@ -327,7 +327,8 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   the filters match (`GET /api/trades/export`, the server's own file). Each row's item
   links to its wiki page when the catalogue knows its id. A trade recorded before the app
   read dates strictly shows the spelling it was given with an **Unreadable date** flag:
-  open it and save it to fix the date. Deleting asks first and names the trade.
+  open it, choose the day it happened and save it to fix the date. Deleting asks first and
+  names the trade.
 - **Settings** — switch between the Cards (default), Ledger and Panels layouts; the choice
   is saved on this machine and applied app-wide, with non-default layouts loaded on demand.
   A data page (Shop deals, High Alch, Trades) opens on its layout's own arrangement - the

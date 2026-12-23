@@ -32,8 +32,9 @@ export function localTime(date) {
  * does not name it. A date-only value gives its day and no time. A
  * date-time is read on the player's clock: a zoneless one as the local time
  * it was written as, one with an offset at that offset. An older, looser
- * spelling is read the way the browser reads it — so opening the trade can
- * fix it — or gives nothing when nothing can be read.
+ * spelling is read the way the browser reads it, or gives nothing when
+ * nothing can be read; the Trades dialog never shows that guess for a date
+ * the server flags (traded_at_iso: false) and asks for the day instead.
  */
 export function splitTradedAt(value) {
   if (typeof value !== 'string' || value.trim() === '') return { date: '', time: '' };

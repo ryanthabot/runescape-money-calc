@@ -1507,17 +1507,20 @@ document left a choice.
 - **A row whose date the app cannot read** (written before the strict grammar; the server
   flags it `traded_at_iso: false`) shows the spelling it was given with a warning `Badge`,
   "Unreadable date", and a `Note` under the filters says what that means: without a date
-  filter such rows sit at the end of the list and no date filter can find them — open one and
-  save it to fix the date; with one they are left out of the list and of the CSV, and the
-  note says how many (`non_iso_count`).
+  filter such rows sit at the end of the list and no date filter can find them — open one,
+  choose the day it happened and save it to fix the date; with one they are left out of the
+  list and of the CSV, and the note says how many (`non_iso_count`).
 - **The form is a dialog** (`Modal size="lg"`, `SwapIcon`, "Add trade" or "Edit trade") on
   the shared controls: **Item** (required; a read-only field showing the chosen item, its
   sprite in the control's icon slot, with a **Choose… / Change** action; the picker opens
   alone in the dialog while it is open, so the dialog never holds both, and its Cancel
   returns to the form with the trade as it was), **Side** (Buy / Sell), **Quantity** and
   **Price each (gp)** (the shared `MoneyInput`: `500k`, `2.5m`, `1b`), **Traded on**
-  (required, the native date control) and **Time** (optional: "Leave the time empty to record
-  the day only"), and **Note** (optional). Required fields carry the asterisk for the eye
+  (required, the native date control; a trade whose stored date the server flags
+  `traded_at_iso: false` opens with no day and no time, its stored spelling as the field's
+  hint, and a save is refused until a day is chosen, the refusal naming the spelling) and
+  **Time** (optional: "Leave the time empty to record the day only"), and **Note**
+  (optional). Required fields carry the asterisk for the eye
   (6.10). Under them the **Total** as one line — a `Stat` laid out as a row — with the gold
   `user-entered` chip naming its kind. A new trade starts at now on the player's clock,
   buying one.

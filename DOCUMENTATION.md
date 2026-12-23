@@ -642,7 +642,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
    list is the shared `DataTable` in the log's own order (`sortable={false}`, whose toolbar
    now still carries a summary and the Table | Cards switch), and a row the server flags
    `traded_at_iso: false` shows its stored spelling with an "Unreadable date" badge and a
-   note saying what that means. The one backend change: each listed trade now carries
+   note saying what that means. Its edit dialog never guesses that date: the day and time
+   open empty (the day required), the stored spelling is the field's hint, and a save is
+   refused until a day is chosen, the refusal naming the stored spelling. The one backend
+   change: each listed trade now carries
    `wiki_url`, resolved from the warm catalogue by its canonical item id (never a fetch;
    null while the catalogue is cold or holds no such id), as the saved, frequent and
    collection lists do. `Trades.js` is clean under `react-hooks/set-state-in-effect`;
