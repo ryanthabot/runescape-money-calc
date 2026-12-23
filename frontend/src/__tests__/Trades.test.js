@@ -125,6 +125,10 @@ function renderPage(layout = 'ledger') {
 const table = () => screen.getByRole('table', { name: 'Trades' });
 const rowOf = (name) => within(table()).getByRole('row', { name: new RegExp(name) });
 const lastListCall = () => api.getTrades.mock.calls[api.getTrades.mock.calls.length - 1][0];
+// One stat of the strip ("Bought" or "Sold"), so a figure is pinned to its own
+// side instead of matching anywhere in the strip.
+const statTile = (label) =>
+  within(screen.getByRole('list', { name: 'Trade totals' })).getByText(label).closest('.stat');
 
 // The native date and time controls take their value whole.
 const setControl = (element, value) => fireEvent.change(element, { target: { value } });
@@ -365,17 +369,48 @@ describe('Trades list', () => {
     expect(within(strip).getByText('2,200,000 gp')).toBeInTheDocument();
   });
 
-  it('keeps a side unknown when a flagged row’s exact product was not served', async () => {
+  it('keeps the buy side unknown when a flagged row’s exact product was not served', async () => {
     // Non-whole fields have no exact product to derive: the old unknown rule
-    // stands rather than a rounded sum.
+    // stands rather than a rounded sum, on the side that holds the row.
     api.getTrades.mockResolvedValue(
       page([{ ...FLAGGED, id: 17, quantity: 1.5, quantity_times_price: undefined }, WHIP_BUY])
     );
     renderPage();
     await screen.findByRole('row', { name: /Legacy haul/ });
-    const strip = screen.getByRole('list', { name: 'Trade totals' });
-    expect(within(strip).getAllByText('—')).toHaveLength(1);
-    expect(within(strip).getByText('2 buys')).toBeInTheDocument();
+    const bought = statTile('Bought');
+    expect(within(bought).getByText('—')).toBeInTheDocument();
+    expect(within(bought).getByText('2 buys')).toBeInTheDocument();
+    // The sell side has no trade at all: it reads its own figure, not the dash.
+    const sold = statTile('Sold');
+    expect(within(sold).getByText('0 gp')).toBeInTheDocument();
+    expect(within(sold).getByText('0 sells')).toBeInTheDocument();
+  });
+
+  it('pins the dash to the buy side: with one trade each way, the sell side still sums', async () => {
+    // One trade on each side, the buy's exact product not served: Bought is
+    // the unknown figure - never a partial sum of its known rows - and Sold is
+    // its own sum.
+    api.getTrades.mockResolvedValue(
+      page([{ ...FLAGGED, id: 17, quantity: 1.5, quantity_times_price: undefined }, WHIP_SELL])
+    );
+    renderPage();
+    await screen.findByRole('row', { name: /Legacy haul/ });
+    expect(within(statTile('Bought')).getByText('—')).toBeInTheDocument();
+    expect(within(statTile('Bought')).getByText('1 buy')).toBeInTheDocument();
+    expect(within(statTile('Sold')).getByText('2,200,000 gp')).toBeInTheDocument();
+    expect(within(statTile('Sold')).getByText('1 sell')).toBeInTheDocument();
+  });
+
+  it('pins the dash to the sell side: with one trade each way, the buy side still sums', async () => {
+    api.getTrades.mockResolvedValue(
+      page([WHIP_BUY, { ...FLAGGED, id: 17, direction: 'sell', quantity: 1.5, quantity_times_price: undefined }])
+    );
+    renderPage();
+    await screen.findByRole('row', { name: /Legacy haul/ });
+    expect(within(statTile('Bought')).getByText('2,000,000 gp')).toBeInTheDocument();
+    expect(within(statTile('Bought')).getByText('1 buy')).toBeInTheDocument();
+    expect(within(statTile('Sold')).getByText('—')).toBeInTheDocument();
+    expect(within(statTile('Sold')).getByText('1 sell')).toBeInTheDocument();
   });
 
   it('keeps a side unknown when a trade’s price is unknown, never summing it as 0', async () => {
