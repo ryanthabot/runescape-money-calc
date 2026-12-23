@@ -11,6 +11,14 @@
 // String.prototype.localeCompare, a bracket-access key (a['localeCompare'](b),
 // whose name a string literal would otherwise hide) — naming file, line and
 // call, so a new locale-coupled sort cannot land, under a rename either.
+//
+// It is a text scan, not a proof of that rule: a comparator bound elsewhere and
+// then used under another name (const cmp = a.localeCompare, later sort(cmp))
+// is seen only on the line that names localeCompare, and a key read at runtime
+// (Reflect.get(a, 'localeCompare'), a[methodName]) is never seen, because the
+// name is then a string or absent entirely. It catches the direct shapes
+// cheaply; a review still has to catch the rest.
+//
 // Nothing here touches a database or the app: it reads source files only.
 const fs = require('fs');
 const { codeOnly, sourceFiles, relative } = require('./sourceScan');
@@ -33,7 +41,9 @@ const siteKey = (site) => `${site.file}\n${site.code}`;
 // a binding (String.prototype.localeCompare). Runs on the blanked line, so a
 // mention in a comment, a string or template text never reaches here; a
 // longer name that merely contains this one (localeCompareStrict) does not
-// match.
+// match. `$` is a valid identifier character, but a name decorated with it
+// ($localeCompare, localeCompare$) still binds this comparator, so `$` stays a
+// boundary here and the tests below pin both shapes.
 function namesTheComparator(line) {
   let at = line.indexOf(NAME);
   while (at !== -1) {
@@ -80,10 +90,17 @@ function scanTree() {
   return sourceFiles().flatMap((file) => scanSource(fs.readFileSync(file, 'utf8'), relative(file)));
 }
 
+// The allow-list as a failure message states it, derived from the list itself
+// so the message cannot claim an empty list while an entry stands.
+const heldSites = (sites) => sites.map(({ file, code }) => `${file}: '${code}'`).join('; ');
+const allowListNote = (sites = ALLOWED_SITES) =>
+  sites.length === 0
+    ? 'no site may stand (ALLOWED_SITES in this file is empty)'
+    : `no site may stand beyond ALLOWED_SITES (held: ${heldSites(sites)})`;
+
 const describeSite = ({ file, line, code }) =>
   `${file}:${line}: '${code}' sorts with a bare localeCompare, whose answer moves with the machine's ` +
-  'locale and ICU build — sort through services/compareCodeUnits.js instead; no site may stand ' +
-  '(ALLOWED_SITES in this file is empty)';
+  `locale and ICU build — sort through services/compareCodeUnits.js instead; ${allowListNote()}`;
 
 function countBy(items, key) {
   const counts = new Map();
@@ -137,6 +154,14 @@ describe('the compareCodeUnits guard (one sort order)', () => {
       expect(scanSource('rows.sort((a, b) => a.localeCompareStrict(b));\n')).toEqual([]);
     });
 
+    it('flags a $ in front of the name, which still binds the comparator', () => {
+      expect(scanSource('const cmp = $localeCompare;\n')).toHaveLength(1);
+    });
+
+    it('flags a $ after the name, which still binds the comparator', () => {
+      expect(scanSource('const cmp = localeCompare$;\n')).toHaveLength(1);
+    });
+
     it('passes a quoted word of the name\'s width that is not the name', () => {
       expect(scanSource("rows.sort((a, b) => keys[a['comparePrices']](b));\n")).toEqual([]);
     });
@@ -169,6 +194,30 @@ describe('the compareCodeUnits guard (one sort order)', () => {
         'rows.sort((a, b) => a.name.localeCompare(b.name)); // legacy order\n'
       );
       expect(problem.code).toBe('rows.sort((a, b) => a.name.localeCompare(b.name)); // legacy order');
+    });
+  });
+
+  describe('describeSite', () => {
+    const site = {
+      file: 'backend/src/routes/example.js',
+      line: 7,
+      code: 'rows.sort((a, b) => a.localeCompare(b));'
+    };
+
+    it('states the allow-list as it stands, empty or held', () => {
+      expect(describeSite(site)).toContain('(ALLOWED_SITES in this file is empty)');
+      const held = {
+        file: 'backend/src/services/held.js',
+        code: 'rows.sort((a, b) => a.localeCompare(b));'
+      };
+      ALLOWED_SITES.push(held);
+      try {
+        const message = describeSite(site);
+        expect(message).not.toContain('is empty');
+        expect(message).toContain(`backend/src/services/held.js: '${held.code}'`);
+      } finally {
+        ALLOWED_SITES.pop();
+      }
     });
   });
 
