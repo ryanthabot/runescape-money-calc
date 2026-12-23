@@ -12,6 +12,10 @@ vi.mock('../api', async (importOriginal) => ({
 
 const HOUR_MS = 60 * 60 * 1000;
 
+// The served response names its own freshness beside the rows:
+// GET /api/market/indexes answers { source, kind, fetched_at, indexes }.
+const FETCHED_AT = new Date(Date.now() - 60 * 1000).toISOString();
+
 function index(overrides = {}) {
   return {
     id: 'GE Common Trade Index',
@@ -47,7 +51,7 @@ describe('MarketIndexes', () => {
 
   it('renders the six indexes with value, change, age and wiki link after one fetch', async () => {
     getMarketIndexes.mockResolvedValue({
-      data: { kind: 'wiki index (daily guide prices)', indexes: SIX }
+      data: { kind: 'wiki index (daily guide prices)', fetched_at: FETCHED_AT, indexes: SIX }
     });
     render(<MarketIndexes />);
 
@@ -65,7 +69,7 @@ describe('MarketIndexes', () => {
   });
 
   it('marks gains positive, losses negative and a flat change neutral', async () => {
-    getMarketIndexes.mockResolvedValue({ data: { indexes: SIX } });
+    getMarketIndexes.mockResolvedValue({ data: { fetched_at: FETCHED_AT, indexes: SIX } });
     render(<MarketIndexes />);
     await screen.findAllByRole('listitem');
 
@@ -77,7 +81,7 @@ describe('MarketIndexes', () => {
   });
 
   it('is a strip of stats: a label, a figure, and the change with its age and a way out', async () => {
-    getMarketIndexes.mockResolvedValue({ data: { kind: 'wiki index (daily guide prices)', indexes: SIX } });
+    getMarketIndexes.mockResolvedValue({ data: { kind: 'wiki index (daily guide prices)', fetched_at: FETCHED_AT, indexes: SIX } });
     render(<MarketIndexes />);
     await screen.findAllByRole('listitem');
 
@@ -111,7 +115,7 @@ describe('MarketIndexes', () => {
       updated_at: new Date(Date.now() - 3 * 60 * 1000).toISOString(),
       series_fetched_at: new Date(Date.now() - 6 * HOUR_MS).toISOString()
     });
-    getMarketIndexes.mockResolvedValue({ data: { indexes: [stale] } });
+    getMarketIndexes.mockResolvedValue({ data: { fetched_at: FETCHED_AT, indexes: [stale] } });
     render(<MarketIndexes />);
     await screen.findAllByRole('listitem');
 
@@ -131,7 +135,7 @@ describe('MarketIndexes', () => {
       change_pct: null,
       series_fetched_at: null
     });
-    getMarketIndexes.mockResolvedValue({ data: { indexes: [never] } });
+    getMarketIndexes.mockResolvedValue({ data: { fetched_at: FETCHED_AT, indexes: [never] } });
     render(<MarketIndexes />);
     await screen.findAllByRole('listitem');
 
@@ -172,7 +176,7 @@ describe('MarketIndexes', () => {
   });
 
   it('shows an empty state when the backend has no indexes yet', async () => {
-    getMarketIndexes.mockResolvedValue({ data: { indexes: [] } });
+    getMarketIndexes.mockResolvedValue({ data: { fetched_at: null, indexes: [] } });
     render(<MarketIndexes />);
     expect(await screen.findByText(/No market index data yet/)).toBeInTheDocument();
   });
@@ -180,7 +184,7 @@ describe('MarketIndexes', () => {
   it('shows the error and refetches when Retry is clicked', async () => {
     getMarketIndexes
       .mockRejectedValueOnce(new Error('upstream exploded'))
-      .mockResolvedValueOnce({ data: { indexes: SIX } });
+      .mockResolvedValueOnce({ data: { fetched_at: FETCHED_AT, indexes: SIX } });
     render(<MarketIndexes />);
 
     expect(await screen.findByRole('alert')).toHaveTextContent('upstream exploded');
