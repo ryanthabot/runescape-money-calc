@@ -59,7 +59,7 @@ test('the warnings contract still holds under a clock advanced past the warnings
       await new Promise((resolve) => setTimeout(resolve, 250));
     }
 
-    await runNewsWarningsScenario(api, API);
+    await runNewsWarningsScenario(api, API, dataDir);
   } finally {
     await api.dispose();
     child.kill();
