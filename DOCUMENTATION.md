@@ -1422,13 +1422,6 @@ PR #934 until that PR converts them to the named comparator.
 The whole-service WeirdGloop mock (`backend/test/weirdgloopMock.js`) derives
 `getItemIndexCached` from the current `getItemMapping` stub with production's own index
 builder, so stubbing the catalogue alone cannot leave an index naming the fixture's items.
-The news-warnings suites carry a permanent clock-advanced guard (#972):
-`backend/test/newsWarningsClock.test.js` re-runs `newsWarnings.test.js` in the same Jest
-pass under a `Date` shifted ~8.5 years past the 90-day warnings window, and
-`e2e/news-warnings-clock.spec.js` drives the shared scenario (`e2e/newsWarningsScenario.js`)
-against its own spawned `e2e/server-clock.js` backend under the same shift — so a
-window-relevant fixture re-pinned to a literal calendar date fails the day the pin lands,
-not months later.
 
 ## Releases (Goal 10, part 1)
 
