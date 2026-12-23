@@ -1,4 +1,23 @@
 const { expect } = require('@playwright/test');
+const path = require('path');
+
+// better-sqlite3 is a backend dependency: resolve it from there and open the
+// run's database read-only. The backend's own database module is a singleton,
+// and the clock-advanced pass runs a second server on its own data directory,
+// so the scenario must read the directory it is given, never a cached handle.
+const Database = require(require.resolve('better-sqlite3', { paths: [path.join(__dirname, '..', 'backend')] }));
+
+const DECOY_PAGE = 'Update:Double XP Weekend Returns';
+const FROST_FOUNDRY_OFFICIAL_URL = 'https://rs.runescape.com/news/19780-winter-update-frost-foundry';
+
+function readUpdatePage(dataDir, pageName) {
+  const db = new Database(path.join(dataDir, 'runescape_calc.db'), { readonly: true, fileMustExist: true });
+  try {
+    return db.prepare('SELECT official_urls_json, text_fetched_at FROM wiki_updates WHERE page_name = ?').get(pageName);
+  } finally {
+    db.close();
+  }
+}
 
 // The news-warnings scenario as one async pass over a Playwright
 // APIRequestContext and the backend base URL. Both e2e passes share this body
@@ -39,7 +58,7 @@ const UNMENTIONED = {
   traded_at: TRADED_AT
 };
 
-async function runNewsWarningsScenario(request, API) {
+async function runNewsWarningsScenario(request, API, dataDir) {
   // Absolute URLs: the normal pass's `request` fixture is bound to the Vite
   // origin, so every read here targets the backend explicitly.
   async function getJson(path) {
@@ -100,10 +119,21 @@ async function runNewsWarningsScenario(request, API) {
     // Only the Frost Foundry announcement has a matching Update page. The
     // Double XP post carries the secure.runescape.com/m=news spelling the
     // join resolves slugs from (backend/test/e2eNewsFeedFixture.test.js pins
-    // that), so its unjoined classification is the no-embed branch — no
-    // Update page embeds its slug — never the unreadable-address skip (#953).
+    // that), and its own UTC day carries a decoy Update page that embeds the
+    // Frost Foundry post instead: the join fetches and scans that page, finds
+    // no embed of the Double XP slug and leaves the post unjoined on the
+    // no-embed branch (#953, #1037) — never the unreadable-address skip, and
+    // never an empty-day lookup.
     expect(answer.announcements_checked).toBe(1);
     expect(answer.unjoined.map((row) => row.title)).toEqual(['Double XP Weekend Returns']);
+
+    // The decoy page was really fetched and scanned: its cached text stamp
+    // and embedded official URLs are the proof the no-embed branch ran, not
+    // an empty day lookup. A join that skipped the day would leave both null.
+    const decoy = readUpdatePage(dataDir, DECOY_PAGE);
+    expect(decoy).toBeDefined();
+    expect(decoy.text_fetched_at).toEqual(expect.any(String));
+    expect(JSON.parse(decoy.official_urls_json)).toEqual([FROST_FOUNDRY_OFFICIAL_URL]);
 
     expect(answer.warnings).toHaveLength(1);
     const warning = answer.warnings[0];

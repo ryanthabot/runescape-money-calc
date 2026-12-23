@@ -19,7 +19,12 @@ const updatePageHtml = fs.readFileSync(
   path.join(__dirname, 'fixtures', 'update-page-frost-foundry.html'),
   'utf8'
 );
+const doubleXpDecoyHtml = fs.readFileSync(
+  path.join(__dirname, 'fixtures', 'update-page-double-xp-decoy.html'),
+  'utf8'
+);
 const UPDATE_PAGE = 'Update:Winter Update: The Frost Foundry';
+const DOUBLE_XP_DECOY_PAGE = 'Update:Double XP Weekend Returns';
 
 // The warnings route (backend/src/routes/news.js) checks only announcements
 // published in the last 90 days, and news-warnings.spec.js asserts the served
@@ -27,8 +32,12 @@ const UPDATE_PAGE = 'Update:Winter Update: The Frost Foundry';
 // recomputed at startup (#929): the joined Frost Foundry post five days back,
 // the unjoined Double XP post six, keeping their recorded order and the
 // recorded feed's shape otherwise. The join needs a candidate Update page on
-// the first announcement's own UTC day, so the stand-in bucket row moves with
-// it (the fixture file keeps the recorded December dates for provenance).
+// each announcement's own UTC day, so the two stand-in bucket rows move with
+// them: the Frost Foundry page onto the first post's day, and a decoy page
+// that embeds the Frost Foundry post (never the Double XP one) onto the
+// second's, so the unjoined case fetches and scans a page instead of finding
+// an empty day (#1037). The fixture file keeps the recorded December dates for
+// provenance.
 const DAY_MS = 24 * 60 * 60 * 1000;
 function rfc1123(date) {
   const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -57,15 +66,16 @@ if (
 ) {
   throw new Error('e2e news feed fixture lost its <pubDate> elements — the warnings dates went stale');
 }
-const frostFoundryDay = new Date(Date.parse(frostFoundryPubDate));
-updateBucket.rows[0].date = Date.UTC(
-  frostFoundryDay.getUTCFullYear(),
-  frostFoundryDay.getUTCMonth(),
-  frostFoundryDay.getUTCDate()
-) / 1000;
-updateBucket.rows[0].year = frostFoundryDay.getUTCFullYear();
-updateBucket.rows[0].month = frostFoundryDay.getUTCMonth() + 1;
-updateBucket.rows[0].day = frostFoundryDay.getUTCDate();
+// Pin one stand-in bucket row to the UTC day of a served announcement.
+function pinToDay(row, pubDate) {
+  const day = new Date(Date.parse(pubDate));
+  row.date = Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate()) / 1000;
+  row.year = day.getUTCFullYear();
+  row.month = day.getUTCMonth() + 1;
+  row.day = day.getUTCDate();
+}
+pinToDay(updateBucket.rows[0], frostFoundryPubDate);
+pinToDay(updateBucket.rows[1], doubleXpPubDate);
 
 const PRICE_MODULE = 'Module:GEPricesByIDs/data.json';
 const VOLUME_MODULE = 'Module:GEVolumes/data.json';
@@ -150,6 +160,11 @@ nock('https://runescape.wiki')
     // then matches the official post URL embedded in it against the RSS item.
     if (action === 'parse' && page === UPDATE_PAGE) {
       return [200, { parse: { title: UPDATE_PAGE, pageid: 1158755, text: updatePageHtml } }];
+    }
+    // The Double XP post's same-day decoy: it embeds the Frost Foundry post,
+    // never the Double XP one, so the join's fetch-and-scan finds no match.
+    if (action === 'parse' && page === DOUBLE_XP_DECOY_PAGE) {
+      return [200, { parse: { title: DOUBLE_XP_DECOY_PAGE, pageid: 1158756, text: doubleXpDecoyHtml } }];
     }
     if (action === 'parse') return [200, { parse: { wikitext: '', text: '' } }];
     if (action === 'query' && url.searchParams.get('titles')) {

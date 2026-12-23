@@ -64,10 +64,13 @@ const BUCKET_ROWS_LATER = [
 const BOLTS_HTML = fs.readFileSync(path.join(__dirname, 'fixtures', 'update-page-bolts.html'), 'utf8');
 const BOLTS_OFFICIAL_URL = 'https://rs.runescape.com/news/19770-enchanted-bolts-rebalance--cosmetic-gifting-';
 
-// The recorded RSS feed (the existing news fixture): three announcements whose
-// links are news-page spellings no Update page embeds, so they stay unjoined.
-// Its pubDates stay as recorded — nothing here window-checks them: the join
-// has no window, and the chained-join test counts rows, not dates.
+// The recorded RSS feed (the existing news fixture): three announcements on
+// the www.runescape.com spelling, which officialPostSlug does not resolve (it
+// reads rs.runescape.com/news and secure.runescape.com/m=news only) — the join
+// skips each as an unreadable address before any page lookup. The no-embed
+// branch is exercised by the UNMATCHED seed below, whose m=news spelling is
+// readable. Its pubDates stay as recorded — nothing here window-checks them:
+// the join has no window, and the chained-join test counts rows, not dates.
 const FEED_XML = fs.readFileSync(path.join(__dirname, 'fixtures', 'news-feed.rss'), 'utf8');
 
 // --- Seed helpers ---------------------------------------------------------------
@@ -414,8 +417,9 @@ describe('the announcement join', () => {
     // The run promise covers the chained join, so one await is the whole pass.
     await expect(newsHarvest.runNewsHarvest()).resolves.toBeUndefined();
 
-    // The feed's own announcements (news-page spellings no page embeds) stored
-    // and stayed unjoined; the seeded one joined through the recorded page.
+    // The feed's own announcements (the www spelling officialPostSlug does not
+    // resolve) stored and stayed unjoined; the seeded one joined through the
+    // recorded page.
     expect(db().prepare('SELECT COUNT(*) AS n FROM news_items').get().n).toBe(4);
     expect(joinedRows()).toEqual([{ guid: BOLTS.guid, page_name: BOLTS_PAGE, matched_url: BOLTS_OFFICIAL_URL }]);
     expect(newsHarvest.getNewsHarvestStatus().status).toBe('done');
