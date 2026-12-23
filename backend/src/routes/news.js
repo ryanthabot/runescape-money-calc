@@ -252,7 +252,14 @@ router.get('/warnings', (req, res, next) => {
     for (const item of targets.values()) {
       const identity = item.resolved_name || item.stored_name || null;
       item.item_name = identity;
-      item.wiki_url = identity ? pageUrl(identity) : null;
+      // The link follows the same rule as the portfolio snapshot (#1004): the
+      // catalogue's current name for a resolved id, and the stored name only
+      // when it is a page title - a bare-digit stored name is the item id the
+      // offer-reader ingest wrote from a cold catalogue, never a wiki page
+      // (#1040).
+      item.wiki_url = item.resolved_name
+        ? pageUrl(item.resolved_name)
+        : portfolioSnapshot.storedNameWikiUrl(item.stored_name);
       item.match_phrases = [];
       const seen = new Set();
       for (const name of [identity, item.stored_name]) {
