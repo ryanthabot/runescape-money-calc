@@ -1,0 +1,62 @@
+
+> runescape-calc-frontend@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/ourde/.codeden/wt/runescape-calc/aefbee19/frontend
+
+ Γ¥» src/__tests__/PriceChart.test.js (41 tests | 1 failed) 1800ms
+   Γ¥» PriceChart (41)
+     ├ù counts a gap clipped by the pressed range over the drawn days only 29ms
+Error: useLayout must be used within a LayoutProvider
+    at useLayout (C:/Users/ourde/.codeden/wt/runescape-calc/aefbee19/frontend/src/context/LayoutContext.js:85:11)
+    at OutsideProbe (C:/Users/ourde/.codeden/wt/runescape-calc/aefbee19/frontend/src/__tests__/LayoutContext.test.js:31:3)
+    at renderWithHooks (C:\Users\ourde\.codeden\wt\runescape-calc\aefbee19\frontend\node_modules\react-dom\cjs\react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (C:\Users\ourde\.codeden\wt\runescape-calc\aefbee19\frontend\node_modules\react-dom\cjs\react-dom.development.js:20103:13)
+    at beginWork (C:\Users\ourde\.codeden\wt\runescape-calc\aefbee19\frontend\node_modules\react-dom\cjs\react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (C:\Users\ourde\.codeden\wt\runescape-calc\aefbee19\frontend\node_modules\react-dom\cjs\react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (C:\Users\ourde\.codeden\wt\runescape-calc\aefbee19\frontend\node_modules\jsdom\lib\generated\idl\EventListener.js:26:30)
+    at innerInvokeEventListeners (C:\Users\ourde\.codeden\wt\runescape-calc\aefbee19\frontend\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:402:16)
+    at invokeEventListeners (C:\Users\ourde\.codeden\wt\runescape-calc\aefbee19\frontend\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:347:3)
+    at HTMLUnknownElementImpl._dispatch (C:\Users\ourde\.codeden\wt\runescape-calc\aefbee19\frontend\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:296:9)
+Error: useLayout must be used within a LayoutProvider
+    at useLayout (C:/Users/ourde/.codeden/wt/runescape-calc/aefbee19/frontend/src/context/LayoutContext.js:85:11)
+    at OutsideProbe (C:/Users/ourde/.codeden/wt/runescape-calc/aefbee19/frontend/src/__tests__/LayoutContext.test.js:31:3)
+    at renderWithHooks (C:\Users\ourde\.codeden\wt\runescape-calc\aefbee19\frontend\node_modules\react-dom\cjs\react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (C:\Users\ourde\.codeden\wt\runescape-calc\aefbee19\frontend\node_modules\react-dom\cjs\react-dom.development.js:20103:13)
+    at beginWork (C:\Users\ourde\.codeden\wt\runescape-calc\aefbee19\frontend\node_modules\react-dom\cjs\react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (C:\Users\ourde\.codeden\wt\runescape-calc\aefbee19\frontend\node_modules\react-dom\cjs\react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (C:\Users\ourde\.codeden\wt\runescape-calc\aefbee19\frontend\node_modules\jsdom\lib\generated\idl\EventListener.js:26:30)
+    at innerInvokeEventListeners (C:\Users\ourde\.codeden\wt\runescape-calc\aefbee19\frontend\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:402:16)
+    at invokeEventListeners (C:\Users\ourde\.codeden\wt\runescape-calc\aefbee19\frontend\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:347:3)
+    at HTMLUnknownElementImpl._dispatch (C:\Users\ourde\.codeden\wt\runescape-calc\aefbee19\frontend\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:296:9)
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ» Failed Tests 1 ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+
+ FAIL  src/__tests__/PriceChart.test.js > PriceChart > counts a gap clipped by the pressed range over the drawn days only
+Error: expect(element).toHaveAccessibleDescription()
+
+Expected element to have accessible description:
+  /Dec 12, 2026 to Dec 14, 2026 \(3 days\)/
+Received:
+  No stored price data: Dec 9, 2026 to Dec 14, 2026 (6 days).
+ Γ¥» src/__tests__/PriceChart.test.js:694:37
+    692|     );
+    693|     // The 7-day window is Dec 12 to Dec 18: the gap is cut to Dec 12-ΓÇª
+    694|     expect(screen.getByRole('img')).toHaveAccessibleDescription(
+       |                                     ^
+    695|       /Dec 12, 2026 to Dec 14, 2026 \(3 days\)/
+    696|     );
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[1/1]ΓÄ»
+
+
+ Test Files  1 failed | 95 passed (96)
+      Tests  1 failed | 1374 passed (1375)
+   Start at  08:50:03
+   Duration  25.34s (environment 48%, tests 34%, setup 9%, import 7%, transform 1%)
+
+Environment  jsdom was created 96 times ┬╖ 166.84s total, 48% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

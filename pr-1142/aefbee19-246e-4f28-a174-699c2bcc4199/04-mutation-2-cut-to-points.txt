@@ -1,0 +1,56 @@
+
+> runescape-calc-frontend@1.0.0 test
+> vitest run PriceChart
+
+
+ RUN  v5.1.2 C:/Users/ourde/.codeden/wt/runescape-calc/aefbee19/frontend
+
+ Γ¥» src/__tests__/PriceChart.test.js (41 tests | 2 failed) 1016ms
+   Γ¥» PriceChart (41)
+     ├ù counts a gap clipped by the pressed range over the drawn days only 22ms
+     ├ù keeps a leading and a trailing gap: both are shaded and named 18ms
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ» Failed Tests 2 ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+
+ FAIL  src/__tests__/PriceChart.test.js > PriceChart > counts a gap clipped by the pressed range over the drawn days only
+Error: expect(element).toHaveAccessibleDescription()
+
+Expected element to have accessible description:
+  /Dec 12, 2026 to Dec 14, 2026 \(3 days\)/
+Received:
+  No stored price data: Dec 9, 2026 to Dec 14, 2026 (6 days).
+ Γ¥» src/__tests__/PriceChart.test.js:713:37
+    711|     // Dec 6, because the gap's days hold none: only `range` says wherΓÇª
+    712|     // window starts, and the gap is cut to its Dec 12-14 days.
+    713|     expect(screen.getByRole('img')).toHaveAccessibleDescription(
+       |                                     ^
+    714|       /Dec 12, 2026 to Dec 14, 2026 \(3 days\)/
+    715|     );
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[1/2]ΓÄ»
+
+ FAIL  src/__tests__/PriceChart.test.js > PriceChart > keeps a leading and a trailing gap: both are shaded and named
+AssertionError: expected [ SVGElement{ ΓÇª(2) } ] to have a length of 2 but got 1
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ Γ¥» src/__tests__/PriceChart.test.js:782:19
+    780|
+    781|     const bands = Array.from(container.querySelectorAll('.chart-gap-baΓÇª
+    782|     expect(bands).toHaveLength(2);
+       |                   ^
+    783|     // The leading band starts at the plot's left edge, the trailing oΓÇª
+    784|     // at its right edge, and neither is squeezed to a token sliver.
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[2/2]ΓÄ»
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 39 passed (41)
+   Start at  08:51:25
+   Duration  2.35s (tests 46%, environment 38%, setup 7%, import 7%, transform 1%)
+

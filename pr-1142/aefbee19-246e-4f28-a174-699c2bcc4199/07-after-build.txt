@@ -1,0 +1,37 @@
+
+> runescape-calc-frontend@1.0.0 build
+> vite build
+
+vite v7.3.7 building client environment for production...
+transforming...
+Γ£ô 225 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                            1.23 kB Γöé gzip:   0.63 kB
+dist/assets/shop-deals-kNrIhVc6.css        0.06 kB Γöé gzip:   0.08 kB
+dist/assets/shop-deals-CiftneW3.css        0.06 kB Γöé gzip:   0.08 kB
+dist/assets/ranked-list-DB7wJHc7.css       0.07 kB Γöé gzip:   0.09 kB
+dist/assets/screener-DXKPYdXt.css          0.12 kB Γöé gzip:   0.10 kB
+dist/assets/trades-CmCekVwh.css            0.12 kB Γöé gzip:   0.11 kB
+dist/assets/guides-GMg9pQ6f.css            0.16 kB Γöé gzip:   0.11 kB
+dist/assets/surfaces-DiIygRwc.css          0.19 kB Γöé gzip:   0.13 kB
+dist/assets/methods-TKy5Ul4s.css           0.20 kB Γöé gzip:   0.15 kB
+dist/assets/guides-CYwEbJCx.css            0.24 kB Γöé gzip:   0.16 kB
+dist/assets/data-table-CLagrvhm.css        0.24 kB Γöé gzip:   0.14 kB
+dist/assets/high-alch-GJlXRgLo.css         0.31 kB Γöé gzip:   0.18 kB
+dist/assets/methods-B4C325mu.css           0.32 kB Γöé gzip:   0.17 kB
+dist/assets/market-indexes-DNy5yNdA.css    0.33 kB Γöé gzip:   0.19 kB
+dist/assets/calculators-DShH2Ojh.css       0.37 kB Γöé gzip:   0.22 kB
+dist/assets/high-alch-bnvD_cCW.css         0.38 kB Γöé gzip:   0.21 kB
+dist/assets/trades-kduNw8_M.css            0.38 kB Γöé gzip:   0.20 kB
+dist/assets/settings-ypsI4aqS.css          0.43 kB Γöé gzip:   0.23 kB
+dist/assets/item-sources-D_vtVFFF.css      0.52 kB Γöé gzip:   0.27 kB
+dist/assets/item-sources-RsdowBfZ.css      0.53 kB Γöé gzip:   0.24 kB
+dist/assets/stat-strip-tVUIwROJ.css        0.58 kB Γöé gzip:   0.25 kB
+dist/assets/screener-CQK1h51y.css          0.69 kB Γöé gzip:   0.22 kB
+dist/assets/settings-DQqFXH0i.css          0.86 kB Γöé gzip:   0.35 kB
+dist/assets/search-DPMi74LF.css            0.88 kB Γöé gzip:   0.31 kB
+dist/assets/search-B5EFcnVt.css            1.09 kB Γöé gzip:   0.33 kB
+dist/assets/index-UpJFD9AO.css           122.02 kB Γöé gzip:  19.03 kB
+dist/assets/index-DcI198Di.js            482.44 kB Γöé gzip: 149.07 kB
+Γ£ô built in 6.10s

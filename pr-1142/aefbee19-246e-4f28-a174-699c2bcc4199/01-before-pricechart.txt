@@ -1,0 +1,36 @@
+
+> runescape-calc-frontend@1.0.0 test
+> vitest run PriceChart
+
+
+ RUN  v5.1.2 C:/Users/ourde/.codeden/wt/runescape-calc/aefbee19/frontend
+
+ Γ¥» src/__tests__/PriceChart.test.js (41 tests | 1 failed) 1059ms
+   Γ¥» PriceChart (41)
+     ├ù counts a gap clipped by the pressed range over the drawn days only 23ms
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ» Failed Tests 1 ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+
+ FAIL  src/__tests__/PriceChart.test.js > PriceChart > counts a gap clipped by the pressed range over the drawn days only
+Error: expect(element).toHaveAccessibleDescription()
+
+Expected element to have accessible description:
+  /Dec 12, 2026 to Dec 14, 2026 \(3 days\)/
+Received:
+  No stored price data: Dec 9, 2026 to Dec 14, 2026 (6 days).
+ Γ¥» src/__tests__/PriceChart.test.js:694:37
+    692|     );
+    693|     // The 7-day window is Dec 12 to Dec 18: the gap is cut to Dec 12-ΓÇª
+    694|     expect(screen.getByRole('img')).toHaveAccessibleDescription(
+       |                                     ^
+    695|       /Dec 12, 2026 to Dec 14, 2026 \(3 days\)/
+    696|     );
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[1/1]ΓÄ»
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 40 passed (41)
+   Start at  08:49:53
+   Duration  2.81s (environment 42%, tests 40%, setup 9%, import 7%, transform 1%)
+
