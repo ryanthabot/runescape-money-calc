@@ -208,15 +208,24 @@ function newForm() {
     priceStatus: 'empty',
     date: localDate(now),
     time: localTime(now),
+    storedDate: null,
     note: ''
   };
 }
 
-// A stored trade as the form shows it: its day and time on the player's clock
-// (an older, looser spelling read the way the browser reads it, so saving the
-// trade writes it in the grammar the server filters by).
+// A stored trade as the form shows it: its day and time on the player's clock.
+// A stored date the server flags as not ISO (traded_at_iso: false) is never
+// guessed at: `new Date` reads an ambiguous spelling like '01/02/2026'
+// differently by locale (Jan 2 on en-US, Feb 1 on en-GB), and a guess saved back
+// would silently rewrite the player's record. So its day and time open empty -
+// the day required - and the stored spelling is kept for the field's hint and
+// its refusal, until the player chooses the day.
 function tradeToForm(trade) {
-  const { date, time } = splitTradedAt(trade.traded_at);
+  const storedDate =
+    trade.traded_at_iso === false && typeof trade.traded_at === 'string' && trade.traded_at.trim() !== ''
+      ? trade.traded_at
+      : null;
+  const { date, time } = storedDate ? { date: '', time: '' } : splitTradedAt(trade.traded_at);
   return {
     item: { id: trade.api_item_id, name: trade.item_name, wiki_url: trade.wiki_url ?? null, icon: null },
     direction: sideOf(trade),
@@ -225,6 +234,7 @@ function tradeToForm(trade) {
     priceStatus: 'valid',
     date,
     time,
+    storedDate,
     note: trade.note || ''
   };
 }
@@ -250,7 +260,11 @@ function validateForm(form) {
       errors.priceEach = 'Quantity × price is too large a total.';
     }
   }
-  if (!form.date) errors.date = 'Choose the day the trade happened.';
+  if (!form.date) {
+    errors.date = form.storedDate
+      ? `The stored date “${form.storedDate}” cannot be read. Choose the day the trade happened.`
+      : 'Choose the day the trade happened.';
+  }
   if (form.note.length > NOTES_MAX) errors.note = `A note is at most ${formatNumber(NOTES_MAX)} characters.`;
   return errors;
 }
@@ -498,7 +512,11 @@ function TradeDialog({ trade, onClose, onSaved }) {
               id="trade-date"
               label={requiredLabel('Traded on')}
               error={errors.date}
-              hint="Leave the time empty to record the day only."
+              hint={
+                form.storedDate
+                  ? `Stored as “${form.storedDate}”, which the app cannot read.`
+                  : 'Leave the time empty to record the day only.'
+              }
             >
               <TextInput
                 type="date"
@@ -798,7 +816,7 @@ function Trades() {
       <Note className="trades-non-iso" icon={<AlertIcon size={16} />}>
         {hasDateFilter
           ? `${plural(current.nonIso, 'trade has', 'trades have')} a date the app cannot read, so ${current.nonIso === 1 ? 'it is' : 'they are'} left out of this list and of the CSV.`
-          : `${plural(current.nonIso, 'trade sits', 'trades sit')} at the end of this list with a date the app cannot read, so no date filter can find ${current.nonIso === 1 ? 'it' : 'them'}. Open ${current.nonIso === 1 ? 'it' : 'one'} and save it to fix the date.`}
+          : `${plural(current.nonIso, 'trade sits', 'trades sit')} at the end of this list with a date the app cannot read, so no date filter can find ${current.nonIso === 1 ? 'it' : 'them'}. Open ${current.nonIso === 1 ? 'it' : 'one'} and choose the day it happened to fix the date.`}
       </Note>
     ) : null;
 

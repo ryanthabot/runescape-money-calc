@@ -61,6 +61,15 @@ const LEGACY = {
   wiki_url: 'https://runescape.wiki/w/Coal',
   traded_at_iso: false
 };
+// The same, in the ambiguous numeric spelling the backend's comments name:
+// what `new Date` makes of it depends on the host's locale (Jan 2 on en-US,
+// Feb 1 on en-GB), so it is exactly the guess the dialog must never make.
+const AMBIGUOUS = {
+  ...LEGACY,
+  id: 16,
+  traded_at: '01/02/2026',
+  note: 'ambiguous'
+};
 // A row whose quantity × price_each exceeds the safe integer (both fields are
 // within the write caps; only the product is not): served with unsafe_product
 // and the exact product as a decimal string, which no Number formatting can
@@ -751,13 +760,35 @@ describe('Trades edit dialog', () => {
     await waitFor(() => expect(api.updateTrade).toHaveBeenCalledWith(12, expect.objectContaining({ traded_at: '2026-12-21', note: 'sold' })));
   });
 
-  it('a trade whose stored date the app cannot read opens with the day the browser reads, and saving writes it in the server’s grammar', async () => {
-    api.updateTrade.mockResolvedValue({ data: { trade: { ...LEGACY, traded_at: '2026-12-19T00:00:00', traded_at_iso: true } } });
+  it('a flagged trade opens with no day prefilled, never a locale guess', async () => {
+    api.getTrades.mockResolvedValue(page([AMBIGUOUS]));
+    const editor = await openEdit(/ambiguous/);
+    const date = within(editor).getByLabelText(/^Traded on/);
+    // '01/02/2026' is Jan 2 to an en-US browser and Feb 1 to an en-GB one:
+    // neither guess belongs in the field of a date the app cannot read.
+    expect(date).toHaveValue('');
+    expect(date).toBeRequired();
+    expect(within(editor).getByText('Stored as “01/02/2026”, which the app cannot read.')).toBeInTheDocument();
+  });
+
+  it('a flagged trade is not rewritten by an untouched save, and saves once a day is chosen', async () => {
+    api.updateTrade.mockResolvedValue({ data: { trade: { ...LEGACY, traded_at: '2026-12-19', traded_at_iso: true } } });
     const editor = await openEdit(/December 19, 2026/);
-    expect(within(editor).getByLabelText(/^Traded on/)).toHaveValue('2026-12-19');
+    const date = within(editor).getByLabelText(/^Traded on/);
+    expect(within(editor).getByText('Stored as “December 19, 2026”, which the app cannot read.')).toBeInTheDocument();
+    // The time belongs to the same unreadable spelling: it is not guessed either.
+    expect(within(editor).getByLabelText(/^Time/)).toHaveValue('');
 
     await userEvent.click(within(editor).getByRole('button', { name: 'Save changes' }));
-    await waitFor(() => expect(api.updateTrade).toHaveBeenCalledWith(14, expect.objectContaining({ traded_at: '2026-12-19T00:00:00' })));
+    expect(
+      await within(editor).findByText('The stored date “December 19, 2026” cannot be read. Choose the day the trade happened.')
+    ).toBeInTheDocument();
+    expect(api.updateTrade).not.toHaveBeenCalled();
+
+    // A day the player chooses is what is sent, in the server's grammar.
+    setControl(date, '2026-12-19');
+    await userEvent.click(within(editor).getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(api.updateTrade).toHaveBeenCalledWith(14, expect.objectContaining({ traded_at: '2026-12-19' })));
   });
 
   it('changes the item through the picker, and sends the new item’s id', async () => {
