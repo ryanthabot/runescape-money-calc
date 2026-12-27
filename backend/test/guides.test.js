@@ -561,6 +561,36 @@ describe('duplicating and deleting', () => {
     expect(res.body.guide.name).toHaveLength(NAME_MAX);
     expect(res.body.guide.name.startsWith(longName.slice(0, NAME_MAX - 7))).toBe(true);
   });
+
+  // Regression (issue #1185): that cut is by UTF-16 code units, so a
+  // surrogate pair straddling it used to be split — the stored copy name
+  // carried a lone surrogate and rendered as mojibake. The copy must stay
+  // well-formed text that passes the name ceiling.
+  it('duplicating a guide whose astral character straddles the truncation cut keeps the name well-formed', async () => {
+    // Exactly NAME_MAX code units, the astral character (2 code units)
+    // sitting across the cut at NAME_MAX - 7.
+    const longName = 'a'.repeat(NAME_MAX - 8) + '\uD83D\uDD25' + 'b'.repeat(6);
+    expect(longName).toHaveLength(NAME_MAX);
+
+    const first = await request(app).post(`/api/guides/${feathersId}/duplicate`);
+    expect(first.status).toBe(201);
+    const renamed = await request(app)
+      .put(`/api/guides/${first.body.guide.id}`)
+      .send({ name: longName });
+    expect(renamed.status).toBe(200);
+    expect(renamed.body.guide.name).toBe(longName);
+
+    const res = await request(app).post(`/api/guides/${first.body.guide.id}/duplicate`);
+    expect(res.status).toBe(201);
+    const copy = res.body.guide.name;
+    expect(copy.endsWith(' (copy)')).toBe(true);
+    expect(copy).toHaveLength(NAME_MAX - 1); // the pair backed off, suffix kept
+    // Well-formed text: code-point iteration finds no half of a pair alone.
+    const loneSurrogates = Array.from(copy).filter(
+      (ch) => ch.length === 1 && ch.codePointAt(0) >= 0xd800 && ch.codePointAt(0) <= 0xdfff
+    );
+    expect(loneSurrogates).toEqual([]);
+  });
 });
 
 describe('sync concurrency guard', () => {

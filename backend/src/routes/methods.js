@@ -18,6 +18,7 @@ const { decorateMethod, loadItemIndex } = require('../services/methodView');
 const requirementLevels = require('../services/requirementLevels');
 const { slugify } = require('../services/slugify');
 const { compareCodeUnits } = require('../services/compareCodeUnits');
+const { copyName } = require('../services/copyName');
 const { parseProfileQuery, loadProfile } = require('../services/profileFilter');
 
 const CATEGORIES = ['processing', 'production', 'gathering', 'combat', 'other'];
@@ -311,11 +312,6 @@ function findMethod(id) {
     'SELECT * FROM methods WHERE id = ? AND (source = \'custom\' OR is_seed_visible = 1)',
     [id]
   );
-}
-
-// '<name> (copy)' trimmed to fit the 200-char column.
-function copyName(name) {
-  return `${String(name).slice(0, NAME_MAX - 7)} (copy)`;
 }
 
 // --- Routes -----------------------------------------------------------------
