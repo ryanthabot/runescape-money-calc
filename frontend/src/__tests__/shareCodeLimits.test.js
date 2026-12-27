@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { MAX_SHARE_CODE_LENGTH, checkShareCodeLength, checkDecodedMethod } from '../shareCodeLimits';
+import {
+  MAX_SHARE_CODE_LENGTH,
+  checkShareCodeLength,
+  checkDecodedMethod,
+  buildShareLink
+} from '../shareCodeLimits';
 // The shared codec is a UMD module: importing it registers self.MethodCodec
 // (the same pattern ShareImport.test.js uses).
 import '../../../shared/methodCodec.js';
@@ -20,10 +25,12 @@ function payload(overrides = {}) {
   return { v: 1, n: 'Shared', d: '', k: '', m: 1, t: '', r: [], i: [], o: [], x: 0, h: 0, u: '', ...overrides };
 }
 
-// The longest method encodeMethod can write: every capped string filled with
-// three-byte UTF-8 characters (CJK), every list full. This code is the app's
-// own product — the import limit has to admit it, or a link the app writes is
-// refused on another machine's import with "Share code is too long".
+// The longest method encodeMethod can write from ordinary text: every capped
+// string filled with three-byte UTF-8 characters (CJK), every list full. This
+// code is the app's own product — the import limit has to admit it, or a link
+// the app writes is refused on another machine's import with "Share code is
+// too long". What JSON.stringify escapes is the share link builder's own
+// describe below.
 function worstCaseMethod() {
   return {
     name: '名'.repeat(200),
@@ -36,6 +43,37 @@ function worstCaseMethod() {
     base_xp: 87.5,
     iterations_per_hour: 1000000,
     wiki_url: 'https://runescape.wiki/w/' + '頁'.repeat(480)
+  };
+}
+
+// The code unit JSON.stringify escapes at the most characters: a control
+// character (or a lone surrogate) writes \uXXXX — 6 characters, all one byte
+// in UTF-8, against the 3 bytes the CJK worst case above spends per unit.
+const CTRL = String.fromCharCode(1);
+// A lone surrogate: never part of valid text, but a string can carry one
+// (a truncated copy, a mangled file read) and it escapes the same way.
+const LONE_SURROGATE = String.fromCharCode(0xd800);
+// A short-escape control: \n writes 2 characters, under the budget.
+const NEWLINE = String.fromCharCode(10);
+// A real astral character, written as the two code units JavaScript stores
+// it in: it encodes to 4 UTF-8 bytes and JSON.stringify never escapes it.
+const GLYPH = String.fromCharCode(0xd83e) + String.fromCharCode(0xddff);
+
+// The longest method encodeMethod can write, with every capped string filled
+// with escaped characters instead of three-byte ones — each keeping one real
+// leading character, so the stripped text is still a valid method.
+function escapedTextMethod(fill) {
+  return {
+    name: 'M' + fill.repeat(199),
+    description: 'D' + fill.repeat(4999),
+    skill: 'S' + fill.repeat(99),
+    intensity: 'I' + fill.repeat(49),
+    requirements: Array.from({ length: 50 }, () => ({ type: 'currency', label: 'R' + fill.repeat(299) })),
+    inputs: Array.from({ length: 50 }, () => ({ id: 9007199254740991, n: 'N' + fill.repeat(199), q: 1000000 })),
+    outputs: Array.from({ length: 50 }, () => ({ id: 9007199254740991, n: 'O' + fill.repeat(199), q: 1000000 })),
+    base_xp: 87.5,
+    iterations_per_hour: 1000000,
+    wiki_url: 'https://runescape.wiki/w/' + fill.repeat(475)
   };
 }
 
@@ -52,6 +90,62 @@ describe('share code length limit', () => {
   it('still refuses a hostile fragment at the limit itself', () => {
     expect(() => checkShareCodeLength('RS3M1.' + 'A'.repeat(MAX_SHARE_CODE_LENGTH + 1))).toThrow(
       'Share code is too long'
+    );
+  });
+});
+
+describe('share link builder: escaped text', () => {
+  // JSON.stringify does not only escape the three-byte characters the
+  // measured worst case above assumes: it escapes control characters and
+  // lone surrogates as \uXXXX — 6 characters per unit, twice those 3 UTF-8
+  // bytes — and encodeMethod caps lengths, not contents (shared/methodCodec.js).
+  // The pages build their links with buildShareLink, which strips exactly
+  // those characters from the payload first: a method within every cap whose
+  // text carries them (pasted formatting, copied-from-a-log descriptions)
+  // shares a link the app's own import admits again.
+
+  it('control-character text at every cap builds an importable link, controls stripped, formatting kept', () => {
+    const method = escapedTextMethod(CTRL);
+    // A newline is an escape the strip keeps: it writes 2 characters, under
+    // the 3-byte budget, so a description's line breaks travel with it.
+    method.description = 'D' + NEWLINE + CTRL.repeat(4998);
+    const url = buildShareLink(method, 'http://127.0.0.1:3003');
+    expect(() => checkShareCodeLength(url)).not.toThrow();
+    const decoded = MethodCodec.decodeMethod(url);
+    expect(decoded.name).toBe('M');
+    expect(decoded.description).toBe('D' + NEWLINE);
+    expect(decoded.inputs[0].n).toBe('N');
+    expect(decoded.wiki_url).toBe('https://runescape.wiki/w/');
+  });
+
+  it('a lone surrogate cannot blow the link past the limit, and a real astral character survives it', () => {
+    const method = escapedTextMethod(CTRL);
+    method.name = LONE_SURROGATE + method.name;
+    method.description = GLYPH + method.description;
+    const url = buildShareLink(method, 'http://127.0.0.1:3003');
+    expect(() => checkShareCodeLength(url)).not.toThrow();
+    const decoded = MethodCodec.decodeMethod(url);
+    // The broken unit is gone; the real character travelled whole.
+    expect(decoded.name).toBe('M');
+    expect(decoded.description.slice(0, 2)).toBe(GLYPH);
+  });
+
+  it('ordinary text shares exactly as before: for it the builder is the codec', () => {
+    const method = worstCaseMethod();
+    expect(buildShareLink(method, 'http://127.0.0.1:3003')).toBe(
+      MethodCodec.buildShareUrl(method, 'http://127.0.0.1:3003')
+    );
+  });
+
+  it('refuses with a clear message before a link is shown when one is still past the limit', () => {
+    // After the strip nothing within the caps can pass the limit — every
+    // remaining unit writes at most 3 bytes, the budget the measurement
+    // assumes — so the guard is pinned through the only seam that can reach
+    // it: an origin that pushes the built link past what the import admits.
+    // It must refuse here, not hand out a link the import will reject.
+    const longOrigin = 'http://a'.padEnd(200010, 'a');
+    expect(() => buildShareLink(worstCaseMethod(), longOrigin)).toThrow(
+      /too large to share as a link/
     );
   });
 });

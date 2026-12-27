@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import {
   getMethods, getMethod, duplicateMethod, getMethodsHarvestStatus, harvestMethods, getApiErrorMessage
 } from '../api';
-import MethodCodec from '../methodCodec';
+import { buildShareLink } from '../shareCodeLimits';
 import { formatNumber } from '../money';
 import { useAppLayout } from '../context/LayoutContext';
 import Badge from '../components/Badge';
@@ -1084,7 +1084,7 @@ function Methods() {
 
   const handleShare = (method) => {
     try {
-      const url = MethodCodec.buildShareUrl(toSharePayload(method), window.location.origin);
+      const url = buildShareLink(toSharePayload(method), window.location.origin);
       setSharing({ id: method.id, name: method.name, url });
     } catch (err) {
       console.error('Share encode error:', err);

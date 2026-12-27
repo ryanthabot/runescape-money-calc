@@ -17,7 +17,7 @@ import GpFigure from '../gpFigure';
 import { MISSING, formatNumber } from '../money';
 import { trendClass } from '../trendClass';
 import { isWikiPageUrl } from '../isWikiPage';
-import { checkDecodedMethod, checkShareCodeLength } from '../shareCodeLimits';
+import { buildShareLink, checkDecodedMethod, checkShareCodeLength } from '../shareCodeLimits';
 import { sortRows } from '../sortRows';
 import { useLayout } from '../context/LayoutContext';
 import '../styles/MyMethods.css';
@@ -290,7 +290,7 @@ function MyMethods() {
     try {
       setSharing({
         name: method.name,
-        url: MethodCodec.buildShareUrl(toSharePayload(method), window.location.origin)
+        url: buildShareLink(toSharePayload(method), window.location.origin)
       });
     } catch (err) {
       console.error('Share encode error:', err);

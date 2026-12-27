@@ -506,12 +506,19 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   into `…/share#RS3M1.<payload>` URLs (versioned, validated, utf8-safe) — zero server
   involvement; `/share` page decodes and saves. Import holds the codec's own caps:
   `frontend/src/shareCodeLimits.js` refuses a fragment or pasted text over 200 000
-  characters before decoding (the longest code the encoder writes — multi-byte text at
-  every field cap — is about 171 900 characters), a decoded description (5000), skill
-  (100), intensity (50) or wiki_url (500) past its cap, and a decoded base_xp (finite,
-  at least 0, rounded to 2 decimals) or iterations_per_hour (integer 0..1 000 000)
-  past the encoder's bounds; the `/share` page and My Methods' import both use
-  it. The codec suite is `backend/test/codec.test.js`, run by `npm test --prefix backend`.
+  characters before decoding (the longest code the encoder writes from ordinary text —
+  multi-byte text at every field cap — is about 172 000 characters), a decoded
+  description (5000), skill (100), intensity (50) or wiki_url (500) past its cap, and a
+  decoded base_xp (finite, at least 0, rounded to 2 decimals) or iterations_per_hour
+  (integer 0..1 000 000) past the encoder's bounds; the `/share` page and My Methods'
+  import both use it. Encode holds the same contract: every share action (Methods, My
+  Methods, the import page's Share onward) builds its link with
+  `buildShareLink` in that module, which strips the text characters JSON.stringify
+  escapes past the 3-bytes-per-unit budget (control characters without a short escape,
+  lone surrogates — ordinary text, newlines included, is untouched) and refuses with a
+  clear message before a link is shown or copied if the built link is still past the
+  import's limit. The codec suite is `backend/test/codec.test.js`, run by
+  `npm test --prefix backend`.
 - **Experience curve** (`shared/xpCurve.js`): the one implementation of the RuneScape
   XP curve (`levelForXp`, `xpForLevel`, `xpBetween`), pure and isomorphic with no I/O;
   levels 1-99 and the virtual continuation above, summed exactly with BigInt. The wiki

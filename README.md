@@ -289,7 +289,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   The Wiki URL field takes runescape.wiki page addresses only; a share link whose
   address is not one is left out when importing. An oversized link (or pasted code)
   is refused before it is decoded, and so is one carrying a field or number past the
-  caps the encoder writes.
+  caps the encoder writes. Links are built to that limit: invisible characters that
+  would bloat the link (pasted formatting) are left out of it, and a method that is
+  still too large to travel in a link is refused with a clear message — never handed
+  out as a link the app itself would refuse to import.
   The list is a table (or cards) of your methods with the profit each makes an hour at live
   prices; the editor opens as a dialog, and a share link is copied from a dialog with one click.
 
