@@ -194,6 +194,22 @@
   color: var(--text-primary);
 }
 
+/* The choice cards, a row of them: the part's own tile, with the showcase's
+   plain figure where a page draws its preview. */
+.dev-choice-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-3);
+}
+
+.dev-choice-figure {
+  display: block;
+  aspect-ratio: 2 / 1;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-chip);
+  background-color: var(--bg-page);
+}
+
 /* A filter bar is the shared toolbar (`.ds-toolbar`, components.css); this
    file only lays the showcase's sections out. */
 

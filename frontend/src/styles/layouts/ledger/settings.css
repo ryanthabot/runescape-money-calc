@@ -1,46 +1,99 @@
-/* Ledger: one dense list, every option a row under the last. */
+/* Ledger: the page's regions sit edge to edge with the layout's 8px gaps, as
+   flat sheets, and every layout choice is a dense row under the last, in one
+   bordered list — a small preview at the left, the radio, then the name with
+   its badge and its description on one line — and the chosen row carries the
+   gold rule on its leading edge, as the app's selected rows do. The Prices
+   strip keeps one band of three two-line stats. The theme's chips are the
+   base composition in the Ledger's flat sheets.
+
+   The choice card's rules are scoped under the page's root: a rule written
+   on the shared card's own class alone would tie with the card's own
+   stylesheet, and a layout's arrangement files land in no fixed order
+   (docs/design/direction.md, section 4.1). */
+
+html[data-layout='ledger'] .settings-page {
+  gap: var(--space-2);
+}
 
 html[data-layout='ledger'] .settings-layout-options {
   display: block;
+  overflow: hidden;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-card);
-  background: var(--bg-secondary);
-  overflow: hidden;
+  background-color: var(--bg-primary);
 }
 
-html[data-layout='ledger'] .layout-option {
+html[data-layout='ledger'] .settings-page .settings-layout-options > .rs-choice-card {
+  grid-template-columns: auto var(--control-box) minmax(0, 1fr);
+  grid-template-rows: auto;
   align-items: center;
+  column-gap: var(--space-3);
   padding: var(--space-2) var(--space-3);
   border: 0;
   border-bottom: 1px solid var(--border-color);
   border-radius: 0;
-  background: transparent;
+  background-color: transparent;
 }
 
-html[data-layout='ledger'] .layout-option:last-child {
+html[data-layout='ledger'] .settings-page .settings-layout-options > .rs-choice-card:last-child {
   border-bottom: 0;
 }
 
-html[data-layout='ledger'] .layout-option:hover {
-  background: var(--bg-tertiary);
+html[data-layout='ledger'] .settings-page .settings-layout-options > .rs-choice-card:hover {
+  background-color: var(--bg-tertiary);
 }
 
-html[data-layout='ledger'] .layout-option--current {
+html[data-layout='ledger'] .settings-page .settings-layout-options > .rs-choice-card.is-selected,
+html[data-layout='ledger'] .settings-page .settings-layout-options > .rs-choice-card.is-selected:hover {
+  background-color: var(--gold-soft);
   box-shadow: inset 3px 0 0 var(--gold);
 }
 
-html[data-layout='ledger'] .layout-option input {
+/* A row has no border to turn, as a tile's does under the keyboard's focus:
+   the focused row carries the ring itself, inside the list's frame, and the
+   chosen row keeps its gold rule over it. */
+html[data-layout='ledger'] .settings-page .settings-layout-options > .rs-choice-card:has(input:focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--focus-ring);
+}
+
+html[data-layout='ledger'] .settings-page .settings-layout-options > .rs-choice-card.is-selected:has(input:focus-visible) {
+  box-shadow:
+    inset 3px 0 0 var(--gold),
+    inset 0 0 0 2px var(--focus-ring);
+}
+
+/* The preview, small, at the row's left. */
+html[data-layout='ledger'] .settings-page .settings-layout-options > .rs-choice-card > .rs-choice-card-figure {
+  grid-column: 1;
+  grid-row: 1;
+  width: calc(var(--space-12) + var(--space-8));
+}
+
+/* The radio stands centred in the row, not on the title's first line. */
+html[data-layout='ledger'] .settings-page .settings-layout-options > .rs-choice-card > .rs-choice-card-input {
+  grid-column: 2;
+  grid-row: 1;
   margin-top: 0;
 }
 
-html[data-layout='ledger'] .layout-option-body {
-  flex: 1;
+/* The name, its badge and its description read across on one line, and wrap
+   only when the row is too narrow for them. */
+html[data-layout='ledger'] .settings-page .settings-layout-options > .rs-choice-card > .rs-choice-card-text {
+  grid-column: 3;
+  grid-row: 1;
   flex-direction: row;
+  flex-wrap: wrap;
   align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-1) var(--space-3);
 }
 
-html[data-layout='ledger'] .layout-option-head {
-  flex-wrap: nowrap;
+/* The Prices strip keeps one band of three two-line stats: the shared strip
+   packs them two to a row, which would wrap the third alone. Each tile fills
+   its third of the band, so the three sit edge to edge. */
+html[data-layout='ledger'] .settings-page .settings-summary {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+html[data-layout='ledger'] .settings-page .settings-summary > li > .stat {
+  flex: 1 1 auto;
 }
