@@ -4,9 +4,11 @@ export const LAYOUT_STORAGE_KEY = 'runescape-calc-layout';
 export const DEFAULT_LAYOUT = 'cards';
 
 // The three design directions the owner chose on 2026-12-17 (see the vision,
-// Goal 4). Every layout arranges the same markup; none changes wording.
+// Goal 4). Every layout arranges the same markup; none changes wording. The
+// descriptions are the Settings page's, under each layout's preview (section
+// 6.20): one line that says what a page looks like in it.
 export const LAYOUTS = [
-  { id: 'cards', label: 'Cards', description: 'A hero card and a card grid - the default.' },
+  { id: 'cards', label: 'Cards', description: 'A hero card and a card grid.' },
   { id: 'ledger', label: 'Ledger', description: 'Dense tables with every row on one line.' },
   { id: 'panels', label: 'Panels', description: 'A multi-column dashboard of panels.' },
 ];

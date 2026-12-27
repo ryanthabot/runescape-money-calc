@@ -327,4 +327,32 @@ describe('FormControls: the field row, the meta chip, the textarea and the field
     expect(screen.getByText('Inputs (2)')).not.toContainElement(add);
     expect(within(group).getByText('What one iteration consumes.')).toBeInTheDocument();
   });
+
+  // The field's own order, for a group too (the Settings page's groups, section
+  // 6.20 of the direction): the label over its controls, the hint under them.
+  it('Fieldset keeps its hint under its controls when stacked, and closing the row when inline', () => {
+    const { rerender } = render(
+      <Fieldset label="Layout" hint="How every page arranges its content.">
+        <Field label="A control">
+          <TextInput value="" onChange={() => {}} />
+        </Field>
+      </Fieldset>
+    );
+    const stacked = screen.getByRole('group', { name: 'Layout' });
+    const hint = within(stacked).getByText('How every page arranges its content.');
+    // compareDocumentPosition: the hint follows the control (DOCUMENT_POSITION_FOLLOWING = 4).
+    expect(
+      within(stacked).getByLabelText('A control').compareDocumentPosition(hint) & 4
+    ).toBeTruthy();
+    expect(stacked.lastElementChild).toBe(hint);
+
+    rerender(
+      <Fieldset inline label="Signals" hint="An item shows when it carries any chosen signal.">
+        <Checkbox label="Surge" />
+      </Fieldset>
+    );
+    const inline = screen.getByRole('group', { name: 'Signals' });
+    expect(inline.firstElementChild).toHaveClass('ds-fieldset-label');
+    expect(inline.lastElementChild).toHaveTextContent('An item shows when it carries any chosen signal.');
+  });
 });

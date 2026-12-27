@@ -1,23 +1,53 @@
-/* Panels: a single column of full-width panels. */
+/* Panels: the dashboard read of the page, at 20px gaps. Appearance takes the
+   first row whole (the theme's chips and the three layout tiles beside
+   them); the Prices strip, Your data and Sources sit as three panels of one
+   row on the second. In a third of the width the strip's three tiles stack,
+   lying flat on their panel as tinted plates (as the Screener's index tiles
+   and the Yours pages' summary tiles do): the panel is the plate, so the
+   strip draws no frame of its own inside it. The strip's rules are scoped
+   under the page's root, as every page's arrangement rules are
+   (docs/design/direction.md, section 4.1). */
+
+html[data-layout='panels'] .settings-page {
+  gap: var(--space-5);
+}
 
 html[data-layout='panels'] .settings-layout-options {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-4);
-  max-width: 720px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
 }
 
-html[data-layout='panels'] .layout-option {
-  padding: var(--space-4);
-  background: var(--bg-secondary);
-  border-left: 3px solid var(--border-color);
-  box-shadow: var(--shadow-card);
+html[data-layout='panels'] .settings-page > .settings-prices,
+html[data-layout='panels'] .settings-page > .settings-storage,
+html[data-layout='panels'] .settings-page > .settings-sources {
+  grid-column: span 4;
 }
 
-html[data-layout='panels'] .layout-option--current {
-  border-left-color: var(--gold);
+html[data-layout='panels'] .settings-page .settings-summary .stat {
+  border-color: transparent;
+  background-color: var(--bg-secondary);
+  box-shadow: none;
 }
 
-html[data-layout='panels'] .layout-option input {
-  margin-top: 0;
+/* While the Prices panel holds a third of the row, its tiles stack; each
+   fills the column, so they sit edge to edge. */
+@media (min-width: 72.01rem) {
+  html[data-layout='panels'] .settings-page .settings-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html[data-layout='panels'] .settings-page .settings-summary > li > .stat {
+    flex: 1 1 auto;
+  }
+}
+
+/* Narrower than that, the three panels stack, and the strip takes the width
+   again. */
+@media (max-width: 72rem) {
+  html[data-layout='panels'] .settings-page > .settings-prices,
+  html[data-layout='panels'] .settings-page > .settings-storage,
+  html[data-layout='panels'] .settings-page > .settings-sources {
+    grid-column: 1 / -1;
+  }
 }

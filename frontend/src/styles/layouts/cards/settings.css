@@ -1,18 +1,9 @@
-/* Cards (the default): each Layout option is a card in a responsive grid. */
+/* Cards (the default): each layout choice is a tile with its preview on top,
+   three to a row. The theme's chips and the page's other regions are the
+   base composition (Settings.css). */
 
 html[data-layout='cards'] .settings-layout-options {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: var(--space-4);
-}
-
-html[data-layout='cards'] .layout-option {
-  flex-direction: column;
-  padding: var(--space-4);
-  background: var(--bg-secondary);
-  box-shadow: var(--shadow-card);
-}
-
-html[data-layout='cards'] .layout-option input {
-  margin-top: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
 }

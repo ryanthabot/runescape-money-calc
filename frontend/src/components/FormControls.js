@@ -16,8 +16,10 @@ import { AlertIcon, ChevronDownIcon } from './icons';
 //
 // Fieldset groups controls under one label with an optional action; the label
 // names the group for assistive technology and never includes the action.
-// `inline` puts that label at the head of the row of controls instead of
-// over it, for a dense toolbar's row of chips.
+// Stacked, it keeps the field's own order — the label over its controls and
+// the hint under them, saying what they do. `inline` puts that label at the
+// head of the row of controls instead, for a dense toolbar's row of chips,
+// and the hint then closes the group on a line of its own.
 //
 // `size="sm"` gives a control the short height for dense toolbars.
 
@@ -187,8 +189,8 @@ function Fieldset({ label, action, hint, inline = false, children, className = '
               {actionNode}
             </div>
           )}
-          {hint != null && <p className="ds-fieldset-hint">{hint}</p>}
           {children}
+          {hint != null && <p className="ds-fieldset-hint">{hint}</p>}
         </>
       )}
     </div>
