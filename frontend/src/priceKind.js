@@ -31,10 +31,13 @@ const priced = (value) => (typeof value === 'number' && Number.isFinite(value) &
 
 /**
  * One stored row's price from GET /api/prices: `{ value, kind }`. `entry` is
- * the row's own answer (`{ price, source }`), or nothing when the catalogue
- * left the id out. `value` is null for an unknown — never 0 — and `kind`
- * says in words which unknown it is. The route answers no age; the page's
- * guide-prices chip ages these figures once for the list.
+ * the route's own entry for the id (`{ price, source, timestamp, … }`), or
+ * nothing when the catalogue left the id out. `value` is null for an unknown
+ * — never 0 — and `kind` says in words which unknown it is. The route answers
+ * an age — a per-entry `timestamp` (the /latest block's own instant for the
+ * item) and a top-level `fetchedAt` (the moment the guide-price catalogue was
+ * last fetched); this helper reads only `price` and `source`, and `priceAgeAt`
+ * (priceAge.js) reads the instant that describes a figure.
  */
 export function cataloguePrice(entry) {
   if (!entry) return { value: null, kind: NOT_IN_CATALOGUE };

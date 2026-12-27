@@ -666,11 +666,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   overlay broken across them, their spans named in the chart's accessible description
   and listed in a visible note under it (a gap is narrowed to the answer's `range` —
   the answer already being the pressed window, its own days whether the stored points
-  are denser or sparser than the window's — and one at the window's edge keeps its days
-  as slots at the plot's edge, so a range whose data stops early never reads as if it
-  reached the end; a band too narrow for its span shows the length alone; a day with no
-  stored price is a gap, not a point, so a volume stored for it has no bar — the chart
-  reads a price per point and its overlays are index-aligned to the points);
+  are denser or sparser than the window's — an answer carrying no `range` (the drawer's
+  legacy read, which asks no window) has its gaps cut to the drawn days (#1145); and
+  one at the window's edge keeps its days as slots at the plot's edge, so a range whose
+  data stops early never reads as if it reached the end; a band too narrow for its span
+  shows the length alone; a day with no stored price is a gap, not a point, so a volume
+  stored for it has no bar — the chart reads a price per point and its overlays are
+  index-aligned to the points);
   the facts as a strip; "Where it comes from" as a shared `Section`; and a quantity calculator
   whose "Spend (gp)" field is the shared `MoneyInput` (a budget sets the quantity it buys).
   **`/search` is the market home**: the item search (the shared `ItemPicker`, controlled by the

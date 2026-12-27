@@ -12,8 +12,9 @@ import react from '@vitejs/plugin-react';
 // - build: build.commonjsOptions.include covers the two files, so
 //   @rollup/plugin-commonjs synthesizes their exports (its default include is
 //   node_modules only) and the import binds in the shipped bundle;
-// - dev and Vitest: the sharedUmdDefaultExport plugin appends the UMD's own
-//   result as the file's default export, after the body that produced it.
+// - dev: the sharedUmdDefaultExport plugin (apply: 'serve') appends the UMD's
+//   own result as the file's default export, after the body that produced it.
+//   Vitest needs none of it — its SSR pipeline interops the CJS files itself.
 // Consumers import the seams; the seams' `|| self.X` fallback is the last
 // resort, not the load-bearing path.
 const SHARED_UMD_RE = /shared[/\\](wikiUrl|methodCodec)\.js$/;
