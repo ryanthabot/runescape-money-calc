@@ -150,6 +150,93 @@ describe('share link builder: escaped text', () => {
   });
 });
 
+describe('share link builder: compact payload spellings', () => {
+  // encodeMethod accepts the compact payload spelling its header documents
+  // (n, d, k, t, u, r, i, o — the wire format itself), and the walker's
+  // contract comment promises buildShareLink accepts it too. Every field
+  // honoured that but requirements: its walk read only the friendly
+  // spelling and its key was always overwritten with the walk's result, so
+  // a compact r reached the rebuilt link as nothing at all — no error, just
+  // a method shared onward without its requirements.
+  const compactMethod = () => ({
+    n: 'Prayer potion mixing',
+    d: 'Mix potions',
+    k: 'Herblore',
+    m: 1,
+    t: 'Medium',
+    r: [{ type: 'skill', label: 'Herblore 38' }, { type: 'quest', label: 'Druidic Ritual' }],
+    i: [{ id: 99, n: 'Ranarr potion (unf)', q: 1 }],
+    o: [{ id: 139, n: 'Prayer potion (3)', q: 1 }],
+    x: 87.5,
+    h: 2000,
+    u: 'https://runescape.wiki/w/Herblore'
+  });
+
+  it('a compact r re-encodes whole instead of arriving as nothing', () => {
+    const decoded = MethodCodec.decodeMethod(buildShareLink(compactMethod(), 'http://127.0.0.1:3003'));
+    expect(decoded.requirements).toEqual([
+      { type: 'skill', label: 'Herblore 38' },
+      { type: 'quest', label: 'Druidic Ritual' }
+    ]);
+  });
+
+  it('a compact r whose entries carry name instead of label still lands labelled', () => {
+    // The codec's own requirements tolerance is entry.label ?? entry.name
+    // (shared/methodCodec.js); the walker's walk tolerates the same, so a
+    // compact entry in the codec's other entry spelling keeps its label too.
+    const method = compactMethod();
+    method.r = [{ type: 'skill', name: 'Herblore 38' }, { type: 'quest', name: 'Druidic Ritual' }];
+    const decoded = MethodCodec.decodeMethod(buildShareLink(method, 'http://127.0.0.1:3003'));
+    expect(decoded.requirements).toEqual([
+      { type: 'skill', label: 'Herblore 38' },
+      { type: 'quest', label: 'Druidic Ritual' }
+    ]);
+  });
+
+  it('an empty compact r shares as no requirements', () => {
+    const method = compactMethod();
+    method.r = [];
+    expect(MethodCodec.decodeMethod(buildShareLink(method, 'http://127.0.0.1:3003')).requirements).toEqual([]);
+  });
+
+  it('a compact payload with no requirements key at all shares as none', () => {
+    const method = compactMethod();
+    delete method.r;
+    expect(MethodCodec.decodeMethod(buildShareLink(method, 'http://127.0.0.1:3003')).requirements).toEqual([]);
+  });
+
+  it('a friendly requirements list wins over r when a payload carries both', () => {
+    // encodeMethod reads method.requirements ?? method.r (shared/methodCodec.js);
+    // the walker picks the same one, so both spellings present agree with what
+    // the codec would have written from the payload it was handed.
+    const method = compactMethod();
+    method.requirements = [{ type: 'skill', label: 'Friendly wins' }];
+    const decoded = MethodCodec.decodeMethod(buildShareLink(method, 'http://127.0.0.1:3003'));
+    expect(decoded.requirements).toEqual([{ type: 'skill', label: 'Friendly wins' }]);
+  });
+
+  it('the compact spelling of every other field the walker accepts keeps travelling', () => {
+    const decoded = MethodCodec.decodeMethod(buildShareLink(compactMethod(), 'http://127.0.0.1:3003'));
+    expect(decoded.name).toBe('Prayer potion mixing');
+    expect(decoded.description).toBe('Mix potions');
+    expect(decoded.skill).toBe('Herblore');
+    expect(decoded.intensity).toBe('Medium');
+    expect(decoded.wiki_url).toBe('https://runescape.wiki/w/Herblore');
+    expect(decoded.inputs).toEqual([{ id: 99, n: 'Ranarr potion (unf)', q: 1 }]);
+    expect(decoded.outputs).toEqual([{ id: 139, n: 'Prayer potion (3)', q: 1 }]);
+  });
+
+  it('the friendly spelling the pages share keeps its requirements', () => {
+    const method = compactMethod();
+    delete method.n;
+    delete method.r;
+    method.name = 'Prayer potion mixing';
+    method.requirements = [{ type: 'skill', label: 'Herblore 38' }];
+    const decoded = MethodCodec.decodeMethod(buildShareLink(method, 'http://127.0.0.1:3003'));
+    expect(decoded.requirements).toEqual([{ type: 'skill', label: 'Herblore 38' }]);
+  });
+});
+
 describe('decoded numeric bounds', () => {
   it.each([
     ['iterations_per_hour', { h: 1e12 }, /invalid iterations-per-hour rate/],
