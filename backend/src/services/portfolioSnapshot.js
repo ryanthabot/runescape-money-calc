@@ -25,6 +25,13 @@ function priceMeta(fetchedAt) {
   };
 }
 
+// The honest unknown, the shape GET /api/prices serves when no source spoke:
+// kind 'unknown' with no instant and no age. The snapshot answers it wherever
+// nothing named or aged a used price - an empty book, a cold catalogue, or
+// used prices with no readable instant - never an instant borrowed from a
+// price the answer did not use (#1197).
+const UNKNOWN_PRICE_META = { kind: 'unknown', fetched_at: null, age_seconds: null };
+
 // The instant a meta describes, from a feed timestamp (the ISO instant the
 // /latest entry carries) or a ms epoch. An unparseable instant yields NaN so
 // the caller falls back instead of showing a wrong age.
@@ -42,17 +49,15 @@ function instantMs(value) {
 // (services/weirdgloop.js keeps it beside the price), a catalogue dump price
 // with the catalogue's fetch time. The meta is spread first so its own kind
 // field (the catalogue's guide-price label) can never overwrite the branch's
-// truthful one. A feed entry without a readable instant keeps the catalogue's
-// meta - the only age the app then knows - rather than an invented one.
+// truthful one. A feed entry without a readable instant answers no age at all
+// (#1197): the catalogue's instant describes the guide price, never this
+// quote, so it is not borrowed - the GET /api/prices rule (#1192's class).
 function currentPriceView(item, latestEntry, fetchedAt, latestAt) {
   if (!item) return { value: null, ...priceMeta(fetchedAt), kind: 'unknown' };
   if (typeof latestEntry === 'number') {
     const instant = instantMs(latestAt);
-    return {
-      value: latestEntry,
-      ...priceMeta(Number.isFinite(instant) ? instant : fetchedAt),
-      kind: 'latest'
-    };
+    if (!Number.isFinite(instant)) return { value: latestEntry, ...UNKNOWN_PRICE_META, kind: 'latest' };
+    return { value: latestEntry, ...priceMeta(instant), kind: 'latest' };
   }
   const dumpPrice = item.price || item.value || null;
   if (dumpPrice === null) return { value: null, ...priceMeta(fetchedAt), kind: 'unknown' };
@@ -63,10 +68,13 @@ function currentPriceView(item, latestEntry, fetchedAt, latestAt) {
 // never a fixed guide-price claim over live-priced holdings. One kind names
 // itself ('latest', or the catalogue label 'guide price (daily)'); kinds that
 // differ get the explicit mixed label. The summary's age is the stalest
-// instant used - as fresh as its stalest price, the prices route's rule - or
-// the catalogue's when no used price carried a readable instant.
-function summaryPriceMeta(used, fetchedAt) {
-  if (used.length === 0) return priceMeta(fetchedAt);
+// instant used - as fresh as its stalest price, the prices route's rule. With
+// nothing priced (an empty book, a cold catalogue) or no used price carrying
+// a readable instant, the summary shows no instant: the honest unknown,
+// null/null - never the catalogue's, which describes a price the answer may
+// not even have read (#1197).
+function summaryPriceMeta(used) {
+  if (used.length === 0) return { ...UNKNOWN_PRICE_META };
   const label = { latest: 'latest', dump: 'guide price (daily)' };
   const kinds = [...new Set(used.map((u) => u.kind))];
   const named = kinds.map((k) => label[k] || k);
@@ -74,7 +82,7 @@ function summaryPriceMeta(used, fetchedAt) {
   const meta =
     instants.length > 0
       ? priceMeta(instants.reduce((a, b) => (Date.now() - a >= Date.now() - b ? a : b)))
-      : priceMeta(fetchedAt);
+      : { ...UNKNOWN_PRICE_META };
   if (named.length === 1) return { ...meta, kind: named[0] };
   return { ...meta, kind: `mixed (${named.join(' + ')})` };
 }
@@ -178,7 +186,14 @@ async function buildPortfolioSnapshot() {
   // 0), instead of raising the read's 502 over the stored portfolio. With a
   // warm catalogue nothing changes: getItemMapping already serves stale on a
   // failed refresh and only rejects cold.
-  const mapping = await weirdgloop.getItemMapping().catch(() => []);
+  let mapping = [];
+  let catalogueReadFailed = false;
+  try {
+    mapping = await weirdgloop.getItemMapping();
+  } catch {
+    // The degrade is the answer here, not a failure (#1165).
+    catalogueReadFailed = true;
+  }
   // The catalogue is read before the replay: the replay's sale tax resolves
   // its bond exemption through the same identity the break-even and the
   // served label use (#1001).
@@ -186,13 +201,19 @@ async function buildPortfolioSnapshot() {
   const replayed = replayPositionsByItem(getAll(TRADES_SELECT, []), byId);
   const fetchedAt = weirdgloop.getCatalogueFetchedAt();
   const ids = replayed.map((position) => position.api_item_id);
+  // A failed catalogue read skips the /latest fetch and its timestamps read
+  // entirely (#1197): with nothing in byId, currentPriceView's unknown branch
+  // precedes the live-quote branch, so every quote would be discarded and the
+  // fetch would only wait out its request timeout over prices the snapshot
+  // throws away. routes/watchlist.js keeps its own /latest read in the same
+  // spot - its first rung prices from the feed without a catalogue (#1168).
   // getLatestPrices never rejects — its own failures mean "use catalogue
   // prices" — so this catch only keeps that reading literal: a failed /latest
   // read is no quotes, never a failed snapshot.
-  const latest = await weirdgloop.getLatestPrices(ids).catch(() => ({}));
+  const latest = catalogueReadFailed ? {} : await weirdgloop.getLatestPrices(ids).catch(() => ({}));
   // The feed's own instants beside the prices: a latest-priced position
   // labels its age with them, not with the catalogue's.
-  const latestTimestamps = weirdgloop.getLatestTimestamps(ids);
+  const latestTimestamps = catalogueReadFailed ? {} : weirdgloop.getLatestTimestamps(ids);
 
   const positionsOut = [];
   // What the held, priced positions were valued at: { kind, instant } each,
@@ -271,7 +292,7 @@ async function buildPortfolioSnapshot() {
 
   return {
     positions: positionsOut,
-    price: summaryPriceMeta(usedPrices, fetchedAt),
+    price: summaryPriceMeta(usedPrices),
     totals: {
       invested: totalInvested,
       realized: totalRealized,

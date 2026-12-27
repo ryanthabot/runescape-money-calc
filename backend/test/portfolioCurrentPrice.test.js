@@ -19,15 +19,22 @@ describe('currentPriceView', () => {
     weirdgloop.getCatalogueFetchedAt.mockReturnValue(weirdgloop.CATALOG_FETCHED_AT);
   });
 
-  it('reports the latest branch as kind latest, with the kind and age meta', () => {
-    const view = currentPriceView({ id: 4151, name: 'Abyssal whip', price: 100 }, 250, fetchedAt);
+  it('reports the latest branch as kind latest, aged by the feed’s own instant', () => {
+    const latestAt = new Date(weirdgloop.LATEST_FETCHED_AT).toISOString();
+    const view = currentPriceView({ id: 4151, name: 'Abyssal whip', price: 100 }, 250, fetchedAt, latestAt);
     expect(view).toMatchObject({
       value: 250,
       kind: 'latest',
-      fetched_at: new Date(fetchedAt).toISOString()
+      fetched_at: latestAt
     });
     expect(typeof view.age_seconds).toBe('number');
     expect(view.age_seconds).toBeGreaterThanOrEqual(0);
+  });
+
+  it('answers a latest price with no readable instant the unknown age, not the catalogue’s (#1197)', () => {
+    const view = currentPriceView({ id: 4151, name: 'Abyssal whip', price: 100 }, 250, fetchedAt, null);
+    // The catalogue's instant describes its guide price, never this quote.
+    expect(view).toMatchObject({ value: 250, kind: 'latest', fetched_at: null, age_seconds: null });
   });
 
   it('reports the catalogue dump branch as kind dump, with the kind and age meta', () => {

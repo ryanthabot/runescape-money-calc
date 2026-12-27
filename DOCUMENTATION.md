@@ -1236,17 +1236,28 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `latest` (a live WeirdGloop `/latest` price) carries the feed's own instant as
   `fetched_at` and its age as `age_seconds` — the response's timestamp for that entry,
   exposed by `services/weirdgloop.js` beside the prices (`getLatestTimestamps`), never the
-  catalogue's; kind `dump` or `unknown` carries the catalogue snapshot's fetch time. The
-  response's top-level `price` meta names what the held, priced positions actually used —
-  `latest`, `guide price (daily)`, or the explicit `mixed (latest + guide price (daily))`
-  when they priced differently — with the stalest instant used as its age. Values never
+  catalogue's; a feed entry that carries no readable instant answers `fetched_at` and
+  `age_seconds` null with the kind still `latest` — the catalogue's instant describes the
+  guide price, never that quote (#1197, the `GET /api/prices` rule); kind `dump` or
+  `unknown` carries the catalogue snapshot's fetch time. The response's top-level `price`
+  meta names what the held, priced positions actually used — `latest`, `guide price
+  (daily)`, or the explicit `mixed (latest + guide price (daily))` when they priced
+  differently — with the stalest instant used as its age; when no held position priced
+  (an empty book, or a cold catalogue) or no used price carried a readable instant, it
+  answers kind `unknown` with null `fetched_at` and `age_seconds`, the same honest shape
+  `GET /api/prices` serves for an unknown (#1197). Values never
   change with the meta: an item with an unknown price answers prices_known: false with null
   price-dependent figures. When the catalogue itself cannot be read — an offline start, a
   moved data directory, upstream down — the snapshot degrades to that same unknown-price
   answer for every position: the stored trades still serve everything they derive
   (quantity, average cost basis, invested, realized P/L), never a 502 (#1165, the
   watchlist route's rule), and a failed /latest read is no quotes, never a failed
-  snapshot. Read-only GET; no harvest or upstream work beyond the normal
+  snapshot. A failed catalogue read also skips the /latest fetch and its timestamps read
+  entirely (#1197): with nothing in the catalogue, every quote would be discarded at the
+  unknown branch, so the fetch would only wait out its request timeout over prices the
+  snapshot throws away (routes/watchlist.js keeps its own /latest read there — its first
+  rung prices from the feed without a catalogue, #1168). Read-only GET; no harvest or
+  upstream work beyond the normal
   price path. Both portfolio routes replay through the one position logic in
   services/positions.js (average-cost buys, tax-aware sells). Each sale's bond
   exemption resolves like the served label: the catalogue's current name for the row's

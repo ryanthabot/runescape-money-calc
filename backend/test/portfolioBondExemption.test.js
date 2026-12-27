@@ -92,3 +92,70 @@ describe('bond exemption in the trade replay (#1001)', () => {
     expect(pos.realized_pnl).toBe(200_000 - 24_000);
   });
 });
+
+describe('bond exemption with a cold catalogue (#1197): the stored-name fallback', () => {
+  // The #1165 degrade: the mapping read fails, so nothing resolves through
+  // the catalogue and each row's own stored name is the exemption identity —
+  // for the replay's sale tax and for the served label alike. These pins
+  // record what that fallback decides; 2 bought, 1 sold as above: an exempt
+  // sale realizes 200,000, a taxed one 200,000 - 24,000.
+  const outage = Object.assign(
+    new Error('Item data unavailable (upstream failed recently)'),
+    { status: 502 }
+  );
+
+  beforeEach(() => {
+    weirdgloop.getItemMapping.mockRejectedValue(outage);
+    weirdgloop.getCatalogueFetchedAt.mockReturnValue(null);
+    run('DELETE FROM trades', []);
+  });
+
+  it('keeps a bond exempt on its stored name alone, with no catalogue to resolve the id', async () => {
+    seedTrade({ name: 'Bond', id: 13131, direction: 'buy', quantity: 2, priceEach: 1_000_000, tradedAt: '2026-01-01T00:00:00Z' });
+    seedTrade({ name: 'Bond', id: 13131, direction: 'sell', quantity: 1, priceEach: 1_200_000, tradedAt: '2026-01-02T00:00:00Z' });
+
+    const res = await request(app).get('/api/portfolio').expect(200);
+    const pos = res.body.positions.find((p) => p.api_item_id === '13131');
+    // The stored name drives the fallback, and it says Bond: exempt.
+    expect(pos.item_name).toBe('Bond');
+    expect(pos.realized_pnl).toBe(200_000);
+  });
+
+  it('taxes a bond stored under a stale name that says nothing about bonds — the flip of the warm case', async () => {
+    // The same rows the warm catalogue exempts above: with no catalogue the
+    // stale stored name is the only identity, and it is not a bond's.
+    seedTrade({ name: 'Grand Exchange voucher', id: 13131, direction: 'buy', quantity: 2, priceEach: 1_000_000, tradedAt: '2026-01-01T00:00:00Z' });
+    seedTrade({ name: 'Grand Exchange voucher', id: 13131, direction: 'sell', quantity: 1, priceEach: 1_200_000, tradedAt: '2026-01-02T00:00:00Z' });
+
+    const res = await request(app).get('/api/portfolio').expect(200);
+    const pos = res.body.positions.find((p) => p.api_item_id === '13131');
+    expect(pos.item_name).toBe('Grand Exchange voucher');
+    expect(pos.realized_pnl).toBe(200_000 - 24_000);
+  });
+
+  it('exempts a non-bond whose stored trade name says Bond — whatever the stored-name fallback decides', async () => {
+    // The flip of the warm case above: 453 is Coal, but no catalogue says so,
+    // and the stored name drives the exemption.
+    seedTrade({ name: 'Bond', id: 453, direction: 'buy', quantity: 2, priceEach: 1_000_000, tradedAt: '2026-01-01T00:00:00Z' });
+    seedTrade({ name: 'Bond', id: 453, direction: 'sell', quantity: 1, priceEach: 1_200_000, tradedAt: '2026-01-02T00:00:00Z' });
+
+    const res = await request(app).get('/api/portfolio').expect(200);
+    const pos = res.body.positions.find((p) => p.api_item_id === '453');
+    expect(pos.item_name).toBe('Bond');
+    expect(pos.realized_pnl).toBe(200_000);
+  });
+
+  it('labels a bare-id row as the id (linked nowhere) and gains it no exemption', async () => {
+    // The offer-reader ingest stores the bare id as item_name when the
+    // catalogue was cold at capture time (routes/trades.js): the id is no
+    // page title and no bond name.
+    seedTrade({ name: '13131', id: 13131, direction: 'buy', quantity: 2, priceEach: 1_000_000, tradedAt: '2026-01-01T00:00:00Z' });
+    seedTrade({ name: '13131', id: 13131, direction: 'sell', quantity: 1, priceEach: 1_200_000, tradedAt: '2026-01-02T00:00:00Z' });
+
+    const res = await request(app).get('/api/portfolio').expect(200);
+    const pos = res.body.positions.find((p) => p.api_item_id === '13131');
+    expect(pos.item_name).toBe('13131');
+    expect(pos.wiki_url).toBeNull();
+    expect(pos.realized_pnl).toBe(200_000 - 24_000);
+  });
+});

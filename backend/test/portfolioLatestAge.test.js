@@ -56,11 +56,15 @@ describe('currentPriceView carries the feed instant', () => {
     expect(view.age_seconds).not.toBe(CATALOG_AGE_SECONDS);
   });
 
-  it('keeps the catalogue meta when the feed entry carries no instant', () => {
+  it('answers null/null when the feed entry carries no readable instant — never the catalogue’s meta (#1197)', () => {
     const view = currentPriceView({ id: 4151, name: 'Abyssal whip', price: 100 }, 1600000, weirdgloop.CATALOG_FETCHED_AT, null);
+    // The catalogue's instant describes its guide price, never this feed
+    // quote: with no readable instant there is no age to show (GET
+    // /api/prices' rule, #1192's class), not the catalogue's.
     expect(view.kind).toBe('latest');
-    expect(view.fetched_at).toBe(CATALOG_INSTANT);
-    expect(view.age_seconds).toBe(CATALOG_AGE_SECONDS);
+    expect(view.value).toBe(1600000);
+    expect(view.fetched_at).toBeNull();
+    expect(view.age_seconds).toBeNull();
   });
 });
 
@@ -114,6 +118,21 @@ describe('GET /api/portfolio latest-priced meta', () => {
       fetched_at: CATALOG_INSTANT,
       age_seconds: CATALOG_AGE_SECONDS
     });
+  });
+
+  it('serves a timestamp-less feed quote as latest with no age, and a priced-but-instant-less book reads unknown at the top level (#1197)', async () => {
+    await postTrade({ item_name: 'Abyssal whip', api_item_id: 4151, direction: 'buy', quantity: 1, price_each: 100, traded_at: '2026-01-01T00:00:00Z' });
+    // The feed priced the whip but carries no instant for it.
+    weirdgloop.getLatestTimestamps.mockReturnValueOnce({});
+
+    const res = await request(app).get('/api/portfolio').expect(200);
+    const whip = res.body.positions.find((p) => p.api_item_id === '4151');
+    // Value and kind are untouched; only the age stops borrowing the
+    // catalogue's instant.
+    expect(whip.current_price).toEqual({ value: 1600000, kind: 'latest', fetched_at: null, age_seconds: null });
+    // The summary of priced-but-instant-less inputs names the used kind but
+    // reads unknown age (null/null), not the catalogue's instant.
+    expect(res.body.price).toEqual({ kind: 'latest', fetched_at: null, age_seconds: null });
   });
 
   it('keeps the CSV export consistent with the JSON meta field for field', async () => {

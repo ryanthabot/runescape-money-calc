@@ -85,7 +85,8 @@ describe('GET /api/portfolio', () => {
       { status: 502 }
     );
     weirdgloop.getItemMapping.mockRejectedValue(outage);
-    weirdgloop.getLatestPrices.mockResolvedValueOnce({});
+    weirdgloop.getLatestPrices.mockClear();
+    weirdgloop.getLatestTimestamps.mockClear();
     weirdgloop.getCatalogueFetchedAt.mockReturnValueOnce(null);
 
     const res = await request(app).get('/api/portfolio');
@@ -105,6 +106,26 @@ describe('GET /api/portfolio', () => {
     expect(pos.unrealized_pnl).toBeNull();
     expect(pos.break_even_price).toBeNull();
     expect(res.body.totals).toEqual({ invested: 1000, realized: 0, unrealized: 0, net_worth: 0 });
+    // With the mapping read failed, every quote would be discarded at the
+    // unknown-price branch — it precedes the live-quote branch — so the
+    // snapshot must skip the /latest fetch and its timestamps read instead of
+    // waiting out their request timeout over prices it throws away (#1197).
+    expect(weirdgloop.getLatestPrices).not.toHaveBeenCalled();
+    expect(weirdgloop.getLatestTimestamps).not.toHaveBeenCalled();
+    // No held position was priced, so nothing named a guide price: the
+    // summary reads the honest unknown (GET /api/prices' shape for one),
+    // never 'guide price (daily)' over a catalogue nothing could read (#1197).
+    expect(res.body.price).toEqual({ kind: 'unknown', fetched_at: null, age_seconds: null });
+  });
+
+  it('names no source for an empty book: the summary reads unknown with null/null (#1197)', async () => {
+    run('DELETE FROM trades', []);
+    const res = await request(app).get('/api/portfolio').expect(200);
+    expect(res.body.positions).toEqual([]);
+    // No held position, so nothing priced anything: 'guide price (daily)'
+    // with the catalogue's instant would claim a source the answer never
+    // used. The honest summary is the unknown shape (#1197).
+    expect(res.body.price).toEqual({ kind: 'unknown', fetched_at: null, age_seconds: null });
   });
 
   it('uses catalogue prices when the /latest read rejects — a warm catalogue still prices (no 502) (#1165)', async () => {
