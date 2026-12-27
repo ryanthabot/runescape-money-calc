@@ -55,6 +55,20 @@ test('at desktop width the sidebar is the permanent navigation: Tab reaches it a
     visited.push(await focusedText(page));
   }
   expect(reached, `never reached the permanent sidebar: ${visited.join(' -> ')}`).toBe(true);
+
+  // Reachability is half the promise, the exit the other half: the permanent
+  // navigation must not trap the focus either, so carrying on from where the
+  // walk stopped has to leave the sidebar for the page content. The bound
+  // clears the sidebar's every stop (about twenty at desktop width, the
+  // drawer test below walks the same 30) — a stray Tab cycle (#1143's class)
+  // never does.
+  let left = false;
+  for (let i = 0; i < 30 && !left; i += 1) {
+    await page.keyboard.press('Tab');
+    left = !(await focusInSidebar(page));
+    visited.push(await focusedText(page));
+  }
+  expect(left, `Tab never left the permanent sidebar: ${visited.join(' -> ')}`).toBe(true);
 });
 
 test('the open drawer takes the focus, keeps Tab inside it and hands focus back on close', async ({ page }) => {
