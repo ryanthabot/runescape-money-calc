@@ -213,6 +213,30 @@ describe('Modal', () => {
     expect(opener).toHaveFocus();
   });
 
+  it('a backdrop close leaves the focus on the trigger it was restored to', async () => {
+    function Harness() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>Opener</button>
+          {open && <Modal title="T" onClose={() => setOpen(false)}><p>Body text</p></Modal>}
+        </>
+      );
+    }
+    const user = userEvent.setup();
+    render(<Harness />);
+    await user.click(screen.getByRole('button', { name: 'Opener' }));
+    expect(screen.getByRole('dialog')).toHaveFocus();
+
+    await user.click(screen.getByRole('dialog').closest('.modal-backdrop'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    // A real mousedown's default action would move focus onto the backdrop -
+    // nowhere, so <body> - blurring the trigger the close effect just
+    // restored. It must not: Tab then continues from the trigger, not from
+    // the top of the document.
+    expect(screen.getByRole('button', { name: 'Opener' })).toHaveFocus();
+  });
+
   it('sizes its frame: the default form, and a wider one for a form with tables in it', () => {
     const { unmount } = render(<Modal title="T" onClose={vi.fn()}><p>Body</p></Modal>);
     expect(screen.getByRole('dialog')).not.toHaveClass('modal-dialog--lg');

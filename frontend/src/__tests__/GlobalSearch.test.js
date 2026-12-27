@@ -77,6 +77,24 @@ describe('GlobalSearch', () => {
     expect(trigger).toHaveFocus();
   });
 
+  it('a backdrop close returns focus to the trigger that opened it', async () => {
+    const user = userEvent.setup();
+    renderApp();
+    const trigger = screen.getByRole('button', { name: 'Quick find' });
+    await user.click(trigger);
+    expect(screen.getByRole('combobox')).toHaveFocus();
+
+    await user.click(
+      screen.getByRole('dialog', { name: 'Global search' }).closest('.global-search-backdrop')
+    );
+    expect(screen.queryByRole('dialog', { name: 'Global search' })).not.toBeInTheDocument();
+    // A real mousedown's default action would move focus onto the backdrop -
+    // nowhere, so <body> - blurring the trigger the close just restored. It
+    // must not: Tab then continues from the trigger, not from the top of the
+    // document.
+    expect(trigger).toHaveFocus();
+  });
+
   it('debounces the query, groups the results and opens the highlighted one with the keyboard', async () => {
     const user = userEvent.setup();
     renderApp();
