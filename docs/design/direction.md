@@ -2015,7 +2015,7 @@ decided where the direction left a choice.
   ("Abyss / al / whip"); and the controls at the foot with the other buttons — four controls
   do not fit the narrowest card on one line. The `Kind · age` label keeps to one line (its
   spaces do not break), where the figure beside it is long.
-- **Added** is the date in words (`Dec 20, 2026`, `dateTime.js`'s `formatDateWords`), the
+- **Added** is the date in words (`Dec 20, 2026`, `dateTime.js`'s `formatDateLong`), the
   stored UTC time read as the instant it names.
 - **The chip ages the page's figures by the oldest price on it** (`pricesFetchedAt`): a list
   is as fresh as its oldest figure, so the chip never claims an age only the newest row has.
@@ -2057,9 +2057,8 @@ the word "watchlist" for the Saved page, which is now the Watchlist's own.
 `.rs-row-actions`; `.rs-icon-link` and `WikiLink` passing attributes through;
 `.rs-none` (a known empty); `PendingFigure`; `frontend/src/priceKind.js` (the kinds in words,
 `cataloguePrice`, `watchlistPrice`, `pricesFetchedAt`); `useCataloguePrices` (a list's guide
-prices, keyed by the ids); `useEditFocus`; `dateTime.js`'s `formatDateWords` and
-`fromStoredUtc`; `EyeIcon`; and the Ledger and Panels arrangement `yours.css`, its strip
-rules scoped under the page (4.1).
+prices, keyed by the ids); `useEditFocus`; `dateTime.js`'s `fromStoredUtc`; `EyeIcon`; and the
+Ledger and Panels arrangement `yours.css`, its strip rules scoped under the page (4.1).
 
 **Found and fixed by the review of the first captures.**
 

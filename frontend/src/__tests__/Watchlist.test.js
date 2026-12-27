@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import * as api from '../api';
 import { LayoutProvider, LAYOUT_STORAGE_KEY } from '../context/LayoutContext';
-import { formatDateWords } from '../dateTime';
+import { formatDateLong } from '../dateTime';
 
 vi.mock('../api', async (importOriginal) => {
   const { mockApi } = await import('../test/apiMock');
@@ -100,7 +100,7 @@ beforeEach(() => {
   api.searchItems.mockResolvedValue({ data: { items: [WHIP] } });
 });
 
-// The Watchlist in the direction (docs/design/direction.md, section 6.18).
+// The Watchlist in the direction (docs/design/direction.md, section 6.19).
 describe('watchlist', () => {
   it('is the direction’s page header, with Add item as its one primary action', async () => {
     renderPage();
@@ -168,7 +168,7 @@ describe('watchlist', () => {
     // player's own, wherever they are. The stored time is read as that
     // instant (not as 23:30 local time, an instant further west or east).
     const whip = screen.getByRole('row', { name: /Abyssal whip/ });
-    expect(within(whip).getByText(formatDateWords('2026-12-10T23:30:00Z'))).toBeInTheDocument();
+    expect(within(whip).getByText(formatDateLong('2026-12-10T23:30:00Z'))).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: 'Added' })).toBeInTheDocument();
   });
 

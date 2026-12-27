@@ -1,6 +1,6 @@
 /**
  * A figure's place while its answer is out (docs/design/direction.md, section
- * 6.18): the shared skeleton line at a figure's height, so a cell keeps its
+ * 6.19): the shared skeleton line at a figure's height, so a cell keeps its
  * shape until the figure lands, saying "Loading" to assistive technology — a
  * skeleton alone is silent. A cell reads one of three ways: a value, the em
  * dash of an unknown figure (`UnknownFigure`), or this while the answer is

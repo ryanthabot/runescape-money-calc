@@ -66,10 +66,12 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 
 /**
  * Format a date without a time, in words: `Jan 5, 2026` — the date part of
- * `formatTimestamp`, for a moment known to the day only. A date-only string
- * (`2026-01-05`) is read as written, never as midnight in some zone: the day
- * it names is the day it shows, wherever the player is. Missing input
- * renders nothing; an unparseable value falls back to the raw string.
+ * `formatTimestamp`, for a moment known to the day only; also the date in
+ * words for a column that says when something was added, where the numeric
+ * date is compact to a fault. A date-only string (`2026-01-05`) is read as
+ * written, never as midnight in some zone: the day it names is the day it
+ * shows, wherever the player is. Missing input renders nothing; an
+ * unparseable value falls back to the raw string.
  */
 export function formatDateLong(value) {
   if (typeof value === 'string') {
@@ -84,19 +86,6 @@ export function formatDateLong(value) {
         : value;
     }
   }
-  const date = toDate(value);
-  if (!date) return null;
-  if (isInvalid(date)) return String(value);
-  return date.toLocaleDateString(EN_US, { dateStyle: 'medium' });
-}
-
-/**
- * Format a date in words, without a time: `Dec 18, 2026`. For a column that
- * says when something was added, where the numeric date is compact to a
- * fault. Missing input renders nothing; an unparseable value falls back to
- * the raw string.
- */
-export function formatDateWords(value) {
   const date = toDate(value);
   if (!date) return null;
   if (isInvalid(date)) return String(value);

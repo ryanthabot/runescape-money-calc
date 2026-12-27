@@ -11,7 +11,7 @@ import {
 import { formatAge } from '../timeAgo';
 
 // The words of a price's kind, and the one reading of a stored row's price
-// (docs/design/direction.md, section 6.18): the route's own label in words,
+// (docs/design/direction.md, section 6.19): the route's own label in words,
 // an unknown as null with the reason beside it, and never a fabricated 0.
 
 describe('priceKind', () => {

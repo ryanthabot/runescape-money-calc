@@ -15,6 +15,26 @@ describe('WikiLink', () => {
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
+  // The caller's attributes spread before the component's own target/rel, so
+  // the no-opener promise cannot be overridden through rest (the whole point
+  // of the one centralised link). The other passthroughs (aria-label, title,
+  // className) are pinned by the icon-only test below.
+  it('keeps the no-opener promise when a caller passes rel="opener"', () => {
+    render(<WikiLink href={WIKI_URL} rel="opener" />);
+
+    const link = screen.getByRole('link', { name: 'View on wiki' });
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(link).toHaveAttribute('target', '_blank');
+  });
+
+  it('keeps the new browsing context when a caller passes target="_self"', () => {
+    render(<WikiLink href={WIKI_URL} target="_self" />);
+
+    const link = screen.getByRole('link', { name: 'View on wiki' });
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
   it('renders nothing without a URL', () => {
     const { container } = render(<WikiLink />);
 
