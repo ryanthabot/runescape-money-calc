@@ -251,6 +251,31 @@ describe('Calculators (smithing)', () => {
     expect(within(title).getByText('100 gp')).toHaveClass('rs-money');
   });
 
+  // --- Issue #1229 ----------------------------------------------------------
+
+  it('reads the catalogue’s 0 bar price as unknown: the em dash, never 0 gp', async () => {
+    // The catalogue writes 0 for an item with no price; a Grand Exchange price
+    // is never really zero, so the bar price is priced like every other
+    // figure on the page and that zero is an unknown price.
+    api.getSmithingCalc.mockResolvedValue({ data: { ...SMITHING_RESULT, bar_price: 0 } });
+    renderPage();
+    const title = await screen.findByRole('heading', { level: 4, name: /Bronze bar/ });
+    const dash = within(title).getByText('—');
+    expect(dash).toHaveClass('rs-money', 'rs-figure--unknown');
+    expect(within(title).queryByText('0 gp')).not.toBeInTheDocument();
+  });
+
+  it('reads a bar price the answer does not carry as unknown too', async () => {
+    // The backend nulls the bar price when the bar is missing from the item
+    // catalogue; the price segment then says unknown the same way, instead of
+    // silently dropping off the title.
+    api.getSmithingCalc.mockResolvedValue({ data: { ...SMITHING_RESULT, bar_price: null } });
+    renderPage();
+    const title = await screen.findByRole('heading', { level: 4, name: /Bronze bar/ });
+    const dash = within(title).getByText('—');
+    expect(dash).toHaveClass('rs-money', 'rs-figure--unknown');
+  });
+
   it('puts its wiki page in the Section head, as the alchemiser does', async () => {
     renderPage();
     await screen.findByText('Bronze sword');
