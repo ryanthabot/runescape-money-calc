@@ -441,6 +441,32 @@ describe('PUT /api/methods/:id', () => {
     expect((await request(app).put('/api/methods/999999').send({ name: 'Nope' })).status).toBe(404);
   });
 
+  // Regression for #1148: a body with no recognised field used to answer
+  // 200 "Method updated successfully" without writing anything.
+  it('rejects an update carrying no recognised field with 400 and leaves the row unchanged', async () => {
+    const created = await request(app).post('/api/methods').send({
+      name: 'Untouched method',
+      skill: 'Cooking',
+      iterations_per_hour: 100
+    });
+    expect(created.status).toBe(201);
+    const id = created.body.method.id;
+
+    for (const body of [{}, { nonsense: 'x', another: 42 }]) {
+      const res = await request(app).put(`/api/methods/${id}`).send(body);
+      expect(res.status).toBe(400);
+      expect(res.body.error.status).toBe(400);
+      // The message names what is accepted
+      expect(res.body.error.message).toMatch(/name, skill, category/);
+      expect(res.body.error.message).toMatch(/iterations_per_hour/);
+    }
+
+    const after = (await request(app).get(`/api/methods/${id}`)).body.method;
+    expect(after.name).toBe('Untouched method');
+    expect(after.skill).toBe('Cooking');
+    expect(after.iterations_per_hour).toBe(100);
+  });
+
   it('a rejected PUT leaves wiki_url unchanged', async () => {
     const created = await request(app).post('/api/methods').send({
       name: 'Keep wiki',
