@@ -1,0 +1,382 @@
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-FV17Is\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+FAIL test/routeIdGuard.test.js
+  malformed route ids never act on a truncated row
+    frequent items
+      ├ù POST /:itemId/view with a malformed api_item_id records nothing (111 ms)
+      ├ù PUT /:id/pin with a malformed id answers 404 and pins nothing (28 ms)
+      ├ù DELETE /:id with a malformed id answers 404 and deletes nothing (18 ms)
+    collections
+      ├ù DELETE /:id with a malformed id answers 404 and keeps the collection (6 ms)
+      ├ù PUT /:id with a malformed id answers 404 and renames nothing (5 ms)
+      ├ù every malformed shape answers 404 on GET /:id (6 ms)
+      ├ù PUT /:id/items/:itemId with a malformed itemId answers 404 and updates nothing (9 ms)
+    saved items
+      ├ù DELETE /:id with a malformed id answers 404 and keeps the row (6 ms)
+      ├ù PUT /:id with a malformed id answers 404 and updates nothing (6 ms)
+    item nicknames
+      ├ù DELETE /:id with a malformed id answers 404 and keeps the nickname (10 ms)
+    trades
+      ├ù PUT /:id with a malformed id answers 404 and updates nothing (8 ms)
+      ├ù DELETE /:id with a malformed id answers 404 and deletes nothing (5 ms)
+    guides
+      ├ù GET /:id with a malformed id answers 404, not the truncated guide (3 ms)
+      ├ù PUT /:id with a malformed id answers 404 and renames nothing (3 ms)
+      ├ù every malformed shape answers 404 on GET /:id (4 ms)
+    search item detail
+      ├ù GET /api/search/:itemId with a malformed id answers 404, not the truncated item (2 ms)
+      ├ù GET /api/search/:itemId with every malformed shape answers 404 (2 ms)
+    market history routes
+      ├ù GET /api/market/history/:itemId with a malformed id answers 404, not item 4151 (14 ms)
+      ├ù GET /api/market/archive/:itemId with a malformed id answers 404, not item 4151 (5 ms)
+      ├ù every malformed shape answers 404 on both routes (4 ms)
+      ΓêÜ the valid id still serves its stored series (4 ms)
+
+  ΓùÅ malformed route ids never act on a truncated row ΓÇ║ frequent items ΓÇ║ POST /:itemId/view with a malformed api_item_id records nothing
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 404
+    Received: 200
+
+      25 |       // 4151abc must not record a view for item 4151.
+      26 |       const res = await recordView('4151abc');
+    > 27 |       expect(res.status).toBe(404);
+         |                          ^
+      28 |
+      29 |       const list = await request(app).get('/api/frequent_items');
+      30 |       expect(list.status).toBe(200);
+
+      at Object.toBe (test/routeIdGuard.test.js:27:26)
+
+  ΓùÅ malformed route ids never act on a truncated row ΓÇ║ frequent items ΓÇ║ PUT /:id/pin with a malformed id answers 404 and pins nothing
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 404
+    Received: 200
+
+      40 |         .put(`/api/frequent_items/${whip.id}abc/pin`)
+      41 |         .send({ is_pinned: true });
+    > 42 |       expect(res.status).toBe(404);
+         |                          ^
+      43 |
+      44 |       const after = await request(app).get('/api/frequent_items');
+      45 |       const whipAfter = after.body.items.find((i) => i.api_item_id === '4151');
+
+      at Object.toBe (test/routeIdGuard.test.js:42:26)
+
+  ΓùÅ malformed route ids never act on a truncated row ΓÇ║ frequent items ΓÇ║ DELETE /:id with a malformed id answers 404 and deletes nothing
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 404
+    Received: 200
+
+      54 |
+      55 |       const res = await request(app).delete(`/api/frequent_items/${coins.id}abc`);
+    > 56 |       expect(res.status).toBe(404);
+         |                          ^
+      57 |
+      58 |       const after = await request(app).get('/api/frequent_items');
+      59 |       expect(after.body.items.find((i) => i.api_item_id === '995')).toBeDefined();
+
+      at Object.toBe (test/routeIdGuard.test.js:56:26)
+
+  ΓùÅ malformed route ids never act on a truncated row ΓÇ║ collections ΓÇ║ DELETE /:id with a malformed id answers 404 and keeps the collection
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 404
+    Received: 200
+
+      70 |
+      71 |       const res = await request(app).delete(`/api/collections/${id}abc`);
+    > 72 |       expect(res.status).toBe(404);
+         |                          ^
+      73 |
+      74 |       const list = await request(app).get('/api/collections');
+      75 |       expect(list.body.collections.find((c) => c.id === id)).toBeDefined();
+
+      at Object.toBe (test/routeIdGuard.test.js:72:26)
+
+  ΓùÅ malformed route ids never act on a truncated row ΓÇ║ collections ΓÇ║ PUT /:id with a malformed id answers 404 and renames nothing
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 404
+    Received: 200
+
+      85 |         .put(`/api/collections/${id}abc`)
+      86 |         .send({ collection_name: 'Hijacked' });
+    > 87 |       expect(res.status).toBe(404);
+         |                          ^
+      88 |
+      89 |       const got = await request(app).get(`/api/collections/${id}`);
+      90 |       expect(got.body.collection_name).toBe('Unrenamed');
+
+      at Object.toBe (test/routeIdGuard.test.js:87:26)
+
+  ΓùÅ malformed route ids never act on a truncated row ΓÇ║ collections ΓÇ║ every malformed shape answers 404 on GET /:id
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 404
+    Received: 200
+
+       99 |       for (const bad of [`${id}abc`, '0x10', '1.5', '-1']) {
+      100 |         const res = await request(app).get(`/api/collections/${bad}`);
+    > 101 |         expect(res.status).toBe(404);
+          |                            ^
+      102 |       }
+      103 |
+      104 |       // And none of them deleted it on the way.
+
+      at Object.toBe (test/routeIdGuard.test.js:101:28)
+
+  ΓùÅ malformed route ids never act on a truncated row ΓÇ║ collections ΓÇ║ PUT /:id/items/:itemId with a malformed itemId answers 404 and updates nothing
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 404
+    Received: 200
+
+      121 |         .put(`/api/collections/${id}/items/${itemId}abc`)
+      122 |         .send({ quantity: 1 });
+    > 123 |       expect(res.status).toBe(404);
+          |                          ^
+      124 |
+      125 |       const got = await request(app).get(`/api/collections/${id}`);
+      126 |       expect(got.body.items.find((i) => i.id === itemId).quantity).toBe(25);
+
+      at Object.toBe (test/routeIdGuard.test.js:123:26)
+
+  ΓùÅ malformed route ids never act on a truncated row ΓÇ║ saved items ΓÇ║ DELETE /:id with a malformed id answers 404 and keeps the row
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 404
+    Received: 200
+
+      137 |
+      138 |       const res = await request(app).delete(`/api/saved_items/${id}abc`);
+    > 139 |       expect(res.status).toBe(404);
+          |                          ^
+      140 |
+      141 |       const list = await request(app).get('/api/saved_items');
+      142 |       const row = list.body.items.find((i) => i.id === id);
+
+      at Object.toBe (test/routeIdGuard.test.js:139:26)
+
+  ΓùÅ malformed route ids never act on a truncated row ΓÇ║ saved items ΓÇ║ PUT /:id with a malformed id answers 404 and updates nothing
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 404
+    Received: 200
+
+      154 |         .put(`/api/saved_items/${id}.5`)
+      155 |         .send({ quantity: 99 });
+    > 156 |       expect(res.status).toBe(404);
+          |                          ^
+      157 |
+      158 |       const list = await request(app).get('/api/saved_items');
+      159 |       expect(list.body.items.find((i) => i.id === id).quantity).toBe(1);
+
+      at Object.toBe (test/routeIdGuard.test.js:156:26)
+
+  ΓùÅ malformed route ids never act on a truncated row ΓÇ║ item nicknames ΓÇ║ DELETE /:id with a malformed id answers 404 and keeps the nickname
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 404
+    Received: 200
+
+      173 |
+      174 |       const res = await request(app).delete(`/api/item_nicknames/${row.id}abc`);
+    > 175 |       expect(res.status).toBe(404);
+          |                          ^
+      176 |
+      177 |       const after = await request(app).get('/api/item_nicknames');
+      178 |       expect(after.body.nicknames.find((n) => n.nickname === 'whip')).toBeDefined();
+
+      at Object.toBe (test/routeIdGuard.test.js:175:26)
+
+  ΓùÅ malformed route ids never act on a truncated row ΓÇ║ trades ΓÇ║ PUT /:id with a malformed id answers 404 and updates nothing
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 404
+    Received: 200
+
+      202 |         .put(`/api/trades/${id}abc`)
+      203 |         .send({ quantity: 7 });
+    > 204 |       expect(res.status).toBe(404);
+          |                          ^
+      205 |
+      206 |       const list = await request(app).get('/api/trades');
+      207 |       const trade = list.body.trades.find((t) => t.id === id);
+
+      at Object.toBe (test/routeIdGuard.test.js:204:26)
+
+  ΓùÅ malformed route ids never act on a truncated row ΓÇ║ trades ΓÇ║ DELETE /:id with a malformed id answers 404 and deletes nothing
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 404
+    Received: 200
+
+      214 |
+      215 |       const res = await request(app).delete(`/api/trades/${id}abc`);
+    > 216 |       expect(res.status).toBe(404);
+          |                          ^
+      217 |
+      218 |       const list = await request(app).get('/api/trades');
+      219 |       expect(list.body.trades.find((t) => t.id === id)).toBeDefined();
+
+      at Object.toBe (test/routeIdGuard.test.js:216:26)
+
+  ΓùÅ malformed route ids never act on a truncated row ΓÇ║ guides ΓÇ║ GET /:id with a malformed id answers 404, not the truncated guide
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 404
+    Received: 200
+
+      234 |
+      235 |       const res = await request(app).get(`/api/guides/${id}abc`);
+    > 236 |       expect(res.status).toBe(404);
+          |                          ^
+      237 |     });
+      238 |
+      239 |     it('PUT /:id with a malformed id answers 404 and renames nothing', async () => {
+
+      at Object.toBe (test/routeIdGuard.test.js:236:26)
+
+  ΓùÅ malformed route ids never act on a truncated row ΓÇ║ guides ΓÇ║ PUT /:id with a malformed id answers 404 and renames nothing
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 404
+    Received: 200
+
+      243 |         .put(`/api/guides/${id}abc`)
+      244 |         .send({ name: 'Hijacked guide' });
+    > 245 |       expect(res.status).toBe(404);
+          |                          ^
+      246 |
+      247 |       const got = await request(app).get(`/api/guides/${id}`);
+      248 |       expect(got.status).toBe(200);
+
+      at Object.toBe (test/routeIdGuard.test.js:245:26)
+
+  ΓùÅ malformed route ids never act on a truncated row ΓÇ║ guides ΓÇ║ every malformed shape answers 404 on GET /:id
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 404
+    Received: 200
+
+      255 |       for (const bad of [`${id}abc`, '0x10', '1.5', '-1']) {
+      256 |         const res = await request(app).get(`/api/guides/${bad}`);
+    > 257 |         expect(res.status).toBe(404);
+          |                            ^
+      258 |       }
+      259 |     });
+      260 |   });
+
+      at Object.toBe (test/routeIdGuard.test.js:257:28)
+
+  ΓùÅ malformed route ids never act on a truncated row ΓÇ║ search item detail ΓÇ║ GET /api/search/:itemId with a malformed id answers 404, not the truncated item
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 404
+    Received: 200
+
+      263 |     it('GET /api/search/:itemId with a malformed id answers 404, not the truncated item', async () => {
+      264 |       const res = await request(app).get('/api/search/4151abc');
+    > 265 |       expect(res.status).toBe(404);
+          |                          ^
+      266 |       expect(res.body.error.message).toBe('Item not found');
+      267 |     });
+      268 |
+
+      at Object.toBe (test/routeIdGuard.test.js:265:26)
+
+  ΓùÅ malformed route ids never act on a truncated row ΓÇ║ search item detail ΓÇ║ GET /api/search/:itemId with every malformed shape answers 404
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 404
+    Received: 200
+
+      270 |       for (const bad of ['4151abc', '0x10', '1.5', '-1']) {
+      271 |         const res = await request(app).get(`/api/search/${bad}`);
+    > 272 |         expect(res.status).toBe(404);
+          |                            ^
+      273 |       }
+      274 |     });
+      275 |   });
+
+      at Object.toBe (test/routeIdGuard.test.js:272:28)
+
+  ΓùÅ malformed route ids never act on a truncated row ΓÇ║ market history routes ΓÇ║ GET /api/market/history/:itemId with a malformed id answers 404, not item 4151
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 404
+    Received: 200
+
+      304 |
+      305 |       const res = await request(app).get('/api/market/history/4151abc');
+    > 306 |       expect(res.status).toBe(404);
+          |                          ^
+      307 |     });
+      308 |
+      309 |     it('GET /api/market/archive/:itemId with a malformed id answers 404, not item 4151', async () => {
+
+      at Object.toBe (test/routeIdGuard.test.js:306:26)
+
+  ΓùÅ malformed route ids never act on a truncated row ΓÇ║ market history routes ΓÇ║ GET /api/market/archive/:itemId with a malformed id answers 404, not item 4151
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 404
+    Received: 200
+
+      311 |
+      312 |       const res = await request(app).get('/api/market/archive/4151abc');
+    > 313 |       expect(res.status).toBe(404);
+          |                          ^
+      314 |     });
+      315 |
+      316 |     it('every malformed shape answers 404 on both routes', async () => {
+
+      at Object.toBe (test/routeIdGuard.test.js:313:26)
+
+  ΓùÅ malformed route ids never act on a truncated row ΓÇ║ market history routes ΓÇ║ every malformed shape answers 404 on both routes
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 404
+    Received: 200
+
+      320 |       for (const bad of ['4151abc', '0x10', '1.5', '-1']) {
+      321 |         const history = await request(app).get(`/api/market/history/${bad}`);
+    > 322 |         expect(history.status).toBe(404);
+          |                                ^
+      323 |         const archive = await request(app).get(`/api/market/archive/${bad}`);
+      324 |         expect(archive.status).toBe(404);
+      325 |       }
+
+      at Object.toBe (test/routeIdGuard.test.js:322:32)
+
+Test Suites: 1 failed, 1 total
+Tests:       20 failed, 1 passed, 21 total
+Snapshots:   0 total
+Time:        1.818 s, estimated 4 s
+Ran all test suites matching /routeIdGuard/i.

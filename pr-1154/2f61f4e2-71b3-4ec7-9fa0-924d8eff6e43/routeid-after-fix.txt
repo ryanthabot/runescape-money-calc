@@ -1,0 +1,42 @@
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-GTyDjF\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/routeIdGuard.test.js
+  malformed route ids never act on a truncated row
+    frequent items
+      ΓêÜ POST /:itemId/view with a malformed api_item_id records nothing (109 ms)
+      ΓêÜ PUT /:id/pin with a malformed id answers 404 and pins nothing (31 ms)
+      ΓêÜ DELETE /:id with a malformed id answers 404 and deletes nothing (17 ms)
+    collections
+      ΓêÜ DELETE /:id with a malformed id answers 404 and keeps the collection (11 ms)
+      ΓêÜ PUT /:id with a malformed id answers 404 and renames nothing (11 ms)
+      ΓêÜ every malformed shape answers 404 on GET /:id (20 ms)
+      ΓêÜ PUT /:id/items/:itemId with a malformed itemId answers 404 and updates nothing (16 ms)
+    saved items
+      ΓêÜ DELETE /:id with a malformed id answers 404 and keeps the row (7 ms)
+      ΓêÜ PUT /:id with a malformed id answers 404 and updates nothing (10 ms)
+    item nicknames
+      ΓêÜ DELETE /:id with a malformed id answers 404 and keeps the nickname (11 ms)
+    trades
+      ΓêÜ PUT /:id with a malformed id answers 404 and updates nothing (12 ms)
+      ΓêÜ DELETE /:id with a malformed id answers 404 and deletes nothing (9 ms)
+    guides
+      ΓêÜ GET /:id with a malformed id answers 404, not the truncated guide (2 ms)
+      ΓêÜ PUT /:id with a malformed id answers 404 and renames nothing (5 ms)
+      ΓêÜ every malformed shape answers 404 on GET /:id (11 ms)
+    search item detail
+      ΓêÜ GET /api/search/:itemId with a malformed id answers 404, not the truncated item (3 ms)
+      ΓêÜ GET /api/search/:itemId with every malformed shape answers 404 (12 ms)
+    market history routes
+      ΓêÜ GET /api/market/history/:itemId with a malformed id answers 404, not item 4151 (14 ms)
+      ΓêÜ GET /api/market/archive/:itemId with a malformed id answers 404, not item 4151 (5 ms)
+      ΓêÜ every malformed shape answers 404 on both routes (27 ms)
+      ΓêÜ the valid id still serves its stored series (6 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       21 passed, 21 total
+Snapshots:   0 total
+Time:        1.584 s
+Ran all test suites matching /routeIdGuard/i.
