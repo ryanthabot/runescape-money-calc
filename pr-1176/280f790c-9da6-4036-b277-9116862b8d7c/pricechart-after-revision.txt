@@ -1,0 +1,13 @@
+
+> runescape-calc-frontend@1.0.0 test
+> vitest run src/__tests__/PriceChart.test.js
+
+
+ RUN  v5.1.2 C:/Users/ourde/.codeden/wt/runescape-calc/280f790c/frontend
+
+
+ Test Files  1 passed (1)
+      Tests  48 passed (48)
+   Start at  09:12:19
+   Duration  2.67s (tests 49%, environment 35%, setup 7%, import 7%, transform 1%)
+
