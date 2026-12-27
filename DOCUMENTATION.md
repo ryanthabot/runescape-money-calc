@@ -858,8 +858,20 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   skeleton or empty state) and, when `onEndReached` is given, the scroll
   container and sentinel for infinite scroll: `loadingMore` is the status line
   while a chunk is out, and `loadMoreError` is the caller's node in the same
-  place, under the rows (which stay), when that chunk failed instead. Its
-  scroll container is the one
+  place, under the rows (which stay), when that chunk failed instead. A list
+  past 400 rows is windowed: the table mounts only the rows around its scroll
+  viewport (8 rows of overscan) between two spacer rows that reserve the
+  height of the rest, and the cards — only when the component owns their
+  scroll, i.e. with `onEndReached` — mount the grid rows around theirs, with
+  the grid's padding reserving the rest, so the scrollbar and the sentinel
+  still measure the whole list and an appended chunk re-renders only the
+  window. The scroll frame opts out of the browser's scroll anchoring
+  (`overflow-anchor: none`), which would otherwise anchor on a spacer the
+  window is about to swap and move the position the player chose. Mounted
+  rows keep their whole-list index: `aria-rowcount`/`aria-rowindex` (table)
+  and `aria-setsize`/`aria-posinset` (cards) place them in the full list, and
+  the title ids stay paired with the row they name. Its scroll container is
+  the one
   thing a page tunes: override the `--data-table-max-height` CSS variable on an
   ancestor to change its maximum height (default `70vh`). The sort controls and
   the switch show only over rows (they stay through a re-query so the control
