@@ -10,9 +10,9 @@ test.use({ reducedMotion: 'reduce' });
 // foot of the page, the reading pane the address names, the editor dialog,
 // each with an axe scan of the whole document.
 
-// The backend this run started. The config pins the probed ports into the
+// Resolves this run's probed ports: the config pins them into the
 // environment before workers fork, so resolving here agrees with it.
-const API = resolvePorts().backendUrl;
+resolvePorts();
 
 // Guides have no create API: guide rows exist only after a wiki sync, and the
 // mocked sync shapes in e2e/server.js answer an empty guide index. The flow

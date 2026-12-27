@@ -15,7 +15,10 @@ import ShopDeals from '../pages/ShopDeals';
 const WIKI_URL = 'https://runescape.wiki/w/Snape_grass';
 const SHOP_URL = 'https://runescape.wiki/w/Nardah_Herbologist';
 
-// The harvest stores a coin-priced line as currency "coins".
+// The harvest stores a coin-priced line as currency "coins". The figures are
+// the served after-tax shape (routes/shops.js): a 330 gp GE sale pays
+// floor(330 * 0.02) = 6 tax per unit, so the profit is 330 - 6 - 2 = 322,
+// never the untaxed 328 spread, and the margin and the full stock sit on it.
 const SNAPE = {
   item_id: 231,
   name: 'Snape grass',
@@ -28,9 +31,10 @@ const SNAPE = {
   currency: 'coins',
   stock: 10,
   stock_infinite: false,
-  profit_per_unit: 328,
-  margin_pct: 99.4,
-  profit_per_stock: 3280
+  tax_per_unit: 6,
+  profit_per_unit: 322,
+  margin_pct: 97.6,
+  profit_per_stock: 3220
 };
 
 const WHIP = {
@@ -333,7 +337,7 @@ describe('Shop deals on the shared DataTable', () => {
     renderPage();
     const row = (await screen.findByText('Snape grass')).closest('tr');
     // A plain cell: the row is the target, not a link or a button.
-    await user.click(within(row).getByText('+328'));
+    await user.click(within(row).getByText('+322'));
     const drawer = await screen.findByRole('dialog', { name: 'Snape grass shop deal' });
     expect(within(drawer).getByRole('button', { name: 'Close details' })).toHaveFocus();
     expect(row).toHaveAttribute('aria-current', 'true');
@@ -533,11 +537,11 @@ describe('Shop Deals in the design direction', () => {
       'Details'
     ]);
     const row = screen.getByText('Snape grass').closest('tr');
-    expect(within(row).getByText('+328')).toHaveClass('rs-money', 'trend-positive');
-    expect(within(row).getByText('+99.4%')).toHaveClass('rs-change', 'trend-positive');
-    expect(within(row).getByText('+3.28k')).toHaveClass('rs-money', 'trend-positive');
+    expect(within(row).getByText('+322')).toHaveClass('rs-money', 'trend-positive');
+    expect(within(row).getByText('+97.6%')).toHaveClass('rs-change', 'trend-positive');
+    expect(within(row).getByText('+3.22k')).toHaveClass('rs-money', 'trend-positive');
     // The profit leads the table's emphasis and the card's figure.
-    expect(within(row).getByText('+328').closest('td')).toHaveClass('data-table-emphasis');
+    expect(within(row).getByText('+322').closest('td')).toHaveClass('data-table-emphasis');
   });
 
   it('draws the profit in the colour of a loss too', async () => {

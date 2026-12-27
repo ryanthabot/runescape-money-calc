@@ -90,4 +90,14 @@ describe('weirdgloopMock catalogue index', () => {
     // its first fetch — never an empty index (#901).
     expect(weirdgloop.getItemIndexCached()).toBeNull();
   });
+
+  it('answers null from the index read for a null catalogue, like the cached read (#913)', () => {
+    // A suite stubbing a failed or empty mapping read queues null: both
+    // reads must then answer 'no catalogue' — the index read must not turn
+    // the null into an empty index the cached read does not agree with.
+    weirdgloop.getItemMapping.mockResolvedValue(null);
+
+    expect(weirdgloop.getItemMappingCached()).toBeNull();
+    expect(weirdgloop.getItemIndexCached()).toBeNull();
+  });
 });

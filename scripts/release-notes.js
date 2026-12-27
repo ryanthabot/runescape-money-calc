@@ -21,18 +21,22 @@ const path = require('path');
 
 const BRANCH = 'origin/master';
 
-// [Conventional Commit type, heading], in the order the notes list them.
-const TYPES = [
-  ['feat', 'Features'],
-  ['fix', 'Fixes'],
-  ['test', 'Tests'],
-  ['docs', 'Docs'],
-  ['chore', 'Chores']
-];
-
-// A typed commit whose type is not one of the five above (ci, refactor,
-// perf, build, ...) is maintenance, so it sits with the chores.
+// A typed commit whose type no heading in TYPES collects (ci, refactor,
+// build, style, ...) is maintenance, so it falls back to the chores.
 const CHORES = 'Chores';
+
+// [Heading, Conventional Commit types it collects], in the order the notes
+// list them. Two types can share a heading: the factory titles a defect fix
+// "bug(...)" as often as "fix(...)", so both are fixes. The factory's other
+// types are placed too: "perf", "lint", "tech_debt" and "merge" are
+// maintenance, so they sit with the chores.
+const TYPES = [
+  ['Features', ['feat']],
+  ['Fixes', ['fix', 'bug']],
+  ['Tests', ['test']],
+  ['Docs', ['docs']],
+  [CHORES, ['chore', 'perf', 'lint', 'tech_debt', 'merge']]
+];
 
 // A title with no Conventional Commit type at all is listed as it is written
 // rather than guessed into a group.
@@ -54,8 +58,9 @@ Conventional Commit type (Features, Fixes, Tests, Docs, Chores).
 const PR_SUFFIX = /\s+\(#(\d+)\)$/;
 // A pull request merged with a merge commit instead of a squash.
 const MERGE_COMMIT = /^Merge pull request #(\d+) from \S+/;
-// "<type>[!(scope)]: " opening a Conventional Commit title.
-const COMMIT_TYPE = /^([a-z]+)(?:\([^)]*\))?!?:\s/;
+// "<type>[!(scope)]: " opening a Conventional Commit title. The type allows
+// underscores because the factory writes "tech_debt(...)".
+const COMMIT_TYPE = /^([a-z][a-z_]*)(?:\([^)]*\))?!?:\s/;
 
 /**
  * The pull request a first-parent commit merged, or null for a direct push.
@@ -97,8 +102,8 @@ function parsePullRequest(commit) {
 function groupOfTitle(title) {
   const match = COMMIT_TYPE.exec(title);
   if (!match) return UNTYPED;
-  const known = TYPES.find(([type]) => type === match[1]);
-  return known ? known[1] : CHORES;
+  const known = TYPES.find(([, types]) => types.includes(match[1]));
+  return known ? known[0] : CHORES;
 }
 
 /**
@@ -149,7 +154,7 @@ function collectPullRequests(commits, options = {}) {
  */
 function buildReleaseNotes(commits, options = {}) {
   const pullRequests = collectPullRequests(commits, options);
-  const sections = [...TYPES.map(([, heading]) => heading), UNTYPED]
+  const sections = [...TYPES.map(([heading]) => heading), UNTYPED]
     .map((heading) => [heading, pullRequests.filter((pr) => pr.group === heading)])
     .filter(([, members]) => members.length > 0);
 

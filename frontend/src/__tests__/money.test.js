@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import {
+  exactGp,
   formatGp,
+  formatGpExact,
   formatGpSigned,
   formatNumber,
   formatPercent,
@@ -80,6 +82,28 @@ describe('formatGpSigned', () => {
 
   it('shows the missing glyph for non-numbers', () => {
     for (const value of MISSING_INPUTS) expect(formatGpSigned(value)).toBe(MISSING);
+  });
+});
+
+describe('exactGp and formatGpExact', () => {
+  it('reads a decimal digit string as an exact whole-gp amount', () => {
+    expect(exactGp('999999998000000001')).toBe(999999998000000001n);
+    expect(exactGp('0')).toBe(0n);
+    expect(exactGp('0012')).toBe(12n);
+    for (const value of ['1,200', '12.5', '', '-5', 'abc', 1200, null, undefined]) {
+      expect(exactGp(value), String(value)).toBeNull();
+    }
+  });
+
+  it('groups the exact digits with separators, and never compacts', () => {
+    expect(formatGpExact(999999998000000001n)).toBe('999,999,998,000,000,001 gp');
+    expect(formatGpExact(0n)).toBe('0 gp');
+    expect(formatGpExact(-2500000n)).toBe('-2,500,000 gp');
+    expect(formatGpExact(2500000n, { signed: true })).toBe('+2,500,000 gp');
+    expect(formatGpExact(-2500000n, { signed: true })).toBe('-2,500,000 gp');
+    expect(formatGpExact(0n, { signed: true })).toBe('0 gp');
+    // Only an exact bigint is an exact amount: a number is the rounded form.
+    expect(formatGpExact(1200)).toBe(MISSING);
   });
 });
 

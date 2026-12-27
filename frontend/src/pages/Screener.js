@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getApiErrorMessage, getMarketSummary, getScreener } from '../api';
 import { formatGp, formatNumber } from '../money';
 import { useLayout } from '../context/LayoutContext';
@@ -24,6 +24,7 @@ import WikiAttribution from '../components/WikiAttribution';
 import WikiLink from '../components/WikiLink';
 import { ClockIcon, InboxIcon, SearchIcon, SearchXIcon, TrendIcon } from '../components/icons';
 import { signalDetail, signalHint, signalLabelsOf, signalName } from '../marketSignals';
+import useChunkedList, { CHUNK_FAILED_MESSAGE } from '../useChunkedList';
 import '../styles/Screener.css';
 
 // The backend caps `limit` at 200 — fetch full chunks and append them with
@@ -44,27 +45,6 @@ const MEMBERS_OPTIONS = [
 // The summary is read again this often while the history backfill runs, so its
 // progress line advances without a reload.
 const BACKFILL_POLL_MS = 5000;
-
-// A list answer belongs to one query and one attempt: an answer to anything
-// older is kept but never shown, so a new query, or a retry from the first
-// chunk, reads as loading until its own answer lands. `failed` is the offset
-// of a chunk whose request failed: the rows before it stay, and the sentinel
-// waits for that chunk's own Retry.
-const NO_LIST = Object.freeze({
-  key: null,
-  attempt: null,
-  status: 'idle',
-  items: [],
-  total: 0,
-  historyCoverage: null,
-  loaded: 0,
-  failed: null,
-  message: null
-});
-
-// What a failed later chunk says: the rows on screen are all that loaded, and
-// the cause follows as the detail.
-const CHUNK_FAILED_MESSAGE = 'The rest of this list did not load.';
 
 const NO_SUMMARY = Object.freeze({ attempt: null, status: 'loading', data: null, message: null });
 
@@ -190,13 +170,6 @@ function Screener() {
   // Sort is owned by DataTable; the primary key is mirrored here so the fetch
   // (a server-side sort) can follow it.
   const [sortKeys, setSortKeys] = useState(DEFAULT_SORT);
-  // Offset of the chunk being fetched; 0 means a fresh query.
-  const [offset, setOffset] = useState(0);
-  // Bumped by Retry: the same query asked again — from its first chunk, or
-  // (the offset kept) the chunk that failed.
-  const [attempt, setAttempt] = useState(0);
-  const [list, setList] = useState(NO_LIST);
-  const fetchRef = useRef(0);
 
   const [selected, setSelected] = useState(null);
   // Remounts the price box, which keeps its own text, when filters are cleared.
@@ -210,7 +183,6 @@ function Screener() {
     if (searchTerm === search) return undefined;
     const timer = setTimeout(() => {
       setSearch(searchTerm);
-      setOffset(0);
     }, 300);
     return () => clearTimeout(timer);
   }, [searchTerm, search]);
@@ -250,86 +222,75 @@ function Screener() {
   const onlySignalFilter =
     signalParam !== null && !searchFilter && minVolumeFilter === 0 && maxPriceFilter === null && membersFilter === null;
 
-  useEffect(() => {
-    const fresh = offset === 0;
-    const requestId = fetchRef.current + 1;
-    fetchRef.current = requestId;
+  // One chunk of the list: the page builds the request as the server spells
+  // it and returns the answer's data; the hook owns the offset and the
+  // attempt, and a new query (any filter or sort change) starts from the
+  // first chunk.
+  const fetchChunk = useCallback(
+    (offset) => {
+      // An empty volume box means "every item" — sent as an explicit 0,
+      // because the server hides never-traded items when the param is omitted
+      // entirely.
+      const params = {
+        sort: sort.name,
+        direction: sort.direction,
+        limit: CHUNK_SIZE,
+        offset,
+        min_volume: minVolumeFilter
+      };
+      if (searchFilter) params.search = searchFilter;
+      if (maxPriceFilter !== null) params.max_price = maxPriceFilter;
+      if (membersFilter) params.members = membersFilter;
+      if (signalParam) params.signal = signalParam;
+      return getScreener(params).then((response) => response.data || {});
+    },
+    [sort.name, sort.direction, searchFilter, minVolumeFilter, maxPriceFilter, membersFilter, signalParam]
+  );
 
-    // An empty volume box means "every item" — sent as an explicit 0, because
-    // the server hides never-traded items when the param is omitted entirely.
-    const params = {
-      sort: sort.name,
-      direction: sort.direction,
-      limit: CHUNK_SIZE,
-      offset,
-      min_volume: minVolumeFilter
-    };
-    if (searchFilter) params.search = searchFilter;
-    if (maxPriceFilter !== null) params.max_price = maxPriceFilter;
-    if (membersFilter) params.members = membersFilter;
-    if (signalParam) params.signal = signalParam;
+  // What the answer adds to the page: the labels the server filters by ride on
+  // every answer, and the first one to carry them names the filter's choices
+  // for the visit; a fresh answer has also just re-read the catalogue, so the
+  // shell's status can age the page's figures from now.
+  const reportChunk = useCallback(
+    (data, { fresh }) => {
+      const labels = signalLabelsOf(data);
+      if (labels.length > 0) {
+        setSignalLabels((previous) => (previous && sameLabels(previous, labels) ? previous : labels));
+      }
+      if (fresh) refreshStatus();
+    },
+    [refreshStatus]
+  );
 
-    getScreener(params)
-      .then((response) => {
-        if (requestId !== fetchRef.current) return; // a newer request owns the list
-        const data = response.data || {};
-        const chunk = data.items || [];
-        setList((previous) => ({
-          key: listKey,
-          attempt,
-          status: 'ready',
-          items: fresh ? chunk : [...(previous.key === listKey ? previous.items : []), ...chunk],
-          total: data.total || 0,
-          historyCoverage: typeof data.history_coverage === 'number' ? data.history_coverage : null,
-          loaded: offset,
-          failed: null,
-          message: null
-        }));
-        // The labels the server filters by ride on every answer; the first
-        // one to carry them names the filter's choices for the visit.
-        const labels = signalLabelsOf(data);
-        if (labels.length > 0) {
-          setSignalLabels((previous) => (previous && sameLabels(previous, labels) ? previous : labels));
-        }
-        // This query has just re-read the catalogue: the shell's status can
-        // age the page's figures from now.
-        if (fresh) refreshStatus();
-      })
-      .catch((err) => {
-        if (requestId !== fetchRef.current) return;
-        console.error('Screener error:', err);
-        const message = getApiErrorMessage(err, 'Unable to load screener results.');
-        setList((previous) =>
-          // Only a failed first chunk is the page's error. A failed later
-          // chunk is the list's own: the rows, the count and the loaded count
-          // stay, and the failure is marked against that chunk for its Retry.
-          fresh || previous.key !== listKey || previous.status !== 'ready'
-            ? { ...NO_LIST, key: listKey, attempt, status: 'error', message }
-            : { ...previous, attempt, failed: offset, message }
-        );
-      });
-    return () => {
-      // A request still out when its effect is left belongs to no one.
-      fetchRef.current += 1;
-    };
-  }, [listKey, offset, attempt, refreshStatus, sort.name, sort.direction, searchFilter, minVolumeFilter, maxPriceFilter, membersFilter, signalParam]);
+  const messageFromError = useCallback(
+    (err) => getApiErrorMessage(err, 'Unable to load screener results.'),
+    []
+  );
 
-  // The answer shown is the one to the latest request. Everything about the
-  // list's state follows from that: no answer yet is loading, an answer whose
-  // chunk is still out is loading more. A failed chunk's Retry keeps the
-  // offset, and the rows on screen are already the query's own, so they stay
-  // under it; only a retry from the first chunk reads as loading again.
-  const current = list.key === listKey && (list.attempt === attempt || offset > 0) ? list : NO_LIST;
-  const loading = current.status === 'idle';
-  // A later chunk is out: being answered, or failed and waiting for its Retry.
-  const chunkOut = current.status === 'ready' && offset > current.loaded;
-  // The failure belongs to the attempt that met it: once Retry moves the
-  // attempt on, the same chunk reads as loading again.
-  const chunkFailed = chunkOut && current.failed === offset && current.attempt === attempt;
-  const loadingMore = chunkOut && !chunkFailed;
-  const items = current.status === 'ready' ? current.items : [];
+  const reportChunkError = useCallback((err) => {
+    console.error('Screener error:', err);
+  }, []);
+
+  const {
+    list: current,
+    loading,
+    loadingMore,
+    chunkFailed,
+    retry: retryList,
+    retryChunk,
+    loadMore
+  } = useChunkedList({
+    key: listKey,
+    fetchChunk,
+    getErrorMessage: messageFromError,
+    onChunkLoad: reportChunk,
+    onChunkError: reportChunkError
+  });
+
+  const items = current.items;
   const total = current.total;
-  const historyCoverage = current.historyCoverage;
+  const historyCoverage =
+    current.data && typeof current.data.history_coverage === 'number' ? current.data.history_coverage : null;
 
   // The market pulse is decorative, so its failures never block the table; the
   // summary also reports the initial history backfill, so it is read again
@@ -383,29 +344,17 @@ function Screener() {
     [signalFilter]
   );
 
-  const retryList = () => {
-    setAttempt((n) => n + 1);
-    setOffset(0);
-  };
-  // The failed chunk's Retry asks for it again where it is: the offset stays
-  // and the attempt moves, so the rows stay and the chunk reads as loading.
-  const retryChunk = () => setAttempt((n) => n + 1);
-
   const changeMinVolume = (event) => {
     setMinVolume(event.target.value);
-    setOffset(0);
   };
   const changeMaxPrice = (gp) => {
     setMaxPrice(gp);
-    setOffset(0);
   };
   const changeMembers = (event) => {
     setMembers(event.target.value);
-    setOffset(0);
   };
   const toggleSignal = (label) => {
     setSignals((chosen) => (chosen.includes(label) ? chosen.filter((item) => item !== label) : [...chosen, label]));
-    setOffset(0);
   };
   const clearFilters = () => {
     setSearchInput('');
@@ -414,15 +363,7 @@ function Screener() {
     setMaxPrice(null);
     setMembers('all');
     setSignals([]);
-    setOffset(0);
     setFiltersEpoch((n) => n + 1);
-  };
-  const loadMore = () => {
-    // The sentinel waits while a chunk is out or has failed: its Retry is the
-    // way on, so a sentinel still in view never asks again.
-    if (current.status === 'ready' && !chunkOut && items.length < total) {
-      setOffset(items.length);
-    }
   };
 
   // How wide the screen is, said once the rows are there to count.
@@ -652,10 +593,7 @@ function Screener() {
             </span>
           ) : null
         }
-        onSortChange={(keys) => {
-          setSortKeys(keys);
-          setOffset(0);
-        }}
+        onSortChange={setSortKeys}
         onRowClick={setSelected}
         selectedKey={selected ? selected.id : null}
         arrangement={arrangement}

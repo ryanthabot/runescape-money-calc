@@ -61,6 +61,42 @@ const LEGACY = {
   wiki_url: 'https://runescape.wiki/w/Coal',
   traded_at_iso: false
 };
+// The same, in the ambiguous numeric spelling the backend's comments name:
+// what `new Date` makes of it depends on the host's locale (Jan 2 on en-US,
+// Feb 1 on en-GB), so it is exactly the guess the dialog must never make.
+const AMBIGUOUS = {
+  ...LEGACY,
+  id: 16,
+  traded_at: '01/02/2026',
+  note: 'ambiguous'
+};
+// A row whose quantity × price_each exceeds the safe integer (both fields are
+// within the write caps; only the product is not): served with unsafe_product
+// and the exact product as a decimal string, which no Number formatting can
+// print without rounding first.
+const FLAGGED = {
+  ...COALS,
+  id: 15,
+  api_item_id: '7001',
+  item_name: 'Legacy haul',
+  direction: 'buy',
+  quantity: 999999999,
+  price_each: 999999999,
+  traded_at: '2026-12-18T10:00:00',
+  note: null,
+  wiki_url: null,
+  unsafe_product: true,
+  quantity_times_price: '999999998000000001'
+};
+// The same flag with no exact product to serve (a stored field is not a whole
+// number, the one case #1084 leaves the string out): the total is the unknown
+// figure, and the page has to explain it.
+const UNKNOWN_FLAGGED = {
+  ...FLAGGED,
+  id: 17,
+  quantity: 1.5,
+  quantity_times_price: undefined
+};
 
 const TRADES = [WHIP_SELL, WHIP_BUY, COALS, LEGACY];
 const page = (trades = TRADES, extra = {}) => ({
@@ -89,6 +125,10 @@ function renderPage(layout = 'ledger') {
 const table = () => screen.getByRole('table', { name: 'Trades' });
 const rowOf = (name) => within(table()).getByRole('row', { name: new RegExp(name) });
 const lastListCall = () => api.getTrades.mock.calls[api.getTrades.mock.calls.length - 1][0];
+// One stat of the strip ("Bought" or "Sold"), so a figure is pinned to its own
+// side instead of matching anywhere in the strip.
+const statTile = (label) =>
+  within(screen.getByRole('list', { name: 'Trade totals' })).getByText(label).closest('.stat');
 
 // The native date and time controls take their value whole.
 const setControl = (element, value) => fireEvent.change(element, { target: { value } });
@@ -167,6 +207,8 @@ describe('Trades list', () => {
     expect(screen.queryByText('Sorted by')).toBeNull();
     expect(within(table()).queryAllByRole('button', { name: /^(Item|Side|Quantity|Traded)/ })).toHaveLength(0);
     expect(screen.getByRole('group', { name: 'View' })).toBeInTheDocument();
+    // No flagged row, nothing to explain.
+    expect(screen.queryByText(/too large to show exactly/)).toBeNull();
   });
 
   it('says how many trades the log holds, and shows the skeleton until it knows', async () => {
@@ -226,6 +268,82 @@ describe('Trades list', () => {
     expect(screen.getByText(/1 trade sits at the end of this list with a date the app cannot read/)).toBeInTheDocument();
   });
 
+  it('a flagged trade shows its exact total through the shared figure, never the rounded float', async () => {
+    api.getTrades.mockResolvedValue(page([FLAGGED, WHIP_BUY]));
+    renderPage();
+    const row = await screen.findByRole('row', { name: /Legacy haul/ });
+    // quantity × price_each is past what a whole number holds exactly: the
+    // server's exact digits, grouped by Money, never the float's rounded ones.
+    const total = row.querySelector('.data-table-emphasis');
+    expect(total).toHaveTextContent('999,999,998,000,000,001');
+    expect(total.querySelector('.rs-money')).not.toHaveClass('rs-figure--unknown');
+    expect(within(row).queryByText('Unsafe product')).toBeNull();
+    // The unflagged row keeps its compact Money total, untouched.
+    const buy = rowOf(/first flip/);
+    expect(within(buy).getAllByText('2m')).toHaveLength(2);
+  });
+
+  it('the flagged row keeps its exact total in the Cards arrangement too', async () => {
+    api.getTrades.mockResolvedValue(page([FLAGGED]));
+    renderPage('cards');
+    const card = await screen.findByRole('article');
+    const total = card.querySelector('.data-table-card-emphasis .rs-money');
+    expect(total).toHaveTextContent('999,999,998,000,000,001');
+    expect(total).not.toHaveClass('rs-figure--unknown');
+    expect(within(card).queryByText('Unsafe product')).toBeNull();
+  });
+
+  it('explains a flagged trade’s unknown total as text in the page, not a pointer-only title', async () => {
+    api.getTrades.mockResolvedValue(page([UNKNOWN_FLAGGED, WHIP_BUY]));
+    renderPage();
+    const row = await screen.findByRole('row', { name: /Legacy haul/ });
+
+    // A short flag in the row, and one sentence for the page: what the dash
+    // means for the trade and the portfolio.
+    const flag = within(row).getByText('Too large to show');
+    expect(flag).toHaveClass('rs-badge--warning');
+    const note = screen.getByText(
+      'One trade’s total cannot be shown exactly: its stored quantity or price is not a whole number. Your portfolio uses the rounded total instead.'
+    );
+    // Note renders the sentence in a span inside its paragraph, which carries
+    // the id the descriptions point at.
+    expect(note.closest('p')).toHaveAttribute('id', 'trades-unsafe-total');
+    expect(flag).toHaveAttribute('aria-describedby', 'trades-unsafe-total');
+    // The badge itself carries the accessible description - real text, never
+    // the title attribute.
+    expect(flag).toHaveAccessibleDescription(/cannot be shown exactly/);
+    expect(flag).not.toHaveAttribute('title');
+    // The figure itself points at the same sentence.
+    const total = row.querySelector('.data-table-emphasis .rs-money');
+    expect(total).toHaveAccessibleDescription(/cannot be shown exactly/);
+    expect(total).not.toHaveAttribute('title');
+  });
+
+  it('counts every unexplained flagged trade, and flags none whose exact total is shown', async () => {
+    api.getTrades.mockResolvedValue(
+      page([
+        UNKNOWN_FLAGGED,
+        { ...UNKNOWN_FLAGGED, id: 18, item_name: 'Other legacy haul' },
+        FLAGGED,
+        WHIP_BUY
+      ])
+    );
+    renderPage();
+    // The exact-total row shares the name: both are on the page.
+    await screen.findAllByRole('row', { name: /Legacy haul/ });
+    expect(screen.getByText(/^2 trades’ totals cannot be shown exactly:/)).toBeInTheDocument();
+    expect(screen.getAllByText('Too large to show')).toHaveLength(2);
+  });
+
+  it('the flagged unknown total keeps its explanation in the Cards arrangement too', async () => {
+    api.getTrades.mockResolvedValue(page([UNKNOWN_FLAGGED]));
+    renderPage('cards');
+    const card = await screen.findByRole('article');
+    const total = card.querySelector('.data-table-card-emphasis .rs-money');
+    expect(total).toHaveClass('rs-figure--unknown');
+    expect(total).toHaveAccessibleDescription(/cannot be shown exactly/);
+  });
+
   it('sums the loaded trades in the strip: what buys took out, what sells brought in, and how many of each', async () => {
     renderPage();
     await screen.findByRole('row', { name: /first flip/ });
@@ -236,6 +354,81 @@ describe('Trades list', () => {
     expect(within(strip).getByText('2 sells')).toBeInTheDocument();
     // Cash moved is not profit: no figure in the strip wears a colour.
     expect(strip.querySelector('.trend-positive, .trend-negative')).toBeNull();
+  });
+
+  it('sums a flagged trade from its served exact product, so the strip stays known', async () => {
+    api.getTrades.mockResolvedValue(page([FLAGGED, WHIP_BUY, WHIP_SELL]));
+    renderPage();
+    await screen.findByRole('row', { name: /Legacy haul/ });
+    const strip = screen.getByRole('list', { name: 'Trade totals' });
+    // The flagged row's exact product is 999,999,998,000,000,001: the float
+    // product rounds it and a float sum is past the safe integer, which used
+    // to make the strip give up. With the exact totals it is known:
+    // 999,999,998,000,000,001 + 2,000,000.
+    expect(within(strip).getByText('999,999,998,002,000,001 gp')).toBeInTheDocument();
+    expect(within(strip).getByText('2,200,000 gp')).toBeInTheDocument();
+  });
+
+  it('keeps the buy side unknown when a flagged row’s exact product was not served', async () => {
+    // Non-whole fields have no exact product to derive: the old unknown rule
+    // stands rather than a rounded sum, on the side that holds the row.
+    api.getTrades.mockResolvedValue(
+      page([{ ...FLAGGED, id: 17, quantity: 1.5, quantity_times_price: undefined }, WHIP_BUY])
+    );
+    renderPage();
+    await screen.findByRole('row', { name: /Legacy haul/ });
+    const bought = statTile('Bought');
+    expect(within(bought).getByText('—')).toBeInTheDocument();
+    expect(within(bought).getByText('2 buys')).toBeInTheDocument();
+    // The sell side has no trade at all: it reads its own figure, not the dash.
+    const sold = statTile('Sold');
+    expect(within(sold).getByText('0 gp')).toBeInTheDocument();
+    expect(within(sold).getByText('0 sells')).toBeInTheDocument();
+  });
+
+  it('pins the dash to the buy side: with one trade each way, the sell side still sums', async () => {
+    // One trade on each side, the buy's exact product not served: Bought is
+    // the unknown figure - never a partial sum of its known rows - and Sold is
+    // its own sum.
+    api.getTrades.mockResolvedValue(
+      page([{ ...FLAGGED, id: 17, quantity: 1.5, quantity_times_price: undefined }, WHIP_SELL])
+    );
+    renderPage();
+    await screen.findByRole('row', { name: /Legacy haul/ });
+    expect(within(statTile('Bought')).getByText('—')).toBeInTheDocument();
+    expect(within(statTile('Bought')).getByText('1 buy')).toBeInTheDocument();
+    expect(within(statTile('Sold')).getByText('2,200,000 gp')).toBeInTheDocument();
+    expect(within(statTile('Sold')).getByText('1 sell')).toBeInTheDocument();
+  });
+
+  it('pins the dash to the sell side: with one trade each way, the buy side still sums', async () => {
+    api.getTrades.mockResolvedValue(
+      page([WHIP_BUY, { ...FLAGGED, id: 17, direction: 'sell', quantity: 1.5, quantity_times_price: undefined }])
+    );
+    renderPage();
+    await screen.findByRole('row', { name: /Legacy haul/ });
+    expect(within(statTile('Bought')).getByText('2,000,000 gp')).toBeInTheDocument();
+    expect(within(statTile('Bought')).getByText('1 buy')).toBeInTheDocument();
+    expect(within(statTile('Sold')).getByText('—')).toBeInTheDocument();
+    expect(within(statTile('Sold')).getByText('1 sell')).toBeInTheDocument();
+  });
+
+  it('keeps a side unknown when a trade’s price is unknown, never summing it as 0', async () => {
+    // A stored 0 (and no price at all) is an unknown, as the row's dash says:
+    // the strip must not show a confident sum that silently omits the trade.
+    api.getTrades.mockResolvedValue(
+      page([
+        { ...WHIP_BUY, id: 21, item_name: 'Zero-priced buy', price_each: 0 },
+        WHIP_BUY,
+        { ...WHIP_SELL, id: 22, item_name: 'Null-priced sell', price_each: null },
+        WHIP_SELL
+      ])
+    );
+    renderPage();
+    const strip = await screen.findByRole('list', { name: 'Trade totals' });
+    expect(within(strip).getAllByText('—')).toHaveLength(2);
+    expect(within(strip).getByText('2 buys')).toBeInTheDocument();
+    expect(within(strip).getByText('2 sells')).toBeInTheDocument();
   });
 
   it('says which trades the strip summed when more of the log remains to load', async () => {
@@ -711,13 +904,35 @@ describe('Trades edit dialog', () => {
     await waitFor(() => expect(api.updateTrade).toHaveBeenCalledWith(12, expect.objectContaining({ traded_at: '2026-12-21', note: 'sold' })));
   });
 
-  it('a trade whose stored date the app cannot read opens with the day the browser reads, and saving writes it in the server’s grammar', async () => {
-    api.updateTrade.mockResolvedValue({ data: { trade: { ...LEGACY, traded_at: '2026-12-19T00:00:00', traded_at_iso: true } } });
+  it('a flagged trade opens with no day prefilled, never a locale guess', async () => {
+    api.getTrades.mockResolvedValue(page([AMBIGUOUS]));
+    const editor = await openEdit(/ambiguous/);
+    const date = within(editor).getByLabelText(/^Traded on/);
+    // '01/02/2026' is Jan 2 to an en-US browser and Feb 1 to an en-GB one:
+    // neither guess belongs in the field of a date the app cannot read.
+    expect(date).toHaveValue('');
+    expect(date).toBeRequired();
+    expect(within(editor).getByText('Stored as “01/02/2026”, which the app cannot read.')).toBeInTheDocument();
+  });
+
+  it('a flagged trade is not rewritten by an untouched save, and saves once a day is chosen', async () => {
+    api.updateTrade.mockResolvedValue({ data: { trade: { ...LEGACY, traded_at: '2026-12-19', traded_at_iso: true } } });
     const editor = await openEdit(/December 19, 2026/);
-    expect(within(editor).getByLabelText(/^Traded on/)).toHaveValue('2026-12-19');
+    const date = within(editor).getByLabelText(/^Traded on/);
+    expect(within(editor).getByText('Stored as “December 19, 2026”, which the app cannot read.')).toBeInTheDocument();
+    // The time belongs to the same unreadable spelling: it is not guessed either.
+    expect(within(editor).getByLabelText(/^Time/)).toHaveValue('');
 
     await userEvent.click(within(editor).getByRole('button', { name: 'Save changes' }));
-    await waitFor(() => expect(api.updateTrade).toHaveBeenCalledWith(14, expect.objectContaining({ traded_at: '2026-12-19T00:00:00' })));
+    expect(
+      await within(editor).findByText('The stored date “December 19, 2026” cannot be read. Choose the day the trade happened.')
+    ).toBeInTheDocument();
+    expect(api.updateTrade).not.toHaveBeenCalled();
+
+    // A day the player chooses is what is sent, in the server's grammar.
+    setControl(date, '2026-12-19');
+    await userEvent.click(within(editor).getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(api.updateTrade).toHaveBeenCalledWith(14, expect.objectContaining({ traded_at: '2026-12-19' })));
   });
 
   it('changes the item through the picker, and sends the new item’s id', async () => {
@@ -770,6 +985,22 @@ describe('Trades delete', () => {
     await screen.findByText('Deleted the buy of 1 × Abyssal whip on Dec 20, 2026, 2:30 PM.');
     expect(screen.queryByRole('alertdialog')).toBeNull();
     expect(api.getTrades).toHaveBeenCalledTimes(2);
+  });
+
+  it('names a flagged trade by its exact total in the delete confirmation', async () => {
+    api.deleteTrade.mockResolvedValue({ data: { id: 15 } });
+    api.getTrades.mockResolvedValue(page([FLAGGED]));
+    renderPage();
+    const row = await screen.findByRole('row', { name: /Legacy haul/ });
+    await userEvent.click(within(row).getByRole('button', { name: /^Delete the buy of 999,999,999 × Legacy haul/ }));
+
+    const confirm = screen.getByRole('alertdialog', { name: 'Delete this trade?' });
+    // The exact digits the server served, not the float total one unit off
+    // the row the player is about to delete.
+    expect(confirm).toHaveTextContent(
+      'Buy 999,999,999 × Legacy haul for 999,999,998,000,000,001 gp on Dec 18, 2026, 10:00 AM. This cannot be undone.'
+    );
+    expect(confirm).not.toHaveTextContent('999,999,998,000,000,000');
   });
 
   it('Cancel and Escape leave the trade alone', async () => {

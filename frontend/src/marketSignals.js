@@ -10,7 +10,7 @@
 // to tune, and every signal carries the figure and the threshold that
 // triggered it (docs/design/direction.md, section 6.18).
 import { formatGp, formatNumber, formatPercent } from './money';
-import { formatDay, formatTimeAgo } from './timeAgo';
+import { formatDay, formatTimeAgo, isStoredDay } from './timeAgo';
 
 export const SIGNAL_WORDS = Object.freeze({
   surge: { name: 'Surge', hint: 'Trading well above its 7-day and 30-day averages.' },
@@ -65,13 +65,11 @@ const KINDS = {
   catalogue: 'the item catalogue'
 };
 
-const BARE_DAY = /^\d{4}-\d{2}-\d{2}$/;
-
 // A signal's age: a stored day is "as of" that day, a live time is so long
 // ago, and a signal with no age says so rather than guessing one.
 function ageWords(age, now) {
   if (age === null || age === undefined || age === '') return 'age unknown';
-  if (typeof age === 'string' && BARE_DAY.test(age.trim())) return `as of ${formatDay(age)}`;
+  if (isStoredDay(age)) return `as of ${formatDay(age)}`;
   const ago = formatTimeAgo(age, now);
   return ago || 'age unknown';
 }

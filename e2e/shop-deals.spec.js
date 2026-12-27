@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./fixtures');
+const { dataDir } = require('./data-dir');
 
 // Screenshots land in the git-ignored test-results folder; they are attached
 // to the pull request as evidence, never committed.
@@ -14,6 +15,8 @@ test.use({ reducedMotion: 'reduce' });
 // The harness seeds no shop lines (the wiki bucket answers empty), so the
 // page's endpoint is answered here with the route's own response shape. The
 // prices are made up; the currency is the one the harvest stores for coins.
+// The after-tax oracle is the exception: it seeds its lines into the e2e
+// database and reads the real backend's answer (see SEEDED_DEALS below).
 const ITEM_URL = 'https://runescape.wiki/w/Snape_grass';
 const SHOP_URL = 'https://runescape.wiki/w/Nardah_Herbologist';
 
@@ -199,14 +202,67 @@ test('the table re-queries the server from the first chunk on every sort change'
   );
 });
 
-// The served contract after the Grand Exchange sale tax (#912): a shop deal
-// sells on the GE, so the profit is the taxed sale minus the shop price — the
-// tax is 2% of each sale rounded down per item, exempt under 50 gp and for
-// Bonds — and the per-unit tax travels on the row as tax_per_unit. The
-// expected figures are the fixture's own arithmetic, written as literals:
-// this spec answers the API itself, so it stays an independent oracle of the
-// contract (never a require of services/geTax.js) — a revert of the tax math
-// or a dropped tax_per_unit fails here instead of sailing through.
+// Seeds shop lines through the app's own database layer (as
+// screener-signals.spec.js seeds history), pointed at this run's throwaway
+// directory and nowhere else: the config pins E2E_DATA_DIR for the workers,
+// so refuse to seed anywhere that is not the e2e scratch directory. Returns
+// the function that removes the rows again.
+function seedShopLines(deals) {
+  if (!path.basename(dataDir).startsWith('rscalc-e2e-')) {
+    throw new Error(`Refusing to seed shop lines: E2E_DATA_DIR is not the e2e scratch directory (${dataDir})`);
+  }
+  process.env.RS_CALC_DATA_DIR = dataDir;
+  const { run } = require('../backend/src/models/database');
+  const insert = `INSERT OR REPLACE INTO shop_lines
+    (item_id, item_name, shop_page, store_sell_price, store_stock, stock_infinite, currency)
+    VALUES (?, ?, ?, ?, ?, ?, ?)`;
+  for (const deal of deals) {
+    run(insert, [
+      deal.item_id,
+      deal.name,
+      deal.shop_page,
+      deal.shop_price,
+      deal.stock,
+      deal.stock_infinite ? 1 : 0,
+      deal.currency
+    ]);
+  }
+  return () => {
+    for (const deal of deals) {
+      run('DELETE FROM shop_lines WHERE item_name = ? AND shop_page = ?', [deal.name, deal.shop_page]);
+    }
+  };
+}
+
+// The rows the after-tax oracle reads from the real backend: the two DEALS
+// rows whose items the e2e catalogue carries, plus the under-floor Fire rune
+// it already carries (4 gp, so no tax). The seeded line is only the shop
+// side; the catalogue (e2e/fixtures/rs-mapping.json and
+// e2e/fixtures/ge-prices-by-ids.json) carries the name and GE price, so a
+// drift on either side fails on the served figures.
+const SEEDED_DEALS = [
+  ...DEALS.filter((deal) => ['Snape grass', 'Bond'].includes(deal.name)),
+  {
+    name: 'Fire rune',
+    item_id: 554,
+    shop_page: "Lundail's Arcane Rune Shop",
+    shop_price: 1,
+    stock: null,
+    stock_infinite: true,
+    currency: 'coins'
+  }
+];
+
+// The served contract after the Grand Exchange sale tax (#912), read from
+// the real backend: the lines are seeded into the e2e database and
+// /api/shops/deals computes the rows itself, so a revert of the tax math in
+// routes/shops.js fails here instead of sailing through (the earlier version
+// answered the route itself and could only assert its own stub back). The
+// expected figures stay hand-written literals, never a require of
+// services/geTax.js: the GE sale pays 2% of its price rounded down per item,
+// exempt under 50 gp and for Bonds; profit_per_unit is ge - tax - shop, and
+// the margin and profit_per_stock sit on the taxed profit (null for infinite
+// stock).
 test('served deals carry the after-tax contract figures', async ({ page }) => {
   const served = [];
   page.on('response', async (response) => {
@@ -214,42 +270,51 @@ test('served deals carry the after-tax contract figures', async ({ page }) => {
       served.push(await response.json());
     }
   });
-  await answerShops(page);
-  await setPreference(page, 'runescape-calc-layout', 'ledger');
-  await page.goto('/shops');
-  await expect(rows(page)).toHaveCount(DEALS.length);
-  await expect.poll(() => served.length).toBeGreaterThan(0);
 
-  const byName = new Map(served.at(-1).items.map((item) => [item.name, item]));
+  const unseed = seedShopLines(SEEDED_DEALS);
+  try {
+    await setPreference(page, 'runescape-calc-layout', 'ledger');
+    await page.goto('/shops');
+    await expect(rows(page)).toHaveCount(SEEDED_DEALS.length);
+    await expect.poll(() => served.length).toBeGreaterThan(0);
 
-  // Taxed: Snape grass sells for 330, so the sale pays floor(330 * 0.02) = 6
-  // and the profit is 330 - 6 - 2 = 322 — not the untaxed 328 spread — with
-  // the margin and the full stock computed on the same taxed profit.
-  expect(byName.get('Snape grass')).toMatchObject({
-    tax_per_unit: 6,
-    profit_per_unit: 322,
-    margin_pct: 97.6,
-    profit_per_stock: 3220
-  });
+    const byName = new Map(served.at(-1).items.map((item) => [item.name, item]));
 
-  // Exempt under 50 gp: a 31 gp Feather pays no tax and keeps the spread.
-  expect(byName.get('Feather')).toMatchObject({ tax_per_unit: 0, profit_per_unit: 29 });
+    // Taxed: Snape grass sells for 330, so the sale pays floor(330 * 0.02) = 6
+    // and the profit is 330 - 6 - 2 = 322 — not the untaxed 328 spread — with
+    // the margin and the full stock computed on the same taxed profit.
+    expect(byName.get('Snape grass')).toMatchObject({
+      tax_per_unit: 6,
+      profit_per_unit: 322,
+      margin_pct: 97.6,
+      profit_per_stock: 3220
+    });
 
-  // Exempt by name: a Bond priced well over the 50 gp floor still pays no
-  // tax (the id is synthetic, as in the backend's own shops tax fixture —
-  // the mock only uses it as a row key).
-  expect(byName.get('Bond')).toMatchObject({
-    tax_per_unit: 0,
-    profit_per_unit: 500000,
-    margin_pct: 25.0,
-    profit_per_stock: 500000
-  });
+    // Exempt under 50 gp: a 4 gp Fire rune pays no tax and keeps the spread,
+    // and an infinite-stock line serves no per-stock figure.
+    expect(byName.get('Fire rune')).toMatchObject({
+      tax_per_unit: 0,
+      profit_per_unit: 3,
+      profit_per_stock: null
+    });
 
-  // And the page shows the taxed figures: the row reads the after-tax
-  // profit, not the spread the raw prices would suggest.
-  const snapeRow = rows(page).filter({ hasText: 'Snape grass' });
-  await expect(snapeRow).toContainText('+322');
-  await expect(snapeRow).toContainText('+97.6%');
+    // Exempt by name: a Bond priced well over the 50 gp floor still pays no
+    // tax (the id is synthetic, as in the backend's own shops tax fixture).
+    expect(byName.get('Bond')).toMatchObject({
+      tax_per_unit: 0,
+      profit_per_unit: 500000,
+      margin_pct: 25.0,
+      profit_per_stock: 500000
+    });
+
+    // And the page shows the taxed figures: the row reads the after-tax
+    // profit, not the spread the raw prices would suggest.
+    const snapeRow = rows(page).filter({ hasText: 'Snape grass' });
+    await expect(snapeRow).toContainText('+322');
+    await expect(snapeRow).toContainText('+97.6%');
+  } finally {
+    unseed();
+  }
 });
 
 test('rows link the item and the shop to the wiki, and the links open no drawer', async ({ page }) => {

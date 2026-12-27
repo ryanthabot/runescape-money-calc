@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { getShopDeals, getShopsHarvestStatus, getApiErrorMessage, harvestShops } from '../api';
 import { formatNumber } from '../money';
 import { useLayout } from '../context/LayoutContext';
@@ -19,6 +19,7 @@ import Panel from '../components/Panel';
 import UnknownFigure from '../components/UnknownFigure';
 import WikiLink from '../components/WikiLink';
 import { InboxIcon, RefreshIcon, SearchIcon, SearchXIcon } from '../components/icons';
+import useChunkedList, { CHUNK_FAILED_MESSAGE } from '../useChunkedList';
 import '../styles/ShopDeals.css';
 
 // Shop deals: buy from an NPC shop, sell on the Grand Exchange — every shop
@@ -48,26 +49,6 @@ const MEMBERS_OPTIONS = [
 const HARVEST_POLL_MS = 5000;
 
 const HARVEST_FAILED_MESSAGE = 'Shop price harvest failed — try again in a moment.';
-
-// A list answer belongs to one query and one attempt: an answer to anything
-// older is kept but never shown, so a new query, or a retry from the first
-// chunk, reads as loading until its own answer lands. `failed` is the offset
-// of a chunk whose request failed: the rows before it stay, and the sentinel
-// waits for that chunk's own Retry.
-const NO_LIST = Object.freeze({
-  key: null,
-  attempt: null,
-  status: 'idle',
-  items: [],
-  total: 0,
-  loaded: 0,
-  failed: null,
-  message: null
-});
-
-// What a failed later chunk says: the rows on screen are all that loaded, and
-// the cause follows as the detail.
-const CHUNK_FAILED_MESSAGE = 'The rest of this list did not load.';
 
 // The harvest: whether one runs, its progress, the error of the last attempt,
 // when the last one finished (the age of the shop prices on screen), and
@@ -198,13 +179,6 @@ function ShopDeals() {
   // Sort is owned by DataTable; the primary key is mirrored here so the fetch
   // (a server-side sort) can follow it.
   const [sortKeys, setSortKeys] = useState(DEFAULT_SORT);
-  // Offset of the chunk being fetched; 0 means a fresh query.
-  const [offset, setOffset] = useState(0);
-  // Bumped by Retry, and once when a harvest ends: the same query asked again
-  // — from its first chunk, or (the offset kept) the chunk that failed.
-  const [attempt, setAttempt] = useState(0);
-  const [list, setList] = useState(NO_LIST);
-  const fetchRef = useRef(0);
 
   const [harvest, setHarvest] = useState(NO_HARVEST);
   const [selected, setSelected] = useState(null);
@@ -219,13 +193,12 @@ function ShopDeals() {
     if (searchTerm === search) return undefined;
     const timer = setTimeout(() => {
       setSearch(searchTerm);
-      setOffset(0);
     }, 300);
     return () => clearTimeout(timer);
   }, [searchTerm, search]);
 
-  // The filters as the request sends them. Computed in render, so the effect
-  // below and the key its answer carries read the same values.
+  // The filters as the request sends them. Computed in render, so the query
+  // key and the request built from them read the same values.
   const primarySort = sortKeys[0] || DEFAULT_SORT[0];
   const searchFilter = search || null;
   const membersFilter = members !== 'all' ? members : null;
@@ -238,70 +211,51 @@ function ShopDeals() {
   ]);
   const hasActiveFilters = Boolean(searchFilter) || minProfit !== null || membersFilter !== null;
 
-  useEffect(() => {
-    const fresh = offset === 0;
-    const requestId = fetchRef.current + 1;
-    fetchRef.current = requestId;
+  // One chunk of the list: the page builds the request as the server spells
+  // it and returns the answer's data; the hook owns the offset and the
+  // attempt, and a new query (any filter or sort change) starts from the
+  // first chunk.
+  const loadChunk = useCallback(
+    (offset) => {
+      const params = {
+        limit: CHUNK_SIZE,
+        offset,
+        sort: primarySort.name,
+        direction: primarySort.direction
+      };
+      if (searchFilter) params.search = searchFilter;
+      if (minProfit !== null) params.min_profit = minProfit;
+      if (membersFilter) params.members = membersFilter;
+      return getShopDeals(params).then((response) => response.data || {});
+    },
+    [primarySort.name, primarySort.direction, searchFilter, minProfit, membersFilter]
+  );
 
-    const params = {
-      limit: CHUNK_SIZE,
-      offset,
-      sort: primarySort.name,
-      direction: primarySort.direction
-    };
-    if (searchFilter) params.search = searchFilter;
-    if (minProfit !== null) params.min_profit = minProfit;
-    if (membersFilter) params.members = membersFilter;
+  const messageFromError = useCallback(
+    (err) => getApiErrorMessage(err, 'Unable to load shop deals.'),
+    []
+  );
 
-    getShopDeals(params)
-      .then((response) => {
-        if (requestId !== fetchRef.current) return; // a newer request owns the list
-        const data = response.data || {};
-        const chunk = data.items || [];
-        setList((previous) => ({
-          key: listKey,
-          attempt,
-          status: 'ready',
-          items: fresh ? chunk : [...(previous.key === listKey ? previous.items : []), ...chunk],
-          total: data.total || 0,
-          loaded: offset,
-          failed: null,
-          message: null
-        }));
-      })
-      .catch((err) => {
-        if (requestId !== fetchRef.current) return;
-        console.error('Shop deals error:', err);
-        const message = getApiErrorMessage(err, 'Unable to load shop deals.');
-        setList((previous) =>
-          // Only a failed first chunk is the page's error. A failed later
-          // chunk is the list's own: the rows, the count and the loaded count
-          // stay, and the failure is marked against that chunk for its Retry.
-          fresh || previous.key !== listKey || previous.status !== 'ready'
-            ? { ...NO_LIST, key: listKey, attempt, status: 'error', message }
-            : { ...previous, attempt, failed: offset, message }
-        );
-      });
-    return () => {
-      // A request still out when its effect is left belongs to no one.
-      fetchRef.current += 1;
-    };
-  }, [listKey, offset, attempt, primarySort.name, primarySort.direction, searchFilter, minProfit, membersFilter]);
+  const reportChunkError = useCallback((err) => {
+    console.error('Shop deals error:', err);
+  }, []);
 
-  // The answer shown is the one to the latest request. Everything about the
-  // list's state follows from that: no answer yet is loading, an answer whose
-  // chunk is still out is loading more. A failed chunk's Retry keeps the
-  // offset, and the rows on screen are already the query's own, so they stay
-  // under it; only a retry from the first chunk reads as loading again.
-  const current = list.key === listKey && (list.attempt === attempt || offset > 0) ? list : NO_LIST;
-  const loading = current.status === 'idle';
-  // A later chunk is out: being answered, or failed and waiting for its Retry.
-  const chunkOut = current.status === 'ready' && offset > current.loaded;
-  // The failure belongs to the attempt that met it: once Retry moves the
-  // attempt on, the same chunk reads as loading again.
-  const chunkFailed = chunkOut && current.failed === offset && current.attempt === attempt;
-  const loadingMore = chunkOut && !chunkFailed;
-  const items = current.status === 'ready' ? current.items : [];
+  const {
+    list: current,
+    loading,
+    loadingMore,
+    chunkFailed,
+    retry,
+    retryChunk,
+    loadMore
+  } = useChunkedList({
+    key: listKey,
+    fetchChunk: loadChunk,
+    getErrorMessage: messageFromError,
+    onChunkError: reportChunkError
+  });
+
+  const items = current.items;
   const total = current.total;
 
   // On mount, read the last run's outcome: a harvest already running is
@@ -360,46 +314,30 @@ function ShopDeals() {
             lastHarvest: (lastSuccess && lastSuccess.harvested_at) || previous.lastHarvest,
             statusUnavailable: false
           }));
-          setOffset(0);
-          setAttempt((n) => n + 1);
+          // The deals on screen were read from the old harvest: ask the list
+          // again from its first chunk — once, not on a loop — whether the
+          // harvest ended well or badly.
+          retry();
         })
         .catch(() => {
           // Keep polling; a single failed status check isn't fatal.
         });
     }, HARVEST_POLL_MS);
     return () => clearInterval(interval);
-  }, [harvest.running]);
-
-  const retryList = () => {
-    setAttempt((n) => n + 1);
-    setOffset(0);
-  };
-  // The failed chunk's Retry asks for it again where it is: the offset stays
-  // and the attempt moves, so the rows stay and the chunk reads as loading.
-  const retryChunk = () => setAttempt((n) => n + 1);
+  }, [harvest.running, retry]);
 
   const changeMinProfit = (gp) => {
     setMinProfit(gp);
-    setOffset(0);
   };
   const changeMembers = (event) => {
     setMembers(event.target.value);
-    setOffset(0);
   };
   const clearFilters = () => {
     setSearchInput('');
     setSearch('');
     setMinProfit(null);
     setMembers('all');
-    setOffset(0);
     setFiltersEpoch((n) => n + 1);
-  };
-  const loadMore = () => {
-    // The sentinel waits while a chunk is out or has failed: its Retry is the
-    // way on, so a sentinel still in view never asks again.
-    if (current.status === 'ready' && !chunkOut && items.length < total) {
-      setOffset(items.length);
-    }
   };
 
   const handleHarvestShops = () => {
@@ -607,7 +545,7 @@ function ShopDeals() {
         onRowClick={openDeal}
         loading={loading}
         loadingLabel="Loading shop deals"
-        error={current.status === 'error' ? <ErrorState message={current.message} onRetry={retryList} /> : null}
+        error={current.status === 'error' ? <ErrorState message={current.message} onRetry={retry} /> : null}
         // A failed later chunk is the list's own failure, under the rows.
         loadMoreError={
           chunkFailed ? (
@@ -621,7 +559,6 @@ function ShopDeals() {
         loadingMore={loadingMore}
         onSortChange={(keys) => {
           setSortKeys(keys);
-          setOffset(0);
         }}
       />
 

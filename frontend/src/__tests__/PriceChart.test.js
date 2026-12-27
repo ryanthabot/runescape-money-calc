@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { act, render, screen, fireEvent, within } from '@testing-library/react';
 import * as api from '../api';
 import { ItemHistoryChart, OVERLAY_DASH, CHART_RANGES } from '../components/PriceChart';
 import { formatNumber } from '../money';
-import { formatChartDay, formatChartMonth } from '../dateTime';
+import { formatChartDay, formatChartMonth, formatDateLong } from '../dateTime';
 
 vi.mock('../api', async (importOriginal) => {
   const { mockApi } = await import('../test/apiMock');
@@ -384,6 +384,37 @@ describe('PriceChart', () => {
     expect(container.querySelectorAll('.history-price-dot-last').length).toBe(1);
   });
 
+  // Issue #1121: the dots' negative case alone let a chart that never draws a
+  // dot pass. A short series draws one per day, and the threshold is inclusive.
+  it('draws a dot on every day of a short series beside the end marker', async () => {
+    api.getItemHistory.mockResolvedValue({ data: { points: POINTS, overlays: OVERLAYS } });
+    const { container } = render(<ItemHistoryChart itemId={4151} />);
+    await screen.findByRole('img');
+    expect(container.querySelectorAll('.history-price-dot')).toHaveLength(POINTS.length);
+    expect(container.querySelectorAll('.history-price-dot-last')).toHaveLength(1);
+  });
+
+  it('draws the per-day dots at the threshold and drops them one day past it', async () => {
+    const days = (length) =>
+      Array.from({ length }, (_, i) => ({
+        day: new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10),
+        price: 100 + i,
+        volume: 10
+      }));
+    // MAX_DOTTED_POINTS is 40: 40 points still draw a dot each, 41 do not.
+    api.getItemHistory.mockResolvedValue({ data: { points: days(40) } });
+    const atThreshold = render(<ItemHistoryChart itemId={4151} />);
+    await screen.findByRole('img');
+    expect(atThreshold.container.querySelectorAll('.history-price-dot')).toHaveLength(40);
+    atThreshold.unmount();
+
+    api.getItemHistory.mockResolvedValue({ data: { points: days(41) } });
+    const pastThreshold = render(<ItemHistoryChart itemId={4151} />);
+    await screen.findByRole('img');
+    expect(pastThreshold.container.querySelectorAll('.history-price-dot')).toHaveLength(0);
+    expect(pastThreshold.container.querySelectorAll('.history-price-dot-last')).toHaveLength(1);
+  });
+
   it('keeps the overlays aligned with the drawn points when more than 90 days arrive', async () => {
     const data = quarter();
     const five = Array.from({ length: 5 }, (_, i) => ({
@@ -410,12 +441,74 @@ describe('PriceChart', () => {
   });
 
   it('notes while history is still collecting', async () => {
-    api.getItemHistory.mockResolvedValue({ data: { points: POINTS.slice(0, 3), overlays: OVERLAYS } });
-    render(<ItemHistoryChart itemId={4151} />);
-    // A series under five days is fetched once more before it is drawn.
-    expect(
-      await screen.findByText('Collecting history… — only 3 days recorded so far.', {}, { timeout: 4000 })
-    ).toBeInTheDocument();
+    vi.useFakeTimers();
+    try {
+      api.getItemHistory.mockResolvedValue({ data: { points: POINTS.slice(0, 3), overlays: OVERLAYS } });
+      render(<ItemHistoryChart itemId={4151} />);
+      // A series under five days is fetched once more before it is drawn: the
+      // first answer schedules the follow-up, the second draws the chart.
+      await act(async () => {});
+      expect(screen.queryByRole('img')).toBeNull();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1500);
+      });
+      expect(api.getItemHistory).toHaveBeenCalledTimes(2);
+      expect(
+        screen.getByText('Collecting history… — only 3 days recorded so far.')
+      ).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('an empty series draws the empty state, not a chart', async () => {
+    vi.useFakeTimers();
+    try {
+      api.getItemHistory.mockResolvedValue({ data: { points: [] } });
+      const { container } = render(<ItemHistoryChart itemId={4151} />);
+      // An empty first answer is under five days too: the follow-up asks once
+      // more, and its empty answer is what draws the empty state.
+      await act(async () => {});
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1500);
+      });
+      expect(api.getItemHistory).toHaveBeenCalledTimes(2);
+      expect(
+        screen.getByText('No price history recorded yet — snapshots are taken while the app runs.')
+      ).toBeInTheDocument();
+      expect(screen.queryByRole('img')).toBeNull();
+      expect(container.querySelector('.history-chart-empty')).not.toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a Retry that answers under five days asks its own follow-up read', async () => {
+    vi.useFakeTimers();
+    try {
+      api.getItemHistory
+        .mockRejectedValueOnce(new Error('The price source did not answer.'))
+        .mockResolvedValueOnce({ data: { points: POINTS.slice(0, 3), overlays: OVERLAYS } })
+        .mockResolvedValueOnce({ data: { points: POINTS.slice(0, 4), overlays: OVERLAYS } });
+      render(<ItemHistoryChart itemId={4151} />);
+      await act(async () => {});
+      fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+      await act(async () => {});
+      expect(api.getItemHistory).toHaveBeenCalledTimes(2);
+      // The Retry's three points are not drawn yet: its follow-up is pending.
+      expect(screen.queryByRole('img')).toBeNull();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1500);
+      });
+      expect(api.getItemHistory).toHaveBeenCalledTimes(3);
+      // The follow-up's four points are drawn, not the Retry's three.
+      expect(screen.getByRole('img')).toBeInTheDocument();
+      expect(
+        screen.getByText('Collecting history… — only 4 days recorded so far.')
+      ).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('loading is the shape of the chart, hidden from assistive technology behind one status', () => {
@@ -508,5 +601,196 @@ describe('PriceChart', () => {
     expect(
       within(screen.getByRole('group', { name: 'Chart range' })).getByRole('button', { name: '1M' })
     ).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  // Issue #1056: a ranged answer carries `gaps` (spans of UTC days with no
+  // stored point). The chart must not swallow them: each span is a visible
+  // unknown stretch carrying its date span, and the chart's accessible
+  // description names every gap.
+  it('draws one labelled unknown stretch per gap and names the gaps in its description', async () => {
+    const points = [
+      { day: '2026-01-01', price: 100, volume: 10 },
+      { day: '2026-01-02', price: 110, volume: 12 },
+      { day: '2026-01-06', price: 120, volume: 14 },
+      { day: '2026-01-07', price: 130, volume: 16 },
+      { day: '2026-01-11', price: 140, volume: 18 }
+    ];
+    api.getItemHistory.mockResolvedValue({
+      data: {
+        points,
+        overlays: OVERLAYS,
+        gaps: [
+          { from: '2026-01-03', to: '2026-01-05', days: 3, kind: 'no stored data' },
+          { from: '2026-01-08', to: '2026-01-10', days: 3, kind: 'no stored data' }
+        ]
+      }
+    });
+    const { container } = render(<ItemHistoryChart itemId={4151} />);
+    const chart = await screen.findByRole('img');
+
+    expect(container.querySelectorAll('.chart-gap-band')).toHaveLength(2);
+    const labels = Array.from(container.querySelectorAll('.chart-gap-label')).map((el) => el.textContent);
+    expect(labels).toHaveLength(2);
+    expect(labels[0]).toContain(formatChartDay('2026-01-03'));
+    expect(labels[0]).toContain(formatChartDay('2026-01-05'));
+    expect(labels[1]).toContain(formatChartDay('2026-01-08'));
+    expect(labels[1]).toContain(formatChartDay('2026-01-10'));
+
+    expect(chart).toHaveAccessibleDescription(/Jan 3.*Jan 5.*Jan 8.*Jan 10/);
+
+    // The price line is not drawn across a gap: two unbroken runs between the
+    // two gaps (the last day stands alone, so it draws no line).
+    expect(container.querySelectorAll('.history-price-line')).toHaveLength(2);
+  });
+
+  it('a series without gaps draws no gap element', async () => {
+    api.getItemHistory.mockResolvedValue({ data: { points: POINTS, overlays: OVERLAYS } });
+    const { container } = render(<ItemHistoryChart itemId={4151} />);
+    await screen.findByRole('img');
+    expect(container.querySelectorAll('.chart-gap-band')).toHaveLength(0);
+    expect(container.querySelectorAll('.chart-gap-label')).toHaveLength(0);
+  });
+
+  // Issue #1121: the description prints the inclusive day count the chart
+  // derives, not the count the answer served: a stale served value never
+  // reaches it, and a one-day gap reads "1 day".
+  it('the description counts a gap’s days inclusively', async () => {
+    const points = [
+      { day: '2026-01-01', price: 100, volume: 10 },
+      { day: '2026-01-02', price: 110, volume: 12 },
+      { day: '2026-01-06', price: 120, volume: 14 },
+      { day: '2026-01-08', price: 130, volume: 16 },
+      { day: '2026-01-09', price: 140, volume: 18 }
+    ];
+    api.getItemHistory.mockResolvedValue({
+      data: {
+        points,
+        overlays: OVERLAYS,
+        // Deliberately not the true spans: the chart recomputes every count.
+        gaps: [
+          { from: '2026-01-03', to: '2026-01-05', days: 99, kind: 'no stored data' },
+          { from: '2026-01-07', to: '2026-01-07', days: 99, kind: 'no stored data' }
+        ]
+      }
+    });
+    render(<ItemHistoryChart itemId={4151} />);
+    const chart = await screen.findByRole('img');
+    expect(chart).toHaveAccessibleDescription(/Jan 3, 2026 to Jan 5, 2026 \(3 days\)/);
+    expect(chart).toHaveAccessibleDescription(/Jan 7, 2026 \(1 day\)/);
+  });
+
+  it('counts a gap clipped by the pressed range over the drawn days only', async () => {
+    const data = quarter();
+    const gaps = [{ from: '2026-12-09', to: '2026-12-14', days: 6, kind: 'no stored data' }];
+    api.getItemHistory.mockResolvedValue({ data: { points: data.points, overlays: data.overlays, gaps } });
+    render(<ItemHistoryChart itemId={4151} ranges={CHART_RANGES} />);
+    const chart = await screen.findByRole('img');
+    expect(chart).toHaveAccessibleDescription(/Dec 9, 2026 to Dec 14, 2026 \(6 days\)/);
+
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Chart range' })).getByRole('button', { name: '7D' })
+    );
+    // The 7-day window is Dec 12 to Dec 18: the gap is cut to Dec 12-14.
+    expect(screen.getByRole('img')).toHaveAccessibleDescription(
+      /Dec 12, 2026 to Dec 14, 2026 \(3 days\)/
+    );
+  });
+
+  it('draws only the gaps inside the pressed range', async () => {
+    const data = quarter();
+    const gaps = [
+      { from: '2026-09-21', to: '2026-09-22', days: 2, kind: 'no stored data' },
+      { from: '2026-12-16', to: '2026-12-17', days: 2, kind: 'no stored data' }
+    ];
+    const points = data.points.filter((p) => !gaps.some((g) => p.day >= g.from && p.day <= g.to));
+    api.getItemHistory.mockResolvedValue({ data: { points, overlays: data.overlays, gaps } });
+    const { container } = render(<ItemHistoryChart itemId={4151} ranges={CHART_RANGES} />);
+    await screen.findByRole('img');
+    expect(container.querySelectorAll('.chart-gap-band')).toHaveLength(2);
+
+    fireEvent.click(within(screen.getByRole('group', { name: 'Chart range' })).getByRole('button', { name: '7D' }));
+    // The September gap is outside the last seven days; the December one is in.
+    expect(container.querySelectorAll('.chart-gap-band')).toHaveLength(1);
+  });
+
+  // Issue #1102, tail 1: in a dense chart a gap band is only a few pixels
+  // wide, so its date span never fits inside it. Hatching alone does not name
+  // the stretch: a sighted user must still be able to read which days are
+  // missing somewhere on the chart.
+  it('names a gap on screen when its band is too narrow for the span', async () => {
+    const end = Date.UTC(2026, 2, 31);
+    const days = Array.from({ length: 90 }, (_, i) =>
+      new Date(end - (89 - i) * 86400000).toISOString().slice(0, 10)
+    );
+    const gap = { from: '2026-02-10', to: '2026-02-12', days: 3, kind: 'no stored data' };
+    const points = days
+      .filter((day) => day < gap.from || day > gap.to)
+      .map((day, i) => ({ day, price: 1000 + i, volume: 100 + i }));
+    api.getItemHistory.mockResolvedValue({ data: { points, overlays: OVERLAYS, gaps: [gap] } });
+    const { container } = render(<ItemHistoryChart itemId={4151} />);
+    await screen.findByRole('img');
+
+    // The SVG's <title> is not visible text: read the drawn text and notes.
+    const visibleText = Array.from(container.querySelectorAll('.history-chart svg text, .history-chart p'))
+      .map((el) => el.textContent)
+      .join(' | ');
+    expect(visibleText).toContain(formatChartDay(gap.from));
+  });
+
+  // Issue #1102, tail 2: ItemHistoryChart cut every gap to the drawn points'
+  // day span, so a gap ending before the first point or starting after the
+  // last was dropped - a range whose data stops early read as if it reached
+  // the end. The ranged answer carries the requested window in `range`.
+  it('keeps a leading and a trailing gap: both are shaded and named', async () => {
+    const days = ['2026-01-10', '2026-01-11', '2026-01-12', '2026-01-13', '2026-01-14', '2026-01-15'];
+    const points = days.map((day, i) => ({ day, price: 100 + i, volume: 10 + i }));
+    const gaps = [
+      { from: '2026-01-01', to: '2026-01-09', days: 9, kind: 'no stored data' },
+      { from: '2026-01-16', to: '2026-01-20', days: 5, kind: 'no stored data' }
+    ];
+    api.getItemHistory.mockResolvedValue({
+      data: {
+        points,
+        overlays: OVERLAYS,
+        gaps,
+        range: { days: 20, from: '2026-01-01T00:00:00.000Z', to: '2026-01-20T23:59:59.999Z' }
+      }
+    });
+    const { container } = render(<ItemHistoryChart itemId={4151} />);
+    const chart = await screen.findByRole('img');
+
+    const bands = Array.from(container.querySelectorAll('.chart-gap-band'));
+    expect(bands).toHaveLength(2);
+    // The leading band starts at the plot's left edge, the trailing one ends
+    // at its right edge, and neither is squeezed to a token sliver.
+    expect(parseFloat(bands[0].getAttribute('x'))).toBe(48);
+    expect(parseFloat(bands[0].getAttribute('width'))).toBeGreaterThan(100);
+    const trailingEnd =
+      parseFloat(bands[1].getAttribute('x')) + parseFloat(bands[1].getAttribute('width'));
+    expect(trailingEnd).toBeCloseTo(746, 0);
+    expect(parseFloat(bands[1].getAttribute('width'))).toBeGreaterThan(50);
+
+    expect(chart).toHaveAccessibleDescription(
+      new RegExp(
+        `${formatDateLong('2026-01-01')} to ${formatDateLong('2026-01-09')}.*` +
+          `${formatDateLong('2026-01-16')} to ${formatDateLong('2026-01-20')}`
+      )
+    );
+  });
+
+  // Issue #1102, tail 3: the price line breaks at a gap but the moving
+  // averages were split only at null values, so an average ran straight
+  // across an outage.
+  it('breaks an average line across a gap, as the price line does', async () => {
+    const days = ['2026-01-01', '2026-01-02', '2026-01-06', '2026-01-07', '2026-01-08', '2026-01-09'];
+    const points = days.map((day, i) => ({ day, price: 100 + i * 10, volume: 10 + i }));
+    const overlays = { ma30: [110, 120, 130, 140, 150, 160], ma90: [], ma200: [], median90: [] };
+    const gaps = [{ from: '2026-01-03', to: '2026-01-05', days: 3, kind: 'no stored data' }];
+    api.getItemHistory.mockResolvedValue({ data: { points, overlays, gaps } });
+    const { container } = render(<ItemHistoryChart itemId={4151} />);
+    fireEvent.click(await screen.findByRole('button', { name: '30-day MA' }));
+
+    // One unbroken polyline per stretch: the gap splits the average too.
+    expect(container.querySelectorAll('polyline.chart-overlay-ma30')).toHaveLength(2);
   });
 });

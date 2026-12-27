@@ -39,17 +39,23 @@ describe('GET /api/portfolio', () => {
   });
 
   it('deducts tax on a taxable sale and none on an exempt (bond) sale', async () => {
+    // The exemption resolves through the item id (#1001), so the bond needs a
+    // catalogue identity of its own: a stored 'Bond' name on a non-bond id is
+    // taxed by that id's catalogue name.
+    const bondItem = { id: 13131, name: 'Bond', examine: '', members: false, icon: null, highalch: null, lowalch: null, limit: null, value: 1_000_000, price: 1_000_000, volume: null };
+    weirdgloop.getItemMapping.mockResolvedValue([...weirdgloop.FIXTURE_ITEMS, bondItem]);
+
     // taxable
     await postTrade({ item_name: 'Coal', api_item_id: 1342, direction: 'buy', quantity: 5, price_each: 100, traded_at: '2026-01-01T00:00:00Z' });
     await postTrade({ item_name: 'Coal', api_item_id: 1342, direction: 'sell', quantity: 5, price_each: 300, traded_at: '2026-01-02T00:00:00Z' });
 
     // exempt bond, same price and cost, different item id
-    await postTrade({ item_name: 'Bond', api_item_id: 4151, direction: 'buy', quantity: 5, price_each: 100, traded_at: '2026-01-01T00:00:00Z' });
-    await postTrade({ item_name: 'Bond', api_item_id: 4151, direction: 'sell', quantity: 5, price_each: 300, traded_at: '2026-01-02T00:00:00Z' });
+    await postTrade({ item_name: 'Bond', api_item_id: 13131, direction: 'buy', quantity: 5, price_each: 100, traded_at: '2026-01-01T00:00:00Z' });
+    await postTrade({ item_name: 'Bond', api_item_id: 13131, direction: 'sell', quantity: 5, price_each: 300, traded_at: '2026-01-02T00:00:00Z' });
 
     const res = await request(app).get('/api/portfolio').expect(200);
     const coal = res.body.positions.find((p) => p.api_item_id === '1342');
-    const bond = res.body.positions.find((p) => p.api_item_id === '4151');
+    const bond = res.body.positions.find((p) => p.api_item_id === '13131');
     expect(coal.realized_pnl).toBe(970);
     expect(bond.realized_pnl).toBe(1000);
     expect(bond.realized_pnl - coal.realized_pnl).toBe(30);
@@ -92,6 +98,34 @@ describe('GET /api/portfolio', () => {
     expect(pos.unrealized_pnl).toBe(-633);
     expect(pos.break_even_price).toBeNull();
     expect(res.body.totals).toMatchObject({ invested: 0, realized: 1552, unrealized: -633, net_worth: 919 });
+  });
+
+  it('a legacy row above the safe-integer product is replayed from its exact product, not the float', async () => {
+    // Pre-cap rows the write paths can no longer produce (issue #999): the
+    // flagged pair 999999999 × 999999999 — true product 999999998000000001,
+    // float product 999999998000000000, a full unit off — plus a second
+    // legacy buy whose 1 × 9007199254740927 is safe alone but pushes the
+    // basis's true total, 1009007197254740928, past the safe integer.
+    run(
+      `INSERT INTO trades (item_name, api_item_id, direction, quantity, price_each, traded_at)
+       VALUES ('Legacy haul', '7001', 'buy', 999999999, 999999999, '2026-01-01T00:00:00Z')`,
+      []
+    );
+    run(
+      `INSERT INTO trades (item_name, api_item_id, direction, quantity, price_each, traded_at)
+       VALUES ('Legacy haul', '7001', 'buy', 1, 9007199254740927, '2026-01-02T00:00:00Z')`,
+      []
+    );
+
+    const res = await request(app).get('/api/portfolio').expect(200);
+    const pos = res.body.positions.find((p) => p.api_item_id === '7001');
+    expect(pos.quantity_held).toBe(1000000000);
+    // The exact total divided once: 1009007197.254741. The float chain —
+    // round the flagged product, float-add the second, then divide — answers
+    // 1009007197.2547408, one double-ulp off the stored truth.
+    expect(pos.average_cost_basis).toBe(Number(1009007197254740928n) / 1000000000);
+    // invested rides on the same average.
+    expect(res.body.totals.invested).toBe(1000000000 * pos.average_cost_basis);
   });
 });
 

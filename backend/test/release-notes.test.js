@@ -98,6 +98,21 @@ describe('groupOfTitle', () => {
     expect(groups).toEqual(Object.fromEntries(types.map((type) => [type, CHORES])));
   });
 
+  it("lists the factory's bug type with the fixes", () => {
+    expect(groupOfTitle('bug(market): a stored 0-price day is averaged in (#921)')).toBe('Fixes');
+    expect(groupOfTitle('bug: a defect')).toBe('Fixes');
+  });
+
+  it("places the factory's other types deliberately", () => {
+    // Maintenance, so with the chores: perf improves speed rather than fixing
+    // a wrong answer, lint and tech_debt are code health, merge lands a pull
+    // request.
+    expect(groupOfTitle('perf(market): chunk the 90-day scan (#959)')).toBe(CHORES);
+    expect(groupOfTitle('lint(e2e): the gate never sees the specs (#990)')).toBe(CHORES);
+    expect(groupOfTitle('tech_debt(frontend): one chunked-list hook (#998)')).toBe(CHORES);
+    expect(groupOfTitle('merge: land the verified fix (#912)')).toBe(CHORES);
+  });
+
   it('does not guess a type for a title that has none', () => {
     expect(groupOfTitle('Fixed e2e ports so sessions collide')).toBe(UNTYPED);
     expect(groupOfTitle('Calculators (Goal 7, first machine): the alchemiser')).toBe(UNTYPED);
@@ -157,6 +172,27 @@ describe('buildReleaseNotes', () => {
         '## Other',
         '',
         '- Fixed e2e ports so concurrent sessions collide (#162)',
+        '- Move a helper without changing behaviour (#150)',
+        ''
+      ].join('\n')
+    );
+  });
+
+  it("lists a bug(...) title under Fixes and keeps an untyped title under Other", () => {
+    const notes = buildReleaseNotes([
+      commit(3, 'bug(market-indexes): a series fetched with no previous point (#1025)'),
+      commit(2, 'fix(share): derive prices loading from the request (#983)'),
+      commit(1, 'Move a helper without changing behaviour (#150)')
+    ]);
+    expect(notes).toBe(
+      [
+        '## Fixes',
+        '',
+        '- bug(market-indexes): a series fetched with no previous point (#1025)',
+        '- fix(share): derive prices loading from the request (#983)',
+        '',
+        '## Other',
+        '',
         '- Move a helper without changing behaviour (#150)',
         ''
       ].join('\n')
