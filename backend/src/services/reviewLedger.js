@@ -14,8 +14,13 @@
 // ledger is idempotent -- every managed row is reset to unreviewed and then
 // the entries are written -- so applying it twice changes nothing.
 //
-// A page-wide entry (version null) matches every variant of its page. Variant-specific entries
-// are applied after page-wide ones, so a variant-specific status wins regardless of file order.
+// A page-wide entry (version null, no variantKey) matches every variant of its page.
+// A version entry names exactly one occurrence: the row whose stored variant_key
+// equals its version label (the label's first occurrence on the page owns it
+// bare) or, when the entry carries identity.variantKey, that key -- a repeated
+// label's later rows ('label #2') stay at their existing status until an entry
+// names them. Variant-specific entries are applied after page-wide ones, so a
+// variant-specific status wins regardless of file order.
 const fs = require('fs');
 const path = require('path');
 
@@ -26,9 +31,11 @@ const SHIPPED_LEDGER = path.join(__dirname, '..', 'data', 'method-reviews.json')
 const KINDS = ['method', 'guide', 'recipe'];
 const STATUSES = ['verified', 'outdated', 'duplicate', 'unreviewed'];
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-// The wiki's own version label of a folded variant, or null for a whole page.
-const VERSION_MATCH =
-  '(? IS NULL OR version = ? OR version_label = ? OR variant_label = ? OR variant_key = ?)';
+// The occurrence a method entry names, as the rows store it: the stored
+// variant_key -- the entry's identity.variantKey when it carries one, else its
+// version label (which the label's first occurrence on the page owns bare).
+// Null matches the whole page.
+const VERSION_MATCH = '(? IS NULL OR variant_key = ?)';
 
 // Review columns added to methods and guides. Kept here rather than in the
 // migration because SQLite has no ADD COLUMN IF NOT EXISTS and a migration
@@ -81,13 +88,18 @@ function loadLedger(filePath = ledgerFile(), { reload = false } = {}) {
 
 // A readable key for an entry's identity: what duplicateOf stores. Seeds are
 // their slug; a wiki row is its kind, game, canonical page title and version
-// (empty for a whole page).
+// (empty for a whole page) -- or the entry's variantKey when it names one
+// specific occurrence of a repeated label ("label #2") or of a label-less row.
 function identityKey(entry) {
   const kind = entry && KINDS.includes(entry.kind) ? entry.kind : 'entry';
   const identity = (entry && entry.identity) || {};
   if (isNonEmptyString(identity.seed)) return `${kind}:seed:${identity.seed.trim()}`;
   const page = isNonEmptyString(identity.page) ? identity.page.trim() : '';
-  const version = identity.version == null ? '' : String(identity.version);
+  const version = isNonEmptyString(identity.variantKey)
+    ? identity.variantKey.trim()
+    : identity.version == null
+      ? ''
+      : String(identity.version);
   return `${kind}:${identity.game || 'rs3'}:${page}:${version}`;
 }
 
@@ -127,9 +139,23 @@ function validateIdentity(identity, at, kind, problems) {
     problems.push({ path: `${at}.identity.pageId`, message: 'pageId must be a positive integer' });
     valid = false;
   }
-  if (kind === 'guide' && identity.version != null) {
-    problems.push({ path: `${at}.identity.version`, message: 'a guide identity has no version' });
+  if (
+    identity.variantKey !== undefined &&
+    identity.variantKey !== null &&
+    !isNonEmptyString(identity.variantKey)
+  ) {
+    problems.push({ path: `${at}.identity.variantKey`, message: 'variantKey must be a non-empty string' });
     valid = false;
+  }
+  if (kind === 'guide') {
+    if (identity.version != null) {
+      problems.push({ path: `${at}.identity.version`, message: 'a guide identity has no version' });
+      valid = false;
+    }
+    if (identity.variantKey != null) {
+      problems.push({ path: `${at}.identity.variantKey`, message: 'a guide identity has no variant key' });
+      valid = false;
+    }
   }
   return valid;
 }
@@ -286,8 +312,13 @@ function reviewValues(entry) {
 // and by the canonical page title the rows store (methods.wiki_page /
 // guides.wiki_key) otherwise. The title never papers over a known mismatch: a
 // row whose stored id disagrees with the entry's does not match on its title
-// alone. When the entry names a version, only that version label matches; a
-// null version is the whole page. A seed matches its slug.
+// alone. A method entry names exactly one occurrence: the row whose stored
+// variant_key equals the entry's variantKey, or else its version label -- the
+// label's first occurrence on the page owns the bare key, and a repeated
+// label's later rows store suffixed keys ('label #2') that no version string
+// names, so a label-only match leaves those siblings at their existing
+// status. No occurrence named (null version, no variantKey) is the whole page.
+// A seed matches its slug.
 function matchingRows(db, entry) {
   const { kind, identity } = entry;
   if (isNonEmptyString(identity.seed)) {
@@ -297,7 +328,12 @@ function matchingRows(db, entry) {
   }
   // The same page string identityKey names: a padded title is the same identity.
   const page = isNonEmptyString(identity.page) ? identity.page.trim() : '';
-  const version = identity.version == null ? null : String(identity.version);
+  // Null when the entry names no occurrence: the whole page matches.
+  const occurrence = isNonEmptyString(identity.variantKey)
+    ? identity.variantKey.trim()
+    : identity.version == null
+      ? null
+      : String(identity.version);
   // Null when the entry carries no page id: the title decides, as it always has.
   const pageId = isPositiveInteger(identity.pageId) ? identity.pageId : null;
   if (kind === 'guide') {
@@ -319,7 +355,7 @@ function matchingRows(db, entry) {
             OR (wiki_page = ? AND (wiki_page_id IS NULL OR ? IS NULL)))
           AND ${VERSION_MATCH}`
     )
-    .all(source, pageId, page, pageId, version, version, version, version, version);
+    .all(source, pageId, page, pageId, occurrence, occurrence);
 }
 
 // Apply the ledger to the stored methods and guides. Returns
@@ -381,14 +417,16 @@ function applyReviewLedger({ db = getDatabase(), ledger } = {}) {
     ).run();
 
     let count = 0;
-    // Apply page-wide entries (version null) first and variant entries after,
-    // so a variant-specific status wins over the page-wide one regardless of
-    // the order the entries appear in the file.
-    const orderedEntries = [...data.entries].sort((a, b) => {
-      const av = a && a.identity && a.identity.version == null ? 0 : 1;
-      const bv = b && b.identity && b.identity.version == null ? 0 : 1;
-      return av - bv;
-    });
+    // Apply page-wide entries (no version, no variantKey) first and entries
+    // that name one occurrence after, so an occurrence's own status wins over
+    // the page-wide one regardless of the order the entries appear in the file.
+    const namesOccurrence = (e) => {
+      const id = e && e.identity;
+      return !!(id && (id.version != null || isNonEmptyString(id.variantKey)));
+    };
+    const orderedEntries = [...data.entries].sort(
+      (a, b) => (namesOccurrence(a) ? 1 : 0) - (namesOccurrence(b) ? 1 : 0)
+    );
     const missing = [];
     for (const entry of orderedEntries) {
       const rows = matchingRows(db, entry);

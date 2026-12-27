@@ -10,6 +10,7 @@ const dataDir = useThrowawayDataDir();
 const LEDGER_PATH = path.join(dataDir, 'method-reviews.json');
 const METHOD_PAGE = 'Money making guide/Stringing bows';
 const VARIANT_PAGE = 'Money making guide/Fletching logs';
+const SIBLING_PAGE = 'Money making guide/Dual label ledger page';
 const RECIPE_PAGE = 'Steel bar';
 const GUIDE_PAGE = 'Money making guide/Buying feathers';
 const OTHER_GUIDE_PAGE = 'Money making guide/Agility';
@@ -162,6 +163,29 @@ const MMG_ROWS = [
     version: 'without knife',
     inputs: [{ name: 'Magic logs', qty: 1, isph: false, pricetype: 'gemw' }],
     outputs: [{ name: 'Maple longbow', qty: 1, isph: false, pricetype: 'gemw' }],
+    members: false,
+    prices: { default_kph: 80 },
+    xp: [],
+    category: 'Processing'
+  }),
+  // The shape #1199/#1222 established: the wiki repeats a version label across
+  // a page's variant rows. Both rows store version/version_label 'with knife';
+  // only variant_key tells them apart ('with knife', 'with knife #2').
+  mmgRow(SIBLING_PAGE, {
+    activity: 'Two setups sharing one wiki label (ledger)',
+    version: 'with knife',
+    inputs: [{ name: 'Maple logs', qty: 1, isph: false, pricetype: 'gemw' }],
+    outputs: [{ name: 'Maple longbow', qty: 1, isph: false, pricetype: 'gemw' }],
+    members: false,
+    prices: { default_kph: 100 },
+    xp: [],
+    category: 'Processing'
+  }),
+  mmgRow(SIBLING_PAGE, {
+    activity: 'Two setups sharing one wiki label (ledger, second table row)',
+    version: 'with knife',
+    inputs: [{ name: 'Maple logs', qty: 1, isph: false, pricetype: 'gemw' }],
+    outputs: [{ name: 'Maple longbow', qty: 3, isph: false, pricetype: 'gemw' }],
     members: false,
     prices: { default_kph: 80 },
     xp: [],
@@ -368,6 +392,37 @@ describe('validateLedger', () => {
         problemPaths([validEntry({ identity: { game: 'rs3', page: 'P', version: null, pageId } })])
       ).toContain('entries[0].identity.pageId');
     }
+  });
+
+  it('reports a variantKey that is not a non-empty string, or that a guide carries', () => {
+    expect(
+      problemPaths([validEntry({ identity: { game: 'rs3', page: 'P', version: 'v', variantKey: '' } })])
+    ).toContain('entries[0].identity.variantKey');
+    expect(
+      problemPaths([validEntry({ identity: { game: 'rs3', page: 'P', version: 'v', variantKey: 7 } })])
+    ).toContain('entries[0].identity.variantKey');
+    expect(
+      problemPaths([validEntry({ kind: 'guide', identity: { game: 'rs3', page: 'P', variantKey: 'x' } })])
+    ).toContain('entries[0].identity.variantKey');
+    // Absent and null are fine; so is a variantKey beside its version.
+    expect(
+      problemPaths([validEntry({ identity: { game: 'rs3', page: 'P', version: 'v', variantKey: 'v #2' } })])
+    ).toEqual([]);
+    expect(
+      problemPaths([validEntry({ identity: { game: 'rs3', page: 'P', version: null, variantKey: null } })])
+    ).toEqual([]);
+  });
+
+  it('lets two entries of one page differ by variantKey alone', () => {
+    const bare = validEntry({ identity: { game: 'rs3', page: 'P', version: 'v' } });
+    const repeat = validEntry({
+      identity: { game: 'rs3', page: 'P', version: 'v', variantKey: 'v #2' },
+      reviewer: 'Reviewer Two',
+      history: [{ status: 'verified', at: '2026-12-21', by: 'Reviewer Two' }]
+    });
+    expect(reviewLedger.identityKey(bare)).toBe('method:rs3:P:v');
+    expect(reviewLedger.identityKey(repeat)).toBe('method:rs3:P:v #2');
+    expect(problemPaths([bare, repeat])).toEqual([]);
   });
 
   it('reports a history that ends on another status', () => {
@@ -865,6 +920,104 @@ describe('applying the review ledger', () => {
       }
       reviewLedger.applyReviewLedger({ ledger: FIXTURE_LEDGER });
     }
+  });
+
+  // --- Same-labelled siblings (issues #1199, #1222, #1232) -------------------
+  //
+  // SIBLING_PAGE stores two wiki-mmg rows that share the wiki's version label
+  // 'with knife' and differ only in variant_key ('with knife', 'with knife
+  // #2'). One ledger entry is one review of one occurrence: it may label the
+  // occurrence its identity names exactly, never its same-labelled sibling.
+
+  describe('a version entry and its same-labelled siblings (#1232)', () => {
+    const storedSiblings = () =>
+      getDatabase()
+        .prepare(
+          'SELECT id, variant_key, wiki_revision_id FROM methods WHERE wiki_page = ? ORDER BY variant_key'
+        )
+        .all(SIBLING_PAGE);
+
+    afterEach(() => {
+      reviewLedger.applyReviewLedger({ ledger: FIXTURE_LEDGER });
+    });
+
+    it('verifies only the occurrence it names, not its same-labelled sibling', () => {
+      const rows = storedSiblings();
+      expect(rows.map((r) => r.variant_key)).toEqual(['with knife', 'with knife #2']);
+      // One review of the bare-key occurrence; the page-grain revision both
+      // rows share is recorded, so a sibling cannot be told apart by it.
+      const entry = validEntry({
+        identity: { game: 'rs3', page: SIBLING_PAGE, version: 'with knife' },
+        wikiRevisionId: rows[0].wiki_revision_id
+      });
+      const result = reviewLedger.applyReviewLedger({ ledger: { version: 1, entries: [entry] } });
+
+      expect(result.applied).toBe(true);
+      expect(result.matched).toBe(1);
+      const statusOf = (id) =>
+        getDatabase().prepare('SELECT review_status FROM methods WHERE id = ?').get(id).review_status;
+      expect(statusOf(rows[0].id)).toBe('verified');
+      expect(statusOf(rows[1].id)).toBe('unreviewed');
+    });
+
+    it('matches an entry that names the sibling occurrence by its variantKey', () => {
+      const rows = storedSiblings();
+      const entry = validEntry({
+        identity: { game: 'rs3', page: SIBLING_PAGE, version: 'with knife', variantKey: 'with knife #2' },
+        wikiRevisionId: rows[1].wiki_revision_id
+      });
+      const result = reviewLedger.applyReviewLedger({ ledger: { version: 1, entries: [entry] } });
+
+      expect(result.applied).toBe(true);
+      expect(result.matched).toBe(1);
+      const statusOf = (id) =>
+        getDatabase().prepare('SELECT review_status FROM methods WHERE id = ?').get(id).review_status;
+      expect(statusOf(rows[1].id)).toBe('verified');
+      expect(statusOf(rows[0].id)).toBe('unreviewed');
+    });
+
+    it('keeps a page-wide entry covering every variant of the page, siblings included', () => {
+      const rows = storedSiblings();
+      const entry = validEntry({
+        identity: { game: 'rs3', page: SIBLING_PAGE, version: null },
+        wikiRevisionId: rows[0].wiki_revision_id
+      });
+      const result = reviewLedger.applyReviewLedger({ ledger: { version: 1, entries: [entry] } });
+
+      expect(result.applied).toBe(true);
+      expect(result.matched).toBe(2);
+      const statusOf = (id) =>
+        getDatabase().prepare('SELECT review_status FROM methods WHERE id = ?').get(id).review_status;
+      expect(statusOf(rows[0].id)).toBe('verified');
+      expect(statusOf(rows[1].id)).toBe('verified');
+    });
+
+    it('applies an occurrence-specific status over a page-wide one in either file order', () => {
+      const rows = storedSiblings();
+      const pageWide = validEntry({
+        identity: { game: 'rs3', page: SIBLING_PAGE, version: null },
+        wikiRevisionId: rows[0].wiki_revision_id
+      });
+      const sibling = validEntry({
+        identity: { game: 'rs3', page: SIBLING_PAGE, version: 'with knife', variantKey: 'with knife #2' },
+        status: 'outdated',
+        reviewer: null,
+        reviewedAt: null,
+        wikiRevisionId: null,
+        reason: 'the sibling moved on',
+        history: [{ status: 'outdated', at: '2026-12-21', by: 'Reviewer' }]
+      });
+      const statusOf = (id) =>
+        getDatabase().prepare('SELECT review_status FROM methods WHERE id = ?').get(id).review_status;
+
+      reviewLedger.applyReviewLedger({ ledger: { version: 1, entries: [pageWide, sibling] } });
+      expect(statusOf(rows[1].id)).toBe('outdated');
+      expect(statusOf(rows[0].id)).toBe('verified');
+
+      reviewLedger.applyReviewLedger({ ledger: { version: 1, entries: [sibling, pageWide] } });
+      expect(statusOf(rows[1].id)).toBe('outdated');
+      expect(statusOf(rows[0].id)).toBe('verified');
+    });
   });
 });
 
