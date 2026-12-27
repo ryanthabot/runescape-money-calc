@@ -1152,7 +1152,12 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `latest`, `guide price (daily)`, or the explicit `mixed (latest + guide price (daily))`
   when they priced differently — with the stalest instant used as its age. Values never
   change with the meta: an item with an unknown price answers prices_known: false with null
-  price-dependent figures. Read-only GET; no harvest or upstream work beyond the normal
+  price-dependent figures. When the catalogue itself cannot be read — an offline start, a
+  moved data directory, upstream down — the snapshot degrades to that same unknown-price
+  answer for every position: the stored trades still serve everything they derive
+  (quantity, average cost basis, invested, realized P/L), never a 502 (#1165, the
+  watchlist route's rule), and a failed /latest read is no quotes, never a failed
+  snapshot. Read-only GET; no harvest or upstream work beyond the normal
   price path. Both portfolio routes replay through the one position logic in
   services/positions.js (average-cost buys, tax-aware sells). Each sale's bond
   exemption resolves like the served label: the catalogue's current name for the row's
@@ -1190,7 +1195,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `unrealized_pnl`, `break_even_price`, `price`, `price_kind`, `price_age_seconds`,
   `prices_known`, then the totals row's `invested`, `realized`, `unrealized` and
   `net_worth` (empty on position rows). A holding with an unknown price leaves its
-  price-dependent cells empty with `prices_known` false, never a 0. The `item_name`
+  price-dependent cells empty with `prices_known` false, never a 0. The export degrades
+  with the snapshot: when the catalogue cannot be read it still answers 200 with the
+  stored rows and those empty cells, never a 502 (#1165). The `item_name`
   column carries the same resolved label the snapshot serves (the catalogue's current
   name for a resolved `api_item_id`, else the newest trade's stored name, else the item
   id), and `realized_pnl` the same oversell replay: a sale taking the holding negative
