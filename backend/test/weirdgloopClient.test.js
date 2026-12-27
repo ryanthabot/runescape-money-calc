@@ -692,3 +692,109 @@ describe('getLatestTimestamps', () => {
     }
   });
 });
+
+// Issue #1243: the catalogue merge swept latestCache with no age check, so an
+// entry the per-id reads had long stopped serving (LATEST_TTL is 5 minutes)
+// still displaced the bulk module's guide price at every hourly refresh — a
+// days-old live quote standing in as 'guide price (daily)' for as long as the
+// entry sat in the cache. A merged quote must be one the timestamp path would
+// still answer a feed instant for.
+describe('stale /latest entries in the catalogue merge (issue #1243)', () => {
+  function latestAnswering() {
+    const { service, axiosMock } = setup();
+    axiosMock.get.mockImplementation(async (url) => {
+      if (url === MAPPING_URL) return { data: MAPPING };
+      if (url.endsWith('/latest')) {
+        return { data: { 4151: { price: 1600000, volume: 42 } } };
+      }
+      throw new Error(`unexpected URL ${url}`);
+    });
+    return { service, axiosMock };
+  }
+
+  test('a fresh /latest quote overlays the guide price; one past the TTL does not', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service } = latestAnswering();
+
+      // t=0: the /latest fetch fills the cache, and a refresh in the same
+      // instant merges the live quote over the module price.
+      await service.getLatestPrices([4151]);
+      let items = await service.getItemMapping();
+      expect(items.find((item) => item.id === 4151).price).toBe(1600000);
+      expect(items.find((item) => item.id === 4151).volume).toBe(42);
+
+      // Past LATEST_TTL the per-id reads stop serving the entry —
+      // getLatestTimestamps answers nothing for it...
+      clock += 5 * 60 * 1000 + 1;
+      expect(service.getLatestTimestamps([4151])).toEqual({});
+
+      // ...so the hourly refresh must not serve it either: the guide price
+      // from Module:GEPricesByIDs stands, and the volume falls back through
+      // the history cache to the volume module.
+      clock += 60 * 60 * 1000;
+      items = await service.getItemMapping();
+      expect(items.find((item) => item.id === 4151).price).toBe(1523456);
+      expect(items.find((item) => item.id === 4151).volume).toBe(1234);
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+
+  // Both edges of the window, each against an expired catalogue so the
+  // refresh really happens: a moment inside it the live quote still overlays
+  // the guide price; at the edge exactly the merge stops, on the same
+  // instant getLatestTimestamps stops answering the entry.
+  test('a moment inside the window the refresh still merges the live quote', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service } = latestAnswering();
+
+      // Warm the catalogue without any /latest entry: the merge answers the
+      // module's guide price, and the catalogue TTL runs from now.
+      let items = await service.getItemMapping();
+      expect(items.find((item) => item.id === 4151).price).toBe(1523456);
+
+      // Just under an hour later the /latest fetch fills the cache...
+      clock += 60 * 60 * 1000 - 1;
+      await service.getLatestPrices([4151]);
+
+      // ...and a refresh a moment before the /latest TTL expires — the
+      // catalogue TTL long past — still overlays the guide price.
+      clock += 5 * 60 * 1000 - 1;
+      expect(service.getLatestTimestamps([4151])).toEqual({ 4151: null });
+      items = await service.getItemMapping();
+      expect(items.find((item) => item.id === 4151).price).toBe(1600000);
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+
+  test('at the window edge exactly the merge stops, with the timestamp path', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service } = latestAnswering();
+
+      // Warm the catalogue, then fetch the /latest entry just under an hour
+      // later — without refreshing the catalogue, so its TTL expires while
+      // the entry reaches the window's edge.
+      await service.getItemMapping();
+      clock += 60 * 60 * 1000 - 1;
+      await service.getLatestPrices([4151]);
+      expect(service.getLatestTimestamps([4151])).toEqual({ 4151: null });
+
+      // At the edge exactly — entry age LATEST_TTL — the per-id reads stop
+      // serving the entry, and a refresh in the same instant must not serve
+      // it either: the guide price stands.
+      clock += 5 * 60 * 1000;
+      expect(service.getLatestTimestamps([4151])).toEqual({});
+      const items = await service.getItemMapping();
+      expect(items.find((item) => item.id === 4151).price).toBe(1523456);
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+});

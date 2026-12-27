@@ -67,10 +67,21 @@ const historyVolumeCache = new Map();
 // Every outbound call in this client goes through the shared politeGet core.
 const politeGet = sharedPoliteGet;
 
+// The sweep behind the catalogue merge: only what is a number and still
+// inside the /latest freshness window — the same bound getLatestPrices and
+// getLatestTimestamps honour — so a merged quote is always one the client
+// could still answer a feed timestamp for (#1243). Nothing evicts
+// latestCache: without this bound, an id fetched once and never asked again
+// would put its last quote into item.price at every hourly refresh,
+// indefinitely, and the last successful fetch before an upstream outage
+// would linger the same way.
 function numbersFromCache(cache, field) {
+  const now = Date.now();
   const values = {};
   for (const [id, entry] of cache) {
-    if (Number.isFinite(entry[field])) values[id] = entry[field];
+    if (Number.isFinite(entry[field]) && now - entry.fetchedAt < LATEST_TTL) {
+      values[id] = entry[field];
+    }
   }
   return values;
 }
