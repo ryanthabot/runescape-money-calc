@@ -18,9 +18,12 @@ const NO_ANSWER = Object.freeze({ key: null, attempt: null, status: 'idle', pric
  * visit, and again only when the ids change or the page retries.
  *
  * `{ prices, loading, error, retry }`: `prices` is the route's own map
- * (`{ [itemId]: { price, source } }`, empty while loading or after a
- * failure); `loading` is true from the moment ids exist until their answer
- * lands; `error` is the message of a failed answer; `retry` asks again.
+ * (`{ [itemId]: { price, source, timestamp, … } }`, empty while loading or
+ * after a failure); only the entries are kept, so the answer's top-level
+ * `fetchedAt` (the guide-price catalogue's last fetch) passes by — the
+ * endpoint's age reading lives in `priceAge.js`. `loading` is true from the
+ * moment ids exist until their answer lands; `error` is the message of a
+ * failed answer; `retry` asks again.
  */
 export function useCataloguePrices(ids) {
   const key = ids.join(',');
@@ -42,7 +45,9 @@ export function useCataloguePrices(ids) {
         if (cancelled) return; // a newer request owns the list
         const loaded = {};
         for (const response of responses) {
-          // The backend answers { prices: { [itemId]: { price, source } } }.
+          // The backend answers { fetchedAt, prices: { [itemId]: { price,
+          // source, timestamp, … } } } (backend/src/routes/prices.js); only
+          // the entries are kept here.
           Object.assign(loaded, (response.data && response.data.prices) || {});
         }
         setAnswer({ key, attempt, status: 'ready', prices: loaded, error: null });

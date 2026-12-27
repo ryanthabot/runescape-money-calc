@@ -601,14 +601,20 @@ subscription and moves the setter into its callback.
 - **Money figures on these three pages** go through one seam, `frontend/src/gpFigure.js`
   (`money.js`'s format in the mono face), so the shared `Money` of slice 1 replaces them by
   changing one import. The seam retires with that change.
-- **The production build loses the shared UMD globals** (found while taking evidence, not
-  fixed here: it is a build matter outside this slice). In `frontend/dist` as built today
-  the whole app chunk is wrapped as one CommonJS module, so `shared/methodCodec.js` and
-  `shared/wikiUrl.js` see a truthy `module` and never set `self.MethodCodec` or
-  `self.WikiUrl`: in the packaged app a share link does not decode and no `WikiLink` renders.
-  The Vite dev server, where the end-to-end suite runs, is unaffected, so CI cannot see it.
-  Reproduce with `npm run build --prefix frontend`, serve `dist` from the backend and read
-  `typeof self.WikiUrl` in the console. Tracked as #309.
+- **The production build lost the shared UMD globals** (found while taking evidence, not
+  fixed here: it is a build matter outside this slice). In `frontend/dist` the whole app
+  chunk was wrapped as one CommonJS module, so `shared/methodCodec.js` and
+  `shared/wikiUrl.js` saw a truthy `module` and never set `self.MethodCodec` or
+  `self.WikiUrl`: in the packaged app a share link did not decode and no `WikiLink`
+  rendered. The Vite dev server, where the end-to-end suite runs, was unaffected, so CI
+  could not see it. Closed by #984: the frontend imports the two files through its own
+  seams (`isWikiPage.js`, `methodCodec.js`) — real imports no pipeline can drop, the
+  side-effect imports and their `self.X` reads gone — and `vite.config.js` interops them,
+  `build.commonjsOptions.include` covering the two files in the production build and the
+  serve-only `sharedUmdDefaultExport` plugin answering the dev server's default imports.
+  The production path is pinned by `productionModuleGraph.test.js`, and
+  `e2e/built-bundle-interop.spec.js` browses the built bundle once per run, so CI sees the
+  class now.
 - **Naming.** The navigation keeps the pages' current names (Search, Screener, High Alch…).
   Renaming a page is wording, which a layout never touches and a slice changes only with its
   tests. Slice 5 kept "Search" for the market home; its reason is in section 6.15.
