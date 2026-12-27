@@ -1,0 +1,175 @@
+[WebServer] (node:2988) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:1880) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:20736) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 [chromium] ΓÇ║ e2e\news-warnings-cleanup.spec.js:37:1 ΓÇ║ the news-warnings scenario fails when its cleanup DELETE is refused (2.9s)
+(node:23156) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  2 [chromium] ΓÇ║ e2e\news-warnings-cleanup.spec.js:37:1 ΓÇ║ the news-warnings scenario fails when its cleanup DELETE is refused (retry #1) (512ms)
+(node:4336) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 3 [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:87:1 ΓÇ║ a cleanup DELETE answered a failure status fails the run with the failed URL in the message (42ms)
+  x  4 [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:137:1 ΓÇ║ a failure on one id does not stop the cleanup: every id is still attempted (36ms)
+(node:19888) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  5 [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:137:1 ΓÇ║ a failure on one id does not stop the cleanup: every id is still attempted (retry #1) (129ms)
+(node:28316) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  6 [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:196:1 ΓÇ║ a cleanup whose DELETEs all fail names every failed URL in the one error (46ms)
+(node:21212) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  7 [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:196:1 ΓÇ║ a cleanup whose DELETEs all fail names every failed URL in the one error (retry #1) (128ms)
+(node:26544) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 8 [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:241:1 ΓÇ║ a cleanup DELETE that cannot be sent fails the run with the failed URL in the message (25ms)
+  ok 9 [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:271:1 ΓÇ║ 200 and 404 both pass, warn nothing and leave no trades behind (28ms)
+
+
+  1) [chromium] ΓÇ║ e2e\news-warnings-cleanup.spec.js:37:1 ΓÇ║ the news-warnings scenario fails when its cleanup DELETE is refused 
+
+    Error: the refused cleanup DELETE must fail the scenario
+
+    expect(received).not.toBeNull()
+
+    Received: null
+
+      69 |   }
+      70 |
+    > 71 |   expect(scenarioError, 'the refused cleanup DELETE must fail the scenario').not.toBeNull();
+         |                                                                                  ^
+      72 |   expect(scenarioError.message).toContain('cleanup DELETE');
+      73 |   expect(scenarioError.message).toContain('403');
+      74 |   expect(await tradeIdsFor(11698), 'the cleanup for real left no trades behind').toEqual([]);
+        at C:\Users\ourde\AppData\Local\Temp\opencode\master-probe-1159\e2e\news-warnings-cleanup.spec.js:71:82
+
+    Error Context: test-results\news-warnings-cleanup-the--4f3c7-s-cleanup-DELETE-is-refused-chromium\error-context.md
+
+    Retry #1 ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error: the refused cleanup DELETE must fail the scenario
+
+    expect(received).not.toBeNull()
+
+    Received: null
+
+      69 |   }
+      70 |
+    > 71 |   expect(scenarioError, 'the refused cleanup DELETE must fail the scenario').not.toBeNull();
+         |                                                                                  ^
+      72 |   expect(scenarioError.message).toContain('cleanup DELETE');
+      73 |   expect(scenarioError.message).toContain('403');
+      74 |   expect(await tradeIdsFor(11698), 'the cleanup for real left no trades behind').toEqual([]);
+        at C:\Users\ourde\AppData\Local\Temp\opencode\master-probe-1159\e2e\news-warnings-cleanup.spec.js:71:82
+
+    Error Context: test-results\news-warnings-cleanup-the--4f3c7-s-cleanup-DELETE-is-refused-chromium-retry1\error-context.md
+
+    attachment #2: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\news-warnings-cleanup-the--4f3c7-s-cleanup-DELETE-is-refused-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\news-warnings-cleanup-the--4f3c7-s-cleanup-DELETE-is-refused-chromium-retry1\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+  2) [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:137:1 ΓÇ║ a failure on one id does not stop the cleanup: every id is still attempted 
+
+    Error: the second id must still be attempted after the first failed
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      177 |     // One warn: only idA's DELETE failed.
+      178 |     expect(warnCalls.length).toBe(1);
+    > 179 |     expect(betaCountAfterCleanup, 'the second id must still be attempted after the first failed').toBe(0);
+          |                                                                                                   ^
+      180 |     // idA is still there (its DELETE was refused).
+      181 |     expect(await countTradesFor(REGRESSION_A.api_item_id)).toBe(1);
+      182 |   } finally {
+        at C:\Users\ourde\AppData\Local\Temp\opencode\master-probe-1159\e2e\trades-cleanup.spec.js:179:99
+
+    Error Context: test-results\trades-cleanup-a-failure-o-ac9c3-every-id-is-still-attempted-chromium\error-context.md
+
+    Retry #1 ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error: the second id must still be attempted after the first failed
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      177 |     // One warn: only idA's DELETE failed.
+      178 |     expect(warnCalls.length).toBe(1);
+    > 179 |     expect(betaCountAfterCleanup, 'the second id must still be attempted after the first failed').toBe(0);
+          |                                                                                                   ^
+      180 |     // idA is still there (its DELETE was refused).
+      181 |     expect(await countTradesFor(REGRESSION_A.api_item_id)).toBe(1);
+      182 |   } finally {
+        at C:\Users\ourde\AppData\Local\Temp\opencode\master-probe-1159\e2e\trades-cleanup.spec.js:179:99
+
+    Error Context: test-results\trades-cleanup-a-failure-o-ac9c3-every-id-is-still-attempted-chromium-retry1\error-context.md
+
+    attachment #2: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\trades-cleanup-a-failure-o-ac9c3-every-id-is-still-attempted-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\trades-cleanup-a-failure-o-ac9c3-every-id-is-still-attempted-chromium-retry1\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+  3) [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:196:1 ΓÇ║ a cleanup whose DELETEs all fail names every failed URL in the one error 
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected substring: "cleanup DELETE http://127.0.0.1:63230/api/trades/11 answered 403"
+    Received string:    "trades-export: cleanup DELETE http://127.0.0.1:63230/api/trades/10 answered 403, expected 200 or 404"
+
+      224 |     // Both failed DELETEs are named, not just the first (#1159).
+      225 |     expect(error.message).toContain(`cleanup DELETE ${urlA} answered 403`);
+    > 226 |     expect(error.message).toContain(`cleanup DELETE ${urlB} answered 403`);
+          |                           ^
+      227 |     expect(warnCalls, 'one warn per failed DELETE').toHaveLength(2);
+      228 |   } finally {
+      229 |     // Both trades are still there; clean them up for real, in a finally.
+        at C:\Users\ourde\AppData\Local\Temp\opencode\master-probe-1159\e2e\trades-cleanup.spec.js:226:27
+
+    Error Context: test-results\trades-cleanup-a-cleanup-w-2959e-failed-URL-in-the-one-error-chromium\error-context.md
+
+    Retry #1 ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected substring: "cleanup DELETE http://127.0.0.1:63230/api/trades/13 answered 403"
+    Received string:    "trades-export: cleanup DELETE http://127.0.0.1:63230/api/trades/12 answered 403, expected 200 or 404"
+
+      224 |     // Both failed DELETEs are named, not just the first (#1159).
+      225 |     expect(error.message).toContain(`cleanup DELETE ${urlA} answered 403`);
+    > 226 |     expect(error.message).toContain(`cleanup DELETE ${urlB} answered 403`);
+          |                           ^
+      227 |     expect(warnCalls, 'one warn per failed DELETE').toHaveLength(2);
+      228 |   } finally {
+      229 |     // Both trades are still there; clean them up for real, in a finally.
+        at C:\Users\ourde\AppData\Local\Temp\opencode\master-probe-1159\e2e\trades-cleanup.spec.js:226:27
+
+    Error Context: test-results\trades-cleanup-a-cleanup-w-2959e-failed-URL-in-the-one-error-chromium-retry1\error-context.md
+
+    attachment #2: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\trades-cleanup-a-cleanup-w-2959e-failed-URL-in-the-one-error-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\trades-cleanup-a-cleanup-w-2959e-failed-URL-in-the-one-error-chromium-retry1\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+  3 failed
+    [chromium] ΓÇ║ e2e\news-warnings-cleanup.spec.js:37:1 ΓÇ║ the news-warnings scenario fails when its cleanup DELETE is refused 
+    [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:137:1 ΓÇ║ a failure on one id does not stop the cleanup: every id is still attempted 
+    [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:196:1 ΓÇ║ a cleanup whose DELETEs all fail names every failed URL in the one error 
+  3 passed (9.9s)
