@@ -1,0 +1,25 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest marketAlchUnknownRunes
+
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-CNCcjr\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/marketAlchUnknownRunes.test.js
+  GET /api/market/alch with an unpriced rune
+    ΓêÜ answers an unknown rune cost and profit, not free runes (192 ms)
+    ΓêÜ drops rows from a min_profit filter when the profit is unknown (16 ms)
+    ΓêÜ keeps the profit when the uncounted fire rune has no price (7 ms)
+    ΓêÜ answers an unknown profit when a counted fire rune has no price (10 ms)
+    ΓêÜ answers an unknown profit when the nature rune has no price (10 ms)
+  GET /api/market/screener with an unpriced rune
+    ΓêÜ answers an unknown alchSpread when the nature rune has no price (23 ms)
+    ΓêÜ keeps the alchSpread when only the fire rune has no price (6 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+Snapshots:   0 total
+Time:        2.793 s, estimated 7 s
+Ran all test suites matching /marketAlchUnknownRunes/i.
