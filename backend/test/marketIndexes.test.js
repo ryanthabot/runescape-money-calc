@@ -115,6 +115,34 @@ describe('refreshIndexes', () => {
     }
   });
 
+  test('an index the exchange priced 0 serves null, never 0 (#1171)', async () => {
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { service, weirdgloop } = setup();
+      // What the client hands over for an entry the upstream priced 0: the
+      // non-positive price is not a price, so the entry arrives with null
+      // (weirdgloopClient.test.js pins that half). The cached row must then
+      // serve the null path — the tile's em dash — never the 0 as a quote.
+      weirdgloop.getLatestEntries.mockResolvedValueOnce(
+        latestEntries({
+          'GE Metal Index': { price: null, volume: null, timestamp: TIMESTAMP }
+        })
+      );
+      await service.refreshIndexes();
+
+      const metal = service.getCachedIndexes().indexes.find(
+        (index) => index.id === 'GE Metal Index'
+      );
+      expect(metal.price).toBeNull();
+      expect(metal.previous).toBe(95); // the series is real; only the quote is unknown
+      expect(metal.change).toBeNull();
+      expect(metal.change_pct).toBeNull();
+      expect(metal.updated_at).toBe(TIMESTAMP); // the entry's own fields still land
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
   test('completeness survives the 30-minute series TTL', async () => {
     let clock = Date.now();
     const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
