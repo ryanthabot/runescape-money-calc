@@ -25,6 +25,11 @@ function priceMeta(fetchedAt) {
   };
 }
 
+// The honest no-instant shape - the unknown price's own meta, the same answer
+// GET /api/prices serves an unknown: null/null, never the catalogue's instant,
+// which describes the guide prices, never the figure it would be stamped on.
+const NO_INSTANT_META = { fetched_at: null, age_seconds: null };
+
 // The instant a meta describes, from a feed timestamp (the ISO instant the
 // /latest entry carries) or a ms epoch. An unparseable instant yields NaN so
 // the caller falls back instead of showing a wrong age.
@@ -42,17 +47,17 @@ function instantMs(value) {
 // (services/weirdgloop.js keeps it beside the price), a catalogue dump price
 // with the catalogue's fetch time. The meta is spread first so its own kind
 // field (the catalogue's guide-price label) can never overwrite the branch's
-// truthful one. A feed entry without a readable instant keeps the catalogue's
-// meta - the only age the app then knows - rather than an invented one.
+// truthful one. A feed entry without a readable instant gives the price no
+// instant at all - the catalogue's describes the guide prices, never this
+// figure (#1192's calculators rule) - so its meta is the honest unknowns with
+// the kind kept.
 function currentPriceView(item, latestEntry, fetchedAt, latestAt) {
   if (!item) return { value: null, ...priceMeta(fetchedAt), kind: 'unknown' };
   if (typeof latestEntry === 'number') {
     const instant = instantMs(latestAt);
-    return {
-      value: latestEntry,
-      ...priceMeta(Number.isFinite(instant) ? instant : fetchedAt),
-      kind: 'latest'
-    };
+    return Number.isFinite(instant)
+      ? { value: latestEntry, ...priceMeta(instant), kind: 'latest' }
+      : { value: latestEntry, ...NO_INSTANT_META, kind: 'latest' };
   }
   const dumpPrice = item.price || item.value || null;
   if (dumpPrice === null) return { value: null, ...priceMeta(fetchedAt), kind: 'unknown' };
@@ -63,20 +68,23 @@ function currentPriceView(item, latestEntry, fetchedAt, latestAt) {
 // never a fixed guide-price claim over live-priced holdings. One kind names
 // itself ('latest', or the catalogue label 'guide price (daily)'); kinds that
 // differ get the explicit mixed label. The summary's age is the stalest
-// instant used - as fresh as its stalest price, the prices route's rule - or
-// the catalogue's when no used price carried a readable instant.
-function summaryPriceMeta(used, fetchedAt) {
-  if (used.length === 0) return priceMeta(fetchedAt);
+// instant used - as fresh as its stalest price, the prices route's rule. When
+// nothing was priced (an empty book, a cold catalogue, an unpriced holding)
+// nothing used a guide price, so the honest answer is 'unknown'; and when a
+// used price carries no readable instant the stalest is unknown - the book
+// may be staler than any instant the other prices carry - so 'unknown' there
+// too (#1197, the calculators' total rule).
+function summaryPriceMeta(used) {
+  if (used.length === 0) return { kind: 'unknown', ...NO_INSTANT_META };
   const label = { latest: 'latest', dump: 'guide price (daily)' };
-  const kinds = [...new Set(used.map((u) => u.kind))];
-  const named = kinds.map((k) => label[k] || k);
-  const instants = used.map((u) => u.instant).filter((ms) => Number.isFinite(ms));
-  const meta =
-    instants.length > 0
-      ? priceMeta(instants.reduce((a, b) => (Date.now() - a >= Date.now() - b ? a : b)))
-      : priceMeta(fetchedAt);
-  if (named.length === 1) return { ...meta, kind: named[0] };
-  return { ...meta, kind: `mixed (${named.join(' + ')})` };
+  const named = [...new Set(used.map((u) => u.kind))].map((k) => label[k] || k);
+  let stalest = null;
+  for (const u of used) {
+    if (!Number.isFinite(u.instant)) return { kind: 'unknown', ...NO_INSTANT_META };
+    if (stalest === null || u.instant < stalest) stalest = u.instant;
+  }
+  const kind = named.length === 1 ? named[0] : `mixed (${named.join(' + ')})`;
+  return { ...priceMeta(stalest), kind };
 }
 
 // Minimal integer sale price that clears the held cost basis after GE tax.
@@ -178,7 +186,10 @@ async function buildPortfolioSnapshot() {
   // 0), instead of raising the read's 502 over the stored portfolio. With a
   // warm catalogue nothing changes: getItemMapping already serves stale on a
   // failed refresh and only rejects cold.
-  const mapping = await weirdgloop.getItemMapping().catch(() => []);
+  const catalogue = await weirdgloop
+    .getItemMapping()
+    .then((mapping) => ({ ok: true, mapping }), () => ({ ok: false, mapping: [] }));
+  const mapping = catalogue.mapping;
   // The catalogue is read before the replay: the replay's sale tax resolves
   // its bond exemption through the same identity the break-even and the
   // served label use (#1001).
@@ -188,11 +199,17 @@ async function buildPortfolioSnapshot() {
   const ids = replayed.map((position) => position.api_item_id);
   // getLatestPrices never rejects — its own failures mean "use catalogue
   // prices" — so this catch only keeps that reading literal: a failed /latest
-  // read is no quotes, never a failed snapshot.
-  const latest = await weirdgloop.getLatestPrices(ids).catch(() => ({}));
+  // read is no quotes, never a failed snapshot. A failed catalogue read skips
+  // the fetch entirely (#1197): with the empty mapping currentPriceView's
+  // !item branch discards every quote, so the fetch would only wait out its
+  // request timeout for prices the snapshot throws away. (The watchlist
+  // route's first rung prices from /latest without a catalogue (#1168) — that
+  // fetch is not for nothing; this skip is the portfolio's alone.)
+  const latest = catalogue.ok ? await weirdgloop.getLatestPrices(ids).catch(() => ({})) : {};
   // The feed's own instants beside the prices: a latest-priced position
-  // labels its age with them, not with the catalogue's.
-  const latestTimestamps = weirdgloop.getLatestTimestamps(ids);
+  // labels its age with them, not with the catalogue's. The same skip rides
+  // along: no fetch, no timestamps read.
+  const latestTimestamps = catalogue.ok ? weirdgloop.getLatestTimestamps(ids) : {};
 
   const positionsOut = [];
   // What the held, priced positions were valued at: { kind, instant } each,
@@ -271,7 +288,7 @@ async function buildPortfolioSnapshot() {
 
   return {
     positions: positionsOut,
-    price: summaryPriceMeta(usedPrices, fetchedAt),
+    price: summaryPriceMeta(usedPrices),
     totals: {
       invested: totalInvested,
       realized: totalRealized,

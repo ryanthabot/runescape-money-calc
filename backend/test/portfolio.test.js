@@ -85,11 +85,16 @@ describe('GET /api/portfolio', () => {
       { status: 502 }
     );
     weirdgloop.getItemMapping.mockRejectedValue(outage);
-    weirdgloop.getLatestPrices.mockResolvedValueOnce({});
     weirdgloop.getCatalogueFetchedAt.mockReturnValueOnce(null);
 
     const res = await request(app).get('/api/portfolio');
     expect(res.status).toBe(200);
+    // (#1197) The cold snapshot fetches no /latest prices at all: with the
+    // empty mapping currentPriceView's !item branch discards every quote, so
+    // the fetch would only wait out its request timeout for prices the
+    // snapshot throws away - and its timestamps read rides along.
+    expect(weirdgloop.getLatestPrices).not.toHaveBeenCalled();
+    expect(weirdgloop.getLatestTimestamps).not.toHaveBeenCalled();
     const pos = res.body.positions.find((p) => p.api_item_id === '453');
     // The stored row is served under its stored name with the whole
     // trade-derived half intact; only the priced side is unknown.
@@ -105,6 +110,10 @@ describe('GET /api/portfolio', () => {
     expect(pos.unrealized_pnl).toBeNull();
     expect(pos.break_even_price).toBeNull();
     expect(res.body.totals).toEqual({ invested: 1000, realized: 0, unrealized: 0, net_worth: 0 });
+    // (#1197) The degraded summary names what was used: no held position was
+    // priced, so nothing used a guide price - the honest unknown shape with
+    // no instant, never a guide-price claim over null/null.
+    expect(res.body.price).toEqual({ kind: 'unknown', fetched_at: null, age_seconds: null });
   });
 
   it('uses catalogue prices when the /latest read rejects — a warm catalogue still prices (no 502) (#1165)', async () => {
