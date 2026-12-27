@@ -20,6 +20,14 @@ function ucfirst(s) {
   return String(s).charAt(0).toUpperCase() + String(s).slice(1);
 }
 
+// A catalogue price is a price only when it is a finite positive number, the
+// same rule as livePrices.js parseFeedPrice (#1129/#1140): 0 is the
+// catalogue's own "no price" encoding, never a free item, so it parses as
+// unknown and the row's honest unpriced shape follows from the gate below.
+function knownPrice(value) {
+  return Number.isFinite(value) && value > 0 ? value : null;
+}
+
 
 const NOT_COVERED = [
   'Smelting from ore is not covered (no verified source; the recipe bucket smelting rows are a separate later piece).',
@@ -37,18 +45,15 @@ function computeRows(metal, getItem) {
   if (!metalRows) return null;
   const barName = ucfirst(metal) + ' bar';
   const barItem = typeof getItem === 'function' ? getItem(barName) : null;
-  const barPrice =
-    barItem && Number.isFinite(barItem.price) ? barItem.price : null;
+  const barPrice = knownPrice(barItem && barItem.price);
 
   const computed = metalRows.map((r) => {
     const amount = Number.isFinite(r.amount) ? r.amount : 1;
     const item = typeof getItem === 'function' ? getItem(r.name) : null;
-    const itemPrice =
-      item && Number.isFinite(item.price) ? item.price : null;
+    const itemPrice = knownPrice(item && item.price);
     const beforeItem =
       r.name_before && typeof getItem === 'function' ? getItem(r.name_before) : null;
-    const beforePrice =
-      beforeItem && Number.isFinite(beforeItem.price) ? beforeItem.price : null;
+    const beforePrice = knownPrice(beforeItem && beforeItem.price);
 
     let unpricedReason = null;
     if (itemPrice === null) unpricedReason = 'item price unknown';
