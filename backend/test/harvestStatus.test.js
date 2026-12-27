@@ -8,6 +8,7 @@ useThrowawayDataDir();
 
 const { getDatabase } = require('../src/models/database');
 const harvestStatus = require('../src/services/harvestStatus');
+const { crashMetaWrite } = require('./crashMetaWrite');
 const shopHarvest = require('../src/services/shopHarvest');
 const bonusesHarvest = require('../src/services/bonusesHarvest');
 const farmingSeedHarvest = require('../src/services/farmingSeedHarvest');
@@ -269,22 +270,11 @@ describe('the shared harvest-status helper', () => {
     put('probe_imported', 9);
     put('probe_progress_drops', 5);
 
-    const realPrepare = db.prepare.bind(db);
-    db.prepare = (sql) => {
-      const statement = realPrepare(sql);
-      if (sql.includes('harvest_meta')) {
-        const realRun = statement.run.bind(statement);
-        statement.run = (...args) => {
-          if (args[0] === `${CONFIG.prefix}_status`) throw new Error('simulated crash mid-finish');
-          return realRun(...args);
-        };
-      }
-      return statement;
-    };
+    const restore = crashMetaWrite(db, `${CONFIG.prefix}_status`, 'simulated crash mid-finish');
     try {
       expect(() => harvestStatus.finishHarvest(db, CONFIG, STAMP)).toThrow('simulated crash mid-finish');
     } finally {
-      delete db.prepare; // drop the shadow, restore the prototype method
+      restore();
     }
 
     expect(meta('probe_last_harvest')).toBe(PREVIOUS_STAMP);
@@ -309,22 +299,11 @@ describe('the shared harvest-status helper', () => {
     expect(failedAt).toEqual(expect.any(String));
 
     // The next run begins and the process dies between the lifecycle writes.
-    const realPrepare = db.prepare.bind(db);
-    db.prepare = (sql) => {
-      const statement = realPrepare(sql);
-      if (sql.includes('harvest_meta')) {
-        const realRun = statement.run.bind(statement);
-        statement.run = (...args) => {
-          if (args[0] === `${CONFIG.prefix}_failed_at`) throw new Error('simulated crash mid-begin');
-          return realRun(...args);
-        };
-      }
-      return statement;
-    };
+    const restore = crashMetaWrite(db, `${CONFIG.prefix}_failed_at`, 'simulated crash mid-begin');
     try {
       expect(() => harvestStatus.beginHarvest(db, CONFIG)).toThrow('simulated crash mid-begin');
     } finally {
-      delete db.prepare; // drop the shadow, restore the prototype method
+      restore();
     }
 
     // All-or-nothing: the store still holds the previous failure's whole
@@ -343,22 +322,11 @@ describe('the shared harvest-status helper', () => {
     harvestStatus.beginHarvest(db, CONFIG);
 
     // The run failed and the process died between the two lifecycle writes.
-    const realPrepare = db.prepare.bind(db);
-    db.prepare = (sql) => {
-      const statement = realPrepare(sql);
-      if (sql.includes('harvest_meta')) {
-        const realRun = statement.run.bind(statement);
-        statement.run = (...args) => {
-          if (args[0] === `${CONFIG.prefix}_failed_at`) throw new Error('simulated crash mid-fail');
-          return realRun(...args);
-        };
-      }
-      return statement;
-    };
+    const restore = crashMetaWrite(db, `${CONFIG.prefix}_failed_at`, 'simulated crash mid-fail');
     try {
       expect(() => harvestStatus.failHarvest(db, CONFIG)).toThrow('simulated crash mid-fail');
     } finally {
-      delete db.prepare; // drop the shadow, restore the prototype method
+      restore();
     }
 
     // All-or-nothing: neither write commits, so the store still reads as the

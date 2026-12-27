@@ -14,6 +14,7 @@ const wiki = require('../src/services/wiki');
 const seasonalHarvest = require('../src/services/seasonalHarvest');
 const seasonalEvents = require('../src/data/seasonal-events');
 const { getDatabase } = require('../src/models/database');
+const { crashMetaWrite } = require('./crashMetaWrite');
 
 // Seasonal refresh (Vision Goal 9): the POST harvest keeps the calendar
 // rolling past the shipped file's last window, and the GET stays a read.
@@ -99,28 +100,6 @@ async function waitFor(check) {
   for (let i = 0; i < 200 && !check(); i += 1) {
     await new Promise((resolve) => setTimeout(resolve, 5));
   }
-}
-
-// While the shadow is in place, the harvest_meta write whose key is named
-// throws - the process dying mid-write - and every other statement passes
-// through. Returns the restore; drop it before asserting.
-function crashMetaWrite(key, message = 'simulated crash mid-write') {
-  const dbh = db();
-  const realPrepare = dbh.prepare.bind(dbh);
-  dbh.prepare = (sql) => {
-    const statement = realPrepare(sql);
-    if (sql.includes('harvest_meta')) {
-      const realRun = statement.run.bind(statement);
-      statement.run = (...args) => {
-        if (args[0] === key) throw new Error(message);
-        return realRun(...args);
-      };
-    }
-    return statement;
-  };
-  return () => {
-    delete dbh.prepare; // drop the shadow, restore the prototype method
-  };
 }
 
 let nowSpy;
@@ -651,10 +630,12 @@ describe('POST /api/market/seasonal/refresh failures', () => {
   });
 });
 
-// The successful close wrote its seven meta keys (occurrences, event_types,
-// last_harvest, empty_types, rows_by_type, last_success_status, status) as
-// seven separate statements after the transactional row upserts, so a crash
-// partway left a stitched record: seasonal_last_harvest moved forward while
+// The successful close is one transaction over the run's row upserts and its
+// seven meta keys (occurrences, event_types, last_harvest, empty_types,
+// rows_by_type, last_success_status, status). The meta keys were seven
+// separate statements before #936, and until #970 the row upserts committed
+// in their own transaction before the close - either way a crash partway left
+// a stitched record: the stamp or fresh rows moved forward while
 // last_success_status, empty_types and rows_by_type still described the
 // previous run, and the status read served the new stamp over the old
 // counters - possibly 'done' for a run that was 'partial'.
@@ -672,7 +653,7 @@ describe('the close is one transaction', () => {
     // dies partway through the close, on the per-type rows' write - the two
     // counters and the stamp are already behind it.
     primeWiki(pageFor);
-    const restore = crashMetaWrite('seasonal_rows_by_type', 'simulated crash mid-close');
+    const restore = crashMetaWrite(db(), 'seasonal_rows_by_type', 'simulated crash mid-close');
     const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     let res;
     try {
@@ -692,6 +673,46 @@ describe('the close is one transaction', () => {
     // together - never the crashed run's stamp over the old counters.
     expect(status.last_success).toEqual(previous);
     expect(status.last_success.harvested_at).toBe(first.body.harvested_at);
+  });
+
+  it('a crash before any of the close committed rolls the new rows back with it', async () => {
+    // A first run where every listing parses: its rows and its whole record.
+    primeWiki(holidayPageFor);
+    const first = await request(app).post('/api/market/seasonal/refresh');
+    expect(first.status).toBe(200);
+    const before = rows();
+    const previous = seasonalHarvest.getSeasonalRefreshStatus().last_success;
+
+    // The next run stages the same rows again, at a later clock, so every
+    // upsert would carry a fresh harvested_at. The process dies on the close's
+    // very first meta write - after the row upserts ran, before anything of
+    // the close did. The rows cannot outlive the close they belong to: either
+    // both the rows and the record land, or neither does.
+    nowSpy.mockReturnValue(Date.parse('2027-01-11T12:00:00Z'));
+    const restore = crashMetaWrite(
+      db(),
+      'seasonal_occurrences',
+      'simulated crash between the rows and the close'
+    );
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    let res;
+    try {
+      res = await request(app).post('/api/market/seasonal/refresh');
+    } finally {
+      restore();
+      errorSpy.mockRestore();
+    }
+    expect(res.status).toBe(500);
+
+    // The run itself is recorded failed, with its own stamp...
+    const status = seasonalHarvest.getSeasonalRefreshStatus();
+    expect(status.status).toBe('error');
+    expect(typeof status.failed_at).toBe('string');
+    // ...the last success is still the first run's whole record, and the store
+    // holds no row newer than it: no fresh harvested_at, no row the recorded
+    // counters and stamp don't describe.
+    expect(status.last_success).toEqual(previous);
+    expect(rows()).toEqual(before);
   });
 });
 
@@ -715,7 +736,7 @@ describe('the seasonal lifecycle helpers', () => {
     expect(failedAt).toEqual(expect.any(String));
 
     // The next run begins and the process dies between the two writes.
-    const restore = crashMetaWrite('seasonal_failed_at', 'simulated crash mid-begin');
+    const restore = crashMetaWrite(db(), 'seasonal_failed_at', 'simulated crash mid-begin');
     try {
       expect(() => seasonalHarvest.beginSeasonalRun(db())).toThrow('simulated crash mid-begin');
     } finally {
@@ -730,7 +751,7 @@ describe('the seasonal lifecycle helpers', () => {
     seasonalHarvest.beginSeasonalRun(db());
 
     // The run failed and the process died between the two writes.
-    const restore = crashMetaWrite('seasonal_failed_at', 'simulated crash mid-fail');
+    const restore = crashMetaWrite(db(), 'seasonal_failed_at', 'simulated crash mid-fail');
     try {
       expect(() => seasonalHarvest.failSeasonalRun(db())).toThrow('simulated crash mid-fail');
     } finally {
@@ -759,7 +780,7 @@ describe('the seasonal lifecycle helpers', () => {
     put('seasonal_last_success_status', 'done');
     put('seasonal_status', 'done');
 
-    const restore = crashMetaWrite('seasonal_rows_by_type', 'simulated crash mid-close');
+    const restore = crashMetaWrite(db(), 'seasonal_rows_by_type', 'simulated crash mid-close');
     try {
       expect(() =>
         seasonalHarvest.closeSeasonalSuccess(db(), {
