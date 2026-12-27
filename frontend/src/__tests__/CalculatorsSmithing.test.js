@@ -243,6 +243,14 @@ describe('Calculators (smithing)', () => {
     dashes.forEach((dash) => expect(dash).toHaveClass('rs-money', 'rs-figure--unknown'));
   });
 
+  // --- Issue #1184 ----------------------------------------------------------
+
+  it('writes the bar price in the result title through the shared Money', async () => {
+    renderPage();
+    const title = await screen.findByRole('heading', { level: 4, name: /Bronze bar/ });
+    expect(within(title).getByText('100 gp')).toHaveClass('rs-money');
+  });
+
   it('puts its wiki page in the Section head, as the alchemiser does', async () => {
     renderPage();
     await screen.findByText('Bronze sword');
