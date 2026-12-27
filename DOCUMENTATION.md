@@ -187,8 +187,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   page and variant key (for a money-making guide the wiki's version label, else a hash of the
   priced entries); when one page's rows repeat a version label, the first keeps the bare label and
   a repeat gets a deterministic ` #2`-style occurrence suffix (never stealing a key another row
-  owns bare), so every variant row stores on its own, the counter reports what is stored, and
-  re-harvests keep row ids and slugs.
+  owns bare); on a later harvest a row whose label and figures (inputs/outputs) are unchanged
+  keeps its stored key even when a sibling's relabel, removal or reorder would have moved the
+  suffix (#1255), and only rows the stored set cannot pin fall back to the occurrence rule,
+  suffixing past the pinned keys — so every variant row stores on its own, the counter reports
+  what is stored, and re-harvests keep row ids and slugs.
 - **Wiki guides** (schema `004_guides.sql`, `services/wiki.js`, `services/guideSync.js`,
   `routes/guides.js`): discovers 590 structured money-making guide pages on runescape.wiki
   via template `embeddedin`, parses wikitext+HTML (requirements/category/members/stated
