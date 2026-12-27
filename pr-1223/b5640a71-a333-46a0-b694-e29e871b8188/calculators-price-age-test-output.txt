@@ -1,0 +1,256 @@
+=== BEFORE THE FIX (unmodified route code): npm test --prefix backend -- calculatorsPriceAge ===
+
+
+> runescape-calc-backend@2.0.0 test
+> jest calculatorsPriceAge
+
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-MjzLYv\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+FAIL test/calculatorsPriceAge.test.js
+  GET /api/calculators/drops price ages
+    ΓêÜ ages a latest figure by its /latest instant, a dump price by the catalogue and an unknown price null (169 ms)
+  GET /api/calculators/farming price ages
+    ΓêÜ ages a latest figure by its /latest instant, a dump price by the catalogue and an unknown price null (11 ms)
+  GET /api/calculators/archaeology price ages
+    ΓêÜ ages a latest figure by its /latest instant, a dump price by the catalogue and an unknown price null (12 ms)
+  GET /api/calculators/drops latest price with no feed instant
+    ├ù keeps the feed price and kind, answering no instant - never the catalogue's age (11 ms)
+  GET /api/calculators/farming latest price with no feed instant
+    ├ù keeps the feed price and kind, answering no instant - never the catalogue's age (8 ms)
+  GET /api/calculators/archaeology latest price with no feed instant
+    ├ù keeps the feed price and kind, answering no instant - never the catalogue's age (9 ms)
+  GET /api/calculators/archaeology total ages
+    ├ù ages each total by the stalest instant among the priced inputs that entered it (10 ms)
+    ├ù ages a total by a feed instant older than the catalogue, not by the catalogue (8 ms)
+    ├ù answers no instant on totals whose priced input carries none (15 ms)
+    ├ù answers no instant on a total that has no figure (an input priced nowhere) (8 ms)
+  GET /api/calculators/smithing price ages
+    ΓêÜ keeps the catalogue's instant and age on every figure (no /latest source feeds this route) (9 ms)
+  GET /api/calculators/disassembly price ages
+    ΓêÜ keeps the catalogue's instant and age on every figure (no /latest source feeds this route) (7 ms)
+  GET /api/calculators/machines price ages
+    ΓêÜ keeps the catalogue's instant and age on every figure (no /latest source feeds this route) (4 ms)
+
+  ΓùÅ GET /api/calculators/drops latest price with no feed instant ΓÇ║ keeps the feed price and kind, answering no instant - never the catalogue's age
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "age_seconds": null,
+    -   "fetched_at": null,
+    +   "age_seconds": 136800,
+    +   "fetched_at": "2026-12-18T00:00:00.000Z",
+      }
+
+      251 |     // The reproduction: the catalogue fetch and a timestamped entry are 36 h
+      252 |     // apart, so a catalogue-aged answer is unmistakable here.
+    > 253 |     expect(priceMeta(view)).toEqual({ fetched_at: null, age_seconds: null });
+          |                             ^
+      254 |     expect(priceMeta(view)).not.toEqual({ fetched_at: CATALOGUE_INSTANT, age_seconds: CATALOGUE_AGE_SECONDS });
+      255 |   });
+      256 | });
+
+      at Object.toEqual (test/calculatorsPriceAge.test.js:253:29)
+
+  ΓùÅ GET /api/calculators/farming latest price with no feed instant ΓÇ║ keeps the feed price and kind, answering no instant - never the catalogue's age
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "age_seconds": null,
+    -   "fetched_at": null,
+    +   "age_seconds": 136800,
+    +   "fetched_at": "2026-12-18T00:00:00.000Z",
+      }
+
+      251 |     // The reproduction: the catalogue fetch and a timestamped entry are 36 h
+      252 |     // apart, so a catalogue-aged answer is unmistakable here.
+    > 253 |     expect(priceMeta(view)).toEqual({ fetched_at: null, age_seconds: null });
+          |                             ^
+      254 |     expect(priceMeta(view)).not.toEqual({ fetched_at: CATALOGUE_INSTANT, age_seconds: CATALOGUE_AGE_SECONDS });
+      255 |   });
+      256 | });
+
+      at Object.toEqual (test/calculatorsPriceAge.test.js:253:29)
+
+  ΓùÅ GET /api/calculators/archaeology latest price with no feed instant ΓÇ║ keeps the feed price and kind, answering no instant - never the catalogue's age
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "age_seconds": null,
+    -   "fetched_at": null,
+    +   "age_seconds": 136800,
+    +   "fetched_at": "2026-12-18T00:00:00.000Z",
+      }
+
+      251 |     // The reproduction: the catalogue fetch and a timestamped entry are 36 h
+      252 |     // apart, so a catalogue-aged answer is unmistakable here.
+    > 253 |     expect(priceMeta(view)).toEqual({ fetched_at: null, age_seconds: null });
+          |                             ^
+      254 |     expect(priceMeta(view)).not.toEqual({ fetched_at: CATALOGUE_INSTANT, age_seconds: CATALOGUE_AGE_SECONDS });
+      255 |   });
+      256 | });
+
+      at Object.toEqual (test/calculatorsPriceAge.test.js:253:29)
+
+  ΓùÅ GET /api/calculators/archaeology total ages ΓÇ║ ages each total by the stalest instant among the priced inputs that entered it
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "age_seconds": 7200,
+    -   "fetched_at": "2026-12-19T12:00:00.000Z",
+    +   "age_seconds": 136800,
+    +   "fetched_at": "2026-12-18T00:00:00.000Z",
+      }
+
+      308 |     // own instant, not the catalogue's (the reproduction).
+      309 |     expect(row.chronotes_value).toMatchObject({ value: 200 * 500 });
+    > 310 |     expect(priceMeta(row.chronotes_value)).toEqual(FEED_META);
+          |                                            ^
+      311 |
+      312 |     // materials_cost and cost_per_xp are computed from the dump-priced
+      313 |     // material alone: the catalogue's instant, their only input's.
+
+      at Object.toEqual (test/calculatorsPriceAge.test.js:310:44)
+
+  ΓùÅ GET /api/calculators/archaeology total ages ΓÇ║ ages a total by a feed instant older than the catalogue, not by the catalogue
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "age_seconds": 266400,
+    -   "fetched_at": "2026-12-16T12:00:00.000Z",
+    +   "age_seconds": 136800,
+    +   "fetched_at": "2026-12-18T00:00:00.000Z",
+      }
+
+      330 |     // describes chronotes_value, profit and profit_per_xp - never the
+      331 |     // catalogue's, whose prices are the fresher input here.
+    > 332 |     expect(priceMeta(row.chronotes_value)).toEqual(OLD_FEED_META);
+          |                                            ^
+      333 |     expect(priceMeta(row.profit)).toEqual(OLD_FEED_META);
+      334 |     expect(priceMeta(row.profit_per_xp)).toEqual(OLD_FEED_META);
+      335 |     expect(priceMeta(row.materials_cost)).toEqual(CATALOGUE_META);
+
+      at Object.toEqual (test/calculatorsPriceAge.test.js:332:44)
+
+  ΓùÅ GET /api/calculators/archaeology total ages ΓÇ║ answers no instant on totals whose priced input carries none
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "age_seconds": null,
+    -   "fetched_at": null,
+    +   "age_seconds": 136800,
+    +   "fetched_at": "2026-12-18T00:00:00.000Z",
+        "kind": "latest",
+      }
+
+      342 |     const row = await getRow();
+      343 |
+    > 344 |     expect(row.chronotes_price).toMatchObject({ kind: 'latest', fetched_at: null, age_seconds: null });
+          |                                 ^
+      345 |     // A priced input with no instant stands outside the stalest comparison:
+      346 |     // the totals it entered cannot claim any age.
+      347 |     expect(priceMeta(row.chronotes_value)).toEqual(NO_INSTANT);
+
+      at Object.toMatchObject (test/calculatorsPriceAge.test.js:344:33)
+
+  ΓùÅ GET /api/calculators/archaeology total ages ΓÇ║ answers no instant on a total that has no figure (an input priced nowhere)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "age_seconds": null,
+    -   "fetched_at": null,
+    +   "age_seconds": 136800,
+    +   "fetched_at": "2026-12-18T00:00:00.000Z",
+      }
+
+      368 |     expect(row.profit_per_xp.value).toBeNull();
+      369 |     // No figure, no instant describing it - not the catalogue's.
+    > 370 |     expect(priceMeta(row.materials_cost)).toEqual(NO_INSTANT);
+          |                                           ^
+      371 |     expect(priceMeta(row.profit)).toEqual(NO_INSTANT);
+      372 |     expect(priceMeta(row.cost_per_xp)).toEqual(NO_INSTANT);
+      373 |     expect(priceMeta(row.profit_per_xp)).toEqual(NO_INSTANT);
+
+      at Object.toEqual (test/calculatorsPriceAge.test.js:370:43)
+
+Test Suites: 1 failed, 1 total
+Tests:       7 failed, 6 passed, 13 total
+Snapshots:   0 total
+Time:        2.626 s
+Ran all test suites matching /calculatorsPriceAge/i.
+[... 7 failures total, each receiving the catalogue's { fetched_at: "2026-12-18T00:00:00.000Z", age_seconds: 136800 } where null/null is required: drops / farming / archaeology latest-with-no-feed-instant, and the archaeology totals in all three instant cases plus the null-total case ]
+
+(first failure block verbatim:)
+
+=== AFTER THE FIX (rebased onto origin/master a4da4588) ===
+
+
+> runescape-calc-backend@2.0.0 test
+> jest calculatorsPriceAge
+
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-YmTdIL\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/calculatorsPriceAge.test.js
+  GET /api/calculators/drops price ages
+    ΓêÜ ages a latest figure by its /latest instant, a dump price by the catalogue and an unknown price null (145 ms)
+  GET /api/calculators/farming price ages
+    ΓêÜ ages a latest figure by its /latest instant, a dump price by the catalogue and an unknown price null (10 ms)
+  GET /api/calculators/archaeology price ages
+    ΓêÜ ages a latest figure by its /latest instant, a dump price by the catalogue and an unknown price null (6 ms)
+  GET /api/calculators/drops latest price with no feed instant
+    ΓêÜ keeps the feed price and kind, answering no instant - never the catalogue's age (5 ms)
+  GET /api/calculators/farming latest price with no feed instant
+    ΓêÜ keeps the feed price and kind, answering no instant - never the catalogue's age (3 ms)
+  GET /api/calculators/archaeology latest price with no feed instant
+    ΓêÜ keeps the feed price and kind, answering no instant - never the catalogue's age (4 ms)
+  GET /api/calculators/archaeology total ages
+    ΓêÜ ages each total by the stalest instant among the priced inputs that entered it (5 ms)
+    ΓêÜ ages a total by a feed instant older than the catalogue, not by the catalogue (5 ms)
+    ΓêÜ answers no instant on totals whose priced input carries none (5 ms)
+    ΓêÜ answers no instant when a priced material carries none (7 ms)
+    ΓêÜ answers no instant on a total that has no figure (an input priced nowhere) (6 ms)
+  GET /api/calculators/smithing price ages
+    ΓêÜ keeps the catalogue's instant and age on every figure (no /latest source feeds this route) (3 ms)
+  GET /api/calculators/disassembly price ages
+    ΓêÜ keeps the catalogue's instant and age on every figure (no /latest source feeds this route) (6 ms)
+  GET /api/calculators/machines price ages
+    ΓêÜ keeps the catalogue's instant and age on every figure (no /latest source feeds this route) (4 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       14 passed, 14 total
+Snapshots:   0 total
+Time:        1.388 s
+Ran all test suites matching /calculatorsPriceAge/i.
