@@ -199,7 +199,7 @@ describe('GET /api/market/history/:itemId?days=', () => {
     ]);
   });
 
-  test('overlays are recomputed over the served series with unchanged definitions', async () => {
+  test('overlays keep the existing definitions over the served days', async () => {
     // 120 daily rows plus one hourly archive row on the oldest day: a merged
     // series of 120 points, older than the upstream window included (the
     // oldest day's second archive row downsamples away — a long range answers
@@ -227,9 +227,12 @@ describe('GET /api/market/history/:itemId?days=', () => {
     const points = res.body.points;
     expect(points).toHaveLength(120);
 
-    // The route's overlays are chartStats.buildOverlays over exactly the
-    // served series, and the definitions are the existing ones: a 30-point
-    // moving average and the 90-point median, windows counted in points.
+    // The route's overlays are chartStats.buildOverlays over one point per
+    // stored UTC day (issue #1237), mapped back onto the served points by
+    // day. This item stores nothing before the window, so the per-day series
+    // is exactly the served days and the arrays equal the overlays over the
+    // served points: a 30-day moving average and the 90-day median, windows
+    // counted in stored days.
     const prices = points.map((p) => p.price);
     expect(res.body.overlays).toEqual(chartStats.buildOverlays(points));
     expect(res.body.overlays.ma30).toEqual(chartStats.movingAverage(prices, 30));
@@ -257,6 +260,144 @@ describe('GET /api/market/history/:itemId?days=', () => {
     expect(res.body.overlays).toEqual(chartStats.buildOverlays(res.body.points));
     for (const key of ['ma30', 'ma90', 'ma200', 'median90']) {
       expect(res.body.overlays[key]).toHaveLength(3);
+    }
+  });
+
+  test('on an hourly range the overlay windows are counted in days, not captures', async () => {
+    // The drawn window: seven days answered hourly, every capture of a day
+    // carrying that day's one price (mid = 1500 - 10 * days ago; the stored
+    // sides sit 1 either side of it). The warm-up: a daily row for every day
+    // back to a year, so the overlay series — one point per stored UTC day —
+    // holds over 200 stored days behind the window and even the 200-day
+    // average can fill at the window's first point. Under the old
+    // point-count windows the first point's ma30 was null and the newest
+    // point's was the mean of the last 30 captures (about a day of prices).
+    const priceOfDay = (daysAgo) => 100000 - 10 * daysAgo;
+    const dayIndexOf = (day) =>
+      Math.round((Date.parse(`${dayOffset(0)}T00:00:00Z`) - Date.parse(`${day}T00:00:00Z`)) / 86400000);
+    for (let daysAgo = 0; daysAgo < 7; daysAgo += 1) {
+      const day = dayOffset(daysAgo);
+      const rows = [];
+      for (let h = 0; h < 24; h += 1) {
+        const hh = String(h).padStart(2, '0');
+        rows.push({
+          capturedAt: `${day}T${hh}:00:00.000Z`,
+          buy: priceOfDay(daysAgo) - 1,
+          buyTime: `${day}T${hh}:00:00.000Z`,
+          sell: priceOfDay(daysAgo) + 1,
+          sellTime: `${day}T${hh}:00:00.000Z`
+        });
+      }
+      seedArchive(4151, rows);
+    }
+    const dailyRows = [];
+    for (let daysAgo = 7; daysAgo <= 364; daysAgo += 1) {
+      dailyRows.push({ day: dayOffset(daysAgo), price: priceOfDay(daysAgo) });
+    }
+    seedDaily(4151, dailyRows);
+
+    const res = await request(app).get('/api/market/history/4151?days=7');
+    expect(res.status).toBe(200);
+    const { points, overlays } = res.body;
+
+    // The drawn series keeps its hourly density: the overlays changed, not
+    // the points. (Which of today's captured hours are in the window depends
+    // on the time of day the suite runs at; every drawn point of a day
+    // carries that day's one price, so the assertions below are not.)
+    expect(points.length).toBeGreaterThanOrEqual(145);
+    expect(points.length).toBeLessThanOrEqual(7 * 24);
+    for (const point of points) {
+      expect(point.kind).toBe('latest');
+      expect(point.price).toBe(priceOfDay(dayIndexOf(point.at.slice(0, 10))));
+    }
+
+    // Every window is a mean of per-day prices (the days' prices run in
+    // steps of 10, so a window's mean is the mean of its first and last
+    // day's price). The first drawn point sits on dayOffset(6): its 30-day
+    // window is the days dayOffset(35)..dayOffset(6).
+    expect(points[0].at).toBe(`${dayOffset(6)}T00:00:00.000Z`);
+    expect(overlays.ma30[0]).toBe((priceOfDay(35) + priceOfDay(6)) / 2);
+    expect(overlays.ma90[0]).toBe((priceOfDay(95) + priceOfDay(6)) / 2);
+    // Its 200-day window is fully stored too: the warm-up reaches it.
+    expect(overlays.ma200[0]).toBe((priceOfDay(205) + priceOfDay(6)) / 2);
+
+    // Two captures of the same day share that day's one overlay value, and
+    // the arrays stay index-aligned with the points.
+    const byDay = new Map();
+    points.forEach((point, i) => {
+      const day = point.at.slice(0, 10);
+      if (!byDay.has(day)) byDay.set(day, new Set());
+      byDay.get(day).add(overlays.ma30[i]);
+    });
+    expect(byDay.size).toBe(7);
+    for (const [day, values] of byDay) {
+      expect(values.size).toBe(1);
+      const daysAgo = dayIndexOf(day);
+      expect(values.has((priceOfDay(daysAgo + 29) + priceOfDay(daysAgo)) / 2)).toBe(true);
+    }
+    for (const key of ['ma30', 'ma90', 'ma200', 'median90']) {
+      expect(overlays[key]).toHaveLength(points.length);
+    }
+
+    // The newest point's 90-day median is the median of the 90 stored days
+    // behind it (90 even values around priceOfDay(44)/priceOfDay(45)).
+    expect(overlays.median90[overlays.median90.length - 1]).toBe((priceOfDay(44) + priceOfDay(45)) / 2);
+    expect(overlays.ma30[overlays.ma30.length - 1]).toBe((priceOfDay(29) + priceOfDay(0)) / 2);
+  });
+
+  test('a short range with no history behind it keeps null overlays: no window is fabricated', async () => {
+    // Two window days answered hourly, nothing stored before the window: the
+    // per-day overlay series holds two days, so every window answers null.
+    // The chips dim; no average is drawn over captures. Under the old
+    // point-count windows ma30 lit after 29 captures (little over a day).
+    const rows = [];
+    for (const daysAgo of [2, 1]) {
+      const day = dayOffset(daysAgo);
+      for (let h = 0; h < 24; h += 1) {
+        const hh = String(h).padStart(2, '0');
+        rows.push({
+          capturedAt: `${day}T${hh}:00:00.000Z`,
+          buy: 999,
+          buyTime: `${day}T${hh}:00:00.000Z`,
+          sell: 1001,
+          sellTime: `${day}T${hh}:00:00.000Z`
+        });
+      }
+    }
+    seedArchive(4151, rows);
+
+    const res = await request(app).get('/api/market/history/4151?days=3');
+    expect(res.status).toBe(200);
+    expect(res.body.points).toHaveLength(48);
+    for (const key of ['ma30', 'ma90', 'ma200', 'median90']) {
+      expect(res.body.overlays[key]).toHaveLength(48);
+      for (const value of res.body.overlays[key]) expect(value).toBeNull();
+    }
+  });
+
+  test('a daily range gains the warm-up: the averages fill from the days before the window', async () => {
+    // 300 stored days; the asked 180-day window leaves 120 of them behind it.
+    // ma30 fills at the window's first point from those days (price(i days
+    // ago) = 1000 + i); ma200 cannot — 200 stored days do not trail the
+    // window's first day — and fills by the window's end. Before the warm-up
+    // the first 29 points' ma30 was null whatever history was stored.
+    seedDailyRun(4151, 300, 0, (i) => 1000 + i);
+
+    const res = await request(app).get('/api/market/history/4151?days=180');
+    expect(res.status).toBe(200);
+    expect(res.body.points).toHaveLength(180);
+    const { overlays } = res.body;
+    // The first drawn point is dayOffset(179): its 30-day window is the
+    // stored days dayOffset(208)..dayOffset(179) — prices 1208..1179.
+    expect(overlays.ma30[0]).toBe((1208 + 1179) / 2);
+    // Its 200-day window would need dayOffset(378)..dayOffset(179): only 121
+    // stored days exist there, so the average stays null rather than
+    // pretending to a window it cannot fill.
+    expect(overlays.ma200[0]).toBeNull();
+    // By today the 200-day window is fully stored: prices 1000..1199.
+    expect(overlays.ma200[179]).toBe(1099.5);
+    for (const key of ['ma30', 'ma90', 'ma200', 'median90']) {
+      expect(overlays[key]).toHaveLength(180);
     }
   });
 

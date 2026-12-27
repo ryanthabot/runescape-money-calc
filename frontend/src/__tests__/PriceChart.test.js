@@ -719,6 +719,60 @@ describe('PriceChart', () => {
     expect(volume).toHaveTextContent('—');
   });
 
+  it('a ranged hourly answer counts its recorded days, not its captures', async () => {
+    // Four hourly captures over two UTC days, the archive's own shape, and
+    // no stored-day count on the answer. The overlays gate on days, so the
+    // "recorded" figures must count the two days — never the four captures
+    // (four points would read as four days of history the item does not
+    // have). A series under five points is fetched once more before it is
+    // drawn, so the follow-up is advanced in, as in the note tests above.
+    const points = Array.from({ length: 4 }, (_, i) => {
+      const at = new Date(Date.UTC(2026, 11, 12 + Math.floor(i / 2), (i % 2) * 6)).toISOString();
+      return {
+        at,
+        kind: 'latest',
+        price: 1000 + i,
+        capturedAt: at,
+        buy: 1000 + i,
+        sell: 1002 + i,
+        age: { at, age_seconds: 60 }
+      };
+    });
+    api.getItemHistory.mockResolvedValue({
+      data: {
+        points,
+        days_stored: 0,
+        range: { days: 7, from: points[0].at, to: points[points.length - 1].at },
+        gaps: [],
+        overlays: {
+          ma30: [null, null, null, null],
+          ma90: [null, null, null, null],
+          ma200: [null, null, null, null],
+          median90: [null, null, null, null]
+        }
+      }
+    });
+    vi.useFakeTimers();
+    try {
+      render(<ItemHistoryChart itemId={4151} ranges={CHART_RANGES} defaultRange="7d" />);
+      await act(async () => {});
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1500);
+      });
+      // The collecting note and the dim reason both count the two days.
+      expect(
+        screen.getByText('Collecting history… — only 2 days recorded so far.')
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          '30-day MA needs 30, 90-day MA needs 90, 200-day MA needs 200 and 90-day median needs 90 days of history; 2 recorded.'
+        )
+      ).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('the overlays arrive aligned with their range, so they stay aligned with the drawn points', async () => {
     const data = quarter();
     api.getItemHistory.mockImplementation((_itemId, params) =>

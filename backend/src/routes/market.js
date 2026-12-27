@@ -794,11 +794,17 @@ router.get('/history/:itemId', async (req, res, next) => {
     const from = `${fromDay}T00:00:00.000Z`;
     const to = new Date(now).toISOString();
 
-    // The daily rows of the window: getHistory takes the newest rows, and one
-    // row per day means `days + 1` newest rows always cover the whole window.
-    const dailyRows = marketStore
-      .getHistory(db, itemId, days.value + 1)
-      .filter((row) => row.day >= fromDay && row.day <= toDay);
+    // The stored daily rows: getHistory takes the newest rows, and one row
+    // per day means `days + 1` newest rows always cover the drawn window.
+    // They are read once at the overlay series' deeper depth (the warm-up
+    // below reaches OVERLAY_WARMUP_DAYS before the window) and filtered per
+    // use, so the two series never see different rows.
+    const storedDailyRows = marketStore.getHistory(
+      db,
+      itemId,
+      days.value + 1 + marketHistory.OVERLAY_WARMUP_DAYS
+    );
+    const dailyRows = storedDailyRows.filter((row) => row.day >= fromDay && row.day <= toDay);
     // The archive half is bounded (issue #573): a range within the default
     // window serves every hourly row (guarded at the capture's hourly worst
     // case), a longer range answers one point per day — the day's newest
@@ -818,13 +824,43 @@ router.get('/history/:itemId', async (req, res, next) => {
       now
     });
 
+    // The overlays are counted in stored UTC days, never in served points
+    // (issue #1237): on an hourly range a point-count window under the
+    // "30-day MA" label spans about 30 hours, because the served series
+    // holds up to 24 captures a day. The overlay input is one point per
+    // stored UTC day — the long ranges' own downsampling — over a span
+    // warmed OVERLAY_WARMUP_DAYS days before the drawn one, so the
+    // 30/90/200-day averages and the 90-day median fill at the window's
+    // first point when stored history reaches back that far (the legacy view
+    // reads the store's whole depth for the same reason). buildOverlays runs
+    // over that series unchanged — its windows count stored days there — and
+    // the values are mapped onto the served points by day: every capture of
+    // a day carries its day's overlay value, and the arrays stay
+    // index-aligned with the points.
+    const overlayFromDay = marketHistory.overlayWindowStart(fromDay);
+    const overlaySeries = marketHistory.buildRange({
+      dailyRows: storedDailyRows.filter((row) => row.day >= overlayFromDay && row.day <= toDay),
+      archiveRows: liveArchive.getSeriesPerDay(db, itemId, {
+        from: `${overlayFromDay}T00:00:00.000Z`,
+        to
+      }),
+      fromDay: overlayFromDay,
+      toDay,
+      now
+    }).points;
+    const overlays = marketHistory.alignOverlaysToPoints(
+      points,
+      overlaySeries,
+      chartStats.buildOverlays(overlaySeries)
+    );
+
     return res.json({
       itemId,
       name: item ? item.name : null,
       range: { days: days.value, from, to },
       points,
       days_stored: marketStore.countStoredDays(db, itemId),
-      overlays: chartStats.buildOverlays(points),
+      overlays,
       gaps,
       sources: marketHistory.describeSources(points, { fromDay, toDay })
     });
