@@ -56,13 +56,16 @@ describe('CollectionDetail load error', () => {
     expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
   });
 
-  it('a collection the backend does not know says so, with the retry beside it', async () => {
+  it('a collection the backend does not know says so, and leads back', async () => {
     api.getCollection.mockRejectedValueOnce({ response: { status: 404 } });
 
     renderPage();
 
     expect(await screen.findByText('Collection not found')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+    // A missing collection is not a failed request: the way back is the
+    // action, and a Retry would only 404 again.
+    expect(screen.getByRole('button', { name: 'Back to collections' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
   });
 
   it('a failed load on a route move replaces the collection already on screen', async () => {

@@ -21,6 +21,7 @@ const wikiTitles = require('./wikiTitles');
 const reviewLedger = require('./reviewLedger');
 const { slugify } = require('./slugify');
 const { compareCodeUnits } = require('./compareCodeUnits');
+const { NAME_MAX } = require('../middleware/validate');
 const crypto = require('crypto');
 
 const RECIPE_SELECT = ['page_name', 'production_json'];
@@ -277,6 +278,21 @@ function harvestRecipes(rows, byName) {
 // without an upgrade, different material tiers — the wiki's own version
 // labels). Rather than N identically-named methods with different numbers,
 // suffix each variant with what makes it different.
+// The methods name ceiling is validate.js's NAME_MAX: parseName rejects
+// anything longer on updates, so disambiguated variant names must stay inside
+// it too.
+
+// Cut to at most maxUnits UTF-16 code units without splitting a surrogate
+// pair: a cut landing between the pair's two units backs off one unit and
+// drops the whole character rather than storing a lone half (#1166).
+function cutCodeUnitsSafe(text, maxUnits) {
+  if (text.length <= maxUnits) return text;
+  let cut = text.slice(0, maxUnits);
+  const lastUnit = cut.charCodeAt(cut.length - 1);
+  if (lastUnit >= 0xd800 && lastUnit <= 0xdbff) cut = cut.slice(0, -1);
+  return cut;
+}
+
 function disambiguateVariantNames(methods) {
   const groups = new Map();
   for (const method of methods) {
@@ -305,10 +321,23 @@ function disambiguateVariantNames(methods) {
           suffix = String(index + 1);
         }
       }
-      let finalName = `${method.name} (${suffix})`.slice(0, 200);
+      // The candidate cuts the BASE to reserve room for the whole " (label)"
+      // tail, so the suffix and the uniqueness counter always survive the
+      // ceiling (#1166 — #1147's rule at this end): a page_name at the cap
+      // used to slice the candidate from the left instead, which threw the
+      // suffix away and landed every variant of the page on one identical
+      // truncated string, and the loop below could then never change the
+      // string it re-tested (the counter's digits sat past the cut), hanging
+      // the harvest with its worker pinned.
+      const candidate = (label) => {
+        const tail = ` (${label})`;
+        const base = cutCodeUnitsSafe(method.name, Math.max(0, NAME_MAX - tail.length));
+        return `${base}${tail}`;
+      };
+      let finalName = candidate(suffix);
       let counter = 2;
       while (used.has(finalName)) {
-        finalName = `${method.name} (${suffix} ${counter++})`.slice(0, 200);
+        finalName = candidate(`${suffix} ${counter++}`);
       }
       used.add(finalName);
       method.name = finalName;

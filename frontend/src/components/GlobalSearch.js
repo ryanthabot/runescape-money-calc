@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getApiErrorMessage, searchAll } from '../api';
+import { isModalOpen } from './Modal';
 import { SearchIcon } from './icons';
 import '../styles/GlobalSearch.css';
 
@@ -60,13 +61,17 @@ function groupResults(results) {
 // every opening starts from a fresh one: an empty query, no results, the
 // highlight on the first option. Nothing has to be reset when it opens.
 function GlobalSearch({ open, onOpenChange }) {
-  // Ctrl+K (Cmd+K too) opens the palette from any page. Closing it again with
-  // the shortcut is the palette's own listener, so the key never toggles twice.
+  // Ctrl+K (Cmd+K too) opens the palette from any page - but not while a
+  // modal dialog is open: nothing may take focus above one, and the palette
+  // would start exactly the two-dialogs fight the dialog guards could not
+  // arbitrate. Closing it again with the shortcut is the palette's own
+  // listener, so the key never toggles twice.
   useEffect(() => {
     if (open) return undefined;
     const onKeyDown = (event) => {
       if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
       if (event.key !== 'k' && event.key !== 'K') return;
+      if (isModalOpen()) return;
       event.preventDefault();
       onOpenChange(true);
     };

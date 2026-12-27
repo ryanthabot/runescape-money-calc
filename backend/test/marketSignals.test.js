@@ -134,6 +134,16 @@ describe('marketSignals.computeSignals', () => {
     expect(
       labels(computeSignals({ live: { buy: 200, sell: null, buyTime: null, sellTime: null } }))
     ).toEqual([]);
+    // A non-positive side is no quote (#1164): a 0 sell against a real buy
+    // is not a 200% spread — the guard needs the price positive, not merely
+    // numeric.
+    expect(
+      labels(
+        computeSignals({
+          live: { buy: 100, sell: 0, buyTime: '2026-12-20T10:00:00.000Z', sellTime: '2026-12-20T09:00:00.000Z' }
+        })
+      )
+    ).toEqual([]);
     expect(labels(computeSignals({ live: null }))).toEqual([]);
   });
 

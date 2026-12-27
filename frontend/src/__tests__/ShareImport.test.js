@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import ShareImport from '../pages/ShareImport';
 import { createMethod } from '../api';
 import { LayoutProvider } from '../context/LayoutContext';
+import { checkShareCodeLength } from '../shareCodeLimits';
 
 vi.mock('../api', async (importOriginal) => {
   const { mockApi } = await import('../test/apiMock');
@@ -111,6 +112,29 @@ describe('ShareImport', () => {
       const n = screen.getByText('Copied!');
       expect(n).toHaveAttribute('role', 'status');
     });
+  });
+
+  it('share onward rebuilds a link the import admits when the text carries control characters', async () => {
+    // #1160: a description with a pasted control character used to re-encode
+    // into a link the app's own import refuses with "Share code is too long".
+    // The builder strips them; a newline travels (it writes 2 characters).
+    const code = MethodCodec.encodeMethod({
+      name: 'Noisy method',
+      description: 'First' + String.fromCharCode(1) + 'line' + String.fromCharCode(10) + 'Second',
+      wiki_url: 'https://runescape.wiki/w/Foo',
+      inputs: [],
+      outputs: [],
+    });
+    renderPage();
+    await paste(code);
+    await userEvent.click(screen.getByRole('button', { name: 'Share onward' }));
+
+    const share = await screen.findByRole('dialog', { name: 'Share "Noisy method"' });
+    const url = within(share).getByLabelText('Share link').value;
+    expect(() => checkShareCodeLength(url)).not.toThrow();
+    expect(MethodCodec.decodeMethod(url).description).toBe(
+      'Firstline' + String.fromCharCode(10) + 'Second'
+    );
   });
 
   it('a pasted text that does not decode is announced, and the field stays', async () => {

@@ -4,6 +4,9 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import * as api from '../api';
 import { LayoutProvider, LAYOUT_STORAGE_KEY } from '../context/LayoutContext';
+import { checkShareCodeLength } from '../shareCodeLimits';
+import '../../../shared/methodCodec.js';
+const MethodCodec = typeof self !== 'undefined' ? self.MethodCodec : undefined;
 
 vi.mock('../api', async (importOriginal) => {
   const { mockApi } = await import('../test/apiMock');
@@ -272,6 +275,32 @@ describe('Methods compare panel', () => {
     const detail = container.querySelector('.method-detail');
     expect(within(detail).getByRole('heading', { name: 'Headless shafts' })).toBeInTheDocument();
     expect(within(detail).getByText('+90,000 gp')).toBeInTheDocument();
+  });
+});
+
+describe('Methods share link', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    api.getMethodsHarvestStatus.mockResolvedValue(IDLE_HARVEST);
+    api.getMethods.mockResolvedValue(page(METHODS));
+  });
+
+  it('a method whose text carries control characters shares a link the import admits', async () => {
+    // #1160: a description with a pasted control character used to encode
+    // into a link the app's own import refuses with "Share code is too long".
+    // The builder strips them from the payload before encoding.
+    api.getMethods.mockResolvedValue(
+      page([method({ id: 4, name: 'Noisy', description: 'Step one' + String.fromCharCode(1) + 'step two' })])
+    );
+    renderMethods();
+    await userEvent.click((await openButtons())[0]);
+    await userEvent.click(screen.getByRole('button', { name: 'Share' }));
+
+    const share = await screen.findByRole('dialog', { name: 'Share "Noisy"' });
+    const url = within(share).getByLabelText('Share link').value;
+    expect(() => checkShareCodeLength(url)).not.toThrow();
+    expect(MethodCodec.decodeMethod(url).description).toBe('Step onestep two');
   });
 });
 

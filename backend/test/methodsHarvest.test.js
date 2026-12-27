@@ -690,4 +690,115 @@ describe('POST /api/methods/harvest (wiki import)', () => {
     for (const [page, pageId] of pages) expectPageIds(page, pageId);
     expectNeverResolved();
   });
+
+  // Issue #1166: a recipe's display name is the full page_name, which can sit
+  // at or near the methods name ceiling (validate.js's NAME_MAX = 200). The
+  // variant suffix must survive that ceiling (the base is cut to reserve room
+  // for it — #1147's rule at this end), two candidates must never collapse
+  // onto one string (the pre-fix uniqueness loop then never terminated and
+  // the harvest hung with its worker pinned), and no cut may split a
+  // surrogate pair. These tests run LAST: each harvest replaces the whole
+  // wiki set, and the earlier tests assert the counts the fixture rows leave.
+  describe('variant names on page names at the 200-char cap (#1166)', () => {
+    // Two variants of one page: different materials (each sibling yields the
+    // other's material as its suffix) and different outputs (distinct rows).
+    function twoVariantRecipes(pageName) {
+      const production = (material, output) => JSON.stringify({
+        skill: true,
+        facility: 'Test altar',
+        members: 'No',
+        outputs: [{ name: output, quantity: '1' }],
+        materials: [{ name: material, quantity: '1' }],
+        skills: [{ name: 'Runecrafting', level: '1', experience: '5' }]
+      });
+      return [
+        { page_name: pageName, production_json: production('Pure essence', 'Air rune') },
+        { page_name: pageName, production_json: production('Rune essence', 'Limpwurt root') }
+      ];
+    }
+
+    // True when the text holds a high surrogate without its low partner (or
+    // the reverse): a cut that split one character in two.
+    function hasLoneSurrogate(text) {
+      for (let i = 0; i < text.length; i += 1) {
+        const unit = text.charCodeAt(i);
+        const highNext = i + 1 < text.length ? text.charCodeAt(i + 1) : 0;
+        const highPrev = i > 0 ? text.charCodeAt(i - 1) : 0;
+        const isHigh = unit >= 0xd800 && unit <= 0xdbff;
+        const isLow = unit >= 0xdc00 && unit <= 0xdfff;
+        if (isHigh && !(highNext >= 0xdc00 && highNext <= 0xdfff)) return true;
+        if (isLow && !(highPrev >= 0xd800 && highPrev <= 0xdbff)) return true;
+      }
+      return false;
+    }
+
+    async function variantsOf(pageName) {
+      const res = await listMethods('?origin=wiki&limit=200');
+      return res.body.methods.filter((m) => m.wiki_page === pageName);
+    }
+
+    it('keeps the full variant suffix when the page name sits at the cap', async () => {
+      const longPage = 'Harvesting an absurdly long page title'.padEnd(200, 'x');
+      expect(longPage).toHaveLength(200);
+      setBuckets({ recipes: twoVariantRecipes(longPage) });
+      const body = await harvestAndWait();
+      expect(body.last_success.imported_recipes).toBe(2);
+
+      // ' (Pure essence)' / ' (Rune essence)' are 15 units each: the base is
+      // cut to 185 so the whole suffix survives inside the 200-unit ceiling.
+      const variants = await variantsOf(longPage);
+      expect(variants).toHaveLength(2);
+      // Sorted so the whole pair is asserted at once — the diff shows both
+      // stored names when the suffix is cut away.
+      expect(variants.map((m) => m.name).sort()).toEqual([
+        `${longPage.slice(0, 185)} (Pure essence)`,
+        `${longPage.slice(0, 185)} (Rune essence)`
+      ]);
+    });
+
+    it('still disambiguates near-cap names cut mid-suffix, without hanging', async () => {
+      // Just under the cap the pre-fix slice kept only the suffix's first
+      // letters (' (Pur' / ' (Run') — the suffix's tail cut away mid-word
+      // (and at the exact cap every candidate collapses onto one string,
+      // spinning the uniqueness loop forever: the harvest never finishes).
+      // Either way the suffix must come out whole.
+      const longPage = 'Baking the longest loaves in the wiki'.padEnd(195, 'x');
+      expect(longPage).toHaveLength(195);
+      setBuckets({ recipes: twoVariantRecipes(longPage) });
+      const body = await harvestAndWait();
+      expect(body.last_success.imported_recipes).toBe(2);
+
+      const variants = await variantsOf(longPage);
+      expect(variants).toHaveLength(2);
+      expect(variants.map((m) => m.name).sort()).toEqual([
+        `${longPage.slice(0, 185)} (Pure essence)`,
+        `${longPage.slice(0, 185)} (Rune essence)`
+      ]);
+      const names = variants.map((m) => m.name);
+      expect(new Set(names).size).toBe(names.length);
+    });
+
+    it('never splits a surrogate pair when cutting the base name', async () => {
+      // An astral character straddles the cut boundary: the cut backs off one
+      // unit and drops the whole character rather than storing a lone
+      // surrogate half.
+      const longPage = 'a'.repeat(184) + '\u{1F389}' + 'b'.repeat(17);
+      expect(longPage).toHaveLength(203);
+      setBuckets({ recipes: twoVariantRecipes(longPage) });
+      const body = await harvestAndWait();
+      expect(body.last_success.imported_recipes).toBe(2);
+
+      const variants = await variantsOf(longPage);
+      expect(variants).toHaveLength(2);
+      expect(variants.map((m) => m.name).sort()).toEqual([
+        `${'a'.repeat(184)} (Pure essence)`,
+        `${'a'.repeat(184)} (Rune essence)`
+      ]);
+      for (const variant of variants) {
+        expect(variant.name.length).toBeLessThanOrEqual(200);
+        expect(hasLoneSurrogate(variant.name)).toBe(false);
+        expect(variant.name.endsWith(' (Pure essence)') || variant.name.endsWith(' (Rune essence)')).toBe(true);
+      }
+    });
+  });
 });

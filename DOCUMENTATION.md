@@ -506,12 +506,19 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   into `…/share#RS3M1.<payload>` URLs (versioned, validated, utf8-safe) — zero server
   involvement; `/share` page decodes and saves. Import holds the codec's own caps:
   `frontend/src/shareCodeLimits.js` refuses a fragment or pasted text over 200 000
-  characters before decoding (the longest code the encoder writes — multi-byte text at
-  every field cap — is about 171 900 characters), a decoded description (5000), skill
-  (100), intensity (50) or wiki_url (500) past its cap, and a decoded base_xp (finite,
-  at least 0, rounded to 2 decimals) or iterations_per_hour (integer 0..1 000 000)
-  past the encoder's bounds; the `/share` page and My Methods' import both use
-  it. The codec suite is `backend/test/codec.test.js`, run by `npm test --prefix backend`.
+  characters before decoding (the longest code the encoder writes from ordinary text —
+  multi-byte text at every field cap — is about 172 000 characters), a decoded
+  description (5000), skill (100), intensity (50) or wiki_url (500) past its cap, and a
+  decoded base_xp (finite, at least 0, rounded to 2 decimals) or iterations_per_hour
+  (integer 0..1 000 000) past the encoder's bounds; the `/share` page and My Methods'
+  import both use it. Encode holds the same contract: every share action (Methods, My
+  Methods, the import page's Share onward) builds its link with
+  `buildShareLink` in that module, which strips the text characters JSON.stringify
+  escapes past the 3-bytes-per-unit budget (control characters without a short escape,
+  lone surrogates — ordinary text, newlines included, is untouched) and refuses with a
+  clear message before a link is shown or copied if the built link is still past the
+  import's limit. The codec suite is `backend/test/codec.test.js`, run by
+  `npm test --prefix backend`.
 - **Experience curve** (`shared/xpCurve.js`): the one implementation of the RuneScape
   XP curve (`levelForXp`, `xpForLevel`, `xpBetween`), pure and isomorphic with no I/O;
   levels 1-99 and the virtual continuation above, summed exactly with BigInt. The wiki
@@ -530,7 +537,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
    Modal (ConfirmModal is its danger wrapper) - a dialog renders into `<body>`, so it
    covers the whole window whatever page opened it, the page behind it stays
    still and focus stays inside it (pulled back when it leaves, and when a busy
-   action disables the control that had it); dev-only showcase at /components
+   action disables the control that had it); with two dialogs open - a confirm
+   over a form - the topmost one alone enforces those guards and takes the
+   keys, and closing it restores the opener and the guards of the dialog
+   beneath; dev-only showcase at /components
    and /dev/components, whose form sections take part in the layout setting;
    control sizes, dialog widths and the status
    tints are tokens (`--control-h`, `--control-h-sm`, `--dialog-width`,
@@ -553,7 +563,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   (`designTokens.test.js`), and every text token reaches 4.5:1 on every surface
   (`contrast.test.js`). The shell (`Dashboard.js`) groups the navigation by the vision's three
   questions — Market (Search, Screener, High Alch, Shop Deals), Money making (Methods, Guides,
-  Calculators, My Methods), Yours (Saved, Watchlist, Frequent, Collections, Trades) — under a field-shaped Quick
+  Calculators, My Methods), Yours (Saved, Watchlist, Frequent, Collections, Trades) - under a field-shaped Quick
   find, and offers a skip link as the first tab stop; `e2e/shell.spec.js` scans the whole
   document with axe (the other specs scan one page root each) and walks the skip link. The
   shared `DataTable` runs at 35px rows (28px in Ledger) with mono figures and pill sort chips;
@@ -614,9 +624,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
    loaded count stay, and the shared `ErrorState` takes the loading line's place under the
    rows (`DataTable`'s `loadMoreError`) with a Retry that asks for that chunk again at its
    own offset; the sentinel stays quiet until then. Only a failed first chunk is the page's
-   error (#698). The machine behind every chunked list — the query key, the revision of a
+   error (#698). The machine behind every chunked list - the query key, the revision of a
    re-read and the attempt, the offset the next chunk asks for, the fresh-vs-append answer,
-   the failed-chunk split and the sentinel guard — is one shared hook,
+   the failed-chunk split and the sentinel guard - is one shared hook,
    `frontend/src/useChunkedList.js`, which the pages (these two, Trades, the
    market home's price tables, the Screener and My Methods) feed their own request builder,
    failure wording and answer side effects. Its `refresh()` re-reads the same
@@ -637,8 +647,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   (a ranged answer's `gaps` drawn as hatched, labelled unknown stretches, the price line and
   every moving-average overlay broken across them, their spans named in the chart's accessible
   description and listed in a visible note under it; a gap is cut to the answer's `range`
-  narrowed to the pressed window, and one at the window's edge keeps its days as slots at the
-  plot's edge, so a range whose data stops early never reads as if it reached the end; a band
+  narrowed to the pressed window when the drawn points begin inside it, and keeps its own days
+  when they reach back past it — an item with fewer stored points than the window's days
+  (issue #1161); one at the window's edge keeps its days as slots at the plot's edge, so a
+  range whose data stops early never reads as if it reached the end; a band
   too narrow for its span shows the length alone; a day with no stored price is a gap, not a
   point, so a volume stored for it has no bar — the chart reads a price per point and its
   overlays are index-aligned to the points);
@@ -880,6 +892,24 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   each of the layout's other arrangement stylesheets last in turn, because those files land
   in no fixed order and a page's rule at a shared rule's own weight is won by whichever
   loaded last.
+- **The Collections pages in the design direction** (round 2, slice 9 of
+  `docs/design/direction.md`; its section 6.20 holds every decision): the two pages join the
+  Yours family (slice 8). **The list** is the shared page header with New collection as its one
+  primary action, a strip of three `Stat`s (the collections, their item rows, and the guide
+  price total in the sheen with how many sets are not fully priced), and the collections as
+  the shared `DataTable` in the layout's own arrangement: each row's item count, notes and
+  total, with Rename and Delete. Rename and New collection are dialogs on the shared form
+  controls; Delete asks through `ConfirmModal`. **A collection's page** reads its name from the
+  address, leads with its total in a hero region, edits its notes and each row's quantity in
+  place, reorders a row with Move up / Move down (the whole order renumbered 1 to n, the list
+  read again after), adds items through the shared `ItemPicker` in a dialog with a quantity,
+  exports the set as JSON, and asks before removing an item. Every price says its kind
+  (`priceKind.js`'s words) and the page's guide-prices chip ages them; an unknown figure is the
+  em dash with its reason, never 0. `GET /api/collections` now also answers each collection's
+  items (their id and quantity), so one `GET /api/prices` request prices every set on the list.
+  The files are clean under `react-hooks/set-state-in-effect`, and
+  `e2e/yours-arrangements.spec.js` pins the two pages' Ledger and Panels arrangement with the
+  other Yours pages'.
 - **Saved items and frequent items prices**: the Saved and Frequent pages price every row
   from the batch `GET /api/prices` endpoint (chunks of 100 ids, all chunks at once, once per
   visit, keyed by the ids — `frontend/src/useCataloguePrices.js`). Each row names its
@@ -893,20 +923,20 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `ErrorState` and a Retry, every unread figure the em dash. The collections pages share
   the pattern: a failed load (Collections, Frequent Items, Collection Detail's own load)
   renders its error with a Retry, a load error is kept apart from mutation feedback so the
-  Retry never attaches to a failed create, pin or delete, and Collection Detail's failed
-  prices request is an inline `price-error` with a Retry whose unanswered figures read
-  "Unavailable" — a failed request never renders the unknown marker that stands for an item
-  nothing prices.
+  Retry never attaches to a failed create, pin or delete, and a failed prices request keeps
+  the rows with one `ErrorState` and a Retry, every figure it left unanswered the em dash -
+  a failed request never invents a figure, and it is not rendered as the unknown marker an
+  item nothing prices earns (the hero's line names the failure while it stands).
 - **The watchlist API** (`backend/src/routes/watchlist.js`, mounted at `/api/watchlist`;
   the page is the design direction's slice 8 above): `GET /api/watchlist` serves the stored
   rows (`id`, `item_name`, `api_item_id`, `note`, `position`, `created_at`, ordered by
   position then id), each with a `wiki_url` resolved from the catalogue's current name for
-  the row's game item id and a `price` object on the same ladder as `GET /api/prices` — the
+  the row's game item id and a `price` object on the same ladder as `GET /api/prices` - the
   cached `/latest` quote first (kind `latest`), then the catalogue price (kind `dump`, the
-  mapping's price or value), then null with kind `unknown`, never a fabricated 0 — every
+  mapping's price or value), then null with kind `unknown`, never a fabricated 0 - every
   figure carrying `fetched_at`/`age_seconds`, the catalogue snapshot's instant (null before
   the first successful fetch of this process). Local-first (#1135): a catalogue read that
-  fails cold never fails the read — the stored rows still serve under the names they were
+  fails cold never fails the read - the stored rows still serve under the names they were
   saved under with `wiki_url` null (no catalogue to resolve one), and the ladder still runs
   on what the answer holds: a row whose id has a `/latest` quote is priced from it
   (kind `latest`) because that rung needs no catalogue (#1168), and only a row with neither
@@ -1448,8 +1478,8 @@ from documented RuneScape Wiki sources
 | price | per-item `/latest` price (5 min cache; a non-positive price is absent, never a quote), then `Module:GEPricesByIDs/data.json`; `routes/search.js` falls back to the item's value |
 | volume | `/latest` volume, then the last `/last90d` point, then `Module:GEVolumes/data.json` |
 | latest price, 90-day history | `https://api.weirdgloop.org/exchange/history/rs/{latest,last90d}` (5 min / 30 min cache) |
-| the six wiki market indexes (value, day change, each figure's own age) | the exchange API's index ids (`GE Common Trade Index`, `GE Food Index`, `GE Herb Index`, `GE Log Index`, `GE Metal Index`, `GE Rune Index`): one `/latest` request for all six plus each index's `/last90d` series, cached in `services/marketIndexes.js`, refreshed on the hourly poller tick, served by `GET /api/market/indexes` — a read refreshes only what is due (30-minute series TTL, 5-to-30-minute failure back-off, 5-minute hold after a failed `/latest`), so one failing series stays marked stale without failing the endpoint; each served index names its own series fetch (`series_fetched_at`), so a backed-off day change carries its age rather than the run's `fetched_at` |
-| live instant-buy/sell prices with trade times, 5m/1h averages with per-side volumes | `https://prices.runescape.wiki/api/v2/rs/{latest,5m,1h}` (`services/livePrices.js`, one bulk request per endpoint per refresh, shared by every caller: while the app is in use a read of a live-prices route after the endpoint's interval refreshes it — about a minute for `/latest`, 5 minutes for `/5m` and `/1h` — and `startLiveRefresh()` keeps the idle cadence on an unref'd 15-minute timer started from `startServer()`; `GET /api/prices/live` answers `fetchedAt` and a `stale` flag per endpoint's own interval; consumed by the item detail's `LivePricesPanel`, whose Refresh keeps the current figures on screen until the next snapshot arrives, by `GET /api/market/offer_hint`, and ranked across the whole catalogue by the flip finder `GET /api/market/flips`) |
+| the six wiki market indexes (value, day change, each figure's own age) | the exchange API's index ids (`GE Common Trade Index`, `GE Food Index`, `GE Herb Index`, `GE Log Index`, `GE Metal Index`, `GE Rune Index`): one `/latest` request for all six (a non-positive index price is absent, never a quote — the same rule as the per-item `/latest` price) plus each index's `/last90d` series, cached in `services/marketIndexes.js`, refreshed on the hourly poller tick, served by `GET /api/market/indexes` — a read refreshes only what is due (30-minute series TTL, 5-to-30-minute failure back-off, 5-minute hold after a failed `/latest`), so one failing series stays marked stale without failing the endpoint; each served index names its own series fetch (`series_fetched_at`), so a backed-off day change carries its age rather than the run's `fetched_at` |
+| live instant-buy/sell prices with trade times, 5m/1h averages with per-side volumes | `https://prices.runescape.wiki/api/v2/rs/{latest,5m,1h}` (`services/livePrices.js`, one bulk request per endpoint per refresh, shared by every caller: while the app is in use a read of a live-prices route after the endpoint's interval refreshes it — about a minute for `/latest`, 5 minutes for `/5m` and `/1h` — and `startLiveRefresh()` keeps the idle cadence on an unref'd 15-minute timer started from `startServer()`; the parser keeps the same rule as the catalogue path — a non-positive price is not a price, so a 0 or negative side (instant or block average) parses as the documented null "never seen this side", never as a live quote of 0 gp, while a 0 volume stays the honest "no trades"; `GET /api/prices/live` answers `fetchedAt` and a `stale` flag per endpoint's own interval; consumed by the item detail's `LivePricesPanel`, whose Refresh keeps the current figures on screen until the next snapshot arrives, by `GET /api/market/offer_hint`, and ranked across the whole catalogue by the flip finder `GET /api/market/flips`) |
 | stored market history | hourly `price_history` snapshots written from the merged catalogue (the daily half), plus a change-only hourly capture of the reported-trade feed's /latest prices into `live_price_archive` (schema 013, `services/liveArchive.js`, 400-day retention) on the same poller tick, served by `GET /api/market/archive/:itemId`; read back beyond the wiki's window by `GET /api/market/history/:itemId?days=` (Part A) |
 | seasonal event calendar (Double XP, holiday events) | `https://runescape.wiki/w/Double_XP` (its Events table) and each year's holiday event page, the year lists from the Events navbox `https://runescape.wiki/w/Template:Events` (holiday occurrences read 2026-12-21); Halloween and Easter have no dates on their listing pages, so the harvest takes each one's newest year page from `https://runescape.wiki/w/Events` and reads that page's `{{Infobox Event}}` release and end dates (read 2026-12-21): the occurrence dates stored in `backend/src/data/seasonal-events.json`, attributed "Data from the RuneScape Wiki", served by `GET /api/market/seasonal` (current and upcoming windows with wiki links; `?api_item_id=` adds that item's track record from the archive above); `POST /api/market/seasonal/refresh` re-reads those listing pages into `seasonal_occurrences` (schema 025, upsert only, merged under the curated file) |
 | wiki Update index and joined Update pages' text (update warnings) | `https://runescape.wiki/api.php` (read 2026-12-20): action=bucket over the wiki's `update` bucket (`page_name`, unix `date`, `type`, `year`, `month`, `day` — Module:Update's index, ~5.1k rows back to 2004) into `wiki_updates` (schema 024), and action=parse (`prop=text`) for each joined Update page's rendered text, cached beside its embedded official news post URLs — both "Data from the RuneScape Wiki", fetched one request at a time under the politeness budget, never on a GET |

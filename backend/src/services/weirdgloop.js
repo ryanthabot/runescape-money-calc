@@ -227,7 +227,11 @@ async function getLatestEntries(ids) {
   for (const [id, entry] of Object.entries(data)) {
     if (!entry || typeof entry !== 'object') continue;
     entries[id] = {
-      price: Number.isFinite(entry.price) ? entry.price : null,
+      // Same rule as fetchLatestPrices above (#1140): the exchange answers a
+      // 0 price for an entry it has no usable quote for, and a non-positive
+      // price is not a price (#1171). Null walks buildIndex's null path and
+      // the front-end em dash instead of serving 0 as a live index quote.
+      price: Number.isFinite(entry.price) && entry.price > 0 ? entry.price : null,
       volume: Number.isFinite(entry.volume) ? entry.volume : null,
       timestamp: entry.timestamp || null
     };

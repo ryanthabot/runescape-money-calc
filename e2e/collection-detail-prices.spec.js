@@ -47,11 +47,11 @@ function blockingViolations(violations) {
   );
 }
 
-test('collection detail ages its guide prices: each row and the total', async ({ page, request }) => {
+test('collection detail prices every row once and names each figure’s kind, with no row age of its own', async ({ page, request }) => {
   // Seed through the app's own API: the whip is priced from the reported-trade
   // feed (e2e/server.js answers a fresh per-item timestamp) and the nature
   // rune from the catalogue's value alone (not in latest-prices.json), so the
-  // two age paths both render.
+  // two kind paths both render.
   const created = await request.post(`${API}/api/collections`, {
     data: { collection_name: COLLECTION_NAME, notes: 'Seeded by collection-detail-prices.spec.js.' }
   });
@@ -66,30 +66,37 @@ test('collection detail ages its guide prices: each row and the total', async ({
   }
 
   await page.goto(`/collections/${collection.id}`);
-  const rows = page.locator('.collection-item');
-  await expect(rows).toHaveCount(2);
+  const whip = page
+    .locator('.collection-detail-page .data-table-card, .collection-detail-page .data-table-row', { hasText: 'Abyssal whip' })
+    .first();
+  const rune = page
+    .locator('.collection-detail-page .data-table-card, .collection-detail-page .data-table-row', { hasText: 'Nature rune' })
+    .first();
 
-  const whip = rows.filter({ hasText: 'Abyssal whip' });
-  const rune = rows.filter({ hasText: 'Nature rune' });
+  // The whip: feed-priced (1,600,000 × 2), named by its kind. The rune:
+  // catalogue-priced from the bulk module (214 × 100), its own kind word.
+  // The total sums both (3,200,000 + 21,400).
+  await expect(whip).toContainText('1,600,000');
+  await expect(whip).toContainText('3,200,000');
+  await expect(whip).toContainText('Guide price (latest)');
+  await expect(rune).toContainText('214');
+  await expect(rune).toContainText('21,400');
+  await expect(rune).toContainText('Guide price (daily)');
+  await expect(page.locator('.collection-total-figure')).toHaveText('3,221,400 gp');
 
-  // The whip: feed-priced (1,600,000 × 2). The rune: catalogue-priced from
-  // the bulk module (214 × 100). The total sums both (3,200,000 + 21,400).
-  await expect(whip.locator('.item-unit-price')).toHaveText('1.6m gp ea');
-  await expect(whip.locator('.item-subtotal')).toHaveText('3.2m gp');
-  await expect(rune.locator('.item-unit-price')).toHaveText('214 gp ea');
-  await expect(rune.locator('.item-subtotal')).toHaveText('21.4k gp');
-  await expect(page.locator('.grand-total-value')).toHaveText('3,221,400 gp');
-
-  // Every priced figure carries its age as the shared chip: the whip by the
-  // feed's own instant, the rune by the catalogue fetch the response named,
-  // and the total by the stalest of them.
-  await expect(whip.locator('.rs-data-status-text')).toHaveText(/^Live · updated /);
-  await expect(rune.locator('.rs-data-status-text')).toHaveText(/^Live · updated /);
-  await expect(page.locator('.total-label .rs-data-status-text')).toHaveText(/^Live · updated /);
+  // No row claims an age of its own: the age words belong to the page's
+  // guide-prices chip, so nothing in the items region or the hero renders
+  // the shared chip or a guessed age — whatever instants the answer carried.
+  for (const scope of ['.collection-items', '.collection-summary']) {
+    const region = page.locator(scope);
+    await expect(region.locator('.rs-data-status')).toHaveCount(0);
+    await expect(region).not.toContainText('Live · updated');
+    await expect(region).not.toContainText('Stale ·');
+  }
 
   for (const theme of ['light', 'dark']) {
     await setTheme(page, theme);
-    await expect(whip.locator('.item-unit-price')).toHaveText('1.6m gp ea');
+    await expect(page.locator('.collection-total-figure')).toHaveText('3,221,400 gp');
 
     const violations = await scanPage(page);
     expect(blockingViolations(violations), `${theme}: ${JSON.stringify(violations, null, 2)}`).toEqual([]);
