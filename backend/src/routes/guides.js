@@ -379,6 +379,13 @@ router.post('/:id/refresh', async (req, res, next) => {
   }
 });
 
+// '<name> (copy)' trimmed to NAME_MAX (parseName's ceiling), with the suffix
+// reserved before truncating so a name at the limit still gets a
+// distinguishable copy that passes update validation. Same shape as methods'.
+function copyName(name) {
+  return `${String(name).slice(0, NAME_MAX - 7)} (copy)`;
+}
+
 router.post('/:id/duplicate', (req, res, next) => {
   try {
     const row = getGuideOr404(req, res);
@@ -390,7 +397,7 @@ router.post('/:id/duplicate', (req, res, next) => {
        VALUES (NULL, 'copy', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         row.id,
-        `${row.name} (copy)`.slice(0, NAME_MAX),
+        copyName(row.name),
         row.category,
         row.members,
         row.profit_per_hour_stated,

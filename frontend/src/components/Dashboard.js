@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import {
@@ -60,20 +60,82 @@ if (import.meta.env.DEV) {
   });
 }
 
+const FOCUSABLE =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+// Below 1025px the sidebar is the off-canvas drawer (Dashboard.css); above it
+// the navigation is permanent, so it must stay focusable and never trap the
+// focus. jsdom has no matchMedia, and its tests exercise the drawer, so there
+// it counts as one.
+const DRAWER_QUERY = '(max-width: 1024px)';
+
+function useDrawerMode() {
+  const [drawerMode, setDrawerMode] = useState(
+    () => typeof window.matchMedia !== 'function' || window.matchMedia(DRAWER_QUERY).matches
+  );
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return undefined;
+    const media = window.matchMedia(DRAWER_QUERY);
+    const onChange = (e) => setDrawerMode(e.matches);
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, []);
+  return drawerMode;
+}
+
 function Dashboard({ children }) {
   const { theme, toggleTheme } = useTheme();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
+  const drawerMode = useDrawerMode();
+  const sidebarRef = useRef(null);
+  const menuToggleRef = useRef(null);
+  const drawerWasOpen = useRef(false);
 
-  // ESC closes the drawer; nav clicks close it too (see onClick below).
+  // Opening the drawer takes the focus into it; closing hands it back to the
+  // toggle that opened it, never to an element the drawer hid (issue #1132).
+  useEffect(() => {
+    if (drawerOpen) {
+      sidebarRef.current?.querySelector(FOCUSABLE)?.focus();
+    } else if (drawerWasOpen.current) {
+      menuToggleRef.current?.focus();
+    }
+    drawerWasOpen.current = drawerOpen;
+  }, [drawerOpen]);
+
+  // ESC closes the drawer; nav clicks close it too (see onClick below). While
+  // it is open Tab and Shift+Tab cycle inside it, so the page behind the
+  // drawer is never reached from the keyboard.
   useEffect(() => {
     if (!drawerOpen) return undefined;
     const onKey = (e) => {
-      if (e.key === 'Escape') setDrawerOpen(false);
+      if (e.key === 'Escape') {
+        setDrawerOpen(false);
+        return;
+      }
+      if (e.key !== 'Tab' || !drawerMode) return;
+      const sidebar = sidebarRef.current;
+      if (!sidebar) return;
+      const focusables = Array.from(sidebar.querySelectorAll(FOCUSABLE));
+      if (focusables.length === 0) {
+        e.preventDefault();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first || document.activeElement === sidebar) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [drawerOpen]);
+  }, [drawerOpen, drawerMode]);
 
   // The dark theme is on, so the button offers the light one, and the reverse.
   const nextThemeLabel = theme === 'light' ? 'Dark Mode' : 'Light Mode';
@@ -89,6 +151,7 @@ function Dashboard({ children }) {
         {/* Mobile top bar — visible at narrow widths where the sidebar is a drawer */}
         <header className="mobile-topbar">
           <button
+            ref={menuToggleRef}
             type="button"
             className="menu-toggle"
             onClick={() => setDrawerOpen((open) => !open)}
@@ -118,7 +181,15 @@ function Dashboard({ children }) {
           />
         )}
 
-        <aside className="sidebar" id="app-sidebar">
+        {/* In drawer mode a closed sidebar is inert: off-screen means out of
+            the tab order and the accessibility tree (issue #1132). At desktop
+            width it is the permanent navigation and always available. */}
+        <aside
+          className="sidebar"
+          id="app-sidebar"
+          ref={sidebarRef}
+          inert={drawerMode && !drawerOpen ? '' : undefined}
+        >
           <div className="sidebar-header">
             <span className="wordmark">
               <span className="wordmark-mark" aria-hidden="true">
