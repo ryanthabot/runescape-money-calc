@@ -148,7 +148,8 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 - **High Alch** — every alchable item ranked by `high alch value − GE price − rune cost`,
   with buy limits and volumes. The nature and fire rune prices head the page, and the one
   assumption — fire runes per cast (0 with a fire staff) — is a stepper: every row's rune
-  cost and profit follow it. An item without a Grand Exchange price shows dashes, never a 0.
+  cost and profit follow it. An item without a Grand Exchange price shows dashes, never a 0,
+  and a rune without one leaves the rune cost and profit unknown too, never free.
   The list loads in chunks as you scroll: a later chunk that fails leaves the rows on screen
   in place, with a Retry under them for that chunk.
 - **Calculators** — Invention machine calculators at live prices: the alchemiser
