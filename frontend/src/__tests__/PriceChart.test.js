@@ -915,4 +915,94 @@ describe('PriceChart', () => {
     expect(chart).toHaveAccessibleDescription(/Sep 20, 2026 to Nov 5, 2026 \(47 days\)/);
     expect(container.querySelectorAll('.chart-gap-band')).toHaveLength(7);
   });
+
+  // The same clip's dense side, as #1117 shipped it and #1161 must not
+  // disturb: when the drawn points begin inside the pressed window — a dense
+  // item whose stored history is shorter than the answer's range — the
+  // window's calendar start still bounds the gaps, so the band is the
+  // window's own missing days and the line keeps its width.
+  function shortDenseHistory(startDay, endDay) {
+    // Every day from startDay to endDay holds a point; the answer declares 90
+    // days reaching back to Sep 20 with everything before startDay missing.
+    const start = Date.parse(`${startDay}T00:00:00Z`);
+    const end = Date.parse(`${endDay}T00:00:00Z`);
+    const days = [];
+    for (let t = start; t <= end; t += 86400000) days.push(new Date(t).toISOString().slice(0, 10));
+    return {
+      points: days.map((day, i) => ({ day, price: 1000 + i, volume: 10 + i })),
+      gaps: [
+        {
+          from: '2026-09-20',
+          to: new Date(start - 86400000).toISOString().slice(0, 10),
+          days: Math.round((start - Date.parse('2026-09-20T00:00:00Z')) / 86400000),
+          kind: 'no stored data'
+        }
+      ],
+      range: { days: 90, from: '2026-09-20T00:00:00.000Z', to: '2026-12-18T23:59:59.999Z' }
+    };
+  }
+
+  function renderHistory(data) {
+    api.getItemHistory.mockResolvedValue({
+      data: { points: data.points, gaps: data.gaps, range: data.range }
+    });
+    return render(<ItemHistoryChart itemId={4151} ranges={CHART_RANGES} />).container;
+  }
+
+  // Stored from Dec 14, inside the 7D window Dec 12-18: the band is the
+  // window's own two missing days, not the answer's 85-day leading stretch;
+  // over 1M it is that window's 25 missing days (Nov 19 to Dec 13).
+  it('cuts a short history’s leading stretch to the pressed window’s missing days', async () => {
+    const container = renderHistory(shortDenseHistory('2026-12-14', '2026-12-18'));
+    await screen.findByRole('img');
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Chart range' })).getByRole('button', { name: '7D' })
+    );
+    let chart = await screen.findByRole('img');
+    expect(chart).toHaveAccessibleDescription(/Dec 12, 2026 to Dec 13, 2026 \(2 days\)/);
+    expect(container.querySelectorAll('.chart-gap-band')).toHaveLength(1);
+
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Chart range' })).getByRole('button', { name: '1M' })
+    );
+    expect(screen.getByRole('img')).toHaveAccessibleDescription(
+      /Nov 19, 2026 to Dec 13, 2026 \(25 days\)/
+    );
+    expect(container.querySelectorAll('.chart-gap-band')).toHaveLength(1);
+  });
+
+  // Stored from the window's first day: nothing of the leading stretch is
+  // left inside the window, so no band is drawn at all.
+  it('draws no leading band when every day of the pressed window holds a point', async () => {
+    const container = renderHistory(shortDenseHistory('2026-12-12', '2026-12-18'));
+    await screen.findByRole('img');
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Chart range' })).getByRole('button', { name: '7D' })
+    );
+    const chart = await screen.findByRole('img');
+    expect(container.querySelectorAll('.chart-gap-band')).toHaveLength(0);
+    expect(chart).not.toHaveAccessibleDescription(/No stored price data/);
+  });
+
+  // A dense quarter minus Dec 10-11, 7D pressed: the window's seven days all
+  // hold a point, so a gap ending the day before it has no place on the
+  // drawn chart.
+  it('draws no band for a gap wholly before a dense pressed window', async () => {
+    const data = quarter();
+    const gap = { from: '2026-12-10', to: '2026-12-11', days: 2, kind: 'no stored data' };
+    const stored = data.points.map((point) => point.day < gap.from || point.day > gap.to);
+    api.getItemHistory.mockResolvedValue({
+      data: {
+        points: data.points.filter((_, i) => stored[i]),
+        gaps: [gap],
+        range: { days: 90, from: '2026-09-20T00:00:00.000Z', to: '2026-12-18T23:59:59.999Z' }
+      }
+    });
+    const { container } = render(<ItemHistoryChart itemId={4151} ranges={CHART_RANGES} />);
+    await screen.findByRole('img');
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Chart range' })).getByRole('button', { name: '7D' })
+    );
+    expect(container.querySelectorAll('.chart-gap-band')).toHaveLength(0);
+  });
 });

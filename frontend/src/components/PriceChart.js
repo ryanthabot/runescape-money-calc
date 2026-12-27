@@ -849,30 +849,39 @@ function PriceHistoryChart({
     series[overlay.key] = values.slice(offset);
   }
   const count = shown.length;
-  // The ranged answer's gaps, kept for the window that is drawn: the answer's
-  // own range (from/to) narrowed to the pressed range, or the shown points'
-  // span for an answer that carries none. A gap that ends before the first
-  // point or starts after the last is part of that window and stays: the plot
-  // reserves its days at the edge (HistoryChartSvg), so a range whose data
-  // stops early never reads as if it reached the end. Only a gap that touches
-  // the drawn series has a place on it.
+  // The ranged answer's gaps, kept for the window that is drawn: their bounds
+  // are the answer's own range (from/to), narrowed to the pressed window's
+  // calendar start when the drawn points begin inside it (#1117's dense
+  // edge), and left at their own days when the points reach back past it, as
+  // #1161's sparse case needs; an answer that carries no range is bounded by
+  // the shown points' span. A gap that ends before the first point or starts
+  // after the last is part of that window and stays: the plot reserves its
+  // days at the edge (HistoryChartSvg), so a range whose data stops early
+  // never reads as if it reached the end. Only a gap that touches the drawn
+  // series has a place on it.
   const firstDay = count > 0 ? pointDay(shown[0]) : '';
   const lastDay = count > 0 ? pointDay(shown[count - 1]) : '';
   const answerFrom =
     historyRange && typeof historyRange.from === 'string' ? historyRange.from.slice(0, 10) : '';
   const answerTo =
     historyRange && typeof historyRange.to === 'string' ? historyRange.to.slice(0, 10) : '';
-  // The clip's bounds: the answer's declared window — the days the gaps were
-  // counted over — or, when the answer carries none, the drawn days
+  // The clip's lower bound. The pressed window's calendar start bounds the
+  // gaps only when the drawn points start inside it — the dense case, where
+  // the window's days are the drawn days, so a range's own leading stretch
+  // must not crowd them out (#1117). When the drawn points reach back past
+  // it — an item storing fewer points than the window's days (issue #1161) —
+  // that calendar start sits inside the drawn span, and clipping to it
+  // dropped the holes the plot holds between its first point and the
+  // window's start and re-dated the one it straddled; the answer's declared
+  // window bounds instead. An answer with no range clips to the drawn days
   // themselves, so a legacy answer's gaps are narrowed to what the chart
-  // actually shows too. Not the pressed window's calendar start: the drawn
-  // window is a point count, so on an item that stores fewer points than the
-  // window's days the drawn points reach back well past it, and clipping to
-  // those calendar days dropped the holes the plot holds between its first
-  // point and the window's start and re-dated the one it straddled
-  // (issue #1161). What a gap must touch to be drawn is the drawn series
-  // itself, checked below.
-  const clipFrom = answerFrom || firstDay;
+  // actually shows too. What a gap must touch to be drawn is the drawn
+  // series itself, checked below.
+  const pressedFrom = answerTo ? addDays(answerTo, -(window - 1)) : '';
+  const clipFrom =
+    answerFrom && pressedFrom && firstDay >= pressedFrom && pressedFrom > answerFrom
+      ? pressedFrom
+      : answerFrom || firstDay;
   const clipTo = answerTo || lastDay;
   const drawnGaps =
     Array.isArray(gaps) && firstDay && lastDay
