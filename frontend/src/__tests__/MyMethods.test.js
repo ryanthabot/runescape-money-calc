@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, within, waitFor } from '@testing-library/react';
+import { render, screen, within, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MyMethods from '../pages/MyMethods';
 import { getMethods, createMethod, updateMethod, deleteMethod, searchItems, getApiErrorMessage } from '../api';
+import { MockIntersectionObserver } from '../test/intersectionObserverMock';
 import { LayoutProvider, LAYOUT_STORAGE_KEY } from '../context/LayoutContext';
 import { checkShareCodeLength } from '../shareCodeLimits';
 import '../../../shared/methodCodec.js';
@@ -311,13 +312,14 @@ describe('MyMethods list load', () => {
   // Regression (#264): the load used to ask for limit 1000, which the old
   // backend silently clamped to its 200 cap and the strict query parser now
   // answers 422 — the page rendered empty. It must ask for the cap itself,
-  // scoped to the player's own methods (#1128).
-  it('asks for the custom view at the server page cap of 200', async () => {
+  // scoped to the player's own methods (#1128), and page from offset 0
+  // (#1173): the route's total and the sentinel pull in the rest.
+  it('asks for the custom view at the server page cap of 200, from the first page', async () => {
     // The list reads the app layout, so the page sits in its provider; on
     // any layout the header's "New Method" is there once the page has drawn.
     renderPage();
     await screen.findAllByRole('button', { name: 'New Method' });
-    expect(getMethods).toHaveBeenCalledWith({ origin: 'custom', limit: 200 });
+    expect(getMethods).toHaveBeenCalledWith({ origin: 'custom', limit: 200, offset: 0 });
   });
 
   // Regression (#1128): the page asked the unscoped list and kept custom
@@ -351,6 +353,217 @@ describe('MyMethods list load', () => {
 
     expect(await screen.findByRole('row', { name: /My own method/ })).toBeInTheDocument();
     expect(screen.queryByText('No custom methods yet')).not.toBeInTheDocument();
+  });
+});
+
+// A custom method as the decorated list answers it.
+function customMethodRow(id, name, profitPerHour) {
+  return {
+    id, name, source: 'custom', skill: '', category: '', members: true,
+    intensity: '', description: '', requirements: [], inputs: [], outputs: [],
+    base_xp: 0, iterations_per_hour: 1000, wiki_url: '',
+    prices_known: true, profitPerIteration: 1, profitPerHour
+  };
+}
+
+// A stand-in for GET /api/methods with origin=custom: the server sorts by
+// profit per hour, descending, and answers one page of `limit` rows from
+// `offset` — the envelope { total, limit, offset, methods } of routes/methods.js.
+function servePages(methods) {
+  return (params = {}) => {
+    const limit = params.limit ?? 50;
+    const from = params.offset ?? 0;
+    return Promise.resolve({
+      data: {
+        total: methods.length,
+        limit,
+        offset: from,
+        methods: methods.slice(from, from + limit)
+      }
+    });
+  };
+}
+
+// #1173: the route answers a paginated envelope and accepts offset, but the
+// page read only `methods` from one first page of 200 — a player with more
+// custom methods than that saw the best 200 and nothing else, and a method
+// created below the shown pages was on no page the app ever fetched.
+describe('MyMethods list pagination', () => {
+  let consoleError;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    MockIntersectionObserver.instances = [];
+    vi.stubGlobal('IntersectionObserver', MockIntersectionObserver);
+    consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    consoleError.mockRestore();
+  });
+
+  function serverWithCount(count) {
+    return Array.from({ length: count }, (_, i) =>
+      customMethodRow(i + 1, `Method ${String(i + 1).padStart(3, '0')}`, 250000 - i * 1000)
+    );
+  }
+
+  it('loads the methods past the server page cap when the list reaches its end', async () => {
+    // 250 of the player's own methods; the route pages them 200 at a time.
+    const serverMethods = serverWithCount(250);
+    getMethods.mockImplementation(servePages(serverMethods));
+
+    renderPage();
+
+    // The first page is the server's cap of 200 rows, ending at Method 200;
+    // nothing beyond it is on screen yet.
+    await screen.findByRole('row', { name: /Method 200/ });
+    expect(screen.getByRole('row', { name: /Method 001/ })).toBeInTheDocument();
+    expect(screen.queryByRole('row', { name: /Method 201/ })).not.toBeInTheDocument();
+
+    // The player reaches the end of what is shown (the shared table's
+    // sentinel reports it); the page must ask for the next page and show it.
+    const sentinel = MockIntersectionObserver.instances[0];
+    expect(sentinel).toBeDefined();
+    act(() => sentinel.callback([{ isIntersecting: true }]));
+
+    await screen.findByRole('row', { name: /Method 250/ });
+    expect(getMethods).toHaveBeenLastCalledWith(
+      expect.objectContaining({ origin: 'custom', limit: 200, offset: 200 })
+    );
+    // Appended, never replacing the first page.
+    expect(screen.getByRole('row', { name: /Method 001/ })).toBeInTheDocument();
+  });
+
+  it('says how many of the total are on screen while a page remains', async () => {
+    getMethods.mockImplementation(servePages(serverWithCount(250)));
+
+    renderPage();
+
+    await screen.findByRole('row', { name: /Method 200/ });
+    expect(screen.getByText('Showing 200 of 250 methods')).toBeInTheDocument();
+  });
+
+  it('a method created below the loaded pages is on screen after the save', async () => {
+    // 210 methods; the one about to be created will rank last of 211, on the
+    // second page.
+    const serverMethods = serverWithCount(210);
+    getMethods.mockImplementation(servePages(serverMethods));
+    createMethod.mockImplementation(async (payload) => {
+      // The server stores it; its profit ranks below every shown row.
+      serverMethods.push(customMethodRow(9999, payload.name, -1));
+      return { data: { method: { id: 9999, name: payload.name, source: 'custom' } } };
+    });
+
+    renderPage();
+    await screen.findByRole('row', { name: /Method 200/ });
+
+    const newButtons = await screen.findAllByRole('button', { name: 'New Method' });
+    await userEvent.click(newButtons[0]);
+    await screen.findByRole('dialog', { name: 'New Method' });
+    await userEvent.type(within(dialog()).getByLabelText(/^Name/), 'Deep rank method');
+    await userEvent.click(within(dialog()).getByRole('button', { name: 'Create Method' }));
+
+    await screen.findByText('Created "Deep rank method".');
+    // The save's refresh must end with the created method on screen, even
+    // though it sits beyond the first fetched page.
+    await screen.findByRole('row', { name: /Deep rank method/ });
+    expect(getMethods).toHaveBeenCalledWith(
+      expect.objectContaining({ origin: 'custom', limit: 200, offset: 200 })
+    );
+  });
+
+  // The player's lists scroll with the page (direction.md 6.11); only a list
+  // longer than one server page takes the shared frame, because the sentinel
+  // must report the end only where a player can reach it.
+  it('keeps the page-scrolling list, and no sentinel, for a page-sized answer', async () => {
+    getMethods.mockImplementation(servePages(serverWithCount(200)));
+
+    renderPage();
+
+    await screen.findByRole('row', { name: /Method 200/ });
+    expect(document.querySelector('.my-methods-page')).not.toHaveClass('my-methods-page--paged');
+    // No onEndReached, so DataTable never observes a sentinel: a short list
+    // never asks for a second page.
+    expect(MockIntersectionObserver.instances).toHaveLength(0);
+    expect(screen.queryByText(/^Showing /)).not.toBeInTheDocument();
+  });
+
+  it('frames a list longer than one page, and keeps the frame for the visit', async () => {
+    getMethods.mockImplementation(servePages(serverWithCount(201)));
+
+    renderPage();
+
+    await screen.findByRole('row', { name: /Method 200/ });
+    expect(document.querySelector('.my-methods-page')).toHaveClass('my-methods-page--paged');
+    expect(MockIntersectionObserver.instances).toHaveLength(1);
+    expect(screen.getByText('Showing 200 of 201 methods')).toBeInTheDocument();
+
+    act(() => MockIntersectionObserver.instances[0].callback([{ isIntersecting: true }]));
+    await screen.findByRole('row', { name: /Method 201/ });
+    // The frame does not vanish under the player when the last page lands,
+    // and the count line is gone: the whole list is on screen.
+    expect(document.querySelector('.my-methods-page')).toHaveClass('my-methods-page--paged');
+    expect(screen.queryByText(/^Showing /)).not.toBeInTheDocument();
+  });
+
+  it('a method edited below its old rank is chased onto the screen after the save', async () => {
+    const serverMethods = serverWithCount(210);
+    // The method about to be edited stands above them all (an id of its own:
+    // the generated rows keep 1..210).
+    serverMethods.unshift(customMethodRow(301, 'Top method', 999999));
+    getMethods.mockImplementation(servePages(serverMethods));
+    updateMethod.mockImplementation(async (id, payload) => {
+      const row = serverMethods.find((m) => m.id === id);
+      row.name = payload.name;
+      // The save sinks its profit to last place, off the first page.
+      serverMethods.splice(serverMethods.indexOf(row), 1);
+      row.profitPerHour = -2;
+      serverMethods.push(row);
+      return { data: { method: { ...row } } };
+    });
+
+    renderPage();
+    const topRow = await screen.findByRole('row', { name: /Top method/ });
+
+    await userEvent.click(within(topRow).getByRole('button', { name: 'Edit' }));
+    await screen.findByRole('dialog', { name: 'Edit: Top method' });
+    await userEvent.type(within(dialog()).getByLabelText(/^Name/), ' v2');
+    await userEvent.click(within(dialog()).getByRole('button', { name: 'Save Changes' }));
+
+    await screen.findByText('Saved changes to "Top method v2".');
+    // The new rank is on the second page; the page must bring it back.
+    await screen.findByRole('row', { name: /Top method v2/ });
+    expect(getMethods).toHaveBeenCalledWith(
+      expect.objectContaining({ origin: 'custom', limit: 200, offset: 200 })
+    );
+  });
+
+  it('an imported method ranked past the loaded pages is chased onto the screen', async () => {
+    const serverMethods = serverWithCount(210);
+    getMethods.mockImplementation(servePages(serverMethods));
+    createMethod.mockImplementation(async (payload) => {
+      serverMethods.push(customMethodRow(9999, payload.name, -3));
+      return { data: { method: { id: 9999, name: payload.name, source: 'custom' } } };
+    });
+    const code = MethodCodec.encodeMethod({ name: 'Imported deep method', inputs: [], outputs: [] });
+
+    renderPage();
+    await screen.findByRole('row', { name: /Method 200/ });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Import from link' }));
+    const importer = await screen.findByRole('dialog', { name: 'Import from share link' });
+    await userEvent.click(within(importer).getByPlaceholderText('http://.../share#RS3M1... or RS3M1...'));
+    await userEvent.paste(code);
+    await userEvent.click(within(importer).getByRole('button', { name: 'Import' }));
+
+    await screen.findByText('Imported "Imported deep method" into My Methods.');
+    await screen.findByRole('row', { name: /Imported deep method/ });
+    expect(getMethods).toHaveBeenCalledWith(
+      expect.objectContaining({ origin: 'custom', limit: 200, offset: 200 })
+    );
   });
 });
 

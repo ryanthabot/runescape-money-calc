@@ -4,10 +4,20 @@
    only on tokens.css. */
 
 .my-methods-page {
-  /* A short list scrolls with the page, not inside its frame. */
+  /* The list scrolls with the page (direction.md 6.11): these are the
+     player's own short lists, and a frame inside the page only hides rows. */
   --data-table-max-height: none;
 
   max-width: 1100px;
+}
+
+/* A list longer than one server page (200) takes the shared frame instead,
+   so the sentinel reports the end only when the player actually reaches it
+   (issue 1173). Once on it stays for the visit: a frame that vanishes when
+   the last page lands would move the page under the player. The value is
+   the shared scroll frame's own default (DataTable.css). */
+.my-methods-page--paged {
+  --data-table-max-height: 70vh;
 }
 
 .my-methods-list {
@@ -34,4 +44,13 @@
   font-size: var(--font-size-sm);
   line-height: var(--line-height-sm);
   color: var(--text-secondary);
+}
+
+/* The loaded count while pages of a long list remain (the sentinel pulls in
+   the rest as it is reached). */
+.my-methods-caption {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-muted);
 }
