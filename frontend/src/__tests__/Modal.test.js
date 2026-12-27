@@ -425,4 +425,50 @@ describe('Modal stacked dialogs', () => {
       expect(outerDialog()).toContainElement(document.activeElement);
     });
   });
+
+  // Rendered inside the outer Modal's children, the confirm portals to
+  // <body> but stays a React descendant of the outer dialog, so its Escape
+  // would bubble to the outer dialog's keydown handler too. Keys stay with
+  // the topmost dialog: one Escape closes the confirm only.
+  it('Escape in a confirm nested in the dialog it guards closes only the confirm', async () => {
+    await inBoundedFocusHarness(async () => {
+      const onOuterClose = vi.fn();
+      function NestedConfirm() {
+        const [confirmOpen, setConfirmOpen] = useState(false);
+        return (
+          <>
+            <button type="button">Page action</button>
+            <Modal
+              title="Trade item"
+              onClose={onOuterClose}
+              footer={
+                <button type="button" onClick={() => setConfirmOpen(true)}>
+                  Open confirm
+                </button>
+              }
+            >
+              {confirmOpen && (
+                <ConfirmModal
+                  title="Confirm the trade"
+                  message="This cannot be undone."
+                  confirmLabel="Confirm"
+                  cancelLabel="Inner cancel"
+                  onConfirm={() => setConfirmOpen(false)}
+                  onCancel={() => setConfirmOpen(false)}
+                />
+              )}
+            </Modal>
+          </>
+        );
+      }
+      render(<NestedConfirm />);
+      await userEvent.click(screen.getByRole('button', { name: 'Open confirm' }));
+      expect(screen.getByRole('alertdialog', { name: 'Confirm the trade' })).toBeInTheDocument();
+      await userEvent.keyboard('{Escape}');
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+      expect(screen.getByRole('dialog', { name: 'Trade item' })).toBeInTheDocument();
+      expect(onOuterClose).not.toHaveBeenCalled();
+      expect(screen.getByRole('button', { name: 'Open confirm' })).toHaveFocus();
+    });
+  });
 });

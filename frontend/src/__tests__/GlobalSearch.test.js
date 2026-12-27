@@ -248,5 +248,11 @@ describe('GlobalSearch', () => {
     await user.keyboard('{Control>}k{/Control}');
     expect(screen.getByRole('dialog', { name: 'Global search' })).toBeInTheDocument();
     expect(screen.getByRole('combobox')).toHaveFocus();
+
+    // Pressed again over the open palette it closes it - a close, not a
+    // toggle: the palette is gone and the opener never brought it back.
+    await user.keyboard('{Control>}k{/Control}');
+    expect(screen.queryByRole('dialog', { name: 'Global search' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
   });
 });
