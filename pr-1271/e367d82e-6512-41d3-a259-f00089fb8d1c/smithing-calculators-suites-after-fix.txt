@@ -1,0 +1,7 @@
+PASS test/smithing.test.js
+PASS test/calculators.test.js
+
+Test Suites: 2 passed, 2 total
+Tests:       42 passed, 42 total
+Snapshots:   0 total
+Time:        2.656 s, estimated 3 s
