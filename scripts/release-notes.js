@@ -10,8 +10,11 @@
 // commit, "Merge pull request #number from owner/branch", whose body starts
 // with the pull request title. A direct push is neither and is left out. The
 // notes are one bullet per pull request, "title (#number)", grouped by
-// Conventional Commit type. Nothing here needs a GitHub token: it is all in
-// the local clone, so run it on a full, fetched clone.
+// Conventional Commit type. A landing pull request, "chore(land): merge pull
+// request #number onto master — <landed title>", is grouped by the landed
+// title's type instead, so a landed feature does not read as maintenance.
+// Nothing here needs a GitHub token: it is all in the local clone, so run it
+// on a full, fetched clone.
 //
 // Everything below main() is pure: it takes a list of commits and returns
 // text. backend/test/release-notes.test.js covers it.
@@ -46,7 +49,9 @@ const USAGE = `Usage: node scripts/release-notes.js [--since <tag-or-ref>]
 
 Prints the Markdown release notes for the pull requests merged on
 ${BRANCH}: one bullet per pull request, "title (#number)", grouped by
-Conventional Commit type (Features, Fixes, Tests, Docs, Chores).
+Conventional Commit type (Features, Fixes, Tests, Docs, Chores). A
+landing pull request ("chore(land): merge pull request #N onto master
+— <landed title>") is grouped by the landed title's type.
 
   --since <ref>   Only what was merged after that tag or commit, usually
                   the previous release tag. The reference itself is left
@@ -61,6 +66,18 @@ const MERGE_COMMIT = /^Merge pull request #(\d+) from \S+/;
 // "<type>[!(scope)]: " opening a Conventional Commit title. The type allows
 // underscores because the factory writes "tech_debt(...)".
 const COMMIT_TYPE = /^([a-z][a-z_]*)(?:\([^)]*\))?!?:\s/;
+
+// A landing pull request, the one squash commit the factory lands a finished
+// branch with: "chore(land): merge pull request #N onto master — <landed
+// title>". The entry a release reader wants is the landed one, so its title
+// decides the heading — a landed "feat:" must not read as maintenance just
+// because the landing itself is a chore. Only the exact shape counts: one
+// landed pull request after "merge pull request", one em dash, and a landed
+// title carrying a type of its own. Anything else — a landing of several
+// pull requests, prose where the landed title would be, the older "re-enter
+// …" and "land … from its pull request #N" wordings — keeps the landing
+// title's own classification rather than a guess.
+const LANDING_TITLE = /^chore\(land\):\smerge pull request #(\d+) onto master — (.+)$/;
 
 /**
  * The pull request a first-parent commit merged, or null for a direct push.
@@ -94,12 +111,35 @@ function parsePullRequest(commit) {
 }
 
 /**
- * The heading a pull request title is listed under.
+ * The landed title a landing pull request's title carries, or null when the
+ * title is not exactly that shape (see LANDING_TITLE).
+ *
+ * @param {string} title
+ * @returns {string | null}
+ */
+function landedTitleOf(title) {
+  const match = LANDING_TITLE.exec(title);
+  return match ? match[2] : null;
+}
+
+/**
+ * The heading a pull request title is listed under. A landing pull request
+ * is listed under the heading of the title it landed; every other title
+ * under its own type.
  *
  * @param {string} title
  * @returns {string}
  */
 function groupOfTitle(title) {
+  const landed = landedTitleOf(title);
+  if (landed) {
+    const match = COMMIT_TYPE.exec(landed);
+    const known = match && TYPES.find(([, types]) => types.includes(match[1]));
+    // A landed chore (or any other maintenance type) files under the chores
+    // either way, so the landing takes today's path and nothing moves that
+    // does not have to.
+    if (known && known[0] !== CHORES) return known[0];
+  }
   const match = COMMIT_TYPE.exec(title);
   if (!match) return UNTYPED;
   const known = TYPES.find(([, types]) => types.includes(match[1]));

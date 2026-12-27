@@ -1688,7 +1688,11 @@ protected-area pull requests for the owner.
   request, grouped by Conventional Commit type into Features, Fixes, Tests, Docs and
   Chores: the factory's `bug(...)` titles join Fixes, `perf`, `lint`, `tech_debt` and
   `merge` join Chores, and an Other group holds a title that carries no type, rather than
-  a guess. No token is needed;
+  a guess. A landing pull request (`chore(land): merge pull request #N onto master —
+  <landed title>`) is grouped by the landed title's type instead of its own `chore`, so
+  the landed work files under its own heading; when the landed title is itself chore, is
+  prose, or the shape does not match exactly (more than one landed pull request), the
+  landing keeps its own chore grouping. No token is needed;
   the clone must be full and fetched (`actions/checkout` with `fetch-depth: 0`). Without
   `--since` every merged pull request is listed, which is what a first release needs.
 - **Attribution and disclaimer.** `ATTRIBUTION.md` at the root ships beside the executable
