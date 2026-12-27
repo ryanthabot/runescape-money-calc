@@ -715,6 +715,28 @@ describe('PriceChart', () => {
     );
   });
 
+  // Issue #1145, the cut's other side: an answer without a range keeps only
+  // what its drawn days span — a gap past the drawn end has no place, unlike a
+  // ranged answer's trailing gap (#1102), whose declared window reserves it.
+  it('keeps no gap past the drawn days when the answer carries no range', async () => {
+    const points = Array.from({ length: 6 }, (_, i) => ({
+      day: `2026-01-0${i + 1}`,
+      price: 100 + i * 10,
+      volume: 10 + i
+    }));
+    api.getItemHistory.mockResolvedValue({
+      data: {
+        points,
+        overlays: OVERLAYS,
+        gaps: [{ from: '2026-01-07', to: '2026-01-12', days: 6, kind: 'no stored data' }]
+      }
+    });
+    const { container } = render(<ItemHistoryChart itemId={4151} />);
+    const chart = await screen.findByRole('img');
+    expect(container.querySelectorAll('.chart-gap-band')).toHaveLength(0);
+    expect(chart).not.toHaveAccessibleDescription(/No stored price data/);
+  });
+
   it('draws only the gaps inside the pressed range', async () => {
     const data = quarter();
     const gaps = [
