@@ -915,6 +915,24 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   the rows with one `ErrorState` and a Retry, every figure it left unanswered the em dash -
   a failed request never invents a figure, and it is not rendered as the unknown marker an
   item nothing prices earns (the hero's line names the failure while it stands).
+- **The watchlist API** (`backend/src/routes/watchlist.js`, mounted at `/api/watchlist`;
+  the page is the design direction's slice 8 above): `GET /api/watchlist` serves the stored
+  rows (`id`, `item_name`, `api_item_id`, `note`, `position`, `created_at`, ordered by
+  position then id), each with a `wiki_url` resolved from the catalogue's current name for
+  the row's game item id and a `price` object on the same ladder as `GET /api/prices` - the
+  cached `/latest` quote first (kind `latest`), then the catalogue price (kind `dump`, the
+  mapping's price or value), then null with kind `unknown`, never a fabricated 0 - every
+  figure carrying `fetched_at`/`age_seconds`, the catalogue snapshot's instant (null before
+  the first successful fetch of this process). Local-first (#1135): a catalogue read that
+  fails cold never fails the read - the stored rows still serve under the names they were
+  saved under with `wiki_url` null (no catalogue to resolve one), and the ladder still runs
+  on what the answer holds: a row whose id has a `/latest` quote is priced from it
+  (kind `latest`) because that rung needs no catalogue (#1168), and only a row with neither
+  a quote nor a catalogue entry answers unknown. Writes never start on a GET: `POST
+  /api/watchlist` adds by `api_item_id` under the catalogue's name at the next position
+  (400 a malformed id, 404 an id the catalogue does not know, 409 a duplicate, 422 an
+  invalid note), `PATCH /api/watchlist/:id` edits `note`/`position` and `DELETE
+  /api/watchlist/:id` removes.
 - **Calculators: Invention machines** (`backend/src/routes/calculators.js`,
   constants in `backend/src/data/invention-machines.json` through
   `services/inventionMachines.js`, page `frontend/src/pages/Calculators.js`):
@@ -1152,7 +1170,12 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `latest`, `guide price (daily)`, or the explicit `mixed (latest + guide price (daily))`
   when they priced differently — with the stalest instant used as its age. Values never
   change with the meta: an item with an unknown price answers prices_known: false with null
-  price-dependent figures. Read-only GET; no harvest or upstream work beyond the normal
+  price-dependent figures. When the catalogue itself cannot be read — an offline start, a
+  moved data directory, upstream down — the snapshot degrades to that same unknown-price
+  answer for every position: the stored trades still serve everything they derive
+  (quantity, average cost basis, invested, realized P/L), never a 502 (#1165, the
+  watchlist route's rule), and a failed /latest read is no quotes, never a failed
+  snapshot. Read-only GET; no harvest or upstream work beyond the normal
   price path. Both portfolio routes replay through the one position logic in
   services/positions.js (average-cost buys, tax-aware sells). Each sale's bond
   exemption resolves like the served label: the catalogue's current name for the row's
@@ -1190,7 +1213,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `unrealized_pnl`, `break_even_price`, `price`, `price_kind`, `price_age_seconds`,
   `prices_known`, then the totals row's `invested`, `realized`, `unrealized` and
   `net_worth` (empty on position rows). A holding with an unknown price leaves its
-  price-dependent cells empty with `prices_known` false, never a 0. The `item_name`
+  price-dependent cells empty with `prices_known` false, never a 0. The export degrades
+  with the snapshot: when the catalogue cannot be read it still answers 200 with the
+  stored rows and those empty cells, never a 502 (#1165). The `item_name`
   column carries the same resolved label the snapshot serves (the catalogue's current
   name for a resolved `api_item_id`, else the newest trade's stored name, else the item
   id), and `realized_pnl` the same oversell replay: a sale taking the holding negative

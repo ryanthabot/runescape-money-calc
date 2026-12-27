@@ -152,6 +152,46 @@ describe('/api/watchlist', () => {
     });
   });
 
+  it('keeps a /latest quote the degraded answer holds when the catalogue read fails (#1168)', async () => {
+    await request(app).post('/api/watchlist').send({ api_item_id: 4151 }).expect(201);
+    await request(app).post('/api/watchlist').send({ api_item_id: 995 }).expect(201);
+
+    // Cold catalogue outage: both catalogue reads the route makes reject with
+    // the real service's cold-failure error (the wiki links read and the
+    // prices read), nothing was fetched this process — but the /latest feed
+    // is readable and holds a quote for 4151.
+    const outage = Object.assign(
+      new Error('Item data unavailable (upstream failed recently)'),
+      { status: 502 }
+    );
+    weirdgloop.getItemMapping.mockRejectedValueOnce(outage);
+    weirdgloop.getItemMapping.mockRejectedValueOnce(outage);
+    weirdgloop.getLatestPrices.mockResolvedValueOnce({ '4151': 1600000 });
+    weirdgloop.getCatalogueFetchedAt.mockReturnValueOnce(null);
+
+    const res = await request(app).get('/api/watchlist');
+    expect(res.status).toBe(200);
+    expect(res.body.count).toBe(2);
+
+    // 4151: the ladder's first rung (/latest) needs no catalogue — a row's id
+    // maps to its /latest entry directly — so the degraded answer must serve
+    // the quote, not discard it with the mapping.
+    expect(res.body.items[0].price).toEqual({
+      value: 1600000,
+      kind: 'latest',
+      fetched_at: null,
+      age_seconds: null
+    });
+
+    // 995: no /latest entry and no catalogue — the honest unknown, never 0.
+    expect(res.body.items[1].price).toEqual({
+      value: null,
+      kind: 'unknown',
+      fetched_at: null,
+      age_seconds: null
+    });
+  });
+
   it('rejects POST with unknown item id (404)', async () => {
     const res = await request(app).post('/api/watchlist').send({ api_item_id: 999999 });
     expect(res.status).toBe(404);

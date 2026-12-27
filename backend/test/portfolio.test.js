@@ -72,6 +72,62 @@ describe('GET /api/portfolio', () => {
     expect(pos.break_even_price).toBeNull();
   });
 
+  it('serves the stored positions with unknown prices when the catalogue read rejects (no 502) (#1165)', async () => {
+    run('DELETE FROM trades', []);
+    await postTrade({ item_name: 'Coal', api_item_id: 453, direction: 'buy', quantity: 10, price_each: 100, traded_at: '2026-01-01T00:00:00Z' });
+
+    // Cold catalogue outage: the real service's cold-failure error, nothing
+    // speaks a price, and no catalogue was ever fetched this process. The
+    // stored trades are the whole portfolio here, so the route must serve
+    // them with unknown prices (#1165), not a 502.
+    const outage = Object.assign(
+      new Error('Item data unavailable (upstream failed recently)'),
+      { status: 502 }
+    );
+    weirdgloop.getItemMapping.mockRejectedValue(outage);
+    weirdgloop.getLatestPrices.mockResolvedValueOnce({});
+    weirdgloop.getCatalogueFetchedAt.mockReturnValueOnce(null);
+
+    const res = await request(app).get('/api/portfolio');
+    expect(res.status).toBe(200);
+    const pos = res.body.positions.find((p) => p.api_item_id === '453');
+    // The stored row is served under its stored name with the whole
+    // trade-derived half intact; only the priced side is unknown.
+    expect(pos.item_name).toBe('Coal');
+    expect(pos.quantity_held).toBe(10);
+    expect(pos.average_cost_basis).toBe(100);
+    expect(pos.cost_basis).toBe(1000);
+    expect(pos.realized_pnl).toBe(0);
+    expect(pos.current_price).toEqual({ value: null, kind: 'unknown', fetched_at: null, age_seconds: null });
+    expect(pos.prices_known).toBe(false);
+    expect(pos.price).toBeNull();
+    expect(pos.unrealized_value).toBeNull();
+    expect(pos.unrealized_pnl).toBeNull();
+    expect(pos.break_even_price).toBeNull();
+    expect(res.body.totals).toEqual({ invested: 1000, realized: 0, unrealized: 0, net_worth: 0 });
+  });
+
+  it('uses catalogue prices when the /latest read rejects — a warm catalogue still prices (no 502) (#1165)', async () => {
+    run('DELETE FROM trades', []);
+    await postTrade({ item_name: 'Coal', api_item_id: 453, direction: 'buy', quantity: 10, price_each: 100, traded_at: '2026-01-01T00:00:00Z' });
+
+    // getLatestPrices never rejects in the real service — its failures mean
+    // "use catalogue prices" — so a failed /latest read is no quotes: the
+    // snapshot serves the catalogue's dump price, never a 502 (#1165).
+    weirdgloop.getLatestPrices.mockRejectedValueOnce(new Error('latest feed down'));
+
+    const res = await request(app).get('/api/portfolio').expect(200);
+    const pos = res.body.positions.find((p) => p.api_item_id === '453');
+    expect(pos.price).toBe(167);
+    // The catalogue dump price with the catalogue's own fetch time (this
+    // suite runs no fixed clock, so only the instant is pinned exactly).
+    expect(pos.current_price.value).toBe(167);
+    expect(pos.current_price.kind).toBe('dump');
+    expect(pos.current_price.fetched_at).toBe('2026-12-18T00:00:00.000Z');
+    expect(typeof pos.current_price.age_seconds).toBe('number');
+    expect(pos.prices_known).toBe(true);
+  });
+
   it('GET starts no harvest and no extra upstream calls', async () => {
     const before = weirdgloop.getItemMapping.mock.calls.length;
     await request(app).get('/api/portfolio').expect(200);

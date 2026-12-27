@@ -170,6 +170,34 @@ describe('GET /api/portfolio/export', () => {
     expect(row[12]).toBe('false');
   });
 
+  it('exports the stored positions with empty price cells when the catalogue read rejects (no 502) (#1165)', async () => {
+    addTradeDirect({ itemId: 453, name: 'Coal', quantity: 10, price: 100, tradedAt: '2026-01-01T00:00:00Z' });
+
+    // Cold catalogue outage: the real service's cold-failure error, nothing
+    // speaks a price, and no catalogue was ever fetched this process. The
+    // stored trades are all the CSV has to report, so the export must serve
+    // them (#1165), not a 502 — the price-dependent cells empty with
+    // prices_known false, exactly as the snapshot's unpriced shape answers.
+    const outage = Object.assign(
+      new Error('Item data unavailable (upstream failed recently)'),
+      { status: 502 }
+    );
+    weirdgloop.getItemMapping.mockRejectedValue(outage);
+    weirdgloop.getLatestPrices.mockResolvedValueOnce({});
+    weirdgloop.getCatalogueFetchedAt.mockReturnValueOnce(null);
+
+    const res = await request(app).get('/api/portfolio/export');
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toBe('text/csv; charset=utf-8');
+    const lines = res.text.trimEnd().split('\r\n');
+    expect(lines[0]).toBe(HEADER);
+    expect(lines[1]).toBe(
+      ['position', '453', 'Coal', '10', '100', '0', '', '', '', '', 'unknown', '', 'false', '', '', '', ''].join(',')
+    );
+    // The trade-derived totals stay numeric; only the priced side is unknown.
+    expect(lines[2]).toBe(['totals', '', '', '', '', '', '', '', '', '', '', '', '', '1000', '0', '0', '0'].join(','));
+  });
+
   it.each([
     ['=', '=SUM(A1)'],
     ['-', '-2+3'],

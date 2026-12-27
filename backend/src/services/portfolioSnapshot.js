@@ -170,15 +170,26 @@ function storedNameWikiUrl(name) {
 // Live snapshot: per-item positions from the stored trades, valued at the
 // current catalogue price, through the shared replay (services/positions.js).
 async function buildPortfolioSnapshot() {
+  // Offline-first: the trades are stored, so the snapshot must open even when
+  // the catalogue cannot be read (#1165) — the watchlist route's rule
+  // (routes/watchlist.js). A failed catalogue read degrades to an empty
+  // mapping: the replay's bond exemption falls back to each row's stored name
+  // (#948, #1001) and currentPriceView answers every position unknown (never
+  // 0), instead of raising the read's 502 over the stored portfolio. With a
+  // warm catalogue nothing changes: getItemMapping already serves stale on a
+  // failed refresh and only rejects cold.
+  const mapping = await weirdgloop.getItemMapping().catch(() => []);
   // The catalogue is read before the replay: the replay's sale tax resolves
   // its bond exemption through the same identity the break-even and the
   // served label use (#1001).
-  const mapping = await weirdgloop.getItemMapping();
   const byId = new Map(mapping.map((item) => [canonicalItemId(item.id), item]));
   const replayed = replayPositionsByItem(getAll(TRADES_SELECT, []), byId);
   const fetchedAt = weirdgloop.getCatalogueFetchedAt();
   const ids = replayed.map((position) => position.api_item_id);
-  const latest = await weirdgloop.getLatestPrices(ids);
+  // getLatestPrices never rejects — its own failures mean "use catalogue
+  // prices" — so this catch only keeps that reading literal: a failed /latest
+  // read is no quotes, never a failed snapshot.
+  const latest = await weirdgloop.getLatestPrices(ids).catch(() => ({}));
   // The feed's own instants beside the prices: a latest-priced position
   // labels its age with them, not with the catalogue's.
   const latestTimestamps = weirdgloop.getLatestTimestamps(ids);
