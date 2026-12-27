@@ -148,7 +148,8 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 - **High Alch** — every alchable item ranked by `high alch value − GE price − rune cost`,
   with buy limits and volumes. The nature and fire rune prices head the page, and the one
   assumption — fire runes per cast (0 with a fire staff) — is a stepper: every row's rune
-  cost and profit follow it. An item without a Grand Exchange price shows dashes, never a 0.
+  cost and profit follow it. An item without a Grand Exchange price shows dashes, never a 0,
+  and a rune without one leaves the rune cost and profit unknown too, never free.
   The list loads in chunks as you scroll: a later chunk that fails leaves the rows on screen
   in place, with a Retry under them for that chunk.
 - **Calculators** — Invention machine calculators at live prices: the alchemiser
@@ -326,9 +327,7 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   with no stored bonuses answers an empty list, never zeros. No screen yet.
 - **Global search (Ctrl+K)** — one palette from any page over items, methods and guides, with
   items found by name or nickname; arrow keys move, Enter opens the result, and the resulting
-  URL (`?item=`, `?method=`, `?guide=`) can be refreshed or shared. While a modal dialog is
-  open the shortcut is ignored: nothing takes focus above a dialog, and the palette returns
-  once the dialog is closed.
+  URL (`?item=`, `?method=`, `?guide=`) can be refreshed or shared.
 - **Saved items** — the items you saved side by side: each at its guide price with a line
   total, the guide price total of the rows the group filter shows, and how many of them have
   a price. Filter by group, edit a row's quantity and group in place, export. An unpriced

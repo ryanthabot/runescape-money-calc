@@ -220,6 +220,68 @@ describe('malformed route ids never act on a truncated row', () => {
     });
   });
 
+  describe('watchlist', () => {
+    const { getDatabase } = require('../src/models/database');
+
+    // api_item_id is unique, so each test starts from an empty watchlist.
+    beforeEach(() => {
+      getDatabase().prepare('DELETE FROM watchlist').run();
+    });
+
+    async function seedRow() {
+      const created = await request(app)
+        .post('/api/watchlist')
+        .send({ api_item_id: 4151 });
+      expect(created.status).toBe(201);
+      return created.body.item.id;
+    }
+
+    // The watchlist kept a private id parser that trimmed the path id before
+    // the digits test, so '%20' + id arrived as ' ' + id, was trimmed back to
+    // id, and acted on that row — the exact class the shared parseIdParam
+    // rejects on every other route.
+    it('DELETE /:id with an encoded-space id answers 404 and deletes nothing', async () => {
+      const id = await seedRow();
+
+      const res = await request(app).delete(`/api/watchlist/%20${id}`);
+      expect(res.status).toBe(404);
+
+      const list = await request(app).get('/api/watchlist');
+      expect(list.body.items.find((i) => i.id === id)).toBeDefined();
+    });
+
+    it('PATCH /:id with an encoded-space id answers 404 and edits nothing', async () => {
+      const id = await seedRow();
+
+      const res = await request(app)
+        .patch(`/api/watchlist/%20${id}`)
+        .send({ note: 'hijacked' });
+      expect(res.status).toBe(404);
+
+      const list = await request(app).get('/api/watchlist');
+      const row = list.body.items.find((i) => i.id === id);
+      expect(row).toBeDefined();
+      expect(row.note).toBeNull();
+    });
+
+    it('every malformed shape answers 404 on both id routes', async () => {
+      const id = await seedRow();
+
+      for (const bad of [`%20${id}`, `${id}abc`, '0x10', '1.5', '-1']) {
+        const del = await request(app).delete(`/api/watchlist/${bad}`);
+        expect(del.status).toBe(404);
+        const patch = await request(app).patch(`/api/watchlist/${bad}`).send({ note: 'x' });
+        expect(patch.status).toBe(404);
+      }
+
+      // Nothing was removed or edited on the way.
+      const list = await request(app).get('/api/watchlist');
+      const row = list.body.items.find((i) => i.id === id);
+      expect(row).toBeDefined();
+      expect(row.note).toBeNull();
+    });
+  });
+
   describe('guides', () => {
     function seedGuide(name) {
       const result = run(

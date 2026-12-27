@@ -159,7 +159,10 @@ describe('Calculators (alchemiser)', () => {
 
     // The documented constants show their source, not a guess.
     expect(screen.getByText(/65 an hour · 8\.125 per item/)).toBeInTheDocument();
-    expect(screen.getByText(/wiki.s own figure is about 162 gp per item in charges/)).toBeInTheDocument();
+    // The wiki's own per-item figure is in the hint, through the shared Money
+    // figure: the sentence reads around it.
+    const hint = screen.getByText(/wiki.s own figure is about/);
+    expect(within(hint).getByText('162 gp')).toBeInTheDocument();
 
     // The picker row shows the two figures this calculator turns on: bare
     // compact figures, the unit carried once in each column's header.
@@ -633,6 +636,75 @@ describe('Calculators (alchemiser)', () => {
     expect(screen.getByText('Search for an item')).toBeInTheDocument();
     // The page still says where its numbers come from and what it leaves out.
     expect(screen.getAllByText('What this does not cover').length).toBeGreaterThan(0);
+  });
+
+  // --- Issue #1184 ---------------------------------------------------------
+
+  it('shows the em dash, never the catalogue’s 0, in the picker’s GE price cell', async () => {
+    // The catalogue writes 0 for an item with no Grand Exchange price; a
+    // price is never really zero, so that 0 is an unknown price.
+    api.searchItems.mockResolvedValue({
+      data: {
+        items: [
+          SEARCH_RESULTS.data.items[0],
+          { id: 402, name: 'Unpriced curio', icon: null, wiki_url: null, current: { price: 0 }, highAlch: 0 }
+        ]
+      }
+    });
+    renderPage();
+    await userEvent.type(screen.getByRole('textbox', { name: /search items/i }), 'curio');
+    await userEvent.click(screen.getByRole('button', { name: /^search$/i }));
+    const row = await screen.findByRole('row', { name: /Unpriced curio/ });
+
+    // The GE cell is Money's unknown figure in the muted ink, and no '0'
+    // stands in anywhere in the row.
+    expect(within(row).getByText('—')).toHaveClass('rs-money', 'rs-figure--unknown');
+    expect(within(row).queryByText('0')).not.toBeInTheDocument();
+  });
+
+  it('sorts the unpriced item last on the GE price column instead of as a 0', async () => {
+    api.searchItems.mockResolvedValue({
+      data: {
+        items: [
+          { id: 402, name: 'Unpriced curio', icon: null, wiki_url: null, current: { price: 0 }, highAlch: 0 },
+          { id: 99, name: 'Cheap trinket', icon: null, wiki_url: null, current: { price: 45 }, highAlch: 1 }
+        ]
+      }
+    });
+    renderPage();
+    await userEvent.type(screen.getByRole('textbox', { name: /search items/i }), 'trinket');
+    await userEvent.click(screen.getByRole('button', { name: /^search$/i }));
+    const header = await screen.findByRole('columnheader', { name: 'GE price (gp)' });
+    // The first click sorts descending, the second ascending: on the way up,
+    // the item the catalogue prices at 0 has no price at all, so it stays
+    // last behind the cheapest priced one instead of standing in as a 0.
+    await userEvent.click(within(header).getByRole('button'));
+    await userEvent.click(within(header).getByRole('button'));
+    const rows = within(screen.getByRole('table', { name: 'Search results' })).getAllByRole('row');
+    expect(rows[1]).toHaveTextContent('Cheap trinket');
+    expect(rows[rows.length - 1]).toHaveTextContent('Unpriced curio');
+  });
+
+  it('writes the hint’s wiki-stated per-item charge figure through the shared Money', async () => {
+    renderPage();
+    await searchAndPick();
+    await screen.findAllByText('Profit per hour');
+
+    const hint = screen.getByText(/wiki.s own figure is about/);
+    expect(within(hint).getByText('162 gp')).toHaveClass('rs-money');
+  });
+
+  it('retires the gp-figure seam from the wiki constants: the counts are the page’s mono dd', async () => {
+    renderPage();
+    await searchAndPick();
+    await screen.findAllByText('Profit per hour');
+
+    const constants = screen.getByText('Fixed by the wiki').closest('[role="group"]');
+    expect(constants.querySelector('.gp-figure')).toBeNull();
+    // The counts themselves are still on the page.
+    expect(within(constants).getByText(/^8$/)).toBeInTheDocument();
+    expect(within(constants).getByText('65 an hour · 8.125 per item')).toBeInTheDocument();
+    expect(within(constants).getByText('1 nature · 5 fire')).toBeInTheDocument();
   });
 
   it.each([

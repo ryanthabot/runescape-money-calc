@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getAlchemiserCalc, getSmithingCalc, getApiErrorMessage } from '../api';
-import { formatGp, formatNumber, MISSING } from '../money';
+import { formatNumber, MISSING } from '../money';
 import { trendClass } from '../trendClass';
 import formatTimeAgo from '../timeAgo';
 import PageHeader from '../components/PageHeader';
@@ -202,6 +202,10 @@ const WORKING_COLUMNS = [
   }
 ];
 
+// The backend writes an item with no price as 0. A Grand Exchange price is
+// never really zero, so that zero is an unknown price and is shown as one.
+const priced = (value) => (typeof value === 'number' && value > 0 ? value : null);
+
 const PICKER_COLUMNS = [
   {
     key: 'highAlch',
@@ -217,8 +221,8 @@ const PICKER_COLUMNS = [
     label: 'GE price (gp)',
     numeric: true,
     sortable: true,
-    value: (item) => (Number.isFinite(item.current?.price) ? item.current.price : null),
-    render: (item) => <Money compact showUnit={false} value={item.current?.price} />
+    value: (item) => priced(item.current?.price),
+    render: (item) => <Money compact showUnit={false} value={priced(item.current?.price)} />
   }
 ];
 
@@ -549,7 +553,8 @@ function Calculators() {
                         <>
                           {' '}
                           The wiki&rsquo;s own figure is about{' '}
-                          {formatGp(result.charges.wiki_stated_cost_per_item)} per item in charges.
+                          <Money value={result.charges.wiki_stated_cost_per_item} /> per item in
+                          charges.
                         </>
                       )}
                     </>
@@ -585,26 +590,20 @@ function Calculators() {
                   <dl className="calc-constants-list">
                     <div>
                       <dt>Items per hour</dt>
-                      <dd>
-                        <span className="gp-figure">{formatNumber(constants.charges.items_per_hour)}</span>
-                      </dd>
+                      <dd>{formatNumber(constants.charges.items_per_hour)}</dd>
                     </div>
                     <div>
                       <dt>Machine charges</dt>
                       <dd>
-                        <span className="gp-figure">
-                          {formatNumber(constants.charges.per_hour)} an hour ·{' '}
-                          {formatNumber(constants.charges.per_item)} per item
-                        </span>
+                        {formatNumber(constants.charges.per_hour)} an hour ·{' '}
+                        {formatNumber(constants.charges.per_item)} per item
                       </dd>
                     </div>
                     <div>
                       <dt>Runes per item</dt>
                       <dd>
-                        <span className="gp-figure">
-                          {formatNumber(constants.assumptions.nature_runes_per_item)} nature ·{' '}
-                          {formatNumber(constants.assumptions.fire_runes_per_item)} fire
-                        </span>
+                        {formatNumber(constants.assumptions.nature_runes_per_item)} nature ·{' '}
+                        {formatNumber(constants.assumptions.fire_runes_per_item)} fire
                       </dd>
                     </div>
                     <div>
@@ -783,7 +782,10 @@ function Calculators() {
             <h4 className="calc-result-title">
               {smithingData.bar_name}
               {smithingData.bar_price != null && (
-                <> &middot; {formatGp(smithingData.bar_price)}</>
+                <>
+                  {' '}
+                  &middot; <Money value={smithingData.bar_price} />
+                </>
               )}
             </h4>
             <p className="calc-caption">

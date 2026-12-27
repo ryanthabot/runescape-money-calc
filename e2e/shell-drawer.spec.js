@@ -70,3 +70,81 @@ test('the open drawer takes the focus, keeps Tab inside it and hands focus back 
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'Open navigation menu' })).toBeFocused();
 });
+
+test('Escape over the Quick find palette closes the palette, not the drawer behind it', async ({ page }) => {
+  await page.goto('/settings');
+  await page.getByRole('button', { name: 'Open navigation menu' }).click();
+  await expect.poll(() => focusInSidebar(page), { message: 'focus never moved into the open drawer' }).toBe(true);
+
+  await page.getByRole('button', { name: 'Quick find' }).click();
+  const palette = page.getByRole('dialog', { name: 'Global search' });
+  await expect(palette).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(palette).toHaveCount(0);
+  // The drawer is still open and still holds the focus.
+  expect(await focusInSidebar(page)).toBe(true);
+
+  // With the palette gone, the next Escape dismisses the drawer itself.
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Open navigation menu' })).toBeFocused();
+});
+
+test('a nav link closes the drawer and the focus follows into the page', async ({ page }) => {
+  await page.goto('/settings');
+  await page.getByRole('button', { name: 'Open navigation menu' }).click();
+  await expect.poll(() => focusInSidebar(page), { message: 'focus never moved into the open drawer' }).toBe(true);
+
+  await page.getByRole('link', { name: 'Search' }).click();
+  await expect(page).toHaveURL(/\/search$/);
+  // A navigation close, not a dismiss: the focus lands on the page the user
+  // followed, not back on the menu toggle.
+  await expect(page.locator('#main-content')).toBeFocused();
+});
+
+test('Escape over a page modal closes the modal, not the drawer behind it', async ({ page }) => {
+  await page.goto('/trades');
+  await page.getByRole('button', { name: 'Open navigation menu' }).click();
+  await expect.poll(() => focusInSidebar(page), { message: 'focus never moved into the open drawer' }).toBe(true);
+
+  // The drawer's backdrop covers the page, so its "Add trade" button (the
+  // shared Modal) is opened by script: a real click could not reach it.
+  await page.evaluate(() => {
+    const button = Array.from(document.querySelectorAll('button'))
+      .find((el) => el.textContent.trim() === 'Add trade');
+    button.click();
+  });
+  const editor = page.getByRole('dialog', { name: 'Add trade' });
+  await expect(editor).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(editor).toHaveCount(0);
+  // The drawer is still open and still holds the focus: the modal handed it
+  // back to its opener, which sat inside the drawer.
+  await expect(page.locator('#app-sidebar')).not.toHaveAttribute('inert');
+  expect(await focusInSidebar(page)).toBe(true);
+
+  // The next Escape dismisses the drawer itself.
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Open navigation menu' })).toBeFocused();
+});
+
+test('a backdrop click and a toggle click close the drawer to the toggle', async ({ page }) => {
+  await page.goto('/settings');
+  const toggle = page.locator('.menu-toggle');
+
+  await toggle.click();
+  await expect.poll(() => focusInSidebar(page), { message: 'focus never moved into the open drawer' }).toBe(true);
+
+  // A real click on the backdrop, right of the drawer.
+  await page.mouse.click(600, 350);
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(toggle).toBeFocused();
+
+  // A click on the toggle itself closes it too, and keeps the focus there.
+  await toggle.click();
+  await expect.poll(() => focusInSidebar(page), { message: 'focus never moved into the open drawer' }).toBe(true);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(toggle).toBeFocused();
+});
