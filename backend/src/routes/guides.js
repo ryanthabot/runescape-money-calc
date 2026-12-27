@@ -13,7 +13,7 @@ const {
 } = require('../services/guideSync');
 const { getAll, getOne, run, getDatabase } = require('../models/database');
 const { validationMessage, parseName, parseOptionalText, NAME_MAX } = require('../middleware/validate');
-const { parseIntegerParam, DEFAULT_LIMIT, MAX_LIMIT } = require('../middleware/queryParams');
+const { parseIntegerParam, parseIdParam, DEFAULT_LIMIT, MAX_LIMIT } = require('../middleware/queryParams');
 const { ensureReviewColumns } = require('../services/reviewLedger');
 
 // The background sync machinery (state machine, cursor resume, upserts)
@@ -186,8 +186,9 @@ router.post('/sync', (req, res) => {
 });
 
 function getGuideOr404(req, res) {
-  const id = parseInt(req.params.id, 10);
-  if (!Number.isInteger(id)) {
+  // Digits only: parseInt let '1abc' act on guide 1.
+  const id = parseIdParam(req.params.id);
+  if (id === null) {
     res.status(404).json({ error: { message: 'Guide not found', status: 404 } });
     return null;
   }
