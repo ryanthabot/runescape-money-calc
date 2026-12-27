@@ -567,6 +567,34 @@ describe('getLatestEntries', () => {
     });
   });
 
+  test('keeps a non-positive price as null: a non-positive price is not a price', async () => {
+    const { service, axiosMock } = setup();
+    axiosMock.get.mockImplementation(async (url) => {
+      if (url.endsWith('/latest')) {
+        return {
+          data: {
+            'GE Metal Index': { price: 0, volume: null, timestamp: '2026-12-17T03:23:59.000Z' },
+            'GE Rune Index': { price: -5, volume: null, timestamp: '2026-12-17T03:23:59.000Z' },
+            'GE Herb Index': { price: 'nonsense', volume: null, timestamp: '2026-12-17T03:23:59.000Z' },
+            'GE Food Index': { price: 298, volume: null, timestamp: '2026-12-17T03:23:59.000Z' }
+          }
+        };
+      }
+      throw new Error(`unexpected URL ${url}`);
+    });
+
+    const entries = await service.getLatestEntries(INDEX_IDS);
+
+    // Same rule as fetchLatestPrices (#1129): the exchange answers a 0 price
+    // for an entry it has no usable quote for, and the market-index strip
+    // would serve that 0 as a live quote. A non-positive price is null, so
+    // buildIndex's null path (and the front-end em dash) answers instead.
+    expect(entries['GE Metal Index'].price).toBeNull();
+    expect(entries['GE Rune Index'].price).toBeNull();
+    expect(entries['GE Herb Index'].price).toBeNull(); // non-finite is not a price either
+    expect(entries['GE Food Index'].price).toBe(298); // a real quote is kept
+  });
+
   test('writes nothing to the item latest cache', async () => {
     const { service, axiosMock } = setup();
     axiosMock.get.mockImplementation(async (url, options) => {
