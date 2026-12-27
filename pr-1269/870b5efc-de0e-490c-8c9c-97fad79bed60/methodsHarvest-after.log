@@ -1,0 +1,43 @@
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-P4xZiG\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+  console.log
+    [wiki-titles] page id resolution failed, will retry next time: simulated transient wiki outage
+
+      at Object.log [as resolvePageIds] (src/services/wikiTitles.js:159:13)
+
+PASS test/methodsHarvest.test.js
+  POST /api/methods/harvest (wiki import)
+    ΓêÜ reports idle before any harvest has run (130 ms)
+    ΓêÜ imports recipes as live-computed production methods (58 ms)
+    ΓêÜ suffixes slugs for repeated page_names and skips exact duplicates (15 ms)
+    ΓêÜ labels multi-version guide variants with the wiki version string (8 ms)
+    ΓêÜ imports money-making guides with rates, fixed costs and requirements (25 ms)
+    ΓêÜ filters GET /api/methods by origin (15 ms)
+    ΓêÜ rejects PUT/DELETE on wiki methods but allows duplicating them (26 ms)
+    ΓêÜ 409s a second concurrent harvest and replaces wiki rows on re-run (23 ms)
+    ΓêÜ GET /api/methods starts no harvest while no wiki rows exist; POST /harvest does (148 ms)
+    ΓêÜ stores the wiki page id on every variant row of a multi-variant page (50 ms)
+    ΓêÜ keeps the stored wiki page id when a harvest fails to resolve page ids (233 ms)
+    variant names on page names at the 200-char cap (#1166)
+      ΓêÜ keeps the full variant suffix when the page name sits at the cap (201 ms)
+      ΓêÜ still disambiguates near-cap names cut mid-suffix, without hanging (201 ms)
+      ΓêÜ never splits a surrogate pair when cutting the base name (202 ms)
+    two mmg rows sharing a version label (#1199)
+      ΓêÜ stores both variants with distinct identities and figures, counted honestly (198 ms)
+      ΓêÜ keeps the rows' ids, slugs and keys across a re-harvest (28 ms)
+      ΓêÜ re-keys only the row whose label changes (22 ms)
+      ΓêÜ keeps the surviving row's identity when the FIRST of two same-labelled rows is relabelled (#1255) (25 ms)
+      ΓêÜ suffixes a relabel onto the sibling's suffixed key onward instead of stealing it (#1255) (32 ms)
+      ΓêÜ keeps both identities through a figure edit of one same-labelled row (#1255) (22 ms)
+      ΓêÜ never lets a repeat steal a key another row owns bare (259 ms)
+      ΓêÜ carries the counter tail on an at-cap title, with no hang and no lone surrogate (203 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       22 passed, 22 total
+Snapshots:   0 total
+Time:        3.487 s, estimated 5 s
+Ran all test suites matching /test\\methodsHarvest.test.js/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
