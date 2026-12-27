@@ -798,3 +798,142 @@ describe('stale /latest entries in the catalogue merge (issue #1243)', () => {
     }
   });
 });
+
+// Issue #1275: the /last90d volume overlay swept historyVolumeCache with no
+// age check, the same way #1243's /latest overlays once did. The map holds
+// bare numbers written once by getLast90d — no timestamp, no bound, no
+// eviction — so an item charted once put its /last90d last point into
+// item.volume at every hourly refresh, indefinitely, and the last successful
+// fetch before an upstream outage lingered the same way. Worse than passive
+// staleness: the aged figure shadows the fresh one, because mergeItemData
+// ranks the history volume ahead of Module:GEVolumes, which every refresh
+// refetches. A merged history volume must be one getLast90d's own
+// HISTORY_TTL window would still serve.
+describe('stale /last90d volume entries in the catalogue merge (issue #1275)', () => {
+  const LAST90D_POINTS = {
+    4151: [
+      [1765000000000, 1520000, 700],
+      [1765086400000, 1523456, 777]
+    ],
+    1038: [
+      [1765000000000, 10, 400],
+      [1765086400000, 11, 555]
+    ]
+  };
+
+  function last90dAnswering() {
+    const { service, axiosMock } = setup();
+    axiosMock.get.mockImplementation(async (url) => {
+      if (url === MAPPING_URL) return { data: MAPPING };
+      if (url.endsWith('/last90d')) return { data: LAST90D_POINTS };
+      throw new Error(`unexpected URL ${url}`);
+    });
+    return { service, axiosMock };
+  }
+
+  test('a fresh /last90d volume overlays the bulk module; one past the TTL does not', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service } = last90dAnswering();
+
+      // t=0: the player charts the whip — the /last90d fetch fills the
+      // volume cache — and a refresh in the same instant overlays the
+      // module's hourly-fresh figure with the series' last point.
+      await service.getLast90d(4151);
+      let items = await service.getItemMapping();
+      expect(items.find((item) => item.id === 4151).volume).toBe(777);
+
+      // Past HISTORY_TTL the /last90d series is older than getLast90d's own
+      // cache would serve, so the hourly refresh must not serve that aged
+      // point either: Module:GEVolumes, refetched fresh with every refresh,
+      // stands. (The bug: the aged 777 shadowed the module's 1234 at every
+      // refresh, indefinitely.)
+      clock += 30 * 60 * 1000 + 1;
+      clock += 60 * 60 * 1000; // expire the catalogue TTL so a refresh really happens
+      items = await service.getItemMapping();
+      expect(items.find((item) => item.id === 4151).volume).toBe(1234);
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+
+  test('an expired history volume falls through to the module, and to null when the module does not know the item', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service } = last90dAnswering();
+
+      // Both items charted at t=0: the partyhat has no Module:GEVolumes row,
+      // so the history point is its only volume source.
+      await service.getLast90d(4151);
+      await service.getLast90d(1038);
+      let items = await service.getItemMapping();
+      expect(items.find((item) => item.id === 4151).volume).toBe(777);
+      expect(items.find((item) => item.id === 1038).volume).toBe(555);
+
+      // Once expired, the whip falls to the module's fresh figure and the
+      // partyhat to null — the aged points never linger as the item's volume.
+      clock += 30 * 60 * 1000 + 1;
+      clock += 60 * 60 * 1000;
+      items = await service.getItemMapping();
+      expect(items.find((item) => item.id === 4151).volume).toBe(1234);
+      expect(items.find((item) => item.id === 1038).volume).toBeNull();
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+
+  // Both edges of the window, each against an expired catalogue so the
+  // refresh really happens: a moment inside it the history volume still
+  // overlays the module's figure; at the edge exactly the merge stops, on
+  // the same instant getLast90d's own cache stops serving the series.
+  test('a moment inside the window the refresh still merges the history volume', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service } = last90dAnswering();
+
+      // Warm the catalogue without any charted item: the merge answers the
+      // module's figure, and the catalogue TTL runs from now.
+      let items = await service.getItemMapping();
+      expect(items.find((item) => item.id === 4151).volume).toBe(1234);
+
+      // Just under an hour later the /last90d fetch fills the volume cache...
+      clock += 60 * 60 * 1000 - 1;
+      await service.getLast90d(4151);
+
+      // ...and a refresh a moment before the history TTL expires — the
+      // catalogue TTL long past — still overlays the module's figure.
+      clock += 30 * 60 * 1000 - 1;
+      items = await service.getItemMapping();
+      expect(items.find((item) => item.id === 4151).volume).toBe(777);
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+
+  test('at the window edge exactly the merge stops', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service } = last90dAnswering();
+
+      // Warm the catalogue, then chart the whip just under an hour later —
+      // without refreshing the catalogue, so its TTL expires while the
+      // history entry reaches the window's edge.
+      await service.getItemMapping();
+      clock += 60 * 60 * 1000 - 1;
+      await service.getLast90d(4151);
+
+      // At the edge exactly — entry age HISTORY_TTL — getLast90d's own cache
+      // would refetch the series, and a refresh in the same instant must not
+      // serve the aged point either: the module's figure stands.
+      clock += 30 * 60 * 1000;
+      const items = await service.getItemMapping();
+      expect(items.find((item) => item.id === 4151).volume).toBe(1234);
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+});
