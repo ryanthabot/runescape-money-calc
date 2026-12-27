@@ -193,8 +193,14 @@ async function fetchLatestPrices(ids) {
   if (!data || data.success === false || typeof data !== 'object') return;
   for (const [id, entry] of Object.entries(data)) {
     if (!entry || typeof entry !== 'object') continue;
+    // The exchange answers a 0 price for an item it has no usable quote for
+    // (#1129). A non-positive price is not a price: keep it as null, so every
+    // consumer's typeof-number test falls back to the catalogue, and
+    // numbersFromCache leaves it out of the merge that would otherwise let it
+    // erase the bulk module's guide price.
+    const price = Number.isFinite(entry.price) && entry.price > 0 ? entry.price : null;
     latestCache.set(id, {
-      price: Number.isFinite(entry.price) ? entry.price : null,
+      price,
       volume: Number.isFinite(entry.volume) ? entry.volume : null,
       // The feed's own instant for this price: each /latest entry carries an
       // ISO timestamp (the instant the price itself was recorded at — the
