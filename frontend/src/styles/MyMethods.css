@@ -4,9 +4,9 @@
    only on tokens.css. */
 
 .my-methods-page {
-  /* A short list scrolls with the page, not inside its frame. */
-  --data-table-max-height: none;
-
+  /* The list scrolls inside the shared table frame (the 70vh default), like
+     every other chunked list: the sentinel only reports the end when the
+     player actually reaches it (#1173). */
   max-width: 1100px;
 }
 
