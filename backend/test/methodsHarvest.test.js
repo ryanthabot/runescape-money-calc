@@ -907,6 +907,93 @@ describe('POST /api/methods/harvest (wiki import)', () => {
       expect(body.last_success.imported_mmg).toBe(after.length);
     });
 
+    it('keeps the surviving row\'s identity when the FIRST of two same-labelled rows is relabelled (#1255)', async () => {
+      const page = 'Money making guide/Dual label page';
+      setBuckets({ mmg: sameLabelRows(page, 'Alternative', 'Alternative') });
+      await harvestAndWait();
+      const before = await storedRows(page);
+      expect(before.map((r) => r.variant_key).sort()).toEqual(['Alternative', 'Alternative #2']);
+      const bare = before.find((r) => r.variant_key === 'Alternative'); // first row's record (qty 1)
+      const suffixed = before.find((r) => r.variant_key === 'Alternative #2'); // sibling's record (qty 3)
+      expect(outputQty(bare)).toBe(1);
+      expect(outputQty(suffixed)).toBe(3);
+
+      // The FIRST row is relabelled on the wiki; the sibling keeps its label.
+      // The duplicate has dissolved, so the sibling now computes the bare key
+      // — which must not hand it the first row's record.
+      setBuckets({ mmg: sameLabelRows(page, 'Renamed', 'Alternative') });
+      const body = await harvestAndWait();
+      const after = await storedRows(page);
+
+      // The sibling keeps its own record: same id, slug, key and figures.
+      const kept = after.find((r) => r.variant_key === 'Alternative #2');
+      expect(kept).toBeDefined();
+      expect(kept.id).toBe(suffixed.id);
+      expect(kept.slug).toBe(suffixed.slug);
+      expect(outputQty(kept)).toBe(3);
+      // The bare key's record is gone with the relabelled row's old label (a
+      // label edit re-keys that row), and it does not survive holding the
+      // sibling's figures.
+      const bareAfter = after.find((r) => r.variant_key === 'Alternative');
+      expect(bareAfter).toBeUndefined();
+      // The relabelled row re-keyed to its new label as a genuinely new row,
+      // carrying its own figures.
+      const moved = after.find((r) => r.variant_key === 'Renamed');
+      expect(moved).toBeDefined();
+      expect(outputQty(moved)).toBe(1);
+      expect(moved.id).not.toBe(bare.id);
+      expect(after).toHaveLength(2);
+      expect(body.last_success.imported_mmg).toBe(after.length);
+    });
+
+    it('suffixes a relabel onto the sibling\'s suffixed key onward instead of stealing it (#1255)', async () => {
+      const page = 'Money making guide/Dual label page';
+      setBuckets({ mmg: sameLabelRows(page, 'Alternative', 'Alternative') });
+      await harvestAndWait();
+      const before = await storedRows(page);
+      const bare = before.find((r) => r.variant_key === 'Alternative');
+
+      // The first row's new label is exactly the sibling's suffixed key. The
+      // sibling's stored key is sticky, so the relabelled row must suffix
+      // onward rather than land in the sibling's record.
+      setBuckets({ mmg: sameLabelRows(page, 'Alternative #2', 'Alternative') });
+      await harvestAndWait();
+      const after = await storedRows(page);
+
+      const kept = after.find((r) => r.variant_key === 'Alternative #2');
+      expect(kept).toBeDefined();
+      expect(kept.id).toBe(before.find((r) => r.variant_key === 'Alternative #2').id);
+      expect(outputQty(kept)).toBe(3); // the sibling's own figures, not the relabelled row's
+      const moved = after.find((r) => r.variant_key === 'Alternative #2 #2');
+      expect(moved).toBeDefined();
+      expect(outputQty(moved)).toBe(1);
+      expect(moved.id).not.toBe(bare.id);
+      expect(after.map((r) => r.variant_key).sort()).toEqual(['Alternative #2', 'Alternative #2 #2']);
+    });
+
+    it('keeps both identities through a figure edit of one same-labelled row (#1255)', async () => {
+      const page = 'Money making guide/Dual label page';
+      setBuckets({ mmg: sameLabelRows(page, 'Alternative', 'Alternative') });
+      await harvestAndWait();
+      const before = await storedRows(page);
+      const bare = before.find((r) => r.variant_key === 'Alternative');
+      const suffixed = before.find((r) => r.variant_key === 'Alternative #2');
+
+      // The sibling's figures change on the wiki; its label is unchanged.
+      // A content edit updates the record in place — it must not re-key.
+      setBuckets({ mmg: [labelledRow(page, 'Alternative', 1), labelledRow(page, 'Alternative', 9)] });
+      await harvestAndWait();
+      const after = await storedRows(page);
+
+      expect(after).toHaveLength(2);
+      const first = after.find((r) => r.variant_key === 'Alternative');
+      expect(first.id).toBe(bare.id);
+      expect(outputQty(first)).toBe(1);
+      const second = after.find((r) => r.variant_key === 'Alternative #2');
+      expect(second.id).toBe(suffixed.id);
+      expect(outputQty(second)).toBe(9);
+    });
+
     it('never lets a repeat steal a key another row owns bare', async () => {
       // The wiki's labels are free text: a page can genuinely ship a row
       // labelled 'Alternative #2' beside two rows labelled 'Alternative'. The
