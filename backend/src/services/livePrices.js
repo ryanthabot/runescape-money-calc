@@ -7,11 +7,14 @@ const { politeGet: sharedPoliteGet } = require('./upstreamPolite');
 // whole traded catalogue:
 // - /latest: the instant-buy ("high") and instant-sell ("low") price per item
 //   with the Unix-second time each side last traded. A side we have never
-//   seen is null; an item never seen at all is absent.
+//   seen is null; an item never seen at all is absent. The feed answers 0
+//   for a side it has no usable quote for (#1129), so a non-positive price
+//   parses as null too — never as a live quote of 0 gp.
 // - /5m and /1h: the average high/low price and the volume traded on each
 //   side for the last 5-minute / 1-hour block, plus the block's start time
 //   (top-level "timestamp", Unix seconds). Averages may be floats; null
-//   means no trades on that side in the block.
+//   means no trades on that side in the block, and a non-positive average
+//   parses as null for the same reason.
 //
 // This is the live market; the daily guide prices (weirdgloop.js / the GE
 // bulk modules) stay the daily reference. Every figure a caller sees carries
@@ -116,8 +119,13 @@ function entriesFrom(payload) {
 
 // One side of a /latest entry: a price is kept only together with its time.
 // null/null is the documented "never seen this side"; anything present but
-// invalid makes the entry malformed.
+// invalid makes the entry malformed. A non-positive price is not a price
+// (#1129): the feed answers 0 for a side it has no usable quote for, so —
+// like the catalogue path in weirdgloop.js since #1140 — it is treated
+// exactly like null/null, the bogus trade time with it. The entry itself
+// survives: its other side may be a real quote.
 function parseSide(price, time) {
+  if (isFiniteNumber(price) && price <= 0) return { price: null, time: null };
   const priceMissing = price === null || price === undefined;
   const timeMissing = time === null || time === undefined;
   if (priceMissing && timeMissing) return { price: null, time: null };
@@ -148,14 +156,26 @@ function parseFeedNumber(value) {
   return isFiniteNumber(value) ? value : NaN;
 }
 
+// One average price of a /5m or /1h entry: a non-positive average is not a
+// price (#1129) — the same rule as /latest and the catalogue path (#1140) —
+// so it parses as the documented null, no trades on that side in the block.
+// A present but non-numeric value stays NaN, so the entry is dropped as
+// malformed exactly as before. Volumes keep parseFeedNumber: a 0 volume is
+// the honest "no trades" fact and travels independently of the price.
+function parseFeedPrice(value) {
+  const parsed = parseFeedNumber(value);
+  if (parsed === null || Number.isNaN(parsed)) return parsed;
+  return parsed > 0 ? parsed : null;
+}
+
 function parseAverages(payload) {
   const entries = entriesFrom(payload);
   const items = {};
   for (const [id, entry] of Object.entries(entries)) {
     if (!/^\d+$/.test(id) || !entry || typeof entry !== 'object') continue;
-    const buy = parseFeedNumber(entry.avgHighPrice);
+    const buy = parseFeedPrice(entry.avgHighPrice);
     const buyVolume = parseFeedNumber(entry.highPriceVolume);
-    const sell = parseFeedNumber(entry.avgLowPrice);
+    const sell = parseFeedPrice(entry.avgLowPrice);
     const sellVolume = parseFeedNumber(entry.lowPriceVolume);
     if (Number.isNaN(buy) || Number.isNaN(buyVolume) || Number.isNaN(sell) || Number.isNaN(sellVolume)) {
       continue; // malformed entry: dropped, not passed on
