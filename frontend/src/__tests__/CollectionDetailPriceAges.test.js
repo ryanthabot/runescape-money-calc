@@ -204,6 +204,12 @@ describe('CollectionDetail prices carry their kind, and no row claims an age', (
     expect(screen.getAllByRole('img', { name: 'Loading' })).toHaveLength(6);
     expectNoAgeClaims();
 
+    // The answer may only be resolved once the page has asked for it: the
+    // request goes out from an effect that lands after the rows do, and a
+    // runner under load can reach this line between the two - resolving
+    // earlier answers a promise that nobody holds, and the placeholder is
+    // never replaced.
+    await waitFor(() => expect(api.getPrices).toHaveBeenCalled());
     resolvePrices(pricesAnswer([
       ['4151', 1600000],
       ['562', 432, 'dump', null]
