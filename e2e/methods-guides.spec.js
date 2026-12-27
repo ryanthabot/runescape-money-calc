@@ -1,4 +1,5 @@
 const { test, expect } = require('./fixtures');
+const { scan } = require('./axe');
 const path = require('path');
 const { dataDir } = require('./data-dir');
 const { resolvePorts } = require('./ports');
@@ -87,15 +88,8 @@ test.afterAll(async () => {
   deleteSeededGuides();
 });
 
-async function scan(page) {
-  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-  return page.evaluate(async () => {
-    const results = await window.axe.run(document);
-    return results.violations
-      .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
-      .map((violation) => ({ id: violation.id, impact: violation.impact, help: violation.help }));
-  });
-}
+// axe over the whole document (e2e/axe.js's scan, no selector): the serious
+// and critical violations only, asserted by the tests below.
 
 // A list row by the text it holds (a card in the Cards layout, a table row in
 // the others), and the button in it that opens the row.
@@ -140,7 +134,7 @@ test('Methods: the list ranks the methods, and the compare panel holds several w
   );
   await expect(panel.getByText('live-computed', { exact: true })).toBeVisible();
   await expect(panel.getByText('wiki-stated', { exact: true })).toBeVisible();
-  expect(await scan(page)).toEqual([]);
+  expect(await scan(page, null, { assert: false })).toEqual([]);
 
   // Closing hands the seat to the neighbour, then unpins the region.
   await panel.getByRole('button', { name: 'Close tab' }).click();
@@ -184,14 +178,14 @@ test('Guides: the address names the open guide, the editor is a dialog, and an a
   );
   await expect(pane.getByText('912,000 gp')).toBeVisible();
   await expect(pane.getByText('skill · Level 3 Herblore')).toBeVisible();
-  expect(await scan(page)).toEqual([]);
+  expect(await scan(page, null, { assert: false })).toEqual([]);
 
   // The editor is the shared dialog; Cancel leaves the guide as it was.
   await pane.getByRole('button', { name: 'Edit' }).click();
   const dialog = page.getByRole('dialog', { name: 'Edit guide' });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByLabel('Name')).toHaveValue('E2E cleaning herbs');
-  expect(await scan(page)).toEqual([]);
+  expect(await scan(page, null, { assert: false })).toEqual([]);
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   await expect(dialog).toHaveCount(0);
   await expect(pane.getByRole('heading', { name: 'E2E cleaning herbs' })).toBeVisible();
@@ -200,5 +194,5 @@ test('Guides: the address names the open guide, the editor is a dialog, and an a
   await page.goto('/guides?guide=not-an-id');
   await expect(page.getByText('Guide not found.')).toBeVisible();
   await expect(page.getByLabel('Search guides')).toBeVisible();
-  expect(await scan(page)).toEqual([]);
+  expect(await scan(page, null, { assert: false })).toEqual([]);
 });

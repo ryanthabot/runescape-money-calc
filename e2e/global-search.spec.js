@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./fixtures');
+const { scan } = require('./axe');
 const { request: apiRequest } = require('@playwright/test');
 const { resolvePorts } = require('./ports');
 
@@ -23,20 +24,9 @@ async function openPalette(page) {
   return dialog;
 }
 
-// Runs axe over the open palette in the page and returns a serializable
-// summary of its violations.
-async function scanPalette(page) {
-  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-  return page.evaluate(async () => {
-    const results = await window.axe.run(document.querySelector('.global-search'));
-    return results.violations.map((violation) => ({
-      id: violation.id,
-      impact: violation.impact,
-      help: violation.help,
-      targets: violation.nodes.map((node) => node.target)
-    }));
-  });
-}
+// axe over the open palette: every violation, filtered to the blocking ones
+// by the tests below.
+const scanPalette = (page) => scan(page, '.global-search', { threshold: 'all' });
 
 function blockingViolations(violations) {
   return violations.filter(

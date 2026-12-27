@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./fixtures');
+const { scan } = require('./axe');
 
 const SCREENSHOT_DIR = path.join(__dirname, '..', 'test-results', 'price-chart');
 fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
@@ -48,11 +49,7 @@ test('chart renders in both themes with axe scan', async ({ page }) => {
     await page.getByRole('button', { name: '90-day MA' }).click();
     await page.getByRole('button', { name: '90-day median' }).click();
 
-    await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-    const violations = await page.evaluate(async () => {
-      const results = await window.axe.run(document.querySelector('.detail-drawer'));
-      return results.violations.map((v) => ({ id: v.id, impact: v.impact }));
-    });
+    const violations = await scan(page, '.detail-drawer', { threshold: 'all' });
     const blocking = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
     expect(blocking, JSON.stringify(violations, null, 2)).toEqual([]);
 
@@ -88,11 +85,7 @@ test('the chart reads a day under the pointer and under the arrow keys', async (
   await expect(legend).not.toHaveText(atRest);
   await expect(page.locator('.chart-probe-dot')).toHaveCount(1);
 
-  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-  const violations = await page.evaluate(async () => {
-    const results = await window.axe.run(document.querySelector('.detail-drawer'));
-    return results.violations.map((v) => ({ id: v.id, impact: v.impact }));
-  });
+  const violations = await scan(page, '.detail-drawer', { threshold: 'all' });
   expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
   await page.locator('.detail-drawer').screenshot({
     path: path.join(SCREENSHOT_DIR, 'price-chart-hover.png')

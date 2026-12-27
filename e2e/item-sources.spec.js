@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./fixtures');
+const { settle, scan } = require('./axe');
 
 const SCREENSHOT_DIR = path.join(__dirname, '..', 'test-results', 'item-sources');
 fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
@@ -13,32 +14,10 @@ const LAYOUTS = ['cards', 'ledger', 'panels'];
 // settled colours (see table-row-links.spec.js).
 test.use({ reducedMotion: 'reduce' });
 
-// The panel's content arrives with a short rise; axe must read the settled
-// colours, not a frame of the animation.
-function settle(page) {
-  return page.evaluate(() =>
-    Promise.all(
-      document.getAnimations()
-        .filter((animation) => animation.effect && animation.effect.getTiming().iterations !== Infinity)
-        .map((animation) => animation.finished.catch(() => {}))
-    )
-  );
-}
-
-// axe over the panel alone: returns its serious and critical violations with
-// the elements that caused them.
-async function blockingViolations(page) {
-  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-  const violations = await page.evaluate(async () => {
-    const results = await window.axe.run(document.querySelector('.item-sources-panel'));
-    return results.violations.map((v) => ({
-      id: v.id,
-      impact: v.impact,
-      targets: v.nodes.map((node) => node.target)
-    }));
-  });
-  return violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
-}
+// axe over the panel alone (e2e/axe.js's scan): the serious and critical
+// violations, asserted by the tests below with their own context in the
+// message.
+const blockingViolations = (page) => scan(page, '.item-sources-panel', { assert: false });
 
 async function savePreferences(page, theme, layout) {
   await page.evaluate(
@@ -102,7 +81,8 @@ test('panel is accessible and renders in both themes and every layout', async ({
 
         const panel = page.locator('.item-sources-panel');
         await expect(panel.getByText(view.ready)).toBeVisible();
-        await settle(page);
+        // The skeleton pulses forever — await only the finite animations.
+        await settle(page, { finiteOnly: true });
 
         expect(
           await blockingViolations(page),

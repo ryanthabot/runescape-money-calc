@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./fixtures');
+const { setPreference, scan } = require('./axe');
 
 // Screenshots land in the git-ignored test-results folder; they are attached to
 // the pull request as evidence, never committed.
@@ -17,23 +18,6 @@ const WHIP_URL = 'https://runescape.wiki/w/Abyssal%20whip';
 // values.
 test.use({ reducedMotion: 'reduce' });
 
-// Runs axe over one screen region and returns a serializable summary of its
-// violations. With an index it scans that one element of the selector.
-async function scanPage(page, selector, index = 0) {
-  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-  return page.evaluate(async ({ rootSelector, rootIndex }) => {
-    const root = rootSelector ? document.querySelectorAll(rootSelector)[rootIndex] : document;
-    const results = await window.axe.run(root);
-    return results.violations.map((violation) => ({
-      id: violation.id,
-      impact: violation.impact,
-      help: violation.help,
-      targets: violation.nodes.map((node) => node.target),
-      summaries: violation.nodes.map((node) => node.failureSummary)
-    }));
-  }, { rootSelector: selector, rootIndex: index });
-}
-
 function blockingViolations(violations) {
   return violations.filter(
     (violation) => violation.impact === 'serious' || violation.impact === 'critical'
@@ -44,15 +28,6 @@ async function setTheme(page, theme) {
   await page.evaluate((value) => {
     window.localStorage.setItem('runescape-calc-theme', value);
   }, theme);
-}
-
-// A preference set before the page's scripts run, so the first paint already
-// has it (the layout is read once, at mount).
-async function setPreference(page, key, value) {
-  await page.addInitScript(
-    ([preferenceKey, preferenceValue]) => window.localStorage.setItem(preferenceKey, preferenceValue),
-    [key, value]
-  );
 }
 
 // Search the whip and save it, so Saved items has a row whatever ran before.
@@ -135,10 +110,10 @@ test('the Screener and Saved items are accessible and render in both themes', as
         const count = await page.locator(view.each).count();
         for (let index = 0; index < count; index++) {
           await page.locator(view.each).nth(index).hover();
-          violations = violations.concat(await scanPage(page, view.each, index));
+          violations = violations.concat(await scan(page, view.each, { threshold: 'all', index }));
         }
       } else {
-        violations = await scanPage(page, view.scope);
+        violations = await scan(page, view.scope, { threshold: 'all' });
       }
       expect(blockingViolations(violations), JSON.stringify(violations, null, 2)).toEqual([]);
 

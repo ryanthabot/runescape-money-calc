@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./fixtures');
+const { setPreference, settle, scan } = require('./axe');
 const { resolvePorts } = require('./ports');
 const {
   SETTINGS_VIEWPORT,
@@ -43,14 +44,6 @@ async function expectArrangement(page, layout) {
 function styleCount(page) {
   return page.evaluate(
     () => document.querySelectorAll('style, link[rel="stylesheet"]').length
-  );
-}
-
-// Routes mount with a short opacity rise (Dashboard.css `page-rise`); axe must
-// read the settled colours, not a frame of the animation.
-function settle(page) {
-  return page.evaluate(() =>
-    Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {})))
   );
 }
 
@@ -102,13 +95,8 @@ function expectSettingsArrangement(measured, layout, where) {
 // files is in the document by then) and the page has both of its answers.
 async function openIn(page, layout, theme = 'light') {
   await page.setViewportSize(SETTINGS_PAGE_VIEWPORT);
-  await page.addInitScript(
-    ([layoutKey, themeKey, layoutValue, themeValue]) => {
-      window.localStorage.setItem(layoutKey, layoutValue);
-      window.localStorage.setItem(themeKey, themeValue);
-    },
-    ['runescape-calc-layout', 'runescape-calc-theme', layout, theme]
-  );
+  setPreference(page, 'runescape-calc-layout', layout);
+  setPreference(page, 'runescape-calc-theme', theme);
   await page.goto('/settings');
   await expect(root(page)).toHaveAttribute('data-layout', layout);
   await prices(page).locator('.rs-data-status-text').first().waitFor();
@@ -336,26 +324,15 @@ test('the sources open outside the app, and the wiki is credited once, where it 
 });
 
 test('the Settings page is accessible in every layout and both themes', async ({ page }) => {
-  async function scan() {
-    const violations = await page.evaluate(async () => {
-      const results = await window.axe.run(document);
-      return results.violations.map((v) => ({
-        id: v.id,
-        impact: v.impact,
-        help: v.help,
-        nodes: v.nodes.map((n) => ({ target: n.target, summary: n.failureSummary }))
-      }));
-    });
-    return violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
-  }
-
   for (const layout of LAYOUTS) {
     for (const theme of ['light', 'dark']) {
       await openIn(page, layout, theme);
       await expect(root(page)).toHaveAttribute('data-theme', theme);
-      await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
       await settle(page);
-      expect(await scan(), `${layout} (${theme}) axe violations`).toEqual([]);
+      expect(
+        await scan(page, null, { assert: false, shape: 'nodes' }),
+        `${layout} (${theme}) axe violations`
+      ).toEqual([]);
       await page.screenshot({
         path: path.join(SCREENSHOT_DIR, `settings-${layout}-${theme}.png`),
         fullPage: true

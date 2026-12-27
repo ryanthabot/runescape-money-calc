@@ -1,4 +1,5 @@
 const { test, expect } = require('./fixtures');
+const { scan } = require('./axe');
 
 // The shell's off-canvas drawer: at tablet width the sidebar is hidden behind
 // the menu toggle, so it must leave the tab order while closed, and the open
@@ -31,14 +32,7 @@ test('the closed sidebar is not in the tab order', async ({ page }) => {
 
 test('the closed drawer leaves no serious or critical axe violation at tablet width', async ({ page }) => {
   await page.goto('/settings');
-  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-  const violations = await page.evaluate(async () => {
-    const results = await window.axe.run(document);
-    return results.violations
-      .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-      .map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) }));
-  });
-  expect(violations).toEqual([]);
+  expect(await scan(page, null, { assert: false })).toEqual([]);
 });
 
 test('at desktop width the sidebar is the permanent navigation: Tab reaches it and traps nothing', async ({ page }) => {

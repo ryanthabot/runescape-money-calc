@@ -1,4 +1,5 @@
 const { test, expect } = require('./fixtures');
+const { scan } = require('./axe');
 const { resolvePorts } = require('./ports');
 
 // The theme flip and the row hover animate colours; axe reads computed
@@ -21,22 +22,10 @@ async function clearCollections(request) {
   }
 }
 
-// Runs axe over the whole document and returns its serious or critical
-// violations.
-async function scanDocument(page) {
-  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-  return page.evaluate(async () => {
-    const results = await window.axe.run(document);
-    return results.violations
-      .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
-      .map((violation) => ({
-        id: violation.id,
-        impact: violation.impact,
-        help: violation.help,
-        nodes: violation.nodes.map((node) => ({ target: node.target, summary: node.failureSummary }))
-      }));
-  });
-}
+// axe over the whole document (the page and the shell around it): the serious
+// and critical violations, as the shared scan's nodes shape, asserted by the
+// tests below.
+const scanDocument = (page) => scan(page, null, { assert: false, shape: 'nodes' });
 
 async function setTheme(page, theme) {
   await page.evaluate((value) => window.localStorage.setItem('runescape-calc-theme', value), theme);

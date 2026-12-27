@@ -1,5 +1,6 @@
 const { test, expect } = require('./fixtures');
 const { request: apiRequest } = require('@playwright/test');
+const { scan } = require('./axe');
 const path = require('path');
 const { dataDir } = require('./data-dir');
 const { resolvePorts } = require('./ports');
@@ -26,16 +27,8 @@ if (!path.basename(dataDir).startsWith('rscalc-e2e-')) {
 process.env.RS_CALC_DATA_DIR = dataDir;
 const { run } = require('../backend/src/models/database');
 
-async function scan(page, selector) {
-  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-  return page.evaluate(async (rootSelector) => {
-    const root = rootSelector ? document.querySelector(rootSelector) : document;
-    const results = await window.axe.run(root);
-    return results.violations
-      .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-      .map((v) => ({ id: v.id, impact: v.impact, help: v.help }));
-  }, selector);
-}
+// The scans below axe one region at a time (or the whole document): the
+// serious and critical violations only, asserted by the tests themselves.
 
 const COLLECTION_NAME = 'E2E keyboard rows set';
 const METHOD_NAME = 'E2E keyboard rows method';
@@ -198,13 +191,13 @@ test('changed pages are accessible in default layout: empty states and the conve
   await page.getByRole('button', { name: 'Search' }).click();
   await page.locator('.data-table-card, .data-table-row').first().waitFor();
   await expect(page.locator('.search-page .data-table-card, .search-page .data-table-row').first()).toBeVisible();
-  expect(await scan(page, '.search-page')).toEqual([]);
+  expect(await scan(page, '.search-page', { assert: false })).toEqual([]);
 
   // Guides, designed empty state (kept as an additional case).
   await page.goto('/guides');
   await page.locator('.guides-page').waitFor();
   await expect(page.locator('.guides-page .empty-state')).toBeVisible();
-  expect(await scan(page, '.guides-page')).toEqual([]);
+  expect(await scan(page, '.guides-page', { assert: false })).toEqual([]);
 
   // Guides, the list on the shared DataTable (a card in the default layout):
   // the row's own button plus the name as the isolated wiki link #212 must be
@@ -215,14 +208,14 @@ test('changed pages are accessible in default layout: empty states and the conve
   await expect(page.locator('.guides-page .data-table-card')).toHaveCount(3);
   await expect(page.locator('.guides-page').getByRole('button', { name: 'Open this guide' })).toHaveCount(3);
   await expect(page.locator('.guides-page .data-table-card a.wiki-link')).toHaveCount(2);
-  expect(await scan(page, '.guides-page')).toEqual([]);
+  expect(await scan(page, '.guides-page', { assert: false })).toEqual([]);
 
   // CollectionDetail, not-found error state (kept as an additional case) on
   // an id that exists in no spec's data.
   await page.goto('/collections/999999');
   await page.locator('.collection-detail-page').waitFor();
   await expect(page.getByText('Collection not found')).toBeVisible();
-  expect(await scan(page, '.collection-detail-page')).toEqual([]);
+  expect(await scan(page, '.collection-detail-page', { assert: false })).toEqual([]);
 
   // CollectionDetail, the rendered item rows, then the add-item picker in its
   // dialog (the shared ItemPicker).
@@ -230,28 +223,28 @@ test('changed pages are accessible in default layout: empty states and the conve
   await page.goto(`/collections/${collectionId}`);
   await page.locator('.collection-detail-page .data-table-card, .collection-detail-page .data-table-row').first().waitFor();
   await expect(page.locator('.collection-detail-page .data-table-card, .collection-detail-page .data-table-row')).toHaveCount(2);
-  expect(await scan(page, '.collection-detail-page')).toEqual([]);
+  expect(await scan(page, '.collection-detail-page', { assert: false })).toEqual([]);
 
   await page.getByRole('button', { name: 'Add item' }).first().click();
   const addDialog = page.getByRole('dialog', { name: 'Add item' });
   await addDialog.getByLabel('Search items').fill('rune');
   await addDialog.getByRole('button', { name: 'Search', exact: true }).click();
   await expect(addDialog.getByRole('button', { name: 'Choose this item' })).toHaveCount(2);
-  expect(await scan(page, '.collection-detail-page')).toEqual([]);
+  expect(await scan(page, '.collection-detail-page', { assert: false })).toEqual([]);
 
   // MyMethods, designed empty state with the dialog closed (kept as an
   // additional case).
   await page.goto('/my-methods');
   await page.locator('.my-methods-page').waitFor();
   await expect(page.locator('.my-methods-page .empty-state')).toBeVisible();
-  expect(await scan(page, '.my-methods-page')).toEqual([]);
+  expect(await scan(page, '.my-methods-page', { assert: false })).toEqual([]);
 
   // MyMethods, the list as the shared table: a card in the default layout.
   await createCustomMethod(page.request);
   await page.goto('/my-methods');
   await page.locator('.my-methods-page .data-table-card').first().waitFor();
   await expect(page.locator('.my-methods-page .data-table-card')).toHaveCount(1);
-  expect(await scan(page, '.my-methods-page')).toEqual([]);
+  expect(await scan(page, '.my-methods-page', { assert: false })).toEqual([]);
 
   // MyMethods, the editor dialog with an item picker open: the picker's rows
   // render only after a search inside it. The dialog renders into <body>,
@@ -266,7 +259,7 @@ test('changed pages are accessible in default layout: empty states and the conve
   await picker.getByRole('button', { name: 'Search' }).click();
   // The header and the two rows "arrow" matches.
   await expect(picker.getByRole('row')).toHaveCount(3);
-  expect(await scan(page, null)).toEqual([]);
+  expect(await scan(page, null, { assert: false })).toEqual([]);
 });
 
 test.afterAll(async () => {

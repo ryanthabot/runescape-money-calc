@@ -1,6 +1,7 @@
 const path = require('path');
 const { test, expect } = require('./fixtures');
 const { request: apiRequest } = require('@playwright/test');
+const { setPreference, scan } = require('./axe');
 const { dataDir } = require('./data-dir');
 const { resolvePorts } = require('./ports');
 
@@ -125,29 +126,6 @@ test.beforeAll(async () => {
 test.afterAll(() => {
   unseedHistory();
 });
-
-async function setPreference(page, key, value) {
-  await page.addInitScript(
-    ([preferenceKey, preferenceValue]) => window.localStorage.setItem(preferenceKey, preferenceValue),
-    [key, value]
-  );
-}
-
-async function scan(page, selector) {
-  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-  const violations = await page.evaluate(async (rootSelector) => {
-    const results = await window.axe.run(document.querySelector(rootSelector));
-    return results.violations
-      .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
-      .map((violation) => ({
-        id: violation.id,
-        impact: violation.impact,
-        help: violation.help,
-        targets: violation.nodes.map((node) => node.target)
-      }));
-  }, selector);
-  expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
-}
 
 test("the summary's movers and anomalies are panels of rows that open the item page", async ({ page }) => {
   await setPreference(page, 'runescape-calc-layout', 'ledger');
