@@ -864,12 +864,17 @@ function PriceHistoryChart({
     historyRange && typeof historyRange.to === 'string' ? historyRange.to.slice(0, 10) : '';
   const pressedFrom = answerTo ? addDays(answerTo, -(window - 1)) : '';
   const windowFrom = answerFrom && pressedFrom && pressedFrom > answerFrom ? pressedFrom : answerFrom;
+  // The clip's bounds: the answer's declared window, or — when the answer
+  // carries none — the drawn days themselves, so a legacy answer's gaps are
+  // narrowed to what the chart actually shows too.
+  const clipFrom = windowFrom || firstDay;
+  const clipTo = answerTo || lastDay;
   const drawnGaps =
     Array.isArray(gaps) && firstDay && lastDay
       ? gaps
           .map((gap) => {
-            const from = windowFrom && gap.from < windowFrom ? windowFrom : gap.from;
-            const to = answerTo && gap.to > answerTo ? answerTo : gap.to;
+            const from = gap.from < clipFrom ? clipFrom : gap.from;
+            const to = gap.to > clipTo ? clipTo : gap.to;
             if (from > to) return null;
             if (to < addDays(firstDay, -1) || from > addDays(lastDay, 1)) return null;
             return { ...gap, from, to, days: daysBetween(from, to) };
