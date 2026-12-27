@@ -1,0 +1,25 @@
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-lCRazQ\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-3aqDb3\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-SKMgBs\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-DueATo\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+Test Suites: 4 passed, 4 total
+Tests:       30 passed, 30 total
+Snapshots:   0 total
+Time:        1.377 s, estimated 4 s
+Ran all test suites.
