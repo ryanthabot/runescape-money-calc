@@ -23,6 +23,38 @@ export function isModalOpen() {
   return openDialogs.length > 0;
 }
 
+// The page-behind-still lock is counted: two stacked dialogs each ask for it
+// on mount and each release it on unmount, and the body goes still once and
+// moves again only when the last one closes. Without the count, a dialog
+// opened above one already open would capture 'hidden' - the first dialog's
+// lock - as its own saved value, and both closing in one commit would leave
+// the inner restore landing last, scroll-locking a page with no dialog on it.
+let bodyLocks = 0;
+let bodyOverflowBefore = '';
+let bodyPaddingRightBefore = '';
+
+function lockBodyScroll() {
+  const { body, documentElement } = document;
+  if (bodyLocks === 0) {
+    bodyOverflowBefore = body.style.overflow;
+    bodyPaddingRightBefore = body.style.paddingRight;
+    const scrollbar = window.innerWidth - documentElement.clientWidth;
+    body.style.overflow = 'hidden';
+    if (scrollbar > 0) body.style.paddingRight = `${scrollbar}px`;
+  }
+  bodyLocks += 1;
+}
+
+function unlockBodyScroll() {
+  if (bodyLocks === 0) return;
+  bodyLocks -= 1;
+  if (bodyLocks === 0) {
+    const { body } = document;
+    body.style.overflow = bodyOverflowBefore;
+    body.style.paddingRight = bodyPaddingRightBefore;
+  }
+}
+
 // Where focus goes when the dialog needs it: the footer's first enabled
 // control (Cancel in a confirm dialog), else the dialog itself.
 function focusTarget(dialog) {
@@ -109,17 +141,11 @@ function Modal({
   });
 
   // The page behind a dialog stays still: its scrollbar goes (the body takes
-  // its width as padding, so nothing shifts) and comes back on close.
+  // its width as padding, so nothing shifts) and comes back when the last
+  // dialog closes. The lock is counted - see lockBodyScroll above.
   useEffect(() => {
-    const { body, documentElement } = document;
-    const { overflow, paddingRight } = body.style;
-    const scrollbar = window.innerWidth - documentElement.clientWidth;
-    body.style.overflow = 'hidden';
-    if (scrollbar > 0) body.style.paddingRight = `${scrollbar}px`;
-    return () => {
-      body.style.overflow = overflow;
-      body.style.paddingRight = paddingRight;
-    };
+    lockBodyScroll();
+    return unlockBodyScroll;
   }, []);
 
   // Keys are arbitrated by the topmost dialog: a keydown that reaches a

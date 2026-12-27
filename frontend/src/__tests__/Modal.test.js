@@ -161,9 +161,14 @@ describe('Modal', () => {
   it('keeps the page behind it still, and gives its scroll back on close', () => {
     const { unmount } = openWithFooter(vi.fn());
     expect(document.body.style.overflow).toBe('hidden');
+    // The body takes the scrollbar's width as padding, so nothing shifts
+    // when the scrollbar goes.
+    const scrollbar = window.innerWidth - document.documentElement.clientWidth;
+    expect(document.body.style.paddingRight).toBe(`${scrollbar}px`);
     expect(screen.getByRole('dialog')).not.toHaveAttribute('aria-busy');
     unmount();
     expect(document.body.style.overflow).toBe('');
+    expect(document.body.style.paddingRight).toBe('');
   });
 
   it('tells assistive technology while it is busy', () => {
@@ -470,5 +475,43 @@ describe('Modal stacked dialogs', () => {
       expect(onOuterClose).not.toHaveBeenCalled();
       expect(screen.getByRole('button', { name: 'Open confirm' })).toHaveFocus();
     });
+  });
+
+  // The page-behind-still lock is counted: however many dialogs are open, the
+  // body goes still once and moves again only when the last one closes. A
+  // dialog opened above one already open sees 'hidden' on the body - the
+  // first dialog's lock - and must not take it as its own saved value: closing
+  // both in one commit then leaves the inner restore landing last, putting
+  // 'hidden' and the first dialog's scrollbar padding back on a page that
+  // should be free again.
+  function StackedDialogs({ outer, inner }) {
+    return (
+      <>
+        {outer && <Modal title="Trade item" onClose={vi.fn()}><p>Outer body</p></Modal>}
+        {inner && <Modal title="Confirm the trade" onClose={vi.fn()}><p>Inner body</p></Modal>}
+      </>
+    );
+  }
+
+  it('frees the page scroll when two dialogs opened together close in one commit', () => {
+    const { rerender } = render(<StackedDialogs outer inner />);
+    expect(document.body.style.overflow).toBe('hidden');
+    rerender(<StackedDialogs outer={false} inner={false} />);
+    expect(document.body.style.overflow).toBe('');
+    expect(document.body.style.paddingRight).toBe('');
+  });
+
+  it('frees the page scroll when a confirm opened above closes with its dialog in one commit', () => {
+    const { rerender } = render(<StackedDialogs outer />);
+    expect(document.body.style.overflow).toBe('hidden');
+    rerender(<StackedDialogs outer inner />);
+    expect(document.body.style.overflow).toBe('hidden');
+    // The confirm closing alone must not free the page: the dialog beneath
+    // still holds the lock.
+    rerender(<StackedDialogs outer inner={false} />);
+    expect(document.body.style.overflow).toBe('hidden');
+    rerender(<StackedDialogs outer={false} inner={false} />);
+    expect(document.body.style.overflow).toBe('');
+    expect(document.body.style.paddingRight).toBe('');
   });
 });
