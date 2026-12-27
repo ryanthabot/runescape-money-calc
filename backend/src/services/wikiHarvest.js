@@ -467,6 +467,45 @@ function mapCategory(raw) {
   return CATEGORY_MAP[key] || 'other';
 }
 
+// Two rows on one page can compute the same variant_key: the wiki repeats a
+// `version` label across a page's variant rows (#1199 — an "Alternative"
+// setup, a second table row), and two label-less rows fold onto one hash when
+// only their shop-vs-GEMW pricing differs. The identity must stay unique per
+// row — otherwise replaceWikiMethods updates the first variant's row over
+// with the second's figures while imported_mmg still counts both — so the
+// first row keeps the bare key and a repeat gets a deterministic occurrence
+// suffix ("key #2"). The suffix skips keys already taken on the page (a bare
+// label can be anything, including the suffixed form, and a taken bare label
+// must never be stolen), so no two rows ever share one identity while the
+// same page content yields the same keys on every harvest: surviving rows
+// keep their id and slug, and only a genuinely changed page re-keys.
+function dedupeVariantKeys(methods) {
+  const byPage = new Map();
+  for (const method of methods) {
+    if (!byPage.has(method.wiki_page)) byPage.set(method.wiki_page, []);
+    byPage.get(method.wiki_page).push(method);
+  }
+  for (const rows of byPage.values()) {
+    // Every bare key on the page is taken from the start: a repeat may never
+    // inherit a key another row owns bare.
+    const taken = new Set(rows.map((row) => row.variant_key));
+    const occurrences = new Map();
+    for (const row of rows) {
+      const count = (occurrences.get(row.variant_key) || 0) + 1;
+      occurrences.set(row.variant_key, count);
+      if (count === 1) continue;
+      let suffix = 2;
+      let key;
+      do {
+        key = `${row.variant_key} #${suffix}`;
+        suffix += 1;
+      } while (taken.has(key));
+      row.variant_key = key;
+      taken.add(key);
+    }
+  }
+}
+
 function harvestMmg(rows, byName) {
   const methods = [];
   let skipped = 0;
@@ -566,6 +605,10 @@ function harvestMmg(rows, byName) {
       source: 'wiki-mmg'
     });
   }
+  // Repeated keys get their occurrence suffix before the display names are
+  // disambiguated, so the stored identities are unique even where the names
+  // already were (#1199).
+  dedupeVariantKeys(methods);
   disambiguateVariantNames(methods);
   return { methods, skipped };
 }

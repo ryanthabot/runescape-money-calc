@@ -53,6 +53,21 @@ function mmgRow(pageName, data, extra = {}) {
   return { page_name: pageName, json: JSON.stringify(data), ...extra };
 }
 
+// True when the text holds a high surrogate without its low partner (or the
+// reverse): a cut that split one character in two.
+function hasLoneSurrogate(text) {
+  for (let i = 0; i < text.length; i += 1) {
+    const unit = text.charCodeAt(i);
+    const highNext = i + 1 < text.length ? text.charCodeAt(i + 1) : 0;
+    const highPrev = i > 0 ? text.charCodeAt(i - 1) : 0;
+    const isHigh = unit >= 0xd800 && unit <= 0xdbff;
+    const isLow = unit >= 0xdc00 && unit <= 0xdfff;
+    if (isHigh && !(highNext >= 0xdc00 && highNext <= 0xdfff)) return true;
+    if (isLow && !(highPrev >= 0xd800 && highPrev <= 0xdbff)) return true;
+  }
+  return false;
+}
+
 const RECIPE_FIXTURES = [
   recipeRow('Steel bar', {
     skill: true,
@@ -717,21 +732,6 @@ describe('POST /api/methods/harvest (wiki import)', () => {
       ];
     }
 
-    // True when the text holds a high surrogate without its low partner (or
-    // the reverse): a cut that split one character in two.
-    function hasLoneSurrogate(text) {
-      for (let i = 0; i < text.length; i += 1) {
-        const unit = text.charCodeAt(i);
-        const highNext = i + 1 < text.length ? text.charCodeAt(i + 1) : 0;
-        const highPrev = i > 0 ? text.charCodeAt(i - 1) : 0;
-        const isHigh = unit >= 0xd800 && unit <= 0xdbff;
-        const isLow = unit >= 0xdc00 && unit <= 0xdfff;
-        if (isHigh && !(highNext >= 0xdc00 && highNext <= 0xdfff)) return true;
-        if (isLow && !(highPrev >= 0xd800 && highPrev <= 0xdbff)) return true;
-      }
-      return false;
-    }
-
     async function variantsOf(pageName) {
       const res = await listMethods('?origin=wiki&limit=200');
       return res.body.methods.filter((m) => m.wiki_page === pageName);
@@ -798,6 +798,167 @@ describe('POST /api/methods/harvest (wiki import)', () => {
         expect(variant.name.length).toBeLessThanOrEqual(200);
         expect(hasLoneSurrogate(variant.name)).toBe(false);
         expect(variant.name.endsWith(' (Pure essence)') || variant.name.endsWith(' (Rune essence)')).toBe(true);
+      }
+    });
+  });
+
+  // Issue #1199: the wiki repeats a version label across a page's variant
+  // rows (an "Alternative" setup, a second table row). Two same-labelled mmg
+  // rows used to fold onto one (source, wiki_page, variant_key) — the first
+  // variant inserted and the second updated over it — so one row stored the
+  // second variant's figures while imported_mmg still counted two. These
+  // tests run LAST: each harvest replaces the whole wiki set, and each seeds
+  // its own buckets (#940).
+  describe('two mmg rows sharing a version label (#1199)', () => {
+    // One page, one label, two rows with different figures: the output
+    // quantity (1 vs 3) tells the stored variants apart.
+    const labelledRow = (pageName, version, outputQty) =>
+      mmgRow(pageName, {
+        activity: 'Two setups sharing one wiki label',
+        version,
+        inputs: [{ name: 'Wool', qty: 1, isph: false, pricetype: 'gemw' }],
+        outputs: [{ name: 'Ball of wool', qty: outputQty, isph: false, pricetype: 'gemw' }],
+        members: false,
+        prices: { default_kph: 10 },
+        xp: [],
+        category: 'Processing',
+        skill: '',
+        quest: 'None'
+      });
+
+    function sameLabelRows(pageName, firstLabel, secondLabel) {
+      return [labelledRow(pageName, firstLabel, 1), labelledRow(pageName, secondLabel, 3)];
+    }
+
+    const outputQty = (row) => JSON.parse(row.outputs)[0].quantity;
+
+    async function storedRows(pageName) {
+      return dbGetAll(
+        `SELECT id, slug, name, variant_key, version_label, inputs, outputs
+           FROM methods WHERE wiki_page = ? ORDER BY variant_key`,
+        [pageName]
+      );
+    }
+
+    it('stores both variants with distinct identities and figures, counted honestly', async () => {
+      const page = 'Money making guide/Dual label page';
+      setBuckets({ mmg: sameLabelRows(page, 'Alternative', 'Alternative') });
+      const body = await harvestAndWait();
+
+      const rows = await storedRows(page);
+      expect(rows).toHaveLength(2);
+      expect(new Set(rows.map((r) => r.variant_key)).size).toBe(2);
+      // the raw wiki label stays on both rows — the suffix is identity-only
+      expect(rows.map((r) => r.version_label)).toEqual(['Alternative', 'Alternative']);
+      // both variants' figures survive — the first row's numbers are not
+      // overwritten by the second's
+      expect(rows.map(outputQty).sort()).toEqual([1, 3]);
+      // the counter reports what is stored, not merely what arrived
+      expect(body.last_success.imported_mmg).toBe(rows.length);
+
+      // display names carry the label; the second carries the counter tail —
+      // disambiguateVariantNames's uniqueness loop (`while (used.has(...))`),
+      // which no fixture drove before (part 2 of the issue)
+      expect(rows.map((r) => r.name).sort()).toEqual(
+        ['Dual label page (Alternative)', 'Dual label page (Alternative 2)'].sort()
+      );
+    });
+
+    it('keeps the rows\' ids, slugs and keys across a re-harvest', async () => {
+      const page = 'Money making guide/Dual label page';
+      setBuckets({ mmg: sameLabelRows(page, 'Alternative', 'Alternative') });
+      await harvestAndWait();
+      const before = await storedRows(page);
+      expect(before).toHaveLength(2);
+
+      await harvestAndWait();
+      const after = await storedRows(page);
+      expect(after).toHaveLength(2);
+      expect(after.map((r) => [r.id, r.slug, r.variant_key])).toEqual(
+        before.map((r) => [r.id, r.slug, r.variant_key])
+      );
+    });
+
+    it('re-keys only the row whose label changes', async () => {
+      const page = 'Money making guide/Dual label page';
+      setBuckets({ mmg: sameLabelRows(page, 'Alternative', 'Alternative') });
+      await harvestAndWait();
+      const before = await storedRows(page);
+      expect(before.map((r) => r.variant_key).sort()).toEqual(['Alternative', 'Alternative #2']);
+
+      // the second variant is relabelled on the wiki; the first is untouched
+      setBuckets({ mmg: sameLabelRows(page, 'Alternative', 'Relabelled') });
+      const body = await harvestAndWait();
+      const after = await storedRows(page);
+
+      const kept = after.find((r) => r.variant_key === 'Alternative');
+      const was = before.find((r) => r.variant_key === 'Alternative');
+      expect(kept.id).toBe(was.id);
+      expect(kept.slug).toBe(was.slug);
+      expect(outputQty(kept)).toBe(1); // the untouched variant's own figures
+
+      const moved = after.find((r) => r.variant_key === 'Relabelled');
+      expect(moved).toBeDefined();
+      expect(outputQty(moved)).toBe(3);
+      // the old suffixed key is swept and the row re-keyed: a genuinely new row
+      expect(moved.id).not.toBe(before.find((r) => r.variant_key === 'Alternative #2').id);
+      expect(after.map((r) => r.variant_key).sort()).toEqual(['Alternative', 'Relabelled']);
+      // and the count still matches the store
+      expect(body.last_success.imported_mmg).toBe(after.length);
+    });
+
+    it('never lets a repeat steal a key another row owns bare', async () => {
+      // The wiki's labels are free text: a page can genuinely ship a row
+      // labelled 'Alternative #2' beside two rows labelled 'Alternative'. The
+      // repeat must skip past it (' #3') — inheriting it would recreate the
+      // collision with the genuine row.
+      const page = 'Money making guide/Taken key page';
+      setBuckets({
+        mmg: [
+          labelledRow(page, 'Alternative', 1),
+          labelledRow(page, 'Alternative', 3),
+          labelledRow(page, 'Alternative #2', 5)
+        ]
+      });
+      const body = await harvestAndWait();
+
+      const rows = await storedRows(page);
+      expect(rows).toHaveLength(3);
+      expect(new Set(rows.map((r) => r.variant_key)).size).toBe(3);
+      expect(rows.map((r) => r.variant_key).sort()).toEqual([
+        'Alternative',
+        'Alternative #2',
+        'Alternative #3'
+      ]);
+      // the genuine label keeps its bare key and its own figures
+      const genuine = rows.find((r) => r.variant_key === 'Alternative #2');
+      expect(outputQty(genuine)).toBe(5);
+      // the repeated label's second row took the skipped slot
+      expect(outputQty(rows.find((r) => r.variant_key === 'Alternative #3'))).toBe(3);
+      expect(outputQty(rows.find((r) => r.variant_key === 'Alternative'))).toBe(1);
+      expect(body.last_success.imported_mmg).toBe(rows.length);
+    });
+
+    it('carries the counter tail on an at-cap title, with no hang and no lone surrogate', async () => {
+      const title = 'Brewing the same potion twice over'.padEnd(200, 'x');
+      expect(title).toHaveLength(200);
+      const page = `Money making guide/${title}`;
+      setBuckets({ mmg: sameLabelRows(page, 'Alternative', 'Alternative') });
+      const body = await harvestAndWait();
+      expect(body.last_success.imported_mmg).toBe(2);
+
+      const rows = await storedRows(page);
+      expect(rows).toHaveLength(2);
+      expect(new Set(rows.map((r) => r.variant_key)).size).toBe(2);
+      // each base is cut to reserve its whole " (label)" tail — the counter's
+      // digit included (#1166's rule at this end) — so both names sit inside
+      // the ceiling and differ
+      expect(rows.map((r) => r.name).sort()).toEqual(
+        [`${title.slice(0, 186)} (Alternative)`, `${title.slice(0, 184)} (Alternative 2)`].sort()
+      );
+      for (const row of rows) {
+        expect(row.name.length).toBeLessThanOrEqual(200);
+        expect(hasLoneSurrogate(row.name)).toBe(false);
       }
     });
   });
