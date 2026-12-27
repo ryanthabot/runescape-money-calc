@@ -110,7 +110,9 @@ function cleanShareText(value) {
 
 // The payload walker accepts both spellings encodeMethod accepts: the
 // friendly ones the pages' share payloads use (name, inputs with name) and
-// the compact ones a decoded link carries when it is shared onward (n, i).
+// the compact ones a decoded link carries when it is shared onward (n, i) —
+// requirements included (r, its entries label ?? name like the codec's own
+// sanitizeRequirements).
 function cleanSharePayload(method) {
   if (!method || typeof method !== 'object') return method;
   const items = (list) =>
@@ -119,7 +121,8 @@ function cleanSharePayload(method) {
         ? { ...entry, n: cleanShareText(entry.n ?? entry.name) }
         : entry
     );
-  const requirements = (Array.isArray(method.requirements) ? method.requirements : []).map((entry) =>
+  const requirementSource = method.requirements ?? method.r;
+  const requirements = (Array.isArray(requirementSource) ? requirementSource : []).map((entry) =>
     entry && typeof entry === 'object'
       ? { ...entry, label: cleanShareText(entry.label ?? entry.name) }
       : entry
