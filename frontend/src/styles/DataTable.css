@@ -293,6 +293,12 @@
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   background-color: var(--bg-primary);
+  /* A windowed list's spacer rows swap under the viewport (issue 875): the
+     browser's scroll anchoring would anchor on a spacer the window is about to
+     swap and move the position the player chose — drift one overscan past a
+     jump, or oscillate back to the top. The component keeps the position
+     itself, so the frame opts out. */
+  overflow-anchor: none;
 }
 
 .data-table-table {

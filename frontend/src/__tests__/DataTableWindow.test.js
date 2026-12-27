@@ -1,5 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import DataTable, { windowRange } from '../components/DataTable';
 
 // The regression pin for #875: a long list (the Screener loads 7,312 items in
@@ -106,6 +108,38 @@ describe('windowRange', () => {
     });
     expect(windowRange({ count: 50, viewportHeight: 0, itemHeight: 32 }).end).toBe(50);
     expect(windowRange({ count: 50, viewportHeight: 600, itemHeight: 0 }).end).toBe(50);
+  });
+
+  it('mounts through the last row once the viewport reaches the content end', () => {
+    // The reservation is sized from a measured row height, and a sub-pixel
+    // error there can leave the content shorter than the estimate assumes.
+    // Here the estimate assumed 100 rows of 30px but the real content is
+    // 2700px: the scrollbar's stop (2400) maps to row 70, and 70 + 11 + 8
+    // stops at 89 — without the clamp, rows 90–100 are unreachable at the
+    // scrollbar's end. Seen live: the window at the stop mounted 7277–7311
+    // and left 7312 out.
+    const atStop = windowRange({
+      count: 100,
+      scrollTop: 2400,
+      viewportHeight: 300,
+      itemHeight: 30,
+      scrollHeight: 2700,
+    });
+    expect(atStop.end).toBe(100);
+    expect(atStop.bottom).toBe(0);
+
+    // Mid-list the same viewport keeps the overscan window and the bottom
+    // reservation: the clamp answers the scrollbar's stop, nothing else.
+    const midList = windowRange({
+      count: 100,
+      scrollTop: 1200,
+      viewportHeight: 300,
+      itemHeight: 30,
+      scrollHeight: 2700,
+    });
+    expect(midList.start).toBe(32); // 40 - 8 overscan
+    expect(midList.end).toBe(59); // 40 + (10 + 1) + 8
+    expect(midList.bottom).toBe((100 - 59) * 30);
   });
 });
 
@@ -242,5 +276,18 @@ describe('DataTable windowing (#875)', () => {
     expect(screen.getByRole('table')).toBeInTheDocument();
     expect(tableRows(document.body)).toHaveLength(3);
     expect(spacers(document.body)).toHaveLength(0);
+  });
+
+  // jsdom has neither layout nor scroll anchoring, so the component tests
+  // cannot see the drift the browser's anchoring causes when it anchors on a
+  // spacer row the window is about to swap (a jump past the overscan drifted
+  // 1500 to 16710 in Chromium before the rule). The rule itself is pinned
+  // here; the behaviour it buys is pinned by e2e/data-table-window.spec.js.
+  it('opts the scroll frame out of the browser’s scroll anchoring, which would fight the spacers', () => {
+    const css = readFileSync(join(__dirname, '..', 'styles', 'DataTable.css'), 'utf8')
+      // Comments first: the pin asserts a live declaration, not a note.
+      .replace(/\/\*[\s\S]*?\*\//g, '');
+    const scrollRule = css.match(/(^|\n)\.data-table-scroll\s*\{[^}]*\}/)?.[0] ?? '';
+    expect(scrollRule).toContain('overflow-anchor: none');
   });
 });

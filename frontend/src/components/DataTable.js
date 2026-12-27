@@ -91,14 +91,19 @@ const FALLBACK_VIEWPORT_HEIGHT = 600;
 // The slice a scroll viewport needs: the first index to mount, the index after
 // the last, and the heights the spacers reserve above and below. `perRow` is
 // how many items share one grid row (1 in the table); the slice always starts
-// and ends on a row boundary.
+// and ends on a row boundary. `scrollHeight` is the scroll frame's full
+// content height: when the viewport reaches its end (the scrollbar at its
+// stop), the slice mounts through the last row, so a sub-pixel error in the
+// measured row height the reservation is sized from cannot leave the last row
+// unmounted past the scrollbar's end.
 export function windowRange({
   count,
   scrollTop = 0,
   viewportHeight,
   itemHeight,
   perRow = 1,
-  overscan = WINDOW_OVERSCAN
+  overscan = WINDOW_OVERSCAN,
+  scrollHeight = 0
 }) {
   if (!(count > 0) || !(itemHeight > 0) || !(viewportHeight > 0)) {
     return { start: 0, end: count, top: 0, bottom: 0 };
@@ -108,7 +113,8 @@ export function windowRange({
   const firstRow = Math.min(totalRows - 1, Math.max(0, Math.floor(scrollTop / itemHeight)));
   const visibleRows = Math.ceil(viewportHeight / itemHeight) + 1;
   const startRow = Math.max(0, firstRow - overscan);
-  const endRow = Math.min(totalRows, firstRow + visibleRows + overscan);
+  const atContentEnd = scrollHeight > 0 && scrollTop + viewportHeight >= scrollHeight - itemHeight;
+  const endRow = atContentEnd ? totalRows : Math.min(totalRows, firstRow + visibleRows + overscan);
   return {
     start: startRow * columns,
     end: Math.min(count, endRow * columns),
@@ -351,7 +357,12 @@ function DataTable({
       isCards ? '.data-table-card-item' : 'tbody .data-table-row'
     );
     const first = items[0];
-    let itemHeight = first ? first.offsetHeight : 0;
+    // Fractional heights (getBoundingClientRect), not offsetHeight: the
+    // reserve is sized from these, and an integer-rounded estimate overshoots
+    // the real layout by ~1px per row — over a 7,312-row list that is
+    // thousands of pixels of phantom scrollbar, and at the scrollbar's stop
+    // the end clamp and the shrink-clamp fight each other over it.
+    let itemHeight = first ? first.getBoundingClientRect().height : 0;
     let perRow = 1;
     if (isCards && first && first.offsetWidth > 0) {
       // One entry per mounted grid row: the widest set of cards sharing a
@@ -360,7 +371,7 @@ function DataTable({
       const gridRows = new Map();
       const counts = new Map();
       for (const item of items) {
-        gridRows.set(item.offsetTop, item.offsetHeight);
+        gridRows.set(item.offsetTop, item.getBoundingClientRect().height);
         counts.set(item.offsetTop, (counts.get(item.offsetTop) || 0) + 1);
       }
       perRow = Math.max(1, ...counts.values());
@@ -419,7 +430,8 @@ function DataTable({
         scrollTop,
         viewportHeight: metrics.viewportHeight || FALLBACK_VIEWPORT_HEIGHT,
         itemHeight: metrics.itemHeight || (isCards ? FALLBACK_CARD_HEIGHT : FALLBACK_ROW_HEIGHT),
-        perRow: isCards ? metrics.perRow : 1
+        perRow: isCards ? metrics.perRow : 1,
+        scrollHeight: scrollRef.current?.scrollHeight || 0
       })
     : null;
   // The rendered slice; the index is the row's own, so title ids and the
