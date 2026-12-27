@@ -454,6 +454,28 @@ function parseMmgRequirements(data) {
     .slice(0, MAX_REQUIREMENTS);
 }
 
+// Canonical JSON: object keys sorted, so a value parsed back from a stored
+// column compares equal to the in-memory value that wrote it regardless of
+// key order drift. Array order is meaningful (recipe steps) and preserved.
+function canonicalJson(value) {
+  if (Array.isArray(value)) return `[${value.map((v) => canonicalJson(v)).join(',')}]`;
+  if (value && typeof value === 'object') {
+    return `{${Object.keys(value)
+      .sort()
+      .map((k) => `${JSON.stringify(k)}:${canonicalJson(value[k])}`)
+      .join(',')}}`;
+  }
+  return JSON.stringify(value);
+}
+
+// The row's own figures, as one comparable string: what tells two variant
+// rows of a page apart (dedupeVariantKeys pins rows to stored identities by
+// it, #1255). The display name is deliberately left out — it is the page
+// title at dedupe time but the disambiguated name once stored.
+function contentFingerprint(inputs, outputs) {
+  return canonicalJson([Array.isArray(inputs) ? inputs : [], Array.isArray(outputs) ? outputs : []]);
+}
+
 function stripWikiLinks(text) {
   return String(text || '')
     .replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, '$1')
@@ -479,21 +501,85 @@ function mapCategory(raw) {
 // must never be stolen), so no two rows ever share one identity while the
 // same page content yields the same keys on every harvest: surviving rows
 // keep their id and slug, and only a genuinely changed page re-keys.
-function dedupeVariantKeys(methods) {
+//
+// #1255: the suffix counts the current harvest's rows alone, so relabelling
+// the FIRST of two same-labelled rows dissolves the repeat and hands the bare
+// key to the sibling — replaceWikiMethods then overwrites the first row's
+// stored record with the sibling's figures and sweeps the sibling's own
+// ("key #2") record. Deduping therefore consults the stored variants of the
+// page: a row whose figures (inputs/outputs, compared structurally — never
+// page order) match the stored record that held its unchanged label keeps
+// that record's key. A row that relabelled — or whose figures changed —
+// re-keys per the doctrine (variant_key still derives from the label),
+// suffixing onward past the keys the sticky rows hold.
+function dedupeVariantKeys(methods, storedVariants = []) {
   const byPage = new Map();
   for (const method of methods) {
     if (!byPage.has(method.wiki_page)) byPage.set(method.wiki_page, []);
     byPage.get(method.wiki_page).push(method);
   }
-  for (const rows of byPage.values()) {
+  if (byPage.size === 0) return;
+  const storedByPage = new Map();
+  for (const row of storedVariants) {
+    if (
+      !row ||
+      typeof row.wiki_page !== 'string' ||
+      typeof row.variant_key !== 'string' ||
+      row.variant_key === ''
+    ) {
+      continue;
+    }
+    if (!byPage.has(row.wiki_page)) continue; // the page is not in this harvest
+    if (!storedByPage.has(row.wiki_page)) storedByPage.set(row.wiki_page, []);
+    storedByPage.get(row.wiki_page).push({
+      key: row.variant_key,
+      label: row.version_label ?? null,
+      fingerprint: contentFingerprint(parseJsonColumn(row.inputs), parseJsonColumn(row.outputs)),
+      claimed: false
+    });
+  }
+  for (const [page, rows] of byPage) {
+    const stored = storedByPage.get(page) || [];
+    // A fingerprint shared by several stored rows (figures alone cannot tell
+    // them apart) pins nothing: those rows fall back to the label algorithm.
+    const fingerprintCounts = new Map();
+    for (const s of stored) {
+      fingerprintCounts.set(s.fingerprint, (fingerprintCounts.get(s.fingerprint) || 0) + 1);
+    }
+    for (const s of stored) s.unique = fingerprintCounts.get(s.fingerprint) === 1;
+
+    // Sticky: a row whose figures match the record that held its unchanged
+    // label keeps that record's key. First claim wins; the matching stored
+    // row is spent so no two rows inherit one identity.
+    const sticky = new Map();
+    for (const row of rows) {
+      const label = row.version_label ?? null;
+      const fingerprint = contentFingerprint(row.inputs, row.outputs);
+      const match = stored.find(
+        (s) => s.unique && !s.claimed && s.label === label && s.fingerprint === fingerprint
+      );
+      if (match) {
+        sticky.set(row, match.key);
+        match.claimed = true;
+      }
+    }
+
     // Every bare key on the page is taken from the start: a repeat may never
-    // inherit a key another row owns bare.
+    // inherit a key another row owns bare. The sticky keys are taken too —
+    // a relabel onto a sibling's suffixed key suffixes onward, never steals.
     const taken = new Set(rows.map((row) => row.variant_key));
+    const stickyKeys = new Set(sticky.values());
+    for (const key of stickyKeys) taken.add(key);
     const occurrences = new Map();
     for (const row of rows) {
       const count = (occurrences.get(row.variant_key) || 0) + 1;
       occurrences.set(row.variant_key, count);
-      if (count === 1) continue;
+      if (sticky.has(row)) {
+        row.variant_key = sticky.get(row);
+        continue;
+      }
+      // A first occurrence keeps its bare key unless a sticky row holds it.
+      if (count === 1 && !stickyKeys.has(row.variant_key)) continue;
       let suffix = 2;
       let key;
       do {
@@ -506,7 +592,7 @@ function dedupeVariantKeys(methods) {
   }
 }
 
-function harvestMmg(rows, byName) {
+function harvestMmg(rows, byName, storedVariants = []) {
   const methods = [];
   let skipped = 0;
   const seen = new Set();
@@ -607,8 +693,9 @@ function harvestMmg(rows, byName) {
   }
   // Repeated keys get their occurrence suffix before the display names are
   // disambiguated, so the stored identities are unique even where the names
-  // already were (#1199).
-  dedupeVariantKeys(methods);
+  // already were (#1199). The stored variants pin unchanged rows to their
+  // records across label edits of their siblings (#1255).
+  dedupeVariantKeys(methods, storedVariants);
   disambiguateVariantNames(methods);
   return { methods, skipped };
 }
@@ -763,7 +850,18 @@ async function performHarvest() {
   setMeta(db, 'methods_stage', 'mmg');
 
   const mmgRows = await fetchAllRows('money_making_guide', MMG_SELECT);
-  const mmg = harvestMmg(mmgRows, byName);
+  // The stored identities dedupeVariantKeys pins unchanged rows to (#1255);
+  // ensureMethodColumns first, so a database from before the identity columns
+  // reads them safely. replaceWikiMethods re-runs the same idempotent call.
+  const { ensureMethodColumns } = require('./methodsSeed');
+  ensureMethodColumns(db);
+  const storedVariants = db
+    .prepare(
+      `SELECT wiki_page, variant_key, version_label, inputs, outputs
+         FROM methods WHERE source = 'wiki-mmg'`
+    )
+    .all();
+  const mmg = harvestMmg(mmgRows, byName, storedVariants);
 
   // Store the stable wiki page id beside the title (issue #753): the review
   // ledger matches by it first, so a renamed page keeps its review. Cache
