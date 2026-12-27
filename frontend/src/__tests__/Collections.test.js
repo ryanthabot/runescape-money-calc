@@ -42,6 +42,23 @@ describe('Collections load error', () => {
     expect(screen.queryByText('Database locked')).not.toBeInTheDocument();
   });
 
+  it('a failed load does not claim there are no collections', async () => {
+    api.getCollections.mockRejectedValueOnce(new Error('Database locked'));
+
+    renderPage();
+
+    expect(await screen.findByText('Database locked')).toBeInTheDocument();
+    expect(screen.queryByText('No collections yet')).not.toBeInTheDocument();
+  });
+
+  it('an empty load still shows the empty state', async () => {
+    api.getCollections.mockResolvedValue({ data: { collections: [] } });
+
+    renderPage();
+
+    expect(await screen.findByText('No collections yet')).toBeInTheDocument();
+  });
+
   it('a failed create keeps its feedback line without a Retry', async () => {
     api.getCollections.mockResolvedValue({ data: { collections: [] } });
     api.createCollection.mockRejectedValueOnce(new Error('nope'));

@@ -6,7 +6,7 @@
   "author": "Getworken",
   "main": "desktop/main.js",
   "scripts": {
-    "lint": "eslint backend/src backend/test frontend/src shared scripts e2e",
+    "lint": "eslint backend/src backend/test frontend/src shared scripts e2e playwright.config.js",
     "dev:desktop": "cross-env RS_CALC_DEV=1 electron .",
     "start:desktop": "electron .",
     "test:e2e": "node --test e2e/ports.check.js && playwright test",

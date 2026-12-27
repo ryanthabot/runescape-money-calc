@@ -44,6 +44,23 @@ describe('FrequentItems load error', () => {
     expect(screen.queryByText('Database locked')).not.toBeInTheDocument();
   });
 
+  it('a failed load does not claim there are no frequent items', async () => {
+    api.getFrequentItems.mockRejectedValueOnce(new Error('Database locked'));
+
+    render(<FrequentItems />);
+
+    expect(await screen.findByText('Database locked')).toBeInTheDocument();
+    expect(screen.queryByText('No frequently searched items yet')).not.toBeInTheDocument();
+  });
+
+  it('an empty load still shows the empty state', async () => {
+    api.getFrequentItems.mockResolvedValue({ data: { items: [] } });
+
+    render(<FrequentItems />);
+
+    expect(await screen.findByText('No frequently searched items yet')).toBeInTheDocument();
+  });
+
   it('a failed pin keeps its feedback line without a Retry', async () => {
     api.getFrequentItems.mockResolvedValue({
       data: {

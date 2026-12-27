@@ -148,13 +148,17 @@ function Collections() {
       )}
 
       {collections.length === 0 ? (
-        <EmptyState
-          icon={FolderIcon}
-          title="No collections yet"
-          hint="Create a collection to group items together — a gear set, a quest kit — and total the cost in one figure."
-          actionLabel="Create Collection"
-          onAction={() => setShowCreateForm(true)}
-        />
+        // A failed load is not an empty list: the error banner stands in for
+        // what is unknown, never the empty state's "none yet".
+        !loadError && (
+          <EmptyState
+            icon={FolderIcon}
+            title="No collections yet"
+            hint="Create a collection to group items together — a gear set, a quest kit — and total the cost in one figure."
+            actionLabel="Create Collection"
+            onAction={() => setShowCreateForm(true)}
+          />
+        )
       ) : (
         <ul className="collections-list">
           {collections.map(collection => (

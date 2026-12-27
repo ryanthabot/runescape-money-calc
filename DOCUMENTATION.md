@@ -53,15 +53,19 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   stats map behind the screener and summary is computed
   once per data change and cached in `marketStore` behind a cheap invalidation marker (UTC
   day + a write epoch bumped by every `price_history` write through the module + a
-  `COUNT(*)` row check), so the full-window scan is not paid per view: a changed
+  `COUNT(*)` row check), so the full-window scan is not paid per view. A changed
   marker keeps serving the previous map and schedules one coalesced rebuild on the next
-  event-loop turn (`setImmediate`), so a request never runs the scan (only the first view,
-  with no map yet, builds it, and concurrent first views share one in-flight scan); the
-  scan itself reads the window in keyset-paginated chunks of a few thousand rows with an
-  event-loop yield between chunks (issue #925), so no single synchronous block grows with
-  the catalogue — the first view waits for its map in bounded hops instead of holding the
-  loop for the whole window, and the rebuild holds its coalescing flag until it finishes
-  so calls arriving mid-rebuild neither pay a scan nor queue a second one. Endpoints under
+  event-loop turn (`setImmediate`), never running the scan on the request's stack;
+  `startServer` also warms the map at boot (`warmStatsMap`, the same
+  off-request-path shape), so the first view after a restart or a fresh install joins the
+  warm scan instead of starting a cold one, concurrent views share one in-flight scan, and
+  only a view that finds no map at all (before the warm-up starts, or after a failed one)
+  starts the scan itself. The scan reads the window in keyset-paginated chunks of a few
+  thousand rows with an event-loop yield between chunks (issue #925), so no single
+  synchronous block grows with the catalogue — a view that joins a scan waits for its map
+  in bounded hops instead of holding the loop for the whole window, and the rebuild holds
+  its coalescing flag until it finishes so calls arriving mid-rebuild neither pay a scan
+  nor queue a second one. Endpoints under
   `/api/market`: `screener` (sortable deviation/volume/alch-spread ranking + filters,
   per-item `signals` from `services/marketSignals.js` (surge, dump, accumulation, wide
   spread, thin, alch, overpriced, each with the triggering figure, its kind and age),
@@ -627,14 +631,28 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   trade age) and the block averages as a strip of `Stat`s; **What to offer** as a strip of four
   (`components/OfferHint.js`: the margin after tax, the margin, the two offers — a side with no
   suggestion is the em dash with the route's reason, and so are both margins until the route
-  answers `margin` / `margin_after_tax`); the price history in a `Section` with range chips;
+  answers `margin` / `margin_after_tax`); the price history in a `Section` with range chips
+  (a ranged answer's `gaps` drawn as hatched, labelled unknown stretches, the price line and
+  every moving-average overlay broken across them, their spans named in the chart's accessible
+  description and listed in a visible note under it; a gap is cut to the answer's `range`
+  narrowed to the pressed window, and one at the window's edge keeps its days as slots at the
+  plot's edge, so a range whose data stops early never reads as if it reached the end; a band
+  too narrow for its span shows the length alone; a day with no stored price is a gap, not a
+  point, so a volume stored for it has no bar — the chart reads a price per point and its
+  overlays are index-aligned to the points);
   the facts as a strip; "Where it comes from" as a shared `Section`; and a quantity calculator
   whose "Spend (gp)" field is the shared `MoneyInput` (a budget sets the quantity it buys).
   **`/search` is the market home**: the item search (the shared `ItemPicker`, controlled by the
   page so its results survive an item page) and, beside it, the curated price tables of
   `GET /api/market/tables` — rares, dyes, boss drops and collections as chips, Jagex's
   categories as one select — each one the shared `DataTable` over `GET /api/market/tables/:id`,
-  loaded in chunks of 200. The parts the slice added to the design system are in the
+  loaded in chunks of 200. A row opens the item page by its id; a row without one (a drop the
+  catalogue never resolved) is listed unpriced and presents no action (`canOpenRow`). A
+  failed later chunk is the list's own failure, never the page's: the rows, the count, the
+  loaded count and the sort stay, and the shared `ErrorState` takes the loading line's place
+  under the rows (`DataTable`'s `loadMoreError`) with a Retry that asks for that chunk again
+  at its own offset; the sentinel stays quiet until then. Only a failed first chunk is the
+  page's error (#698, #949). The parts the slice added to the design system are in the
   direction's section 6.9 (`Chip`, `Region`, the hero `Section` and `Money`, the chart's
   ranges). A result row opens the item's own page and the address names it; the page's three
   files are clean under `react-hooks/set-state-in-effect`.
@@ -1202,9 +1220,15 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   job. Both fields are consumed, never ignored: the portfolio replay
   (`services/positions.js`, shared with the net-worth series) computes a flagged
   trade's cost from `quantity_times_price` instead of the float product, and the
-  Trades page shows a flagged row's total as the unknown figure (the shared em
-  dash, as the summary strip writes an unsafe sum), in the row and in its delete
-  confirmation.
+  Trades page shows a flagged row's exact total through the shared money figure
+  (the row, its delete confirmation, and the summary strip, whose sums add the
+  exact products as BigInt and keep an exact sum's digits rather than going
+  unknown past the safe range; a total with no exact product stays unknown).
+  The unknown case carries a short "Too large to show" flag, and one `Note`
+  under the strip explains it in the player's terms (no exact product was
+  stored, so the portfolio uses the rounded total). The flag and the figure
+  point at that note with `aria-describedby`, so the explanation is real text
+  in the accessibility tree, never a pointer-only `title`.
   `GET /api/trades/export` streams the whole filtered set as RFC
   4180 CSV with the same order and exclusion (the older `/export.csv` spelling still
   answers), and names how many a date filter dropped

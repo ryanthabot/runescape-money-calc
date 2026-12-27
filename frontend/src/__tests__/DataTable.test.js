@@ -242,6 +242,9 @@ describe('DataTable', () => {
     rerender(<DataTable {...tableProps({ ...props, arrangement: 'cards' })} />);
     const card = screen.getByText('Unresolved drop').closest('article');
     expect(card).not.toHaveClass('is-clickable');
+    // The head stays: it holds the title, even without a details button.
+    expect(card.querySelector('.data-table-card-head')).not.toBeNull();
+    expect(within(card).getByRole('heading', { name: 'Unresolved drop' })).toBeInTheDocument();
     expect(within(card).queryByRole('button')).not.toBeInTheDocument();
     await user.click(card);
     expect(onRowClick).not.toHaveBeenCalled();
@@ -249,6 +252,39 @@ describe('DataTable', () => {
     const openCard = screen.getByText('Abyssal whip').closest('article');
     expect(openCard).toHaveClass('is-clickable');
     expect(within(openCard).getByRole('button', { name: 'View details' })).toBeInTheDocument();
+  });
+
+  // The cards' head holds the title and the details button. A row canOpenRow
+  // rejects has no button, so without a title column the head would be empty —
+  // a gap the card should not have (#1042).
+  it('a rejected card draws no empty head when no column is the title', () => {
+    const onRowClick = vi.fn();
+    const canOpenRow = (row) => row.id != null;
+    const columns = [
+      { key: 'price', label: 'Price', numeric: true, card: 'emphasis' },
+      { key: 'volume', label: 'Volume', numeric: true, card: 'line' },
+    ];
+    const rows = [
+      { id: 1, price: 142350, volume: 1240 },
+      { id: null, price: 0, volume: 0 },
+    ];
+    render(
+      <DataTable
+        columns={columns}
+        rows={rows}
+        rowKey={(row) => row.id ?? 'unresolved'}
+        arrangement="cards"
+        onRowClick={onRowClick}
+        canOpenRow={canOpenRow}
+      />
+    );
+
+    const [openCard, closedCard] = screen.getAllByRole('article');
+    // The openable card keeps its head: the details button lives there.
+    expect(openCard.querySelector('.data-table-card-head')).not.toBeNull();
+    expect(within(openCard).getByRole('button', { name: 'View details' })).toBeInTheDocument();
+    // The rejected one draws no head at all.
+    expect(closedCard.querySelector('.data-table-card-head')).toBeNull();
   });
 
   it('marks the sorted column down the body and the emphasis column', () => {

@@ -95,11 +95,15 @@ function FrequentItems() {
       {error && <div className="error-message" role="alert" aria-live="assertive">{error}</div>}
 
       {items.length === 0 ? (
-        <EmptyState
-          icon={ClockIcon}
-          title="No frequently searched items yet"
-          hint="Every item you look up gets tracked here so you can jump back to it."
-        />
+        // A failed load is not an empty list: the error banner stands in for
+        // what is unknown, never the empty state's "none yet".
+        !loadError && (
+          <EmptyState
+            icon={ClockIcon}
+            title="No frequently searched items yet"
+            hint="Every item you look up gets tracked here so you can jump back to it."
+          />
+        )
       ) : (
         <ul className="frequent-items-list">
           {items.map(item => (

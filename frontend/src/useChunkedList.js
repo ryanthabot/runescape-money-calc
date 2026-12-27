@@ -7,10 +7,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 // key, the revision of a re-read, the offset of the chunk being fetched — 0
 // means a fresh query — and the attempt, bumped by every Retry), the list
 // state, the freshness guard over in-flight answers, and everything derived
-// from the answer shown. The page keeps its own filters, its own strip state
-// and its own rendering: it hands the hook the query key it derives from its
-// filters, a `fetchChunk` that asks the server for one chunk at a given
-// offset, how to word a failure, and any side effects of its own answers.
+// from the answer shown. The hook never reorders rows: a chunk is appended to
+// the list in the order the server sent it. The page keeps its own filters,
+// its own sort (the shared table's sort stack over the loaded rows, or a
+// server-side order baked into the query key), its own strip state and its
+// own rendering: it hands the hook the query key it derives from its filters,
+// a `fetchChunk` that asks the server for one chunk at a given offset, how to
+// word a failure, and any side effects of its own answers.
 //
 // The machine's contract (DOCUMENTATION.md Part A, direction.md sections 6.14
 // to 6.18):

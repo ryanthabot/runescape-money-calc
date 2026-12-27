@@ -70,9 +70,14 @@ it is still flagged, but no exact product is derivable, so the string is left
 out rather than approximated. The CSV export carries both columns too, so a
 spreadsheet never has to trust its own `quantity × price_each`. The flag is
 consumed, not just served: the portfolio computes a flagged trade's cost from
-the exact product, and the Trades page shows a flagged row's total as the
-unknown figure (a dash), never a rounded one - in the row and in its delete
-confirmation.
+the exact product, and the Trades page shows a flagged row's exact total
+through the shared money figure - in the row, in its delete confirmation and in
+the summary strip's sums, which add the exact products instead of giving up
+past the safe range. A row with no exact product to serve shows the unknown
+dash with a short **Too large to show** flag, and one note explains it: the
+portfolio uses the rounded total instead. The note is the figure's and the
+flag's accessible description, so the explanation is text on the page, never a
+pointer-only tooltip.
 
 ### Build it yourself
 
@@ -302,8 +307,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   method. Served by `GET /api/items/:itemId/sources` from the app's own tables — no extra
   upstream traffic. Beside the search sit the curated price tables — rares, dyes, each boss's
   drops and each collection the app has harvested, and Jagex's Grand Exchange categories —
-  as chips over the shared table, priced live from the catalogue (`GET /api/market/tables`);
-  a row opens its item.
+  as chips over the shared table, priced live from the catalogue (`GET /api/market/tables`).
+  The list loads in chunks as you scroll: a later chunk that fails leaves the rows on screen
+  in place and the count and sort as they were, with a Retry under them for that chunk. A row
+  opens its item; a row without an item id is listed unpriced and offers no action.
 - **Equipment stats** — an item's equipment bonuses as the RuneScape Wiki states them
   (combat class, slot and type, weapon damage/accuracy/style/speed and range, armour, life
   points, style bonuses, tier and the rest), served by `GET /api/items/:itemId/bonuses`
@@ -332,8 +339,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   the filters match (`GET /api/trades/export`, the server's own file). Each row's item
   links to its wiki page when the catalogue knows its id. A trade recorded before the app
   read dates strictly shows the spelling it was given with an **Unreadable date** flag:
-  open it, choose the day it happened and save it to fix the date. Deleting asks first and
-  names the trade.
+  open it, choose the day it happened and save it to fix the date. A trade whose
+  exact total cannot be shown (a stored quantity or price is not a whole number)
+  shows a dash with a **Too large to show** flag, explained in a note: the portfolio
+  uses the rounded total. Deleting asks first and names the trade.
 - **Settings** — switch between the Cards (default), Ledger and Panels layouts; the choice
   is saved on this machine and applied app-wide, with non-default layouts loaded on demand.
   A data page (Shop deals, High Alch, Trades) opens on its layout's own arrangement - the

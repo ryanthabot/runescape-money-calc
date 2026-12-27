@@ -111,14 +111,10 @@
   background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 12%, transparent), transparent);
 }
 
-/* The failed prices request: message and its Retry on one line (the
-   SavedItems price-error banner's arrangement; the colours are the shared
-   .error-message's). */
+/* The failed prices request: the shared .error-message arranges the message
+   and its Retry on one line, this only pushes the action to the far end. */
 .price-error {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
 }
 
 .items-header {

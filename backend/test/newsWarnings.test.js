@@ -602,9 +602,9 @@ describe('GET /api/news/warnings', () => {
       fetched_at: '2026-12-19T00:00:00.000Z'
     });
     seedTrade(9342, 'Dragonstone bolts', 'buy', 500, 900, daysAgo(3));
-    // Restore the shared mock's own implementations afterwards: clearAllMocks
-    // clears calls, never implementations.
-    const mappingImpl = weirdgloop.getItemMapping.getMockImplementation();
+    // The catalogue mock starts every test cold: beforeEach mockResets it.
+    // getLatestPrices is not reset there, and clearAllMocks clears calls,
+    // never implementations, so only its own implementation needs restoring.
     const latestImpl = weirdgloop.getLatestPrices.getMockImplementation();
     weirdgloop.getItemMapping.mockRejectedValue(new Error('catalogue unavailable'));
     weirdgloop.getLatestPrices.mockRejectedValue(new Error('latest feed unavailable'));
@@ -612,7 +612,6 @@ describe('GET /api/news/warnings', () => {
     try {
       res = await request(app).get('/api/news/warnings');
     } finally {
-      weirdgloop.getItemMapping.mockImplementation(mappingImpl);
       weirdgloop.getLatestPrices.mockImplementation(latestImpl);
     }
 
@@ -852,14 +851,13 @@ describe('GET /api/news/warnings', () => {
   });
 
   // Regression for a catalogue implementation leaking out of a test above:
-  // clearAllMocks clears calls, never implementations (the neighbouring test
-  // that stubs a failed catalogue restores its own for exactly that reason),
-  // so a test that warms getItemMapping used to hand its catalogue to every
-  // later test. This test means to prove the COLD path - the stored name kept
-  // when the catalogue is unavailable - and it runs after every warming test,
-  // so its premise is asserted first: if a warm catalogue is still installed,
-  // 4151 resolves to 'Abyssal whip' and the result below would describe a warm
-  // catalogue while claiming a cold one.
+  // clearAllMocks clears calls, never implementations, so a warming test would
+  // hand its catalogue to every later one; beforeEach's mockReset is now what
+  // starts each test cold. This test means to prove the COLD path - the stored
+  // name kept when the catalogue is unavailable - and it runs after every
+  // warming test, so its premise is asserted first: if a warm catalogue is
+  // still installed, 4151 resolves to 'Abyssal whip' and the result below
+  // would describe a warm catalogue while claiming a cold one.
   it('keeps the stored name for a resolvable id when the catalogue is cold', async () => {
     // Both reads are cold after the beforeEach reset: only a leaked
     // mockResolvedValue warms them.
