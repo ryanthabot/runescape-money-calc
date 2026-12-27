@@ -1,9 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import * as api from '../api';
 import { LayoutProvider, LAYOUT_STORAGE_KEY } from '../context/LayoutContext';
+import { MarketStatusProvider } from '../components/DataStatus';
 import { formatDateLong } from '../dateTime';
 
 vi.mock('../api', async (importOriginal) => {
@@ -20,6 +21,21 @@ const GODSWORD_WIKI = 'https://runescape.wiki/w/Saradomin_godsword';
 const WHIP = { id: 4151, name: 'Abyssal whip', icon: null, wiki_url: WIKI };
 
 const FETCHED = '2026-12-18T00:00:00.000Z';
+
+const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
+// A fixed clock set twelve hours after the fixture prices were fetched: this
+// page's chip ages the rows' own figures (the oldest fetched_at), not the
+// shell's status, so the clock anchors on them.
+const NOW = Date.parse(FETCHED) + 12 * HOUR;
+const ago = (ms) => new Date(NOW - ms).toISOString();
+// The shell's status, every fetch newer than the rows' fetched_at.
+const STATUS = Object.freeze({
+  last_snapshot: ago(HOUR),
+  last_live_prices: ago(5 * MINUTE),
+  last_guide_prices: ago(70 * MINUTE),
+  last_refresh_failed: false
+});
 
 // GET /api/watchlist: the player's order, a note each, and a price with its
 // kind and age (null with kind unknown when nothing prices the item). A time
@@ -59,11 +75,14 @@ const rowsInOrder = () => [
 ];
 
 // The page reads the app layout for the arrangement it opens on; outside the
-// shell (a page rendered on its own) that is the default, Cards.
-function renderPage(ui = <Watchlist />) {
+// shell (a page rendered on its own) that is the default, Cards. With
+// `status` it also has the shell's data status to compare its own figures
+// with, as the Dashboard wraps every page.
+function renderPage(ui = <Watchlist />, { status = false } = {}) {
+  const element = status ? <MarketStatusProvider>{ui}</MarketStatusProvider> : ui;
   return render(
     <MemoryRouter initialEntries={['/watchlist']}>
-      <LayoutProvider>{ui}</LayoutProvider>
+      <LayoutProvider>{element}</LayoutProvider>
     </MemoryRouter>
   );
 }
@@ -100,6 +119,10 @@ beforeEach(() => {
   api.searchItems.mockResolvedValue({ data: { items: [WHIP] } });
 });
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 // The Watchlist in the direction (docs/design/direction.md, section 6.19).
 describe('watchlist', () => {
   it('is the direction’s page header, with Add item as its one primary action', async () => {
@@ -114,6 +137,27 @@ describe('watchlist', () => {
     expect(within(header).getByText('Data from the RuneScape Wiki')).toBeInTheDocument();
     expect(within(header).getByRole('button', { name: 'Add item' })).toHaveClass('ds-btn--primary');
     expect(within(header).getAllByRole('button')).toHaveLength(1);
+  });
+
+  // The header's chip (vision #51: the age of prices on every page), the pin
+  // High Alch and the Screener already carry: a regression that empties or
+  // mislabels it must not ship green. This page's figures are the rows'
+  // prices, so the chip ages by the oldest fetched_at among them.
+  it("shows its own chip, naming its figures, when the shell's status is older than they are fresh", async () => {
+    vi.useFakeTimers({ now: NOW, shouldAdvanceTime: true });
+    api.getMarketStatus.mockResolvedValue({ data: STATUS });
+    const { container } = renderPage(<Watchlist />, { status: true });
+    await waitFor(() => expect(api.getMarketStatus).toHaveBeenCalled());
+    const chip = await waitFor(() => {
+      const node = container.querySelector('.page-heading .rs-data-status');
+      expect(node).not.toBeNull();
+      return node;
+    });
+    // The chip names the day when the fetch was not today, and the clock is
+    // real: accept either form, but keep the time asserted (PR #667's fix).
+    expect(chip).toHaveTextContent(/^Guide pricesLive · updated (\d{2}:\d{2}|\d{1,2} \w{3}, \d{2}:\d{2})$/);
+    // The header's is the page's one chip.
+    expect(container.querySelectorAll('.rs-data-status')).toHaveLength(1);
   });
 
   it('loads the rows in the player’s order, each with its number, its note and its price', async () => {

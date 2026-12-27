@@ -27,6 +27,22 @@ function blockingViolations(violations) {
   );
 }
 
+const MINUTE = 60 * 1000;
+
+// The shell's status, answered fixed: the guide prices the saved list shows
+// are the app's oldest fetch (9 minutes), its newest (the snapshot) newer,
+// so the page header names their age (components/DataStatus.js). The chip's
+// wording in each of its states is shell.spec.js's pin; here only this
+// page's own chip is.
+const STATUS = {
+  last_snapshot: new Date(Date.now() - 4 * MINUTE).toISOString(),
+  last_live_prices: new Date(Date.now() - 70 * MINUTE).toISOString(),
+  last_guide_prices: new Date(Date.now() - 9 * MINUTE).toISOString(),
+  last_refresh_failed: false
+};
+
+const json = (status, body) => ({ status, contentType: 'application/json', body: JSON.stringify(body) });
+
 // The e2e suite shares one database: clear the saved items so this spec's
 // totals are exactly the rows it creates itself.
 async function clearSavedItems(page) {
@@ -56,6 +72,9 @@ test('saved items show guide prices, line totals and the filtered total', async 
     ([key, value]) => window.localStorage.setItem(key, value),
     ['runescape-calc-layout', 'ledger']
   );
+  // The shell reads the status on every page: answer it fixed, so the saved
+  // list's figures are the older side and its header chip is deterministic.
+  await page.route('**/api/market/status', (route) => route.fulfill(json(200, STATUS)));
   await clearSavedItems(page);
 
   // Save the Abyssal whip with quantity 2 from its deep link.
@@ -80,6 +99,16 @@ test('saved items show guide prices, line totals and the filtered total', async 
   await expect(row).toContainText('Guide price (latest)');
   const total = page.locator('.saved-page .rs-money--emphasis');
   await expect(total).toHaveText('3,200,000 gp');
+
+  // The header ages the figures the page shows (vision #51): the routed
+  // status's guide prices are the oldest fetch, so the chip names them. The
+  // chip names the day when the fetch was not today, and the e2e clock is
+  // real: accept either form, but keep the time asserted.
+  const header = page.locator('.saved-page .page-header');
+  await expect(header.locator('.rs-data-status')).toContainText('Guide prices');
+  await expect(header.locator('.rs-data-status')).toHaveText(
+    /^Guide pricesLive · updated (\d{2}:\d{2}|\d{1,2} \w{3}, \d{2}:\d{2})$/
+  );
 
   for (const theme of ['light', 'dark']) {
     await setTheme(page, theme);
