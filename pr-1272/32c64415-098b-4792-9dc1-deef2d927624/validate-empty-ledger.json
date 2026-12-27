@@ -1,0 +1,194 @@
+{
+  "ledger": "C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\32c64415\\backend\\src\\data\\method-reviews.json",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs-calc-audit",
+  "batch": 1,
+  "size": 30,
+  "total": 4856,
+  "count": 30,
+  "unverifiedRows": [
+    {
+      "identityKey": "guide:rs3:Money making guide/Adding herbs to incense sticks:",
+      "title": "Adding Clean spirit weed to incense sticks",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Big Game Hunter:",
+      "title": "Low Level Big Game Hunter",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Blessing extra fine sand:",
+      "title": "Turning extra fine sand into blessed sand",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Brewing greenman's ale:",
+      "title": "Brewing Greenman's ale",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying bagged plants:",
+      "title": "Buying bagged plants",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying balls of wool:",
+      "title": "Buying balls of wool",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying bear fur:",
+      "title": "Buying bear fur",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying beer from Surula:",
+      "title": "Buying beers from Surula",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying beer in Varrock:",
+      "title": "Buying beer at Blue Moon Inn",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying bomb vials:",
+      "title": "Buying Bomb vials",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying broad arrowheads:",
+      "title": "Buying Broad arrowheads",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying buckets of milk:",
+      "title": "Buying buckets of milk",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying construction materials from Bandit Duty Free:",
+      "title": "Buying supplies materials from Bandit Duty Free",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying crossbows from shops:",
+      "title": "Buying items from crossbow shops",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying feathers:",
+      "title": "Buying feathers",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying feathers of Ma'at:",
+      "title": "Buying Feather of Ma'at",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying from the Culinaromancer's Chest:",
+      "title": "Buying from the Culinaromancer's Chest",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying harpoons from Gerrant:",
+      "title": "Buying harpoons from Gerrant",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying items from Martin Thwait:",
+      "title": "Buying supplies from Martin Thwait's Lost and Found",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying items from axe shops:",
+      "title": "Buying items from both axe shops",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying items from farm shops:",
+      "title": "Buying items from farm shops",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying items from pet shop:",
+      "title": "Buying items from pet shops",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying kebabs from Karim:",
+      "title": "Buying kebabs from Karim in Al Kharid",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying limestone & limestone bricks:",
+      "title": "Buying limestone and limestone bricks from shops",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying maces from Flynn:",
+      "title": "Buying maces from Flynn's Mace Market",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying meat from Chargurr:",
+      "title": "Buying Meat from Oo'glog",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying mithril seeds:",
+      "title": "Buying mithril seeds",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying pickaxes from Nurmof:",
+      "title": "Buying pickaxes from Nurmof",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying plant cures:",
+      "title": "Buying plant cures",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying runes:",
+      "title": "Buying runes from shops",
+      "reviewStatus": "unreviewed",
+      "reviewReason": null
+    }
+  ],
+  "unmatchedEntries": [],
+  "changedSources": [],
+  "duplicateCount": 0,
+  "ok": false
+}
