@@ -406,14 +406,13 @@ function priceView(item, latestEntry, fetchedAt, latestAt) {
   if (!item) return { ...UNKNOWN_PRICE_META, value: null, kind: 'unknown' };
   if (typeof latestEntry === 'number') {
     // A latest price carries the /latest feed's own instant, not the
-    // catalogue's; a feed entry without a readable one keeps the catalogue's
-    // meta - the only age the app then knows - rather than an invented one.
+    // catalogue's. An entry with no readable one gives the price no instant
+    // at all - the catalogue's describes the guide prices, never this
+    // figure - so the meta is honest unknowns, the unknown price's own shape.
     const instant = instantMs(latestAt);
-    return {
-      ...priceMeta(Number.isFinite(instant) ? instant : fetchedAt),
-      value: latestEntry,
-      kind: 'latest'
-    };
+    return Number.isFinite(instant)
+      ? { ...priceMeta(instant), value: latestEntry, kind: 'latest' }
+      : { ...UNKNOWN_PRICE_META, value: latestEntry, kind: 'latest' };
   }
   const dumpPrice = item.price || item.value || null;
   if (dumpPrice === null) return { ...UNKNOWN_PRICE_META, value: null, kind: 'unknown' };
@@ -1079,6 +1078,26 @@ function archaeologyPriceFigure(view) {
   };
 }
 
+// A live-computed total is as fresh as the stalest price that entered it -
+// the price-age doctrine's total rule - and answers honest unknowns when it
+// has no figure (an input priced nowhere) or one of its inputs carries no
+// instant (a /latest entry the feed did not timestamp): the catalogue's own
+// instant describes the guide prices, never these totals.
+function totalAgeMeta(value, views) {
+  if (value === null || value === undefined) return { ...UNKNOWN_PRICE_META };
+  let stalest = null;
+  for (const view of views) {
+    const ms = view ? instantMs(view.fetched_at) : NaN;
+    if (!Number.isFinite(ms)) return { ...UNKNOWN_PRICE_META };
+    if (stalest === null || ms < stalest) stalest = ms;
+  }
+  if (stalest === null) return { ...UNKNOWN_PRICE_META };
+  return {
+    fetched_at: new Date(stalest).toISOString(),
+    age_seconds: Math.max(0, Math.round((Date.now() - stalest) / 1000))
+  };
+}
+
 router.get('/archaeology', async (req, res, next) => {
   try {
     const collectionParam = parseArchaeologyCollection(req.query.collection);
@@ -1186,17 +1205,23 @@ router.get('/archaeology', async (req, res, next) => {
     const fetchedAt = weirdgloop.getCatalogueFetchedAt();
     // The feed's own instants beside the prices (a warm cache read).
     const latestTimestamps = weirdgloop.getLatestTimestamps(priceIds);
-    const priceAge = priceMeta(fetchedAt);
 
+    // The views each total is priced from, by aggregated material name: a
+    // total ages by the stalest instant among the views that entered it, so
+    // the route keeps them beside the values the cost module reads.
+    const materialViewsByName = new Map();
     const priceForName = (name) => {
-      const item = materialItemByName.get(String(name).trim().toLowerCase()) || null;
+      const key = String(name).trim().toLowerCase();
+      const item = materialItemByName.get(key) || null;
       if (!item) return null;
-      return priceView(
+      const view = priceView(
         item,
         latestById[String(item.id)],
         fetchedAt,
         latestTimestamps[String(item.id)]
-      ).value;
+      );
+      materialViewsByName.set(key, view);
+      return view.value;
     };
     const chronotesView = chronotesItem
       ? priceView(
@@ -1253,6 +1278,14 @@ router.get('/archaeology', async (req, res, next) => {
       // collection's name, per its documented row shape.
       const rank = { collection: { name: coll.name }, profit_per_xp: totals.profitPerXp };
 
+      // The views behind this collection's totals: one per aggregated
+      // material (the same calls priceForName answered inside the cost
+      // module) and the Chronotes view. Each total ages by the stalest
+      // instant among the inputs that entered it, not by the catalogue's.
+      const materialViews = totals.materials.map(
+        (material) => materialViewsByName.get(String(material.name).trim().toLowerCase()) || null
+      );
+
       const row = {
         collection: {
           page_name: coll.page_name,
@@ -1270,34 +1303,29 @@ router.get('/archaeology', async (req, res, next) => {
         materials_cost: {
           value: totals.materialsCost,
           kind: 'live-computed',
-          fetched_at: priceAge.fetched_at,
-          age_seconds: priceAge.age_seconds
+          ...totalAgeMeta(totals.materialsCost, materialViews)
         },
         total_chronotes: { value: totals.totalChronotes, kind: 'wiki-stated' },
         chronotes_value: {
           value: totals.chronotesValue,
           kind: 'live-computed',
-          fetched_at: priceAge.fetched_at,
-          age_seconds: priceAge.age_seconds
+          ...totalAgeMeta(totals.chronotesValue, [chronotesView])
         },
         profit: {
           value: totals.profit,
           kind: 'live-computed',
-          fetched_at: priceAge.fetched_at,
-          age_seconds: priceAge.age_seconds
+          ...totalAgeMeta(totals.profit, [...materialViews, chronotesView])
         },
         xp_with_outfit: { value: totals.xp, kind: 'live-computed (wiki formula)' },
         cost_per_xp: {
           value: totals.costPerXp,
           kind: 'live-computed',
-          fetched_at: priceAge.fetched_at,
-          age_seconds: priceAge.age_seconds
+          ...totalAgeMeta(totals.costPerXp, materialViews)
         },
         profit_per_xp: {
           value: totals.profitPerXp,
           kind: 'live-computed',
-          fetched_at: priceAge.fetched_at,
-          age_seconds: priceAge.age_seconds
+          ...totalAgeMeta(totals.profitPerXp, [...materialViews, chronotesView])
         },
         prices_known: pricesKnown,
         xp_known: totals.xpKnown,

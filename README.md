@@ -211,8 +211,11 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   cost, the total chronotes and its live value, the profit/loss, the XP with the
   archaeologist's outfit, the cost per XP and the profit per XP, ranked by profit per XP. An
   unknown collection name answers 400; every priced figure carries its kind and the age of
-  the source that answered it (a latest price the `/latest` feed's own instant, a catalogue
-  price the catalogue snapshot's, an unknown price none); an unknown price answers
+  the source that answered it (a latest price the `/latest` feed's own instant — or no
+  instant at all when the feed entry carries none, never the catalogue's; a catalogue
+  price the catalogue snapshot's; an unknown price none), and each live-computed total
+  ages by the stalest instant among the priced inputs that entered it — unknown when the
+  total has no figure or an input carries no instant; an unknown price answers
   `prices_known: false` for the figures it affects, never a 0.
   It states what it does not cover (disassembly is a separate money-maker, no
   Methods row duplicates it, the Grand Exchange tax and the donation bin's 40% are not

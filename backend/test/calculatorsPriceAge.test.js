@@ -13,8 +13,13 @@ const { getDatabase } = require('../src/models/database');
 // The honest-numbers bar for the calculators: a figure priced from the live
 // /latest feed carries the feed's own instant as its fetched_at and age, not
 // the guide-price catalogue's; a catalogue ('dump') price keeps the
-// catalogue's; an unknown price has no source, so no instant (null). Values
-// never change - only the meta that describes them.
+// catalogue's; an unknown price has no source, so no instant (null) - and so
+// does a latest price whose feed entry carries no timestamp, because the
+// catalogue's instant describes the guide prices, never that figure. The
+// archaeology route's live-computed totals are as fresh as the stalest
+// priced input that entered them (unknown when the total has no figure or
+// one of its inputs has no instant). Values never change - only the meta
+// that describes them.
 //
 // The two instants are deliberately far apart (a day and a half), so a latest
 // figure wearing the catalogue's age is unmistakable rather than a rounding
@@ -23,11 +28,15 @@ const { getDatabase } = require('../src/models/database');
 const CATALOGUE_FETCHED_AT = Date.parse('2026-12-18T00:00:00Z');
 const FEED_INSTANT = '2026-12-19T12:00:00.000Z';
 const FEED_FETCHED_AT = Date.parse(FEED_INSTANT);
+// An instant older than the catalogue fetch itself, to tell the stalest
+// input's rule apart from "always the catalogue's".
+const OLD_FEED_INSTANT = '2026-12-16T12:00:00.000Z';
 // Two hours after the feed's instant: every age below is positive and exact.
 const NOW = FEED_FETCHED_AT + 2 * 60 * 60 * 1000;
 const FEED_AGE_SECONDS = 2 * 60 * 60;
 const CATALOGUE_AGE_SECONDS = (NOW - CATALOGUE_FETCHED_AT) / 1000; // 38 h
 const CATALOGUE_INSTANT = new Date(CATALOGUE_FETCHED_AT).toISOString();
+const OLD_FEED_AGE_SECONDS = (NOW - Date.parse(OLD_FEED_INSTANT)) / 1000;
 
 // One catalogue for every route below: a latest-eligible item, a dump-only
 // one, and one catalogued but priced nowhere (the honest unknown).
@@ -54,11 +63,15 @@ const CATALOGUE = [
 ];
 
 // The /latest answers per route: the item id, its feed price and its feed
-// instant. getLatestTimestamps answers the same ids the route just priced.
-function stubLatest(prices) {
+// instant. getLatestTimestamps answers the same ids the route just priced -
+// with null where the feed entry carried no timestamp, the production
+// service's own answer for one.
+function stubLatest(prices, timestamps) {
   weirdgloop.getLatestPrices.mockResolvedValueOnce(prices);
   weirdgloop.getLatestTimestamps.mockReturnValueOnce(
-    Object.fromEntries(Object.keys(prices).map((id) => [id, FEED_INSTANT]))
+    timestamps === undefined
+      ? Object.fromEntries(Object.keys(prices).map((id) => [id, FEED_INSTANT]))
+      : timestamps
   );
 }
 
@@ -85,7 +98,8 @@ const priceMeta = (figure) => ({
 const LATEST_ROUTES = [
   {
     name: 'drops',
-    seed() {
+    latestValue: 20,
+    seed(noFeedInstant) {
       const db = getDatabase();
       db.exec('DELETE FROM monsters; DELETE FROM monster_drops;');
       db.prepare(
@@ -102,7 +116,7 @@ const LATEST_ROUTES = [
       insert.run('Chicken', 'bones', 'Bones', 526);
       insert.run('Chicken', 'feather', 'Feather', 314);
       insert.run('Chicken', 'relic', 'Unpriced relic', 901);
-      stubLatest({ 526: 20 });
+      stubLatest({ 526: 20 }, noFeedInstant ? { 526: null } : undefined);
     },
     request: () => request(app).get('/api/calculators/drops').query({ monster: 'Chicken' }),
     figures(body) {
@@ -116,7 +130,8 @@ const LATEST_ROUTES = [
   },
   {
     name: 'farming',
-    seed() {
+    latestValue: 300,
+    seed(noFeedInstant) {
       const db = getDatabase();
       db.exec('DELETE FROM farming_seeds;');
       db.prepare(
@@ -126,48 +141,25 @@ const LATEST_ROUTES = [
          VALUES ('Potato seed', 'Potato seed', 1, '["Allotment patch"]', 1, 4, 10,
                  '["Raw potato"]', '[1942]', '[{"type":"payment","name":"Compost","amount":1}]')`
       ).run();
-      stubLatest({ 5309: 300 });
+      stubLatest({ 5309: 300 }, noFeedInstant ? { 5309: null } : undefined);
     },
     request: () => request(app).get('/api/calculators/farming').query({ seed: 'Potato seed' }),
     figures(body) {
       const protection = body.prices.protections[0];
+      const seed = body.prices.seed;
       return {
-        latest: body.prices.seed,
-        dump: body.prices.crop,
         // A farming figure names its amount `price`; the suite reads `value`.
+        latest: { ...seed, value: seed.price },
+        dump: body.prices.crop,
         unknown: { ...protection, value: protection.price }
       };
     }
   },
   {
     name: 'archaeology',
-    seed() {
-      const db = getDatabase();
-      db.exec(
-        'DELETE FROM archaeology_collections; DELETE FROM archaeology_collection_artefacts;' +
-          ' DELETE FROM archaeology_artefacts; DELETE FROM archaeology_artefact_materials;'
-      );
-      db.prepare(
-        `INSERT INTO archaeology_collections (page_name, name, level, chronotes)
-         VALUES ('Test Collection', 'Test Collection', 1, 100)`
-      ).run();
-      db.prepare(
-        `INSERT INTO archaeology_artefacts (page_name, item_id, chronotes, level, experience)
-         VALUES ('Test artefact', 91001, 100, 1, 1000)`
-      ).run();
-      db.prepare(
-        `INSERT INTO archaeology_collection_artefacts
-           (collection_page_name, artefact_page_name, position, item_id)
-         VALUES ('Test Collection', 'Test artefact', 1, 91001)`
-      ).run();
-      const material = db.prepare(
-        `INSERT INTO archaeology_artefact_materials
-           (artefact_page_name, material_name, item_id, quantity)
-         VALUES ('Test artefact', ?, ?, ?)`
-      );
-      material.run('Ancient vis', 90001, 10);
-      material.run('Ghost ink', 90009, 5);
-      stubLatest({ 49430: 500 });
+    latestValue: 500,
+    seed(noFeedInstant) {
+      seedArchaeologyWithUnpricedMaterial(noFeedInstant);
     },
     request: () => request(app).get('/api/calculators/archaeology').query({ collection: 'Test Collection' }),
     figures(body) {
@@ -181,6 +173,38 @@ const LATEST_ROUTES = [
     }
   }
 ];
+
+// The suite's regular archaeology store: one artefact with a dump-priced
+// material ('Ancient vis') and one priced nowhere ('Ghost ink'), Chronotes
+// stubbed from /latest.
+function seedArchaeologyWithUnpricedMaterial(noFeedInstant) {
+  const db = getDatabase();
+  db.exec(
+    'DELETE FROM archaeology_collections; DELETE FROM archaeology_collection_artefacts;' +
+      ' DELETE FROM archaeology_artefacts; DELETE FROM archaeology_artefact_materials;'
+  );
+  db.prepare(
+    `INSERT INTO archaeology_collections (page_name, name, level, chronotes)
+     VALUES ('Test Collection', 'Test Collection', 1, 100)`
+  ).run();
+  db.prepare(
+    `INSERT INTO archaeology_artefacts (page_name, item_id, chronotes, level, experience)
+     VALUES ('Test artefact', 91001, 100, 1, 1000)`
+  ).run();
+  db.prepare(
+    `INSERT INTO archaeology_collection_artefacts
+       (collection_page_name, artefact_page_name, position, item_id)
+     VALUES ('Test Collection', 'Test artefact', 1, 91001)`
+  ).run();
+  const material = db.prepare(
+    `INSERT INTO archaeology_artefact_materials
+       (artefact_page_name, material_name, item_id, quantity)
+     VALUES ('Test artefact', ?, ?, ?)`
+  );
+  material.run('Ancient vis', 90001, 10);
+  material.run('Ghost ink', 90009, 5);
+  stubLatest({ 49430: 500 }, noFeedInstant ? { 49430: null } : undefined);
+}
 
 describe.each(LATEST_ROUTES)('GET /api/calculators/$name price ages', ({ seed, request: get, figures }) => {
   it('ages a latest figure by its /latest instant, a dump price by the catalogue and an unknown price null', async () => {
@@ -209,6 +233,164 @@ describe.each(LATEST_ROUTES)('GET /api/calculators/$name price ages', ({ seed, r
     expect(views.unknown.value).toBeNull();
     expect(views.unknown.kind).toBe('unknown');
     expect(priceMeta(views.unknown)).toEqual({ fetched_at: null, age_seconds: null });
+  });
+});
+
+// A /latest entry the feed did not timestamp prices the figure but describes
+// no instant for it. The catalogue's instant describes the guide prices -
+// never this figure - so the meta is honest unknowns, the unknown price's
+// own shape, with the value and kind kept.
+describe.each(LATEST_ROUTES)('GET /api/calculators/$name latest price with no feed instant', ({ seed, request: get, figures, latestValue }) => {
+  it('keeps the feed price and kind, answering no instant - never the catalogue\'s age', async () => {
+    seed(true);
+    const res = await get().expect(200);
+    const view = figures(res.body).latest;
+
+    expect(view.value).toBe(latestValue);
+    expect(view.kind).toBe('latest');
+    // The reproduction: the catalogue fetch and a timestamped entry are 36 h
+    // apart, so a catalogue-aged answer is unmistakable here.
+    expect(priceMeta(view)).toEqual({ fetched_at: null, age_seconds: null });
+    expect(priceMeta(view)).not.toEqual({ fetched_at: CATALOGUE_INSTANT, age_seconds: CATALOGUE_AGE_SECONDS });
+  });
+});
+
+// The archaeology route's live-computed totals: each ages by the stalest
+// instant among the priced inputs that entered it, not by the catalogue's
+// unconditionally. The store below prices every material from the catalogue
+// (dump) and Chronotes from /latest, so the two instants can be told apart
+// per total.
+function seedTotalsCollection() {
+  const db = getDatabase();
+  db.exec(
+    'DELETE FROM archaeology_collections; DELETE FROM archaeology_collection_artefacts;' +
+      ' DELETE FROM archaeology_artefacts; DELETE FROM archaeology_artefact_materials;'
+  );
+  db.prepare(
+    `INSERT INTO archaeology_collections (page_name, name, level, chronotes)
+     VALUES ('Totals Collection', 'Totals Collection', 1, 100)`
+  ).run();
+  db.prepare(
+    `INSERT INTO archaeology_artefacts (page_name, item_id, chronotes, level, experience)
+     VALUES ('Totals artefact', 91011, 100, 1, 1000)`
+  ).run();
+  db.prepare(
+    `INSERT INTO archaeology_collection_artefacts
+       (collection_page_name, artefact_page_name, position, item_id)
+     VALUES ('Totals Collection', 'Totals artefact', 1, 91011)`
+  ).run();
+  db.prepare(
+    `INSERT INTO archaeology_artefact_materials
+       (artefact_page_name, material_name, item_id, quantity)
+     VALUES ('Totals artefact', 'Ancient vis', 90001, 10)`
+  ).run();
+}
+
+describe('GET /api/calculators/archaeology total ages', () => {
+  const getRow = async () => {
+    const res = await request(app)
+      .get('/api/calculators/archaeology')
+      .query({ collection: 'Totals Collection' })
+      .expect(200);
+    return res.body.collections[0];
+  };
+  const CATALOGUE_META = { fetched_at: CATALOGUE_INSTANT, age_seconds: CATALOGUE_AGE_SECONDS };
+  const FEED_META = { fetched_at: FEED_INSTANT, age_seconds: FEED_AGE_SECONDS };
+  const OLD_FEED_META = { fetched_at: OLD_FEED_INSTANT, age_seconds: OLD_FEED_AGE_SECONDS };
+  const NO_INSTANT = { fetched_at: null, age_seconds: null };
+
+  it('ages each total by the stalest instant among the priced inputs that entered it', async () => {
+    seedTotalsCollection();
+    stubLatest({ 49430: 500 }); // Chronotes from /latest, with its instant
+    const row = await getRow();
+
+    // chronotes_value's only input is the /latest-priced Chronotes: the feed's
+    // own instant, not the catalogue's (the reproduction).
+    expect(row.chronotes_value).toMatchObject({ value: 200 * 500 });
+    expect(priceMeta(row.chronotes_value)).toEqual(FEED_META);
+
+    // materials_cost and cost_per_xp are computed from the dump-priced
+    // material alone: the catalogue's instant, their only input's.
+    expect(row.materials_cost).toMatchObject({ value: 10 * 2115 });
+    expect(priceMeta(row.materials_cost)).toEqual(CATALOGUE_META);
+    expect(priceMeta(row.cost_per_xp)).toEqual(CATALOGUE_META);
+
+    // profit and profit_per_xp take both inputs: the stalest one (here the
+    // catalogue) describes them.
+    expect(priceMeta(row.profit)).toEqual(CATALOGUE_META);
+    expect(priceMeta(row.profit_per_xp)).toEqual(CATALOGUE_META);
+  });
+
+  it('ages a total by a feed instant older than the catalogue, not by the catalogue', async () => {
+    seedTotalsCollection();
+    stubLatest({ 49430: 500 }, { 49430: OLD_FEED_INSTANT });
+    const row = await getRow();
+
+    // The stalest input is the /latest-priced Chronotes: its older instant
+    // describes chronotes_value, profit and profit_per_xp - never the
+    // catalogue's, whose prices are the fresher input here.
+    expect(priceMeta(row.chronotes_value)).toEqual(OLD_FEED_META);
+    expect(priceMeta(row.profit)).toEqual(OLD_FEED_META);
+    expect(priceMeta(row.profit_per_xp)).toEqual(OLD_FEED_META);
+    expect(priceMeta(row.materials_cost)).toEqual(CATALOGUE_META);
+    expect(priceMeta(row.cost_per_xp)).toEqual(CATALOGUE_META);
+  });
+
+  it('answers no instant on totals whose priced input carries none', async () => {
+    seedTotalsCollection();
+    stubLatest({ 49430: 500 }, { 49430: null }); // no feed instant after fix 1
+    const row = await getRow();
+
+    expect(row.chronotes_price).toMatchObject({ kind: 'latest', fetched_at: null, age_seconds: null });
+    // A priced input with no instant stands outside the stalest comparison:
+    // the totals it entered cannot claim any age.
+    expect(priceMeta(row.chronotes_value)).toEqual(NO_INSTANT);
+    expect(priceMeta(row.profit)).toEqual(NO_INSTANT);
+    expect(priceMeta(row.profit_per_xp)).toEqual(NO_INSTANT);
+    // The materials-only totals keep their input's instant (the catalogue's).
+    expect(priceMeta(row.materials_cost)).toEqual(CATALOGUE_META);
+    expect(priceMeta(row.cost_per_xp)).toEqual(CATALOGUE_META);
+  });
+
+  it('answers no instant when a priced material carries none', async () => {
+    seedTotalsCollection();
+    stubLatest({ 90001: 100 }, { 90001: null }); // the material from /latest, no instant
+    const row = await getRow();
+
+    // The material's own figure answers no instant (the fix 1 shape); the
+    // Chronotes figure stays dump-priced from the catalogue.
+    expect(row.materials[0].price).toMatchObject({ value: 100, kind: 'latest', fetched_at: null, age_seconds: null });
+    expect(priceMeta(row.chronotes_price)).toEqual(CATALOGUE_META);
+    // The totals the instant-less material entered claim no age; the
+    // Chronotes-only total keeps its dump input's instant.
+    expect(priceMeta(row.materials_cost)).toEqual(NO_INSTANT);
+    expect(priceMeta(row.cost_per_xp)).toEqual(NO_INSTANT);
+    expect(priceMeta(row.profit)).toEqual(NO_INSTANT);
+    expect(priceMeta(row.profit_per_xp)).toEqual(NO_INSTANT);
+    expect(priceMeta(row.chronotes_value)).toEqual(CATALOGUE_META);
+  });
+
+  it('answers no instant on a total that has no figure (an input priced nowhere)', async () => {
+    // The suite's regular archaeology seed: 'Ghost ink' is priced nowhere, so
+    // the materials-entering totals are null while chronotes_value stands.
+    seedArchaeologyWithUnpricedMaterial();
+    const res = await request(app)
+      .get('/api/calculators/archaeology')
+      .query({ collection: 'Test Collection' })
+      .expect(200);
+    const row = res.body.collections[0];
+
+    expect(row.materials_cost.value).toBeNull();
+    expect(row.profit.value).toBeNull();
+    expect(row.cost_per_xp.value).toBeNull();
+    expect(row.profit_per_xp.value).toBeNull();
+    // No figure, no instant describing it - not the catalogue's.
+    expect(priceMeta(row.materials_cost)).toEqual(NO_INSTANT);
+    expect(priceMeta(row.profit)).toEqual(NO_INSTANT);
+    expect(priceMeta(row.cost_per_xp)).toEqual(NO_INSTANT);
+    expect(priceMeta(row.profit_per_xp)).toEqual(NO_INSTANT);
+    // The total that does have a figure keeps its input's instant.
+    expect(priceMeta(row.chronotes_value)).toEqual(FEED_META);
   });
 });
 
