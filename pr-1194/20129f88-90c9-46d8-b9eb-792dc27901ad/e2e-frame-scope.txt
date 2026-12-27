@@ -1,0 +1,33 @@
+The frame scope the review asked for (criterion 4), pinned on the computed style
+by the new spec e2e/mymethods-pagination.spec.js:
+
+> npx playwright test e2e/mymethods-pagination.spec.js
+
+  ok 1 [chromium] › e2e\mymethods-pagination.spec.js:74:1 › a list within one page
+     scrolls with the page, with no sentinel or count line (2.6s)
+  ok 2 [chromium] › e2e\mymethods-pagination.spec.js:85:1 › a list longer than one
+     page takes the frame, and the sentinel loads the rest on scroll (1.8s)
+
+  2 passed (7.5s)
+
+Test 1 (15 methods): the page root has no .my-methods-page--paged class and the
+list's computed max-height is 'none' — the page itself scrolls, as direction.md
+6.11/6.19 record; no sentinel is observed (no onEndReached) and no count line
+renders.
+
+Test 2 (201 methods): the page root carries .my-methods-page--paged, the
+computed max-height is the shared frame (not 'none'), the caption reads
+"Showing 200 of 201 methods"; one scroll of the frame to its end fetches
+exactly one more page (offset = 200) and the 201st card lands; the frame stays
+on for the visit after the list is complete and the caption is gone.
+
+The same states, measured by hand against the dev servers (shots script):
+
+rows before scroll: 200, after: 210; count line gone: true
+kept methods: 15
+short list frame max-height: none ; paged class: false
+dark probe: {"cards":200,"wrapHeight":628,"theme":"dark"}
+
+Full e2e suite: 117 passed (4.9m). Frontend: 102 files / 1549 tests passed
+(MyMethods.test.js pins the same boundary by class: 200 -> none, 201 -> present).
+Backend: 181 suites / 2616 tests. Lint clean. Frontend build built.
