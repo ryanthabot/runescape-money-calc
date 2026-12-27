@@ -1601,8 +1601,10 @@ Testing today: Jest + Supertest for the backend (`npm test --prefix backend`), V
 Testing Library for the frontend (`npm test --prefix frontend`), ESLint (`npm run lint`), and
 Playwright end-to-end flows (`npm run test:e2e`) that drive the real Vite UI against the real
 Express backend with upstream traffic mocked from fixtures in `e2e/fixtures/` and a throwaway
-`RS_CALC_DATA_DIR` (never `%APPDATA%`). Global setup builds `frontend/dist` once per run (with
-`VITE_API_URL` cleared, so the bundle keeps the relative API base), and
+`RS_CALC_DATA_DIR` (never `%APPDATA%`). The `test:e2e` script builds `frontend/dist` once per
+run before Playwright starts (its web servers start before global setup, and the backend mounts
+the folder only at its startup; `VITE_API_URL` is cleared, so the bundle keeps the relative API
+base), and
 `e2e/built-bundle-interop.spec.js` browses that built bundle served by the backend itself — the
 packaged app's own shape — because the dev server cannot see a bundle-side regression of the
 shared UMD interop (#951): there, one wiki link must render on the market screener and a pasted

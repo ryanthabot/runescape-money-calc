@@ -8,10 +8,12 @@ const { buildShareUrl } = require('../shared/methodCodec');
 // build.commonjsOptions.include), every dev-server spec and every component
 // test stayed green while the packaged app rendered no wiki link and decoded
 // no share link. This spec browses the BUILT bundle the way the shipped app
-// runs it: global-setup builds frontend/dist once per run, the real backend
-// (e2e/server.js, upstream mocked as everywhere else) serves it from its own
-// origin, and the built app calls the API on that same origin through the
-// relative base the build bakes in.
+// runs it: the test:e2e script builds frontend/dist once per run before
+// Playwright starts (the config's web servers, the backend among them, start
+// before global setup, and the backend mounts the folder only at its
+// startup), the real backend (e2e/server.js, upstream mocked as everywhere
+// else) serves it from its own origin, and the built app calls the API on
+// that same origin through the relative base the build bakes in.
 //
 // What catches the regression is behaviour, not a globals probe: in BOTH the
 // fixed bundle and the broken one the shared UMD files evaluate with a truthy
@@ -20,7 +22,7 @@ const { buildShareUrl } = require('../shared/methodCodec');
 // Two layers were pinned against the mutation in a local run:
 // - Reverting build.commonjsOptions.include's SHARED_UMD_RE fails the build
 //   itself on today's Vite ("default" is not exported by shared/wikiUrl.js):
-//   the run is red at global-setup, before any test.
+//   the run is red before any test.
 // - A change that still builds but binds the seams to nothing (what a future
 //   Vite/Rollup interop change could do — the state the #951 bundle ran in)
 //   stays green until this spec: the screener's a.wiki-link renders nothing
@@ -33,6 +35,25 @@ if (!process.env.E2E_BACKEND_PORT) {
   throw new Error('E2E_BACKEND_PORT is not set — run the spec through playwright.config.js');
 }
 const BACKEND_URL = `http://127.0.0.1:${process.env.E2E_BACKEND_PORT}`;
+
+// Cold-cache answers queue behind the backend's startup work through its
+// politeness budget, which on a slow runner can outlast the default 30s test
+// budget; these two tests only ever wait, so give them headroom.
+test.setTimeout(60_000);
+
+// The backend serves the built frontend only when it booted with
+// frontend/dist in place. Without it every page below would 404 and fail
+// with page timeouts that name nothing — say the cause instead.
+test.beforeAll(async ({ request }) => {
+  const response = await request.get(`${BACKEND_URL}/`);
+  const body = await response.text();
+  if (!response.ok() || !body.includes('/assets/index-')) {
+    throw new Error(
+      `The backend at ${BACKEND_URL} is not serving the built frontend (GET / answered ${response.status()}). ` +
+        'Run npm run test:e2e, which builds frontend/dist before the servers start, or npm run build --prefix frontend.'
+    );
+  }
+});
 
 // The method the import test creates. One name, used for the assertions and
 // the cleanup below.
