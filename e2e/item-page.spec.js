@@ -146,9 +146,11 @@ const HISTORY = Array.from({ length: 45 }, (_, index) => {
 // Answers everything the item page reads, and returns the counters its
 // assertions need. `live` and `hint` may be replaced; `failLive` fails the
 // live prices once. (In the development server React runs effects twice on
-// mount, so the chart's reads are counted from the moment it is on screen.)
+// mount, so the chart's reads are counted from the moment it is on screen;
+// `counts.days` holds the `?days=` each history read asked for, null for the
+// legacy last-90 view.)
 async function answerItemPage(page, { live = LIVE, hint = HINT, failLive = false } = {}) {
-  const counts = { history: 0 };
+  const counts = { history: 0, days: [] };
   await page.route('**/api/search/4151', (route) => route.fulfill(json(200, ITEM)));
   await page.route('**/api/search/1038', (route) => route.fulfill(json(200, PARTYHAT)));
   await page.route('**/api/prices/live*', (route) => {
@@ -159,18 +161,34 @@ async function answerItemPage(page, { live = LIVE, hint = HINT, failLive = false
   await page.route('**/api/items/4151/sources', (route) => route.fulfill(json(200, SOURCES)));
   await page.route('**/api/market/history/*', (route) => {
     counts.history += 1;
+    // The ranged read answers the asked window out of the same 45 stored
+    // days, in the route's own shape; no `days` is the legacy last-90 view.
+    const asked = Number(new URL(route.request().url()).searchParams.get('days'));
+    const ranged = Number.isInteger(asked) && asked > 0;
+    const points = ranged ? HISTORY.slice(-asked) : HISTORY;
+    const last = points[points.length - 1];
+    counts.days.push(ranged ? asked : null);
     return route.fulfill(
       json(200, {
         itemId: 4151,
         name: ITEM.name,
-        days: HISTORY.length,
-        points: HISTORY,
+        ...(ranged
+          ? {
+              range: { days: asked, from: `${points[0].day}T00:00:00.000Z`, to: `${last.day}T00:00:00.000Z` },
+              gaps: [],
+              sources: {
+                archive: { points: 0, first: null, last: null },
+                daily: { points: points.length, first: points[0].day, last: last.day }
+              }
+            }
+          : { days: HISTORY.length }),
+        points,
         days_stored: HISTORY.length,
         overlays: {
-          ma30: HISTORY.map(() => null),
-          ma90: HISTORY.map(() => null),
-          ma200: HISTORY.map(() => null),
-          median90: HISTORY.map(() => null)
+          ma30: points.map(() => null),
+          ma90: points.map(() => null),
+          ma200: points.map(() => null),
+          median90: points.map(() => null)
         }
       })
     );
@@ -289,27 +307,30 @@ test('a result opens the item’s own page: both sides of the market, what to of
   expect(counts.history).toBe(reads);
 });
 
-test('the range chips window the chart, and one read serves every range', async ({ page }) => {
+test('each range chip fetches its own window and draws it', async ({ page }) => {
   const counts = await answerItemPage(page);
   await page.goto('/search?item=4151');
   const chart = detail(page).locator('.history-chart-svg');
   await expect(chart).toBeVisible();
-  // The longest range is drawn first: 45 days are on record.
+  // The longest range is drawn first, asked with its own days.
   await expect(chart).toHaveAccessibleName(/last 45 days/);
   await expect(detail(page).locator('.history-vol-bar')).toHaveCount(45);
   const ranges = detail(page).getByRole('group', { name: 'Chart range' });
-  await expect(ranges.getByRole('button', { name: '3M' })).toHaveAttribute('aria-pressed', 'true');
-  const reads = counts.history;
+  await expect(ranges.getByRole('button', { name: '1Y' })).toHaveAttribute('aria-pressed', 'true');
+  expect(counts.days[0]).toBe(365);
 
+  // Each chip is its own read, of its own window, drawing that answer.
   await ranges.getByRole('button', { name: '7D' }).click();
   await expect(chart).toHaveAccessibleName(/last 7 days/);
   await expect(detail(page).locator('.history-vol-bar')).toHaveCount(7);
   await expect(ranges.getByRole('button', { name: '7D' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(ranges.getByRole('button', { name: '3M' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(ranges.getByRole('button', { name: '1Y' })).toHaveAttribute('aria-pressed', 'false');
 
   await ranges.getByRole('button', { name: '1M' }).click();
   await expect(detail(page).locator('.history-vol-bar')).toHaveCount(30);
-  expect(counts.history).toBe(reads);
+  // StrictMode's double mount doubled the first read; since then one read
+  // per asked window: 7D, then 1M.
+  expect(counts.days.slice(-2)).toEqual([7, 30]);
 });
 
 test('the calculator takes a quantity or a budget, and Save Item keeps the quantity', async ({ page }) => {
