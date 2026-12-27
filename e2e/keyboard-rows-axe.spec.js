@@ -3,6 +3,7 @@ const { request: apiRequest } = require('@playwright/test');
 const path = require('path');
 const { dataDir } = require('./data-dir');
 const { resolvePorts } = require('./ports');
+const { deleteSeededUrls } = require('./tradesCleanup');
 
 test.use({ reducedMotion: 'reduce' });
 
@@ -147,31 +148,42 @@ async function createCustomMethod(request) {
 
 // Leftovers from an earlier attempt (a retried run) would defeat the
 // empty-state scans below, so every seeded row is removed before seeding and
-// again when this file finishes. Best-effort: cleanup must never mask the
-// scans' own result.
+// again when this file finishes. The cleanup is asserted (e2e/tradesCleanup.js,
+// #1159): a list GET that fails fails the run, and a cleanup DELETE that
+// fails fails the run with the failed URL in the message, every DELETE
+// attempted even after one fails — a cleanup that warns and carries on would
+// leave its rows in the shared throwaway database silently.
 async function deleteSeededRows() {
   try {
     const context = await apiRequest.newContext();
     try {
-      const methods = await (await context.get(`${API}/api/methods?limit=1000`)).json();
-      for (const method of methods.methods || []) {
+      // 200 is the list route's max limit (parsePagination): a larger limit
+      // answers 422, which the asserted GET below would turn into a failure
+      // — the cleanup must really list every row it might have to remove.
+      const methodsRes = await context.get(`${API}/api/methods?limit=200`);
+      expect(methodsRes.status()).toBe(200);
+      const urls = [];
+      for (const method of (await methodsRes.json()).methods || []) {
         if (method.source === 'custom' && method.name === METHOD_NAME) {
-          await context.delete(`${API}/api/methods/${method.id}`);
+          urls.push(`${API}/api/methods/${method.id}`);
         }
       }
-      const collections = await (await context.get(`${API}/api/collections`)).json();
-      for (const collection of collections.collections || []) {
+      const collectionsRes = await context.get(`${API}/api/collections`);
+      expect(collectionsRes.status()).toBe(200);
+      for (const collection of (await collectionsRes.json()).collections || []) {
         if (collection.collection_name === COLLECTION_NAME) {
-          await context.delete(`${API}/api/collections/${collection.id}`);
+          urls.push(`${API}/api/collections/${collection.id}`);
         }
       }
+      await deleteSeededUrls({ request: context, urls, label: 'keyboard-rows-axe' });
     } finally {
       await context.dispose();
     }
-  } catch (error) {
-    console.warn('keyboard-rows-axe: API cleanup failed:', error.message);
+  } finally {
+    // The guides are removed even when the API cleanup fails above: a seeded
+    // guide row left behind leaks the same way.
+    deleteSeededGuides();
   }
-  deleteSeededGuides();
 }
 
 test('changed pages are accessible in default layout: empty states and the converted row lists', async ({ page }) => {
