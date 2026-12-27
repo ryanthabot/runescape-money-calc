@@ -47,18 +47,21 @@ function priceMeta(fetchedAt) {
 
 // Same price path as GET /api/prices: /latest first, then the catalogue price,
 // then null/'unknown' when no source has a number (#257). Never fabricate 0.
-// A row whose item is no longer in the catalogue mapping is reported as
-// unknown (honest, no crash) rather than guessing.
+// The first rung needs no catalogue: a row's id maps to its /latest entry
+// directly, so a live quote is served even when the catalogue read failed and
+// the degraded answer holds no mapping (#1168). Unknown — never a guessed
+// number — only when no source has one: no /latest quote and no catalogue
+// entry (a warm read whose item vanished, or the degraded mapping).
 function buildPrice(item, latestEntry, fetchedAt) {
   const meta = priceMeta(fetchedAt);
-  if (!item) {
-    return { value: null, kind: 'unknown', ...meta };
-  }
   const hasLive = typeof latestEntry === 'number';
-  const dumpPrice = item.price || item.value || null;
   if (hasLive) {
     return { value: latestEntry, kind: 'latest', ...meta };
   }
+  if (!item) {
+    return { value: null, kind: 'unknown', ...meta };
+  }
+  const dumpPrice = item.price || item.value || null;
   if (dumpPrice === null) {
     return { value: null, kind: 'unknown', ...meta };
   }
@@ -77,11 +80,12 @@ router.get('/', async (req, res, next) => {
     const ids = rows.map((r) => String(r.api_item_id));
     // Offline-first: the rows are stored, so the list must open even when the
     // catalogue cannot be read (#1135). A failed catalogue read degrades to
-    // an empty mapping — buildPrice answers every row unknown (never 0) —
-    // instead of raising the read's 502 over the stored list. With a warm
-    // catalogue nothing changes: getItemMapping already serves stale on a
-    // failed refresh and only rejects cold. getLatestPrices never rejects
-    // (its own failures mean "use catalogue prices").
+    // an empty mapping — rows without a /latest quote answer unknown (never
+    // 0), and one with a quote is still priced from it (#1168) — instead of
+    // raising the read's 502 over the stored list. With a warm catalogue
+    // nothing changes: getItemMapping already serves stale on a failed
+    // refresh and only rejects cold. getLatestPrices never rejects (its own
+    // failures mean "use catalogue prices").
     const [mapping, latest] = await Promise.all([
       weirdgloop.getItemMapping().catch(() => []),
       weirdgloop.getLatestPrices(ids)

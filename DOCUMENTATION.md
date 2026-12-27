@@ -896,6 +896,24 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   prices request is an inline `price-error` with a Retry whose unanswered figures read
   "Unavailable" — a failed request never renders the unknown marker that stands for an item
   nothing prices.
+- **The watchlist API** (`backend/src/routes/watchlist.js`, mounted at `/api/watchlist`;
+  the page is the design direction's slice 8 above): `GET /api/watchlist` serves the stored
+  rows (`id`, `item_name`, `api_item_id`, `note`, `position`, `created_at`, ordered by
+  position then id), each with a `wiki_url` resolved from the catalogue's current name for
+  the row's game item id and a `price` object on the same ladder as `GET /api/prices` — the
+  cached `/latest` quote first (kind `latest`), then the catalogue price (kind `dump`, the
+  mapping's price or value), then null with kind `unknown`, never a fabricated 0 — every
+  figure carrying `fetched_at`/`age_seconds`, the catalogue snapshot's instant (null before
+  the first successful fetch of this process). Local-first (#1135): a catalogue read that
+  fails cold never fails the read — the stored rows still serve under the names they were
+  saved under with `wiki_url` null (no catalogue to resolve one), and the ladder still runs
+  on what the answer holds: a row whose id has a `/latest` quote is priced from it
+  (kind `latest`) because that rung needs no catalogue (#1168), and only a row with neither
+  a quote nor a catalogue entry answers unknown. Writes never start on a GET: `POST
+  /api/watchlist` adds by `api_item_id` under the catalogue's name at the next position
+  (400 a malformed id, 404 an id the catalogue does not know, 409 a duplicate, 422 an
+  invalid note), `PATCH /api/watchlist/:id` edits `note`/`position` and `DELETE
+  /api/watchlist/:id` removes.
 - **Calculators: Invention machines** (`backend/src/routes/calculators.js`,
   constants in `backend/src/data/invention-machines.json` through
   `services/inventionMachines.js`, page `frontend/src/pages/Calculators.js`):
