@@ -324,7 +324,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   with no stored bonuses answers an empty list, never zeros. No screen yet.
 - **Global search (Ctrl+K)** — one palette from any page over items, methods and guides, with
   items found by name or nickname; arrow keys move, Enter opens the result, and the resulting
-  URL (`?item=`, `?method=`, `?guide=`) can be refreshed or shared.
+  URL (`?item=`, `?method=`, `?guide=`) can be refreshed or shared. While a modal dialog is
+  open the shortcut is ignored: nothing takes focus above a dialog, and the palette returns
+  once the dialog is closed.
 - **Saved items** — the items you saved side by side: each at its guide price with a line
   total, the guide price total of the rows the group filter shows, and how many of them have
   a price. Filter by group, edit a row's quantity and group in place, export. An unpriced

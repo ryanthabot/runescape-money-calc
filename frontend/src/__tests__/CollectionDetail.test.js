@@ -118,6 +118,11 @@ describe('CollectionDetail in the direction', () => {
     renderPage();
     await screen.findByText('Abyssal whip');
 
+    // The answer may only be resolved once the page has asked for it: the
+    // request goes out from an effect that lands after the rows do, and a
+    // runner under load can reach this line between the two.
+    await waitFor(() => expect(api.getPrices).toHaveBeenCalledTimes(1));
+
     expect(within(heroFigure()).getByRole('img', { name: 'Loading the total' })).toBeInTheDocument();
     // Each row's unit price, kind and subtotal.
     expect(screen.getAllByRole('img', { name: 'Loading' })).toHaveLength(9);

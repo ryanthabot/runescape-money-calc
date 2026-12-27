@@ -217,6 +217,10 @@ describe('CollectionDetail with unknown prices', () => {
     expect(screen.getAllByRole('img', { name: 'Loading' })).toHaveLength(6);
     expect(screen.queryByText('0 gp')).not.toBeInTheDocument();
 
+    // The answer may only be resolved once the page has asked for it: the
+    // request goes out from an effect that lands after the rows do, and a
+    // runner under load can reach this line between the two.
+    await waitFor(() => expect(api.getPrices).toHaveBeenCalledTimes(1));
     resolvePrices(pricesAnswer([
       ['4151', 1600000],
       ['9080', null, 'unknown']
