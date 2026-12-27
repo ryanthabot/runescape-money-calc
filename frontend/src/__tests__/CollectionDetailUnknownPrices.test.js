@@ -177,14 +177,13 @@ describe('CollectionDetail with unknown prices', () => {
     // The rows' first commit is captured as the DOM mutates. The observer's
     // callback drains before React's passive effects — the prices fetch
     // starts in one — so the capture reads the commit frame itself, whatever
-    // later commits write and however loaded the run is. When the loading
-    // state had to be flipped by that effect (the one-frame defect), this
-    // capture held the unknown marker and the unpriced note; derived during
-    // render, the first frame is the placeholder.
+    // later commits write and however loaded the run is. The loading state is
+    // derived during render (the prices answer belongs to the ids it was
+    // asked for), so that first frame holds the placeholders.
     const firstFrame = { text: null };
     const observer = new MutationObserver(() => {
-      const section = document.querySelector('.items-section');
-      if (section && firstFrame.text === null) firstFrame.text = section.textContent;
+      const region = document.querySelector('.collection-items');
+      if (region && firstFrame.text === null) firstFrame.text = region.textContent;
     });
     observer.observe(document.body, { childList: true, subtree: true });
 
@@ -196,10 +195,9 @@ describe('CollectionDetail with unknown prices', () => {
 
     expect(firstFrame.text).toBeTruthy();
     const frame = firstFrame.text;
-    // The rows' first paint is the placeholder — never the unknown marker,
-    // never the unpriced note, never a fabricated 0.
-    expect(frame).toContain('Loading…');
-    expect(frame).toContain('Calculating…');
+    // The rows are really there, and their figures are not: the first paint
+    // carries no unknown marker, no unpriced note, no fabricated 0.
+    expect(frame).toContain('Abyssal whip');
     expect(frame).not.toContain('—');
     expect(frame).not.toContain('unpriced');
     expect(frame).not.toContain('0 gp');

@@ -215,6 +215,22 @@ describe('Collections in the direction', () => {
     await waitFor(() => expect(api.getCollections).toHaveBeenCalledTimes(2));
   });
 
+  it('a failed create keeps its error in the dialog, without a Retry', async () => {
+    api.createCollection.mockRejectedValueOnce(new Error('nope'));
+    renderPage();
+    await screen.findByText('Gear set');
+
+    await userEvent.click(screen.getByRole('button', { name: 'New collection' }));
+    const dialog = screen.getByRole('dialog', { name: 'New collection' });
+    await userEvent.type(within(dialog).getByLabelText('Collection name'), 'Quest kit');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Create collection' }));
+
+    expect(await within(dialog).findByText('nope')).toBeInTheDocument();
+    // The load's Retry stays the load's: a failed create offers no Retry.
+    expect(within(dialog).queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
+  });
+
   it('renames a collection from its row and reads the list again', async () => {
     api.updateCollection.mockResolvedValue({ data: { collection: { ...COLLECTIONS[0], collection_name: 'Gear v2' } } });
     renderPage();
