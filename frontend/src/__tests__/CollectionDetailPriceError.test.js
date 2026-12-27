@@ -11,25 +11,14 @@ vi.mock('../api', async (importOriginal) => {
 
 import CollectionDetail from '../pages/CollectionDetail';
 
-// Ages relative to the test run: the catalogue (the guide prices) fetched an
-// hour ago, a fresh feed entry two minutes old.
-const MIN_MS = 60 * 1000;
-const HOUR_MS = 60 * MIN_MS;
-const CATALOGUE_FETCHED_AT = new Date(Date.now() - HOUR_MS).toISOString();
-const FEED_FRESH_AT = new Date(Date.now() - 2 * MIN_MS).toISOString();
-
 // GET /api/prices answers { fetchedAt, prices: { [itemId]: { price, source,
 // timestamp, ... } } } (backend/src/routes/prices.js).
 function pricesAnswer(entries) {
   const prices = {};
   entries.forEach(([id, price, source]) => {
-    prices[id] = {
-      price,
-      source: source || 'latest',
-      timestamp: FEED_FRESH_AT
-    };
+    prices[id] = { price, source: source || 'latest' };
   });
-  return { data: { fetchedAt: CATALOGUE_FETCHED_AT, prices } };
+  return { data: { prices } };
 }
 
 const COLLECTION = {
@@ -66,15 +55,18 @@ function renderPage() {
   );
 }
 
-const totalSection = () => screen.getByText('Total cost').closest('.total-section');
+// The hero region's figure and the line that qualifies it.
+const heroFigure = () => document.querySelector('.collection-total-figure');
+const heroHint = () => document.querySelector('.collection-total-hint');
 
 beforeEach(() => {
   vi.clearAllMocks();
+  api.getApiErrorMessage.mockImplementation((err, fallback) => err?.message || fallback);
   api.getCollection.mockResolvedValue({ data: COLLECTION });
 });
 
 describe('CollectionDetail with a failed prices request', () => {
-  it('shows the failure as an error with a Retry, never as the unknown marker', async () => {
+  it('shows the failure as an error with a Retry, and no figure invents a value', async () => {
     api.getPrices.mockRejectedValueOnce(new Error('Prices unavailable'));
 
     renderPage();
@@ -83,37 +75,42 @@ describe('CollectionDetail with a failed prices request', () => {
     expect(await screen.findByText('Prices unavailable')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
 
-    // Every figure cell reads "Unavailable" — a failure, visible and
-    // recoverable — and no cell shows the honest unknown em dash, which is
-    // the answer for items nothing prices, not for a request that failed.
-    expect(screen.getAllByText('Unavailable')).toHaveLength(5);
-    expect(screen.queryByText('—')).not.toBeInTheDocument();
-    // The rows are not claimed to be unpriced either.
+    // Every figure cell reads the missing marker — a failed asking prices
+    // nothing, and no cell stands in a 0 or a fabricated total. Both rows'
+    // unit price, kind and subtotal, and the hero's total.
+    expect(screen.getAllByText('—')).toHaveLength(7);
+    // The rows are not claimed to be unpriced either: with no answer the
+    // premise is not established, so the hero's line names the failure.
     expect(screen.queryByText(/unpriced/)).not.toBeInTheDocument();
+    expect(heroHint()).toHaveTextContent('Prices could not be read');
     expect(screen.queryByText('0 gp')).not.toBeInTheDocument();
   });
 
-  it('Retry asks again, the figures land and the error leaves', async () => {
+  it('Retry asks again, the figures land, and the honest unknown is the unpriced row’s alone', async () => {
     api.getPrices.mockRejectedValueOnce(new Error('Prices unavailable'));
 
     renderPage();
     await screen.findByText('Prices unavailable');
 
-    api.getPrices.mockResolvedValue(pricesAnswer([
+    api.getPrices.mockResolvedValueOnce(pricesAnswer([
       ['4151', 1600000],
       ['9080', null, 'unknown']
     ]));
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
 
-    expect(await screen.findByText('1.6m gp ea')).toBeInTheDocument();
+    expect(await screen.findByText('1,600,000')).toBeInTheDocument();
+    expect(screen.getByText('3,200,000')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
-    expect(screen.queryByText('Unavailable')).not.toBeInTheDocument();
-    // The brooch is honestly unknown now — the marker is back for it alone.
+    expect(screen.queryByText('Prices unavailable')).not.toBeInTheDocument();
+    // The brooch is honestly unknown now — the marker is back for its two
+    // figures alone, and the hero says what the total leaves out.
     expect(screen.getAllByText('—')).toHaveLength(2);
-    expect(within(totalSection()).getByText(/1 item unpriced/)).toBeInTheDocument();
+    expect(screen.getByText('No Grand Exchange price')).toBeInTheDocument();
+    expect(heroFigure()).toHaveTextContent('3,200,000 gp');
+    expect(heroHint()).toHaveTextContent('1 item unpriced · not counted in the total');
   });
 
-  it('while a retry is out the rows wait on placeholders, not markers, and no stale error claims failure', async () => {
+  it('while a retry is out the figures wait on placeholders, and the banner stands down', async () => {
     api.getPrices.mockRejectedValueOnce(new Error('Prices unavailable'));
 
     renderPage();
@@ -122,42 +119,48 @@ describe('CollectionDetail with a failed prices request', () => {
     api.getPrices.mockImplementation(() => new Promise(() => {}));
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
 
-    // The asking is out: the previously failed rows wait on placeholders —
-    // never the unknown marker, never a stale 'Unavailable'.
-    expect(screen.getAllByText('Loading…')).toHaveLength(2);
-    expect(screen.getAllByText('…')).toHaveLength(2);
-    expect(screen.getByText('Calculating…')).toBeInTheDocument();
-    expect(screen.queryByText('Unavailable')).not.toBeInTheDocument();
+    // The asking is out: every figure holds its shape — the rows' unit price,
+    // kind and subtotal, and the hero's total — never a marker, never a
+    // stale failure.
+    expect(screen.getAllByRole('img', { name: 'Loading' })).toHaveLength(6);
+    expect(within(heroFigure()).getByRole('img', { name: 'Loading the total' })).toBeInTheDocument();
     expect(screen.queryByText('—')).not.toBeInTheDocument();
-    // The banner stands down while its own retry is out (the SavedItems
-    // pattern); it returns if the retry fails too.
+    // The banner stands down while its own retry is out; it returns if the
+    // retry fails too.
     expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Prices unavailable')).not.toBeInTheDocument();
   });
 
-  it('a failed refetch keeps the figures it could not replace and shows the error', async () => {
-    api.getPrices.mockResolvedValue(pricesAnswer([
+  it('a change that asks again holds placeholders until the new answer lands, and a failed one is the banner again', async () => {
+    api.getPrices.mockResolvedValueOnce(pricesAnswer([
       ['4151', 1600000],
       ['9080', 5000]
     ]));
 
     renderPage();
-    await screen.findByText('1.6m gp ea');
+    await screen.findByText('1,600,000');
 
-    // Editing a quantity commits a new items array, so the rows ask again.
-    api.getPrices.mockRejectedValueOnce(new Error('Prices unavailable'));
-    const row = screen.getByText('Abyssal whip').closest('li');
-    await userEvent.click(within(row).getByRole('button', { name: /Quantity: 2/ }));
-    await userEvent.click(within(row).getByRole('button', { name: 'Save' }));
+    // Removing the brooch changes the ids the prices were asked for, so the
+    // figures ask again.
+    api.getCollection.mockResolvedValue({ data: { ...COLLECTION, items: [COLLECTION.items[0]] } });
+    api.deleteCollectionItem.mockResolvedValue({ data: { message: 'Item removed', id: 2 } });
+    let failAsk;
+    api.getPrices.mockImplementation(
+      () => new Promise((_resolve, reject) => { failAsk = reject; })
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Bone brooch from the collection' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Remove item' }));
 
+    // The new asking is out: the row's figures hold their shape, and no stale
+    // figure poses as the new answer's.
+    expect(await screen.findAllByRole('img', { name: 'Loading' })).toHaveLength(3);
+    expect(screen.queryByText('5,000')).not.toBeInTheDocument();
+
+    // The asking fails: the banner stands, and no figure invents a value.
+    failAsk(new Error('Prices unavailable'));
     expect(await screen.findByText('Prices unavailable')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
-
-    // The figures the last answer priced stay — the failure never reads as
-    // the unknown marker, and the total keeps what it still stands on.
-    expect(screen.getByText('1.6m gp ea')).toBeInTheDocument();
-    expect(screen.getByText('5k gp ea')).toBeInTheDocument();
-    expect(within(totalSection()).getByText('3,205,000 gp')).toBeInTheDocument();
-    expect(screen.queryByText('—')).not.toBeInTheDocument();
+    expect(heroFigure()).toHaveTextContent('—');
+    expect(heroHint()).toHaveTextContent('Prices could not be read');
     expect(screen.queryByText('0 gp')).not.toBeInTheDocument();
   });
 });

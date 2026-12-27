@@ -1,31 +1,36 @@
-/* Ledger layout: the Yours pages (Saved, Frequent, the Watchlist) sit edge to
-   edge with the layout's 8px gaps. Their panels are flat (surfaces.css) and
-   their tables are the shared table's own Ledger density (data-table.css in
-   this folder).
+/* Ledger layout: the Yours pages (Saved, Frequent, the Watchlist, Collections
+   and one collection) sit edge to edge with the layout's 8px gaps. Their
+   panels are flat (surfaces.css) and their tables are the shared table's own
+   Ledger density (data-table.css in this folder).
 
-   Saved's summary strip carries two classes, the shared `.stat-strip` and
-   the page's own `.saved-summary`. The shared strip's column rule
-   (stat-strip.css) and a rule written on `.saved-summary` alone have the
-   same weight, so whichever of the two stylesheets the browser happened to
-   load last won — and a layout's arrangement files are fetched on first use
-   and injected in no fixed order: the band showed in one run and the third
-   tile wrapped alone in the next. So the page's rules are scoped under its
-   root, as every page's arrangement rules are: they win whatever order the
-   files land in (yours-arrangements.spec.js forces each of them last). */
+   A page's summary strip carries two classes, the shared `.stat-strip` and
+   the page's own (`.saved-summary`, `.collections-summary`). The shared
+   strip's column rule (stat-strip.css) and a rule written on the page's class
+   alone have the same weight, so whichever of the two stylesheets the browser
+   happened to load last won — and a layout's arrangement files are fetched on
+   first use and injected in no fixed order: the band showed in one run and
+   the third tile wrapped alone in the next. So the page's rules are scoped
+   under its root, as every page's arrangement rules are: they win whatever
+   order the files land in (yours-arrangements.spec.js forces each of them
+   last). */
 
 html[data-layout='ledger'] .saved-page,
 html[data-layout='ledger'] .frequent-page,
-html[data-layout='ledger'] .watchlist-page {
+html[data-layout='ledger'] .watchlist-page,
+html[data-layout='ledger'] .collections-page,
+html[data-layout='ledger'] .collection-detail-page {
   gap: var(--space-2);
 }
 
-/* Saved's three tiles keep one band of two-line stats (the shared strip
-   would wrap the third alone). */
-html[data-layout='ledger'] .saved-page .saved-summary {
+/* Saved's and Collections' three tiles keep one band of two-line stats (the
+   shared strip would wrap the third alone). */
+html[data-layout='ledger'] .saved-page .saved-summary,
+html[data-layout='ledger'] .collections-page .collections-summary {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 /* Each tile fills its third of the band, so the three sit edge to edge. */
-html[data-layout='ledger'] .saved-page .saved-summary > li > .stat {
+html[data-layout='ledger'] .saved-page .saved-summary > li > .stat,
+html[data-layout='ledger'] .collections-page .collections-summary > li > .stat {
   flex: 1 1 auto;
 }

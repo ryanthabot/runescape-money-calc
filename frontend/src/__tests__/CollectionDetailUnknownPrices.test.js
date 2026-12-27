@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, within, waitFor } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import * as api from '../api';
 
@@ -69,7 +69,9 @@ function renderPage() {
   );
 }
 
-const totalSection = () => screen.getByText('Total cost').closest('.total-section');
+// The hero region's figure and the line that qualifies it.
+const totalFigure = () => document.querySelector('.collection-total-figure');
+const totalHint = () => document.querySelector('.collection-total-hint');
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -86,17 +88,18 @@ describe('CollectionDetail with unknown prices', () => {
     renderPage();
 
     await screen.findByText('Abyssal whip');
-    // The priced row keeps its exact figures.
-    expect(await screen.findByText('1.6m gp ea')).toBeInTheDocument();
-    expect(screen.getByText('3.2m gp')).toBeInTheDocument();
+    // The priced row keeps its exact figures, in full, the unit in the header.
+    expect(await screen.findByText('1,600,000')).toBeInTheDocument();
+    expect(screen.getByText('3,200,000')).toBeInTheDocument();
 
-    // The unpriced row: unit price and subtotal are the missing marker, twice —
-    // never a fabricated "0 gp" with its silently suppressed ' ea'.
+    // The unpriced row: unit price and subtotal are the missing marker, twice
+    // (never a fabricated 0), and its kind says which unknown it is.
     expect(screen.getAllByText('—')).toHaveLength(2);
+    expect(screen.getByText('No Grand Exchange price')).toBeInTheDocument();
     expect(screen.queryByText('0 gp')).not.toBeInTheDocument();
   });
 
-  it('keeps the grand total at the priced sum and says what it leaves out', async () => {
+  it('keeps the total at the priced sum and says what it leaves out', async () => {
     api.getPrices.mockResolvedValue(pricesAnswer([
       ['4151', 1600000],
       ['9080', null, 'unknown']
@@ -104,13 +107,12 @@ describe('CollectionDetail with unknown prices', () => {
 
     renderPage();
 
-    await screen.findByText('3.2m gp');
+    await screen.findByText('Abyssal whip');
 
-    const total = within(totalSection());
     // The total sums only the priced row (1,600,000 × 2)…
-    expect(total.getByText('3,200,000 gp')).toBeInTheDocument();
+    await waitFor(() => expect(totalFigure()).toHaveTextContent('3,200,000 gp'));
     // …and says so, instead of silently omitting the unpriced item.
-    expect(total.getByText(/1 item unpriced/)).toBeInTheDocument();
+    expect(totalHint()).toHaveTextContent('1 item unpriced · not counted in the total');
   });
 
   it('shows the missing marker for the total when nothing in the collection is priced', async () => {
@@ -126,11 +128,10 @@ describe('CollectionDetail with unknown prices', () => {
 
     await screen.findByText('Bone brooch');
 
-    const total = within(totalSection());
     // No priced item exists, so there is no total: the marker, never "0 gp".
-    expect(await total.findByText('—')).toBeInTheDocument();
-    expect(total.queryByText('0 gp')).not.toBeInTheDocument();
-    expect(total.getByText(/1 item unpriced/)).toBeInTheDocument();
+    await waitFor(() => expect(totalFigure()).toHaveTextContent('—'));
+    expect(totalFigure()).not.toHaveTextContent('0');
+    expect(totalHint()).toHaveTextContent('1 item unpriced · not counted in the total');
   });
 
   it('labels an id the catalogue omits as unknown too, never 0 gp', async () => {
@@ -143,8 +144,9 @@ describe('CollectionDetail with unknown prices', () => {
     // The brooch's id was left out of the answer entirely; its row still
     // shows the missing marker and the total still names it.
     expect((await screen.findAllByText('—')).length).toBe(2);
+    expect(screen.getByText('Not in the catalogue')).toBeInTheDocument();
     expect(screen.queryByText('0 gp')).not.toBeInTheDocument();
-    expect(within(totalSection()).getByText(/1 item unpriced/)).toBeInTheDocument();
+    expect(totalHint()).toHaveTextContent('1 item unpriced · not counted in the total');
   });
 
   it('keeps exact economics for a collection whose prices are all known', async () => {
@@ -155,15 +157,14 @@ describe('CollectionDetail with unknown prices', () => {
 
     renderPage();
 
-    await screen.findByText('1.6m gp ea');
-    expect(screen.getByText('5k gp ea')).toBeInTheDocument();
-    expect(screen.getByText('3.2m gp')).toBeInTheDocument();
-    expect(screen.getByText('5k gp')).toBeInTheDocument();
+    await screen.findByText('1,600,000');
+    // The brooch's unit price and its subtotal (quantity 1).
+    expect(screen.getAllByText('5,000')).toHaveLength(2);
+    expect(screen.getByText('3,200,000')).toBeInTheDocument();
 
-    const total = within(totalSection());
-    expect(total.getByText('3,205,000 gp')).toBeInTheDocument();
-    // A fully priced collection needs no annotation and no marker.
-    expect(total.queryByText(/unpriced/)).not.toBeInTheDocument();
+    expect(totalFigure()).toHaveTextContent('3,205,000 gp');
+    // A fully priced collection needs no annotation.
+    expect(totalHint()).toHaveTextContent('At guide prices, every item counted');
     expect(screen.queryByText('—')).not.toBeInTheDocument();
   });
 
@@ -176,14 +177,13 @@ describe('CollectionDetail with unknown prices', () => {
     // The rows' first commit is captured as the DOM mutates. The observer's
     // callback drains before React's passive effects — the prices fetch
     // starts in one — so the capture reads the commit frame itself, whatever
-    // later commits write and however loaded the run is. When the loading
-    // state had to be flipped by that effect (the one-frame defect), this
-    // capture held the unknown marker and the unpriced note; derived during
-    // render, the first frame is the placeholder.
+    // later commits write and however loaded the run is. The loading state is
+    // derived during render (the prices answer belongs to the ids it was
+    // asked for), so that first frame holds the placeholders.
     const firstFrame = { text: null };
     const observer = new MutationObserver(() => {
-      const section = document.querySelector('.items-section');
-      if (section && firstFrame.text === null) firstFrame.text = section.textContent;
+      const region = document.querySelector('.collection-items');
+      if (region && firstFrame.text === null) firstFrame.text = region.textContent;
     });
     observer.observe(document.body, { childList: true, subtree: true });
 
@@ -195,10 +195,9 @@ describe('CollectionDetail with unknown prices', () => {
 
     expect(firstFrame.text).toBeTruthy();
     const frame = firstFrame.text;
-    // The rows' first paint is the placeholder — never the unknown marker,
-    // never the unpriced note, never a fabricated 0.
-    expect(frame).toContain('Loading…');
-    expect(frame).toContain('Calculating…');
+    // The rows are really there, and their figures are not: the first paint
+    // carries no unknown marker, no unpriced note, no fabricated 0.
+    expect(frame).toContain('Abyssal whip');
     expect(frame).not.toContain('—');
     expect(frame).not.toContain('unpriced');
     expect(frame).not.toContain('0 gp');
@@ -213,18 +212,17 @@ describe('CollectionDetail with unknown prices', () => {
     renderPage();
     await screen.findByText('Abyssal whip');
 
-    expect(screen.getAllByText('Loading…')).toHaveLength(2);
-    expect(screen.getAllByText('…')).toHaveLength(2);
-    expect(screen.getByText('Calculating…')).toBeInTheDocument();
+    // The hero figure and each row's price, kind and subtotal hold their shape.
+    expect(within(totalFigure()).getByRole('img', { name: 'Loading the total' })).toBeInTheDocument();
+    expect(screen.getAllByRole('img', { name: 'Loading' })).toHaveLength(6);
     expect(screen.queryByText('0 gp')).not.toBeInTheDocument();
 
-    await screen.findByText('Calculating…');
     resolvePrices(pricesAnswer([
       ['4151', 1600000],
       ['9080', null, 'unknown']
     ]));
 
-    expect(await screen.findByText('3.2m gp')).toBeInTheDocument();
+    expect(await screen.findByText('1,600,000')).toBeInTheDocument();
     expect(screen.getAllByText('—')).toHaveLength(2);
     expect(screen.queryByText('0 gp')).not.toBeInTheDocument();
   });

@@ -560,7 +560,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   (`designTokens.test.js`), and every text token reaches 4.5:1 on every surface
   (`contrast.test.js`). The shell (`Dashboard.js`) groups the navigation by the vision's three
   questions — Market (Search, Screener, High Alch, Shop Deals), Money making (Methods, Guides,
-  Calculators, My Methods), Yours (Saved, Watchlist, Frequent, Collections, Trades) — under a field-shaped Quick
+  Calculators, My Methods), Yours (Saved, Watchlist, Frequent, Collections, Trades) - under a field-shaped Quick
   find, and offers a skip link as the first tab stop; `e2e/shell.spec.js` scans the whole
   document with axe (the other specs scan one page root each) and walks the skip link. The
   shared `DataTable` runs at 35px rows (28px in Ledger) with mono figures and pill sort chips;
@@ -621,9 +621,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
    loaded count stay, and the shared `ErrorState` takes the loading line's place under the
    rows (`DataTable`'s `loadMoreError`) with a Retry that asks for that chunk again at its
    own offset; the sentinel stays quiet until then. Only a failed first chunk is the page's
-   error (#698). The machine behind every chunked list — the query key, the revision of a
+   error (#698). The machine behind every chunked list - the query key, the revision of a
    re-read and the attempt, the offset the next chunk asks for, the fresh-vs-append answer,
-   the failed-chunk split and the sentinel guard — is one shared hook,
+   the failed-chunk split and the sentinel guard - is one shared hook,
    `frontend/src/useChunkedList.js`, which the pages (these two, Trades, the
    market home's price tables and the Screener) feed their own request builder,
    failure wording and answer side effects. Its `refresh()` re-reads the same
@@ -889,6 +889,24 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   each of the layout's other arrangement stylesheets last in turn, because those files land
   in no fixed order and a page's rule at a shared rule's own weight is won by whichever
   loaded last.
+- **The Collections pages in the design direction** (round 2, slice 9 of
+  `docs/design/direction.md`; its section 6.20 holds every decision): the two pages join the
+  Yours family (slice 8). **The list** is the shared page header with New collection as its one
+  primary action, a strip of three `Stat`s (the collections, their item rows, and the guide
+  price total in the sheen with how many sets are not fully priced), and the collections as
+  the shared `DataTable` in the layout's own arrangement: each row's item count, notes and
+  total, with Rename and Delete. Rename and New collection are dialogs on the shared form
+  controls; Delete asks through `ConfirmModal`. **A collection's page** reads its name from the
+  address, leads with its total in a hero region, edits its notes and each row's quantity in
+  place, reorders a row with Move up / Move down (the whole order renumbered 1 to n, the list
+  read again after), adds items through the shared `ItemPicker` in a dialog with a quantity,
+  exports the set as JSON, and asks before removing an item. Every price says its kind
+  (`priceKind.js`'s words) and the page's guide-prices chip ages them; an unknown figure is the
+  em dash with its reason, never 0. `GET /api/collections` now also answers each collection's
+  items (their id and quantity), so one `GET /api/prices` request prices every set on the list.
+  The files are clean under `react-hooks/set-state-in-effect`, and
+  `e2e/yours-arrangements.spec.js` pins the two pages' Ledger and Panels arrangement with the
+  other Yours pages'.
 - **Saved items and frequent items prices**: the Saved and Frequent pages price every row
   from the batch `GET /api/prices` endpoint (chunks of 100 ids, all chunks at once, once per
   visit, keyed by the ids — `frontend/src/useCataloguePrices.js`). Each row names its
@@ -902,20 +920,20 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `ErrorState` and a Retry, every unread figure the em dash. The collections pages share
   the pattern: a failed load (Collections, Frequent Items, Collection Detail's own load)
   renders its error with a Retry, a load error is kept apart from mutation feedback so the
-  Retry never attaches to a failed create, pin or delete, and Collection Detail's failed
-  prices request is an inline `price-error` with a Retry whose unanswered figures read
-  "Unavailable" — a failed request never renders the unknown marker that stands for an item
-  nothing prices.
+  Retry never attaches to a failed create, pin or delete, and a failed prices request keeps
+  the rows with one `ErrorState` and a Retry, every figure it left unanswered the em dash -
+  a failed request never invents a figure, and it is not rendered as the unknown marker an
+  item nothing prices earns (the hero's line names the failure while it stands).
 - **The watchlist API** (`backend/src/routes/watchlist.js`, mounted at `/api/watchlist`;
   the page is the design direction's slice 8 above): `GET /api/watchlist` serves the stored
   rows (`id`, `item_name`, `api_item_id`, `note`, `position`, `created_at`, ordered by
   position then id), each with a `wiki_url` resolved from the catalogue's current name for
-  the row's game item id and a `price` object on the same ladder as `GET /api/prices` — the
+  the row's game item id and a `price` object on the same ladder as `GET /api/prices` - the
   cached `/latest` quote first (kind `latest`), then the catalogue price (kind `dump`, the
-  mapping's price or value), then null with kind `unknown`, never a fabricated 0 — every
+  mapping's price or value), then null with kind `unknown`, never a fabricated 0 - every
   figure carrying `fetched_at`/`age_seconds`, the catalogue snapshot's instant (null before
   the first successful fetch of this process). Local-first (#1135): a catalogue read that
-  fails cold never fails the read — the stored rows still serve under the names they were
+  fails cold never fails the read - the stored rows still serve under the names they were
   saved under with `wiki_url` null (no catalogue to resolve one), and the ladder still runs
   on what the answer holds: a row whose id has a `/latest` quote is priced from it
   (kind `latest`) because that rung needs no catalogue (#1168), and only a row with neither

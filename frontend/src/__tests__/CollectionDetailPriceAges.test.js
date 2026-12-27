@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import * as api from '../api';
 
@@ -12,8 +12,9 @@ import CollectionDetail from '../pages/CollectionDetail';
 
 // Ages relative to the test run: the catalogue (the guide prices) fetched an
 // hour ago, the whip's /latest entry three days old — past the 48-hour stale
-// line, so its chip's wording is deterministic — and a fresh feed entry two
-// minutes old.
+// line — and a fresh feed entry two minutes old. The page renders none of
+// these as a row's age: its figures name their kind in words, and the page's
+// guide-prices chip (the shell's) ages them once.
 const MIN_MS = 60 * 1000;
 const HOUR_MS = 60 * MIN_MS;
 const DAY_MS = 24 * HOUR_MS;
@@ -24,7 +25,7 @@ const FEED_FRESH_AT = new Date(Date.now() - 2 * MIN_MS).toISOString();
 // GET /api/prices answers { fetchedAt, prices: { [itemId]: { price, source,
 // timestamp, ... } } } (backend/src/routes/prices.js). The default entry is
 // feed-priced with a fresh block instant; a catalogue-priced entry (source
-// 'dump') ages by the catalogue fetch.
+// 'dump') carries no block instant.
 function pricesAnswer(entries) {
   const prices = {};
   entries.forEach(([id, price, source, timestamp]) => {
@@ -71,41 +72,54 @@ function renderPage() {
   );
 }
 
-const totalSection = async () => (await screen.findByText('Total cost')).closest('.total-section');
-const whipRow = async () => (await screen.findByText('Abyssal whip')).closest('.collection-item');
-const runeRow = async () => (await screen.findByText('Nature rune')).closest('.collection-item');
+// The hero region's figure and the line that qualifies it.
+const heroFigure = () => document.querySelector('.collection-total-figure');
+const heroHint = () => document.querySelector('.collection-total-hint');
 
 beforeEach(() => {
   vi.clearAllMocks();
   api.getCollection.mockResolvedValue({ data: COLLECTION });
 });
 
-describe('CollectionDetail ages its guide prices', () => {
-  it('ages a feed-priced row by the block instant and a catalogue-priced row by the catalogue fetch', async () => {
+// No row carries an age of its own, whatever the answer's instants say: the
+// age words belong to the shell's chip, so a row never guesses one.
+const expectNoAgeClaims = () => {
+  expect(screen.queryByText(/^Live · updated/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/^Stale · /)).not.toBeInTheDocument();
+  expect(screen.queryByText('No data yet')).not.toBeInTheDocument();
+};
+
+describe('CollectionDetail prices carry their kind, and no row claims an age', () => {
+  it('names a feed-priced row and a catalogue-priced row by their kind, and never renders a row age', async () => {
     api.getPrices.mockResolvedValue(pricesAnswer([
-      // The whip's /latest entry carries its own instant — three days old,
-      // past the 48-hour stale line.
+      // The whip's /latest entry carries its own instant — three days stale.
+      // The page does not render it: the kind word says where the price came
+      // from, and the shell's chip ages the page.
       ['4151', 1600000, 'latest', FEED_STALE_AT],
-      // The rune is priced by the catalogue: its age is the catalogue fetch
-      // the response named (an hour ago — inside the chip's live state),
-      // never the block's instant for the item.
+      // The rune is priced by the catalogue: kind word, not the block's
+      // instant for the item.
       ['562', 432, 'dump', null]
     ]));
 
     renderPage();
 
-    // The age chip lands with the prices, not with the rows.
-    await screen.findByText('1.6m gp ea');
-    expect(await whipRow()).toHaveTextContent('Stale · 3 days');
-    expect(await runeRow()).toHaveTextContent('Live · updated');
-    // The total is as old as its stalest priced row: the whip's.
-    expect(within(await totalSection()).getByText('Stale · 3 days')).toBeInTheDocument();
+    await screen.findByText('Abyssal whip');
+    expect(await screen.findByText('1,600,000')).toBeInTheDocument();
+    expect(screen.getByText('3,200,000')).toBeInTheDocument();
+    expect(screen.getByText('Guide price (latest)')).toBeInTheDocument();
+    expect(screen.getByText('432')).toBeInTheDocument();
+    expect(screen.getByText('43,200')).toBeInTheDocument();
+    expect(screen.getByText('Guide price (daily)')).toBeInTheDocument();
+    // 1,600,000 × 2 + 432 × 100, whatever the two instants say.
+    await waitFor(() => expect(heroFigure()).toHaveTextContent('3,243,200 gp'));
+    expectNoAgeClaims();
   });
 
-  it('ages the grand total by its priced rows only, never an unpriced row', async () => {
+  it('the total prices its rows only, and a stale catalogue fetch claims nothing', async () => {
     // The catalogue fetch is three days stale and the whip's feed instant is
-    // fresh; the unpriced rune row has an entry but no figure, so it must not
-    // drag the total's age back to the stale catalogue fetch.
+    // fresh; the unpriced rune row has an entry but no figure, so the total
+    // is the whip's alone and the hero says what it leaves out. No age is
+    // claimed from the stale fetch.
     api.getPrices.mockResolvedValue({
       data: {
         fetchedAt: FEED_STALE_AT,
@@ -118,16 +132,18 @@ describe('CollectionDetail ages its guide prices', () => {
 
     renderPage();
 
-    await screen.findByText('1.6m gp ea');
-    expect(await whipRow()).toHaveTextContent('Live · updated');
-    expect(within(await totalSection()).getByText(/^Live · updated/)).toBeInTheDocument();
-    expect(within(await totalSection()).queryByText(/^Stale · /)).not.toBeInTheDocument();
+    await screen.findByText('Abyssal whip');
+    expect(await screen.findByText('1,600,000')).toBeInTheDocument();
+    await waitFor(() => expect(heroFigure()).toHaveTextContent('3,200,000 gp'));
+    expect(heroHint()).toHaveTextContent('1 item unpriced · not counted in the total');
+    expect(screen.getByText('No Grand Exchange price')).toBeInTheDocument();
+    expectNoAgeClaims();
   });
 
-  it('marks a priced row with no known instant as unknown, never a guessed age', async () => {
-    // The whip is feed-priced but the block carried no instant, and the
-    // catalogue fetch describes the guide prices, not this price: the age is
-    // unknown — the shared em dash for the row and for the total.
+  it('a priced row with no known instant renders its figure, never a guessed age', async () => {
+    // The whip is feed-priced but the block carried no instant. The page
+    // claims no age for it, so there is no 'No data yet' and no invented
+    // chip beside the price.
     api.getCollection.mockResolvedValue({
       data: { ...COLLECTION, items: [COLLECTION.items[0]] }
     });
@@ -142,17 +158,18 @@ describe('CollectionDetail ages its guide prices', () => {
 
     renderPage();
 
-    await screen.findByText('1.6m gp ea');
-    expect(await whipRow()).toHaveTextContent('1.6m gp ea');
-    // One em dash for the row's age, one for the total's.
-    expect(screen.getAllByText('—')).toHaveLength(2);
-    expect(screen.queryByText(/^Live · updated /)).not.toBeInTheDocument();
-    expect(screen.queryByText(/^Stale · /)).not.toBeInTheDocument();
+    await screen.findByText('Abyssal whip');
+    expect(await screen.findByText('1,600,000')).toBeInTheDocument();
+    await waitFor(() => expect(heroFigure()).toHaveTextContent('3,200,000 gp'));
+    expect(screen.getByText('Guide price (latest)')).toBeInTheDocument();
+    expectNoAgeClaims();
+    // A known price renders no unknown marker either.
+    expect(screen.queryByText('—')).not.toBeInTheDocument();
   });
 
-  it('marks a priced row with an unreadable feed instant as unknown, never "No data yet"', async () => {
-    // A truthy junk instant is not a moment: a chip built on it would read
-    // 'No data yet' beside a price the row shows. The shared em dash stands in.
+  it('a priced row with an unreadable feed instant renders its figure, never "No data yet"', async () => {
+    // A truthy junk instant is not a moment. The page claims no age for the
+    // row, so a chip built on it — and its 'No data yet' — never renders.
     api.getCollection.mockResolvedValue({
       data: { ...COLLECTION, items: [COLLECTION.items[0]] }
     });
@@ -167,43 +184,33 @@ describe('CollectionDetail ages its guide prices', () => {
 
     renderPage();
 
-    await screen.findByText('1.6m gp ea');
-    expect(await whipRow()).toHaveTextContent('1.6m gp ea');
-    // One em dash for the row's age, one for the total's.
-    expect(screen.getAllByText('—')).toHaveLength(2);
-    expect(screen.queryByText('No data yet')).not.toBeInTheDocument();
-    expect(screen.queryByText(/^Live · updated /)).not.toBeInTheDocument();
+    await screen.findByText('Abyssal whip');
+    expect(await screen.findByText('1,600,000')).toBeInTheDocument();
+    expect(screen.getByText('Guide price (latest)')).toBeInTheDocument();
+    expectNoAgeClaims();
+    expect(screen.queryByText('—')).not.toBeInTheDocument();
   });
 
-  it('shows no age while prices load and none for an unpriced row', async () => {
-    // The page asks for prices once per chunk, so queue one deferred per call
-    // and answer them all: a single captured resolver would leave the other
-    // chunks of the batch pending forever.
-    const pendingPrices = [];
+  it('shows the placeholders while prices are out, and the kinds once they land', async () => {
+    let resolvePrices;
     api.getPrices.mockImplementation(
-      () => new Promise((resolve) => pendingPrices.push(resolve))
+      () => new Promise((resolve) => { resolvePrices = resolve; })
     );
 
     renderPage();
     await screen.findByText('Abyssal whip');
-    await waitFor(() => expect(pendingPrices.length).toBeGreaterThan(0));
 
-    // While the prices wait there is no answer to age by.
-    expect(screen.getAllByText('Loading…')).toHaveLength(2);
-    expect(screen.queryByText(/^Live · updated /)).not.toBeInTheDocument();
-    expect(screen.queryByText(/^Stale · /)).not.toBeInTheDocument();
+    // The figures hold their shapes; no age is claimed for anything.
+    expect(screen.getAllByRole('img', { name: 'Loading' })).toHaveLength(6);
+    expectNoAgeClaims();
 
-    pendingPrices.splice(0).forEach((resolve) => resolve(pricesAnswer([
+    resolvePrices(pricesAnswer([
       ['4151', 1600000],
-      ['562', null, 'unknown']
-    ])));
-
-    // The priced whip's row and the total are aged; the unpriced rune has no
-    // figure, so no age marker joins its unknown markers.
-    expect(await screen.findByText('1.6m gp ea')).toBeInTheDocument();
-    expect(await whipRow()).toHaveTextContent('Live · updated');
-    expect(within(await totalSection()).getByText(/^Live · updated/)).toBeInTheDocument();
-    expect(within(await runeRow()).queryByText(/^Live · updated/)).not.toBeInTheDocument();
-    expect(within(await runeRow()).queryByText(/^Stale · /)).not.toBeInTheDocument();
+      ['562', 432, 'dump', null]
+    ]));
+    expect(await screen.findByText('1,600,000')).toBeInTheDocument();
+    expect(screen.getByText('Guide price (latest)')).toBeInTheDocument();
+    expect(screen.getByText('Guide price (daily)')).toBeInTheDocument();
+    await waitFor(() => expect(heroFigure()).toHaveTextContent('3,243,200 gp'));
   });
 });
