@@ -106,7 +106,10 @@ describe('GET /api/calculators/farming', () => {
       name: 'Potato seed',
       price: 300,
       kind: 'latest',
-      age_seconds: expect.any(Number)
+      // The feed entry carries no timestamp, so the price has no instant -
+      // never the catalogue's, which describes the guide prices.
+      fetched_at: null,
+      age_seconds: null
     });
     expect(res.body.prices.crop).toMatchObject({ id: 1942, price: 1000, kind: 'dump' });
   });

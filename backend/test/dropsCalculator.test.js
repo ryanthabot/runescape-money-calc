@@ -264,11 +264,14 @@ describe('GET /api/calculators/drops expected value', () => {
     const res = await calc({ monster: 'Chicken' }).expect(200);
     const byName = Object.fromEntries(res.body.drops.map((drop) => [drop.item_name, drop]));
 
-    expect(byName.Bones.price).toMatchObject({ value: 20, kind: 'latest', age_seconds: 300 });
+    expect(byName.Bones.price).toMatchObject({ value: 20, kind: 'latest' });
     expect(byName.Feather.price).toMatchObject({ value: 4, kind: 'dump', age_seconds: 300 });
     expect(byName['Value only'].price).toMatchObject({ value: 7, kind: 'dump' });
     expect(byName['Unpriced relic'].price).toMatchObject({ value: null, kind: 'unknown' });
-    expect(byName.Bones.price.fetched_at).toBe(new Date(CATALOGUE_FETCHED_AT).toISOString());
+    // The feed entry carries no timestamp, so the price has no instant: never
+    // the catalogue's, which describes the guide prices the dump lines wear.
+    expect(byName.Bones.price.fetched_at).toBeNull();
+    expect(byName.Bones.price.age_seconds).toBeNull();
     // 20 + 4 + 7, the unpriced line excluded.
     expect(res.body.value_per_kill.value).toBe(31);
   });
