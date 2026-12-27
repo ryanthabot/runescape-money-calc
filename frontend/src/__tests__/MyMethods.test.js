@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import MyMethods from '../pages/MyMethods';
 import { getMethods, createMethod, updateMethod, deleteMethod, searchItems, getApiErrorMessage } from '../api';
 import { LayoutProvider, LAYOUT_STORAGE_KEY } from '../context/LayoutContext';
+import { checkShareCodeLength } from '../shareCodeLimits';
 import '../../../shared/methodCodec.js';
 const MethodCodec = typeof self !== 'undefined' ? self.MethodCodec : undefined;
 
@@ -613,6 +614,30 @@ describe('MyMethods share dialog', () => {
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(url));
     const status = await within(share).findByText('Copied!');
     expect(status).toHaveAttribute('role', 'status');
+  });
+
+  it('a method whose text carries control characters shares a link the import admits', async () => {
+    // #1160: a description with a pasted control character used to encode
+    // into a link the app's own import refuses with "Share code is too long".
+    // The builder strips them from the payload before encoding.
+    getMethods.mockResolvedValue({
+      data: {
+        methods: [{
+          id: 8, name: 'Noisy', source: 'custom', skill: '', category: '', members: true,
+          intensity: '', description: 'Step one' + String.fromCharCode(1) + 'step two',
+          requirements: [], inputs: [], outputs: [],
+          base_xp: 0, iterations_per_hour: 0, wiki_url: '', profitPerIteration: null, profitPerHour: null,
+        }]
+      }
+    });
+    renderPage();
+    await screen.findByRole('row', { name: /^Noisy\b/ });
+    await userEvent.click(screen.getByRole('button', { name: 'Share' }));
+
+    const share = await screen.findByRole('dialog', { name: 'Share "Noisy"' });
+    const url = within(share).getByLabelText('Share link').value;
+    expect(() => checkShareCodeLength(url)).not.toThrow();
+    expect(MethodCodec.decodeMethod(url).description).toBe('Step onestep two');
   });
 
   it('says so when the clipboard cannot be reached, instead of claiming a copy', async () => {

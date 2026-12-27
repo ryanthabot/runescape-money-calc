@@ -9,7 +9,7 @@ import { ShareLinkDialog } from '../components/MethodShare';
 import { Field, TextArea } from '../components/FormControls';
 import { LinkIcon } from '../components/icons';
 import { isWikiPageUrl } from '../isWikiPage';
-import { checkDecodedMethod, checkShareCodeLength } from '../shareCodeLimits';
+import { buildShareLink, checkDecodedMethod, checkShareCodeLength } from '../shareCodeLimits';
 import '../styles/ShareImport.css';
 
 const NOT_WIKI = 'The wiki address in this link is not a runescape.wiki page, so it was not imported';
@@ -93,10 +93,11 @@ function ShareImport() {
     }
   };
 
-  // Share onward: the decoded payload re-encodes as-is (compact keys accepted).
+  // Share onward: the decoded payload re-encodes as-is (compact keys accepted),
+  // through the same guarded builder the share buttons use.
   const handleShareOnward = () => {
     try {
-      setSharing({ name: method.name, url: MethodCodec.buildShareUrl(method, window.location.origin) });
+      setSharing({ name: method.name, url: buildShareLink(method, window.location.origin) });
     } catch (err) {
       console.error('Share encode error:', err);
       setSaveState({ type: 'error', text: err.message || 'Failed to rebuild the share link' });
