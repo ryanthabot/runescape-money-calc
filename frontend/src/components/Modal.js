@@ -183,7 +183,14 @@ function Modal({
       className="modal-backdrop"
       onKeyDown={onKeyDown}
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget && !busy) onClose();
+        if (e.target === e.currentTarget && !busy) {
+          // The default mousedown would move focus to <body> and blur the
+          // trigger the close effect just restored (#1230), so it is
+          // cancelled. Cancelling it also stops a selection drag's start;
+          // a backdrop click selects nothing, so nothing else is lost.
+          e.preventDefault();
+          onClose();
+        }
       }}
     >
       <div

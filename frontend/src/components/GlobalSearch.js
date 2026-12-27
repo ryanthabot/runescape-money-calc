@@ -233,7 +233,12 @@ function GlobalSearchDialog({ onOpenChange }) {
   };
 
   const handleBackdropMouseDown = (event) => {
-    if (event.target === event.currentTarget) close();
+    if (event.target === event.currentTarget) {
+      // The default mousedown would move focus to <body> and blur the
+      // trigger the close just restored (#1230), so it is cancelled.
+      event.preventDefault();
+      close();
+    }
   };
 
   const showHint = term === '';
