@@ -125,6 +125,12 @@ const DEFAULT_SORT = [{ name: 'profit_hr', direction: 'desc' }];
 // is read again from its first page so the wiki methods appear.
 const HARVEST_POLL_MS = 5000;
 
+// One failed status check is not fatal, but a status route that keeps failing
+// (the backend restarted, the network dropped) must not leave the page
+// following a harvest forever: after this many consecutive failures the status
+// is unknown, not absent, and the action is offered again.
+const HARVEST_POLL_MAX_FAILURES = 3;
+
 const HARVEST_FAILED_MESSAGE = 'Wiki method harvest failed — try again in a moment.';
 
 // A list answer belongs to one query and one attempt: an answer to anything
@@ -140,8 +146,15 @@ const NO_LIST = Object.freeze({
 });
 
 // The harvest: whether one runs, its progress, the error of the last attempt,
-// and when the last one finished (the age of the wiki methods on screen).
-const NO_HARVEST = Object.freeze({ running: false, progress: null, error: null, lastHarvest: null });
+// when the last one finished (the age of the wiki methods on screen), and
+// whether its status could not be read (unknown, not absent).
+const NO_HARVEST = Object.freeze({
+  running: false,
+  progress: null,
+  error: null,
+  lastHarvest: null,
+  statusUnavailable: false
+});
 
 // The deep-linked method (/methods?method=<id>), keyed by the id and an
 // attempt; `message` is the API's own when it could not be read.
@@ -678,6 +691,9 @@ function Methods() {
   const fetchRef = useRef(0);
 
   const [harvest, setHarvest] = useState(NO_HARVEST);
+  // Consecutive failed harvest-status polls: reset by a success (or a new
+  // harvest), and the bound after which the page gives up following.
+  const harvestPollFailures = useRef(0);
 
   // Detail tabs: one per OPEN method, in open order. lastActivated drives the
   // eviction cap without shuffling tabs around when the player re-activates one.
@@ -835,7 +851,8 @@ function Methods() {
           running: status.status === 'running',
           progress: status,
           error: status.status === 'error' ? HARVEST_FAILED_MESSAGE : null,
-          lastHarvest: status.last_success?.harvested_at || previous.lastHarvest
+          lastHarvest: status.last_success?.harvested_at || previous.lastHarvest,
+          statusUnavailable: false
         }));
       })
       .catch(() => {
@@ -848,18 +865,24 @@ function Methods() {
 
   // Poll harvest-status while a harvest runs. When it ends, the list is asked
   // again from its first page — once, not on a loop — whether it ended well
-  // or badly.
+  // or badly. A poll that fails is not fatal on its own, but the bound of
+  // consecutive failures stops the loop with the status unknown: the note
+  // goes, the action is offered again, and nothing runs forever on a status
+  // route that cannot answer.
   useEffect(() => {
     if (!harvest.running) return undefined;
+    harvestPollFailures.current = 0;
     const interval = setInterval(() => {
       getMethodsHarvestStatus()
         .then((response) => {
+          harvestPollFailures.current = 0;
           const status = response.data || {};
           if (status.status === 'running') {
             setHarvest((previous) => ({
               ...previous,
               progress: status,
-              lastHarvest: status.last_success?.harvested_at || previous.lastHarvest
+              lastHarvest: status.last_success?.harvested_at || previous.lastHarvest,
+              statusUnavailable: false
             }));
             return;
           }
@@ -867,13 +890,19 @@ function Methods() {
             running: false,
             progress: status,
             error: status.status === 'error' ? HARVEST_FAILED_MESSAGE : null,
-            lastHarvest: status.last_success?.harvested_at || previous.lastHarvest
+            lastHarvest: status.last_success?.harvested_at || previous.lastHarvest,
+            statusUnavailable: false
           }));
           setOffset(0);
           setAttempt((n) => n + 1);
         })
         .catch(() => {
-          // Keep polling; a single failed status check isn't fatal.
+          // Keep polling through a single failure; at the bound, stop with the
+          // status marked unavailable, as the mount read does.
+          harvestPollFailures.current += 1;
+          if (harvestPollFailures.current >= HARVEST_POLL_MAX_FAILURES) {
+            setHarvest((previous) => ({ ...previous, running: false, statusUnavailable: true }));
+          }
         });
     }, HARVEST_POLL_MS);
     return () => clearInterval(interval);
@@ -1028,7 +1057,8 @@ function Methods() {
         setHarvest((previous) => ({
           ...previous,
           progress: status,
-          lastHarvest: status.last_success?.harvested_at || previous.lastHarvest
+          lastHarvest: status.last_success?.harvested_at || previous.lastHarvest,
+          statusUnavailable: false
         }));
       })
       .catch(() => {
@@ -1136,6 +1166,7 @@ function Methods() {
             <DataStatus
               updatedAt={harvest.lastHarvest}
               failed={harvest.error !== null}
+              unavailable={harvest.statusUnavailable && harvest.error === null}
               label="Wiki methods"
             />
             <PageDataStatus updatedAt={guidePricesUpdatedAt(status)} label="Guide prices" />
