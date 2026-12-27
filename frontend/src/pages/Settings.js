@@ -26,14 +26,14 @@ import { CopyIcon, ExternalLinkIcon, FolderIcon } from '../components/icons';
 import { copyText } from '../clipboard';
 import '../styles/Settings.css';
 
-// Settings, in the direction (docs/design/direction.md, section 6.20): the
+// Settings, in the direction (docs/design/direction.md, section 6.21): the
 // shared page header with the app's own status chip; then four regions, each
 // a Section in its layout's container — Appearance (the theme as two
 // press-chips, the layout as three choice cards with a preview each), Prices
 // (a strip of three Stats aging each kind of price the app reads), Your data
 // (the folder everything is kept in, with a Copy action and the backup note)
 // and Sources (where the app's numbers come from). The page offers no refresh
-// and no interval: the backend exposes neither yet (section 6.20), and a
+// and no interval: the backend exposes neither yet (section 6.21), and a
 // control that changes nothing would be a lie. An unknown figure is the em
 // dash with its reason, never 0.
 

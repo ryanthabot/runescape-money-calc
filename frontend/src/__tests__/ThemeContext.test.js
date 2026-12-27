@@ -53,7 +53,7 @@ describe('ThemeContext', () => {
     expect(document.documentElement).toHaveAttribute('data-theme', 'light');
   });
 
-  // The Settings page names each theme (section 6.20): setTheme sets one by
+  // The Settings page names each theme (section 6.21): setTheme sets one by
   // name, where toggleTheme only flips.
   describe('setTheme', () => {
     function ThemeSetter() {

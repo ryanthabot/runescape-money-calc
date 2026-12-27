@@ -7,7 +7,7 @@ const { getDbPath } = require('../models/database');
 // directory models/database.js resolved its SQLite file to (RS_CALC_DATA_DIR,
 // else %APPDATA%\runescape-calc\data). The Settings page shows it, so a
 // player can find the folder and back it up (docs/design/direction.md,
-// section 6.20).
+// section 6.21).
 //
 // A plain read of a path the process resolved at start: nothing is written and
 // no upstream is called, whatever the caches are doing. It answers nothing

@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import ChoiceCard from '../components/ChoiceCard';
 import Badge from '../components/Badge';
 
-// The shared choice card (docs/design/direction.md, section 6.20): a radio
+// The shared choice card (docs/design/direction.md, section 6.21): a radio
 // whose whole card is the label.
 
 function renderCard(props = {}) {

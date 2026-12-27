@@ -5,7 +5,7 @@
 // `title` (with an optional `badge`) and a `description` line. Pressed is the
 // app's selected state (a gold line, the gold wash, the name in gold ink),
 // and the radio itself says the same, so the colour never carries the choice
-// alone (docs/design/direction.md, section 6.20).
+// alone (docs/design/direction.md, section 6.21).
 //
 // The radio's accessible name is the card's text, so the figure is hidden
 // from assistive technology: it shows what the name says. A page arranges the

@@ -3,7 +3,7 @@ import { createContext, useContext, useState, useEffect } from 'react';
 const ThemeContext = createContext();
 
 // The two themes the app has. The sidebar's switch flips between them; the
-// Settings page names each one (docs/design/direction.md, section 6.20).
+// Settings page names each one (docs/design/direction.md, section 6.21).
 export const THEMES = Object.freeze(['light', 'dark']);
 export const THEME_STORAGE_KEY = 'runescape-calc-theme';
 

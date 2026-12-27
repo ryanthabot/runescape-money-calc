@@ -329,7 +329,7 @@ describe('FormControls: the field row, the meta chip, the textarea and the field
   });
 
   // The field's own order, for a group too (the Settings page's groups, section
-  // 6.20 of the direction): the label over its controls, the hint under them.
+  // 6.21 of the direction): the label over its controls, the hint under them.
   it('Fieldset keeps its hint under its controls when stacked, and closing the row when inline', () => {
     const { rerender } = render(
       <Fieldset label="Layout" hint="How every page arranges its content.">
