@@ -270,7 +270,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `GET /api/shops/deals` only serves what is on disk and never starts a harvest. The
   screener's profit, margin and profit-per-stock figures (and so its `min_profit` filter and
   sort keys) are computed on the Grand Exchange sale after the sale tax
-  (`services/geTax.js`), and each row carries the per-unit tax as `tax_per_unit`.
+  (`services/geTax.js`), and each row carries the per-unit tax as `tax_per_unit`. The
+  catalogue is joined per request, so a stored line whose item the live catalogue no longer
+  prices (a delisting, or a dump glitch the catalogue answers as null) is skipped like a
+  line whose item vanished — never served with figures derived from a 0 gp price — and
+  returns on its own when the catalogue prices the item again.
 - **Drop tables** (`services/dropHarvest.js`): the wiki's `dropsline` and
   `infobox_monster` buckets are harvested into `monster_drops` and `monsters` on the same
   startup refresh when `harvest_meta.drops_last_harvest` is missing or older than
