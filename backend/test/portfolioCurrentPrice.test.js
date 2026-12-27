@@ -45,18 +45,27 @@ describe('currentPriceView', () => {
     expect(typeof view.age_seconds).toBe('number');
   });
 
-  it('reports the unknown branch as kind unknown when the item or its price is missing', () => {
+  // The unknown branches carry NO_INSTANT_META, not the catalogue's instant:
+  // the instant describes the guide prices, never a figure that does not exist
+  // (#1244) - the same null/null GET /api/prices serves an unknown.
+  it('reports the missing-item unknown branch with no instant, not the catalogue fetched_at', () => {
     const missingItem = currentPriceView(undefined, undefined, fetchedAt);
-    expect(missingItem).toMatchObject({
+    expect(missingItem).toEqual({
       value: null,
       kind: 'unknown',
-      fetched_at: new Date(fetchedAt).toISOString()
+      fetched_at: null,
+      age_seconds: null
     });
-    expect(typeof missingItem.age_seconds).toBe('number');
+  });
 
+  it('reports the unpriced-item unknown branch with no instant, not the catalogue fetched_at', () => {
     const unpriced = currentPriceView({ id: 901, name: 'Unpriced relic', price: null, value: null }, undefined, fetchedAt);
-    expect(unpriced.value).toBeNull();
-    expect(unpriced.kind).toBe('unknown');
+    expect(unpriced).toEqual({
+      value: null,
+      kind: 'unknown',
+      fetched_at: null,
+      age_seconds: null
+    });
   });
 
   it('keeps the latest price ahead of a catalogue dump price', () => {
@@ -87,5 +96,22 @@ describe('GET /api/portfolio current price kind', () => {
     // The whip has a /latest entry, Coal falls back to the dump price.
     expect(whip.current_price.kind).toBe('latest');
     expect(coal.current_price.kind).toBe('dump');
+  });
+
+  it('serves a held unpriced position an unknown current_price with no instant, not the catalogue fetched_at', async () => {
+    await request(app)
+      .post('/api/trades')
+      .send({ item_name: 'Unpriced relic', api_item_id: 901, direction: 'buy', quantity: 1, price_each: 100, traded_at: '2026-01-03T00:00:00Z' });
+
+    const snapshot = await buildPortfolioSnapshot();
+    const relic = snapshot.positions.find((p) => p.api_item_id === '901');
+    // Warm catalogue, no price and no value on the item: the unknown branch's
+    // meta is the honest null/null (#1244), never the catalogue's instant.
+    expect(relic.current_price).toEqual({
+      value: null,
+      kind: 'unknown',
+      fetched_at: null,
+      age_seconds: null
+    });
   });
 });
