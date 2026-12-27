@@ -1643,6 +1643,20 @@ Every id-bearing route parses its path id through the shared `parseIdParam`
 number a bare `parseInt` would truncate it to (`backend/test/routeIdGuard.test.js`
 pins one malformed id per route family).
 
+## Update routes answer 400 `No fields to update` on an empty update
+
+Every route that updates a stored row answers
+`400 { error: { message: 'No fields to update', status: 400 } }` when its request body
+carries none of the fields it writes: `PUT /api/methods/:id`, `PUT /api/guides/:id`,
+`PATCH /api/watchlist/:id`, `PUT /api/trades/:id`, `PUT /api/saved_items/:id`,
+`PUT /api/collections/:id` and `PUT /api/collections/:id/items/:itemId`. The 400 is
+decided from the same field list the route's write loop builds its `UPDATE` from, so
+the guard and the loop cannot drift apart; a body with a recognised-but-invalid value
+still answers 422 through the shared validation shape. Methods' message additionally
+names its accepted fields (`No fields to update — send at least one of: name, skill,
+category, …`) and answers before reading the item catalogue, so a no-op PUT pays no
+catalogue read (`backend/test/methods.test.js` pins both).
+
 ## Verification summary (all executed 2026-10-06)
 Backend tests (Jest + Supertest) pass; `npm run verify:seeds` clean; live browser E2E of every page
 (methods ranking + share round-trip, guides live wiki sync 60/60, screener/alch math,

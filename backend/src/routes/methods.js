@@ -52,6 +52,16 @@ const UPDATABLE_FIELDS = [
   'base_xp',
   'iterations_per_hour'
 ];
+// The no-op update answer, shared by the early answer and the post-loop
+// guard: 400 naming the fields the route accepts (#1148, #1186).
+function noFieldsError() {
+  return {
+    error: {
+      message: `No fields to update — send at least one of: ${UPDATABLE_FIELDS.join(', ')}`,
+      status: 400
+    }
+  };
+}
 const SEED_READONLY_MESSAGE = 'Seed methods are read-only — duplicate it first';
 const WIKI_READONLY_MESSAGE = 'Wiki-imported methods are read-only — duplicate it first to customise';
 // Seeds and wiki-harvested rows ship read-only; only custom methods mutate.
@@ -502,21 +512,18 @@ router.put('/:id', async (req, res, next) => {
       return res.status(403).json({ error: { message: READONLY_BY_SOURCE[row.source], status: 403 } });
     }
 
+    // A body carrying none of the updatable fields would write nothing: it is
+    // refused from the body's own keys, before the item-index read the
+    // validator needs, so a no-op PUT pays no catalogue read (#1186).
+    const body = req.body || {};
+    if (!UPDATABLE_FIELDS.some((field) => body[field] !== undefined)) {
+      return res.status(400).json(noFieldsError());
+    }
+
     const itemsById = await loadItemIndex();
-    const validated = validateMethodPayload(req.body || {}, itemsById, { partial: true });
+    const validated = validateMethodPayload(body, itemsById, { partial: true });
     if (!validated.ok) {
       return res.status(422).json(validationMessage(validated.message));
-    }
-    // Partial validation of a body with no recognised field succeeds with an
-    // empty value set: refuse it here, before the no-op the success response
-    // would deny (#1148).
-    if (Object.keys(validated.values).length === 0) {
-      return res.status(400).json({
-        error: {
-          message: `No fields to update — send at least one of: ${UPDATABLE_FIELDS.join(', ')}`,
-          status: 400
-        }
-      });
     }
     const updates = [];
     const params = [];
@@ -546,15 +553,19 @@ router.put('/:id', async (req, res, next) => {
         params.push(JSON.stringify(validated.values[field]));
       }
     }
-    if (updates.length > 0) {
-      updates.push('updated_at = CURRENT_TIMESTAMP');
-      params.push(id);
-      run(`UPDATE methods SET ${updates.join(', ')} WHERE id = ?`, params);
-      // Requirement labels may have changed: trigger a background pass
-      // (debounced, fire-and-forget — the response never waits on the wiki
-      // API; failures log and retry on the next trigger).
-      wikiTitles.schedulePendingTitlesResolution();
+    // Derived from the loop itself rather than the validator's value set: if
+    // the two field lists ever drift, this answers the no-field 400 instead
+    // of writing nothing and saying success (#1148, #1186).
+    if (updates.length === 0) {
+      return res.status(400).json(noFieldsError());
     }
+    updates.push('updated_at = CURRENT_TIMESTAMP');
+    params.push(id);
+    run(`UPDATE methods SET ${updates.join(', ')} WHERE id = ?`, params);
+    // Requirement labels may have changed: trigger a background pass
+    // (debounced, fire-and-forget — the response never waits on the wiki
+    // API; failures log and retry on the next trigger).
+    wikiTitles.schedulePendingTitlesResolution();
 
     const updated = getOne('SELECT * FROM methods WHERE id = ?', [id]);
     res.json({
