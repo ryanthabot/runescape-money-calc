@@ -416,19 +416,34 @@ describe('Trades list', () => {
   it('keeps a side unknown when a trade’s price is unknown, never summing it as 0', async () => {
     // A stored 0 (and no price at all) is an unknown, as the row's dash says:
     // the strip must not show a confident sum that silently omits the trade.
+    // Each side's dash and count are pinned to their own tile, and the sides
+    // count differently (2 buys, 3 sells), so a page that swapped which trades
+    // each side sums fails here, as the flagged-row tests above it do.
     api.getTrades.mockResolvedValue(
       page([
         { ...WHIP_BUY, id: 21, item_name: 'Zero-priced buy', price_each: 0 },
         WHIP_BUY,
         { ...WHIP_SELL, id: 22, item_name: 'Null-priced sell', price_each: null },
-        WHIP_SELL
+        WHIP_SELL,
+        // A third known sell: the sides' counts differ, so each tile's texts
+        // can only come from that side's own trades.
+        {
+          ...WHIP_SELL,
+          id: 23,
+          api_item_id: '1333',
+          item_name: 'Rune scimitar',
+          price_each: 101000,
+          traded_at: '2026-12-22',
+          wiki_url: null
+        }
       ])
     );
     renderPage();
-    const strip = await screen.findByRole('list', { name: 'Trade totals' });
-    expect(within(strip).getAllByText('—')).toHaveLength(2);
-    expect(within(strip).getByText('2 buys')).toBeInTheDocument();
-    expect(within(strip).getByText('2 sells')).toBeInTheDocument();
+    await screen.findByRole('row', { name: /Zero-priced buy/ });
+    expect(within(statTile('Bought')).getByText('—')).toBeInTheDocument();
+    expect(within(statTile('Bought')).getByText('2 buys')).toBeInTheDocument();
+    expect(within(statTile('Sold')).getByText('—')).toBeInTheDocument();
+    expect(within(statTile('Sold')).getByText('3 sells')).toBeInTheDocument();
   });
 
   it('says which trades the strip summed when more of the log remains to load', async () => {
