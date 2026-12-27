@@ -135,7 +135,13 @@ function Dashboard({ children }) {
   // it is open Tab and Shift+Tab cycle inside it, so the page behind the
   // drawer is never reached from the keyboard. None of this runs while a
   // modal dialog or the palette is open above the drawer: that surface owns
-  // the key, and the drawer behind it keeps still (issue #1172).
+  // the key, and the drawer behind it keeps still (issue #1172). The listener
+  // sits in the capture phase on purpose: the gate must read the DOM before
+  // anything closes a dialog — React commits a modal's close during this very
+  // event's dispatch (its Escape handler rides the portal container), so by
+  // the time a bubble listener on window runs, the dialog can already be
+  // gone. Capture on window is the first look at the key, before React's
+  // handler and before the palette's own listener, whatever their order.
   useEffect(() => {
     if (!drawerOpen) return undefined;
     const onKey = (e) => {
@@ -164,8 +170,8 @@ function Dashboard({ children }) {
         first.focus();
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
   }, [drawerOpen, drawerMode]);
 
   // The dark theme is on, so the button offers the light one, and the reverse.
@@ -206,7 +212,13 @@ function Dashboard({ children }) {
           <div
             className="sidebar-backdrop"
             onMouseDown={(e) => {
-              if (e.target === e.currentTarget) setDrawerOpen(false);
+              if (e.target === e.currentTarget) {
+                // The default mousedown would move focus to <body> and blur
+                // the toggle the close effect just focused — a dismiss close
+                // hands focus back to the toggle (#1132), so it is cancelled.
+                e.preventDefault();
+                setDrawerOpen(false);
+              }
             }}
             aria-hidden="true"
           />
