@@ -687,7 +687,9 @@ npm test --prefix backend
 npm test --prefix frontend
 
 # End-to-end tests (Playwright drives the real UI against the real backend;
-# it starts both servers itself, on a throwaway database)
+# it starts both servers itself, on a throwaway database, and builds the
+# frontend once per run — one spec browses that built bundle served by the
+# backend, as the packaged app runs it)
 npx playwright install chromium   # once per machine
 npm run test:e2e
 
