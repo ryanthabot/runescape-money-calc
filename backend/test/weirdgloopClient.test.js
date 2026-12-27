@@ -171,6 +171,45 @@ describe('getItemMapping', () => {
   });
 });
 
+// Issue #1129: the exchange answers a /latest entry priced 0 for an item it
+// has no usable quote for, and every consumer tests only typeof === 'number' -
+// so a 0 was served as source/kind 'latest' and, through mergeItemData's
+// firstNumber, replaced the bulk module's guide price for the whole catalogue.
+// The rule is that a price that is not there is unknown, never 0: the latest
+// cache keeps a non-positive price as null, which every consumer already
+// treats as absent.
+describe('non-positive /latest prices (issue #1129)', () => {
+  function zeroPricedLatest() {
+    const { service, axiosMock } = setup();
+    axiosMock.get.mockImplementation(async (url) => {
+      if (url === MAPPING_URL) return { data: MAPPING };
+      if (url.endsWith('/latest')) {
+        return { data: { 4151: { price: 0, volume: 42 }, 995: { price: -5 } } };
+      }
+      throw new Error(`unexpected URL ${url}`);
+    });
+    return { service, axiosMock };
+  }
+
+  test('a 0 or negative /latest price is served as unknown, never as a quote', async () => {
+    const { service } = zeroPricedLatest();
+    const latest = await service.getLatestPrices([4151, 995]);
+    expect(latest[4151]).toBeNull();
+    expect(latest[995]).toBeNull();
+  });
+
+  test('a 0 /latest entry never erases the bulk module guide price', async () => {
+    const { service } = zeroPricedLatest();
+    await service.getLatestPrices([4151, 995]);
+
+    const items = await service.getItemMapping();
+    const whip = items.find((item) => item.id === 4151);
+    expect(whip.price).toBe(1523456); // Module:GEPricesByIDs, not the 0
+    expect(whip.volume).toBe(42); // the volume the entry did carry is real
+    expect(items.find((item) => item.id === 995).price).toBe(1);
+  });
+});
+
 describe('unreadable item-mapping responses (issue #241)', () => {
   // Each shape parses to zero usable items in parseMapping, so each used to
   // cache [] as a SUCCESSFUL refresh and read as an empty catalogue for the

@@ -1,9 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getMethods, createMethod, updateMethod, deleteMethod, getApiErrorMessage } from '../api';
-// The shared codec is a UMD module (CJS + browser global). Vite only converts
-// CJS inside node_modules, so this import is for the side effect of evaluating
-// it — in the browser it registers itself on `self` as MethodCodec.
-import '../../../shared/methodCodec.js';
+import MethodCodec from '../methodCodec';
 import MethodForm, { CATEGORY_OPTIONS, INTENSITY_OPTIONS } from '../components/MethodForm';
 import DataTable, { arrangementForLayout } from '../components/DataTable';
 import ConfirmModal from '../components/ConfirmModal';
@@ -24,8 +21,6 @@ import { checkDecodedMethod, checkShareCodeLength } from '../shareCodeLimits';
 import { sortRows } from '../sortRows';
 import { useLayout } from '../context/LayoutContext';
 import '../styles/MyMethods.css';
-
-const MethodCodec = typeof self !== 'undefined' ? self.MethodCodec : undefined;
 
 // The list opens on the best method; one with no profit to show stays last
 // (sortRows keeps a missing figure last whichever way a column sorts).
@@ -126,9 +121,11 @@ function MyMethods() {
   const listKey = list.key;
   useEffect(() => {
     let cancelled = false;
-    // limit 200 is the server's page cap (middleware/queryParams.js); the
-    // list answers with everything up to it — a larger ask is a 422 now.
-    getMethods({ limit: 200 }).then(
+    // origin=custom scopes the answer to the player's own methods, so the
+    // page never depends on how many seed/wiki methods outrank them. The
+    // client-side filter stays as a belt. limit 200 is the server's page cap
+    // (middleware/queryParams.js); a larger ask is a 422 now.
+    getMethods({ origin: 'custom', limit: 200 }).then(
       (response) => {
         if (cancelled) return;
         setList({

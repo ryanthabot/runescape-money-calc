@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { run, getAll, getOne } = require('../models/database');
 const { validationMessage, parseBoolean } = require('../middleware/validate');
+const { parseIdParam } = require('../middleware/queryParams');
 const { withItemWikiUrls } = require('../services/itemWikiLinks');
 const weirdgloop = require('../services/weirdgloop');
 
@@ -29,10 +30,18 @@ function trackFrequentItem(item) {
 // GET /api/search/:itemId); the response is the updated frequent-items row.
 router.post('/:itemId/view', async (req, res, next) => {
   try {
-    const { itemId } = req.params;
+    const itemId = parseIdParam(req.params.itemId);
+    if (itemId === null) {
+      return res.status(404).json({
+        error: {
+          message: 'Item not found',
+          status: 404
+        }
+      });
+    }
 
     await weirdgloop.getItemMapping();
-    const item = weirdgloop.getItemIndexCached().byId.get(parseInt(itemId));
+    const item = weirdgloop.getItemIndexCached().byId.get(itemId);
 
     if (!item) {
       return res.status(404).json({
@@ -84,7 +93,15 @@ router.get('/', async (req, res, next) => {
 // Pin/unpin an item
 router.put('/:id/pin', (req, res, next) => {
   try {
-    const { id } = req.params;
+    const id = parseIdParam(req.params.id);
+    if (id === null) {
+      return res.status(404).json({
+        error: {
+          message: 'Frequent item not found',
+          status: 404
+        }
+      });
+    }
     const { is_pinned } = req.body;
 
     if (is_pinned === undefined) {
@@ -100,7 +117,7 @@ router.put('/:id/pin', (req, res, next) => {
     if (!pinned.ok) return res.status(422).json(validationMessage(pinned.message));
 
     // Check if item exists
-    const existing = getOne('SELECT * FROM frequent_items WHERE id = ?', [parseInt(id)]);
+    const existing = getOne('SELECT * FROM frequent_items WHERE id = ?', [id]);
 
     if (!existing) {
       return res.status(404).json({
@@ -113,10 +130,10 @@ router.put('/:id/pin', (req, res, next) => {
 
     run(
       'UPDATE frequent_items SET is_pinned = ? WHERE id = ?',
-      [pinned.value ? 1 : 0, parseInt(id)]
+      [pinned.value ? 1 : 0, id]
     );
 
-    const updatedItem = getOne('SELECT * FROM frequent_items WHERE id = ?', [parseInt(id)]);
+    const updatedItem = getOne('SELECT * FROM frequent_items WHERE id = ?', [id]);
 
     res.json({
       message: pinned.value ? 'Item pinned successfully' : 'Item unpinned successfully',
@@ -133,10 +150,18 @@ router.put('/:id/pin', (req, res, next) => {
 // Delete a frequent item
 router.delete('/:id', (req, res, next) => {
   try {
-    const { id } = req.params;
+    const id = parseIdParam(req.params.id);
+    if (id === null) {
+      return res.status(404).json({
+        error: {
+          message: 'Frequent item not found',
+          status: 404
+        }
+      });
+    }
 
     // Check if item exists
-    const existing = getOne('SELECT * FROM frequent_items WHERE id = ?', [parseInt(id)]);
+    const existing = getOne('SELECT * FROM frequent_items WHERE id = ?', [id]);
 
     if (!existing) {
       return res.status(404).json({
@@ -147,11 +172,11 @@ router.delete('/:id', (req, res, next) => {
       });
     }
 
-    run('DELETE FROM frequent_items WHERE id = ?', [parseInt(id)]);
+    run('DELETE FROM frequent_items WHERE id = ?', [id]);
 
     res.json({
       message: 'Item deleted successfully',
-      id: parseInt(id)
+      id
     });
   } catch (error) {
     next(error);

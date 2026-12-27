@@ -507,7 +507,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   involvement; `/share` page decodes and saves. Import holds the codec's own caps:
   `frontend/src/shareCodeLimits.js` refuses a fragment or pasted text over 200 000
   characters before decoding (the longest code the encoder writes — multi-byte text at
-  every field cap — is about 171 000 characters), a decoded description (5000), skill
+  every field cap — is about 171 900 characters), a decoded description (5000), skill
   (100), intensity (50) or wiki_url (500) past its cap, and a decoded base_xp (finite,
   at least 0, rounded to 2 decimals) or iterations_per_hour (integer 0..1 000 000)
   past the encoder's bounds; the `/share` page and My Methods' import both use
@@ -528,9 +528,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
    shape each, no alias props), FormControls (Field, TextInput, Select, Checkbox;
    `size="sm"` for dense toolbars), the one button family `.ds-btn` and the shared
    Modal (ConfirmModal is its danger wrapper) - a dialog renders into `<body>`, so it
-   covers the whole window whatever page opened it and the page behind it stays
-   still; dev-only showcase at /components and /dev/components, whose form sections
-   take part in the layout setting; control sizes, dialog widths and the status
+   covers the whole window whatever page opened it, the page behind it stays
+   still and focus stays inside it (pulled back when it leaves, and when a busy
+   action disables the control that had it); dev-only showcase at /components
+   and /dev/components, whose form sections take part in the layout setting;
+   control sizes, dialog widths and the status
    tints are tokens (`--control-h`, `--control-h-sm`, `--dialog-width`,
    `--success-soft`, `--warning-soft`, `--error-soft`),
   elevated gold ledger totals on collections, favicon, light-mode contrast retune.
@@ -1383,7 +1385,7 @@ from documented RuneScape Wiki sources
 | Field | Source |
 |---|---|
 | id, name, examine, members, icon, highalch, lowalch, buy limit, value | `https://prices.runescape.wiki/api/v2/rs/mapping` (1 h cache) |
-| price | per-item `/latest` price (5 min cache), then `Module:GEPricesByIDs/data.json`; `routes/search.js` falls back to the item's value |
+| price | per-item `/latest` price (5 min cache; a non-positive price is absent, never a quote), then `Module:GEPricesByIDs/data.json`; `routes/search.js` falls back to the item's value |
 | volume | `/latest` volume, then the last `/last90d` point, then `Module:GEVolumes/data.json` |
 | latest price, 90-day history | `https://api.weirdgloop.org/exchange/history/rs/{latest,last90d}` (5 min / 30 min cache) |
 | the six wiki market indexes (value, day change, each figure's own age) | the exchange API's index ids (`GE Common Trade Index`, `GE Food Index`, `GE Herb Index`, `GE Log Index`, `GE Metal Index`, `GE Rune Index`): one `/latest` request for all six plus each index's `/last90d` series, cached in `services/marketIndexes.js`, refreshed on the hourly poller tick, served by `GET /api/market/indexes` — a read refreshes only what is due (30-minute series TTL, 5-to-30-minute failure back-off, 5-minute hold after a failed `/latest`), so one failing series stays marked stale without failing the endpoint; each served index names its own series fetch (`series_fetched_at`), so a backed-off day change carries its age rather than the run's `fetched_at` |
@@ -1487,6 +1489,11 @@ or an entry of the CORS allow-list (`RS_CALC_ALLOWED_ORIGIN` adds entries). Requ
 `Origin` (tests, command-line tools) pass. Reads are read-only: `GET /api/search/:itemId`
 changes nothing, and the item view is recorded by `POST /api/frequent_items/:itemId/view`,
 which `getItemDetail` in `frontend/src/api.js` calls after the detail request succeeds.
+Every id-bearing route parses its path id through the shared `parseIdParam`
+(`middleware/queryParams.js`, digits only), so a malformed id (`1abc`, `0x10`, `1.5`,
+`-1`, an empty segment) answers the route's own not-found 404 and never acts on the
+number a bare `parseInt` would truncate it to (`backend/test/routeIdGuard.test.js`
+pins one malformed id per route family).
 
 ## Verification summary (all executed 2026-10-06)
 Backend tests (Jest + Supertest) pass; `npm run verify:seeds` clean; live browser E2E of every page

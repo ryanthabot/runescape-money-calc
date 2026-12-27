@@ -6,7 +6,8 @@ const liveArchive = require('../services/liveArchive');
 const {
   badRequest,
   parseIntParam,
-  parseTimestampParam
+  parseTimestampParam,
+  parseIdParam
 } = require('../middleware/queryParams');
 
 // Read routes over the live-price archive (schema 013): one item's captured
@@ -40,8 +41,9 @@ const ARCHIVE_MAX_LIMIT = 2000;
 
 router.get('/:itemId', async (req, res, next) => {
   try {
-    const itemId = parseInt(req.params.itemId, 10);
-    if (!Number.isInteger(itemId) || itemId <= 0) {
+    // Digits only: parseInt let '4151abc' serve item 4151's archived series.
+    const itemId = parseIdParam(req.params.itemId);
+    if (itemId === null || itemId <= 0) {
       return res.status(404).json({ error: { message: 'Item not found', status: 404 } });
     }
     const from = parseTimestampParam(req.query.from, 'from');

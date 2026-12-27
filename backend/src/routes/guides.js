@@ -13,7 +13,7 @@ const {
 } = require('../services/guideSync');
 const { getAll, getOne, run, getDatabase } = require('../models/database');
 const { validationMessage, parseName, parseOptionalText, NAME_MAX } = require('../middleware/validate');
-const { parseIntegerParam, DEFAULT_LIMIT, MAX_LIMIT } = require('../middleware/queryParams');
+const { parseIntegerParam, parseIdParam, DEFAULT_LIMIT, MAX_LIMIT } = require('../middleware/queryParams');
 const { ensureReviewColumns } = require('../services/reviewLedger');
 
 // The background sync machinery (state machine, cursor resume, upserts)
@@ -186,8 +186,9 @@ router.post('/sync', (req, res) => {
 });
 
 function getGuideOr404(req, res) {
-  const id = parseInt(req.params.id, 10);
-  if (!Number.isInteger(id)) {
+  // Digits only: parseInt let '1abc' act on guide 1.
+  const id = parseIdParam(req.params.id);
+  if (id === null) {
     res.status(404).json({ error: { message: 'Guide not found', status: 404 } });
     return null;
   }
@@ -378,6 +379,13 @@ router.post('/:id/refresh', async (req, res, next) => {
   }
 });
 
+// '<name> (copy)' trimmed to NAME_MAX (parseName's ceiling), with the suffix
+// reserved before truncating so a name at the limit still gets a
+// distinguishable copy that passes update validation. Same shape as methods'.
+function copyName(name) {
+  return `${String(name).slice(0, NAME_MAX - 7)} (copy)`;
+}
+
 router.post('/:id/duplicate', (req, res, next) => {
   try {
     const row = getGuideOr404(req, res);
@@ -389,7 +397,7 @@ router.post('/:id/duplicate', (req, res, next) => {
        VALUES (NULL, 'copy', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         row.id,
-        `${row.name} (copy)`.slice(0, NAME_MAX),
+        copyName(row.name),
         row.category,
         row.members,
         row.profit_per_hour_stated,
