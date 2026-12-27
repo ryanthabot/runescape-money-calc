@@ -614,8 +614,9 @@ router.get('/flips', async (req, res, next) => {
 // the served series through the unchanged chart statistics.
 router.get('/history/:itemId', async (req, res, next) => {
   try {
-    const itemId = parseInt(req.params.itemId, 10);
-    if (!Number.isInteger(itemId) || itemId <= 0) {
+    // Digits only: parseInt let '4151abc' serve item 4151's stored series.
+    const itemId = parseIdParam(req.params.itemId);
+    if (itemId === null || itemId <= 0) {
       return res.status(404).json({ error: { message: 'Item not found', status: 404 } });
     }
 

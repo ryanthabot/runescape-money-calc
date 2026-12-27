@@ -1489,6 +1489,11 @@ or an entry of the CORS allow-list (`RS_CALC_ALLOWED_ORIGIN` adds entries). Requ
 `Origin` (tests, command-line tools) pass. Reads are read-only: `GET /api/search/:itemId`
 changes nothing, and the item view is recorded by `POST /api/frequent_items/:itemId/view`,
 which `getItemDetail` in `frontend/src/api.js` calls after the detail request succeeds.
+Every id-bearing route parses its path id through the shared `parseIdParam`
+(`middleware/queryParams.js`, digits only), so a malformed id (`1abc`, `0x10`, `1.5`,
+`-1`, an empty segment) answers the route's own not-found 404 and never acts on the
+number a bare `parseInt` would truncate it to (`backend/test/routeIdGuard.test.js`
+pins one malformed id per route family).
 
 ## Verification summary (all executed 2026-10-06)
 Backend tests (Jest + Supertest) pass; `npm run verify:seeds` clean; live browser E2E of every page

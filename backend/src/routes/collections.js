@@ -11,6 +11,7 @@ const {
   parseItemOrders,
   NOTES_MAX
 } = require('../middleware/validate');
+const { parseIdParam } = require('../middleware/queryParams');
 
 // Get all collections
 router.get('/', (req, res, next) => {
@@ -46,11 +47,19 @@ router.get('/', (req, res, next) => {
 // Get a single collection with its items
 router.get('/:id', async (req, res, next) => {
   try {
-    const { id } = req.params;
+    const id = parseIdParam(req.params.id);
+    if (id === null) {
+      return res.status(404).json({
+        error: {
+          message: 'Collection not found',
+          status: 404
+        }
+      });
+    }
 
     const collection = getOne(
       'SELECT id, collection_name, notes, created_at, updated_at FROM collections WHERE id = ?',
-      [parseInt(id)]
+      [id]
     );
 
     if (!collection) {
@@ -68,7 +77,7 @@ router.get('/:id', async (req, res, next) => {
          FROM collection_items
          WHERE collection_id = ?
          ORDER BY sort_order ASC, created_at ASC`,
-        [parseInt(id)]
+        [id]
       )
     );
 
@@ -114,11 +123,19 @@ router.post('/', (req, res, next) => {
 // Update a collection
 router.put('/:id', (req, res, next) => {
   try {
-    const { id } = req.params;
+    const id = parseIdParam(req.params.id);
+    if (id === null) {
+      return res.status(404).json({
+        error: {
+          message: 'Collection not found',
+          status: 404
+        }
+      });
+    }
     const { collection_name, notes } = req.body;
 
     // Check if collection exists
-    const existing = getOne('SELECT * FROM collections WHERE id = ?', [parseInt(id)]);
+    const existing = getOne('SELECT * FROM collections WHERE id = ?', [id]);
 
     if (!existing) {
       return res.status(404).json({
@@ -157,11 +174,11 @@ router.put('/:id', (req, res, next) => {
     }
 
     updates.push('updated_at = CURRENT_TIMESTAMP');
-    params.push(parseInt(id));
+    params.push(id);
 
     run(`UPDATE collections SET ${updates.join(', ')} WHERE id = ?`, params);
 
-    const updatedCollection = getOne('SELECT * FROM collections WHERE id = ?', [parseInt(id)]);
+    const updatedCollection = getOne('SELECT * FROM collections WHERE id = ?', [id]);
 
     res.json({
       message: 'Collection updated successfully',
@@ -175,10 +192,18 @@ router.put('/:id', (req, res, next) => {
 // Delete a collection
 router.delete('/:id', (req, res, next) => {
   try {
-    const { id } = req.params;
+    const id = parseIdParam(req.params.id);
+    if (id === null) {
+      return res.status(404).json({
+        error: {
+          message: 'Collection not found',
+          status: 404
+        }
+      });
+    }
 
     // Check if collection exists
-    const existing = getOne('SELECT * FROM collections WHERE id = ?', [parseInt(id)]);
+    const existing = getOne('SELECT * FROM collections WHERE id = ?', [id]);
 
     if (!existing) {
       return res.status(404).json({
@@ -191,12 +216,12 @@ router.delete('/:id', (req, res, next) => {
 
     // Delete collection items first (CASCADE is enabled, but this keeps the
     // route independent of pragma state)
-    run('DELETE FROM collection_items WHERE collection_id = ?', [parseInt(id)]);
-    run('DELETE FROM collections WHERE id = ?', [parseInt(id)]);
+    run('DELETE FROM collection_items WHERE collection_id = ?', [id]);
+    run('DELETE FROM collections WHERE id = ?', [id]);
 
     res.json({
       message: 'Collection deleted successfully',
-      id: parseInt(id)
+      id
     });
   } catch (error) {
     next(error);
@@ -206,7 +231,15 @@ router.delete('/:id', (req, res, next) => {
 // Add item to collection
 router.post('/:id/items', (req, res, next) => {
   try {
-    const { id } = req.params;
+    const id = parseIdParam(req.params.id);
+    if (id === null) {
+      return res.status(404).json({
+        error: {
+          message: 'Collection not found',
+          status: 404
+        }
+      });
+    }
     const { item_name, api_item_id, quantity = 1 } = req.body;
 
     if (api_item_id === undefined || api_item_id === null) {
@@ -228,7 +261,7 @@ router.post('/:id/items', (req, res, next) => {
     if (!qty.ok) return res.status(422).json(validationMessage(qty.message));
 
     // Check if collection exists
-    const collection = getOne('SELECT * FROM collections WHERE id = ?', [parseInt(id)]);
+    const collection = getOne('SELECT * FROM collections WHERE id = ?', [id]);
 
     if (!collection) {
       return res.status(404).json({
@@ -242,20 +275,20 @@ router.post('/:id/items', (req, res, next) => {
     // Get max sort_order for the collection
     const maxOrderResult = getOne(
       'SELECT MAX(sort_order) as max_order FROM collection_items WHERE collection_id = ?',
-      [parseInt(id)]
+      [id]
     );
 
     const sortOrder = (maxOrderResult?.max_order || 0) + 1;
 
     const result = run(
       'INSERT INTO collection_items (collection_id, item_name, api_item_id, quantity, sort_order) VALUES (?, ?, ?, ?, ?)',
-      [parseInt(id), name.value, apiItemId.value.toString(), qty.value, sortOrder]
+      [id, name.value, apiItemId.value.toString(), qty.value, sortOrder]
     );
 
     const newItem = getOne('SELECT * FROM collection_items WHERE id = ?', [Number(result.lastInsertRowid)]);
 
     // Update collection's updated_at
-    run('UPDATE collections SET updated_at = CURRENT_TIMESTAMP WHERE id = ?', [parseInt(id)]);
+    run('UPDATE collections SET updated_at = CURRENT_TIMESTAMP WHERE id = ?', [id]);
 
     res.status(201).json({
       message: 'Item added to collection successfully',
@@ -269,13 +302,22 @@ router.post('/:id/items', (req, res, next) => {
 // Update item in collection
 router.put('/:id/items/:itemId', (req, res, next) => {
   try {
-    const { id, itemId } = req.params;
+    const id = parseIdParam(req.params.id);
+    const itemId = parseIdParam(req.params.itemId);
+    if (id === null || itemId === null) {
+      return res.status(404).json({
+        error: {
+          message: 'Item not found in collection',
+          status: 404
+        }
+      });
+    }
     const { quantity, sort_order } = req.body;
 
     // Check if item exists in the collection
     const existing = getOne(
       'SELECT * FROM collection_items WHERE id = ? AND collection_id = ?',
-      [parseInt(itemId), parseInt(id)]
+      [itemId, id]
     );
 
     if (!existing) {
@@ -315,14 +357,14 @@ router.put('/:id/items/:itemId', (req, res, next) => {
     }
 
     updates.push('updated_at = CURRENT_TIMESTAMP');
-    params.push(parseInt(itemId));
+    params.push(itemId);
 
     run(`UPDATE collection_items SET ${updates.join(', ')} WHERE id = ?`, params);
 
-    const updatedItem = getOne('SELECT * FROM collection_items WHERE id = ?', [parseInt(itemId)]);
+    const updatedItem = getOne('SELECT * FROM collection_items WHERE id = ?', [itemId]);
 
     // Update collection's updated_at
-    run('UPDATE collections SET updated_at = CURRENT_TIMESTAMP WHERE id = ?', [parseInt(id)]);
+    run('UPDATE collections SET updated_at = CURRENT_TIMESTAMP WHERE id = ?', [id]);
 
     res.json({
       message: 'Item updated successfully',
@@ -336,12 +378,21 @@ router.put('/:id/items/:itemId', (req, res, next) => {
 // Remove item from collection
 router.delete('/:id/items/:itemId', (req, res, next) => {
   try {
-    const { id, itemId } = req.params;
+    const id = parseIdParam(req.params.id);
+    const itemId = parseIdParam(req.params.itemId);
+    if (id === null || itemId === null) {
+      return res.status(404).json({
+        error: {
+          message: 'Item not found in collection',
+          status: 404
+        }
+      });
+    }
 
     // Check if item exists in the collection
     const existing = getOne(
       'SELECT * FROM collection_items WHERE id = ? AND collection_id = ?',
-      [parseInt(itemId), parseInt(id)]
+      [itemId, id]
     );
 
     if (!existing) {
@@ -353,14 +404,14 @@ router.delete('/:id/items/:itemId', (req, res, next) => {
       });
     }
 
-    run('DELETE FROM collection_items WHERE id = ?', [parseInt(itemId)]);
+    run('DELETE FROM collection_items WHERE id = ?', [itemId]);
 
     // Update collection's updated_at
-    run('UPDATE collections SET updated_at = CURRENT_TIMESTAMP WHERE id = ?', [parseInt(id)]);
+    run('UPDATE collections SET updated_at = CURRENT_TIMESTAMP WHERE id = ?', [id]);
 
     res.json({
       message: 'Item removed from collection successfully',
-      id: parseInt(itemId)
+      id: itemId
     });
   } catch (error) {
     next(error);
@@ -372,7 +423,15 @@ router.delete('/:id/items/:itemId', (req, res, next) => {
 // so a malformed payload can never produce a 500 or a partial reorder.
 router.put('/:id/reorder', (req, res, next) => {
   try {
-    const { id } = req.params;
+    const id = parseIdParam(req.params.id);
+    if (id === null) {
+      return res.status(404).json({
+        error: {
+          message: 'Collection not found',
+          status: 404
+        }
+      });
+    }
     const { item_orders } = req.body;
 
     if (!item_orders || !Array.isArray(item_orders)) {
@@ -388,7 +447,7 @@ router.put('/:id/reorder', (req, res, next) => {
     if (!parsed.ok) return res.status(422).json(validationMessage(parsed.message));
 
     // Check if collection exists
-    const collection = getOne('SELECT * FROM collections WHERE id = ?', [parseInt(id)]);
+    const collection = getOne('SELECT * FROM collections WHERE id = ?', [id]);
 
     if (!collection) {
       return res.status(404).json({
@@ -403,10 +462,10 @@ router.put('/:id/reorder', (req, res, next) => {
       for (const entry of entries) {
         run(
           'UPDATE collection_items SET sort_order = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND collection_id = ?',
-          [entry.sort_order, entry.item_id, parseInt(id)]
+          [entry.sort_order, entry.item_id, id]
         );
       }
-      run('UPDATE collections SET updated_at = CURRENT_TIMESTAMP WHERE id = ?', [parseInt(id)]);
+      run('UPDATE collections SET updated_at = CURRENT_TIMESTAMP WHERE id = ?', [id]);
     });
     applyReorder(parsed.value);
 
