@@ -50,9 +50,12 @@ function instantMs(value) {
 // truthful one. A feed entry without a readable instant gives the price no
 // instant at all - the catalogue's describes the guide prices, never this
 // figure (#1192's calculators rule) - so its meta is the honest unknowns with
-// the kind kept.
+// the kind kept. An unknown branch (no catalogue item, or an item with no
+// price and no value) has no figure at all to stamp an instant on: it carries
+// NO_INSTANT_META too, never the catalogue's instant (#1244) - the same
+// null/null GET /api/prices serves an unknown.
 function currentPriceView(item, latestEntry, fetchedAt, latestAt) {
-  if (!item) return { value: null, ...priceMeta(fetchedAt), kind: 'unknown' };
+  if (!item) return { value: null, ...NO_INSTANT_META, kind: 'unknown' };
   if (typeof latestEntry === 'number') {
     const instant = instantMs(latestAt);
     return Number.isFinite(instant)
@@ -60,7 +63,7 @@ function currentPriceView(item, latestEntry, fetchedAt, latestAt) {
       : { value: latestEntry, ...NO_INSTANT_META, kind: 'latest' };
   }
   const dumpPrice = item.price || item.value || null;
-  if (dumpPrice === null) return { value: null, ...priceMeta(fetchedAt), kind: 'unknown' };
+  if (dumpPrice === null) return { value: null, ...NO_INSTANT_META, kind: 'unknown' };
   return { value: dumpPrice, ...priceMeta(fetchedAt), kind: 'dump' };
 }
 

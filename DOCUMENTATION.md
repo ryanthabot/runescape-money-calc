@@ -1257,8 +1257,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   exposed by `services/weirdgloop.js` beside the prices (`getLatestTimestamps`), never the
   catalogue's — and a `/latest` entry with no readable instant answers `fetched_at`/
   `age_seconds` null with the kind kept, the unknown price's own shape (the catalogue's
-  instant describes the guide prices, never that figure); kind `dump` or `unknown` carries
-  the catalogue snapshot's fetch time. The response's top-level `price` meta names what
+  instant describes the guide prices, never that figure); kind `dump` carries
+  the catalogue snapshot's fetch time; kind `unknown` answers `fetched_at`/`age_seconds`
+  null — no figure exists for the catalogue's instant to describe (#1244), the same
+  null/null GET /api/prices serves an unknown. The response's top-level `price` meta names what
   the held, priced positions actually used — `latest`, `guide price (daily)`, or the
   explicit `mixed (latest + guide price (daily))` when they priced differently — with the
   stalest instant used as its age; when nothing was priced (a cold catalogue, an unpriced
