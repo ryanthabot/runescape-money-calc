@@ -94,6 +94,29 @@ describe('GET /api/market/indexes', () => {
     expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(seriesCalls);
   });
 
+  // Regression test for #1238 at the route: a 0-priced index — the client
+  // hands the entry over with price null — must not turn every page view
+  // into a fresh /latest read. The first read pays one; the second is
+  // answered from the cache that run warmed, unchanged.
+  it('a null-priced index does not re-read /latest on every read', async () => {
+    const { app, weirdgloop } = setup();
+    const entries = latestEntries();
+    entries['GE Metal Index'] = { price: null, volume: null, timestamp: TIMESTAMP };
+    weirdgloop.getLatestEntries.mockResolvedValue(entries);
+
+    const first = await request(app).get('/api/market/indexes');
+    expect(first.status).toBe(200);
+    expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(1);
+    const metal = first.body.indexes.find((index) => index.id === 'GE Metal Index');
+    expect(metal.price).toBeNull();
+
+    const second = await request(app).get('/api/market/indexes');
+    expect(second.status).toBe(200);
+    expect(second.body.indexes).toHaveLength(6);
+    expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(1);
+    expect(second.body.fetched_at).toBe(first.body.fetched_at);
+  });
+
   it('upstream down with no cache answers 502', async () => {
     const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     try {
@@ -213,31 +236,48 @@ describe('GET /api/market/indexes', () => {
     }
   });
 
-  // Regression test for #149, durable half-cache shape: a refresh whose
-  // /latest response omitted an index leaves the cache one short, and every
-  // later read must refresh again instead of serving the missing index as
-  // nulls (value '—', change '— (—)', 'age unknown') with fetched_at set.
-  it('a later read refreshes an incomplete cache instead of serving it as final', async () => {
-    const { app, weirdgloop } = setup();
-    // The first /latest response omits one index; by the next refresh it is
-    // back (an upstream gap, not a permanent one).
-    weirdgloop.getLatestEntries
-      .mockResolvedValueOnce(latestEntries('GE Rune Index'))
-      .mockResolvedValue(latestEntries());
+  // Regression test for #149, reshaped by #1238: a /latest response that
+  // omits an index leaves that index answered-as-null, and the answer holds
+  // — a read within the refresh interval re-reads nothing (one probe per
+  // interval, never per read), and past the interval the next read re-probes
+  // once and the index comes back. The upstream gap heals without costing a
+  // request per read, and the held index is never served as final prices.
+  it('an omitted index holds for the refresh interval, then the next read re-probes and it heals', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { app, weirdgloop } = setup();
+      // The first /latest response omits one index; by the next probe it is
+      // back (an upstream gap, not a permanent one).
+      weirdgloop.getLatestEntries
+        .mockResolvedValueOnce(latestEntries('GE Rune Index'))
+        .mockResolvedValue(latestEntries());
 
-    const first = await request(app).get('/api/market/indexes');
-    expect(first.status).toBe(200);
-    const runeFirst = first.body.indexes.find((index) => index.id === 'GE Rune Index');
-    expect(runeFirst.price).toBeNull();
+      const first = await request(app).get('/api/market/indexes');
+      expect(first.status).toBe(200);
+      const runeFirst = first.body.indexes.find((index) => index.id === 'GE Rune Index');
+      expect(runeFirst.price).toBeNull();
 
-    const res = await request(app).get('/api/market/indexes');
-    expect(res.status).toBe(200);
-    expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(2);
-    const rune = res.body.indexes.find((index) => index.id === 'GE Rune Index');
-    expect(rune.price).not.toBeNull();
-    expect(rune.change).not.toBeNull();
-    for (const index of res.body.indexes) {
-      expect(index.change).not.toBeNull();
+      // Within the refresh interval the read is answered from the cache the
+      // first run warmed: no upstream call, unchanged answer.
+      const held = await request(app).get('/api/market/indexes');
+      expect(held.status).toBe(200);
+      expect(held.body.fetched_at).toBe(first.body.fetched_at);
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(1);
+
+      // Past the interval the read re-probes once and the index comes back.
+      clock += 5 * 60 * 1000 + 1;
+      const res = await request(app).get('/api/market/indexes');
+      expect(res.status).toBe(200);
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(2);
+      const rune = res.body.indexes.find((index) => index.id === 'GE Rune Index');
+      expect(rune.price).not.toBeNull();
+      expect(rune.change).not.toBeNull();
+      for (const index of res.body.indexes) {
+        expect(index.change).not.toBeNull();
+      }
+    } finally {
+      nowSpy.mockRestore();
     }
   });
 });

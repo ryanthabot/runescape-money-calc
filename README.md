@@ -453,8 +453,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   the hourly poller tick and served by `GET /api/market/indexes`. Each served index names
   the moment its own 90-day series was last fetched (`series_fetched_at`), so a day change
   from a backed-off series carries its own age rather than the response's `fetched_at`. A
-  read refreshes only what is due (a cold cache, a missing price, a series past its
-  30-minute TTL or failure back-off), so one unavailable index series is marked stale
+  read refreshes only what is due (a cold cache, a price the feed has not answered — a
+  fetched-null price holds for the 5-minute refresh interval, then is probed once per
+  interval, never per read — a series past its 30-minute TTL or failure back-off), so one
+  unavailable index series is marked stale
   instead of re-running the whole refresh on every read; only an empty cache turns an
   upstream failure into a 502/504.
 - [runescape.wiki](https://runescape.wiki) MediaWiki API for the money-making guides, shops,
