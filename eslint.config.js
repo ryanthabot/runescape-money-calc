@@ -77,9 +77,10 @@ module.exports = [
   },
   {
     // The specs reach browser context inside page.evaluate callbacks, so
-    // browser globals are declared beside Node's for them only. Playwright's
-    // test/expect are imported per spec, so no test globals to declare.
-    files: ['e2e/*.spec.js'],
+    // browser globals are declared beside Node's for them only, at any depth
+    // under e2e. Playwright's test/expect are imported per spec, so no test
+    // globals to declare.
+    files: ['e2e/**/*.spec.js'],
     languageOptions: {
       globals: { ...globals.browser },
     },

@@ -7,7 +7,10 @@ import WikiUrl from '../../../shared/wikiUrl.js';
 
 // In the browser the UMD codec registers itself on `self`; under Vite's
 // module transform it resolves as the default export instead. Put it back on
-// the global so pages that read `self.MethodCodec` behave as they do in the app.
+// the global so tests that build codes or spy on the codec's singleton can.
+// The app itself does not depend on the globals — pages read the shared
+// modules through isWikiPage.js and methodCodec.js — so
+// productionModuleGraph.test.js deletes them to test the production path.
 if (typeof self !== 'undefined' && !self.MethodCodec) {
   self.MethodCodec = MethodCodec;
 }

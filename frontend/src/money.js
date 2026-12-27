@@ -4,8 +4,12 @@
 // the same number is never written two ways. The rules:
 //
 // - Anything that is not a finite number (null, undefined, NaN, ±Infinity, a
-//   string) is missing and shows one glyph: `—`. It is never shown as 0 and
-//   never as `NaN`.
+//   non-numeric string) is missing and shows one glyph: `—`. It is never shown
+//   as 0 and never as `NaN`. A decimal digit string is not missing: it is the
+//   exact-amount spelling `exactGp` reads (a whole-gp amount past what a number
+//   holds exactly), shown grouped as text and never compacted. The formatters
+//   still answer `MISSING` for every string; `exactGp` is the one reader of
+//   that spelling.
 // - Zero is a value: `0 gp`, not a dash.
 // - gp is whole: a fractional gp amount rounds to the nearest gp, halves away
 //   from zero (money is symmetric around zero; Math.round(-0.5) is -0).

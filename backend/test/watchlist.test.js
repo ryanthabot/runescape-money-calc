@@ -110,6 +110,48 @@ describe('/api/watchlist', () => {
     });
   });
 
+  it('serves the stored list with unknown prices when the catalogue read rejects (no 502) (#1135)', async () => {
+    await request(app).post('/api/watchlist').send({ api_item_id: 4151 }).expect(201);
+    await request(app).post('/api/watchlist').send({ api_item_id: 901 }).expect(201);
+
+    // Cold catalogue outage: every catalogue read rejects with the real
+    // service's cold-failure error (the route reads it twice — once for the
+    // wiki links, once for the prices), nothing speaks a price, and no
+    // catalogue was ever fetched this process.
+    const outage = Object.assign(
+      new Error('Item data unavailable (upstream failed recently)'),
+      { status: 502 }
+    );
+    weirdgloop.getItemMapping.mockRejectedValueOnce(outage);
+    weirdgloop.getItemMapping.mockRejectedValueOnce(outage);
+    weirdgloop.getLatestPrices.mockResolvedValueOnce({});
+    weirdgloop.getCatalogueFetchedAt.mockReturnValueOnce(null);
+
+    const res = await request(app).get('/api/watchlist');
+    expect(res.status).toBe(200);
+    expect(res.body.count).toBe(2);
+    expect(res.body.items.map((i) => i.api_item_id)).toEqual(['4151', '901']);
+    // The stored rows open with the names they were saved under, without a
+    // wiki link (no catalogue to resolve one), and each price is unknown —
+    // never 0, never a 502.
+    expect(res.body.items[0].item_name).toBe('Abyssal whip');
+    expect(res.body.items[0].wiki_url).toBeNull();
+    expect(res.body.items[0].price).toEqual({
+      value: null,
+      kind: 'unknown',
+      fetched_at: null,
+      age_seconds: null
+    });
+    expect(res.body.items[1].item_name).toBe('Unpriced relic');
+    expect(res.body.items[1].wiki_url).toBeNull();
+    expect(res.body.items[1].price).toEqual({
+      value: null,
+      kind: 'unknown',
+      fetched_at: null,
+      age_seconds: null
+    });
+  });
+
   it('rejects POST with unknown item id (404)', async () => {
     const res = await request(app).post('/api/watchlist').send({ api_item_id: 999999 });
     expect(res.status).toBe(404);

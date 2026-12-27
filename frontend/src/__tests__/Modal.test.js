@@ -65,6 +65,56 @@ describe('Modal', () => {
     expect(close).toHaveFocus();
   });
 
+  it('pulls focus back inside when something outside the dialog takes it', () => {
+    render(
+      <>
+        <button type="button">Page action</button>
+        <Modal
+          title="T"
+          onClose={vi.fn()}
+          footer={<button type="button">Save</button>}
+        >
+          <p>Body text</p>
+        </Modal>
+      </>
+    );
+    const outside = screen.getByRole('button', { name: 'Page action' });
+    outside.focus();
+    expect(outside).not.toHaveFocus();
+    expect(screen.getByRole('dialog')).toContainElement(document.activeElement);
+  });
+
+  it('moves focus inside when the focused control is disabled, so Tab cannot escape', async () => {
+    function Harness({ busy }) {
+      return (
+        <>
+          <button type="button">Page action</button>
+          <Modal
+            title="T"
+            onClose={vi.fn()}
+            busy={busy}
+            footer={
+              <button type="button" disabled={busy}>
+                Save
+              </button>
+            }
+          >
+            <p>Body text</p>
+          </Modal>
+        </>
+      );
+    }
+    const { rerender } = render(<Harness busy={false} />);
+    const save = screen.getByRole('button', { name: 'Save' });
+    expect(save).toHaveFocus();
+    rerender(<Harness busy />);
+    expect(save).not.toHaveFocus();
+    expect(screen.getByRole('dialog')).toContainElement(document.activeElement);
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'Page action' })).not.toHaveFocus();
+    expect(screen.getByRole('dialog')).toContainElement(document.activeElement);
+  });
+
   it('renders into the document body, not where it was opened', () => {
     const page = document.createElement('div');
     document.body.appendChild(page);
