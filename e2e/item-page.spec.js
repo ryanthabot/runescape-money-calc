@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./fixtures');
+const { setPreference, scan } = require('./axe');
 
 // Screenshots land in the git-ignored test-results folder; they are attached
 // to the pull request as evidence, never committed.
@@ -220,31 +221,9 @@ async function answerHome(page) {
   });
 }
 
-async function setPreference(page, key, value) {
-  await page.addInitScript(
-    ([preferenceKey, preferenceValue]) => window.localStorage.setItem(preferenceKey, preferenceValue),
-    [key, value]
-  );
-}
-
-// axe over the whole document: the brief's gate is zero serious or critical
-// violations on every screen.
-async function scan(page) {
-  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-  const violations = await page.evaluate(async () => {
-    const results = await window.axe.run(document);
-    return results.violations
-      .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
-      .map((violation) => ({
-        id: violation.id,
-        impact: violation.impact,
-        help: violation.help,
-        targets: violation.nodes.map((node) => node.target),
-        summaries: violation.nodes.map((node) => node.failureSummary)
-      }));
-  });
-  expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
-}
+// axe over the whole document (e2e/axe.js's scan): the brief's gate is zero
+// serious or critical violations on every screen, so the scan keeps its
+// default region-or-document and blocking-only variants.
 
 const detail = (page) => page.locator('.item-detail');
 

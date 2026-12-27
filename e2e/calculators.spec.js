@@ -1,31 +1,9 @@
 const { test, expect } = require('./fixtures');
-
-// Runs axe over the Calculators page and returns a serializable summary of
-// its violations (the same shape the global-search spec uses).
-async function scanPage(page) {
-  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-  return page.evaluate(async () => {
-    const results = await window.axe.run(document.querySelector('.calculators-page'));
-    return results.violations.map((violation) => ({
-      id: violation.id,
-      impact: violation.impact,
-      help: violation.help,
-      targets: violation.nodes.map((node) => node.target)
-    }));
-  });
-}
+const { settle, scan } = require('./axe');
 
 function blockingViolations(violations) {
   return violations.filter(
     (violation) => violation.impact === 'serious' || violation.impact === 'critical'
-  );
-}
-
-// Routes mount with a short opacity rise (Dashboard.css `page-rise`); axe must
-// read the settled colours, not a frame of the animation.
-function settle(page) {
-  return page.evaluate(() =>
-    Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {})))
   );
 }
 
@@ -106,7 +84,7 @@ test('the alchemiser calculator prices an item and follows the charge assumption
   await expect(page.getByText('What this does not cover')).toBeVisible();
 
   // Accessible: no serious or critical axe violations on the screen.
-  const violations = await scanPage(page);
+  const violations = await scan(page, '.calculators-page', { threshold: 'all' });
   expect(blockingViolations(violations), JSON.stringify(violations, null, 2)).toEqual([]);
 });
 
@@ -179,16 +157,7 @@ test('the Calculators page is accessible in both themes and every layout', async
       await expect(page.locator('html')).toHaveAttribute('data-layout', layout);
       await pickAbyssalWhip(page);
 
-      await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-      const violations = await page.evaluate(async () => {
-        const results = await window.axe.run(document.querySelector('.calculators-page'));
-        return results.violations.map((v) => ({
-          id: v.id,
-          impact: v.impact,
-          help: v.help,
-          targets: v.nodes.map((n) => n.target)
-        }));
-      });
+      const violations = await scan(page, '.calculators-page', { threshold: 'all' });
       expect(blockingViolations(violations), `${layout} (${theme}): ${JSON.stringify(violations, null, 2)}`).toEqual([]);
 
       // The same page with a figure the backend would refuse: the control's
@@ -199,15 +168,7 @@ test('the Calculators page is accessible in both themes and every layout', async
         'Enter a charge cost from 0 to 1b gp, like 20 or 19.5'
       );
       await settle(page);
-      const refused = await page.evaluate(async () => {
-        const results = await window.axe.run(document.querySelector('.calculators-page'));
-        return results.violations.map((v) => ({
-          id: v.id,
-          impact: v.impact,
-          help: v.help,
-          targets: v.nodes.map((n) => n.target)
-        }));
-      });
+      const refused = await scan(page, '.calculators-page', { threshold: 'all' });
       expect(
         blockingViolations(refused),
         `${layout} (${theme}), refused entry: ${JSON.stringify(refused, null, 2)}`

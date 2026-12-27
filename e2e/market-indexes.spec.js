@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./fixtures');
+const { scan } = require('./axe');
 
 // Screenshots land in the git-ignored test-results folder; they are attached
 // to the pull request as evidence, never committed.
@@ -25,19 +26,9 @@ function waitForIndexes(page) {
   );
 }
 
-// Runs axe over the indexes strip and returns a serializable summary.
-async function scanStrip(page) {
-  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-  return page.evaluate(async () => {
-    const results = await window.axe.run(document.querySelector('.market-indexes'));
-    return results.violations.map((violation) => ({
-      id: violation.id,
-      impact: violation.impact,
-      help: violation.help,
-      targets: violation.nodes.map((node) => node.target)
-    }));
-  });
-}
+// axe over the indexes strip: every violation, filtered to the blocking ones
+// by the tests below.
+const scanStrip = (page) => scan(page, '.market-indexes', { threshold: 'all' });
 
 function blockingViolations(violations) {
   return violations.filter(

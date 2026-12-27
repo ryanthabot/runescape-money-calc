@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./fixtures');
+const { setPreference, settle, scan } = require('./axe');
 const { dataDir } = require('./data-dir');
 
 // Screenshots land in the git-ignored test-results folder; they are attached
@@ -111,13 +112,6 @@ function failingBackend() {
   };
 }
 
-async function setPreference(page, key, value) {
-  await page.addInitScript(
-    ({ key, value }) => window.localStorage.setItem(key, value),
-    { key, value }
-  );
-}
-
 const rows = (page) => page.locator('.data-table-table tbody tr');
 const cards = (page) => page.locator('.data-table-card');
 const view = (page) => page.getByRole('group', { name: 'View' });
@@ -133,34 +127,9 @@ async function showArrangement(page, arrangement) {
   await expect(firstDeal(page, arrangement)).toBeVisible();
 }
 
-async function scan(page, selector) {
-  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-  const violations = await page.evaluate(async (rootSelector) => {
-    const results = await window.axe.run(document.querySelector(rootSelector));
-    return results.violations
-      .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
-      .map((violation) => ({
-        id: violation.id,
-        impact: violation.impact,
-        help: violation.help,
-        targets: violation.nodes.map((node) => node.target),
-        summaries: violation.nodes.map((node) => node.failureSummary)
-      }));
-  }, selector);
-  expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
-}
-
 // --- The on-demand harvest flow -----------------------------------------------
 // The harness seeds no shop lines, so the page opens on its empty state; this
 // flow drives the real backend's harvest endpoints, not a mocked answer.
-
-// Routes mount with a short opacity rise (Dashboard.css `page-rise`); axe must
-// read the settled colours, not a frame of the animation.
-function settle(page) {
-  return page.evaluate(() =>
-    Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {})))
-  );
-}
 
 // Every shop API call the page makes, by exact path. The mocked backend serves
 // an empty storeline bucket, so the page renders its empty state.
@@ -523,16 +492,7 @@ test('shop deals serve the empty state from disk, poll nothing and harvest on de
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     await expect(emptyTitle).toBeVisible();
     await settle(page);
-    await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-    const violations = await page.evaluate(async () => {
-      const results = await window.axe.run(document.querySelector('.shop-deals-page'));
-      return results.violations.map((v) => ({
-        id: v.id,
-        impact: v.impact,
-        help: v.help,
-        nodes: v.nodes.map((n) => ({ target: n.target, summary: n.failureSummary }))
-      }));
-    });
+    const violations = await scan(page, '.shop-deals-page', { assert: false, shape: 'nodes' });
     const blocking = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
     expect(blocking, `${theme}: ${JSON.stringify(violations, null, 2)}`).toEqual([]);
     await page.screenshot({

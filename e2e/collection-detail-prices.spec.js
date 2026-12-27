@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./fixtures');
+const { settle, scan } = require('./axe');
 const { resolvePorts } = require('./ports');
 
 // Screenshots land in the git-ignored test-results folder; they are attached
@@ -18,28 +19,13 @@ async function setTheme(page, theme) {
   await page.reload();
 }
 
-// Runs axe over the collection detail page and returns its violations.
-async function scanPage(page) {
-  // Axe measures rendered colours: a scan mid-fade reads every colour as
-  // blended with the background and fails them all, so let animations finish.
-  await page.evaluate(() =>
-    Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {})))
-  );
-  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-  return page.evaluate(async () => {
-    const results = await window.axe.run(document.querySelector('.collection-detail-page'));
-    return results.violations.map((violation) => ({
-      id: violation.id,
-      impact: violation.impact,
-      help: violation.help,
-      nodes: violation.nodes.map((node) => ({
-        target: node.target,
-        summary: node.failureSummary,
-        checks: node.any.map((check) => check.data).filter(Boolean)
-      }))
-    }));
-  });
-}
+// axe over the collection detail page: every violation, with each node's axe
+// check data (the measured colours of a contrast failure), once the animations
+// have finished.
+const scanPage = async (page) => {
+  await settle(page);
+  return scan(page, '.collection-detail-page', { threshold: 'all', shape: 'nodes', checks: true });
+};
 
 function blockingViolations(violations) {
   return violations.filter(

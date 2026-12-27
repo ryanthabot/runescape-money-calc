@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./fixtures');
+const { setPreference, settle, scan } = require('./axe');
 
 const SCREENSHOT_DIR = path.join(__dirname, '..', 'test-results', 'item-live-prices-panels');
 fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
@@ -22,20 +23,14 @@ const NO_DATA_RESPONSE = () => ({
   body: JSON.stringify({ fetchedAt: new Date().toISOString(), stale: false, prices: {} })
 });
 
-// Preferences travel as the init script's payload, one call per key — never a
-// literal inside the script. addInitScript runs on every navigation AND
-// reload, so the old usePanelsLayout pinning the theme to 'light' reset the
-// theme loop's persisted 'dark' before the app remounted, and both no-data
-// screenshots read light (#944). Only the layout is pinned here; the theme
-// loop below persists its theme through page.evaluate, which a reload keeps
-// now that nothing re-pins it — asserted, so a future pin fails loudly.
-function setPreference(page, key, value) {
-  return page.addInitScript(
-    ({ key, value }) => window.localStorage.setItem(key, value),
-    { key, value }
-  );
-}
-
+// Preferences travel as the init script's payload (e2e/axe.js), one call per
+// key — never a literal inside the script. addInitScript runs on every
+// navigation AND reload, so the old usePanelsLayout pinning the theme to
+// 'light' reset the theme loop's persisted 'dark' before the app remounted,
+// and both no-data screenshots read light (#944). Only the layout is pinned
+// here; the theme loop below persists its theme through page.evaluate, which
+// a reload keeps now that nothing re-pins it — asserted, so a future pin
+// fails loudly.
 const usePanelsLayout = (page) => setPreference(page, 'runescape-calc-layout', 'panels');
 
 // The body's box, its state's content box, and the grid's column gap, read
@@ -58,36 +53,6 @@ async function rowBoxes(page) {
       gap: parseFloat(getComputedStyle(body).columnGap) || 0
     };
   });
-}
-
-// Routes mount with a short opacity rise (Dashboard.css `page-rise`); axe
-// must read the settled colours, not a frame of the animation. Reduced motion
-// (above) collapses every animation — the skeleton's shimmer and the
-// spinner's loop included — to a single 0.01ms pass, so this resolves.
-function settle(page) {
-  return page.evaluate(() =>
-    Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {})))
-  );
-}
-
-// Runs axe over one region and expects no serious or critical violations —
-// the sibling specs' scan (trades-page, shop-deals), which this file's
-// states never got (#944).
-async function scan(page, selector) {
-  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-  const violations = await page.evaluate(async (rootSelector) => {
-    const results = await window.axe.run(document.querySelector(rootSelector));
-    return results.violations
-      .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
-      .map((violation) => ({
-        id: violation.id,
-        impact: violation.impact,
-        help: violation.help,
-        targets: violation.nodes.map((node) => node.target),
-        summaries: violation.nodes.map((node) => node.failureSummary)
-      }));
-  }, selector);
-  expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
 }
 
 test('panels: the no-data state spans the live-prices row', async ({ page }) => {
@@ -166,6 +131,12 @@ test('panels: the loaded path fills the live-prices row', async ({ page }) => {
 
   const body = page.locator('.live-prices-body');
   await expect(body.locator('.live-prices-value', { hasText: '69,841 gp' })).toBeVisible();
+
+  // The loaded state — real figures and links — scans clean like its
+  // siblings: the one state a markup regression would break, and the one
+  // this file's states never scanned (#944).
+  await settle(page);
+  await scan(page, '.live-prices-panel');
 
   const { body: bodyBox, children, gap } = await rowBoxes(page);
   // The quotes span 2 and the trade averages 1: again, no empty column.

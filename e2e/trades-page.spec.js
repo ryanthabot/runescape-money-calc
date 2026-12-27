@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./fixtures');
 const { request: apiRequest } = require('@playwright/test');
+const { setPreference, settle, scan } = require('./axe');
 const { resolvePorts } = require('./ports');
 const { dataDir } = require('./data-dir');
 
@@ -145,39 +146,7 @@ async function seedAxeTrades() {
   }
 }
 
-async function setPreference(page, key, value) {
-  await page.addInitScript(
-    ({ key, value }) => window.localStorage.setItem(key, value),
-    { key, value }
-  );
-}
-
 test.use({ reducedMotion: 'reduce' });
-
-// Routes mount with a short opacity rise (Dashboard.css `page-rise`); axe must
-// read the settled colours, not a frame of the animation.
-function settle(page) {
-  return page.evaluate(() =>
-    Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {})))
-  );
-}
-
-async function scan(page, selector) {
-  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-  const violations = await page.evaluate(async (rootSelector) => {
-    const results = await window.axe.run(document.querySelector(rootSelector));
-    return results.violations
-      .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
-      .map((violation) => ({
-        id: violation.id,
-        impact: violation.impact,
-        help: violation.help,
-        targets: violation.nodes.map((node) => node.target),
-        summaries: violation.nodes.map((node) => node.failureSummary)
-      }));
-  }, selector);
-  expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
-}
 
 test('record a trade, see it listed, export the CSV and delete it', async ({ page }) => {
   await removeTrades(NOTE);

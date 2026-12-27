@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./fixtures');
+const { setPreference, scan } = require('./axe');
 
 // Screenshots land in the git-ignored test-results folder; they are attached
 // to the pull request as evidence, never committed.
@@ -146,13 +147,6 @@ async function answerScreener(page, { screener, delay, chunk = null, append = { 
   return requests;
 }
 
-async function setPreference(page, key, value) {
-  await page.addInitScript(
-    ([preferenceKey, preferenceValue]) => window.localStorage.setItem(preferenceKey, preferenceValue),
-    [key, value]
-  );
-}
-
 const rows = (page) => page.locator('.data-table-table tbody tr');
 const cards = (page) => page.locator('.data-table-card');
 const view = (page) => page.getByRole('group', { name: 'View' });
@@ -167,23 +161,6 @@ async function showArrangement(page, arrangement) {
   const radio = view(page).getByRole('radio', { name: arrangement === 'cards' ? 'Cards' : 'Table' });
   if (!(await radio.isChecked())) await radio.check();
   await expect(arrangement === 'cards' ? cards(page).first() : rows(page).first()).toBeVisible();
-}
-
-async function scan(page, selector) {
-  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-  const violations = await page.evaluate(async (rootSelector) => {
-    const results = await window.axe.run(document.querySelector(rootSelector));
-    return results.violations
-      .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
-      .map((violation) => ({
-        id: violation.id,
-        impact: violation.impact,
-        help: violation.help,
-        targets: violation.nodes.map((node) => node.target),
-        summaries: violation.nodes.map((node) => node.failureSummary)
-      }));
-  }, selector);
-  expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
 }
 
 async function openLedger(page) {

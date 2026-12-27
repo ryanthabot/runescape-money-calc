@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./fixtures');
+const { settle, scan } = require('./axe');
 
 // The dev-only shared-component showcase (/dev/components): renders in both
 // themes and all three layouts with an axe scan, and both dialogs open and
@@ -8,29 +9,6 @@ const { test, expect } = require('./fixtures');
 // attached to the pull request as evidence, never committed.
 const SCREENSHOT_DIR = path.join(__dirname, '..', 'test-results', 'components-showcase');
 fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
-
-// Runs axe over a part of the page and returns a serializable summary.
-async function scan(page, selector) {
-  // Axe measures rendered colours: a scan mid-fade reads every colour as
-  // blended with the background and fails them all, so let animations finish.
-  // The skeleton pulse loops forever — await only the finite ones.
-  await page.evaluate(async () => {
-    const finite = document.getAnimations().filter(
-      (animation) => animation.effect?.getTiming?.().iterations !== Infinity
-    );
-    await Promise.all(finite.map((animation) => animation.finished.catch(() => {})));
-  });
-  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-  return page.evaluate(async (root) => {
-    const results = await window.axe.run(document.querySelector(root));
-    return results.violations.map((violation) => ({
-      id: violation.id,
-      impact: violation.impact,
-      help: violation.help,
-      targets: violation.nodes.map((node) => node.target),
-    }));
-  }, selector);
-}
 
 function blockingViolations(violations) {
   return violations.filter(
@@ -61,7 +39,9 @@ test('the component showcase is accessible in both themes and all three layouts'
   // Cards, the default layout, in both themes.
   for (const theme of ['light', 'dark']) {
     await openShowcase(page, { theme, layout: 'cards' });
-    const violations = await scan(page, '.dev-showcase');
+    // The skeleton pulse loops forever — await only the finite animations.
+    await settle(page, { finiteOnly: true });
+    const violations = await scan(page, '.dev-showcase', { threshold: 'all' });
     expect(blockingViolations(violations), JSON.stringify(violations, null, 2)).toEqual([]);
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, `components-cards-${theme}.png`),
@@ -73,7 +53,9 @@ test('the component showcase is accessible in both themes and all three layouts'
   // screenshot each.
   for (const layout of ['ledger', 'panels']) {
     await openShowcase(page, { theme: 'light', layout });
-    const violations = await scan(page, '.dev-showcase');
+    // The skeleton pulse loops forever — await only the finite animations.
+    await settle(page, { finiteOnly: true });
+    const violations = await scan(page, '.dev-showcase', { threshold: 'all' });
     expect(blockingViolations(violations), `${layout}: ${JSON.stringify(violations, null, 2)}`).toEqual([]);
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, `components-${layout}-light.png`),
@@ -92,7 +74,9 @@ test('the dialogs open over the whole window, are accessible, and close on Escap
   await expect(page.getByRole('button', { name: 'Cancel' })).toBeFocused();
   const backdrop = await page.locator('.modal-backdrop').boundingBox();
   expect(backdrop).toEqual({ x: 0, y: 0, width: page.viewportSize().width, height: page.viewportSize().height });
-  let violations = await scan(page, '.modal-backdrop');
+  // The skeleton pulse loops forever — await only the finite animations.
+  await settle(page, { finiteOnly: true });
+  let violations = await scan(page, '.modal-backdrop', { threshold: 'all' });
   expect(blockingViolations(violations), JSON.stringify(violations, null, 2)).toEqual([]);
   await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'components-modal-open.png') });
   await page.keyboard.press('Escape');
@@ -104,7 +88,8 @@ test('the dialogs open over the whole window, are accessible, and close on Escap
   const confirm = page.getByRole('alertdialog', { name: 'Delete collection?' });
   await expect(confirm).toBeVisible();
   await expect(page.getByRole('button', { name: 'Cancel' })).toBeFocused();
-  violations = await scan(page, '.modal-backdrop');
+  await settle(page, { finiteOnly: true });
+  violations = await scan(page, '.modal-backdrop', { threshold: 'all' });
   expect(blockingViolations(violations), JSON.stringify(violations, null, 2)).toEqual([]);
   await page.keyboard.press('Escape');
   await expect(confirm).toBeHidden();
