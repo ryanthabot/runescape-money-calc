@@ -75,6 +75,23 @@ const MIXED_ITEMS = [
 const mixedRowKey = (item) => item.id ?? item.name;
 const canOpenRow = (item) => item.id != null;
 
+// A long list windows itself (issue 875): past 400 rows only the slice around
+// the scroll viewport mounts, and spacer rows (the table) or the grid's
+// padding (the cards) reserve the height of the rest, so the scrollbar and
+// the sentinel still measure the whole list. 7,312 rows — the Screener's full
+// catalogue — stay a few dozen mounted rows of DOM.
+const LONG_ROWS = Array.from({ length: 7312 }, (_, i) => ({
+  id: i + 1,
+  name: `Long list item ${i + 1}`,
+  icon: null,
+  price: 100 + i,
+  trend: 'neutral',
+  volume: 1000 + i,
+  highAlch: 30 + i,
+  buyLimit: 5000,
+  members: i % 2 === 0,
+}));
+
 export default function DevDataTable() {
   const [selectedKey, setSelectedKey] = useState(null);
   const onRowClick = (item) => setSelectedKey((current) => (current === item.id ? null : item.id));
@@ -228,6 +245,29 @@ export default function DevDataTable() {
             defaultSort={DEFAULT_SORT}
           />
         </div>
+      </section>
+
+      <section aria-labelledby="data-table-long-list-heading">
+        <h2 id="data-table-long-list-heading">Long list (windowed)</h2>
+        <p>
+          A list longer than 400 rows windows itself: only the rows around the scroll viewport
+          mount, and spacer rows (the table) or the grid&apos;s padding (the cards) reserve the
+          height of the rest, so the scrollbar and the sentinel still measure the whole list.
+          This is the Screener&apos;s 7,312-item catalogue; the sort, the selection and the
+          keyboard path are unchanged, and it follows the view switch of the first section.
+        </p>
+        <DataTable
+          columns={COLUMNS}
+          rows={LONG_ROWS}
+          rowKey={rowKey}
+          caption="Long list (windowed)"
+          defaultSort={DEFAULT_SORT}
+          arrangement={arrangement}
+          onArrangementChange={setArrangement}
+          onEndReached={() => {}}
+          selectedKey={selectedKey}
+          onRowClick={onRowClick}
+        />
       </section>
     </div>
   );

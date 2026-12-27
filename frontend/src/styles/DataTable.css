@@ -313,6 +313,14 @@
   white-space: nowrap;
 }
 
+/* A spacer row reserves the height of the rows outside the window (issue 875):
+   it has no padding or border of its own, so the height it is given is exactly
+   what it takes. */
+.data-table-table .data-table-spacer td {
+  padding: 0;
+  border: 0;
+}
+
 /* Breathing room before the scrollbar gutter on the trailing column */
 .data-table-table th:last-child,
 .data-table-table td:last-child {
