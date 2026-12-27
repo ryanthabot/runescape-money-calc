@@ -77,6 +77,11 @@ describe('parsePullRequest', () => {
   });
 });
 
+// A landing pull request's title: the shape the factory writes when it lands
+// a finished branch onto master as one squash commit.
+const landingTitle = (landed, number = 1144) =>
+  `chore(land): merge pull request #${number} onto master — ${landed}`;
+
 describe('groupOfTitle', () => {
   it('lists the five named types under their headings', () => {
     expect(groupOfTitle('feat: a feature')).toBe('Features');
@@ -119,6 +124,72 @@ describe('groupOfTitle', () => {
     expect(groupOfTitle('Note: an uppercase word is not a type')).toBe(UNTYPED);
     expect(groupOfTitle('pin a broken arrangement')).toBe(UNTYPED);
     expect(groupOfTitle('Revert "Goal 3\'s done-check: an offline link check"')).toBe(UNTYPED);
+  });
+});
+
+// A landing pull request files itself under the type of the title it landed,
+// not under its own chore type: the landed entry is what a release reader
+// wants to find. Everything that is not exactly that shape keeps today's
+// behaviour rather than a guess.
+describe('a landing pull request ("chore(land): merge pull request #N onto master — <title>")', () => {
+  it('is listed under the landed title\'s own heading', () => {
+    expect(groupOfTitle(landingTitle('fix(high-alch): an unknown rune price makes the rune cost unknown'))).toBe('Fixes');
+    expect(groupOfTitle(landingTitle('feat: the offer hint\'s margin and margin after tax'))).toBe('Features');
+    expect(groupOfTitle(landingTitle('bug(market): a stored 0-price day is averaged in'))).toBe('Fixes');
+    expect(groupOfTitle(landingTitle('test(e2e): the panels spec axe-scans its states clean'))).toBe('Tests');
+    expect(groupOfTitle(landingTitle('docs: describe the packaging steps'))).toBe('Docs');
+  });
+
+  it('reads the landed title through a scope and a breaking-change mark', () => {
+    expect(groupOfTitle(landingTitle('fix(a11y)!: a breaking drawer fix'))).toBe('Fixes');
+    expect(groupOfTitle(landingTitle('feat(design): the three layouts'))).toBe('Features');
+  });
+
+  it('keeps the chores when the landed title is itself chore', () => {
+    expect(groupOfTitle(landingTitle('chore: drop an unused dependency'))).toBe(CHORES);
+    expect(groupOfTitle(landingTitle('chore(release): cut the notes'))).toBe(CHORES);
+    expect(groupOfTitle(landingTitle('perf(market): chunk the 90-day scan'))).toBe(CHORES);
+    expect(groupOfTitle(landingTitle('ci: add the pull request gate'))).toBe(CHORES);
+  });
+
+  it('keeps the chores when what follows the em dash is free prose, not a typed title', () => {
+    // The landing titles on master today describe the work in words; a type
+    // cannot be guessed from them.
+    expect(
+      groupOfTitle(
+        'chore(land): merge pull request #1144 onto master — an unknown rune price makes the rune cost and profit unknown, not free (closes #1130)'
+      )
+    ).toBe(CHORES);
+    expect(
+      groupOfTitle('chore(land): merge pull request #1142 onto master — the fix for the red frontend test on the default branch')
+    ).toBe(CHORES);
+    expect(groupOfTitle(landingTitle(''))).toBe(CHORES);
+  });
+
+  it('keeps the chores when the subject names more than one landed pull request', () => {
+    expect(
+      groupOfTitle('chore(land): merge pull requests #1144 and #1152 onto master — feat: two lands at once')
+    ).toBe(CHORES);
+    expect(
+      groupOfTitle('chore(land): merge pull request #1144 and pull request #1152 onto master — feat: two lands at once')
+    ).toBe(CHORES);
+  });
+
+  it('keeps the chores for a nested land whose landed title is another landing', () => {
+    expect(
+      groupOfTitle('chore(land): merge pull request #1144 onto master — merge pull request #990 onto master — feat: a nested land')
+    ).toBe(CHORES);
+  });
+
+  it('keeps the chores for the other landing wordings the factory has used', () => {
+    expect(groupOfTitle('chore(land): re-enter the design slice 9 landing (pull request #668): the Collections pages in the direction')).toBe(CHORES);
+    expect(groupOfTitle('chore(land): land the Trades page from its pull request #887 (closes #236)')).toBe(CHORES);
+    expect(groupOfTitle('chore(land): re-enter #326 with its finished implementation: Skill XP calculators (branch of PR #359)')).toBe(CHORES);
+  });
+
+  it('files a typed non-landing title that only mentions a pull request as before', () => {
+    expect(groupOfTitle('chore: land the design tokens (#46) later')).toBe(CHORES);
+    expect(groupOfTitle('merge: land the verified fix (#912)')).toBe(CHORES);
   });
 });
 
@@ -250,6 +321,38 @@ describe('buildReleaseNotes', () => {
       { number: 159, title: 'feat(release): release notes from merged pull requests', group: 'Features' },
       { number: 12, title: 'chore: drop an unused dependency', group: 'Chores' }
     ]);
+  });
+
+  it('lists a landing under the landed title\'s heading, as the landing\'s own bullet', () => {
+    const notes = buildReleaseNotes([
+      commit(
+        3,
+        'chore(land): merge pull request #864 onto master — fix(seasonal): a row\'s window comes from its leading dated cells (#1158)'
+      ),
+      commit(
+        2,
+        'chore(land): merge pull request #1142 onto master — the fix for the red frontend test on the default branch (#1151)'
+      ),
+      commit(1, 'feat: the offer hint\'s margin (#444)')
+    ]);
+    // The typed land joins Fixes; the prose land stays with the chores. Both
+    // bullets stay the landing pull request's own title and number.
+    expect(notes).toBe(
+      [
+        '## Features',
+        '',
+        '- feat: the offer hint\'s margin (#444)',
+        '',
+        '## Fixes',
+        '',
+        "- chore(land): merge pull request #864 onto master — fix(seasonal): a row's window comes from its leading dated cells (#1158)",
+        '',
+        '## Chores',
+        '',
+        '- chore(land): merge pull request #1142 onto master — the fix for the red frontend test on the default branch (#1151)',
+        ''
+      ].join('\n')
+    );
   });
 
   it('is empty when no pull request was merged', () => {
