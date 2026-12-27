@@ -183,12 +183,14 @@ describe('GET /api/portfolio/export', () => {
       { status: 502 }
     );
     weirdgloop.getItemMapping.mockRejectedValue(outage);
-    weirdgloop.getLatestPrices.mockResolvedValueOnce({});
     weirdgloop.getCatalogueFetchedAt.mockReturnValueOnce(null);
 
     const res = await request(app).get('/api/portfolio/export');
     expect(res.status).toBe(200);
     expect(res.headers['content-type']).toBe('text/csv; charset=utf-8');
+    // (#1197) The cold snapshot fetches no /latest prices: with the empty
+    // mapping every quote would be discarded, so the export waits for none.
+    expect(weirdgloop.getLatestPrices).not.toHaveBeenCalled();
     const lines = res.text.trimEnd().split('\r\n');
     expect(lines[0]).toBe(HEADER);
     expect(lines[1]).toBe(

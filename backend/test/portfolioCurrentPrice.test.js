@@ -19,12 +19,17 @@ describe('currentPriceView', () => {
     weirdgloop.getCatalogueFetchedAt.mockReturnValue(weirdgloop.CATALOG_FETCHED_AT);
   });
 
-  it('reports the latest branch as kind latest, with the kind and age meta', () => {
-    const view = currentPriceView({ id: 4151, name: 'Abyssal whip', price: 100 }, 250, fetchedAt);
+  it('reports the latest branch as kind latest, with the feed instant’s age meta', () => {
+    const view = currentPriceView(
+      { id: 4151, name: 'Abyssal whip', price: 100 },
+      250,
+      fetchedAt,
+      weirdgloop.LATEST_TIMESTAMPS['4151']
+    );
     expect(view).toMatchObject({
       value: 250,
       kind: 'latest',
-      fetched_at: new Date(fetchedAt).toISOString()
+      fetched_at: weirdgloop.LATEST_TIMESTAMPS['4151']
     });
     expect(typeof view.age_seconds).toBe('number');
     expect(view.age_seconds).toBeGreaterThanOrEqual(0);
