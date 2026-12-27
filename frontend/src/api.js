@@ -59,6 +59,15 @@ export const deleteFrequentItem = (id) => api.delete(`/api/frequent_items/${id}`
 // DELETE /api/frequent_items clears the unpinned rows only
 export const clearUnpinnedFrequent = () => api.delete('/api/frequent_items');
 
+// Watchlist: the items the player tracks, in their own order, with a note each
+// and the price right now (its kind and age; an unknown price is null). POST
+// answers 409 for an item already watched and 404 for one the catalogue
+// lacks; PATCH /:id sets the note or the position; DELETE /:id removes it.
+export const getWatchlist = () => api.get('/api/watchlist');
+export const addToWatchlist = (data) => api.post('/api/watchlist', data);
+export const updateWatchlistItem = (id, data) => api.patch(`/api/watchlist/${id}`, data);
+export const removeFromWatchlist = (id) => api.delete(`/api/watchlist/${id}`);
+
 // Collections
 export const getCollections = () => api.get('/api/collections');
 export const getCollection = (id) => api.get(`/api/collections/${id}`);

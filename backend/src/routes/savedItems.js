@@ -10,6 +10,7 @@ const {
   parseOptionalText,
   NAME_MAX
 } = require('../middleware/validate');
+const { parseIdParam } = require('../middleware/queryParams');
 
 // Get all saved items
 router.get('/', async (req, res, next) => {
@@ -92,11 +93,19 @@ router.post('/', (req, res, next) => {
 // Update a saved item
 router.put('/:id', (req, res, next) => {
   try {
-    const { id } = req.params;
+    const id = parseIdParam(req.params.id);
+    if (id === null) {
+      return res.status(404).json({
+        error: {
+          message: 'Saved item not found',
+          status: 404
+        }
+      });
+    }
     const { quantity, group_name } = req.body;
 
     // Check if item exists
-    const existing = getOne('SELECT * FROM saved_items WHERE id = ?', [parseInt(id)]);
+    const existing = getOne('SELECT * FROM saved_items WHERE id = ?', [id]);
 
     if (!existing) {
       return res.status(404).json({
@@ -135,11 +144,11 @@ router.put('/:id', (req, res, next) => {
     }
 
     updates.push('updated_at = CURRENT_TIMESTAMP');
-    params.push(parseInt(id));
+    params.push(id);
 
     run(`UPDATE saved_items SET ${updates.join(', ')} WHERE id = ?`, params);
 
-    const updatedItem = getOne('SELECT * FROM saved_items WHERE id = ?', [parseInt(id)]);
+    const updatedItem = getOne('SELECT * FROM saved_items WHERE id = ?', [id]);
 
     res.json({
       message: 'Item updated successfully',
@@ -153,10 +162,18 @@ router.put('/:id', (req, res, next) => {
 // Delete a saved item
 router.delete('/:id', (req, res, next) => {
   try {
-    const { id } = req.params;
+    const id = parseIdParam(req.params.id);
+    if (id === null) {
+      return res.status(404).json({
+        error: {
+          message: 'Saved item not found',
+          status: 404
+        }
+      });
+    }
 
     // Check if item exists
-    const existing = getOne('SELECT * FROM saved_items WHERE id = ?', [parseInt(id)]);
+    const existing = getOne('SELECT * FROM saved_items WHERE id = ?', [id]);
 
     if (!existing) {
       return res.status(404).json({
@@ -167,11 +184,11 @@ router.delete('/:id', (req, res, next) => {
       });
     }
 
-    run('DELETE FROM saved_items WHERE id = ?', [parseInt(id)]);
+    run('DELETE FROM saved_items WHERE id = ?', [id]);
 
     res.json({
       message: 'Item deleted successfully',
-      id: parseInt(id)
+      id
     });
   } catch (error) {
     next(error);

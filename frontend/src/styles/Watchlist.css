@@ -1,0 +1,77 @@
+/* Watchlist: the page's own layout. The header is the shared page header,
+   the add dialog the shared Modal over the shared ItemPicker, the list the
+   shared DataTable and its row's controls the shared small buttons; the
+   figures are the shared ones. Built only on tokens.css. */
+
+.watchlist-page {
+  /* A short list scrolls with the page, not inside its frame. */
+  --data-table-max-height: none;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* The status line under the header sits in the page's own rhythm: its own
+   margin belongs to a page whose regions are not spaced for it. */
+.watchlist-page > .success-message,
+.watchlist-page > .error-message {
+  margin-bottom: 0;
+}
+
+/* The item: its sprite and the name that opens the item's page. */
+.watchlist-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* A card's head reads in two lines: the row's order controls with the wiki
+   glyph at the far end of the first, then the item across the whole card. */
+.watchlist-table .data-table-card-title {
+  flex-wrap: wrap;
+}
+
+.watchlist-table .data-table-card-title .watchlist-item {
+  flex: 1 0 100%;
+}
+
+.watchlist-table .data-table-card-title .rs-icon-link {
+  margin-left: auto;
+}
+
+/* The order controls and the row's number, at the row's leading edge: a
+   column of the table, and the start of a card's head. */
+.watchlist-order {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.watchlist-ordinal {
+  min-width: var(--space-4);
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A note wraps inside its column rather than widening the table. */
+.watchlist-table td.watchlist-note {
+  min-width: 14rem;
+  max-width: 28rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* The note's field, while the row is edited: a field's width in the cell. */
+.watchlist-note-field {
+  min-width: 14rem;
+}
+
+/* The add dialog's error sits in the dialog's own rhythm. */
+.watchlist-add-error {
+  margin-bottom: 0;
+}

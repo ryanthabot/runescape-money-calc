@@ -141,6 +141,21 @@
   color: var(--text-muted);
 }
 
+/* A figure's place while its answer is out (components/PendingFigure.js): the
+   shared skeleton line at a figure's height, so a cell holds its shape until
+   the figure lands. */
+.skeleton-line.rs-figure-pending {
+  display: inline-block;
+  width: 5rem;
+  max-width: 100%;
+  height: var(--space-3);
+  vertical-align: middle;
+}
+
+.skeleton-line.rs-figure-pending--short {
+  width: 2.5rem;
+}
+
 .rs-change {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -673,6 +688,52 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* ---- Row actions and the icon link ---------------------------------------------
+   The small shared buttons a row of the player's own lists carries (the
+   DataTable's `actions` column): one row of them, ending at the trailing edge
+   and wrapping when the row is narrow. */
+.rs-row-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.rs-row-actions .ds-btn {
+  flex: none;
+}
+
+/* An icon-only link in a row — the wiki glyph beside an item's name, where the
+   name itself opens the item's page. The glyph is 14px, so the link pads to a
+   24px square: the smallest target a pointer can be sure of (WCAG 2.5.8). Its
+   name is its aria-label; a row's own link rules (DataTable.css) take the
+   underline off it. */
+.rs-icon-link {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  margin: calc(var(--space-2) * -1);
+  border-radius: var(--radius-chip);
+  color: var(--text-muted);
+  transition:
+    color var(--motion-fast),
+    background-color var(--motion-fast);
+}
+
+.rs-icon-link:hover {
+  color: var(--accent-color);
+  background-color: var(--gold-soft);
+}
+
+/* A known empty, in the muted ink: a row with no note, no group. Not an
+   unknown figure (the em dash) — nothing was asked and nothing is missing. */
+.rs-none {
+  color: var(--text-muted);
 }
 
 /* ---- Card and Panel ---------------------------------------------------------

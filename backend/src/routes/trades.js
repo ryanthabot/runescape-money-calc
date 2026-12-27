@@ -21,7 +21,8 @@ const {
   DEFAULT_LIMIT,
   MAX_LIMIT,
   parseIntegerParam,
-  parseTimestampParam
+  parseTimestampParam,
+  parseIdParam
 } = require('../middleware/queryParams');
 const { csvField } = require('../services/csv');
 const { canonicalItemId } = require('../services/itemIds');
@@ -601,10 +602,18 @@ router.post('/', (req, res, next) => {
 // Update a trade.
 router.put('/:id', (req, res, next) => {
   try {
-    const { id } = req.params;
+    const id = parseIdParam(req.params.id);
+    if (id === null) {
+      return res.status(404).json({
+        error: {
+          message: 'Trade not found',
+          status: 404
+        }
+      });
+    }
     const { item_name, api_item_id, direction, quantity, price_each, traded_at, note } = req.body;
 
-    const existing = getOne('SELECT * FROM trades WHERE id = ?', [parseInt(id)]);
+    const existing = getOne('SELECT * FROM trades WHERE id = ?', [id]);
 
     if (!existing) {
       return res.status(404).json({
@@ -696,11 +705,11 @@ router.put('/:id', (req, res, next) => {
     }
 
     updates.push('updated_at = CURRENT_TIMESTAMP');
-    params.push(parseInt(id));
+    params.push(id);
 
     run(`UPDATE trades SET ${updates.join(', ')} WHERE id = ?`, params);
 
-    const updatedTrade = getOne('SELECT * FROM trades WHERE id = ?', [parseInt(id)]);
+    const updatedTrade = getOne('SELECT * FROM trades WHERE id = ?', [id]);
 
     res.json({
       message: 'Trade updated successfully',
@@ -714,9 +723,17 @@ router.put('/:id', (req, res, next) => {
 // Delete a trade.
 router.delete('/:id', (req, res, next) => {
   try {
-    const { id } = req.params;
+    const id = parseIdParam(req.params.id);
+    if (id === null) {
+      return res.status(404).json({
+        error: {
+          message: 'Trade not found',
+          status: 404
+        }
+      });
+    }
 
-    const existing = getOne('SELECT * FROM trades WHERE id = ?', [parseInt(id)]);
+    const existing = getOne('SELECT * FROM trades WHERE id = ?', [id]);
 
     if (!existing) {
       return res.status(404).json({
@@ -727,11 +744,11 @@ router.delete('/:id', (req, res, next) => {
       });
     }
 
-    run('DELETE FROM trades WHERE id = ?', [parseInt(id)]);
+    run('DELETE FROM trades WHERE id = ?', [id]);
 
     res.json({
       message: 'Trade deleted successfully',
-      id: parseInt(id)
+      id
     });
   } catch (error) {
     next(error);
