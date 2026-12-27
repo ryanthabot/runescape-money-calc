@@ -679,7 +679,8 @@ on every request.
 
 ```bash
 # Lint backend, frontend, shared, scripts and the e2e suite (ESLint flat
-# config at the repo root)
+# config at the repo root). react-hooks/set-state-in-effect is on for the
+# frontend, and any warning fails.
 npm install        # once, at the repo root
 npm run lint
 
