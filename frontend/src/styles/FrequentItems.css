@@ -1,139 +1,20 @@
-.frequent-items-page {
-  max-width: 820px;
-}
+/* Frequent Items: the page's own layout. The header is the shared page
+   header, the list the shared DataTable and its row's controls the shared
+   small buttons; the figures are the shared ones. Built only on tokens.css. */
 
-.frequent-items-list {
-  list-style: none;
+.frequent-page {
+  /* A short list scrolls with the page, not inside its frame. */
+  --data-table-max-height: none;
+
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
-}
-
-.frequent-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.85rem 1.1rem;
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  transition: border-color 0.15s;
-}
-
-.frequent-item:hover {
-  border-color: var(--border-strong);
-}
-
-.frequent-item.pinned {
-  border-color: var(--gold);
-  background-color: var(--gold-soft);
-}
-
-.frequent-item .item-info {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
+  gap: var(--space-4);
   min-width: 0;
 }
 
-.frequent-item .item-header {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.pin-indicator {
-  display: inline-flex;
-  color: var(--gold-text);
-}
-
-.frequent-item .item-name {
-  font-weight: 600;
-}
-
-.frequent-item .item-meta {
-  font-size: 0.78rem;
-  color: var(--text-muted);
-}
-
-.frequent-item .item-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  transition: opacity 0.15s;
-}
-
-@media (hover: hover) {
-  .frequent-item .item-actions {
-    opacity: 0.8;
-  }
-
-  .frequent-item:hover .item-actions,
-  .frequent-item:focus-within .item-actions {
-    opacity: 1;
-  }
-}
-
-.pin-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.35rem 0.7rem;
-  background-color: var(--gold-soft);
-  color: var(--gold-text);
-  border: 1px solid var(--gold);
-  border-radius: var(--radius-chip);
-  font-size: 0.8rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.15s, color 0.15s;
-}
-
-.pin-btn:hover {
-  background-color: var(--gold);
-  color: var(--on-gold);
-}
-
-.pin-btn.unpinned {
-  background-color: var(--bg-tertiary);
-  color: var(--text-primary);
-  border-color: var(--border-color);
-}
-
-.pin-btn.unpinned:hover {
-  border-color: var(--gold);
-  color: var(--gold-text);
-  background-color: var(--gold-soft);
-}
-
-.delete-btn {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.35rem 0.7rem;
-  background-color: transparent;
-  color: var(--error-color);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-chip);
-  font-size: 0.8rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: border-color 0.15s;
-}
-
-.delete-btn:hover {
-  border-color: var(--error-color);
-}
-
-@media (max-width: 600px) {
-  .frequent-item {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.75rem;
-  }
-
-  .frequent-item .item-actions {
-    width: 100%;
-    justify-content: flex-end;
-  }
+/* The status line under the header sits in the page's own rhythm: its own
+   margin belongs to a page whose regions are not spaced for it. */
+.frequent-page > .success-message,
+.frequent-page > .error-message {
+  margin-bottom: 0;
 }

@@ -9,6 +9,7 @@ import Region from '../components/Region';
 import RequirementChips from '../components/Requirements';
 import Section from '../components/Section';
 import PageHeader from '../components/PageHeader';
+import PendingFigure from '../components/PendingFigure';
 import SkeletonStats from '../components/SkeletonStats';
 import UnknownFigure from '../components/UnknownFigure';
 import GpFigure from '../gpFigure';
@@ -283,6 +284,47 @@ describe('UnknownFigure', () => {
     const dash = container.querySelector('.rs-figure--unknown');
     expect(dash).not.toBeNull();
     expect(dash).toHaveTextContent(/^—$/);
+  });
+});
+
+// The parts of slice 8 (docs/design/direction.md, section 6.19).
+describe('PendingFigure', () => {
+  it('is a figure’s place while its answer is out: the skeleton line, saying "Loading" and nothing else', () => {
+    const { container } = render(
+      <p>
+        <PendingFigure />
+      </p>
+    );
+    expect(screen.getByRole('img', { name: 'Loading' })).toBeInTheDocument();
+    const bar = container.querySelector('.skeleton-line.rs-figure-pending');
+    expect(bar).not.toBeNull();
+    // Never a 0 standing in, and no text a screen reader would read twice.
+    expect(bar).toHaveTextContent('');
+    expect(bar).not.toHaveClass('rs-figure-pending--short');
+  });
+
+  it('has a short form for a small figure, and takes its own label', () => {
+    const { container } = render(<PendingFigure short label="Loading kind" />);
+    expect(screen.getByRole('img', { name: 'Loading kind' })).toHaveClass('rs-figure-pending--short');
+    expect(container.querySelector('.rs-figure-pending--short')).not.toBeNull();
+  });
+});
+
+describe('the row actions group', () => {
+  it('is one row of the small buttons, a span with room for no label of its own', () => {
+    const { container } = render(
+      <span className="rs-row-actions">
+        <button type="button" className="ds-btn ds-btn--sm">
+          Edit
+        </button>
+        <button type="button" className="ds-btn ds-btn--sm">
+          Remove
+        </button>
+      </span>
+    );
+    const group = container.querySelector('.rs-row-actions');
+    expect(within(group).getAllByRole('button')).toHaveLength(2);
+    expect(group.tagName).toBe('SPAN');
   });
 });
 
