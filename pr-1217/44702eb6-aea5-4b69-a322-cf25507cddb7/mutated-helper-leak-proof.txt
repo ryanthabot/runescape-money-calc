@@ -1,0 +1,226 @@
+[WebServer] (node:13992) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3736) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 5 tests using 1 worker
+
+(node:4976) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:87:1 ΓÇ║ a cleanup DELETE answered a failure status fails the run with the failed URL in the message (43ms)
+(node:23984) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  2 [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:87:1 ΓÇ║ a cleanup DELETE answered a failure status fails the run with the failed URL in the message (retry #1) (74ms)
+(node:7188) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  3 [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:140:1 ΓÇ║ a failure on one id does not stop the cleanup: every id is still attempted (49ms)
+(node:20952) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  4 [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:140:1 ΓÇ║ a failure on one id does not stop the cleanup: every id is still attempted (retry #1) (114ms)
+(node:22684) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  5 [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:199:1 ΓÇ║ a cleanup whose DELETEs all fail names every failed URL in the one error (41ms)
+(node:23076) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  6 [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:199:1 ΓÇ║ a cleanup whose DELETEs all fail names every failed URL in the one error (retry #1) (110ms)
+(node:428) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  7 [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:244:1 ΓÇ║ a cleanup DELETE that cannot be sent fails the run with the failed URL in the message (26ms)
+(node:13816) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  8 [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:244:1 ΓÇ║ a cleanup DELETE that cannot be sent fails the run with the failed URL in the message (retry #1) (48ms)
+(node:28148) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 9 [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:274:1 ΓÇ║ 200 and 404 both pass, warn nothing and leave no trades behind (58ms)
+
+
+  1) [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:87:1 ΓÇ║ a cleanup DELETE answered a failure status fails the run with the failed URL in the message 
+
+    Error: the failed cleanup DELETE must fail the run
+
+    expect(received).not.toBeNull()
+
+    Received: null
+
+      115 |   // its DELETE refused to remove ΓÇö the shape tests 2 and 3 use too (#1159).
+      116 |   try {
+    > 117 |     expect(error, 'the failed cleanup DELETE must fail the run').not.toBeNull();
+          |                                                                      ^
+      118 |     expect(error.message).toContain(url);
+      119 |     expect(error.message).toContain('403');
+      120 |     // The failure detail stays visible through the existing warn before the
+        at C:\Users\ourde\.codeden\wt\runescape-calc\44702eb6\e2e\trades-cleanup.spec.js:117:70
+
+    Error Context: test-results\trades-cleanup-a-cleanup-D-7af78-e-failed-URL-in-the-message-chromium\error-context.md
+
+    Retry #1 ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error: the failed cleanup DELETE must fail the run
+
+    expect(received).not.toBeNull()
+
+    Received: null
+
+      115 |   // its DELETE refused to remove ΓÇö the shape tests 2 and 3 use too (#1159).
+      116 |   try {
+    > 117 |     expect(error, 'the failed cleanup DELETE must fail the run').not.toBeNull();
+          |                                                                      ^
+      118 |     expect(error.message).toContain(url);
+      119 |     expect(error.message).toContain('403');
+      120 |     // The failure detail stays visible through the existing warn before the
+        at C:\Users\ourde\.codeden\wt\runescape-calc\44702eb6\e2e\trades-cleanup.spec.js:117:70
+
+    Error Context: test-results\trades-cleanup-a-cleanup-D-7af78-e-failed-URL-in-the-message-chromium-retry1\error-context.md
+
+    attachment #2: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\trades-cleanup-a-cleanup-D-7af78-e-failed-URL-in-the-message-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\trades-cleanup-a-cleanup-D-7af78-e-failed-URL-in-the-message-chromium-retry1\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+  2) [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:140:1 ΓÇ║ a failure on one id does not stop the cleanup: every id is still attempted 
+
+    Error: the failed DELETE must still fail the cleanup
+
+    expect(received).not.toBeNull()
+
+    Received: null
+
+      175 |
+      176 |   try {
+    > 177 |     expect(error, 'the failed DELETE must still fail the cleanup').not.toBeNull();
+          |                                                                        ^
+      178 |     expect(error.message).toContain(urlA);
+      179 |     expect(error.message).toContain('403');
+      180 |     // One warn: only idA's DELETE failed.
+        at C:\Users\ourde\.codeden\wt\runescape-calc\44702eb6\e2e\trades-cleanup.spec.js:177:72
+
+    Error Context: test-results\trades-cleanup-a-failure-o-ac9c3-every-id-is-still-attempted-chromium\error-context.md
+
+    Retry #1 ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error: the failed DELETE must still fail the cleanup
+
+    expect(received).not.toBeNull()
+
+    Received: null
+
+      175 |
+      176 |   try {
+    > 177 |     expect(error, 'the failed DELETE must still fail the cleanup').not.toBeNull();
+          |                                                                        ^
+      178 |     expect(error.message).toContain(urlA);
+      179 |     expect(error.message).toContain('403');
+      180 |     // One warn: only idA's DELETE failed.
+        at C:\Users\ourde\.codeden\wt\runescape-calc\44702eb6\e2e\trades-cleanup.spec.js:177:72
+
+    Error Context: test-results\trades-cleanup-a-failure-o-ac9c3-every-id-is-still-attempted-chromium-retry1\error-context.md
+
+    attachment #2: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\trades-cleanup-a-failure-o-ac9c3-every-id-is-still-attempted-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\trades-cleanup-a-failure-o-ac9c3-every-id-is-still-attempted-chromium-retry1\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+  3) [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:199:1 ΓÇ║ a cleanup whose DELETEs all fail names every failed URL in the one error 
+
+    Error: the failed cleanup DELETEs must fail the run
+
+    expect(received).not.toBeNull()
+
+    Received: null
+
+      224 |
+      225 |   try {
+    > 226 |     expect(error, 'the failed cleanup DELETEs must fail the run').not.toBeNull();
+          |                                                                       ^
+      227 |     // Both failed DELETEs are named, not just the first (#1159).
+      228 |     expect(error.message).toContain(`cleanup DELETE ${urlA} answered 403`);
+      229 |     expect(error.message).toContain(`cleanup DELETE ${urlB} answered 403`);
+        at C:\Users\ourde\.codeden\wt\runescape-calc\44702eb6\e2e\trades-cleanup.spec.js:226:71
+
+    Error Context: test-results\trades-cleanup-a-cleanup-w-2959e-failed-URL-in-the-one-error-chromium\error-context.md
+
+    Retry #1 ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error: the failed cleanup DELETEs must fail the run
+
+    expect(received).not.toBeNull()
+
+    Received: null
+
+      224 |
+      225 |   try {
+    > 226 |     expect(error, 'the failed cleanup DELETEs must fail the run').not.toBeNull();
+          |                                                                       ^
+      227 |     // Both failed DELETEs are named, not just the first (#1159).
+      228 |     expect(error.message).toContain(`cleanup DELETE ${urlA} answered 403`);
+      229 |     expect(error.message).toContain(`cleanup DELETE ${urlB} answered 403`);
+        at C:\Users\ourde\.codeden\wt\runescape-calc\44702eb6\e2e\trades-cleanup.spec.js:226:71
+
+    Error Context: test-results\trades-cleanup-a-cleanup-w-2959e-failed-URL-in-the-one-error-chromium-retry1\error-context.md
+
+    attachment #2: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\trades-cleanup-a-cleanup-w-2959e-failed-URL-in-the-one-error-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\trades-cleanup-a-cleanup-w-2959e-failed-URL-in-the-one-error-chromium-retry1\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+  4) [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:244:1 ΓÇ║ a cleanup DELETE that cannot be sent fails the run with the failed URL in the message 
+
+    Error: the unsendable cleanup DELETE must fail the run
+
+    expect(received).not.toBeNull()
+
+    Received: null
+
+      266 |   }
+      267 |
+    > 268 |   expect(error, 'the unsendable cleanup DELETE must fail the run').not.toBeNull();
+          |                                                                        ^
+      269 |   expect(error.message).toContain(url);
+      270 |   expect(warnCalls.length).toBe(1);
+      271 |   expect(warnCalls[0][0]).toBe('trades-export: cleanup failed:');
+        at C:\Users\ourde\.codeden\wt\runescape-calc\44702eb6\e2e\trades-cleanup.spec.js:268:72
+
+    Error Context: test-results\trades-cleanup-a-cleanup-D-c5b28-e-failed-URL-in-the-message-chromium\error-context.md
+
+    Retry #1 ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error: the unsendable cleanup DELETE must fail the run
+
+    expect(received).not.toBeNull()
+
+    Received: null
+
+      266 |   }
+      267 |
+    > 268 |   expect(error, 'the unsendable cleanup DELETE must fail the run').not.toBeNull();
+          |                                                                        ^
+      269 |   expect(error.message).toContain(url);
+      270 |   expect(warnCalls.length).toBe(1);
+      271 |   expect(warnCalls[0][0]).toBe('trades-export: cleanup failed:');
+        at C:\Users\ourde\.codeden\wt\runescape-calc\44702eb6\e2e\trades-cleanup.spec.js:268:72
+
+    Error Context: test-results\trades-cleanup-a-cleanup-D-c5b28-e-failed-URL-in-the-message-chromium-retry1\error-context.md
+
+    attachment #2: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\trades-cleanup-a-cleanup-D-c5b28-e-failed-URL-in-the-message-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\trades-cleanup-a-cleanup-D-c5b28-e-failed-URL-in-the-message-chromium-retry1\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+  4 failed
+    [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:87:1 ΓÇ║ a cleanup DELETE answered a failure status fails the run with the failed URL in the message 
+    [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:140:1 ΓÇ║ a failure on one id does not stop the cleanup: every id is still attempted 
+    [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:199:1 ΓÇ║ a cleanup whose DELETEs all fail names every failed URL in the one error 
+    [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:244:1 ΓÇ║ a cleanup DELETE that cannot be sent fails the run with the failed URL in the message 
+  1 passed (5.7s)

@@ -1,0 +1,35 @@
+[WebServer] (node:8360) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:4344) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 21 tests using 1 worker
+
+(node:30340) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-e2e-27072\runescape_calc.db
+  ok  1 [chromium] ΓÇ║ e2e\keyboard-rows-axe.spec.js:189:1 ΓÇ║ changed pages are accessible in default layout: empty states and the converted row lists (6.5s)
+  ok  2 [chromium] ΓÇ║ e2e\methods-guides.spec.js:105:1 ΓÇ║ Methods: the list ranks the methods, and the compare panel holds several without moving the list (2.3s)
+  ok  3 [chromium] ΓÇ║ e2e\methods-guides.spec.js:164:1 ΓÇ║ Guides: the address names the open guide, the editor is a dialog, and an address naming none says so (1.9s)
+news-warnings: cleanup failed: DELETE http://127.0.0.1:54279/api/trades/1 answered 403
+news-warnings: cleanup failed: DELETE http://127.0.0.1:54279/api/trades/2 answered 403
+  ok  4 [chromium] ΓÇ║ e2e\news-warnings-cleanup.spec.js:37:1 ΓÇ║ the news-warnings scenario fails when its cleanup DELETE is refused (492ms)
+  ok  5 [chromium] ΓÇ║ e2e\news-warnings-clock.spec.js:24:1 ΓÇ║ the warnings contract still holds under a clock advanced past the warnings window (7.2s)
+  ok  6 [chromium] ΓÇ║ e2e\news-warnings.spec.js:13:1 ΓÇ║ a joined Update page warns about held items it mentions (187ms)
+  ok  7 [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:87:1 ΓÇ║ a cleanup DELETE answered a failure status fails the run with the failed URL in the message (42ms)
+  ok  8 [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:140:1 ΓÇ║ a failure on one id does not stop the cleanup: every id is still attempted (63ms)
+  ok  9 [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:199:1 ΓÇ║ a cleanup whose DELETEs all fail names every failed URL in the one error (43ms)
+  ok 10 [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:244:1 ΓÇ║ a cleanup DELETE that cannot be sent fails the run with the failed URL in the message (14ms)
+  ok 11 [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:274:1 ΓÇ║ 200 and 404 both pass, warn nothing and leave no trades behind (32ms)
+  ok 12 [chromium] ΓÇ║ e2e\trades-export.spec.js:61:1 ΓÇ║ sets the csv content type, attachment disposition and excluded-non-iso header (10ms)
+  ok 13 [chromium] ΓÇ║ e2e\trades-export.spec.js:75:1 ΓÇ║ emits the list columns as the header row (7ms)
+  ok 14 [chromium] ΓÇ║ e2e\trades-export.spec.js:86:1 ΓÇ║ answers the canonical /export path and the /export.csv spelling alike (13ms)
+  ok 15 [chromium] ΓÇ║ e2e\trades-export.spec.js:99:1 ΓÇ║ uses CRLF record separators (14ms)
+  ok 16 [chromium] ΓÇ║ e2e\trades-export.spec.js:111:1 ΓÇ║ quotes fields with commas and quotes per RFC 4180 (9ms)
+  ok 17 [chromium] ΓÇ║ e2e\trades-export.spec.js:123:1 ΓÇ║ exports the filtered set newest first with no pagination (8ms)
+  ok 18 [chromium] ΓÇ║ e2e\trades-export.spec.js:136:1 ΓÇ║ filters by api_item_id (8ms)
+  ok 19 [chromium] ΓÇ║ e2e\trades-export.spec.js:148:1 ΓÇ║ filters by from/to with date-only to as a whole day (12ms)
+  ok 20 [chromium] ΓÇ║ e2e\trades-export.spec.js:167:1 ΓÇ║ returns the header only when the filtered set is empty (7ms)
+  ok 21 [chromium] ΓÇ║ e2e\trades-export.spec.js:177:1 ΓÇ║ rejects invalid filters with 422 (8ms)
+
+  21 passed (23.3s)
