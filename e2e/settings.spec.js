@@ -118,8 +118,6 @@ async function openIn(page, layout, theme = 'light') {
 
 // ---- The footer's chip grammar, answered with a fixed status ----------------
 const MINUTE = 60 * 1000;
-const HOUR = 60 * MINUTE;
-const DAY = 24 * HOUR;
 // A fixed local clock the page is given (page.clock), so the chips' words are
 // exact and never depend on when the suite runs.
 const NOW = new Date(2026, 11, 20, 12, 0);
