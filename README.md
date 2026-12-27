@@ -517,9 +517,14 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   0-filling them — a stored day whose price is unknown (missing or 0: a row is
   stored when price > 0 or volume > 0) is labelled a gap too, never served as a
   0 quote. Every point carries its kind and age, and the chart overlays are
-  recomputed over the served series unchanged, over priced points only: a window
-  with no priced day answers null instead of averaging 0s in. The archive read is
-  bounded: ranges up
+  counted in stored UTC days, never in served points: they are computed over
+  one point per stored day — the long ranges' downsampling — over a span
+  warmed 199 days before the asked window, so a short range still shows
+  genuine 30/90/200-day averages and the 90-day median when stored history
+  reaches back that far, then mapped onto the served points by day (every
+  capture of a day carries its day's overlay value), over priced points only:
+  a window with no priced day answers null instead of averaging 0s in. The
+  archive read is bounded: ranges up
   to the default 90-day window serve every hourly row (guarded at the capture's
   hourly worst case), longer ranges answer one point per UTC day — that day's newest
   capture — so a densely captured item's response holds a bounded point count, with

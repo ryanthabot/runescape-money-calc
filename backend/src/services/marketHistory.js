@@ -36,6 +36,16 @@ const RANGE_HOURLY_LIMIT = RANGE_HOURLY_DAYS * 24;
 // point in the series: nothing is interpolated and no price is invented.
 const GAP_KIND = 'no stored data';
 
+// The overlays' windows are counted in stored UTC days, never in served
+// points (issue #1237): on an hourly range the served series holds up to 24
+// captures a day, so a point-count window under the "30-day MA" label spans
+// about 30 hours. The route computes the overlays over one point per stored
+// day — the long ranges' own downsampling — warmed by this many days before
+// the drawn window, so the 200-day average can fill at the window's first
+// point when stored history reaches back that far (the legacy view reads the
+// store's whole depth for the same reason).
+const OVERLAY_WARMUP_DAYS = 200 - 1;
+
 const DAY_MS = 86400000;
 
 function utcDay(at) {
@@ -163,6 +173,36 @@ function buildRange({ dailyRows = [], archiveRows = [], fromDay, toDay, now = Da
   return { points, gaps };
 }
 
+// The first UTC day the overlay input spans: OVERLAY_WARMUP_DAYS before the
+// drawn window's start, so a full 200-day window can sit behind the window's
+// first drawn point when stored history reaches back that far.
+function overlayWindowStart(fromDay) {
+  return new Date(dayMs(fromDay) - OVERLAY_WARMUP_DAYS * DAY_MS).toISOString().slice(0, 10);
+}
+
+// Map per-day overlays onto the served points (issue #1237). The overlays
+// were computed over one point per stored UTC day — a window counted in
+// stored days, which is what the "30-day MA" label says — while the served
+// series holds every hourly capture the range covers. Each drawn point
+// carries its own day's overlay value, so the arrays stay index-aligned with
+// the points and two captures of the same day share one value. A point whose
+// day is absent from the per-day series answers null (defensively: a served
+// point's day is stored, so the per-day series holds it).
+function alignOverlaysToPoints(points, perDaySeries, perDayOverlays) {
+  const dayIndex = new Map();
+  (Array.isArray(perDaySeries) ? perDaySeries : []).forEach((point, i) => {
+    if (point && typeof point.at === 'string') dayIndex.set(point.at.slice(0, 10), i);
+  });
+  const at = (key) => {
+    const values = (perDayOverlays && Array.isArray(perDayOverlays[key])) ? perDayOverlays[key] : [];
+    return (Array.isArray(points) ? points : []).map((point) => {
+      const i = typeof point.at === 'string' ? dayIndex.get(point.at.slice(0, 10)) : undefined;
+      return i === undefined ? null : values[i];
+    });
+  };
+  return { ma30: at('ma30'), ma90: at('ma90'), ma200: at('ma200'), median90: at('median90') };
+}
+
 // What answered the range, so the response says which ranges came from which
 // store instead of leaving the reader to guess.
 function describeSources(points, { fromDay, toDay }) {
@@ -190,7 +230,10 @@ module.exports = {
   RANGE_HOURLY_DAYS,
   RANGE_HOURLY_LIMIT,
   GAP_KIND,
+  OVERLAY_WARMUP_DAYS,
   buildRange,
+  overlayWindowStart,
+  alignOverlaysToPoints,
   describeSources,
   archivePrice,
   ageOf

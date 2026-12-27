@@ -932,7 +932,10 @@ function PriceHistoryChart({
   const offered = ranges && ranges.length > 0 ? ranges : null;
   const range = offered?.find((entry) => entry.key === rangeKey) ?? offered?.[offered.length - 1];
   const count = points.length;
-  const recorded = daysStored || points.length;
+  // The overlays gate on stored days, so the fallback count — used when the
+  // answer carries no stored-day count — counts the drawn answer's distinct
+  // UTC days: an hourly range's captures must never read as days.
+  const recorded = daysStored || new Set(points.map(pointDay)).size;
   const safeProbe = probe != null && probe < count ? probe : null;
   const readoutIndex = safeProbe == null ? count - 1 : safeProbe;
   const readout = points[readoutIndex];
@@ -974,7 +977,7 @@ function PriceHistoryChart({
     <div className="history-chart">
       {count < 5 && (
         <p className="history-chart-note history-chart-note-status">
-          Collecting history… — only {count} day{count === 1 ? '' : 's'} recorded so far.
+          Collecting history… — only {recorded} day{recorded === 1 ? '' : 's'} recorded so far.
         </p>
       )}
       {/* While a range ask is in flight the drawn answer stays, with a quiet
