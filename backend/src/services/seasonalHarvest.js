@@ -10,7 +10,8 @@
 // run where every listing has no dated rows leaves the store and the
 // last-harvest stamp exactly as they were, while a run where only some listings
 // are empty upserts the rest and answers 'partial'. Rows are upserted by (type,
-// start, end) and never swept.
+// start, end) and never swept, and they land in the close's one transaction
+// (#970): a crash partway leaves the previous run's rows and record together.
 //
 // Status and counters live in harvest_meta under seasonal_* keys.
 
@@ -90,18 +91,22 @@ function failSeasonalRun(db) {
   })();
 }
 
-// The successful close: the run's counters, its stamp, the per-type figures,
-// the success's own status and the closing lifecycle commit together. Written
-// as seven separate statements before #936, a crash partway left
-// seasonal_last_harvest moved forward while last_success_status, empty_types
-// and rows_by_type still described the previous run - the status read then
-// served the new stamp over the old counters, possibly 'done' for a run that
-// was 'partial'.
+// The successful close: the run's rows (writeRows, when the caller stages
+// some), its counters, its stamp, the per-type figures, the success's own
+// status and the closing lifecycle commit together in one transaction. The
+// meta statements were seven separate writes before #936, and until #970 the
+// row upserts committed in their own transaction just before it: a crash
+// partway left a stitched record - the stamp or fresh rows moved forward
+// while the rest of the record still described the previous run, possibly
+// 'done' for a run that was 'partial' or rows the recorded success never
+// counted.
 function closeSeasonalSuccess(
   db,
-  { status, harvestedAt, occurrences, eventTypes, emptyTypes, rowsByType }
+  { status, harvestedAt, occurrences, eventTypes, emptyTypes, rowsByType },
+  writeRows
 ) {
   db.transaction(() => {
+    if (writeRows) writeRows();
     setMeta(db, 'seasonal_occurrences', occurrences);
     setMeta(db, 'seasonal_event_types', eventTypes);
     setMeta(db, 'seasonal_last_harvest', harvestedAt);
@@ -217,18 +222,23 @@ async function performRefresh() {
        wiki_url = excluded.wiki_url,
        harvested_at = excluded.harvested_at`
   );
-  db.transaction(() => {
-    for (const row of staged.values()) upsert.run({ ...row, harvested_at: harvestedAt });
-  })();
-
-  closeSeasonalSuccess(db, {
-    status,
-    harvestedAt,
-    occurrences: staged.size,
-    eventTypes: harvestedTypeCount,
-    emptyTypes,
-    rowsByType
-  });
+  // One commit for the rows and the record (#970): a crash partway rolls both
+  // back, never the new run's rows beside the previous run's stamp, counters
+  // and status.
+  closeSeasonalSuccess(
+    db,
+    {
+      status,
+      harvestedAt,
+      occurrences: staged.size,
+      eventTypes: harvestedTypeCount,
+      emptyTypes,
+      rowsByType
+    },
+    () => {
+      for (const row of staged.values()) upsert.run({ ...row, harvested_at: harvestedAt });
+    }
+  );
 
   return {
     status,
