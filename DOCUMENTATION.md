@@ -977,7 +977,8 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   a failed request never invents a figure, and it is not rendered as the unknown marker an
   item nothing prices earns (the hero's line names the failure while it stands).
 - **The watchlist API** (`backend/src/routes/watchlist.js`, mounted at `/api/watchlist`;
-  the page is the design direction's slice 8 above): `GET /api/watchlist` serves the stored
+  the page is the design direction's slice 8 above): `GET /api/watchlist` takes no parameters
+  and answers `{ count, items }` - `count` the number of tracked rows, `items` the stored
   rows (`id`, `item_name`, `api_item_id`, `note`, `position`, `created_at`, ordered by
   position then id), each with a `wiki_url` resolved from the catalogue's current name for
   the row's game item id and a `price` object on the same ladder as `GET /api/prices` - the
