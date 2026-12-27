@@ -53,15 +53,19 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   stats map behind the screener and summary is computed
   once per data change and cached in `marketStore` behind a cheap invalidation marker (UTC
   day + a write epoch bumped by every `price_history` write through the module + a
-  `COUNT(*)` row check), so the full-window scan is not paid per view: a changed
+  `COUNT(*)` row check), so the full-window scan is not paid per view. A changed
   marker keeps serving the previous map and schedules one coalesced rebuild on the next
-  event-loop turn (`setImmediate`), so a request never runs the scan (only the first view,
-  with no map yet, builds it, and concurrent first views share one in-flight scan); the
-  scan itself reads the window in keyset-paginated chunks of a few thousand rows with an
-  event-loop yield between chunks (issue #925), so no single synchronous block grows with
-  the catalogue — the first view waits for its map in bounded hops instead of holding the
-  loop for the whole window, and the rebuild holds its coalescing flag until it finishes
-  so calls arriving mid-rebuild neither pay a scan nor queue a second one. Endpoints under
+  event-loop turn (`setImmediate`), never running the scan on the request's stack;
+  `startServer` also warms the map at boot (`warmStatsMap`, the same
+  off-request-path shape), so the first view after a restart or a fresh install joins the
+  warm scan instead of starting a cold one, concurrent views share one in-flight scan, and
+  only a view that finds no map at all (before the warm-up starts, or after a failed one)
+  starts the scan itself. The scan reads the window in keyset-paginated chunks of a few
+  thousand rows with an event-loop yield between chunks (issue #925), so no single
+  synchronous block grows with the catalogue — a view that joins a scan waits for its map
+  in bounded hops instead of holding the loop for the whole window, and the rebuild holds
+  its coalescing flag until it finishes so calls arriving mid-rebuild neither pay a scan
+  nor queue a second one. Endpoints under
   `/api/market`: `screener` (sortable deviation/volume/alch-spread ranking + filters,
   per-item `signals` from `services/marketSignals.js` (surge, dump, accumulation, wide
   spread, thin, alch, overpriced, each with the triggering figure, its kind and age),
@@ -69,7 +73,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   accepts, in the service's order, on every answer, so a screen offers exactly what this
   server filters by),
   `alch` (profit = highalch − price − rune cost; nature 562 / fire 554 prices cached),
-  `history/:id` (last 90 stored points plus `days_stored` — the true stored-day count for the item, not the chart window — and `overlays` with 30/90/200-day moving averages and the 90-day median), `summary` (the dashboard digest: `most_active` and `potential_deals` unchanged, plus `most_traded` (up to 100 items by the stored trailing mean daily volume, with its window), `movers_guide` (largest absolute guide-price percentage change across the stored daily window, signed pct and window per row), `movers_live` (largest 5m-vs-1h reported-average mid move, aged by the feed's block times) and `volume_anomalies` (live 1h volume at least twice the stored daily average converted to an hour, with both figures and the ratio; fewer than three stored days is never flagged). Every figure carries its kind and age, and the lists are ranked as lightweight records with views built only for returned rows), the live-price archive read in its own router: `GET /api/market/archive/:id?from=&to=` (one item's captured live-price series from `services/liveArchive.js`, mounted at `/api/market/archive` in `src/index.js`: the hourly **change-only** capture of the reported-trade feed's /latest instant buy/sell prices into `live_price_archive` (schema 013) — a row only when a side's price changed, so idle items never write; 400-day retention, beyond the wiki's longest series; every point carries its kind and the per-side ages the feed reported; optional ISO `from`/`to` bounds the window (a date-only `to` covers that whole UTC day), `limit` caps the count). Both market-history reads answer local-first: the stored rows serve whether or not the catalogue is reachable — a fresh boot with upstream trouble included — the display name resolves from the warm catalogue when it happens to be available and stays null otherwise, and the 404 keeps only its healthy-catalogue shape (an id the app holds nothing for and the warm catalogue does not know); the ranged read of the same history path: `GET /api/market/history/:id?days=N` (1..400, the archive's retention; without `days` the legacy last-90 answer is unchanged) serves the last N UTC days from the app's own stores through `services/marketHistory.js` — the archive read is bounded (issue #573): ranges up to the default 90-day window serve every hourly archived row (`liveArchive.getSeries`, guarded at the capture's worst case of one row per hourly tick, 90 × 24) and longer ranges answer one point per UTC day, that day's newest capture (`liveArchive.getSeriesPerDay`), so a densely captured item's served point count is a documented constant with fewer, coarser points as the only visible difference; per UTC day the archive's rows answer when it has any (verbatim buy/buyTime/sell/sellTime plus `capturedAt`, `at`, a chart `price` (the midpoint of the stored sides) and its age), else that day's daily `price_history` row (kind `daily`, with `at` and age; inside the wiki's 90-day window the existing backfill can fill these from upstream), else nothing; days with no stored point are grouped in `gaps` as `{from, to, days, kind: 'no stored data'}` and never become interpolated or 0-filled points; `overlays` are `chartStats.buildOverlays` over the served series unchanged (30/90/200-point moving averages and the 90-point median), and `sources` says what answered the range; it does not cover archive retention or pruning, the replay mode or any UI, `indexes` (the six wiki Grand Exchange market
+  `history/:id` (the last 90 priced stored points, read across the store's whole depth — a stored 0-price day is an unknown-price day, not a quote, so the window reaches past it — plus `days_stored`, the true stored-day count for the item, not the chart window, and `overlays` with 30/90/200-day moving averages and the 90-day median, computed over priced points only), `summary` (the dashboard digest: `most_active` and `potential_deals` unchanged, plus `most_traded` (up to 100 items by the stored trailing mean daily volume, with its window), `movers_guide` (largest absolute guide-price percentage change across the stored daily window, signed pct and window per row), `movers_live` (largest 5m-vs-1h reported-average mid move, aged by the feed's block times) and `volume_anomalies` (live 1h volume at least twice the stored daily average converted to an hour, with both figures and the ratio; fewer than three stored days is never flagged). Every figure carries its kind and age, and the lists are ranked as lightweight records with views built only for returned rows), the live-price archive read in its own router: `GET /api/market/archive/:id?from=&to=` (one item's captured live-price series from `services/liveArchive.js`, mounted at `/api/market/archive` in `src/index.js`: the hourly **change-only** capture of the reported-trade feed's /latest instant buy/sell prices into `live_price_archive` (schema 013) — a row only when a side's price changed, so idle items never write; 400-day retention, beyond the wiki's longest series; every point carries its kind and the per-side ages the feed reported; optional ISO `from`/`to` bounds the window (a date-only `to` covers that whole UTC day), `limit` caps the count). Both market-history reads answer local-first: the stored rows serve whether or not the catalogue is reachable — a fresh boot with upstream trouble included — the display name resolves from the warm catalogue when it happens to be available and stays null otherwise, and the 404 keeps only its healthy-catalogue shape (an id the app holds nothing for and the warm catalogue does not know); the ranged read of the same history path: `GET /api/market/history/:id?days=N` (1..400, the archive's retention; without `days` the legacy last-90 answer is unchanged) serves the last N UTC days from the app's own stores through `services/marketHistory.js` — the archive read is bounded (issue #573): ranges up to the default 90-day window serve every hourly archived row (`liveArchive.getSeries`, guarded at the capture's worst case of one row per hourly tick, 90 × 24) and longer ranges answer one point per UTC day, that day's newest capture (`liveArchive.getSeriesPerDay`), so a densely captured item's served point count is a documented constant with fewer, coarser points as the only visible difference; per UTC day the archive's rows answer when it has any (verbatim buy/buyTime/sell/sellTime plus `capturedAt`, `at`, a chart `price` (the midpoint of the stored priced sides; a stored 0 side is an unknown side, never a quote) and its age), else that day's daily `price_history` row (kind `daily`, with `at` and age; inside the wiki's 90-day window the existing backfill can fill these from upstream), else nothing; days with no stored point — and stored days whose price is unknown (missing or 0, the rule #921 gave the Screener's stats) — are grouped in `gaps` as `{from, to, days, kind: 'no stored data'}` and never become interpolated, 0-filled or 0-quoted points; `overlays` are `chartStats.buildOverlays` over the served series unchanged (30/90/200-point moving averages and the 90-point median, each window reading its priced points only: a window with no priced data answers null rather than averaging 0s in), and `sources` says what answered the range; it does not cover archive retention or pruning, the replay mode or any UI, `indexes` (the six wiki Grand Exchange market
   indexes with their day change, from `services/marketIndexes.js`: one `/latest` request
   for all six plus each index's cached `/last90d` series, refreshed on the same hourly
   poller tick; each served index carries `series_fetched_at`, the moment its own series
@@ -472,13 +476,25 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `listHeldItems`: the trades replay's positions with `quantity_held > 0`, read with no
   catalogue or price call) whose names the cached page text mentions: case-, punctuation- and
   possessive-normalised whole-phrase containment with word boundaries and one tolerated
-  trailing plural `s`/`es` (irregular plurals are never guessed). Each warning is labelled
+  trailing plural `s`/`es` (irregular plurals are never guessed). Each target's name resolves
+  by id from the cached catalogue (`getItemMappingCached`, which never fetches): the
+  catalogue's current name is the identity for a resolved id (#948's rule) and the stored
+  trade name only the fallback, so a holding logged under a stale name still matches a page
+  titled with the item's current name — the stored name may additionally match (both
+  spellings are the same item by id), and the served name carries the resolved identity
+  name. The warning's `wiki_url` agrees with that name: the catalogue name's page for a
+  resolved id, and for the stored fallback only when it is a page title — a name made only
+  of digits is the bare id the offer-reader ingest stored while the catalogue was cold
+  (`routes/trades.js`), and answers null rather than a wiki page that does not exist
+  (#1004's rule, #1040). Each warning is labelled
   `match` or `candidate`: a name shorter than 8 normalised characters, or one every word of
   which is in the shipped `COMMON_WORDS` list (rune names and stack-generic words), is a
-  `candidate`, never asserted. An item watched and held yields one warning with `kinds`
+  `candidate`, never asserted; the warning takes the strongest label the page actually
+  backs across the target's names. An item watched and held yields one warning with `kinds`
   `["held","watched"]`.
-  `GET /api/news/warnings` reads the stores only (no upstream call, no catalogue or price
-  read - the held set is the trades replay): joined announcements
+  `GET /api/news/warnings` reads the stores only (no upstream call and no price read - the
+  held set is the trades replay, and the names resolve from the cached catalogue alone,
+  a cold cache falling back to the stored names): joined announcements
   within a 90-day window, newest first, each warning carrying the item (id, name, wiki link),
   its kinds and match label, the announcement (title, category, `published_at` with its age,
   canonical link) and the wiki Update page (title, link, matched URL, cached-text age); it also
@@ -491,7 +507,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   involvement; `/share` page decodes and saves. Import holds the codec's own caps:
   `frontend/src/shareCodeLimits.js` refuses a fragment or pasted text over 200 000
   characters before decoding (the longest code the encoder writes — multi-byte text at
-  every field cap — is about 171 000 characters), a decoded description (5000), skill
+  every field cap — is about 171 900 characters), a decoded description (5000), skill
   (100), intensity (50) or wiki_url (500) past its cap, and a decoded base_xp (finite,
   at least 0, rounded to 2 decimals) or iterations_per_hour (integer 0..1 000 000)
   past the encoder's bounds; the `/share` page and My Methods' import both use
@@ -512,9 +528,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
    shape each, no alias props), FormControls (Field, TextInput, Select, Checkbox;
    `size="sm"` for dense toolbars), the one button family `.ds-btn` and the shared
    Modal (ConfirmModal is its danger wrapper) - a dialog renders into `<body>`, so it
-   covers the whole window whatever page opened it and the page behind it stays
-   still; dev-only showcase at /components and /dev/components, whose form sections
-   take part in the layout setting; control sizes, dialog widths and the status
+   covers the whole window whatever page opened it, the page behind it stays
+   still and focus stays inside it (pulled back when it leaves, and when a busy
+   action disables the control that had it); dev-only showcase at /components
+   and /dev/components, whose form sections take part in the layout setting;
+   control sizes, dialog widths and the status
    tints are tokens (`--control-h`, `--control-h-sm`, `--dialog-width`,
    `--success-soft`, `--warning-soft`, `--error-soft`),
   elevated gold ledger totals on collections, favicon, light-mode contrast retune.
@@ -557,8 +575,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   window becomes visible and when a page reports fresh figures (`MarketStatusProvider` in
   `components/DataStatus.js`), and shows the chip in the footer above Settings: "Live ·
   updated 12:04", "Stale · 3 days" from 48 hours, "Refresh failed · 2 hr old", "No data
-  yet" or "Status unavailable", with a dot that turns amber for stale and failed. The
-  footer stacks a second chip for the live-price archive capture once it has an outcome:
+  yet" or "Status unavailable", with a dot that turns amber for stale and failed. It ages
+  by the newest of `last_snapshot`, `last_live_prices` and `last_guide_prices`, so it is
+  never older than an open price table's own age chip, which ages the same catalogue fetch.
+  The footer stacks a second chip for the live-price archive capture once it has an outcome:
   the same grammar and states, aged by `last_archive_capture` and warning when
   `archive_capture_failed_at` is newer than the last success (the failure's moment is the
   age when there never was one). The archive is deliberately not folded into the price
@@ -594,7 +614,17 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
    loaded count stay, and the shared `ErrorState` takes the loading line's place under the
    rows (`DataTable`'s `loadMoreError`) with a Retry that asks for that chunk again at its
    own offset; the sentinel stays quiet until then. Only a failed first chunk is the page's
-   error (#698).
+   error (#698). The machine behind every chunked list — the query key, the revision of a
+   re-read and the attempt, the offset the next chunk asks for, the fresh-vs-append answer,
+   the failed-chunk split and the sentinel guard — is one shared hook,
+   `frontend/src/useChunkedList.js`, which the pages (these two, Trades, the
+   market home's price tables and the Screener) feed their own request builder,
+   failure wording and answer side effects. Its `refresh()` re-reads the same
+   query from its first chunk after a change is saved, the rows staying on
+   screen marked busy, and it keeps the answer's own data beside the rows so a
+   page's extra figures (Trades' unreadable-date count, a price table's name
+   and price meta, the Screener's history coverage) live exactly as long as
+   the answer they came from.
 - **The item page and the market home in the design direction** (slice 5 of
   `docs/design/direction.md`; its section 6.15 holds every decision): `/search` is two views on
   one route. **`/search?item=<id>` is the item page**: the item header (sprite, the name as the
@@ -603,14 +633,28 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   trade age) and the block averages as a strip of `Stat`s; **What to offer** as a strip of four
   (`components/OfferHint.js`: the margin after tax, the margin, the two offers — a side with no
   suggestion is the em dash with the route's reason, and so are both margins until the route
-  answers `margin` / `margin_after_tax`); the price history in a `Section` with range chips;
+  answers `margin` / `margin_after_tax`); the price history in a `Section` with range chips
+  (a ranged answer's `gaps` drawn as hatched, labelled unknown stretches, the price line and
+  every moving-average overlay broken across them, their spans named in the chart's accessible
+  description and listed in a visible note under it; a gap is cut to the answer's `range`
+  narrowed to the pressed window, and one at the window's edge keeps its days as slots at the
+  plot's edge, so a range whose data stops early never reads as if it reached the end; a band
+  too narrow for its span shows the length alone; a day with no stored price is a gap, not a
+  point, so a volume stored for it has no bar — the chart reads a price per point and its
+  overlays are index-aligned to the points);
   the facts as a strip; "Where it comes from" as a shared `Section`; and a quantity calculator
   whose "Spend (gp)" field is the shared `MoneyInput` (a budget sets the quantity it buys).
   **`/search` is the market home**: the item search (the shared `ItemPicker`, controlled by the
   page so its results survive an item page) and, beside it, the curated price tables of
   `GET /api/market/tables` — rares, dyes, boss drops and collections as chips, Jagex's
   categories as one select — each one the shared `DataTable` over `GET /api/market/tables/:id`,
-  loaded in chunks of 200. The parts the slice added to the design system are in the
+  loaded in chunks of 200. A row opens the item page by its id; a row without one (a drop the
+  catalogue never resolved) is listed unpriced and presents no action (`canOpenRow`). A
+  failed later chunk is the list's own failure, never the page's: the rows, the count, the
+  loaded count and the sort stay, and the shared `ErrorState` takes the loading line's place
+  under the rows (`DataTable`'s `loadMoreError`) with a Retry that asks for that chunk again
+  at its own offset; the sentinel stays quiet until then. Only a failed first chunk is the
+  page's error (#698, #949). The parts the slice added to the design system are in the
   direction's section 6.9 (`Chip`, `Region`, the hero `Section` and `Money`, the chart's
   ranges). A result row opens the item's own page and the address names it; the page's three
   files are clean under `react-hooks/set-state-in-effect`.
@@ -625,7 +669,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
    list is the shared `DataTable` in the log's own order (`sortable={false}`, whose toolbar
    now still carries a summary and the Table | Cards switch), and a row the server flags
    `traded_at_iso: false` shows its stored spelling with an "Unreadable date" badge and a
-   note saying what that means. The one backend change: each listed trade now carries
+   note saying what that means. Its edit dialog never guesses that date: the day and time
+   open empty (the day required), the stored spelling is the field's hint, and a save is
+   refused until a day is chosen, the refusal naming the stored spelling. The one backend
+   change: each listed trade now carries
    `wiki_url`, resolved from the warm catalogue by its canonical item id (never a fetch;
    null while the catalogue is cold or holds no such id), as the saved, frequent and
    collection lists do. `Trades.js` is clean under `react-hooks/set-state-in-effect`;
@@ -818,7 +865,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   longer knows is labelled "Not in the catalogue" and counts nothing toward the total;
   an item the catalogue knows but prices nowhere (`price: null`, `source: 'unknown'`)
   renders the unknown marker, never a fabricated 0 gp; a failed price request keeps
-  the list with one inline error and a Retry.
+  the list with one inline error and a Retry. The collections pages share the pattern:
+  a failed load (Collections, Frequent Items, Collection Detail's own load) renders its
+  error with a Retry, a load error is kept apart from mutation feedback so the Retry
+  never attaches to a failed create, pin or delete, and Collection Detail's failed
+  prices request is an inline `price-error` with a Retry whose unanswered figures read
+  "Unavailable" — a failed request never renders the unknown marker that stands for an
+  item nothing prices.
 - **Calculators: Invention machines** (`backend/src/routes/calculators.js`,
   constants in `backend/src/data/invention-machines.json` through
   `services/inventionMachines.js`, page `frontend/src/pages/Calculators.js`):
@@ -1030,7 +1083,20 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   realized P/L per sell (proceeds minus the Grand Exchange sale tax from geTax.js, minus
   cost basis at the average), unrealized value at the position's current price with its
   kind and age, and a break-even sale price after tax; plus totals (invested, realized,
-  unrealized, net worth). Each position's `current_price` labels its own price: kind
+  unrealized, net worth). The replay's oversell conventions are deliberate and pinned by
+  positions.test.js: a sale that takes the holding negative still realizes its whole sold
+  quantity at the going average — proceeds minus tax minus sold quantity × average — and
+  a non-positive holding keeps no basis, so a later buy's covering units (the ones that
+  just close the short) carry no cost basis and only the units beyond the cover average
+  in. Each served position's `item_name` is the catalogue's current name when its
+  `api_item_id` resolves in the catalogue, else the newest trade's stored item name
+  (newest by traded_at, then id), else the bare item id — a renamed holding shows the
+  catalogue name, not the stale log name (#948's rule). Each position's `wiki_url` agrees
+  with that label: the catalogue name's page for a resolved id, the stored trade name's
+  page only when that name is a page title — a name made only of digits is the bare id
+  the offer-reader ingest stored while the catalogue was cold (routes/trades.js), and it
+  answers null rather than a wiki page that does not exist. Each position's `current_price`
+  labels its own price: kind
   `latest` (a live WeirdGloop `/latest` price) carries the feed's own instant as
   `fetched_at` and its age as `age_seconds` — the response's timestamp for that entry,
   exposed by `services/weirdgloop.js` beside the prices (`getLatestTimestamps`), never the
@@ -1041,8 +1107,12 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   change with the meta: an item with an unknown price answers prices_known: false with null
   price-dependent figures. Read-only GET; no harvest or upstream work beyond the normal
   price path. Both portfolio routes replay through the one position logic in
-  services/positions.js (average-cost buys, tax-aware sells), each sale taxed by its own
-  trade row's stored item name, so a mid-log rename cannot move a sale's exemption. A
+  services/positions.js (average-cost buys, tax-aware sells). Each sale's bond
+  exemption resolves like the served label: the catalogue's current name for the row's
+  resolved api_item_id, the stored row name only for a row with no resolvable id
+  (#1001), per trade, so a mid-log rename cannot move a sale's exemption. The
+  net-worth series reads that identity from the cached catalogue only (never a fetch),
+  keeping its stored-only contract. A
   stored api_item_id spelling is canonicalized (services/itemIds.js) before it is joined
   to the catalogue or price_history, so a leading-zero id prices like its plain form.
   Trades replay in instant order, then record id - the same `byTradedAt` order the
@@ -1050,8 +1120,18 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   spelling with an offset ('2026-03-25T23:00:00+02:00' is 21:00Z) sorts wrongly as text
   and would apply a sale before its buy. A legacy loose spelling the strict grammar
   rejects has no instant: it sorts after the placed trades, by stored text then id, so
-  the order stays deterministic. Break-even starts from the tax-derived bound around
-  the average cost rather than scanning up from it one gp at a time. The same replay is
+  the order stays deterministic. The replay consumes the trades list's
+  `unsafe_product` flag (services/tradeProduct.js, the one rule both sides share): a
+  flagged trade's cost enters the basis from `quantity_times_price` - the exact
+  product - carried beside the float sum as a BigInt and divided into the average
+  once, so the digits past `Number.MAX_SAFE_INTEGER` are never lost to the float
+  product; the carry ends at a partial sale (whose retired basis is float-derived),
+  and fields that are not whole numbers take the float path unchanged. Break-even starts from the tax-derived bound around
+  the average cost rather than scanning up from it one gp at a time, and its bond
+  exemption reads the same resolved name the served label carries - a bond logged under
+  an old name or a typo keeps its exemption, and a non-bond whose stored name says Bond
+  gains none - and the replay's sale tax reads it too, so realized P/L, break-even and
+  the net-worth series agree about one holding. The same replay is
   exposed as `listHeldItems` - the still-held item id, stored name and quantity, with no
   catalogue or price read - which the update warnings use.
 - **Portfolio CSV export** (`backend/src/routes/portfolio.js`, `backend/src/services/portfolioSnapshot.js`):
@@ -1063,7 +1143,12 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `unrealized_pnl`, `break_even_price`, `price`, `price_kind`, `price_age_seconds`,
   `prices_known`, then the totals row's `invested`, `realized`, `unrealized` and
   `net_worth` (empty on position rows). A holding with an unknown price leaves its
-  price-dependent cells empty with `prices_known` false, never a 0. Text cells go through
+  price-dependent cells empty with `prices_known` false, never a 0. The `item_name`
+  column carries the same resolved label the snapshot serves (the catalogue's current
+  name for a resolved `api_item_id`, else the newest trade's stored name, else the item
+  id), and `realized_pnl` the same oversell replay: a sale taking the holding negative
+  realizes its whole sold quantity at the going average, and a later buy's covering
+  units carry no cost basis. Text cells go through
   the shared CSV writer (`services/csv.js`) the trade log's export uses too, so a text
   cell beginning with `=`, `+`, `-`, `@`, a tab or a carriage return is prefixed with a
   single quote; cells the route knows are numeric are written unguarded, so a negative P/L
@@ -1073,7 +1158,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `GET /api/portfolio/networth?from=&to=` replays the recorded trades day by day through
   the same shared position logic and values each day's holdings at the stored daily
   price_history price — one point per UTC day with invested, realized (cumulative),
-  unrealized, net worth, prices_known and price_age_days. `from`/`to` are optional UTC
+  unrealized, net worth, prices_known and price_age_days. The shared replay carries the
+  snapshot's oversell conventions: a sale taking a day's holding negative realizes its
+  whole sold quantity at the then-going average, and a later buy's covering units carry
+  no cost basis. `from`/`to` are optional UTC
   dates (YYYY-MM-DD): the default serves the stored window (the earliest stored day —
   first trade or first stored price of a traded item — through today, UTC) clamped to the
   newest 366 days; an explicit window wider than that 366-point cap answers 422 naming
@@ -1113,10 +1201,45 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   item, resolved from the warm catalogue by the canonical item id as the saved, frequent
   and collection lists answer it (`getItemIndexCached`, so the list never starts an
   upstream fetch; null while the catalogue is cold or holds no such id).
+  Writes carry the contract from #836: `quantity` and `price_each` each pass
+  `parsePositiveInteger` (a whole number from 1 to 1,000,000,000), and their
+  product must stay at most `Number.MAX_SAFE_INTEGER` (9007199254740991) — the
+  portfolio replay multiplies the pair in float, and a larger product silently
+  loses precision in the cost basis and P/L — so a larger pair is answered 422
+  (`quantity * price_each must be at most 9007199254740991`). Rows stored before
+  that cap are never rewritten: every trade the list, the single-trade
+  responses of create, update and ingest and each CSV export row serve carries
+  `unsafe_product`, true when the stored `quantity × price_each` exceeds the
+  safe range (for whole fields computed exactly, with BigInt, so it never
+  inherits the float's error), and when it is true and both stored fields are
+  whole numbers also `quantity_times_price`, the exact product as a decimal
+  string. A row stored before the write validators can hold a non-whole
+  (rounded) field: the flag is then the float rule's answer and the exact
+  string is omitted, never approximated, so a consumer reads `unsafe_product`
+  true without it as "the exact product is unavailable" (an older response
+  shape carries no `unsafe_product` at all).
+  Surfacing only — recomputing or migrating the stored rows is not this route's
+  job. Both fields are consumed, never ignored: the portfolio replay
+  (`services/positions.js`, shared with the net-worth series) computes a flagged
+  trade's cost from `quantity_times_price` instead of the float product, and the
+  Trades page shows a flagged row's exact total through the shared money figure
+  (the row, its delete confirmation, and the summary strip, whose sums add the
+  exact products as BigInt and keep an exact sum's digits rather than going
+  unknown past the safe range; a total with no exact product stays unknown).
+  The unknown case carries a short "Too large to show" flag, and one `Note`
+  under the strip explains it in the player's terms (no exact product was
+  stored, so the portfolio uses the rounded total). The flag and the figure
+  point at that note with `aria-describedby`, so the explanation is real text
+  in the accessibility tree, never a pointer-only `title`.
   `GET /api/trades/export` streams the whole filtered set as RFC
   4180 CSV with the same order and exclusion (the older `/export.csv` spelling still
   answers), and names how many a date filter dropped
-  in the `X-Trades-Excluded-Non-Iso` response header (0 when none). Any cell whose text
+  in the `X-Trades-Excluded-Non-Iso` response header (0 when none). Its rows end with
+  the same two derived columns the list serves (`unsafe_product`, then
+  `quantity_times_price`, empty when unavailable), so the export is
+  self-describing: a spreadsheet multiplying `quantity` by `price_each` can see
+  when that product lost precision, and can read the exact product where there is
+  one. Any cell whose text
   begins with `=`, `+`, `-`, `@`, a tab (0x09) or a carriage return (0x0D) — player-entered
   notes and wiki-sourced item names alike — is prefixed with a single quote so it cannot
   evaluate as a formula when the file opens in Excel or LibreOffice, at the cost that a
@@ -1251,7 +1374,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   routes keep their normal catalogue price path, starting no harvest or wiki work).
 - **Auto-update, the updater module** (`desktop/updater.js`): the shell's update policy around electron-updater's `autoUpdater`, which the wiring (a protected-area change that follows) creates and passes in. `createUpdater({ autoUpdater, version, log, notify, onChange })` turns on background download and install-on-quit, allows prereleases only when the running version is one (a `2.0.0-beta.x` build receives beta builds), maps events to two notifications ("A new version is downloading", "Restart to update"), and installs on the spot only through `quitAndInstall()`, on an explicit request. `check()` never throws or rejects and nothing touches the network before it; the feed is the `latest.yml` electron-builder publishes to this repository's GitHub Releases. Unit-tested with a fake `autoUpdater` in `backend/test/desktop-updater.test.js`; how updates work is in `desktop/README.md`.
 - **Auto-update, the portable build** (`desktop/portable-updater.js`): the portable exe is an NSIS launcher that unpacks the app under `%TEMP%`, so electron-updater cannot update the player's own file; this module does. `createPortableUpdater({ currentVersion, launcherPath, log, notify, onChange })` — the same plain-module shape, with `fetch`, the file system and `spawn` injected — reads this repository's GitHub release list (cached for four hours per app run; the tray's "Check for updates" asks again), puts the newest published release that is newer than the running version (a beta takes betas and finals, a final takes finals) and carries `RuneScape-Money-Calc-<version>.exe` on offer, and on an explicit "Download update" streams that asset into the launcher's folder and checks its SHA-256 against the release's `digest` (no digest or a mismatch: the file is deleted and nothing is installed). On "Restart to update", or on quit with a verified download waiting, it renames the launcher to `.old`, moves the download into its name and starts a detached helper that relaunches the app about two seconds later; where the folder cannot be written, it offers the release page instead. `check()` and `download()` never reject; it is off unless `PORTABLE_EXECUTABLE_FILE` is an absolute `.exe` path. Unit-tested with fakes in `backend/test/desktop-portable-updater.test.js`; its wiring is in `desktop/main.js` (a protected area) and the details are in `desktop/README.md`.
-- **Grand Exchange sale tax** (`backend/src/services/geTax.js`, used by `decorateMethod` in `routes/methods.js`, by the shop-deals screener in `routes/shops.js` and by the Invention machine calculators in `routes/calculators.js`, each conversion's `costs.tax`; the two agree, pinned across a price spread by `backend/test/geTaxAgreement.test.js`): the rule from the RuneScape Wiki's [Grand Exchange](https://runescape.wiki/w/Grand_Exchange) article (Trade tariff) is 2% of each sale, paid by the seller, rounded down per item, with items traded below 50 gp and bonds exempt. `taxPerItem(unitPrice)` and `taxOnSale({unitPrice, quantity, name})` are pure functions with no I/O returning `{exempt, perItem, total, net}`; a null or non-finite price pays no tax and leaves the net null. Every decorated method keeps its before-tax `profitPerIteration`/`profitPerHour` and adds `tax` and `totalAfterTax` on each Grand-Exchange-priced output (an entry with `fixed_cost` gets none), plus method-level `taxPerIteration`, `profitPerIterationAfterTax` and `profitPerHourAfterTax` (null without a rate or with unknown prices). On the outputs, `tax` is the per-item tax, not the line's total: a line's tax total is `tax × quantity`, mirroring how `price` is per unit and `total = price × quantity`, and `totalAfterTax` is the line's net total — its `total` less its `tax × quantity`. Method-level `taxPerIteration` is the sum of the outputs' `tax × quantity`.
+- **Grand Exchange sale tax** (`backend/src/services/geTax.js`, used by `decorateMethod` in `routes/methods.js`, by the shop-deals screener in `routes/shops.js` and by the Invention machine calculators in `routes/calculators.js`, each conversion's `costs.tax`; the three agree, pinned across a price spread by `backend/test/geTaxAgreement.test.js`): the rule from the RuneScape Wiki's [Grand Exchange](https://runescape.wiki/w/Grand_Exchange) article (Trade tariff) is 2% of each sale, paid by the seller, rounded down per item, with items traded below 50 gp and bonds exempt. `taxPerItem(unitPrice)` and `taxOnSale({unitPrice, quantity, name})` are pure functions with no I/O returning `{exempt, perItem, total, net}`; a null or non-finite price pays no tax and leaves the net null. Every decorated method keeps its before-tax `profitPerIteration`/`profitPerHour` and adds `tax` and `totalAfterTax` on each Grand-Exchange-priced output (an entry with `fixed_cost` gets none), plus method-level `taxPerIteration`, `profitPerIterationAfterTax` and `profitPerHourAfterTax` (null without a rate or with unknown prices). On the outputs, `tax` is the per-item tax, not the line's total: a line's tax total is `tax × quantity`, mirroring how `price` is per unit and `total = price × quantity`, and `totalAfterTax` is the line's net total — its `total` less its `tax × quantity`. Method-level `taxPerIteration` is the sum of the outputs' `tax × quantity`.
 
 ## Data sources (current)
 
@@ -1262,7 +1385,7 @@ from documented RuneScape Wiki sources
 | Field | Source |
 |---|---|
 | id, name, examine, members, icon, highalch, lowalch, buy limit, value | `https://prices.runescape.wiki/api/v2/rs/mapping` (1 h cache) |
-| price | per-item `/latest` price (5 min cache), then `Module:GEPricesByIDs/data.json`; `routes/search.js` falls back to the item's value |
+| price | per-item `/latest` price (5 min cache; a non-positive price is absent, never a quote), then `Module:GEPricesByIDs/data.json`; `routes/search.js` falls back to the item's value |
 | volume | `/latest` volume, then the last `/last90d` point, then `Module:GEVolumes/data.json` |
 | latest price, 90-day history | `https://api.weirdgloop.org/exchange/history/rs/{latest,last90d}` (5 min / 30 min cache) |
 | the six wiki market indexes (value, day change, each figure's own age) | the exchange API's index ids (`GE Common Trade Index`, `GE Food Index`, `GE Herb Index`, `GE Log Index`, `GE Metal Index`, `GE Rune Index`): one `/latest` request for all six plus each index's `/last90d` series, cached in `services/marketIndexes.js`, refreshed on the hourly poller tick, served by `GET /api/market/indexes` — a read refreshes only what is due (30-minute series TTL, 5-to-30-minute failure back-off, 5-minute hold after a failed `/latest`), so one failing series stays marked stale without failing the endpoint; each served index names its own series fetch (`series_fetched_at`), so a backed-off day change carries its age rather than the run's `fetched_at` |
@@ -1366,6 +1489,11 @@ or an entry of the CORS allow-list (`RS_CALC_ALLOWED_ORIGIN` adds entries). Requ
 `Origin` (tests, command-line tools) pass. Reads are read-only: `GET /api/search/:itemId`
 changes nothing, and the item view is recorded by `POST /api/frequent_items/:itemId/view`,
 which `getItemDetail` in `frontend/src/api.js` calls after the detail request succeeds.
+Every id-bearing route parses its path id through the shared `parseIdParam`
+(`middleware/queryParams.js`, digits only), so a malformed id (`1abc`, `0x10`, `1.5`,
+`-1`, an empty segment) answers the route's own not-found 404 and never acts on the
+number a bare `parseInt` would truncate it to (`backend/test/routeIdGuard.test.js`
+pins one malformed id per route family).
 
 ## Verification summary (all executed 2026-10-06)
 Backend tests (Jest + Supertest) pass; `npm run verify:seeds` clean; live browser E2E of every page
@@ -1386,10 +1514,32 @@ a forgotten stub cannot leak to the network (loopback stays open for supertest).
 guard (`backend/test/allowListGuard.test.js`) also fails the suite when any file under
 `backend/src` membership-tests a plain-object allow-list with `in` (which accepts
 `Object.prototype` names such as `constructor`); own-property tests (`Object.hasOwn`) and an
-array's `includes` are the accepted shapes.
+array's `includes` are the accepted shapes. The backend's one string ordering for every
+machine-read sort — response orders, tie-breaks, the page fingerprint — is
+`services/compareCodeUnits.js` (UTF-16 code-unit order), because `String.prototype.localeCompare`
+answers by the machine's locale and ICU build; a second source-scan guard
+(`backend/test/compareCodeUnitsGuard.test.js`, sharing `backend/test/sourceScan.js` with the
+allow-list guard) fails the suite on any `localeCompare` the code under `backend/src` reads —
+the bare dot call, a rename through `.call`, a bare binding such as
+`String.prototype.localeCompare`, or a bracket-access key (`a['localeCompare'](b)`), while a
+mention in a comment or string text passes. Its allow-list has been empty since #1002
+converted the last two `seasonalPatterns.js` sorts to the named comparator; an entry returns
+only while an open pull request owns a new site's conversion, and fails the suite once its
+call site is gone.
 The whole-service WeirdGloop mock (`backend/test/weirdgloopMock.js`) derives
 `getItemIndexCached` from the current `getItemMapping` stub with production's own index
 builder, so stubbing the catalogue alone cannot leave an index naming the fixture's items.
+The news-warnings suites carry a permanent clock-advanced guard (#972):
+`backend/test/newsWarningsClock.test.js` re-runs `newsWarnings.test.js` in the same Jest
+pass under a `Date` shifted ~8.5 years past the 90-day warnings window, and
+`e2e/news-warnings-clock.spec.js` drives the shared scenario (`e2e/newsWarningsScenario.js`)
+against its own spawned `e2e/server-clock.js` backend under the same shift — so a
+window-relevant fixture re-pinned to a literal calendar date fails the day the pin lands,
+not months later. The shift has one definition, `backend/test/clockShift.js` (`OFFSET_MS`
+and the `ShiftedDate` drop-in), required by both harnesses so they cannot drift apart; the
+bare no-argument `Date()` reads the shifted clock like `Date.now()`, while argument-taking
+forms keep the real Date's behaviour and `new Date(value)` / `Date.parse` stay unshifted
+(#1029).
 
 ## Releases (Goal 10, part 1)
 
@@ -1428,8 +1578,10 @@ protected-area pull requests for the owner.
   them from the first-parent history of `origin/master`. Each merged pull request is one
   commit there: a squash (`title (#number)`) or a merge commit (`Merge pull request #N from
   …`, title in its body). A direct push is neither and is left out. One bullet per pull
-  request, grouped by Conventional Commit type — Features, Fixes, Tests, Docs, Chores — with
-  an Other group for a title that carries no type, rather than a guess. No token is needed;
+  request, grouped by Conventional Commit type into Features, Fixes, Tests, Docs and
+  Chores: the factory's `bug(...)` titles join Fixes, `perf`, `lint`, `tech_debt` and
+  `merge` join Chores, and an Other group holds a title that carries no type, rather than
+  a guess. No token is needed;
   the clone must be full and fetched (`actions/checkout` with `fetch-depth: 0`). Without
   `--since` every merged pull request is listed, which is what a first release needs.
 - **Attribution and disclaimer.** `ATTRIBUTION.md` at the root ships beside the executable

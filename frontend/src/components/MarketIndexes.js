@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import { getApiErrorMessage, getMarketIndexes } from '../api';
 import { MISSING, formatNumber } from '../money';
 import { formatTimeAgo } from '../timeAgo';
+import { DataStatus, describeDataStatus } from './DataStatus';
 import Badge from './Badge';
 import Change from './Change';
 import EmptyState from './EmptyState';
@@ -96,8 +97,17 @@ function MarketIndexes() {
             const age = formatTimeAgo(index.updated_at);
             // The day change's own age: when the series behind it was last
             // fetched, not the response's freshness — a backed-off series is
-            // older than the run, and says so here. No series yet, no age.
-            const changeAge = formatTimeAgo(index.series_fetched_at);
+            // older than the run, and says so here. The line exists only when
+            // there is a change to age: the backend answers change: null when
+            // its series has no usable previous point, and a dash is no
+            // figure to stamp. And a series instant 48 hours or more old is
+            // past the day the change describes, so it takes the shared
+            // DataStatus stale wording instead of the 'day change … ago'
+            // misnomer (the recorded decision on #942's tails).
+            const changeKnown = index.change !== null;
+            const changeStatus = changeKnown ? describeDataStatus(index.series_fetched_at) : null;
+            const changeStale = changeStatus !== null && changeStatus.state === 'stale';
+            const changeAge = changeKnown && !changeStale ? formatTimeAgo(index.series_fetched_at) : '';
             return (
               <li className="market-index-tile" key={index.id}>
                 <Stat
@@ -106,7 +116,8 @@ function MarketIndexes() {
                   hint={
                     <>
                       <Change value={index.change} percent={index.change_pct} />
-                      {changeAge && (
+                      {changeStale && <DataStatus updatedAt={index.series_fetched_at} />}
+                      {!changeStale && changeAge && (
                         <span className="market-index-age">day change {changeAge}</span>
                       )}
                       <span className="market-index-age">

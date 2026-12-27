@@ -212,7 +212,9 @@ area, four parts top to bottom:
 States: hover lifts the item to the secondary surface with a short gold rule on its leading
 edge; the current item is gold ink on the gold wash with an 18px rule. Exactly one item in the
 whole shell is active, the footer's included. Below 1025px the column becomes a drawer behind
-a top bar, as before.
+a top bar: closed, it is inert (no tab stop, out of the accessibility tree); open, it takes
+the focus, keeps Tab and Shift+Tab inside it, and hands the focus back to the toggle when it
+closes.
 
 **Skip link**: the first tab stop, out of sight until focused, handing focus to
 `#main-content`, which then carries the global gold ring like any focused element.
@@ -558,7 +560,8 @@ after it follow it. Where a later slice has a better answer it changes it here, 
 reason. Sections 6.1 to 6.8 are the second slice's (slices 1 and 2); 6.9 to 6.13 are the
 decisions of slices 7 and 10, and the parts they added; 6.14 is the second round's (slices 3
 and 4); 6.15 is slice 5's, the item page and the market home; 6.16 is slice 6's, Methods
-and Guides; 6.17 is the Trades page's (slice 13); 6.18 is slice 6b's, the Screener's movers, anomalies and signals.
+and Guides; 6.17 is slice 13's, the Trades page; 6.18 is slice 6b's, the Screener's
+movers, anomalies and signals.
 
 ### 6.1 Tokens: the three open risks, and the scale
 
@@ -593,12 +596,13 @@ and Guides; 6.17 is the Trades page's (slice 13); 6.18 is slice 6b's, the Screen
 - **`last_refresh_failed`** is true while the latest attempt of any refresh failed and
   nothing has succeeded since: a live endpoint, the catalogue (the stale catalogue keeps
   being served, so the app does not break), or the poller's snapshot or index refresh.
-- **The footer chip ages the app by the newer of the last snapshot and the last live-price
-  fetch**: the app's prices are as fresh as its latest successful refresh of either kind.
-  The older of the two was considered and set aside — it would have the chip report the
-  hourly guide prices while the live feed is current, which reads as a fault when
-  nothing is wrong. The page chip below is what tells a player whose page shows the slower
-  kind.
+- **The footer chip ages the app by the newest of the last snapshot, the last live-price
+  fetch and the catalogue's last fetch**: the app's prices are as fresh as its latest
+  successful refresh of any kind, so the footer is never older than the age chip of an open
+  price table (which ages the same catalogue fetch). The older of them was considered and
+  set aside — it would have the chip report the hourly guide prices while the live feed is
+  current, which reads as a fault when nothing is wrong. The page chip below is what tells
+  a player whose page shows the slower kind.
 - **One grammar, `<state> · <detail>`, and five states.** `Live · updated 12:04` (or
   `updated 16 Dec, 09:05` when the fetch was not today); `Stale · 3 days` from 48 hours; 
   `Refresh failed · 2 hr old` (the figures are still shown, with their age); `No data yet`;
@@ -828,6 +832,7 @@ these before it draws.
 | `.ds-btn` on a link | `styles/components.css` | The one button family serves an anchor shaped as a button ("View on wiki" as an outline button): it keeps no underline under the pointer. Slice 5. |
 | `useAppLayout` | `context/LayoutContext.js` | The layout a shared part renders in (`Section` picks its container by it): the shell's, or the default where there is no shell, as a component test renders one — the same outside-the-shell answer `useMarketStatus` gives. `useLayout` still throws there. Slice 5. |
 | `formatAge` | `frontend/src/timeAgo.js` | An age in seconds (`age_seconds` on the offer hint's figures) in `formatTimeAgo`'s words; nothing for an age it does not have. Slice 5. |
+| `figureAge` | `frontend/src/timeAgo.js` | A market figure's age in the API's own words: a stored UTC day reads as that day (`formatDay`), an age in seconds as so long ago (`formatAge`), any other non-empty `at` as a day; a figure that names no time names nothing. Not the page-level `DataStatus` chip, which ages a page's figures from the market status. Issue #973. |
 | API | `frontend/src/api.js` | `getOfferHint(itemId)`, `getMarketTables()` and `getMarketTable(id, offset)`: the table's id is encoded, since it may carry a prefix (`boss:nex`). Slice 5. |
 | `DataTable` (changed) | `components/DataTable.js`, `styles/DataTable.css` | `footer`: a node under the rows — the totals of a working, as a `tfoot` in the table and a line after the cards — closed by the header's firm line, never sorted or clicked. `maxSortKeys`: how many columns may sort at once; `1` for a route that sorts by one key (a new key replaces the one before it, and the hint says "click again to reverse"). The toolbar stays for the view switch on a table that does not sort (`sortable={false}` with `onArrangementChange`). Slice 6. |
 | `Section` (changed) | `components/Section.js`, `styles/Section.css` | `fill`: the region takes the height its parent gives it and its body fills what is left, so something in the body can keep a head of its own over a part that scrolls; `scroll` (with `fill`): the body itself is the part that scrolls. Slice 6. |
@@ -1182,9 +1187,15 @@ decided where the direction left a choice.
   prices at once; its chip is the pressed one. The open table is **a `Region`** — its name, the
   kind badge ("guide price (daily)"), the age chip and the count — over **the shared `DataTable`
   in the table arrangement in every layout**: a reference list, where the results beside it
-  take the layout's own. Its members come in chunks of 200 and load as the table is scrolled. A
-  member the catalogue cannot price is listed as the em dash, never dropped; an Archaeology
-  collection states each artefact's chronotes; a row opens the item page by its id.
+  take the layout's own. Its members come in chunks of 200 and load as the table is scrolled.
+  **A failed later chunk is the list's own failure, never the page's** (6.14; #949): the rows
+  on screen, the count and the sort stay, and the failure takes the loading line's place under
+  the rows (`DataTable`'s `loadMoreError`) as the shared `ErrorState` with a Retry that asks
+  for that chunk again at its own offset; the sentinel stays quiet until then. Only a failed
+  first chunk is the page's error. A member the catalogue cannot price is listed as the em
+  dash, never dropped; an Archaeology collection states each artefact's chronotes; a row opens
+  the item page by its id, and a row without one presents no action (`canOpenRow`, 6.9)
+  rather than a button that does nothing.
 - **The catalogue walk is reported, never started.** While it runs a `Note` says so; with no
   category filled in, the `Note` teaches that it starts at launch. The page starts no harvest —
   a read never does.
@@ -1506,17 +1517,20 @@ document left a choice.
 - **A row whose date the app cannot read** (written before the strict grammar; the server
   flags it `traded_at_iso: false`) shows the spelling it was given with a warning `Badge`,
   "Unreadable date", and a `Note` under the filters says what that means: without a date
-  filter such rows sit at the end of the list and no date filter can find them — open one and
-  save it to fix the date; with one they are left out of the list and of the CSV, and the
-  note says how many (`non_iso_count`).
+  filter such rows sit at the end of the list and no date filter can find them — open one,
+  choose the day it happened and save it to fix the date; with one they are left out of the
+  list and of the CSV, and the note says how many (`non_iso_count`).
 - **The form is a dialog** (`Modal size="lg"`, `SwapIcon`, "Add trade" or "Edit trade") on
   the shared controls: **Item** (required; a read-only field showing the chosen item, its
   sprite in the control's icon slot, with a **Choose… / Change** action; the picker opens
   alone in the dialog while it is open, so the dialog never holds both, and its Cancel
   returns to the form with the trade as it was), **Side** (Buy / Sell), **Quantity** and
   **Price each (gp)** (the shared `MoneyInput`: `500k`, `2.5m`, `1b`), **Traded on**
-  (required, the native date control) and **Time** (optional: "Leave the time empty to record
-  the day only"), and **Note** (optional). Required fields carry the asterisk for the eye
+  (required, the native date control; a trade whose stored date the server flags
+  `traded_at_iso: false` opens with no day and no time, its stored spelling as the field's
+  hint, and a save is refused until a day is chosen, the refusal naming the spelling) and
+  **Time** (optional: "Leave the time empty to record the day only"), and **Note**
+  (optional). Required fields carry the asterisk for the eye
   (6.10). Under them the **Total** as one line — a `Stat` laid out as a row — with the gold
   `user-entered` chip naming its kind. A new trade starts at now on the player's clock,
   buying one.

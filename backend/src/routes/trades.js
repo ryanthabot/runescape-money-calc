@@ -21,11 +21,13 @@ const {
   DEFAULT_LIMIT,
   MAX_LIMIT,
   parseIntegerParam,
-  parseTimestampParam
+  parseTimestampParam,
+  parseIdParam
 } = require('../middleware/queryParams');
 const { csvField } = require('../services/csv');
 const { canonicalItemId } = require('../services/itemIds');
 const { pageUrl } = require('../services/wiki');
+const { decorateTradeProduct } = require('../services/tradeProduct');
 
 const VALID_DIRECTIONS = ['buy', 'sell'];
 // Same list conventions as methods.js and guides.js: one bounded page by
@@ -70,9 +72,11 @@ function parseTradedAt(value, fieldName) {
 
 // The portfolio replay (services/positions.js) multiplies quantity by
 // price_each for a buy's cost and a sell's proceeds, then divides and
-// multiplies the running average again, so a stored product above
-// Number.MAX_SAFE_INTEGER silently loses precision in the cost basis and P/L.
-// Every trade write path checks its pair with this one rule.
+// multiplies the running average again. Its buy basis takes a flagged row's
+// exact product (tradeProduct.js, below), but a sale's proceeds and retired
+// basis stay float, so a stored product above Number.MAX_SAFE_INTEGER still
+// loses precision in P/L. Every trade write path checks its pair with this
+// one rule.
 function parseTradeAmount(quantity, priceEach) {
   const product = quantity * priceEach;
   if (!Number.isSafeInteger(product)) {
@@ -83,6 +87,24 @@ function parseTradeAmount(quantity, priceEach) {
   }
   return { ok: true, value: product };
 }
+
+// The read half of the same rule: rows stored before the cap above still
+// exist, and they are never rewritten — like the list's legacy traded_at
+// spellings (traded_at_iso), they are surfaced at read time. Every trade the
+// API serves (the list, the single-trade responses of create, update and
+// ingest, and each CSV export row) carries unsafe_product, true when the
+// stored quantity × price_each exceeds Number.MAX_SAFE_INTEGER (the product a
+// float multiply rounds), and when it is true and both stored fields are
+// whole numbers also carries quantity_times_price, the exact product as a
+// decimal string; a row stored before the write validators can hold a rounded
+// non-whole field, and then no exact product is derivable and the string is
+// omitted rather than approximated (never a float guess). A consumer reads
+// unsafe_product true with no string as "the exact product is unavailable";
+// an older response shape carries no unsafe_product at all. The rule lives in
+// services/tradeProduct.js: the portfolio replay (services/positions.js)
+// takes a flagged buy's basis from that exact product by the same rule, so the
+// reader's flag and the replay's exactness can never drift apart; a sale still
+// retires a float amount, where the exact carry yields.
 
 // api_item_id is stored as TEXT, so the filter is an exact string match.
 function parseItemIdFilter(value) {
@@ -283,7 +305,13 @@ const CSV_COLUMNS = [
   'traded_at',
   'note',
   'created_at',
-  'updated_at'
+  'updated_at',
+  // The derived pair the JSON list serves, appended so every existing column
+  // keeps its position. unsafe_product is always true or false;
+  // quantity_times_price is the exact product when it is derivable and empty
+  // otherwise, so a spreadsheet never has to trust quantity × price_each.
+  'unsafe_product',
+  'quantity_times_price'
 ];
 
 // Export the whole filtered trade set as RFC 4180 CSV (no pagination).
@@ -316,7 +344,10 @@ router.get(['/export', '/export.csv'], (req, res, next) => {
 
     res.write(CSV_COLUMNS.join(',') + '\r\n');
     for (const trade of trades) {
-      const row = CSV_COLUMNS.map((col) => csvField(trade[col])).join(',');
+      // The export is the list's filtered set, so a row carries the list's
+      // derived fields too, by the same rule and the same decorator.
+      const decorated = decorateTradeProduct(trade);
+      const row = CSV_COLUMNS.map((col) => csvField(decorated[col])).join(',');
       res.write(row + '\r\n');
     }
     res.end();
@@ -368,7 +399,7 @@ router.get('/', (req, res, next) => {
     // how many there are. wiki_url links the row's item to the wiki when the
     // warm catalogue knows its id (the Trades page's item link), else null.
     const trades = page.map((trade) => ({
-      ...trade,
+      ...decorateTradeProduct(trade),
       traded_at_iso: isIso8601Timestamp(trade.traded_at),
       wiki_url: catalogueWikiUrl(trade.api_item_id)
     }));
@@ -474,7 +505,7 @@ router.post('/ingest', (req, res, next) => {
       const existing = getOne('SELECT * FROM trades WHERE dedupe_key = ?', [dedupeKey]);
       return res.status(200).json({
         message: 'Offer already recorded',
-        trade: existing,
+        trade: decorateTradeProduct(existing),
         duplicate: true
       });
     }
@@ -483,7 +514,7 @@ router.post('/ingest', (req, res, next) => {
 
     res.status(201).json({
       message: 'Offer recorded successfully',
-      trade: newTrade,
+      trade: decorateTradeProduct(newTrade),
       duplicate: false
     });
   } catch (error) {
@@ -561,7 +592,7 @@ router.post('/', (req, res, next) => {
 
     res.status(201).json({
       message: 'Trade recorded successfully',
-      trade: newTrade
+      trade: decorateTradeProduct(newTrade)
     });
   } catch (error) {
     next(error);
@@ -571,10 +602,18 @@ router.post('/', (req, res, next) => {
 // Update a trade.
 router.put('/:id', (req, res, next) => {
   try {
-    const { id } = req.params;
+    const id = parseIdParam(req.params.id);
+    if (id === null) {
+      return res.status(404).json({
+        error: {
+          message: 'Trade not found',
+          status: 404
+        }
+      });
+    }
     const { item_name, api_item_id, direction, quantity, price_each, traded_at, note } = req.body;
 
-    const existing = getOne('SELECT * FROM trades WHERE id = ?', [parseInt(id)]);
+    const existing = getOne('SELECT * FROM trades WHERE id = ?', [id]);
 
     if (!existing) {
       return res.status(404).json({
@@ -666,15 +705,15 @@ router.put('/:id', (req, res, next) => {
     }
 
     updates.push('updated_at = CURRENT_TIMESTAMP');
-    params.push(parseInt(id));
+    params.push(id);
 
     run(`UPDATE trades SET ${updates.join(', ')} WHERE id = ?`, params);
 
-    const updatedTrade = getOne('SELECT * FROM trades WHERE id = ?', [parseInt(id)]);
+    const updatedTrade = getOne('SELECT * FROM trades WHERE id = ?', [id]);
 
     res.json({
       message: 'Trade updated successfully',
-      trade: updatedTrade
+      trade: decorateTradeProduct(updatedTrade)
     });
   } catch (error) {
     next(error);
@@ -684,9 +723,17 @@ router.put('/:id', (req, res, next) => {
 // Delete a trade.
 router.delete('/:id', (req, res, next) => {
   try {
-    const { id } = req.params;
+    const id = parseIdParam(req.params.id);
+    if (id === null) {
+      return res.status(404).json({
+        error: {
+          message: 'Trade not found',
+          status: 404
+        }
+      });
+    }
 
-    const existing = getOne('SELECT * FROM trades WHERE id = ?', [parseInt(id)]);
+    const existing = getOne('SELECT * FROM trades WHERE id = ?', [id]);
 
     if (!existing) {
       return res.status(404).json({
@@ -697,11 +744,11 @@ router.delete('/:id', (req, res, next) => {
       });
     }
 
-    run('DELETE FROM trades WHERE id = ?', [parseInt(id)]);
+    run('DELETE FROM trades WHERE id = ?', [id]);
 
     res.json({
       message: 'Trade deleted successfully',
-      id: parseInt(id)
+      id
     });
   } catch (error) {
     next(error);

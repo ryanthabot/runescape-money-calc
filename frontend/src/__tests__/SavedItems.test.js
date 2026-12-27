@@ -68,6 +68,55 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+describe('saved items load error', () => {
+  it('shows the load error with a Retry, and the page recovers when it is clicked', async () => {
+    api.getSavedItems.mockRejectedValueOnce(new Error('Database locked'));
+
+    renderPage();
+
+    expect(await screen.findByText('Database locked')).toBeInTheDocument();
+    const retry = screen.getByRole('button', { name: 'Retry' });
+    expect(retry).toHaveClass('ds-btn', 'ds-btn--sm');
+
+    await userEvent.click(retry);
+
+    expect(await screen.findByText('Abyssal whip')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Database locked')).not.toBeInTheDocument();
+  });
+
+  it('a failed load does not claim there are no saved items', async () => {
+    api.getSavedItems.mockRejectedValueOnce(new Error('Database locked'));
+
+    renderPage();
+
+    expect(await screen.findByText('Database locked')).toBeInTheDocument();
+    expect(screen.queryByText('No saved items yet')).not.toBeInTheDocument();
+  });
+
+  it('an empty load still shows the empty state', async () => {
+    api.getSavedItems.mockResolvedValue({ data: { items: [] } });
+    api.getSavedGroups.mockResolvedValue({ data: { groups: [] } });
+
+    renderPage();
+
+    expect(await screen.findByText('No saved items yet')).toBeInTheDocument();
+  });
+
+  it('a failed delete keeps its feedback line without a Retry', async () => {
+    api.deleteSavedItem.mockRejectedValueOnce(new Error('nope'));
+
+    renderPage();
+    await screen.findByText('Abyssal whip');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Delete Abyssal whip' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Delete item' }));
+
+    expect(await screen.findByText('nope')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
+  });
+});
+
 describe('saved items prices', () => {
   it('asks once for every saved id', async () => {
     renderPage();
@@ -195,6 +244,30 @@ describe('saved items prices', () => {
     expect(screen.getAllByText('—')).toHaveLength(2);
     expect(screen.queryByText(/^Live · updated /)).not.toBeInTheDocument();
     expect(screen.queryByText(/^Stale · /)).not.toBeInTheDocument();
+  });
+
+  it('ages a feed-priced figure with an unreadable block instant as unknown, never "No data yet"', async () => {
+    // A truthy junk instant is not a moment: a chip built on it would read
+    // 'No data yet' beside a price the row shows. The shared em dash stands in.
+    api.getSavedItems.mockResolvedValue({
+      data: { items: [ITEMS[0]] }
+    });
+    api.getPrices.mockResolvedValue({
+      data: {
+        fetchedAt: CATALOGUE_FETCHED_AT,
+        prices: {
+          4151: { price: 1600000, source: 'latest', timestamp: 'not-a-date' }
+        }
+      }
+    });
+
+    renderPage();
+
+    await screen.findByText('1,600,000 gp');
+    // One em dash for the row's age, one for the total's.
+    expect(screen.getAllByText('—')).toHaveLength(2);
+    expect(screen.queryByText('No data yet')).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Live · updated /)).not.toBeInTheDocument();
   });
 
   it('ages the header total by its priced rows only, never an unpriced row', async () => {
@@ -327,7 +400,10 @@ describe('saved items prices', () => {
     expect(await screen.findByText('Prices unavailable')).toBeInTheDocument();
     expect(screen.getByText('Abyssal whip')).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    const retry = screen.getByRole('button', { name: 'Retry' });
+    // The shared button family, as the other pages' Retry banners use.
+    expect(retry).toHaveClass('ds-btn', 'ds-btn--sm');
+    await userEvent.click(retry);
 
     expect(await screen.findByText('1,600,000 gp')).toBeInTheDocument();
     expect(api.getPrices).toHaveBeenCalledTimes(2);

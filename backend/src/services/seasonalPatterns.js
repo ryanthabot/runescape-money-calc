@@ -3,6 +3,22 @@ const { archivePrice } = require('./marketHistory');
 // it must not come from wiki.js, which is the upstream client this pure service
 // may not import.
 const { stripTemplates } = require('./stripTemplates');
+// The comment/ref stripper, the link-to-text pass and the linear markup passes
+// live beside it in services/stripMarkup.js, shared with wiki.js's
+// stripWikitext; the regex chains these replace rescanned the whole remainder
+// per unclosed `<!--`, `<ref`, `[[`, `[http://` or `<tag` start (#967,
+// #1015).
+const {
+  stripCommentsAndRefs,
+  linksToText,
+  firstLinkTarget,
+  stripExternalLinks,
+  stripHtmlTags
+} = require('./stripMarkup');
+// The one string ordering for machine-read sorts (#1002): code-unit order,
+// never localeCompare, whose answer moves with the machine's locale and ICU
+// build.
+const { compareCodeUnits } = require('./compareCodeUnits');
 
 // Seasonal patterns (Vision Goal 9): the Double XP and holiday event calendar as
 // static game data, and one item's track record around each event window from
@@ -223,7 +239,7 @@ function listCalendar(eventTypes, now = Date.now()) {
       }
     }
   }
-  const byStart = (a, b) => a.start.localeCompare(b.start) || a.type_id.localeCompare(b.type_id);
+  const byStart = (a, b) => compareCodeUnits(a.start, b.start) || compareCodeUnits(a.type_id, b.type_id);
   current.sort(byStart);
   upcoming.sort(byStart);
   return { current, upcoming };
@@ -262,26 +278,12 @@ function utcDay(year, month, day) {
   return date.toISOString().slice(0, 10);
 }
 
-// Wiki links to their display text, so "[[8 December]] [[2026]]" reads as one
-// date and "[[8 December|8 Dec]] [[2026]]" still names a month.
-function linksToText(text) {
-  return String(text)
-    .replace(/\[\[([^\]|]*)\|([^\]]*)\]\]/g, '$2')
-    .replace(/\[\[([^\]]*)\]\]/g, '$1');
-}
-
-// HTML comments and ref citations dropped with their contents: neither is page
-// text, and both can hold dates or links that are not the cell's own. A ref
-// left unclosed in the text (its </ref> sits in another cell, or nowhere) runs
-// to the end of the text, so its contents go with it; what follows a stray
-// closer is the cell's own text again.
-function stripCommentsAndRefs(text) {
-  return String(text)
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<ref[^>]*\/>/gi, '')
-    .replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '')
-    .replace(/<ref[^>]*>[\s\S]*$/gi, '');
-}
+// Wiki links and comments/refs are stripped by services/stripMarkup.js
+// (imported above): linksToText turns "[[8 December]]" into its display text
+// so "[[8 December]] [[2026]]" reads as one date and "[[8 December|8 Dec]]"
+// still names a month, and stripCommentsAndRefs drops HTML comments and ref
+// citations with their contents — an unclosed ref runs to the end of the
+// text, and what follows a stray closer is the cell's own text again.
 
 // Every valid date in a cell, in the order it appears. Both the day-first
 // ("8 December 2026") and month-first ("December 8, 2026") spellings are read;
@@ -316,20 +318,18 @@ function datesInText(text) {
 // The first wiki link in a row that is not a date part or a media/category
 // link: the event page the occurrence belongs to ("2026 Christmas event").
 // Comments and refs are stripped first, so a link cited as a source inside
-// <ref>[[Some source]]</ref> never stands in for the event page.
+// <ref>[[Some source]]</ref> never stands in for the event page. The link
+// walk is linear (firstLinkTarget): the regex it replaces admitted '[' in its
+// target class, so an unclosed `[[` run made every start consume the whole
+// remainder before failing (#1015).
 function eventLinkIn(text) {
   const stripped = stripCommentsAndRefs(text);
-  const re = /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]/g;
-  let match;
-  while ((match = re.exec(stripped)) !== null) {
-    const target = match[1].trim();
-    if (!target) continue;
-    if (/^\d{1,2}\s+[A-Za-z]+$/.test(target)) continue; // [[8 December]]
-    if (/^\d{4}$/.test(target)) continue; // [[2026]]
-    if (/^(file|image|category|template|special|media):/i.test(target)) continue;
-    return target;
-  }
-  return null;
+  return firstLinkTarget(stripped, (target) => {
+    if (/^\d{1,2}\s+[A-Za-z]+$/.test(target)) return false; // [[8 December]]
+    if (/^\d{4}$/.test(target)) return false; // [[2026]]
+    if (/^(file|image|category|template|special|media):/i.test(target)) return false;
+    return true;
+  });
 }
 
 function wikiPageUrl(title) {
@@ -351,12 +351,11 @@ function plainText(text) {
   if (!text) return '';
   let value = stripCommentsAndRefs(text);
   value = stripTemplates(value);
-  value = value.replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, '$1');
-  value = value.replace(/\[\[([^\]]*)\]\]/g, '$1');
-  value = value.replace(/\[https?:\/\/\S+\s+([^\]]+)\]/g, '$1');
+  value = linksToText(value);
+  value = stripExternalLinks(value);
   value = value.replace(/<br\s*\/?>/gi, ' ');
   value = value.replace(/''+/g, '');
-  value = value.replace(/<\/?[a-z][^>]*>/gi, '');
+  value = stripHtmlTags(value);
   value = value.replace(/\s+/g, ' ').trim();
   if (value.length <= MAX_HARVESTED_NOTES) return value;
   return `${value.slice(0, MAX_HARVESTED_NOTES - 1)}…`;
@@ -631,7 +630,7 @@ function mergeEventTypes(eventTypes, storedOccurrences) {
       occurrences.push(occurrence);
     }
     // The file lists newest first; keep that order with harvested windows in it.
-    occurrences.sort((a, b) => b.start.localeCompare(a.start) || b.end.localeCompare(a.end));
+    occurrences.sort((a, b) => compareCodeUnits(b.start, a.start) || compareCodeUnits(b.end, a.end));
     return { ...type, occurrences };
   });
 }

@@ -62,6 +62,22 @@
   fill: var(--chart-volume-active);
 }
 
+/* A gap: the days with no stored point, hatched so the stretch reads as
+   unknown rather than as a flat price. The band's texture is the SVG pattern
+   in PriceChart.js; the label carries a halo so it stays legible over it. */
+.chart-gap-band {
+  opacity: 0.85;
+}
+
+.chart-gap-label {
+  fill: var(--text-secondary);
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--bg-primary);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
 /* Solid hairlines: a dashed grid would rhyme with the dashed overlays */
 .chart-grid-line {
   stroke: var(--border-color);

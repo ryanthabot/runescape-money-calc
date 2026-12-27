@@ -166,7 +166,10 @@ async function refresh() {
       }
     }
 
-    fetchedAt = new Date().toISOString();
+    // The run's own freshness stamp, read off the same clock the due and
+    // back-off math use (Date.now), so a stamp always names the run that set
+    // it — the same pattern livePrices.js stamps its snapshot with.
+    fetchedAt = new Date(Date.now()).toISOString();
   } catch (err) {
     lastLatestFailureAt = Date.now();
     console.error(`[marketIndexes] refresh failed: ${err.message}`);

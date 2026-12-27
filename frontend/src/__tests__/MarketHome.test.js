@@ -25,7 +25,7 @@ const TABLES = {
     { id: 'dyes', name: 'Dyes', item_count: 6 },
     { id: 'boss:nex', name: 'Nex', item_count: 40 }
   ],
-  harvest: { status: 'idle', last_harvest: null }
+  harvest: { status: 'idle', failed_at: null, last_success: null }
 };
 
 const RARES = [
@@ -41,7 +41,7 @@ function tableAnswer(name, items, { total, kind = 'rares', id = 'rares' } = {}) 
       total: total ?? items.length,
       limit: 200,
       offset: 0,
-      price: { kind: 'guide price (daily)', fetched_at: '2026-12-20T11:00:00Z', age_seconds: 3600 },
+      price_meta: { kind: 'guide price (daily)', fetched_at: '2026-12-20T11:00:00Z', age_seconds: 3600 },
       items
     }
   };
@@ -69,7 +69,13 @@ describe('the market home (/search)', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.useRealTimers();
   });
+
+  // Flush the promise chains (the mount reads, a poll tick's read) under fake timers.
+  async function flush() {
+    await act(async () => {});
+  }
 
   it('before any search it teaches the search and asks for no item; the tables are read once', async () => {
     api.getMarketTables.mockResolvedValue({ data: TABLES });
@@ -133,6 +139,59 @@ describe('the market home (/search)', () => {
     const yellow = screen.getByText('Yellow partyhat').closest('tr');
     expect(within(yellow).getByText('—')).toBeInTheDocument();
     expect(within(screen.getByText('Red partyhat').closest('tr')).getByText('2b')).toBeInTheDocument();
+  });
+
+  // The route answers the table's price meta under `price_meta` — each member
+  // row's price is a bare number, so `price` one level up would name two
+  // things (backend/src/routes/market.js). A real-shaped answer must give the
+  // region its kind badge and its age chip (#965): the vision carries the age
+  // of every price.
+  it('the table says what its prices are and how old they are, from the answer price_meta', async () => {
+    api.getMarketTables.mockResolvedValue({ data: TABLES });
+    api.getMarketTable.mockResolvedValue({
+      data: {
+        table: { id: 'rares', name: 'Rares', kind: 'rares' },
+        category: { id: 'rares', name: 'Rares' },
+        total: RARES.length,
+        limit: 200,
+        offset: 0,
+        price_meta: { kind: 'guide price (daily)', fetched_at: new Date().toISOString(), age_seconds: 30 },
+        items: RARES
+      }
+    });
+    renderAt();
+
+    await screen.findByRole('table', { name: 'Rares price table' });
+    const region = screen.getByRole('region', { name: 'Rares' });
+    expect(within(region).getByText('guide price (daily)')).toHaveClass('rs-badge');
+    const ageChip = within(region).getByText(/Live · updated/).closest('.rs-data-status');
+    expect(ageChip).toHaveAttribute('data-state', 'live');
+  });
+
+  // An answer without the meta (an older backend) fabricates neither: no
+  // badge, and the chip reads No data yet rather than an invented age.
+  it('a table answer without price_meta shows neither a kind badge nor an age', async () => {
+    api.getMarketTables.mockResolvedValue({ data: TABLES });
+    api.getMarketTable.mockResolvedValue({
+      data: {
+        table: { id: 'rares', name: 'Rares', kind: 'rares' },
+        category: { id: 'rares', name: 'Rares' },
+        total: RARES.length,
+        limit: 200,
+        offset: 0,
+        items: RARES
+      }
+    });
+    renderAt();
+
+    await screen.findByRole('table', { name: 'Rares price table' });
+    const region = screen.getByRole('region', { name: 'Rares' });
+    expect(within(region).queryByText('guide price (daily)')).not.toBeInTheDocument();
+    expect(within(region).queryByText(/Live · updated/)).not.toBeInTheDocument();
+    expect(within(region).getByText('No data yet').closest('.rs-data-status')).toHaveAttribute(
+      'data-state',
+      'none'
+    );
   });
 
   it('a chip opens its table and becomes the pressed one; a category is asked for by its id', async () => {
@@ -229,7 +288,7 @@ describe('the market home (/search)', () => {
     api.getMarketTables.mockResolvedValue({
       data: {
         tables: [{ id: 'collection:senntisten', name: 'Senntisten', item_count: 1 }],
-        harvest: { status: 'idle', last_harvest: null }
+        harvest: { status: 'idle', failed_at: null, last_success: null }
       }
     });
     api.getMarketTable.mockResolvedValue(
@@ -266,7 +325,7 @@ describe('the market home (/search)', () => {
 
     // With no table to open, none is asked for.
     api.getMarketTable.mockClear();
-    api.getMarketTables.mockResolvedValue({ data: { tables: [], harvest: { status: 'idle', last_harvest: null } } });
+    api.getMarketTables.mockResolvedValue({ data: { tables: [], harvest: { status: 'idle', failed_at: null, last_success: null } } });
     renderAt();
     expect(await screen.findByText('No price tables yet')).toBeInTheDocument();
     expect(api.getMarketTable).not.toHaveBeenCalled();
@@ -276,7 +335,7 @@ describe('the market home (/search)', () => {
     api.getMarketTables.mockResolvedValue({
       data: {
         tables: [{ id: 'rares', name: 'Rares', item_count: 8 }],
-        harvest: { status: 'running', last_harvest: null }
+        harvest: { status: 'running', failed_at: null, last_success: null }
       }
     });
     api.getMarketTable.mockResolvedValue(tableAnswer('Rares', RARES));
@@ -288,12 +347,162 @@ describe('the market home (/search)', () => {
     api.getMarketTables.mockResolvedValue({
       data: {
         tables: [{ id: 'rares', name: 'Rares', item_count: 8 }],
-        harvest: { status: 'done', last_harvest: '2026-12-20T11:00:00Z' }
+        harvest: {
+          status: 'done',
+          failed_at: null,
+          last_success: { status: 'done', harvested_at: '2026-12-20T11:00:00Z', items: 8 }
+        }
       }
     });
     renderAt();
     expect(await screen.findByText(/category tables fill in while the app is open/)).toBeInTheDocument();
     expect(screen.queryByText(/Walking Jagex's Grand Exchange catalogue/)).not.toBeInTheDocument();
+  });
+
+  // The walking note promises the category tables "fill in as it goes", but
+  // the list was read once on mount: a walk that fills a category in after
+  // that read left the home unchanged — no chip, no count, no select option —
+  // until the player left the page and came back (#899).
+  it('while the catalogue walk runs the list is read again, so a category the walk has filled in appears without leaving the page', async () => {
+    vi.useFakeTimers();
+    // The first read: the walk is running and no category holds members yet.
+    // Every later read: the walk has filled Ammo in, and is still going.
+    api.getMarketTables
+      .mockResolvedValueOnce({
+        data: {
+          tables: [{ id: 'rares', name: 'Rares', item_count: 8 }],
+          harvest: { status: 'running', failed_at: null, last_success: null }
+        }
+      })
+      .mockResolvedValue({
+        data: {
+          tables: [
+            { id: 1, name: 'Ammo', item_count: 3 },
+            { id: 'rares', name: 'Rares', item_count: 8 }
+          ],
+          harvest: { status: 'running', failed_at: null, last_success: null }
+        }
+      });
+    api.getMarketTable.mockResolvedValue(tableAnswer('Rares', RARES));
+    renderAt();
+    await flush();
+
+    expect(screen.getByText(/Walking Jagex's Grand Exchange catalogue/)).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: "Jagex's category" })).not.toBeInTheDocument();
+
+    // The walk goes on; the home follows it while the player watches.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000);
+    });
+
+    expect(api.getMarketTables).toHaveBeenCalledTimes(2);
+    const select = screen.getByRole('combobox', { name: "Jagex's category" });
+    expect(within(select).getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'Pick a category',
+      'Ammo (3)'
+    ]);
+    // The open table keeps its rows: the poll re-reads the list, not the
+    // table under it, so it never flashes back to loading.
+    expect(api.getMarketTable).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('table', { name: 'Rares price table' })).toBeInTheDocument();
+  });
+
+  it('when the walk ends the poll stops itself and the walking note drops, the filled-in list staying on screen', async () => {
+    vi.useFakeTimers();
+    // The first read: the walk is running, no category yet. The poll's first
+    // tick: the walk has ended and Ammo has filled in.
+    api.getMarketTables
+      .mockResolvedValueOnce({
+        data: {
+          tables: [{ id: 'rares', name: 'Rares', item_count: 8 }],
+          harvest: { status: 'running', failed_at: null, last_success: null }
+        }
+      })
+      .mockResolvedValue({
+        data: {
+          tables: [
+            { id: 1, name: 'Ammo', item_count: 3 },
+            { id: 'rares', name: 'Rares', item_count: 8 }
+          ],
+          harvest: {
+            status: 'done',
+            failed_at: null,
+            last_success: { status: 'done', harvested_at: '2026-12-21T09:00:00Z', items: 9 }
+          }
+        }
+      });
+    api.getMarketTable.mockResolvedValue(tableAnswer('Rares', RARES));
+    renderAt();
+    await flush();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000); // first poll tick, walk done
+    });
+
+    expect(api.getMarketTables).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText(/Walking Jagex's Grand Exchange catalogue/)).not.toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: "Jagex's category" })).toBeInTheDocument();
+
+    // The walk is over: no further reads, no loop.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(15000);
+    });
+    expect(api.getMarketTables).toHaveBeenCalledTimes(2);
+  });
+
+  it('with the walk idle the list is read once and no poll loops', async () => {
+    vi.useFakeTimers();
+    api.getMarketTables.mockResolvedValue({ data: TABLES });
+    api.getMarketTable.mockResolvedValue(tableAnswer('Rares', RARES));
+    renderAt();
+    await flush();
+    expect(api.getMarketTables).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(15000);
+    });
+    expect(api.getMarketTables).toHaveBeenCalledTimes(1); // the mount read only
+  });
+
+  it('a failed poll read keeps the list on screen, and the next tick recovers', async () => {
+    vi.useFakeTimers();
+    api.getMarketTables
+      .mockResolvedValueOnce({
+        data: {
+          tables: [{ id: 'rares', name: 'Rares', item_count: 8 }],
+          harvest: { status: 'running', failed_at: null, last_success: null }
+        }
+      })
+      // First tick fails; the second answers with Ammo filled in.
+      .mockRejectedValueOnce({ response: { data: { error: { message: 'The catalogue could not be read.' } } } })
+      .mockResolvedValue({
+        data: {
+          tables: [
+            { id: 1, name: 'Ammo', item_count: 3 },
+            { id: 'rares', name: 'Rares', item_count: 8 }
+          ],
+          harvest: { status: 'running', failed_at: null, last_success: null }
+        }
+      });
+    api.getMarketTable.mockResolvedValue(tableAnswer('Rares', RARES));
+    renderAt();
+    await flush();
+    expect(screen.getByText(/Walking Jagex's Grand Exchange catalogue/)).toBeInTheDocument();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000); // the failed tick
+    });
+    // The last good answer is still the home: the list stays, no error plate.
+    expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
+    expect(screen.getByText(/Walking Jagex's Grand Exchange catalogue/)).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: "Jagex's category" })).not.toBeInTheDocument();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000); // the recovering tick
+    });
+    expect(api.getMarketTables).toHaveBeenCalledTimes(3);
+    expect(screen.getByRole('combobox', { name: "Jagex's category" })).toBeInTheDocument();
+    expect(screen.getByText(/Walking Jagex's Grand Exchange catalogue/)).toBeInTheDocument();
   });
 
   it('a failed first read is the error plate with a Retry that asks for the table again', async () => {
@@ -387,5 +596,106 @@ describe('the market home (/search)', () => {
     expect(api.getMarketTable).toHaveBeenNthCalledWith(3, 'rares', 200);
     expect(api.getMarketTable).toHaveBeenCalledTimes(3);
     expect(screen.getByText('Showing 201 of 400 items')).toBeInTheDocument();
+  });
+
+  // The walk holds every row in memory and lands them in one transaction at
+  // the end, so the walking note must promise the tables at the end, not
+  // "as it goes" (#1027).
+  it('the walking note says the tables appear when the walk finishes, not that they fill in as it goes', async () => {
+    api.getMarketTables.mockResolvedValue({
+      data: {
+        tables: [{ id: 'rares', name: 'Rares', item_count: 8 }],
+        harvest: { status: 'running', failed_at: null, last_success: null }
+      }
+    });
+    api.getMarketTable.mockResolvedValue(tableAnswer('Rares', RARES));
+    renderAt();
+    const walking = await screen.findByText(/Walking Jagex's Grand Exchange catalogue/);
+    expect(walking).toHaveTextContent('when the walk finishes');
+    expect(walking).not.toHaveTextContent('as it goes');
+  });
+
+  // The same one-transaction landing leaves the open table stale: its rows
+  // were read before the walk wrote them, and re-picking the same category is
+  // a no-op (same id, same key). The walk's completion is part of the key, so
+  // the table is read again when a walk lands (#1027).
+  it('when the walk lands the open table is read again and shows its new rows', async () => {
+    vi.useFakeTimers();
+    api.getMarketTables
+      .mockResolvedValueOnce({
+        data: {
+          tables: [{ id: 'rares', name: 'Rares', item_count: 8 }],
+          harvest: { status: 'running', failed_at: null, last_success: null }
+        }
+      })
+      .mockResolvedValue({
+        data: {
+          tables: [{ id: 'rares', name: 'Rares', item_count: 9 }],
+          harvest: {
+            status: 'done',
+            failed_at: null,
+            last_success: { status: 'done', harvested_at: '2026-12-21T09:00:00Z', items: 9 }
+          }
+        }
+      });
+    api.getMarketTable
+      .mockResolvedValueOnce(tableAnswer('Rares', RARES))
+      .mockResolvedValue(
+        tableAnswer('Rares', [
+          ...RARES,
+          { item_id: 1042, name: 'Blue partyhat', icon: null, wiki_url: WIKI_URL, members: true, price: 500, prices_known: true }
+        ])
+      );
+    renderAt();
+    await flush();
+    expect(screen.getByRole('table', { name: 'Rares price table' })).toBeInTheDocument();
+    expect(api.getMarketTable).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('Blue partyhat')).not.toBeInTheDocument();
+
+    // The poll tick that sees the walk done brings its list: the open table
+    // must follow it, not keep the rows read before the walk wrote them.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000);
+    });
+    await flush();
+    expect(api.getMarketTable).toHaveBeenCalledTimes(2);
+    expect(screen.getByText('Blue partyhat')).toBeInTheDocument();
+  });
+
+  // Picking the open table again is the refresh gesture: the key moves even
+  // though the id does not, so the rows are read again (#1027).
+  it('re-picking the open table reads its rows again', async () => {
+    const user = userEvent.setup();
+    api.getMarketTables.mockResolvedValue({ data: TABLES });
+    api.getMarketTable.mockResolvedValue(tableAnswer('Rares', RARES));
+    renderAt();
+    await screen.findByRole('table', { name: 'Rares price table' });
+    expect(api.getMarketTable).toHaveBeenCalledTimes(1);
+
+    await user.click(chip('Rares'));
+    await waitFor(() => expect(api.getMarketTable).toHaveBeenCalledTimes(2));
+    expect(api.getMarketTable).toHaveBeenLastCalledWith('rares', 0);
+  });
+
+  // The poll is an interval: unmounting must tear it down, or every visit
+  // leaves one running for the life of the app (#1027).
+  it('unmounting the home stops the poll', async () => {
+    vi.useFakeTimers();
+    api.getMarketTables.mockResolvedValue({
+      data: {
+        tables: [{ id: 'rares', name: 'Rares', item_count: 8 }],
+        harvest: { status: 'running', failed_at: null, last_success: null }
+      }
+    });
+    api.getMarketTable.mockResolvedValue(tableAnswer('Rares', RARES));
+    const view = renderAt();
+    await flush();
+    expect(api.getMarketTables).toHaveBeenCalledTimes(1);
+
+    view.unmount();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(20000);
+    });
+    expect(api.getMarketTables).toHaveBeenCalledTimes(1);
   });
 });

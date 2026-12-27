@@ -218,6 +218,12 @@ describe('refreshIndexes', () => {
       expect(rune.series_fetched_at).toBe(runeFirst.series_fetched_at);
       // A healthy series' stamp moves with its own fetch, not the rune's.
       expect(metal.series_fetched_at).not.toBe(metalFirst.series_fetched_at);
+      // The response's own stamp moves with the healthy run: fetched_at
+      // names the run that just landed, while the rune row keeps its older
+      // series stamp — the distinction #931 was about, pinned end to end.
+      expect(first.fetched_at).toBeTruthy();
+      expect(cached.fetched_at).toBeTruthy();
+      expect(cached.fetched_at).not.toBe(first.fetched_at);
     } finally {
       nowSpy.mockRestore();
       errorSpy.mockRestore();
@@ -258,6 +264,37 @@ describe('refreshIndexes', () => {
       expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(6);
 
       clock += 30 * 60 * 1000 + 1;
+      await service.refreshIndexes();
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(2);
+      expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(12);
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+
+  // The lower-bound companion of the +TTL+1 steps above: a healthy series is
+  // not due one millisecond inside its 30-minute TTL, and is due at it — so
+  // the pinned neighbourhood is 29:59..30:00, not just "at most 30:00". A
+  // shorter SERIES_TTL_MS fails the first half; a `>` for `>=` in seriesDue
+  // fails the second.
+  test('a healthy series is not due at 29:59 and is due at exactly 30:00', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service, weirdgloop } = setup();
+      await service.refreshIndexes();
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(1);
+      expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(6);
+
+      // One millisecond inside the TTL: nothing is due, the read makes no
+      // upstream request at all.
+      clock += 30 * 60 * 1000 - 1;
+      await service.refreshIndexes();
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(1);
+      expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(6);
+
+      // At exactly the TTL the series is due: the run re-reads every series.
+      clock += 1;
       await service.refreshIndexes();
       expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(2);
       expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(12);
@@ -336,6 +373,24 @@ describe('refreshIndexes', () => {
       await service.refreshIndexes();
       expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(3);
       expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(13);
+
+      // The restored wait is the series' own 30-minute TTL, not the back-off
+      // again: five minutes after the recovery nothing is due yet.
+      clock += 5 * 60 * 1000;
+      await service.refreshIndexes();
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(3);
+      expect(weirdgloop.getLast90d).toHaveBeenCalledTimes(13);
+
+      // At the 30-minute mark the recovered series is due like any healthy
+      // series and the refresh runs again (the other five are past their own
+      // TTL by then too, so they refetch in the same run).
+      clock += 30 * 60 * 1000;
+      await service.refreshIndexes();
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(4);
+      const runeCallsAfterRecovery = () =>
+        weirdgloop.getLast90d.mock.calls.filter(([id]) => id === 'GE Rune Index').length;
+      expect(runeCallsAfterRecovery()).toBe(4);
+      expect(weirdgloop.getLast90d).toHaveBeenLastCalledWith('GE Rune Index');
     } finally {
       nowSpy.mockRestore();
       errorSpy.mockRestore();

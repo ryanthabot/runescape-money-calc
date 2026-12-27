@@ -106,6 +106,36 @@ describe('listCalendar', () => {
     expect(calendar.current).toEqual([]);
     expect(calendar.upcoming).toHaveLength(4);
   });
+
+  test('same-day events list in code-unit order of type_id, not the install locale', () => {
+    // #1002: the tie-break sorted with localeCompare, whose collation moves
+    // with the machine. It is stubbed below with a Danish collator, which
+    // tailors 'aa' as å (after 'z') and so lists these two reversed: the stub,
+    // not the install, supplies the collation, and a reintroduced
+    // localeCompare fails here on every machine. Code-unit order is fixed
+    // forever.
+    const sameDay = ['aa', 'zz1'].map((id) =>
+      eventType([occurrence('2027-01-01', '2027-01-02')], { id, name: `Event ${id}` })
+    );
+    const installedLocaleCompare = String.prototype.localeCompare;
+    // localeCompare compares `this` with its argument, so the collator's
+    // bound compare (which compares its two ARGUMENTS) cannot be assigned
+    // directly: that would compare the argument against undefined. The
+    // wrapper keeps localeCompare's signature.
+    const danish = new Intl.Collator('da-DK');
+    String.prototype.localeCompare = function localeCompareWithDanish(that) {
+      return danish.compare(String(this), String(that));
+    };
+    try {
+      // The premise of the pin: under this collation 'aa' really does sort
+      // after 'zz1', so the assertion below can tell the two orders apart.
+      expect('aa'.localeCompare('zz1')).toBeGreaterThan(0);
+      const calendar = seasonalPatterns.listCalendar(sameDay, Date.parse('2026-06-01T00:00:00Z'));
+      expect(calendar.upcoming.map((entry) => entry.type_id)).toEqual(['aa', 'zz1']);
+    } finally {
+      String.prototype.localeCompare = installedLocaleCompare;
+    }
+  });
 });
 
 describe('archiveRange', () => {
@@ -551,15 +581,117 @@ All times are in UTC.
     expect(deep[0].notes).toBe('A B');
   });
 
+  // The one-level-per-pass loop stripTemplates replaced (#930), verbatim: the
+  // oracle of the agreement test below, never imported by the implementation.
+  function referenceStripTemplates(text) {
+    let value = text;
+    let previous;
+    do {
+      previous = value;
+      value = value.replace(/\{\{[^{}]*\}\}/g, '');
+    } while (value !== previous);
+    return value;
+  }
+
+  // Deterministic LCG (mulberry32), as stripMarkup.test.js uses: the same
+  // strings every run, so a failure reproduces from its seed.
+  function mulberry32(seed) {
+    let a = seed;
+    return () => {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // Issue #1044: the depth-six pin above is prose about the old loop's output,
+  // not a comparison against it. The linear stripper's risk is the odd input -
+  // unbalanced braces, a closer before an opener, deep runs - where "strip
+  // every innermost template until stable" and one pass over a stack could
+  // disagree, so pin the two against each other on seeded random brace strings
+  // through the notes cell, plainText's real caller.
+  test('stripTemplates agrees with the one-level-per-pass loop on seeded random brace strings', () => {
+    const TOKENS = ['{{', '}}', '|', 'font', 'x', ' '];
+    const next = mulberry32(0x930);
+    const inputs = [
+      // The odd shapes named above, pinned by hand as well as by the randoms:
+      // unbalanced braces both ways, a closer before an opener, a lone brace
+      // between an opener and its closer, and deep runs.
+      '',
+      '{{',
+      '}}',
+      '}}{{',
+      '{{a}}',
+      '{{a}}}',
+      '{{{a}}',
+      '{{a}b}}',
+      '{{a}}{{b}}',
+      '{{font|{{tooltip|hidden|shown}}}}',
+      '{{'.repeat(40) + 'x' + '}}'.repeat(40),
+      '}}'.repeat(40) + 'x' + '{{'.repeat(40)
+    ];
+    while (inputs.length < 500) {
+      const length = 1 + Math.floor(next() * 24); // 1..24 tokens
+      let input = '';
+      for (let k = 0; k < length; k += 1) {
+        // '||' is the table's own cell separator, so never let a pipe follow
+        // a pipe: the whole random string must stay one notes cell.
+        const choices = input.endsWith('|') ? TOKENS.filter((token) => token !== '|') : TOKENS;
+        input += choices[Math.floor(next() * choices.length)];
+      }
+      inputs.push(input);
+    }
+
+    // On this alphabet plainText's other passes are no-ops (no '<', '[', ']'
+    // or apostrophes), so the notes are exactly the oracle's output with the
+    // whitespace collapse and trim plainText ends on.
+    function expectedNotes(input) {
+      return referenceStripTemplates(input).replace(/\s+/g, ' ').trim();
+    }
+
+    const mismatches = [];
+    for (const input of inputs) {
+      const parsed = seasonalPatterns.parseEventTable(notesCellTable(input));
+      const got = parsed.length === 1 ? parsed[0].notes : `${parsed.length} occurrences`;
+      const want = expectedNotes(input);
+      if (got !== want && mismatches.length < 5) {
+        mismatches.push(
+          `input ${JSON.stringify(input)}\n  got  ${JSON.stringify(got)}\n  want ${JSON.stringify(want)}`
+        );
+      }
+    }
+    expect(mismatches).toEqual([]);
+  });
+
   // The regression test for issue #930: plainText used to remove only the
   // innermost template level per pass and loop until stable, so a notes cell
   // nested N levels deep cost N full-string passes: quadratic in depth x
   // length. The output is capped (MAX_HARVESTED_NOTES) but the input is not,
   // so one deeply nested cell stalled the seasonal refresh synchronously (the
   // startup refresh and POST .../harvest), the way #839/#855 could stall the
-  // guide sync. A linear stripper answers in milliseconds; the bound is loose
-  // (about 100x) so a slow CI machine cannot fail it, and the one-pass-per-
-  // level loop is far over it.
+  // guide sync.
+  //
+  // Issue #974's audit, as wikiStripWikitext.test.js carries it. The window
+  // measures in-process parse work only: parseEventTable over one notes cell -
+  // the table split, the date links, plainText's three linear strippers and its
+  // short regex passes, the notes cap - a pure function with no I/O, database,
+  // HTTP or timer in it, so nothing but the scheduler can stretch it. Readings
+  // across the machines it has been measured on: 3-31 ms for the five inputs
+  // (an idle Windows laptop, Node 24: nested templates 10-18, a brace run 3-7,
+  // unclosed comments 20-31, refs 9-24, links 14-20), so the 1000 ms bound sits
+  // 30-330x above them. Loaded beside that (a Windows desktop, Node 24, 16
+  // Node spin loops keeping all 16 logical CPUs busy) the same five read 4-76
+  // ms over three runs (nested templates 8-42, a brace run 4-26, unclosed
+  // comments 24-76, refs 18-46, links 18-52; each range runs from the input's
+  // best run to its worst), still 13-250x under the bound, and the loaded
+  // worst (76 ms) stays far below the 190-340 ms the 6-11x load inflation the
+  // #927 verification measured would predict from the idle worst: a slow or
+  // busy machine cannot red it by surprise. Nor can a
+  // regression hide inside it: the old forms are quadratic in the marker count
+  // (one full-string pass per template nesting level, one remainder rescan per
+  // unclosed start), so at these sizes they are far over the bound.
   function timeNotesParse(notes) {
     const wikitext = notesCellTable(notes);
     const start = process.hrtime.bigint();
@@ -577,6 +709,51 @@ All times are in UTC.
   test('a long run of braces around text is stripped in linear time', () => {
     const { parsed, ms } = timeNotesParse('{{'.repeat(20000) + 'x' + '}}'.repeat(20000));
     expect(parsed[0].notes).toBe('');
+    expect(ms).toBeLessThan(1000);
+  }, 30000);
+
+  // The regression tests for issue #967: plainText's comment, ref and link
+  // strippers each ran one unbounded regex scan per unclosed `<!--`, `<ref`
+  // or `[[` start, so a cell holding many opens and no closer cost
+  // O(starts x length) inside the seasonal refresh, the way #930 stalled it
+  // with nested templates.
+  test('a long run of unclosed comments is stripped in linear time', () => {
+    const { parsed, ms } = timeNotesParse('<!--'.repeat(80000));
+    // An unclosed comment matches nothing, so the cell's own text survives.
+    expect(parsed[0].notes.startsWith('<!--')).toBe(true);
+    expect(ms).toBeLessThan(1000);
+  }, 30000);
+
+  test('a long run of unclosed refs is stripped in linear time', () => {
+    const { parsed, ms } = timeNotesParse('<ref a>'.repeat(120000));
+    // An unclosed ref runs to the end of the text, and nothing precedes it.
+    expect(parsed[0].notes).toBe('');
+    expect(ms).toBeLessThan(1000);
+  }, 30000);
+
+  test('a long run of unclosed links is stripped in linear time', () => {
+    const { parsed, ms } = timeNotesParse('[[x'.repeat(50000));
+    // An unclosed [[ matches nothing, so the link text survives as-is.
+    expect(parsed[0].notes.startsWith('[[x')).toBe(true);
+    expect(ms).toBeLessThan(1000);
+  }, 30000);
+
+  // The regression test for issue #1015: eventLinkIn's link regex admits '['
+  // in its target class, so on an unclosed `[[` run every start position
+  // greedily consumed the whole remainder and backtracked it before failing:
+  // O(starts x length) per dated row the harvest parses.
+  test('a long run of unclosed links in a dated row is scanned in linear time', () => {
+    const run = '[[a'.repeat(40000);
+    const wikitext = `{| class="wikitable"
+|-
+| [[8 December]] 2026 || [[10 December]] 2026 ${run}
+|}`;
+    const start = process.hrtime.bigint();
+    const parsed = seasonalPatterns.parseEventTable(wikitext);
+    const ms = Number(process.hrtime.bigint() - start) / 1e6;
+    expect(parsed).toHaveLength(1);
+    // The run never closes, so no link in it names the event page.
+    expect(parsed[0].wiki_url).toBeUndefined();
     expect(ms).toBeLessThan(1000);
   }, 30000);
 });

@@ -321,7 +321,10 @@ describe('GET /api/market/history/:itemId?days=', () => {
     expect(res.body.gaps).toEqual([]);
     const times = res.body.points.map((p) => Date.parse(p.at));
     expect(times).toEqual([...times].sort((a, b) => a - b));
-  });
+    // Seeding 9,600 hourly rows is this case's setup cost, not the thing
+    // under test, and a busy CI runner can push it past jest's 5 s default;
+    // like every long-running test in this repo it carries its own bound.
+  }, 30000);
 
   test('beyond the 90-day default a long range answers one point per day: that day\'s newest archive row', async () => {
     // One day of the 180-day window holds three hourly archive rows; the

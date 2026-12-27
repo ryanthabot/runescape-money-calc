@@ -91,7 +91,8 @@ describe('the footer data-status chip', () => {
       data: {
         ...STATUS,
         last_snapshot: new Date(NOON - HOUR).toISOString(),
-        last_live_prices: new Date(NOON - 5 * MINUTE).toISOString()
+        last_live_prices: new Date(NOON - 5 * MINUTE).toISOString(),
+        last_guide_prices: new Date(NOON - 70 * MINUTE).toISOString()
       }
     });
     renderDashboard();
@@ -104,7 +105,12 @@ describe('the footer data-status chip', () => {
 
   it('turns amber with the stale word once 48 hours have passed', async () => {
     api.getMarketStatus.mockResolvedValue({
-      data: { ...STATUS, last_snapshot: ago(3 * DAY + HOUR), last_live_prices: ago(3 * DAY) }
+      data: {
+        ...STATUS,
+        last_snapshot: ago(3 * DAY + HOUR),
+        last_live_prices: ago(3 * DAY),
+        last_guide_prices: ago(3 * DAY)
+      }
     });
     renderDashboard();
     await waitFor(() => expect(footerChip()).toHaveTextContent('Stale · 3 days'));

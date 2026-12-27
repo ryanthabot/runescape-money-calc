@@ -4,8 +4,12 @@
 // the same number is never written two ways. The rules:
 //
 // - Anything that is not a finite number (null, undefined, NaN, ±Infinity, a
-//   string) is missing and shows one glyph: `—`. It is never shown as 0 and
-//   never as `NaN`.
+//   non-numeric string) is missing and shows one glyph: `—`. It is never shown
+//   as 0 and never as `NaN`. A decimal digit string is not missing: it is the
+//   exact-amount spelling `exactGp` reads (a whole-gp amount past what a number
+//   holds exactly), shown grouped as text and never compacted. The formatters
+//   still answer `MISSING` for every string; `exactGp` is the one reader of
+//   that spelling.
 // - Zero is a value: `0 gp`, not a dash.
 // - gp is whole: a fractional gp amount rounds to the nearest gp, halves away
 //   from zero (money is symmetric around zero; Math.round(-0.5) is -0).
@@ -97,6 +101,28 @@ export function formatGpSigned(value, { compact = false } = {}) {
   const gp = roundGp(value);
   if (gp === 0) return '0 gp';
   return `${gp > 0 ? '+' : '-'}${formatGp(Math.abs(gp), { compact })}`;
+}
+
+// A whole gp amount past what a number holds exactly is carried as text - the
+// server's quantity_times_price, a decimal digit string - and summed as a
+// bigint. This is the one place that reads that spelling.
+const DIGITS = /^\d+$/;
+
+/** The exact whole-gp amount a decimal digit string carries, or null. */
+export function exactGp(value) {
+  return typeof value === 'string' && DIGITS.test(value) ? BigInt(value) : null;
+}
+
+/**
+ * Format an exact whole-gp amount, as the bigint `exactGp` reads:
+ * `999,999,998,000,000,001 gp`. Never compact: the compact form rounds, and an
+ * exact amount is shown exactly. `signed` writes a gain's plus; zero carries
+ * no sign.
+ */
+export function formatGpExact(value, { signed = false } = {}) {
+  if (typeof value !== 'bigint') return MISSING;
+  const text = `${value.toLocaleString('en-US')} gp`;
+  return signed && value > 0n ? `+${text}` : text;
 }
 
 /**

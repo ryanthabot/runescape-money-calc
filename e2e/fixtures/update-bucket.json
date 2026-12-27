@@ -1,5 +1,5 @@
 {
-  "source": "https://runescape.wiki/api.php (action=bucket, bucket('update').select('page_name','date','type','year','month','day')) - one stand-in row for the e2e suite, dated on the first announcement's UTC day",
+  "source": "https://runescape.wiki/api.php (action=bucket, bucket('update').select('page_name','date','type','year','month','day')) - two stand-in rows for the e2e suite: the joined announcement's page and a same-day decoy on the unjoined one's day; e2e/server.js re-dates both to the served announcements' UTC days",
   "attribution": "Data from the RuneScape Wiki",
   "rows": [
     {
@@ -9,6 +9,14 @@
       "year": 2026,
       "month": 12,
       "day": 18
+    },
+    {
+      "page_name": "Update:Double XP Weekend Returns",
+      "date": 1797508800,
+      "type": "Game update",
+      "year": 2026,
+      "month": 12,
+      "day": 17
     }
   ]
 }

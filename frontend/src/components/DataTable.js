@@ -420,7 +420,7 @@ function DataTable({
                 aria-current={open ? 'true' : undefined}
                 onClick={clickable ? () => onRowClick(row) : undefined}
               >
-                {(titleColumn || onRowClick) && (
+                {(titleColumn || clickable) && (
                   <div className="data-table-card-head">
                     {titleColumn && (
                       <h3 className="data-table-card-title" id={titleId(index)}>
@@ -463,9 +463,6 @@ function DataTable({
     </div>
   );
 
-  // The sort controls and the view switch only make sense over rows (and
-  // where the table sorts); they also stay through a re-query so the control
-  // just used does not jump.
   // The toolbar holds the sort controls, the page's summary and the view
   // switch. The sort controls and the switch only make sense over rows (and
   // the sort controls only where the table sorts); they also stay through a

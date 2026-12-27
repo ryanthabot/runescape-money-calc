@@ -109,8 +109,11 @@ function breakEvenPrice(avgCost, itemName) {
 // stored '019' and the catalogue's 19 are the same holding, then replay each
 // group through the shared position logic (services/positions.js). This is the
 // one first half of the priced snapshot and of the warnings route's held set,
-// so the two can never drift apart on which items are held.
-function replayPositionsByItem(trades) {
+// so the two can never drift apart on which items are held. itemById is the
+// catalogue Map the replay's bond exemption resolves through (#1001); a caller
+// that reads no catalogue (listHeldItems) omits it and gets the stored-name
+// fallback.
+function replayPositionsByItem(trades, itemById) {
   const byItem = new Map();
   for (const t of trades) {
     const key = canonicalItemId(t.api_item_id);
@@ -133,7 +136,7 @@ function replayPositionsByItem(trades) {
   const replayed = [];
   for (const [itemId, info] of byItem) {
     const itemTrades = [...info.trades].sort(positions.byTradedAt);
-    replayed.push({ api_item_id: itemId, item_name: info.name, state: positions.replayTrades(itemTrades) });
+    replayed.push({ api_item_id: itemId, item_name: info.name, state: positions.replayTrades(itemTrades, itemById) });
   }
   return replayed;
 }
@@ -154,13 +157,25 @@ function listHeldItems() {
     }));
 }
 
+// The wiki link for a stored trade name used as the fallback label: a name
+// made only of digits is a stored item id, not a page title. The offer-reader
+// ingest route stores the bare id as item_name when the catalogue was cold at
+// capture time (routes/trades.js), and a link built from it would be a page
+// that does not exist - so it answers null, exactly as an unresolved id with
+// no stored name does. A stored real item name keeps its link.
+function storedNameWikiUrl(name) {
+  return name && !/^\d+$/.test(name) ? pageUrl(name) : null;
+}
+
 // Live snapshot: per-item positions from the stored trades, valued at the
 // current catalogue price, through the shared replay (services/positions.js).
 async function buildPortfolioSnapshot() {
-  const replayed = replayPositionsByItem(getAll(TRADES_SELECT, []));
-
+  // The catalogue is read before the replay: the replay's sale tax resolves
+  // its bond exemption through the same identity the break-even and the
+  // served label use (#1001).
   const mapping = await weirdgloop.getItemMapping();
   const byId = new Map(mapping.map((item) => [canonicalItemId(item.id), item]));
+  const replayed = replayPositionsByItem(getAll(TRADES_SELECT, []), byId);
   const fetchedAt = weirdgloop.getCatalogueFetchedAt();
   const ids = replayed.map((position) => position.api_item_id);
   const latest = await weirdgloop.getLatestPrices(ids);
@@ -194,7 +209,15 @@ async function buildPortfolioSnapshot() {
     }
     const unrealizedValue = priceKnown && heldQty !== 0 ? heldQty * cp.value : (heldQty === 0 ? 0 : null);
     const unrealizedPnl = priceKnown && heldQty !== 0 ? unrealizedValue - invested : (heldQty === 0 ? 0 : null);
-    const be = heldQty > 0 ? breakEvenPrice(avgCost, name) : null;
+    // The exemption reads the same name the label serves below: the
+    // catalogue's current name for a resolved id, the stored trade name only
+    // the fallback for an unresolved or legacy name-only group (#948's rule).
+    // A bond logged under an old name or a typo keeps its exemption, and a
+    // non-bond whose stored name says Bond gains none. The replay's own sale
+    // tax resolves each row the same way now (#1001), so realized P/L,
+    // break-even and the net-worth series agree about one holding.
+    const exemptionName = (item && item.name) || name || null;
+    const be = heldQty > 0 ? breakEvenPrice(avgCost, exemptionName) : null;
 
     const pricesKnown = priceKnown || heldQty === 0;
 
@@ -213,7 +236,10 @@ async function buildPortfolioSnapshot() {
       // (legacy name-only trades keep working), and the bare id is the last
       // resort when even that is missing.
       item_name: (item && item.name) || name || itemId,
-      wiki_url: item && item.name ? pageUrl(item.name) : (name ? pageUrl(name) : null),
+      // The link agrees with the label: the catalogue's current name for a
+      // resolved id; the stored name only when it is a page title, not the
+      // bare digits a cold catalogue left stored (#1004).
+      wiki_url: item && item.name ? pageUrl(item.name) : storedNameWikiUrl(name),
       quantity_held: heldQty,
       average_cost_basis: avgCost,
       cost_basis: invested,
@@ -244,4 +270,4 @@ async function buildPortfolioSnapshot() {
   };
 }
 
-module.exports = { buildPortfolioSnapshot, listHeldItems, currentPriceView, breakEvenPrice };
+module.exports = { buildPortfolioSnapshot, listHeldItems, currentPriceView, breakEvenPrice, storedNameWikiUrl };

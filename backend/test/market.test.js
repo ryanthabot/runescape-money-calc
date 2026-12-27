@@ -553,17 +553,17 @@ describe('GET /api/market/history/:itemId', () => {
     expect(res.body.overlays.median90.at(-1)).not.toBeNull();
   });
 
-  it('reports the true stored-day count beyond the 289-day series cap', async () => {
-    // 300 stored days: the chart window stays capped (289-day series read,
-    // newest 90 points) but days_stored must report every stored row, not
-    // the cap of the series it happened to read.
+  it('reports the true stored-day count', async () => {
+    // 300 stored days: the legacy view reads the store's whole depth (issue
+    // #1017) and serves its newest 90 points, while days_stored must report
+    // every stored row, not the length of the served series.
     const prices = Array.from({ length: 300 }, (_, i) => (i % 11) + 1);
     seedHistory(1515, prices);
     // 1515 is not in the fixture catalogue: the read serves the stored rows
     // with the name left null, exactly the #562 behaviour.
     const res = await request(app).get('/api/market/history/1515');
     expect(res.status).toBe(200);
-    expect(res.body.days_stored).toBe(300); // true stored count, not the 289 cap
+    expect(res.body.days_stored).toBe(300); // true stored count, not the served 90
     expect(res.body.days).toBe(90);
     expect(res.body.points).toHaveLength(90);
     expect(res.body.overlays.ma30).toHaveLength(90);

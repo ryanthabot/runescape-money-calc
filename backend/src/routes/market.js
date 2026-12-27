@@ -614,8 +614,9 @@ router.get('/flips', async (req, res, next) => {
 // the served series through the unchanged chart statistics.
 router.get('/history/:itemId', async (req, res, next) => {
   try {
-    const itemId = parseInt(req.params.itemId, 10);
-    if (!Number.isInteger(itemId) || itemId <= 0) {
+    // Digits only: parseInt let '4151abc' serve item 4151's stored series.
+    const itemId = parseIdParam(req.params.itemId);
+    if (itemId === null || itemId <= 0) {
       return res.status(404).json({ error: { message: 'Item not found', status: 404 } });
     }
 
@@ -649,8 +650,20 @@ router.get('/history/:itemId', async (req, res, next) => {
     });
 
     if (days.value === undefined) {
-      const series = marketStore.getHistory(db, itemId, 289);
+      // A stored 0-price day is an unknown-price day, not a quote at 0 — the
+      // rule #921 gave the Screener's stats, applied to this chart (issue
+      // #943): the served points are the priced rows only, and the overlays
+      // run over the same priced series, so the index alignment the chart
+      // zips on holds. days_stored keeps counting every stored row.
+      //
+      // The read reaches the store's whole depth (issue #1017): the 200-day
+      // average needs 200 priced points before the window's first point, so a
+      // full 90-point window needs 289 *priced* rows. A fixed 289-row read
+      // would fall short whenever an unknown-price day sat among the newest
+      // rows, even with plenty of priced rows behind it. Filter first, slice
+      // after.
       const daysStored = marketStore.countStoredDays(db, itemId);
+      const series = marketStore.getHistory(db, itemId, daysStored).filter(chartStats.isPriced);
       const points = series.slice(-90);
       const overlaysRaw = chartStats.buildOverlays(series);
       const overlays = {
