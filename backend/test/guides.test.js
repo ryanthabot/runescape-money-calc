@@ -16,6 +16,7 @@ const app = require('../src/index');
 // The same mock instance the app's services resolve through jest.mock.
 const weirdgloop = require('./weirdgloopMock');
 const wikiTitles = require('../src/services/wikiTitles');
+const { NAME_MAX } = require('../src/middleware/validate');
 
 // Guides syncs schedule the debounced pending-titles pass when they land rows;
 // cancel it so no pass fires after Jest tears the environment down.
@@ -534,6 +535,31 @@ describe('duplicating and deleting', () => {
     const res = await request(app).delete(`/api/guides/${copyId}`);
     expect(res.status).toBe(200);
     expect((await request(app).get(`/api/guides/${copyId}`)).status).toBe(404);
+  });
+
+  // Regression: the suffix must be reserved before truncating to the column
+  // limit (as methods' copyName does), or a title at the limit truncates
+  // " (copy)" away and the copy is named exactly like its original.
+  it('duplicating a guide named at the 200-char limit keeps the (copy) suffix', async () => {
+    const longName = 'Collecting blue feathers from a very tall bird'.padEnd(NAME_MAX, 'x');
+    expect(longName).toHaveLength(NAME_MAX);
+
+    // Build the at-the-limit source through the API: duplicate, then rename
+    // the copy to exactly NAME_MAX characters (parseName's ceiling).
+    const first = await request(app).post(`/api/guides/${feathersId}/duplicate`);
+    expect(first.status).toBe(201);
+    const renamed = await request(app)
+      .put(`/api/guides/${first.body.guide.id}`)
+      .send({ name: longName });
+    expect(renamed.status).toBe(200);
+    expect(renamed.body.guide.name).toBe(longName);
+
+    const res = await request(app).post(`/api/guides/${first.body.guide.id}/duplicate`);
+    expect(res.status).toBe(201);
+    expect(res.body.guide.name).not.toBe(longName);
+    expect(res.body.guide.name.endsWith(' (copy)')).toBe(true);
+    expect(res.body.guide.name).toHaveLength(NAME_MAX);
+    expect(res.body.guide.name.startsWith(longName.slice(0, NAME_MAX - 7))).toBe(true);
   });
 });
 
