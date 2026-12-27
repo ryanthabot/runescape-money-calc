@@ -932,8 +932,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   the row's game item id and a `price` object on the same ladder as `GET /api/prices` - the
   cached `/latest` quote first (kind `latest`), then the catalogue price (kind `dump`, the
   mapping's price or value), then null with kind `unknown`, never a fabricated 0 - every
-  figure carrying `fetched_at`/`age_seconds`, the catalogue snapshot's instant (null before
-  the first successful fetch of this process). Local-first (#1135): a catalogue read that
+  figure carrying `fetched_at`/`age_seconds` aged by the source that answered it (#634): a
+  `/latest` figure the feed entry's own instant (the catalogue snapshot's when the entry
+  carries no readable instant), a catalogue-priced figure the catalogue snapshot's (null
+  before the first successful fetch of this process). Local-first (#1135): a catalogue read that
   fails cold never fails the read - the stored rows still serve under the names they were
   saved under with `wiki_url` null (no catalogue to resolve one), and the ladder still runs
   on what the answer holds: a row whose id has a `/latest` quote is priced from it
