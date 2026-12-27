@@ -636,9 +636,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   answers `margin` / `margin_after_tax`); the price history in a `Section` with range chips
   (a ranged answer's `gaps` drawn as hatched, labelled unknown stretches, the price line and
   every moving-average overlay broken across them, their spans named in the chart's accessible
-  description and listed in a visible note under it; a gap is cut to the answer's `range`
-  narrowed to the pressed window, and one at the window's edge keeps its days as slots at the
-  plot's edge, so a range whose data stops early never reads as if it reached the end; a band
+  description and listed in a visible note under it; a gap is kept with its own days, cut only
+  to the answer's `range` — never re-dated to the pressed window's calendar start, which a
+  sparse item's drawn points reach back past (issue #1161) — and one at the window's edge keeps
+  its days as slots at the plot's edge, so a range whose data stops early never reads as if it
+  reached the end; a band
   too narrow for its span shows the length alone; a day with no stored price is a gap, not a
   point, so a volume stored for it has no bar — the chart reads a price per point and its
   overlays are index-aligned to the points);

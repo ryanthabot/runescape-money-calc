@@ -862,12 +862,17 @@ function PriceHistoryChart({
     historyRange && typeof historyRange.from === 'string' ? historyRange.from.slice(0, 10) : '';
   const answerTo =
     historyRange && typeof historyRange.to === 'string' ? historyRange.to.slice(0, 10) : '';
-  const pressedFrom = answerTo ? addDays(answerTo, -(window - 1)) : '';
-  const windowFrom = answerFrom && pressedFrom && pressedFrom > answerFrom ? pressedFrom : answerFrom;
-  // The clip's bounds: the answer's declared window, or — when the answer
-  // carries none — the drawn days themselves, so a legacy answer's gaps are
-  // narrowed to what the chart actually shows too.
-  const clipFrom = windowFrom || firstDay;
+  // The clip's bounds: the answer's declared window — the days the gaps were
+  // counted over — or, when the answer carries none, the drawn days
+  // themselves, so a legacy answer's gaps are narrowed to what the chart
+  // actually shows too. Not the pressed window's calendar start: the drawn
+  // window is a point count, so on an item that stores fewer points than the
+  // window's days the drawn points reach back well past it, and clipping to
+  // those calendar days dropped the holes the plot holds between its first
+  // point and the window's start and re-dated the one it straddled
+  // (issue #1161). What a gap must touch to be drawn is the drawn series
+  // itself, checked below.
+  const clipFrom = answerFrom || firstDay;
   const clipTo = answerTo || lastDay;
   const drawnGaps =
     Array.isArray(gaps) && firstDay && lastDay

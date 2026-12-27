@@ -681,11 +681,12 @@ describe('PriceChart', () => {
 
   // The answer is a ranged one, as `GET /api/market/history/:id?days=N`
   // serves it (routes/market.js): `gaps` and `range` come together, and a gap
-  // day is never a point (#943). The chart finds the pressed range's first
-  // day from `range` alone - with days missing it is not the seventh point's
-  // - so an answer carrying `gaps` without `range`, a shape the route never
-  // serves, clips nothing and the gap keeps its whole six days.
-  it('counts a gap clipped by the pressed range over the drawn days only', async () => {
+  // day is never a point (#943). The pressed window is a point count, so with
+  // the gap eating six of the window's days the seven drawn points reach back
+  // to Dec 6, past the pressed window's calendar start — and the gap keeps
+  // its own six days (issue #1161): the drawn band's dates must match the
+  // days the plot actually covers.
+  it('keeps a mid-window gap’s own days when the drawn points reach back past the pressed window', async () => {
     const data = quarter();
     const gap = { from: '2026-12-09', to: '2026-12-14', days: 6, kind: 'no stored data' };
     const stored = data.points.map((point) => point.day < gap.from || point.day > gap.to);
@@ -708,10 +709,10 @@ describe('PriceChart', () => {
       within(screen.getByRole('group', { name: 'Chart range' })).getByRole('button', { name: '7D' })
     );
     // The 7-day window is Dec 12 to Dec 18. Its seven points reach back to
-    // Dec 6, because the gap's days hold none: only `range` says where the
-    // window starts, and the gap is cut to its Dec 12-14 days.
+    // Dec 6, because the gap's days hold none: the plot draws them, so the
+    // gap keeps the days it really covers, Dec 9-14.
     expect(screen.getByRole('img')).toHaveAccessibleDescription(
-      /Dec 12, 2026 to Dec 14, 2026 \(3 days\)/
+      /Dec 9, 2026 to Dec 14, 2026 \(6 days\)/
     );
   });
 
@@ -833,5 +834,85 @@ describe('PriceChart', () => {
 
     // One unbroken polyline per stretch: the gap splits the average too.
     expect(container.querySelectorAll('polyline.chart-overlay-ma30')).toHaveLength(2);
+  });
+
+  // Issue #1161: the pressed window is a point count (`points.slice(-window)`)
+  // but the gap clip's bounds are calendar days (`pressedFrom = answerTo`
+  // minus `window` days). On an item that stores fewer points than the
+  // pressed window's days, the last N points span far more calendar days
+  // than the window, so the two units disagree and the clip mangles the
+  // gaps the drawn series genuinely holds.
+  function sparseQuarter() {
+    // 90 declared days (Sep 20 to Dec 18), seven stored ones: the last seven
+    // points span Nov 6 to Dec 18, 43 days against the 7D window's 7.
+    const days = [
+      '2026-11-06',
+      '2026-11-13',
+      '2026-11-20',
+      '2026-11-27',
+      '2026-12-03',
+      '2026-12-15',
+      '2026-12-18'
+    ];
+    const points = days.map((day, i) => ({ day, price: 1000 + i * 10, volume: 10 + i }));
+    const gaps = [
+      { from: '2026-09-20', to: '2026-11-05', days: 47, kind: 'no stored data' },
+      { from: '2026-11-07', to: '2026-11-12', days: 6, kind: 'no stored data' },
+      { from: '2026-11-14', to: '2026-11-19', days: 6, kind: 'no stored data' },
+      { from: '2026-11-21', to: '2026-11-26', days: 6, kind: 'no stored data' },
+      { from: '2026-11-28', to: '2026-12-02', days: 5, kind: 'no stored data' },
+      { from: '2026-12-04', to: '2026-12-14', days: 11, kind: 'no stored data' },
+      { from: '2026-12-16', to: '2026-12-17', days: 2, kind: 'no stored data' }
+    ];
+    return {
+      points,
+      gaps,
+      range: { days: 90, from: '2026-09-20T00:00:00.000Z', to: '2026-12-18T23:59:59.999Z' }
+    };
+  }
+
+  async function renderSparseQuarter() {
+    const data = sparseQuarter();
+    api.getItemHistory.mockResolvedValue({
+      data: { points: data.points, gaps: data.gaps, range: data.range }
+    });
+    const { container } = render(<ItemHistoryChart itemId={4151} ranges={CHART_RANGES} />);
+    await screen.findByRole('img');
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Chart range' })).getByRole('button', { name: '7D' })
+    );
+    return { chart: await screen.findByRole('img'), container };
+  }
+
+  // Defect 1 of the issue: a mid-series gap whose real start predates the
+  // pressed window's start (Dec 12) is rewritten to start there, even though
+  // the plot draws points older than that date — the drawn gap's dates no
+  // longer match the days it covers.
+  it('keeps a mid-series gap’s real dates when the drawn points reach back past the pressed window', async () => {
+    const { chart } = await renderSparseQuarter();
+    // The hole between the drawn Dec 3 and Dec 15 points is on the plot and
+    // carries its own days, not the pressed window's last three.
+    expect(chart).toHaveAccessibleDescription(/Dec 4, 2026 to Dec 14, 2026 \(11 days\)/);
+  });
+
+  // Defect 2 of the issue: genuine holes sitting between the first drawn
+  // point (Nov 6) and the pressed window's start (Dec 12) are silently
+  // dropped, although the drawn points either side of each hole are on the
+  // plot and the SVG side reserves edge days from gaps.
+  it('does not drop the gaps between the first drawn point and the pressed window’s start', async () => {
+    const { chart } = await renderSparseQuarter();
+    expect(chart).toHaveAccessibleDescription(/Nov 7, 2026 to Nov 12, 2026 \(6 days\)/);
+    expect(chart).toHaveAccessibleDescription(/Nov 28, 2026 to Dec 2, 2026 \(5 days\)/);
+  });
+
+  // The drawn edge itself: the answer's leading stretch ends the day before
+  // the first drawn point, so the drawn window starts there and the stretch
+  // is reserved at the plot's left edge (#1102's edge rule, which the
+  // pressed-window clip used to defeat on a sparse answer). All seven gaps
+  // of the answer survive: none dropped, none invented.
+  it('keeps the leading stretch the drawn window starts inside', async () => {
+    const { chart, container } = await renderSparseQuarter();
+    expect(chart).toHaveAccessibleDescription(/Sep 20, 2026 to Nov 5, 2026 \(47 days\)/);
+    expect(container.querySelectorAll('.chart-gap-band')).toHaveLength(7);
   });
 });
