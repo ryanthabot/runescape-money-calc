@@ -209,13 +209,19 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   key of the entry it duplicates) or `unreviewed` (the default). An entry's identity is the
   game plus the canonical wiki page title the rows store (`methods.wiki_page` /
   `guides.wiki_key`), the wiki version label of a folded variant (null for a whole page),
-  and an optional positive page id (`{seed: '<slug>'}` for a built-in seed); `duplicateOf`
+  an optional positive page id (`{seed: '<slug>'}` for a built-in seed) and an optional
+  `variantKey` naming one stored occurrence (`methods.variant_key`); `duplicateOf`
   stores `reviewLedger.identityKey`. Matching prefers the page id: when both the entry and
   the stored row carry one, the id decides (a renamed page keeps its id), and the title
   only matches a row with no id (or an entry with none) — a known id mismatch is never
-  papered over by the title. A page-wide entry (version null) matches every variant of
-  its page, and entries are applied page-wide first and variant-specific after, so a
-  variant's own status wins regardless of the entries' order in the file.
+  papered over by the title. A method entry names exactly one occurrence — the row whose
+  stored variant key equals the entry's `variantKey`, or else the version label, which the
+  label's first occurrence on the page owns bare; a page that repeats a version label
+  stores its later rows under ` #2`-style occurrence keys (see the methods bullet above),
+  which no version string names and which stay unreviewed until an entry carries their
+  `variantKey`. A page-wide entry (version null, no `variantKey`) matches every variant of
+  its page, and entries are applied page-wide first and occurrence-specific after, so an
+  occurrence's own status wins regardless of the entries' order in the file.
   `validateLedger` reports every problem with the
   entry's path (unknown kind or status, a `verified` entry without reviewer/date/revision,
   `outdated` without a reason, `duplicate` without a target or with an unknown one, a
