@@ -1,0 +1,22 @@
+PASS test/harvestStatus.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-SibPWr\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/seasonalHarvest.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-fakuiO\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+
+Test Suites: 2 passed, 2 total
+Tests:       44 passed, 44 total
+Snapshots:   0 total
+Time:        4.318 s, estimated 7 s
+Ran all test suites matching /seasonalHarvest|harvestStatus/i.

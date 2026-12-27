@@ -1,0 +1,117 @@
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-31S9nh\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+FAIL test/seasonalHarvest.test.js
+  POST /api/market/seasonal/refresh
+    ΓêÜ harvests the event pages one at a time and lands a window past 2027-01-03 (145 ms)
+    ΓêÜ the read keeps its shape and reports the harvest day as accessed (11 ms)
+    ΓêÜ no GET starts a refresh (with or without api_item_id) (11 ms)
+    ΓêÜ keeps a stored window the next payload no longer lists (upsert only) (13 ms)
+    ΓêÜ a harvested window equal to a curated one appears once (12 ms)
+    ΓêÜ answers 409 while a refresh is running, then completes (22 ms)
+    ΓêÜ an unrefreshed calendar still answers from the shipped file (6 ms)
+  partial runs
+    ΓêÜ a type whose page has no dated rows answers partial, names it, and still stamps the harvest (11 ms)
+    ΓêÜ answers done with no empty types when every page parses (5 ms)
+    ΓêÜ a later run with no empties returns the status to done (20 ms)
+    ΓêÜ an empty type with stored windows does not fail the run and keeps them (9 ms)
+  holiday year pages
+    ΓêÜ lands one window per holiday type from its newest year page (7 ms)
+    ΓêÜ a year page without usable Infobox Event dates yields no rows for that type (7 ms)
+    ΓêÜ an unreadable Events page leaves the holiday types without rows, and the rest lands (9 ms)
+  GET /api/market/seasonal/harvest-status
+    ΓêÜ answers the service shape, idle, before any refresh ran (4 ms)
+    ΓêÜ starts no refresh and no wiki work (6 ms)
+    ΓêÜ reads running while a refresh runs, then the run's counters and last harvest (25 ms)
+    ΓêÜ reads running with no counters of its own while the last success stays named (26 ms)
+    ΓêÜ reports a stored 'running' with no live run as 'error', apart from the last success (10 ms)
+  POST /api/market/seasonal/refresh failures
+    ΓêÜ an upstream error answers 502 and keeps the store and the last harvest (18 ms)
+    ΓêÜ a timeout answers 504 and keeps the store and the last harvest (19 ms)
+    ΓêÜ a failed run owns its stamp and keeps the last success under last_success (14 ms)
+    ΓêÜ a listing with no dated rows answers 502 instead of stamping a success (15 ms)
+  the close is one transaction
+    ΓêÜ a crash mid-close leaves the previous success whole instead of a stitched record (10 ms)
+    ├ù a crash before any of the close committed rolls the new rows back with it (24 ms)
+  the seasonal lifecycle helpers
+    ΓêÜ a crash mid-begin leaves the previous failure whole, never a dead run over its stamp (15 ms)
+    ΓêÜ a crash mid-fail leaves the running run, not an error with no stamp (5 ms)
+    ΓêÜ a crash mid-close rolls the whole close back (16 ms)
+
+  ΓùÅ the close is one transaction ΓÇ║ a crash before any of the close committed rolls the new rows back with it
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 5
+
+      Array [
+        Object {
+          "announcement": null,
+          "end": "2026-04-20",
+          "event_type_id": "easter-event",
+    -     "harvested_at": "2026-12-27T16:05:15.068Z",
+    +     "harvested_at": "2026-12-27T16:05:15.075Z",
+          "notes": "",
+          "start": "2026-03-30",
+          "wiki_url": "https://runescape.wiki/w/2026_Easter_event",
+        },
+        Object {
+          "announcement": null,
+          "end": "2026-11-02",
+          "event_type_id": "halloween-event",
+    -     "harvested_at": "2026-12-27T16:05:15.068Z",
+    +     "harvested_at": "2026-12-27T16:05:15.075Z",
+          "notes": "",
+          "start": "2026-10-12",
+          "wiki_url": "https://runescape.wiki/w/2026_Halloween_event",
+        },
+        Object {
+          "announcement": "2026-11-02",
+          "end": "2026-11-16",
+          "event_type_id": "double-xp",
+    -     "harvested_at": "2026-12-27T16:05:15.068Z",
+    +     "harvested_at": "2026-12-27T16:05:15.075Z",
+          "notes": "Already curated.",
+          "start": "2026-11-06",
+          "wiki_url": null,
+        },
+        Object {
+          "announcement": null,
+          "end": "2027-01-03",
+          "event_type_id": "christmas-event",
+    -     "harvested_at": "2026-12-27T16:05:15.068Z",
+    +     "harvested_at": "2026-12-27T16:05:15.075Z",
+          "notes": "",
+          "start": "2026-12-08",
+          "wiki_url": "https://runescape.wiki/w/2026_Christmas_event",
+        },
+        Object {
+          "announcement": "2027-01-02",
+          "end": "2027-01-18",
+          "event_type_id": "double-xp",
+    -     "harvested_at": "2026-12-27T16:05:15.068Z",
+    +     "harvested_at": "2026-12-27T16:05:15.075Z",
+          "notes": "Mocked 2027 Double XP weekend.",
+          "start": "2027-01-08",
+          "wiki_url": null,
+        },
+      ]
+
+      713 |     // counters and stamp don't describe.
+      714 |     expect(status.last_success).toEqual(previous);
+    > 715 |     expect(rows()).toEqual(before);
+          |                    ^
+      716 |   });
+      717 | });
+      718 |
+
+      at Object.toEqual (test/seasonalHarvest.test.js:715:20)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 27 passed, 28 total
+Snapshots:   0 total
+Time:        1.934 s, estimated 9 s
+Ran all test suites matching /seasonalHarvest/i.
