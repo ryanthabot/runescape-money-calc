@@ -20,6 +20,7 @@ jest.mock('axios', () => {
 const request = require('supertest');
 const app = require('../src/index');
 const wikiTitles = require('../src/services/wikiTitles');
+const { NAME_MAX } = require('../src/middleware/validate');
 
 // Method writes schedule the debounced pending-titles pass; cancel it so no
 // pass fires after Jest tears the environment down.
@@ -500,6 +501,31 @@ describe('POST /api/methods/:id/duplicate', () => {
   it('returns 404 for unknown and non-numeric ids', async () => {
     expect((await request(app).post('/api/methods/999999/duplicate')).status).toBe(404);
     expect((await request(app).post('/api/methods/abc/duplicate')).status).toBe(404);
+  });
+
+  // Regression (issue #1185): the copy name truncates at NAME_MAX - 7 code
+  // units to reserve ' (copy)'. A surrogate pair straddling that cut used to
+  // be split, storing a lone surrogate — mojibake in the app. The copy must
+  // stay well-formed text that passes the name ceiling.
+  it('duplicating a name whose astral character straddles the truncation cut keeps the name well-formed', async () => {
+    // Exactly NAME_MAX code units, the astral character (2 code units)
+    // sitting across the cut at NAME_MAX - 7: its high surrogate lands at
+    // index NAME_MAX - 8 and its low surrogate at index NAME_MAX - 7.
+    const name = 'a'.repeat(NAME_MAX - 8) + '\uD83D\uDD25' + 'b'.repeat(6);
+    expect(name).toHaveLength(NAME_MAX);
+    const created = await request(app).post('/api/methods').send({ name });
+    expect(created.status).toBe(201);
+
+    const res = await request(app).post(`/api/methods/${created.body.method.id}/duplicate`);
+    expect(res.status).toBe(201);
+    const copy = res.body.method.name;
+    expect(copy.endsWith(' (copy)')).toBe(true);
+    expect(copy).toHaveLength(NAME_MAX - 1); // the pair backed off, suffix kept
+    // Well-formed text: code-point iteration finds no half of a pair alone.
+    const loneSurrogates = Array.from(copy).filter(
+      (ch) => ch.length === 1 && ch.codePointAt(0) >= 0xd800 && ch.codePointAt(0) <= 0xdfff
+    );
+    expect(loneSurrogates).toEqual([]);
   });
 });
 

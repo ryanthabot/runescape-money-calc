@@ -178,13 +178,17 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   profit/hr, xp/hr; a method with any unpriced entry (item missing from the catalogue or no live
   price, and no wiki fixed cost) answers `prices_known: false` with null profit figures instead of
   folding the unknown in as 0, and sorts last on the profit keys; seeds read-only (403), custom
-  CRUD (422-validated), duplication.
+  CRUD (422-validated), duplication (the copy's name through
+  `services/copyName.js`, the one shared `'<name> (copy)'` builder that
+  reserves the suffix and truncates on a code-point boundary so a surrogate
+  pair is never split, issue #1185).
 - **Wiki guides** (schema `004_guides.sql`, `services/wiki.js`, `services/guideSync.js`,
   `routes/guides.js`): discovers 590 structured money-making guide pages on runescape.wiki
   via template `embeddedin`, parses wikitext+HTML (requirements/category/members/stated
   profit) with graceful degradation; background full pass in index order, resumable after
   interruption; modify-with-snapshot,
-  refresh (keeps edits), reset-to-original, duplicate-as-copy.
+  refresh (keeps edits), reset-to-original, duplicate-as-copy (the copy's
+  name through the same `services/copyName.js` builder).
 - **Wiki content is on-demand, never per page view** (`routes/methods.js`, `routes/guides.js`):
   the list reads serve what is on disk — `GET /api/methods` starts no harvest and `GET /api/guides`
   starts no sync and reports no `syncing` field, so a plain cross-site GET cannot drive wiki work
