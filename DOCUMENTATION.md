@@ -181,7 +181,12 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   CRUD (422-validated), duplication (the copy's name through
   `services/copyName.js`, the one shared `'<name> (copy)'` builder that
   reserves the suffix and truncates on a code-point boundary so a surrogate
-  pair is never split, issue #1185).
+  pair is never split, issue #1185). Wiki rows upsert by their stable identity — source, wiki
+  page and variant key (for a money-making guide the wiki's version label, else a hash of the
+  priced entries); when one page's rows repeat a version label, the first keeps the bare label and
+  a repeat gets a deterministic ` #2`-style occurrence suffix (never stealing a key another row
+  owns bare), so every variant row stores on its own, the counter reports what is stored, and
+  re-harvests keep row ids and slugs.
 - **Wiki guides** (schema `004_guides.sql`, `services/wiki.js`, `services/guideSync.js`,
   `routes/guides.js`): discovers 590 structured money-making guide pages on runescape.wiki
   via template `embeddedin`, parses wikitext+HTML (requirements/category/members/stated
