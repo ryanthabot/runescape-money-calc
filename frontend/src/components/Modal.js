@@ -5,6 +5,24 @@ import { XIcon } from './icons';
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+// The open dialogs, outermost first. Two Modals are DOM siblings - each
+// renders into <body> - so one dialog's guards would read the other's as
+// "outside" and the two would fight over focus: every yank answered by the
+// other's yank, until the call stack gives out. Only the stack's topmost
+// dialog enforces the guards; a dialog opened above yields, and the one
+// beneath resumes when it closes.
+const openDialogs = [];
+
+function isTopmost(dialog) {
+  return openDialogs[openDialogs.length - 1] === dialog;
+}
+
+// True while any modal dialog is open. The Ctrl+K palette reads it, so the
+// search never opens above a dialog.
+export function isModalOpen() {
+  return openDialogs.length > 0;
+}
+
 // Where focus goes when the dialog needs it: the footer's first enabled
 // control (Cancel in a confirm dialog), else the dialog itself.
 function focusTarget(dialog) {
@@ -19,6 +37,13 @@ function focusTarget(dialog) {
 // is brought back. Closing hands focus back to the element that had it.
 // ConfirmModal is its danger wrapper (everything centred, no close button, a
 // red action).
+//
+// When two dialogs are open - a confirm over a form - the topmost one owns
+// focus, Escape and Tab, and nothing moves between the two: each renders
+// into <body>, so one dialog's guards cannot tell the other's dialog from
+// the page. A dialog opened above yields; when it closes, its opener - a
+// control of the dialog beneath - takes focus again and that dialog's guards
+// resume.
 //
 // It renders into <body>, not where it was opened: a page root keeps a
 // transform after its entrance animation (Dashboard.css, page-rise), and a
@@ -47,19 +72,26 @@ function Modal({
   useEffect(() => {
     const opener = document.activeElement;
     const dialog = dialogRef.current;
+    openDialogs.push(dialog);
     const keepFocus = () => {
       if (dialog?.isConnected) focusTarget(dialog).focus();
     };
     keepFocus();
     // The keydown handler only sees keys that reach the dialog. Focus that
     // leaves it - taken by a script or by a page control - is pulled back
-    // here, so Tab and Shift+Tab always start inside.
+    // here, so Tab and Shift+Tab always start inside. Only the topmost
+    // dialog enforces this: focus that lands anywhere outside the topmost
+    // dialog - on the page, or in a dialog beneath - comes back to the
+    // topmost one, and a dialog opened above yields until it closes.
     const onFocusIn = (event) => {
-      if (dialog && !dialog.contains(event.target)) keepFocus();
+      if (!dialog || !isTopmost(dialog)) return;
+      if (!dialog.contains(event.target)) keepFocus();
     };
     document.addEventListener('focusin', onFocusIn);
     return () => {
       document.removeEventListener('focusin', onFocusIn);
+      const index = openDialogs.indexOf(dialog);
+      if (index !== -1) openDialogs.splice(index, 1);
       if (opener instanceof HTMLElement) opener.focus();
     };
   }, []);
@@ -67,10 +99,11 @@ function Modal({
   // A busy action disables the control that was just activated (save,
   // confirm, delete), and Chromium then drops focus to <body> without a
   // focusin. After any render that left focus on a disabled or detached
-  // control, bring it back into the dialog.
+  // control, bring it back into the dialog - the topmost one only, for the
+  // same reason as the focusin guard above.
   useEffect(() => {
     const dialog = dialogRef.current;
-    if (!dialog) return;
+    if (!dialog || !isTopmost(dialog)) return;
     const active = document.activeElement;
     if (!dialog.contains(active) || active.matches(':disabled')) focusTarget(dialog).focus();
   });
@@ -89,7 +122,11 @@ function Modal({
     };
   }, []);
 
+  // Keys are arbitrated by the topmost dialog: a keydown that reaches a
+  // dialog beneath the topmost one (its own guards would have pulled focus
+  // into the topmost dialog first) must not close it or trap a Tab.
   const onKeyDown = (e) => {
+    if (!isTopmost(dialogRef.current)) return;
     if (e.key === 'Escape') {
       if (!busy) onClose();
       return;

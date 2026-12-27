@@ -537,7 +537,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
    Modal (ConfirmModal is its danger wrapper) - a dialog renders into `<body>`, so it
    covers the whole window whatever page opened it, the page behind it stays
    still and focus stays inside it (pulled back when it leaves, and when a busy
-   action disables the control that had it); dev-only showcase at /components
+   action disables the control that had it); with two dialogs open - a confirm
+   over a form - the topmost one alone enforces those guards and takes the
+   keys, and closing it restores the opener and the guards of the dialog
+   beneath; dev-only showcase at /components
    and /dev/components, whose form sections take part in the layout setting;
    control sizes, dialog widths and the status
    tints are tokens (`--control-h`, `--control-h-sm`, `--dialog-width`,
