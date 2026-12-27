@@ -16,6 +16,9 @@ const {
 // Shop-deals screener over the harvested storeline stock: buy from an NPC
 // shop, sell on the GE. shop_lines stores what the wiki knows; the item
 // catalogue is joined per request so GE prices/members flags stay current.
+// A line the live catalogue no longer prices is unpriceable and skipped (a
+// vanished item, or a vanished price): the screener never presents figures
+// derived from a fabricated 0 gp price.
 
 const RS3_WIKI_ICON_BASE = 'https://runescape.wiki/w/Special:FilePath';
 
@@ -81,7 +84,8 @@ function sortKeyFor(sort, figures) {
 // One line's figures: the GE sale pays the sale tax (2% of each sale, rounded
 // down per item; under 50 gp and Bonds exempt), so the profit is the taxed
 // sale minus the shop price, never the untaxed spread. The per-unit tax
-// travels with the row so the figure can be explained.
+// travels with the row so the figure can be explained. gePrice is a positive
+// catalogue quote — the route's filter skips an unpriced item before this runs.
 function dealFigures(gePrice, shopPrice, name) {
   const tax = taxOnSale({ unitPrice: gePrice, quantity: 1, name }).perItem;
   return { gePrice, shopPrice, tax, profit: gePrice - tax - shopPrice };
@@ -91,7 +95,7 @@ function dealFigures(gePrice, shopPrice, name) {
 // rows the page returns, never for the whole filtered store.
 function decorateDeal(line, item, stock) {
   const { gePrice, shopPrice, tax, profit } = dealFigures(
-    item.price || 0,
+    item.price,
     line.store_sell_price || 0,
     item.name
   );
@@ -166,7 +170,11 @@ router.get('/deals', async (req, res, next) => {
     const filtered = [];
     for (const line of lines) {
       const item = itemById.get(line.item_id);
-      if (!item || !item.name) continue; // item vanished from the catalogue: unpriceable
+      // Vanished from the catalogue, or the catalogue no longer prices it (a
+      // delisting, or a dump glitch the catalogue answers as null):
+      // unpriceable — skip, like the vanished item, until it is priced again.
+      // Folding the null into 0 would invent a -shop_price loss and a 0 gp tax.
+      if (!item || !item.name || !(item.price > 0)) continue;
       if (membersFilter.value === 'f2p' && item.members) continue;
       if (membersFilter.value === 'members' && !item.members) continue;
       const shopPage = line.shop_page || '';
@@ -175,7 +183,7 @@ router.get('/deals', async (req, res, next) => {
       }
 
       const { gePrice, shopPrice, profit } = dealFigures(
-        item.price || 0,
+        item.price,
         line.store_sell_price || 0,
         item.name
       );
