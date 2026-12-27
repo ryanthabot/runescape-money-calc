@@ -780,13 +780,11 @@ function Calculators() {
         {smithingData && (
           <>
             <h4 className="calc-result-title">
-              {smithingData.bar_name}
-              {smithingData.bar_price != null && (
-                <>
-                  {' '}
-                  &middot; <Money value={smithingData.bar_price} />
-                </>
-              )}
+              {/* The bar price is priced like every other figure on the page:
+                  the catalogue's 0 for an item with no price is an unknown
+                  price, and so is a bar the catalogue does not carry — both
+                  are Money's em dash in the muted ink, never 0. */}
+              {smithingData.bar_name} &middot; <Money value={priced(smithingData.bar_price)} />
             </h4>
             <p className="calc-caption">
               Prices: {priceMeta(smithingData)}
