@@ -528,9 +528,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
    shape each, no alias props), FormControls (Field, TextInput, Select, Checkbox;
    `size="sm"` for dense toolbars), the one button family `.ds-btn` and the shared
    Modal (ConfirmModal is its danger wrapper) - a dialog renders into `<body>`, so it
-   covers the whole window whatever page opened it and the page behind it stays
-   still; dev-only showcase at /components and /dev/components, whose form sections
-   take part in the layout setting; control sizes, dialog widths and the status
+   covers the whole window whatever page opened it, the page behind it stays
+   still and focus stays inside it (pulled back when it leaves, and when a busy
+   action disables the control that had it); dev-only showcase at /components
+   and /dev/components, whose form sections take part in the layout setting;
+   control sizes, dialog widths and the status
    tints are tokens (`--control-h`, `--control-h-sm`, `--dialog-width`,
    `--success-soft`, `--warning-soft`, `--error-soft`),
   elevated gold ledger totals on collections, favicon, light-mode contrast retune.
