@@ -1,0 +1,24 @@
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-ZSY7cK\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/marketChunkCache.test.js
+  market list chunks reuse the ranked list (issue #876)
+    ΓêÜ computes every screener signal once per query, not once per chunk (144 ms)
+    ΓêÜ ranks the alch list once per query, not once per chunk (19 ms)
+    ΓêÜ re-ranks when the catalogue changes, and keeps a separate list per query (18 ms)
+    ΓêÜ re-ranks when stored history changes (15 ms)
+    ΓêÜ re-ranks when the live quotes change (12 ms)
+    ΓêÜ serves a cached screener chunk identical to a freshly ranked one (27 ms)
+    ΓêÜ serves a cached alch chunk identical to a freshly ranked one (29 ms)
+    ΓêÜ re-ranks the alch list when the catalogue is replaced (14 ms)
+    ΓêÜ re-ranks the alch list when a parameter changes (15 ms)
+    ΓêÜ re-ranks the screener list when a parameter changes (19 ms)
+    ΓêÜ serves limit=100 then limit=200 at one offset from the same ranked list (19 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       11 passed, 11 total
+Snapshots:   0 total
+Time:        1.899 s, estimated 4 s
+Ran all test suites matching /test\\marketChunkCache.test.js/i.
