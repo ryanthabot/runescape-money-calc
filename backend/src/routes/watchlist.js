@@ -75,8 +75,15 @@ router.get('/', async (req, res, next) => {
     `));
 
     const ids = rows.map((r) => String(r.api_item_id));
+    // Offline-first: the rows are stored, so the list must open even when the
+    // catalogue cannot be read (#1135). A failed catalogue read degrades to
+    // an empty mapping — buildPrice answers every row unknown (never 0) —
+    // instead of raising the read's 502 over the stored list. With a warm
+    // catalogue nothing changes: getItemMapping already serves stale on a
+    // failed refresh and only rejects cold. getLatestPrices never rejects
+    // (its own failures mean "use catalogue prices").
     const [mapping, latest] = await Promise.all([
-      weirdgloop.getItemMapping(),
+      weirdgloop.getItemMapping().catch(() => []),
       weirdgloop.getLatestPrices(ids)
     ]);
     const fetchedAt = weirdgloop.getCatalogueFetchedAt();

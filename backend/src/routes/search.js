@@ -9,6 +9,7 @@ const {
   loadCommunityNicknames,
   resolveNicknameMatches
 } = require('../services/itemNicknames');
+const { parseIdParam } = require('../middleware/queryParams');
 
 // Global search (Ctrl+K) returns a short preview of each kind; the pages hold
 // the full lists.
@@ -198,14 +199,23 @@ router.get('/all', async (req, res, next) => {
 // POST /api/frequent_items/:itemId/view.
 router.get('/:itemId', async (req, res, next) => {
   try {
-    const { itemId } = req.params;
+    // Digits only: parseInt let '4151abc' serve item 4151's details. The
+    // index never holds a non-integer anyway, so the answer is the same 404
+    // an unknown id gets.
+    const itemId = parseIdParam(req.params.itemId);
+    if (itemId === null) {
+      return res.status(404).json({
+        error: {
+          message: 'Item not found',
+          status: 404
+        }
+      });
+    }
 
     // Resolve one id through the service's shared catalogue index (built with
     // the catalogue, never per request) instead of scanning the whole mapping.
-    // parseInt is the route's old parse: a non-numeric id is NaN, which the
-    // index never holds, so it answers 404 like before.
     await weirdgloop.getItemMapping();
-    const item = weirdgloop.getItemIndexCached().byId.get(parseInt(itemId));
+    const item = weirdgloop.getItemIndexCached().byId.get(itemId);
 
     if (!item) {
       return res.status(404).json({

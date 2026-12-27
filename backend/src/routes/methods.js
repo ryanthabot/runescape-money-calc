@@ -33,6 +33,24 @@ const MAX_DESCRIPTION_CHARS = 5000;
 // Wiki guides label effort Low/Medium/High, but free text stays editable.
 const MAX_INTENSITY_CHARS = 50;
 const REQUIREMENT_LABEL_MAX = 300;
+// The fields PUT /:id recognises, in validateMethodPayload's order. An update
+// carrying none of them would write nothing, so it answers 400 naming these
+// instead of a success message that lies (#1148) — the same contract every
+// sibling update route keeps.
+const UPDATABLE_FIELDS = [
+  'name',
+  'skill',
+  'category',
+  'members',
+  'description',
+  'wiki_url',
+  'intensity',
+  'requirements',
+  'inputs',
+  'outputs',
+  'base_xp',
+  'iterations_per_hour'
+];
 const SEED_READONLY_MESSAGE = 'Seed methods are read-only — duplicate it first';
 const WIKI_READONLY_MESSAGE = 'Wiki-imported methods are read-only — duplicate it first to customise';
 // Seeds and wiki-harvested rows ship read-only; only custom methods mutate.
@@ -493,7 +511,17 @@ router.put('/:id', async (req, res, next) => {
     if (!validated.ok) {
       return res.status(422).json(validationMessage(validated.message));
     }
-
+    // Partial validation of a body with no recognised field succeeds with an
+    // empty value set: refuse it here, before the no-op the success response
+    // would deny (#1148).
+    if (Object.keys(validated.values).length === 0) {
+      return res.status(400).json({
+        error: {
+          message: `No fields to update — send at least one of: ${UPDATABLE_FIELDS.join(', ')}`,
+          status: 400
+        }
+      });
+    }
     const updates = [];
     const params = [];
     for (const [field, column] of [

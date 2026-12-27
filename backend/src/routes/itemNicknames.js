@@ -7,6 +7,7 @@ const {
   parsePositiveInteger,
   parseName
 } = require('../middleware/validate');
+const { parseIdParam } = require('../middleware/queryParams');
 
 // Get all player nicknames. Local read only: no upstream call, so the list
 // also works offline.
@@ -87,9 +88,17 @@ router.post('/', async (req, res, next) => {
 // Delete a player nickname
 router.delete('/:id', (req, res, next) => {
   try {
-    const { id } = req.params;
+    const id = parseIdParam(req.params.id);
+    if (id === null) {
+      return res.status(404).json({
+        error: {
+          message: 'Nickname not found',
+          status: 404
+        }
+      });
+    }
 
-    const existing = getOne('SELECT id FROM item_nicknames WHERE id = ?', [parseInt(id)]);
+    const existing = getOne('SELECT id FROM item_nicknames WHERE id = ?', [id]);
     if (!existing) {
       return res.status(404).json({
         error: {
@@ -99,11 +108,11 @@ router.delete('/:id', (req, res, next) => {
       });
     }
 
-    run('DELETE FROM item_nicknames WHERE id = ?', [parseInt(id)]);
+    run('DELETE FROM item_nicknames WHERE id = ?', [id]);
 
     res.json({
       message: 'Nickname deleted',
-      id: parseInt(id)
+      id
     });
   } catch (error) {
     next(error);
