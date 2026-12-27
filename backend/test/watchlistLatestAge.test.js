@@ -79,16 +79,36 @@ describe('GET /api/watchlist price age', () => {
     });
   });
 
-  it('falls back to the catalogue meta when the feed entry carries no instant', async () => {
+  // A /latest entry the feed did not timestamp prices the figure but describes
+  // no instant for it. The catalogue's instant describes the guide prices -
+  // never this figure (#1192's calculators rule, as GET /api/prices, the
+  // calculators and the portfolio serve it) - so the meta is the honest
+  // unknowns, the unknown price's own shape, with the value and kind kept.
+  it('keeps the feed price and kind, answering no instant - never the catalogue\'s age', async () => {
     await watch(4151);
     weirdgloop.getLatestTimestamps.mockReturnValueOnce({});
+
+    const res = await request(app).get('/api/watchlist').expect(200);
+    // The catalogue fetch and a timestamped entry are 36 h apart in the
+    // fixture, so a catalogue-aged answer is unmistakable here.
+    expect(res.body.items[0].price).toEqual({
+      value: 1600000,
+      kind: 'latest',
+      fetched_at: null,
+      age_seconds: null
+    });
+  });
+
+  it('answers an unparseable feed instant the honest unknowns too', async () => {
+    await watch(4151);
+    weirdgloop.getLatestTimestamps.mockReturnValueOnce({ '4151': 'not-a-timestamp' });
 
     const res = await request(app).get('/api/watchlist').expect(200);
     expect(res.body.items[0].price).toEqual({
       value: 1600000,
       kind: 'latest',
-      fetched_at: CATALOG_INSTANT,
-      age_seconds: CATALOG_AGE_SECONDS
+      fetched_at: null,
+      age_seconds: null
     });
   });
 

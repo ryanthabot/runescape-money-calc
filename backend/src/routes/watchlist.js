@@ -38,6 +38,11 @@ function priceMeta(fetchedAt) {
   };
 }
 
+// The honest no-instant shape - the unknown price's own meta, the same answer
+// GET /api/prices serves an unknown: null/null, never the catalogue's instant,
+// which describes the guide prices, never the figure it would be stamped on.
+const NO_INSTANT_META = { fetched_at: null, age_seconds: null };
+
 // The instant a meta describes, from a feed timestamp (the ISO instant the
 // /latest entry carries) or a ms epoch. An unparseable instant yields NaN so
 // the caller falls back instead of showing a wrong age.
@@ -62,16 +67,15 @@ function instantMs(value) {
 // feed's own instant (services/weirdgloop.js keeps it beside the price as the
 // wiki attribution line for that trade), a catalogue price the catalogue's
 // fetch time. Values never change - only the meta that describes them. A feed
-// entry without a readable instant keeps the catalogue's meta, the only age
-// the app then knows, rather than an invented one.
+// entry without a readable instant gives the price no instant at all - the
+// catalogue's describes the guide prices, never this figure (#1192's
+// calculators rule) - so its meta is the honest unknowns with the kind kept.
 function buildPrice(item, latestEntry, fetchedAt, latestAt) {
   if (typeof latestEntry === 'number') {
     const instant = instantMs(latestAt);
-    return {
-      value: latestEntry,
-      kind: 'latest',
-      ...priceMeta(Number.isFinite(instant) ? instant : fetchedAt)
-    };
+    return Number.isFinite(instant)
+      ? { value: latestEntry, kind: 'latest', ...priceMeta(instant) }
+      : { value: latestEntry, ...NO_INSTANT_META, kind: 'latest' };
   }
   const meta = priceMeta(fetchedAt);
   if (!item) {

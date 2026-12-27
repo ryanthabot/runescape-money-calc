@@ -1001,8 +1001,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   cached `/latest` quote first (kind `latest`), then the catalogue price (kind `dump`, the
   mapping's price or value), then null with kind `unknown`, never a fabricated 0 - every
   figure carrying `fetched_at`/`age_seconds` aged by the source that answered it (#634): a
-  `/latest` figure the feed entry's own instant (the catalogue snapshot's when the entry
-  carries no readable instant), a catalogue-priced figure the catalogue snapshot's (null
+  `/latest` figure the feed entry's own instant - an entry with no readable instant answers
+  `fetched_at`/`age_seconds` null with the kind kept, the unknown price's own shape (the
+  catalogue's instant describes the guide prices, never that figure - #1192's calculators
+  rule) - a catalogue-priced figure the catalogue snapshot's (null
   before the first successful fetch of this process). Local-first (#1135): a catalogue read that
   fails cold never fails the read - the stored rows still serve under the names they were
   saved under with `wiki_url` null (no catalogue to resolve one), and the ladder still runs
