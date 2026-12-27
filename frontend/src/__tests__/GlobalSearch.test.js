@@ -1,8 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { useState } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import Dashboard from '../components/Dashboard';
+import GlobalSearch from '../components/GlobalSearch';
+import Modal from '../components/Modal';
 import { ThemeProvider } from '../context/ThemeContext';
 import * as api from '../api';
 
@@ -202,5 +205,48 @@ describe('GlobalSearch', () => {
     });
     await waitFor(() => expect(screen.queryByText('Stale result')).not.toBeInTheDocument());
     expect(screen.getByRole('option', { name: 'Newer result' })).toBeInTheDocument();
+  });
+
+  it('does not open above a modal dialog, and works again once it closes', async () => {
+    const user = userEvent.setup();
+    function Harness() {
+      const [dialogOpen, setDialogOpen] = useState(true);
+      const [searchOpen, setSearchOpen] = useState(false);
+      return (
+        <MemoryRouter initialEntries={['/']}>
+          {dialogOpen && (
+            <Modal
+              title="Trade item"
+              onClose={() => setDialogOpen(false)}
+              footer={(
+                <button type="button" onClick={() => setDialogOpen(false)}>Cancel</button>
+              )}
+            >
+              <p>Dialog body</p>
+            </Modal>
+          )}
+          <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />
+        </MemoryRouter>
+      );
+    }
+    render(<Harness />);
+
+    expect(screen.getByRole('dialog', { name: 'Trade item' })).toBeInTheDocument();
+
+    // The shortcut is ignored while a modal dialog owns the keyboard: the
+    // palette must not pop above it. Both modifiers stay blocked.
+    await user.keyboard('{Control>}k{/Control}');
+    expect(screen.queryByRole('dialog', { name: 'Global search' })).not.toBeInTheDocument();
+    await user.keyboard('{Meta>}k{/Meta}');
+    expect(screen.queryByRole('dialog', { name: 'Global search' })).not.toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Trade item' })).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog', { name: 'Trade item' })).not.toBeInTheDocument();
+
+    // With no dialog open the shortcut opens the palette as usual.
+    await user.keyboard('{Control>}k{/Control}');
+    expect(screen.getByRole('dialog', { name: 'Global search' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox')).toHaveFocus();
   });
 });
