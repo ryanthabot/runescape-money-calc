@@ -1,10 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createMethod, getApiErrorMessage } from '../api';
-// The shared codec is a UMD module (CJS + browser global). Vite only converts
-// CJS inside node_modules, so this import is for the side effect of evaluating
-// it — in the browser it registers itself on `self` as MethodCodec.
-import '../../../shared/methodCodec.js';
+import MethodCodec from '../methodCodec';
 import MethodForm, { CATEGORY_OPTIONS, INTENSITY_OPTIONS } from '../components/MethodForm';
 import PageHeader from '../components/PageHeader';
 import Section from '../components/Section';
@@ -14,8 +11,6 @@ import { LinkIcon } from '../components/icons';
 import { isWikiPageUrl } from '../isWikiPage';
 import { checkDecodedMethod, checkShareCodeLength } from '../shareCodeLimits';
 import '../styles/ShareImport.css';
-
-const MethodCodec = typeof self !== 'undefined' ? self.MethodCodec : undefined;
 
 const NOT_WIKI = 'The wiki address in this link is not a runescape.wiki page, so it was not imported';
 

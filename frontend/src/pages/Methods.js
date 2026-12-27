@@ -3,10 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import {
   getMethods, getMethod, duplicateMethod, getMethodsHarvestStatus, harvestMethods, getApiErrorMessage
 } from '../api';
-// The shared codec is a UMD module (CJS + browser global). Vite only converts
-// CJS inside node_modules, so this import is for the side effect of evaluating
-// it — in the browser it registers itself on `self` as MethodCodec.
-import '../../../shared/methodCodec.js';
+import MethodCodec from '../methodCodec';
 import { formatNumber } from '../money';
 import { useAppLayout } from '../context/LayoutContext';
 import Badge from '../components/Badge';
@@ -38,8 +35,6 @@ import {
 } from '../components/icons';
 import { isWikiPageUrl } from '../isWikiPage';
 import '../styles/Methods.css';
-
-const MethodCodec = typeof self !== 'undefined' ? self.MethodCodec : undefined;
 
 // Methods: what every method makes an hour. The page is composed from the
 // shared parts (docs/design/direction.md, section 6.16): the page header with
