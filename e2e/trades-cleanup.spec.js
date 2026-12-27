@@ -117,16 +117,125 @@ test('a cleanup DELETE answered a failure status fails the run with the failed U
   expect(warnCalls[0][0]).toBe('trades-export: cleanup failed:');
 
   // The trade is still there (its DELETE was refused), so clean it up for
-  // real: this spec must not itself leak into the rest of the run.
-  expect(await countTradesFor(REGRESSION_A.api_item_id)).toBe(1);
-  const real = await apiRequest.newContext();
+  // real: this spec must not itself leak into the rest of the run. In a
+  // finally, so a failing regression assertion above still cleans the trade
+  // up (#1159).
   try {
-    const res = await real.delete(url);
-    expect(res.status()).toBe(200);
+    expect(await countTradesFor(REGRESSION_A.api_item_id)).toBe(1);
   } finally {
-    await real.dispose();
+    const real = await apiRequest.newContext();
+    try {
+      const res = await real.delete(url);
+      expect(res.status()).toBe(200);
+    } finally {
+      await real.dispose();
+    }
+    expect(await countTradesFor(REGRESSION_A.api_item_id)).toBe(0);
   }
-  expect(await countTradesFor(REGRESSION_A.api_item_id)).toBe(0);
+});
+
+test('a failure on one id does not stop the cleanup: every id is still attempted', async () => {
+  const warnCalls = [];
+  const warn = (...args) => warnCalls.push(args);
+  const idA = await seedTrade(REGRESSION_A);
+  const idB = await seedTrade(REGRESSION_B);
+  const urlA = `${API}/api/trades/${idA}`;
+
+  let error = null;
+  const request = await apiRequest.newContext();
+  try {
+    try {
+      await deleteSeededTrades({
+        // Only idA's DELETE is refused (cross-site Origin, as above); idB's
+        // goes through untouched.
+        request: {
+          delete: (url) =>
+            url === urlA
+              ? request.delete(url, { headers: { Origin: 'http://cross-site.example' } })
+              : request.delete(url)
+        },
+        ids: [idA, idB],
+        baseUrl: API,
+        label: 'trades-export',
+        warn
+      });
+    } catch (caught) {
+      error = caught;
+    }
+  } finally {
+    await request.dispose();
+  }
+
+  // Captured before this spec's own cleanup: trade B must already be gone,
+  // proving the helper attempted it after trade A's failed DELETE (#1159).
+  const betaCountAfterCleanup = await countTradesFor(REGRESSION_B.api_item_id);
+
+  try {
+    expect(error, 'the failed DELETE must still fail the cleanup').not.toBeNull();
+    expect(error.message).toContain(urlA);
+    expect(error.message).toContain('403');
+    // One warn: only idA's DELETE failed.
+    expect(warnCalls.length).toBe(1);
+    expect(betaCountAfterCleanup, 'the second id must still be attempted after the first failed').toBe(0);
+    // idA is still there (its DELETE was refused).
+    expect(await countTradesFor(REGRESSION_A.api_item_id)).toBe(1);
+  } finally {
+    // Clean both up for real, in a finally, so a failing assertion above
+    // cannot leak this spec's own trades into the rest of the run.
+    const real = await apiRequest.newContext();
+    try {
+      await deleteSeededTrades({ request: real, ids: [idA, idB], baseUrl: API, label: 'trades-cleanup-spec' });
+    } finally {
+      await real.dispose();
+    }
+    expect(await countTradesFor(REGRESSION_A.api_item_id)).toBe(0);
+    expect(await countTradesFor(REGRESSION_B.api_item_id)).toBe(0);
+  }
+});
+
+test('a cleanup whose DELETEs all fail names every failed URL in the one error', async () => {
+  const warnCalls = [];
+  const warn = (...args) => warnCalls.push(args);
+  const idA = await seedTrade(REGRESSION_A);
+  const idB = await seedTrade(REGRESSION_B);
+  const urlA = `${API}/api/trades/${idA}`;
+  const urlB = `${API}/api/trades/${idB}`;
+
+  let error = null;
+  const request = await apiRequest.newContext();
+  try {
+    try {
+      await deleteSeededTrades({
+        request: withCrossSiteOrigin(request),
+        ids: [idA, idB],
+        baseUrl: API,
+        label: 'trades-export',
+        warn
+      });
+    } catch (caught) {
+      error = caught;
+    }
+  } finally {
+    await request.dispose();
+  }
+
+  try {
+    expect(error, 'the failed cleanup DELETEs must fail the run').not.toBeNull();
+    // Both failed DELETEs are named, not just the first (#1159).
+    expect(error.message).toContain(`cleanup DELETE ${urlA} answered 403`);
+    expect(error.message).toContain(`cleanup DELETE ${urlB} answered 403`);
+    expect(warnCalls, 'one warn per failed DELETE').toHaveLength(2);
+  } finally {
+    // Both trades are still there; clean them up for real, in a finally.
+    const real = await apiRequest.newContext();
+    try {
+      await deleteSeededTrades({ request: real, ids: [idA, idB], baseUrl: API, label: 'trades-cleanup-spec' });
+    } finally {
+      await real.dispose();
+    }
+    expect(await countTradesFor(REGRESSION_A.api_item_id)).toBe(0);
+    expect(await countTradesFor(REGRESSION_B.api_item_id)).toBe(0);
+  }
 });
 
 test('a cleanup DELETE that cannot be sent fails the run with the failed URL in the message', async () => {

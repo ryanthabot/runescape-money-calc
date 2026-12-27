@@ -1,5 +1,6 @@
 const { expect } = require('@playwright/test');
 const path = require('path');
+const { deleteSeededTrades } = require('./tradesCleanup');
 
 // better-sqlite3 is a backend dependency: resolve it from there and open the
 // run's database read-only. The backend's own database module is a singleton,
@@ -165,13 +166,10 @@ async function runNewsWarningsScenario(request, API, dataDir) {
     expect(answer.warnings.map((row) => row.item_name)).not.toContain('Abyssal whip');
     return answer;
   } finally {
-    for (const id of seededIds) {
-      try {
-        await request.delete(`${API}/api/trades/${id}`);
-      } catch (error) {
-        console.warn('news-warnings: cleanup failed:', error.message);
-      }
-    }
+    // Asserted cleanup (e2e/tradesCleanup.js, #1159): a cleanup DELETE that
+    // fails fails the run with the URL in the message, instead of warning and
+    // leaving the seeded trades in the shared throwaway database.
+    await deleteSeededTrades({ request, ids: seededIds, baseUrl: API, label: 'news-warnings' });
   }
 }
 

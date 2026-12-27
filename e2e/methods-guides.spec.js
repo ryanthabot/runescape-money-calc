@@ -75,12 +75,11 @@ function seedGuides() {
   }
 }
 
+// The guides are this file's only rows in the shared database: a failed
+// cleanup fails the run (#1159) instead of warning and leaving them behind
+// for the later specs and the next run's fixtures.
 function deleteSeededGuides() {
-  try {
-    run('DELETE FROM guides WHERE wiki_key LIKE ?', [`${GUIDE_KEY_PREFIX}%`]);
-  } catch (error) {
-    console.warn('methods-guides: could not remove the seeded guides:', error.message);
-  }
+  run('DELETE FROM guides WHERE wiki_key LIKE ?', [`${GUIDE_KEY_PREFIX}%`]);
 }
 
 test.afterAll(async () => {
