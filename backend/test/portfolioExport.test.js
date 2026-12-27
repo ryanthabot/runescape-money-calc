@@ -157,13 +157,16 @@ describe('GET /api/portfolio/export', () => {
 
     const res = await request(app).get('/api/portfolio/export').expect(200);
     const line = res.text.trimEnd().split('\r\n')[1];
+    // The unknown price has no instant either (#1244): its age cell is empty,
+    // never the catalogue's fetch age.
     expect(line).toBe(
-      ['position', '901', 'Unpriced relic', '2', '100', '0', '', '', '', '', 'unknown', String(AGE_SECONDS), 'false', '', '', '', ''].join(',')
+      ['position', '901', 'Unpriced relic', '2', '100', '0', '', '', '', '', 'unknown', '', 'false', '', '', '', ''].join(',')
     );
 
     const row = line.split(',');
-    // unrealized_value, unrealized_pnl, break_even_price and price: empty, not 0.
-    for (const index of [6, 7, 8, 9]) {
+    // unrealized_value, unrealized_pnl, break_even_price, price and
+    // price_age_seconds: empty, not 0.
+    for (const index of [6, 7, 8, 9, 11]) {
       expect(row[index]).toBe('');
       expect(row[index]).not.toBe('0');
     }

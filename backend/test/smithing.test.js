@@ -139,6 +139,80 @@ describe('smithingProfit.computeRows (unit)', () => {
     }
   });
 
+  it('treats a catalogue bar price of 0 as the unknown sentinel, never a free bar', () => {
+    const result = smithingProfit.computeRows('bronze', (name) => {
+      if (name === 'Bronze bar') return { price: 0, value: 200 };
+      if (name === 'Bronze sword') return { price: 500, value: 300 };
+      return null;
+    });
+    const row = result.rows.find((r) => r.name === 'Bronze sword');
+    // 0 is the catalogue's own "no price" encoding (parseFeedPrice's rule:
+    // only > 0 is a price). The row is unpriced with the bar's reason and
+    // every profit figure answers null, instead of folding the free bar in
+    // (profit_per_item would otherwise read 500 - 0*2 = 500).
+    expect(row.prices_known).toBe(false);
+    expect(row.unpriced_reason).toBe('bar price unknown');
+    expect(row.profit_per_item).toBeNull();
+    expect(row.profit_per_xp).toBeNull();
+    expect(row.profit_per_item_scroll).toBeNull();
+    expect(row.profit_per_xp_scroll).toBeNull();
+    expect(result.bar_price).toBeNull();
+  });
+
+  it('treats a row item price of 0 as the unknown sentinel, never a free item', () => {
+    const result = smithingProfit.computeRows('bronze', (name) => {
+      if (name === 'Bronze bar') return { price: 100, value: 200 };
+      if (name === 'Bronze sword') return { price: 0, value: 300, highalch: 120 };
+      return null;
+    });
+    const row = result.rows.find((r) => r.name === 'Bronze sword');
+    expect(row.prices_known).toBe(false);
+    expect(row.unpriced_reason).toBe('item price unknown');
+    expect(row.item_price).toBeNull();
+    expect(row.profit_per_item).toBeNull();
+    expect(row.profit_per_xp).toBeNull();
+    expect(row.profit_per_item_scroll).toBeNull();
+    expect(row.profit_per_xp_scroll).toBeNull();
+    // The unknown item price takes the high-alch profit with it: alch value
+    // minus a free item would be the same fabrication in another column.
+    expect(row.high_alch_profit).toBeNull();
+  });
+
+  it('treats a base item price of 0 as the unknown sentinel on an upgrade row', () => {
+    const result = smithingProfit.computeRows('iron', (name) => {
+      if (name === 'Iron bar') return { price: 200, value: 300 };
+      if (name === 'Iron full helm + 1') return { price: 900, value: 400 };
+      if (name === 'Iron full helm') return { price: 0, value: 200 };
+      return null;
+    });
+    const row = result.rows.find((r) => r.name === 'Iron full helm + 1');
+    expect(row).toBeDefined();
+    expect(row.prices_known).toBe(false);
+    expect(row.unpriced_reason).toBe('base item price unknown');
+    expect(row.before_price).toBeNull();
+    expect(row.profit_per_item).toBeNull();
+    expect(row.profit_per_xp).toBeNull();
+    expect(row.profit_per_item_scroll).toBeNull();
+    expect(row.profit_per_xp_scroll).toBeNull();
+  });
+
+  it('ranks a 0-sentinel row with the unpriced ones, after every priced row', () => {
+    const getItem = (name) => {
+      if (name === 'Bronze bar') return { price: 100, value: 200 };
+      if (name === 'Bronze sword') return { price: 800, value: 500 };
+      if (name === 'Bronze full helm') return { price: 0, value: 300 };
+      return null; // Bronze med helm absent: unpriced the ordinary way
+    };
+    const result = smithingProfit.computeRows('bronze', getItem);
+    const helm = result.rows.find((r) => r.name === 'Bronze full helm');
+    expect(helm.prices_known).toBe(false);
+    expect(helm.unpriced_reason).toBe('item price unknown');
+    const swordIdx = result.rows.findIndex((r) => r.name === 'Bronze sword');
+    const firstUnpricedIdx = result.rows.findIndex((r) => !r.prices_known);
+    expect(swordIdx).toBeGreaterThanOrEqual(0);
+    expect(swordIdx).toBeLessThan(firstUnpricedIdx);
+  });
+
   it('answers a catalogue highalch of 0 as cannot be alchemised, never the derived figure', () => {
     const result = smithingProfit.computeRows('bronze', (name) => {
       if (name === 'Bronze bar') return { price: 100, value: 200, highalch: 120 };

@@ -290,3 +290,24 @@ describe('GET /api/calculators/machines/:machine', () => {
     expect(res.body.error.status).toBe(502);
   });
 });
+
+describe('GET /api/calculators/smithing with a 0 catalogue price', () => {
+  it('answers no fabricated profit when the bar price is the 0 sentinel', async () => {
+    weirdgloopMock.getItemMapping.mockResolvedValueOnce([
+      { id: 5001, name: 'Bronze bar', examine: 'It is a bar.', members: false, icon: null, highalch: 60, lowalch: 40, limit: null, value: 100, price: 0, volume: null },
+      { id: 5002, name: 'Bronze sword', examine: 'A razor sharp sword.', members: false, icon: null, highalch: 400, lowalch: 180, limit: null, value: 300, price: 800, volume: null }
+    ]);
+    const res = await request(app)
+      .get('/api/calculators/smithing')
+      .query({ metal: 'bronze' })
+      .expect(200);
+    // 0 is the catalogue's "no price" encoding, so the bar is unknown and no
+    // row may rank as priced with a profit folded from the free bar.
+    expect(res.body.rows.every((r) => r.prices_known === false)).toBe(true);
+    const sword = res.body.rows.find((r) => r.name === 'Bronze sword');
+    expect(sword).toBeDefined();
+    expect(sword.unpriced_reason).toBe('bar price unknown');
+    expect(sword.profit_per_item).toBeNull();
+    expect(sword.profit_per_xp).toBeNull();
+  });
+});

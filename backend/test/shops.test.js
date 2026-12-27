@@ -403,6 +403,89 @@ describe('GET /api/shops/deals after the Grand Exchange sale tax', () => {
   });
 });
 
+// The harvest prices a line at harvest time (shopHarvest skips an item with
+// no positive dump price), but the deals route joins the LIVE catalogue per
+// request. When a later dump stops carrying a price for a stored line's item
+// — the item delisted upstream, or a dump glitch the zero guard answers as
+// null — the line is unpriceable: it must be skipped like the line whose item
+// vanished from the catalogue, never come back priced at a fabricated 0 gp
+// with an invented loss. The line returns on its own when the catalogue
+// prices the item again.
+describe('GET /api/shops/deals when the live catalogue stops pricing a stored line', () => {
+  // Same dump items, but the catalogue no longer carries a price for Magic
+  // logs (id 1513) — what the catalogue answers after a delisting or a dump
+  // glitch (services/weirdgloop.js answers a non-positive price as null).
+  const UNPRICED_ITEMS = DUMP_ITEMS.map((item) => (
+    item.id === 1513 ? { ...item, price: null, volume: null } : item
+  ));
+  // The item gone from the catalogue entirely: the neighbour behaviour the
+  // fix's guard already served, pinned beside the edit.
+  const VANISHED_ITEMS = DUMP_ITEMS.filter((item) => item.id !== 1513);
+
+  const setCatalogue = (items) => {
+    weirdgloop.getItemMapping.mockReset();
+    weirdgloop.getItemMapping.mockResolvedValue(items);
+    weirdgloop.getItemIndexCached.mockImplementation(() => weirdgloop.buildIndex(items));
+  };
+
+  beforeAll(async () => {
+    fetchAllRows.mockReset();
+    fetchAllRows.mockResolvedValue([]);
+    fetchAllRows.mockResolvedValueOnce(STORE_ROWS);
+    setCatalogue(DUMP_ITEMS); // priced at harvest time: the line is stored
+    await shopHarvest.runShopHarvest();
+    setCatalogue(UNPRICED_ITEMS); // the next dump stops carrying its price
+  });
+
+  afterAll(() => {
+    fetchAllRows.mockReset();
+    fetchAllRows.mockResolvedValue([]);
+    weirdgloop.getItemMapping.mockReset();
+    weirdgloop.getItemMapping.mockResolvedValue(require('./weirdgloopMock').FIXTURE_ITEMS);
+    weirdgloop.getItemIndexCached.mockImplementation(() => weirdgloop.buildIndex(require('./weirdgloopMock').FIXTURE_ITEMS));
+  });
+
+  it('hides the unpriceable line from the loss-makers view (no fabricated ge_price 0, tax or loss)', async () => {
+    const res = await request(app).get('/api/shops/deals').query({ min_profit: -1000000 });
+    expect(res.status).toBe(200);
+    // The four priced lines, not the unpriceable one.
+    expect(res.body.items.map((i) => i.name)).toEqual(['Snape grass', 'Eye of newt', 'Eye of newt', 'Vial']);
+    expect(res.body.total).toBe(4);
+    // No row carries the sale of a fabricated 0 gp price: every ge_price is
+    // a real positive quote.
+    expect(res.body.items.every((i) => i.ge_price > 0)).toBe(true);
+  });
+
+  it('never seats the unpriceable line first as ge_price 0 in a ge_price sort', async () => {
+    const res = await request(app).get('/api/shops/deals')
+      .query({ sort: 'ge_price', direction: 'asc', min_profit: -1000000 });
+    expect(res.status).toBe(200);
+    expect(res.body.items.map((i) => i.ge_price)).toEqual([9, 14, 14, 330]);
+  });
+
+  it('keeps hiding the line whose item left the catalogue entirely', async () => {
+    setCatalogue(VANISHED_ITEMS);
+    const res = await request(app).get('/api/shops/deals').query({ min_profit: -1000000 });
+    expect(res.status).toBe(200);
+    expect(res.body.items.map((i) => i.name)).toEqual(['Snape grass', 'Eye of newt', 'Eye of newt', 'Vial']);
+  });
+
+  // Declared last: it flips the catalogue back to the priced dump.
+  it('the line returns on its own when the catalogue prices the item again', async () => {
+    setCatalogue(DUMP_ITEMS);
+    const res = await request(app).get('/api/shops/deals').query({ min_profit: -1000000 });
+    expect(res.status).toBe(200);
+    expect(res.body.items.find((i) => i.name === 'Magic logs')).toMatchObject({
+      item_id: 1513,
+      ge_price: 211,
+      shop_price: 400,
+      tax_per_unit: 4,
+      profit_per_unit: -193,
+      margin_pct: -91.5
+    });
+  });
+});
+
 describe('POST /api/shops/harvest', () => {
   beforeEach(() => {
     fetchAllRows.mockReset();

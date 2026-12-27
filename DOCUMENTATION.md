@@ -211,13 +211,19 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   key of the entry it duplicates) or `unreviewed` (the default). An entry's identity is the
   game plus the canonical wiki page title the rows store (`methods.wiki_page` /
   `guides.wiki_key`), the wiki version label of a folded variant (null for a whole page),
-  and an optional positive page id (`{seed: '<slug>'}` for a built-in seed); `duplicateOf`
+  an optional positive page id (`{seed: '<slug>'}` for a built-in seed) and an optional
+  `variantKey` naming one stored occurrence (`methods.variant_key`); `duplicateOf`
   stores `reviewLedger.identityKey`. Matching prefers the page id: when both the entry and
   the stored row carry one, the id decides (a renamed page keeps its id), and the title
   only matches a row with no id (or an entry with none) — a known id mismatch is never
-  papered over by the title. A page-wide entry (version null) matches every variant of
-  its page, and entries are applied page-wide first and variant-specific after, so a
-  variant's own status wins regardless of the entries' order in the file.
+  papered over by the title. A method entry names exactly one occurrence — the row whose
+  stored variant key equals the entry's `variantKey`, or else the version label, which the
+  label's first occurrence on the page owns bare; a page that repeats a version label
+  stores its later rows under ` #2`-style occurrence keys (see the methods bullet above),
+  which no version string names and which stay unreviewed until an entry carries their
+  `variantKey`. A page-wide entry (version null, no `variantKey`) matches every variant of
+  its page, and entries are applied page-wide first and occurrence-specific after, so an
+  occurrence's own status wins regardless of the entries' order in the file.
   `validateLedger` reports every problem with the
   entry's path (unknown kind or status, a `verified` entry without reviewer/date/revision,
   `outdated` without a reason, `duplicate` without a target or with an unknown one, a
@@ -293,7 +299,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `GET /api/shops/deals` only serves what is on disk and never starts a harvest. The
   screener's profit, margin and profit-per-stock figures (and so its `min_profit` filter and
   sort keys) are computed on the Grand Exchange sale after the sale tax
-  (`services/geTax.js`), and each row carries the per-unit tax as `tax_per_unit`.
+  (`services/geTax.js`), and each row carries the per-unit tax as `tax_per_unit`. The
+  catalogue is joined per request, so a stored line whose item the live catalogue no longer
+  prices (a delisting, or a dump glitch the catalogue answers as null) is skipped like a
+  line whose item vanished — never served with figures derived from a 0 gp price — and
+  returns on its own when the catalogue prices the item again.
 - **Drop tables** (`services/dropHarvest.js`): the wiki's `dropsline` and
   `infobox_monster` buckets are harvested into `monster_drops` and `monsters` on the same
   startup refresh when `harvest_meta.drops_last_harvest` is missing or older than
@@ -1221,7 +1231,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   price and the profit per item and per XP at live catalogue prices, plus the
   scroll-of-efficiency variant (2% of bars saved). Rows rank best-first by profit per
   XP (`ranked_by` names the key) with unpriced rows last, each listed with
-  `prices_known: false` and its reason, never a folded 0. The high-alch cross-check
+  `prices_known: false` and its reason, never a folded 0: a catalogue price is a price only when it is a finite positive
+   number (the live feed's rule), so the catalogue's 0 "no price" sentinel is an
+   unknown price, never a free item. The high-alch cross-check
   answers the catalogue mapping's own `highalch` when it states a finite one: a
   positive figure is labelled `wiki-stated`, the same figure the High Alch table
   prices with, and a non-positive one (0 means the item cannot be alchemised)
@@ -1286,8 +1298,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   exposed by `services/weirdgloop.js` beside the prices (`getLatestTimestamps`), never the
   catalogue's — and a `/latest` entry with no readable instant answers `fetched_at`/
   `age_seconds` null with the kind kept, the unknown price's own shape (the catalogue's
-  instant describes the guide prices, never that figure); kind `dump` or `unknown` carries
-  the catalogue snapshot's fetch time. The response's top-level `price` meta names what
+  instant describes the guide prices, never that figure); kind `dump` carries
+  the catalogue snapshot's fetch time; kind `unknown` answers `fetched_at`/`age_seconds`
+  null — no figure exists for the catalogue's instant to describe (#1244), the same
+  null/null GET /api/prices serves an unknown. The response's top-level `price` meta names what
   the held, priced positions actually used — `latest`, `guide price (daily)`, or the
   explicit `mixed (latest + guide price (daily))` when they priced differently — with the
   stalest instant used as its age; when nothing was priced (a cold catalogue, an unpriced

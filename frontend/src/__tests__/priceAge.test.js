@@ -1,9 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { oldestInstant, priceAgeAt } from '../priceAge';
 
-// The shared age rules for GET /api/prices answers, pinned here because both
-// pages that show them (SavedItems, CollectionDetail) must read the same
-// figures the same way.
+// The shared age rules for GET /api/prices answers, pinned here so every
+// consumer of the priceAge seam reads the same figures the same way.
 
 const FETCHED_AT = '2026-12-21T12:00:00.000Z';
 const FEED_AT = '2026-12-22T09:00:00.000Z';
@@ -60,9 +59,20 @@ describe('oldestInstant', () => {
     expect(oldestInstant([FETCHED_AT])).toBe(FETCHED_AT);
   });
 
-  it('ignores values that name no instant and answers null when none does', () => {
+  it('answers null when any input names no instant — the portfolio rule', () => {
+    // The portfolio snapshot's rule (backend summaryPriceMeta): a summary is
+    // as fresh as its stalest used price, and when any used price carries no
+    // readable instant the stalest is unknown — the summary may be staler
+    // than any instant the readable ones carry. The oldest of the readable
+    // rest would claim an "updated X ago" the figures do not hold.
+    expect(oldestInstant([null, FETCHED_AT])).toBeNull();
+    expect(oldestInstant([undefined, FETCHED_AT])).toBeNull();
+    expect(oldestInstant(['not-a-date', FEED_AT])).toBeNull();
+    expect(oldestInstant([FEED_AT, ''])).toBeNull();
+  });
+
+  it('answers null when no input names an instant, and for an empty list', () => {
     expect(oldestInstant([null, undefined, 'not-a-date'])).toBeNull();
     expect(oldestInstant([])).toBeNull();
-    expect(oldestInstant([null, FETCHED_AT])).toBe(FETCHED_AT);
   });
 });
