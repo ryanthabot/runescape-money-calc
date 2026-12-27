@@ -1,0 +1,50 @@
+backend tail:
+js
+PASS test/repro151.test.js
+PASS test/poller.test.js
+PASS test/hiscores.test.js
+PASS test/wikiUrl.test.js
+PASS test/release-config.test.js
+PASS test/wikiBucketPaging.test.js
+PASS test/codec.test.js
+PASS test/itemData.test.js
+PASS test/positionsUnsafeProduct.test.js
+PASS test/compareCodeUnits.test.js
+PASS test/wikiBucketShapes.test.js
+PASS test/upstreamPolite.test.js
+PASS test/geCatalogueCategories.test.js
+PASS test/desktop-link-policy.test.js
+PASS test/geTax.test.js
+PASS test/chartStats.test.js
+PASS test/e2eNewsFeedFixture.test.js
+
+Test Suites: 186 passed, 186 total
+Tests:       2706 passed, 2706 total
+Snapshots:   0 total
+Time:        14.922 s
+Ran all test suites.
+
+
+frontend tail:
+vents\EventTarget-impl.js:347:3)
+    at HTMLUnknownElementImpl._dispatch (C:\Users\ourde\.codeden\wt\runescape-calc\a9a40096\frontend\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:296:9)
+
+ Test Files  104 passed (104)
+      Tests  1619 passed (1619)
+   Start at  15:10:56
+   Duration  36.36s (environment 47%, tests 35%, setup 10%, import 7%, transform 1%, worker 1%)
+
+Environment  jsdom was created 104 times ┬╖ 236.09s total, 47% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+
+
+e2e tail:
+ave no serious or critical axe violation (4.6s)
+  ok 134 [chromium] ΓÇ║ e2e\watchlist.spec.js:42:1 ΓÇ║ the Watchlist: add an item, see it with its price, remove it (1.7s)
+  ok 135 [chromium] ΓÇ║ e2e\yours-arrangements.spec.js:122:1 ΓÇ║ the Yours pages own their arrangement in Ledger and Panels (3.5s)
+  ok 136 [chromium] ΓÇ║ e2e\yours-arrangements.spec.js:143:1 ΓÇ║ no arrangement stylesheet of the layout, wherever it lands, changes the Yours pagesΓÇÖ arrangement (4.1s)
+
+  136 passed (4.0m)
+
