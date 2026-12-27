@@ -9,6 +9,7 @@ const weirdgloop = require('../src/services/weirdgloop');
 const livePricesMock = require('./livePricesMock');
 const marketSignals = require('../src/services/marketSignals');
 const { getDatabase } = require('../src/models/database');
+const { settleStatsRebuild } = require('./statsSettle');
 
 // Issue #876: the Screener and High Alch routes rank the WHOLE catalogue on
 // every request. The frontend asks for one 200-row chunk per scroll, so a
@@ -16,6 +17,12 @@ const { getDatabase } = require('../src/models/database');
 // signal, sort) ~37 times for the same query. These tests pin the fix: a
 // later chunk of the same query is served from the ranked list, so the pass
 // runs once per query (and once more only when an input changes).
+//
+// The cached list's stats epoch is the map marketStore SERVES: after a write
+// to stored history it keeps handing out the previous map and rebuilds out of
+// band (issue #874), so every measured request here is preceded by
+// settleStatsRebuild — a rebuild an earlier test scheduled must not land
+// mid-test (the same pattern marketStatsCache.test.js follows).
 
 const CATALOGUE_SIZE = 500;
 
@@ -88,6 +95,7 @@ describe('market list chunks reuse the ranked list (issue #876)', () => {
       expect(first.body.total).toBe(items.length);
       expect(first.body.items).toHaveLength(200);
       expect(spy).toHaveBeenCalledTimes(items.length); // the whole catalogue was screened
+      await settleStatsRebuild(getDatabase()); // settle the warm-up's rebuild, if any
 
       spy.mockClear();
       const second = await get('/api/market/screener', { limit: 200, offset: 200 });
@@ -129,6 +137,7 @@ describe('market list chunks reuse the ranked list (issue #876)', () => {
     weirdgloop.getItemMapping.mockResolvedValueOnce(items);
     try {
       await get('/api/market/screener', { limit: 200, offset: 0 });
+      await settleStatsRebuild(getDatabase()); // settle the warm-up's rebuild, if any
       spy.mockClear();
       // A replaced catalogue is a new epoch: the pass runs again.
       await get('/api/market/screener', { limit: 200, offset: 200 });
@@ -152,8 +161,13 @@ describe('market list chunks reuse the ranked list (issue #876)', () => {
     weirdgloop.getItemMapping.mockResolvedValueOnce(items);
     try {
       await get('/api/market/screener', { limit: 200, offset: 0 });
+      await settleStatsRebuild(getDatabase()); // settle the warm-up's rebuild, if any
       spy.mockClear();
       seedHistory(items[0].id, [10, 20, 30]); // the stats map is rebuilt
+      // marketStore serves the previous map and rebuilds out of band: settle,
+      // so the served map (and with it the ranked list's stats epoch) is the
+      // rebuilt one before the next chunk asks for it.
+      await settleStatsRebuild(getDatabase());
       await get('/api/market/screener', { limit: 200, offset: 200 });
       expect(spy).toHaveBeenCalledTimes(items.length);
     } finally {
@@ -179,6 +193,7 @@ describe('market list chunks reuse the ranked list (issue #876)', () => {
     });
     try {
       await get('/api/market/screener', { limit: 200, offset: 0 });
+      await settleStatsRebuild(getDatabase()); // settle the warm-up's rebuild, if any
       spy.mockClear();
       await get('/api/market/screener', { limit: 200, offset: 200 });
       expect(spy).toHaveBeenCalledTimes(items.length);
@@ -194,6 +209,7 @@ describe('market list chunks reuse the ranked list (issue #876)', () => {
     weirdgloop.getItemMapping.mockResolvedValueOnce([...warm]); // fresh pass
     const page = { limit: 200, offset: 200 };
     await get('/api/market/screener', { limit: 200, offset: 0 });
+    await settleStatsRebuild(getDatabase()); // settle the warm-up's rebuild, if any
     const cached = await get('/api/market/screener', page);
     const fresh = await get('/api/market/screener', page);
     expect(cached.body).toEqual(fresh.body);
@@ -209,5 +225,82 @@ describe('market list chunks reuse the ranked list (issue #876)', () => {
     const cached = await get('/api/market/alch', page);
     const fresh = await get('/api/market/alch', page);
     expect(cached.body).toEqual(fresh.body);
+  });
+
+  it('re-ranks the alch list when the catalogue is replaced', async () => {
+    const { items, reads } = buildCountedCatalogue();
+    weirdgloop.getItemMapping.mockResolvedValueOnce(items);
+    weirdgloop.getItemMapping.mockResolvedValueOnce([...items]); // replaced array
+
+    await get('/api/market/alch', { limit: 200, offset: 0 });
+    reads.highalch = 0;
+    const second = await get('/api/market/alch', { limit: 200, offset: 200 });
+    expect(second.body.total).toBe(items.length);
+    // A replaced catalogue is a new epoch for the alch list too: the whole
+    // catalogue is ranked again, not just the served page's 200 views.
+    expect(reads.highalch).toBeGreaterThanOrEqual(CATALOGUE_SIZE);
+  });
+
+  it('re-ranks the alch list when a parameter changes', async () => {
+    const { items, reads } = buildCountedCatalogue();
+    weirdgloop.getItemMapping.mockResolvedValueOnce(items);
+    weirdgloop.getItemMapping.mockResolvedValueOnce(items);
+
+    const first = await get('/api/market/alch', { limit: 200, offset: 0 });
+    reads.highalch = 0;
+    const second = await get('/api/market/alch', { fire_runes: 1, limit: 200, offset: 0 });
+    // A different fire_runes count is a different query: the pass runs again.
+    expect(reads.highalch).toBeGreaterThanOrEqual(CATALOGUE_SIZE);
+    // …and the served ranking is the NEW query's: one fire rune dearer.
+    expect(second.body.items[0].id).toBe(first.body.items[0].id);
+    expect(second.body.items[0].profit).toBe(first.body.items[0].profit - 4);
+  });
+
+  it('re-ranks the screener list when a parameter changes', async () => {
+    const spy = jest.spyOn(marketSignals, 'computeSignals');
+    const { items } = buildCountedCatalogue();
+    weirdgloop.getItemMapping.mockResolvedValueOnce(items);
+    weirdgloop.getItemMapping.mockResolvedValueOnce(items);
+    try {
+      const first = await get('/api/market/screener', { sort: 'price', limit: 200, offset: 0 });
+      await settleStatsRebuild(getDatabase()); // settle the warm-up's rebuild, if any
+      spy.mockClear();
+      const asc = await get('/api/market/screener', {
+        sort: 'price',
+        direction: 'asc',
+        limit: 200,
+        offset: 0
+      });
+      // A different direction is a different ranking: the pass runs again…
+      expect(spy).toHaveBeenCalledTimes(items.length);
+      // …and the served page is the NEW ranking's, not the cached page.
+      expect(asc.body.items[0].id).not.toBe(first.body.items[0].id);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('serves limit=100 then limit=200 at one offset from the same ranked list', async () => {
+    const spy = jest.spyOn(marketSignals, 'computeSignals');
+    const { items } = buildCountedCatalogue();
+    weirdgloop.getItemMapping.mockResolvedValueOnce(items);
+    weirdgloop.getItemMapping.mockResolvedValueOnce(items);
+    weirdgloop.getItemMapping.mockResolvedValueOnce(items);
+    try {
+      const warm = await get('/api/market/screener', { limit: 100, offset: 0 });
+      await settleStatsRebuild(getDatabase()); // settle the warm-up's rebuild, if any
+      spy.mockClear();
+      const narrow = await get('/api/market/screener', { limit: 100, offset: 100 });
+      const wide = await get('/api/market/screener', { limit: 200, offset: 100 });
+      // limit only slices the cached list: neither chunk re-runs the pass.
+      expect(spy).toHaveBeenCalledTimes(0);
+      expect(narrow.body.limit).toBe(100);
+      expect(wide.body.limit).toBe(200);
+      expect(narrow.body.total).toBe(warm.body.total);
+      // Both chunks start at the same offset of the one ranking.
+      expect(wide.body.items.slice(0, 100)).toEqual(narrow.body.items);
+    } finally {
+      spy.mockRestore();
+    }
   });
 });
