@@ -329,15 +329,13 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 - **Frequent items** — the items you looked at most recently, pinned ones first, each at its
   guide price. Pin, remove, or clear everything that is not pinned.
 - **Collections** — items grouped into a named collection (a gear set, a quest kit) and
-  totalled in one figure. Every priced figure carries its age (the shared chip): the feed's
-  own instant for a figure the `/latest` block priced, the catalogue fetch for a figure the
-  catalogue priced, and the shared em dash when no instant is known - never a guessed age.
-  An unpriced item's figures are the em dash in the muted ink, never 0. A failed prices
-  request is an error with a Retry on both pages that price from it: Saved's unread figures
-  are the em dash with their kind (the design direction's slice 8 decision), Collection
-  Detail's read Unavailable - never the unknown dash, which is the honest answer for an item
-  nothing prices. The collections pages' failed loads (Collections, Frequent Items and
-  Collection Detail) render with a Retry as well.
+  totalled in one figure: the list shows each set's item count, notes and total at guide
+  prices, and a set's own page is a ledger of its items — reorder them, edit a quantity, add
+  items through the item search, set notes, export the set. The guide-prices chip in each
+  page's header ages its figures once. An unpriced item's figures are the em dash in the
+  muted ink, never 0. A failed prices request is an error with a Retry on both pages that
+  price from it, and the failed loads of Collections, Frequent Items and Collection Detail
+  render with a Retry as well.
 - **Trades** — your trade log, under **Yours**: every Grand Exchange buy and sell you
   record, at the prices you enter (nothing on the page is a live price). Pick the item
   from the catalogue, choose the side, enter the quantity and the price (`500k`, `2.5m`,
@@ -353,9 +351,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   uses the rounded total. Deleting asks first and names the trade.
 - **Settings** — switch between the Cards (default), Ledger and Panels layouts; the choice
   is saved on this machine and applied app-wide, with non-default layouts loaded on demand.
-  A data page (Shop deals, High Alch, Saved, Frequent, the Watchlist, Trades) opens on its
-  layout's own arrangement - the dense table in Ledger and Panels, the card grid in Cards -
-  and a Table | Cards switch beside its sort controls flips it. The Screener opens the same way.
+  A data page (Shop deals, High Alch, Saved, Frequent, the Watchlist, Trades, Collections)
+  opens on its layout's own arrangement - the dense table in Ledger and Panels, the card
+  grid in Cards - and a Table | Cards switch beside its sort controls flips it. The
+  Screener opens the same way.
 
 ### Look and feel
 - The look takes after pricecheck.gg: warm charcoal surfaces in the dark theme and warm paper

@@ -301,7 +301,7 @@ describe('wiki links on item names', () => {
       data: { items: [{ id: 4151, name: 'Abyssal whip', icon: null, wiki_url: WIKI_URL }] }
     });
 
-    const { container } = render(
+    render(
       <MemoryRouter initialEntries={['/collections/1']}>
         <Routes>
           <Route path="/collections/:id" element={<CollectionDetail />} />
@@ -309,20 +309,25 @@ describe('wiki links on item names', () => {
       </MemoryRouter>
     );
 
-    const itemRow = (await screen.findByText('Abyssal whip')).closest('li');
+    // The item rows are the shared table's (a card grid in the default
+    // layout): the name is its wiki link, and the row holds no other link.
+    const itemRow = (await screen.findByText('Abyssal whip')).closest('.data-table-card, .data-table-row');
     expectWikiAnchor(within(itemRow).getByRole('link', { name: 'Abyssal whip' }), WIKI_URL);
     expect(itemRow.querySelectorAll('a[href]')).toHaveLength(1);
-    expect(screen.getByText('Coal').closest('li').querySelectorAll('a[href]')).toHaveLength(0);
+    expect(screen.getByText('Coal').closest('.data-table-card, .data-table-row').querySelectorAll('a[href]')).toHaveLength(0);
 
-    await user.click(screen.getByRole('button', { name: 'Add Item' }));
-    await user.type(screen.getByPlaceholderText('Search for items...'), 'whip');
+    // The add dialog holds the shared picker: its answers are the shared
+    // table too, and a row's name is its wiki link. The dialog renders into
+    // the body, outside this container.
+    await user.click(screen.getByRole('button', { name: 'Add item' }));
+    await user.type(screen.getByLabelText('Search items'), 'whip');
     await user.click(screen.getByRole('button', { name: 'Search' }));
 
-    await waitFor(() => expect(container.querySelector('.search-result')).not.toBeNull());
-    const pickerRow = container.querySelector('.search-result');
-    expectWikiAnchor(within(pickerRow).getByRole('link', { name: 'wiki ↗' }), WIKI_URL);
+    const pick = await screen.findByRole('button', { name: 'Choose this item' });
+    const pickerRow = pick.closest('.data-table-row');
+    expectWikiAnchor(within(pickerRow).getByRole('link', { name: 'Abyssal whip' }), WIKI_URL);
 
-    expectCanonicalWikiLinks(container, [WIKI_URL]);
+    expectCanonicalWikiLinks(document.body, [WIKI_URL]);
   });
 
   it('the guide row links its name with the shared WikiLink and the link does not open the guide', async () => {

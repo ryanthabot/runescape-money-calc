@@ -1,330 +1,351 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import {
-  getCollection, getPrices, searchItems, addCollectionItem,
-  updateCollectionItem, deleteCollectionItem, reorderCollection,
-  updateCollection, getApiErrorMessage
+  getCollection, addCollectionItem, updateCollectionItem, deleteCollectionItem,
+  reorderCollection, updateCollection, getApiErrorMessage
 } from '../api';
-import { formatGp, formatNumber } from '../money';
+import { formatNumber } from '../money';
+import { useAppLayout } from '../context/LayoutContext';
 import ConfirmModal from '../components/ConfirmModal';
-import DataStatus from '../components/DataStatus';
+import DataTable, { arrangementForLayout } from '../components/DataTable';
 import EmptyState from '../components/EmptyState';
-import SkeletonList from '../components/SkeletonList';
+import ErrorState from '../components/ErrorState';
+import { Field, TextArea, TextInput } from '../components/FormControls';
+import { PageDataStatus, guidePricesUpdatedAt, useMarketStatus } from '../components/DataStatus';
 import ItemIcon, { itemIconUrl } from '../components/ItemIcon';
 import ItemName from '../components/ItemName';
+import ItemPicker from '../components/ItemPicker';
+import Modal from '../components/Modal';
+import Money from '../components/Money';
+import PageHeader from '../components/PageHeader';
+import PendingFigure from '../components/PendingFigure';
+import Region from '../components/Region';
+import Section from '../components/Section';
+import SkeletonStats from '../components/SkeletonStats';
 import UnknownFigure from '../components/UnknownFigure';
-import WikiLink from '../components/WikiLink';
-import WikiAttribution from '../components/WikiAttribution';
-import { ChevronUpIcon, ChevronDownIcon, CoinsIcon, ArrowLeftIcon, InboxIcon } from '../components/icons';
-import { oldestInstant, priceAgeAt } from '../priceAge';
+import {
+  ArrowLeftIcon, ChevronDownIcon, ChevronUpIcon, InboxIcon, PlusIcon, TrashIcon
+} from '../components/icons';
+import { cataloguePrice } from '../priceKind';
+import { useCataloguePrices } from '../useCataloguePrices';
+import { useEditFocus } from '../useEditFocus';
 import '../styles/CollectionDetail.css';
 
-// The oldest of the chunks' instants: the page's figures are as fresh as its
-// stalest chunk (priceAge.js).
-function oldestChunkInstant(responses) {
-  return oldestInstant(responses.map((response) => response.data && response.data.fetchedAt));
+// One collection, in the direction (docs/design/direction.md, section 6.19):
+// the shared page header (the collection's name, its wiki attribution, the
+// guide-prices chip, and Collections / Export / Add item as its actions), a
+// hero region with the set's total in the gold sheen, the notes as a region
+// edited in place, and the items as the shared DataTable in the layout's own
+// arrangement, in the collection's own order: a row's Move up / Move down
+// buttons reorder it, its Qty is edited in place, and its Remove asks first.
+// Adding an item is the shared ItemPicker in a dialog, with a quantity. Every
+// price says its kind; an unknown one is the em dash with its reason, never 0.
+
+// An answer belongs to one collection and one attempt: kept but never shown
+// once a newer request exists, so a retry reads as loading until its own
+// answer lands.
+const NO_READ = Object.freeze({
+  id: null,
+  attempt: null,
+  status: 'loading',
+  collection: null,
+  error: null
+});
+
+// A quantity is a whole number of items, one at the least.
+function readQuantity(text) {
+  const trimmed = String(text).trim();
+  if (!/^\d+$/.test(trimmed)) return null;
+  const value = Number(trimmed);
+  return Number.isSafeInteger(value) && value >= 1 ? value : null;
+}
+
+function plural(count, one, many) {
+  return `${formatNumber(count)} ${count === 1 ? one : many}`;
 }
 
 function CollectionDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const rootRef = useRef(null);
 
-  const [collection, setCollection] = useState(null);
-  // The id the collection on screen was loaded for. The route re-uses this
-  // component when the player moves between collections, so the skeleton
-  // reads from this: until the answer names the route's own id, nothing of
-  // a collection the route has moved past renders — its rows least of all.
-  const [loadedId, setLoadedId] = useState(null);
-  // The page's own load failure (the banner with the Retry) is kept apart
-  // from mutation feedback: a Retry re-runs the load, which is not what a
-  // failed search, add or remove wants to offer.
-  const [loadError, setLoadError] = useState(null);
-  const [error, setError] = useState(null);
+  // The outcome of a change is said once, under the header.
+  const [notice, setNotice] = useState(null);
 
-  const [editingNotes, setEditingNotes] = useState(false);
-  const [notesValue, setNotesValue] = useState('');
+  // The layout sets the arrangement the list opens on (Cards: a card grid;
+  // Ledger and Panels: the table); the view switch overrides it for this
+  // visit.
+  const layout = useAppLayout();
+  const [view, setView] = useState(null);
+  const arrangement = view ?? arrangementForLayout(layout);
+  const isCards = arrangement === 'cards';
 
-  const [showAddForm, setShowAddForm] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState([]);
-  const [searching, setSearching] = useState(false);
-  const [selectedItem, setSelectedItem] = useState(null);
-  const [addQuantity, setAddQuantity] = useState(1);
-  const [adding, setAdding] = useState(false);
+  // The shell's data status: the page's guide-prices chip ages its figures.
+  const { status } = useMarketStatus();
 
-  const [editingQuantity, setEditingQuantity] = useState(null);
-  const [newQuantity, setNewQuantity] = useState(1);
+  // ---- The collection, read on mount and again after every change ----
 
-  const [deleteConfirm, setDeleteConfirm] = useState(null);
+  const [attempt, setAttempt] = useState(0);
+  const [read, setRead] = useState(NO_READ);
 
-  // The prices answer for one asking of the rows: { items, prices,
-  // fetchedAt } — the prices map and the instant it ages by (the catalogue's
-  // last fetch), kept with the exact rows array they were asked for. Figures
-  // and their instant land as one state update, so neither is ever shown
-  // without the other; what the rows on screen read is derived below.
-  const [priceAnswer, setPriceAnswer] = useState(null);
-  // The state of the one prices asking a visit makes: a failure is an error
-  // state — visible, recoverable — never silence, and never the honest
-  // unknown answer the rows would otherwise read as.
-  const [pricesLoading, setPricesLoading] = useState(false);
-  const [pricesError, setPricesError] = useState(null);
-
-  // The collection is fetched without touching state first: every update
-  // happens in the answer's (or the failure's) own callback, so the
-  // skeleton a move to another collection shows comes from the derivation
-  // below — the commit before the fetch starts can never render the
-  // previous collection's rows either.
-  const collectionRequestRef = useRef(0);
-  const pricesRequestRef = useRef(0);
-
-  const fetchCollection = useCallback((collectionId) => {
-    const requestId = collectionRequestRef.current + 1;
-    collectionRequestRef.current = requestId;
-
-    getCollection(collectionId)
-      .then((response) => {
-        if (requestId !== collectionRequestRef.current) return; // a newer request owns the page
-        setCollection(response.data);
-        setLoadedId(collectionId);
-        setNotesValue(response.data.notes || '');
-        setLoadError(null);
-      })
-      .catch((err) => {
-        if (requestId !== collectionRequestRef.current) return;
+  useEffect(() => {
+    let cancelled = false;
+    getCollection(id).then(
+      (response) => {
+        if (cancelled) return;
+        setRead({ id, attempt, status: 'ready', collection: response.data, error: null });
+      },
+      (err) => {
+        if (cancelled) return;
         console.error('Fetch error:', err);
-        setLoadedId(collectionId);
-        if (err.response?.status === 404) {
-          setLoadError('Collection not found');
-        } else {
-          setLoadError(getApiErrorMessage(err, 'Failed to load collection'));
-        }
-      });
-  }, []);
-
-  useEffect(() => {
-    fetchCollection(id);
-
-    return () => {
-      // A request still out when its effect is left belongs to no one.
-      collectionRequestRef.current += 1;
-    };
-  }, [id, fetchCollection]);
-
-  // Re-run the collection's own load: the page goes back to its skeleton
-  // until the retry answers.
-  const retryCollection = () => {
-    setLoadError(null);
-    setLoadedId(null);
-    fetchCollection(id);
-  };
-
-  // One asking of the rows' prices, in chunks of 100 ids. Called when the
-  // collection's items change, and again by the price-error banner's Retry.
-  // No state is written until an answer (or a failure) is in hand: while the
-  // request is out the rows read as loading (the derivation below), so
-  // their first commit — before this request even starts — is the
-  // placeholder, never the unknown marker.
-  const fetchPrices = useCallback((items) => {
-    const ids = items.map((item) => item.api_item_id);
-    const chunks = [];
-    for (let i = 0; i < ids.length; i += 100) {
-      chunks.push(ids.slice(i, i + 100));
-    }
-
-    const requestId = pricesRequestRef.current + 1;
-    pricesRequestRef.current = requestId;
-    setPricesLoading(true);
-    setPricesError(null);
-
-    Promise.all(chunks.map((chunk) => getPrices(chunk)))
-      .then((responses) => {
-        if (requestId !== pricesRequestRef.current) return; // a newer asking owns the rows
-        const prices = {};
-        responses.forEach((response) => {
-          // Backend returns { fetchedAt, prices: { [itemId]: { price, timestamp, source, ... } } }.
-          // Keep the whole entry: price: null (source 'unknown') is the honest
-          // answer for an item nothing prices and must stay distinguishable
-          // from a real 0 gp, so it never folds into the totals as zero
-          // (SavedItems.js keeps the entry for the same reason).
-          const priceMap = response.data.prices || {};
-          Object.keys(priceMap).forEach((key) => {
-            prices[key] = priceMap[key];
-          });
+        const notFound = err?.response?.status === 404;
+        setRead({
+          id,
+          attempt,
+          status: notFound ? 'not-found' : 'error',
+          collection: null,
+          error: notFound ? 'Collection not found' : getApiErrorMessage(err, 'Failed to load the collection')
         });
-        setPriceAnswer({ items, prices, fetchedAt: oldestChunkInstant(responses) });
-        setPricesLoading(false);
-      })
-      .catch((err) => {
-        if (requestId !== pricesRequestRef.current) return;
-        console.error('Error fetching prices:', err);
-        setPricesError(getApiErrorMessage(err, 'Could not load prices'));
-        // The request failed: the rows stop loading and keep what the last
-        // answer priced them at — a failed refetch never wipes the figures
-        // it could not replace. Prices are keyed by item id, so an answer
-        // to other rows still prices these wherever the ids meet; rows no
-        // answer ever priced read as unavailable (the derivation below),
-        // never as the honest unknown the marker stands for.
-        setPriceAnswer((previous) => ({
-          items,
-          prices: previous ? previous.prices : null,
-          fetchedAt: previous ? previous.fetchedAt : null
-        }));
-        setPricesLoading(false);
-      });
-  }, []);
-
-  useEffect(() => {
-    if (!collection?.items) return undefined;
-    fetchPrices(collection.items);
-
+      }
+    );
     return () => {
-      // A request still out when its effect is left belongs to no one.
-      pricesRequestRef.current += 1;
+      cancelled = true;
     };
-  }, [collection?.items, fetchPrices]);
+  }, [id, attempt]);
 
-  // What the rows on screen read: the prices answer that was asked for these
-  // very rows. The commit that first shows a set of rows — before the prices
-  // effect has even run — and every later commit while that request is out
-  // have no answer for them yet, so the rows read as loading and render
-  // their placeholders: never the unknown marker, never the unpriced note,
-  // and never another asking's figures. A failed request settles its rows
-  // the same way (see fetchPrices), keeping what the last answer priced
-  // them at.
-  const pricesForRows =
-    priceAnswer && collection?.items && priceAnswer.items === collection.items
-      ? priceAnswer
-      : null;
-  const loadingPrices = Boolean(collection?.items?.length) && !pricesForRows;
-  const itemPrices = pricesForRows?.prices || {};
-  const pricesFetchedAt = pricesForRows ? pricesForRows.fetchedAt : null;
+  const refresh = useCallback(() => setAttempt((value) => value + 1), []);
+  // The answer on screen is the one to the latest request. While a re-read is
+  // out the last answer stays, so the rows never flash to a skeleton after a
+  // change; the first read, and a retry after a failure, read as loading.
+  const current =
+    read.id === id && read.attempt === attempt
+      ? read
+      : read.id === id && read.status === 'ready'
+        ? { ...read, attempt, refreshing: true }
+        : NO_READ;
+  const collection = current.collection;
+  const items = collection?.items ?? [];
 
-  // The skeleton: until the answer names the route's own id — on mount, and
-  // while a move to another collection is out.
-  const loading = loadedId !== id;
+  // ---- Prices: one request for the whole set ----
 
-  const handleSearch = async (e) => {
-    e.preventDefault();
-    if (!searchQuery.trim()) return;
+  const ids = [
+    ...new Set(
+      items
+        .map((item) => item.api_item_id)
+        .filter((value) => value !== null && value !== undefined && value !== '')
+        .map(String)
+    )
+  ].sort();
+  const { prices, loading: pricesLoading, error: pricesError, retry: retryPrices } =
+    useCataloguePrices(ids);
 
+  const figureOf = (item) => cataloguePrice(prices[String(item.api_item_id)]);
+  const subtotalOf = (item) => {
+    const price = figureOf(item).value;
+    return price === null ? null : price * item.quantity;
+  };
+  const pricedCount = items.filter((item) => subtotalOf(item) !== null).length;
+  const unpricedCount = items.length - pricedCount;
+  // Null when nothing is priced: an unpriced set never reads as a real 0 gp.
+  const totalCost =
+    pricedCount > 0 ? items.reduce((sum, item) => sum + (subtotalOf(item) ?? 0), 0) : null;
+  const totalUnits = items.reduce((sum, item) => sum + item.quantity, 0);
+
+  const totalHint = pricesLoading
+    ? 'Reading guide prices…'
+    : pricesError
+      ? 'Prices could not be read'
+      : items.length === 0
+        ? 'No items to price yet'
+        : unpricedCount === 0
+          ? 'At guide prices, every item counted'
+          : `${plural(unpricedCount, 'item', 'items')} unpriced · not counted in the total`;
+
+  // ---- Notes, edited in place ----
+
+  // null = closed; otherwise the draft and whatever went wrong.
+  const [notesEdit, setNotesEdit] = useState(null);
+  useEditFocus(notesEdit ? 'notes' : null, rootRef);
+
+  const startNotes = () => {
+    setNotice(null);
+    setNotesEdit({ draft: collection?.notes || '', error: null, saving: false });
+  };
+
+  const saveNotes = async () => {
+    if (!notesEdit || notesEdit.saving) return;
+    const notes = notesEdit.draft.trim();
     try {
-      setSearching(true);
-      setError(null);
-      const response = await searchItems(searchQuery);
-      setSearchResults(response.data.items || []);
+      setNotesEdit((prev) => (prev ? { ...prev, saving: true, error: null } : prev));
+      await updateCollection(id, { notes: notes || null });
+      setNotesEdit(null);
+      setNotice({ type: 'success', text: 'Notes saved.' });
+      refresh();
     } catch (err) {
-      console.error('Search error:', err);
-      setError(getApiErrorMessage(err, 'Search failed'));
-    } finally {
-      setSearching(false);
+      console.error('Notes error:', err);
+      setNotesEdit((prev) =>
+        prev ? { ...prev, saving: false, error: getApiErrorMessage(err, 'Could not save the notes') } : prev
+      );
     }
   };
 
-  const handleAddItem = async () => {
-    if (!selectedItem || adding) return;
+  // ---- Quantity, edited in place ----
 
-    try {
-      setAdding(true);
-      setError(null);
-      const response = await addCollectionItem(id, {
-        item_name: selectedItem.name,
-        api_item_id: selectedItem.id,
-        quantity: addQuantity
-      });
-      setCollection({
-        ...collection,
-        items: [...collection.items, response.data.item]
-      });
-      setShowAddForm(false);
-      setSearchQuery('');
-      setSearchResults([]);
-      setSelectedItem(null);
-      setAddQuantity(1);
-    } catch (err) {
-      console.error('Add error:', err);
-      setError(getApiErrorMessage(err, 'Failed to add item'));
-    } finally {
-      setAdding(false);
-    }
+  // null = closed; otherwise the row's id, the draft and whatever went wrong.
+  const [editing, setEditing] = useState(null);
+  useEditFocus(editing ? editing.id : null, rootRef);
+
+  const startQuantity = (item) => {
+    setNotice(null);
+    setEditing({
+      id: item.id,
+      name: item.item_name,
+      quantity: String(item.quantity),
+      error: null,
+      saveError: null,
+      saving: false
+    });
   };
 
-  const handleUpdateQuantity = async (itemId) => {
-    setError(null);
+  const saveQuantity = async () => {
+    if (!editing || editing.saving) return;
+    const quantity = readQuantity(editing.quantity);
+    if (quantity === null) {
+      setEditing((prev) => (prev ? { ...prev, error: 'Enter a quantity of 1 or more' } : prev));
+      return;
+    }
     try {
-      await updateCollectionItem(id, itemId, {
-        quantity: newQuantity
-      });
-      setCollection({
-        ...collection,
-        items: collection.items.map(item =>
-          item.id === itemId ? { ...item, quantity: newQuantity } : item
-        )
-      });
-      setEditingQuantity(null);
+      setEditing((prev) => (prev ? { ...prev, saving: true, error: null, saveError: null } : prev));
+      await updateCollectionItem(id, editing.id, { quantity });
+      setEditing(null);
+      setNotice({ type: 'success', text: `Quantity saved for ${editing.name}.` });
+      refresh();
     } catch (err) {
       console.error('Update error:', err);
-      setError(getApiErrorMessage(err, 'Failed to update quantity'));
+      setEditing((prev) =>
+        prev
+          ? { ...prev, saving: false, saveError: getApiErrorMessage(err, 'Could not save the quantity') }
+          : prev
+      );
     }
   };
 
-  const handleDeleteItem = async (itemId) => {
-    setError(null);
-    try {
-      await deleteCollectionItem(id, itemId);
-      setCollection({
-        ...collection,
-        items: collection.items.filter(item => item.id !== itemId)
-      });
-      setDeleteConfirm(null);
-    } catch (err) {
-      console.error('Delete error:', err);
-      setError(getApiErrorMessage(err, 'Failed to remove item'));
+  const editKeys = (event) => {
+    if (event.key === 'Enter') {
+      // Enter saves; Escape leaves the row as it was.
+      event.preventDefault();
+      if (!editing?.saving) saveQuantity();
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      if (!editing?.saving) setEditing(null);
     }
   };
 
-  const handleMoveItem = async (itemIndex, direction) => {
-    const newItems = [...collection.items];
-    const targetIndex = direction === 'up' ? itemIndex - 1 : itemIndex + 1;
+  // ---- Order: a row swaps with its neighbour ----
 
-    // Swap items in the array
-    [newItems[itemIndex], newItems[targetIndex]] = [newItems[targetIndex], newItems[itemIndex]];
+  const [moving, setMoving] = useState(null);
+  const [moveError, setMoveError] = useState(null);
 
-    // Create new sort order for all items
-    const itemOrders = newItems.map((item, index) => ({
-      item_id: item.id,
-      sort_order: index + 1
-    }));
-
+  const move = async (item, direction) => {
+    if (moving !== null) return;
+    const index = items.findIndex((row) => row.id === item.id);
+    const target = index + direction;
+    if (index < 0 || target < 0 || target >= items.length) return;
+    const order = [...items];
+    [order[index], order[target]] = [order[target], order[index]];
+    // The whole list is renumbered 1 to n in the new order, so a list left
+    // with repeated numbers is numbered whole again by any move.
+    const itemOrders = order.map((row, position) => ({ item_id: row.id, sort_order: position + 1 }));
+    setNotice(null);
+    setMoveError(null);
+    setMoving(item.id);
     try {
-      setError(null);
       await reorderCollection(id, itemOrders);
-
-      // Update local state with new order
-      setCollection({
-        ...collection,
-        items: newItems.map((item, index) => ({ ...item, sort_order: index + 1 }))
-      });
+      setNotice({ type: 'success', text: `${item.item_name} moved ${direction < 0 ? 'up' : 'down'}.` });
     } catch (err) {
       console.error('Reorder error:', err);
-      setError(getApiErrorMessage(err, 'Failed to reorder items'));
+      setMoveError({
+        message: getApiErrorMessage(err, `Could not move ${item.item_name}`),
+        retry: () => move(item, direction)
+      });
+    } finally {
+      setMoving(null);
+      // The list is read again either way, so the screen never disagrees
+      // with the store.
+      refresh();
     }
   };
 
-  const handleUpdateNotes = async () => {
-    setError(null);
+  // ---- Adding an item: the shared picker in a dialog ----
+
+  // null = closed; otherwise the picked item, the quantity draft and whatever
+  // went wrong.
+  const [adding, setAdding] = useState(null);
+
+  const openAdd = () => {
+    setNotice(null);
+    setAdding({ picked: null, quantity: '1', quantityError: null, error: null, saving: false });
+  };
+
+  const confirmAdd = async () => {
+    if (!adding || adding.saving) return;
+    if (!adding.picked) return;
+    const quantity = readQuantity(adding.quantity);
+    if (quantity === null) {
+      setAdding((prev) => (prev ? { ...prev, quantityError: 'Enter a quantity of 1 or more' } : prev));
+      return;
+    }
+    const picked = adding.picked;
     try {
-      await updateCollection(id, {
-        notes: notesValue
+      setAdding((prev) => (prev ? { ...prev, saving: true, error: null } : prev));
+      await addCollectionItem(id, {
+        item_name: picked.name,
+        api_item_id: picked.id,
+        quantity
       });
-      setCollection({ ...collection, notes: notesValue });
-      setEditingNotes(false);
+      setAdding(null);
+      setNotice({ type: 'success', text: `Added ${picked.name} to the collection.` });
+      refresh();
     } catch (err) {
-      console.error('Update notes error:', err);
-      setError(getApiErrorMessage(err, 'Failed to update notes'));
+      console.error('Add error:', err);
+      setAdding((prev) =>
+        prev
+          ? {
+              ...prev,
+              saving: false,
+              error: { message: getApiErrorMessage(err, 'Could not add the item'), retry: confirmAdd }
+            }
+          : prev
+      );
     }
   };
+
+  // ---- Removing an item, behind the shared question ----
+
+  const [removeConfirm, setRemoveConfirm] = useState(null);
+  const [removing, setRemoving] = useState(false);
+
+  const handleRemove = async () => {
+    if (!removeConfirm) return;
+    try {
+      setRemoving(true);
+      await deleteCollectionItem(id, removeConfirm.id);
+      setRemoveConfirm(null);
+      setNotice({ type: 'success', text: `Removed ${removeConfirm.item_name} from the collection.` });
+      refresh();
+    } catch (err) {
+      console.error('Remove error:', err);
+      setRemoveConfirm(null);
+      setNotice({ type: 'error', text: getApiErrorMessage(err, 'Failed to remove the item') });
+    } finally {
+      setRemoving(false);
+    }
+  };
+
+  // ---- Export: the collection as JSON, as before ----
 
   const handleExport = () => {
+    if (!collection) return;
     const exportData = {
       collection_name: collection.collection_name,
       notes: collection.notes,
@@ -343,433 +364,428 @@ function CollectionDetail() {
     URL.revokeObjectURL(url);
   };
 
-  // The price entry the catalogue answered for a row, if any. An id the
-  // catalogue omitted has no entry either.
-  const priceEntry = (item) => itemPrices[String(item.api_item_id)];
+  // ---- The table ----
 
-  // A row's unit price: a number when a source supplied one, null when the
-  // answer was price: null (source 'unknown') or the id was left out — the
-  // unknown marker renders, never a fabricated 0 gp.
-  const getItemPrice = (item) => {
-    const entry = priceEntry(item);
-    return entry && Number.isFinite(entry.price) ? entry.price : null;
+  const isEditing = (item) => editing !== null && editing.id === item.id;
+
+  const orderControls = (item) => {
+    const index = items.findIndex((row) => row.id === item.id);
+    return (
+      <span className="collection-order">
+        <button
+          type="button"
+          className="ds-btn ds-btn--sm"
+          aria-label={`Move ${item.item_name} up`}
+          title="Move up"
+          disabled={moving !== null || index <= 0}
+          onClick={() => move(item, -1)}
+        >
+          <ChevronUpIcon size={16} />
+        </button>
+        <button
+          type="button"
+          className="ds-btn ds-btn--sm"
+          aria-label={`Move ${item.item_name} down`}
+          title="Move down"
+          disabled={moving !== null || index === items.length - 1}
+          onClick={() => move(item, 1)}
+        >
+          <ChevronDownIcon size={16} />
+        </button>
+        <span className="collection-ordinal" aria-hidden="true">
+          {formatNumber(index + 1)}
+        </span>
+      </span>
+    );
   };
 
-  // A row's subtotal is price × quantity; null when its price is unknown, so
-  // an unpriced item can never quietly count as zero.
-  const getItemSubtotal = (item) => {
-    const price = getItemPrice(item);
-    return price === null ? null : price * item.quantity;
-  };
+  // The unit is in every gp header, so the cells carry the bare figure in
+  // full: a player checks an exact price in their own ledger. Each price says
+  // its kind; an unknown one is the em dash, its kind the reason beside it. In
+  // a card the subtotal leads, the order controls sit in its head, and the
+  // rest follows as a receipt.
+  const columns = [
+    {
+      key: 'order',
+      label: 'Order',
+      card: 'none',
+      render: orderControls
+    },
+    {
+      key: 'item_name',
+      label: 'Item',
+      card: 'title',
+      render: (item) => (
+        <>
+          {isCards && orderControls(item)}
+          <span className="collection-item-name">
+            <ItemIcon src={itemIconUrl(item.item_name)} name={item.item_name} className="item-icon" />
+            <ItemName className="item-name" name={item.item_name} wikiUrl={item.wiki_url} />
+          </span>
+        </>
+      )
+    },
+    {
+      key: 'quantity',
+      label: 'Qty',
+      numeric: true,
+      card: 'line',
+      render: (item) =>
+        isEditing(item) ? (
+          <Field label="Quantity" error={editing.error} className="collection-edit-field">
+            <TextInput
+              autoFocus
+              size="sm"
+              inputMode="numeric"
+              value={editing.quantity}
+              onChange={(event) =>
+                setEditing((prev) =>
+                  prev ? { ...prev, quantity: event.target.value, error: null } : prev
+                )
+              }
+              onKeyDown={editKeys}
+            />
+          </Field>
+        ) : (
+          formatNumber(item.quantity)
+        )
+    },
+    {
+      key: 'price',
+      label: 'Unit price (gp)',
+      numeric: true,
+      card: 'line',
+      render: (item) =>
+        pricesLoading ? (
+          <PendingFigure />
+        ) : (
+          <Money value={figureOf(item).value} showUnit={false} />
+        )
+    },
+    {
+      key: 'kind',
+      label: 'Kind',
+      card: 'line',
+      render: (item) => {
+        if (pricesLoading) return <PendingFigure short />;
+        // A failed read knows no kind either: it is unknown, not "missing".
+        if (pricesError) return <UnknownFigure />;
+        const figure = figureOf(item);
+        return figure.value === null ? (
+          <span className="rs-figure--unknown">{figure.kind}</span>
+        ) : (
+          figure.kind
+        );
+      }
+    },
+    {
+      key: 'subtotal',
+      label: 'Subtotal (gp)',
+      numeric: true,
+      card: 'emphasis',
+      render: (item) =>
+        pricesLoading ? <PendingFigure /> : <Money value={subtotalOf(item)} showUnit={false} />
+    },
+    {
+      key: 'actions',
+      label: 'Actions',
+      card: 'actions',
+      render: (item) =>
+        isEditing(item) ? (
+          <span className="rs-row-actions">
+            <button
+              type="button"
+              className="ds-btn ds-btn--sm ds-btn--primary"
+              onClick={saveQuantity}
+              disabled={editing.saving}
+            >
+              {editing.saving && <span className="ds-btn-spinner" aria-hidden="true" />}
+              {editing.saving ? 'Saving…' : 'Save'}
+            </button>
+            <button
+              type="button"
+              className="ds-btn ds-btn--sm"
+              onClick={() => setEditing(null)}
+              disabled={editing.saving}
+            >
+              Cancel
+            </button>
+          </span>
+        ) : (
+          <span className="rs-row-actions">
+            <button
+              type="button"
+              className="ds-btn ds-btn--sm"
+              data-return-focus={item.id}
+              aria-label={`Edit quantity for ${item.item_name}`}
+              title="Edit quantity"
+              onClick={() => startQuantity(item)}
+            >
+              Edit
+            </button>
+            <button
+              type="button"
+              className="ds-btn ds-btn--sm"
+              aria-label={`Remove ${item.item_name} from the collection`}
+              title="Remove"
+              onClick={() => setRemoveConfirm(item)}
+            >
+              <TrashIcon size={16} />
+            </button>
+          </span>
+        )
+    }
+  ];
 
-  // The grand total sums the priced rows; null when no row has a price, so a
-  // collection with nothing priced never reads as a real 0 gp. The unpriced
-  // rows are named by the total's annotation (unpricedCount).
-  const calculateTotalCost = () => {
-    if (!collection?.items) return null;
-    const subtotals = collection.items.map(getItemSubtotal);
-    return subtotals.some((subtotal) => subtotal !== null)
-      ? subtotals.reduce((sum, subtotal) => sum + (subtotal ?? 0), 0)
-      : null;
-  };
-
-  // How many rows have no price — the grand total's annotation names them.
-  const unpricedCount = collection?.items
-    ? collection.items.filter((item) => getItemSubtotal(item) === null).length
-    : 0;
-
-  // Whether the row shows a priced figure at all: an unpriced row has nothing
-  // to age.
-  const hasPrice = (item) => getItemPrice(item) !== null;
-
-  // The instant a row's priced figures age by (priceAge.js): the feed's own
-  // for a feed-priced figure, the catalogue fetch for a catalogue-priced one,
-  // null when none is known — the shared em dash stands in, never a guessed
-  // age. The unit price and the subtotal are priced by the same figure, so
-  // one marker ages both.
-  const priceAge = (item) => priceAgeAt(priceEntry(item), pricesFetchedAt);
-
-  // The grand total is as old as its stalest priced row (the app's rule: a
-  // summary is as fresh as its stalest figure); rows with no figure or no
-  // instant stand outside the comparison. null when no priced row names an
-  // instant.
-  const totalAgeAt = oldestInstant(
-    (collection?.items || []).filter(hasPrice).map(priceAge).filter(Boolean)
+  const header = (
+    <PageHeader
+      title={collection ? collection.collection_name : 'Collection'}
+      subtitle="Every item in the collection with its quantity, and what the set costs at guide prices."
+      attribution
+      meta={<PageDataStatus updatedAt={guidePricesUpdatedAt(status)} label="Guide prices" />}
+      actions={
+        <>
+          <button type="button" className="ds-btn" onClick={() => navigate('/collections')}>
+            <ArrowLeftIcon size={16} />
+            Collections
+          </button>
+          {items.length > 0 && (
+            <button type="button" className="ds-btn" onClick={handleExport}>
+              Export
+            </button>
+          )}
+          {/* Offered once on a screen: with nothing in it the empty state
+              carries Add item. */}
+          {items.length > 0 && (
+            <button type="button" className="ds-btn ds-btn--primary" onClick={openAdd}>
+              <PlusIcon size={16} />
+              Add item
+            </button>
+          )}
+        </>
+      }
+    />
   );
 
-  // A prices asking that is out (the rows' first load, or a retry) or has
-  // failed reads on every figure cell: a row the last answer priced keeps
-  // its figure; one it did not shows the placeholder or the failure's
-  // 'Unavailable' — never the honest unknown marker, which is the answer
-  // for items nothing prices, not for a request that failed.
-  const pricesPending = loadingPrices || pricesLoading;
-  const showUnknownMarker = !pricesPending && !pricesError;
-
-  // A row's unit-price cell: the figure, the loading placeholder, the
-  // failure's 'Unavailable', or the honest unknown em dash — in that order.
-  const unitPriceDisplay = (item) => {
-    const price = getItemPrice(item);
-    if (price !== null) return formatGp(price, { compact: true });
-    if (pricesPending) return 'Loading…';
-    if (pricesError) return 'Unavailable';
-    return formatGp(null, { compact: true });
-  };
-
-  // A row's subtotal cell, by the same rule as its unit price.
-  const subtotalDisplay = (item) => {
-    const subtotal = getItemSubtotal(item);
-    if (subtotal !== null) return formatGp(subtotal, { compact: true });
-    if (pricesPending) return '…';
-    if (pricesError) return 'Unavailable';
-    return formatGp(null, { compact: true });
-  };
-
-  // The grand total, by the same rule; a total the previous answer could
-  // still stand on keeps standing during a failed refetch.
-  const totalCostDisplay = () => {
-    const total = calculateTotalCost();
-    if (total !== null) return formatGp(total);
-    if (pricesPending) return 'Calculating…';
-    if (pricesError) return 'Unavailable';
-    return formatGp(null);
-  };
-
-  // Calculate total quantity of items
-  const calculateTotalQuantity = () => {
-    if (!collection?.items) return 0;
-    return collection.items.reduce((sum, item) => sum + item.quantity, 0);
-  };
-
-  if (loading) {
+  // The first read, a collection that is not there, and a failed one: the
+  // page's own states, before anything of the collection is drawn.
+  if (!collection) {
     return (
-      <div className="collection-detail-page">
-        <SkeletonList rows={5} label="Loading collection" />
-      </div>
-    );
-  }
-
-  // The load error replaces whatever is on screen: a failure always belongs
-  // to the route's own id (the request guard sees to it), so when the route
-  // moves here from a collection that did load, its rows must not stay
-  // under the new URL while the load failed — master showed the error line
-  // in that case, and this page must never show less than it did. `loading`
-  // is checked first, so a move on from the error page is still the
-  // skeleton, and retryCollection resets loadedId for the same reason.
-  if (loadError) {
-    return (
-      <div className="collection-detail-page">
-        <div className="error-message" role="alert" aria-live="assertive">
-          <span>{loadError}</span>
-          <button type="button" className="ds-btn ds-btn--sm" onClick={retryCollection}>
-            Retry
-          </button>
-        </div>
-        <button onClick={() => navigate('/collections')} className="back-button">
-          Back to Collections
-        </button>
+      <div className="collection-detail-page" ref={rootRef}>
+        {header}
+        {current.status === 'loading' && (
+          <>
+            <SkeletonStats count={3} label="Loading the total" />
+            <DataTable
+              className="collection-table"
+              columns={columns}
+              rows={[]}
+              sortable={false}
+              arrangement={arrangement}
+              loading
+              loadingLabel="Loading the collection"
+            />
+          </>
+        )}
+        {current.status === 'not-found' && (
+          <EmptyState
+            icon={InboxIcon}
+            title="Collection not found"
+            hint="It may have been deleted. Open Collections to see the ones you have."
+            actionLabel="Back to collections"
+            onAction={() => navigate('/collections')}
+          />
+        )}
+        {current.status === 'error' && <ErrorState message={current.error} onRetry={refresh} />}
       </div>
     );
   }
 
   return (
-    <div className="collection-detail-page">
-      <div className="page-header">
-        <button onClick={() => navigate('/collections')} className="back-button" aria-label="Back to collections">
-          <ArrowLeftIcon size={16} /> Back
-        </button>
-        <h2 className="page-title">{collection.collection_name}</h2>
-        <button className="export-button" onClick={handleExport}>
-          Export
-        </button>
-      </div>
+    <div className="collection-detail-page" ref={rootRef}>
+      {header}
 
-      <WikiAttribution />
+      {notice && (
+        <div
+          className={notice.type === 'success' ? 'success-message' : 'error-message'}
+          role={notice.type === 'success' ? 'status' : 'alert'}
+          aria-live={notice.type === 'success' ? 'polite' : 'assertive'}
+        >
+          {notice.text}
+        </div>
+      )}
 
-      {error && <div className="error-message" role="alert" aria-live="assertive">{error}</div>}
+      <Section hero title="Total cost" className="collection-summary">
+        <div className="collection-total">
+          {/* A live region: the total changes as the set changes, and a
+              player using assistive technology should hear it. */}
+          <span className="collection-total-figure" role="status">
+            {pricesLoading ? <PendingFigure label="Loading the total" /> : <Money value={totalCost} emphasis />}
+          </span>
+          <span className="collection-total-hint">{totalHint}</span>
+        </div>
+      </Section>
 
-      <div className="notes-section">
-        <h3>Notes</h3>
-        {editingNotes ? (
-          <div className="notes-edit">
-            <textarea
-              value={notesValue}
-              onChange={(e) => setNotesValue(e.target.value)}
-              placeholder="Add notes about this collection..."
-              rows={3}
-            />
-            <div className="notes-actions">
-              <button onClick={handleUpdateNotes} className="save-btn">Save</button>
-              <button
-                onClick={() => {
-                  setEditingNotes(false);
-                  setNotesValue(collection.notes || '');
+      {/* A failed price request keeps the set and offers one Retry. */}
+      {pricesError && <ErrorState message={pricesError} onRetry={retryPrices} />}
+
+      <Section
+        title="Notes"
+        className="collection-notes"
+        action={
+          notesEdit ? null : (
+            <button
+              type="button"
+              className="ds-btn ds-btn--sm"
+              data-return-focus="notes"
+              onClick={startNotes}
+            >
+              {collection.notes ? 'Edit notes' : 'Add notes'}
+            </button>
+          )
+        }
+      >
+        {notesEdit ? (
+          <div className="collection-notes-edit">
+            <Field label="Notes" error={notesEdit.error} hint="What this set is for, what to buy first.">
+              <TextArea
+                autoFocus
+                rows={3}
+                value={notesEdit.draft}
+                onChange={(event) =>
+                  setNotesEdit((prev) =>
+                    prev ? { ...prev, draft: event.target.value, error: null } : prev
+                  )
+                }
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape' && !notesEdit.saving) {
+                    event.preventDefault();
+                    setNotesEdit(null);
+                  }
                 }}
-                className="cancel-btn"
+              />
+            </Field>
+            <div className="collection-notes-actions">
+              <button
+                type="button"
+                className="ds-btn ds-btn--sm ds-btn--primary"
+                onClick={saveNotes}
+                disabled={notesEdit.saving}
+              >
+                {notesEdit.saving && <span className="ds-btn-spinner" aria-hidden="true" />}
+                {notesEdit.saving ? 'Saving…' : 'Save'}
+              </button>
+              <button
+                type="button"
+                className="ds-btn ds-btn--sm"
+                onClick={() => setNotesEdit(null)}
+                disabled={notesEdit.saving}
               >
                 Cancel
               </button>
             </div>
           </div>
+        ) : collection.notes ? (
+          <p className="collection-notes-text">{collection.notes}</p>
         ) : (
-          <div className="notes-display">
-            <p>{collection.notes || 'No notes added.'}</p>
-            <button onClick={() => setEditingNotes(true)} className="edit-btn">
-              {collection.notes ? 'Edit Notes' : 'Add Notes'}
-            </button>
-          </div>
+          <p className="rs-none">No notes yet.</p>
         )}
-      </div>
+      </Section>
 
-      <div className="items-section">
-        <div className="items-header">
-          <h3>Items ({collection.items.length})</h3>
-          {!showAddForm && (
-            <button
-              onClick={() => setShowAddForm(true)}
-              className="add-item-button"
-            >
-              Add Item
-            </button>
+      {moveError && <ErrorState message={moveError.message} onRetry={moveError.retry} />}
+
+      <Region title="Items" kind={plural(items.length, 'item', 'items')} className="collection-items">
+        <DataTable
+          className="collection-table"
+          columns={columns}
+          rows={items}
+          rowKey={(item) => item.id}
+          caption="Items in this collection"
+          sortable={false}
+          arrangement={arrangement}
+          onArrangementChange={setView}
+          summary={items.length > 0 ? <span>{formatNumber(totalUnits)} units</span> : null}
+          empty={
+            <EmptyState
+              icon={InboxIcon}
+              title="No items in this collection yet"
+              hint="Add Grand Exchange items with quantities and the running cost totals itself."
+              actionLabel="Add item"
+              onAction={openAdd}
+            />
+          }
+        />
+      </Region>
+
+      {adding && (
+        <Modal
+          size="lg"
+          title="Add item"
+          icon={<PlusIcon size={20} />}
+          onClose={() => setAdding(null)}
+          busy={adding.saving}
+        >
+          {adding.error && (
+            <ErrorState message={adding.error.message} onRetry={adding.error.retry} />
           )}
-        </div>
-
-        {pricesError && (
-          <div className="error-message price-error" role="alert" aria-live="assertive">
-            <span>{pricesError}</span>
-            <button
-              type="button"
-              className="ds-btn ds-btn--sm"
-              onClick={() => fetchPrices(collection.items)}
-              disabled={pricesLoading}
-            >
-              Retry
-            </button>
-          </div>
-        )}
-
-        {showAddForm && (
-          <div className="add-item-form">
-            <form onSubmit={handleSearch} className="search-form">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search for items..."
-                className="search-input"
-              />
-              <button type="submit" disabled={searching}>
-                {searching ? 'Searching...' : 'Search'}
-              </button>
-            </form>
-
-            {searchResults.length > 0 && (
-              <ul className="search-results">
-                {searchResults.map(item => (
-                  <li
-                    key={item.id}
-                    className={`search-result ${selectedItem?.id === item.id ? 'selected' : ''}`}
-                  >
-                    <button
-                      type="button"
-                      className="search-result-button"
-                      onClick={() => setSelectedItem(item)}
-                    >
-                      <ItemIcon src={item.icon} name={item.name} className="item-icon" alt="" />
-                      <span className="search-result-name">{item.name}</span>
-                    </button>
-                    {item.wiki_url && (
-                      <WikiLink
-                        href={item.wiki_url}
-                        label="wiki ↗"
-                        className="search-result-wiki-link"
-                        showIcon={false}
-                        onClick={(e) => e.stopPropagation()}
-                      />
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            {selectedItem && (
-              <div className="selected-item">
-                <span>Selected: {selectedItem.name}</span>
-                <div className="quantity-input">
-                  <label>Quantity:</label>
-                  <input
-                    type="number"
-                    value={addQuantity}
-                    onChange={(e) => setAddQuantity(Math.max(1, parseInt(e.target.value) || 1))}
-                    min="1"
-                  />
-                </div>
-                <button onClick={handleAddItem} disabled={adding}>
-                  {adding ? 'Adding...' : 'Add to Collection'}
-                </button>
-              </div>
-            )}
-
-            <button
-              onClick={() => {
-                setShowAddForm(false);
-                setSearchQuery('');
-                setSearchResults([]);
-                setSelectedItem(null);
-              }}
-              className="cancel-btn"
-            >
-              Cancel
-            </button>
-          </div>
-        )}
-
-        {collection.items.length === 0 ? (
-          <EmptyState
-            icon={InboxIcon}
-            title="No items in this collection yet"
-            hint="Add Grand Exchange items with quantities and the running cost totals itself."
-            actionLabel="Add Item"
-            onAction={() => setShowAddForm(true)}
+          <ItemPicker
+            onPick={(item) => setAdding((prev) => (prev ? { ...prev, picked: item, quantityError: null } : prev))}
+            onClose={() => setAdding(null)}
+            selectedId={adding.picked?.id}
+            pickLabel="Choose this item"
           />
-        ) : (
-          <>
-            <ul className="items-list">
-              {collection.items.map((item, index) => {
-                const unitPrice = getItemPrice(item);
-                const subtotal = getItemSubtotal(item);
-                return (
-                  <li key={item.id} className="collection-item">
-                  <div className="reorder-controls">
-                    <button
-                      onClick={() => handleMoveItem(index, 'up')}
-                      disabled={index === 0}
-                      className="reorder-btn"
-                      aria-label={`Move ${item.item_name} up`}
-                    >
-                      <ChevronUpIcon size={14} />
-                    </button>
-                    <button
-                      onClick={() => handleMoveItem(index, 'down')}
-                      disabled={index === collection.items.length - 1}
-                      className="reorder-btn"
-                      aria-label={`Move ${item.item_name} down`}
-                    >
-                      <ChevronDownIcon size={14} />
-                    </button>
-                  </div>
-                  <div className="item-info">
-                    <ItemIcon src={itemIconUrl(item.item_name)} name={item.item_name} className="item-icon" />
-                    <span className="item-name" title={item.item_name}>
-                      <ItemName name={item.item_name} wikiUrl={item.wiki_url} />
-                    </span>
-                    <span className="unit-line">
-                      <span className={`item-unit-price${showUnknownMarker && unitPrice === null ? ' rs-figure--unknown' : ''}`}>
-                        {unitPriceDisplay(item)}
-                        {!pricesPending && unitPrice !== null && ' ea'}
-                      </span>
-                      {/* The row figures' age: the shared chip — the feed
-                          instant for a feed-priced figure, the catalogue
-                          fetch for a catalogue-priced one — or the shared em
-                          dash when no instant is known. Never a guessed age;
-                          an unpriced row has no figure to age. */}
-                      {!loadingPrices && unitPrice !== null && (
-                        priceAge(item)
-                          ? <DataStatus updatedAt={priceAge(item)} />
-                          : <UnknownFigure />
-                      )}
-                    </span>
-                  </div>
-
-                  {editingQuantity === item.id ? (
-                    <div className="quantity-edit">
-                      <input
-                        type="number"
-                        value={newQuantity}
-                        onChange={(e) => setNewQuantity(Math.max(1, parseInt(e.target.value) || 1))}
-                        min="1"
-                        aria-label={`New quantity for ${item.item_name}`}
-                      />
-                      <button onClick={() => handleUpdateQuantity(item.id)} className="save-btn">Save</button>
-                      <button onClick={() => setEditingQuantity(null)} className="cancel-btn">Cancel</button>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      className="item-quantity"
-                      onClick={() => {
-                        setEditingQuantity(item.id);
-                        setNewQuantity(item.quantity);
-                      }}
-                      title="Click to edit quantity"
-                      aria-label={`Quantity: ${item.quantity}. Click to edit.`}
-                    >
-                      ×{formatNumber(item.quantity)}
-                    </button>
-                  )}
-
-                  <span className={`item-subtotal${showUnknownMarker && subtotal === null ? ' rs-figure--unknown' : ''}`}>
-                    {subtotalDisplay(item)}
-                  </span>
-
-                  <div className="item-actions">
-                    <button
-                      onClick={() => setDeleteConfirm(item.id)}
-                      className="delete-btn"
-                      aria-label={`Remove ${item.item_name} from collection`}
-                    >
-                      Remove
-                    </button>
-                  </div>
-                </li>
-                );
-              })}
-            </ul>
-
-            <div className="total-section">
-              <div className="total-row">
-                <span className="total-label">Total items</span>
-                <span className="total-value">{formatNumber(calculateTotalQuantity())}</span>
-              </div>
-              <div className="total-row grand-total">
-                <span className="total-label">
-                  <CoinsIcon size={20} className="grand-total-coin" />
-                  Total cost
-                  {/* The total is as old as its stalest priced row: the
-                      shared age chip, or the shared em dash when none of the
-                      priced rows names an instant. Never a guessed age. */}
-                  {!loadingPrices && calculateTotalCost() !== null && (
-                    totalAgeAt
-                      ? <DataStatus updatedAt={totalAgeAt} />
-                      : <UnknownFigure />
-                  )}
-                </span>
-                <span
-                  className={`total-value grand-total-value${
-                    showUnknownMarker && calculateTotalCost() === null
-                      ? ' grand-total-unknown rs-figure--unknown'
-                      : ''
-                  }`}
-                >
-                  {totalCostDisplay()}
-                </span>
-              </div>
-              {!pricesPending && !pricesError && unpricedCount > 0 && (
-                <p className="total-note rs-figure--unknown">
-                  {`${unpricedCount === 1 ? '1 item unpriced' : `${unpricedCount} items unpriced`} · not counted in the total`}
-                </p>
-              )}
+          {adding.picked && (
+            <div className="collection-chosen">
+              <span className="collection-chosen-item">
+                <ItemIcon
+                  src={itemIconUrl(adding.picked.name)}
+                  name={adding.picked.name}
+                  className="item-icon"
+                />
+                <strong>{adding.picked.name}</strong>
+              </span>
+              <Field label="Quantity" error={adding.quantityError} className="collection-chosen-quantity">
+                <TextInput
+                  size="sm"
+                  inputMode="numeric"
+                  value={adding.quantity}
+                  onChange={(event) =>
+                    setAdding((prev) =>
+                      prev
+                        ? { ...prev, quantity: event.target.value, quantityError: null }
+                        : prev
+                    )
+                  }
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') {
+                      event.preventDefault();
+                      confirmAdd();
+                    }
+                  }}
+                />
+              </Field>
+              <button
+                type="button"
+                className="ds-btn ds-btn--primary"
+                onClick={confirmAdd}
+                disabled={adding.saving}
+              >
+                {adding.saving && <span className="ds-btn-spinner" aria-hidden="true" />}
+                {adding.saving ? 'Adding…' : 'Add to collection'}
+              </button>
             </div>
-          </>
-        )}
-      </div>
+          )}
+        </Modal>
+      )}
 
-      {deleteConfirm !== null && (
+      {removeConfirm !== null && (
         <ConfirmModal
           title="Remove item from collection?"
-          message="The item is removed from this collection. Saved items and Grand Exchange listings are not affected."
+          message={`${removeConfirm.item_name} leaves this collection. Saved items and Grand Exchange listings are not affected.`}
           confirmLabel="Remove item"
-          onConfirm={() => handleDeleteItem(deleteConfirm)}
-          onCancel={() => setDeleteConfirm(null)}
+          busy={removing}
+          onConfirm={handleRemove}
+          onCancel={() => setRemoveConfirm(null)}
         />
       )}
     </div>
