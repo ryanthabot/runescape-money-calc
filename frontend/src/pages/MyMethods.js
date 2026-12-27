@@ -126,9 +126,11 @@ function MyMethods() {
   const listKey = list.key;
   useEffect(() => {
     let cancelled = false;
-    // limit 200 is the server's page cap (middleware/queryParams.js); the
-    // list answers with everything up to it — a larger ask is a 422 now.
-    getMethods({ limit: 200 }).then(
+    // origin=custom scopes the answer to the player's own methods, so the
+    // page never depends on how many seed/wiki methods outrank them. The
+    // client-side filter stays as a belt. limit 200 is the server's page cap
+    // (middleware/queryParams.js); a larger ask is a 422 now.
+    getMethods({ origin: 'custom', limit: 200 }).then(
       (response) => {
         if (cancelled) return;
         setList({
