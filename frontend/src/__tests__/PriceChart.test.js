@@ -908,6 +908,41 @@ describe('PriceChart', () => {
     expect(chart).not.toHaveAccessibleDescription(/No stored price data/);
   });
 
+  // The cut's fourth shape, beside the two range-less pins above: an answer
+  // with no range whose gap starts before the drawn days and ends inside
+  // them (#1145's fix). The clip narrows it to the drawn days themselves —
+  // the band stays, cut at the first drawn day, and its count is recomputed
+  // from the drawn span, never the answer's own.
+  it('cuts a range-less gap straddling the drawn start to the days the chart shows', async () => {
+    const points = [
+      { day: '2026-01-03', price: 100, volume: 10 },
+      { day: '2026-01-04', price: 110, volume: 11 },
+      { day: '2026-01-05', price: 120, volume: 12 },
+      { day: '2026-01-06', price: 130, volume: 13 },
+      { day: '2026-01-07', price: 140, volume: 14 },
+      { day: '2026-01-08', price: 150, volume: 15 }
+    ];
+    api.getItemHistory.mockResolvedValue({
+      data: {
+        points,
+        overlays: OVERLAYS,
+        // The answer's own span: Dec 30 to Jan 4, six days, of which the
+        // drawn days hold only Jan 3 and Jan 4.
+        gaps: [{ from: '2025-12-30', to: '2026-01-04', days: 6, kind: 'no stored data' }]
+      }
+    });
+    const { container } = render(<ItemHistoryChart itemId={4151} />);
+    const chart = await screen.findByRole('img');
+    // Kept, not dropped: one band on the plot.
+    expect(container.querySelectorAll('.chart-gap-band')).toHaveLength(1);
+    // Cut to the drawn days: from the first drawn day (Jan 3) through Jan 4,
+    // two days — not the answer's Dec 30 start, and not its six.
+    expect(chart).toHaveAccessibleDescription(/Jan 3, 2026 to Jan 4, 2026 \(2 days\)/);
+    // The visible note reads the same cut span, so a sighted user reads the
+    // days the chart really holds.
+    expect(screen.getByText(/^No stored data: Jan 3 – Jan 4 \(2 days\)\.$/)).toBeInTheDocument();
+  });
+
   it('draws only the gaps inside the pressed range', async () => {
     const data = quarter();
     const gaps = [
