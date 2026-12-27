@@ -8,10 +8,11 @@ const { buildShareUrl } = require('../shared/methodCodec');
 // build.commonjsOptions.include), every dev-server spec and every component
 // test stayed green while the packaged app rendered no wiki link and decoded
 // no share link. This spec browses the BUILT bundle the way the shipped app
-// runs it: the test:e2e script builds frontend/dist once per run before
-// Playwright starts (the config's web servers, the backend among them, start
-// before global setup, and the backend mounts the folder only at its
-// startup), the real backend (e2e/server.js, upstream mocked as everywhere
+// runs it: the backend's webServer command builds frontend/dist once per run
+// before starting the server (the build lives in the webServer's start, so a
+// bare `npx playwright test` builds too — this Playwright version starts the
+// web servers before global setup, and the backend mounts the folder only at
+// its startup), the real backend (e2e/server.js, upstream mocked as everywhere
 // else) serves it from its own origin, and the built app calls the API on
 // that same origin through the relative base the build bakes in.
 //
@@ -43,14 +44,18 @@ test.setTimeout(60_000);
 
 // The backend serves the built frontend only when it booted with
 // frontend/dist in place. Without it every page below would 404 and fail
-// with page timeouts that name nothing — say the cause instead.
+// with page timeouts that name nothing — say the cause instead. Reaching
+// this guard at all means the webServer's build already ran (a failed build
+// kills the command before the server starts), so an unserved bundle means
+// the build produced nothing usable.
 test.beforeAll(async ({ request }) => {
   const response = await request.get(`${BACKEND_URL}/`);
   const body = await response.text();
   if (!response.ok() || !body.includes('/assets/index-')) {
     throw new Error(
       `The backend at ${BACKEND_URL} is not serving the built frontend (GET / answered ${response.status()}). ` +
-        'Run npm run test:e2e, which builds frontend/dist before the servers start, or npm run build --prefix frontend.'
+        'The run builds frontend/dist in the backend webServer command before e2e/server.js starts — ' +
+        'run npm run build --prefix frontend to see the build error.'
     );
   }
 });

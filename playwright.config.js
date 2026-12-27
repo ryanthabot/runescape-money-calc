@@ -51,11 +51,22 @@ module.exports = defineConfig({
   ],
   webServer: [
     {
-      // e2e/server.js starts the real backend with every upstream request
-      // intercepted from fixtures.
-      command: 'node e2e/server.js',
+      // The backend webServer builds first, boots second: e2e/build-frontend.js
+      // runs before e2e/server.js starts the real backend with every upstream
+      // request intercepted from fixtures. The build lives HERE, in the
+      // webServer's start, because the backend mounts frontend/dist only when
+      // the folder exists at its startup and every entry path — the test:e2e
+      // script, a bare `npx playwright test`, CI — must test the bundle of the
+      // source it runs, not one an earlier run (another branch, yesterday)
+      // left behind (#1257). Web servers start once per run, so this stays
+      // the run's one Vite build.
+      command: 'node e2e/build-frontend.js && node e2e/server.js',
       url: `${BACKEND_URL}/api/health`,
-      timeout: 60_000,
+      // Holds the build (~15-30s) plus the backend's boot, not just the boot.
+      timeout: 120_000,
+      // The build is otherwise silent: pipe its output so the run shows the
+      // one `[e2e] built frontend/dist` marker (twice would be a double build).
+      stdout: 'pipe',
       reuseExistingServer: false,
       env: {
         PORT: String(BACKEND_PORT),

@@ -1,11 +1,14 @@
 const fs = require('fs');
 const { dataDir } = require('./data-dir');
 
-// Runs before the web servers start: create the empty data directory the
-// backend will open its database in. (The run's frontend build is NOT here:
-// this Playwright version starts the config's top-level web servers, the
-// backend among them, before global setup — see e2e/build-frontend.js, which
-// the test:e2e script runs before Playwright starts.)
+// Creates the throwaway data directory. This does NOT run before the web
+// servers: this Playwright version starts the config's top-level web servers
+// — the backend among them — before global setup (see e2e/build-frontend.js,
+// which the backend's webServer command runs ahead of e2e/server.js), so by
+// the time this runs the backend has already opened its database here and
+// created the directory itself (models/database.js mkdirSynces the data
+// directory at startup). This stays so everything that runs after global
+// setup finds the directory in place.
 module.exports = () => {
   fs.mkdirSync(dataDir, { recursive: true });
 };

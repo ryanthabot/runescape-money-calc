@@ -1,19 +1,19 @@
-// Builds frontend/dist once per run, before Playwright starts at all: the
-// backend (e2e/server.js) mounts its static frontend only when the folder
-// exists at its startup, and this Playwright version starts the config's
+// Builds frontend/dist. Runs at the start of the backend's webServer command
+// (playwright.config.js: `node e2e/build-frontend.js && node e2e/server.js`),
+// so EVERY entry path — the test:e2e script, a bare `npx playwright test`, CI —
+// builds before the backend mounts the folder: e2e/server.js serves its
+// static frontend only when frontend/dist exists at its startup. The build
+// cannot live in global setup: this Playwright version starts the config's
 // top-level web servers as plugins BEFORE global setup (runner: plugins are
-// set up in createPluginSetupTasks, ahead of the globalSetup task). A build
-// in global-setup therefore lands too late on a fresh checkout: the backend
-// boots without dist, never serves it, and the built-bundle spec fails
-// against JSON 404s (found on CI, run 52137357300). Living here — the
-// test:e2e script runs this before `playwright test` — every web server
-// sees the folder. Rebuilt every run: a stale bundle would test yesterday's
-// code. The build is the run's one Vite build (~15s), paid once instead of
-// per test.
-//
-// A bare `npx playwright test ...` skips this step and uses the last build;
-// the built-bundle spec's beforeAll names a missing or unserved bundle
-// instead of failing with confusing page timeouts.
+// set up in createPluginSetupTasks, ahead of the globalSetup task), so a build
+// there lands too late on a fresh checkout — the backend boots without dist,
+// never serves it, and the built-bundle spec fails against JSON 404s (found on
+// CI, run 52137357300). Nor in the test:e2e script alone: that covers only the
+// runs started through npm, and a bare `npx playwright test` against a dist
+// left by an earlier run (another branch, yesterday) would browse that stale
+// bundle silently while the suite stays green (#1257). Rebuilt every run: a
+// stale bundle would test yesterday's code. The build is the run's one Vite
+// build (~15s), paid once instead of per test — web servers start once per run.
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
