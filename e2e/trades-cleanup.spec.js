@@ -108,21 +108,24 @@ test('a cleanup DELETE answered a failure status fails the run with the failed U
     await request.dispose();
   }
 
-  expect(error, 'the failed cleanup DELETE must fail the run').not.toBeNull();
-  expect(error.message).toContain(url);
-  expect(error.message).toContain('403');
-  // The failure detail stays visible through the existing warn before the
-  // throw, under the spec's own prefix.
-  expect(warnCalls.length).toBe(1);
-  expect(warnCalls[0][0]).toBe('trades-export: cleanup failed:');
-
-  // The trade is still there (its DELETE was refused), so clean it up for
-  // real: this spec must not itself leak into the rest of the run. In a
-  // finally, so a failing regression assertion above still cleans the trade
-  // up (#1159).
+  // Every regression assertion sits inside the try whose finally cleans the
+  // trade up: when the regression this test pins happens again (the helper
+  // swallows a refused DELETE, `error` null), the first failing assertion
+  // must still reach the real delete, or this spec would leak the very trade
+  // its DELETE refused to remove — the shape tests 2 and 3 use too (#1159).
   try {
+    expect(error, 'the failed cleanup DELETE must fail the run').not.toBeNull();
+    expect(error.message).toContain(url);
+    expect(error.message).toContain('403');
+    // The failure detail stays visible through the existing warn before the
+    // throw, under the spec's own prefix.
+    expect(warnCalls.length).toBe(1);
+    expect(warnCalls[0][0]).toBe('trades-export: cleanup failed:');
+    // The trade is still there (its DELETE was refused).
     expect(await countTradesFor(REGRESSION_A.api_item_id)).toBe(1);
   } finally {
+    // The real delete, in a finally: this spec must not itself leak into the
+    // rest of the run, whatever the assertions above found.
     const real = await apiRequest.newContext();
     try {
       const res = await real.delete(url);
