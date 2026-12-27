@@ -1198,7 +1198,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   price and the profit per item and per XP at live catalogue prices, plus the
   scroll-of-efficiency variant (2% of bars saved). Rows rank best-first by profit per
   XP (`ranked_by` names the key) with unpriced rows last, each listed with
-  `prices_known: false` and its reason, never a folded 0. The high-alch cross-check
+  `prices_known: false` and its reason, never a folded 0: a catalogue price is a price only when it is a finite positive
+   number (the live feed's rule), so the catalogue's 0 "no price" sentinel is an
+   unknown price, never a free item. The high-alch cross-check
   answers the catalogue mapping's own `highalch` when it states a finite one: a
   positive figure is labelled `wiki-stated`, the same figure the High Alch table
   prices with, and a non-positive one (0 means the item cannot be alchemised)
