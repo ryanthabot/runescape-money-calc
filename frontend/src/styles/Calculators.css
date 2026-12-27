@@ -90,6 +90,10 @@
 .calc-constants-list dd {
   margin: 0;
   text-align: right;
+  /* The counts wear the mono face of the shared table's numeric cells —
+     the page's own part, not the retired gp-figure seam. */
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 /* In a narrow column each figure drops under its name rather than wrapping

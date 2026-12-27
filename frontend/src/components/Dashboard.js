@@ -64,6 +64,16 @@ if (import.meta.env.DEV) {
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+// True while a modal dialog — the shared Modal (ConfirmModal included) or the
+// Quick find palette, both carrying aria-modal — is open somewhere above the
+// page. While one is up it owns the keyboard: the drawer's window listeners
+// must not also act on the same Escape or Tab, or dismissing the dialog would
+// dismiss the drawer behind it too (issue #1172). The drawer itself is never
+// aria-modal, so it never matches its own gate.
+function modalAboveOpen() {
+  return document.querySelector('[aria-modal="true"]') != null;
+}
+
 // Below 1025px the sidebar is the off-canvas drawer (Dashboard.css); above it
 // the navigation is permanent, so it must stay focusable and never trap the
 // focus. jsdom has no matchMedia, and its tests exercise the drawer, so there
@@ -91,25 +101,51 @@ function Dashboard({ children }) {
   const drawerMode = useDrawerMode();
   const sidebarRef = useRef(null);
   const menuToggleRef = useRef(null);
+  const mainRef = useRef(null);
   const drawerWasOpen = useRef(false);
+  const drawerCloseReason = useRef(null);
+
+  // A navigation close (a nav link clicked) hands the focus to the page; any
+  // other close is a dismiss, back to the toggle that opened it.
+  const closeDrawer = (reason) => {
+    drawerCloseReason.current = reason;
+    setDrawerOpen(false);
+  };
 
   // Opening the drawer takes the focus into it; closing hands it back to the
-  // toggle that opened it, never to an element the drawer hid (issue #1132).
+  // toggle that opened it, never to an element the drawer hid (issue #1132) —
+  // unless a nav link closed it: that was a navigation, so the focus follows
+  // the user into the page (issue #1172).
   useEffect(() => {
+    const reason = drawerCloseReason.current;
+    drawerCloseReason.current = null;
     if (drawerOpen) {
       sidebarRef.current?.querySelector(FOCUSABLE)?.focus();
     } else if (drawerWasOpen.current) {
-      menuToggleRef.current?.focus();
+      if (reason === 'navigate') {
+        mainRef.current?.focus();
+      } else {
+        menuToggleRef.current?.focus();
+      }
     }
     drawerWasOpen.current = drawerOpen;
   }, [drawerOpen]);
 
   // ESC closes the drawer; nav clicks close it too (see onClick below). While
   // it is open Tab and Shift+Tab cycle inside it, so the page behind the
-  // drawer is never reached from the keyboard.
+  // drawer is never reached from the keyboard. None of this runs while a
+  // modal dialog or the palette is open above the drawer: that surface owns
+  // the key, and the drawer behind it keeps still (issue #1172). The listener
+  // sits in the capture phase on purpose: the gate must read the DOM before
+  // anything closes a dialog — React commits a modal's close during this very
+  // event's dispatch (its Escape handler rides the portal container), so by
+  // the time a bubble listener on window runs, the dialog can already be
+  // gone. Capture on window is the first look at the key, before React's
+  // handler and before the palette's own listener, whatever their order.
   useEffect(() => {
     if (!drawerOpen) return undefined;
     const onKey = (e) => {
+      if (modalAboveOpen()) return;
       if (e.key === 'Escape') {
         setDrawerOpen(false);
         return;
@@ -134,8 +170,8 @@ function Dashboard({ children }) {
         first.focus();
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
   }, [drawerOpen, drawerMode]);
 
   // The dark theme is on, so the button offers the light one, and the reverse.
@@ -176,7 +212,13 @@ function Dashboard({ children }) {
           <div
             className="sidebar-backdrop"
             onMouseDown={(e) => {
-              if (e.target === e.currentTarget) setDrawerOpen(false);
+              if (e.target === e.currentTarget) {
+                // The default mousedown would move focus to <body> and blur
+                // the toggle the close effect just focused — a dismiss close
+                // hands focus back to the toggle (#1132), so it is cancelled.
+                e.preventDefault();
+                setDrawerOpen(false);
+              }
             }}
             aria-hidden="true"
           />
@@ -226,7 +268,7 @@ function Dashboard({ children }) {
                     key={to}
                     to={to}
                     className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}
-                    onClick={() => setDrawerOpen(false)}
+                    onClick={() => closeDrawer('navigate')}
                   >
                     <span className="nav-icon">
                       <Icon size={18} />
@@ -247,7 +289,7 @@ function Dashboard({ children }) {
             <NavLink
               to="/settings"
               className={({ isActive }) => `nav-item nav-item--footer${isActive ? ' active' : ''}`}
-              onClick={() => setDrawerOpen(false)}
+              onClick={() => closeDrawer('navigate')}
             >
               <span className="nav-icon">
                 <SettingsIcon size={18} />
@@ -268,7 +310,7 @@ function Dashboard({ children }) {
           </div>
         </aside>
 
-        <main className="main-content" id="main-content" tabIndex={-1}>
+        <main ref={mainRef} className="main-content" id="main-content" tabIndex={-1}>
           {children}
         </main>
 

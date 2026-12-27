@@ -9,6 +9,7 @@ const {
   parseOptionalText,
   NOTES_MAX
 } = require('../middleware/validate');
+const { parseIdParam } = require('../middleware/queryParams');
 
 function badRequest(res, message) {
   return res.status(400).json({ error: { message, status: 400 } });
@@ -27,14 +28,6 @@ function parseItemId(raw) {
     return { ok: false, message: 'api_item_id must be a positive whole number' };
   }
   return { ok: true, value };
-}
-
-function parseRouteId(raw) {
-  const str = String(raw).trim();
-  if (!/^\d+$/.test(str)) return null;
-  const value = Number(str);
-  if (!Number.isInteger(value) || value <= 0) return null;
-  return value;
 }
 
 function priceMeta(fetchedAt) {
@@ -152,7 +145,7 @@ router.post('/', async (req, res, next) => {
 // PATCH /api/watchlist/:id
 router.patch('/:id', (req, res, next) => {
   try {
-    const id = parseRouteId(req.params.id);
+    const id = parseIdParam(req.params.id);
     if (id === null) {
       return res.status(404).json({ error: { message: 'Watchlist item not found', status: 404 } });
     }
@@ -206,7 +199,7 @@ router.patch('/:id', (req, res, next) => {
 // DELETE /api/watchlist/:id
 router.delete('/:id', (req, res, next) => {
   try {
-    const id = parseRouteId(req.params.id);
+    const id = parseIdParam(req.params.id);
     if (id === null) {
       return res.status(404).json({ error: { message: 'Watchlist item not found', status: 404 } });
     }
