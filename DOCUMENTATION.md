@@ -618,7 +618,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
    re-read and the attempt, the offset the next chunk asks for, the fresh-vs-append answer,
    the failed-chunk split and the sentinel guard — is one shared hook,
    `frontend/src/useChunkedList.js`, which the pages (these two, Trades, the
-   market home's price tables and the Screener) feed their own request builder,
+   market home's price tables, the Screener and My Methods) feed their own request builder,
    failure wording and answer side effects. Its `refresh()` re-reads the same
    query from its first chunk after a change is saved, the rows staying on
    screen marked busy, and it keeps the answer's own data beside the rows so a
@@ -956,7 +956,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   and one primary "New Method") over the shared `DataTable` (cards in Cards, the table in
   Ledger and Panels, the Table | Cards switch), opening on profit per hour with a method whose
   profit is unknown last and shown as an em dash with a line saying why. A row's actions are
-  Edit, Share and a delete behind `ConfirmModal`. **The editor is a dialog** (`Modal
+  Edit, Share and a delete behind `ConfirmModal`. The list is the player's own methods only
+  (`origin=custom`) and loads in pages of 200 through the shared chunked-list hook, the
+  sentinel pulling in the next page as it is reached and a quiet line naming the loaded
+  count ("Showing 200 of 250 methods") while pages remain — the server's page cap is never
+  a silent ceiling (#1173). A save that creates, imports or moves a method chases the pages
+  until the saved method is on screen or the list is complete, so "Created" never lands on
+  a method the list hides. **The editor is a dialog** (`Modal
   size="lg"`) whose fields are the shared form controls and whose three lists (Inputs, Outputs,
   Requirements) are tabs, each the shared `DataTable`; the item picker is the shared table
   (`ItemPicker`: search, then a row or its pick button picks, Enter searches and submits

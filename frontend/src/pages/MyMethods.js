@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getMethods, createMethod, updateMethod, deleteMethod, getApiErrorMessage } from '../api';
+import useChunkedList, { CHUNK_FAILED_MESSAGE } from '../useChunkedList';
 import MethodCodec from '../methodCodec';
 import MethodForm, { CATEGORY_OPTIONS, INTENSITY_OPTIONS } from '../components/MethodForm';
 import DataTable, { arrangementForLayout } from '../components/DataTable';
@@ -41,9 +42,9 @@ const EMPTY_FORM = {
   requirements: [] // {type, label}
 };
 
-// The list, keyed by its request: a refresh bumps the key and the rows on
-// screen stay until the new answer lands.
-const IDLE_LIST = { key: 0, status: 'loading', methods: [], error: null };
+// The list's one query: the page has no filters, so the key never changes.
+// A save re-reads it through the hook's refresh.
+const LIST_KEY = 'my-methods';
 
 function toSharePayload(method) {
   return {
@@ -117,41 +118,73 @@ function MyMethods() {
   const [view, setView] = useState(null);
   const arrangement = view ?? arrangementForLayout(layout);
 
-  const [list, setList] = useState(IDLE_LIST);
-  const listKey = list.key;
-  useEffect(() => {
-    let cancelled = false;
-    // origin=custom scopes the answer to the player's own methods, so the
-    // page never depends on how many seed/wiki methods outrank them. The
-    // client-side filter stays as a belt. limit 200 is the server's page cap
-    // (middleware/queryParams.js); a larger ask is a 422 now.
-    getMethods({ origin: 'custom', limit: 200 }).then(
-      (response) => {
-        if (cancelled) return;
-        setList({
-          key: listKey,
-          status: 'ready',
-          methods: (response.data.methods || []).filter((m) => m.source === 'custom'),
-          error: null
-        });
-      },
-      (err) => {
-        if (cancelled) return;
-        console.error('Fetch error:', err);
-        setList({
-          key: listKey,
-          status: 'error',
-          methods: [],
-          error: getApiErrorMessage(err, 'Failed to load methods')
-        });
-      }
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [listKey]);
+  // The list, one page at a time through the shared chunked-list machine:
+  // the server ranks by profit and caps a page at 200 rows, so a longer list
+  // answers its total and the page loads the rest as the table's sentinel
+  // reaches the end — a player's own methods are never silently capped
+  // (#1173). origin=custom scopes the answer to the player's own methods, so
+  // the page never depends on how many seed/wiki methods outrank them; the
+  // client-side filter stays as a belt. The hook never reorders rows; the
+  // table's sort stack over the loaded rows below is the order on screen.
+  const loadChunk = useCallback(
+    (offset) =>
+      getMethods({ origin: 'custom', limit: 200, offset }).then((response) => {
+        const data = response.data || {};
+        return {
+          items: (data.methods || []).filter((m) => m.source === 'custom'),
+          total: data.total ?? (data.methods || []).length
+        };
+      }),
+    []
+  );
+  const messageFromError = useCallback(
+    (err) => getApiErrorMessage(err, 'Failed to load methods'),
+    []
+  );
+  const reportChunkError = useCallback((err) => {
+    console.error('Fetch error:', err);
+  }, []);
 
-  const refresh = useCallback(() => setList((prev) => ({ ...prev, key: prev.key + 1 })), []);
+  const {
+    list: current,
+    loading,
+    loadingMore,
+    chunkFailed,
+    refreshing,
+    retry: retryList,
+    retryChunk,
+    refresh,
+    loadMore
+  } = useChunkedList({
+    key: LIST_KEY,
+    fetchChunk: loadChunk,
+    getErrorMessage: messageFromError,
+    onChunkError: reportChunkError
+  });
+
+  // A save that creates or moves a method can rank it beyond the pages
+  // already loaded (the server orders by profit; the create answer carries
+  // the row, not where it landed). Chase the pages until the saved method is
+  // on screen or the list is complete, so "Created" never means "somewhere
+  // down a list you cannot see" (#1173). The pending id clears during render
+  // once there is nothing left to wait for — after the save's own re-read
+  // has landed, not during it; the pages themselves come from the hook's own
+  // loadMore, one at a time.
+  const [pendingId, setPendingId] = useState(null);
+  const pendingOnScreen =
+    pendingId !== null &&
+    current.status === 'ready' &&
+    current.items.some((method) => method.id === pendingId);
+  const listComplete = current.status === 'ready' && current.items.length >= current.total;
+  const pendingChasing =
+    pendingId !== null && current.status === 'ready' && !refreshing && !pendingOnScreen && !listComplete;
+  if (pendingId !== null && current.status === 'ready' && !refreshing && !pendingChasing) {
+    setPendingId(null);
+  }
+  useEffect(() => {
+    if (!pendingChasing) return;
+    loadMore();
+  }, [pendingChasing, loadMore]);
 
   const [sortKeys, setSortKeys] = useState(DEFAULT_SORT);
   const [notice, setNotice] = useState(null); // { type: 'success' | 'error', text }
@@ -172,7 +205,7 @@ function MyMethods() {
   // The dialog's save button, which sits in its footer outside the form.
   const saveButtonRef = useRef(null);
 
-  const methods = sortRows(list.methods, sortKeys);
+  const methods = sortRows(current.items, sortKeys);
 
   // ---- Editor ----
 
@@ -236,10 +269,14 @@ function MyMethods() {
     try {
       setSaving(true);
       if (editor.id === 'new') {
-        await createMethod(payload);
+        const created = await createMethod(payload);
+        // The created method may rank beyond the loaded pages: chase it.
+        setPendingId(created?.data?.method?.id ?? null);
         setNotice({ type: 'success', text: `Created "${name}".` });
       } else {
         await updateMethod(editor.id, payload);
+        // The save can move the method's rank: chase it to its new place.
+        setPendingId(editor.id);
         setNotice({ type: 'success', text: `Saved changes to "${name}".` });
       }
       setEditor(null);
@@ -263,7 +300,9 @@ function MyMethods() {
       setImporting(true);
       checkShareCodeLength(raw);
       const decoded = checkDecodedMethod(MethodCodec.decodeMethod(raw));
-      await createMethod(decodedToPayload(decoded));
+      const created = await createMethod(decodedToPayload(decoded));
+      // An imported method can rank beyond the loaded pages: chase it.
+      setPendingId(created?.data?.method?.id ?? null);
       const wikiNote =
         decoded.wiki_url && !isWikiPageUrl(decoded.wiki_url)
           ? ' The wiki address in this link is not a runescape.wiki page, so it was not imported'
@@ -449,13 +488,22 @@ function MyMethods() {
           onSortChange={setSortKeys}
           arrangement={arrangement}
           onArrangementChange={setView}
-          loading={list.status === 'loading'}
+          loading={loading}
           loadingLabel="Loading your methods"
           error={
-            list.status === 'error' ? (
-              <ErrorState message={list.error} onRetry={refresh} />
+            current.status === 'error' ? (
+              <ErrorState message={current.message} onRetry={retryList} />
             ) : null
           }
+          loadMoreError={
+            chunkFailed ? (
+              <ErrorState message={CHUNK_FAILED_MESSAGE} onRetry={retryChunk}>
+                <p className="error-state-detail">{current.message}</p>
+              </ErrorState>
+            ) : null
+          }
+          onEndReached={loadMore}
+          loadingMore={loadingMore}
           empty={
             <EmptyState
               icon={EditIcon}
@@ -466,6 +514,16 @@ function MyMethods() {
             />
           }
         />
+        {/* How far a long list has loaded: worth saying only while more
+            remains, and the sentinel pulls the rest in as it is reached. */}
+        {!loading &&
+          current.status === 'ready' &&
+          current.items.length > 0 &&
+          current.items.length < current.total && (
+            <p className="my-methods-caption" aria-live="polite">
+              Showing {formatNumber(current.items.length)} of {formatNumber(current.total)} methods
+            </p>
+          )}
         {unknownPrices && (
           <p className="my-methods-note">
             — an item in the method has no Grand Exchange price, so its profit is unknown.
