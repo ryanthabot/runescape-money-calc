@@ -907,6 +907,12 @@ these before it draws.
   the Table | Cards switch. It opens on profit per hour, best first; a method whose profit is
   unknown stays last on every profit key and shows an em dash, with a line under the table
   saying why — never 0.
+- **The list scrolls with the page until it is longer than one server page** (200). Past that
+  it takes the shared scroll frame (the one §6.19 sets aside for the market tables), because
+  the sentinel must only report the end where the player can reach it; the frame, once on,
+  stays for the visit. While pages remain, a quiet line names the loaded count ("Showing 200
+  of 210 methods"), and a save that lands a method past the shown pages — created, imported
+  or moved — fetches pages until it is on screen.
 - **Profit carries its sign** (`+303k gp`, `-1.52m gp`) in the colour of a gain or a loss; the
   colour is the cell's and the sign is the figure's.
 - **A method that cites a wiki page links there by its name**, as an item row does. The row's

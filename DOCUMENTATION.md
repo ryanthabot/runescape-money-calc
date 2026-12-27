@@ -1007,8 +1007,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   profit is unknown last and shown as an em dash with a line saying why. A row's actions are
   Edit, Share and a delete behind `ConfirmModal`. The list is the player's own methods only
   (`origin=custom`) and loads in pages of 200 through the shared chunked-list hook, the
-  sentinel pulling in the next page as it is reached and a quiet line naming the loaded
-  count ("Showing 200 of 250 methods") while pages remain — the server's page cap is never
+  sentinel pulling in the next page as it is reached — the list keeps the page's own
+  scrolling until the answer says it is longer than one page, then takes the shared frame
+  (direction.md 6.11) — with a quiet line naming the loaded count ("Showing 200 of 250
+  methods") while pages remain — the server's page cap is never
   a silent ceiling (#1173). A save that creates, imports or moves a method chases the pages
   until the saved method is on screen or the list is complete, so "Created" never lands on
   a method the list hides. **The editor is a dialog** (`Modal

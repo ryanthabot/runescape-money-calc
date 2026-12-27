@@ -46,6 +46,9 @@ const EMPTY_FORM = {
 // A save re-reads it through the hook's refresh.
 const LIST_KEY = 'my-methods';
 
+// The server's page cap (middleware/queryParams.js); a larger ask is a 422.
+const PAGE_SIZE = 200;
+
 function toSharePayload(method) {
   return {
     name: method.name,
@@ -128,7 +131,7 @@ function MyMethods() {
   // table's sort stack over the loaded rows below is the order on screen.
   const loadChunk = useCallback(
     (offset) =>
-      getMethods({ origin: 'custom', limit: 200, offset }).then((response) => {
+      getMethods({ origin: 'custom', limit: PAGE_SIZE, offset }).then((response) => {
         const data = response.data || {};
         return {
           items: (data.methods || []).filter((m) => m.source === 'custom'),
@@ -145,6 +148,21 @@ function MyMethods() {
     console.error('Fetch error:', err);
   }, []);
 
+  // The player's lists are short ones that scroll with the page (direction.md
+  // 6.11), so the page keeps its own scrolling — until the first answer says
+  // the list is longer than one server page, and then the shared frame takes
+  // over: the sentinel must only report the end when the player reaches it,
+  // not on a list whose whole height is the page's (issue 1173). Set once and
+  // left on for the visit — a frame that vanishes when the last page lands
+  // would move the page under the player.
+  const [paged, setPaged] = useState(false);
+  const reportChunk = useCallback(
+    (data) => {
+      if (data && data.total > PAGE_SIZE) setPaged(true);
+    },
+    []
+  );
+
   const {
     list: current,
     loading,
@@ -159,6 +177,7 @@ function MyMethods() {
     key: LIST_KEY,
     fetchChunk: loadChunk,
     getErrorMessage: messageFromError,
+    onChunkLoad: reportChunk,
     onChunkError: reportChunkError
   });
 
@@ -445,7 +464,7 @@ function MyMethods() {
   const unknownPrices = methods.some((method) => method.prices_known === false);
 
   return (
-    <div className="my-methods-page">
+    <div className={paged ? 'my-methods-page my-methods-page--paged' : 'my-methods-page'}>
       <PageHeader
         title="My Methods"
         subtitle="What each of your own methods makes an hour, at live Grand Exchange prices."
@@ -502,7 +521,7 @@ function MyMethods() {
               </ErrorState>
             ) : null
           }
-          onEndReached={loadMore}
+          onEndReached={paged ? loadMore : undefined}
           loadingMore={loadingMore}
           empty={
             <EmptyState
