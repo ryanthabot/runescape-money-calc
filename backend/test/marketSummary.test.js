@@ -304,4 +304,43 @@ describe('GET /api/market/summary market-overview lists', () => {
     expect(body.volume_anomalies).toEqual([]);
     expect(body.movers_guide).toEqual([]); // one day has no percentage to state
   });
+
+  // Issue #882's contract at this route, which summary()'s pre-settling keeps
+  // the tests above from reaching: a request right after a backfill-style
+  // insert (raw SQL, outside the store's writers) serves the previous map for
+  // one turn, and the next request serves the rebuilt one. This test
+  // deliberately does NOT pre-settle buildStatsMap.
+  it('serves the previous map right after a backfill insert and the rebuilt one on the next request', async () => {
+    weirdgloop.getItemMapping
+      .mockResolvedValueOnce([item(2080, 'Backfilled item')])
+      .mockResolvedValueOnce([item(2080, 'Backfilled item')])
+      .mockResolvedValueOnce([item(2080, 'Backfilled item')]);
+
+    // Warm the served map: the request before the insert knows nothing of 2080.
+    const before = await request(app).get('/api/market/summary');
+    expect(before.status).toBe(200);
+
+    seedHistory(2080, [100, 100, 100], 6000); // the backfill-style raw insert
+
+    // The request after the insert serves the previous map: 2080 is absent.
+    const stale = await request(app).get('/api/market/summary');
+    expect(stale.status).toBe(200);
+    expect(stale.body.most_traded.some((row) => row.id === 2080)).toBe(false);
+
+    await settleStatsRebuild(getDatabase()); // the scheduled rebuild runs
+
+    // …and the next request serves the rebuilt map, ranked from the new rows.
+    const rebuilt = await request(app).get('/api/market/summary');
+    expect(rebuilt.status).toBe(200);
+    expect(rebuilt.body.most_traded.map((row) => row.id)).toEqual([2080]);
+    expect(rebuilt.body.most_traded[0].trailing_volume).toMatchObject({
+      value: 6000,
+      kind: 'stored daily volume (mean over window)'
+    });
+    expect(rebuilt.body.most_traded[0].window).toEqual({
+      days: 3,
+      from_day: dayOffset(2),
+      to_day: dayOffset(0)
+    });
+  });
 });

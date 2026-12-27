@@ -17,6 +17,8 @@ const CHART_STYLE_CLASSES = [
   'history-price-dot',
   'history-price-dot-last',
   'history-vol-bar',
+  'chart-gap-band',
+  'chart-gap-label',
   'chart-grid-line',
   'chart-grid-line-axis',
   'chart-text',

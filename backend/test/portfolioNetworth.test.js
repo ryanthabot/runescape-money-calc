@@ -135,12 +135,18 @@ describe('GET /api/portfolio/networth', () => {
     // Identical trades on two items: Coal (taxable at 300 gp) and a Bond
     // (exempt). The day after the sells, the portfolio-wide realized is
     // 1000 + 970 = 1970, exactly 30 (the Coal tax) under the untaxed 2000.
+    // The exemption resolves through the item id (#1001), so the bond is a
+    // real catalogue entry, not a stored 'Bond' name on another item.
+    weirdgloop.getItemMapping.mockResolvedValue([
+      ...weirdgloop.FIXTURE_ITEMS,
+      { id: 13131, name: 'Bond', examine: '', members: false, icon: null, highalch: null, lowalch: null, limit: null, value: 1_000_000, price: 1_000_000, volume: null }
+    ]);
     await postTrade({ item_name: 'Coal', api_item_id: 1342, direction: 'buy', quantity: 5, price_each: 100, traded_at: '2026-01-01T00:00:00Z' });
     await postTrade({ item_name: 'Coal', api_item_id: 1342, direction: 'sell', quantity: 5, price_each: 300, traded_at: '2026-01-02T00:00:00Z' });
-    await postTrade({ item_name: 'Bond', api_item_id: 4151, direction: 'buy', quantity: 5, price_each: 100, traded_at: '2026-01-01T00:00:00Z' });
-    await postTrade({ item_name: 'Bond', api_item_id: 4151, direction: 'sell', quantity: 5, price_each: 300, traded_at: '2026-01-02T00:00:00Z' });
+    await postTrade({ item_name: 'Bond', api_item_id: 13131, direction: 'buy', quantity: 5, price_each: 100, traded_at: '2026-01-01T00:00:00Z' });
+    await postTrade({ item_name: 'Bond', api_item_id: 13131, direction: 'sell', quantity: 5, price_each: 300, traded_at: '2026-01-02T00:00:00Z' });
     seedPrice(1342, '2026-01-01', 120);
-    seedPrice(4151, '2026-01-01', 120);
+    seedPrice(13131, '2026-01-01', 120);
 
     const res = await getNetworth({ from: '2026-01-01', to: '2026-01-02' }).expect(200);
     expect(res.body.series[0].realized).toBe(0);

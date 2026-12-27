@@ -194,7 +194,8 @@ async function answerHome(page) {
         total: items.length,
         limit: 200,
         offset: 0,
-        price: { kind: 'guide price (daily)', fetched_at: minutesAgo(60), age_seconds: 3600 },
+        // price_meta, not price: each member row's price is a bare number.
+        price_meta: { kind: 'guide price (daily)', fetched_at: minutesAgo(60), age_seconds: 3600 },
         items
       })
     );

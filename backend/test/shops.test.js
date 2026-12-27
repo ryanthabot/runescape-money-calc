@@ -179,7 +179,14 @@ describe('runShopHarvest join/filter rules', () => {
     const res = await request(app).get('/api/shops/harvest-status');
     expect(res.body.status).toBe('error');
     expect(res.body.failed_at).toEqual(expect.any(String));
-    expect(res.body.last_success).toEqual(success.last_success);
+    // Pinned literally, not by comparison to the earlier read: a change that
+    // serves the same wrong shape on both reads must fail here.
+    expect(res.body.last_success).toEqual({
+      status: 'done',
+      harvested_at: expect.any(String),
+      imported: 0,
+      skipped: 0
+    });
     expect(res.body).not.toHaveProperty('imported');
     expect(res.body).not.toHaveProperty('last_harvest');
   });

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { getAlch, getApiErrorMessage } from '../api';
 import { formatGp, formatNumber } from '../money';
 import { useLayout } from '../context/LayoutContext';
@@ -21,6 +21,7 @@ import UnknownFigure from '../components/UnknownFigure';
 import WikiLink from '../components/WikiLink';
 import { MinusIcon, PlusIcon, SearchIcon, SearchXIcon, SparkleIcon } from '../components/icons';
 import { sortKeysToString } from '../components/useMultiSort';
+import useChunkedList, { CHUNK_FAILED_MESSAGE } from '../useChunkedList';
 import '../styles/HighAlch.css';
 
 // Every item with a High Alch value, ranked by what a cast nets: the High Alch
@@ -45,26 +46,6 @@ const MEMBERS_OPTIONS = [
   { value: 'f2p', label: 'Free-to-play' },
   { value: 'members', label: 'Members' }
 ];
-
-// A list answer belongs to one query and one attempt: an answer to anything
-// older is kept but never shown, so a new query, or a retry from the first
-// chunk, reads as loading until its own answer lands. `failed` is the offset
-// of a chunk whose request failed: the rows before it stay, and the sentinel
-// waits for that chunk's own Retry.
-const NO_LIST = Object.freeze({
-  key: null,
-  attempt: null,
-  status: 'idle',
-  items: [],
-  total: 0,
-  loaded: 0,
-  failed: null,
-  message: null
-});
-
-// What a failed later chunk says: the rows on screen are all that loaded, and
-// the cause follows as the detail.
-const CHUNK_FAILED_MESSAGE = 'The rest of this list did not load.';
 
 // A Grand Exchange price is never really zero: the catalogue's 0 is an unknown
 // price and is shown as one.
@@ -169,15 +150,8 @@ function HighAlch() {
   // Sort is owned by DataTable; the stack as the server spells it is mirrored
   // here so the fetch (a server-side sort) can follow it.
   const [sortQuery, setSortQuery] = useState(() => sortKeysToString(DEFAULT_SORT));
-  // Offset of the chunk being fetched; 0 means a fresh query.
-  const [offset, setOffset] = useState(0);
-  // Bumped by Retry: the same query asked again — from its first chunk, or
-  // (the offset kept) the chunk that failed.
-  const [attempt, setAttempt] = useState(0);
-  const [list, setList] = useState(NO_LIST);
   // The rune prices, as the answers name them: null until the first one.
   const [runes, setRunes] = useState(null);
-  const fetchRef = useRef(0);
 
   const [selected, setSelected] = useState(null);
   // Remounts the price box, which keeps its own text, when filters are cleared.
@@ -191,13 +165,12 @@ function HighAlch() {
     if (searchTerm === search) return undefined;
     const timer = setTimeout(() => {
       setSearch(searchTerm);
-      setOffset(0);
     }, 300);
     return () => clearTimeout(timer);
   }, [searchTerm, search]);
 
-  // The filters as the request sends them. Computed in render, so the effect
-  // below and the key its answer carries read the same values.
+  // The filters as the request sends them. Computed in render, so the query
+  // key and the request built from them read the same values.
   const searchFilter = search || null;
   const minVolumeFilter = Math.max(0, parseInt(minVolume, 10) || 0);
   const membersFilter = members !== 'all' ? members : null;
@@ -212,84 +185,70 @@ function HighAlch() {
   const hasActiveFilters =
     Boolean(searchFilter) || minProfit !== null || minVolumeFilter > 0 || membersFilter !== null;
 
-  useEffect(() => {
-    const fresh = offset === 0;
-    const requestId = fetchRef.current + 1;
-    fetchRef.current = requestId;
+  // One chunk of the list: the page builds the request as the server spells
+  // it and returns the answer's data; the hook owns the offset and the
+  // attempt, and a new query (any filter change) starts from the first chunk.
+  const loadChunk = useCallback(
+    (offset) => {
+      // No default profit floor: an empty box is every alchable item, and a
+      // typed one (negative allowed) is sent as it is. A volume is sent only
+      // when it filters something.
+      const params = {
+        limit: CHUNK_SIZE,
+        offset,
+        fire_runes: fireRunes,
+        sort: sortQuery
+      };
+      if (searchFilter) params.search = searchFilter;
+      if (minProfit !== null) params.min_profit = minProfit;
+      if (minVolumeFilter > 0) params.min_volume = minVolumeFilter;
+      if (membersFilter) params.members = membersFilter;
+      return getAlch(params).then((response) => response.data || {});
+    },
+    [sortQuery, searchFilter, minProfit, minVolumeFilter, membersFilter, fireRunes]
+  );
 
-    // No default profit floor: an empty box is every alchable item, and a
-    // typed one (negative allowed) is sent as it is. A volume is sent only
-    // when it filters something.
-    const params = {
-      limit: CHUNK_SIZE,
-      offset,
-      fire_runes: fireRunes,
-      sort: sortQuery
-    };
-    if (searchFilter) params.search = searchFilter;
-    if (minProfit !== null) params.min_profit = minProfit;
-    if (minVolumeFilter > 0) params.min_volume = minVolumeFilter;
-    if (membersFilter) params.members = membersFilter;
+  // Every answer names the rune prices; a fresh answer has also just re-read
+  // the catalogue, so the shell's status can age the page's figures from now.
+  const reportChunk = useCallback(
+    (data, { fresh }) => {
+      setRunes({ nature: priced(data.natureRunePrice), fire: priced(data.fireRunePrice) });
+      if (fresh) refreshStatus();
+    },
+    [refreshStatus]
+  );
 
-    getAlch(params)
-      .then((response) => {
-        if (requestId !== fetchRef.current) return; // a newer request owns the list
-        const data = response.data || {};
-        const chunk = data.items || [];
-        setList((previous) => ({
-          key: listKey,
-          attempt,
-          status: 'ready',
-          items: fresh ? chunk : [...(previous.key === listKey ? previous.items : []), ...chunk],
-          total: data.total || 0,
-          loaded: offset,
-          failed: null,
-          message: null
-        }));
-        // The rune prices come with every answer; the first one names them.
-        setRunes({ nature: priced(data.natureRunePrice), fire: priced(data.fireRunePrice) });
-        // This query has just re-read the catalogue: the shell's status can
-        // age the page's figures from now.
-        if (fresh) refreshStatus();
-      })
-      .catch((err) => {
-        if (requestId !== fetchRef.current) return;
-        console.error('Alch error:', err);
-        const message = getApiErrorMessage(err, 'Unable to load high-alch results.');
-        setList((previous) =>
-          // Only a failed first chunk is the page's error. A failed later
-          // chunk is the list's own: the rows, the count and the loaded count
-          // stay, and the failure is marked against that chunk for its Retry.
-          fresh || previous.key !== listKey || previous.status !== 'ready'
-            ? { ...NO_LIST, key: listKey, attempt, status: 'error', message }
-            : { ...previous, attempt, failed: offset, message }
-        );
-        // Only a failed first chunk clears the strip: a failed later chunk is
-        // the list's own failure, and the prices the last answer gave still
-        // price the rows it kept. Clearing them would turn every kept row's
-        // rune cost, profit and margin unknown under it.
-        if (fresh) setRunes({ nature: null, fire: null });
-      });
-    return () => {
-      // A request still out when its effect is left belongs to no one.
-      fetchRef.current += 1;
-    };
-  }, [listKey, offset, attempt, refreshStatus, sortQuery, searchFilter, minProfit, minVolumeFilter, membersFilter, fireRunes]);
+  // A failed chunk's page-side effects. Only a failed first chunk clears the
+  // strip: a failed later chunk is the list's own failure (#808), and the
+  // prices the last answer gave still price the rows it kept — clearing them
+  // would turn every kept row's rune cost, profit and margin unknown under it.
+  const reportChunkError = useCallback((err, { fresh }) => {
+    console.error('Alch error:', err);
+    if (fresh) setRunes({ nature: null, fire: null });
+  }, []);
 
-  // The answer shown is the one to the latest request. Everything about the
-  // list's state follows from that: no answer yet is loading, an answer whose
-  // chunk is still out is loading more. A failed chunk's Retry keeps the
-  // offset, and the rows on screen are already the query's own, so they stay
-  // under it; only a retry from the first chunk reads as loading again.
-  const current = list.key === listKey && (list.attempt === attempt || offset > 0) ? list : NO_LIST;
-  const loading = current.status === 'idle';
-  // A later chunk is out: being answered, or failed and waiting for its Retry.
-  const chunkOut = current.status === 'ready' && offset > current.loaded;
-  // The failure belongs to the attempt that met it: once Retry moves the
-  // attempt on, the same chunk reads as loading again.
-  const chunkFailed = chunkOut && current.failed === offset && current.attempt === attempt;
-  const loadingMore = chunkOut && !chunkFailed;
-  const items = current.status === 'ready' ? current.items : [];
+  const messageFromError = useCallback(
+    (err) => getApiErrorMessage(err, 'Unable to load high-alch results.'),
+    []
+  );
+
+  const {
+    list: current,
+    loading,
+    loadingMore,
+    chunkFailed,
+    retry: retryList,
+    retryChunk,
+    loadMore
+  } = useChunkedList({
+    key: listKey,
+    fetchChunk: loadChunk,
+    getErrorMessage: messageFromError,
+    onChunkLoad: reportChunk,
+    onChunkError: reportChunkError
+  });
+
+  const items = current.items;
   const total = current.total;
 
   // The rune cost every row subtracts is known only when the prices it is
@@ -299,30 +258,18 @@ function HighAlch() {
   const runeCostKnown =
     runes !== null && runes.nature !== null && (fireRunes === 0 || runes.fire !== null);
 
-  const retryList = () => {
-    setAttempt((n) => n + 1);
-    setOffset(0);
-  };
-  // The failed chunk's Retry asks for it again where it is: the offset stays
-  // and the attempt moves, so the rows stay and the chunk reads as loading.
-  const retryChunk = () => setAttempt((n) => n + 1);
-
   const changeMinProfit = (gp) => {
     setMinProfit(gp);
-    setOffset(0);
   };
   const changeMinVolume = (event) => {
     setMinVolume(event.target.value);
-    setOffset(0);
   };
   const changeMembers = (event) => {
     setMembers(event.target.value);
-    setOffset(0);
   };
   // A cast never takes a negative count; an emptied box is none.
   const changeFireRunes = (count) => {
     setFireRunes(Number.isNaN(count) || count < 0 ? 0 : count);
-    setOffset(0);
   };
   const clearFilters = () => {
     setSearchInput('');
@@ -330,15 +277,7 @@ function HighAlch() {
     setMinProfit(null);
     setMinVolume('');
     setMembers('all');
-    setOffset(0);
     setFiltersEpoch((n) => n + 1);
-  };
-  const loadMore = () => {
-    // The sentinel waits while a chunk is out or has failed: its Retry is the
-    // way on, so a sentinel still in view never asks again.
-    if (current.status === 'ready' && !chunkOut && items.length < total) {
-      setOffset(items.length);
-    }
   };
 
   // How wide the screen is, said once the rows are there to count.
@@ -498,7 +437,6 @@ function HighAlch() {
         }
         onSortChange={(keys, serialized) => {
           setSortQuery(serialized);
-          setOffset(0);
         }}
         onRowClick={setSelected}
         selectedKey={selected ? selected.id : null}

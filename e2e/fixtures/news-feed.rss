@@ -2,7 +2,11 @@
 <!-- Recorded feed, kept for provenance. e2e/server.js serves it with the
      lastBuildDate and both pubDate elements recomputed at startup, so the
      announcements stay inside the warnings route's 90-day window (#929) with
-     their recorded order: Frost Foundry (joined) before Double XP (unjoined). -->
+     their recorded order: Frost Foundry (joined) before Double XP (unjoined).
+     Both posts carry the secure.runescape.com/m=news address form the join
+     resolves slugs from, so the Double XP post's unjoined classification is
+     the no-embed branch — no Update page embeds its slug — never the
+     unreadable-address skip (#953). -->
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>RuneScape News</title>
@@ -25,9 +29,9 @@
       <title>Double XP Weekend Returns</title>
       <description><![CDATA[Double XP runs from Friday to Monday. Members and free players both take part.]]></description>
       <category>Future Updates</category>
-      <link>https://www.runescape.com/news/double-xp-weekend</link>
+      <link>https://secure.runescape.com/m=news/double-xp-weekend</link>
       <pubDate>Thu, 17 Dec 2026 09:30:00 GMT</pubDate>
-      <guid>https://www.runescape.com/news/double-xp-weekend</guid>
+      <guid>https://secure.runescape.com/m=news/double-xp-weekend</guid>
       <enclosure url="https://cdn.runescape.com/news/double-xp.png" length="9042" type="image/png" />
     </item>
   </channel>

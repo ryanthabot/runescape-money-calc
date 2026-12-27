@@ -32,7 +32,7 @@ describe('GET /api/trades/export.csv', () => {
   it('emits the list route columns as the header row', async () => {
     const res = await request(app).get('/api/trades/export.csv');
     const firstLine = res.text.split('\r\n')[0];
-    expect(firstLine).toBe('id,api_item_id,item_name,direction,quantity,price_each,traded_at,note,created_at,updated_at');
+    expect(firstLine).toBe('id,api_item_id,item_name,direction,quantity,price_each,traded_at,note,created_at,updated_at,unsafe_product,quantity_times_price');
   });
 
   it('answers the canonical /export path and the older /export.csv spelling alike', async () => {
@@ -75,7 +75,7 @@ describe('GET /api/trades/export.csv', () => {
 
   it('returns header only when filtered set is empty', async () => {
     const res = await request(app).get('/api/trades/export.csv?api_item_id=999999');
-    expect(res.text).toBe('id,api_item_id,item_name,direction,quantity,price_each,traded_at,note,created_at,updated_at\r\n');
+    expect(res.text).toBe('id,api_item_id,item_name,direction,quantity,price_each,traded_at,note,created_at,updated_at,unsafe_product,quantity_times_price\r\n');
   });
 
   it('filters by from/to with date-only to as whole day', async () => {
@@ -131,7 +131,7 @@ describe('GET /api/trades/export.csv api_item_id spelling', () => {
 
     const padded = await request(app).get('/api/trades/export.csv?api_item_id=0abc');
     expect(padded.text).toBe(
-      'id,api_item_id,item_name,direction,quantity,price_each,traded_at,note,created_at,updated_at\r\n'
+      'id,api_item_id,item_name,direction,quantity,price_each,traded_at,note,created_at,updated_at,unsafe_product,quantity_times_price\r\n'
     );
   });
 

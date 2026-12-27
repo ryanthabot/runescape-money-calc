@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatAge, formatClock, formatDay, formatTimeAgo } from '../timeAgo';
+import { figureAge, formatAge, formatClock, formatDay, formatTimeAgo, isStoredDay } from '../timeAgo';
 
 describe('formatAge', () => {
   it('writes an age in seconds in the same words formatTimeAgo uses', () => {
@@ -56,6 +56,28 @@ describe('formatTimeAgo', () => {
   });
 });
 
+describe('isStoredDay', () => {
+  // The one predicate for a bare `YYYY-MM-DD` stored UTC day (the backend's
+  // price_history day), shared by formatDay, figureAge and the signals' age
+  // wording in marketSignals.js: surrounding whitespace is ignored, and only
+  // a string can name one.
+  it('recognises a bare stored day, trimmed', () => {
+    expect(isStoredDay('2026-12-20')).toBe(true);
+    expect(isStoredDay('  2026-12-20  ')).toBe(true);
+  });
+
+  it('recognises nothing else: a time, a nonsense string, or a non-string', () => {
+    expect(isStoredDay('2026-12-20T03:00:00.000Z')).toBe(false);
+    expect(isStoredDay('not-a-day')).toBe(false);
+    expect(isStoredDay('')).toBe(false);
+    expect(isStoredDay('   ')).toBe(false);
+    expect(isStoredDay(null)).toBe(false);
+    expect(isStoredDay(undefined)).toBe(false);
+    expect(isStoredDay(1739990400000)).toBe(false);
+    expect(isStoredDay(new Date(2026, 11, 20))).toBe(false);
+  });
+});
+
 describe('formatDay', () => {
   it('writes a stored UTC day as the day it names, whatever the clock of this machine', () => {
     expect(formatDay('2026-12-20')).toBe('20 Dec');
@@ -72,5 +94,57 @@ describe('formatDay', () => {
     expect(formatDay(null)).toBe('—');
     expect(formatDay('not-a-day')).toBe('—');
     expect(formatDay('2026-12-20T03:00:00.000Z').length).toBeGreaterThan(0);
+  });
+});
+
+describe('figureAge', () => {
+  // A market figure's age in the API's own words, composed from the two
+  // primitives above. The backend serves each figure's age as
+  // `{ at, age_seconds }` (routes/market.js `summaryFigure`): the stored
+  // UTC day for daily-history figures, an ISO time plus its seconds for live
+  // ones. The rule is the one the Screener's movers have always shown: a
+  // bare stored day is that day, an age in seconds is so long ago, any other
+  // non-empty `at` is a day, and nothing names nothing ('').
+  it('writes a bare stored day as that day', () => {
+    expect(figureAge({ age: { at: '2026-12-20' } })).toBe('20 Dec');
+    expect(figureAge({ age: { at: '  2026-12-20  ' } })).toBe('20 Dec');
+  });
+
+  it('prefers a bare stored day over an age in seconds', () => {
+    expect(figureAge({ age: { at: '2026-12-20', age_seconds: 300 } })).toBe('20 Dec');
+  });
+
+  it('writes a live figure\'s age_seconds as so long ago', () => {
+    expect(figureAge({ age: { age_seconds: 300 } })).toBe('5 min ago');
+    expect(figureAge({ age: { age_seconds: 0 } })).toBe('0 sec ago');
+  });
+
+  it('prefers an age in seconds over a non-bare at', () => {
+    expect(figureAge({ age: { at: '2026-12-20T03:00:00.000Z', age_seconds: 300 } })).toBe('5 min ago');
+  });
+
+  it('ignores a non-string at when it has an age in seconds', () => {
+    expect(figureAge({ age: { at: 1739990400000, age_seconds: 300 } })).toBe('5 min ago');
+  });
+
+  it('treats a non-bare string at as a time and writes its day, like formatDay', () => {
+    const at = '2026-12-20T03:00:00.000Z';
+    expect(figureAge({ age: { at } })).toBe(formatDay(at));
+  });
+
+  it('writes nothing for a figure that names no time at all', () => {
+    expect(figureAge(undefined)).toBe('');
+    expect(figureAge(null)).toBe('');
+    expect(figureAge({})).toBe('');
+    expect(figureAge({ age: null })).toBe('');
+    expect(figureAge({ age: {} })).toBe('');
+    expect(figureAge({ age: { at: '' } })).toBe('');
+    expect(figureAge({ age: { at: '   ' } })).toBe('');
+    expect(figureAge({ age: { age_seconds: Number.NaN } })).toBe('');
+    expect(figureAge({ age: { at: 1739990400000 } })).toBe('');
+  });
+
+  it('reads a non-bare at that names no day as formatDay does — the em dash the movers show today', () => {
+    expect(figureAge({ age: { at: 'not-a-day' } })).toBe('—');
   });
 });

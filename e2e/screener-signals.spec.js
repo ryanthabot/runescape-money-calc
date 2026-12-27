@@ -17,6 +17,10 @@ test.use({ reducedMotion: 'reduce' });
 // environment before workers fork, so resolving here agrees with it.
 const API = resolvePorts().backendUrl;
 
+// Every item of the e2e catalogue (e2e/fixtures/rs-mapping.json) is one
+// Screener row.
+const CATALOGUE_SIZE = 11;
+
 // A signal needs stored history, which a fresh database lacks (only today's
 // snapshot is there). Seed a few days through the app's own database layer,
 // shaped exactly as the poller stores them, as e2e/keyboard-rows-axe.spec.js
@@ -148,7 +152,7 @@ async function scan(page, selector) {
 test("the summary's movers and anomalies are panels of rows that open the item page", async ({ page }) => {
   await setPreference(page, 'runescape-calc-layout', 'ledger');
   await page.goto('/screener');
-  await expect(page.locator('.data-table-table tbody tr')).toHaveCount(9);
+  await expect(page.locator('.data-table-table tbody tr')).toHaveCount(CATALOGUE_SIZE);
 
   // Three panels after the pulse row, on the shared Panel.
   const band = page.locator('.market-movers');
@@ -206,7 +210,7 @@ test('every row carries its signals as badges, and the Signal chips ask the rout
 
   await page.goto('/screener');
   const rows = page.locator('.data-table-table tbody tr');
-  await expect(rows).toHaveCount(9);
+  await expect(rows).toHaveCount(CATALOGUE_SIZE);
   // The Signals column closes a row's columns.
   const signalsOf = (name) =>
     rows.filter({ has: page.locator('.item-name', { hasText: new RegExp(`^${name}$`) }) }).locator('td:nth-last-of-type(2)');
@@ -253,7 +257,7 @@ test('every row carries its signals as badges, and the Signal chips ask the rout
   // Clearing it restores the unfiltered list, and the badges their neutral ink.
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect.poll(() => requests[requests.length - 1].searchParams.has('signal')).toBe(false);
-  await expect(rows).toHaveCount(9);
+  await expect(rows).toHaveCount(CATALOGUE_SIZE);
   await expect(page.locator('.rs-signals .rs-badge--gold')).toHaveCount(0);
   await expect(group.getByRole('button', { name: 'Surge', exact: true })).toHaveAttribute('aria-pressed', 'false');
 
@@ -263,7 +267,7 @@ test('every row carries its signals as badges, and the Signal chips ask the rout
   await expect(page.getByRole('heading', { name: 'No items carry these signals' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Clear filters' })).toHaveCount(1);
   await page.getByRole('button', { name: 'Clear filters' }).click();
-  await expect(rows).toHaveCount(9);
+  await expect(rows).toHaveCount(CATALOGUE_SIZE);
   await expect(page.getByRole('columnheader', { name: 'Signals', exact: true })).toBeVisible();
 
   await scan(page, '.screener-page');
@@ -272,7 +276,7 @@ test('every row carries its signals as badges, and the Signal chips ask the rout
 test('the cards arrangement closes each card with its signals, and the chips are there too', async ({ page }) => {
   await page.goto('/screener');
   const cards = page.locator('.data-table-card');
-  await expect(cards).toHaveCount(9);
+  await expect(cards).toHaveCount(CATALOGUE_SIZE);
   const card = cards.filter({ has: page.locator('.item-name', { hasText: /^Iron arrowheads$/ }) });
   await expect(card.locator('.data-table-card-line', { hasText: 'Signals' }).locator('.rs-badge')).toHaveText([
     'Surge',

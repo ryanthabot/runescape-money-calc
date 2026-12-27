@@ -167,6 +167,43 @@ describe('CollectionDetail with unknown prices', () => {
     expect(screen.queryByText('—')).not.toBeInTheDocument();
   });
 
+  it('renders the placeholders on the first frame the rows appear, never the unknown marker or the unpriced note', async () => {
+    api.getCollection.mockResolvedValue({ data: COLLECTION });
+    // The prices request stays out for the whole test: the rows' first frame
+    // is all there is, so whatever that commit wrote is what a reader sees.
+    api.getPrices.mockImplementation(() => new Promise(() => {}));
+
+    // The rows' first commit is captured as the DOM mutates. The observer's
+    // callback drains before React's passive effects — the prices fetch
+    // starts in one — so the capture reads the commit frame itself, whatever
+    // later commits write and however loaded the run is. When the loading
+    // state had to be flipped by that effect (the one-frame defect), this
+    // capture held the unknown marker and the unpriced note; derived during
+    // render, the first frame is the placeholder.
+    const firstFrame = { text: null };
+    const observer = new MutationObserver(() => {
+      const section = document.querySelector('.items-section');
+      if (section && firstFrame.text === null) firstFrame.text = section.textContent;
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    renderPage();
+    await screen.findByText('Abyssal whip');
+    // Let whatever follows the commit flush: the capture is already taken.
+    await new Promise((resolve) => { setTimeout(resolve, 0); });
+    observer.disconnect();
+
+    expect(firstFrame.text).toBeTruthy();
+    const frame = firstFrame.text;
+    // The rows' first paint is the placeholder — never the unknown marker,
+    // never the unpriced note, never a fabricated 0.
+    expect(frame).toContain('Loading…');
+    expect(frame).toContain('Calculating…');
+    expect(frame).not.toContain('—');
+    expect(frame).not.toContain('unpriced');
+    expect(frame).not.toContain('0 gp');
+  });
+
   it('shows a placeholder while prices load, never a fake 0', async () => {
     let resolvePrices;
     api.getPrices.mockImplementation(

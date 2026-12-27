@@ -59,6 +59,26 @@ after the dated trades. A `from`/`to` filter cannot place them, so it leaves the
 out and `non_iso_count` says how many; the CSV export names how many a date filter
 dropped in its `X-Trades-Excluded-Non-Iso` response header.
 
+Trades recorded before the app capped `quantity × price_each` at JavaScript's
+safe-integer range (9007199254740991) can still hold a pair above it - a product
+the portfolio's cost basis and P/L sums in float, where it silently loses
+precision. Those rows are never rewritten either: every trade the API serves
+carries `unsafe_product`, and when it is true and both stored fields are whole
+numbers, the exact product as a decimal string, `quantity_times_price`. A row
+stored before the app validated whole numbers can hold a rounded value instead:
+it is still flagged, but no exact product is derivable, so the string is left
+out rather than approximated. The CSV export carries both columns too, so a
+spreadsheet never has to trust its own `quantity × price_each`. The flag is
+consumed, not just served: the portfolio computes a flagged trade's cost from
+the exact product, and the Trades page shows a flagged row's exact total
+through the shared money figure - in the row, in its delete confirmation and in
+the summary strip's sums, which add the exact products instead of giving up
+past the safe range. A row with no exact product to serve shows the unknown
+dash with a short **Too large to show** flag, and one note explains it: the
+portfolio uses the rounded total instead. The note is the figure's and the
+flag's accessible description, so the explanation is text on the page, never a
+pointer-only tooltip.
+
 ### Build it yourself
 
 ```bash
@@ -112,7 +132,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   90-day price/volume chart with 30/90/200-day moving averages and the 90-day median as toggles;
   the legend reads the latest day, or any day under the pointer (arrow keys once the chart has focus).
   The page opens with the six wiki Grand Exchange market indexes (value, day change, each
-  figure's own age), served by `GET /api/market/indexes` from a cache the hourly poller keeps warm.
+  figure's own age — the day-change age only when the change is known, and read as the
+  shared stale chip once its series is 48 hours or more old), served by `GET
+  /api/market/indexes` from a cache the hourly poller keeps warm.
   Above the list, **Most traded** and **Potential deals** are two panels, then three more:
   **Guide price movers** (the largest moves over each item's stored history, with the two
   prices), **Live trade movers** (the 5-minute against the 1-hour reported average) and
@@ -145,7 +167,7 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   skill (`Invention`), the level needed and the character's own, and `&can_do=1`
   keeps only the machines the character can build (a single machine it cannot build
   answers 404). An unknown profile is 404 and a malformed `profile`/`can_do` is 422.
-- **Smithing profit** - `GET /api/calculators/smithing?metal=` transcribes the wiki's
+- **Smithing profit** — `GET /api/calculators/smithing?metal=` transcribes the wiki's
   own Smithing profit calculator: profit per item and per XP for every row in
   `Module:Smithing profit calculator/Data`, priced live from the catalogue, with a
   scroll-of-efficiency variant (2% bars saved) and a high-alch cross-check. Rows are
@@ -249,7 +271,7 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   reported volume, `thin`/`erratic`/`stale` risk labels at stated thresholds, and items
   it cannot rank honestly (no stored limit, a missing quote side, a non-positive price)
   are excluded with a labelled reason. No screen yet.
-- **Portfolio (backend)** - GET /api/portfolio computes per-item holdings from the trade log: quantity held (buys minus sells), average cost basis from the buys, realized P/L per sell (proceeds minus the Grand Exchange sale tax from `geTax.js`, minus cost basis at the average), unrealized value at the position's current price with its kind and age - a live `/latest` price carries the feed's own instant and age, a catalogue-priced one the catalogue snapshot's - and a break-even sale price after tax; plus totals (invested, realized, unrealized, net worth). The response's summary `price` meta names the price kinds the held positions actually used (`latest`, `guide price (daily)`, or `mixed (latest + guide price (daily))`) with the stalest instant's age. An item with an unknown price answers `prices_known: false` with null price-dependent figures. Read-only GET; no harvest. Its spreadsheet export (`GET /api/portfolio/export`, attached as `portfolio.csv`) carries the same figures: one row per position with its item id and name, quantity held, average cost, realized P/L, unrealized value and P/L, break-even, price with its kind and age, and `prices_known`, then a totals row (invested, realized, unrealized, net worth). An unpriced holding leaves the price-dependent cells empty with `prices_known` false, never a 0; a signed figure stays a number, while a text cell beginning with a formula character is neutralized as in the trade log's export. GET /api/portfolio/networth?from=&to= replays the same trades day by day (one shared position logic, `services/positions.js`, each sale taxed by its own trade row's stored item name; a stored item id spelling is canonicalized before pricing) over the stored daily price history: per-UTC-day invested, realized (cumulative), unrealized and net worth, with a carried-forward price labelled by its age in days and a never-priced holding answering null price-dependent figures with `prices_known: false`. Defaults serve the stored window (capped at 366 daily points; a wider explicit window answers 422). Stored data only — no upstream call. A light read of the same replay (`listHeldItems`) answers just the still-held items (id, stored name, quantity) with no catalogue or price call, for the update warnings. No screen yet.
+- **Portfolio (backend)** — GET /api/portfolio computes per-item holdings from the trade log: quantity held (buys minus sells), average cost basis from the buys, realized P/L per sell (proceeds minus the Grand Exchange sale tax from `geTax.js`, minus cost basis at the average), unrealized value at the position's current price with its kind and age - a live `/latest` price carries the feed's own instant and age, a catalogue-priced one the catalogue snapshot's - and a break-even sale price after tax; plus totals (invested, realized, unrealized, net worth). A position's name is the catalogue's current name when its item id resolves in the item catalogue, else the newest trade's stored item name, else the bare item id - a renamed holding shows the catalogue name, not the stale log name (the break-even's and each sale's bond exemption resolve their names the same way, so realized P/L agrees too). The replay's oversell conventions: a sale that takes the holding negative still realizes its whole sold quantity at the going average and leaves no basis behind, and a later buy's covering units - the ones that just close the short - carry no cost basis, only the units beyond the cover do. The response's summary `price` meta names the price kinds the held positions actually used (`latest`, `guide price (daily)`, or `mixed (latest + guide price (daily))`) with the stalest instant's age. An item with an unknown price answers `prices_known: false` with null price-dependent figures. Read-only GET; no harvest. Its spreadsheet export (`GET /api/portfolio/export`, attached as `portfolio.csv`) carries the same figures (so the same resolved names and oversell conventions): one row per position with its item id and name, quantity held, average cost, realized P/L, unrealized value and P/L, break-even, price with its kind and age, and `prices_known`, then a totals row (invested, realized, unrealized, net worth). An unpriced holding leaves the price-dependent cells empty with `prices_known` false, never a 0; a signed figure stays a number, while a text cell beginning with a formula character is neutralized as in the trade log's export. GET /api/portfolio/networth?from=&to= replays the same trades day by day with the same oversell conventions (one shared position logic, `services/positions.js`, each sale's bond exemption resolved from its own row's item id - the stored name only when it resolves to nothing, from the cached catalogue and never a fetch; a stored item id spelling is canonicalized before pricing) over the stored daily price history: per-UTC-day invested, realized (cumulative), unrealized and net worth, with a carried-forward price labelled by its age in days and a never-priced holding answering null price-dependent figures with `prices_known: false`. Defaults serve the stored window (capped at 366 daily points; a wider explicit window answers 422). Stored data only — no upstream call. A light read of the same replay (`listHeldItems`) answers just the still-held items (id, stored name, quantity) with no catalogue or price call, for the update warnings. No screen yet.
 - **Shop deals** — every profitable shop line from the wiki (buy from an NPC shop, sell on the
   Grand Exchange): profit per unit, margin and profit per restock after the Grand Exchange
   sale tax, sorted on the server; the
@@ -270,7 +292,7 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   prices; the editor opens as a dialog, and a share link is copied from a dialog with one click.
 
 ### Core calculator
-- **Search** - live RS3 item search with icons, alch values, buy limits, price history. Search
+- **Search** — live RS3 item search with icons, alch values, buy limits, price history. Search
   matches nicknames too: the community's short names (`sgs`, `fsoa`, `ezk`, …) ship in
   `backend/src/data/item-nicknames.json` (checked against the live catalogue with
   `npm run verify:nicknames --prefix backend`), the short names you add yourself are stored
@@ -285,24 +307,30 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   method. Served by `GET /api/items/:itemId/sources` from the app's own tables — no extra
   upstream traffic. Beside the search sit the curated price tables — rares, dyes, each boss's
   drops and each collection the app has harvested, and Jagex's Grand Exchange categories —
-  as chips over the shared table, priced live from the catalogue (`GET /api/market/tables`);
-  a row opens its item.
-- **Equipment stats** - an item's equipment bonuses as the RuneScape Wiki states them
+  as chips over the shared table, priced live from the catalogue (`GET /api/market/tables`).
+  The list loads in chunks as you scroll: a later chunk that fails leaves the rows on screen
+  in place and the count and sort as they were, with a Retry under them for that chunk. A row
+  opens its item; a row without an item id is listed unpriced and offers no action.
+- **Equipment stats** — an item's equipment bonuses as the RuneScape Wiki states them
   (combat class, slot and type, weapon damage/accuracy/style/speed and range, armour, life
   points, style bonuses, tier and the rest), served by `GET /api/items/:itemId/bonuses`
   from the harvested wiki store with the age of the harvest that supplied them. An item
   with no stored bonuses answers an empty list, never zeros. No screen yet.
-- **Global search (Ctrl+K)** - one palette from any page over items, methods and guides, with
+- **Global search (Ctrl+K)** — one palette from any page over items, methods and guides, with
   items found by name or nickname; arrow keys move, Enter opens the result, and the resulting
   URL (`?item=`, `?method=`, `?guide=`) can be refreshed or shared.
-- **Saved items / Collections** - the watchlist: every saved item and every collection
+- **Saved items / Collections** — the watchlist: every saved item and every collection
   priced at its daily guide price, with line totals and a total for the group filter (Saved)
   or the whole collection (Collections); group items, set quantities, export. Every priced
   figure carries its age (the shared chip): the feed's own instant for a figure the
   `/latest` block priced, the catalogue fetch for a figure the catalogue priced, and the
   shared em dash when no instant is known - never a guessed age. An unpriced item's figures
-  are the em dash in the muted ink, never 0.
-- **Trades** - your trade log, under **Yours**: every Grand Exchange buy and sell you
+  are the em dash in the muted ink, never 0. A failed prices request (Saved and Collection
+  Detail, the two pages that price from it) is an error with a Retry, and it reads
+  Unavailable in the figures it left unanswered - never the unknown dash, which is the
+  honest answer for an item nothing prices. The collections pages' failed loads
+  (Collections, Frequent Items and Collection Detail) render with a Retry as well.
+- **Trades** — your trade log, under **Yours**: every Grand Exchange buy and sell you
   record, at the prices you enter (nothing on the page is a live price). Pick the item
   from the catalogue, choose the side, enter the quantity and the price (`500k`, `2.5m`,
   `1b` work), the day and - if you know it - the time; the dialog shows the total as you
@@ -311,8 +339,11 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   the filters match (`GET /api/trades/export`, the server's own file). Each row's item
   links to its wiki page when the catalogue knows its id. A trade recorded before the app
   read dates strictly shows the spelling it was given with an **Unreadable date** flag:
-  open it and save it to fix the date. Deleting asks first and names the trade.
-- **Settings** - switch between the Cards (default), Ledger and Panels layouts; the choice
+  open it, choose the day it happened and save it to fix the date. A trade whose
+  exact total cannot be shown (a stored quantity or price is not a whole number)
+  shows a dash with a **Too large to show** flag, explained in a note: the portfolio
+  uses the rounded total. Deleting asks first and names the trade.
+- **Settings** — switch between the Cards (default), Ledger and Panels layouts; the choice
   is saved on this machine and applied app-wide, with non-default layouts loaded on demand.
   A data page (Shop deals, High Alch, Trades) opens on its layout's own arrangement - the
   dense table in Ledger and Panels, the card grid in Cards - and a Table | Cards switch
@@ -335,7 +366,7 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   An unknown figure is a dash, never a zero.
 
 ### Experience curve
-- **XP and levels** - `shared/xpCurve.js` is the one implementation of RuneScape's
+- **XP and levels** — `shared/xpCurve.js` is the one implementation of RuneScape's
   experience curve: level for an XP total, XP for a level (1-99 and the virtual levels
   above), and exact XP between two points. The skill XP calculators read it; nothing
   else computes the curve.
@@ -451,13 +482,20 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   day the archive's hourly captured rows when it has any, else that day's daily row
   (inside the wiki's 90-day window the backfill can fill those from upstream), with
   `gaps` labelling uncovered spans as `no stored data` rather than interpolating or
-  0-filling them. Every point carries its kind and age, and the chart overlays are
-  recomputed over the served series unchanged. The archive read is bounded: ranges up
+  0-filling them — a stored day whose price is unknown (missing or 0: a row is
+  stored when price > 0 or volume > 0) is labelled a gap too, never served as a
+  0 quote. Every point carries its kind and age, and the chart overlays are
+  recomputed over the served series unchanged, over priced points only: a window
+  with no priced day answers null instead of averaging 0s in. The archive read is
+  bounded: ranges up
   to the default 90-day window serve every hourly row (guarded at the capture's
   hourly worst case), longer ranges answer one point per UTC day — that day's newest
   capture — so a densely captured item's response holds a bounded point count, with
   fewer, coarser points the only visible difference. Without `days` the response is
-  the legacy last-90 view; no UI uses the ranged read yet.
+  the legacy last-90 view — the last 90 priced quotes, read across the
+  store's whole depth so the 200-day average covers the window even when
+  stored unknown-price days sit among the newest rows, while `days_stored`
+  still counts every stored day; no UI uses the ranged read yet.
 - Seasonal patterns are measured, not tipped. The Double XP and holiday event calendar ships
   as attributed game data (`backend/src/data/seasonal-events.json`, from the RuneScape Wiki),
   and `GET /api/market/seasonal` lists the current and upcoming windows with their wiki
@@ -474,12 +512,11 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   the latest refresh's lifecycle (status, a failure's own stamp) with the last success's
   stamp and counters under `last_success`, so no figure is read as a failed or running
   run's own, and starts no work; a run that lands some types but not others answers
-  `partial` and names the empty ones instead of claiming success. Every other harvest's
+  `partial` and names the empty ones instead of claiming success. A failed refresh
+  answers 502 (504 on a timeout) and leaves the calendar as it was. Every other harvest's
   status read answers the same shape (`services/harvestStatus.js`): the latest run's
   lifecycle with the last success under `last_success` and a running run's progress
-  beside it. A failed refresh
-  answers 502 (504 on a timeout) and leaves the calendar as it was. With `api_item_id` it
-  adds that item's track record from the app's own archive:
+  beside it. With `api_item_id` it adds that item's track record from the app's own archive:
   for every observed occurrence the pre-window run-up, the during-window move and the
   post-window drift, each figure with its kind and age; occurrences the archive does not
   cover are listed as unobserved, never as 0. Each event type is labelled `holding`,
@@ -576,16 +613,19 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   id breaking ties. It answers `impact_unavailable` while the post window has not elapsed
   (a Future Update) and `insufficient_coverage` with the covered range named when the
   announcement falls outside the stored history, never a fabricated figure.
-- **Update warnings** - the wiki's Update index (`update` bucket, every wiki Update page back
+- **Update warnings** — the wiki's Update index (`update` bucket, every wiki Update page back
   to 2004) harvests into `wiki_updates` (schema 024); each stored announcement joins to its
   wiki Update page by exact match on the official news post address (the feed's
   `secure.runescape.com/m=news/<slug>` and the page's `rs.runescape.com/news/<id>-<slug>` are
   the same post, matched on the shared slug — never keyword scoring), fetching and caching the
   page's rendered text politely. `GET /api/news/warnings` answers the watched (`watchlist`) and
-  held (the trade log's replayed positions, never a catalogue or price read) items a joined
+  held (the trade log's replayed positions, never a price read) items a joined
   announcement's page mentions, newest first, each
   labelled `match` or `candidate` (short or common-word names are candidates, never asserted),
-  with the announcement and the wiki Update page linked; announcements with no joined page
+  with the announcement and the wiki Update page linked; a held or watched item whose id
+  resolves in the cached catalogue matches on the catalogue's current name (the stored trade
+  name may additionally match) and is labelled with it, so a holding logged under a stale
+  name still warns; announcements with no joined page
   surface as unjoined, never guessed. The harvest starts on
   `POST /api/news/updates/harvest` (`GET /api/news/updates/harvest-status` reports progress)
   and the startup refresh (older than 7 days) - never on a GET. No UI yet.
@@ -593,7 +633,8 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 `getItemMapping()` merges the sources into one item shape in
 `backend/src/services/itemData.js` (`mergeItemData`): the mapping supplies everything except
 price and volume. Price is the per-item `/latest` price first (cached five minutes, so it only
-wins for items looked up recently) and the wiki's bulk price module second; volume is `/latest`,
+wins for items looked up recently; a non-positive price is treated as absent, never a quote)
+and the wiki's bulk price module second; volume is `/latest`,
 then the last `/last90d` point, then the bulk volume module. The item's `value` is not part of
 that merge: the routes use it as the last resort for a price (`backend/src/routes/search.js`).
 An item no source prices — no `/latest` entry, no catalogue price, no value — gets `price: null`
@@ -606,7 +647,8 @@ on every request.
 ## Development
 
 ```bash
-# Lint backend, frontend and shared code (ESLint flat config at the repo root)
+# Lint backend, frontend, shared, scripts and the e2e suite (ESLint flat
+# config at the repo root)
 npm install        # once, at the repo root
 npm run lint
 

@@ -7,6 +7,7 @@ const { validationMessage } = require('../middleware/validate');
 const { parseDayParam } = require('../middleware/queryParams');
 const { buildPortfolioSnapshot } = require('../services/portfolioSnapshot');
 const { canonicalItemId } = require('../services/itemIds');
+const weirdgloop = require('../services/weirdgloop');
 const { csvField, csvNumber } = require('../services/csv');
 
 const TRADES_SELECT = `SELECT id, api_item_id, item_name, direction, quantity, price_each, traded_at
@@ -147,7 +148,10 @@ router.get('/', async (req, res, next) => {
 // - Rows whose traded_at is not strict ISO-8601 (legacy loose spellings)
 //   cannot be placed on a day: they are excluded from the replay and counted
 //   in non_iso_count, like the trades list route.
-// - Read-only and stored-only: no upstream call, no harvest.
+// - Read-only and stored-only: no upstream call, no harvest. The bond
+//   exemption of each sale resolves through the cached catalogue when it is
+//   warm (getItemMappingCached never fetches), the stored row name otherwise,
+//   so realized P/L here agrees with the snapshot's break-even (#1001).
 const NETWORTH_POINTS_CAP = 366;
 const MS_PER_DAY = 86400000;
 
@@ -286,11 +290,18 @@ router.get('/networth', (req, res, next) => {
     // the cumulative realized P/L built up before it — so they are replayed
     // first, then the loop advances one UTC day at a time.
     const statesByItem = new Map();
+    // The bond exemption resolves through the cached catalogue, never a
+    // fetch: this route stays stored-only, and a cold catalogue falls back
+    // to each row's stored name.
+    const cachedMapping = weirdgloop.getItemMappingCached();
+    const itemById = cachedMapping
+      ? new Map(cachedMapping.map((item) => [canonicalItemId(item.id), item]))
+      : null;
     const applyAll = (dayTrades) => {
       for (const trade of dayTrades) {
         const key = canonicalItemId(trade.api_item_id);
         if (!statesByItem.has(key)) statesByItem.set(key, positions.newState());
-        positions.applyTrade(statesByItem.get(key), trade);
+        positions.applyTrade(statesByItem.get(key), trade, positions.exemptionName(trade, itemById));
       }
     };
     const preWindowDays = [...tradesByDay.keys()].filter((d) => d < start).sort();

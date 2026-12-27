@@ -87,9 +87,12 @@ describe('Methods page header', () => {
   });
 
   it("is the direction's page header: the title, the wiki attribution line, a one-line subtitle, the harvest chip and the count", async () => {
-    api.getMethodsHarvestStatus.mockResolvedValue({
-      data: { status: 'done', last_success: { harvested_at: new Date().toISOString() } }
-    });
+    // The chip's state rides on the harvest-status fetch: hold its answer so
+    // the wait below is what makes the test deterministic, not luck.
+    let resolveStatus;
+    api.getMethodsHarvestStatus.mockImplementation(
+      () => new Promise((resolve) => { resolveStatus = resolve; })
+    );
     renderMethods();
     const title = await screen.findByRole('heading', { level: 2, name: 'Methods' });
     const header = title.closest('.page-header');
@@ -97,9 +100,12 @@ describe('Methods page header', () => {
     expect(within(header).getByText("Every method's profit an hour after tax, beside the wiki's own figure.")).toHaveClass(
       'page-lede'
     );
-    // The harvest's stamp ages the wiki methods, as the one chip.
+    // The harvest's stamp ages the wiki methods, as the one chip. Its state
+    // rides on the harvest-status fetch, so wait for that answer before
+    // reading it: a bare read races the fetch under load.
     const chip = within(header).getByText('Wiki methods').closest('.rs-data-status');
-    expect(chip).toHaveAttribute('data-state', 'live');
+    resolveStatus({ data: { status: 'done', last_success: { harvested_at: new Date().toISOString() } } });
+    await waitFor(() => expect(chip).toHaveAttribute('data-state', 'live'));
     // The count says how wide the screen is.
     await openButtons();
     expect(within(header).getByText('3 methods')).toHaveAttribute('aria-live', 'polite');

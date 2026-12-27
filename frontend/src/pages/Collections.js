@@ -10,6 +10,10 @@ import '../styles/Collections.css';
 function Collections() {
   const [collections, setCollections] = useState([]);
   const [loading, setLoading] = useState(true);
+  // The page's own load failure (the banner with the Retry) is kept apart
+  // from mutation feedback: a Retry re-runs the load, which is not what a
+  // failed create or delete wants to offer.
+  const [loadError, setLoadError] = useState(null);
   const [error, setError] = useState(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [newCollectionName, setNewCollectionName] = useState('');
@@ -21,10 +25,10 @@ function Collections() {
       setLoading(true);
       const response = await getCollections();
       setCollections(response.data.collections || []);
-      setError(null);
+      setLoadError(null);
     } catch (err) {
       console.error('Fetch error:', err);
-      setError(getApiErrorMessage(err, 'Failed to load collections'));
+      setLoadError(getApiErrorMessage(err, 'Failed to load collections'));
     } finally {
       setLoading(false);
     }
@@ -96,6 +100,19 @@ function Collections() {
         )}
       </div>
 
+      {loadError && (
+        <div className="error-message" role="alert" aria-live="assertive">
+          <span>{loadError}</span>
+          <button
+            type="button"
+            className="ds-btn ds-btn--sm"
+            onClick={() => fetchCollections()}
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
       {error && <div className="error-message" role="alert" aria-live="assertive">{error}</div>}
 
       {showCreateForm && (
@@ -131,13 +148,17 @@ function Collections() {
       )}
 
       {collections.length === 0 ? (
-        <EmptyState
-          icon={FolderIcon}
-          title="No collections yet"
-          hint="Create a collection to group items together — a gear set, a quest kit — and total the cost in one figure."
-          actionLabel="Create Collection"
-          onAction={() => setShowCreateForm(true)}
-        />
+        // A failed load is not an empty list: the error banner stands in for
+        // what is unknown, never the empty state's "none yet".
+        !loadError && (
+          <EmptyState
+            icon={FolderIcon}
+            title="No collections yet"
+            hint="Create a collection to group items together — a gear set, a quest kit — and total the cost in one figure."
+            actionLabel="Create Collection"
+            onAction={() => setShowCreateForm(true)}
+          />
+        )
       ) : (
         <ul className="collections-list">
           {collections.map(collection => (

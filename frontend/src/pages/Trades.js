@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   getTrades,
   createTrade,
@@ -37,8 +37,9 @@ import {
 } from '../components/icons';
 import { downloadBlob } from '../download';
 import { formatDateLong, formatTimestamp } from '../dateTime';
-import { formatGp, formatNumber } from '../money';
+import { formatNumber } from '../money';
 import { buildTradedAt, localDate, localTime, splitTradedAt } from '../tradeDates';
+import useChunkedList, { CHUNK_FAILED_MESSAGE } from '../useChunkedList';
 import '../styles/Trades.css';
 
 // Trades: the trade log, the player's own record of what they bought and
@@ -70,28 +71,6 @@ const DIRECTION_OPTIONS = [
 // range of days.
 const EMPTY_FILTERS = Object.freeze({ item: null, from: '', to: '' });
 
-// A list answer belongs to one query (`key`), one attempt (bumped by Retry)
-// and one revision (bumped by a re-read after a change): an answer to anything
-// older is kept but never shown, so a new query reads as loading until its own
-// answer lands. `failed` is the offset of a chunk whose request failed: the
-// rows before it stay, and the sentinel waits for that chunk's own Retry.
-const NO_LIST = Object.freeze({
-  key: null,
-  attempt: null,
-  revision: null,
-  status: 'idle',
-  items: [],
-  total: 0,
-  nonIso: 0,
-  loaded: 0,
-  failed: null,
-  message: null
-});
-
-// What a failed later chunk says: the rows on screen are all that loaded, and
-// the cause follows as the detail.
-const CHUNK_FAILED_MESSAGE = 'The rest of this list did not load.';
-
 const filtersKey = (filters) =>
   JSON.stringify([filters.item ? String(filters.item.id) : null, filters.from, filters.to]);
 
@@ -114,6 +93,39 @@ const totalOf = (trade) => trade.quantity * trade.price_each;
 // A Grand Exchange price is never really zero: a stored 0 is an unknown and
 // is shown as one.
 const priced = (value) => (typeof value === 'number' && value > 0 ? value : null);
+
+// A flagged trade's exact total, as the digits the server derived with BigInt
+// (`quantity_times_price`, served beside `unsafe_product`): the float product
+// rounds the digits past Number.MAX_SAFE_INTEGER away, so the page shows the
+// stored truth through the shared Money figure, which groups the text.
+const exactTotalDigits = (trade) =>
+  trade.unsafe_product === true &&
+  typeof trade.quantity_times_price === 'string' &&
+  /^\d+$/.test(trade.quantity_times_price)
+    ? trade.quantity_times_price
+    : null;
+
+// A trade's total, or null when it is unknown: no price, or a product past
+// what a whole number holds exactly (`unsafe_product`, the server's rule) whose
+// exact digits were not served. The float product of a flagged trade rounds
+// its digits away, so it is never shown as a figure.
+const knownTotalOf = (trade) =>
+  priced(trade.price_each) === null || trade.unsafe_product === true ? null : totalOf(trade);
+
+// A trade's total as the page renders it: the exact digits when the server
+// served them, else the float total (or null, the shared unknown figure).
+const totalFigureOf = (trade) => exactTotalDigits(trade) ?? knownTotalOf(trade);
+
+// The one explanation of a flagged row whose total cannot be shown exactly
+// (no exact product was served, because a stored field is not a whole number),
+// in the player's own terms: the figure every such row writes as the em dash
+// points at it with aria-describedby, so it reaches a screen reader without a
+// pointer, and it is rendered as text, so a keyboard user reads it too.
+const UNSAFE_TOTAL_NOTE_ID = 'trades-unsafe-total';
+const unsafeTotalText = (count) =>
+  count === 1
+    ? 'One trade’s total cannot be shown exactly: its stored quantity or price is not a whole number. Your portfolio uses the rounded total instead.'
+    : `${formatNumber(count)} trades’ totals cannot be shown exactly: a stored quantity or price is not a whole number. Your portfolio uses the rounded totals instead.`;
 
 const plural = (count, singular, pluralForm) => `${formatNumber(count)} ${count === 1 ? singular : pluralForm}`;
 
@@ -148,27 +160,50 @@ function renderTraded(trade) {
   return time ? formatTimestamp(trade.traded_at) : formatDateLong(trade.traded_at);
 }
 
+// A trade's total as an exact whole number, or null when no exact one is
+// known: a flagged product without its served digits, an unknown price (the
+// row's dash, from `priced`'s rule), or a field a whole number does not hold.
+const exactTotalOf = (trade) => {
+  if (trade.unsafe_product === true) {
+    const digits = exactTotalDigits(trade);
+    return digits === null ? null : BigInt(digits);
+  }
+  if (priced(trade.price_each) === null) return null;
+  const total = totalOf(trade);
+  return Number.isSafeInteger(total) ? BigInt(total) : null;
+};
+
+// A sum as the strip's figures take it: a number while a whole number holds it
+// exactly, else its exact digits as text (Money groups them, never rounds).
+const sumFigure = (sum) =>
+  sum <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(sum) : sum.toString();
+
 // What the loaded trades moved: the coins buys took out and sells brought in,
-// and how many of each. A sum past what a whole number can hold exactly is
-// unknown, never a rounded figure.
+// and how many of each. The sum is exact - a flagged row's served product
+// included - so it is known past what a float holds; a side with even one
+// unknown total stays unknown, never a partial sum.
 function summarise(rows) {
-  let bought = 0;
-  let sold = 0;
+  let bought = 0n;
+  let sold = 0n;
   let buys = 0;
   let sells = 0;
+  let boughtUnknown = false;
+  let soldUnknown = false;
   for (const trade of rows) {
-    const total = totalOf(trade);
+    const total = exactTotalOf(trade);
     if (sideOf(trade) === 'buy') {
-      bought += total;
       buys += 1;
+      if (total === null) boughtUnknown = true;
+      else bought += total;
     } else {
-      sold += total;
       sells += 1;
+      if (total === null) soldUnknown = true;
+      else sold += total;
     }
   }
   return {
-    bought: Number.isSafeInteger(bought) ? bought : null,
-    sold: Number.isSafeInteger(sold) ? sold : null,
+    bought: boughtUnknown ? null : sumFigure(bought),
+    sold: soldUnknown ? null : sumFigure(sold),
     buys,
     sells
   };
@@ -185,15 +220,24 @@ function newForm() {
     priceStatus: 'empty',
     date: localDate(now),
     time: localTime(now),
+    storedDate: null,
     note: ''
   };
 }
 
-// A stored trade as the form shows it: its day and time on the player's clock
-// (an older, looser spelling read the way the browser reads it, so saving the
-// trade writes it in the grammar the server filters by).
+// A stored trade as the form shows it: its day and time on the player's clock.
+// A stored date the server flags as not ISO (traded_at_iso: false) is never
+// guessed at: `new Date` reads an ambiguous spelling like '01/02/2026'
+// differently by locale (Jan 2 on en-US, Feb 1 on en-GB), and a guess saved back
+// would silently rewrite the player's record. So its day and time open empty -
+// the day required - and the stored spelling is kept for the field's hint and
+// its refusal, until the player chooses the day.
 function tradeToForm(trade) {
-  const { date, time } = splitTradedAt(trade.traded_at);
+  const storedDate =
+    trade.traded_at_iso === false && typeof trade.traded_at === 'string' && trade.traded_at.trim() !== ''
+      ? trade.traded_at
+      : null;
+  const { date, time } = storedDate ? { date: '', time: '' } : splitTradedAt(trade.traded_at);
   return {
     item: { id: trade.api_item_id, name: trade.item_name, wiki_url: trade.wiki_url ?? null, icon: null },
     direction: sideOf(trade),
@@ -202,6 +246,7 @@ function tradeToForm(trade) {
     priceStatus: 'valid',
     date,
     time,
+    storedDate,
     note: trade.note || ''
   };
 }
@@ -227,7 +272,11 @@ function validateForm(form) {
       errors.priceEach = 'Quantity × price is too large a total.';
     }
   }
-  if (!form.date) errors.date = 'Choose the day the trade happened.';
+  if (!form.date) {
+    errors.date = form.storedDate
+      ? `The stored date “${form.storedDate}” cannot be read. Choose the day the trade happened.`
+      : 'Choose the day the trade happened.';
+  }
   if (form.note.length > NOTES_MAX) errors.note = `A note is at most ${formatNumber(NOTES_MAX)} characters.`;
   return errors;
 }
@@ -475,7 +524,11 @@ function TradeDialog({ trade, onClose, onSaved }) {
               id="trade-date"
               label={requiredLabel('Traded on')}
               error={errors.date}
-              hint="Leave the time empty to record the day only."
+              hint={
+                form.storedDate
+                  ? `Stored as “${form.storedDate}”, which the app cannot read.`
+                  : 'Leave the time empty to record the day only.'
+              }
             >
               <TextInput
                 type="date"
@@ -524,15 +577,6 @@ function Trades() {
   const [applied, setApplied] = useState(EMPTY_FILTERS);
   const [pickingFilter, setPickingFilter] = useState(false);
 
-  // Offset of the chunk being fetched; 0 means a fresh query.
-  const [offset, setOffset] = useState(0);
-  // Bumped by Retry, and once when a change is saved: the same query asked
-  // again, from its first chunk (or the offset kept, the chunk that failed).
-  const [attempt, setAttempt] = useState(0);
-  const [revision, setRevision] = useState(0);
-  const [list, setList] = useState(NO_LIST);
-  const fetchRef = useRef(0);
-
   const [notice, setNotice] = useState(null); // { type: 'success' | 'error', text }
   const [exporting, setExporting] = useState(false);
   // null = closed, otherwise { mode: 'new' } or { mode: 'edit', trade }.
@@ -547,106 +591,71 @@ function Trades() {
   const hasActiveFilters = hasAnyFilter(applied);
   const hasDateFilter = from !== null || to !== null;
 
-  useEffect(() => {
-    const fresh = offset === 0;
-    const requestId = fetchRef.current + 1;
-    fetchRef.current = requestId;
-    const params = { limit: CHUNK_SIZE, offset };
-    if (itemId !== null) params.api_item_id = itemId;
-    if (from !== null) params.from = from;
-    if (to !== null) params.to = to;
-
-    getTrades(params).then(
-      (response) => {
-        if (requestId !== fetchRef.current) return; // a newer request owns the list
+  // One chunk of the list: the page builds the request as the server spells
+  // it and returns the answer's data, with the route's own names for the rows
+  // and the count mapped to the machine's (`trades`/`count` →
+  // `items`/`total`); the hook owns the offset, the attempt and the revision,
+  // and a new query (any filter change) starts from the first chunk.
+  const fetchChunk = useCallback(
+    (offset) => {
+      const params = { limit: CHUNK_SIZE, offset };
+      if (itemId !== null) params.api_item_id = itemId;
+      if (from !== null) params.from = from;
+      if (to !== null) params.to = to;
+      return getTrades(params).then((response) => {
         const data = response.data || {};
-        const chunk = Array.isArray(data.trades) ? data.trades : [];
-        setList((previous) => ({
-          key: listKey,
-          attempt,
-          revision,
-          status: 'ready',
-          items: fresh ? chunk : [...(previous.key === listKey ? previous.items : []), ...chunk],
-          total: data.count || 0,
-          nonIso: data.non_iso_count || 0,
-          loaded: offset,
-          failed: null,
-          message: null
-        }));
-      },
-      (err) => {
-        if (requestId !== fetchRef.current) return;
-        console.error('Trades error:', err);
-        const message = getApiErrorMessage(err, 'Unable to load trades.');
-        setList((previous) =>
-          // Only a failed first chunk is the page's error. A failed later
-          // chunk is the list's own: the rows stay, and the failure is marked
-          // against that chunk for its Retry.
-          fresh || previous.key !== listKey || previous.status !== 'ready'
-            ? { ...NO_LIST, key: listKey, attempt, revision, status: 'error', message }
-            : { ...previous, attempt, revision, failed: offset, message }
-        );
-      }
-    );
-    return () => {
-      // A request still out when its effect is left belongs to no one.
-      fetchRef.current += 1;
-    };
-  }, [listKey, itemId, from, to, offset, attempt, revision]);
+        return {
+          ...data,
+          items: Array.isArray(data.trades) ? data.trades : [],
+          total: data.count || 0
+        };
+      });
+    },
+    [itemId, from, to]
+  );
 
-  // The answer shown is the one to the latest request. Everything about the
-  // list's state follows from that: no answer yet is loading, an answer whose
-  // chunk is still out is loading more. After a change the list is read again
-  // from its first chunk: the rows on screen are the same query's own, so
-  // they stay, marked busy, until the new answer lands; only a new query or
-  // a Retry from the first chunk reads as loading again.
-  const matches = list.key === listKey;
-  const refreshing = matches && offset === 0 && list.status === 'ready' && list.revision !== revision;
-  const current =
-    matches && (list.attempt === attempt || offset > 0) && (list.revision === revision || refreshing)
-      ? list
-      : NO_LIST;
-  const loading = current.status === 'idle';
+  const messageFromError = useCallback(
+    (err) => getApiErrorMessage(err, 'Unable to load trades.'),
+    []
+  );
+
+  const reportChunkError = useCallback((err) => {
+    console.error('Trades error:', err);
+  }, []);
+
+  const {
+    list: current,
+    loading,
+    loadingMore,
+    chunkFailed,
+    refreshing,
+    retry: retryList,
+    retryChunk,
+    refresh,
+    loadMore
+  } = useChunkedList({
+    key: listKey,
+    fetchChunk,
+    getErrorMessage: messageFromError,
+    onChunkError: reportChunkError
+  });
+
   const listError = current.status === 'error';
-  // A later chunk is out: being answered, or failed and waiting for its Retry.
-  const chunkOut = current.status === 'ready' && offset > current.loaded;
-  // The failure belongs to the attempt that met it: once Retry moves the
-  // attempt on, the same chunk reads as loading again.
-  const chunkFailed = chunkOut && current.failed === offset && current.attempt === attempt;
-  const loadingMore = chunkOut && !chunkFailed;
-  const items = current.status === 'ready' ? current.items : [];
+  const items = current.items;
   const total = current.total;
-
-  const refresh = () => {
-    setOffset(0);
-    setRevision((n) => n + 1);
-  };
-  const retryList = () => {
-    setAttempt((n) => n + 1);
-    setOffset(0);
-  };
-  // The failed chunk's Retry asks for it again where it is: the offset stays
-  // and the attempt moves, so the rows stay and the chunk reads as loading.
-  const retryChunk = () => setAttempt((n) => n + 1);
+  // How many trades a date filter leaves out because their stored date cannot
+  // be read: it arrives beside the rows, so it lives as long as their answer.
+  const nonIso = current.data?.non_iso_count || 0;
 
   const changeFilters = (next) => {
     setDraft(next);
     if (filtersValid(next)) {
       setApplied(next);
-      setOffset(0);
     }
   };
   const clearFilters = () => {
     setNotice(null);
     changeFilters(EMPTY_FILTERS);
-  };
-  const loadMore = () => {
-    // The sentinel waits while a chunk is out, has failed, or a re-read is on
-    // its way: a Retry is the way on, so a sentinel still in view never asks
-    // again.
-    if (current.status === 'ready' && !chunkOut && !refreshing && items.length < total) {
-      setOffset(items.length);
-    }
   };
 
   const startCreate = () => {
@@ -731,6 +740,12 @@ function Trades() {
   // says how many of each; when more remains it says which trades it summed.
   const partial = current.status === 'ready' && items.length < total;
   const scopeHint = partial ? ` in the ${formatNumber(items.length)} newest trades` : '';
+  // How many loaded rows write a flagged total as the unknown figure (the
+  // exact product was not served): their one explanation is rendered whenever
+  // one is, so no figure ever points at nothing.
+  const unsafeCount = items.filter(
+    (trade) => trade.unsafe_product === true && totalFigureOf(trade) === null
+  ).length;
 
   let strip = null;
   if (loading) {
@@ -767,15 +782,24 @@ function Trades() {
     );
   }
 
+  // The unknown totals' one explanation, rendered with the rows that point at
+  // it (never a description of nothing).
+  const unsafeNote =
+    unsafeCount > 0 ? (
+      <Note id={UNSAFE_TOTAL_NOTE_ID} icon={<AlertIcon size={16} />}>
+        {unsafeTotalText(unsafeCount)}
+      </Note>
+    ) : null;
+
   // Rows written before the strict date grammar can hold a spelling no date
   // filter can place. Without a date filter they sit at the end of the list;
   // with one they are left out, and the count says how many.
   const nonIsoNote =
-    current.status === 'ready' && current.nonIso > 0 ? (
+    current.status === 'ready' && nonIso > 0 ? (
       <Note className="trades-non-iso" icon={<AlertIcon size={16} />}>
         {hasDateFilter
-          ? `${plural(current.nonIso, 'trade has', 'trades have')} a date the app cannot read, so ${current.nonIso === 1 ? 'it is' : 'they are'} left out of this list and of the CSV.`
-          : `${plural(current.nonIso, 'trade sits', 'trades sit')} at the end of this list with a date the app cannot read, so no date filter can find ${current.nonIso === 1 ? 'it' : 'them'}. Open ${current.nonIso === 1 ? 'it' : 'one'} and save it to fix the date.`}
+          ? `${plural(nonIso, 'trade has', 'trades have')} a date the app cannot read, so ${nonIso === 1 ? 'it is' : 'they are'} left out of this list and of the CSV.`
+          : `${plural(nonIso, 'trade sits', 'trades sit')} at the end of this list with a date the app cannot read, so no date filter can find ${nonIso === 1 ? 'it' : 'them'}. Open ${nonIso === 1 ? 'it' : 'one'} and choose the day it happened to fix the date.`}
       </Note>
     ) : null;
 
@@ -836,9 +860,24 @@ function Trades() {
       label: 'Total (gp)',
       numeric: true,
       card: 'emphasis',
-      render: (trade) => (
-        <Money value={priced(trade.price_each) === null ? null : totalOf(trade)} compact showUnit={false} />
-      )
+      // A flagged trade's exact product is the server's digits, rendered by
+      // the shared figure; an unknown one is its em dash, never the float's
+      // rounded digits presented as the trade's cost. When no exact product
+      // was served, a short flag says why, and both it and the figure point
+      // at the note's one sentence (text, not a pointer-only title).
+      render: (trade) => {
+        const total = totalFigureOf(trade);
+        if (total !== null) return <Money value={total} compact showUnit={false} />;
+        if (trade.unsafe_product !== true) return <Money value={null} compact showUnit={false} />;
+        return (
+          <span className="trades-unsafe-total">
+            <Money value={null} compact showUnit={false} aria-describedby={UNSAFE_TOTAL_NOTE_ID} />
+            <Badge variant="warning" aria-describedby={UNSAFE_TOTAL_NOTE_ID}>
+              Too large to show
+            </Badge>
+          </span>
+        );
+      }
     },
     { key: 'traded_at', label: 'Traded', card: 'line', render: renderTraded },
     {
@@ -978,6 +1017,8 @@ function Trades() {
         </div>
       </Section>
 
+      {unsafeNote}
+
       {nonIsoNote}
 
       <div className="trades-list" aria-busy={refreshing || undefined}>
@@ -1037,7 +1078,12 @@ function Trades() {
       {tradeToDelete && (
         <ConfirmModal
           title="Delete this trade?"
-          message={`${sideLabel(tradeToDelete)} ${formatNumber(tradeToDelete.quantity)} × ${tradeToDelete.item_name} for ${formatGp(totalOf(tradeToDelete))} on ${whenText(tradeToDelete)}. This cannot be undone.`}
+          message={
+            <>
+              {sideLabel(tradeToDelete)} {formatNumber(tradeToDelete.quantity)} × {tradeToDelete.item_name} for{' '}
+              <Money value={totalFigureOf(tradeToDelete)} /> on {whenText(tradeToDelete)}. This cannot be undone.
+            </>
+          }
           confirmLabel="Delete trade"
           busyLabel="Deleting…"
           busy={deleting}

@@ -35,11 +35,12 @@ function newest(...values) {
   return latest;
 }
 
-// The moment the shell's chip ages: the newer of the last snapshot and the
-// last live-price fetch — the app's prices are as fresh as its latest
-// successful refresh of either kind.
+// The moment the shell's chip ages: the newest of the last snapshot, the last
+// live-price fetch and the catalogue's last fetch (the guide prices the open
+// tables show). The app's prices are as fresh as its latest successful
+// refresh of any kind, so the footer is never older than a table's own chip.
 export function statusUpdatedAt(status) {
-  return newest(status?.last_snapshot, status?.last_live_prices);
+  return newest(status?.last_snapshot, status?.last_live_prices, status?.last_guide_prices);
 }
 
 // The archive capture's own state, for its chip beside the price chip: aged by

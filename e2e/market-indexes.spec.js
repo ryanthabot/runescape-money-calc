@@ -86,6 +86,84 @@ test('the indexes strip is a strip of six stats with value, change, age and wiki
   await expect(food.locator('.rs-change')).toHaveClass(/trend-negative/);
 });
 
+// Regression test for #1008: the strip must age honestly. A day change whose
+// series instant is 48 hours or more old is no day change any more — it takes
+// the shared DataStatus stale chip — and a series that fetched with no usable
+// previous point answers a dash with no age under it. The pipeline stamps
+// series_fetched_at fresh on every landed series, so this test serves the two
+// older shapes itself and screenshots them in both themes.
+test('the strip ages a stale day change as stale and a changeless series with no age', async ({ page }) => {
+  const hoursAgo = (hours) => new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
+  await page.route('**/api/market/indexes', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        kind: 'wiki index (daily guide prices)',
+        indexes: [
+          {
+            id: 'GE Common Trade Index',
+            name: 'Common Trade Index',
+            price: 1042.37,
+            updated_at: hoursAgo(3),
+            previous: 1030.1,
+            change: 12.27,
+            change_pct: 1.19,
+            series_fetched_at: hoursAgo(72),
+            wiki_url: 'https://runescape.wiki/w/RuneScape:Grand%20Exchange%20Market%20Watch/Common%20Trade%20Index'
+          },
+          {
+            id: 'GE Rune Index',
+            name: 'Rune Index',
+            price: 64.8,
+            updated_at: hoursAgo(3),
+            previous: null,
+            change: null,
+            change_pct: null,
+            series_fetched_at: hoursAgo(1),
+            wiki_url: 'https://runescape.wiki/w/RuneScape:Grand%20Exchange%20Market%20Watch/Rune%20Index'
+          }
+        ]
+      })
+    });
+  });
+
+  await page.goto('/screener');
+  const tiles = page.locator('.market-index-tile');
+  await expect(tiles).toHaveCount(2);
+
+  // A 3-day-old series instant: the shared stale chip, not 'day change 3 days ago'.
+  const common = tiles.filter({ hasText: 'Common Trade Index' });
+  const chip = common.locator('.rs-data-status');
+  await expect(chip).toHaveAttribute('data-state', 'stale');
+  await expect(chip).toHaveText('Stale · 3 days');
+  await expect(common.getByText(/^day change/)).toHaveCount(0);
+  await expect(common.locator('.market-index-age')).toHaveCount(1);
+  await expect(common.locator('.market-index-age')).toHaveText(/^updated/);
+
+  // A fetched series with no usable previous point: the dash carries no age.
+  const rune = tiles.filter({ hasText: 'Rune Index' });
+  await expect(rune.locator('.rs-change')).toHaveText('—');
+  await expect(rune.getByText(/^day change/)).toHaveCount(0);
+  await expect(rune.locator('.market-index-age')).toHaveCount(1);
+  await expect(rune.locator('.market-index-age')).toHaveText(/^updated/);
+
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate((value) => {
+      window.localStorage.setItem('runescape-calc-theme', value);
+    }, theme);
+    await page.reload();
+    await expect(tiles).toHaveCount(2);
+
+    const violations = await scanStrip(page);
+    expect(blockingViolations(violations), JSON.stringify(violations, null, 2)).toEqual([]);
+
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, `market-indexes-ages-${theme}.png`)
+    });
+  }
+});
+
 // Regression test for the readiness gate above: with the answer delayed past
 // the default expect budget, the assertions must still pass because they wait
 // for the response instead of racing it. Without the gate this fails the same
