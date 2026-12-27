@@ -1,5 +1,8 @@
-// The age of the figures GET /api/prices answers, shared by the pages that
-// show them (SavedItems, CollectionDetail). The endpoint names two instants:
+// The age of the figures GET /api/prices answers: the seam for that
+// endpoint's consumers. No page imports it today (the slice-8 rework reads
+// the shell's PageDataStatus and the watchlist's pricesFetchedAt), and the
+// age-everywhere doctrine keeps it here for the next page that wires it. The
+// endpoint names two instants:
 // the per-item `timestamp` (the /latest block's own instant for the item) and
 // the top-level `fetchedAt` (the catalogue's last fetch — the age of the
 // guide prices a dump fallback used). A figure ages by the instant that
@@ -25,15 +28,20 @@ export function priceAgeAt(entry, fetchedAt) {
   return readableInstant(entry.timestamp);
 }
 
-// The oldest of ISO instants, as ISO; null when none is readable. A summary
-// is as fresh as its stalest priced figure (the portfolio snapshot's rule);
-// figures with no instant stand outside the comparison rather than guessing
-// one for them.
+// The oldest of ISO instants, as ISO — null unless every input is readable.
+// The portfolio snapshot's rule (services/portfolioSnapshot.js
+// summaryPriceMeta): a summary is as fresh as its stalest used price, and
+// when any used price carries no readable instant the stalest is unknown —
+// the summary may be staler than any instant the readable ones carry — so
+// one missing or unreadable input makes the whole answer null, never the
+// oldest of the rest, which would claim an "updated X ago" the figures do
+// not hold.
 export function oldestInstant(instants) {
   let oldest = null;
   for (const value of instants) {
     const ms = Date.parse(value);
-    if (Number.isFinite(ms) && (oldest === null || ms < oldest)) oldest = ms;
+    if (!Number.isFinite(ms)) return null;
+    if (oldest === null || ms < oldest) oldest = ms;
   }
   return oldest === null ? null : new Date(oldest).toISOString();
 }
