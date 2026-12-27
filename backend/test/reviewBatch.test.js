@@ -81,7 +81,10 @@ function insertGuide(row) {
 
 // Insertion order deliberately unrelated to the list's order: guides last,
 // recipe rows out of order, two recipes sharing one identity -- a list that
-// followed insertion order (or left ties to chance) fails here.
+// followed insertion order (or left ties to chance) fails here. Variant rows
+// store the keys the harvest writes: a label's first occurrence owns the bare
+// key, a repeated label's later row 'with knife #2', and a label-less row an
+// input/output hash.
 insertMethod({
   id: 20,
   name: 'Fletching logs (with knife)',
@@ -90,9 +93,21 @@ insertMethod({
   version: 'with knife',
   version_label: 'with knife',
   variant_label: 'with knife',
-  variant_key: 'with-knife',
+  variant_key: 'with knife',
   wiki_page_id: 9001,
   wiki_revision_id: 2001
+});
+insertMethod({
+  id: 23,
+  name: 'Fletching logs (with knife, again)',
+  source: 'wiki-mmg',
+  wiki_page: MMG_PAGE,
+  version: 'with knife',
+  version_label: 'with knife',
+  variant_label: 'with knife',
+  variant_key: 'with knife #2',
+  wiki_page_id: 9001,
+  wiki_revision_id: 2003
 });
 insertMethod({
   id: 21,
@@ -102,7 +117,7 @@ insertMethod({
   version: 'without knife',
   version_label: 'without knife',
   variant_label: 'without knife',
-  variant_key: 'without-knife',
+  variant_key: 'without knife',
   wiki_page_id: 9001,
   wiki_revision_id: 2002
 });
@@ -151,7 +166,6 @@ insertGuide({ id: 41, wiki_key: GUIDE_PAGE_A, name: 'Agility', wiki_page_id: 910
 insertGuide({ id: 40, wiki_key: GUIDE_PAGE_B, name: 'Buying feathers', wiki_page_id: 9102, wiki_revision_id: 4001 });
 insertGuide({ id: 12, wiki_key: 'Money making guide/My copy', origin: 'copy', name: 'My copy of Buying feathers' });
 
-const auditIds = () => listRows(db).map((row) => row.id);
 const auditKeys = () => listRows(db).map((row) => toOutputRow(row).identityKey);
 
 // --- parseArgs -----------------------------------------------------------------
@@ -191,22 +205,24 @@ describe('parseArgs', () => {
 describe('the audit list', () => {
   it('lists exactly the rows that still need review, in code-unit order', () => {
     // guide < method < recipe (code units); page then version inside a kind;
-    // the id breaks the tie of the two Steel bar recipes. The fixture was
-    // inserted in a different order, so this pins independence from it.
-    expect(auditIds()).toEqual([41, 40, 20, 21, 22, 30, 32]);
+    // the id breaks the tie of rows sharing a version label (20/23) or a
+    // label-less page (30/32). The fixture was inserted in a different
+    // order, so this pins independence from it.
+    expect(listRows(db).map((row) => row.id)).toEqual([41, 40, 20, 23, 21, 22, 30, 32]);
     expect(auditKeys()).toEqual([
       `guide:rs3:${GUIDE_PAGE_A}:`,
       `guide:rs3:${GUIDE_PAGE_B}:`,
       `method:rs3:${MMG_PAGE}:with knife`,
+      `method:rs3:${MMG_PAGE}:with knife #2`,
       `method:rs3:${MMG_PAGE}:without knife`,
-      `method:rs3:${OTHER_MMG_PAGE}:`,
-      `recipe:rs3:${RECIPE_PAGE}:`,
-      `recipe:rs3:${RECIPE_PAGE}:`
+      `method:rs3:${OTHER_MMG_PAGE}:smelt-hash`,
+      `recipe:rs3:${RECIPE_PAGE}:recipe-hash-1`,
+      `recipe:rs3:${RECIPE_PAGE}:recipe-hash-2`
     ]);
   });
 
   it('never lists a seed, a custom method, a guide copy or an already-verified row', () => {
-    const ids = auditIds();
+    const ids = listRows(db).map((row) => row.id);
     expect(ids).not.toContain(10); // source 'seed'
     expect(ids).not.toContain(11); // source 'custom'
     expect(ids).not.toContain(12); // guides.origin 'copy'
@@ -218,10 +234,10 @@ describe('the audit list', () => {
   it('lists a verified row whose review went stale, through its reason', () => {
     db.prepare('UPDATE methods SET review_reason = ? WHERE id = 13').run(CHANGED_REASON);
     try {
-      const ids = auditIds();
+      const ids = listRows(db).map((row) => row.id);
       expect(ids).toContain(13);
-      // ...at its sorted place: 'Already verified' sorts before 'Fletching logs'.
-      expect(ids).toEqual([41, 40, 13, 20, 21, 22, 30, 32]);
+      // ...at its sorted place: 'Already verified' sorts before 'Buying feathers'.
+      expect(ids).toEqual([41, 40, 13, 20, 23, 21, 22, 30, 32]);
     } finally {
       db.prepare('UPDATE methods SET review_reason = NULL WHERE id = 13').run();
     }
@@ -240,8 +256,17 @@ describe('the audit list', () => {
       url: 'https://runescape.wiki/w/Money%20making%20guide/Fletching%20logs',
       title: 'Fletching logs (with knife)'
     });
+    // A repeated label's later row spells its occurrence in the key's tail,
+    // the way the ledger's VERSION_MATCH addresses it (issue #1265).
+    const sibling = toOutputRow(rows.find((row) => row.id === 23));
+    expect(sibling.identityKey).toBe(`method:rs3:${MMG_PAGE}:with knife #2`);
+    expect(sibling.version).toBe('with knife');
+    // A label-less row (a hash variant_key) is named exactly by its hash.
+    const labelLess = toOutputRow(rows.find((row) => row.id === 22));
+    expect(labelLess.identityKey).toBe(`method:rs3:${OTHER_MMG_PAGE}:smelt-hash`);
+    expect(labelLess.version).toBeNull();
     const recipe = toOutputRow(rows.find((row) => row.id === 30));
-    expect(recipe.identityKey).toBe(`recipe:rs3:${RECIPE_PAGE}:`);
+    expect(recipe.identityKey).toBe(`recipe:rs3:${RECIPE_PAGE}:recipe-hash-1`);
     expect(recipe.version).toBeNull();
     const guide = toOutputRow(rows.find((row) => row.id === 41));
     expect(guide.identityKey).toBe(`guide:rs3:${GUIDE_PAGE_A}:`);
@@ -288,7 +313,11 @@ describe('sliceBatch', () => {
       if (slice.length === 0) break;
       batches.push(slice);
     }
-    expect(batches.map((batch) => batch.map((row) => row.id))).toEqual([[41, 40, 20], [21, 22, 30], [32]]);
+    expect(batches.map((batch) => batch.map((row) => row.id))).toEqual([
+      [41, 40, 20],
+      [23, 21, 22],
+      [30, 32]
+    ]);
     // No overlap, no gap, last batch short: concatenating them is the list.
     expect(batches.flat()).toEqual(rows);
     // A batch past the end is empty, so the walk stops.
@@ -333,12 +362,15 @@ describe('runValidate', () => {
   }
 
   // Verifies every row of the fixture's batch 1 (the whole list): the two
-  // Steel bar recipes share one page-wide entry, as the ledger matches them.
+  // Steel bar recipes share one page-wide entry, as the ledger matches them,
+  // while the repeated 'with knife' label needs its own occurrence entry
+  // ('with knife #2') -- issue #1265's matching.
   function completeEntries() {
     return [
       verifiedEntry('guide', GUIDE_PAGE_A, 4002),
       verifiedEntry('guide', GUIDE_PAGE_B, 4001),
       verifiedEntry('method', MMG_PAGE, 2001, { version: 'with knife' }),
+      verifiedEntry('method', MMG_PAGE, 2003, { version: 'with knife #2' }),
       verifiedEntry('method', MMG_PAGE, 2002, { version: 'without knife' }),
       verifiedEntry('method', OTHER_MMG_PAGE, 1001),
       verifiedEntry('recipe', RECIPE_PAGE, 3001)
@@ -355,8 +387,8 @@ describe('runValidate', () => {
     expect(report).toMatchObject({
       batch: 1,
       size: DEFAULT_BATCH_SIZE,
-      total: 7,
-      count: 7,
+      total: 8,
+      count: 8,
       unverifiedRows: [],
       unmatchedEntries: [],
       changedSources: [],
@@ -369,7 +401,7 @@ describe('runValidate', () => {
     const { code, report } = runValidate({ dataDir, ledgerFile: writeLedger([]), batch: 1 });
     expect(code).toBe(1);
     expect(report.ok).toBe(false);
-    expect(report.unverifiedRows).toHaveLength(7);
+    expect(report.unverifiedRows).toHaveLength(8);
     for (const row of report.unverifiedRows) {
       expect(row.reviewStatus).toBe('unreviewed');
       expect(row.identityKey).toEqual(expect.any(String));
@@ -401,11 +433,13 @@ describe('runValidate', () => {
     expect(report.ok).toBe(false);
     const changed = report.changedSources.find((row) => row.page === OTHER_MMG_PAGE);
     expect(changed).toEqual({
-      identityKey: `method:rs3:${OTHER_MMG_PAGE}:`,
+      identityKey: `method:rs3:${OTHER_MMG_PAGE}:smelt-hash`,
       page: OTHER_MMG_PAGE,
       recorded: 1001
     });
-    const unverified = report.unverifiedRows.find((row) => row.identityKey === `method:rs3:${OTHER_MMG_PAGE}:`);
+    const unverified = report.unverifiedRows.find(
+      (row) => row.identityKey === `method:rs3:${OTHER_MMG_PAGE}:smelt-hash`
+    );
     expect(unverified).toMatchObject({ reviewStatus: 'unreviewed', reviewReason: CHANGED_REASON });
   });
 
@@ -490,7 +524,7 @@ describe('the review-batch CLI', () => {
     const result = runScript(['list']);
     expect(result.status).toBe(0);
     const lines = result.stdout.split('\n').filter((line) => line.trim() !== '');
-    expect(lines).toHaveLength(7);
+    expect(lines).toHaveLength(8);
     expect(lines.map((line) => JSON.parse(line).identityKey)).toEqual(auditKeys());
     // Pure data on stdout: every line is one JSON object.
     for (const line of lines) expect(() => JSON.parse(line)).not.toThrow();
@@ -500,7 +534,7 @@ describe('the review-batch CLI', () => {
     const result = runScript(['batch', '1', '--size', '2']);
     expect(result.status).toBe(0);
     const worksheet = JSON.parse(result.stdout);
-    expect(worksheet).toMatchObject({ batch: 1, size: 2, total: 7, count: 2 });
+    expect(worksheet).toMatchObject({ batch: 1, size: 2, total: 8, count: 2 });
     expect(worksheet.rows.map((row) => row.identityKey)).toEqual(auditKeys().slice(0, 2));
   });
 
@@ -511,7 +545,7 @@ describe('the review-batch CLI', () => {
     expect(failed.status).toBe(1);
     const report = JSON.parse(failed.stdout);
     expect(report).toMatchObject({ batch: 1, ok: false });
-    expect(report.unverifiedRows).toHaveLength(7);
+    expect(report.unverifiedRows).toHaveLength(8);
   });
 
   it('exits 2 on a malformed invocation, with the usage on stderr', () => {

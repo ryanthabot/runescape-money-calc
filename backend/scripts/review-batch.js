@@ -15,9 +15,13 @@
 //     'source changed since review' (a reviewed entry whose source moved on
 //     returns to unreviewed). One JSON line per row, ordered by kind, then
 //     page, then version, all compared by UTF-16 code units so the list is
-//     the same on every machine and every run over the same data. Seeds,
-//     custom methods and guide copies are never listed: they are not
-//     wiki-sourced review targets.
+//     the same on every machine and every run over the same data. The
+//     identityKey names the row exactly the way the ledger matches it: a
+//     repeated label's later row ('label #2') and a label-less row (hash
+//     variant_key) spell their occurrence in the key's tail, so an entry
+//     written from the worksheet verifies that row alone. Seeds, custom
+//     methods and guide copies are never listed: they are not wiki-sourced
+//     review targets.
 //
 //   node backend/scripts/review-batch.js batch <n> [--size 30]
 //     Rows (n-1)*size .. n*size-1 of that order as one JSON document
@@ -216,9 +220,27 @@ function versionLabel(row) {
 }
 
 // The ledger's own key for a row: produced by reviewLedger.identityKey, never
-// a second copy of that format.
-function rowIdentityKey(kind, page, version) {
-  return reviewLedger.identityKey({ kind, identity: { game: 'rs3', page, version } });
+// a second copy of that format. A method/recipe row's identity is its wiki
+// version label -- except when the row's stored variant_key is not that label
+// (a repeated label's later row stores 'label #2', a label-less row an
+// input/output hash): the ledger's VERSION_MATCH matches an entry's version
+// against the row's variant_key alone, so such a row is named exactly by
+// identity.variantKey, and the key spells the occurrence in its tail.
+// Guides have no variant key.
+function isNonEmptyString(value) {
+  return typeof value === 'string' && value.trim() !== '';
+}
+
+function rowIdentityKey(kind, page, version, variantKey) {
+  const identity = { game: 'rs3', page, version: version == null ? null : String(version) };
+  if (
+    kind !== 'guide' &&
+    isNonEmptyString(variantKey) &&
+    variantKey.trim() !== (version == null ? '' : String(version))
+  ) {
+    identity.variantKey = variantKey.trim();
+  }
+  return reviewLedger.identityKey({ kind, identity });
 }
 
 // Total order over the audit rows: kind, then page, then version, all by
@@ -247,7 +269,7 @@ function compareRows(a, b) {
 function listRows(db) {
   const methods = db
     .prepare(
-      `SELECT id, source, name, wiki_page, version, version_label, variant_label,
+      `SELECT id, source, name, wiki_page, version, version_label, variant_label, variant_key,
               wiki_page_id, wiki_revision_id, review_status, review_reason
          FROM methods
         WHERE source IN ('wiki-mmg', 'wiki-recipe')
@@ -276,6 +298,7 @@ function listRows(db) {
       kind: row.source === 'wiki-recipe' ? 'recipe' : 'method',
       page: row.wiki_page,
       version: versionLabel(row),
+      variantKey: row.variant_key,
       pageId: row.wiki_page_id,
       wikiRevisionId: row.wiki_revision_id,
       title: row.name,
@@ -291,6 +314,7 @@ function listRows(db) {
       kind: 'guide',
       page: row.wiki_key,
       version: null,
+      variantKey: null,
       pageId: row.wiki_page_id,
       wikiRevisionId: row.wiki_revision_id,
       title: row.name,
@@ -302,10 +326,13 @@ function listRows(db) {
 }
 
 // The one JSON shape of a listed row, exactly the fields the worksheet needs.
+// identityKey names the row exactly: for a repeated label's later row or a
+// label-less row it spells the variant_key in the tail (see rowIdentityKey),
+// so the entry a reviewer writes from the worksheet addresses that row alone.
 function toOutputRow(row) {
   return {
     kind: row.kind,
-    identityKey: rowIdentityKey(row.kind, row.page, row.version),
+    identityKey: rowIdentityKey(row.kind, row.page, row.version, row.variantKey),
     page: row.page,
     version: row.version,
     pageId: row.pageId,
@@ -331,7 +358,7 @@ function changedSourceRows(db) {
   const changed = [];
   const statements = [
     [
-      `SELECT id, source, wiki_page, version, version_label, variant_label, wiki_revision_id
+      `SELECT id, source, wiki_page, version, version_label, variant_label, variant_key, wiki_revision_id
          FROM methods WHERE review_reason = ?`,
       'methods'
     ],
@@ -343,7 +370,12 @@ function changedSourceRows(db) {
       const page = table === 'guides' ? row.wiki_key : row.wiki_page;
       if (!page) continue;
       changed.push({
-        identityKey: rowIdentityKey(kind, page, table === 'guides' ? null : versionLabel(row)),
+        identityKey: rowIdentityKey(
+          kind,
+          page,
+          table === 'guides' ? null : versionLabel(row),
+          table === 'guides' ? null : row.variant_key
+        ),
         page,
         recorded: row.wiki_revision_id
       });
@@ -421,7 +453,7 @@ function runValidate({ dataDir, ledgerFile, batch, size = DEFAULT_BATCH_SIZE }) 
       .map((row) => ({ row, now: getStatus[row.table].get(row.id) }))
       .filter(({ now }) => !now || now.review_status !== 'verified')
       .map(({ row, now }) => ({
-        identityKey: rowIdentityKey(row.kind, row.page, row.version),
+        identityKey: rowIdentityKey(row.kind, row.page, row.version, row.variantKey),
         title: row.title,
         reviewStatus: now ? now.review_status : null,
         reviewReason: now ? now.review_reason : null

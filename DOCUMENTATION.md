@@ -255,7 +255,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   reads the data directory `RS_CALC_DATA_DIR` names and never writes the live one. `list`
   prints one JSON line per wiki-sourced row still needing review — `review_status`
   'unreviewed', or `review_reason` 'source changed since review' — as `kind`, the ledger's
-  own `identityKey` (through `reviewLedger.identityKey`), `page`, `version`,
+  own `identityKey` (through `reviewLedger.identityKey`; a repeated label's later row and a
+  label-less row spell their `variant_key` occurrence in the key's tail, the way #1265's
+  matching addresses them), `page`, `version`,
   `wiki_page_id`, the recorded `wikiRevisionId` fingerprint, the canonical wiki address and
   the title; seeds, custom methods and guide copies are never listed. `batch <n>
   [--size 30]` prints rows `(n-1)*size .. n*size-1` of that order as the worksheet
