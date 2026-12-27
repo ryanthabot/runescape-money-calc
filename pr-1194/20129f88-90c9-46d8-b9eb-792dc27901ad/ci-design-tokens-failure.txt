@@ -1,0 +1,34 @@
+CI failure (run 52120589941, job "Frontend tests and build"), from `gh run watch`:
+
+X AssertionError: expected [ 'MyMethods.css: #1173' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "MyMethods.css: #1173",
++ ]
+
+ ❯ src/__tests__/designTokens.test.js:34:23
+
+Frontend tests and build: frontend/src/__tests__/designTokens.test.js#34
+
+Cause: the guard scans every stylesheet except tokens.css (comments included)
+for colour literals with /#[0-9a-fA-F]{3,8}\b/; the frame comment in
+MyMethods.css said "(#1173)" — four hex digits after the hash.
+
+Fix: the comment now reads "(issue 1173)". Committed and pushed to the same
+branch as fix(my-methods): the frame comment's issue reference read as a
+colour literal to the design-tokens gate.
+
+After the fix, full frontend suite (same commands as CI):
+
+ Test Files  101 passed (101)
+      Tests  1491 passed (1491)
+
+Backend (unchanged from the earlier green run):
+Test Suites: 180 passed, 180 total
+Tests:       2606 passed, 2606 total
+
+Lint: clean. Build: built.
