@@ -1,0 +1,28 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest calculatorsPriceAge
+
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-E02ld9\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/calculatorsPriceAge.test.js
+  GET /api/calculators/drops price ages
+    ΓêÜ ages a latest figure by its /latest instant, a dump price by the catalogue and an unknown price null (88 ms)
+  GET /api/calculators/farming price ages
+    ΓêÜ ages a latest figure by its /latest instant, a dump price by the catalogue and an unknown price null (7 ms)
+  GET /api/calculators/archaeology price ages
+    ΓêÜ ages a latest figure by its /latest instant, a dump price by the catalogue and an unknown price null (5 ms)
+  GET /api/calculators/smithing price ages
+    ΓêÜ keeps the catalogue's instant and age on every figure (no /latest source feeds this route) (3 ms)
+  GET /api/calculators/disassembly price ages
+    ΓêÜ keeps the catalogue's instant and age on every figure (no /latest source feeds this route) (5 ms)
+  GET /api/calculators/machines price ages
+    ΓêÜ keeps the catalogue's instant and age on every figure (no /latest source feeds this route) (3 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       6 passed, 6 total
+Snapshots:   0 total
+Time:        1.054 s, estimated 3 s
+Ran all test suites matching /calculatorsPriceAge/i.

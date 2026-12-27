@@ -1,0 +1,100 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest calculatorsPriceAge
+
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-SEibZM\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+FAIL test/calculatorsPriceAge.test.js
+  GET /api/calculators/drops price ages
+    ├ù ages a latest figure by its /latest instant, a dump price by the catalogue and an unknown price null (96 ms)
+  GET /api/calculators/farming price ages
+    ├ù ages a latest figure by its /latest instant, a dump price by the catalogue and an unknown price null (6 ms)
+  GET /api/calculators/archaeology price ages
+    ├ù ages a latest figure by its /latest instant, a dump price by the catalogue and an unknown price null (6 ms)
+  GET /api/calculators/smithing price ages
+    ΓêÜ keeps the catalogue's instant and age on every figure (no /latest source feeds this route) (3 ms)
+  GET /api/calculators/disassembly price ages
+    ΓêÜ keeps the catalogue's instant and age on every figure (no /latest source feeds this route) (4 ms)
+  GET /api/calculators/machines price ages
+    ΓêÜ keeps the catalogue's instant and age on every figure (no /latest source feeds this route) (4 ms)
+
+  ΓùÅ GET /api/calculators/drops price ages ΓÇ║ ages a latest figure by its /latest instant, a dump price by the catalogue and an unknown price null
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "age_seconds": 7200,
+    -   "fetched_at": "2026-12-19T12:00:00.000Z",
+    +   "age_seconds": 136800,
+    +   "fetched_at": "2026-12-18T00:00:00.000Z",
+      }
+
+      193 |     // catalogue's.
+      194 |     expect(views.latest.kind).toBe('latest');
+    > 195 |     expect(priceMeta(views.latest)).toEqual({
+          |                                     ^
+      196 |       fetched_at: FEED_INSTANT,
+      197 |       age_seconds: FEED_AGE_SECONDS
+      198 |     });
+
+      at Object.toEqual (test/calculatorsPriceAge.test.js:195:37)
+
+  ΓùÅ GET /api/calculators/farming price ages ΓÇ║ ages a latest figure by its /latest instant, a dump price by the catalogue and an unknown price null
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "age_seconds": 7200,
+    -   "fetched_at": "2026-12-19T12:00:00.000Z",
+    +   "age_seconds": 136800,
+    +   "fetched_at": "2026-12-18T00:00:00.000Z",
+      }
+
+      193 |     // catalogue's.
+      194 |     expect(views.latest.kind).toBe('latest');
+    > 195 |     expect(priceMeta(views.latest)).toEqual({
+          |                                     ^
+      196 |       fetched_at: FEED_INSTANT,
+      197 |       age_seconds: FEED_AGE_SECONDS
+      198 |     });
+
+      at Object.toEqual (test/calculatorsPriceAge.test.js:195:37)
+
+  ΓùÅ GET /api/calculators/archaeology price ages ΓÇ║ ages a latest figure by its /latest instant, a dump price by the catalogue and an unknown price null
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "age_seconds": 7200,
+    -   "fetched_at": "2026-12-19T12:00:00.000Z",
+    +   "age_seconds": 136800,
+    +   "fetched_at": "2026-12-18T00:00:00.000Z",
+      }
+
+      193 |     // catalogue's.
+      194 |     expect(views.latest.kind).toBe('latest');
+    > 195 |     expect(priceMeta(views.latest)).toEqual({
+          |                                     ^
+      196 |       fetched_at: FEED_INSTANT,
+      197 |       age_seconds: FEED_AGE_SECONDS
+      198 |     });
+
+      at Object.toEqual (test/calculatorsPriceAge.test.js:195:37)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 3 passed, 6 total
+Snapshots:   0 total
+Time:        1.07 s, estimated 2 s
+Ran all test suites matching /calculatorsPriceAge/i.
