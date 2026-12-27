@@ -263,8 +263,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   count among the rows the app serves (seeds included). It exits 1 when a batch row is
   unverified, an entry matched nothing, or the ledger itself does not validate, 0 on a
   complete batch, 2 on a usage error. The audit procedure is in README.md, Development,
-  "The wiki content audit": one pull request per batch of about 30 entries, touching only
-  the ledger, validated before it opens.
+  "The wiki content audit": run the methods harvest and the guides sync by hand against a
+  scratch `RS_CALC_DATA_DIR` (a single server start runs both through the startup
+  refresh), then `list` for the count, `batch <n>` for the worksheet to paste into the
+  batch's issue, and `validate` on the finished ledger before opening the pull request —
+  one pull request per batch of about 30 entries, touching only the ledger.
 - **Startup wiki refresh** (`services/wikiRefresh.js`): after the market poller/backfill,
   every server start re-runs the methods harvest (`services/wikiHarvest.js`) and the guides
   sync in the background when their stored timestamps (`harvest_meta.methods_last_harvest`,

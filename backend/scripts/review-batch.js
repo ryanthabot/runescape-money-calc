@@ -34,8 +34,10 @@
 //     row of the batch is unverified or any entry matched nothing, 2 on a
 //     usage error, 0 on a complete batch.
 //
-// No command writes the live data directory: list and batch read the
-// database through a read-only handle, validate works only on the copy.
+// No command writes the live database: list and batch open it through a
+// read-only handle (a read-only WAL open may still lay an empty -wal and a
+// small -shm beside the file -- the database bytes themselves are never
+// touched), validate works only on the copy it makes in a temp folder.
 //
 // The audit procedure this serves is in README.md (Development, "The wiki
 // content audit"): run a methods harvest and a guides sync by hand against a
@@ -44,9 +46,10 @@
 // request -- one pull request per batch of about 30 entries, touching only
 // the ledger.
 //
-// The pure parts (parseArgs, compareRows, sliceBatch, auditRows, toOutputRow,
-// runValidate) are exported for backend/test/reviewBatch.test.js; requiring
-// this file runs nothing.
+// The pure parts (parseArgs, listRows, toOutputRow, compareRows, sliceBatch,
+// versionLabel, rowIdentityKey, resolveDataDir, runValidate and the constants
+// DEFAULT_BATCH_SIZE, CHANGED_REASON, USAGE) are exported for
+// backend/test/reviewBatch.test.js; requiring this file runs nothing.
 
 const fs = require('fs');
 const os = require('os');
@@ -198,6 +201,13 @@ function openDatabase(dataDir, { readonly = false } = {}) {
 // aliases (methods.version / version_label / variant_label), null for a row
 // that is its whole page. Recipes carry none -- their variant_key is an
 // input/output hash, not a label.
+//
+// The emitted value is null, never '', for a whole page: the ledger's
+// VERSION_MATCH compares the entry's version against the row's label columns
+// with `? IS NULL OR version = ? ...`, so null is the whole page and an
+// identity carrying '' would match no row at all. The identityKey's trailing
+// empty segment is identityKey's own spelling of null, not a value to echo
+// back into an entry.
 function versionLabel(row) {
   if (row.version != null) return String(row.version);
   if (row.version_label != null) return String(row.version_label);
@@ -234,7 +244,7 @@ function compareRows(a, b) {
 // 'duplicate') is not audit work and stays out. Internal rows carry the table
 // and id so validate can re-read them after applying a ledger; the JSON
 // output is toOutputRow's.
-function auditRows(db) {
+function listRows(db) {
   const methods = db
     .prepare(
       `SELECT id, source, name, wiki_page, version, version_label, variant_label,
@@ -380,7 +390,7 @@ function runValidate({ dataDir, ledgerFile, batch, size = DEFAULT_BATCH_SIZE }) 
     // opener: the live data directory stays untouched for the whole run.
     db = new Database(path.join(copyDir, DB_FILENAME));
     ensureMethodColumns(db); // identity columns (a pre-#19 database copied as-is)
-    const rows = auditRows(db); // the list the batches were cut from, ids intact
+    const rows = listRows(db); // the list the batches were cut from, ids intact
     const batchRows = sliceBatch(rows, batch, size);
     const result = reviewLedger.applyReviewLedger({ db, ledger });
 
@@ -442,13 +452,13 @@ function runValidate({ dataDir, ledgerFile, batch, size = DEFAULT_BATCH_SIZE }) 
 // --- Commands ----------------------------------------------------------------
 
 function listCommand(db) {
-  for (const row of auditRows(db)) {
+  for (const row of listRows(db)) {
     console.log(JSON.stringify(toOutputRow(row)));
   }
 }
 
 function batchCommand(db, n, size) {
-  const rows = auditRows(db);
+  const rows = listRows(db);
   const slice = sliceBatch(rows, n, size);
   console.log(
     JSON.stringify(
@@ -509,7 +519,7 @@ module.exports = {
   versionLabel,
   rowIdentityKey,
   compareRows,
-  auditRows,
+  listRows,
   toOutputRow,
   sliceBatch,
   runValidate

@@ -17,7 +17,7 @@ const {
   parseArgs,
   compareRows,
   sliceBatch,
-  auditRows,
+  listRows,
   toOutputRow,
   runValidate
 } = require('../scripts/review-batch');
@@ -151,8 +151,8 @@ insertGuide({ id: 41, wiki_key: GUIDE_PAGE_A, name: 'Agility', wiki_page_id: 910
 insertGuide({ id: 40, wiki_key: GUIDE_PAGE_B, name: 'Buying feathers', wiki_page_id: 9102, wiki_revision_id: 4001 });
 insertGuide({ id: 12, wiki_key: 'Money making guide/My copy', origin: 'copy', name: 'My copy of Buying feathers' });
 
-const auditIds = () => auditRows(db).map((row) => row.id);
-const auditKeys = () => auditRows(db).map((row) => toOutputRow(row).identityKey);
+const auditIds = () => listRows(db).map((row) => row.id);
+const auditKeys = () => listRows(db).map((row) => toOutputRow(row).identityKey);
 
 // --- parseArgs -----------------------------------------------------------------
 
@@ -228,7 +228,7 @@ describe('the audit list', () => {
   });
 
   it('emits the ledger identity, the fingerprint and the canonical address', () => {
-    const rows = auditRows(db);
+    const rows = listRows(db);
     const variant = toOutputRow(rows.find((row) => row.id === 20));
     expect(variant).toEqual({
       kind: 'method',
@@ -250,7 +250,7 @@ describe('the audit list', () => {
   });
 
   it('emits only addresses the shared wiki guard accepts', () => {
-    for (const row of auditRows(db)) {
+    for (const row of listRows(db)) {
       const output = toOutputRow(row);
       expect(isWikiPageUrl(output.url)).toBe(true);
       expect(output.url).toBe(pageUrl(row.page));
@@ -270,7 +270,7 @@ describe('the audit list', () => {
     expect(compareRows({ kind: 'method', page: 'p', version: null, id: 7 }, { kind: 'method', page: 'p', version: null, id: 3 })).toBe(4);
     // A scrambled copy sorts back to the same order: the order is a property
     // of the rows, not of how they arrived.
-    const rows = auditRows(db);
+    const rows = listRows(db);
     const scrambled = [...rows].reverse();
     expect([...scrambled].sort(compareRows)).toEqual(rows);
   });
@@ -280,7 +280,7 @@ describe('the audit list', () => {
 
 describe('sliceBatch', () => {
   it('cuts the ordered list into non-overlapping, gap-free batches', () => {
-    const rows = auditRows(db);
+    const rows = listRows(db);
     const size = 3;
     const batches = [];
     for (let n = 1; batches.flat().length < rows.length; n += 1) {
