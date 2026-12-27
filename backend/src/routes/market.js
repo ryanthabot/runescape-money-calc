@@ -1128,11 +1128,12 @@ router.get('/summary', async (req, res, next) => {
 
 // GET /api/market/indexes - the six wiki Grand Exchange market indexes with
 // their day change. Answered from the cache the poller keeps warm. The
-// service refreshes only what is due (a cold cache, a missing price, a series
-// past its TTL or back-off), and a read landing mid-refresh waits for it, so
-// a read never starts a second refresh. One degraded series marks that index
-// stale instead of failing the whole answer: only an empty cache can turn a
-// refresh failure into 502/504.
+// service refreshes only what is due (a cold cache, a price the feed has not
+// answered — a fetched-null price holds for the refresh interval (#1238), a
+// series past its TTL or back-off), and a read landing mid-refresh waits for
+// it, so a read never starts a second refresh. One degraded series marks
+// that index stale instead of failing the whole answer: only an empty cache
+// can turn a refresh failure into 502/504.
 router.get('/indexes', async (req, res, next) => {
   try {
     await marketIndexes.refreshIndexes();

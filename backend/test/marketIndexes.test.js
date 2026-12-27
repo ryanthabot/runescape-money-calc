@@ -96,23 +96,25 @@ describe('refreshIndexes', () => {
     expect(service.hasCompleteIndexes()).toBe(true);
   });
 
-  test('an index the /latest response omits keeps the cache incomplete', async () => {
-    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-    try {
-      const { service, weirdgloop } = setup();
-      weirdgloop.getLatestEntries.mockResolvedValueOnce(
-        latestEntries({ 'GE Rune Index': undefined })
-      );
-      await service.refreshIndexes();
+  // An id the /latest response omits is answered by absence (#1238): the run
+  // stamps the attempt and still fills the series, so the cache converges
+  // instead of missing that index forever, and the row keeps serving nulls.
+  test('an index the /latest response omits is answered and held, its series still cached', async () => {
+    const { service, weirdgloop } = setup();
+    weirdgloop.getLatestEntries.mockResolvedValueOnce(
+      latestEntries({ 'GE Rune Index': undefined })
+    );
+    await service.refreshIndexes();
 
-      expect(service.hasCompleteIndexes()).toBe(false);
-      // The missing index still gets its fixed-order row, answered as nulls.
-      const rune = service.getCachedIndexes().indexes.find((index) => index.id === 'GE Rune Index');
-      expect(rune.price).toBeNull();
-      expect(rune.change).toBeNull();
-    } finally {
-      errorSpy.mockRestore();
-    }
+    // The series lands for the omitted id too, so the cache is complete in
+    // the series sense; the price itself is the feed's answer: null.
+    expect(service.hasCompleteIndexes()).toBe(true);
+    expect(weirdgloop.getLast90d).toHaveBeenCalledWith('GE Rune Index');
+    // The missing index still gets its fixed-order row, answered as nulls.
+    const rune = service.getCachedIndexes().indexes.find((index) => index.id === 'GE Rune Index');
+    expect(rune.price).toBeNull();
+    expect(rune.previous).toBe(95);
+    expect(rune.change).toBeNull();
   });
 
   test('an index the exchange priced 0 serves null, never 0 (#1171)', async () => {
@@ -140,6 +142,69 @@ describe('refreshIndexes', () => {
       expect(metal.updated_at).toBe(TIMESTAMP); // the entry's own fields still land
     } finally {
       errorSpy.mockRestore();
+    }
+  });
+
+  // Regression tests for #1238: a /latest run that leaves an index without a
+  // finite price — the 0-priced shape the client hands over as null (#1171),
+  // or an id the response omits — has answered that index. The answer must
+  // hold, or needsRefresh counts the index as missing on every later read
+  // and each sequential read pays one real /latest request from the shared
+  // politeness budget.
+  test('a null-priced index holds the line instead of re-reading /latest on every read', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service, weirdgloop } = setup();
+      weirdgloop.getLatestEntries.mockResolvedValue(
+        latestEntries({ 'GE Metal Index': { price: null, volume: null, timestamp: TIMESTAMP } })
+      );
+      await service.refreshIndexes();
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(1);
+
+      // Sequential reads while the price stays null: answered from the cache,
+      // no upstream request.
+      await service.refreshIndexes();
+      await service.refreshIndexes();
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(1);
+
+      // Past the refresh interval the feed is probed once — and the next
+      // read inside the fresh interval holds again, not once per read.
+      clock += 5 * 60 * 1000 + 1;
+      await service.refreshIndexes();
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(2);
+      await service.refreshIndexes();
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(2);
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+
+  test('an index the /latest response omits holds the line instead of re-reading /latest on every read', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service, weirdgloop } = setup();
+      weirdgloop.getLatestEntries.mockResolvedValue(
+        latestEntries({ 'GE Rune Index': undefined })
+      );
+      await service.refreshIndexes();
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(1);
+
+      // Sequential reads while the id stays absent: answered from the cache,
+      // no upstream request.
+      await service.refreshIndexes();
+      await service.refreshIndexes();
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(1);
+
+      // Past the refresh interval the feed is probed once, then holds again.
+      clock += 5 * 60 * 1000 + 1;
+      await service.refreshIndexes();
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(2);
+      await service.refreshIndexes();
+      expect(weirdgloop.getLatestEntries).toHaveBeenCalledTimes(2);
+    } finally {
+      nowSpy.mockRestore();
     }
   });
 
@@ -530,24 +595,30 @@ describe('refreshIndexes', () => {
     }
   });
 
-  test('keeps serving a partly warmed cache when the next refresh fails', async () => {
+  test('keeps serving the cached rows when the next refresh fails', async () => {
     const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
     try {
       const { service, weirdgloop } = setup();
-      // The first refresh lands five of six indexes; the second fails. One
-      // missing index must not throw away the five cached ones.
+      // The first refresh's /latest leaves one index unanswered (its id was
+      // omitted) and its series lands; the cache holds all six rows.
       weirdgloop.getLatestEntries
         .mockResolvedValueOnce(latestEntries({ 'GE Rune Index': undefined }))
         .mockRejectedValueOnce(new Error('upstream down'));
 
       await service.refreshIndexes();
-      expect(service.hasCompleteIndexes()).toBe(false);
+      expect(service.hasCompleteIndexes()).toBe(true);
 
+      // Past the held answer the read re-probes; this time /latest fails
+      // outright. One held index must not throw away the cached rows.
+      clock += 5 * 60 * 1000 + 1;
       await expect(service.refreshIndexes()).resolves.toBeUndefined();
       expect(service.getCachedIndexes().indexes).toHaveLength(6);
-      expect(service.hasCompleteIndexes()).toBe(false);
+      expect(service.hasCompleteIndexes()).toBe(true);
       expect(errorSpy).toHaveBeenCalledTimes(1);
     } finally {
+      nowSpy.mockRestore();
       errorSpy.mockRestore();
     }
   });

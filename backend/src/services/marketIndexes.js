@@ -53,8 +53,8 @@ const SERIES_RETRY_MAX_MS = 30 * 60 * 1000;
 // whole refresh again, so an upstream outage is not probed on every read.
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 
-// id -> { price, volume, updatedAt, previous, seriesFetchedAt,
-//         seriesAttemptedAt, seriesFailures }
+// id -> { price, volume, updatedAt, priceAttemptedAt, previous,
+//         seriesFetchedAt, seriesAttemptedAt, seriesFailures }
 const cache = new Map();
 let fetchedAt = null;
 let refreshInFlight = null;
@@ -101,9 +101,12 @@ function seriesDue(entry, now) {
 }
 
 // Whether a refresh would do anything: a price is missing, or a series is
-// due. A recent /latest failure holds the whole refresh back until the
-// interval elapses, so an outage costs one request per interval, not one per
-// read.
+// due. A price the feed answered without — a null price, an id omitted from
+// the response — holds for the refresh interval from the attempt that left
+// it unanswered: the feed's answer is not missing work, so a 0-priced index
+// costs one /latest probe per interval instead of one per read (#1238). A
+// recent /latest failure holds the whole refresh back until the interval
+// elapses, so an outage costs one request per interval, not one per read.
 function needsRefresh(now = Date.now()) {
   if (cache.size === 0) return true;
   if (Number.isFinite(lastLatestFailureAt) && now - lastLatestFailureAt < REFRESH_INTERVAL_MS) {
@@ -111,7 +114,14 @@ function needsRefresh(now = Date.now()) {
   }
   return INDEXES.some((index) => {
     const entry = cache.get(index.id);
-    if (!entry || !Number.isFinite(entry.price)) return true;
+    if (!entry || !Number.isFinite(entry.price)) {
+      // Answered while a /latest run that left this index without a price is
+      // inside the interval; due again once the attempt is older, or when no
+      // attempt is stamped at all.
+      const attemptedAt = entry ? entry.priceAttemptedAt : undefined;
+      if (!Number.isFinite(attemptedAt)) return true;
+      return now - attemptedAt >= REFRESH_INTERVAL_MS;
+    }
     return seriesDue(entry, now);
   });
 }
@@ -127,14 +137,24 @@ async function refresh() {
 
     for (const index of INDEXES) {
       const entry = entries[index.id];
-      if (!entry) continue;
       const current = cache.get(index.id) || {};
-      cache.set(index.id, {
-        ...current,
-        price: entry.price,
-        volume: entry.volume,
-        updatedAt: entry.timestamp || current.updatedAt || null
-      });
+      const next = { ...current };
+      if (entry) {
+        next.price = entry.price;
+        next.volume = entry.volume;
+        next.updatedAt = entry.timestamp || current.updatedAt || null;
+      }
+      if (!entry || !Number.isFinite(entry.price)) {
+        // The run answered this index without a price — the id absent from
+        // the response, or the 0-priced shape the client hands over as null
+        // (#1171). Stamp the attempt (#1238): needsRefresh holds the answer
+        // for the refresh interval, so the index costs one /latest probe per
+        // interval instead of one per read. The entry is created even for an
+        // absent id, so the series loop below still fills its row's
+        // day-change basis.
+        next.priceAttemptedAt = Date.now();
+      }
+      cache.set(index.id, next);
     }
 
     // One series request per due index, all through the weirdgloop client so
@@ -192,11 +212,12 @@ function refreshIndexes() {
   return refreshInFlight;
 }
 
-// True when every index has its 90-day series cached, so the cache holds a
-// value and a day change for all six and a read can answer it as final. The
-// series marks its entry only once it has landed (seriesFetchedAt), so an
-// entry without one — a refresh still in flight, or an index the /latest
-// response never filled — keeps the cache incomplete.
+// True when every index has its 90-day series cached, so the read can answer
+// all six rows from cache (a price the feed answered without keeps serving
+// as null — held, not missing, #1238). The series marks its entry only once
+// it has landed (seriesFetchedAt), so an entry without one — a refresh still
+// in flight, or a series that failed and never landed — keeps the cache
+// incomplete.
 function hasCompleteIndexes() {
   return INDEXES.every((index) => {
     const entry = cache.get(index.id);
