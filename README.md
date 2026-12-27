@@ -728,6 +728,34 @@ Useful env vars: `PORT`, `RS_CALC_HOST`, `RS_CALC_DATA_DIR` (database location),
 `VITE_API_URL` (the backend the UI calls; unset, the dev server uses
 `http://127.0.0.1:3003` and a built app calls the origin that serves the page).
 
+### The wiki content audit (Goal 2)
+
+The full audit reviews every wiki-sourced entry against its wiki page, about 30
+entries per pull request that touches only `backend/src/data/method-reviews.json`,
+so the work can resume at any batch. The tooling is
+`backend/scripts/review-batch.js`; the ledger itself is described under
+Methods above and in DOCUMENTATION.md Part A. One pass:
+
+1. **Harvest by hand.** Point `RS_CALC_DATA_DIR` at a scratch directory, start the
+   backend once, and let the startup refresh run the methods harvest and the
+   guides sync against the live wiki (or POST `/api/methods/harvest` and
+   `/api/guides/sync` yourself). Stop the server. The audit never writes the
+   live data directory.
+2. **Count the work.** `node backend/scripts/review-batch.js list` prints one JSON
+   line per entry that still needs review (methods, their variants, recipes and
+   guides — never seeds, custom methods or guide copies), ordered by kind, page
+   and version, the same order on every machine.
+3. **Cut a worksheet.** `node backend/scripts/review-batch.js batch <n>` prints
+   batch `n` (30 entries by default, `--size` to change) as one JSON document;
+   paste it into the batch's issue. A ledger entry that verifies a row must carry
+   the row's `wikiRevisionId` fingerprint from the worksheet.
+4. **Validate, then open the pull request.** With your finished ledger file,
+   `node backend/scripts/review-batch.js validate <ledger-file> --batch <n>`
+   applies it to a copy of the data directory (never the live one) and reports
+   batch rows still not `verified`, entries that matched no row, entries whose
+   source changed since the review, and the duplicate count. Exit code 1 means
+   the batch is not complete; 0 clears it for the pull request.
+
 ## Local API
 
 The backend is a loopback-only server for this machine, and it checks who is calling

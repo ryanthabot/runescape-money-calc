@@ -1,0 +1,518 @@
+#!/usr/bin/env node
+'use strict';
+
+// The full audit's tooling (Goal 2, issue #1253). The review ledger
+// (src/data/method-reviews.json) and the service that applies it
+// (src/services/reviewLedger.js) exist, but nothing told a reviewer which
+// entries still need review, in what order, or whether a finished batch came
+// out complete. This script is that tooling, over a data directory given by
+// RS_CALC_DATA_DIR (resolved the same way models/database.js resolves it):
+//
+//   node backend/scripts/review-batch.js list
+//     Every wiki-sourced row the ledger manages -- methods and their variants
+//     (wiki-mmg), wiki recipes (wiki-recipe) and wiki guides -- that still
+//     needs review: review_status is 'unreviewed', or its review_reason is
+//     'source changed since review' (a reviewed entry whose source moved on
+//     returns to unreviewed). One JSON line per row, ordered by kind, then
+//     page, then version, all compared by UTF-16 code units so the list is
+//     the same on every machine and every run over the same data. Seeds,
+//     custom methods and guide copies are never listed: they are not
+//     wiki-sourced review targets.
+//
+//   node backend/scripts/review-batch.js batch <n> [--size 30]
+//     Rows (n-1)*size .. n*size-1 of that order as one JSON document
+//     { batch, size, total, count, rows } -- the worksheet pasted into the
+//     batch's issue. Nothing is ever written under backend/.
+//
+//   node backend/scripts/review-batch.js validate <ledger-file> --batch <n> [--size 30]
+//     Applies the given ledger file to a COPY of the data directory (a temp
+//     folder; the live database is never opened for writing) and reports, as
+//     one JSON document: batch rows still not 'verified', ledger entries that
+//     matched no row, ledger entries whose wikiRevisionId no longer equals
+//     the row's recorded fingerprint ('source changed since review'), and the
+//     duplicate count among the rows the app serves. Exit code 1 when any
+//     row of the batch is unverified or any entry matched nothing, 2 on a
+//     usage error, 0 on a complete batch.
+//
+// No command writes the live data directory: list and batch read the
+// database through a read-only handle, validate works only on the copy.
+//
+// The audit procedure this serves is in README.md (Development, "The wiki
+// content audit"): run a methods harvest and a guides sync by hand against a
+// scratch RS_CALC_DATA_DIR, `list` for the count, `batch <n>` for the
+// worksheet, `validate` on the finished ledger before opening the pull
+// request -- one pull request per batch of about 30 entries, touching only
+// the ledger.
+//
+// The pure parts (parseArgs, compareRows, sliceBatch, auditRows, toOutputRow,
+// runValidate) are exported for backend/test/reviewBatch.test.js; requiring
+// this file runs nothing.
+
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const Database = require('better-sqlite3');
+
+const reviewLedger = require('../src/services/reviewLedger');
+const { ensureMethodColumns } = require('../src/services/methodsSeed');
+const { pageUrl } = require('../src/services/wiki');
+const { compareCodeUnits } = require('../src/services/compareCodeUnits');
+
+const DB_FILENAME = 'runescape_calc.db';
+const DEFAULT_BATCH_SIZE = 30;
+// What applyReviewLedger writes on a row whose recorded source state no
+// longer matches its verified entry's wikiRevisionId.
+const CHANGED_REASON = 'source changed since review';
+
+const USAGE = `Usage:
+  node backend/scripts/review-batch.js list
+  node backend/scripts/review-batch.js batch <n> [--size 30]
+  node backend/scripts/review-batch.js validate <ledger-file> --batch <n> [--size 30]
+
+The data directory comes from RS_CALC_DATA_DIR (the same resolution the app
+uses: the environment variable, else %APPDATA%\\runescape-calc\\data, else
+backend/data).
+
+  list      One JSON line per wiki-sourced row that still needs review
+            (methods, variants, recipes, guides; never seeds, custom methods
+            or guide copies), ordered by kind, page and version in UTF-16
+            code-unit order.
+  batch     Rows (n-1)*size .. n*size-1 of that order as one JSON document:
+            the worksheet for the batch's issue.
+  validate  Apply the ledger file to a copy of the data directory and report
+            unverified batch rows, entries that matched no row, entries whose
+            source changed since the review, and the duplicate count. Exit
+            code 0 when the batch is complete, 1 when a batch row is
+            unverified or an entry matched nothing, 2 on a usage error.
+
+The data directory must hold a harvested database (run the app or its
+harvest once against it first).`;
+
+// --- Argument parsing (pure) -----------------------------------------------
+
+function isPositiveInteger(value) {
+  return Number.isInteger(value) && value > 0;
+}
+
+function parseIntFlag(value) {
+  if (typeof value !== 'string' || value.trim() === '') return NaN;
+  return Number(value);
+}
+
+/**
+ * Parses the command line. Returns { command, ledger, batch, size, help,
+ * errors } -- errors is non-empty when the invocation is malformed; the
+ * caller prints the usage and exits 2.
+ *
+ * @param {string[]} argv process.argv.slice(2)
+ */
+function parseArgs(argv) {
+  const args = { command: null, ledger: null, batch: null, size: DEFAULT_BATCH_SIZE, help: false, errors: [] };
+  const [first] = argv;
+
+  if (first === '--help' || first === '-h') {
+    args.help = true;
+    return args;
+  }
+  if (first !== 'list' && first !== 'batch' && first !== 'validate') {
+    args.errors.push(`unknown command ${JSON.stringify(first ?? '')}; expected list, batch or validate`);
+    return args;
+  }
+  args.command = first;
+
+  const positional = [];
+  for (let i = 1; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === '--size') {
+      const value = parseIntFlag(argv[i + 1]);
+      if (!isPositiveInteger(value)) {
+        args.errors.push('--size must be a positive integer');
+      } else {
+        args.size = value;
+      }
+      i += 1;
+    } else if (arg === '--batch') {
+      const value = parseIntFlag(argv[i + 1]);
+      if (!isPositiveInteger(value)) {
+        args.errors.push('--batch must be a positive integer');
+      } else {
+        args.batch = value;
+      }
+      i += 1;
+    } else {
+      positional.push(arg);
+    }
+  }
+
+  if (first === 'batch' || first === 'validate') {
+    // `batch <n>` takes n as its positional; validate names the batch with
+    // --batch so the ledger file can take the positional slot.
+    if (first === 'batch') {
+      const n = parseIntFlag(positional.shift());
+      if (!isPositiveInteger(n)) args.errors.push('batch needs a positive batch number: batch <n>');
+      else args.batch = n;
+    } else {
+      if (!isPositiveInteger(args.batch)) args.errors.push('validate needs --batch <n>: which batch the ledger should complete');
+      const ledger = positional.shift();
+      if (!ledger) args.errors.push('validate needs the path of the ledger file to apply');
+      else args.ledger = ledger;
+    }
+  }
+  if (positional.length > 0) {
+    args.errors.push(`unexpected argument ${JSON.stringify(positional[0])}`);
+  }
+  return args;
+}
+
+// --- Data directory ----------------------------------------------------------
+
+// Mirrors models/database.js's resolveDataDir (that module is not exported
+// and is protected, so this reads the same environment the app does instead
+// of opening anything).
+function resolveDataDir() {
+  if (process.env.RS_CALC_DATA_DIR) {
+    return path.resolve(process.env.RS_CALC_DATA_DIR);
+  }
+  if (process.platform === 'win32' && process.env.APPDATA) {
+    return path.join(process.env.APPDATA, 'runescape-calc', 'data');
+  }
+  return path.join(__dirname, '..', 'data');
+}
+
+// The script's own handle, deliberately not models/database's cached opener:
+// its getDatabase() logs to stdout (which would corrupt the JSON output) and
+// opens read-write. list and batch read read-only; validate opens its copy.
+function openDatabase(dataDir, { readonly = false } = {}) {
+  const dbPath = path.join(dataDir, DB_FILENAME);
+  if (!fs.existsSync(dbPath)) {
+    throw new Error(
+      `no database at ${dbPath}; run the methods harvest and the guides sync against this data directory first`
+    );
+  }
+  return new Database(dbPath, readonly ? { readonly: true } : undefined);
+}
+
+// --- The audit list ----------------------------------------------------------
+
+// The wiki's version label of a folded variant: one label stored beside its
+// aliases (methods.version / version_label / variant_label), null for a row
+// that is its whole page. Recipes carry none -- their variant_key is an
+// input/output hash, not a label.
+function versionLabel(row) {
+  if (row.version != null) return String(row.version);
+  if (row.version_label != null) return String(row.version_label);
+  if (row.variant_label != null) return String(row.variant_label);
+  return null;
+}
+
+// The ledger's own key for a row: produced by reviewLedger.identityKey, never
+// a second copy of that format.
+function rowIdentityKey(kind, page, version) {
+  return reviewLedger.identityKey({ kind, identity: { game: 'rs3', page, version } });
+}
+
+// Total order over the audit rows: kind, then page, then version, all by
+// UTF-16 code units (the one machine-read ordering, services/compareCodeUnits.js
+// -- localeCompare would reorder the list under another OS locale), the row id
+// last so two rows sharing an identity (two recipes on one page) still keep a
+// fixed place. The sort is therefore independent of insertion order.
+function compareRows(a, b) {
+  const kind = compareCodeUnits(a.kind, b.kind);
+  if (kind !== 0) return kind;
+  const page = compareCodeUnits(a.page || '', b.page || '');
+  if (page !== 0) return page;
+  const version = compareCodeUnits(a.version || '', b.version || '');
+  if (version !== 0) return version;
+  return a.id - b.id;
+}
+
+// Every wiki-sourced row the ledger manages that still needs review, over an
+// open database handle: methods with source 'wiki-mmg' or 'wiki-recipe' and
+// guides with origin 'wiki' whose review_status is 'unreviewed' or whose
+// review_reason is 'source changed since review'. A row the ledger reviewed
+// and whose source has not moved on ('verified', or a deliberate 'outdated'/
+// 'duplicate') is not audit work and stays out. Internal rows carry the table
+// and id so validate can re-read them after applying a ledger; the JSON
+// output is toOutputRow's.
+function auditRows(db) {
+  const methods = db
+    .prepare(
+      `SELECT id, source, name, wiki_page, version, version_label, variant_label,
+              wiki_page_id, wiki_revision_id, review_status, review_reason
+         FROM methods
+        WHERE source IN ('wiki-mmg', 'wiki-recipe')
+          AND (review_status = 'unreviewed' OR review_reason = ?)
+        ORDER BY id`
+    )
+    .all(CHANGED_REASON);
+  const guides = db
+    .prepare(
+      `SELECT id, name, wiki_key, wiki_page_id, wiki_revision_id, review_status, review_reason
+         FROM guides
+        WHERE origin = 'wiki'
+          AND (review_status = 'unreviewed' OR review_reason = ?)
+        ORDER BY id`
+    )
+    .all(CHANGED_REASON);
+
+  const rows = [];
+  for (const row of methods) {
+    // A wiki row without its page title has no ledger identity to review
+    // against; the harvest always writes one, so this only skips damage.
+    if (!row.wiki_page) continue;
+    rows.push({
+      table: 'methods',
+      id: row.id,
+      kind: row.source === 'wiki-recipe' ? 'recipe' : 'method',
+      page: row.wiki_page,
+      version: versionLabel(row),
+      pageId: row.wiki_page_id,
+      wikiRevisionId: row.wiki_revision_id,
+      title: row.name,
+      reviewStatus: row.review_status,
+      reviewReason: row.review_reason
+    });
+  }
+  for (const row of guides) {
+    if (!row.wiki_key) continue;
+    rows.push({
+      table: 'guides',
+      id: row.id,
+      kind: 'guide',
+      page: row.wiki_key,
+      version: null,
+      pageId: row.wiki_page_id,
+      wikiRevisionId: row.wiki_revision_id,
+      title: row.name,
+      reviewStatus: row.review_status,
+      reviewReason: row.review_reason
+    });
+  }
+  return rows.sort(compareRows);
+}
+
+// The one JSON shape of a listed row, exactly the fields the worksheet needs.
+function toOutputRow(row) {
+  return {
+    kind: row.kind,
+    identityKey: rowIdentityKey(row.kind, row.page, row.version),
+    page: row.page,
+    version: row.version,
+    pageId: row.pageId,
+    wikiRevisionId: row.wikiRevisionId,
+    // The canonical page address, built the one way methods and guides
+    // already build it (services/wiki.js pageUrl) -- the form
+    // shared/wikiUrl.js accepts.
+    url: pageUrl(row.page),
+    title: row.title
+  };
+}
+
+// Rows (n-1)*size .. n*size-1 of the ordered list. n past the end is an
+// empty batch, so the batches stop cleanly after the last one.
+function sliceBatch(rows, n, size) {
+  const start = (n - 1) * size;
+  return rows.slice(start, start + size);
+}
+
+// --- validate ----------------------------------------------------------------
+
+function changedSourceRows(db) {
+  const changed = [];
+  const statements = [
+    [
+      `SELECT id, source, wiki_page, version, version_label, variant_label, wiki_revision_id
+         FROM methods WHERE review_reason = ?`,
+      'methods'
+    ],
+    [`SELECT id, wiki_key, wiki_revision_id FROM guides WHERE review_reason = ?`, 'guides']
+  ];
+  for (const [sql, table] of statements) {
+    for (const row of db.prepare(sql).all(CHANGED_REASON)) {
+      const kind = table === 'guides' ? 'guide' : row.source === 'wiki-recipe' ? 'recipe' : 'method';
+      const page = table === 'guides' ? row.wiki_key : row.wiki_page;
+      if (!page) continue;
+      changed.push({
+        identityKey: rowIdentityKey(kind, page, table === 'guides' ? null : versionLabel(row)),
+        page,
+        recorded: row.wiki_revision_id
+      });
+    }
+  }
+  return changed.sort((a, b) => compareCodeUnits(a.identityKey, b.identityKey));
+}
+
+/**
+ * Applies the ledger file to a copy of the data directory and reports what
+ * the batch still owes. The live database is never opened: the whole data
+ * directory is copied into a fresh temp folder and only the copy is written
+ * (the ledger apply, its PRAGMA-guarded column steps and SQLite's own
+ * journals all land there).
+ *
+ * Returns { code, report } -- code 0 on a complete batch, 1 when a batch row
+ * is unverified, an entry matched nothing, or the ledger itself does not
+ * validate -- or { code: 2, error } on a usage problem (unreadable ledger,
+ * no database in the data directory).
+ *
+ * @param {{ dataDir: string, ledgerFile: string, batch: number, size?: number }} options
+ */
+function runValidate({ dataDir, ledgerFile, batch, size = DEFAULT_BATCH_SIZE }) {
+  const ledgerPath = path.resolve(ledgerFile);
+  let ledger;
+  try {
+    ledger = JSON.parse(fs.readFileSync(ledgerPath, 'utf8'));
+  } catch (error) {
+    return { code: 2, error: `could not read the ledger file ${ledgerPath}: ${error.message}` };
+  }
+  const dbPath = path.join(dataDir, DB_FILENAME);
+  if (!fs.existsSync(dbPath)) {
+    return {
+      code: 2,
+      error: `no database at ${dbPath}; run the methods harvest and the guides sync against this data directory first`
+    };
+  }
+
+  const copyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rscalc-review-'));
+  fs.cpSync(dataDir, copyDir, { recursive: true });
+  let db;
+  try {
+    // A plain handle on the copy, deliberately not models/database's cached
+    // opener: the live data directory stays untouched for the whole run.
+    db = new Database(path.join(copyDir, DB_FILENAME));
+    ensureMethodColumns(db); // identity columns (a pre-#19 database copied as-is)
+    const rows = auditRows(db); // the list the batches were cut from, ids intact
+    const batchRows = sliceBatch(rows, batch, size);
+    const result = reviewLedger.applyReviewLedger({ db, ledger });
+
+    const report = {
+      ledger: ledgerPath,
+      dataDir: path.resolve(dataDir),
+      batch,
+      size,
+      total: rows.length,
+      count: batchRows.length,
+      unverifiedRows: [],
+      unmatchedEntries: [],
+      changedSources: [],
+      duplicateCount: 0,
+      ok: false
+    };
+    if (!result.applied) {
+      // The ledger never touched the copy: report its problems and fail.
+      report.problems = result.problems;
+      return { code: 1, report };
+    }
+
+    const getStatus = {
+      methods: db.prepare('SELECT review_status, review_reason FROM methods WHERE id = ?'),
+      guides: db.prepare('SELECT review_status, review_reason FROM guides WHERE id = ?')
+    };
+    report.unverifiedRows = batchRows
+      .map((row) => ({ row, now: getStatus[row.table].get(row.id) }))
+      .filter(({ now }) => !now || now.review_status !== 'verified')
+      .map(({ row, now }) => ({
+        identityKey: rowIdentityKey(row.kind, row.page, row.version),
+        title: row.title,
+        reviewStatus: now ? now.review_status : null,
+        reviewReason: now ? now.review_reason : null
+      }));
+    report.unmatchedEntries = [...result.unmatched].sort((a, b) => compareCodeUnits(a, b));
+    // A verified entry whose wikiRevisionId no longer equals the row's
+    // recorded fingerprint: applyReviewLedger left the row unreviewed with
+    // 'source changed since review'. `recorded` is the fingerprint to copy
+    // into the ledger entry (or the prompt to re-check the page).
+    report.changedSources = changedSourceRows(db);
+    // The duplicate count the user is shown: every row the app serves that
+    // the ledger marks duplicate (seeds included -- they are visible too).
+    report.duplicateCount =
+      db
+        .prepare(
+          "SELECT COUNT(*) AS c FROM methods WHERE source IN ('seed', 'wiki-mmg', 'wiki-recipe') AND review_status = 'duplicate'"
+        )
+        .get().c +
+      db.prepare("SELECT COUNT(*) AS c FROM guides WHERE origin = 'wiki' AND review_status = 'duplicate'").get().c;
+    report.ok = report.unverifiedRows.length === 0 && report.unmatchedEntries.length === 0;
+    return { code: report.ok ? 0 : 1, report };
+  } finally {
+    if (db) db.close();
+    fs.rmSync(copyDir, { recursive: true, force: true });
+  }
+}
+
+// --- Commands ----------------------------------------------------------------
+
+function listCommand(db) {
+  for (const row of auditRows(db)) {
+    console.log(JSON.stringify(toOutputRow(row)));
+  }
+}
+
+function batchCommand(db, n, size) {
+  const rows = auditRows(db);
+  const slice = sliceBatch(rows, n, size);
+  console.log(
+    JSON.stringify(
+      { batch: n, size, total: rows.length, count: slice.length, rows: slice.map(toOutputRow) },
+      null,
+      2
+    )
+  );
+}
+
+function main(argv) {
+  const args = parseArgs(argv);
+  if (args.help || args.errors.length > 0) {
+    for (const error of args.errors) console.error(`review-batch: ${error}`);
+    console.error(USAGE);
+    process.exitCode = args.errors.length > 0 ? 2 : 0;
+    return;
+  }
+
+  if (args.command === 'list' || args.command === 'batch') {
+    let db;
+    try {
+      db = openDatabase(resolveDataDir(), { readonly: true });
+    } catch (error) {
+      console.error(`review-batch: ${error.message}`);
+      process.exitCode = 2;
+      return;
+    }
+    try {
+      if (args.command === 'list') listCommand(db);
+      else batchCommand(db, args.batch, args.size);
+    } finally {
+      db.close();
+    }
+    return;
+  }
+  const { code, report, error } = runValidate({
+    dataDir: resolveDataDir(),
+    ledgerFile: args.ledger,
+    batch: args.batch,
+    size: args.size
+  });
+  if (error) {
+    console.error(`review-batch: ${error}`);
+    process.exitCode = 2;
+    return;
+  }
+  console.log(JSON.stringify(report, null, 2));
+  process.exitCode = code;
+}
+
+module.exports = {
+  DEFAULT_BATCH_SIZE,
+  CHANGED_REASON,
+  USAGE,
+  parseArgs,
+  resolveDataDir,
+  versionLabel,
+  rowIdentityKey,
+  compareRows,
+  auditRows,
+  toOutputRow,
+  sliceBatch,
+  runValidate
+};
+
+if (require.main === module) main(process.argv.slice(2));

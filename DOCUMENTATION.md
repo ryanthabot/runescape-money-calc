@@ -245,6 +245,26 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   PRAGMA-guarded step (SQLite has no `ADD COLUMN IF NOT EXISTS`; the migration file records
   it the way `006_wiki_identity.sql` and `020_offer_reader_ingest.sql` do). Nothing is
   hidden, ranked or labelled by the status yet.
+  The **full audit's tooling** is `backend/scripts/review-batch.js` (issue #1253), which
+  reads the data directory `RS_CALC_DATA_DIR` names and never writes the live one. `list`
+  prints one JSON line per wiki-sourced row still needing review — `review_status`
+  'unreviewed', or `review_reason` 'source changed since review' — as `kind`, the ledger's
+  own `identityKey` (through `reviewLedger.identityKey`), `page`, `version`,
+  `wiki_page_id`, the recorded `wikiRevisionId` fingerprint, the canonical wiki address and
+  the title; seeds, custom methods and guide copies are never listed. `batch <n>
+  [--size 30]` prints rows `(n-1)*size .. n*size-1` of that order as the worksheet
+  document `{ batch, size, total, count, rows }`. `validate <ledger-file> --batch <n>
+  [--size 30]` copies the data directory into a fresh temp folder, applies the given
+  ledger to the copy only (its own `better-sqlite3` handle, so the cached opener — and the
+  live database — are never touched), and reports as one JSON document the batch rows
+  still not `verified`, the entries that matched no row, the entries whose
+  `wikiRevisionId` no longer equals the row's recorded fingerprint (the rows left
+  'source changed since review', each with the fingerprint to copy), and the duplicate
+  count among the rows the app serves (seeds included). It exits 1 when a batch row is
+  unverified, an entry matched nothing, or the ledger itself does not validate, 0 on a
+  complete batch, 2 on a usage error. The audit procedure is in README.md, Development,
+  "The wiki content audit": one pull request per batch of about 30 entries, touching only
+  the ledger, validated before it opens.
 - **Startup wiki refresh** (`services/wikiRefresh.js`): after the market poller/backfill,
   every server start re-runs the methods harvest (`services/wikiHarvest.js`) and the guides
   sync in the background when their stored timestamps (`harvest_meta.methods_last_harvest`,
