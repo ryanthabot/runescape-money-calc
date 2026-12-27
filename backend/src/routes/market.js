@@ -86,12 +86,14 @@ function resolveRunePrices(mapping) {
     return runePriceCache;
   }
   const byId = new Map(mapping.map((item) => [item.id, item]));
-  const nature = byId.get(NATURE_RUNE_ID);
-  const fire = byId.get(FIRE_RUNE_ID);
+  // The catalogue's 0 for a rune it lists is an unknown exchange price, and a
+  // rune it does not list at all is unknown too: both are null here, never a
+  // free rune. Callers must treat a cost built from null as unknown.
+  const runePrice = (rune) => (rune && rune.price > 0 ? rune.price : null);
   runePriceCache = {
     at: Date.now(),
-    nature: nature ? nature.price || 0 : null,
-    fire: fire ? fire.price || 0 : null
+    nature: runePrice(byId.get(NATURE_RUNE_ID)),
+    fire: runePrice(byId.get(FIRE_RUNE_ID))
   };
   return runePriceCache;
 }
@@ -157,7 +159,8 @@ function buildAlchView(item, runeCost, profit, statusMap) {
     highalch: item.highalch,
     runeCost,
     profit,
-    profitPct: hasPrice && price > 0 ? round2((profit / price) * 100) : null,
+    // A null profit (unknown rune cost) stays null: null / price is 0 in JS.
+    profitPct: hasPrice && profit !== null ? round2((profit / price) * 100) : null,
     volume: item.volume || 0,
     limit: item.limit || null,
     members: Boolean(item.members),
@@ -347,7 +350,9 @@ router.get('/screener', async (req, res, next) => {
 // a fire staff supplies the fire rune for standard spellbook alching; set it
 // to 1 when pricing casts made without a staff. Items without a GE price are
 // included (price/profit render as null — you can't buy them, but their alch
-// value still shows); min_profit/min_volume only filter when provided.
+// value still shows); a rune with no exchange price makes the rune cost and
+// every profit built on it null too (unknown, never free);
+// min_profit/min_volume only filter when provided.
 // sort: profit (default) | highalch | price | profit_pct | volume.
 router.get('/alch', async (req, res, next) => {
   try {
@@ -414,7 +419,12 @@ router.get('/alch', async (req, res, next) => {
     const mapping = await weirdgloop.getItemMapping();
     const runes = resolveRunePrices(mapping);
     const fireRuneCount = fireRunes.value === undefined ? 0 : fireRunes.value;
-    const runeCost = (runes.nature || 0) + (runes.fire || 0) * fireRuneCount;
+    // A cost that needs a rune with no known price is unknown, never a
+    // partial sum: the fire price matters only when fire runes are counted.
+    const runeCost =
+      runes.nature === null || (fireRuneCount > 0 && runes.fire === null)
+        ? null
+        : runes.nature + (runes.fire || 0) * fireRuneCount;
     // No default profit floor — every alchable item shows unless the caller
     // explicitly asks for one (null-profit items drop out when a floor is set).
     const profitFloor = minProfit.value === undefined ? null : minProfit.value;
@@ -431,7 +441,7 @@ router.get('/alch', async (req, res, next) => {
       if (membersFilter.value === 'members' && !item.members) continue;
 
       const hasPrice = price > 0;
-      const profit = hasPrice ? item.highalch - price - runeCost : null;
+      const profit = hasPrice && runeCost !== null ? item.highalch - price - runeCost : null;
 
       if (profitFloor !== null && (profit === null || profit < profitFloor)) continue;
 
