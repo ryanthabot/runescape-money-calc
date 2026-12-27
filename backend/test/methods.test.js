@@ -21,6 +21,7 @@ const request = require('supertest');
 const app = require('../src/index');
 const wikiTitles = require('../src/services/wikiTitles');
 const { NAME_MAX } = require('../src/middleware/validate');
+const weirdgloop = require('../src/services/weirdgloop');
 
 // Method writes schedule the debounced pending-titles pass; cancel it so no
 // pass fires after Jest tears the environment down.
@@ -466,6 +467,72 @@ describe('PUT /api/methods/:id', () => {
     expect(after.name).toBe('Untouched method');
     expect(after.skill).toBe('Cooking');
     expect(after.iterations_per_hour).toBe(100);
+  });
+
+  // The 400 is decided from the body's own keys (#1186): a no-op PUT must not
+  // pay the item-catalogue read the validator needs, so the index stays
+  // untouched when the answer is the no-field 400.
+  it('answers the no-field 400 without reading the item catalogue', async () => {
+    const created = await request(app).post('/api/methods').send({ name: 'Cheap reject' });
+    expect(created.status).toBe(201);
+    const id = created.body.method.id;
+
+    weirdgloop.getItemMapping.mockClear();
+    const res = await request(app).put(`/api/methods/${id}`).send({ nonsense: 'x' });
+    expect(res.status).toBe(400);
+    expect(res.body.error.message).toMatch(/No fields to update/);
+    expect(weirdgloop.getItemMapping).not.toHaveBeenCalled();
+  });
+
+  // The no-field 400 and the write loop must key off the same field set
+  // (#1186): one PUT per accepted field proves each one the route names is
+  // one the loop writes — a list drift answers 400 (or a silent success)
+  // here instead of writing nothing and saying "Method updated successfully".
+  it('writes every field the no-field message names, one PUT each', async () => {
+    const created = await request(app).post('/api/methods').send({ name: 'Sweep method' });
+    expect(created.status).toBe(201);
+    const id = created.body.method.id;
+
+    const cases = [
+      ['name', { name: 'Swept name' }, (m) => expect(m.name).toBe('Swept name')],
+      ['skill', { skill: 'Smithing' }, (m) => expect(m.skill).toBe('Smithing')],
+      ['category', { category: 'combat' }, (m) => expect(m.category).toBe('combat')],
+      ['members', { members: false }, (m) => expect(m.members).toBe(false)],
+      ['description', { description: 'Swept description' }, (m) => expect(m.description).toBe('Swept description')],
+      ['wiki_url', { wiki_url: 'https://runescape.wiki/w/Fletching' }, (m) => expect(m.wiki_url).toBe('https://runescape.wiki/w/Fletching')],
+      ['intensity', { intensity: 'High' }, (m) => expect(m.intensity).toBe('High')],
+      ['requirements', { requirements: [{ type: 'skill', label: 'Smithing 40' }] }, (m) => {
+        expect(m.requirements).toHaveLength(1);
+        expect(m.requirements[0].label).toBe('Smithing 40');
+      }],
+      ['inputs', { inputs: [{ id: 440, quantity: 2 }] }, (m) => {
+        expect(m.inputs).toHaveLength(1);
+        expect(m.inputs[0].id).toBe(440);
+        expect(m.inputs[0].quantity).toBe(2);
+      }],
+      ['outputs', { outputs: [{ id: 2353, quantity: 1 }] }, (m) => {
+        expect(m.outputs).toHaveLength(1);
+        expect(m.outputs[0].id).toBe(2353);
+        expect(m.outputs[0].quantity).toBe(1);
+      }],
+      ['base_xp', { base_xp: 100 }, (m) => expect(m.base_xp).toBe(100)],
+      ['iterations_per_hour', { iterations_per_hour: 700 }, (m) => expect(m.iterations_per_hour).toBe(700)]
+    ];
+
+    // The message names exactly the fields the route accepts: every field
+    // the sweep below writes must be named here (#1186).
+    const noFieldMessage = (await request(app).put(`/api/methods/${id}`).send({}))
+      .body.error.message;
+    expect(noFieldMessage).toMatch(/No fields to update/);
+    for (const [field] of cases) {
+      expect(noFieldMessage).toContain(field);
+    }
+
+    for (const [, body, landed] of cases) {
+      const res = await request(app).put(`/api/methods/${id}`).send(body);
+      expect(res.status).toBe(200);
+      landed(res.body.method);
+    }
   });
 
   it('a rejected PUT leaves wiki_url unchanged', async () => {
