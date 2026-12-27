@@ -23,7 +23,7 @@ import WikiLink from '../components/WikiLink';
 import {
   CheckIcon, ChevronDownIcon, ChevronUpIcon, EyeIcon, PlusIcon, SearchIcon, TrashIcon
 } from '../components/icons';
-import { formatDateWords, fromStoredUtc } from '../dateTime';
+import { formatDateLong, fromStoredUtc } from '../dateTime';
 import { pricesFetchedAt, watchlistPrice } from '../priceKind';
 import { useEditFocus } from '../useEditFocus';
 import '../styles/Watchlist.css';
@@ -394,7 +394,7 @@ function Watchlist() {
       label: 'Added',
       card: 'line',
       render: (item) => {
-        const day = formatDateWords(fromStoredUtc(item.created_at));
+        const day = formatDateLong(fromStoredUtc(item.created_at));
         return day === null ? <UnknownFigure /> : day;
       }
     },

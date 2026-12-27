@@ -62,7 +62,7 @@ beforeEach(() => {
   api.getPrices.mockResolvedValue(PRICES);
 });
 
-// Frequent Items in the direction (docs/design/direction.md, section 6.18).
+// Frequent Items in the direction (docs/design/direction.md, section 6.19).
 describe('frequent items in the direction', () => {
   it('is the direction’s page header: the title, a one-line subtitle and the wiki attribution line', async () => {
     renderPage();

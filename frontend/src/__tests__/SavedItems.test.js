@@ -226,7 +226,7 @@ describe('saved items prices', () => {
   });
 });
 
-// The direction's page (docs/design/direction.md, section 6.18): the shared
+// The direction's page (docs/design/direction.md, section 6.19): the shared
 // header, the shared DataTable in the layout's own arrangement, and the row's
 // own actions in place.
 describe('saved items in the direction', () => {

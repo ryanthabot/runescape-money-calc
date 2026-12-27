@@ -4,7 +4,6 @@ import {
   formatTimestamp,
   formatDate,
   formatDateLong,
-  formatDateWords,
   formatChartDay,
   formatChartMonth,
   fromStoredUtc
@@ -79,21 +78,6 @@ describe('dateTime — the shared en-US date/time formatter', () => {
       expect(formatDateLong('nope')).toBe('nope');
       // A day the calendar does not have is not formatted into one.
       expect(formatDateLong('2026-02-30')).toBe('2026-02-30');
-    });
-  });
-
-  // The date in words for a column that says when something was added
-  // (docs/design/direction.md, section 6.19).
-  describe('formatDateWords', () => {
-    it('formats a date in words, without a time', () => {
-      expect(formatDateWords(new Date(2026, 11, 18))).toBe('Dec 18, 2026');
-      expect(formatDateWords(new Date(2026, 0, 5))).toBe('Jan 5, 2026');
-    });
-
-    it('renders nothing for missing input and falls back on garbage', () => {
-      expect(formatDateWords(null)).toBeNull();
-      expect(formatDateWords('')).toBeNull();
-      expect(formatDateWords('nope')).toBe('nope');
     });
   });
 
