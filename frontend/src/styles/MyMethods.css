@@ -6,7 +6,7 @@
 .my-methods-page {
   /* The list scrolls inside the shared table frame (the 70vh default), like
      every other chunked list: the sentinel only reports the end when the
-     player actually reaches it (#1173). */
+     player actually reaches it (issue 1173). */
   max-width: 1100px;
 }
 
