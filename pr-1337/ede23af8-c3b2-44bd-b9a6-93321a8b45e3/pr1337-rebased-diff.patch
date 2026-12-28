@@ -1,0 +1,1020 @@
+diff --git a/DOCUMENTATION.md b/DOCUMENTATION.md
+index a16abd06..cbf4954a 100644
+--- a/DOCUMENTATION.md
++++ b/DOCUMENTATION.md
+@@ -808,7 +808,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
+   serves stored rows only and never starts the harvest. It states what it does not cover: disassembly is
+   a separate money-maker on its own route, no money-maker duplicates a Methods row, the
+   Grand Exchange sale tax and the donation bin's 40% are not subtracted, and only the
+-  outfit's flat XP buff is modelled.
++  outfit's flat XP buff is modelled. With `?profile=` every collection gains its
++  verdict from its stored Archaeology level (the shared requirement matcher's
++  `can_do`/`missing_requirements`/`uncheckable_requirements`); `can_do=1` keeps only
++  the can-do collections, with `count` and `prices_known` recomputed over the
++  survivors, and an unknown profile answers 404 before the store is read.
+   The response's `wiki` block carries the wiki attribution line's source (page, module and
+   access date); the licence line "Data from the RuneScape Wiki" renders on the screen when
+   the design lead builds it.
+@@ -1325,6 +1329,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
+   pair) is answered as not covered with the reason and, when the store has one, the
+   wiki-stated yield labelled `wiki-stated`; the GET starts no harvest or sync, only the
+   cached pricing path. It complements Methods and never duplicates a Methods row.
++  With `?profile=` the seed's stored level is the verdict (`can_do`,
++  `missing_requirements`, `uncheckable_requirements`), an unknown profile answers 404
++  before the catalogue is read and `can_do=1` answers 404 (`Seed not available to
++  this profile`) for a seed the character cannot grow; the character's own Farming
++  level then defaults the yield input (labelled `level_kind: 'profile'`), an explicit
++  `?level=` still winning over it (`user-entered`), and the no-profile fallback stays
++  the seed's requirement.
+ - **Calculators: PvM drop value** (`backend/src/routes/calculators.js`):
+   `GET /api/calculators/drops?monster=&kills_per_hour=` serves one monster page's stored
+   stats (every `monsters` version) and every stored drop line (`monster_drops`), each
+@@ -1361,7 +1372,15 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
+   per-version drop tables (the store keys drops by page), rarities the wiki states
+   only as a word with no exact `Alt Rarities` statement, and the rare drop table's
+   inner table. Unknown monsters answer 404; a missing
+-  monster or a malformed `kills_per_hour` answers 400.
++  monster or a malformed `kills_per_hour` answers 400. With `?profile=` each monster
++  version gains its verdict from the shared requirement matcher: the version's stored
++  Slayer level is the player requirement ("Slayer 70"), and a members-only flag is a
++  requirement the profile cannot check, so it is reported uncheckable and never
++  filters; the monster's own combat level and life points are its stats, never
++  requirements. `can_do=1` keeps only the can-do versions and answers 404
++  (`Monster not available to this profile`) when the page had versions and none
++  survives; a drops-only store (no versions) is served unchanged; an unknown profile
++  answers 404 before the catalogue is read.
+ - **Calculators: Smithing profit** (`backend/src/routes/calculators.js`, arithmetic in
+   the pure `services/smithingProfit.js`): `GET /api/calculators/smithing?metal=` serves
+   one metal's rows from the wiki's own Smithing profit calculator
+@@ -1385,7 +1404,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
+   variants, the elder rune and primal metals) and carries the response's `wiki` block —
+   the wiki attribution line's source (page, module and access date). The
+   Calculators page's Smithing screen shows it: pick a metal to see the bar's
+-  price, the ranked rows and the not-covered list.
++  price, the ranked rows and the not-covered list. With `?profile=` every row gains
++  its verdict from its stored Smithing level (the shared requirement matcher's
++  `can_do`/`missing_requirements`/`uncheckable_requirements`), `can_do=1` keeps only
++  the rows the character can smith (best-first order preserved), and an unknown
++  profile answers 404 before the catalogue is read.
+ - **Calculators: skill XP** (`backend/src/routes/calculators.js`, arithmetic in
+   `services/xpCalculator.js`, XP-to-target from `shared/xpCurve.js`):
+   `GET /api/calculators/xp?skill=&from=&to=` answers what reaching a level range in one
+@@ -1726,6 +1749,28 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
+   Without profile parameters every response is exactly as before; the list reads no
+   catalogue, and a rejected or filtered-out request reads none either (the priced
+   routes keep their normal catalogue price path, starting no harvest or wiki work).
++  The four skill money-makers take the same `?profile=<name>` and `&can_do=1` through
++  the same extracted path, their verdicts from the shared `requirementLevels.matchRequirements`
++  over the skill level each row store already carries, stated as the wiki label shape
++  ("Farming 64") and spread into each annotated row exactly as the methods list does
++  (`can_do`, `missing_requirements`, `uncheckable_requirements`; the response also names
++  the profile). `GET /api/calculators/drops` answers each monster version: its stored
++  Slayer level is the player requirement, a members-only flag is a requirement the
++  profile cannot check (no membership datum), so the shared guard reports it
++  uncheckable and it never filters; the monster's own combat level and life points
++  are its stats, never requirements. `can_do=1` keeps only the can-do versions and
++  answers 404 (`Monster not available to this profile`) when the page had versions and
++  none survives; a drops-only store (no versions) is served unchanged. `GET
++  /api/calculators/farming` reads the seed's stored level as the verdict and answers
++  404 (`Seed not available to this profile`) for a single seed the character cannot
++  grow; the character's own Farming level becomes the yield input's default, labelled
++  `level_kind: 'profile'`, while an explicit `?level=` still wins over everything
++  (`user-entered`) and the no-profile fallback stays the seed's requirement.
++  `GET /api/calculators/archaeology` and `GET /api/calculators/smithing` annotate
++  every collection and smithing row from its stored level; `can_do=1` keeps only the
++  can-do rows, with the archaeology `count` and `prices_known` recomputed over the
++  survivors. A profile without the skill row reports the requirement uncheckable
++  (`unknown skill`) and never filters, on all four.
+ - **Guides filtered by the player profile** (`backend/src/routes/guides.js`, the loading
+   path shared with Methods in `backend/src/services/profileFilter.js` and the answers
+   built by `backend/src/services/requirementLevels.js`): `GET /api/guides?profile=<name>`
+diff --git a/README.md b/README.md
+index 082e1a18..55c5a80a 100644
+--- a/README.md
++++ b/README.md
+@@ -188,7 +188,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
+   The table lives in `backend/src/data/smithing-profit.json` with the wiki link and
+   access date. The Calculators page now ships a Smithing screen over this route:
+   pick a metal, see the ranked rows with profit per item and per XP, the
+-  high-alch cross-check, and the route's not_covered list.
++  high-alch cross-check, and the route's not_covered list. `?profile=<name>`
++  annotates every row with what a stored character can do and `&can_do=1` keeps
++  only the rows it can smith (see Player profile).
+ - **PvM drop value** — `GET /api/calculators/drops?monster=&kills_per_hour=` prices a
+   monster page's harvested drop table at live prices: expected value per kill over the
+   exactly-known lines, and value per hour at the player's own kill rate. Each line
+@@ -199,15 +201,22 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
+   and any other positive Drop Value whose item resolves in the catalogue but has no positive
+   high-alchemy value is treated as an altvalue in a currency the data does not record, labelled
+   non-coin and kept out of the cross-check; an item the catalogue does not resolve is labelled
+-  `unverifiable (item absent from catalogue)` instead). Its coverage names the lines considered,
+-  the included count and every exclusion reason. No screen yet.
++  `unverifiable (item absent from catalogue)` instead). Its coverage names the lines
++  considered, the included count and every exclusion reason. `?profile=<name>`
++  annotates each monster version with what a stored character can fight — its Slayer
++  level — with a members-only monster reported as one the profile cannot check
++  (membership is not stored), never filtered; `&can_do=1` keeps only the versions the
++  character can fight. No screen yet.
+ - **Farming money-maker** — `GET /api/calculators/farming?seed=&level=&compost=&seeds_planted=&secateurs=&amulet=&ring_of_whispers=&outfit=`
+   prices one seed from the harvested `farming_seeds` store through the wiki's harvest-lives
+   yield formulation: expected yield per patch, profit per patch-run and profit per hour. Seed,
+   crop and every protection payment carry their price kind and age; an unknown price makes the
+   affected figures null with `prices_known: false` and names the price. Predetermined-yield
+   crops are answered as not covered with the reason and the store's wiki-stated yield. It
+-  complements Methods and never duplicates a Methods row. Data from the RuneScape Wiki.
++  complements Methods and never duplicates a Methods row. `?profile=<name>` checks the
++  seed's stored Farming level against a stored character (`&can_do=1` answers 404 for a
++  seed the character cannot grow yet) and defaults the yield input to the character's
++  own level, an explicit `?level=` still winning over it. Data from the RuneScape Wiki.
+ - **Archaeology collections** — `GET /api/calculators/archaeology?collection=` transcribes the
+   wiki's own collection-cost table (`Module:Archaeology collection costs`, the cost table on
+   the Chronotes page) over the harvested `archaeology_*` store: per collection the materials
+@@ -222,7 +231,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
+   `prices_known: false` for the figures it affects, never a 0.
+   It states what it does not cover (disassembly is a separate money-maker, no
+   Methods row duplicates it, the Grand Exchange tax and the donation bin's 40% are not
+-  subtracted, only the outfit's flat XP buff). No screen yet. Data from the RuneScape Wiki.
++  subtracted, only the outfit's flat XP buff). `?profile=<name>` checks each
++  collection's stored Archaeology level against a stored character and `&can_do=1`
++  keeps only what it can make. No screen yet. Data from the RuneScape Wiki.
+ - **Skill XP calculator** — `GET /api/calculators/xp?skill=&from=&to=` answers what
+   reaching a level range in one skill costs and how long it takes. It takes a skill and
+   a level range, converts it to XP with the shared XP curve, and ranks that skill's
+@@ -261,10 +272,14 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
+   match the stored quest titles by name (case, punctuation and a leading "The" folded,
+   parent labels spanning their subquests), so a method behind an uncompleted quest is
+   reported and, with `&can_do=1`, dropped. Adding `&can_do=1` keeps only the methods the
+-  character can do; an unknown profile is 404. The guides list and the machine
+-  calculators take the same parameters (see Guides, Calculators). Item-possession
+-  filtering is out of scope: the app holds no inventory data. The profile's screen waits
+-  for the design lead.
++  character can do; an unknown profile is 404. The guides list, the machine calculators
++  and the four skill money-makers take the same parameters (see Guides, Calculators):
++  the drop calculator's monster versions (a members-only monster is one the profile
++  cannot check — membership is not stored — so it is reported, never filtered), the
++  farming seed's stored level (the character's own level then defaults the yield
++  input), the archaeology collections and the smithing rows. Item-possession filtering
++  is out of scope: the app holds no inventory data. The profile's screen waits for the
++  design lead.
+ - **What to offer** — `GET /api/market/offer_hint?itemId=` turns the live feed into a
+   placement hint: the suggested buy is the lower of the instant-buy price and the
+   5-minute buy average, the suggested sell the higher of the instant-sell price and the
+diff --git a/backend/src/routes/calculators.js b/backend/src/routes/calculators.js
+index cb42972a..e40a66a8 100644
+--- a/backend/src/routes/calculators.js
++++ b/backend/src/routes/calculators.js
+@@ -15,6 +15,7 @@ const { ensureSeeded } = require('../services/methodsSeed');
+ const { decorateMethod, loadItemIndex } = require('../services/methodView');
+ const wikiTitles = require('../services/wikiTitles');
+ const { parseProfileQuery, loadProfile } = require('../services/profileFilter');
++const requirementLevels = require('../services/requirementLevels');
+ const { buildXpPlan } = require('../services/xpCalculator');
+ const xpCurve = require('../../../shared/xpCurve');
+ 
+@@ -53,11 +54,12 @@ function unprocessable(res, message) {
+   return res.status(422).json({ error: { message, status: 422 } });
+ }
+ 
+-// ?profile=&can_do= for the machine calculators: parse the params (422),
+-// then load the stored profile (404 before any catalogue work). Returns
++// ?profile=&can_do= for the profile-filtered calculators - the Invention
++// machines and the four skill money-makers: parse the params (422), then
++// load the stored profile (404 before any catalogue work). Returns
+ // { handled: true } when the response has already been written, else the
+ // profile (or null when no parameter was given) and the can_do flag.
+-function readMachineProfile(req, res) {
++function readProfile(req, res) {
+   const parsed = parseProfileQuery(req.query);
+   if (!parsed.ok) {
+     unprocessable(res, parsed.message);
+@@ -83,6 +85,32 @@ function gateMachine(res, machine, profile, canDo) {
+   return requirements;
+ }
+ 
++// The skill money-makers' requirement datum: each row store carries one skill
++// level, stated as the wiki label shape ("Farming 64") the shared matcher
++// parses against the profile's skills. A level-less row is nothing to check,
++// never a guess.
++function skillRequirements(skill, level) {
++  return Number.isFinite(level) && level > 0
++    ? [{ type: 'skill', label: `${skill} ${level}` }]
++    : [];
++}
++
++// A members-only monster is a player requirement the profile cannot check -
++// the profile carries no membership datum - so the shared matcher reports it
++// uncheckable and it never filters.
++const MEMBERS_REQUIREMENT = { type: 'members', label: 'Members-only monster' };
++
++// The verdicts for a list of rows, spread into each row exactly as the
++// methods list does (can_do, missing_requirements, uncheckable_requirements).
++// The quest index is built once per request, never per row.
++function profileVerdicts(rows, profile, requirementsOf) {
++  const questIndex = requirementLevels.buildQuestIndex(profile.quests);
++  return rows.map((row) => ({
++    ...row,
++    ...requirementLevels.matchRequirements(requirementsOf(row), profile.skills, questIndex)
++  }));
++}
++
+ function round2(value) {
+   return value === null || value === undefined ? null : Math.round(value * 100) / 100;
+ }
+@@ -205,7 +233,7 @@ router.get('/alchemiser', async (req, res, next) => {
+     const machine = inventionMachines.getAlchemiser();
+     // The machine's Invention requirement is local data: a malformed profile
+     // param answers 422 and an unknown profile 404 before any catalogue read.
+-    const profileState = readMachineProfile(req, res);
++    const profileState = readProfile(req, res);
+     if (profileState.handled) return;
+     let requirements = null;
+     if (profileState.profile) {
+@@ -470,6 +498,39 @@ router.get('/drops', async (req, res, next) => {
+       return notFound(res, `Monster not found: ${monster.value}`);
+     }
+ 
++    // The profile is local data: an unknown name answers 404 before any
++    // catalogue work, after the monster's own 404 (the machines' item-first
++    // order).
++    const profileState = readProfile(req, res);
++    if (profileState.handled) return;
++
++    // Each version's verdict when a profile is given: the version's Slayer
++    // level is the player requirement; a members-only flag is the one the
++    // profile cannot check, so it never filters. The monster's own combat
++    // level and life points are its stats, never a player requirement, and
++    // stay plain fields.
++    let versionViews = versions.map((version) => ({
++      version_anchor: version.version_anchor,
++      name: version.name,
++      combat_level: version.combat_level,
++      life_points: version.life_points,
++      slayer_category: parseCategory(version.slayer_category),
++      slayer_level: version.slayer_level,
++      members_only: Boolean(version.is_members_only)
++    }));
++    if (profileState.profile) {
++      versionViews = profileVerdicts(versionViews, profileState.profile, (view) => [
++        ...skillRequirements('Slayer', view.slayer_level),
++        ...(view.members_only ? [MEMBERS_REQUIREMENT] : [])
++      ]);
++      if (profileState.canDo) {
++        versionViews = versionViews.filter((version) => version.can_do);
++        if (versions.length > 0 && versionViews.length === 0) {
++          return notFound(res, 'Monster not available to this profile');
++        }
++      }
++    }
++
+     const pageName = (versions[0] && versions[0].page_name) || lines[0].page_name;
+     const ids = [
+       ...new Set(
+@@ -604,20 +665,12 @@ router.get('/drops', async (req, res, next) => {
+ 
+     if (killsPerHour.value !== undefined) assumptions.add(KILLS_ASSUMED);
+ 
+-    res.json({
++    const body = {
+       monster: {
+         page_name: pageName,
+         name: (versions.find((version) => version.name) || {}).name || pageName,
+         wiki_url: pageUrl(pageName),
+-        versions: versions.map((version) => ({
+-          version_anchor: version.version_anchor,
+-          name: version.name,
+-          combat_level: version.combat_level,
+-          life_points: version.life_points,
+-          slayer_category: parseCategory(version.slayer_category),
+-          slayer_level: version.slayer_level,
+-          members_only: Boolean(version.is_members_only)
+-        }))
++        versions: versionViews
+       },
+       drops,
+       value_per_kill: {
+@@ -657,7 +710,9 @@ router.get('/drops', async (req, res, next) => {
+             },
+       assumptions: [...assumptions],
+       not_covered: DROP_NOT_COVERED
+-    });
++    };
++    if (profileState.profile) body.profile = { name: profileState.profile.name };
++    res.json(body);
+   } catch (error) {
+     next(error);
+   }
+@@ -827,12 +882,49 @@ router.get('/farming', async (req, res, next) => {
+     const row = getOne('SELECT * FROM farming_seeds WHERE page_name = ? COLLATE NOCASE', [seed.value]);
+     if (!row) return notFound(res, `Farming seed not found: ${seed.value}`);
+ 
++    // The profile is local data: an unknown name answers 404 before any
++    // catalogue work, after the seed's own 404 (the machines' item-first
++    // order). The seed's stored requirement is the verdict's datum; can_do=1
++    // answers 404 before the catalogue is read, as the single machines do.
++    const profileState = readProfile(req, res);
++    if (profileState.handled) return;
++    let farmingVerdict = null;
++    if (profileState.profile) {
++      farmingVerdict = requirementLevels.matchRequirements(
++        skillRequirements('Farming', row.level),
++        profileState.profile.skills,
++        requirementLevels.buildQuestIndex(profileState.profile.quests)
++      );
++      if (profileState.canDo && !farmingVerdict.can_do) {
++        return notFound(res, 'Seed not available to this profile');
++      }
++    }
++
++    // The yield's level input: an explicit ?level= wins over everything
++    // (user-entered, as before); with a profile, the character's own Farming
++    // level is the default figure, labelled, falling back to the seed's
++    // stored requirement as before when the profile has no Farming row.
++    const profileSkill = profileState.profile
++      ? profileState.profile.skills.find(
++          (entry) => entry && entry.skill && String(entry.skill).toLowerCase() === 'farming'
++        ) || null
++      : null;
++    const profileLevel =
++      profileSkill && Number.isFinite(profileSkill.level) ? profileSkill.level : null;
+     const level =
+       levelParam.value === undefined
+-        ? Number.isInteger(row.level)
+-          ? row.level
+-          : 1
++        ? profileLevel !== null
++          ? profileLevel
++          : Number.isInteger(row.level)
++            ? row.level
++            : 1
+         : levelParam.value;
++    const levelKind =
++      levelParam.value !== undefined
++        ? 'user-entered'
++        : profileLevel !== null
++          ? 'profile'
++          : 'wiki-stated (seed requirement)';
+ 
+     // Resolve every item this run needs against the catalogue, then price
+     // them all in one cached /latest call (the drops calculator's path).
+@@ -946,7 +1038,7 @@ router.get('/farming', async (req, res, next) => {
+       notCovered.push('The store has no growth-cycle length for this seed, so no per-hour figure is stated.');
+     }
+ 
+-    res.json({
++    const body = {
+       seed: {
+         page_name: row.page_name,
+         seed_name: row.seed_name,
+@@ -959,7 +1051,7 @@ router.get('/farming', async (req, res, next) => {
+       },
+       inputs: {
+         level,
+-        level_kind: levelParam.value === undefined ? 'wiki-stated (seed requirement)' : 'user-entered',
++        level_kind: levelKind,
+         compost: compost.value === undefined ? 'none' : compost.value,
+         seeds_planted: seedsPlanted.value === undefined ? 1 : seedsPlanted.value,
+         secateurs: secateurs.value === undefined ? false : secateurs.value,
+@@ -1010,7 +1102,13 @@ router.get('/farming', async (req, res, next) => {
+       assumptions: [...FARMING_ASSUMPTIONS, PRICE_AGE_NOTE],
+       not_covered: [...notCovered, ...FARMING_NOT_COVERED],
+       wiki: FARMING_WIKI
+-    });
++    };
++    // The verdict's own fields (can_do, missing_requirements,
++    // uncheckable_requirements) ride at the top level, the methods row's
++    // shape; the profile's name answers beside them.
++    if (farmingVerdict) Object.assign(body, farmingVerdict);
++    if (profileState.profile) body.profile = { name: profileState.profile.name };
++    res.json(body);
+   } catch (error) {
+     next(error);
+   }
+@@ -1113,6 +1211,11 @@ router.get('/archaeology', async (req, res, next) => {
+     const collectionParam = parseArchaeologyCollection(req.query.collection);
+     if (!collectionParam.ok) return badRequest(res, collectionParam.message);
+ 
++    // The profile is local data: an unknown name answers 404 before the
++    // store reads, let alone the catalogue.
++    const profileState = readProfile(req, res);
++    if (profileState.handled) return;
++
+     const collections = getAll(
+       `SELECT page_name, name, level, chronotes, collector, recurring, recurring_quantity
+        FROM archaeology_collections
+@@ -1384,9 +1487,19 @@ router.get('/archaeology', async (req, res, next) => {
+     });
+ 
+     const ranked = archaeologyCost.rankCollections(rows.map((entry) => entry.rank));
+-    const decorated = ranked.map((rankEntry) => rows.find((entry) => entry.rank === rankEntry).row);
++    let decorated = ranked.map((rankEntry) => rows.find((entry) => entry.rank === rankEntry).row);
+ 
+-    res.json({
++    // Each collection's verdict reads its own stored level; can_do=1 keeps
++    // only what the character can make, and the counts below recompute over
++    // the survivors. Ranking is the economics' order and stays whole.
++    if (profileState.profile) {
++      decorated = profileVerdicts(decorated, profileState.profile, (row) =>
++        skillRequirements('Archaeology', row.collection.level)
++      );
++      if (profileState.canDo) decorated = decorated.filter((row) => row.can_do);
++    }
++
++    const body = {
+       collections: decorated,
+       ranked_by: 'profit_per_xp',
+       count: decorated.length,
+@@ -1394,7 +1507,9 @@ router.get('/archaeology', async (req, res, next) => {
+       assumptions: [...ARCHAEOLOGY_ASSUMPTIONS],
+       not_covered: ARCHAEOLOGY_NOT_COVERED,
+       wiki: ARCHAEOLOGY_WIKI
+-    });
++    };
++    if (profileState.profile) body.profile = { name: profileState.profile.name };
++    res.json(body);
+   } catch (error) {
+     next(error);
+   }
+@@ -1411,6 +1526,11 @@ router.get('/smithing', async (req, res, next) => {
+       return badRequest(res, 'metal must be one of ' + smithingProfit.metals().join('|'));
+     }
+ 
++    // The profile is local data: an unknown name answers 404 before the
++    // catalogue is read.
++    const profileState = readProfile(req, res);
++    if (profileState.handled) return;
++
+     const mapping = await weirdgloop.getItemMapping();
+     const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+     const byName = new Map(mapping.map((entry) => [String(entry.name).toLowerCase(), entry]));
+@@ -1418,7 +1538,7 @@ router.get('/smithing', async (req, res, next) => {
+     const result = smithingProfit.computeRows(metal, (name) => byName.get(String(name).toLowerCase()));
+     if (!result) return badRequest(res, 'metal must be one of ' + smithingProfit.metals().join('|'));
+ 
+-    res.json({
++    const body = {
+       metal: result.metal,
+       bar_name: result.bar_name,
+       bar_price: result.bar_price,
+@@ -1436,7 +1556,17 @@ router.get('/smithing', async (req, res, next) => {
+         data_url: 'https://runescape.wiki/w/Module:Smithing_profit_calculator/Data',
+         accessed: '2026-12-20'
+       }
+-    });
++    };
++    // Each row's verdict reads its own stored Smithing level; can_do=1 keeps
++    // only what the character can smith, best-first order preserved.
++    if (profileState.profile) {
++      body.rows = profileVerdicts(body.rows, profileState.profile, (row) =>
++        skillRequirements('Smithing', row.level)
++      );
++      if (profileState.canDo) body.rows = body.rows.filter((row) => row.can_do);
++      body.profile = { name: profileState.profile.name };
++    }
++    res.json(body);
+   } catch (error) {
+     next(error);
+   }
+@@ -1448,7 +1578,7 @@ router.get('/smithing', async (req, res, next) => {
+ // keeps only the machines it can build. Local data only - no catalogue read.
+ router.get('/machines', (req, res, next) => {
+   try {
+-    const profileState = readMachineProfile(req, res);
++    const profileState = readProfile(req, res);
+     if (profileState.handled) return;
+     let rows = inventionMachines.listMachines().map((key) => {
+       const machine = inventionMachines.getMachine(key);
+@@ -1488,7 +1618,7 @@ router.get('/machines/:machine', async (req, res, next) => {
+     const chargeCostParam = parseChargeCost(req.query.charge_cost);
+     if (!chargeCostParam.ok) return badRequest(res, chargeCostParam.message);
+ 
+-    const profileState = readMachineProfile(req, res);
++    const profileState = readProfile(req, res);
+     if (profileState.handled) return;
+     let requirements = null;
+     if (profileState.profile) {
+diff --git a/backend/test/calculatorsProfileFilter.test.js b/backend/test/calculatorsProfileFilter.test.js
+index 4a4d3388..4c6af78a 100644
+--- a/backend/test/calculatorsProfileFilter.test.js
++++ b/backend/test/calculatorsProfileFilter.test.js
+@@ -7,10 +7,12 @@ jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+ 
+ const request = require('supertest');
+ const app = require('../src/index');
+-const { run } = require('../src/models/database');
++const { run, getDatabase } = require('../src/models/database');
+ const weirdgloopMock = require('./weirdgloopMock');
+ const wikiHarvest = require('../src/services/wikiHarvest');
++const dropHarvest = require('../src/services/dropHarvest');
+ const machines = require('../src/data/invention-machines.json');
++const smithingProfit = require('../src/services/smithingProfit');
+ 
+ // Deterministic clock: the catalogue mock was fetched at 00:00, the request
+ // runs five minutes later.
+@@ -257,3 +259,507 @@ describe('the reads start no upstream work', () => {
+     expect(weirdgloopMock.getItemMapping).toHaveBeenCalledTimes(1);
+   });
+ });
++
++// --- the four skill money-makers ---------------------------------------------
++//
++// The same ?profile=&can_do= guard over the row stores that already carry one
++// skill level each: the monsters' per-version Slayer level (a members-only
++// flag is the one player requirement the profile cannot check), the seed's
++// Farming level, the collection's Archaeology level and the smithing row's
++// Smithing level. The monster's own combat level and life points are its
++// stats, never a player requirement.
++
++function seedSkillProfile(name, skill, level) {
++  run('INSERT INTO player_profiles (name) VALUES (?)', [name]);
++  run(
++    `INSERT INTO player_profile_skills (profile_name, skill, level, xp, rank)
++     VALUES (?, ?, ?, 0, 0)`,
++    [name, skill, level]
++  );
++}
++
++function seedSkilllessProfile(name) {
++  run('INSERT INTO player_profiles (name) VALUES (?)', [name]);
++}
++
++// The malformed-profile param set every skill money-maker must reject, shared
++// by the four suites below.
++const BAD_PROFILE_PARAMS = [
++  { can_do: '1' },
++  { profile: '' },
++  { profile: 'x'.repeat(201) },
++  { profile: 'slayer70', can_do: 'maybe' }
++];
++
++describe('the drops calculator with a profile', () => {
++  beforeAll(() => {
++    seedSkillProfile('slayer69', 'Slayer', 69);
++    seedSkillProfile('slayer70', 'Slayer', 70);
++    seedSkilllessProfile('noslayer');
++  });
++
++  beforeEach(() => {
++    getDatabase().exec('DELETE FROM monsters; DELETE FROM monster_drops;');
++    // An upgraded database gains drop_value on its next harvest; the route
++    // tolerates its absence, so the suite adds it the way the drops suite does.
++    dropHarvest.ensureDropValueColumn(getDatabase());
++    // Two versions of one page: Brown at Slayer 1 (free to play), White at
++    // Slayer 70 (members only) with stats only a monster owns.
++    const stmt = getDatabase().prepare(
++      `INSERT INTO monsters
++         (page_name, version_anchor, name, combat_level, life_points,
++          slayer_category, slayer_level, is_members_only)
++       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
++    );
++    stmt.run('Profile chicken', 'Brown', 'Profile chicken', 2, 500, '["birds"]', 1, 0);
++    stmt.run('Profile chicken', 'White', 'Profile chicken', 200, 5000, '["birds"]', 70, 1);
++  });
++
++  function dropsCalc(query) {
++    return request(app).get('/api/calculators/drops').query(query);
++  }
++
++  it('serves the answer with no verdict fields when no profile is given', async () => {
++    const res = await dropsCalc({ monster: 'Profile chicken' }).expect(200);
++    expect(res.body).not.toHaveProperty('profile');
++    expect(res.body.monster.versions.map((v) => v.version_anchor)).toEqual(['Brown', 'White']);
++    for (const version of res.body.monster.versions) {
++      expect(version).not.toHaveProperty('can_do');
++      expect(version).not.toHaveProperty('missing_requirements');
++      expect(version).not.toHaveProperty('uncheckable_requirements');
++    }
++  });
++
++  it('annotates each version below and at its Slayer level', async () => {
++    const below = await dropsCalc({ monster: 'Profile chicken', profile: 'slayer69' }).expect(200);
++    expect(below.body.profile).toEqual({ name: 'slayer69' });
++    const [brownBelow, whiteBelow] = below.body.monster.versions;
++    expect(brownBelow.can_do).toBe(true);
++    expect(brownBelow.missing_requirements).toEqual([]);
++    expect(whiteBelow.can_do).toBe(false);
++    expect(whiteBelow.missing_requirements).toEqual([
++      {
++        type: 'skill',
++        skill: 'Slayer',
++        label: 'Slayer 70',
++        needed: 70,
++        have: 69,
++        recommended: false
++      }
++    ]);
++
++    const at = await dropsCalc({ monster: 'Profile chicken', profile: 'slayer70' }).expect(200);
++    for (const version of at.body.monster.versions) {
++      expect(version.can_do).toBe(true);
++      expect(version.missing_requirements).toEqual([]);
++    }
++  });
++
++  it('reports a members-only version as uncheckable, never as met or missing', async () => {
++    const res = await dropsCalc({ monster: 'Profile chicken', profile: 'slayer70' }).expect(200);
++    const [brown, white] = res.body.monster.versions;
++    // The free-to-play version has nothing the profile cannot check.
++    expect(brown.uncheckable_requirements).toEqual([]);
++    // The members flag is a requirement, but one the profile cannot check -
++    // so it never blocks, and the version survives can_do=1.
++    expect(white.can_do).toBe(true);
++    expect(white.uncheckable_requirements).toEqual([
++      { type: 'members', label: 'Members-only monster' }
++    ]);
++  });
++
++  it('never treats the monster stats as player requirements', async () => {
++    const res = await dropsCalc({ monster: 'Profile chicken', profile: 'noslayer' }).expect(200);
++    for (const version of res.body.monster.versions) {
++      const labels = [
++        ...version.missing_requirements.map((entry) => entry.label),
++        ...version.uncheckable_requirements.map((entry) => entry.label)
++      ];
++      // Only the Slayer label and the members flag: no combat-level or
++      // life-point entry anywhere in either verdict.
++      expect(labels.every((label) => /^Slayer \d+$/.test(label) || label === 'Members-only monster')).toBe(true);
++    }
++  });
++
++  it('reports the Slayer requirement uncheckable for a profile without a Slayer row', async () => {
++    const res = await dropsCalc({ monster: 'Profile chicken', profile: 'noslayer' }).expect(200);
++    const [brown, white] = res.body.monster.versions;
++    expect(brown.can_do).toBe(true);
++    expect(white.can_do).toBe(true);
++    expect(brown.uncheckable_requirements).toEqual([
++      { type: 'skill', label: 'Slayer 1', skill: 'Slayer', reason: 'unknown skill' }
++    ]);
++    expect(white.uncheckable_requirements).toEqual([
++      { type: 'skill', label: 'Slayer 70', skill: 'Slayer', reason: 'unknown skill' },
++      { type: 'members', label: 'Members-only monster' }
++    ]);
++  });
++
++  it('can_do=1 keeps only the versions the character can fight', async () => {
++    const res = await dropsCalc({
++      monster: 'Profile chicken',
++      profile: 'slayer69',
++      can_do: '1'
++    }).expect(200);
++    expect(res.body.monster.versions.map((version) => version.version_anchor)).toEqual(['Brown']);
++
++    // Slayer met: both versions survive - the members flag never filters.
++    const all = await dropsCalc({
++      monster: 'Profile chicken',
++      profile: 'slayer70',
++      can_do: '1'
++    }).expect(200);
++    expect(all.body.monster.versions).toHaveLength(2);
++  });
++
++  it('answers 404 when can_do=1 leaves no version, before the catalogue is read', async () => {
++    const stmt = getDatabase().prepare(
++      `INSERT INTO monsters
++         (page_name, version_anchor, name, combat_level, life_points,
++          slayer_category, slayer_level, is_members_only)
++       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
++    );
++    stmt.run('Profile imp', '', 'Profile imp', 71, 2000, '[]', 70, 0);
++    const res = await dropsCalc({
++      monster: 'Profile imp',
++      profile: 'slayer69',
++      can_do: '1'
++    }).expect(404);
++    expect(res.body.error).toEqual({ message: 'Monster not available to this profile', status: 404 });
++    expect(weirdgloopMock.getItemMapping).not.toHaveBeenCalled();
++  });
++
++  it('serves a drops-only store (no versions) under can_do=1', async () => {
++    getDatabase()
++      .prepare(
++        `INSERT INTO monster_drops
++           (page_name, dropped_from, line_key, item_name, item_id, quantity_low,
++            quantity_high, rolls, rarity_raw, rarity_fraction, rare_drop_table,
++            needs_exact_rarity, drop_value)
++         VALUES ('Profile drops-only', NULL, 'profile-line-1', 'Coins', 995,
++                 1, 1, 1, 'Always', 1, 0, NULL, 1)`
++      )
++      .run();
++    const res = await dropsCalc({
++      monster: 'Profile drops-only',
++      profile: 'slayer69',
++      can_do: '1'
++    }).expect(200);
++    expect(res.body.monster.versions).toEqual([]);
++    expect(res.body.drops).toHaveLength(1);
++    expect(res.body.profile).toEqual({ name: 'slayer69' });
++  });
++
++  it('answers 404 for an unknown profile before the catalogue is read', async () => {
++    const res = await dropsCalc({ monster: 'Profile chicken', profile: 'Nobody Here' }).expect(404);
++    expect(res.body.error).toEqual({ message: 'Profile not found', status: 404 });
++    expect(weirdgloopMock.getItemMapping).not.toHaveBeenCalled();
++  });
++
++  it('answers 422 for malformed profile/can_do params', async () => {
++    for (const bad of BAD_PROFILE_PARAMS) {
++      const res = await dropsCalc({ monster: 'Profile chicken', ...bad }).expect(422);
++      expect(res.body.error.status).toBe(422);
++      expect(typeof res.body.error.message).toBe('string');
++    }
++  });
++});
++
++describe('the farming calculator with a profile', () => {
++  beforeAll(() => {
++    seedSkillProfile('farming50', 'Farming', 50);
++    seedSkillProfile('farming70', 'Farming', 70);
++    seedSkilllessProfile('nofarming');
++  });
++
++  beforeEach(() => {
++    getDatabase().exec('DELETE FROM farming_seeds;');
++    getDatabase()
++      .prepare(
++        `INSERT INTO farming_seeds
++           (page_name, seed_name, level, patches_json, seed_amount, growth_cycles,
++            cycle_minutes, yield_per_harvest_raw, plant_xp, check_xp, harvest_xp,
++            patch_xp, crop_names_json, crop_item_ids_json, protections_json,
++            crop_json, updated_at)
++         VALUES ('Profile seed', 'Profile seed', 60, '[]', 4, 1, 40, NULL,
++                 NULL, NULL, NULL, NULL, '[]', '[]', '[]', NULL, NULL)`
++      )
++      .run();
++  });
++
++  function farmingCalc(query) {
++    return request(app).get('/api/calculators/farming').query(query);
++  }
++
++  it('keeps the seed-requirement level and no verdict fields without a profile', async () => {
++    const res = await farmingCalc({ seed: 'Profile seed' }).expect(200);
++    expect(res.body.inputs).toMatchObject({
++      level: 60,
++      level_kind: 'wiki-stated (seed requirement)'
++    });
++    expect(res.body).not.toHaveProperty('profile');
++    expect(res.body).not.toHaveProperty('can_do');
++    expect(res.body).not.toHaveProperty('missing_requirements');
++    expect(res.body).not.toHaveProperty('uncheckable_requirements');
++  });
++
++  it("defaults the yield input to the character's own level, labelled", async () => {
++    const res = await farmingCalc({ seed: 'Profile seed', profile: 'farming70' }).expect(200);
++    expect(res.body.profile).toEqual({ name: 'farming70' });
++    expect(res.body.can_do).toBe(true);
++    expect(res.body.missing_requirements).toEqual([]);
++    expect(res.body.inputs).toMatchObject({ level: 70, level_kind: 'profile' });
++  });
++
++  it("reports a seed above the character's level as missing with needed and have", async () => {
++    const res = await farmingCalc({ seed: 'Profile seed', profile: 'farming50' }).expect(200);
++    expect(res.body.can_do).toBe(false);
++    expect(res.body.missing_requirements).toEqual([
++      {
++        type: 'skill',
++        skill: 'Farming',
++        label: 'Farming 60',
++        needed: 60,
++        have: 50,
++        recommended: false
++      }
++    ]);
++    expect(res.body.uncheckable_requirements).toEqual([]);
++    // The yield still answers at the character's own level, labelled as such.
++    expect(res.body.inputs).toMatchObject({ level: 50, level_kind: 'profile' });
++  });
++
++  it("an explicit ?level= wins over the profile's own level", async () => {
++    const res = await farmingCalc({
++      seed: 'Profile seed',
++      profile: 'farming70',
++      level: '88'
++    }).expect(200);
++    expect(res.body.inputs).toMatchObject({ level: 88, level_kind: 'user-entered' });
++    // The verdict still reads the seed's stored requirement, not the override.
++    expect(res.body.can_do).toBe(true);
++    expect(res.body.missing_requirements).toEqual([]);
++  });
++
++  it('a profile without a Farming row: uncheckable verdict, seed-requirement fallback', async () => {
++    const res = await farmingCalc({ seed: 'Profile seed', profile: 'nofarming' }).expect(200);
++    expect(res.body.can_do).toBe(true);
++    expect(res.body.uncheckable_requirements).toEqual([
++      { type: 'skill', label: 'Farming 60', skill: 'Farming', reason: 'unknown skill' }
++    ]);
++    expect(res.body.inputs).toMatchObject({
++      level: 60,
++      level_kind: 'wiki-stated (seed requirement)'
++    });
++  });
++
++  it('can_do=1 hides a seed the character cannot grow, before the catalogue is read', async () => {
++    const res = await farmingCalc({
++      seed: 'Profile seed',
++      profile: 'farming50',
++      can_do: '1'
++    }).expect(404);
++    expect(res.body.error).toEqual({ message: 'Seed not available to this profile', status: 404 });
++    expect(weirdgloopMock.getItemMapping).not.toHaveBeenCalled();
++
++    await farmingCalc({ seed: 'Profile seed', profile: 'farming70', can_do: '1' }).expect(200);
++  });
++
++  it('answers 404 for an unknown profile before the catalogue is read', async () => {
++    const res = await farmingCalc({ seed: 'Profile seed', profile: 'Nobody Here' }).expect(404);
++    expect(res.body.error).toEqual({ message: 'Profile not found', status: 404 });
++    expect(weirdgloopMock.getItemMapping).not.toHaveBeenCalled();
++  });
++
++  it('answers 422 for malformed profile/can_do params', async () => {
++    for (const bad of BAD_PROFILE_PARAMS) {
++      const res = await farmingCalc({ seed: 'Profile seed', ...bad }).expect(422);
++      expect(res.body.error.status).toBe(422);
++      expect(typeof res.body.error.message).toBe('string');
++    }
++  });
++});
++
++describe('the archaeology calculator with a profile', () => {
++  beforeAll(() => {
++    seedSkillProfile('arch60', 'Archaeology', 60);
++    seedSkillProfile('arch70', 'Archaeology', 70);
++    seedSkilllessProfile('noarch');
++  });
++
++  beforeEach(() => {
++    getDatabase().exec(
++      'DELETE FROM archaeology_collections; DELETE FROM archaeology_collection_artefacts;' +
++        ' DELETE FROM archaeology_artefacts; DELETE FROM archaeology_artefact_materials;'
++    );
++    const stmt = getDatabase().prepare(
++      'INSERT INTO archaeology_collections (page_name, name, level, chronotes) VALUES (?, ?, ?, ?)'
++    );
++    stmt.run('Arch low', 'Arch low', 50, 100);
++    stmt.run('Arch high', 'Arch high', 70, 100);
++  });
++
++  function archaeologyCalc(query) {
++    return request(app).get('/api/calculators/archaeology').query(query);
++  }
++
++  function collectionByName(res, name) {
++    return res.body.collections.find((row) => row.collection.name === name);
++  }
++
++  it('serves every collection with no verdict fields when no profile is given', async () => {
++    const res = await archaeologyCalc({}).expect(200);
++    expect(res.body.count).toBe(2);
++    expect(res.body).not.toHaveProperty('profile');
++    for (const row of res.body.collections) {
++      expect(row).not.toHaveProperty('can_do');
++      expect(row).not.toHaveProperty('missing_requirements');
++      expect(row).not.toHaveProperty('uncheckable_requirements');
++    }
++  });
++
++  it('annotates each collection below and at its Archaeology level', async () => {
++    const res = await archaeologyCalc({ profile: 'arch60' }).expect(200);
++    expect(res.body.profile).toEqual({ name: 'arch60' });
++    const low = collectionByName(res, 'Arch low');
++    expect(low.can_do).toBe(true);
++    expect(low.missing_requirements).toEqual([]);
++    const high = collectionByName(res, 'Arch high');
++    expect(high.can_do).toBe(false);
++    expect(high.missing_requirements).toEqual([
++      {
++        type: 'skill',
++        skill: 'Archaeology',
++        label: 'Archaeology 70',
++        needed: 70,
++        have: 60,
++        recommended: false
++      }
++    ]);
++  });
++
++  it('can_do=1 keeps only the collections the character can make, recounting', async () => {
++    const res = await archaeologyCalc({ profile: 'arch60', can_do: '1' }).expect(200);
++    expect(res.body.count).toBe(1);
++    expect(res.body.collections.map((row) => row.collection.name)).toEqual(['Arch low']);
++    // The top-level answer recomputes over the survivors.
++    expect(res.body.prices_known).toBe(false);
++  });
++
++  it('a profile without an Archaeology row: uncheckable, never filtered', async () => {
++    const res = await archaeologyCalc({ profile: 'noarch', can_do: '1' }).expect(200);
++    expect(res.body.count).toBe(2);
++    for (const row of res.body.collections) {
++      expect(row.can_do).toBe(true);
++      expect(row.uncheckable_requirements).toEqual([
++        {
++          type: 'skill',
++          label: `Archaeology ${row.collection.level}`,
++          skill: 'Archaeology',
++          reason: 'unknown skill'
++        }
++      ]);
++    }
++  });
++
++  it('answers 404 for an unknown profile before the store or catalogue is read', async () => {
++    const res = await archaeologyCalc({ profile: 'Nobody Here' }).expect(404);
++    expect(res.body.error).toEqual({ message: 'Profile not found', status: 404 });
++    expect(weirdgloopMock.getItemMapping).not.toHaveBeenCalled();
++  });
++
++  it('answers 422 for malformed profile/can_do params', async () => {
++    for (const bad of BAD_PROFILE_PARAMS) {
++      const res = await archaeologyCalc(bad).expect(422);
++      expect(res.body.error.status).toBe(422);
++      expect(typeof res.body.error.message).toBe('string');
++    }
++  });
++});
++
++describe('the smithing calculator with a profile', () => {
++  // The rune table is the one metal whose rows all share a level above 1
++  // (level 50), so below/at/above profiles have three distinct sides to pin.
++  const RUNE_ROWS = smithingProfit.getRows('rune').length;
++
++  beforeAll(() => {
++    seedSkillProfile('smith49', 'Smithing', 49);
++    seedSkillProfile('smith51', 'Smithing', 51);
++    seedSkilllessProfile('nosmith');
++  });
++
++  function smithingCalc(query) {
++    return request(app).get('/api/calculators/smithing').query(query);
++  }
++
++  it('serves every row with no verdict fields when no profile is given', async () => {
++    const res = await smithingCalc({ metal: 'rune' }).expect(200);
++    expect(res.body.rows).toHaveLength(RUNE_ROWS);
++    expect(res.body).not.toHaveProperty('profile');
++    for (const row of res.body.rows) {
++      expect(row.level).toBe(50);
++      expect(row).not.toHaveProperty('can_do');
++      expect(row).not.toHaveProperty('missing_requirements');
++      expect(row).not.toHaveProperty('uncheckable_requirements');
++    }
++  });
++
++  it('annotates every row below and above the Smithing level', async () => {
++    const below = await smithingCalc({ metal: 'rune', profile: 'smith49' }).expect(200);
++    expect(below.body.profile).toEqual({ name: 'smith49' });
++    expect(below.body.rows).toHaveLength(RUNE_ROWS);
++    for (const row of below.body.rows) {
++      expect(row.can_do).toBe(false);
++      expect(row.missing_requirements).toEqual([
++        {
++          type: 'skill',
++          skill: 'Smithing',
++          label: 'Smithing 50',
++          needed: 50,
++          have: 49,
++          recommended: false
++        }
++      ]);
++    }
++
++    const above = await smithingCalc({ metal: 'rune', profile: 'smith51' }).expect(200);
++    for (const row of above.body.rows) {
++      expect(row.can_do).toBe(true);
++      expect(row.missing_requirements).toEqual([]);
++    }
++  });
++
++  it('can_do=1 keeps only the rows the character can smith', async () => {
++    const below = await smithingCalc({ metal: 'rune', profile: 'smith49', can_do: '1' }).expect(200);
++    expect(below.body.rows).toEqual([]);
++
++    const above = await smithingCalc({ metal: 'rune', profile: 'smith51', can_do: '1' }).expect(200);
++    expect(above.body.rows).toHaveLength(RUNE_ROWS);
++    expect(above.body.rows.every((row) => row.can_do)).toBe(true);
++  });
++
++  it('a profile without a Smithing row: uncheckable, never filtered', async () => {
++    const res = await smithingCalc({ metal: 'rune', profile: 'nosmith', can_do: '1' }).expect(200);
++    expect(res.body.rows).toHaveLength(RUNE_ROWS);
++    for (const row of res.body.rows) {
++      expect(row.can_do).toBe(true);
++      expect(row.uncheckable_requirements).toEqual([
++        { type: 'skill', label: 'Smithing 50', skill: 'Smithing', reason: 'unknown skill' }
++      ]);
++    }
++  });
++
++  it('answers 404 for an unknown profile before the catalogue is read', async () => {
++    const res = await smithingCalc({ metal: 'rune', profile: 'Nobody Here' }).expect(404);
++    expect(res.body.error).toEqual({ message: 'Profile not found', status: 404 });
++    expect(weirdgloopMock.getItemMapping).not.toHaveBeenCalled();
++  });
++
++  it('answers 422 for malformed profile/can_do params', async () => {
++    for (const bad of BAD_PROFILE_PARAMS) {
++      const res = await smithingCalc({ metal: 'rune', ...bad }).expect(422);
++      expect(res.body.error.status).toBe(422);
++      expect(typeof res.body.error.message).toBe('string');
++    }
++  });
++});
