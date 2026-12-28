@@ -13,9 +13,10 @@ vi.mock('../api', async (importOriginal) => {
 
 // The Screener's market layers (docs/design/direction.md, section 6.18): the
 // three lists the summary serves — the guide price movers, the live trade
-// movers and the volume anomalies — every row's signals, and the Signal
-// filter that asks the server for them. If the lists leave the page again,
-// this suite fails.
+// movers and the volume anomalies — the 100 most traded the summary ranks on
+// the app's own stored history (section 6.24), every row's signals, and the
+// Signal filter that asks the server for them. If any of them leave the page
+// again, this suite fails.
 
 const WIKI_URL = 'https://runescape.wiki/w/Abyssal%20whip';
 const MINUTE = 60 * 1000;
@@ -143,10 +144,38 @@ const LIVE = [
 ];
 const ANOMALIES = [anomaly(4151, 'Abyssal whip', 47, 216)];
 
+// One most_traded row, in the route's own shape (buildMostTradedView): the
+// identity, the trailing mean daily volume and the window total as summary
+// figures, and the stored window.
+function mostTradedRow(id, name, trailing, total, { days = 90, fromDay = '2026-09-21', toDay = '2026-12-19' } = {}) {
+  return {
+    id,
+    name,
+    icon: null,
+    wiki_url: null,
+    trailing_volume: figure(trailing, 'stored daily volume (mean over window)', toDay, 50000),
+    total_volume: figure(total, 'stored daily volume (sum over window)', toDay, 50000),
+    window: { days, from_day: fromDay, to_day: toDay }
+  };
+}
+
+const MOST_TRADED = [
+  mostTradedRow(53, 'Headless shaft', 13892226.5, 1250300385),
+  mostTradedRow(40, 'Iron arrowheads', 489065, 44011585),
+  mostTradedRow(4151, 'Abyssal whip', 1234567, 150000000),
+  mostTradedRow(995, 'Coins', 995, 89955)
+];
+
+// The cap the route serves (SUMMARY_MOST_TRADED_LIMIT): a full answer of 100.
+const HUNDRED = Array.from({ length: 100 }, (_, index) =>
+  mostTradedRow(1000 + index, `Item ${index + 1}`, 100000 - index, 9000000 - index * 1000)
+);
+
 const summaryOf = (overrides = {}) => ({
   data: {
     most_active: [],
     potential_deals: [],
+    most_traded: [],
     movers_guide: [],
     movers_live: [],
     volume_anomalies: [],
@@ -347,6 +376,122 @@ describe('the Screener shows the summary\'s movers and anomalies', () => {
     await user.click(within(alert).getByRole('button', { name: 'Retry' }));
     expect(await screen.findByRole('heading', { name: 'Volume anomalies' })).toBeInTheDocument();
     expect(screen.queryAllByRole('alert')).toHaveLength(0);
+    expect(container.querySelectorAll('tbody tr')).toHaveLength(ROWS.length);
+  });
+});
+
+describe("the summary's 100 most traded", () => {
+  it('is a panel after the movers band, before the filters, fed by most_traded', async () => {
+    api.getMarketSummary.mockResolvedValue(summaryOf({ most_traded: MOST_TRADED }));
+    const { container } = renderScreener();
+    await within(panel('100 most traded')).findByRole('link', { name: 'Headless shaft 13.9m 1.25b' });
+
+    const most = panel('100 most traded');
+    expect(most.querySelector('.panel-caption')).toHaveTextContent("Mean daily volume, and the window's total");
+    // After what is moving, before the tool: the goal's own order.
+    const band = container.querySelector('.market-movers');
+    const toolbar = screen.getByRole('region', { name: 'Filters' });
+    expect(band.compareDocumentPosition(most) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(most.compareDocumentPosition(toolbar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('shows each served item as a ranked row that opens its item page: the mean a day, the window total beside it', async () => {
+    api.getMarketSummary.mockResolvedValue(summaryOf({ most_traded: MOST_TRADED }));
+    renderScreener();
+    const most = panel('100 most traded');
+    expect(await within(most).findAllByRole('link')).toHaveLength(MOST_TRADED.length);
+
+    const shaft = within(most).getByRole('link', { name: 'Headless shaft 13.9m 1.25b' });
+    expect(shaft).toHaveClass('rs-ranked-row');
+    // The item view from slice 5, in the app — never the wiki.
+    expect(shaft).toHaveAttribute('href', '/search?item=53');
+    // The figure the list ranks by, then the one that explains it, both compact.
+    expect(shaft.querySelector('.rs-ranked-leading')).toHaveTextContent('13.9m');
+    expect(shaft.querySelector('.rs-ranked-support')).toHaveTextContent('1.25b');
+    // The figures in full, with their window and their kind, in the row's tooltip.
+    expect(shaft).toHaveAttribute(
+      'title',
+      'Headless shaft: 13,892,226.5 a day on average, 1,250,300,385 in all over 90 stored days to 19 Dec. Stored daily volume (mean and sum over window).'
+    );
+
+    // A row whose window the answer names shorter says that window.
+    const coins = within(most).getByRole('link', { name: 'Coins 995 90k' });
+    expect(coins).toHaveAttribute(
+      'title',
+      expect.stringContaining('over 90 stored days to 19 Dec')
+    );
+  });
+
+  it('renders the whole served list, to the cap of 100 and its columns balanced to what it holds', async () => {
+    api.getMarketSummary.mockResolvedValue(summaryOf({ most_traded: HUNDRED }));
+    const { container } = renderScreener();
+    const most = panel('100 most traded');
+    await within(most).findByRole('link', { name: /^Item 1 / });
+    expect(within(most).getAllByRole('link')).toHaveLength(100);
+    expect(within(most).getByRole('link', { name: /^Item 100 / })).toBeInTheDocument();
+    // The rows a column holds is the list's own: 100 items over three columns.
+    expect(container.querySelector('.screener-most-frame').getAttribute('style')).toMatch(/--most-rows:\s*34/);
+  });
+
+  it('renders a short list whole, its columns balanced to what it holds', async () => {
+    api.getMarketSummary.mockResolvedValue(summaryOf({ most_traded: MOST_TRADED }));
+    const { container } = renderScreener();
+    const most = panel('100 most traded');
+    await within(most).findByRole('link', { name: 'Headless shaft 13.9m 1.25b' });
+    expect(within(most).getAllByRole('link')).toHaveLength(MOST_TRADED.length);
+    expect(container.querySelector('.screener-most-frame').getAttribute('style')).toMatch(/--most-rows:\s*2(?!\d)/);
+  });
+
+  it('ages its figures with the shared chip when it has rows, the stored data by the last snapshot', async () => {
+    api.getMarketSummary.mockResolvedValue(summaryOf({ most_traded: MOST_TRADED }));
+    renderScreener();
+    await within(panel('100 most traded')).findByRole('link', { name: 'Headless shaft 13.9m 1.25b' });
+    // The stored data's age is the summary's own refresh (the last snapshot).
+    expect(panel('100 most traded').querySelector('.panel-head .rs-data-status')).toHaveAttribute('data-state', 'live');
+  });
+
+  it('teaches what an empty list is waiting for, with no rows and no chip', async () => {
+    renderScreener();
+    const most = panel('100 most traded');
+    expect(await within(most).findByText('No stored history yet')).toBeInTheDocument();
+    expect(within(most).getByText(/they appear after the first market snapshot/)).toBeInTheDocument();
+    expect(most.querySelector('.panel-head .rs-data-status')).toBeNull();
+    expect(most.querySelector('.rs-ranked-row')).toBeNull();
+  });
+
+  it('loads as the shape of its rows, the chip keeping its place in the head', () => {
+    api.getMarketSummary.mockReturnValue(new Promise(() => {}));
+    renderScreener();
+    const region = panel('100 most traded');
+    const skeleton = within(region).getByLabelText('Loading the 100 most traded');
+    expect(skeleton).toHaveClass('rs-ranked--skeleton');
+    expect(skeleton.querySelectorAll('.rs-ranked-item')).toHaveLength(5);
+    expect(region.querySelector('.panel-head .rs-data-status--loading[aria-hidden="true"]')).toBeInTheDocument();
+    expect(region.querySelector('.panel-caption')).toBeInTheDocument();
+  });
+
+  it('says the em dash for a figure the summary lacks, never 0', async () => {
+    api.getMarketSummary.mockResolvedValue(
+      summaryOf({
+        most_traded: [
+          mostTradedRow(4151, 'Abyssal whip', null, null)
+        ]
+      })
+    );
+    renderScreener();
+    const row = await within(panel('100 most traded')).findByRole('link', { name: /^Abyssal whip/ });
+    expect(row.querySelector('.rs-ranked-leading .rs-figure--unknown')).toHaveTextContent('—');
+    expect(row.querySelector('.rs-ranked-support .rs-figure--unknown')).toHaveTextContent('—');
+    expect(row).not.toHaveTextContent(/\b0\b/);
+    expect(row).not.toHaveAttribute('title', /NaN|undefined/);
+  });
+
+  it('draws nothing while the summary failed, like the band, and keeps the results table', async () => {
+    api.getMarketSummary.mockRejectedValueOnce(new Error('summary down'));
+    const { container } = renderScreener();
+    expect(await screen.findByText('Headless shaft')).toBeInTheDocument();
+    expect(container.querySelector('.screener-most-traded')).toBeNull();
+    expect(screen.queryByRole('heading', { name: '100 most traded' })).toBeNull();
     expect(container.querySelectorAll('tbody tr')).toHaveLength(ROWS.length);
   });
 });
