@@ -1,0 +1,21 @@
+{
+  "ledger": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\audit-batch-007\\ledger-copy\\method-reviews.json + C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\audit-batch-007\\ledger-copy\\method-reviews + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\cd57712f\\backend\\src\\data\\method-reviews\\batch-007.json",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\audit-batch-007\\scratch-data",
+  "batch": 7,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "unreviewedRows": [],
+  "resolvedWithStatus": [
+    {
+      "identityKey": "guide:rs3:Money making guide/Farming with harvest potion:",
+      "title": "Harvesting Sweet potato",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    }
+  ],
+  "unmatchedEntries": [],
+  "changedSources": [],
+  "duplicateCount": 0,
+  "ok": true
+}

@@ -1,0 +1,259 @@
+{
+  "ledger": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\audit-batch-007\\ledger-copy\\method-reviews.json",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\audit-batch-007\\scratch-data",
+  "totalUnreviewedRows": 4857,
+  "batch": 7,
+  "firstRow": "Money making guide/Adding herbs to incense sticks",
+  "batchRange": {
+    "first": "Money making guide/Excavating Tsutsaroth remains",
+    "last": "Money making guide/Farming with harvest potion"
+  },
+  "batchRowCount": 30,
+  "kinds": {
+    "guide": 30
+  },
+  "unreviewedInBatch": 30,
+  "batchFileInRepo": false,
+  "rows": [
+    {
+      "kind": "guide",
+      "page": "Money making guide/Excavating Tsutsaroth remains",
+      "pageId": 927550,
+      "title": "Excavating Tsutsaroth remains",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 1716837019
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Excavating Venator remains",
+      "pageId": 849132,
+      "title": "Excavating Venator remains",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 3359378867
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Excavating Xolo remains",
+      "pageId": 932719,
+      "title": "Excavating Xolo remains",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 2952381381
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Excavating material cache (Blood of Orcus)",
+      "pageId": 804376,
+      "title": "Excavating material cache (Blood of Orcus)",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 2500222825
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Excavating material cache (Stormguard steel)",
+      "pageId": 929401,
+      "title": "Excavating material cache (Stormguard steel)",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 3243754302
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Excavating material cache (Third Age iron)",
+      "pageId": 849125,
+      "title": "Excavating material cache (Third Age iron)",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 1995798137
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Excavating material cache (cadmium red)",
+      "pageId": 758012,
+      "title": "Excavating material cache (cadmium red)",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 929501992
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Excavating material cache (cobalt blue)",
+      "pageId": 760915,
+      "title": "Excavating material cache (cobalt blue)",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 1572564233
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Excavating saurthen debris and disassembling artefacts",
+      "pageId": 1142362,
+      "title": "Excavating Saurthen debris and disassembling artefacts",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 4063392635
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Exchanging agility arena tickets for pirate hook",
+      "pageId": 707128,
+      "title": "Tagging pillars at the Brimhaven Agility Arena",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 2996724501
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Farming arbuck",
+      "pageId": 731460,
+      "title": "Farming arbuck",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 1551298913
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Farming avantoe",
+      "pageId": 457434,
+      "title": "Farming avantoe",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 2478336895
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Farming bloodweed",
+      "pageId": 701246,
+      "title": "Farming grimy bloodweed (with Plant Power T4)",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 3006295280
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Farming cadantine",
+      "pageId": 457438,
+      "title": "Farming cadantine",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 4192370631
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Farming dwarf weed",
+      "pageId": 457436,
+      "title": "Farming dwarf weed",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 2713620300
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Farming fellstalk",
+      "pageId": 457435,
+      "title": "Farming fellstalk",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 1594495936
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Farming godly grapevines",
+      "pageId": 501097,
+      "title": "Farming godly grapevines",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 95965953
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Farming irit",
+      "pageId": 457440,
+      "title": "Farming irit",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 1381059650
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Farming kwuarm",
+      "pageId": 457437,
+      "title": "Farming kwuarm",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 1535414271
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Farming lantadyme",
+      "pageId": 457431,
+      "title": "Farming lantadyme",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 2852018098
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Farming marigolds",
+      "pageId": 699856,
+      "title": "Farming marigolds",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 2699462089
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Farming morchella mushrooms",
+      "pageId": 457641,
+      "title": "Farming morchella mushrooms",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 1791240723
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Farming ranarr",
+      "pageId": 457443,
+      "title": "Farming ranarr",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 4043891968
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Farming snapdragon",
+      "pageId": 457439,
+      "title": "Farming snapdragon",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 553059329
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Farming spirit weed",
+      "pageId": 457444,
+      "title": "Farming spirit weed",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 2125255822
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Farming starbloom flowers",
+      "pageId": 1073247,
+      "title": "Farming starbloom flowers",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 774685081
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Farming toadflax",
+      "pageId": 457441,
+      "title": "Farming toadflax",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 1120846817
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Farming torstol",
+      "pageId": 457433,
+      "title": "Farming torstol",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 4022609180
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Farming wergali",
+      "pageId": 457442,
+      "title": "Farming wergali",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 3623197160
+    },
+    {
+      "kind": "guide",
+      "page": "Money making guide/Farming with harvest potion",
+      "pageId": 901766,
+      "title": "Harvesting Sweet potato",
+      "reviewStatus": "unreviewed",
+      "wikiRevisionId": 1712593126
+    }
+  ]
+}

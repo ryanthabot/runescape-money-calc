@@ -1,0 +1,4279 @@
+{
+  "summary": {
+    "auditedAt": "2026-12-28T08:52:18.386Z",
+    "count": 30,
+    "errors": 0,
+    "allFieldsEqual": 0,
+    "withBanners": [],
+    "withExclude": [
+      "Money making guide/Farming with harvest potion"
+    ],
+    "withWarnings": [
+      "Money making guide/Farming starbloom flowers",
+      "Money making guide/Farming with harvest potion"
+    ],
+    "withPriceDrift": [],
+    "fingerprintMismatch": [],
+    "inBatchDuplicates": []
+  },
+  "results": [
+    {
+      "page": "Money making guide/Excavating Tsutsaroth remains",
+      "worksheet": {
+        "pageId": 927550,
+        "wikiRevisionId": 1716837019,
+        "title": "Excavating Tsutsaroth remains"
+      },
+      "stored": {
+        "id": 181,
+        "pageId": 927550,
+        "name": "Excavating Tsutsaroth remains",
+        "category": "Gathering",
+        "members": 1,
+        "profit": 3614700,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 116"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 50"
+          },
+          {
+            "type": "item",
+            "label": "Augmented Mattock of Time and Space"
+          },
+          {
+            "type": "item",
+            "label": "Master archaeologist's outfit"
+          },
+          {
+            "type": "item",
+            "label": "Ring of Whispers"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Auto-screener v1.080"
+          },
+          {
+            "type": "item",
+            "label": "Binding contract (waterfiend)"
+          }
+        ],
+        "description": "Excavate Tsutsaroth remains and destroy artefacts while selling all material gained. Only need to click about once every 7 minutes if you have the 10 minutes auto logout so that it starts a new artefact. Profit could be increased using anything that makes you use fewer signs of the porter, an XP capacitor, or a waterfiend familiar if desired. Did not calculate for charge usage, but it is fairly low for this method. You will want honed 6 on your mattock to get 1000+ materials per hour at 120 arch. If you click the next artefact quickly you can get more than 1000 materials per hour - this is a conservative estimate. 116 Archaeology required, but 120 will yield more material as will using Ring of Whispers to boost Arch level. On the recommended items list, each item missing will mean fewer materials per hour. Guide is calculated based on having all those items except for the waterfiend.",
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20Tsutsaroth%20remains",
+        "fingerprint": 1716837019,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Excavating Tsutsaroth remains",
+        "page_id": 927550,
+        "pageId": 927550,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20Tsutsaroth%20remains"
+      },
+      "fresh": {
+        "pageId": 927550,
+        "revisionId": null,
+        "recalcFingerprint": 1716837019,
+        "name": "Excavating Tsutsaroth remains",
+        "category": "Gathering",
+        "members": 1,
+        "profit": 3614700,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 116"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 50"
+          },
+          {
+            "type": "item",
+            "label": "Augmented Mattock of Time and Space"
+          },
+          {
+            "type": "item",
+            "label": "Master archaeologist's outfit"
+          },
+          {
+            "type": "item",
+            "label": "Ring of Whispers"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Auto-screener v1.080"
+          },
+          {
+            "type": "item",
+            "label": "Binding contract (waterfiend)"
+          }
+        ],
+        "description": "Excavate Tsutsaroth remains and destroy artefacts while selling all material gained. Only need to click about once every 7 minutes if you have the 10 minutes auto logout so that it starts a new artefact. Profit could be increased using anything that makes you use fewer signs of the porter, an XP capacitor, or a waterfiend familiar if desired. Did not calculate for charge usage, but it is fairly low for this method. You will want honed 6 on your mattock to get 1000+ materials per hour at 120 arch. If you click the next artefact quickly you can get more than 1000 materials per hour - this is a conservative estimate. 116 Archaeology required, but 120 will yield more material as will using Ring of Whispers to boost Arch level. On the recommended items list, each item missing will mean fewer materials per hour. Guide is calculated based on having all those items except for the waterfiend.",
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20Tsutsaroth%20remains"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [],
+      "activityName": "Excavating Tsutsaroth remains"
+    },
+    {
+      "page": "Money making guide/Excavating Venator remains",
+      "worksheet": {
+        "pageId": 849132,
+        "wikiRevisionId": 3359378867,
+        "title": "Excavating Venator remains"
+      },
+      "stored": {
+        "id": 183,
+        "pageId": 849132,
+        "name": "Excavating Venator remains",
+        "category": "Gathering",
+        "members": 0,
+        "profit": 706292,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 20"
+          },
+          {
+            "type": "item",
+            "label": "Steel mattock"
+          }
+        ],
+        "description": "Venator remains are found just east of Al Kharid. This assumes level 20 Archaeology and following time sprites.\n\nThis is similar to excavating Third Age iron, which is usually more profitable, but venator remains cannot be depleted and there is no competition between players.\n\nScreening ancient gravel can be very profitable, but is less so in free-to-play due to various limitations.",
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20Venator%20remains",
+        "fingerprint": 3359378867,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Excavating Venator remains",
+        "page_id": 849132,
+        "pageId": 849132,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20Venator%20remains"
+      },
+      "fresh": {
+        "pageId": 849132,
+        "revisionId": null,
+        "recalcFingerprint": 3359378867,
+        "name": "Excavating Venator remains",
+        "category": "Gathering",
+        "members": 0,
+        "profit": 706292,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 20"
+          },
+          {
+            "type": "item",
+            "label": "Steel mattock"
+          }
+        ],
+        "description": "Venator remains are found just east of Al Kharid. This assumes level 20 Archaeology and following time sprites.\n\nThis is similar to excavating Third Age iron, which is usually more profitable, but venator remains cannot be depleted and there is no competition between players.\n\nScreening ancient gravel can be very profitable, but is less so in free-to-play due to various limitations.",
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20Venator%20remains"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [],
+      "activityName": "Excavating Venator remains"
+    },
+    {
+      "page": "Money making guide/Excavating Xolo remains",
+      "worksheet": {
+        "pageId": 932719,
+        "wikiRevisionId": 2952381381,
+        "title": "Excavating Xolo remains"
+      },
+      "stored": {
+        "id": 182,
+        "pageId": 932719,
+        "name": "Excavating Xolo remains",
+        "category": "Gathering",
+        "members": 1,
+        "profit": 3965610,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 119"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 50"
+          },
+          {
+            "type": "item",
+            "label": "Augmented Mattock of Time and Space"
+          },
+          {
+            "type": "item",
+            "label": "Master archaeologist's outfit"
+          },
+          {
+            "type": "item",
+            "label": "Ring of Whispers"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Auto-screener v1.080"
+          },
+          {
+            "type": "item",
+            "label": "Binding contract (waterfiend)"
+          }
+        ],
+        "description": "Excavate Xolo remains and destroy artefacts while selling all material gained. \nYou only need to click about once every 7.5 minutes if you have the 10 minutes auto logout so that it starts a new artefact. Profit could be increased using anything that makes you use less signs of the porter, an XP Capacitor 5000, or a waterfiend familiar if desired. Did not calculate for charge usage, but it is fairly low for this method and is also partially offset if you use the perk Imp Souled. You will want Honed 6 on your mattock to get 1100+ materials per hour at 120 arch. If you click the next artefact quickly, you can acquire more than 1100 materials per hour. This is a conservative estimate. 116 Archaeology required, but 120 will yield more material as will using Ring of Whispers to boost Archaeology level. On the recommended items list each item missing will mean less materials per hour. Guide is calculated based on having all those items except for the waterfiend.",
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20Xolo%20remains",
+        "fingerprint": 2952381381,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Excavating Xolo remains",
+        "page_id": 932719,
+        "pageId": 932719,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20Xolo%20remains"
+      },
+      "fresh": {
+        "pageId": 932719,
+        "revisionId": null,
+        "recalcFingerprint": 2952381381,
+        "name": "Excavating Xolo remains",
+        "category": "Gathering",
+        "members": 1,
+        "profit": 3965610,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 119"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 50"
+          },
+          {
+            "type": "item",
+            "label": "Augmented Mattock of Time and Space"
+          },
+          {
+            "type": "item",
+            "label": "Master archaeologist's outfit"
+          },
+          {
+            "type": "item",
+            "label": "Ring of Whispers"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Auto-screener v1.080"
+          },
+          {
+            "type": "item",
+            "label": "Binding contract (waterfiend)"
+          }
+        ],
+        "description": "Excavate Xolo remains and destroy artefacts while selling all material gained. \nYou only need to click about once every 7.5 minutes if you have the 10 minutes auto logout so that it starts a new artefact. Profit could be increased using anything that makes you use less signs of the porter, an XP Capacitor 5000, or a waterfiend familiar if desired. Did not calculate for charge usage, but it is fairly low for this method and is also partially offset if you use the perk Imp Souled. You will want Honed 6 on your mattock to get 1100+ materials per hour at 120 arch. If you click the next artefact quickly, you can acquire more than 1100 materials per hour. This is a conservative estimate. 116 Archaeology required, but 120 will yield more material as will using Ring of Whispers to boost Archaeology level. On the recommended items list each item missing will mean less materials per hour. Guide is calculated based on having all those items except for the waterfiend.",
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20Xolo%20remains"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [],
+      "activityName": "Excavating Xolo remains"
+    },
+    {
+      "page": "Money making guide/Excavating material cache (Blood of Orcus)",
+      "worksheet": {
+        "pageId": 804376,
+        "wikiRevisionId": 2500222825,
+        "title": "Excavating material cache (Blood of Orcus)"
+      },
+      "stored": {
+        "id": 184,
+        "pageId": 804376,
+        "name": "Excavating material cache (Blood of Orcus)",
+        "category": "Gathering",
+        "members": 1,
+        "profit": 2775568,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 58"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 99"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 50"
+          },
+          {
+            "type": "item",
+            "label": "Archaeological soil box"
+          },
+          {
+            "type": "item",
+            "label": "Rune mattock"
+          },
+          {
+            "type": "item",
+            "label": "Binding contract (waterfiend)"
+          },
+          {
+            "type": "item",
+            "label": "Ring of Whispers"
+          },
+          {
+            "type": "item",
+            "label": "Master archaeologist's outfit"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          }
+        ],
+        "description": "Travel to and excavate the material cache (Blood of Orcus) located on the of the Slayer Tower in Canifis. The Canifis lodestone is located nearby. There are 3 material caches that you can excavate from: you can also hop worlds if you deplete all the caches before they respawn. \n\nThis guide assumes the use of an elder rune mattock for collecting Blood of Orcus. Profits will be affected by the level of mattock used. To increase profit further players can use a mattock with perks such as Honed and Fortune. Using perks such as Imp Souled or Refined may reduce the usage of porter charges and the need to world hop. If owned the master archaeologist's outfit grants a 7% increased excavation rate; a ring of Whispers can invisibly boost Archaeology by 3 levels to increase excavation rate and the waterfiend familiar has the effect of doubling resources 5% of the time when gathering.",
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20material%20cache%20(Blood%20of%20Orcus)",
+        "fingerprint": 2500222825,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Excavating material cache (Blood of Orcus)",
+        "page_id": 804376,
+        "pageId": 804376,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20material%20cache%20(Blood%20of%20Orcus)"
+      },
+      "fresh": {
+        "pageId": 804376,
+        "revisionId": null,
+        "recalcFingerprint": 2500222825,
+        "name": "Excavating material cache (Blood of Orcus)",
+        "category": "Gathering",
+        "members": 1,
+        "profit": 2775568,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 58"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 99"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 50"
+          },
+          {
+            "type": "item",
+            "label": "Archaeological soil box"
+          },
+          {
+            "type": "item",
+            "label": "Rune mattock"
+          },
+          {
+            "type": "item",
+            "label": "Binding contract (waterfiend)"
+          },
+          {
+            "type": "item",
+            "label": "Ring of Whispers"
+          },
+          {
+            "type": "item",
+            "label": "Master archaeologist's outfit"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          }
+        ],
+        "description": "Travel to and excavate the material cache (Blood of Orcus) located on the of the Slayer Tower in Canifis. The Canifis lodestone is located nearby. There are 3 material caches that you can excavate from: you can also hop worlds if you deplete all the caches before they respawn. \n\nThis guide assumes the use of an elder rune mattock for collecting Blood of Orcus. Profits will be affected by the level of mattock used. To increase profit further players can use a mattock with perks such as Honed and Fortune. Using perks such as Imp Souled or Refined may reduce the usage of porter charges and the need to world hop. If owned the master archaeologist's outfit grants a 7% increased excavation rate; a ring of Whispers can invisibly boost Archaeology by 3 levels to increase excavation rate and the waterfiend familiar has the effect of doubling resources 5% of the time when gathering.",
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20material%20cache%20(Blood%20of%20Orcus)"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [],
+      "activityName": "Excavating material cache (Blood of Orcus)"
+    },
+    {
+      "page": "Money making guide/Excavating material cache (Stormguard steel)",
+      "worksheet": {
+        "pageId": 929401,
+        "wikiRevisionId": 3243754302,
+        "title": "Excavating material cache (Stormguard steel)"
+      },
+      "stored": {
+        "id": 186,
+        "pageId": 929401,
+        "name": "Excavating material cache (Stormguard steel)",
+        "category": "Gathering",
+        "members": 1,
+        "profit": 3165213,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 70"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 76"
+          },
+          {
+            "type": "item",
+            "label": "Dragon mattock"
+          }
+        ],
+        "description": "Excavation rates are based on near minimum level and non-augmented dragon mattock. Upgrades may significantly increase profit.\n\nStormguard steel can be excavated from material cache (Stormguard steel). There is a materials cart close by in the Stormguard Citadel Dig Site. Assuming you have unlocked 250 capacity for the archaeological soil box, it takes about 100 minutes for a full trip. World hopping is necessary as the caches deplete faster than they respawn (2 minutes).\n\nAlthough not directly tradeable, you would also receive approximately 24 Torn blueprint fragments (Howl's workshop) per hour, which is worth an additional per hour on average when used to create a random blueprint.",
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20material%20cache%20(Stormguard%20steel)",
+        "fingerprint": 3243754302,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Excavating material cache (Stormguard steel)",
+        "page_id": 929401,
+        "pageId": 929401,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20material%20cache%20(Stormguard%20steel)"
+      },
+      "fresh": {
+        "pageId": 929401,
+        "revisionId": null,
+        "recalcFingerprint": 3243754302,
+        "name": "Excavating material cache (Stormguard steel)",
+        "category": "Gathering",
+        "members": 1,
+        "profit": 3165213,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 70"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 76"
+          },
+          {
+            "type": "item",
+            "label": "Dragon mattock"
+          }
+        ],
+        "description": "Excavation rates are based on near minimum level and non-augmented dragon mattock. Upgrades may significantly increase profit.\n\nStormguard steel can be excavated from material cache (Stormguard steel). There is a materials cart close by in the Stormguard Citadel Dig Site. Assuming you have unlocked 250 capacity for the archaeological soil box, it takes about 100 minutes for a full trip. World hopping is necessary as the caches deplete faster than they respawn (2 minutes).\n\nAlthough not directly tradeable, you would also receive approximately 24 Torn blueprint fragments (Howl's workshop) per hour, which is worth an additional per hour on average when used to create a random blueprint.",
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20material%20cache%20(Stormguard%20steel)"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [],
+      "activityName": "Excavating material cache (Stormguard steel)"
+    },
+    {
+      "page": "Money making guide/Excavating material cache (Third Age iron)",
+      "worksheet": {
+        "pageId": 849125,
+        "wikiRevisionId": 1995798137,
+        "title": "Excavating material cache (Third Age iron)"
+      },
+      "stored": {
+        "id": 185,
+        "pageId": 849125,
+        "name": "Excavating material cache (Third Age iron)",
+        "category": "Gathering",
+        "members": 0,
+        "profit": 628880,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 5"
+          },
+          {
+            "type": "item",
+            "label": "Steel mattock"
+          }
+        ],
+        "description": "Third Age iron can be excavated from material cache (Third Age iron), with 3 caches north-east of the Archaeology Campus. With a bank a short distance to the west, each trip of 28 materials takes around 6 minutes on an empty world. Each cache usually gives multiples of the material before depleting, and it is shared among players.",
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20material%20cache%20(Third%20Age%20iron)",
+        "fingerprint": 1995798137,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Excavating material cache (Third Age iron)",
+        "page_id": 849125,
+        "pageId": 849125,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20material%20cache%20(Third%20Age%20iron)"
+      },
+      "fresh": {
+        "pageId": 849125,
+        "revisionId": null,
+        "recalcFingerprint": 1995798137,
+        "name": "Excavating material cache (Third Age iron)",
+        "category": "Gathering",
+        "members": 0,
+        "profit": 628880,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 5"
+          },
+          {
+            "type": "item",
+            "label": "Steel mattock"
+          }
+        ],
+        "description": "Third Age iron can be excavated from material cache (Third Age iron), with 3 caches north-east of the Archaeology Campus. With a bank a short distance to the west, each trip of 28 materials takes around 6 minutes on an empty world. Each cache usually gives multiples of the material before depleting, and it is shared among players.",
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20material%20cache%20(Third%20Age%20iron)"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [],
+      "activityName": "Excavating material cache (Third Age iron)"
+    },
+    {
+      "page": "Money making guide/Excavating material cache (cadmium red)",
+      "worksheet": {
+        "pageId": 758012,
+        "wikiRevisionId": 929501992,
+        "title": "Excavating material cache (cadmium red)"
+      },
+      "stored": {
+        "id": 187,
+        "pageId": 758012,
+        "name": "Excavating material cache (cadmium red)",
+        "category": "Gathering",
+        "members": 1,
+        "profit": 1513400,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 24"
+          }
+        ],
+        "description": "Excavate the material cache (cadmium red) in the Star Lodge cellar at the Infernal Source Dig Site until it is depleted, hopping worlds each time it does so until the backpack is full. Bank it in the bank chest above the dig site and repeat.\n\nIt is highly recommended to use a soil box so as to increase the amount of cadmium red that can be excavated in a single inventory.\n\nTo increase the profit further, there are a number of additional items that are suggested:\n- An augmented mattock with perks such as Honed & Fortune. Using perks such as Imp Souled or Refined may reduce either the need to repeatedly bank or world hop\n- Ring of Whispers can invisibly boost gathering rates by 3%\n- Auto-screener v1.080 when used on material caches, only screens soil into the same gathering material for the cost of 3.33 charges\n- Master archaeologist's outfit has a 7% increase on excavation rate\n- Binding contract (waterfiend) when used has the effect of doubling resources 5% of the time when gathering. When used in conjunction with the other suggestions, can further increase profit.",
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20material%20cache%20(cadmium%20red)",
+        "fingerprint": 929501992,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Excavating material cache (cadmium red)",
+        "page_id": 758012,
+        "pageId": 758012,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20material%20cache%20(cadmium%20red)"
+      },
+      "fresh": {
+        "pageId": 758012,
+        "revisionId": null,
+        "recalcFingerprint": 929501992,
+        "name": "Excavating material cache (cadmium red)",
+        "category": "Gathering",
+        "members": 1,
+        "profit": 1513400,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 24"
+          }
+        ],
+        "description": "Excavate the material cache (cadmium red) in the Star Lodge cellar at the Infernal Source Dig Site until it is depleted, hopping worlds each time it does so until the backpack is full. Bank it in the bank chest above the dig site and repeat.\n\nIt is highly recommended to use a soil box so as to increase the amount of cadmium red that can be excavated in a single inventory.\n\nTo increase the profit further, there are a number of additional items that are suggested:\n- An augmented mattock with perks such as Honed & Fortune. Using perks such as Imp Souled or Refined may reduce either the need to repeatedly bank or world hop\n- Ring of Whispers can invisibly boost gathering rates by 3%\n- Auto-screener v1.080 when used on material caches, only screens soil into the same gathering material for the cost of 3.33 charges\n- Master archaeologist's outfit has a 7% increase on excavation rate\n- Binding contract (waterfiend) when used has the effect of doubling resources 5% of the time when gathering. When used in conjunction with the other suggestions, can further increase profit.",
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20material%20cache%20(cadmium%20red)"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [],
+      "activityName": "Excavating material cache (cadmium red)"
+    },
+    {
+      "page": "Money making guide/Excavating material cache (cobalt blue)",
+      "worksheet": {
+        "pageId": 760915,
+        "wikiRevisionId": 1572564233,
+        "title": "Excavating material cache (cobalt blue)"
+      },
+      "stored": {
+        "id": 188,
+        "pageId": 760915,
+        "name": "Excavating material cache (cobalt blue)",
+        "category": "Gathering",
+        "members": 1,
+        "profit": 2158750,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 48"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 99"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 50"
+          },
+          {
+            "type": "item",
+            "label": "Archaeological soil box"
+          },
+          {
+            "type": "item",
+            "label": "Adamant mattock"
+          },
+          {
+            "type": "item",
+            "label": "Binding contract (waterfiend)"
+          },
+          {
+            "type": "item",
+            "label": "Ring of Whispers"
+          },
+          {
+            "type": "item",
+            "label": "Master archaeologist's outfit"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          }
+        ],
+        "description": "Excavate material cache (cobalt blue) at the Everlight Dig Site until it is depleted, hopping worlds each time it does so until the backpack is full. Deposit materials at the materials cart near the cache and repeat.\n\nIt is highly recommended to use a soil box so as to increase the amount of cobalt blue that can be excavated in a single inventory.\n\nTo increase the profit further, there are a number of additional items that are suggested:\n- An augmented mattock with perks such as Honed & Fortune. Using perks such as Imp Souled or Refined may reduce either the need to repeatedly bank or world hop\n- Ring of Whispers can invisibly boost gathering rates by 3%\n- Auto-screener v1.080 when used on material caches, only screens soil into the same gathering material for the cost of 3.33 charges\n- Master archaeologist's outfit has a 7% increase on excavation rate\n- Binding contract (waterfiend) when used has the effect of doubling resources 5% of the time when gathering. When used in conjunction with the other suggestions, can further increase profit.\n\nWith 80 Archaeology and an imcando mattock alone (without any other bonuses), players may expect 390 cobalt blue and 160 saltwater mud, or per hour.",
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20material%20cache%20(cobalt%20blue)",
+        "fingerprint": 1572564233,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Excavating material cache (cobalt blue)",
+        "page_id": 760915,
+        "pageId": 760915,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20material%20cache%20(cobalt%20blue)"
+      },
+      "fresh": {
+        "pageId": 760915,
+        "revisionId": null,
+        "recalcFingerprint": 1572564233,
+        "name": "Excavating material cache (cobalt blue)",
+        "category": "Gathering",
+        "members": 1,
+        "profit": 2158750,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 48"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 99"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 50"
+          },
+          {
+            "type": "item",
+            "label": "Archaeological soil box"
+          },
+          {
+            "type": "item",
+            "label": "Adamant mattock"
+          },
+          {
+            "type": "item",
+            "label": "Binding contract (waterfiend)"
+          },
+          {
+            "type": "item",
+            "label": "Ring of Whispers"
+          },
+          {
+            "type": "item",
+            "label": "Master archaeologist's outfit"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          }
+        ],
+        "description": "Excavate material cache (cobalt blue) at the Everlight Dig Site until it is depleted, hopping worlds each time it does so until the backpack is full. Deposit materials at the materials cart near the cache and repeat.\n\nIt is highly recommended to use a soil box so as to increase the amount of cobalt blue that can be excavated in a single inventory.\n\nTo increase the profit further, there are a number of additional items that are suggested:\n- An augmented mattock with perks such as Honed & Fortune. Using perks such as Imp Souled or Refined may reduce either the need to repeatedly bank or world hop\n- Ring of Whispers can invisibly boost gathering rates by 3%\n- Auto-screener v1.080 when used on material caches, only screens soil into the same gathering material for the cost of 3.33 charges\n- Master archaeologist's outfit has a 7% increase on excavation rate\n- Binding contract (waterfiend) when used has the effect of doubling resources 5% of the time when gathering. When used in conjunction with the other suggestions, can further increase profit.\n\nWith 80 Archaeology and an imcando mattock alone (without any other bonuses), players may expect 390 cobalt blue and 160 saltwater mud, or per hour.",
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20material%20cache%20(cobalt%20blue)"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [],
+      "activityName": "Excavating material cache (cobalt blue)"
+    },
+    {
+      "page": "Money making guide/Excavating saurthen debris and disassembling artefacts",
+      "worksheet": {
+        "pageId": 1142362,
+        "wikiRevisionId": 4063392635,
+        "title": "Excavating Saurthen debris and disassembling artefacts"
+      },
+      "stored": {
+        "id": 190,
+        "pageId": 1142362,
+        "name": "Excavating Saurthen debris and disassembling artefacts",
+        "category": "Gathering",
+        "members": 1,
+        "profit": 5768009,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 120"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 99"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 50"
+          },
+          {
+            "type": "item",
+            "label": "Augmented Mattock of Time and Space"
+          },
+          {
+            "type": "item",
+            "label": "Master archaeologist's outfit"
+          },
+          {
+            "type": "item",
+            "label": "Ring of Whispers"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Auto-screener v1.080"
+          },
+          {
+            "type": "item",
+            "label": "Binding contract (waterfiend)"
+          }
+        ],
+        "description": "Excavate Saurthen debris inside Xolo city, restore the excavated Gold dishes and 'Raksha' idols at an archaeologist's workbench, disassemble the restored artefacts, and package the resulting Vintage components and Timeworn components into large crates to sell on the Grand Exchange.\n\nThis guide assumes a base excavation rate of 1,000 materials and 7 damaged artefacts per hour (averaging 3.5 Gold dishes and 3.5 'Raksha' idols). Restoring 7 artefacts requires 980 total materials (343 Dragon metal, 441 Goldrune, and 196 Orgone). In the table above, all 980 restoration materials are listed under Inputs while all 1,000 excavated materials are listed under Outputs so the calculator accurately reflects net material surplus/deficit regardless of whether you self-supply or trade on the Grand Exchange.\n\nEach disassembled level 120 artefact has a 50% chance of yielding 8 Vintage components and a 50% chance of yielding 8 Timeworn components (averaging 4 of each per artefact, or 28 of each per hour). Packaging these into large crates (25 components per crate) yields 1.12 Large crate (vintage components) and 1.12 Large crate (timeworn components) per hour. \n\nYou will want Honed 6 on your mattock, the Master archaeologist's outfit, and an Auto-screener v1.080 to maintain 1,000+ materials per hour. Using Imp Souled or a waterfiend familiar will further reduce Sign of the porter consumption and increase hourly artefacts and materials.",
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20saurthen%20debris%20and%20disassembling%20artefacts",
+        "fingerprint": 4063392635,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Excavating saurthen debris and disassembling artefacts",
+        "page_id": 1142362,
+        "pageId": 1142362,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20saurthen%20debris%20and%20disassembling%20artefacts"
+      },
+      "fresh": {
+        "pageId": 1142362,
+        "revisionId": null,
+        "recalcFingerprint": 4063392635,
+        "name": "Excavating Saurthen debris and disassembling artefacts",
+        "category": "Gathering",
+        "members": 1,
+        "profit": 5768009,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 120"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 99"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 50"
+          },
+          {
+            "type": "item",
+            "label": "Augmented Mattock of Time and Space"
+          },
+          {
+            "type": "item",
+            "label": "Master archaeologist's outfit"
+          },
+          {
+            "type": "item",
+            "label": "Ring of Whispers"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Auto-screener v1.080"
+          },
+          {
+            "type": "item",
+            "label": "Binding contract (waterfiend)"
+          }
+        ],
+        "description": "Excavate Saurthen debris inside Xolo city, restore the excavated Gold dishes and 'Raksha' idols at an archaeologist's workbench, disassemble the restored artefacts, and package the resulting Vintage components and Timeworn components into large crates to sell on the Grand Exchange.\n\nThis guide assumes a base excavation rate of 1,000 materials and 7 damaged artefacts per hour (averaging 3.5 Gold dishes and 3.5 'Raksha' idols). Restoring 7 artefacts requires 980 total materials (343 Dragon metal, 441 Goldrune, and 196 Orgone). In the table above, all 980 restoration materials are listed under Inputs while all 1,000 excavated materials are listed under Outputs so the calculator accurately reflects net material surplus/deficit regardless of whether you self-supply or trade on the Grand Exchange.\n\nEach disassembled level 120 artefact has a 50% chance of yielding 8 Vintage components and a 50% chance of yielding 8 Timeworn components (averaging 4 of each per artefact, or 28 of each per hour). Packaging these into large crates (25 components per crate) yields 1.12 Large crate (vintage components) and 1.12 Large crate (timeworn components) per hour. \n\nYou will want Honed 6 on your mattock, the Master archaeologist's outfit, and an Auto-screener v1.080 to maintain 1,000+ materials per hour. Using Imp Souled or a waterfiend familiar will further reduce Sign of the porter consumption and increase hourly artefacts and materials.",
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20saurthen%20debris%20and%20disassembling%20artefacts"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [],
+      "activityName": "Excavating Saurthen debris and disassembling artefacts"
+    },
+    {
+      "page": "Money making guide/Exchanging agility arena tickets for pirate hook",
+      "worksheet": {
+        "pageId": 707128,
+        "wikiRevisionId": 2996724501,
+        "title": "Tagging pillars at the Brimhaven Agility Arena"
+      },
+      "stored": {
+        "id": 189,
+        "pageId": 707128,
+        "name": "Tagging pillars at the Brimhaven Agility Arena",
+        "category": "Gathering",
+        "members": null,
+        "profit": 6866657,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Agility 40"
+          },
+          {
+            "type": "item",
+            "label": "Karamja gloves 4"
+          },
+          {
+            "type": "item",
+            "label": "Shark"
+          },
+          {
+            "type": "item",
+            "label": "Agility potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Boots of lightness"
+          },
+          {
+            "type": "item",
+            "label": "Wicked legs"
+          },
+          {
+            "type": "item",
+            "label": "Wicked robe top"
+          },
+          {
+            "type": "item",
+            "label": "Spottier cape"
+          },
+          {
+            "type": "item",
+            "label": "Wicked cape"
+          },
+          {
+            "type": "quest",
+            "label": "Rocking Out"
+          }
+        ],
+        "description": "The profit rate assumes 65 tickets per hour.\n\nRefer to Brimhaven Agility Arena on methods to get there and the different types of methods you will face.\n\nA Pirate hook costs 800 tickets, this is the only method that can obtain this item. Each ticket would be worth each.\n\nWithout Karamja gloves 4, it takes a minimum of 800 minutes (or 13 hours 20 minutes) to earn enough tickets - worth an average of per hour (assuming no pillars are missed). The minimum time required to earn these tickets is reduced to 640 minutes (or 10 hours 40 minutes) when wearing Karamja gloves 4 because of the bonus tickets received - worth an average of per hour (assuming no pillars are missed).\n\nNote that the pirate hook has a very low trade volume and may take a while to sell.",
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Exchanging%20agility%20arena%20tickets%20for%20pirate%20hook",
+        "fingerprint": 2996724501,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Exchanging agility arena tickets for pirate hook",
+        "page_id": 707128,
+        "pageId": 707128,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Exchanging%20agility%20arena%20tickets%20for%20pirate%20hook"
+      },
+      "fresh": {
+        "pageId": 707128,
+        "revisionId": null,
+        "recalcFingerprint": 2996724501,
+        "name": "Tagging pillars at the Brimhaven Agility Arena",
+        "category": "Gathering",
+        "members": null,
+        "profit": 6866657,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Agility 40"
+          },
+          {
+            "type": "item",
+            "label": "Karamja gloves 4"
+          },
+          {
+            "type": "item",
+            "label": "Shark"
+          },
+          {
+            "type": "item",
+            "label": "Agility potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Boots of lightness"
+          },
+          {
+            "type": "item",
+            "label": "Wicked legs"
+          },
+          {
+            "type": "item",
+            "label": "Wicked robe top"
+          },
+          {
+            "type": "item",
+            "label": "Spottier cape"
+          },
+          {
+            "type": "item",
+            "label": "Wicked cape"
+          },
+          {
+            "type": "quest",
+            "label": "Rocking Out"
+          }
+        ],
+        "description": "The profit rate assumes 65 tickets per hour.\n\nRefer to Brimhaven Agility Arena on methods to get there and the different types of methods you will face.\n\nA Pirate hook costs 800 tickets, this is the only method that can obtain this item. Each ticket would be worth each.\n\nWithout Karamja gloves 4, it takes a minimum of 800 minutes (or 13 hours 20 minutes) to earn enough tickets - worth an average of per hour (assuming no pillars are missed). The minimum time required to earn these tickets is reduced to 640 minutes (or 10 hours 40 minutes) when wearing Karamja gloves 4 because of the bonus tickets received - worth an average of per hour (assuming no pillars are missed).\n\nNote that the pirate hook has a very low trade volume and may take a while to sell.",
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Exchanging%20agility%20arena%20tickets%20for%20pirate%20hook"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [],
+      "activityName": "Tagging pillars at the Brimhaven Agility Arena"
+    },
+    {
+      "page": "Money making guide/Farming arbuck",
+      "worksheet": {
+        "pageId": 731460,
+        "wikiRevisionId": 1551298913,
+        "title": "Farming arbuck"
+      },
+      "stored": {
+        "id": 191,
+        "pageId": 731460,
+        "name": "Farming arbuck",
+        "category": "Gathering",
+        "members": null,
+        "profit": 214731,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 77"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Juju farming potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "quest",
+            "label": "My Arm's Big Adventure"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20arbuck",
+        "fingerprint": 1551298913,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Farming arbuck",
+        "page_id": 731460,
+        "pageId": 731460,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20arbuck"
+      },
+      "fresh": {
+        "pageId": 731460,
+        "revisionId": null,
+        "recalcFingerprint": 1551298913,
+        "name": "Farming arbuck",
+        "category": "Gathering",
+        "members": null,
+        "profit": 214731,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 77"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Juju farming potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "quest",
+            "label": "My Arm's Big Adventure"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20arbuck"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [],
+      "activityName": "Farming arbuck"
+    },
+    {
+      "page": "Money making guide/Farming avantoe",
+      "worksheet": {
+        "pageId": 457434,
+        "wikiRevisionId": 2478336895,
+        "title": "Farming avantoe"
+      },
+      "stored": {
+        "id": 193,
+        "pageId": 457434,
+        "name": "Farming avantoe",
+        "category": "Gathering",
+        "members": null,
+        "profit": 119735,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 50"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Juju farming potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "quest",
+            "label": "My Arm's Big Adventure"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20avantoe",
+        "fingerprint": 2478336895,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Farming avantoe",
+        "page_id": 457434,
+        "pageId": 457434,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20avantoe"
+      },
+      "fresh": {
+        "pageId": 457434,
+        "revisionId": null,
+        "recalcFingerprint": 2478336895,
+        "name": "Farming avantoe",
+        "category": "Gathering",
+        "members": null,
+        "profit": 119735,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 50"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Juju farming potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "quest",
+            "label": "My Arm's Big Adventure"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20avantoe"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [],
+      "activityName": "Farming avantoe"
+    },
+    {
+      "page": "Money making guide/Farming bloodweed",
+      "worksheet": {
+        "pageId": 701246,
+        "wikiRevisionId": 3006295280,
+        "title": "Farming grimy bloodweed (with Plant Power T4)"
+      },
+      "stored": {
+        "id": 192,
+        "pageId": 701246,
+        "name": "Farming grimy bloodweed (with Plant Power T4)",
+        "category": "Gathering",
+        "members": 1,
+        "profit": -1461,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 57"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Juju farming potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Wilderness sword 1"
+          },
+          {
+            "type": "other",
+            "label": "Hard Wilderness achievements"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20bloodweed",
+        "fingerprint": 3006295280,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Farming bloodweed",
+        "page_id": 701246,
+        "pageId": 701246,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20bloodweed"
+      },
+      "fresh": {
+        "pageId": 701246,
+        "revisionId": null,
+        "recalcFingerprint": 3006295280,
+        "name": "Farming grimy bloodweed (with Plant Power T4)",
+        "category": "Gathering",
+        "members": 1,
+        "profit": -1461,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 57"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Juju farming potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Wilderness sword 1"
+          },
+          {
+            "type": "other",
+            "label": "Hard Wilderness achievements"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20bloodweed"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [],
+      "activityName": "Farming grimy bloodweed (with Plant Power T4)"
+    },
+    {
+      "page": "Money making guide/Farming cadantine",
+      "worksheet": {
+        "pageId": 457438,
+        "wikiRevisionId": 4192370631,
+        "title": "Farming cadantine"
+      },
+      "stored": {
+        "id": 194,
+        "pageId": 457438,
+        "name": "Farming cadantine",
+        "category": "Gathering",
+        "members": null,
+        "profit": 200984,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 67"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Juju farming potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "quest",
+            "label": "My Arm's Big Adventure"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20cadantine",
+        "fingerprint": 4192370631,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Farming cadantine",
+        "page_id": 457438,
+        "pageId": 457438,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20cadantine"
+      },
+      "fresh": {
+        "pageId": 457438,
+        "revisionId": null,
+        "recalcFingerprint": 4192370631,
+        "name": "Farming cadantine",
+        "category": "Gathering",
+        "members": null,
+        "profit": 200984,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 67"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Juju farming potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "quest",
+            "label": "My Arm's Big Adventure"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20cadantine"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [],
+      "activityName": "Farming cadantine"
+    },
+    {
+      "page": "Money making guide/Farming dwarf weed",
+      "worksheet": {
+        "pageId": 457436,
+        "wikiRevisionId": 2713620300,
+        "title": "Farming dwarf weed"
+      },
+      "stored": {
+        "id": 195,
+        "pageId": 457436,
+        "name": "Farming dwarf weed",
+        "category": "Gathering",
+        "members": null,
+        "profit": 869868,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 79"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Juju farming potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "quest",
+            "label": "My Arm's Big Adventure"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "quest",
+            "label": "Wiz Kid"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20dwarf%20weed",
+        "fingerprint": 2713620300,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Farming dwarf weed",
+        "page_id": 457436,
+        "pageId": 457436,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20dwarf%20weed"
+      },
+      "fresh": {
+        "pageId": 457436,
+        "revisionId": null,
+        "recalcFingerprint": 2713620300,
+        "name": "Farming dwarf weed",
+        "category": "Gathering",
+        "members": null,
+        "profit": 869868,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 79"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Juju farming potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "quest",
+            "label": "My Arm's Big Adventure"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "quest",
+            "label": "Wiz Kid"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20dwarf%20weed"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [],
+      "activityName": "Farming dwarf weed"
+    },
+    {
+      "page": "Money making guide/Farming fellstalk",
+      "worksheet": {
+        "pageId": 457435,
+        "wikiRevisionId": 1594495936,
+        "title": "Farming fellstalk"
+      },
+      "stored": {
+        "id": 196,
+        "pageId": 457435,
+        "name": "Farming fellstalk",
+        "category": "Gathering",
+        "members": null,
+        "profit": 491673,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 91"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Juju farming potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "quest",
+            "label": "My Arm's Big Adventure"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20fellstalk",
+        "fingerprint": 1594495936,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Farming fellstalk",
+        "page_id": 457435,
+        "pageId": 457435,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20fellstalk"
+      },
+      "fresh": {
+        "pageId": 457435,
+        "revisionId": null,
+        "recalcFingerprint": 1594495936,
+        "name": "Farming fellstalk",
+        "category": "Gathering",
+        "members": null,
+        "profit": 491673,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 91"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Juju farming potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "quest",
+            "label": "My Arm's Big Adventure"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20fellstalk"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [],
+      "activityName": "Farming fellstalk"
+    },
+    {
+      "page": "Money making guide/Farming godly grapevines",
+      "worksheet": {
+        "pageId": 501097,
+        "wikiRevisionId": 95965953,
+        "title": "Farming godly grapevines"
+      },
+      "stored": {
+        "id": 197,
+        "pageId": 501097,
+        "name": "Farming godly grapevines",
+        "category": "Gathering",
+        "members": null,
+        "profit": 526758,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 95"
+          },
+          {
+            "type": "skill",
+            "label": "Cooking 92"
+          },
+          {
+            "type": "skill",
+            "label": "Agility 13"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Sydekix's Shop of Balance#Upgrades"
+          },
+          {
+            "type": "item",
+            "label": "Seers' Village lodestone"
+          },
+          {
+            "type": "item",
+            "label": "Watchtower Teleport"
+          },
+          {
+            "type": "item",
+            "label": "hard Ardougne achievements"
+          },
+          {
+            "type": "item",
+            "label": "Yanille lodestone"
+          },
+          {
+            "type": "item",
+            "label": "Combat bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Captain's Log"
+          },
+          {
+            "type": "quest",
+            "label": "A Fairy Tale I - Growing Pains"
+          },
+          {
+            "type": "other",
+            "label": "Bountiful Harvest 2"
+          }
+        ],
+        "description": "Farming godly grapes and turning them into wine can be very profitable as the wines (mainly Wine of Zamorak and Wine of Saradomin) are used for popular high-level potions. To maximise profit, you should have:\n- Magic secateurs from A Fairy Tale I - Growing Pains, which boost yield 10%\n\nWithout these items, godly grape farming is much less profitable. Normal, oak, teak, or mahogany planks may be used to build the vine frame; this guide uses s, as they are currently the cheapest.\n\nBegin your run at Seers' Village with 10 s, 8 godly grapevine seeds, and 2 supercompost. Pick the grapes from the patch, using the leprechaun to note all grapes. When the patch is empty, apply supercompost first, then build a frame with 5 planks, and finally plant the seeds.\n\nUse Watchtower Teleport next, exit the building and go directly east and use the underwall tunnel agility shortcut to cross into Yanille. Repeat the process for harvesting and planting grapes here. Run to the bank and take out 10 more planks, 8 more seeds, and 2 more supercompost.\n\nThe next patch should be the Lumbridge patch. Travel here by using the combat bracelet teleport to the Champion's Guild and running south-east, jump over the fence. Harvest the grapevines.\n\nNext you should teleport to Port Sarim (a captain's log is the best option) and take the boat to Entrana. The patch is directly west of where the boat will take you. In case you have any equipment that is not allowed on the boat (like the Farming cape) use the deposit box by the boat. Once there harvest and plant your grapes.\n\nFinally, teleport to any bank and create wine. Grapes can be used on the jugs of water or vice versa. Also, note that wine can ferment in the bank, so you do not need to wait for it to ferment before starting a new inventory.",
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20godly%20grapevines",
+        "fingerprint": 95965953,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Farming godly grapevines",
+        "page_id": 501097,
+        "pageId": 501097,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20godly%20grapevines"
+      },
+      "fresh": {
+        "pageId": 501097,
+        "revisionId": null,
+        "recalcFingerprint": 95965953,
+        "name": "Farming godly grapevines",
+        "category": "Gathering",
+        "members": null,
+        "profit": 526758,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 95"
+          },
+          {
+            "type": "skill",
+            "label": "Cooking 92"
+          },
+          {
+            "type": "skill",
+            "label": "Agility 13"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Sydekix's Shop of Balance#Upgrades"
+          },
+          {
+            "type": "item",
+            "label": "Seers' Village lodestone"
+          },
+          {
+            "type": "item",
+            "label": "Watchtower Teleport"
+          },
+          {
+            "type": "item",
+            "label": "hard Ardougne achievements"
+          },
+          {
+            "type": "item",
+            "label": "Yanille lodestone"
+          },
+          {
+            "type": "item",
+            "label": "Combat bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Captain's Log"
+          },
+          {
+            "type": "quest",
+            "label": "A Fairy Tale I - Growing Pains"
+          },
+          {
+            "type": "other",
+            "label": "Bountiful Harvest 2"
+          }
+        ],
+        "description": "Farming godly grapes and turning them into wine can be very profitable as the wines (mainly Wine of Zamorak and Wine of Saradomin) are used for popular high-level potions. To maximise profit, you should have:\n- Magic secateurs from A Fairy Tale I - Growing Pains, which boost yield 10%\n\nWithout these items, godly grape farming is much less profitable. Normal, oak, teak, or mahogany planks may be used to build the vine frame; this guide uses s, as they are currently the cheapest.\n\nBegin your run at Seers' Village with 10 s, 8 godly grapevine seeds, and 2 supercompost. Pick the grapes from the patch, using the leprechaun to note all grapes. When the patch is empty, apply supercompost first, then build a frame with 5 planks, and finally plant the seeds.\n\nUse Watchtower Teleport next, exit the building and go directly east and use the underwall tunnel agility shortcut to cross into Yanille. Repeat the process for harvesting and planting grapes here. Run to the bank and take out 10 more planks, 8 more seeds, and 2 more supercompost.\n\nThe next patch should be the Lumbridge patch. Travel here by using the combat bracelet teleport to the Champion's Guild and running south-east, jump over the fence. Harvest the grapevines.\n\nNext you should teleport to Port Sarim (a captain's log is the best option) and take the boat to Entrana. The patch is directly west of where the boat will take you. In case you have any equipment that is not allowed on the boat (like the Farming cape) use the deposit box by the boat. Once there harvest and plant your grapes.\n\nFinally, teleport to any bank and create wine. Grapes can be used on the jugs of water or vice versa. Also, note that wine can ferment in the bank, so you do not need to wait for it to ferment before starting a new inventory.",
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20godly%20grapevines"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [],
+      "activityName": "Farming godly grapevines"
+    },
+    {
+      "page": "Money making guide/Farming irit",
+      "worksheet": {
+        "pageId": 457440,
+        "wikiRevisionId": 1381059650,
+        "title": "Farming irit"
+      },
+      "stored": {
+        "id": 198,
+        "pageId": 457440,
+        "name": "Farming irit",
+        "category": "Gathering",
+        "members": null,
+        "profit": 299342,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 44"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Juju farming potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "quest",
+            "label": "My Arm's Big Adventure"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20irit",
+        "fingerprint": 1381059650,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Farming irit",
+        "page_id": 457440,
+        "pageId": 457440,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20irit"
+      },
+      "fresh": {
+        "pageId": 457440,
+        "revisionId": null,
+        "recalcFingerprint": 1381059650,
+        "name": "Farming irit",
+        "category": "Gathering",
+        "members": null,
+        "profit": 299342,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 44"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Juju farming potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "quest",
+            "label": "My Arm's Big Adventure"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20irit"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [],
+      "activityName": "Farming irit"
+    },
+    {
+      "page": "Money making guide/Farming kwuarm",
+      "worksheet": {
+        "pageId": 457437,
+        "wikiRevisionId": 1535414271,
+        "title": "Farming kwuarm"
+      },
+      "stored": {
+        "id": 199,
+        "pageId": 457437,
+        "name": "Farming kwuarm",
+        "category": "Gathering",
+        "members": null,
+        "profit": 1159311,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 56"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Juju farming potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "quest",
+            "label": "My Arm's Big Adventure"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20kwuarm",
+        "fingerprint": 1535414271,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Farming kwuarm",
+        "page_id": 457437,
+        "pageId": 457437,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20kwuarm"
+      },
+      "fresh": {
+        "pageId": 457437,
+        "revisionId": null,
+        "recalcFingerprint": 1535414271,
+        "name": "Farming kwuarm",
+        "category": "Gathering",
+        "members": null,
+        "profit": 1159311,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 56"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Juju farming potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "quest",
+            "label": "My Arm's Big Adventure"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20kwuarm"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [],
+      "activityName": "Farming kwuarm"
+    },
+    {
+      "page": "Money making guide/Farming lantadyme",
+      "worksheet": {
+        "pageId": 457431,
+        "wikiRevisionId": 2852018098,
+        "title": "Farming lantadyme"
+      },
+      "stored": {
+        "id": 201,
+        "pageId": 457431,
+        "name": "Farming lantadyme",
+        "category": "Gathering",
+        "members": null,
+        "profit": 762562,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 73"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Juju farming potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "quest",
+            "label": "My Arm's Big Adventure"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20lantadyme",
+        "fingerprint": 2852018098,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Farming lantadyme",
+        "page_id": 457431,
+        "pageId": 457431,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20lantadyme"
+      },
+      "fresh": {
+        "pageId": 457431,
+        "revisionId": null,
+        "recalcFingerprint": 2852018098,
+        "name": "Farming lantadyme",
+        "category": "Gathering",
+        "members": null,
+        "profit": 762562,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 73"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Juju farming potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "quest",
+            "label": "My Arm's Big Adventure"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20lantadyme"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [],
+      "activityName": "Farming lantadyme"
+    },
+    {
+      "page": "Money making guide/Farming marigolds",
+      "worksheet": {
+        "pageId": 699856,
+        "wikiRevisionId": 2699462089,
+        "title": "Farming marigolds"
+      },
+      "stored": {
+        "id": 200,
+        "pageId": 699856,
+        "name": "Farming marigolds",
+        "category": "Gathering",
+        "members": 0,
+        "profit": 13064,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 2"
+          },
+          {
+            "type": "item",
+            "label": "Explorer's ring 3"
+          },
+          {
+            "type": "item",
+            "label": "Ectophial"
+          }
+        ],
+        "description": "As a tertiary ingredient used in the Summoning skill, marigolds are always in demand. And with Farming being almost the only source of marigolds, the demand is not always met. Farming marigolds can thus be somewhat profitable for low-level players, as it requires only level 2 Farming and is even available to non-members.\n\nMembers have access to four farming patches in which marigolds can be farmed - one near Falador, one near Port Phasmatys, one in Catherby and one at the Manor Farm. Only the one near Falador is available to free players, so if you're not a member you'll make roughly one quarter of the profits listed here. Apart from membership, none of these patches have any requirements to access, but the one by Port Phasmatys can be time-consuming to get to without the ectophial or a modified farmer's hat (the latter of which can only be used three times a day) - the easiest way to get there without either of those is teleporting to the Canifis lodestone, though skipping the patch might be a better option. The Falador patch also takes a little bit of time to reach without the Explorer's ring 3 or the South Falador Teleport spell, although the Draynor Village lodestone is reasonably close by. The Manor Farm and Catherby patches are easy to reach with the lodestone Network, and should always be used.\n\nEvery five minutes while growing, marigolds have a risk of becoming diseased. When diseased, the marigolds have a roughly 50% risk of dying every 5 minutes and will not grow further unless cured using plant cure. As the frequency of disease isn't known, the profit calculation doesn't include this - actual profit may be somewhat lower than the listed number for this reason. Using compost, supercompost, or ultracompost reduces the risk of this happening, although the cost of the compost may outweight the benefits this involves - this is certainly the case for the rather expensive ultracompost, but might not be for the cheaper compost or supercompost.\n\nTo help you keep track of when your marigolds have finished growing, you may want to use an out-of-game timer and/or wear an amulet of farming.\n\nWhen you expect the marigolds to be fully grown (roughly 20 minutes after planting), head to each of the patches you used and pick the marigolds. If they died, clear the patch instead. If they are alive but diseased, the nearby farmers sell plant cure for 25 coins if you talk to them - you won't get any marigolds this time around, but it saves you a seed. Once you have picked the flowers or cleared the patch, plant another marigold seed. You may want to add compost or supercompost before planting the seed. Then head to the next patch if there are any left, or a bank or the Grand Exchange when you're finished with all the patches.\n\nBuying marigold seeds from the Draynor Seed Market might be cheaper than buying them off the Grand Exchange. The seeds are cheap enough compared to the flowers that this should not make a large difference, however.",
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20marigolds",
+        "fingerprint": 2699462089,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Farming marigolds",
+        "page_id": 699856,
+        "pageId": 699856,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20marigolds"
+      },
+      "fresh": {
+        "pageId": 699856,
+        "revisionId": null,
+        "recalcFingerprint": 2699462089,
+        "name": "Farming marigolds",
+        "category": "Gathering",
+        "members": 0,
+        "profit": 13064,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 2"
+          },
+          {
+            "type": "item",
+            "label": "Explorer's ring 3"
+          },
+          {
+            "type": "item",
+            "label": "Ectophial"
+          }
+        ],
+        "description": "As a tertiary ingredient used in the Summoning skill, marigolds are always in demand. And with Farming being almost the only source of marigolds, the demand is not always met. Farming marigolds can thus be somewhat profitable for low-level players, as it requires only level 2 Farming and is even available to non-members.\n\nMembers have access to four farming patches in which marigolds can be farmed - one near Falador, one near Port Phasmatys, one in Catherby and one at the Manor Farm. Only the one near Falador is available to free players, so if you're not a member you'll make roughly one quarter of the profits listed here. Apart from membership, none of these patches have any requirements to access, but the one by Port Phasmatys can be time-consuming to get to without the ectophial or a modified farmer's hat (the latter of which can only be used three times a day) - the easiest way to get there without either of those is teleporting to the Canifis lodestone, though skipping the patch might be a better option. The Falador patch also takes a little bit of time to reach without the Explorer's ring 3 or the South Falador Teleport spell, although the Draynor Village lodestone is reasonably close by. The Manor Farm and Catherby patches are easy to reach with the lodestone Network, and should always be used.\n\nEvery five minutes while growing, marigolds have a risk of becoming diseased. When diseased, the marigolds have a roughly 50% risk of dying every 5 minutes and will not grow further unless cured using plant cure. As the frequency of disease isn't known, the profit calculation doesn't include this - actual profit may be somewhat lower than the listed number for this reason. Using compost, supercompost, or ultracompost reduces the risk of this happening, although the cost of the compost may outweight the benefits this involves - this is certainly the case for the rather expensive ultracompost, but might not be for the cheaper compost or supercompost.\n\nTo help you keep track of when your marigolds have finished growing, you may want to use an out-of-game timer and/or wear an amulet of farming.\n\nWhen you expect the marigolds to be fully grown (roughly 20 minutes after planting), head to each of the patches you used and pick the marigolds. If they died, clear the patch instead. If they are alive but diseased, the nearby farmers sell plant cure for 25 coins if you talk to them - you won't get any marigolds this time around, but it saves you a seed. Once you have picked the flowers or cleared the patch, plant another marigold seed. You may want to add compost or supercompost before planting the seed. Then head to the next patch if there are any left, or a bank or the Grand Exchange when you're finished with all the patches.\n\nBuying marigold seeds from the Draynor Seed Market might be cheaper than buying them off the Grand Exchange. The seeds are cheap enough compared to the flowers that this should not make a large difference, however.",
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20marigolds"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [],
+      "activityName": "Farming marigolds"
+    },
+    {
+      "page": "Money making guide/Farming morchella mushrooms",
+      "worksheet": {
+        "pageId": 457641,
+        "wikiRevisionId": 1791240723,
+        "title": "Farming morchella mushrooms"
+      },
+      "stored": {
+        "id": 202,
+        "pageId": 457641,
+        "name": "Farming morchella mushrooms",
+        "category": "Gathering",
+        "members": null,
+        "profit": 680790,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 74"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 81"
+          },
+          {
+            "type": "skill",
+            "label": "Uncapped Potential"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 81"
+          },
+          {
+            "type": "skill",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Tirannwn quiver 3"
+          },
+          {
+            "type": "item",
+            "label": "Passing bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "quest",
+            "label": "A Fairy Tale II - Cure a Queen"
+          },
+          {
+            "type": "quest",
+            "label": "Heralds of Crimson"
+          },
+          {
+            "type": "other",
+            "label": "Medium Tirannwn achievements"
+          },
+          {
+            "type": "other",
+            "label": "Elite Morytania achievements"
+          },
+          {
+            "type": "other",
+            "label": "Bogolin Dichromacy"
+          },
+          {
+            "type": "other",
+            "label": "Necromancy 80"
+          }
+        ],
+        "description": "There are four mushroom patches. The patches take a total of 240 minutes to grow spread across six 40-minute growth cycles. If the spores are planted with a Sunburst bracelet equipped, one growth cycle is skipped, reducing the time down to a total 200 minutes.\n\nThe Morytania achievements help for growing morchella mushrooms within Morytania -- after completing the Medium achievements, the Morytania patch will be immune from disease. However, it is still advised to use supercompost on other mushroom patches as they may still become diseased. By utilising the Pharm Ecology Archaeology relic power, all herb and mushroom patches will be protected from disease, removing the need for supercompost entirely. After the completion of the Elite Morytania achievements, all mushroom harvests are doubled. The profit above is calculated with the Morytania Elite and Tirannwn Medium achievements completed. However, this method can still be done without the achievement sets completed.\n\n==Locations==",
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20morchella%20mushrooms",
+        "fingerprint": 1791240723,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Farming morchella mushrooms",
+        "page_id": 457641,
+        "pageId": 457641,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20morchella%20mushrooms"
+      },
+      "fresh": {
+        "pageId": 457641,
+        "revisionId": null,
+        "recalcFingerprint": 1791240723,
+        "name": "Farming morchella mushrooms",
+        "category": "Gathering",
+        "members": null,
+        "profit": 680790,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 74"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 81"
+          },
+          {
+            "type": "skill",
+            "label": "Uncapped Potential"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 81"
+          },
+          {
+            "type": "skill",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Tirannwn quiver 3"
+          },
+          {
+            "type": "item",
+            "label": "Passing bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "quest",
+            "label": "A Fairy Tale II - Cure a Queen"
+          },
+          {
+            "type": "quest",
+            "label": "Heralds of Crimson"
+          },
+          {
+            "type": "other",
+            "label": "Medium Tirannwn achievements"
+          },
+          {
+            "type": "other",
+            "label": "Elite Morytania achievements"
+          },
+          {
+            "type": "other",
+            "label": "Bogolin Dichromacy"
+          },
+          {
+            "type": "other",
+            "label": "Necromancy 80"
+          }
+        ],
+        "description": "There are four mushroom patches. The patches take a total of 240 minutes to grow spread across six 40-minute growth cycles. If the spores are planted with a Sunburst bracelet equipped, one growth cycle is skipped, reducing the time down to a total 200 minutes.\n\nThe Morytania achievements help for growing morchella mushrooms within Morytania -- after completing the Medium achievements, the Morytania patch will be immune from disease. However, it is still advised to use supercompost on other mushroom patches as they may still become diseased. By utilising the Pharm Ecology Archaeology relic power, all herb and mushroom patches will be protected from disease, removing the need for supercompost entirely. After the completion of the Elite Morytania achievements, all mushroom harvests are doubled. The profit above is calculated with the Morytania Elite and Tirannwn Medium achievements completed. However, this method can still be done without the achievement sets completed.\n\n==Locations==",
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20morchella%20mushrooms"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [],
+      "activityName": "Farming morchella mushrooms"
+    },
+    {
+      "page": "Money making guide/Farming ranarr",
+      "worksheet": {
+        "pageId": 457443,
+        "wikiRevisionId": 4043891968,
+        "title": "Farming ranarr"
+      },
+      "stored": {
+        "id": 203,
+        "pageId": 457443,
+        "name": "Farming ranarr",
+        "category": "Gathering",
+        "members": null,
+        "profit": 369531,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 32"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Juju farming potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "quest",
+            "label": "My Arm's Big Adventure"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20ranarr",
+        "fingerprint": 4043891968,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Farming ranarr",
+        "page_id": 457443,
+        "pageId": 457443,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20ranarr"
+      },
+      "fresh": {
+        "pageId": 457443,
+        "revisionId": null,
+        "recalcFingerprint": 4043891968,
+        "name": "Farming ranarr",
+        "category": "Gathering",
+        "members": null,
+        "profit": 369531,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 32"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Juju farming potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "quest",
+            "label": "My Arm's Big Adventure"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20ranarr"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [],
+      "activityName": "Farming ranarr"
+    },
+    {
+      "page": "Money making guide/Farming snapdragon",
+      "worksheet": {
+        "pageId": 457439,
+        "wikiRevisionId": 553059329,
+        "title": "Farming snapdragon"
+      },
+      "stored": {
+        "id": 205,
+        "pageId": 457439,
+        "name": "Farming snapdragon",
+        "category": "Gathering",
+        "members": null,
+        "profit": 205030,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 62"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Juju farming potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "quest",
+            "label": "My Arm's Big Adventure"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20snapdragon",
+        "fingerprint": 553059329,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Farming snapdragon",
+        "page_id": 457439,
+        "pageId": 457439,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20snapdragon"
+      },
+      "fresh": {
+        "pageId": 457439,
+        "revisionId": null,
+        "recalcFingerprint": 553059329,
+        "name": "Farming snapdragon",
+        "category": "Gathering",
+        "members": null,
+        "profit": 205030,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 62"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Juju farming potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "quest",
+            "label": "My Arm's Big Adventure"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20snapdragon"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [],
+      "activityName": "Farming snapdragon"
+    },
+    {
+      "page": "Money making guide/Farming spirit weed",
+      "worksheet": {
+        "pageId": 457444,
+        "wikiRevisionId": 2125255822,
+        "title": "Farming spirit weed"
+      },
+      "stored": {
+        "id": 204,
+        "pageId": 457444,
+        "name": "Farming spirit weed",
+        "category": "Gathering",
+        "members": null,
+        "profit": 1164571,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 36"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "item",
+            "label": "Explorer's ring 3"
+          },
+          {
+            "type": "quest",
+            "label": "My Arm's Big Adventure"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20spirit%20weed",
+        "fingerprint": 2125255822,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Farming spirit weed",
+        "page_id": 457444,
+        "pageId": 457444,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20spirit%20weed"
+      },
+      "fresh": {
+        "pageId": 457444,
+        "revisionId": null,
+        "recalcFingerprint": 2125255822,
+        "name": "Farming spirit weed",
+        "category": "Gathering",
+        "members": null,
+        "profit": 1164571,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 36"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "item",
+            "label": "Explorer's ring 3"
+          },
+          {
+            "type": "quest",
+            "label": "My Arm's Big Adventure"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20spirit%20weed"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [],
+      "activityName": "Farming spirit weed"
+    },
+    {
+      "page": "Money making guide/Farming starbloom flowers",
+      "worksheet": {
+        "pageId": 1073247,
+        "wikiRevisionId": 774685081,
+        "title": "Farming starbloom flowers"
+      },
+      "stored": {
+        "id": 206,
+        "pageId": 1073247,
+        "name": "Farming starbloom flowers",
+        "category": "Gathering",
+        "members": 1,
+        "profit": 897785,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 100"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Explorer's ring 3"
+          },
+          {
+            "type": "item",
+            "label": "Ardougne cloak 4"
+          },
+          {
+            "type": "item",
+            "label": "Ectophial"
+          },
+          {
+            "type": "item",
+            "label": "Magical meteorite chunk"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          },
+          {
+            "type": "other",
+            "label": "Stellar Born"
+          },
+          {
+            "type": "other",
+            "label": "Wiz Kid"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20starbloom%20flowers",
+        "fingerprint": 774685081,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Farming starbloom flowers",
+        "page_id": 1073247,
+        "pageId": 1073247,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20starbloom%20flowers"
+      },
+      "fresh": {
+        "pageId": 1073247,
+        "revisionId": null,
+        "recalcFingerprint": 774685081,
+        "name": "Farming starbloom flowers",
+        "category": "Gathering",
+        "members": 1,
+        "profit": 897785,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 100"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Explorer's ring 3"
+          },
+          {
+            "type": "item",
+            "label": "Ardougne cloak 4"
+          },
+          {
+            "type": "item",
+            "label": "Ectophial"
+          },
+          {
+            "type": "item",
+            "label": "Magical meteorite chunk"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          },
+          {
+            "type": "other",
+            "label": "Stellar Born"
+          },
+          {
+            "type": "other",
+            "label": "Wiz Kid"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20starbloom%20flowers"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [
+        {
+          "body": "{{MMGWarning|Inaccurate buy prices for Starbloom flower seeds in Grand Exchange}}",
+          "text": "MMGWarning | Inaccurate buy prices for Starbloom flower seeds in Grand Exchange"
+        }
+      ],
+      "activityName": "Farming starbloom flowers"
+    },
+    {
+      "page": "Money making guide/Farming toadflax",
+      "worksheet": {
+        "pageId": 457441,
+        "wikiRevisionId": 1120846817,
+        "title": "Farming toadflax"
+      },
+      "stored": {
+        "id": 207,
+        "pageId": 457441,
+        "name": "Farming toadflax",
+        "category": "Gathering",
+        "members": null,
+        "profit": 602424,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 38"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Juju farming potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "quest",
+            "label": "My Arm's Big Adventure"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20toadflax",
+        "fingerprint": 1120846817,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Farming toadflax",
+        "page_id": 457441,
+        "pageId": 457441,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20toadflax"
+      },
+      "fresh": {
+        "pageId": 457441,
+        "revisionId": null,
+        "recalcFingerprint": 1120846817,
+        "name": "Farming toadflax",
+        "category": "Gathering",
+        "members": null,
+        "profit": 602424,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 38"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Juju farming potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "quest",
+            "label": "My Arm's Big Adventure"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20toadflax"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [],
+      "activityName": "Farming toadflax"
+    },
+    {
+      "page": "Money making guide/Farming torstol",
+      "worksheet": {
+        "pageId": 457433,
+        "wikiRevisionId": 4022609180,
+        "title": "Farming torstol"
+      },
+      "stored": {
+        "id": 208,
+        "pageId": 457433,
+        "name": "Farming torstol",
+        "category": "Gathering",
+        "members": null,
+        "profit": 806781,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 85"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Juju farming potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "quest",
+            "label": "My Arm's Big Adventure"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20torstol",
+        "fingerprint": 4022609180,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Farming torstol",
+        "page_id": 457433,
+        "pageId": 457433,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20torstol"
+      },
+      "fresh": {
+        "pageId": 457433,
+        "revisionId": null,
+        "recalcFingerprint": 4022609180,
+        "name": "Farming torstol",
+        "category": "Gathering",
+        "members": null,
+        "profit": 806781,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 85"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Juju farming potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "quest",
+            "label": "My Arm's Big Adventure"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20torstol"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [],
+      "activityName": "Farming torstol"
+    },
+    {
+      "page": "Money making guide/Farming wergali",
+      "worksheet": {
+        "pageId": 457442,
+        "wikiRevisionId": 3623197160,
+        "title": "Farming wergali"
+      },
+      "stored": {
+        "id": 209,
+        "pageId": 457442,
+        "name": "Farming wergali",
+        "category": "Gathering",
+        "members": null,
+        "profit": 250278,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 46"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Juju farming potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "quest",
+            "label": "My Arm's Big Adventure"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20wergali",
+        "fingerprint": 3623197160,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Farming wergali",
+        "page_id": 457442,
+        "pageId": 457442,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20wergali"
+      },
+      "fresh": {
+        "pageId": 457442,
+        "revisionId": null,
+        "recalcFingerprint": 3623197160,
+        "name": "Farming wergali",
+        "category": "Gathering",
+        "members": null,
+        "profit": 250278,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 46"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 120"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Juju farming potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Modified farmer's hat"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sunburst bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Pharm Ecology"
+          },
+          {
+            "type": "quest",
+            "label": "My Arm's Big Adventure"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "other",
+            "label": "Falador shield 2"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20wergali"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgExcludeTruthy": null,
+      "mmgWarnings": [],
+      "activityName": "Farming wergali"
+    },
+    {
+      "page": "Money making guide/Farming with harvest potion",
+      "worksheet": {
+        "pageId": 901766,
+        "wikiRevisionId": 1712593126,
+        "title": "Harvesting Sweet potato"
+      },
+      "stored": {
+        "id": 211,
+        "pageId": 901766,
+        "name": "Harvesting Sweet potato",
+        "category": "Gathering",
+        "members": 1,
+        "profit": 406308,
+        "requirements": [
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Supercompost"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "quest",
+            "label": "A Fairy Tale I - Growing Pains"
+          },
+          {
+            "type": "quest",
+            "label": "The Great Brain Robbery"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20with%20harvest%20potion",
+        "fingerprint": 1712593126,
+        "isModified": 0
+      },
+      "resolve": {
+        "title": "Money making guide/Farming with harvest potion",
+        "page_id": 901766,
+        "pageId": 901766,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20with%20harvest%20potion"
+      },
+      "fresh": {
+        "pageId": 901766,
+        "revisionId": null,
+        "recalcFingerprint": 1712593126,
+        "name": "Harvesting Sweet potato",
+        "category": "Gathering",
+        "members": 1,
+        "profit": 406308,
+        "requirements": [
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Supercompost"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "quest",
+            "label": "A Fairy Tale I - Growing Pains"
+          },
+          {
+            "type": "quest",
+            "label": "The Great Brain Robbery"
+          }
+        ],
+        "description": null,
+        "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Farming%20with%20harvest%20potion"
+      },
+      "compare": {
+        "missing": false,
+        "redirected": null,
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintEqualsStored": true,
+        "fingerprintEqualsWorksheet": true
+      },
+      "banners": [],
+      "mmgExclude": {
+        "exclude": "Yes"
+      },
+      "mmgExcludeTruthy": true,
+      "mmgWarnings": [
+        {
+          "body": "{{MMGWarning|Low trading volumes}}",
+          "text": "MMGWarning | Low trading volumes"
+        }
+      ],
+      "activityName": "Harvesting Sweet potato"
+    }
+  ]
+}
