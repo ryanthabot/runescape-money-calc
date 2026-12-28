@@ -1,0 +1,2777 @@
+{
+  "auditedAt": "2026-12-28T15:50:12.972Z",
+  "worksheet": {
+    "batch": 19,
+    "size": 30,
+    "total": 4857,
+    "count": 30,
+    "rows": [
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Screening volcanic ash:",
+        "page": "Money making guide/Screening volcanic ash",
+        "version": null,
+        "pageId": 805573,
+        "wikiRevisionId": 2113109944,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Screening%20volcanic%20ash",
+        "title": "Screening volcanic ash"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Shear sheep to balls of wool:",
+        "page": "Money making guide/Shear sheep to balls of wool",
+        "version": null,
+        "pageId": 1104427,
+        "wikiRevisionId": 44274098,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Shear%20sheep%20to%20balls%20of%20wool",
+        "title": "Shearing sheep and spinning balls of wool"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Shearing sheep:",
+        "page": "Money making guide/Shearing sheep",
+        "version": null,
+        "pageId": 622365,
+        "wikiRevisionId": 2030573938,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Shearing%20sheep",
+        "title": "Shearing sheep"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Smelting adamant bars:",
+        "page": "Money making guide/Smelting adamant bars",
+        "version": null,
+        "pageId": 715071,
+        "wikiRevisionId": 4194250834,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Smelting%20adamant%20bars",
+        "title": "Smelting adamant bars"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Smelting bane bars:",
+        "page": "Money making guide/Smelting bane bars",
+        "version": null,
+        "pageId": 730127,
+        "wikiRevisionId": 3786999097,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Smelting%20bane%20bars",
+        "title": "Smelting bane bars"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Smelting bronze bars:",
+        "page": "Money making guide/Smelting bronze bars",
+        "version": null,
+        "pageId": 715067,
+        "wikiRevisionId": 2539851637,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Smelting%20bronze%20bars",
+        "title": "Smelting bronze bars"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Smelting elder rune bars:",
+        "page": "Money making guide/Smelting elder rune bars",
+        "version": null,
+        "pageId": 718267,
+        "wikiRevisionId": 2837792477,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Smelting%20elder%20rune%20bars",
+        "title": "Smelting elder rune bars"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Smelting gold bars:",
+        "page": "Money making guide/Smelting gold bars",
+        "version": null,
+        "pageId": 570982,
+        "wikiRevisionId": 1965661821,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Smelting%20gold%20bars",
+        "title": "Smelting gold bars"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Smelting iron bars:",
+        "page": "Money making guide/Smelting iron bars",
+        "version": null,
+        "pageId": 921539,
+        "wikiRevisionId": 1830549784,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Smelting%20iron%20bars",
+        "title": "Smelting iron bars"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Smelting mithril bars:",
+        "page": "Money making guide/Smelting mithril bars",
+        "version": null,
+        "pageId": 715070,
+        "wikiRevisionId": 4030093841,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Smelting%20mithril%20bars",
+        "title": "Smelting mithril bars"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Smelting necronium bars:",
+        "page": "Money making guide/Smelting necronium bars",
+        "version": null,
+        "pageId": 730126,
+        "wikiRevisionId": 2056631850,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Smelting%20necronium%20bars",
+        "title": "Smelting necronium bars"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Smelting orikalkum bars:",
+        "page": "Money making guide/Smelting orikalkum bars",
+        "version": null,
+        "pageId": 730125,
+        "wikiRevisionId": 926742488,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Smelting%20orikalkum%20bars",
+        "title": "Smelting Orikalkum bars"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Smelting primal bars:",
+        "page": "Money making guide/Smelting primal bars",
+        "version": null,
+        "pageId": 1096029,
+        "wikiRevisionId": 3659177562,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Smelting%20primal%20bars",
+        "title": "Smelting primal bars"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Smelting rune bars:",
+        "page": "Money making guide/Smelting rune bars",
+        "version": null,
+        "pageId": 715072,
+        "wikiRevisionId": 3001499774,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Smelting%20rune%20bars",
+        "title": "Smelting rune bars"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Smelting silver bars:",
+        "page": "Money making guide/Smelting silver bars",
+        "version": null,
+        "pageId": 771116,
+        "wikiRevisionId": 3725273253,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Smelting%20silver%20bars",
+        "title": "Smelting silver bars"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Smelting steel bars:",
+        "page": "Money making guide/Smelting steel bars",
+        "version": null,
+        "pageId": 715069,
+        "wikiRevisionId": 4217080702,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Smelting%20steel%20bars",
+        "title": "Smelting steel bars"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Smithing Masterwork armour:",
+        "page": "Money making guide/Smithing Masterwork armour",
+        "version": null,
+        "pageId": 706805,
+        "wikiRevisionId": 1045252811,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Smithing%20Masterwork%20armour",
+        "title": "Smithing Masterwork equipment"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Smithing adamant arrowheads:",
+        "page": "Money making guide/Smithing adamant arrowheads",
+        "version": null,
+        "pageId": 993953,
+        "wikiRevisionId": 1404988168,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Smithing%20adamant%20arrowheads",
+        "title": "Smithing adamant arrowheads (from ores)"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Smithing adamant dart tips:",
+        "page": "Money making guide/Smithing adamant dart tips",
+        "version": null,
+        "pageId": 809376,
+        "wikiRevisionId": 2141163974,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Smithing%20adamant%20dart%20tips",
+        "title": "Smithing adamant dart tips"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Smithing cannonballs:",
+        "page": "Money making guide/Smithing cannonballs",
+        "version": null,
+        "pageId": 478589,
+        "wikiRevisionId": 1389489288,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Smithing%20cannonballs",
+        "title": "Smithing cannonballs"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Smithing elder rune + 5 items:",
+        "page": "Money making guide/Smithing elder rune + 5 items",
+        "version": null,
+        "pageId": 791057,
+        "wikiRevisionId": 2972085619,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Smithing%20elder%20rune%20%2B%205%20items",
+        "title": "Smithing elder rune + 5 items"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Smithing elder rune shields:",
+        "page": "Money making guide/Smithing elder rune shields",
+        "version": null,
+        "pageId": 816927,
+        "wikiRevisionId": 2796309436,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Smithing%20elder%20rune%20shields",
+        "title": "Smithing elder rune round shields"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Smithing glorious bars:",
+        "page": "Money making guide/Smithing glorious bars",
+        "version": null,
+        "pageId": 746419,
+        "wikiRevisionId": 3195394377,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Smithing%20glorious%20bars",
+        "title": "Smithing glorious bars"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Smithing mithril spears:",
+        "page": "Money making guide/Smithing mithril spears",
+        "version": null,
+        "pageId": 634161,
+        "wikiRevisionId": 2530090488,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Smithing%20mithril%20spears",
+        "title": "Smithing mithril spears"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Smithing rune arrowheads:",
+        "page": "Money making guide/Smithing rune arrowheads",
+        "version": null,
+        "pageId": 716264,
+        "wikiRevisionId": 2219358969,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Smithing%20rune%20arrowheads",
+        "title": "Smithing rune arrowheads"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Smithing rune bolts (unf):",
+        "page": "Money making guide/Smithing rune bolts (unf)",
+        "version": null,
+        "pageId": 716411,
+        "wikiRevisionId": 2531140565,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Smithing%20rune%20bolts%20(unf)",
+        "title": "Smithing rune bolts (unf)s"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Smithing rune dart tips:",
+        "page": "Money making guide/Smithing rune dart tips",
+        "version": null,
+        "pageId": 717833,
+        "wikiRevisionId": 1785430207,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Smithing%20rune%20dart%20tips",
+        "title": "Smithing rune dart tips"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Smithing rune knives:",
+        "page": "Money making guide/Smithing rune knives",
+        "version": null,
+        "pageId": 809883,
+        "wikiRevisionId": 3479390617,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Smithing%20rune%20knives",
+        "title": "Smithing rune knives"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Smithing steel nails:",
+        "page": "Money making guide/Smithing steel nails",
+        "version": null,
+        "pageId": 852032,
+        "wikiRevisionId": 2886432524,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Smithing%20steel%20nails",
+        "title": "Smithing steel nails"
+      },
+      {
+        "kind": "guide",
+        "identityKey": "guide:rs3:Money making guide/Spinning flax:",
+        "page": "Money making guide/Spinning flax",
+        "version": null,
+        "pageId": 541570,
+        "wikiRevisionId": 396256518,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Spinning%20flax",
+        "title": "Spinning flax"
+      }
+    ]
+  },
+  "fingerprintSelfCheck": {
+    "guides": 596,
+    "matched": 596
+  },
+  "category": {
+    "title": "Category:Obsolete money making guides",
+    "members": 135,
+    "memberTitles": [
+      "Money making guide/Buying broad arrowheads",
+      "Money making guide/Buying feathers of Ma'at",
+      "Money making guide/Buying pickaxes from Nurmof",
+      "Money making guide/Catching whirligigs",
+      "Money making guide/Charging dinarrows",
+      "Money making guide/Charging water orbs",
+      "Money making guide/Collecting sandstone (5kg)",
+      "Money making guide/Crafting emerald jewellery",
+      "Money making guide/Crafting ruby jewellery",
+      "Money making guide/Crafting sapphire jewellery",
+      "Money making guide/Creating divine charges",
+      "Money making guide/Creating equipment siphons",
+      "Money making guide/Farming bloodweed",
+      "Money making guide/Fletching ascendri bolts",
+      "Money making guide/Humidifying clay",
+      "Money making guide/Humidifying vials",
+      "Money making guide/Killing soulgazers",
+      "Money making guide/Making harralander tar with Telekinetic Grind",
+      "Money making guide/Making planks in Fort Forinthry",
+      "Money making guide/Making powerbursts of sorcery",
+      "Money making guide/Making Saradomin brew flasks",
+      "Money making guide/Making vis wax",
+      "Money making guide/Brewing greenman's ale",
+      "Money making guide/Buying bagged plants",
+      "Money making guide/Buying beer from Surula",
+      "Money making guide/Buying beer in Varrock",
+      "Money making guide/Buying harpoons from Gerrant",
+      "Money making guide/Buying kebabs from Karim",
+      "Money making guide/Buying seaweed and pineapples from Arhein",
+      "Money making guide/Buying summoning pouches",
+      "Money making guide/Buying supplies from the Hunter shop",
+      "Money making guide/Casting string jewellery",
+      "Money making guide/Claiming buckets of sand from Bert",
+      "Money making guide/Claiming flax from Geoffrey",
+      "Money making guide/Claiming fruit from Dell Monti",
+      "Money making guide/Claiming planks from Razmire",
+      "Money making guide/Claiming pure essence from Wizard Cromperty",
+      "Money making guide/Collecting logs from Coeden",
+      "Money making guide/Collecting Wine of Zamorak",
+      "Money making guide/Crafting carapace legs",
+      "Money making guide/Crafting dust runes",
+      "Money making guide/Crafting mist runes",
+      "Money making guide/Crafting mud runes",
+      "Money making guide/Crafting mystic robe tops",
+      "Money making guide/Crafting ruby jewellery (Stringing amulets)",
+      "Money making guide/Crafting spider silk boots",
+      "Money making guide/Crafting spider silk gloves",
+      "Money making guide/Crafting spider silk robe bottoms",
+      "Money making guide/Crafting spider silk robe top",
+      "Money making guide/Crafting steam runes",
+      "Money making guide/Crafting wooden cats",
+      "Money making guide/Enchanting amulets of defence",
+      "Money making guide/Enchanting bakriminel bolts",
+      "Money making guide/Enchanting Enlightened amulets",
+      "Money making guide/Enchanting rings of respawn",
+      "Money making guide/Enchanting Traveller's necklaces",
+      "Money making guide/Farming with harvest potion",
+      "Money making guide/Fishing a divine rocktail bubble",
+      "Money making guide/Fishing karambwan",
+      "Money making guide/Generating compost with a compost mound familiar",
+      "Money making guide/Gnome Restaurant",
+      "Money making guide/Grinding chocolate bars",
+      "Money making guide/High level private Grenwall hunting",
+      "Money making guide/Hiring Adam Antite the tracker",
+      "Money making guide/Hunting graahks",
+      "Money making guide/Hunting kyatt",
+      "Money making guide/Hunting larupia",
+      "Money making guide/Hunting orange salamanders",
+      "Money making guide/Hunting red salamanders",
+      "Money making guide/Hunting sabre-toothed kebbits",
+      "Money making guide/Hunting white rabbits",
+      "Money making guide/Killing bulbous crawlers",
+      "Money making guide/Killing camel warriors",
+      "Money making guide/Killing chaos dwarves and hand cannoneers",
+      "Money making guide/Killing cockroach soldiers",
+      "Money making guide/Killing cows and tanning cowhide",
+      "Money making guide/Killing fiyr shades",
+      "Money making guide/Killing gargoyles",
+      "Money making guide/Killing glacors",
+      "Money making guide/Killing skogres and zogres",
+      "Money making guide/Killing smoke nihils",
+      "Money making guide/Killing snakes",
+      "Money making guide/Killing the Abomination",
+      "Money making guide/Looting ogre coffins",
+      "Money making guide/Mage Training Arena",
+      "Money making guide/Making acadia incense sticks",
+      "Money making guide/Making ancient magicks teleport tablets",
+      "Money making guide/Making blood reaver scrolls during the Amlodd Voice of Seren",
+      "Money making guide/Making blue dye",
+      "Money making guide/Making bread dough",
+      "Money making guide/Making combat bracelets",
+      "Money making guide/Making divination potions",
+      "Money making guide/Making dust cloud scrolls during the Amlodd Voice of Seren",
+      "Money making guide/Making Hunter potions",
+      "Money making guide/Making luck potions",
+      "Money making guide/Making lunar magic teleport tablets",
+      "Money making guide/Making Menaphos teleport tablets",
+      "Money making guide/Making molten glass with a desert amulet",
+      "Money making guide/Making pastry dough",
+      "Money making guide/Making pizza bases in Mess Sergeant Ramsey's shop",
+      "Money making guide/Making portents of restoration X",
+      "Money making guide/Making pyre logs",
+      "Money making guide/Making raw admiral pie",
+      "Money making guide/Making raw summer pies",
+      "Money making guide/Making raw wild pies",
+      "Money making guide/Making runecrafting potions",
+      "Money making guide/Making scentless potions",
+      "Money making guide/Making Sophanem Slayer Dungeon Teleports",
+      "Money making guide/Making steel of legends scrolls during the Amlodd Voice of Seren",
+      "Money making guide/Making super energy potions",
+      "Money making guide/Making super prayer potions",
+      "Money making guide/Making super runecrafting potions",
+      "Money making guide/Making the Spear of Annihilation",
+      "Money making guide/Making waterfiend binding contracts",
+      "Money making guide/Picking a divine herb patch III",
+      "Money making guide/Picking bananas",
+      "Money making guide/Picking cactus spines",
+      "Money making guide/Raising frogs",
+      "Money making guide/Recharging rings of Wealth",
+      "Money making guide/Smithing mithril spears",
+      "Money making guide/Stringing longbows",
+      "Money making guide/Stringing oak shortbows",
+      "Money making guide/Stringing shortbows",
+      "Money making guide/Stringing yew shortbows",
+      "Money making guide/Taking vials of water from the botanist's workbench",
+      "Money making guide/Tanning cowhides into leather",
+      "Money making guide/Tipping bakriminel bolts",
+      "Money making guide/Operating high capacity plank maker",
+      "Money making guide/Operating optimised hide tanner",
+      "Money making guide/Picking bloodweed with supreme growth potion (leafy)",
+      "Money making guide/Picking spirit weed with supreme growth potions",
+      "Money making guide/Smelting primal bars",
+      "Money making guide/Smithing adamant arrowheads",
+      "Money making guide/Smithing rune knives",
+      "Money making guide/Taking onions from larder"
+    ]
+  },
+  "duplicateCandidates": [],
+  "results": [
+    {
+      "identityKey": "guide:rs3:Money making guide/Screening volcanic ash:",
+      "page": "Money making guide/Screening volcanic ash",
+      "title": "Screening volcanic ash",
+      "storedFingerprint": 2113109944,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Screening volcanic ash",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 805573,
+          "live": 805573,
+          "equal": true
+        },
+        "name": {
+          "stored": "Screening volcanic ash",
+          "live": "Screening volcanic ash",
+          "equal": true
+        },
+        "category": {
+          "stored": "Processing",
+          "live": "Processing",
+          "equal": true
+        },
+        "members": {
+          "stored": true,
+          "live": true,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": 5268349,
+          "live": 5268349,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 9,
+          "liveCount": 9
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 2113109944,
+        "recomputed": 2113109944,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 18,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "Mmgtable": 1,
+          "Mmgreq": 9,
+          "#expr": 8
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [],
+        "rawMmgWarningCount": 0,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": false
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Shear sheep to balls of wool:",
+      "page": "Money making guide/Shear sheep to balls of wool",
+      "title": "Shearing sheep and spinning balls of wool",
+      "storedFingerprint": 44274098,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Shear sheep to balls of wool",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 1104427,
+          "live": 1104427,
+          "equal": true
+        },
+        "name": {
+          "stored": "Shearing sheep and spinning balls of wool",
+          "live": "Shearing sheep and spinning balls of wool",
+          "equal": true
+        },
+        "category": {
+          "stored": "Collecting",
+          "live": "Collecting",
+          "equal": true
+        },
+        "members": {
+          "stored": false,
+          "live": false,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": 1274784,
+          "live": 1274784,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 2,
+          "liveCount": 2
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 44274098,
+        "recomputed": 44274098,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 3,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "Mmgtable": 1,
+          "Mmgreq": 2
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [],
+        "rawMmgWarningCount": 0,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": false
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Shearing sheep:",
+      "page": "Money making guide/Shearing sheep",
+      "title": "Shearing sheep",
+      "storedFingerprint": 2030573938,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Shearing sheep",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 622365,
+          "live": 622365,
+          "equal": true
+        },
+        "name": {
+          "stored": "Shearing sheep",
+          "live": "Shearing sheep",
+          "equal": true
+        },
+        "category": {
+          "stored": "Collecting",
+          "live": "Collecting",
+          "equal": true
+        },
+        "members": {
+          "stored": false,
+          "live": false,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": 704592,
+          "live": 704592,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 0,
+          "liveCount": 0
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 2030573938,
+        "recomputed": 2030573938,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 1,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "Mmgtable": 1
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [],
+        "rawMmgWarningCount": 0,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": false
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Smelting adamant bars:",
+      "page": "Money making guide/Smelting adamant bars",
+      "title": "Smelting adamant bars",
+      "storedFingerprint": 4194250834,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Smelting adamant bars",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 715071,
+          "live": 715071,
+          "equal": true
+        },
+        "name": {
+          "stored": "Smelting adamant bars",
+          "live": "Smelting adamant bars",
+          "equal": true
+        },
+        "category": {
+          "stored": "Processing",
+          "live": "Processing",
+          "equal": true
+        },
+        "members": {
+          "stored": true,
+          "live": true,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": 3804320,
+          "live": 3804320,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 18,
+          "liveCount": 18
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 4194250834,
+        "recomputed": 4194250834,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 30,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "Mmgtable": 2,
+          "Mmgreq": 20,
+          "#expr": 4,
+          "Coins": 1,
+          "GEP": 3
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [],
+        "rawMmgWarningCount": 0,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          },
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": false
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Smelting bane bars:",
+      "page": "Money making guide/Smelting bane bars",
+      "title": "Smelting bane bars",
+      "storedFingerprint": 3786999097,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Smelting bane bars",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 730127,
+          "live": 730127,
+          "equal": true
+        },
+        "name": {
+          "stored": "Smelting bane bars",
+          "live": "Smelting bane bars",
+          "equal": true
+        },
+        "category": {
+          "stored": "Processing",
+          "live": "Processing",
+          "equal": true
+        },
+        "members": {
+          "stored": true,
+          "live": true,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": 5049144,
+          "live": 5049144,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 18,
+          "liveCount": 18
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 3786999097,
+        "recomputed": 3786999097,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 32,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "Mmgtable": 1,
+          "Mmgreq": 19,
+          "#expr": 10,
+          "Coins": 1,
+          "GEP": 1
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [],
+        "rawMmgWarningCount": 0,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": false
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Smelting bronze bars:",
+      "page": "Money making guide/Smelting bronze bars",
+      "title": "Smelting bronze bars",
+      "storedFingerprint": 2539851637,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Smelting bronze bars",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 715067,
+          "live": 715067,
+          "equal": true
+        },
+        "name": {
+          "stored": "Smelting bronze bars",
+          "live": "Smelting bronze bars",
+          "equal": true
+        },
+        "category": {
+          "stored": "Processing",
+          "live": "Processing",
+          "equal": true
+        },
+        "members": {
+          "stored": false,
+          "live": false,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": 1979000,
+          "live": 1979000,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 18,
+          "liveCount": 18
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 2539851637,
+        "recomputed": 2539851637,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 25,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "Mmgtable": 1,
+          "Mmgreq": 18,
+          "#expr": 2,
+          "Coins": 1,
+          "GEP": 3
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [],
+        "rawMmgWarningCount": 0,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": false
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Smelting elder rune bars:",
+      "page": "Money making guide/Smelting elder rune bars",
+      "title": "Smelting elder rune bars",
+      "storedFingerprint": 2837792477,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Smelting elder rune bars",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 718267,
+          "live": 718267,
+          "equal": true
+        },
+        "name": {
+          "stored": "Smelting elder rune bars",
+          "live": "Smelting elder rune bars",
+          "equal": true
+        },
+        "category": {
+          "stored": "Processing",
+          "live": "Processing",
+          "equal": true
+        },
+        "members": {
+          "stored": true,
+          "live": true,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": 4909734,
+          "live": 4909734,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 18,
+          "liveCount": 18
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 2837792477,
+        "recomputed": 2837792477,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 30,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "Mmgtable": 1,
+          "Mmgreq": 18,
+          "#expr": 9,
+          "Coins": 1,
+          "GEP": 1
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [],
+        "rawMmgWarningCount": 0,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": false
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Smelting gold bars:",
+      "page": "Money making guide/Smelting gold bars",
+      "title": "Smelting gold bars",
+      "storedFingerprint": 1965661821,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Smelting gold bars",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 570982,
+          "live": 570982,
+          "equal": true
+        },
+        "name": {
+          "stored": "Smelting gold bars",
+          "live": "Smelting gold bars",
+          "equal": true
+        },
+        "category": {
+          "stored": "Processing",
+          "live": "Processing",
+          "equal": true
+        },
+        "members": {
+          "stored": true,
+          "live": true,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": 2159906,
+          "live": 2159906,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 17,
+          "liveCount": 17
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 1965661821,
+        "recomputed": 1965661821,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 24,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "Mmgtable": 2,
+          "Mmgreq": 20,
+          "NoCoins": 1,
+          "GEP": 1
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [],
+        "rawMmgWarningCount": 0,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          },
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": false
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Smelting iron bars:",
+      "page": "Money making guide/Smelting iron bars",
+      "title": "Smelting iron bars",
+      "storedFingerprint": 1830549784,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Smelting iron bars",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 921539,
+          "live": 921539,
+          "equal": true
+        },
+        "name": {
+          "stored": "Smelting iron bars",
+          "live": "Smelting iron bars",
+          "equal": true
+        },
+        "category": {
+          "stored": "Processing",
+          "live": "Processing",
+          "equal": true
+        },
+        "members": {
+          "stored": false,
+          "live": false,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": 1986390,
+          "live": 1986390,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 2,
+          "liveCount": 2
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 1830549784,
+        "recomputed": 1830549784,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 38,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "Mmgtable": 2,
+          "Mmgreq": 6,
+          "#expr": 7,
+          "Formatexpr": 2,
+          "NoCoins": 6,
+          "GEP": 15
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [],
+        "rawMmgWarningCount": 0,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          },
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": false
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Smelting mithril bars:",
+      "page": "Money making guide/Smelting mithril bars",
+      "title": "Smelting mithril bars",
+      "storedFingerprint": 4030093841,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Smelting mithril bars",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 715070,
+          "live": 715070,
+          "equal": true
+        },
+        "name": {
+          "stored": "Smelting mithril bars",
+          "live": "Smelting mithril bars",
+          "equal": true
+        },
+        "category": {
+          "stored": "Processing",
+          "live": "Processing",
+          "equal": true
+        },
+        "members": {
+          "stored": false,
+          "live": false,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": 2267200,
+          "live": 2267200,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 18,
+          "liveCount": 18
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 4030093841,
+        "recomputed": 4030093841,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 26,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "Mmgtable": 1,
+          "Mmgreq": 19,
+          "#expr": 2,
+          "Coins": 1,
+          "GEP": 3
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [],
+        "rawMmgWarningCount": 0,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": false
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Smelting necronium bars:",
+      "page": "Money making guide/Smelting necronium bars",
+      "title": "Smelting necronium bars",
+      "storedFingerprint": 2056631850,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Smelting necronium bars",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 730126,
+          "live": 730126,
+          "equal": true
+        },
+        "name": {
+          "stored": "Smelting necronium bars",
+          "live": "Smelting necronium bars",
+          "equal": true
+        },
+        "category": {
+          "stored": "Processing",
+          "live": "Processing",
+          "equal": true
+        },
+        "members": {
+          "stored": true,
+          "live": true,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": 6052325,
+          "live": 6052325,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 18,
+          "liveCount": 18
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 2056631850,
+        "recomputed": 2056631850,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 28,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "Mmgtable": 1,
+          "Mmgreq": 18,
+          "#expr": 9
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [],
+        "rawMmgWarningCount": 0,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": false
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Smelting orikalkum bars:",
+      "page": "Money making guide/Smelting orikalkum bars",
+      "title": "Smelting Orikalkum bars",
+      "storedFingerprint": 926742488,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Smelting orikalkum bars",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 730125,
+          "live": 730125,
+          "equal": true
+        },
+        "name": {
+          "stored": "Smelting Orikalkum bars",
+          "live": "Smelting Orikalkum bars",
+          "equal": true
+        },
+        "category": {
+          "stored": "Processing",
+          "live": "Processing",
+          "equal": true
+        },
+        "members": {
+          "stored": true,
+          "live": true,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": 8409974,
+          "live": 8409974,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 18,
+          "liveCount": 18
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 926742488,
+        "recomputed": 926742488,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 28,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "Mmgtable": 1,
+          "Mmgreq": 18,
+          "#expr": 9
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [],
+        "rawMmgWarningCount": 0,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": false
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Smelting primal bars:",
+      "page": "Money making guide/Smelting primal bars",
+      "title": "Smelting primal bars",
+      "storedFingerprint": 3659177562,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Smelting primal bars",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 1096029,
+          "live": 1096029,
+          "equal": true
+        },
+        "name": {
+          "stored": "Smelting primal bars",
+          "live": "Smelting primal bars",
+          "equal": true
+        },
+        "category": {
+          "stored": "Processing",
+          "live": "Processing",
+          "equal": true
+        },
+        "members": {
+          "stored": true,
+          "live": true,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": -7065915,
+          "live": -7065915,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 15,
+          "liveCount": 15
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 3659177562,
+        "recomputed": 3659177562,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 20,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "MMGWarning": 1,
+          "Mmgtable": 1,
+          "Mmgreq": 15,
+          "#expr": 1,
+          "Coins": 1,
+          "GEP": 1
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [
+          "{{MMGWarning|Fluctuating ore prices and primal bar prices may impact profitability of this guide}}"
+        ],
+        "rawMmgWarningCount": 1,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": true
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Smelting rune bars:",
+      "page": "Money making guide/Smelting rune bars",
+      "title": "Smelting rune bars",
+      "storedFingerprint": 3001499774,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Smelting rune bars",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 715072,
+          "live": 715072,
+          "equal": true
+        },
+        "name": {
+          "stored": "Smelting rune bars",
+          "live": "Smelting rune bars",
+          "equal": true
+        },
+        "category": {
+          "stored": "Processing",
+          "live": "Processing",
+          "equal": true
+        },
+        "members": {
+          "stored": true,
+          "live": true,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": 2630998,
+          "live": 2630998,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 18,
+          "liveCount": 18
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 3001499774,
+        "recomputed": 3001499774,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 54,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "Mmgtable": 2,
+          "Mmgreq": 22,
+          "#expr": 6,
+          "Coins": 6,
+          "GEP": 18
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [],
+        "rawMmgWarningCount": 0,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          },
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": false
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Smelting silver bars:",
+      "page": "Money making guide/Smelting silver bars",
+      "title": "Smelting silver bars",
+      "storedFingerprint": 3725273253,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Smelting silver bars",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 771116,
+          "live": 771116,
+          "equal": true
+        },
+        "name": {
+          "stored": "Smelting silver bars",
+          "live": "Smelting silver bars",
+          "equal": true
+        },
+        "category": {
+          "stored": "Processing",
+          "live": "Processing",
+          "equal": true
+        },
+        "members": {
+          "stored": false,
+          "live": false,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": 1530200,
+          "live": 1530200,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 3,
+          "liveCount": 3
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 3725273253,
+        "recomputed": 3725273253,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 5,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "MMGWarning": 1,
+          "Mmgtable": 1,
+          "Mmgreq": 3
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [
+          "{{MMGWarning|Low demand}}"
+        ],
+        "rawMmgWarningCount": 1,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": false
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Smelting steel bars:",
+      "page": "Money making guide/Smelting steel bars",
+      "title": "Smelting steel bars",
+      "storedFingerprint": 4217080702,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Smelting steel bars",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 715069,
+          "live": 715069,
+          "equal": true
+        },
+        "name": {
+          "stored": "Smelting steel bars",
+          "live": "Smelting steel bars",
+          "equal": true
+        },
+        "category": {
+          "stored": "Processing",
+          "live": "Processing",
+          "equal": true
+        },
+        "members": {
+          "stored": false,
+          "live": false,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": 1104000,
+          "live": 1104000,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 1,
+          "liveCount": 1
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 4217080702,
+        "recomputed": 4217080702,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 6,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "Mmgtable": 1,
+          "Mmgreq": 1,
+          "Coins": 1,
+          "GEP": 3
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [],
+        "rawMmgWarningCount": 0,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": false
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Smithing Masterwork armour:",
+      "page": "Money making guide/Smithing Masterwork armour",
+      "title": "Smithing Masterwork equipment",
+      "storedFingerprint": 1045252811,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Smithing Masterwork armour",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 706805,
+          "live": 706805,
+          "equal": true
+        },
+        "name": {
+          "stored": "Smithing Masterwork equipment",
+          "live": "Smithing Masterwork equipment",
+          "equal": true
+        },
+        "category": {
+          "stored": "Processing",
+          "live": "Processing",
+          "equal": true
+        },
+        "members": {
+          "stored": true,
+          "live": true,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": 7809272,
+          "live": 7809272,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 15,
+          "liveCount": 15
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 1045252811,
+        "recomputed": 1045252811,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 55,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "MMGWarning": 1,
+          "Mmgtable": 1,
+          "Mmgreq": 17,
+          "Coins": 6,
+          "#expr": 5,
+          "GEP": 24,
+          "GETotal": 1
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [
+          "{{MMGWarning|Masterwork sell price may be inflated}}"
+        ],
+        "rawMmgWarningCount": 1,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": false
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Smithing adamant arrowheads:",
+      "page": "Money making guide/Smithing adamant arrowheads",
+      "title": "Smithing adamant arrowheads (from ores)",
+      "storedFingerprint": 1404988168,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Smithing adamant arrowheads",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 993953,
+          "live": 993953,
+          "equal": true
+        },
+        "name": {
+          "stored": "Smithing adamant arrowheads (from ores)",
+          "live": "Smithing adamant arrowheads (from ores)",
+          "equal": true
+        },
+        "category": {
+          "stored": "Processing",
+          "live": "Processing",
+          "equal": true
+        },
+        "members": {
+          "stored": false,
+          "live": false,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": -196166,
+          "live": -196166,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 1,
+          "liveCount": 1
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 1404988168,
+        "recomputed": 1404988168,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 4,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "Mmgtable": 2,
+          "Mmgreq": 2
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [],
+        "rawMmgWarningCount": 0,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          },
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": true
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Smithing adamant dart tips:",
+      "page": "Money making guide/Smithing adamant dart tips",
+      "title": "Smithing adamant dart tips",
+      "storedFingerprint": 2141163974,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Smithing adamant dart tips",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 809376,
+          "live": 809376,
+          "equal": true
+        },
+        "name": {
+          "stored": "Smithing adamant dart tips",
+          "live": "Smithing adamant dart tips",
+          "equal": true
+        },
+        "category": {
+          "stored": "Processing",
+          "live": "Processing",
+          "equal": true
+        },
+        "members": {
+          "stored": false,
+          "live": false,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": 860160,
+          "live": 860160,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 3,
+          "liveCount": 3
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 2141163974,
+        "recomputed": 2141163974,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 4,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "Mmgtable": 1,
+          "Mmgreq": 3
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [],
+        "rawMmgWarningCount": 0,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": false
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Smithing cannonballs:",
+      "page": "Money making guide/Smithing cannonballs",
+      "title": "Smithing cannonballs",
+      "storedFingerprint": 1389489288,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Smithing cannonballs",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 478589,
+          "live": 478589,
+          "equal": true
+        },
+        "name": {
+          "stored": "Smithing cannonballs",
+          "live": "Smithing cannonballs",
+          "equal": true
+        },
+        "category": {
+          "stored": "Processing",
+          "live": "Processing",
+          "equal": true
+        },
+        "members": {
+          "stored": null,
+          "live": null,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": 1879150,
+          "live": 1879150,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 5,
+          "liveCount": 5
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 1389489288,
+        "recomputed": 1389489288,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 15,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "Mmgtable": 2,
+          "Mmgreq": 11,
+          "Plink": 2
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [],
+        "rawMmgWarningCount": 0,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          },
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": false
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Smithing elder rune + 5 items:",
+      "page": "Money making guide/Smithing elder rune + 5 items",
+      "title": "Smithing elder rune + 5 items",
+      "storedFingerprint": 2972085619,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Smithing elder rune + 5 items",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 791057,
+          "live": 791057,
+          "equal": true
+        },
+        "name": {
+          "stored": "Smithing elder rune + 5 items",
+          "live": "Smithing elder rune + 5 items",
+          "equal": true
+        },
+        "category": {
+          "stored": "Processing",
+          "live": "Processing",
+          "equal": true
+        },
+        "members": {
+          "stored": true,
+          "live": true,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": 2129092,
+          "live": 2129092,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 15,
+          "liveCount": 15
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 2972085619,
+        "recomputed": 2972085619,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 230,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "MMGWarning": 1,
+          "Mmgtable": 1,
+          "Mmgreq": 18,
+          "Plinkp": 12,
+          "Coins": 55,
+          "GEP": 88,
+          "#expr": 44,
+          "GEVolume": 11
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [
+          "{{MMGWarning|Unstable prices}}"
+        ],
+        "rawMmgWarningCount": 1,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": false
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Smithing elder rune shields:",
+      "page": "Money making guide/Smithing elder rune shields",
+      "title": "Smithing elder rune round shields",
+      "storedFingerprint": 2796309436,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Smithing elder rune shields",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 816927,
+          "live": 816927,
+          "equal": true
+        },
+        "name": {
+          "stored": "Smithing elder rune round shields",
+          "live": "Smithing elder rune round shields",
+          "equal": true
+        },
+        "category": {
+          "stored": "Processing",
+          "live": "Processing",
+          "equal": true
+        },
+        "members": {
+          "stored": true,
+          "live": true,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": 1212390,
+          "live": 1212390,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 1,
+          "liveCount": 1
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 2796309436,
+        "recomputed": 2796309436,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 2,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "Mmgtable": 1,
+          "Mmgreq": 1
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [],
+        "rawMmgWarningCount": 0,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": false
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Smithing glorious bars:",
+      "page": "Money making guide/Smithing glorious bars",
+      "title": "Smithing glorious bars",
+      "storedFingerprint": 3195394377,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Smithing glorious bars",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 746419,
+          "live": 746419,
+          "equal": true
+        },
+        "name": {
+          "stored": "Smithing glorious bars",
+          "live": "Smithing glorious bars",
+          "equal": true
+        },
+        "category": {
+          "stored": "Processing",
+          "live": "Processing",
+          "equal": true
+        },
+        "members": {
+          "stored": true,
+          "live": true,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": 7236842,
+          "live": 7236842,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 3,
+          "liveCount": 3
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 3195394377,
+        "recomputed": 3195394377,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 8,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "Mmgtable": 1,
+          "Mmgreq": 3,
+          "Plink": 4
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [],
+        "rawMmgWarningCount": 0,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": false
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Smithing mithril spears:",
+      "page": "Money making guide/Smithing mithril spears",
+      "title": "Smithing mithril spears",
+      "storedFingerprint": 2530090488,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Smithing mithril spears",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 634161,
+          "live": 634161,
+          "equal": true
+        },
+        "name": {
+          "stored": "Smithing mithril spears",
+          "live": "Smithing mithril spears",
+          "equal": true
+        },
+        "category": {
+          "stored": "Processing",
+          "live": "Processing",
+          "equal": true
+        },
+        "members": {
+          "stored": true,
+          "live": true,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": 2602460,
+          "live": 2602460,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 5,
+          "liveCount": 5
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 2530090488,
+        "recomputed": 2530090488,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 7,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "MMGWarning": 1,
+          "Mmgtable": 1,
+          "Mmgreq": 5
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [
+          "{{MMGWarning|Very low trading volumes}}"
+        ],
+        "rawMmgWarningCount": 1,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [
+          {
+            "name": "Mmgtable",
+            "exclude": "Yes"
+          }
+        ],
+        "rawExcludeTables": [
+          {
+            "name": "Mmgtable",
+            "exclude": "Yes"
+          }
+        ],
+        "inObsoleteCategory": true
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Smithing rune arrowheads:",
+      "page": "Money making guide/Smithing rune arrowheads",
+      "title": "Smithing rune arrowheads",
+      "storedFingerprint": 2219358969,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Smithing rune arrowheads",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 716264,
+          "live": 716264,
+          "equal": true
+        },
+        "name": {
+          "stored": "Smithing rune arrowheads",
+          "live": "Smithing rune arrowheads",
+          "equal": true
+        },
+        "category": {
+          "stored": "Processing",
+          "live": "Processing",
+          "equal": true
+        },
+        "members": {
+          "stored": false,
+          "live": false,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": 261450,
+          "live": 261450,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 1,
+          "liveCount": 1
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 2219358969,
+        "recomputed": 2219358969,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 2,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "Mmgtable": 1,
+          "Mmgreq": 1
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [],
+        "rawMmgWarningCount": 0,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": false
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Smithing rune bolts (unf):",
+      "page": "Money making guide/Smithing rune bolts (unf)",
+      "title": "Smithing rune bolts (unf)s",
+      "storedFingerprint": 2531140565,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Smithing rune bolts (unf)",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 716411,
+          "live": 716411,
+          "equal": true
+        },
+        "name": {
+          "stored": "Smithing rune bolts (unf)s",
+          "live": "Smithing rune bolts (unf)s",
+          "equal": true
+        },
+        "category": {
+          "stored": "Processing",
+          "live": "Processing",
+          "equal": true
+        },
+        "members": {
+          "stored": false,
+          "live": false,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": 286200,
+          "live": 286200,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 1,
+          "liveCount": 1
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 2531140565,
+        "recomputed": 2531140565,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 2,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "Mmgtable": 1,
+          "Mmgreq": 1
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [],
+        "rawMmgWarningCount": 0,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": false
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Smithing rune dart tips:",
+      "page": "Money making guide/Smithing rune dart tips",
+      "title": "Smithing rune dart tips",
+      "storedFingerprint": 1785430207,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Smithing rune dart tips",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 717833,
+          "live": 717833,
+          "equal": true
+        },
+        "name": {
+          "stored": "Smithing rune dart tips",
+          "live": "Smithing rune dart tips",
+          "equal": true
+        },
+        "category": {
+          "stored": "Processing",
+          "live": "Processing",
+          "equal": true
+        },
+        "members": {
+          "stored": false,
+          "live": false,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": 821700,
+          "live": 821700,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 3,
+          "liveCount": 3
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 1785430207,
+        "recomputed": 1785430207,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 4,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "Mmgtable": 1,
+          "Mmgreq": 3
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [],
+        "rawMmgWarningCount": 0,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": false
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Smithing rune knives:",
+      "page": "Money making guide/Smithing rune knives",
+      "title": "Smithing rune knives",
+      "storedFingerprint": 3479390617,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Smithing rune knives",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 809883,
+          "live": 809883,
+          "equal": true
+        },
+        "name": {
+          "stored": "Smithing rune knives",
+          "live": "Smithing rune knives",
+          "equal": true
+        },
+        "category": {
+          "stored": "Processing",
+          "live": "Processing",
+          "equal": true
+        },
+        "members": {
+          "stored": false,
+          "live": false,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": -2000,
+          "live": -2000,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 1,
+          "liveCount": 1
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 3479390617,
+        "recomputed": 3479390617,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 2,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "Mmgtable": 1,
+          "Mmgreq": 1
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [],
+        "rawMmgWarningCount": 0,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": true
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Smithing steel nails:",
+      "page": "Money making guide/Smithing steel nails",
+      "title": "Smithing steel nails",
+      "storedFingerprint": 2886432524,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Smithing steel nails",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 852032,
+          "live": 852032,
+          "equal": true
+        },
+        "name": {
+          "stored": "Smithing steel nails",
+          "live": "Smithing steel nails",
+          "equal": true
+        },
+        "category": {
+          "stored": "Processing",
+          "live": "Processing",
+          "equal": true
+        },
+        "members": {
+          "stored": false,
+          "live": false,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": 360240,
+          "live": 360240,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 1,
+          "liveCount": 1
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 2886432524,
+        "recomputed": 2886432524,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 2,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "Mmgtable": 1,
+          "Mmgreq": 1
+        },
+        "comments": [],
+        "flagHits": {},
+        "rawFlagScan": {},
+        "mmgWarnings": [],
+        "rawMmgWarningCount": 0,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": false
+      },
+      "notes": []
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Spinning flax:",
+      "page": "Money making guide/Spinning flax",
+      "title": "Spinning flax",
+      "storedFingerprint": 396256518,
+      "resolution": {
+        "missing": false,
+        "resolvedTitle": "Money making guide/Spinning flax",
+        "redirect": false
+      },
+      "compare": {
+        "pageId": {
+          "stored": 541570,
+          "live": 541570,
+          "equal": true
+        },
+        "name": {
+          "stored": "Spinning flax",
+          "live": "Spinning flax",
+          "equal": true
+        },
+        "category": {
+          "stored": "Processing",
+          "live": "Processing",
+          "equal": true
+        },
+        "members": {
+          "stored": false,
+          "live": false,
+          "equal": true
+        },
+        "profitPerHourStated": {
+          "stored": 821800,
+          "live": 821800,
+          "equal": true
+        },
+        "requirements": {
+          "equal": true,
+          "storedCount": 1,
+          "liveCount": 1
+        },
+        "description": {
+          "equal": true
+        },
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "recorded": 396256518,
+        "recomputed": 396256518,
+        "equal": true
+      },
+      "census": {
+        "templateCount": 10,
+        "tripleBraceParams": 0,
+        "distinctTemplates": {
+          "Cleanup": 1,
+          "Mmgtable": 2,
+          "Mmgreq": 5,
+          "FloorNumber": 2
+        },
+        "comments": [],
+        "flagHits": {
+          "Cleanup": [
+            "{{Cleanup|Check rates at the 3 different locations for spinning wheels}}"
+          ]
+        },
+        "rawFlagScan": {
+          "Cleanup": [
+            "{{Cleanup|Check rates at the 3 different locations for spinning wheels}}"
+          ]
+        },
+        "mmgWarnings": [],
+        "rawMmgWarningCount": 0,
+        "mmgTables": [
+          {
+            "name": "Mmgtable"
+          },
+          {
+            "name": "Mmgtable"
+          }
+        ],
+        "excludeTables": [],
+        "rawExcludeTables": [],
+        "inObsoleteCategory": false
+      },
+      "notes": []
+    }
+  ]
+}

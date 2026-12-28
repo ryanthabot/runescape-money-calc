@@ -1,0 +1,528 @@
+{
+  "generatedAt": "2026-12-28T15:50:12.972Z",
+  "batch": 19,
+  "distinctTemplates": {
+    "Mmgtable": 37,
+    "Mmgreq": 280,
+    "#expr": 116,
+    "Coins": 74,
+    "GEP": 161,
+    "NoCoins": 7,
+    "Formatexpr": 2,
+    "MMGWarning": 5,
+    "GETotal": 1,
+    "Plink": 6,
+    "Plinkp": 12,
+    "GEVolume": 11,
+    "Cleanup": 1,
+    "FloorNumber": 2
+  },
+  "perPage": [
+    {
+      "page": "Money making guide/Screening volcanic ash",
+      "templates": 18,
+      "tripleBrace": 0,
+      "distinct": {
+        "Mmgtable": 1,
+        "Mmgreq": 9,
+        "#expr": 8
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 0,
+      "exclude": [],
+      "inObsoleteCategory": false,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Shear sheep to balls of wool",
+      "templates": 3,
+      "tripleBrace": 0,
+      "distinct": {
+        "Mmgtable": 1,
+        "Mmgreq": 2
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 0,
+      "exclude": [],
+      "inObsoleteCategory": false,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Shearing sheep",
+      "templates": 1,
+      "tripleBrace": 0,
+      "distinct": {
+        "Mmgtable": 1
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 0,
+      "exclude": [],
+      "inObsoleteCategory": false,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Smelting adamant bars",
+      "templates": 30,
+      "tripleBrace": 0,
+      "distinct": {
+        "Mmgtable": 2,
+        "Mmgreq": 20,
+        "#expr": 4,
+        "Coins": 1,
+        "GEP": 3
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 0,
+      "exclude": [],
+      "inObsoleteCategory": false,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Smelting bane bars",
+      "templates": 32,
+      "tripleBrace": 0,
+      "distinct": {
+        "Mmgtable": 1,
+        "Mmgreq": 19,
+        "#expr": 10,
+        "Coins": 1,
+        "GEP": 1
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 0,
+      "exclude": [],
+      "inObsoleteCategory": false,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Smelting bronze bars",
+      "templates": 25,
+      "tripleBrace": 0,
+      "distinct": {
+        "Mmgtable": 1,
+        "Mmgreq": 18,
+        "#expr": 2,
+        "Coins": 1,
+        "GEP": 3
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 0,
+      "exclude": [],
+      "inObsoleteCategory": false,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Smelting elder rune bars",
+      "templates": 30,
+      "tripleBrace": 0,
+      "distinct": {
+        "Mmgtable": 1,
+        "Mmgreq": 18,
+        "#expr": 9,
+        "Coins": 1,
+        "GEP": 1
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 0,
+      "exclude": [],
+      "inObsoleteCategory": false,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Smelting gold bars",
+      "templates": 24,
+      "tripleBrace": 0,
+      "distinct": {
+        "Mmgtable": 2,
+        "Mmgreq": 20,
+        "NoCoins": 1,
+        "GEP": 1
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 0,
+      "exclude": [],
+      "inObsoleteCategory": false,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Smelting iron bars",
+      "templates": 38,
+      "tripleBrace": 0,
+      "distinct": {
+        "Mmgtable": 2,
+        "Mmgreq": 6,
+        "#expr": 7,
+        "Formatexpr": 2,
+        "NoCoins": 6,
+        "GEP": 15
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 0,
+      "exclude": [],
+      "inObsoleteCategory": false,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Smelting mithril bars",
+      "templates": 26,
+      "tripleBrace": 0,
+      "distinct": {
+        "Mmgtable": 1,
+        "Mmgreq": 19,
+        "#expr": 2,
+        "Coins": 1,
+        "GEP": 3
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 0,
+      "exclude": [],
+      "inObsoleteCategory": false,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Smelting necronium bars",
+      "templates": 28,
+      "tripleBrace": 0,
+      "distinct": {
+        "Mmgtable": 1,
+        "Mmgreq": 18,
+        "#expr": 9
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 0,
+      "exclude": [],
+      "inObsoleteCategory": false,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Smelting orikalkum bars",
+      "templates": 28,
+      "tripleBrace": 0,
+      "distinct": {
+        "Mmgtable": 1,
+        "Mmgreq": 18,
+        "#expr": 9
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 0,
+      "exclude": [],
+      "inObsoleteCategory": false,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Smelting primal bars",
+      "templates": 20,
+      "tripleBrace": 0,
+      "distinct": {
+        "MMGWarning": 1,
+        "Mmgtable": 1,
+        "Mmgreq": 15,
+        "#expr": 1,
+        "Coins": 1,
+        "GEP": 1
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 1,
+      "exclude": [],
+      "inObsoleteCategory": true,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Smelting rune bars",
+      "templates": 54,
+      "tripleBrace": 0,
+      "distinct": {
+        "Mmgtable": 2,
+        "Mmgreq": 22,
+        "#expr": 6,
+        "Coins": 6,
+        "GEP": 18
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 0,
+      "exclude": [],
+      "inObsoleteCategory": false,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Smelting silver bars",
+      "templates": 5,
+      "tripleBrace": 0,
+      "distinct": {
+        "MMGWarning": 1,
+        "Mmgtable": 1,
+        "Mmgreq": 3
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 1,
+      "exclude": [],
+      "inObsoleteCategory": false,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Smelting steel bars",
+      "templates": 6,
+      "tripleBrace": 0,
+      "distinct": {
+        "Mmgtable": 1,
+        "Mmgreq": 1,
+        "Coins": 1,
+        "GEP": 3
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 0,
+      "exclude": [],
+      "inObsoleteCategory": false,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Smithing Masterwork armour",
+      "templates": 55,
+      "tripleBrace": 0,
+      "distinct": {
+        "MMGWarning": 1,
+        "Mmgtable": 1,
+        "Mmgreq": 17,
+        "Coins": 6,
+        "#expr": 5,
+        "GEP": 24,
+        "GETotal": 1
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 1,
+      "exclude": [],
+      "inObsoleteCategory": false,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Smithing adamant arrowheads",
+      "templates": 4,
+      "tripleBrace": 0,
+      "distinct": {
+        "Mmgtable": 2,
+        "Mmgreq": 2
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 0,
+      "exclude": [],
+      "inObsoleteCategory": true,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Smithing adamant dart tips",
+      "templates": 4,
+      "tripleBrace": 0,
+      "distinct": {
+        "Mmgtable": 1,
+        "Mmgreq": 3
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 0,
+      "exclude": [],
+      "inObsoleteCategory": false,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Smithing cannonballs",
+      "templates": 15,
+      "tripleBrace": 0,
+      "distinct": {
+        "Mmgtable": 2,
+        "Mmgreq": 11,
+        "Plink": 2
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 0,
+      "exclude": [],
+      "inObsoleteCategory": false,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Smithing elder rune + 5 items",
+      "templates": 230,
+      "tripleBrace": 0,
+      "distinct": {
+        "MMGWarning": 1,
+        "Mmgtable": 1,
+        "Mmgreq": 18,
+        "Plinkp": 12,
+        "Coins": 55,
+        "GEP": 88,
+        "#expr": 44,
+        "GEVolume": 11
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 1,
+      "exclude": [],
+      "inObsoleteCategory": false,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Smithing elder rune shields",
+      "templates": 2,
+      "tripleBrace": 0,
+      "distinct": {
+        "Mmgtable": 1,
+        "Mmgreq": 1
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 0,
+      "exclude": [],
+      "inObsoleteCategory": false,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Smithing glorious bars",
+      "templates": 8,
+      "tripleBrace": 0,
+      "distinct": {
+        "Mmgtable": 1,
+        "Mmgreq": 3,
+        "Plink": 4
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 0,
+      "exclude": [],
+      "inObsoleteCategory": false,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Smithing mithril spears",
+      "templates": 7,
+      "tripleBrace": 0,
+      "distinct": {
+        "MMGWarning": 1,
+        "Mmgtable": 1,
+        "Mmgreq": 5
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 1,
+      "exclude": [
+        {
+          "name": "Mmgtable",
+          "exclude": "Yes"
+        }
+      ],
+      "inObsoleteCategory": true,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Smithing rune arrowheads",
+      "templates": 2,
+      "tripleBrace": 0,
+      "distinct": {
+        "Mmgtable": 1,
+        "Mmgreq": 1
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 0,
+      "exclude": [],
+      "inObsoleteCategory": false,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Smithing rune bolts (unf)",
+      "templates": 2,
+      "tripleBrace": 0,
+      "distinct": {
+        "Mmgtable": 1,
+        "Mmgreq": 1
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 0,
+      "exclude": [],
+      "inObsoleteCategory": false,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Smithing rune dart tips",
+      "templates": 4,
+      "tripleBrace": 0,
+      "distinct": {
+        "Mmgtable": 1,
+        "Mmgreq": 3
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 0,
+      "exclude": [],
+      "inObsoleteCategory": false,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Smithing rune knives",
+      "templates": 2,
+      "tripleBrace": 0,
+      "distinct": {
+        "Mmgtable": 1,
+        "Mmgreq": 1
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 0,
+      "exclude": [],
+      "inObsoleteCategory": true,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Smithing steel nails",
+      "templates": 2,
+      "tripleBrace": 0,
+      "distinct": {
+        "Mmgtable": 1,
+        "Mmgreq": 1
+      },
+      "comments": 0,
+      "flags": [],
+      "mmgWarnings": 0,
+      "exclude": [],
+      "inObsoleteCategory": false,
+      "notes": []
+    },
+    {
+      "page": "Money making guide/Spinning flax",
+      "templates": 10,
+      "tripleBrace": 0,
+      "distinct": {
+        "Cleanup": 1,
+        "Mmgtable": 2,
+        "Mmgreq": 5,
+        "FloorNumber": 2
+      },
+      "comments": 0,
+      "flags": [
+        "Cleanup"
+      ],
+      "mmgWarnings": 0,
+      "exclude": [],
+      "inObsoleteCategory": false,
+      "notes": []
+    }
+  ]
+}
