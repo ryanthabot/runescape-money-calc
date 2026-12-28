@@ -836,12 +836,19 @@ Useful env vars: `PORT`, `RS_CALC_HOST`, `RS_CALC_DATA_DIR` (database location),
 
 The full audit reviews every wiki-sourced entry against its wiki page, about 30
 entries per pull request that adds one batch file under
-`backend/src/data/method-reviews/`, so batches can run in parallel and merge
-without conflicts. The ledger is the main file
+`backend/src/data/method-reviews/`, so batches merge without conflicts (one
+file each). The ledger is the main file
 (`backend/src/data/method-reviews.json`) plus that folder: the app reads the
 main file, then every `*.json` batch file in the folder in file-name order,
 and validates the whole before applying any of it — a duplicate identity that
-spans two files fails, and one bad batch file fails the whole ledger. The
+spans two files fails, and one bad batch file fails the whole ledger. Batch
+ownership is pinned to identityKeys, not row numbers (issue #1439): batch `n`
+owns every row from just after the previous merged batch's last identityKey
+through the boundary its own `batch-<n>.json` records, so a row the wiki adds
+or removes mid-audit (issue #1424 restored a setup and shifted every later row
+by one) moves no merged batch's rows. A batch cut before its predecessor
+merges would cut the same rows twice — cut batch `n` only after batch `n-1`
+has merged; batches still validate independently in any merge state. The
 tooling is `backend/scripts/review-batch.js`; the ledger itself is described
 under Methods above and in DOCUMENTATION.md Part A. One pass:
 
@@ -849,19 +856,26 @@ under Methods above and in DOCUMENTATION.md Part A. One pass:
    backend once, and let the startup refresh run the methods harvest and the
    guides sync against the live wiki (or POST `/api/methods/harvest` and
    `/api/guides/sync` yourself). Stop the server. The audit never writes the
-   live data directory.
+   live data directory. (Pointing `RS_CALC_REVIEW_LEDGER` at a folder-less copy
+   of the main ledger during this step keeps the harvest's ledger apply from
+   marking rows reviewed, so the list below stays the full one.)
 2. **Count the work.** `node backend/scripts/review-batch.js list` prints one JSON
    line per entry that still needs review (methods, their variants, recipes and
    guides — never seeds, custom methods or guide copies), ordered by kind, page
    and version, the same order on every machine.
 3. **Cut a worksheet.** `node backend/scripts/review-batch.js batch <n>` prints
-   batch `n` (30 entries by default, `--size` to change) as one JSON document;
-   paste it into the batch's issue. A ledger entry that verifies a row must carry
+   batch `n` as one JSON document — when the folder already holds
+   `batch-<n>.json`, exactly that file's own range (a re-key reproduces the
+   batch's rows even though the list has moved); otherwise the next 30 rows
+   (`--size` to change) after the previous merged batch's last identityKey.
+   The worksheet carries its `afterIdentityKey` and `lastIdentityKey`; paste it
+   into the batch's issue. A ledger entry that verifies a row must carry
    the row's `wikiRevisionId` fingerprint from the worksheet.
 4. **Write the batch file.** The pull request adds exactly one file,
    `backend/src/data/method-reviews/batch-<n>.json` - a JSON object with an
    `entries` array holding the batch's entries in the worksheet's order, one
-   entry per line - and touches nothing else under `backend/`. A guide whose
+   entry per line, plus the worksheet's `lastIdentityKey` - and touches nothing
+   else under `backend/`. A guide whose
    `Mmgtable` carries `Exclude` is `outdated` - the wiki files it under
    obsolete money-making guides. The Exclude check reads every balanced
    `{{Mmgtable}}...}}` block on the page, not only the first - a tabbed
@@ -874,14 +888,20 @@ under Methods above and in DOCUMENTATION.md Part A. One pass:
    in the folder — to a copy of the data directory (never the live one) and
    reports batch rows still `unreviewed`, the batch's `outdated` and
    `duplicate` rows, entries that matched no row, entries whose source
-   changed since the review, and the duplicate count. A batch is complete
-   when every row is reviewed; `outdated` and `duplicate` are review results,
-   not failures. Exit code 1 means a row is still `unreviewed`, an entry
-   matched nothing, or the ledger does not hold together (a duplicate
-   identity across files, a batch file that does not parse); 0 clears it for
-   the pull request. `validate <ledger-file>
-   --batch <n>` without `--shipped` still validates one whole-ledger file on
-   its own.
+   changed since the review, and the duplicate count. Batch `n`'s rows are the
+   ones between the previous merged batch's boundary and the boundary
+   `batch-<n>.json` records (a file without the field — every batch merged
+   before #1439 — derives it from its entries), so the report is about the
+   rows the file reviews, whatever the list now looks like. A batch is
+   complete when every row is reviewed; `outdated` and `duplicate` are review
+   results, not failures. Exit code 1 means a row is still `unreviewed`, an
+   entry matched nothing, or the ledger does not hold together (a duplicate
+   identity across files, a batch file that does not parse); 2 means a usage
+   error (there is no `batch-<n>.json` in the folder or by name — a batch
+   validates only as its own written file; `batch <n>` is how an uncut
+   batch's worksheet is seen); 0 clears it for the pull request. `validate
+   <ledger-file> --batch <n>` without `--shipped` still validates one
+   whole-ledger file on its own, the n-th `--size` slice of the list.
 
 A batch worksheet cut before a fingerprint-convention change is re-keyed
 against master's current writer before its pull request merges: run the

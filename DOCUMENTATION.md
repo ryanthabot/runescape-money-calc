@@ -296,9 +296,20 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   label-less row spell their `variant_key` occurrence in the key's tail, the way #1265's
   matching addresses them), `page`, `version`,
   `wiki_page_id`, the recorded `wikiRevisionId` fingerprint, the canonical wiki address and
-  the title; seeds, custom methods and guide copies are never listed. `batch <n>
-  [--size 30]` prints rows `(n-1)*size .. n*size-1` of that order as the worksheet
-  document `{ batch, size, total, count, rows }`. `validate [<file>] --batch <n>
+  the title; seeds, custom methods and guide copies are never listed. Batch ownership is
+  pinned to identityKeys rather than row indices (issue #1439): batch `n` owns every list
+  row whose identityKey sorts strictly after the end boundary of the previous merged batch
+  — the greatest batch number below `n` in the shipped folder — through the boundary batch
+  `n`'s own file records (`lastIdentityKey`, the value the worksheet stamps; a file
+  without the field derives it from its entries' greatest `identityKey`), so a row a
+  harvest adds or removes mid-audit shifts no merged batch's rows — a row added inside a
+  merged batch's range is that batch's unfinished work, reported in its own validation,
+  and the next cut begins where the last merged batch ended. `batch <n>` prints batch
+  `n`'s worksheet — when the folder holds `batch-<n>.json`, exactly that file's own range
+  (a re-key reproduces the batch's rows even though the list moved); otherwise the first
+  `--size` rows after the previous merged batch's boundary — as the document
+  `{ batch, size, total, count, afterIdentityKey, lastIdentityKey, rows }`. `validate
+  [<file>] --batch <n>
   [--size 30] [--shipped]` copies the data directory into a fresh temp folder, applies a
   ledger to the copy only (its own `better-sqlite3` handle, so the cached opener — and the
   live database — are never touched), and reports as one JSON document the batch rows
@@ -306,12 +317,19 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   reported separately and never a failure), the entries that matched no row, the entries
   whose `wikiRevisionId` no longer equals the row's recorded fingerprint (the rows left
   'source changed since review', each with the fingerprint to copy), and the duplicate
-  count among the rows the app serves (seeds included). A batch is complete when every
+  count among the rows the app serves (seeds included), plus the two boundaries the batch
+  was validated between (`afterIdentityKey`, `lastIdentityKey`). A batch is complete when
+  every
   row is reviewed; `outdated` and `duplicate` are review results, not failures. It exits
   1 when a batch row is still unreviewed, an entry matched nothing, or the ledger itself
-  does not hold together, 0 on a complete batch, 2 on a usage error. Without `--shipped`,
+  does not hold together, 0 on a complete batch, 2 on a usage error — an unreadable ledger
+  file, no database in the data directory, or a `--shipped` batch with no `batch-<n>.json`
+  in the folder and none named (a batch validates only as its own written file; `batch
+  <n>` is how an uncut batch's worksheet is seen). Without `--shipped`,
   `<file>` is the whole ledger to
-  apply. With `--shipped`, the ledger is the shipped one the app loads — the main file
+  apply and batch `n` stays the n-th `--size` slice of the list — the legacy form, where
+  no batch files exist to pin boundaries to. With `--shipped`, the ledger is the shipped
+  one the app loads — the main file
   (`RS_CALC_REVIEW_LEDGER` overrides it) plus every `*.json` in the batch folder beside
   it, in file-name order — and `<file>` is the batch file under review, appended after the
   folder's files; a file that already sits in the folder is not added twice, so the
@@ -320,9 +338,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   scratch `RS_CALC_DATA_DIR` (a single server start runs both through the startup
   refresh), then `list` for the count, `batch <n>` for the worksheet to paste into the
   batch's issue, the batch written as `src/data/method-reviews/batch-<n>.json` (one entry
-  per line, in the worksheet's order), and `validate --shipped` on it before opening the
+  per line, in the worksheet's order, with the worksheet's `lastIdentityKey`), and
+  `validate --shipped` on it before opening the
   pull request — one pull request per batch of about 30 entries, adding exactly one batch
-  file and touching nothing else under `backend/`.
+  file and touching nothing else under `backend/`; batch `n` is cut only after batch
+  `n-1` has merged, since a new batch begins where the last merged one ended.
 - **Startup wiki refresh** (`services/wikiRefresh.js`): after the market poller/backfill,
   every server start re-runs the methods harvest (`services/wikiHarvest.js`) and the guides
   sync in the background when their stored timestamps (`harvest_meta.methods_last_harvest`,
