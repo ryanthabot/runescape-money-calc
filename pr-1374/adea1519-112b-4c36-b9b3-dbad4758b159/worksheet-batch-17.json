@@ -1,0 +1,308 @@
+{
+  "batch": 17,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "rows": [
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Mining luminite:",
+      "page": "Money making guide/Mining luminite",
+      "version": null,
+      "pageId": 715780,
+      "wikiRevisionId": 3917010538,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20luminite",
+      "title": "Mining luminite"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Mining mithril ore:",
+      "page": "Money making guide/Mining mithril ore",
+      "version": null,
+      "pageId": 715888,
+      "wikiRevisionId": 1270420110,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20mithril%20ore",
+      "title": "Mining mithril ore"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Mining necrite ore:",
+      "page": "Money making guide/Mining necrite ore",
+      "version": null,
+      "pageId": 810464,
+      "wikiRevisionId": 488471744,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20necrite%20ore",
+      "title": "Mining necrite ore"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Mining phasmatite ore:",
+      "page": "Money making guide/Mining phasmatite ore",
+      "version": null,
+      "pageId": 762461,
+      "wikiRevisionId": 1190218523,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20phasmatite%20ore",
+      "title": "Mining phasmatite ore"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Mining primal ores:",
+      "page": "Money making guide/Mining primal ores",
+      "version": null,
+      "pageId": 1016621,
+      "wikiRevisionId": 1064155270,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20primal%20ores",
+      "title": "Mining primal ores"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Mining red and crystal sandstone:",
+      "page": "Money making guide/Mining red and crystal sandstone",
+      "version": null,
+      "pageId": 768691,
+      "wikiRevisionId": 1943647185,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20red%20and%20crystal%20sandstone",
+      "title": "Mining red sandstone and turning it into flasks"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Mining runite ore:",
+      "page": "Money making guide/Mining runite ore",
+      "version": null,
+      "pageId": 461404,
+      "wikiRevisionId": 1844263124,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20runite%20ore",
+      "title": "Mining runite ore"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Mining soft clay:",
+      "page": "Money making guide/Mining soft clay",
+      "version": null,
+      "pageId": 528141,
+      "wikiRevisionId": 2852346611,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20soft%20clay",
+      "title": "Mining soft clay"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Mining soft porcelain clay:",
+      "page": "Money making guide/Mining soft porcelain clay",
+      "version": null,
+      "pageId": 1127533,
+      "wikiRevisionId": 684155852,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20soft%20porcelain%20clay",
+      "title": "Mining soft porcelain clay"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Mining tin ore:",
+      "page": "Money making guide/Mining tin ore",
+      "version": null,
+      "pageId": 715892,
+      "wikiRevisionId": 1984244565,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20tin%20ore",
+      "title": "Mining tin ore"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Mucking dragon manure:",
+      "page": "Money making guide/Mucking dragon manure",
+      "version": null,
+      "pageId": 744949,
+      "wikiRevisionId": 210081615,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Mucking%20dragon%20manure",
+      "title": "Mucking Dragon Manure"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Opening alchemist's chests:",
+      "page": "Money making guide/Opening alchemist's chests",
+      "version": null,
+      "pageId": 872707,
+      "wikiRevisionId": 3763066707,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Opening%20alchemist's%20chests",
+      "title": "Opening the Alchemist's chest"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Opening closed chests:",
+      "page": "Money making guide/Opening closed chests",
+      "version": null,
+      "pageId": 467631,
+      "wikiRevisionId": 3623183791,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Opening%20closed%20chests",
+      "title": "Opening closed chests"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Opening muddy chests:",
+      "page": "Money making guide/Opening muddy chests",
+      "version": null,
+      "pageId": 461363,
+      "wikiRevisionId": 1060232838,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Opening%20muddy%20chests",
+      "title": "Opening muddy chests"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Operating high capacity plank maker:",
+      "page": "Money making guide/Operating high capacity plank maker",
+      "version": null,
+      "pageId": 606351,
+      "wikiRevisionId": 488138040,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Operating%20high%20capacity%20plank%20maker",
+      "title": "Using the high capacity plank maker to make planks"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Operating optimised hide tanner:",
+      "page": "Money making guide/Operating optimised hide tanner",
+      "version": null,
+      "pageId": 1065405,
+      "wikiRevisionId": 1532141603,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Operating%20optimised%20hide%20tanner",
+      "title": "Using the Optimised hide tanner to tan hides into craftable hides"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Operating partial potion producer DX:",
+      "page": "Money making guide/Operating partial potion producer DX",
+      "version": null,
+      "pageId": 606410,
+      "wikiRevisionId": 262372658,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Operating%20partial%20potion%20producer%20DX",
+      "title": "Using the partial potion producer DX to make unfinished potions"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Operating the Alchemiser mk. II:",
+      "page": "Money making guide/Operating the Alchemiser mk. II",
+      "version": null,
+      "pageId": 606411,
+      "wikiRevisionId": 256714261,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Operating%20the%20Alchemiser%20mk.%20II",
+      "title": "Operating the Alchemiser mk. II"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Performing Powerful essence rituals:",
+      "page": "Money making guide/Performing Powerful essence rituals",
+      "version": null,
+      "pageId": 1076705,
+      "wikiRevisionId": 107189476,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Performing%20Powerful%20essence%20rituals",
+      "title": "Performing powerful essence rituals"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Performing greater necroplasm rituals:",
+      "page": "Money making guide/Performing greater necroplasm rituals",
+      "version": null,
+      "pageId": 921150,
+      "wikiRevisionId": 4163940188,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Performing%20greater%20necroplasm%20rituals",
+      "title": "Performing greater necroplasm rituals"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Performing lesser necroplasm rituals:",
+      "page": "Money making guide/Performing lesser necroplasm rituals",
+      "version": null,
+      "pageId": 921532,
+      "wikiRevisionId": 3639928030,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Performing%20lesser%20necroplasm%20rituals",
+      "title": "Performing lesser necroplasm rituals"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Performing manifest ectoplasm rituals:",
+      "page": "Money making guide/Performing manifest ectoplasm rituals",
+      "version": null,
+      "pageId": 946694,
+      "wikiRevisionId": 958357517,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Performing%20manifest%20ectoplasm%20rituals",
+      "title": "Performing manifest ectoplasm rituals"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Picking a divine herb patch III:",
+      "page": "Money making guide/Picking a divine herb patch III",
+      "version": null,
+      "pageId": 470416,
+      "wikiRevisionId": 3935306932,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Picking%20a%20divine%20herb%20patch%20III",
+      "title": "Searching a Divine herb patch III"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Picking bananas:",
+      "page": "Money making guide/Picking bananas",
+      "version": null,
+      "pageId": 461378,
+      "wikiRevisionId": 1533504333,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Picking%20bananas",
+      "title": "Picking bananas"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Picking bloodweed with supreme growth potion (leafy):",
+      "page": "Money making guide/Picking bloodweed with supreme growth potion (leafy)",
+      "version": null,
+      "pageId": 814492,
+      "wikiRevisionId": 3970921984,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Picking%20bloodweed%20with%20supreme%20growth%20potion%20(leafy)",
+      "title": "Farming bloodweed with supreme growth potion (leafy)"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Picking cabbages:",
+      "page": "Money making guide/Picking cabbages",
+      "version": null,
+      "pageId": 901831,
+      "wikiRevisionId": 3043692603,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Picking%20cabbages",
+      "title": "Picking cabbages"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Picking cactus spines:",
+      "page": "Money making guide/Picking cactus spines",
+      "version": null,
+      "pageId": 457516,
+      "wikiRevisionId": 3419200894,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Picking%20cactus%20spines",
+      "title": "Picking cactus spines"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Picking cadava berries:",
+      "page": "Money making guide/Picking cadava berries",
+      "version": null,
+      "pageId": 925118,
+      "wikiRevisionId": 1640138886,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Picking%20cadava%20berries",
+      "title": "Picking cadava berries"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Picking coconuts:",
+      "page": "Money making guide/Picking coconuts",
+      "version": null,
+      "pageId": 457592,
+      "wikiRevisionId": 2973941895,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Picking%20coconuts",
+      "title": "Picking coconuts"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Picking curry leaves:",
+      "page": "Money making guide/Picking curry leaves",
+      "version": null,
+      "pageId": 901693,
+      "wikiRevisionId": 2060633900,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Picking%20curry%20leaves",
+      "title": "Picking curry leaves"
+    }
+  ]
+}

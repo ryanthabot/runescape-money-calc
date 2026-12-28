@@ -1,0 +1,39 @@
+{
+  "ledger": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\batch017-audit\\ledger\\method-reviews.json + C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\batch017-audit\\ledger\\method-reviews + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\adea1519\\backend\\src\\data\\method-reviews\\batch-017.json",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\batch017-audit\\data",
+  "batch": 17,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "unreviewedRows": [],
+  "resolvedWithStatus": [
+    {
+      "identityKey": "guide:rs3:Money making guide/Mucking dragon manure:",
+      "title": "Mucking Dragon Manure",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page {{Obsolete|Composting mechanic changes.}}: the methodΓÇÖs hourly rate rests on the composting mechanic the wiki says has changed, so the stated rate is no longer current."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Picking a divine herb patch III:",
+      "title": "Searching a Divine herb patch III",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki nominates the page for speedy deletion ({{D|Since divine herb patches can no longer be obtained}}): the divine herb patch the method searches can no longer be obtained, so the method is no longer playable as described; the pageΓÇÖs Mmgtable also carries |Exclude = Yes and the wiki files it under Category: Obsolete money making guides."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Picking bananas:",
+      "title": "Picking bananas",
+      "reviewStatus": "outdated",
+      "reviewReason": "The pageΓÇÖs Mmgtable carries |Exclude = Yes and the wiki files the page under Category: Obsolete money making guides ΓÇö the wikiΓÇÖs own obsolete-money-making filing (batch 006ΓÇÖs rule); the page also opens {{MMGWarning|There isnΓÇÖt a high demand for baskets of bananas, however unbasketting them is far less profit}}."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Picking cactus spines:",
+      "title": "Picking cactus spines",
+      "reviewStatus": "outdated",
+      "reviewReason": "The pageΓÇÖs Mmgtable carries |Exclude = Yes and the wiki files the page under Category: Obsolete money making guides ΓÇö the wikiΓÇÖs own obsolete-money-making filing (batch 006ΓÇÖs rule)."
+    }
+  ],
+  "unmatchedEntries": [],
+  "changedSources": [],
+  "duplicateCount": 0,
+  "ok": true
+}
