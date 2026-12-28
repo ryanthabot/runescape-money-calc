@@ -880,6 +880,13 @@ under Methods above and in DOCUMENTATION.md Part A. One pass:
    --batch <n>` without `--shipped` still validates one whole-ledger file on
    its own.
 
+A batch worksheet cut before a fingerprint-convention change is re-keyed
+against master's current writer before its pull request merges: run the
+harvest and sync again on a scratch directory, confirm each page's reviewed
+content is unchanged since the audit, and write the freshly recorded
+`wikiRevisionId` values into the batch (batch 012's re-key, issue #1387, is
+the precedent).
+
 ## Local API
 
 The backend is a loopback-only server for this machine, and it checks who is calling
