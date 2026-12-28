@@ -1,0 +1,69 @@
+{
+  "ledger": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\audit-011\\ledger\\method-reviews.json + C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\audit-011\\ledger\\method-reviews + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\91207765\\backend\\src\\data\\method-reviews\\batch-011.json",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\audit-011\\data",
+  "batch": 11,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "unreviewedRows": [],
+  "resolvedWithStatus": [
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing bulbous crawlers:",
+      "title": "Killing Bulbous crawlers",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing camel warriors:",
+      "title": "Killing camel warriors",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing chaos dwarves and hand cannoneers:",
+      "title": "Killing chaos dwarves and hand cannoneers",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing cockroach soldiers:",
+      "title": "Killing Cockroach soldier",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing cows and tanning cowhide:",
+      "title": "Killing cows and tanning cowhide",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing elite profane scabarites (AFK):",
+      "title": "Killing Elite Profane Scabarites",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki tags the page with a maintenance banner ({{Incomplete|Needs strategy/more detail, consumables missing from inputs}}): the wiki itself says consumables are missing from the guide's inputs, so the stored stated profit/hour overstates the method."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing fiyr shades:",
+      "title": "Killing fiyr shades",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing gargoyles:",
+      "title": "Killing gargoyles",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing glacors:",
+      "title": "Killing glacors",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    }
+  ],
+  "unmatchedEntries": [],
+  "changedSources": [],
+  "duplicateCount": 0,
+  "ok": true
+}

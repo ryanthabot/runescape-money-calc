@@ -1,0 +1,16 @@
+Revise round, PR #1353 (batch 011), 2026-12-28
+
+[re-key proof] fresh full guides sync under the merged #1346 code (guideSync.guideContentFingerprint written on every pass) against the scratch RS_CALC_DATA_DIR:
+[resync] done 596/596 errors=0
+fingerprint match: 30/30, mismatches 0   (every entry's wikiRevisionId equals what the sync records today; any mismatch would have named the page)
+
+[masked diff] committed HEAD vs re-keyed working tree (masked-diff-report.json):
+  entries: 30; onlyFingerprintChanged: 28; headerChanged: true (_review); wrapperFieldsChanged: []
+  entriesWithMoreThanFingerprint:
+    line 28 Killing elite profane scabarites (AFK): status verified->outdated (+reviewer, reason, history) - the ledger-wide Incomplete banner rule
+    line 31 Killing frost dragons: history note only (banner scoped to the Ranged tab of the recommended-equipment tabber; page filed under Category:Incomplete articles)
+  identityChanged: false on all 30; order unchanged; one entry per line
+
+[reproduction, before the batch file] node backend/scripts/review-batch.js validate --batch 11 --shipped
+  -> exit 1, unreviewedRows: 30 (first guide:rs3:Money making guide/Killing basilisks:, last guide:rs3:Money making guide/Killing glacors:), ok:false
+[after] same command with batch-011.json -> exit 0, unreviewedRows: 0, resolvedWithStatus: 9, unmatchedEntries: 0, changedSources: [], duplicateCount: 0, ok:true

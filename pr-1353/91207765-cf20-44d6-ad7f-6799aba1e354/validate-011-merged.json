@@ -1,0 +1,205 @@
+{
+  "ledger": "C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\91207765\\backend\\src\\data\\method-reviews.json + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\91207765\\backend\\src\\data\\method-reviews",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\audit-011\\data",
+  "batch": 11,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "unreviewedRows": [],
+  "resolvedWithStatus": [
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing bulbous crawlers:",
+      "title": "Killing Bulbous crawlers",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing camel warriors:",
+      "title": "Killing camel warriors",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing chaos dwarves and hand cannoneers:",
+      "title": "Killing chaos dwarves and hand cannoneers",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing cockroach soldiers:",
+      "title": "Killing Cockroach soldier",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing cows and tanning cowhide:",
+      "title": "Killing cows and tanning cowhide",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing elite profane scabarites (AFK):",
+      "title": "Killing Elite Profane Scabarites",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki tags the page with a maintenance banner ({{Incomplete|Needs strategy/more detail, consumables missing from inputs}}): the wiki itself says consumables are missing from the guide's inputs, so the stored stated profit/hour overstates the method."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing fiyr shades:",
+      "title": "Killing fiyr shades",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing gargoyles:",
+      "title": "Killing gargoyles",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing glacors:",
+      "title": "Killing glacors",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    }
+  ],
+  "unmatchedEntries": [],
+  "changedSources": [
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing glacytes:",
+      "page": "Money making guide/Killing glacytes",
+      "recorded": 3504768901
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing gladii:",
+      "page": "Money making guide/Killing gladii",
+      "recorded": 575000321
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing green dragons:",
+      "page": "Money making guide/Killing green dragons",
+      "recorded": 1346379340
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing grifolapines:",
+      "page": "Money making guide/Killing grifolapines",
+      "recorded": 1581460626
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing guards:",
+      "page": "Money making guide/Killing guards",
+      "recorded": 3494936395
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing hellhounds:",
+      "page": "Money making guide/Killing hellhounds",
+      "recorded": 2632246730
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing kal'gerion demons:",
+      "page": "Money making guide/Killing kal'gerion demons",
+      "recorded": 3302608574
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing lava strykewyrms:",
+      "page": "Money making guide/Killing lava strykewyrms",
+      "recorded": 1977856922
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing liverworts:",
+      "page": "Money making guide/Killing liverworts",
+      "recorded": 3532958871
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing luminous snagglers:",
+      "page": "Money making guide/Killing luminous snagglers",
+      "recorded": 2022217437
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing mature grotworms:",
+      "page": "Money making guide/Killing mature grotworms",
+      "recorded": 1430486433
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing mithril dragons:",
+      "page": "Money making guide/Killing mithril dragons",
+      "recorded": 3380728898
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing moss golems (On Task):",
+      "page": "Money making guide/Killing moss golems (On Task)",
+      "recorded": 4037236921
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing moss golems:",
+      "page": "Money making guide/Killing moss golems",
+      "recorded": 1553082622
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing muspah:",
+      "page": "Money making guide/Killing muspah",
+      "recorded": 941799097
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing nechryael:",
+      "page": "Money making guide/Killing nechryael",
+      "recorded": 2808428397
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing nightmares:",
+      "page": "Money making guide/Killing nightmares",
+      "recorded": 4094073030
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing pyrefiends:",
+      "page": "Money making guide/Killing pyrefiends",
+      "recorded": 2370063957
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing rabbits:",
+      "page": "Money making guide/Killing rabbits",
+      "recorded": 898794313
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing ravenous ghouls:",
+      "page": "Money making guide/Killing ravenous ghouls",
+      "recorded": 1996532852
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing ravenous strigoi (on task):",
+      "page": "Money making guide/Killing ravenous strigoi (on task)",
+      "recorded": 3600070425
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing red dragons:",
+      "page": "Money making guide/Killing red dragons",
+      "recorded": 1206650687
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing revenants:",
+      "page": "Money making guide/Killing revenants",
+      "recorded": 2973057107
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing ripper demons:",
+      "page": "Money making guide/Killing ripper demons",
+      "recorded": 888645078
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing rorarii:",
+      "page": "Money making guide/Killing rorarii",
+      "recorded": 1898674800
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing rune dragons:",
+      "page": "Money making guide/Killing rune dragons",
+      "recorded": 2077315908
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing sanguine werewolves in a player-owned Slayer dungeon:",
+      "page": "Money making guide/Killing sanguine werewolves in a player-owned Slayer dungeon",
+      "recorded": 2993006414
+    }
+  ],
+  "duplicateCount": 0,
+  "ok": true
+}
