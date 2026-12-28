@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, within, waitFor } from '@testing-library/react';
+import { render, screen, within, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import * as api from '../api';
@@ -158,6 +158,31 @@ describe('watchlist', () => {
     expect(chip).toHaveTextContent(/^Guide pricesLive · updated (\d{2}:\d{2}|\d{1,2} \w{3}, \d{2}:\d{2})$/);
     // The header's is the page's one chip.
     expect(container.querySelectorAll('.rs-data-status')).toHaveLength(1);
+  });
+
+  // A priced figure whose feed entry carried no readable instant — the
+  // route's honest null/null meta (routes/watchlist.js NO_INSTANT_META) —
+  // makes the list's oldest instant unknown, so the chip must claim no age
+  // at all rather than one the figures do not hold (#1281). The rows stay,
+  // the one figure stating itself with no age (watchlistPrice).
+  it('shows no page chip when a priced figure carries no readable instant', async () => {
+    vi.useFakeTimers({ now: NOW, shouldAdvanceTime: true });
+    api.getMarketStatus.mockResolvedValue({ data: STATUS });
+    const rows = rowsInOrder();
+    rows[0] = { ...rows[0], price: { value: 1600000, kind: 'latest', fetched_at: null, age_seconds: null } };
+    api.getWatchlist.mockResolvedValue({ data: { count: 3, items: rows } });
+    const { container } = renderPage(<Watchlist />, { status: true });
+    await screen.findByText('Abyssal whip');
+    // The provider has answered by now (the status read is resolved before
+    // the rows' own figures land); give the chip every chance to appear
+    // before holding it to nothing.
+    await waitFor(() => expect(api.getMarketStatus).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(container.querySelector('.page-heading .rs-data-status')).toBeNull();
+    // The priced figure itself is still stated honestly, with no age.
+    expect(screen.getByText('Guide price (latest)')).toBeInTheDocument();
   });
 
   it('loads the rows in the player’s order, each with its number, its note and its price', async () => {

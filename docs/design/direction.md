@@ -2023,8 +2023,11 @@ decided where the direction left a choice.
   spaces do not break), where the figure beside it is long.
 - **Added** is the date in words (`Dec 20, 2026`, `dateTime.js`'s `formatDateLong`), the
   stored UTC time read as the instant it names.
-- **The chip ages the page's figures by the oldest price on it** (`pricesFetchedAt`): a list
-  is as fresh as its oldest figure, so the chip never claims an age only the newest row has.
+- **The chip ages the page's figures by the oldest price on it** (`pricesFetchedAt`): among the
+  priced rows a list is as fresh as its oldest figure, and when a priced figure carries no
+  readable instant the list's freshness is unknown — the portfolio snapshot's rule — so the
+  chip claims no age at all (`PageDataStatus` renders nothing) rather than an age only some
+  figures hold. A row with no figure has nothing to age and contributes nothing.
 - **The states**: the table's skeleton; the empty state "Nothing watched yet" teaching Add
   item; a failed read is the red plate with Retry, never "Nothing watched yet"; a failed
   move is the red plate above the list with Retry, which asks again.

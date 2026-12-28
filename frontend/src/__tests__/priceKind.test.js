@@ -111,18 +111,56 @@ describe('watchlistPrice (GET /api/watchlist)', () => {
 });
 
 describe('pricesFetchedAt', () => {
-  it('is the moment the oldest price was fetched: a list is as fresh as its oldest figure', () => {
+  it('is the moment the oldest priced figure was fetched: a list is as fresh as its oldest figure', () => {
     const oldest = Date.parse('2026-12-18T00:00:00.000Z');
     const newest = Date.parse('2026-12-18T01:00:00.000Z');
     expect(
-      pricesFetchedAt([{ fetched_at: new Date(newest).toISOString() }, { fetched_at: new Date(oldest).toISOString() }])
+      pricesFetchedAt([
+        { value: 1600000, fetched_at: new Date(newest).toISOString() },
+        { value: 400000, fetched_at: new Date(oldest).toISOString() }
+      ])
     ).toBe(oldest);
   });
 
-  it('skips rows that say nothing, and is null when none does', () => {
+  // The portfolio snapshot's rule (services/portfolioSnapshot.js
+  // summaryPriceMeta, priceAge.js oldestInstant): among the priced rows the
+  // stalest instant is unknown when any priced figure carries no readable one
+  // — the list may be staler than any instant the readable rows carry — so
+  // one unreadable input makes the answer null, never the oldest of the rest,
+  // which would claim an "updated X ago" the figures do not hold. GET
+  // /api/watchlist serves exactly this shape for a /latest quote whose feed
+  // entry carries no readable instant (routes/watchlist.js NO_INSTANT_META).
+  it('is null when a priced figure carries no readable instant, not the oldest of the rest', () => {
     const at = Date.parse('2026-12-18T00:00:00.000Z');
-    expect(pricesFetchedAt([{ fetched_at: null }, { fetched_at: new Date(at).toISOString() }, null])).toBe(at);
+    expect(
+      pricesFetchedAt([
+        { value: 100, fetched_at: null },
+        { value: 200, fetched_at: new Date(at).toISOString() }
+      ])
+    ).toBeNull();
+    expect(
+      pricesFetchedAt([
+        { value: 100, fetched_at: 'not a date' },
+        { value: 200, fetched_at: new Date(at).toISOString() }
+      ])
+    ).toBeNull();
+  });
+
+  // watchlistPrice's own distinction: a row with no figure (value null — the
+  // route's unknown, a 0 included) has nothing to age and contributes
+  // nothing.
+  it('skips rows with no figure, and is null when no priced row says', () => {
+    const at = Date.parse('2026-12-18T00:00:00.000Z');
+    expect(
+      pricesFetchedAt([
+        { value: null, fetched_at: null },
+        { value: 200, fetched_at: new Date(at).toISOString() },
+        null
+      ])
+    ).toBe(at);
     expect(pricesFetchedAt([])).toBeNull();
-    expect(pricesFetchedAt([{ fetched_at: 'not a date' }])).toBeNull();
+    expect(pricesFetchedAt([{ value: 100, fetched_at: 'not a date' }])).toBeNull();
+    expect(pricesFetchedAt([{ value: null, fetched_at: 'not a date' }])).toBeNull();
+    expect(pricesFetchedAt([{ value: 0, fetched_at: new Date(at).toISOString() }])).toBeNull();
   });
 });
