@@ -242,7 +242,7 @@ function PriceAlertDialog({ item = null, onClose, onSaved }) {
                   }}
                 />
               </Field>
-              <Field label="Direction" error={errors.direction}>
+              <Field label="Direction" error={errors.direction} className="alert-dialog-direction">
                 <Select
                   value={direction}
                   onChange={(event) => {

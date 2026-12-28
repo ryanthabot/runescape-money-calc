@@ -36,7 +36,7 @@ import Stat from '../components/Stat';
 import UnknownFigure from '../components/UnknownFigure';
 import WikiAttribution from '../components/WikiAttribution';
 import WikiLink from '../components/WikiLink';
-import { ArrowLeftIcon, BellIcon, InboxIcon, SearchIcon } from '../components/icons';
+import { ArrowLeftIcon, BellIcon, CheckIcon, InboxIcon, SearchIcon } from '../components/icons';
 import { sortRows } from '../sortRows';
 import useChunkedList, { CHUNK_FAILED_MESSAGE } from '../useChunkedList';
 import '../styles/Search.css';
@@ -524,7 +524,7 @@ function ItemPage({ itemId, item, onBack, titleRef, focusTitle, onTitleFocused }
       <ItemHeader item={item} onBack={onBack} titleRef={titleRef} onSetAlert={openAlert} />
 
       {alertNotice && (
-        <Note role="status" className="item-alert-note">
+        <Note role="status" icon={<CheckIcon size={16} />} className="item-alert-note">
           {alertNotice}
         </Note>
       )}

@@ -20,6 +20,11 @@
   margin-bottom: 0;
 }
 
+/* The filter bar's chips centre on the toolbar, as Saved's do. */
+.alerts-filters .ds-toolbar {
+  align-items: center;
+}
+
 /* The item: its sprite and the name that opens the item's page. */
 .alerts-item {
   display: inline-flex;
@@ -35,7 +40,23 @@
   white-space: normal;
 }
 
-/* The trigger price is the quieter half of the sentence. */
+/* In a card the rule is the line under the item: the full width of the card's
+   head, in the quiet size (the card's lead line, as the siblings' figures
+   are). The head wraps so the item's line and the rule never share one row. */
+.alerts-table .data-table-card-title {
+  flex-wrap: wrap;
+}
+
+.alerts-table .data-table-card-title .alerts-rule-card {
+  flex: 1 0 100%;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  font-weight: var(--font-weight-regular);
+}
+
+/* The trigger price is the quieter half of the sentence, and wraps with its
+   own words: never "fired at" at one line's end and the price at the next's. */
 .alerts-fired-price {
   color: var(--text-secondary);
+  white-space: nowrap;
 }

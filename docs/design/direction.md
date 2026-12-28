@@ -2747,3 +2747,14 @@ The page's files are clean under `react-hooks/set-state-in-effect`: each list an
 belongs to one attempt and one filter and is shown only under them, a change's outcome is
 set in the handler that made it, and the failed re-arm's Retry re-runs the handler that
 failed.
+
+**Found by the design review** (the pass before this slice's review): the bare
+`Fieldset inline` filter is now the shared toolbar in the shared `Panel label="Filters"`,
+as every page's filter bar is — it first read as a stray label with a hole under it; in a
+card the rule is the line under the item (the card's lead line, by the Watchlist's
+move-your-controls-into-the-head pattern), not the receipt's first row, where a long
+fired price orphaned its figure; and Re-arm is the family's text button for what changes
+a row — a refresh glyph on a row reads as "refresh this row", and two unlabelled glyphs
+side by side make the player guess. The prefilled item line's sprite is sized (it
+rendered at the wiki file's own size) and the dialog's direction field keeps a floor of
+its own beside the growing percent.

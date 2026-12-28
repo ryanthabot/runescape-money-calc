@@ -10,12 +10,18 @@
   min-width: 0;
 }
 
-/* The prefilled item, read-only: sprite and name on one line. */
+/* The prefilled item, read-only: sprite and name on one line. The sprite is
+   the row sprite's size — the wiki file otherwise renders at its own. */
 .alert-dialog-item {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
+}
+
+.alert-dialog-item .item-icon {
+  width: var(--space-6);
+  height: var(--space-6);
 }
 
 /* A long name wraps inside the line rather than widening the dialog. */
@@ -34,4 +40,10 @@
 
 .alert-dialog-pair .alert-dialog-percent {
   flex: 1 1 auto;
+}
+
+/* The direction keeps a floor of its own: the percent grows, the direction
+   never collapses to a sliver beside it. */
+.alert-dialog-pair .alert-dialog-direction {
+  flex: 0 0 9rem;
 }

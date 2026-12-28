@@ -19,10 +19,11 @@ import { guidePricesUpdatedAt, PageDataStatus, useMarketStatus } from '../compon
 import ItemIcon, { itemIconUrl } from '../components/ItemIcon';
 import Money from '../components/Money';
 import PageHeader from '../components/PageHeader';
+import Panel from '../components/Panel';
 import PriceAlertDialog from '../components/PriceAlertDialog';
 import UnknownFigure from '../components/UnknownFigure';
 import WikiLink from '../components/WikiLink';
-import { BellIcon, PlusIcon, RefreshIcon, TrashIcon } from '../components/icons';
+import { BellIcon, PlusIcon, TrashIcon } from '../components/icons';
 import { formatTimestamp, fromStoredUtc } from '../dateTime';
 import '../styles/Alerts.css';
 
@@ -86,10 +87,32 @@ function ruleWords(alert) {
   }
 }
 
+// The rule in words with its threshold, and for a fired alert the price it
+// crossed at beside it. In a card this is the line under the item (the card's
+// lead line, as the siblings' figures are); in a table its own column. The
+// space before the fired price is outside its nowrap span: inside, the
+// threshold figure and the fired price would be one unbreakable chunk, and a
+// narrow card would orphan the rule's first word instead of breaking after
+// the threshold it crossed.
+const ruleLine = (alert) => (
+  <>
+    {ruleWords(alert)}
+    {alert.state === 'triggered' && alert.trigger_price != null && (
+      <>
+        {' '}
+        <span className="alerts-fired-price">
+          · fired at <Money value={alert.trigger_price} compact />
+        </span>
+      </>
+    )}
+  </>
+);
+
 function Alerts() {
   const layout = useAppLayout();
   const [view, setView] = useState(null);
   const arrangement = view ?? arrangementForLayout(layout);
+  const isCards = arrangement === 'cards';
 
   // The shell's status ages the page's guide prices (the base price is the
   // guide price when the alert was armed).
@@ -239,26 +262,18 @@ function Alerts() {
             aria-label={`${alert.item_name || 'Item'} on the RuneScape Wiki`}
             title="View on the wiki"
           />
+          {/* A card's rule is the line under the item — the card's lead
+              line — not the receipt's first row (6.23's card order). */}
+          {isCards && <span className="alerts-rule-card">{ruleLine(alert)}</span>}
         </>
       )
     },
     {
       key: 'rule',
       label: 'Rule',
-      card: 'line',
+      card: 'none',
       className: () => 'alerts-rule',
-      render: (alert) => (
-        <>
-          {ruleWords(alert)}
-          {/* A fired alert shows the price it crossed at, beside the
-              threshold it crossed. */}
-          {alert.state === 'triggered' && alert.trigger_price != null && (
-            <span className="alerts-fired-price">
-              {' '}· fired at <Money value={alert.trigger_price} compact />
-            </span>
-          )}
-        </>
-      )
+      render: ruleLine
     },
     {
       key: 'state',
@@ -301,10 +316,9 @@ function Alerts() {
             type="button"
             className="ds-btn ds-btn--sm"
             aria-label={`Re-arm the alert for ${alert.item_name || 'this item'}`}
-            title="Re-arm"
             onClick={() => rearm(alert)}
           >
-            <RefreshIcon size={16} />
+            Re-arm
           </button>
           <button
             type="button"
@@ -355,13 +369,19 @@ function Alerts() {
       {rearmError && <ErrorState message={rearmError.message} onRetry={rearmError.retry} />}
 
       {filter !== 'all' || (list.status === 'ready' && list.alerts.length > 0) ? (
-        <Fieldset inline label="Filter by state" className="alerts-filter">
-          {STATE_FILTERS.map(({ value, label }) => (
-            <Chip key={value} pressed={filter === value} onClick={() => setFilter(value)}>
-              {label}
-            </Chip>
-          ))}
-        </Fieldset>
+        // The filter bar sits on the shared toolbar in the shared panel, as
+        // every page's filter bar does (Saved's group chips sit exactly here).
+        <Panel label="Filters" className="alerts-filters">
+          <div className="ds-toolbar">
+            <Fieldset inline label="Filter by state">
+              {STATE_FILTERS.map(({ value, label }) => (
+                <Chip key={value} pressed={filter === value} onClick={() => setFilter(value)}>
+                  {label}
+                </Chip>
+              ))}
+            </Fieldset>
+          </div>
+        </Panel>
       ) : null}
 
       <DataTable
