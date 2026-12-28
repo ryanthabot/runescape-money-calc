@@ -1,0 +1,309 @@
+{
+  "ledger": "C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\43314ca3\\backend\\src\\data\\method-reviews.json + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\43314ca3\\backend\\src\\data\\method-reviews (the named batch file is already in the folder)",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rscalc-accept-1301\\data",
+  "batch": 2,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "unreviewedRows": [
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying scimitars from Daga:",
+      "title": "Buying scimitars from Daga's Scimitar Smithy",
+      "reviewStatus": "unreviewed",
+      "reviewReason": "source changed since review"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying seaweed and pineapples from Arhein:",
+      "title": "Buying seaweed and pineapples from Arhein",
+      "reviewStatus": "unreviewed",
+      "reviewReason": "source changed since review"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying shields from Cassie:",
+      "title": "Buying shields from Cassie",
+      "reviewStatus": "unreviewed",
+      "reviewReason": "source changed since review"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying supplies from Razmire:",
+      "title": "Buying supplies from Razmire",
+      "reviewStatus": "unreviewed",
+      "reviewReason": "source changed since review"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying supplies from the Stonemason:",
+      "title": "Buying supplies from the Stonemason",
+      "reviewStatus": "unreviewed",
+      "reviewReason": "source changed since review"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying vials of water:",
+      "title": "Buying vial of water and Bomb vial",
+      "reviewStatus": "unreviewed",
+      "reviewReason": "source changed since review"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying yakhide:",
+      "title": "Buying yakhide packs",
+      "reviewStatus": "unreviewed",
+      "reviewReason": "source changed since review"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Casting Bones to Bananas:",
+      "title": "Casting Bones to Bananas",
+      "reviewStatus": "unreviewed",
+      "reviewReason": "source changed since review"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Casting High Level Alchemy on ascendri bolts (e):",
+      "title": "Casting High Level Alchemy on ascendri bolts (e)",
+      "reviewStatus": "unreviewed",
+      "reviewReason": "source changed since review"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Casting High Level Alchemy on onyx bolts (e):",
+      "title": "Casting High Level Alchemy on onyx bolts (e)",
+      "reviewStatus": "unreviewed",
+      "reviewReason": "source changed since review"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Casting Superglass Make:",
+      "title": "Casting Superglass Make",
+      "reviewStatus": "unreviewed",
+      "reviewReason": "source changed since review"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Casting fruitfall:",
+      "title": "Using fruitfall scrolls",
+      "reviewStatus": "unreviewed",
+      "reviewReason": "source changed since review"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Casting siphon self:",
+      "title": "Casting siphon self",
+      "reviewStatus": "unreviewed",
+      "reviewReason": "source changed since review"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Casting string jewellery:",
+      "title": "Casting string jewellery on sapphire amulets",
+      "reviewStatus": "unreviewed",
+      "reviewReason": "source changed since review"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Catching blue blubber jellyfish:",
+      "title": "Catching Raw blue blubber jellyfish",
+      "reviewStatus": "unreviewed",
+      "reviewReason": "source changed since review"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Catching sailfish:",
+      "title": "Catching raw sailfish",
+      "reviewStatus": "unreviewed",
+      "reviewReason": "source changed since review"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Catching whirligigs:",
+      "title": "Catching plain whirligigs",
+      "reviewStatus": "unreviewed",
+      "reviewReason": "source changed since review"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Charging dinarrows:",
+      "title": "Charging arrows",
+      "reviewStatus": "unreviewed",
+      "reviewReason": "source changed since review"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Charging water orbs:",
+      "title": "Charging water orbs",
+      "reviewStatus": "unreviewed",
+      "reviewReason": "source changed since review"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Churning cheese wheels:",
+      "title": "Churning cheese wheels and slicing into cheese",
+      "reviewStatus": "unreviewed",
+      "reviewReason": "source changed since review"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Claiming all daily area task rewards:",
+      "title": "Claiming all daily area task rewards",
+      "reviewStatus": "unreviewed",
+      "reviewReason": "source changed since review"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Claiming buckets of sand from Bert:",
+      "title": "Claiming buckets of sand from Bert",
+      "reviewStatus": "unreviewed",
+      "reviewReason": "source changed since review"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Claiming flax from Geoffrey:",
+      "title": "Claiming flax from Geoffrey",
+      "reviewStatus": "unreviewed",
+      "reviewReason": "source changed since review"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Claiming fruit from Dell Monti:",
+      "title": "Claiming fruit from Dell Monti",
+      "reviewStatus": "unreviewed",
+      "reviewReason": "source changed since review"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Claiming planks from Razmire:",
+      "title": "Claiming planks from Razmire",
+      "reviewStatus": "unreviewed",
+      "reviewReason": "source changed since review"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Claiming potato cacti from the Weird Old Man:",
+      "title": "Claiming potato cacti from the Weird Old Man",
+      "reviewStatus": "unreviewed",
+      "reviewReason": "source changed since review"
+    }
+  ],
+  "resolvedWithStatus": [
+    {
+      "identityKey": "guide:rs3:Money making guide/Charging inert adrenaline crystals:",
+      "title": "Charging inert adrenaline crystals",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page obsolete ({{Obsolete|Portable well listed}}): the method needs the portable well, which the wiki marks obsolete, so the stored method is no longer playable as described."
+    }
+  ],
+  "unmatchedEntries": [],
+  "changedSources": [
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying scimitars from Daga:",
+      "page": "Money making guide/Buying scimitars from Daga",
+      "recorded": 3199412103
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying seaweed and pineapples from Arhein:",
+      "page": "Money making guide/Buying seaweed and pineapples from Arhein",
+      "recorded": 701975407
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying shields from Cassie:",
+      "page": "Money making guide/Buying shields from Cassie",
+      "recorded": 3711574710
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying supplies from Razmire:",
+      "page": "Money making guide/Buying supplies from Razmire",
+      "recorded": 1964424725
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying supplies from the Stonemason:",
+      "page": "Money making guide/Buying supplies from the Stonemason",
+      "recorded": 3979859931
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying vials of water:",
+      "page": "Money making guide/Buying vials of water",
+      "recorded": 1580792452
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Buying yakhide:",
+      "page": "Money making guide/Buying yakhide",
+      "recorded": 3133208893
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Casting Bones to Bananas:",
+      "page": "Money making guide/Casting Bones to Bananas",
+      "recorded": 2865316972
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Casting High Level Alchemy on ascendri bolts (e):",
+      "page": "Money making guide/Casting High Level Alchemy on ascendri bolts (e)",
+      "recorded": 2576081477
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Casting High Level Alchemy on onyx bolts (e):",
+      "page": "Money making guide/Casting High Level Alchemy on onyx bolts (e)",
+      "recorded": 248000487
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Casting Superglass Make:",
+      "page": "Money making guide/Casting Superglass Make",
+      "recorded": 2519809868
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Casting fruitfall:",
+      "page": "Money making guide/Casting fruitfall",
+      "recorded": 2742356734
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Casting siphon self:",
+      "page": "Money making guide/Casting siphon self",
+      "recorded": 106851477
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Casting string jewellery:",
+      "page": "Money making guide/Casting string jewellery",
+      "recorded": 3341440263
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Catching blue blubber jellyfish:",
+      "page": "Money making guide/Catching blue blubber jellyfish",
+      "recorded": 2294923305
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Catching sailfish:",
+      "page": "Money making guide/Catching sailfish",
+      "recorded": 2795071100
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Catching whirligigs:",
+      "page": "Money making guide/Catching whirligigs",
+      "recorded": 2300004800
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Charging dinarrows:",
+      "page": "Money making guide/Charging dinarrows",
+      "recorded": 3605176605
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Charging water orbs:",
+      "page": "Money making guide/Charging water orbs",
+      "recorded": 2781344959
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Churning cheese wheels:",
+      "page": "Money making guide/Churning cheese wheels",
+      "recorded": 2373694668
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Claiming all daily area task rewards:",
+      "page": "Money making guide/Claiming all daily area task rewards",
+      "recorded": 1126328656
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Claiming buckets of sand from Bert:",
+      "page": "Money making guide/Claiming buckets of sand from Bert",
+      "recorded": 334489569
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Claiming flax from Geoffrey:",
+      "page": "Money making guide/Claiming flax from Geoffrey",
+      "recorded": 3223562400
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Claiming fruit from Dell Monti:",
+      "page": "Money making guide/Claiming fruit from Dell Monti",
+      "recorded": 2305110446
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Claiming planks from Razmire:",
+      "page": "Money making guide/Claiming planks from Razmire",
+      "recorded": 1537047104
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Claiming potato cacti from the Weird Old Man:",
+      "page": "Money making guide/Claiming potato cacti from the Weird Old Man",
+      "recorded": 3770199534
+    }
+  ],
+  "duplicateCount": 0,
+  "ok": false
+}

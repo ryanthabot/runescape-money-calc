@@ -1,0 +1,61 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest reviewBatch.test.js
+
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-7C8eOO\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/reviewBatch.test.js
+  parseArgs
+    ΓêÜ parses the three commands (3 ms)
+    ΓêÜ parses the validate forms (1 ms)
+    ΓêÜ reports the malformed invocations (1 ms)
+    ΓêÜ answers --help without errors
+  the audit list
+    ΓêÜ lists exactly the rows that still need review, in code-unit order (2 ms)
+    ΓêÜ never lists a seed, a custom method, a guide copy or an already-verified row
+    ΓêÜ lists a verified row whose review went stale, through its reason (1 ms)
+    ΓêÜ emits the ledger identity, the fingerprint and the canonical address (1 ms)
+    ΓêÜ emits only addresses the shared wiki guard accepts (3 ms)
+    ΓêÜ orders by code units with the id as the last tie-break
+  sliceBatch
+    ΓêÜ cuts the ordered list into non-overlapping, gap-free batches (1 ms)
+  runValidate
+    ΓêÜ passes a complete batch and reports the counts (31 ms)
+    ΓêÜ counts an honest outdated row as finished work and names it separately (33 ms)
+    ΓêÜ counts an honest duplicate row as finished work and names it separately (27 ms)
+    ΓêÜ fails while a batch row is unreviewed and lists it as unfinished (84 ms)
+    ΓêÜ fails while every batch row is unreviewed (no entries) (18 ms)
+    ΓêÜ fails when an entry matches no row, even with the batch verified (18 ms)
+    ΓêÜ fails on a changed fingerprint and names the recorded state (17 ms)
+    ΓêÜ reports a changed source outside the batch without failing it (19 ms)
+    ΓêÜ reports the duplicate count among the rows the app serves, without failing the batch (18 ms)
+    ΓêÜ fails a ledger that does not validate (17 ms)
+    ΓêÜ never writes the live database: the ledger lands on the copy only (18 ms)
+    ΓêÜ answers usage problems with exit 2 (1 ms)
+  runValidate with --shipped
+    ΓêÜ applies the shipped ledger ΓÇö main file plus batch folder ΓÇö and passes a complete batch (22 ms)
+    ΓêÜ adds a batch file named beside the shipped ledger exactly once ΓÇö doubling it would fail (22 ms)
+    ΓêÜ appends a batch file named outside the folder (20 ms)
+    ΓêÜ fails with exit 1 when the shipped ledger itself does not hold together (3 ms)
+    ΓêÜ answers a batch file that cannot be read with exit 2 (3 ms)
+  the review-batch CLI
+    ΓêÜ list prints one JSON line per row, in the audit order (157 ms)
+    ΓêÜ batch prints the worksheet document (149 ms)
+    ΓêÜ validate prints the report and carries the exit code (194 ms)
+    ΓêÜ validate exits 0 when the batch holds an honest outdated row (issue #1301) (181 ms)
+    ΓêÜ exits 2 on a malformed invocation, with the usage on stderr (436 ms)
+    ΓêÜ answers --help with exit 0 (144 ms)
+    validate --shipped
+      ΓêÜ passes a complete batch cut into the folder, and reports the ledger it applied (173 ms)
+      ΓêÜ exits 1 while a batch row is unreviewed when the folder holds no batch (168 ms)
+      ΓêÜ appends a batch file named outside the folder (170 ms)
+      ΓêÜ exits 2 when the named batch file does not exist (143 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       38 passed, 38 total
+Snapshots:   0 total
+Time:        2.909 s, estimated 7 s
+Ran all test suites matching /reviewBatch.test.js/i.
