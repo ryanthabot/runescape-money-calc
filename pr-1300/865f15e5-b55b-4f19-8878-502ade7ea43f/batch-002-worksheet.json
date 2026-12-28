@@ -1,0 +1,308 @@
+{
+  "batch": 2,
+  "size": 30,
+  "total": 4856,
+  "count": 30,
+  "rows": [
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying scimitars from Daga:",
+      "page": "Money making guide/Buying scimitars from Daga",
+      "version": null,
+      "pageId": 900409,
+      "wikiRevisionId": 3485127135,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20scimitars%20from%20Daga",
+      "title": "Buying scimitars from Daga's Scimitar Smithy"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying seaweed and pineapples from Arhein:",
+      "page": "Money making guide/Buying seaweed and pineapples from Arhein",
+      "version": null,
+      "pageId": 457510,
+      "wikiRevisionId": 1206834886,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20seaweed%20and%20pineapples%20from%20Arhein",
+      "title": "Buying seaweed and pineapples from Arhein"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying shields from Cassie:",
+      "page": "Money making guide/Buying shields from Cassie",
+      "version": null,
+      "pageId": 900408,
+      "wikiRevisionId": 1005002678,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20shields%20from%20Cassie",
+      "title": "Buying shields from Cassie"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying summoning pouches:",
+      "page": "Money making guide/Buying summoning pouches",
+      "version": null,
+      "pageId": 903492,
+      "wikiRevisionId": 564137344,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20summoning%20pouches",
+      "title": "Buying summoning pouches"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying supplies from Razmire:",
+      "page": "Money making guide/Buying supplies from Razmire",
+      "version": null,
+      "pageId": 467052,
+      "wikiRevisionId": 3584538703,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20supplies%20from%20Razmire",
+      "title": "Buying supplies from Razmire"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying supplies from the Hunter shop:",
+      "page": "Money making guide/Buying supplies from the Hunter shop",
+      "version": null,
+      "pageId": 457611,
+      "wikiRevisionId": 2038937058,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20supplies%20from%20the%20Hunter%20shop",
+      "title": "Buying supplies from the Hunter shop"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying supplies from the Stonemason:",
+      "page": "Money making guide/Buying supplies from the Stonemason",
+      "version": null,
+      "pageId": 457605,
+      "wikiRevisionId": 2580838265,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20supplies%20from%20the%20Stonemason",
+      "title": "Buying supplies from the Stonemason"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying vials of water:",
+      "page": "Money making guide/Buying vials of water",
+      "version": null,
+      "pageId": 542215,
+      "wikiRevisionId": 3751881818,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20vials%20of%20water",
+      "title": "Buying vial of water and Bomb vial"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying yakhide:",
+      "page": "Money making guide/Buying yakhide",
+      "version": null,
+      "pageId": 457511,
+      "wikiRevisionId": 2531312099,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20yakhide",
+      "title": "Buying yakhide packs"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Casting Bones to Bananas:",
+      "page": "Money making guide/Casting Bones to Bananas",
+      "version": null,
+      "pageId": 494683,
+      "wikiRevisionId": 2019837090,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Casting%20Bones%20to%20Bananas",
+      "title": "Casting Bones to Bananas"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Casting High Level Alchemy on ascendri bolts (e):",
+      "page": "Money making guide/Casting High Level Alchemy on ascendri bolts (e)",
+      "version": null,
+      "pageId": 587636,
+      "wikiRevisionId": 3230735026,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Casting%20High%20Level%20Alchemy%20on%20ascendri%20bolts%20(e)",
+      "title": "Casting High Level Alchemy on ascendri bolts (e)"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Casting High Level Alchemy on onyx bolts (e):",
+      "page": "Money making guide/Casting High Level Alchemy on onyx bolts (e)",
+      "version": null,
+      "pageId": 1117663,
+      "wikiRevisionId": 3054501284,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Casting%20High%20Level%20Alchemy%20on%20onyx%20bolts%20(e)",
+      "title": "Casting High Level Alchemy on onyx bolts (e)"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Casting Superglass Make:",
+      "page": "Money making guide/Casting Superglass Make",
+      "version": null,
+      "pageId": 457348,
+      "wikiRevisionId": 2337299584,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Casting%20Superglass%20Make",
+      "title": "Casting Superglass Make"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Casting fruitfall:",
+      "page": "Money making guide/Casting fruitfall",
+      "version": null,
+      "pageId": 414231,
+      "wikiRevisionId": 1162232551,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Casting%20fruitfall",
+      "title": "Using fruitfall scrolls"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Casting siphon self:",
+      "page": "Money making guide/Casting siphon self",
+      "version": null,
+      "pageId": 575057,
+      "wikiRevisionId": 309402469,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Casting%20siphon%20self",
+      "title": "Casting siphon self"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Casting string jewellery:",
+      "page": "Money making guide/Casting string jewellery",
+      "version": null,
+      "pageId": 615646,
+      "wikiRevisionId": 1704780035,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Casting%20string%20jewellery",
+      "title": "Casting string jewellery on sapphire amulets"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Catching blue blubber jellyfish:",
+      "page": "Money making guide/Catching blue blubber jellyfish",
+      "version": null,
+      "pageId": 904352,
+      "wikiRevisionId": 1966691687,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Catching%20blue%20blubber%20jellyfish",
+      "title": "Catching Raw blue blubber jellyfish"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Catching sailfish:",
+      "page": "Money making guide/Catching sailfish",
+      "version": null,
+      "pageId": 772812,
+      "wikiRevisionId": 2854142352,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Catching%20sailfish",
+      "title": "Catching raw sailfish"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Catching whirligigs:",
+      "page": "Money making guide/Catching whirligigs",
+      "version": null,
+      "pageId": 872602,
+      "wikiRevisionId": 516775236,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Catching%20whirligigs",
+      "title": "Catching plain whirligigs"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Charging dinarrows:",
+      "page": "Money making guide/Charging dinarrows",
+      "version": null,
+      "pageId": 875603,
+      "wikiRevisionId": 2458192877,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Charging%20dinarrows",
+      "title": "Charging arrows"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Charging inert adrenaline crystals:",
+      "page": "Money making guide/Charging inert adrenaline crystals",
+      "version": null,
+      "pageId": 828691,
+      "wikiRevisionId": 1957830189,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Charging%20inert%20adrenaline%20crystals",
+      "title": "Charging inert adrenaline crystals"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Charging water orbs:",
+      "page": "Money making guide/Charging water orbs",
+      "version": null,
+      "pageId": 365735,
+      "wikiRevisionId": 3994114072,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Charging%20water%20orbs",
+      "title": "Charging water orbs"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Churning cheese wheels:",
+      "page": "Money making guide/Churning cheese wheels",
+      "version": null,
+      "pageId": 900594,
+      "wikiRevisionId": 3678567569,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Churning%20cheese%20wheels",
+      "title": "Churning cheese wheels and slicing into cheese"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Claiming all daily area task rewards:",
+      "page": "Money making guide/Claiming all daily area task rewards",
+      "version": null,
+      "pageId": 903374,
+      "wikiRevisionId": 3853896853,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Claiming%20all%20daily%20area%20task%20rewards",
+      "title": "Claiming all daily area task rewards"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Claiming buckets of sand from Bert:",
+      "page": "Money making guide/Claiming buckets of sand from Bert",
+      "version": null,
+      "pageId": 903345,
+      "wikiRevisionId": 2468995773,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Claiming%20buckets%20of%20sand%20from%20Bert",
+      "title": "Claiming buckets of sand from Bert"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Claiming flax from Geoffrey:",
+      "page": "Money making guide/Claiming flax from Geoffrey",
+      "version": null,
+      "pageId": 903342,
+      "wikiRevisionId": 4091071901,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Claiming%20flax%20from%20Geoffrey",
+      "title": "Claiming flax from Geoffrey"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Claiming fruit from Dell Monti:",
+      "page": "Money making guide/Claiming fruit from Dell Monti",
+      "version": null,
+      "pageId": 457635,
+      "wikiRevisionId": 2690069425,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Claiming%20fruit%20from%20Dell%20Monti",
+      "title": "Claiming fruit from Dell Monti"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Claiming planks from Razmire:",
+      "page": "Money making guide/Claiming planks from Razmire",
+      "version": null,
+      "pageId": 903346,
+      "wikiRevisionId": 1286308913,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Claiming%20planks%20from%20Razmire",
+      "title": "Claiming planks from Razmire"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Claiming potato cacti from the Weird Old Man:",
+      "page": "Money making guide/Claiming potato cacti from the Weird Old Man",
+      "version": null,
+      "pageId": 493700,
+      "wikiRevisionId": 1508226372,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Claiming%20potato%20cacti%20from%20the%20Weird%20Old%20Man",
+      "title": "Claiming potato cacti from the Weird Old Man"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Claiming pure essence from Wizard Cromperty:",
+      "page": "Money making guide/Claiming pure essence from Wizard Cromperty",
+      "version": null,
+      "pageId": 457636,
+      "wikiRevisionId": 2378352886,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Claiming%20pure%20essence%20from%20Wizard%20Cromperty",
+      "title": "Claiming pure essence from Wizard Cromperty"
+    }
+  ]
+}

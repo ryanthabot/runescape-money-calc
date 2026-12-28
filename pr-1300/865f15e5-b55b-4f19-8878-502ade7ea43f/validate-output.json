@@ -1,0 +1,21 @@
+{
+  "ledger": "C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\865f15e5\\backend\\src\\data\\method-reviews.json + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\865f15e5\\backend\\src\\data\\method-reviews (the named batch file is already in the folder)",
+  "dataDir": "C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\865f15e5\\.audit-scratch\\data",
+  "batch": 2,
+  "size": 30,
+  "total": 4856,
+  "count": 30,
+  "unverifiedRows": [
+    {
+      "identityKey": "guide:rs3:Money making guide/Charging inert adrenaline crystals:",
+      "title": "Charging inert adrenaline crystals",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page obsolete ({{Obsolete|Portable well listed}}): the method needs the portable well, which the wiki marks obsolete, so the stored method is no longer playable as described."
+    }
+  ],
+  "unmatchedEntries": [],
+  "changedSources": [],
+  "duplicateCount": 0,
+  "ok": false
+}
+validate exit=1
