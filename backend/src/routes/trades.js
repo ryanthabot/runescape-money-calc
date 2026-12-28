@@ -28,6 +28,7 @@ const { csvField } = require('../services/csv');
 const { canonicalItemId } = require('../services/itemIds');
 const { pageUrl } = require('../services/wiki');
 const { decorateTradeProduct } = require('../services/tradeProduct');
+const { looksLikePng, decodePng } = require('../services/offerReader/image');
 
 const VALID_DIRECTIONS = ['buy', 'sell'];
 // Same list conventions as methods.js and guides.js: one bounded page by
@@ -521,6 +522,69 @@ router.post('/ingest', (req, res, next) => {
     next(error);
   }
 });
+
+// Read an open Grand Exchange offer the player chose to show the app (Vision
+// Goal 9, the parse half). The desktop capture half posts the screenshot
+// bytes; this route runs the offer reader (services/offerReader) and answers
+// either the trade fields - which the page shows for the player to confirm
+// and then posts to /ingest itself - or the reason nothing was read. The
+// route stores nothing: no trades row, no file. The buffer lives in memory
+// for the one parse and is dropped, the OCR model is the one bundled inside
+// the app (engine.js resolves it from this install's own node_modules), and
+// the reader has no network path at all - the screenshot is never saved and
+// never sent anywhere. It is opt-in by construction: nothing here captures a
+// screen, and only a request the desktop half makes on the player's click
+// ever reaches it.
+//
+// The body must be a PNG (Content-Type image/png) and is capped at 8 MB -
+// several times what a full offer-panel crop at any UI scale needs. (The
+// issue pointed at "the icon cache's limit" for this cap; no icon cache
+// exists in the codebase yet, so the reader sets its own stated bound.)
+// Above the cap body-parser answers 413, a non-PNG payload or content type
+// answers 415, and a foreign Origin is refused by the local API guard before
+// this route runs - same as every write in the app.
+const OFFER_READER_MAX_BYTES = 8 * 1024 * 1024;
+
+router.post(
+  '/offer-reader',
+  express.raw({ type: 'image/png', limit: OFFER_READER_MAX_BYTES }),
+  async (req, res, next) => {
+    try {
+      if (!req.is('image/png')) {
+        return res.status(415).json({
+          error: { message: 'the offer reader reads image/png requests only', status: 415 }
+        });
+      }
+      if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+        return res.status(415).json({
+          error: { message: 'the request body must hold the PNG bytes of the offer screenshot', status: 415 }
+        });
+      }
+      // A body that is not a readable PNG is a non-image payload: 415, like
+      // the wrong content type. (readOffer itself answers the same verdict
+      // as { ok: false, reason } for a direct caller; the route's contract
+      // is the status code.)
+      if (!looksLikePng(req.body)) {
+        return res.status(415).json({
+          error: { message: 'the request body is not a PNG image', status: 415 }
+        });
+      }
+      try {
+        decodePng(req.body);
+      } catch {
+        return res.status(415).json({
+          error: { message: 'the request body could not be decoded as a PNG image', status: 415 }
+        });
+      }
+
+      const { readOffer } = require('../services/offerReader');
+      const result = await readOffer(req.body);
+      res.json(result);
+    } catch (error) {
+      next(error);
+    }
+  }
+);
 
 // Record a new trade.
 router.post('/', (req, res, next) => {
