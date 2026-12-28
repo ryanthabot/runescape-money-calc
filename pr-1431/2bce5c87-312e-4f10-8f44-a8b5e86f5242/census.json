@@ -1,0 +1,915 @@
+{
+  "generatedAt": "2026-12-28T21:05:25.336Z",
+  "pages": {
+    "Money making guide/Making lunar magic teleport tablets": {
+      "finalTitle": "Money making guide/Making lunar magic teleport tablets",
+      "length": 4036,
+      "invocationCount": 20,
+      "counts": {
+        "MMGWarning": 1,
+        "mmgreq": 16,
+        "Mmgtable": 3
+      },
+      "invocations": [
+        {
+          "index": 0,
+          "name": "MMGWarning",
+          "class": "MMGWarning",
+          "param": "Low trading volumes",
+          "inRecommendedEquipment": false
+        },
+        {
+          "index": 68,
+          "name": "Mmgtable",
+          "class": "Mmgtable",
+          "exclude": "Yes",
+          "param": "Activity = Making Fishing guild teleports",
+          "inRecommendedEquipment": false
+        },
+        {
+          "index": 1177,
+          "name": "Mmgtable",
+          "class": "Mmgtable",
+          "exclude": "Yes",
+          "param": "Activity = Making Catherby teleports",
+          "inRecommendedEquipment": false
+        },
+        {
+          "index": 2162,
+          "name": "Mmgtable",
+          "class": "Mmgtable",
+          "exclude": "Yes",
+          "param": "Activity = Making Trollheim farm teleports",
+          "inRecommendedEquipment": false
+        }
+      ],
+      "allNames": [
+        "MMGWarning",
+        "mmgreq",
+        "Mmgtable"
+      ],
+      "categories": [
+        "Category:Members money making guides",
+        "Category:Money making guides",
+        "Category:Obsolete money making guides",
+        "Category:Profitable money making guides"
+      ],
+      "inObsoleteCategory": true
+    },
+    "Money making guide/Making magic incense sticks": {
+      "finalTitle": "Money making guide/Making magic incense sticks",
+      "length": 968,
+      "invocationCount": 2,
+      "counts": {
+        "mmgreq": 1,
+        "Mmgtable": 1
+      },
+      "invocations": [
+        {
+          "index": 0,
+          "name": "Mmgtable",
+          "class": "Mmgtable",
+          "exclude": null,
+          "param": "Activity = Making magic incense sticks",
+          "inRecommendedEquipment": false
+        }
+      ],
+      "allNames": [
+        "mmgreq",
+        "Mmgtable"
+      ],
+      "categories": [
+        "Category:Free-to-play money making guides",
+        "Category:Money making guides",
+        "Category:Profitable money making guides"
+      ],
+      "inObsoleteCategory": false
+    },
+    "Money making guide/Making molten glass with a desert amulet": {
+      "finalTitle": "Money making guide/Making molten glass with a desert amulet",
+      "length": 1291,
+      "invocationCount": 17,
+      "counts": {
+        "mmgreq": 1,
+        "Mmgtable recurring": 1,
+        "GEP": 6,
+        "#expr:{{GEP|Molten glass|50-{{GEP|Soda ash|50": 1,
+        "formatnum:{{#expr:{{GEP|Molten glass|50-{{GEP|Soda ash|50": 1,
+        "Coins": 3,
+        "#expr:{{GEP|Molten glass|100-{{GEP|Soda ash|100": 1,
+        "formatnum:{{#expr:{{GEP|Molten glass|100-{{GEP|Soda ash|100": 1,
+        "#expr:{{GEP|Molten glass|150-{{GEP|Soda ash|150": 1,
+        "formatnum:{{#expr:{{GEP|Molten glass|150-{{GEP|Soda ash|150": 1
+      },
+      "invocations": [
+        {
+          "index": 0,
+          "name": "Mmgtable recurring",
+          "class": "Mmgtable",
+          "exclude": "Yes",
+          "param": "Activity = Making molten glass with a desert amulet",
+          "inRecommendedEquipment": false
+        }
+      ],
+      "allNames": [
+        "mmgreq",
+        "Mmgtable recurring",
+        "GEP",
+        "#expr:{{GEP|Molten glass|50-{{GEP|Soda ash|50",
+        "formatnum:{{#expr:{{GEP|Molten glass|50-{{GEP|Soda ash|50",
+        "Coins",
+        "#expr:{{GEP|Molten glass|100-{{GEP|Soda ash|100",
+        "formatnum:{{#expr:{{GEP|Molten glass|100-{{GEP|Soda ash|100",
+        "#expr:{{GEP|Molten glass|150-{{GEP|Soda ash|150",
+        "formatnum:{{#expr:{{GEP|Molten glass|150-{{GEP|Soda ash|150"
+      ],
+      "categories": [
+        "Category:Money making guides",
+        "Category:Obsolete money making guides",
+        "Category:Profitable money making guides"
+      ],
+      "inObsoleteCategory": true
+    },
+    "Money making guide/Making pastry dough": {
+      "finalTitle": "Money making guide/Making pastry dough",
+      "length": 2139,
+      "invocationCount": 4,
+      "counts": {
+        "MMGWarning": 1,
+        "mmgreq": 1,
+        "Scm": 1,
+        "Mmgtable": 1
+      },
+      "invocations": [
+        {
+          "index": 0,
+          "name": "MMGWarning",
+          "class": "MMGWarning",
+          "param": "Very low trading volumes",
+          "inRecommendedEquipment": false
+        },
+        {
+          "index": 40,
+          "name": "Mmgtable",
+          "class": "Mmgtable",
+          "exclude": "Yes",
+          "param": "Activity = Making pastry dough",
+          "inRecommendedEquipment": false
+        }
+      ],
+      "allNames": [
+        "MMGWarning",
+        "mmgreq",
+        "Scm",
+        "Mmgtable"
+      ],
+      "categories": [
+        "Category:Free-to-play money making guides",
+        "Category:Money making guides",
+        "Category:Obsolete money making guides",
+        "Category:Profitable money making guides"
+      ],
+      "inObsoleteCategory": true
+    },
+    "Money making guide/Making pizza bases in Mess Sergeant Ramsey's shop": {
+      "finalTitle": "Money making guide/Making pizza bases in Mess Sergeant Ramsey's shop",
+      "length": 2350,
+      "invocationCount": 5,
+      "counts": {
+        "MMGWarning": 1,
+        "Inventory": 1,
+        "mmgreq": 1,
+        "GEPrice": 1,
+        "Mmgtable recurring": 1
+      },
+      "invocations": [
+        {
+          "index": 0,
+          "name": "MMGWarning",
+          "class": "MMGWarning",
+          "param": "Low trading volumes",
+          "inRecommendedEquipment": false
+        },
+        {
+          "index": 35,
+          "name": "Mmgtable recurring",
+          "class": "Mmgtable",
+          "exclude": "Yes",
+          "param": "Activity = Making pizza bases at Mess Sergeant Ramsey's Cooking Supplies Shop",
+          "inRecommendedEquipment": false
+        }
+      ],
+      "allNames": [
+        "MMGWarning",
+        "Inventory",
+        "mmgreq",
+        "GEPrice",
+        "Mmgtable recurring"
+      ],
+      "categories": [
+        "Category:Money making guides",
+        "Category:Obsolete money making guides",
+        "Category:Profitable money making guides"
+      ],
+      "inObsoleteCategory": true
+    },
+    "Money making guide/Making planks in Fort Forinthry": {
+      "finalTitle": "Money making guide/Making planks in Fort Forinthry",
+      "length": 11949,
+      "invocationCount": 90,
+      "counts": {
+        "MMGWarning": 1,
+        "mmgreq": 22,
+        "#var:kph": 11,
+        "Mmgtable": 11,
+        "plinkt": 22,
+        "GEVolume": 23
+      },
+      "invocations": [
+        {
+          "index": 0,
+          "name": "MMGWarning",
+          "class": "MMGWarning",
+          "param": "Potentially low volume",
+          "inRecommendedEquipment": false
+        },
+        {
+          "index": 55,
+          "name": "Mmgtable",
+          "class": "Mmgtable",
+          "exclude": null,
+          "param": "Activity = Making planks in Fort Forinthry",
+          "inRecommendedEquipment": false
+        },
+        {
+          "index": 947,
+          "name": "Mmgtable",
+          "class": "Mmgtable",
+          "exclude": null,
+          "param": "Activity = Making oak planks in Fort Forinthry",
+          "inRecommendedEquipment": false
+        },
+        {
+          "index": 1847,
+          "name": "Mmgtable",
+          "class": "Mmgtable",
+          "exclude": null,
+          "param": "Activity = Making willow planks in Fort Forinthry",
+          "inRecommendedEquipment": false
+        },
+        {
+          "index": 2757,
+          "name": "Mmgtable",
+          "class": "Mmgtable",
+          "exclude": null,
+          "param": "Activity = Making teak planks in Fort Forinthry",
+          "inRecommendedEquipment": false
+        },
+        {
+          "index": 3658,
+          "name": "Mmgtable",
+          "class": "Mmgtable",
+          "exclude": null,
+          "param": "Activity = Making maple planks in Fort Forinthry",
+          "inRecommendedEquipment": false
+        },
+        {
+          "index": 4565,
+          "name": "Mmgtable",
+          "class": "Mmgtable",
+          "exclude": null,
+          "param": "Activity = Making acadia planks in Fort Forinthry",
+          "inRecommendedEquipment": false
+        },
+        {
+          "index": 5479,
+          "name": "Mmgtable",
+          "class": "Mmgtable",
+          "exclude": null,
+          "param": "Activity = Making mahogany planks in Fort Forinthry",
+          "inRecommendedEquipment": false
+        },
+        {
+          "index": 6397,
+          "name": "Mmgtable",
+          "class": "Mmgtable",
+          "exclude": null,
+          "param": "Activity = Making yew planks in Fort Forinthry",
+          "inRecommendedEquipment": false
+        },
+        {
+          "index": 7295,
+          "name": "Mmgtable",
+          "class": "Mmgtable",
+          "exclude": null,
+          "param": "Activity = Making magic planks in Fort Forinthry",
+          "inRecommendedEquipment": false
+        },
+        {
+          "index": 8200,
+          "name": "Mmgtable",
+          "class": "Mmgtable",
+          "exclude": null,
+          "param": "Activity = Making elder planks in Fort Forinthry",
+          "inRecommendedEquipment": false
+        },
+        {
+          "index": 9107,
+          "name": "Mmgtable",
+          "class": "Mmgtable",
+          "exclude": null,
+          "param": "Activity = Making eternal planks in Fort Forinthry",
+          "inRecommendedEquipment": false
+        }
+      ],
+      "allNames": [
+        "MMGWarning",
+        "mmgreq",
+        "#var:kph",
+        "Mmgtable",
+        "plinkt",
+        "GEVolume"
+      ],
+      "categories": [
+        "Category:Members money making guides",
+        "Category:Money making guides",
+        "Category:Obsolete money making guides",
+        "Category:Profitable money making guides"
+      ],
+      "inObsoleteCategory": true
+    },
+    "Money making guide/Making portents of restoration X": {
+      "finalTitle": "Money making guide/Making portents of restoration X",
+      "length": 1464,
+      "invocationCount": 10,
+      "counts": {
+        "MMGWarning": 1,
+        "mmgreq": 1,
+        "#vardefine:per hour": 1,
+        "#var:per hour": 4,
+        "#expr:{{#var:per hour*23.4": 1,
+        "#expr:{{#var:per hour*60": 1,
+        "Mmgtable": 1
+      },
+      "invocations": [
+        {
+          "index": 0,
+          "name": "MMGWarning",
+          "class": "MMGWarning",
+          "param": "Very low trading volumes",
+          "inRecommendedEquipment": false
+        },
+        {
+          "index": 40,
+          "name": "Mmgtable",
+          "class": "Mmgtable",
+          "exclude": "Yes",
+          "param": "Activity = Making portents of restoration X",
+          "inRecommendedEquipment": false
+        }
+      ],
+      "allNames": [
+        "MMGWarning",
+        "mmgreq",
+        "#vardefine:per hour",
+        "#var:per hour",
+        "#expr:{{#var:per hour*23.4",
+        "#expr:{{#var:per hour*60",
+        "Mmgtable"
+      ],
+      "categories": [
+        "Category:Members money making guides",
+        "Category:Money making guides",
+        "Category:Obsolete money making guides",
+        "Category:Profitable money making guides"
+      ],
+      "inObsoleteCategory": true
+    },
+    "Money making guide/Making potion flasks": {
+      "finalTitle": "Money making guide/Making potion flasks",
+      "length": 2402,
+      "invocationCount": 8,
+      "counts": {
+        "R2Rbox/daily": 1,
+        "mmgreq": 6,
+        "Mmgtable recurring": 1
+      },
+      "invocations": [
+        {
+          "index": 110,
+          "name": "Mmgtable recurring",
+          "class": "Mmgtable",
+          "exclude": null,
+          "param": "Activity = Making potion flasks",
+          "inRecommendedEquipment": false
+        }
+      ],
+      "allNames": [
+        "R2Rbox/daily",
+        "mmgreq",
+        "Mmgtable recurring"
+      ],
+      "categories": [
+        "Category:Money making guides",
+        "Category:Profitable money making guides"
+      ],
+      "inObsoleteCategory": false
+    },
+    "Money making guide/Making powerbursts of sorcery": {
+      "finalTitle": "Money making guide/Making powerbursts of sorcery",
+      "length": 2976,
+      "invocationCount": 50,
+      "counts": {
+        "MMGWarning": 1,
+        "Inventory": 1,
+        "mmgreq": 4,
+        "#vardefineecho:rate": 1,
+        "#var:rate": 19,
+        "#expr:{{#var:rate * (1 - 0.15 / 4)": 3,
+        "#expr:{{#var:rate * (1 - 0.15 / 4) * 3": 1,
+        "#expr:{{#var:rate*1.05": 1,
+        "scm": 1,
+        "GEP": 13,
+        "coins": 4,
+        "Mmgtable": 1
+      },
+      "invocations": [
+        {
+          "index": 0,
+          "name": "MMGWarning",
+          "class": "MMGWarning",
+          "param": "Very low trading volumes",
+          "inRecommendedEquipment": false
+        },
+        {
+          "index": 40,
+          "name": "Mmgtable",
+          "class": "Mmgtable",
+          "exclude": "Yes",
+          "param": "Activity = Making Powerburst of sorcery",
+          "inRecommendedEquipment": false
+        }
+      ],
+      "allNames": [
+        "MMGWarning",
+        "Inventory",
+        "mmgreq",
+        "#vardefineecho:rate",
+        "#var:rate",
+        "#expr:{{#var:rate * (1 - 0.15 / 4)",
+        "#expr:{{#var:rate * (1 - 0.15 / 4) * 3",
+        "#expr:{{#var:rate*1.05",
+        "scm",
+        "GEP",
+        "coins",
+        "Mmgtable"
+      ],
+      "categories": [
+        "Category:Members money making guides",
+        "Category:Money making guides",
+        "Category:Obsolete money making guides"
+      ],
+      "inObsoleteCategory": true
+    },
+    "Money making guide/Making prayer potions": {
+      "finalTitle": "Money making guide/Making prayer potions",
+      "length": 2634,
+      "invocationCount": 54,
+      "counts": {
+        "#var:dose": 10,
+        "GEP": 10,
+        "#ifexpr:{{GEP|Prayer potion (3)|4/3>{{GEP|Prayer potion (4)": 1,
+        "#vardefine:dose": 1,
+        "Inventory": 1,
+        "mmgreq": 7,
+        "#var:rate": 11,
+        "#expr:{{#var:rate * 87.5": 1,
+        "#vardefineecho:rate": 1,
+        "#expr:{{#var:rate * (1 - 0.15)": 1,
+        "#expr:{{#var:rate/100": 1,
+        "#expr:{{#var:rate * (1 + 0.05) * (1 + (0.125 + 0.875 * 0.05) / 3) * 3/{{#var:dose": 1,
+        "coins": 7,
+        "Mmgtable": 1
+      },
+      "invocations": [
+        {
+          "index": 0,
+          "name": "Mmgtable",
+          "class": "Mmgtable",
+          "exclude": null,
+          "param": "Activity = Making prayer potions",
+          "inRecommendedEquipment": false
+        }
+      ],
+      "allNames": [
+        "#var:dose",
+        "GEP",
+        "#ifexpr:{{GEP|Prayer potion (3)|4/3>{{GEP|Prayer potion (4)",
+        "#vardefine:dose",
+        "Inventory",
+        "mmgreq",
+        "#var:rate",
+        "#expr:{{#var:rate * 87.5",
+        "#vardefineecho:rate",
+        "#expr:{{#var:rate * (1 - 0.15)",
+        "#expr:{{#var:rate/100",
+        "#expr:{{#var:rate * (1 + 0.05) * (1 + (0.125 + 0.875 * 0.05) / 3) * 3/{{#var:dose",
+        "coins",
+        "Mmgtable"
+      ],
+      "categories": [
+        "Category:Members money making guides",
+        "Category:Money making guides",
+        "Category:Profitable money making guides"
+      ],
+      "inObsoleteCategory": false
+    },
+    "Money making guide/Making primal extracts": {
+      "finalTitle": "Money making guide/Making primal extracts",
+      "length": 3170,
+      "invocationCount": 6,
+      "counts": {
+        "mmgreq": 3,
+        "Mmgtable": 3
+      },
+      "invocations": [
+        {
+          "index": 23,
+          "name": "Mmgtable",
+          "class": "Mmgtable",
+          "exclude": null,
+          "param": "Activity = Making primal extracts",
+          "inRecommendedEquipment": false
+        },
+        {
+          "index": 835,
+          "name": "Mmgtable",
+          "class": "Mmgtable",
+          "exclude": null,
+          "param": "Activity = Making Primal extract",
+          "inRecommendedEquipment": false
+        },
+        {
+          "index": 1781,
+          "name": "Mmgtable",
+          "class": "Mmgtable",
+          "exclude": null,
+          "param": "Activity = Making Primal extract",
+          "inRecommendedEquipment": false
+        }
+      ],
+      "allNames": [
+        "mmgreq",
+        "Mmgtable"
+      ],
+      "categories": [
+        "Category:Members money making guides",
+        "Category:Money making guides",
+        "Category:Profitable money making guides"
+      ],
+      "inObsoleteCategory": false
+    },
+    "Money making guide/Making pyre logs": {
+      "finalTitle": "Money making guide/Making pyre logs",
+      "length": 9162,
+      "invocationCount": 21,
+      "counts": {
+        "MMGWarning": 1,
+        "Inventory": 5,
+        "mmgreq": 10,
+        "Mmgtable": 5
+      },
+      "invocations": [
+        {
+          "index": 0,
+          "name": "MMGWarning",
+          "class": "MMGWarning",
+          "param": "Very low trading volumes",
+          "inRecommendedEquipment": false
+        },
+        {
+          "index": 59,
+          "name": "Mmgtable",
+          "class": "Mmgtable",
+          "exclude": "Yes",
+          "param": "Activity = Making teak pyre logs",
+          "inRecommendedEquipment": false
+        },
+        {
+          "index": 1870,
+          "name": "Mmgtable",
+          "class": "Mmgtable",
+          "exclude": "Yes",
+          "param": "Activity = Making arctic pyre logs",
+          "inRecommendedEquipment": false
+        },
+        {
+          "index": 3614,
+          "name": "Mmgtable",
+          "class": "Mmgtable",
+          "exclude": "Yes",
+          "param": "Activity = Making maple pyre logs",
+          "inRecommendedEquipment": false
+        },
+        {
+          "index": 5274,
+          "name": "Mmgtable",
+          "class": "Mmgtable",
+          "exclude": "Yes",
+          "param": "Activity = Making mahogany pyre logs",
+          "inRecommendedEquipment": false
+        },
+        {
+          "index": 6997,
+          "name": "Mmgtable",
+          "class": "Mmgtable",
+          "exclude": "Yes",
+          "param": "Activity = Making magic pyre logs",
+          "inRecommendedEquipment": false
+        }
+      ],
+      "allNames": [
+        "MMGWarning",
+        "Inventory",
+        "mmgreq",
+        "Mmgtable"
+      ],
+      "categories": [
+        "Category:Members money making guides",
+        "Category:Money making guides",
+        "Category:Obsolete money making guides",
+        "Category:Profitable money making guides"
+      ],
+      "inObsoleteCategory": true
+    },
+    "Money making guide/Making raw admiral pie": {
+      "finalTitle": "Money making guide/Making raw admiral pie",
+      "length": 1835,
+      "invocationCount": 3,
+      "counts": {
+        "MMGWarning": 1,
+        "mmgreq": 1,
+        "Mmgtable": 1
+      },
+      "invocations": [
+        {
+          "index": 0,
+          "name": "MMGWarning",
+          "class": "MMGWarning",
+          "param": "Very low trading volumes",
+          "inRecommendedEquipment": false
+        },
+        {
+          "index": 40,
+          "name": "Mmgtable",
+          "class": "Mmgtable",
+          "exclude": "Yes",
+          "param": "Activity = Making raw admiral pies",
+          "inRecommendedEquipment": false
+        }
+      ],
+      "allNames": [
+        "MMGWarning",
+        "mmgreq",
+        "Mmgtable"
+      ],
+      "categories": [
+        "Category:Members money making guides",
+        "Category:Money making guides",
+        "Category:Obsolete money making guides",
+        "Category:Profitable money making guides"
+      ],
+      "inObsoleteCategory": true
+    }
+  },
+  "obsoleteCategory": [
+    "Money making guide/Buying broad arrowheads",
+    "Money making guide/Buying feathers of Ma'at",
+    "Money making guide/Buying pickaxes from Nurmof",
+    "Money making guide/Catching whirligigs",
+    "Money making guide/Charging dinarrows",
+    "Money making guide/Charging water orbs",
+    "Money making guide/Collecting sandstone (5kg)",
+    "Money making guide/Crafting emerald jewellery",
+    "Money making guide/Crafting ruby jewellery",
+    "Money making guide/Crafting sapphire jewellery",
+    "Money making guide/Creating divine charges",
+    "Money making guide/Creating equipment siphons",
+    "Money making guide/Farming bloodweed",
+    "Money making guide/Fletching ascendri bolts",
+    "Money making guide/Humidifying clay",
+    "Money making guide/Humidifying vials",
+    "Money making guide/Killing soulgazers",
+    "Money making guide/Making harralander tar with Telekinetic Grind",
+    "Money making guide/Making planks in Fort Forinthry",
+    "Money making guide/Making powerbursts of sorcery",
+    "Money making guide/Making Saradomin brew flasks",
+    "Money making guide/Making vis wax",
+    "Money making guide/Brewing greenman's ale",
+    "Money making guide/Buying bagged plants",
+    "Money making guide/Buying beer from Surula",
+    "Money making guide/Buying beer in Varrock",
+    "Money making guide/Buying harpoons from Gerrant",
+    "Money making guide/Buying kebabs from Karim",
+    "Money making guide/Buying seaweed and pineapples from Arhein",
+    "Money making guide/Buying summoning pouches",
+    "Money making guide/Buying supplies from the Hunter shop",
+    "Money making guide/Casting string jewellery",
+    "Money making guide/Claiming buckets of sand from Bert",
+    "Money making guide/Claiming flax from Geoffrey",
+    "Money making guide/Claiming fruit from Dell Monti",
+    "Money making guide/Claiming planks from Razmire",
+    "Money making guide/Claiming pure essence from Wizard Cromperty",
+    "Money making guide/Collecting logs from Coeden",
+    "Money making guide/Collecting Wine of Zamorak",
+    "Money making guide/Crafting carapace legs",
+    "Money making guide/Crafting dust runes",
+    "Money making guide/Crafting mist runes",
+    "Money making guide/Crafting mud runes",
+    "Money making guide/Crafting mystic robe tops",
+    "Money making guide/Crafting ruby jewellery (Stringing amulets)",
+    "Money making guide/Crafting spider silk boots",
+    "Money making guide/Crafting spider silk gloves",
+    "Money making guide/Crafting spider silk robe bottoms",
+    "Money making guide/Crafting spider silk robe top",
+    "Money making guide/Crafting steam runes",
+    "Money making guide/Crafting wooden cats",
+    "Money making guide/Enchanting amulets of defence",
+    "Money making guide/Enchanting bakriminel bolts",
+    "Money making guide/Enchanting Enlightened amulets",
+    "Money making guide/Enchanting rings of respawn",
+    "Money making guide/Enchanting Traveller's necklaces",
+    "Money making guide/Farming with harvest potion",
+    "Money making guide/Fishing a divine rocktail bubble",
+    "Money making guide/Fishing karambwan",
+    "Money making guide/Generating compost with a compost mound familiar",
+    "Money making guide/Gnome Restaurant",
+    "Money making guide/Grinding chocolate bars",
+    "Money making guide/High level private Grenwall hunting",
+    "Money making guide/Hiring Adam Antite the tracker",
+    "Money making guide/Hunting graahks",
+    "Money making guide/Hunting kyatt",
+    "Money making guide/Hunting larupia",
+    "Money making guide/Hunting orange salamanders",
+    "Money making guide/Hunting red salamanders",
+    "Money making guide/Hunting sabre-toothed kebbits",
+    "Money making guide/Hunting white rabbits",
+    "Money making guide/Killing bulbous crawlers",
+    "Money making guide/Killing camel warriors",
+    "Money making guide/Killing chaos dwarves and hand cannoneers",
+    "Money making guide/Killing cockroach soldiers",
+    "Money making guide/Killing cows and tanning cowhide",
+    "Money making guide/Killing fiyr shades",
+    "Money making guide/Killing gargoyles",
+    "Money making guide/Killing glacors",
+    "Money making guide/Killing skogres and zogres",
+    "Money making guide/Killing smoke nihils",
+    "Money making guide/Killing snakes",
+    "Money making guide/Killing the Abomination",
+    "Money making guide/Looting ogre coffins",
+    "Money making guide/Mage Training Arena",
+    "Money making guide/Making acadia incense sticks",
+    "Money making guide/Making ancient magicks teleport tablets",
+    "Money making guide/Making blood reaver scrolls during the Amlodd Voice of Seren",
+    "Money making guide/Making blue dye",
+    "Money making guide/Making bread dough",
+    "Money making guide/Making combat bracelets",
+    "Money making guide/Making divination potions",
+    "Money making guide/Making dust cloud scrolls during the Amlodd Voice of Seren",
+    "Money making guide/Making Hunter potions",
+    "Money making guide/Making luck potions",
+    "Money making guide/Making lunar magic teleport tablets",
+    "Money making guide/Making Menaphos teleport tablets",
+    "Money making guide/Making molten glass with a desert amulet",
+    "Money making guide/Making pastry dough",
+    "Money making guide/Making pizza bases in Mess Sergeant Ramsey's shop",
+    "Money making guide/Making portents of restoration X",
+    "Money making guide/Making pyre logs",
+    "Money making guide/Making raw admiral pie",
+    "Money making guide/Making raw summer pies",
+    "Money making guide/Making raw wild pies",
+    "Money making guide/Making runecrafting potions",
+    "Money making guide/Making scentless potions",
+    "Money making guide/Making Sophanem Slayer Dungeon Teleports",
+    "Money making guide/Making steel of legends scrolls during the Amlodd Voice of Seren",
+    "Money making guide/Making super energy potions",
+    "Money making guide/Making super prayer potions",
+    "Money making guide/Making super runecrafting potions",
+    "Money making guide/Making the Spear of Annihilation",
+    "Money making guide/Making waterfiend binding contracts",
+    "Money making guide/Picking a divine herb patch III",
+    "Money making guide/Picking bananas",
+    "Money making guide/Picking cactus spines",
+    "Money making guide/Raising frogs",
+    "Money making guide/Recharging rings of Wealth",
+    "Money making guide/Smithing mithril spears",
+    "Money making guide/Stringing longbows",
+    "Money making guide/Stringing oak shortbows",
+    "Money making guide/Stringing shortbows",
+    "Money making guide/Stringing yew shortbows",
+    "Money making guide/Taking vials of water from the botanist's workbench",
+    "Money making guide/Tanning cowhides into leather",
+    "Money making guide/Tipping bakriminel bolts",
+    "Money making guide/Operating high capacity plank maker",
+    "Money making guide/Operating optimised hide tanner",
+    "Money making guide/Picking bloodweed with supreme growth potion (leafy)",
+    "Money making guide/Picking spirit weed with supreme growth potions",
+    "Money making guide/Smelting primal bars",
+    "Money making guide/Smithing adamant arrowheads",
+    "Money making guide/Smithing rune knives",
+    "Money making guide/Taking onions from larder"
+  ],
+  "resolution": {
+    "Money making guide/Making lunar magic teleport tablets": {
+      "title": "Money making guide/Making lunar magic teleport tablets",
+      "page_id": 859034,
+      "pageId": 859034,
+      "missing": false,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20lunar%20magic%20teleport%20tablets"
+    },
+    "Money making guide/Making magic incense sticks": {
+      "title": "Money making guide/Making magic incense sticks",
+      "page_id": 849274,
+      "pageId": 849274,
+      "missing": false,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20magic%20incense%20sticks"
+    },
+    "Money making guide/Making molten glass with a desert amulet": {
+      "title": "Money making guide/Making molten glass with a desert amulet",
+      "page_id": 617485,
+      "pageId": 617485,
+      "missing": false,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20molten%20glass%20with%20a%20desert%20amulet"
+    },
+    "Money making guide/Making pastry dough": {
+      "title": "Money making guide/Making pastry dough",
+      "page_id": 466950,
+      "pageId": 466950,
+      "missing": false,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20pastry%20dough"
+    },
+    "Money making guide/Making pizza bases in Mess Sergeant Ramsey's shop": {
+      "title": "Money making guide/Making pizza bases in Mess Sergeant Ramsey's shop",
+      "page_id": 599878,
+      "pageId": 599878,
+      "missing": false,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20pizza%20bases%20in%20Mess%20Sergeant%20Ramsey's%20shop"
+    },
+    "Money making guide/Making planks in Fort Forinthry": {
+      "title": "Money making guide/Making planks in Fort Forinthry",
+      "page_id": 931711,
+      "pageId": 931711,
+      "missing": false,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20planks%20in%20Fort%20Forinthry"
+    },
+    "Money making guide/Making portents of restoration X": {
+      "title": "Money making guide/Making portents of restoration X",
+      "page_id": 717946,
+      "pageId": 717946,
+      "missing": false,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20portents%20of%20restoration%20X"
+    },
+    "Money making guide/Making potion flasks": {
+      "title": "Money making guide/Making potion flasks",
+      "page_id": 497947,
+      "pageId": 497947,
+      "missing": false,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20potion%20flasks"
+    },
+    "Money making guide/Making powerbursts of sorcery": {
+      "title": "Money making guide/Making powerbursts of sorcery",
+      "page_id": 934842,
+      "pageId": 934842,
+      "missing": false,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20powerbursts%20of%20sorcery"
+    },
+    "Money making guide/Making prayer potions": {
+      "title": "Money making guide/Making prayer potions",
+      "page_id": 855032,
+      "pageId": 855032,
+      "missing": false,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20prayer%20potions"
+    },
+    "Money making guide/Making primal extracts": {
+      "title": "Money making guide/Making primal extracts",
+      "page_id": 1064971,
+      "pageId": 1064971,
+      "missing": false,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20primal%20extracts"
+    },
+    "Money making guide/Making pyre logs": {
+      "title": "Money making guide/Making pyre logs",
+      "page_id": 457674,
+      "pageId": 457674,
+      "missing": false,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20pyre%20logs"
+    },
+    "Money making guide/Making raw admiral pie": {
+      "title": "Money making guide/Making raw admiral pie",
+      "page_id": 604342,
+      "pageId": 604342,
+      "missing": false,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20raw%20admiral%20pie"
+    }
+  }
+}

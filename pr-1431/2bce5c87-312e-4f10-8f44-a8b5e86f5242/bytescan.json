@@ -1,0 +1,173 @@
+{
+  "Money making guide/Making lunar magic teleport tablets": {
+    "length": 4036,
+    "hits": [
+      {
+        "flag": "mmgwarning",
+        "index": 2,
+        "context": "{{MMGWarning|Low trading volumes}}\n<tabber>\nFishing guild teleport=\n{{Mmgtable\n|Activity    "
+      },
+      {
+        "flag": "exclude",
+        "index": 910,
+        "context": "= Processing\n|Members         = Yes\n|Intensity       = Low\n|Exclude = Yes\n|Details         = This may have some demand from players looking to reach t"
+      },
+      {
+        "flag": "exclude",
+        "index": 1999,
+        "context": "= Processing\n|Members         = Yes\n|Intensity       = Low\n|Exclude = Yes\n|Details         = Demand for this item is likely to be very low due to the "
+      },
+      {
+        "flag": "exclude",
+        "index": 3087,
+        "context": "= Processing\n|Members         = Yes\n|Intensity       = Low\n|Exclude = Yes\n|Details         = Although profitable, unlocking the ability to create this"
+      }
+    ]
+  },
+  "Money making guide/Making magic incense sticks": {
+    "length": 968,
+    "hits": []
+  },
+  "Money making guide/Making molten glass with a desert amulet": {
+    "length": 1291,
+    "hits": [
+      {
+        "flag": "exclude",
+        "index": 418,
+        "context": "put1num = 50\n|Location = [[Nardah]]\n|Category = Processing\n|Exclude = Yes\n|Details = It is recommended to have a stock of at least 300 soda ash in you"
+      }
+    ]
+  },
+  "Money making guide/Making pastry dough": {
+    "length": 2139,
+    "hits": [
+      {
+        "flag": "mmgwarning",
+        "index": 2,
+        "context": "{{MMGWarning|Very low trading volumes}}\n{{Mmgtable\n|Activity = Making [[pastry dough]]\n|Imag"
+      },
+      {
+        "flag": "exclude",
+        "index": 572,
+        "context": "ded\n|Category = Processing\n|Members = No\n|Intensity = High\n|Exclude = Yes\n|Details = [[Pastry dough]] is made by using a [[pot of flour]] on a [[water"
+      }
+    ]
+  },
+  "Money making guide/Making pizza bases in Mess Sergeant Ramsey's shop": {
+    "length": 2350,
+    "hits": [
+      {
+        "flag": "mmgwarning",
+        "index": 2,
+        "context": "{{MMGWarning|Low trading volumes}}\n{{Mmgtable recurring\n|Activity = Making [[pizza base]]s a"
+      },
+      {
+        "flag": "exclude",
+        "index": 965,
+        "context": "1num = 525\n|Location = [[Taverley]]\n|Category = Processing\n|Exclude = Yes\n|Details = [[Mess Sergeant Ramsey's Cooking Supplies Shop]] has a stock of 5"
+      }
+    ]
+  },
+  "Money making guide/Making planks in Fort Forinthry": {
+    "length": 11949,
+    "hits": [
+      {
+        "flag": "mmgwarning",
+        "index": 2,
+        "context": "{{MMGWarning|Potentially low volume}}\n<tabber>\nNormal=\n{{Mmgtable\n|Activity        = Making "
+      }
+    ]
+  },
+  "Money making guide/Making portents of restoration X": {
+    "length": 1464,
+    "hits": [
+      {
+        "flag": "mmgwarning",
+        "index": 2,
+        "context": "{{MMGWarning|Very low trading volumes}}\n{{Mmgtable\n|Activity = Making [[portent of restorati"
+      },
+      {
+        "flag": "exclude",
+        "index": 626,
+        "context": "Category = Processing\n|Members = Yes\n|Intensity = Moderate\n|Exclude = Yes\n|Details = [[Portent of restoration X|Portents of restoration X]] are [[port"
+      }
+    ]
+  },
+  "Money making guide/Making potion flasks": {
+    "length": 2402,
+    "hits": []
+  },
+  "Money making guide/Making powerbursts of sorcery": {
+    "length": 2976,
+    "hits": [
+      {
+        "flag": "mmgwarning",
+        "index": 2,
+        "context": "{{MMGWarning|Very low trading volumes}}\n{{Mmgtable\n|Activity = Making [[Powerburst of sorcer"
+      },
+      {
+        "flag": "exclude",
+        "index": 1514,
+        "context": "Category = Processing\n|Members = Yes\n|Intensity = Moderate\n|Exclude = Yes\n|Details = '''The rates assume {{#var:rate}} powerbursts are mixed per hour "
+      }
+    ]
+  },
+  "Money making guide/Making prayer potions": {
+    "length": 2634,
+    "hits": []
+  },
+  "Money making guide/Making primal extracts": {
+    "length": 3170,
+    "hits": []
+  },
+  "Money making guide/Making pyre logs": {
+    "length": 9162,
+    "hits": [
+      {
+        "flag": "mmgwarning",
+        "index": 2,
+        "context": "{{MMGWarning|Very low trading volumes}}\n<tabber>\nTeak logs={{Mmgtable\n|Activity = Making [[t"
+      },
+      {
+        "flag": "exclude",
+        "index": 885,
+        "context": "cation = Any bank\n|Category = Processing\n|Intensity = High\n|Exclude = Yes\n|Details = [[Teak pyre logs]] are made by combining 3 doses of [[sacred oil]"
+      },
+      {
+        "flag": "exclude",
+        "index": 2796,
+        "context": "cation = Any bank\n|Category = Processing\n|Intensity = High\n|Exclude = Yes\n|Details = [[Arctic pyre logs]] are made by combining 3 doses of [[sacred oi"
+      },
+      {
+        "flag": "exclude",
+        "index": 4460,
+        "context": "cation = Any bank\n|Category = Processing\n|Intensity = High\n|Exclude = Yes\n|Details = [[Maple pyre logs]] are made by combining 3 doses of [[sacred oil"
+      },
+      {
+        "flag": "exclude",
+        "index": 6180,
+        "context": "cation = Any bank\n|Category = Processing\n|Intensity = High\n|Exclude = Yes\n|Details = [[Mahogany pyre logs]] are made by combining 3 doses of [[sacred "
+      },
+      {
+        "flag": "exclude",
+        "index": 7870,
+        "context": "hest recommended)\n|Category = Processing\n|Intensity = High\n|Exclude = Yes\n|Details = Up to 2,500 magic pyre logs can be made per hour by combining fou"
+      }
+    ]
+  },
+  "Money making guide/Making raw admiral pie": {
+    "length": 1835,
+    "hits": [
+      {
+        "flag": "mmgwarning",
+        "index": 2,
+        "context": "{{MMGWarning|Very low trading volumes}}\n{{Mmgtable\n|Activity = Making [[raw admiral pie]]s\n|"
+      },
+      {
+        "flag": "exclude",
+        "index": 553,
+        "context": "] recommended\n|Category = Processing\n|Intensity = Moderate\n|Exclude = Yes\n|Details = [[Raw admiral pie]]s are used to quickly train [[Cooking]] and [["
+      }
+    ]
+  }
+}

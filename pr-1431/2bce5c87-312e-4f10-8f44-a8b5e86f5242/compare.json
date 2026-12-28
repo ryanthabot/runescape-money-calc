@@ -1,0 +1,462 @@
+{
+  "generatedAt": "2026-12-28T21:09:29.895Z",
+  "batch": 40,
+  "rows": [
+    {
+      "identityKey": "method:rs3:Money making guide/Making lunar magic teleport tablets:Fishing guild teleport",
+      "table": "methods",
+      "id1": 3974,
+      "id2": 3974,
+      "fingerprint": 1344244595,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": 4631640,
+      "statedProfit2": 4631640
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making lunar magic teleport tablets:Trollheim farm teleport",
+      "table": "methods",
+      "id1": 3976,
+      "id2": 3976,
+      "fingerprint": 1344244595,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": 4093440,
+      "statedProfit2": 4093440
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making magic incense sticks:b66d322c7b3e405c",
+      "table": "methods",
+      "id1": 3955,
+      "id2": 3955,
+      "fingerprint": 434589373,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": null,
+      "statedProfit2": null
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making molten glass with a desert amulet:5c9e7ff65bbc10bd",
+      "table": "methods",
+      "id1": 3676,
+      "id2": 3676,
+      "fingerprint": 1033767098,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": null,
+      "statedProfit2": null
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making pastry dough:af6e693ae39af27e",
+      "table": "methods",
+      "id1": 3575,
+      "id2": 3575,
+      "fingerprint": 1382557136,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": null,
+      "statedProfit2": null
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making pizza bases in Mess Sergeant Ramsey's shop:1e979f592bc32c54",
+      "table": "methods",
+      "id1": 3654,
+      "id2": 3654,
+      "fingerprint": 2379745497,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": null,
+      "statedProfit2": null
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making planks in Fort Forinthry:Acadia",
+      "table": "methods",
+      "id1": 4137,
+      "id2": 4137,
+      "fingerprint": 2555211237,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": 1092500,
+      "statedProfit2": 1092500
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making planks in Fort Forinthry:Elder",
+      "table": "methods",
+      "id1": 4141,
+      "id2": 4141,
+      "fingerprint": 2555211237,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": null,
+      "statedProfit2": null
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making planks in Fort Forinthry:Eternal",
+      "table": "methods",
+      "id1": 4142,
+      "id2": 4142,
+      "fingerprint": 2555211237,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": 2542500,
+      "statedProfit2": 2542500
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making planks in Fort Forinthry:Magic",
+      "table": "methods",
+      "id1": 4140,
+      "id2": 4140,
+      "fingerprint": 2555211237,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": 75000,
+      "statedProfit2": 75000
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making planks in Fort Forinthry:Mahogany",
+      "table": "methods",
+      "id1": 4138,
+      "id2": 4138,
+      "fingerprint": 2555211237,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": 1557500,
+      "statedProfit2": 1557500
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making planks in Fort Forinthry:Maple",
+      "table": "methods",
+      "id1": 4136,
+      "id2": 4136,
+      "fingerprint": 2555211237,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": null,
+      "statedProfit2": null
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making planks in Fort Forinthry:Normal",
+      "table": "methods",
+      "id1": 4132,
+      "id2": 4132,
+      "fingerprint": 2555211237,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": null,
+      "statedProfit2": null
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making planks in Fort Forinthry:Oak",
+      "table": "methods",
+      "id1": 4133,
+      "id2": 4133,
+      "fingerprint": 2555211237,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": null,
+      "statedProfit2": null
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making planks in Fort Forinthry:Teak",
+      "table": "methods",
+      "id1": 4135,
+      "id2": 4135,
+      "fingerprint": 2555211237,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": null,
+      "statedProfit2": null
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making planks in Fort Forinthry:Willow",
+      "table": "methods",
+      "id1": 4134,
+      "id2": 4134,
+      "fingerprint": 2555211237,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": 2742500,
+      "statedProfit2": 2742500
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making planks in Fort Forinthry:Yew",
+      "table": "methods",
+      "id1": 4139,
+      "id2": 4139,
+      "fingerprint": 2555211237,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": 777500,
+      "statedProfit2": 777500
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making portents of restoration X:e7abb37a57795b1b",
+      "table": "methods",
+      "id1": 3800,
+      "id2": 3800,
+      "fingerprint": 4060860941,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": null,
+      "statedProfit2": null
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making potion flasks:44ad9342107593c6",
+      "table": "methods",
+      "id1": 3611,
+      "id2": 3611,
+      "fingerprint": 943200841,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": null,
+      "statedProfit2": null
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making powerbursts of sorcery:90eb1c960499087b",
+      "table": "methods",
+      "id1": 4158,
+      "id2": 4158,
+      "fingerprint": 2859812957,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": null,
+      "statedProfit2": null
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making prayer potions:68073242e77c600c",
+      "table": "methods",
+      "id1": 3962,
+      "id2": 3962,
+      "fingerprint": 2862981767,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": null,
+      "statedProfit2": null
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making primal extracts:102 Herblore",
+      "table": "methods",
+      "id1": 4197,
+      "id2": 4197,
+      "fingerprint": 3202713019,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": null,
+      "statedProfit2": null
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making primal extracts:112 Herblore",
+      "table": "methods",
+      "id1": 4198,
+      "id2": 4198,
+      "fingerprint": 3202713019,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": null,
+      "statedProfit2": null
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making primal extracts:90 Herblore",
+      "table": "methods",
+      "id1": 4196,
+      "id2": 4196,
+      "fingerprint": 3202713019,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": null,
+      "statedProfit2": null
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making pyre logs:Arctic pine logs",
+      "table": "methods",
+      "id1": 3530,
+      "id2": 3530,
+      "fingerprint": 3626337536,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": null,
+      "statedProfit2": null
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making pyre logs:Magic logs",
+      "table": "methods",
+      "id1": 3533,
+      "id2": 3533,
+      "fingerprint": 3626337536,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": null,
+      "statedProfit2": null
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making pyre logs:Mahogany logs",
+      "table": "methods",
+      "id1": 3532,
+      "id2": 3532,
+      "fingerprint": 3626337536,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": null,
+      "statedProfit2": null
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making pyre logs:Maple logs",
+      "table": "methods",
+      "id1": 3531,
+      "id2": 3531,
+      "fingerprint": 3626337536,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": null,
+      "statedProfit2": null
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making pyre logs:Teak logs",
+      "table": "methods",
+      "id1": 3529,
+      "id2": 3529,
+      "fingerprint": 3626337536,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": null,
+      "statedProfit2": null
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making raw admiral pie:9bc9b2085c26fa50",
+      "table": "methods",
+      "id1": 3656,
+      "id2": 3656,
+      "fingerprint": 3447203914,
+      "fingerprintStable": true,
+      "differences": [],
+      "statedProfit1": null,
+      "statedProfit2": null
+    }
+  ],
+  "fingerprintStableAll": true,
+  "fieldDifferenceCount": 0,
+  "bucketChecks": [
+    {
+      "page": "Money making guide/Making lunar magic teleport tablets",
+      "liveRowCount": 3,
+      "storedRowCount": 2,
+      "liveObsoleteFlags": [
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "page": "Money making guide/Making magic incense sticks",
+      "liveRowCount": 1,
+      "storedRowCount": 1,
+      "liveObsoleteFlags": [
+        null
+      ]
+    },
+    {
+      "page": "Money making guide/Making molten glass with a desert amulet",
+      "liveRowCount": 1,
+      "storedRowCount": 1,
+      "liveObsoleteFlags": [
+        ""
+      ]
+    },
+    {
+      "page": "Money making guide/Making pastry dough",
+      "liveRowCount": 1,
+      "storedRowCount": 1,
+      "liveObsoleteFlags": [
+        ""
+      ]
+    },
+    {
+      "page": "Money making guide/Making pizza bases in Mess Sergeant Ramsey's shop",
+      "liveRowCount": 1,
+      "storedRowCount": 1,
+      "liveObsoleteFlags": [
+        ""
+      ]
+    },
+    {
+      "page": "Money making guide/Making planks in Fort Forinthry",
+      "liveRowCount": 11,
+      "storedRowCount": 11,
+      "liveObsoleteFlags": [
+        "",
+        "",
+        null,
+        "",
+        "",
+        null,
+        null,
+        null,
+        null,
+        "",
+        null
+      ]
+    },
+    {
+      "page": "Money making guide/Making portents of restoration X",
+      "liveRowCount": 1,
+      "storedRowCount": 1,
+      "liveObsoleteFlags": [
+        ""
+      ]
+    },
+    {
+      "page": "Money making guide/Making potion flasks",
+      "liveRowCount": 1,
+      "storedRowCount": 1,
+      "liveObsoleteFlags": [
+        null
+      ]
+    },
+    {
+      "page": "Money making guide/Making powerbursts of sorcery",
+      "liveRowCount": 1,
+      "storedRowCount": 1,
+      "liveObsoleteFlags": [
+        ""
+      ]
+    },
+    {
+      "page": "Money making guide/Making prayer potions",
+      "liveRowCount": 1,
+      "storedRowCount": 1,
+      "liveObsoleteFlags": [
+        null
+      ]
+    },
+    {
+      "page": "Money making guide/Making primal extracts",
+      "liveRowCount": 3,
+      "storedRowCount": 3,
+      "liveObsoleteFlags": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "page": "Money making guide/Making pyre logs",
+      "liveRowCount": 5,
+      "storedRowCount": 5,
+      "liveObsoleteFlags": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "page": "Money making guide/Making raw admiral pie",
+      "liveRowCount": 1,
+      "storedRowCount": 1,
+      "liveObsoleteFlags": [
+        ""
+      ]
+    }
+  ]
+}
