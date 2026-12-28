@@ -1,0 +1,2548 @@
+{
+  "batch": 6,
+  "rows": [
+    {
+      "identityKey": "guide:rs3:Money making guide/Creating divine charges:",
+      "page": "Money making guide/Creating divine charges",
+      "storedTitle": "Creating divine charges using Incandescent energy",
+      "storedPageId": 571318,
+      "storedFingerprint": 2724194204,
+      "resolvedTitle": "Money making guide/Creating divine charges",
+      "resolvedPageId": 571318,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 151,
+        "name": "Creating divine charges using Incandescent energy",
+        "category": "Processing",
+        "members": null,
+        "profit": 1073748,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Invention 4"
+          }
+        ],
+        "description": null,
+        "fingerprint": 2724194204,
+        "pageId": 571318
+      },
+      "live": {
+        "pageId": 571318,
+        "revisionId": null,
+        "name": "Creating divine charges using Incandescent energy",
+        "category": "Processing",
+        "members": null,
+        "profit": 1073748,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Invention 4"
+          }
+        ],
+        "description": null
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 2724194204,
+        "fingerprintEqual": true,
+        "wikitextByteEqual": true
+      },
+      "banners": [],
+      "verdict": "MATCHES"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Creating empty divine charges:",
+      "page": "Money making guide/Creating empty divine charges",
+      "storedTitle": "Creating empty divine charges",
+      "storedPageId": 1028161,
+      "storedFingerprint": 412329735,
+      "resolvedTitle": "Money making guide/Creating empty divine charges",
+      "resolvedPageId": 1028161,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 153,
+        "name": "Creating empty divine charges",
+        "category": "Processing",
+        "members": 1,
+        "profit": 4921000,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Invention 101"
+          },
+          {
+            "type": "skill",
+            "label": "Crafting 80"
+          },
+          {
+            "type": "skill",
+            "label": "Smithing 80"
+          },
+          {
+            "type": "skill",
+            "label": "Divination 80"
+          }
+        ],
+        "description": "This method synergises well with the use of Auto disassembler mk. II to create padded parts.\n\nThis method assumes that the player has already obtained sufficient simple parts to accomplish the method prior to following this section.\n\nSee divine charge#Cost of simple parts for a detailed breakdown of obtaining simple parts for charges.",
+        "fingerprint": 412329735,
+        "pageId": 1028161
+      },
+      "live": {
+        "pageId": 1028161,
+        "revisionId": null,
+        "name": "Creating empty divine charges",
+        "category": "Processing",
+        "members": 1,
+        "profit": 4921000,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Invention 101"
+          },
+          {
+            "type": "skill",
+            "label": "Crafting 80"
+          },
+          {
+            "type": "skill",
+            "label": "Smithing 80"
+          },
+          {
+            "type": "skill",
+            "label": "Divination 80"
+          }
+        ],
+        "description": "This method synergises well with the use of Auto disassembler mk. II to create padded parts.\n\nThis method assumes that the player has already obtained sufficient simple parts to accomplish the method prior to following this section.\n\nSee divine charge#Cost of simple parts for a detailed breakdown of obtaining simple parts for charges."
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 412329735,
+        "fingerprintEqual": true,
+        "wikitextByteEqual": true
+      },
+      "banners": [],
+      "verdict": "MATCHES"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Creating equipment siphon:",
+      "page": "Money making guide/Creating equipment siphon",
+      "storedTitle": "Creating equipment siphons",
+      "storedPageId": 1029962,
+      "storedFingerprint": 3044509069,
+      "resolvedTitle": "Money making guide/Creating equipment siphon",
+      "resolvedPageId": 1029962,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 152,
+        "name": "Creating equipment siphons",
+        "category": "Processing",
+        "members": 1,
+        "profit": 1270929,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Invention 27"
+          },
+          {
+            "type": "other",
+            "label": "Equipment siphon (blueprint)"
+          }
+        ],
+        "description": "Equipment siphons are used to train Invention, and they are always in demand. Equipment siphons are used to extracts Invention experience from an augmented item without destroying it.\n\nDisassembling items into simple parts is a mostly-AFK activity, making this method great for when you do not want to pay much attention to the game while still turning a profit. Maple logs disassemble into simple parts at a rate of 49%. This method will be more effective with higher junk chance reduction levels, unlocked by training the Invention skill. An auto disassembler or auto disassembler mk. II can be used to increase the flow of simple parts.\n\nRefer to the calculator pages, Calculator:Disassembly by material/Dextrous and Calculator:Disassembly by material/Precious to search for the best items for dextrous components and precious components. Most of the time, black salamander or strung magic shortbow are best items to be disassembled into dextrous components. Gems, for example ruby, diamond, and especially ring of slaying are best items to be disassembled into precious components.",
+        "fingerprint": 3044509069,
+        "pageId": 1029962
+      },
+      "live": {
+        "pageId": 1029962,
+        "revisionId": null,
+        "name": "Creating equipment siphons",
+        "category": "Processing",
+        "members": 1,
+        "profit": 1270929,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Invention 27"
+          },
+          {
+            "type": "other",
+            "label": "Equipment siphon (blueprint)"
+          }
+        ],
+        "description": "Equipment siphons are used to train Invention, and they are always in demand. Equipment siphons are used to extracts Invention experience from an augmented item without destroying it.\n\nDisassembling items into simple parts is a mostly-AFK activity, making this method great for when you do not want to pay much attention to the game while still turning a profit. Maple logs disassemble into simple parts at a rate of 49%. This method will be more effective with higher junk chance reduction levels, unlocked by training the Invention skill. An auto disassembler or auto disassembler mk. II can be used to increase the flow of simple parts.\n\nRefer to the calculator pages, Calculator:Disassembly by material/Dextrous and Calculator:Disassembly by material/Precious to search for the best items for dextrous components and precious components. Most of the time, black salamander or strung magic shortbow are best items to be disassembled into dextrous components. Gems, for example ruby, diamond, and especially ring of slaying are best items to be disassembled into precious components."
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 3044509069,
+        "fingerprintEqual": true,
+        "wikitextByteEqual": true
+      },
+      "banners": [],
+      "verdict": "MATCHES"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Creating equipment siphons:",
+      "page": "Money making guide/Creating equipment siphons",
+      "storedTitle": "Creating equipment siphons",
+      "storedPageId": 585420,
+      "storedFingerprint": 2485500585,
+      "resolvedTitle": "Money making guide/Creating equipment siphons",
+      "resolvedPageId": 585420,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 154,
+        "name": "Creating equipment siphons",
+        "category": "Processing",
+        "members": null,
+        "profit": -1346240,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Invention 27"
+          },
+          {
+            "type": "other",
+            "label": "Equipment siphon (blueprint)"
+          }
+        ],
+        "description": "Equipment siphons are used to drain item experience in order to obtain Invention experience without destroying the item.\n\nThis method requires buying enchanted gems and making them into rings of slaying, followed by disassembling them along with magic shortbows and magic logs to acquire the components necessary for creating the equipment siphons. It is recommended to purchase enchanted gems from Turael or Spria in Burthorpe and Vannaka in Edgeville graveyard. Purchasing both the enchanted gems and the enchanted gem packs from each store will allow for 1,100 gems to be bought every 24 hours. Alternatively, the Slayer cape will allow you to teleport to Turael quicker for gem collection.\n\nThe rings can then be crafted using Edgeville's furnace, or if doing larger quantities it may be more efficient to use the furnace in Shilo Village or in Fort Forinthry as they are closer to a bank.\n\nBoth Vannaka and Turael/Spria are fairly close to a bank, making buying out both shop's entire stocks feasible. \n\nUsing this method it takes around 32 minutes to purchase, craft, and disassemble 535 rings of slaying, resulting in 76-77 precious components. Disassembling the magic logs and magic shortbows will take around 27 minutes to do, resulting in 76-77 dextrous components and 758 simple parts. Creating the equipment siphons takes under half a minute at an inventor's workbench.\n\nUtilising this method over multiple hours can increase efficiency by cutting down travel time. Using this method also outputs extras of several invention components.\n\nIf a player does not have the requirements to craft rings of slaying or has surpassed the shops' supply, other jewellery can be disassembled for precious components. Doing so will increase costs but also increase the amount of siphons created.",
+        "fingerprint": 2485500585,
+        "pageId": 585420
+      },
+      "live": {
+        "pageId": 585420,
+        "revisionId": null,
+        "name": "Creating equipment siphons",
+        "category": "Processing",
+        "members": null,
+        "profit": -1346240,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Invention 27"
+          },
+          {
+            "type": "other",
+            "label": "Equipment siphon (blueprint)"
+          }
+        ],
+        "description": "Equipment siphons are used to drain item experience in order to obtain Invention experience without destroying the item.\n\nThis method requires buying enchanted gems and making them into rings of slaying, followed by disassembling them along with magic shortbows and magic logs to acquire the components necessary for creating the equipment siphons. It is recommended to purchase enchanted gems from Turael or Spria in Burthorpe and Vannaka in Edgeville graveyard. Purchasing both the enchanted gems and the enchanted gem packs from each store will allow for 1,100 gems to be bought every 24 hours. Alternatively, the Slayer cape will allow you to teleport to Turael quicker for gem collection.\n\nThe rings can then be crafted using Edgeville's furnace, or if doing larger quantities it may be more efficient to use the furnace in Shilo Village or in Fort Forinthry as they are closer to a bank.\n\nBoth Vannaka and Turael/Spria are fairly close to a bank, making buying out both shop's entire stocks feasible. \n\nUsing this method it takes around 32 minutes to purchase, craft, and disassemble 535 rings of slaying, resulting in 76-77 precious components. Disassembling the magic logs and magic shortbows will take around 27 minutes to do, resulting in 76-77 dextrous components and 758 simple parts. Creating the equipment siphons takes under half a minute at an inventor's workbench.\n\nUtilising this method over multiple hours can increase efficiency by cutting down travel time. Using this method also outputs extras of several invention components.\n\nIf a player does not have the requirements to craft rings of slaying or has surpassed the shops' supply, other jewellery can be disassembled for precious components. Doing so will increase costs but also increase the amount of siphons created."
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 2485500585,
+        "fingerprintEqual": true,
+        "wikitextByteEqual": true
+      },
+      "banners": [],
+      "verdict": "MATCHES"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Creating mechanised chinchompas:",
+      "page": "Money making guide/Creating mechanised chinchompas",
+      "storedTitle": "Creating mechanised chinchompas",
+      "storedPageId": 1029135,
+      "storedFingerprint": 32353448,
+      "resolvedTitle": "Money making guide/Creating mechanised chinchompas",
+      "resolvedPageId": 1029135,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 156,
+        "name": "Creating mechanised chinchompas",
+        "category": "Processing",
+        "members": 1,
+        "profit": 1245100,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Invention 50"
+          },
+          {
+            "type": "skill",
+            "label": "Crafting 80"
+          },
+          {
+            "type": "skill",
+            "label": "Smithing 80"
+          },
+          {
+            "type": "skill",
+            "label": "Divination 80"
+          },
+          {
+            "type": "other",
+            "label": "Mechanised chinchompa (blueprint)"
+          }
+        ],
+        "description": "They are crafted in batches of 50, a maximum of 20 crafts an hour will be possible.",
+        "fingerprint": 32353448,
+        "pageId": 1029135
+      },
+      "live": {
+        "pageId": 1029135,
+        "revisionId": null,
+        "name": "Creating mechanised chinchompas",
+        "category": "Processing",
+        "members": 1,
+        "profit": 1245100,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Invention 50"
+          },
+          {
+            "type": "skill",
+            "label": "Crafting 80"
+          },
+          {
+            "type": "skill",
+            "label": "Smithing 80"
+          },
+          {
+            "type": "skill",
+            "label": "Divination 80"
+          },
+          {
+            "type": "other",
+            "label": "Mechanised chinchompa (blueprint)"
+          }
+        ],
+        "description": "They are crafted in batches of 50, a maximum of 20 crafts an hour will be possible."
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 32353448,
+        "fingerprintEqual": true,
+        "wikitextByteEqual": true
+      },
+      "banners": [],
+      "verdict": "MATCHES"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Creating small classic and large historic crates:",
+      "page": "Money making guide/Creating small classic and large historic crates",
+      "storedTitle": "Creating Small classic and Large historic crates",
+      "storedPageId": 758805,
+      "storedFingerprint": 4199051913,
+      "resolvedTitle": "Money making guide/Creating small classic and large historic crates",
+      "resolvedPageId": 758805,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 155,
+        "name": "Creating Small classic and Large historic crates",
+        "category": "Processing",
+        "members": 1,
+        "profit": 7046621,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Invention 20"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 5"
+          },
+          {
+            "type": "item",
+            "label": "Ring of Whispers"
+          },
+          {
+            "type": "item",
+            "label": "Elder rune mattock"
+          },
+          {
+            "type": "item",
+            "label": "Invention master cape"
+          },
+          {
+            "type": "item",
+            "label": "Master archaeologist's outfit"
+          }
+        ],
+        "description": "This profit rate assumes artefacts obtained per hour. Using the bare minimum: Elder rune mattock and precision upgrade No. 2, while being AFK (99% activity time). Depending on your equipment and upgrades, can increase the artefacts per hour.\n\n- Preparation\n- Buy 1,120 of each material from the GE. Use the Restore calc to determine how much you need depending on how many artefacts you gain per hour.\n- Disassemble the green dragonhide bodies (with Invention master cape worn or on the skillcape stand) by yourself, or put them in an Auto disassembler mk. II for idle components (larger quantities).\n- Excavate Venator remains to obtain artefacts.\n- Once you have obtained at least 80 in total, go to the workbench and restore them.\n- Disassemble the restored artefacts as you finish them off. They cannot be stacked or noted.\n- Head to an invention workbench to create small classic and large historic crates.\n\nWhile excavating you will also find the needed materials (Third Age iron and Zarosian Insignia) in equal proportions, and Ancient gravel as well. As a slightly different method, have your soil box with you while digging and keep filling it with soil. When your inventory is full with artefacts and materials, go to the workbench nearby, restore the artefacts, disassemble them and repeat. The materials found while digging are about 10-15% of those needed and this makes it even more profitable, with the soil as a bonus to be sold or screened for even more materials.",
+        "fingerprint": 4199051913,
+        "pageId": 758805
+      },
+      "live": {
+        "pageId": 758805,
+        "revisionId": null,
+        "name": "Creating Small classic and Large historic crates",
+        "category": "Processing",
+        "members": 1,
+        "profit": 7046621,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Invention 20"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 5"
+          },
+          {
+            "type": "item",
+            "label": "Ring of Whispers"
+          },
+          {
+            "type": "item",
+            "label": "Elder rune mattock"
+          },
+          {
+            "type": "item",
+            "label": "Invention master cape"
+          },
+          {
+            "type": "item",
+            "label": "Master archaeologist's outfit"
+          }
+        ],
+        "description": "This profit rate assumes artefacts obtained per hour. Using the bare minimum: Elder rune mattock and precision upgrade No. 2, while being AFK (99% activity time). Depending on your equipment and upgrades, can increase the artefacts per hour.\n\n- Preparation\n- Buy 1,120 of each material from the GE. Use the Restore calc to determine how much you need depending on how many artefacts you gain per hour.\n- Disassemble the green dragonhide bodies (with Invention master cape worn or on the skillcape stand) by yourself, or put them in an Auto disassembler mk. II for idle components (larger quantities).\n- Excavate Venator remains to obtain artefacts.\n- Once you have obtained at least 80 in total, go to the workbench and restore them.\n- Disassemble the restored artefacts as you finish them off. They cannot be stacked or noted.\n- Head to an invention workbench to create small classic and large historic crates.\n\nWhile excavating you will also find the needed materials (Third Age iron and Zarosian Insignia) in equal proportions, and Ancient gravel as well. As a slightly different method, have your soil box with you while digging and keep filling it with soil. When your inventory is full with artefacts and materials, go to the workbench nearby, restore the artefacts, disassemble them and repeat. The materials found while digging are about 10-15% of those needed and this makes it even more profitable, with the soil as a bonus to be sold or screened for even more materials."
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 4199051913,
+        "fingerprintEqual": true,
+        "wikitextByteEqual": true
+      },
+      "banners": [],
+      "verdict": "MATCHES"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Creating spirit mementos:",
+      "page": "Money making guide/Creating spirit mementos",
+      "storedTitle": "Creating spirit mementos",
+      "storedPageId": 941785,
+      "storedFingerprint": 3168648657,
+      "resolvedTitle": "Money making guide/Creating spirit mementos",
+      "resolvedPageId": 941785,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 157,
+        "name": "Creating spirit mementos",
+        "category": "Processing",
+        "members": 1,
+        "profit": 1188810,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Divination 60"
+          }
+        ],
+        "description": "Spirit mementos are needed for greater communion rituals in Necromancy. The main limiting factor of this money making method is the buy limit of 1,000 fragile mementos every 4 hours.\n\nThe player should make a bank preset of 90 vibrant energy and 27 fragile mementos. A full inventory can be converted in approximately 20 seconds.",
+        "fingerprint": 3168648657,
+        "pageId": 941785
+      },
+      "live": {
+        "pageId": 941785,
+        "revisionId": null,
+        "name": "Creating spirit mementos",
+        "category": "Processing",
+        "members": 1,
+        "profit": 1188810,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Divination 60"
+          }
+        ],
+        "description": "Spirit mementos are needed for greater communion rituals in Necromancy. The main limiting factor of this money making method is the buy limit of 1,000 fragile mementos every 4 hours.\n\nThe player should make a bank preset of 90 vibrant energy and 27 fragile mementos. A full inventory can be converted in approximately 20 seconds."
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 3168648657,
+        "fingerprintEqual": true,
+        "wikitextByteEqual": true
+      },
+      "banners": [],
+      "verdict": "MATCHES"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Crushing desert goat horns:",
+      "page": "Money making guide/Crushing desert goat horns",
+      "storedTitle": "Crushing Desert goat horn",
+      "storedPageId": 746929,
+      "storedFingerprint": 2631727587,
+      "resolvedTitle": "Money making guide/Crushing desert goat horns",
+      "resolvedPageId": 746929,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 158,
+        "name": "Crushing Desert goat horn",
+        "category": "Processing",
+        "members": null,
+        "profit": 3540000,
+        "requirements": [],
+        "description": "Goat horn dust is an ingredient in the Combat potion and is the tertiary ingredient in infusing Smoke devil pouches. It is often profitable to crush the horns and sell them on the Grand Exchange. Like all methods involving large amounts of buying and selling, it is recommended to test the market first to make sure crushing the horns is profitable. Note that the Desert goat horn will often buy at under market price and the dust will occasionally sell at over market, so actual profits may be higher.\n\n28 horns can be crushed per inventory, and each inventory can take from 16.8 to 20 seconds. Desert goat horns are crushed at 0.6 seconds per horn, so a maximum of around 5,000 horn can be ground per hour. Your rates may vary.\n\nPlease note that Desert goat horns have a buying limit of 10,000 every four hours.",
+        "fingerprint": 2631727587,
+        "pageId": 746929
+      },
+      "live": {
+        "pageId": 746929,
+        "revisionId": null,
+        "name": "Crushing Desert goat horn",
+        "category": "Processing",
+        "members": null,
+        "profit": 3540000,
+        "requirements": [],
+        "description": "Goat horn dust is an ingredient in the Combat potion and is the tertiary ingredient in infusing Smoke devil pouches. It is often profitable to crush the horns and sell them on the Grand Exchange. Like all methods involving large amounts of buying and selling, it is recommended to test the market first to make sure crushing the horns is profitable. Note that the Desert goat horn will often buy at under market price and the dust will occasionally sell at over market, so actual profits may be higher.\n\n28 horns can be crushed per inventory, and each inventory can take from 16.8 to 20 seconds. Desert goat horns are crushed at 0.6 seconds per horn, so a maximum of around 5,000 horn can be ground per hour. Your rates may vary.\n\nPlease note that Desert goat horns have a buying limit of 10,000 every four hours."
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 2631727587,
+        "fingerprintEqual": true,
+        "wikitextByteEqual": true
+      },
+      "banners": [],
+      "verdict": "MATCHES"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Cultivating hydrangea bushes at Het's Oasis:",
+      "page": "Money making guide/Cultivating hydrangea bushes at Het's Oasis",
+      "storedTitle": "Cultivating Hydrangea bushes at Het's Oasis",
+      "storedPageId": 873953,
+      "storedFingerprint": 871540980,
+      "resolvedTitle": "Money making guide/Cultivating hydrangea bushes at Het's Oasis",
+      "resolvedPageId": 873953,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 159,
+        "name": "Cultivating Hydrangea bushes at Het's Oasis",
+        "category": "Gathering",
+        "members": 1,
+        "profit": 2910208,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 70"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 99"
+          }
+        ],
+        "description": "Cultivating hydrangeas has the chance of picking 1-3 golden roses at a time which is valued between and . Using ultracompost will speed up harvesting which will allow up to 20 harvests an hour. To reduce the cost of buying ultracompost, making your own brings the cost down to compared with buying from the GE at . There is a moneymaking guide on how do this here.\n\nThe drop rate for golden roses is 1/7 per harvest (tested with 100 harvests). Using these rates, and assuming the median of 2 golden roses per cultivation, 5 golden roses is an accurate estimate of profits.",
+        "fingerprint": 871540980,
+        "pageId": 873953
+      },
+      "live": {
+        "pageId": 873953,
+        "revisionId": null,
+        "name": "Cultivating Hydrangea bushes at Het's Oasis",
+        "category": "Gathering",
+        "members": 1,
+        "profit": 2910208,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Farming 70"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 99"
+          }
+        ],
+        "description": "Cultivating hydrangeas has the chance of picking 1-3 golden roses at a time which is valued between and . Using ultracompost will speed up harvesting which will allow up to 20 harvests an hour. To reduce the cost of buying ultracompost, making your own brings the cost down to compared with buying from the GE at . There is a moneymaking guide on how do this here.\n\nThe drop rate for golden roses is 1/7 per harvest (tested with 100 harvests). Using these rates, and assuming the median of 2 golden roses per cultivation, 5 golden roses is an accurate estimate of profits."
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 871540980,
+        "fingerprintEqual": true,
+        "wikitextByteEqual": true
+      },
+      "banners": [],
+      "verdict": "MATCHES"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Cutting acadia logs:",
+      "page": "Money making guide/Cutting acadia logs",
+      "storedTitle": "Cutting acadia logs",
+      "storedPageId": 909177,
+      "storedFingerprint": 3222153109,
+      "resolvedTitle": "Money making guide/Cutting acadia logs",
+      "resolvedPageId": 909177,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 160,
+        "name": "Cutting acadia logs",
+        "category": "Gathering",
+        "members": 1,
+        "profit": 2696606,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Woodcutting 80"
+          },
+          {
+            "type": "skill",
+            "label": "Woodcutting 99"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 22"
+          },
+          {
+            "type": "item",
+            "label": "Imcando hatchet"
+          },
+          {
+            "type": "item",
+            "label": "Nature's sentinel outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sana's fyrtorch"
+          },
+          {
+            "type": "item",
+            "label": "Woodcutting cape"
+          },
+          {
+            "type": "quest",
+            "label": "The Jack of Spades"
+          },
+          {
+            "type": "other",
+            "label": "Honed"
+          }
+        ],
+        "description": "Four acadia trees are located in the VIP skilling area. The logs may then be deposited into the bank chest located nearby only when a full inventory of logs has been collected. \n\nOptionally, the players could use signs of the porter to deposit the logs, making this a little more AFK, but cutting into the profits. Considering the close proximity of the bank chest, this is discouraged.\n\nThe guide assumes cutting 1,500 logs per hour, with the additional 400 coming from the perfect plus potion and Sana's fyrtorch.",
+        "fingerprint": 3222153109,
+        "pageId": 909177
+      },
+      "live": {
+        "pageId": 909177,
+        "revisionId": null,
+        "name": "Cutting acadia logs",
+        "category": "Gathering",
+        "members": 1,
+        "profit": 2696606,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Woodcutting 80"
+          },
+          {
+            "type": "skill",
+            "label": "Woodcutting 99"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 22"
+          },
+          {
+            "type": "item",
+            "label": "Imcando hatchet"
+          },
+          {
+            "type": "item",
+            "label": "Nature's sentinel outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sana's fyrtorch"
+          },
+          {
+            "type": "item",
+            "label": "Woodcutting cape"
+          },
+          {
+            "type": "quest",
+            "label": "The Jack of Spades"
+          },
+          {
+            "type": "other",
+            "label": "Honed"
+          }
+        ],
+        "description": "Four acadia trees are located in the VIP skilling area. The logs may then be deposited into the bank chest located nearby only when a full inventory of logs has been collected. \n\nOptionally, the players could use signs of the porter to deposit the logs, making this a little more AFK, but cutting into the profits. Considering the close proximity of the bank chest, this is discouraged.\n\nThe guide assumes cutting 1,500 logs per hour, with the additional 400 coming from the perfect plus potion and Sana's fyrtorch."
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 3222153109,
+        "fingerprintEqual": true,
+        "wikitextByteEqual": true
+      },
+      "banners": [],
+      "verdict": "MATCHES"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Cutting elder logs:",
+      "page": "Money making guide/Cutting elder logs",
+      "storedTitle": "Cutting Elder logs",
+      "storedPageId": 510754,
+      "storedFingerprint": 437907931,
+      "resolvedTitle": "Money making guide/Cutting elder logs",
+      "resolvedPageId": 510754,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 161,
+        "name": "Cutting Elder logs",
+        "category": "Gathering",
+        "members": 1,
+        "profit": 1924087,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Woodcutting 90"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 33"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 22"
+          },
+          {
+            "type": "item",
+            "label": "Hatchet of bloom and blight"
+          },
+          {
+            "type": "item",
+            "label": "Beaver pouch"
+          },
+          {
+            "type": "item",
+            "label": "Nature's sentinel outfit"
+          },
+          {
+            "type": "item",
+            "label": "Woodcutting cape"
+          },
+          {
+            "type": "item",
+            "label": "Sana's fyrtorch"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Elder wood box"
+          }
+        ],
+        "description": null,
+        "fingerprint": 437907931,
+        "pageId": 510754
+      },
+      "live": {
+        "pageId": 510754,
+        "revisionId": null,
+        "name": "Cutting Elder logs",
+        "category": "Gathering",
+        "members": 1,
+        "profit": 1924087,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Woodcutting 90"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 33"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 22"
+          },
+          {
+            "type": "item",
+            "label": "Hatchet of bloom and blight"
+          },
+          {
+            "type": "item",
+            "label": "Beaver pouch"
+          },
+          {
+            "type": "item",
+            "label": "Nature's sentinel outfit"
+          },
+          {
+            "type": "item",
+            "label": "Woodcutting cape"
+          },
+          {
+            "type": "item",
+            "label": "Sana's fyrtorch"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Elder wood box"
+          }
+        ],
+        "description": null
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 437907931,
+        "fingerprintEqual": true,
+        "wikitextByteEqual": true
+      },
+      "banners": [],
+      "verdict": "MATCHES"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Cutting eternal magic logs:",
+      "page": "Money making guide/Cutting eternal magic logs",
+      "storedTitle": "Cutting eternal magic logs",
+      "storedPageId": 1039944,
+      "storedFingerprint": 836259853,
+      "resolvedTitle": "Money making guide/Cutting eternal magic logs",
+      "resolvedPageId": 1039944,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 162,
+        "name": "Cutting eternal magic logs",
+        "category": "Gathering",
+        "members": 1,
+        "profit": 3951781,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Woodcutting 100"
+          },
+          {
+            "type": "item",
+            "label": "Hatchet"
+          },
+          {
+            "type": "item",
+            "label": "Eternal magic wood box"
+          },
+          {
+            "type": "item",
+            "label": "Nature's sentinel outfit"
+          },
+          {
+            "type": "item",
+            "label": "Woodcutting cape"
+          },
+          {
+            "type": "item",
+            "label": "Sana's fyrtorch"
+          }
+        ],
+        "description": "Eternal magic logs can be cut from the eternal magic trees which are located in Piscatoris Hunter area. When cutting trees occasionally a ray of light and falling leaves will appear on one side of the tree. Moving to this side will give a 30-second Lumberjack's Intuition buff, giving an increased chance to perform a Perfect Cut which guarantees that logs will be obtained. The buff also increases the chance to obtain bird's nests and a chance to obtain enchanted bird's nests, which may contain valuable rewards. The buff is enhanced with at least level 104 Woodcutting. The experience gained from woodcutting scales with the player's Woodcutting level. The trees last for five minutes before they are cut down, making this a low intensity money maker. \n\nThe perfect juju woodcutting potion grants a 5% boost to logs gained and 1 dose is used per hour.",
+        "fingerprint": 836259853,
+        "pageId": 1039944
+      },
+      "live": {
+        "pageId": 1039944,
+        "revisionId": null,
+        "name": "Cutting eternal magic logs",
+        "category": "Gathering",
+        "members": 1,
+        "profit": 3920744,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Woodcutting 100"
+          },
+          {
+            "type": "item",
+            "label": "Hatchet"
+          },
+          {
+            "type": "item",
+            "label": "Eternal magic wood box"
+          },
+          {
+            "type": "item",
+            "label": "Nature's sentinel outfit"
+          },
+          {
+            "type": "item",
+            "label": "Woodcutting cape"
+          },
+          {
+            "type": "item",
+            "label": "Sana's fyrtorch"
+          }
+        ],
+        "description": "Eternal magic logs can be cut from the eternal magic trees which are located in Piscatoris Hunter area. When cutting trees occasionally a ray of light and falling leaves will appear on one side of the tree. Moving to this side will give a 30-second Lumberjack's Intuition buff, giving an increased chance to perform a Perfect Cut which guarantees that logs will be obtained. The buff also increases the chance to obtain bird's nests and a chance to obtain enchanted bird's nests, which may contain valuable rewards. The buff is enhanced with at least level 104 Woodcutting. The experience gained from woodcutting scales with the player's Woodcutting level. The trees last for five minutes before they are cut down, making this a low intensity money maker. \n\nThe perfect juju woodcutting potion grants a 5% boost to logs gained and 1 dose is used per hour."
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": false,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 2740492383,
+        "fingerprintEqual": false,
+        "wikitextByteEqual": true
+      },
+      "banners": [],
+      "verdict": "DIFFERS"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Cutting granite:",
+      "page": "Money making guide/Cutting granite",
+      "storedTitle": "Cutting granite",
+      "storedPageId": 467647,
+      "storedFingerprint": 2127548478,
+      "resolvedTitle": "Money making guide/Cutting granite",
+      "resolvedPageId": 467647,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 163,
+        "name": "Cutting granite",
+        "category": "Processing",
+        "members": null,
+        "profit": 5076000,
+        "requirements": [],
+        "description": "Granite is the tertiary ingredient for granite lobster familiars, and while any size granite can be used for this, the 500 gram pieces are the cheapest and most in demand. You can make money by splitting the 2 kilogram pieces into four 500 gram pieces, for a profit of each. Buy some Granite (2kg) on the Grand Exchange (they are sometimes difficult to purchase), and withdraw seven of them at a time. Craft the granite into 500 gram pieces, bank, and repeat. Each load takes about 12 seconds, so cutting around 2,000 pieces of granite per hour can be expected. Using a bank preset can speed up the process drastically and is recommended.",
+        "fingerprint": 2127548478,
+        "pageId": 467647
+      },
+      "live": {
+        "pageId": 467647,
+        "revisionId": null,
+        "name": "Cutting granite",
+        "category": "Processing",
+        "members": null,
+        "profit": 5076000,
+        "requirements": [],
+        "description": "Granite is the tertiary ingredient for granite lobster familiars, and while any size granite can be used for this, the 500 gram pieces are the cheapest and most in demand. You can make money by splitting the 2 kilogram pieces into four 500 gram pieces, for a profit of each. Buy some Granite (2kg) on the Grand Exchange (they are sometimes difficult to purchase), and withdraw seven of them at a time. Craft the granite into 500 gram pieces, bank, and repeat. Each load takes about 12 seconds, so cutting around 2,000 pieces of granite per hour can be expected. Using a bank preset can speed up the process drastically and is recommended."
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 2127548478,
+        "fingerprintEqual": true,
+        "wikitextByteEqual": true
+      },
+      "banners": [],
+      "verdict": "MATCHES"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Cutting jade:",
+      "page": "Money making guide/Cutting jade",
+      "storedTitle": "Cutting jade",
+      "storedPageId": 1079365,
+      "storedFingerprint": 2324416632,
+      "resolvedTitle": "Money making guide/Cutting jade",
+      "resolvedPageId": 1079365,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 164,
+        "name": "Cutting jade",
+        "category": "Processing",
+        "members": 0,
+        "profit": -559440,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 13"
+          },
+          {
+            "type": "skill",
+            "label": "Crafting 50"
+          }
+        ],
+        "description": "An uncut jade can be cut with a chisel by a player with level 13 Crafting, and grants the player 20 Crafting experience. However, there is a chance that the player will accidentally crush it to form a crushed gem, which gives only 5 Crafting experience. This chance decreases with a higher Crafting level, and stops completely at level 50.\n\nThis guide assumes a player will cut 5,040 an hour, which may be higher or lower depending on player focus and intensity. The Grand Exchange buy limit is 5,000, so if a player plans on doing the activity for multiple hours continuously they will need to buy more in advance.",
+        "fingerprint": 2324416632,
+        "pageId": 1079365
+      },
+      "live": {
+        "pageId": 1079365,
+        "revisionId": null,
+        "name": "Cutting jade",
+        "category": "Processing",
+        "members": 0,
+        "profit": 3150000,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 13"
+          },
+          {
+            "type": "skill",
+            "label": "Crafting 50"
+          }
+        ],
+        "description": "An uncut jade can be cut with a chisel by a player with level 13 Crafting, and grants the player 20 Crafting experience. However, there is a chance that the player will accidentally crush it to form a crushed gem, which gives only 5 Crafting experience. This chance decreases with a higher Crafting level, and stops completely at level 50.\n\nThis guide assumes a player will cut 5,040 an hour, which may be higher or lower depending on player focus and intensity. The Grand Exchange buy limit is 5,000, so if a player plans on doing the activity for multiple hours continuously they will need to buy more in advance."
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": false,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 1283163742,
+        "fingerprintEqual": false,
+        "wikitextByteEqual": true
+      },
+      "banners": [],
+      "verdict": "DIFFERS"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Cutting logs:",
+      "page": "Money making guide/Cutting logs",
+      "storedTitle": "Cutting logs",
+      "storedPageId": 467399,
+      "storedFingerprint": 2091714766,
+      "resolvedTitle": "Money making guide/Cutting logs",
+      "resolvedPageId": 467399,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 165,
+        "name": "Cutting logs",
+        "category": "Gathering",
+        "members": 0,
+        "profit": 551650,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Woodcutting 1"
+          },
+          {
+            "type": "skill",
+            "label": "Woodcutting 31"
+          },
+          {
+            "type": "item",
+            "label": "Adamant hatchet"
+          },
+          {
+            "type": "item",
+            "label": "Seer's headband 1"
+          },
+          {
+            "type": "item",
+            "label": "Guam incense sticks"
+          },
+          {
+            "type": "item",
+            "label": "Wood box"
+          }
+        ],
+        "description": "Many trees may be found to the west of the Port Sarim docks, near the lodestone. Each tree gives a single log worth coins and respawns quickly (in under a minute). Cutting the logs and banking them at the deposit box next to the monk of Entrana can be a fairly profitable way to make money with low skills. \n\nTeleport to Port Sarim lodestone and start chopping all of the regular trees in the area. When your inventory is full, run north-east onto the docks and bank the logs. This should take about three minutes per load of 28 logs with a decent Woodcutting level, so you may be able to cut more than 500 logs per hour. When finished, sell the logs on the Grand Exchange. Any seer's headband will double logs received from cutting a tree, and double your profit.\n\nGuam incense sticks, which give the player a 10-40% chance of cutting an extra log depending on the incense stick's potency, are recommended. Cadantine incense sticks, which have a base 2.5% chance of not exhausting a tree, could be a useful secondary incense effect.\n\nThe evil tree buff temporarily removes the need to bank logs and makes trees last longer, although it may be better spent on higher level trees such as mahogany or acadia, which would provide much better experience with a medium decrease in profit.\n \nDepending on prices, it may also be worth it to fletch the logs into shafts, potentially yielding coins and making banking unnecessary. See Fletching headless arrows for more information.",
+        "fingerprint": 2091714766,
+        "pageId": 467399
+      },
+      "live": {
+        "pageId": 467399,
+        "revisionId": null,
+        "name": "Cutting logs",
+        "category": "Gathering",
+        "members": 0,
+        "profit": 551650,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Woodcutting 1"
+          },
+          {
+            "type": "skill",
+            "label": "Woodcutting 31"
+          },
+          {
+            "type": "item",
+            "label": "Adamant hatchet"
+          },
+          {
+            "type": "item",
+            "label": "Seer's headband 1"
+          },
+          {
+            "type": "item",
+            "label": "Guam incense sticks"
+          },
+          {
+            "type": "item",
+            "label": "Wood box"
+          }
+        ],
+        "description": "Many trees may be found to the west of the Port Sarim docks, near the lodestone. Each tree gives a single log worth coins and respawns quickly (in under a minute). Cutting the logs and banking them at the deposit box next to the monk of Entrana can be a fairly profitable way to make money with low skills. \n\nTeleport to Port Sarim lodestone and start chopping all of the regular trees in the area. When your inventory is full, run north-east onto the docks and bank the logs. This should take about three minutes per load of 28 logs with a decent Woodcutting level, so you may be able to cut more than 500 logs per hour. When finished, sell the logs on the Grand Exchange. Any seer's headband will double logs received from cutting a tree, and double your profit.\n\nGuam incense sticks, which give the player a 10-40% chance of cutting an extra log depending on the incense stick's potency, are recommended. Cadantine incense sticks, which have a base 2.5% chance of not exhausting a tree, could be a useful secondary incense effect.\n\nThe evil tree buff temporarily removes the need to bank logs and makes trees last longer, although it may be better spent on higher level trees such as mahogany or acadia, which would provide much better experience with a medium decrease in profit.\n \nDepending on prices, it may also be worth it to fletch the logs into shafts, potentially yielding coins and making banking unnecessary. See Fletching headless arrows for more information."
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 2091714766,
+        "fingerprintEqual": true,
+        "wikitextByteEqual": true
+      },
+      "banners": [
+        {
+          "context": "{{Obsolete|Woodcutting mechanics were changed with the [[Update:Woodcutters' Grove & Parcels from the Dead - This Week In RuneScape"
+        }
+      ],
+      "verdict": "DIFFERS"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Cutting mahogany logs:",
+      "page": "Money making guide/Cutting mahogany logs",
+      "storedTitle": "Cutting mahogany logs",
+      "storedPageId": 457706,
+      "storedFingerprint": 977255908,
+      "resolvedTitle": "Money making guide/Cutting mahogany logs",
+      "resolvedPageId": 457706,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 166,
+        "name": "Cutting mahogany logs",
+        "category": "Gathering",
+        "members": null,
+        "profit": 266700,
+        "requirements": [
+          {
+            "type": "item",
+            "label": "Dragon hatchet"
+          },
+          {
+            "type": "item",
+            "label": "Crystal hatchet"
+          },
+          {
+            "type": "item",
+            "label": "Imcando hatchet"
+          },
+          {
+            "type": "item",
+            "label": "Wood box"
+          },
+          {
+            "type": "item",
+            "label": "Beaver pouch"
+          },
+          {
+            "type": "item",
+            "label": "God banner"
+          },
+          {
+            "type": "item",
+            "label": "Sana's fyrtorch"
+          },
+          {
+            "type": "quest",
+            "label": "Deadliest Catch"
+          }
+        ],
+        "description": "One mahogany tree is located on the southwestern part of Ape Atoll next to the beach. Collect mahogany logs here, and run east to the bank deposit chest to bank the logs. The tree spawns unusually quickly, so it is worth waiting for it to respawn and gathering a full inventory rather than running all the way to the deposit chest after the tree falls.\n\nJungle spiders, poisonous jungle snakes and poisonous scorpions found throughout the jungle. Wearing a monkey greegree will keep the monsters from attacking, but it also takes up an inventory space for your hatchet unless the hatchet is stored on the tool belt. These monsters can be completely avoided if you run along the southern edge of the island in a direct line from the mahogany tree to the deposit chest.\n\nThere is approximately a 2.5% chance that you will cut a Special mahogany log. You can use two of these to convert an inventory of mahogany logs into mahogany planks, saving 19,500 coins per special log. On average you will get about ten of these per hour, which means you can convert 130 logs for free by talking to the sawmill operator. It takes about 40 seconds to turn a batch of logs into planks, which can be done at any time after amassing enough special mahogany logs.\n\n- A Beaver gives an invisible Woodcutting boost of +2 which may give you more logs per minute. Beaver pouches are inexpensive, so it is worth it to use them. However their multichop special move does not work on Mahogany trees.\n- An augmented hatchet with the honed perk increases the success of gathering logs by 2% per rank.\n- A completed nature's sentinel outfit boosts woodcutting speed by 7% and also offers 20 daily teleports to tree locations.\n- Any God banner can boost +2 visible woodcutting boost for 30 minutes once a day.\n- Perfect juju woodcutting potion or perfect plus potion could increase log outcome by 5% every hour per dose (or 4 hours/dose with perfect plus).",
+        "fingerprint": 977255908,
+        "pageId": 457706
+      },
+      "live": {
+        "pageId": 457706,
+        "revisionId": null,
+        "name": "Cutting mahogany logs",
+        "category": "Gathering",
+        "members": null,
+        "profit": 266700,
+        "requirements": [
+          {
+            "type": "item",
+            "label": "Dragon hatchet"
+          },
+          {
+            "type": "item",
+            "label": "Crystal hatchet"
+          },
+          {
+            "type": "item",
+            "label": "Imcando hatchet"
+          },
+          {
+            "type": "item",
+            "label": "Wood box"
+          },
+          {
+            "type": "item",
+            "label": "Beaver pouch"
+          },
+          {
+            "type": "item",
+            "label": "God banner"
+          },
+          {
+            "type": "item",
+            "label": "Sana's fyrtorch"
+          },
+          {
+            "type": "quest",
+            "label": "Deadliest Catch"
+          }
+        ],
+        "description": "One mahogany tree is located on the southwestern part of Ape Atoll next to the beach. Collect mahogany logs here, and run east to the bank deposit chest to bank the logs. The tree spawns unusually quickly, so it is worth waiting for it to respawn and gathering a full inventory rather than running all the way to the deposit chest after the tree falls.\n\nJungle spiders, poisonous jungle snakes and poisonous scorpions found throughout the jungle. Wearing a monkey greegree will keep the monsters from attacking, but it also takes up an inventory space for your hatchet unless the hatchet is stored on the tool belt. These monsters can be completely avoided if you run along the southern edge of the island in a direct line from the mahogany tree to the deposit chest.\n\nThere is approximately a 2.5% chance that you will cut a Special mahogany log. You can use two of these to convert an inventory of mahogany logs into mahogany planks, saving 19,500 coins per special log. On average you will get about ten of these per hour, which means you can convert 130 logs for free by talking to the sawmill operator. It takes about 40 seconds to turn a batch of logs into planks, which can be done at any time after amassing enough special mahogany logs.\n\n- A Beaver gives an invisible Woodcutting boost of +2 which may give you more logs per minute. Beaver pouches are inexpensive, so it is worth it to use them. However their multichop special move does not work on Mahogany trees.\n- An augmented hatchet with the honed perk increases the success of gathering logs by 2% per rank.\n- A completed nature's sentinel outfit boosts woodcutting speed by 7% and also offers 20 daily teleports to tree locations.\n- Any God banner can boost +2 visible woodcutting boost for 30 minutes once a day.\n- Perfect juju woodcutting potion or perfect plus potion could increase log outcome by 5% every hour per dose (or 4 hours/dose with perfect plus)."
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 977255908,
+        "fingerprintEqual": true,
+        "wikitextByteEqual": true
+      },
+      "banners": [
+        {
+          "context": "{{Obsolete|Woodcutting mechanics were changed with the [[Update:Woodcutters' Grove & Parcels from the Dead - This Week In RuneScape"
+        }
+      ],
+      "verdict": "DIFFERS"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Cutting oak logs:",
+      "page": "Money making guide/Cutting oak logs",
+      "storedTitle": "Cutting oak logs",
+      "storedPageId": 461766,
+      "storedFingerprint": 734973271,
+      "resolvedTitle": "Money making guide/Cutting oak logs",
+      "resolvedPageId": 461766,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 167,
+        "name": "Cutting oak logs",
+        "category": "Gathering",
+        "members": 0,
+        "profit": 1462000,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Woodcutting 15"
+          },
+          {
+            "type": "item",
+            "label": "Rune hatchet"
+          },
+          {
+            "type": "item",
+            "label": "Oak wood box"
+          }
+        ],
+        "description": "Several oaks are located east of Draynor bank. Logs should optimally be cut from the closest two, and only go further if both are felled. The logs may then be deposited into the bank deposit box once a full inventory of logs has been collected. A full load of 28 takes approximately 90 seconds with a decent Woodcutting level, so about 1000 logs may easily be cut per hour. Oak wood box or higher can store more logs to reduce banking needed.\n\nAnother great spot to cut oak logs is directly south of the Draynor lodestone. In the southwest corner of the nearby crossroads, 4 oak trees are located in close proximity to one another. It is very easy to rotate from one tree to another while stumps regenerate without needing to move more than a couple of steps at a time. The player should bank at War's Retreat (combat level 60 required) optionally using the associated Teleport (not crucial as it is already quite close), deposit their logs, and exit via the portal to Draynor. After exiting, click on the intersecting paths of the crossroads, and Surge as you round the corner and face south in order to quickly return to the four trees and resume cutting.\n\nThe use of oak wood spirits is not recommended if their price is higher than that of one oak log.\n\nMembers using a tree-shaking scrimshaw or its superior variant should deactivate the scrimshaw prior to using the War's Retreat Teleport in order to conserve scrimshaw time while banking. When you've returned to the trees, your scrimshaw will be ready to activate once more.\n\nOther good alternative locations include southwest of Varrock west bank, north of Lumbridge bank chest, or northwest of Falador north gate (with the Heist bank). There are 4 oaks just east of Jolly Boar Inn that is located just southwest of Fort Forinthry lodestone.",
+        "fingerprint": 734973271,
+        "pageId": 461766
+      },
+      "live": {
+        "pageId": 461766,
+        "revisionId": null,
+        "name": "Cutting oak logs",
+        "category": "Gathering",
+        "members": 0,
+        "profit": 1462000,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Woodcutting 15"
+          },
+          {
+            "type": "item",
+            "label": "Rune hatchet"
+          },
+          {
+            "type": "item",
+            "label": "Oak wood box"
+          }
+        ],
+        "description": "Several oaks are located east of Draynor bank. Logs should optimally be cut from the closest two, and only go further if both are felled. The logs may then be deposited into the bank deposit box once a full inventory of logs has been collected. A full load of 28 takes approximately 90 seconds with a decent Woodcutting level, so about 1000 logs may easily be cut per hour. Oak wood box or higher can store more logs to reduce banking needed.\n\nAnother great spot to cut oak logs is directly south of the Draynor lodestone. In the southwest corner of the nearby crossroads, 4 oak trees are located in close proximity to one another. It is very easy to rotate from one tree to another while stumps regenerate without needing to move more than a couple of steps at a time. The player should bank at War's Retreat (combat level 60 required) optionally using the associated Teleport (not crucial as it is already quite close), deposit their logs, and exit via the portal to Draynor. After exiting, click on the intersecting paths of the crossroads, and Surge as you round the corner and face south in order to quickly return to the four trees and resume cutting.\n\nThe use of oak wood spirits is not recommended if their price is higher than that of one oak log.\n\nMembers using a tree-shaking scrimshaw or its superior variant should deactivate the scrimshaw prior to using the War's Retreat Teleport in order to conserve scrimshaw time while banking. When you've returned to the trees, your scrimshaw will be ready to activate once more.\n\nOther good alternative locations include southwest of Varrock west bank, north of Lumbridge bank chest, or northwest of Falador north gate (with the Heist bank). There are 4 oaks just east of Jolly Boar Inn that is located just southwest of Fort Forinthry lodestone."
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 734973271,
+        "fingerprintEqual": true,
+        "wikitextByteEqual": true
+      },
+      "banners": [],
+      "verdict": "MATCHES"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Cutting willow and oak logs:",
+      "page": "Money making guide/Cutting willow and oak logs",
+      "storedTitle": "Cutting oak logs and willow logs",
+      "storedPageId": 933190,
+      "storedFingerprint": 1510675009,
+      "resolvedTitle": "Money making guide/Cutting willow and oak logs",
+      "resolvedPageId": 933190,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 168,
+        "name": "Cutting oak logs and willow logs",
+        "category": "Gathering",
+        "members": 0,
+        "profit": 916576,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Woodcutting 30"
+          },
+          {
+            "type": "item",
+            "label": "Rune hatchet"
+          },
+          {
+            "type": "item",
+            "label": "Willow wood box"
+          },
+          {
+            "type": "item",
+            "label": "Fragile woodcutting urn"
+          }
+        ],
+        "description": "Cutting willow and oak logs in Varrock by using the wood box.\n\nAn experiment, on a F2P ironman character.\n\nIt took 25 minutes, using a rune hatchet, including teleporting to and fro from Burthorpe to Varrock lodestone, to fill the wood box (being able to hold 160 logs at 70 woodcutting) and inventory on each 3 tries. 9 Woodcutting Urns were also used.\n\nfill wood box, willow logs: 14 minutes\n\nfill wood box, oak logs: 10 minutes\n\n==References==",
+        "fingerprint": 1510675009,
+        "pageId": 933190
+      },
+      "live": {
+        "pageId": 933190,
+        "revisionId": null,
+        "name": "Cutting oak logs and willow logs",
+        "category": "Gathering",
+        "members": 0,
+        "profit": 916576,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Woodcutting 30"
+          },
+          {
+            "type": "item",
+            "label": "Rune hatchet"
+          },
+          {
+            "type": "item",
+            "label": "Willow wood box"
+          },
+          {
+            "type": "item",
+            "label": "Fragile woodcutting urn"
+          }
+        ],
+        "description": "Cutting willow and oak logs in Varrock by using the wood box.\n\nAn experiment, on a F2P ironman character.\n\nIt took 25 minutes, using a rune hatchet, including teleporting to and fro from Burthorpe to Varrock lodestone, to fill the wood box (being able to hold 160 logs at 70 woodcutting) and inventory on each 3 tries. 9 Woodcutting Urns were also used.\n\nfill wood box, willow logs: 14 minutes\n\nfill wood box, oak logs: 10 minutes\n\n==References=="
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 1510675009,
+        "fingerprintEqual": true,
+        "wikitextByteEqual": true
+      },
+      "banners": [],
+      "verdict": "MATCHES"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Cutting willow logs:",
+      "page": "Money making guide/Cutting willow logs",
+      "storedTitle": "Cutting willow logs",
+      "storedPageId": 848946,
+      "storedFingerprint": 1921356076,
+      "resolvedTitle": "Money making guide/Cutting willow logs",
+      "resolvedPageId": 848946,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 169,
+        "name": "Cutting willow logs",
+        "category": "Gathering",
+        "members": 0,
+        "profit": 1648080,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Woodcutting 20"
+          },
+          {
+            "type": "item",
+            "label": "Rune hatchet"
+          },
+          {
+            "type": "item",
+            "label": "Willow wood box"
+          }
+        ],
+        "description": "Five willows are located southwest of Draynor bank. A full load of 28 takes approximately 120 seconds at 90+ Woodcutting. Cutting willows is also one of the fastest ways to train Woodcutting in f2p (cutting maple logs or yew logs may be slightly faster, although the latter cannot be stored in any f2p wood boxes).\n\nWillow logs are in high demand due to being raw materials for spirit weed incense sticks. While that is members-only, free players can make willow incense sticks. This requires 30 Firemaking and gives 36 Firemaking xp per stick (which consumes 2 logs each). Since sticks are stackable, this negates the need for banking, helpful if using any spot other than Draynor. It takes about 160 seconds per 13 sticks, or a profit of per hour (includes both chopping and crafting).\n\n==References==",
+        "fingerprint": 1921356076,
+        "pageId": 848946
+      },
+      "live": {
+        "pageId": 848946,
+        "revisionId": null,
+        "name": "Cutting willow logs",
+        "category": "Gathering",
+        "members": 0,
+        "profit": 1648080,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Woodcutting 20"
+          },
+          {
+            "type": "item",
+            "label": "Rune hatchet"
+          },
+          {
+            "type": "item",
+            "label": "Willow wood box"
+          }
+        ],
+        "description": "Five willows are located southwest of Draynor bank. A full load of 28 takes approximately 120 seconds at 90+ Woodcutting. Cutting willows is also one of the fastest ways to train Woodcutting in f2p (cutting maple logs or yew logs may be slightly faster, although the latter cannot be stored in any f2p wood boxes).\n\nWillow logs are in high demand due to being raw materials for spirit weed incense sticks. While that is members-only, free players can make willow incense sticks. This requires 30 Firemaking and gives 36 Firemaking xp per stick (which consumes 2 logs each). Since sticks are stackable, this negates the need for banking, helpful if using any spot other than Draynor. It takes about 160 seconds per 13 sticks, or a profit of per hour (includes both chopping and crafting).\n\n==References=="
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 1921356076,
+        "fingerprintEqual": true,
+        "wikitextByteEqual": true
+      },
+      "banners": [
+        {
+          "context": "{{Obsolete|Woodcutting mechanics were changed with the [[Update:Woodcutters' Grove & Parcels from the Dead - This Week In RuneScape"
+        }
+      ],
+      "verdict": "DIFFERS"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Defeating Croesus:",
+      "page": "Money making guide/Defeating Croesus",
+      "storedTitle": "Defeating Croesus",
+      "storedPageId": 848934,
+      "storedFingerprint": 2711295637,
+      "resolvedTitle": "Money making guide/Defeating Croesus",
+      "resolvedPageId": 848934,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 170,
+        "name": "Defeating Croesus",
+        "category": "Gathering",
+        "members": 1,
+        "profit": 58492665,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Construction 80"
+          },
+          {
+            "type": "skill",
+            "label": "Woodcutting 80"
+          },
+          {
+            "type": "skill",
+            "label": "Mining 80"
+          },
+          {
+            "type": "skill",
+            "label": "Fishing 80"
+          },
+          {
+            "type": "skill",
+            "label": "Hunter 80"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "item",
+            "label": "Pontifex shadow ring"
+          },
+          {
+            "type": "item",
+            "label": "Artificer's measure"
+          },
+          {
+            "type": "item",
+            "label": "Sana's fyrtorch"
+          },
+          {
+            "type": "item",
+            "label": "Orthen furnace core"
+          },
+          {
+            "type": "item",
+            "label": "Bogolin sogtorch"
+          },
+          {
+            "type": "item",
+            "label": "Logs (type)"
+          },
+          {
+            "type": "item",
+            "label": "Extreme hunter flask (6)"
+          },
+          {
+            "type": "item",
+            "label": "Fishing rod-o-matic"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within"
+          },
+          {
+            "type": "other",
+            "label": "Dive"
+          },
+          {
+            "type": "other",
+            "label": "Bladed Dive"
+          },
+          {
+            "type": "other",
+            "label": "Double Surge codex"
+          }
+        ],
+        "description": "The profit rate assumes kills per hour in 4-person teams without splitting drops. It also assumes that you hit the maximum contribution threshold to receive 12 lootpiles. Your actual profit may be higher or lower depending on your speed, drops and failures.",
+        "fingerprint": 2711295637,
+        "pageId": 848934
+      },
+      "live": {
+        "pageId": 848934,
+        "revisionId": null,
+        "name": "Defeating Croesus",
+        "category": "Gathering",
+        "members": 1,
+        "profit": 58492665,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Construction 80"
+          },
+          {
+            "type": "skill",
+            "label": "Woodcutting 80"
+          },
+          {
+            "type": "skill",
+            "label": "Mining 80"
+          },
+          {
+            "type": "skill",
+            "label": "Fishing 80"
+          },
+          {
+            "type": "skill",
+            "label": "Hunter 80"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "item",
+            "label": "Pontifex shadow ring"
+          },
+          {
+            "type": "item",
+            "label": "Artificer's measure"
+          },
+          {
+            "type": "item",
+            "label": "Sana's fyrtorch"
+          },
+          {
+            "type": "item",
+            "label": "Orthen furnace core"
+          },
+          {
+            "type": "item",
+            "label": "Bogolin sogtorch"
+          },
+          {
+            "type": "item",
+            "label": "Logs (type)"
+          },
+          {
+            "type": "item",
+            "label": "Extreme hunter flask (6)"
+          },
+          {
+            "type": "item",
+            "label": "Fishing rod-o-matic"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within"
+          },
+          {
+            "type": "other",
+            "label": "Dive"
+          },
+          {
+            "type": "other",
+            "label": "Bladed Dive"
+          },
+          {
+            "type": "other",
+            "label": "Double Surge codex"
+          }
+        ],
+        "description": "The profit rate assumes kills per hour in 4-person teams without splitting drops. It also assumes that you hit the maximum contribution threshold to receive 12 lootpiles. Your actual profit may be higher or lower depending on your speed, drops and failures."
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 2711295637,
+        "fingerprintEqual": true,
+        "wikitextByteEqual": true
+      },
+      "banners": [],
+      "verdict": "MATCHES"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Defeating the Ghrazi Blood Knights:",
+      "page": "Money making guide/Defeating the Ghrazi Blood Knights",
+      "storedTitle": "Defeating the Ghrazi Blood Knights",
+      "storedPageId": 1160613,
+      "storedFingerprint": 2967468467,
+      "resolvedTitle": "Money making guide/Defeating the Ghrazi Blood Knights",
+      "resolvedPageId": 1160613,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 171,
+        "name": "Defeating the Ghrazi Blood Knights",
+        "category": "Combat/High",
+        "members": 1,
+        "profit": 50740091,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Attack 90"
+          },
+          {
+            "type": "skill",
+            "label": "Ranged 90"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Necromancy 90"
+          },
+          {
+            "type": "skill",
+            "label": "Defence 90"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 106"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 89"
+          },
+          {
+            "type": "item",
+            "label": "Armoury"
+          },
+          {
+            "type": "item",
+            "label": "Armoury"
+          },
+          {
+            "type": "item",
+            "label": "Armoury"
+          },
+          {
+            "type": "item",
+            "label": "Extreme antisanguine (4)"
+          }
+        ],
+        "description": "This guide is not assuming hybridding methods, which often provide significantly more kills per hour. \n\nCommon drops are speculative based on the wording of GBK rates given by Jagex.",
+        "fingerprint": 2967468467,
+        "pageId": 1160613
+      },
+      "live": {
+        "pageId": 1160613,
+        "revisionId": null,
+        "name": "Defeating the Ghrazi Blood Knights",
+        "category": "Combat/High",
+        "members": 1,
+        "profit": 50658594,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Attack 90"
+          },
+          {
+            "type": "skill",
+            "label": "Ranged 90"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Necromancy 90"
+          },
+          {
+            "type": "skill",
+            "label": "Defence 90"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 106"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 89"
+          },
+          {
+            "type": "item",
+            "label": "Armoury"
+          },
+          {
+            "type": "item",
+            "label": "Armoury"
+          },
+          {
+            "type": "item",
+            "label": "Armoury"
+          },
+          {
+            "type": "item",
+            "label": "Extreme antisanguine (4)"
+          }
+        ],
+        "description": "This guide is not assuming hybridding methods, which often provide significantly more kills per hour. \n\nCommon drops are speculative based on the wording of GBK rates given by Jagex."
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": false,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 1122206068,
+        "fingerprintEqual": false,
+        "wikitextByteEqual": true
+      },
+      "banners": [],
+      "verdict": "DIFFERS"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Duo Amascut:",
+      "page": "Money making guide/Duo Amascut",
+      "storedTitle": "Duo Amascut",
+      "storedPageId": 1158636,
+      "storedFingerprint": 11398828,
+      "resolvedTitle": "Money making guide/Duo Amascut",
+      "resolvedPageId": 1158636,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 172,
+        "name": "Duo Amascut",
+        "category": "Combat/High",
+        "members": 1,
+        "profit": 142894079,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Attack 99"
+          },
+          {
+            "type": "skill",
+            "label": "Ranged 99"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 99"
+          },
+          {
+            "type": "skill",
+            "label": "Necromancy 99"
+          },
+          {
+            "type": "skill",
+            "label": "Defence 99"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 106"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 89"
+          },
+          {
+            "type": "item",
+            "label": "Armoury"
+          },
+          {
+            "type": "item",
+            "label": "Armoury"
+          }
+        ],
+        "description": "The profit rate assumes kills per hour. Your actual profit may be higher or lower depending on your kill speed, drop rates, and deaths.",
+        "fingerprint": 11398828,
+        "pageId": 1158636
+      },
+      "live": {
+        "pageId": 1158636,
+        "revisionId": null,
+        "name": "Duo Amascut",
+        "category": "Combat/High",
+        "members": 1,
+        "profit": 143600340,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Attack 99"
+          },
+          {
+            "type": "skill",
+            "label": "Ranged 99"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 99"
+          },
+          {
+            "type": "skill",
+            "label": "Necromancy 99"
+          },
+          {
+            "type": "skill",
+            "label": "Defence 99"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 106"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 89"
+          },
+          {
+            "type": "item",
+            "label": "Armoury"
+          },
+          {
+            "type": "item",
+            "label": "Armoury"
+          }
+        ],
+        "description": "The profit rate assumes kills per hour. Your actual profit may be higher or lower depending on your kill speed, drop rates, and deaths."
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": false,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 2417819827,
+        "fingerprintEqual": false,
+        "wikitextByteEqual": true
+      },
+      "banners": [],
+      "verdict": "DIFFERS"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Enchanting Enlightened amulets:",
+      "page": "Money making guide/Enchanting Enlightened amulets",
+      "storedTitle": "Enchanting Enlightened amulets",
+      "storedPageId": 904932,
+      "storedFingerprint": 3048665176,
+      "resolvedTitle": "Money making guide/Enchanting Enlightened amulets",
+      "resolvedPageId": 904932,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 174,
+        "name": "Enchanting Enlightened amulets",
+        "category": "Processing",
+        "members": 1,
+        "profit": 47328480,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Magic 49"
+          },
+          {
+            "type": "item",
+            "label": "Staff of fire"
+          }
+        ],
+        "description": "Enlightened amulets are in demand from players completing clue scrolls. Due to the high margin it may be worth buying topaz amulets above mid in the GE to start enchanting sooner, however this will reduce profit per hour.\n\nMake a preset of 27 topaz amulets and 27 cosmic runes, don't forget to wield the staff of fire to remove the need of any fire runes. Now the player is ready to enchant the amulets by using the Lvl-3 Enchant spell in the magic book. It's recommended to move this spell to your action bar for better efficiency. This action (with banking) takes around 34 seconds making it possible to enchant up to 2,858 amulets an hour\n\nThe buy limit per 4 hours is 5,000. You will have to wait 1 hour and 45 minutes before you can buy more off the Grand Exchange. It is possible to work around the limit by letting the order fill while doing other activities, directly trading with other players, or by using alternate accounts.",
+        "fingerprint": 3048665176,
+        "pageId": 904932
+      },
+      "live": {
+        "pageId": 904932,
+        "revisionId": null,
+        "name": "Enchanting Enlightened amulets",
+        "category": "Processing",
+        "members": 1,
+        "profit": 47328480,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Magic 49"
+          },
+          {
+            "type": "item",
+            "label": "Staff of fire"
+          }
+        ],
+        "description": "Enlightened amulets are in demand from players completing clue scrolls. Due to the high margin it may be worth buying topaz amulets above mid in the GE to start enchanting sooner, however this will reduce profit per hour.\n\nMake a preset of 27 topaz amulets and 27 cosmic runes, don't forget to wield the staff of fire to remove the need of any fire runes. Now the player is ready to enchant the amulets by using the Lvl-3 Enchant spell in the magic book. It's recommended to move this spell to your action bar for better efficiency. This action (with banking) takes around 34 seconds making it possible to enchant up to 2,858 amulets an hour\n\nThe buy limit per 4 hours is 5,000. You will have to wait 1 hour and 45 minutes before you can buy more off the Grand Exchange. It is possible to work around the limit by letting the order fill while doing other activities, directly trading with other players, or by using alternate accounts."
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 3048665176,
+        "fingerprintEqual": true,
+        "wikitextByteEqual": true
+      },
+      "banners": [],
+      "verdict": "MATCHES"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Enchanting Traveller's necklaces:",
+      "page": "Money making guide/Enchanting Traveller's necklaces",
+      "storedTitle": "Enchanting Traveller's necklaces",
+      "storedPageId": 904920,
+      "storedFingerprint": 1933869151,
+      "resolvedTitle": "Money making guide/Enchanting Traveller's necklaces",
+      "resolvedPageId": 904920,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 173,
+        "name": "Enchanting Traveller's necklaces",
+        "category": "Processing",
+        "members": 1,
+        "profit": 4024064,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Magic 27"
+          },
+          {
+            "type": "item",
+            "label": "Staff of air"
+          }
+        ],
+        "description": "Traveller's necklaces are in high demand from players completing clue scrolls. Due to the high margin it may be worth buying jade necklaces above mid in the GE to start enchanting sooner, however this will reduce profit per hour.\n\nMake a preset of 27 jade necklaces and 27 cosmic runes, don't forget to wield the staff of air or air battlestaff to remove the need of any air runes. Now the player is ready to enchant the amulets by using the Lvl-2 Enchant spell in the magic book. It's recommended to move this spell to your action bar for better efficiency. This action (with banking) takes around 34 seconds making it possible to enchant up to 2,858 amulets an hour\n\nThe buy limit per 4 hours is 5,000. You will have to wait 1 hour and 45 minutes before you can buy more off the Grand Exchange. It is possible to work around the limit by letting the order fill while doing other activities, directly trading with other players, or by using alternate accounts.\n\nIt may be worthwhile making the jade necklaces yourself due to the low sell rate in the GE.",
+        "fingerprint": 1933869151,
+        "pageId": 904920
+      },
+      "live": {
+        "pageId": 904920,
+        "revisionId": null,
+        "name": "Enchanting Traveller's necklaces",
+        "category": "Processing",
+        "members": 1,
+        "profit": 4024064,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Magic 27"
+          },
+          {
+            "type": "item",
+            "label": "Staff of air"
+          }
+        ],
+        "description": "Traveller's necklaces are in high demand from players completing clue scrolls. Due to the high margin it may be worth buying jade necklaces above mid in the GE to start enchanting sooner, however this will reduce profit per hour.\n\nMake a preset of 27 jade necklaces and 27 cosmic runes, don't forget to wield the staff of air or air battlestaff to remove the need of any air runes. Now the player is ready to enchant the amulets by using the Lvl-2 Enchant spell in the magic book. It's recommended to move this spell to your action bar for better efficiency. This action (with banking) takes around 34 seconds making it possible to enchant up to 2,858 amulets an hour\n\nThe buy limit per 4 hours is 5,000. You will have to wait 1 hour and 45 minutes before you can buy more off the Grand Exchange. It is possible to work around the limit by letting the order fill while doing other activities, directly trading with other players, or by using alternate accounts.\n\nIt may be worthwhile making the jade necklaces yourself due to the low sell rate in the GE."
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 1933869151,
+        "fingerprintEqual": true,
+        "wikitextByteEqual": true
+      },
+      "banners": [],
+      "verdict": "MATCHES"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Enchanting amulets of defence:",
+      "page": "Money making guide/Enchanting amulets of defence",
+      "storedTitle": "Enchanting amulets of defence",
+      "storedPageId": 714993,
+      "storedFingerprint": 3394115929,
+      "resolvedTitle": "Money making guide/Enchanting amulets of defence",
+      "resolvedPageId": 714993,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 175,
+        "name": "Enchanting amulets of defence",
+        "category": "Processing",
+        "members": 0,
+        "profit": 3501050,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Magic 27"
+          },
+          {
+            "type": "item",
+            "label": "Staff of air"
+          }
+        ],
+        "description": "For this method the player needs to stand close to a bank. Make a bank preset of 27 emerald amulets and 27 cosmic runes, and wield the staff of air to remove the need of any air runes. Enchant the amulets by using the Lvl-2 Enchant spell, preferably placed on an action bar for better efficiency. This action (with banking) takes around 34 seconds making it possible to enchant up to 2,858 amulets an hour.\n\nThe buy limit per 4 hours is 5,000. You will have to wait 1 hour and 45 minutes before you can buy more off the Grand Exchange. It is possible to work around the limit by letting the order fill while doing other activities, directly trading with other players, or by using alternate accounts.\n\nSee also Money making guide/Crafting emerald jewellery.",
+        "fingerprint": 3394115929,
+        "pageId": 714993
+      },
+      "live": {
+        "pageId": 714993,
+        "revisionId": null,
+        "name": "Enchanting amulets of defence",
+        "category": "Processing",
+        "members": 0,
+        "profit": 3501050,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Magic 27"
+          },
+          {
+            "type": "item",
+            "label": "Staff of air"
+          }
+        ],
+        "description": "For this method the player needs to stand close to a bank. Make a bank preset of 27 emerald amulets and 27 cosmic runes, and wield the staff of air to remove the need of any air runes. Enchant the amulets by using the Lvl-2 Enchant spell, preferably placed on an action bar for better efficiency. This action (with banking) takes around 34 seconds making it possible to enchant up to 2,858 amulets an hour.\n\nThe buy limit per 4 hours is 5,000. You will have to wait 1 hour and 45 minutes before you can buy more off the Grand Exchange. It is possible to work around the limit by letting the order fill while doing other activities, directly trading with other players, or by using alternate accounts.\n\nSee also Money making guide/Crafting emerald jewellery."
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 3394115929,
+        "fingerprintEqual": true,
+        "wikitextByteEqual": true
+      },
+      "banners": [],
+      "verdict": "MATCHES"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Enchanting ascendri bolts:",
+      "page": "Money making guide/Enchanting ascendri bolts",
+      "storedTitle": "Enchanting ascendri bolts",
+      "storedPageId": 937842,
+      "storedFingerprint": 2441637197,
+      "resolvedTitle": "Money making guide/Enchanting ascendri bolts",
+      "resolvedPageId": 937842,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 176,
+        "name": "Enchanting ascendri bolts",
+        "category": "Processing",
+        "members": null,
+        "profit": 5244000,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "item",
+            "label": "Staff of fire"
+          }
+        ],
+        "description": "Ascendri bolts (e) have a relatively high High Alchemy price and a high trade volume, so many players put them in the Alchemiser mk. II for passive profit.\n\nThe Enchant Crossbow Bolt (Ascendri) spell enchants 10 bolts at a time, using one cosmic rune, one death rune and 20 fire runes. Use a staff of fire for free fire runes. Click the Enchant Crossbow Bolt magic spell, which opens a menu to enchant bolts. 60 sets of 10 bolts can be made using the menu, taking approximately 142 seconds. This gives a theoretical upper limit of 15,000 enchanted Ascendri bolts per hour. As all inputs and outputs are stackable, there is no requirement to bank and this technique can be done anywhere.\n\nIf you prefer a more active method, it is possible using Tick manipulation to quadruple your profit and magic XP, by clicking on the Enchant Crossbow Bolt spell each Game tick, and confirming each click with your space bar. This method is high-intensity and is only maintanable over short periods of time, however it can be useful for clearing through your GE limit of bolts to fill Alchemiser mk. II.\n\nThe bolt market is fairly volatile, so test the profit of one set of bolts before you buy the runes and bolts in bulk. Maximise your profit by buying one Ascendri bolt (e) instantly, and sell all of yours for slightly less than what you paid. They may take a while to sell, but an extra 100 coins per bolt can double your profit.",
+        "fingerprint": 2441637197,
+        "pageId": 937842
+      },
+      "live": {
+        "pageId": 937842,
+        "revisionId": null,
+        "name": "Enchanting ascendri bolts",
+        "category": "Processing",
+        "members": null,
+        "profit": 5244000,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "item",
+            "label": "Staff of fire"
+          }
+        ],
+        "description": "Ascendri bolts (e) have a relatively high High Alchemy price and a high trade volume, so many players put them in the Alchemiser mk. II for passive profit.\n\nThe Enchant Crossbow Bolt (Ascendri) spell enchants 10 bolts at a time, using one cosmic rune, one death rune and 20 fire runes. Use a staff of fire for free fire runes. Click the Enchant Crossbow Bolt magic spell, which opens a menu to enchant bolts. 60 sets of 10 bolts can be made using the menu, taking approximately 142 seconds. This gives a theoretical upper limit of 15,000 enchanted Ascendri bolts per hour. As all inputs and outputs are stackable, there is no requirement to bank and this technique can be done anywhere.\n\nIf you prefer a more active method, it is possible using Tick manipulation to quadruple your profit and magic XP, by clicking on the Enchant Crossbow Bolt spell each Game tick, and confirming each click with your space bar. This method is high-intensity and is only maintanable over short periods of time, however it can be useful for clearing through your GE limit of bolts to fill Alchemiser mk. II.\n\nThe bolt market is fairly volatile, so test the profit of one set of bolts before you buy the runes and bolts in bulk. Maximise your profit by buying one Ascendri bolt (e) instantly, and sell all of yours for slightly less than what you paid. They may take a while to sell, but an extra 100 coins per bolt can double your profit."
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 2441637197,
+        "fingerprintEqual": true,
+        "wikitextByteEqual": true
+      },
+      "banners": [],
+      "verdict": "MATCHES"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Enchanting bakriminel bolts:",
+      "page": "Money making guide/Enchanting bakriminel bolts",
+      "storedTitle": "Enchanting Opal bakriminel bolts (e)",
+      "storedPageId": 865828,
+      "storedFingerprint": 3968473282,
+      "resolvedTitle": "Money making guide/Enchanting bakriminel bolts",
+      "resolvedPageId": 865828,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 177,
+        "name": "Enchanting Opal bakriminel bolts (e)",
+        "category": "Processing",
+        "members": 1,
+        "profit": 4003047,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Fletching 89"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 89"
+          },
+          {
+            "type": "item",
+            "label": "Elemental battlestaff"
+          }
+        ],
+        "description": null,
+        "fingerprint": 3968473282,
+        "pageId": 865828
+      },
+      "live": {
+        "pageId": 865828,
+        "revisionId": null,
+        "name": "Enchanting Opal bakriminel bolts (e)",
+        "category": "Processing",
+        "members": 1,
+        "profit": 4003047,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Fletching 89"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 89"
+          },
+          {
+            "type": "item",
+            "label": "Elemental battlestaff"
+          }
+        ],
+        "description": null
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 3968473282,
+        "fingerprintEqual": true,
+        "wikitextByteEqual": true
+      },
+      "banners": [],
+      "verdict": "MATCHES"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Enchanting onyx bolts:",
+      "page": "Money making guide/Enchanting onyx bolts",
+      "storedTitle": "Enchanting Onyx bolts",
+      "storedPageId": 460417,
+      "storedFingerprint": 978985674,
+      "resolvedTitle": "Money making guide/Enchanting onyx bolts",
+      "resolvedPageId": 460417,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 178,
+        "name": "Enchanting Onyx bolts",
+        "category": "Processing",
+        "members": null,
+        "profit": 3534000,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Magic 87"
+          },
+          {
+            "type": "item",
+            "label": "Staff of fire"
+          }
+        ],
+        "description": "The Enchant Crossbow Bolt (Onyx) spell enchants 10 bolts at a time, using one cosmic rune, one death rune and 20 fire runes. Use a staff of fire for free fire runes. Click the Enchant Crossbow Bolt magic spell, which opens a menu to enchant bolts. 60 sets of 10 bolts can be made using the menu, taking approximately 142 seconds. This gives a theoretical upper limit of 15,000 enchanted Onyx bolts per hour. As all inputs and outputs are stackable, there is no requirement to bank and this technique can be done anywhere.\n\nIf you prefer a more active method, it is possible using Tick manipulation to quadruple your profit and magic XP, by clicking on the Enchant Crossbow Bolt spell each Game tick, and confirming each click with your space bar. This method is high-intensity and is only maintanable over short periods of time, however it can be useful for clearing through your GE limit of bolts to fill Alchemiser mk. II.\n\nThe bolt market is fairly volatile, so test the profit of one set of bolts before you buy the runes and bolts in bulk. Maximise your profit by buying one Onyx bolt (e) instantly, and sell all of yours for slightly less than what you paid. They may take a while to sell, but an extra 100 coins per bolt can double your profit.",
+        "fingerprint": 978985674,
+        "pageId": 460417
+      },
+      "live": {
+        "pageId": 460417,
+        "revisionId": null,
+        "name": "Enchanting Onyx bolts",
+        "category": "Processing",
+        "members": null,
+        "profit": 3534000,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Magic 87"
+          },
+          {
+            "type": "item",
+            "label": "Staff of fire"
+          }
+        ],
+        "description": "The Enchant Crossbow Bolt (Onyx) spell enchants 10 bolts at a time, using one cosmic rune, one death rune and 20 fire runes. Use a staff of fire for free fire runes. Click the Enchant Crossbow Bolt magic spell, which opens a menu to enchant bolts. 60 sets of 10 bolts can be made using the menu, taking approximately 142 seconds. This gives a theoretical upper limit of 15,000 enchanted Onyx bolts per hour. As all inputs and outputs are stackable, there is no requirement to bank and this technique can be done anywhere.\n\nIf you prefer a more active method, it is possible using Tick manipulation to quadruple your profit and magic XP, by clicking on the Enchant Crossbow Bolt spell each Game tick, and confirming each click with your space bar. This method is high-intensity and is only maintanable over short periods of time, however it can be useful for clearing through your GE limit of bolts to fill Alchemiser mk. II.\n\nThe bolt market is fairly volatile, so test the profit of one set of bolts before you buy the runes and bolts in bulk. Maximise your profit by buying one Onyx bolt (e) instantly, and sell all of yours for slightly less than what you paid. They may take a while to sell, but an extra 100 coins per bolt can double your profit."
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 978985674,
+        "fingerprintEqual": true,
+        "wikitextByteEqual": true
+      },
+      "banners": [],
+      "verdict": "MATCHES"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Enchanting rings of respawn:",
+      "page": "Money making guide/Enchanting rings of respawn",
+      "storedTitle": "Enchanting rings of respawn",
+      "storedPageId": 904933,
+      "storedFingerprint": 497865607,
+      "resolvedTitle": "Money making guide/Enchanting rings of respawn",
+      "resolvedPageId": 904933,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 179,
+        "name": "Enchanting rings of respawn",
+        "category": "Processing",
+        "members": 1,
+        "profit": 35282010,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Magic 27"
+          },
+          {
+            "type": "item",
+            "label": "Staff of air"
+          }
+        ],
+        "description": "Rings of respawn are in demand from players completing clue scrolls. Due to the high margin it may be worth buying jade rings above mid in the GE to start enchanting sooner, however this will reduce profit per hour.\n\nMake a preset of 27 jade rings and 27 cosmic runes, don't forget to wield the staff of air or air battlestaff to remove the need of any air runes. Now the player is ready to enchant the amulets by using the Lvl-2 Enchant spell in the standard spellbook. It's recommended to move this spell to your action bar for better efficiency. This action (with banking) takes around 34 seconds making it possible to enchant up to 2,858 amulets an hour\n\nThe buy limit per 4 hours is 5,000. You will have to wait 1 hour and 45 minutes before you can buy more off the Grand Exchange. It is possible to work around the limit by letting the order fill while doing other activities, directly trading with other players, or by using alternate accounts.\n\nIt may be worthwhile making the jade rings yourself due to the low sell rate in the GE.",
+        "fingerprint": 497865607,
+        "pageId": 904933
+      },
+      "live": {
+        "pageId": 904933,
+        "revisionId": null,
+        "name": "Enchanting rings of respawn",
+        "category": "Processing",
+        "members": 1,
+        "profit": 35282010,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Magic 27"
+          },
+          {
+            "type": "item",
+            "label": "Staff of air"
+          }
+        ],
+        "description": "Rings of respawn are in demand from players completing clue scrolls. Due to the high margin it may be worth buying jade rings above mid in the GE to start enchanting sooner, however this will reduce profit per hour.\n\nMake a preset of 27 jade rings and 27 cosmic runes, don't forget to wield the staff of air or air battlestaff to remove the need of any air runes. Now the player is ready to enchant the amulets by using the Lvl-2 Enchant spell in the standard spellbook. It's recommended to move this spell to your action bar for better efficiency. This action (with banking) takes around 34 seconds making it possible to enchant up to 2,858 amulets an hour\n\nThe buy limit per 4 hours is 5,000. You will have to wait 1 hour and 45 minutes before you can buy more off the Grand Exchange. It is possible to work around the limit by letting the order fill while doing other activities, directly trading with other players, or by using alternate accounts.\n\nIt may be worthwhile making the jade rings yourself due to the low sell rate in the GE."
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 497865607,
+        "fingerprintEqual": true,
+        "wikitextByteEqual": true
+      },
+      "banners": [],
+      "verdict": "MATCHES"
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Excavating Castra debris:",
+      "page": "Money making guide/Excavating Castra debris",
+      "storedTitle": "Excavating Castra debris",
+      "storedPageId": 1080891,
+      "storedFingerprint": 1804845616,
+      "resolvedTitle": "Money making guide/Excavating Castra debris",
+      "resolvedPageId": 1080891,
+      "missing": false,
+      "redirected": false,
+      "stored": {
+        "id": 180,
+        "name": "Excavating Castra debris",
+        "category": "Gathering",
+        "members": 0,
+        "profit": 1052860,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 20"
+          },
+          {
+            "type": "item",
+            "label": "Steel mattock"
+          },
+          {
+            "type": "item",
+            "label": "Archaeological soil box"
+          }
+        ],
+        "description": "Castra debris are found south of the entrance in Kharid-et Dig Site. Just next to the prison door. \n\nThis method assumes a level 20 Archaeology and that you follow time sprites, intently. The profit rate assumes 400 gatherings per hour. Your actual profit may be higher or lower depending on your drop rates, and intensity.\n\nThe main difference between Excavating Venator remains and this method is utilising the Kharid-et Dig Site's close proximity to materials cart for depositing the materials and filling the archaeological soil box with ancient gravel. Making the player spend less time travelling to the bank, which is located outside the dig site entrance, and more time gathering.",
+        "fingerprint": 1804845616,
+        "pageId": 1080891
+      },
+      "live": {
+        "pageId": 1080891,
+        "revisionId": null,
+        "name": "Excavating Castra debris",
+        "category": "Gathering",
+        "members": 0,
+        "profit": 1044020,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 20"
+          },
+          {
+            "type": "item",
+            "label": "Steel mattock"
+          },
+          {
+            "type": "item",
+            "label": "Archaeological soil box"
+          }
+        ],
+        "description": "Castra debris are found south of the entrance in Kharid-et Dig Site. Just next to the prison door. \n\nThis method assumes a level 20 Archaeology and that you follow time sprites, intently. The profit rate assumes 400 gatherings per hour. Your actual profit may be higher or lower depending on your drop rates, and intensity.\n\nThe main difference between Excavating Venator remains and this method is utilising the Kharid-et Dig Site's close proximity to materials cart for depositing the materials and filling the archaeological soil box with ancient gravel. Making the player spend less time travelling to the bank, which is located outside the dig site entrance, and more time gathering."
+      },
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": false,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "urlEqual": true,
+        "fingerprintRecomputed": 2749090973,
+        "fingerprintEqual": false,
+        "wikitextByteEqual": true
+      },
+      "banners": [],
+      "verdict": "DIFFERS"
+    }
+  ],
+  "duplicateNamesInBatch": [
+    [
+      "creating equipment siphons",
+      [
+        "Money making guide/Creating equipment siphon",
+        "Money making guide/Creating equipment siphons"
+      ]
+    ]
+  ]
+}
