@@ -269,6 +269,12 @@ function harvestRecipes(rows, byName) {
       continue;
     }
     const tuple = JSON.stringify([row.page_name, outputs, materials]);
+    // Figures-only is correct here, unlike harvestMmg's tuple (#1419): a
+    // recipe row's stored identity is variantKeyFromEntries — a hash of these
+    // same figures — so two rows of one page with identical outputs and
+    // materials share one identity and cannot store as two rows regardless;
+    // a real same-page recipe variant always differs in materials or outputs
+    // (F2P vs Members essence, material tiers) and never enters this branch.
     if (seen.has(tuple)) {
       skipped++;
       continue;
@@ -652,7 +658,16 @@ function harvestMmg(rows, byName, storedVariants = []) {
       skipped++; // nothing interpretable per-iteration
       continue;
     }
-    const tuple = JSON.stringify([row.page_name, inputs, outputs]);
+    const versionLabel =
+      typeof data.version === 'string' && data.version.trim() !== ''
+        ? data.version.trim()
+        : null;
+    // The tuple must match the stored identity below, not the figures alone:
+    // the dedupe exists for the Cargo cache repeating identical rows, but two
+    // same-figure variants of one page whose Version labels differ (Necromancy
+    // vs Melee on "Killing abyssal beasts") are distinct identities and must
+    // both store (#1419).
+    const tuple = JSON.stringify([row.page_name, versionLabel, inputs, outputs]);
     if (seen.has(tuple)) {
       skipped++;
       continue;
@@ -686,10 +701,6 @@ function harvestMmg(rows, byName, storedVariants = []) {
     const activity = stripWikiLinks(data.activity).trim();
     const description = `${activity}${data.isperkill === true ? ' (per kill)' : ''}`.slice(0, DESCRIPTION_MAX);
 
-    const versionLabel =
-      typeof data.version === 'string' && data.version.trim() !== ''
-        ? data.version.trim()
-        : null;
     const mmgInputs = inputs.map(methodEntry);
     const mmgOutputs = outputs.map(methodEntry);
     methods.push({
