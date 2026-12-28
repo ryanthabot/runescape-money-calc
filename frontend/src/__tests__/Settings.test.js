@@ -401,7 +401,7 @@ describe('Settings: Sources', () => {
       'Jagex'
     ]);
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
-      'https://runescape.wiki/',
+      'https://runescape.wiki/w/RuneScape%20Wiki',
       'https://weirdgloop.org/',
       'https://www.runescape.com/'
     ]);

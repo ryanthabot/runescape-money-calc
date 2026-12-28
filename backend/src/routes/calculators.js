@@ -1430,7 +1430,9 @@ router.get('/smithing', async (req, res, next) => {
       not_covered: result.not_covered,
       wiki: {
         page: 'Module:Smithing profit calculator',
-        url: 'https://runescape.wiki/w/Module:Smithing_profit_calculator',
+        // The canonical pageUrl form of the recorded title: the checker pins
+        // every rendered wiki anchor to it (e2e/link-check.js).
+        url: 'https://runescape.wiki/w/Module:Smithing%20profit%20calculator',
         data_url: 'https://runescape.wiki/w/Module:Smithing_profit_calculator/Data',
         accessed: '2026-12-20'
       }
