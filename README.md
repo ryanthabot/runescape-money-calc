@@ -188,7 +188,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   The table lives in `backend/src/data/smithing-profit.json` with the wiki link and
   access date. The Calculators page now ships a Smithing screen over this route:
   pick a metal, see the ranked rows with profit per item and per XP, the
-  high-alch cross-check, and the route's not_covered list.
+  high-alch cross-check, and the route's not_covered list. `?profile=<name>`
+  annotates every row with what a stored character can do and `&can_do=1` keeps
+  only the rows it can smith (see Player profile).
 - **PvM drop value** — `GET /api/calculators/drops?monster=&kills_per_hour=` prices a
   monster page's harvested drop table at live prices: expected value per kill over the
   exactly-known lines, and value per hour at the player's own kill rate. Each line
@@ -199,15 +201,22 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   and any other positive Drop Value whose item resolves in the catalogue but has no positive
   high-alchemy value is treated as an altvalue in a currency the data does not record, labelled
   non-coin and kept out of the cross-check; an item the catalogue does not resolve is labelled
-  `unverifiable (item absent from catalogue)` instead). Its coverage names the lines considered,
-  the included count and every exclusion reason. No screen yet.
+  `unverifiable (item absent from catalogue)` instead). Its coverage names the lines
+  considered, the included count and every exclusion reason. `?profile=<name>`
+  annotates each monster version with what a stored character can fight — its Slayer
+  level — with a members-only monster reported as one the profile cannot check
+  (membership is not stored), never filtered; `&can_do=1` keeps only the versions the
+  character can fight. No screen yet.
 - **Farming money-maker** — `GET /api/calculators/farming?seed=&level=&compost=&seeds_planted=&secateurs=&amulet=&ring_of_whispers=&outfit=`
   prices one seed from the harvested `farming_seeds` store through the wiki's harvest-lives
   yield formulation: expected yield per patch, profit per patch-run and profit per hour. Seed,
   crop and every protection payment carry their price kind and age; an unknown price makes the
   affected figures null with `prices_known: false` and names the price. Predetermined-yield
   crops are answered as not covered with the reason and the store's wiki-stated yield. It
-  complements Methods and never duplicates a Methods row. Data from the RuneScape Wiki.
+  complements Methods and never duplicates a Methods row. `?profile=<name>` checks the
+  seed's stored Farming level against a stored character (`&can_do=1` answers 404 for a
+  seed the character cannot grow yet) and defaults the yield input to the character's
+  own level, an explicit `?level=` still winning over it. Data from the RuneScape Wiki.
 - **Archaeology collections** — `GET /api/calculators/archaeology?collection=` transcribes the
   wiki's own collection-cost table (`Module:Archaeology collection costs`, the cost table on
   the Chronotes page) over the harvested `archaeology_*` store: per collection the materials
@@ -222,7 +231,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   `prices_known: false` for the figures it affects, never a 0.
   It states what it does not cover (disassembly is a separate money-maker, no
   Methods row duplicates it, the Grand Exchange tax and the donation bin's 40% are not
-  subtracted, only the outfit's flat XP buff). No screen yet. Data from the RuneScape Wiki.
+  subtracted, only the outfit's flat XP buff). `?profile=<name>` checks each
+  collection's stored Archaeology level against a stored character and `&can_do=1`
+  keeps only what it can make. No screen yet. Data from the RuneScape Wiki.
 - **Skill XP calculator** — `GET /api/calculators/xp?skill=&from=&to=` answers what
   reaching a level range in one skill costs and how long it takes. It takes a skill and
   a level range, converts it to XP with the shared XP curve, and ranks that skill's
@@ -261,10 +272,14 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   match the stored quest titles by name (case, punctuation and a leading "The" folded,
   parent labels spanning their subquests), so a method behind an uncompleted quest is
   reported and, with `&can_do=1`, dropped. Adding `&can_do=1` keeps only the methods the
-  character can do; an unknown profile is 404. The guides list and the machine
-  calculators take the same parameters (see Guides, Calculators). Item-possession
-  filtering is out of scope: the app holds no inventory data. The profile's screen waits
-  for the design lead.
+  character can do; an unknown profile is 404. The guides list, the machine calculators
+  and the four skill money-makers take the same parameters (see Guides, Calculators):
+  the drop calculator's monster versions (a members-only monster is one the profile
+  cannot check — membership is not stored — so it is reported, never filtered), the
+  farming seed's stored level (the character's own level then defaults the yield
+  input), the archaeology collections and the smithing rows. Item-possession filtering
+  is out of scope: the app holds no inventory data. The profile's screen waits for the
+  design lead.
 - **What to offer** — `GET /api/market/offer_hint?itemId=` turns the live feed into a
   placement hint: the suggested buy is the lower of the instant-buy price and the
   5-minute buy average, the suggested sell the higher of the instant-sell price and the
