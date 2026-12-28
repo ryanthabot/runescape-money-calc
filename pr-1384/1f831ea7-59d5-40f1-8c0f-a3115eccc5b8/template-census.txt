@@ -1,0 +1,137 @@
+## Money making guide/Big Game Hunter
+page id: 767025 | title resolution: Money making guide/Big Game Hunter | redirects: no | in Category:Obsolete money making guides: false
+template invocations (44): {"MMGWarning":1,"#vardefine":2,"mmgreq":31,"skill clickpic":1,"Mmgtable":3,"#var":6}
+Mmgtable invocations: [{"kind":"Mmgtable","exclude":null},{"kind":"Mmgtable","exclude":null},{"kind":"Mmgtable","exclude":null}]
+flag hits: none
+
+## Money making guide/Blessing extra fine sand
+page id: 853192 | title resolution: Money making guide/Blessing extra fine sand | redirects: no | in Category:Obsolete money making guides: false
+template invocations (4): {"MMGWarning":1,"Mmgtable":1,"mmgreq":2}
+Mmgtable invocations: [{"kind":"Mmgtable","exclude":null}]
+flag hits: none
+
+## Money making guide/Buying bagged plants
+page id: 457512 | title resolution: Money making guide/Buying bagged plants | redirects: no | in Category:Obsolete money making guides: true
+template invocations (3): {"MMGWarning":1,"Mmgtable recurring":1,"NPC map":1}
+Mmgtable invocations: [{"kind":"Mmgtable recurring","exclude":"Yes"}]
+flag hits: none
+
+## Money making guide/Buying balls of wool
+page id: 564997 | title resolution: Money making guide/Buying balls of wool | redirects: no | in Category:Obsolete money making guides: false
+template invocations (8): {"Mmgtable recurring":1,"mmgreq":6,"NPC map":1}
+Mmgtable invocations: [{"kind":"Mmgtable recurring","exclude":null}]
+flag hits: none
+
+## Money making guide/Buying bear fur
+page id: 714652 | title resolution: Money making guide/Buying bear fur | redirects: no | in Category:Obsolete money making guides: false
+template invocations (2): {"Mmgtable":1,"coins":1}
+Mmgtable invocations: [{"kind":"Mmgtable","exclude":null}]
+flag hits: none
+
+## Money making guide/Buying beer from Surula
+page id: 900859 | title resolution: Money making guide/Buying beer from Surula | redirects: no | in Category:Obsolete money making guides: true
+template invocations (7): {"MMGWarning":1,"Mmgtable":2,"mmgreq":4}
+Mmgtable invocations: [{"kind":"Mmgtable","exclude":"Yes"},{"kind":"Mmgtable","exclude":"Yes"}]
+flag hits: none
+
+## Money making guide/Buying beer in Varrock
+page id: 858525 | title resolution: Money making guide/Buying beer in Varrock | redirects: no | in Category:Obsolete money making guides: true
+template invocations (5): {"MMGWarning":1,"Mmgtable":2,"Chat options":2}
+Mmgtable invocations: [{"kind":"Mmgtable","exclude":"Yes"},{"kind":"Mmgtable","exclude":"Yes"}]
+flag hits: none
+
+## Money making guide/Buying bomb vials
+page id: 868383 | title resolution: Money making guide/Buying bomb vials | redirects: no | in Category:Obsolete money making guides: false
+template invocations (13): {"Mmgtable recurring":1,"mmgreq":6,"Map":3,"Members":3}
+Mmgtable invocations: [{"kind":"Mmgtable recurring","exclude":null}]
+flag hits: none
+
+## Money making guide/Buying broad arrowheads
+page id: 457455 | title resolution: Money making guide/Buying broad arrowheads | redirects: no | in Category:Obsolete money making guides: true
+template invocations (8): {"Mmgtable recurring":1,"mmgreq":7}
+Mmgtable invocations: [{"kind":"Mmgtable recurring","exclude":null}]
+flag hits: none
+
+## Money making guide/Buying buckets of milk
+page id: 914885 | title resolution: Money making guide/Buying buckets of milk | redirects: no | in Category:Obsolete money making guides: false
+template invocations (10): {"Mmgtable":1,"mmgreq":1,"Coins":3,"GEP":5}
+Mmgtable invocations: [{"kind":"Mmgtable","exclude":null}]
+flag hits: none
+
+## Money making guide/Buying construction materials from Bandit Duty Free
+page id: 779507 | title resolution: Money making guide/Buying construction materials from Bandit Duty Free | redirects: no | in Category:Obsolete money making guides: false
+template invocations (40): {"MMGWarning":1,"Mmgtable recurring":1,"mmgreq":5,"#expr":1,"plinkt":8,"GEPrice":8,"NoCoins":8,"GEP":8}
+Mmgtable invocations: [{"kind":"Mmgtable recurring","exclude":null}]
+flag hits: none
+
+## Money making guide/Buying crossbows from shops
+page id: 900559 | title resolution: Money making guide/Buying crossbows from shops | redirects: no | in Category:Obsolete money making guides: false
+template invocations (5): {"Mmgtable recurring":1,"mmgreq":1,"Multimap":1,"NPC map":2}
+Mmgtable invocations: [{"kind":"Mmgtable recurring","exclude":null}]
+flag hits: none
+
+## Money making guide/Buying feathers
+page id: 479053 | title resolution: Money making guide/Buying feathers | redirects: no | in Category:Obsolete money making guides: false
+template invocations (89): {"Mmgtable recurring":1,"#vardefine":14,"mmgreq":17,"#expr":2,"#ifexpr":3,"GEValue":4,"GEP":3,"#var":28,"Checklist":1,"Refn":1,"reflist":1,"Map":7,"NPC map":7}
+Mmgtable invocations: [{"kind":"Mmgtable recurring","exclude":null}]
+flag hits: none
+
+## Money making guide/Buying feathers of Ma'at
+page id: 630203 | title resolution: Money making guide/Buying feathers of Ma'at | redirects: no | in Category:Obsolete money making guides: true
+template invocations (3): {"Mmgtable recurring":1,"mmgreq":1,"Map":1}
+Mmgtable invocations: [{"kind":"Mmgtable recurring","exclude":null}]
+flag hits: none
+
+## Money making guide/Buying from the Culinaromancer's Chest
+page id: 457513 | title resolution: Money making guide/Buying from the Culinaromancer's Chest | redirects: no | in Category:Obsolete money making guides: false
+template invocations (9): {"Mmgtable recurring":2,"mmgreq":2,"Map":2,"Coins":1,"GEP":2}
+Mmgtable invocations: [{"kind":"Mmgtable recurring","exclude":null},{"kind":"Mmgtable recurring","exclude":null}]
+flag hits: none
+
+## Money making guide/Buying harpoons from Gerrant
+page id: 467045 | title resolution: Money making guide/Buying harpoons from Gerrant | redirects: no | in Category:Obsolete money making guides: true
+template invocations (4): {"MMGWarning":1,"Mmgtable recurring":1,"Coins":1,"GEP":1}
+Mmgtable invocations: [{"kind":"Mmgtable recurring","exclude":"Yes"}]
+flag hits: none
+
+## Money making guide/Buying items from Martin Thwait
+page id: 619819 | title resolution: Money making guide/Buying items from Martin Thwait | redirects: no | in Category:Obsolete money making guides: false
+template invocations (4): {"Mmgtable recurring":1,"mmgreq":2,"Map":1}
+Mmgtable invocations: [{"kind":"Mmgtable recurring","exclude":null}]
+flag hits: none
+
+## Money making guide/Buying items from axe shops
+page id: 900362 | title resolution: Money making guide/Buying items from axe shops | redirects: no | in Category:Obsolete money making guides: false
+template invocations (6): {"Mmgtable recurring":1,"Multimap":1,"Area map":1,"Map":1,"coins":1,"GEP":1}
+Mmgtable invocations: [{"kind":"Mmgtable recurring","exclude":null}]
+flag hits: none
+
+## Money making guide/Buying items from farm shops
+page id: 900542 | title resolution: Money making guide/Buying items from farm shops | redirects: no | in Category:Obsolete money making guides: false
+template invocations (57): {"Mmgtable recurring":1,"#vardefine":4,"mmgreq":1,"#expr":1,"#ifexpr":9,"GEValue":12,"GEP":9,"#var":12,"+=":3,"NPC map":3,"Map":2}
+Mmgtable invocations: [{"kind":"Mmgtable recurring","exclude":null}]
+flag hits: none
+
+## Money making guide/Buying items from pet shop
+page id: 900418 | title resolution: Money making guide/Buying items from pet shop | redirects: no | in Category:Obsolete money making guides: false
+template invocations (7): {"Mmgtable recurring":1,"GEValue":3,"Multimap":1,"Map":2}
+Mmgtable invocations: [{"kind":"Mmgtable recurring","exclude":null}]
+flag hits: none
+
+## Money making guide/Buying kebabs from Karim
+page id: 900437 | title resolution: Money making guide/Buying kebabs from Karim | redirects: no | in Category:Obsolete money making guides: true
+template invocations (15): {"MMGWarning":1,"Mmgtable":2,"#vardefine":2,"#expr":2,"#var":4,"Maplink":2,"Chat options":2}
+Mmgtable invocations: [{"kind":"Mmgtable","exclude":"Yes"},{"kind":"Mmgtable","exclude":"Yes"}]
+flag hits: none
+
+## Money making guide/Buying limestone & limestone bricks
+page id: 897889 | title resolution: Money making guide/Buying limestone & limestone bricks | redirects: no | in Category:Obsolete money making guides: false
+template invocations (14): {"Mmgtable recurring":2,"mmgreq":5,"#expr":1,"Checklist":1,"Map":2,"NPC map":3}
+Mmgtable invocations: [{"kind":"Mmgtable recurring","exclude":null},{"kind":"Mmgtable recurring","exclude":null}]
+flag hits: none
+
+## Money making guide/Buying maces from Flynn
+page id: 900415 | title resolution: Money making guide/Buying maces from Flynn | redirects: no | in Category:Obsolete money making guides: false
+template invocations (4): {"Mmgtable recurring":1,"Map":1,"coins":1,"GEP":1}
+Mmgtable invocations: [{"kind":"Mmgtable recurring","exclude":null}]
+flag hits: none

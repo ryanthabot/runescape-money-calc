@@ -1,0 +1,100 @@
+## Money making guide/Big Game Hunter
+rows: [{"name":"Big Game Hunter (Tier 1 dinosaurs)","label":null,"stated":null},{"name":"Big Game Hunter (Tier 2 dinosaurs)","label":null,"stated":null},{"name":"Big Game Hunter (Tier 3 dinosaurs)","label":null,"stated":null}]
+MMGWarning: {{MMGWarning|Unchecked dinosaurs are traded at a '''much''' lower value than their Grand Exchange guide price would suggest.}}
+exclude occurrences: none
+
+## Money making guide/Blessing extra fine sand
+rows: [{"name":"Blessing extra fine sand","label":null,"stated":2634800}]
+MMGWarning: {{MMGWarning|This method may not work all the time.}}
+exclude occurrences: none
+
+## Money making guide/Buying bagged plants
+rows: [{"name":"Buying bagged plants","label":null,"stated":null}]
+MMGWarning: {{MMGWarning|Low trading volumes}}
+exclude occurrences: "1num = 1000 |Location = [[Falador]] |Category = Collecting |Exclude = Yes |Details = The [[garden supplier]] sells [[bagged plant 1|bagged p"
+
+## Money making guide/Buying balls of wool
+rows: [{"name":"Buying balls of wool","label":null,"stated":null}]
+exclude occurrences: none
+
+## Money making guide/Buying bear fur
+rows: [{"name":"Buying bear fur","label":null,"stated":null}]
+exclude occurrences: none
+
+## Money making guide/Buying beer from Surula
+rows: [{"name":"Buying beer from Surula (notepaper)","label":null,"stated":null},{"name":"Buying beer from Surula (banking)","label":null,"stated":null}]
+MMGWarning: {{MMGWarning|Very low trading volumes}}
+exclude occurrences: "]] |Category = Collecting |Members = Yes |Intensity = High |Exclude = Yes |Details = Use magic notepapers to note beers when inventory is fu" ; "]] |Category = Collecting |Members = Yes |Intensity = High |Exclude = Yes |Details = Players who don't have access to Pack Yak can use lower"
+
+## Money making guide/Buying beer in Varrock
+rows: [{"name":"Buying beer in Varrock (Banking)","label":null,"stated":1648663},{"name":"Buying beer in Varrock (Magic notepaper)","label":null,"stated":1445760}]
+MMGWarning: {{MMGWarning|Very low trading volumes}}
+exclude occurrences: "= Collecting |Members = No |Intensity = High |Exclude = Yes |Details = # Start by going to [[Blue Moon Inn]] with [[Va" ; "= Collecting |Members = No |Intensity = High |Exclude = Yes |Details = # Start by going to [[Blue Moon Inn]] with [[Va"
+
+## Money making guide/Buying bomb vials
+rows: [{"name":"Buying bomb vials","label":null,"stated":null}]
+exclude occurrences: none
+
+## Money making guide/Buying broad arrowheads
+rows: [{"name":"Buying broad arrowheads","label":null,"stated":null}]
+exclude occurrences: none
+
+## Money making guide/Buying buckets of milk
+rows: [{"name":"Buying buckets of milk","label":null,"stated":null}]
+exclude occurrences: none
+
+## Money making guide/Buying construction materials from Bandit Duty Free
+rows: [{"name":"Buying construction materials from Bandit Duty Free","label":null,"stated":null}]
+MMGWarning: {{MMGWarning|You need to be skulled to enter, causing you to lose all supplies if you are killed by another player. Construction materials consistently sell far below the GE guide price. The large amount of starting cash and small profit margins may cause you to waste nearly all of the GP spent on items with deflated resale value.}}
+exclude occurrences: none
+
+## Money making guide/Buying crossbows from shops
+rows: [{"name":"Buying crossbows from shops","label":null,"stated":null}]
+exclude occurrences: none
+
+## Money making guide/Buying feathers
+rows: [{"name":"Buying feathers","label":null,"stated":null}]
+exclude occurrences: none
+
+## Money making guide/Buying feathers of Ma'at
+rows: [{"name":"Buying feathers of Ma'at","label":null,"stated":null}]
+exclude occurrences: none
+
+## Money making guide/Buying from the Culinaromancer's Chest
+rows: [{"name":"Buying from the Culinaromancer's Chest (Food)","label":null,"stated":null},{"name":"Buying from the Culinaromancer's Chest (Culinary)","label":null,"stated":null}]
+exclude occurrences: none
+
+## Money making guide/Buying harpoons from Gerrant
+rows: [{"name":"Buying harpoons from Gerrant","label":null,"stated":null}]
+MMGWarning: {{MMGWarning|Low trading volumes}}
+exclude occurrences: "m = 1000 |Location = [[Port Sarim]] |Category = Collecting |Exclude = Yes |Members = No |Details = [[Gerrant's Fishy Business]] has a stock "
+
+## Money making guide/Buying items from Martin Thwait
+rows: [{"name":"Buying items from Martin Thwait","label":null,"stated":null}]
+exclude occurrences: none
+
+## Money making guide/Buying items from axe shops
+rows: [{"name":"Buying items from axe shops","label":null,"stated":null}]
+exclude occurrences: none
+
+## Money making guide/Buying items from farm shops
+rows: [{"name":"Buying items from farm shops","label":null,"stated":null}]
+exclude occurrences: none
++= source: "{{+=|Output counter|1|echo=1}} = Empty sack\n|Output{{#var:Output counter}}num = {{#ifexpr:{{GEValue|Empty sack}}<{{GEP|E"
+
+## Money making guide/Buying items from pet shop
+rows: [{"name":"Buying items from pet shop","label":null,"stated":null}]
+exclude occurrences: none
+
+## Money making guide/Buying kebabs from Karim
+rows: [{"name":"Buying kebabs from Karim (Bank running)","label":null,"stated":808416},{"name":"Buying kebabs from Karim (Using notepaper)","label":null,"stated":28856}]
+MMGWarning: {{MMGWarning|Very low trading volumes}}
+exclude occurrences: " 28 |Category = Collecting |Members = No |Intensity = High |Exclude = Yes |Details = This guide assumes {{#var:kph}} trips per hour. This me" ; " 27 |Category = Collecting |Members = No |Intensity = High |Exclude = Yes |Details = This guide assumes {{#var:kph}} bags per hour. This met"
+
+## Money making guide/Buying limestone & limestone bricks
+rows: [{"name":"Buying limestone & limestone bricks (Full run)","label":null,"stated":null},{"name":"Buying limestone & limestone bricks (Fort Forinthry)","label":null,"stated":null}]
+exclude occurrences: none
+
+## Money making guide/Buying maces from Flynn
+rows: [{"name":"Buying maces from Flynn","label":null,"stated":null}]
+exclude occurrences: none
