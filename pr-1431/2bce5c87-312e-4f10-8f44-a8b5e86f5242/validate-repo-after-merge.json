@@ -1,0 +1,109 @@
+{
+  "ledger": "C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\2bce5c87\\backend\\src\\data\\method-reviews.json + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\2bce5c87\\backend\\src\\data\\method-reviews (the named batch file is already in the folder)",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\batch-040\\data",
+  "batch": 40,
+  "size": 30,
+  "total": 4859,
+  "count": 30,
+  "unreviewedRows": [],
+  "resolvedWithStatus": [
+    {
+      "identityKey": "method:rs3:Money making guide/Making lunar magic teleport tablets:Fishing guild teleport",
+      "title": "Making lunar magic teleport tablets (Fishing guild teleport)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this method Exclude = Yes in every one of its 3 variant tables (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making lunar magic teleport tablets:Trollheim farm teleport",
+      "title": "Making lunar magic teleport tablets (Trollheim farm teleport)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making molten glass with a desert amulet:5c9e7ff65bbc10bd",
+      "title": "Making molten glass with a desert amulet",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making pastry dough:af6e693ae39af27e",
+      "title": "Making pastry dough",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making pizza bases in Mess Sergeant Ramsey's shop:1e979f592bc32c54",
+      "title": "Making pizza bases in Mess Sergeant Ramsey's shop",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making portents of restoration X:e7abb37a57795b1b",
+      "title": "Making portents of restoration X",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making powerbursts of sorcery:90eb1c960499087b",
+      "title": "Making powerbursts of sorcery",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making pyre logs:Arctic pine logs",
+      "title": "Making pyre logs (Arctic pine logs)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making pyre logs:Magic logs",
+      "title": "Making pyre logs (Magic logs)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making pyre logs:Mahogany logs",
+      "title": "Making pyre logs (Mahogany logs)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making pyre logs:Maple logs",
+      "title": "Making pyre logs (Maple logs)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making pyre logs:Teak logs",
+      "title": "Making pyre logs (Teak logs)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making raw admiral pie:9bc9b2085c26fa50",
+      "title": "Making raw admiral pie",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    }
+  ],
+  "unmatchedEntries": [],
+  "changedSources": [
+    {
+      "identityKey": "method:rs3:Money making guide/Killing abyssal beasts:Low requirements",
+      "page": "Money making guide/Killing abyssal beasts",
+      "recorded": 863153695
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing abyssal beasts:Magic",
+      "page": "Money making guide/Killing abyssal beasts",
+      "recorded": 863153695
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing abyssal beasts:Necromancy",
+      "page": "Money making guide/Killing abyssal beasts",
+      "recorded": 863153695
+    }
+  ],
+  "duplicateCount": 0,
+  "ok": true
+}
