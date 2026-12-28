@@ -83,6 +83,18 @@ function hourlyHtml() {
   );
 }
 
+// A second tab on the same page with its own figures (distinct numbers, so
+// a read past the first table is visible in the answer).
+const SECOND_TAB_HTML =
+  '<div class="tabbertab" data-title="Second hide">' +
+  '<table class="wikitable mmgtable"><tbody>' +
+  '<tr><th>Profit per instance</th>' +
+  '<td class="image-container" rowspan="8"><span typeof="mw:File"><a href="/w/File:Second.png"><img src="/images/Second.png" /></a></span></td></tr>' +
+  '<tr><td><span class="coins inventory-image coins-10000 coins-neg">\u22125,000,000</span> per instance, after tax</td></tr>' +
+  '<tr><th>Effective profit</th></tr>' +
+  '<tr><td><span class="coins inventory-image coins-10000 coins-neg">\u2212150,000,000</span> per hour</td></tr>' +
+  '</tbody></table></div>';
+
 describe('parseProfitFromHtml through fetchGuidePage', () => {
   test('a recurring table stores the stated Effective profit per hour', async () => {
     const { wiki, axiosMock } = setup();
@@ -143,6 +155,41 @@ describe('parseProfitFromHtml through fetchGuidePage', () => {
 
     const page = await wiki.fetchGuidePage('Money making guide/Legacy page');
 
+    expect(page.profitPerHourStated).toBeNull();
+  });
+
+  // Tabbed pages put several tables on one page while every other parsed
+  // field (name, category, requirements, description) comes from the FIRST
+  // Mmgtable. The figure must come from that same first table, so a later
+  // tab's stated figure is never stored beside the first tab's name.
+  test('a mixed page keeps the figure of the first hourly tab', async () => {
+    const { wiki, axiosMock } = setup();
+    serveGuidePage(
+      axiosMock,
+      hourlyHtml() + SECOND_TAB_HTML,
+      '{{Mmgtable|Activity=Mining iron ore}}\n{{Mmgtable recurring|Activity=Second hide}}'
+    );
+
+    const page = await wiki.fetchGuidePage('Money making guide/Mixed tabs');
+
+    // The first table's fields and the first table's figure - not the
+    // later recurring tab's Effective profit (-150,000,000 per hour).
+    expect(page.name).toBe('Mining iron ore');
+    expect(page.profitPerHourStated).toBe(1003863);
+  });
+
+  test('a later stated figure is not stored for a first tab that states none', async () => {
+    const { wiki, axiosMock } = setup();
+    serveGuidePage(
+      axiosMock,
+      recurringHtml({ withEffectiveProfit: false }) + SECOND_TAB_HTML,
+      '{{Mmgtable recurring|Activity=Operating optimised hide tanner}}\n{{Mmgtable recurring|Activity=Second hide}}'
+    );
+
+    const page = await wiki.fetchGuidePage('Money making guide/Mixed recurring tabs');
+
+    // The first table states only a per-instance figure; the Effective
+    // profit row found page-wide belongs to the second tab.
     expect(page.profitPerHourStated).toBeNull();
   });
 });
