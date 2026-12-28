@@ -219,7 +219,17 @@ things the release workflow must see to:
 - **Publish the release; do not leave a draft.** electron-builder creates
   GitHub releases as drafts by default (a `publish` block with
   `releaseType: "release"` or `draft: false` changes that), and a draft is
-  absent from the release list the updater reads.
+  absent from the release list the updater reads. Expect more than one:
+  electron-builder 26 runs one GitHub publisher per target (`nsis`, then
+  `portable`) and the two race, each seeing no release for the tag and
+  creating its own draft with the assets split between them. The release
+  workflow's Publish step (`scripts/publish-release.js`) expects those
+  drafts: it keeps the one holding the installer, the portable exe and
+  `latest.yml`, uploads any asset that landed on another draft from the
+  built `dist-desktop/`, discards the other drafts, and publishes the
+  survivor by its release id — never by tag, which cannot be trusted while
+  two releases carry it — and then fails the run if what is public lacks
+  any of those assets.
 - **Tag with the version.** The tag must be the semantic version,
   `v2.0.0-beta.2` or `2.0.0-beta.2`; in the beta list a tag that is not one is
   skipped.

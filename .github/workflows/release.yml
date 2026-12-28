@@ -2,9 +2,12 @@
 # machine. A push of a v* tag — or a manual run naming one — runs the same
 # lint, backend tests, frontend tests and frontend build as ci.yml, then
 # builds the installer and the portable exe and uploads them with latest.yml
-# to a draft GitHub Release for the tag, then publishes that release with
-# generated notes. Every step blocks: a failing step fails the run, and
-# nothing is published by a failing run.
+# to a draft GitHub Release for the tag — electron-builder's per-target
+# publishers each create their own draft for the tag (they race; issue
+# #1279) — and scripts/publish-release.js then merges the drafts into one
+# release and publishes it by its id with the generated notes. Every step
+# blocks: a failing step fails the run, and nothing is published by a
+# failing run.
 name: Release
 
 on:
@@ -113,15 +116,18 @@ jobs:
           # cannot be overridden.
           CI_COMMIT_TAG: ${{ env.RELEASE_TAG }}
         run: npm run build:desktop
+      # scripts/publish-release.js merges the drafts electron-builder's
+      # per-target publishers race into — the old `gh release edit <tag>`
+      # published whichever one the tag resolved to, which was the draft
+      # holding only the installer's blockmap — and publishes the survivor
+      # by its release id, then fails the run when what is public is not
+      # one whole release for the tag.
       - name: Publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          args=(--notes-file "$RUNNER_TEMP/release-notes.md" --draft=false)
-          # A tag with a prerelease part (v2.0.0-beta.1) publishes as a
-          # pre-release; a final version (v2.0.0) as a full release.
-          if [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+- ]]; then
-            args+=(--prerelease)
-          fi
-          gh release edit "$RELEASE_TAG" "${args[@]}"
-          gh release view "$RELEASE_TAG"
+          node scripts/publish-release.js \
+            --tag "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --notes-file "$RUNNER_TEMP/release-notes.md" \
+            --dist dist-desktop
