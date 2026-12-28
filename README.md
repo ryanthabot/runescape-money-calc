@@ -776,9 +776,11 @@ under Methods above and in DOCUMENTATION.md Part A. One pass:
    paste it into the batch's issue. A ledger entry that verifies a row must carry
    the row's `wikiRevisionId` fingerprint from the worksheet.
 4. **Write the batch file.** The pull request adds exactly one file,
-   `backend/src/data/method-reviews/batch-<n>.json` — a JSON object with an
+   `backend/src/data/method-reviews/batch-<n>.json` - a JSON object with an
    `entries` array holding the batch's entries in the worksheet's order, one
-   entry per line — and touches nothing else under `backend/`.
+   entry per line - and touches nothing else under `backend/`. A guide whose
+   `Mmgtable` carries `Exclude` is `outdated` - the wiki files it under
+   obsolete money-making guides.
 5. **Validate, then open the pull request.**
    `node backend/scripts/review-batch.js validate backend/src/data/method-reviews/batch-<n>.json --batch <n> --shipped`
    applies the shipped ledger — the main file plus every batch file in the
