@@ -1,0 +1,308 @@
+{
+  "batch": 34,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "rows": [
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing K'ril Tsutsaroth:High-Level",
+      "page": "Money making guide/Killing K'ril Tsutsaroth",
+      "version": "High-Level",
+      "pageId": 498381,
+      "wikiRevisionId": 1881919554,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20K'ril%20Tsutsaroth",
+      "title": "Killing K'ril Tsutsaroth (High-Level)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing K'ril Tsutsaroth:Low-Level",
+      "page": "Money making guide/Killing K'ril Tsutsaroth",
+      "version": "Low-Level",
+      "pageId": 498381,
+      "wikiRevisionId": 1881919554,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20K'ril%20Tsutsaroth",
+      "title": "Killing K'ril Tsutsaroth (Low-Level)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Kerapac, the bound (Solo normal mode using Necromancy):92389687f0a2fa79",
+      "page": "Money making guide/Killing Kerapac, the bound (Solo normal mode using Necromancy)",
+      "version": null,
+      "pageId": 937146,
+      "wikiRevisionId": 757663109,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Kerapac%2C%20the%20bound%20(Solo%20normal%20mode%20using%20Necromancy)",
+      "title": "Killing Kerapac, the bound (Solo normal mode using Necromancy)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Kree'arra:6e66bf29bb75a4f2",
+      "page": "Money making guide/Killing Kree'arra",
+      "version": null,
+      "pageId": 620540,
+      "wikiRevisionId": 1045850996,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Kree'arra",
+      "title": "Killing Kree'arra"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Nex:0cc96bf14a26e3bf",
+      "page": "Money making guide/Killing Nex",
+      "version": null,
+      "pageId": 714400,
+      "wikiRevisionId": 1124792920,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Nex",
+      "title": "Killing Nex"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Nex, Angel of Death:4-player",
+      "page": "Money making guide/Killing Nex, Angel of Death",
+      "version": "4-player",
+      "pageId": 714475,
+      "wikiRevisionId": 3622800760,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Nex%2C%20Angel%20of%20Death",
+      "title": "Killing Nex, Angel of Death (4-player)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Nex, Angel of Death:7-player",
+      "page": "Money making guide/Killing Nex, Angel of Death",
+      "version": "7-player",
+      "pageId": 714475,
+      "wikiRevisionId": 3622800760,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Nex%2C%20Angel%20of%20Death",
+      "title": "Killing Nex, Angel of Death (7-player)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Nex, Angel of Death:Duo",
+      "page": "Money making guide/Killing Nex, Angel of Death",
+      "version": "Duo",
+      "pageId": 714475,
+      "wikiRevisionId": 3622800760,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Nex%2C%20Angel%20of%20Death",
+      "title": "Killing Nex, Angel of Death (Duo)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Nex, Angel of Death:Solo",
+      "page": "Money making guide/Killing Nex, Angel of Death",
+      "version": "Solo",
+      "pageId": 714475,
+      "wikiRevisionId": 3622800760,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Nex%2C%20Angel%20of%20Death",
+      "title": "Killing Nex, Angel of Death (Solo)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Osseous:3520ffff348730a5",
+      "page": "Money making guide/Killing Osseous",
+      "version": null,
+      "pageId": 1016369,
+      "wikiRevisionId": 2075093420,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Osseous",
+      "title": "Killing Osseous"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Raksha:5220be72c482406e",
+      "page": "Money making guide/Killing Raksha",
+      "version": null,
+      "pageId": 814942,
+      "wikiRevisionId": 3228578429,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Raksha",
+      "title": "Killing Raksha"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Rasial, the First Necromancer:8b24b2f85f9f1968",
+      "page": "Money making guide/Killing Rasial, the First Necromancer",
+      "version": null,
+      "pageId": 920900,
+      "wikiRevisionId": 3655044581,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Rasial%2C%20the%20First%20Necromancer",
+      "title": "Killing Rasial, the First Necromancer"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Rex Matriarchs:Orikalka",
+      "page": "Money making guide/Killing Rex Matriarchs",
+      "version": "Orikalka",
+      "pageId": 877920,
+      "wikiRevisionId": 976755072,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Rex%20Matriarchs",
+      "title": "Killing Rex Matriarchs (Orikalka)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Rex Matriarchs:Pthentraken",
+      "page": "Money making guide/Killing Rex Matriarchs",
+      "version": "Pthentraken",
+      "pageId": 877920,
+      "wikiRevisionId": 976755072,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Rex%20Matriarchs",
+      "title": "Killing Rex Matriarchs (Pthentraken)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Rex Matriarchs:Rathis",
+      "page": "Money making guide/Killing Rex Matriarchs",
+      "version": "Rathis",
+      "pageId": 877920,
+      "wikiRevisionId": 976755072,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Rex%20Matriarchs",
+      "title": "Killing Rex Matriarchs (Rathis)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Solak:58dd20388ab0b492",
+      "page": "Money making guide/Killing Solak",
+      "version": null,
+      "pageId": 770394,
+      "wikiRevisionId": 3514032162,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Solak",
+      "title": "Killing Solak"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Telos, the Warden:100 Enrage Claims",
+      "page": "Money making guide/Killing Telos, the Warden",
+      "version": "100 Enrage Claims",
+      "pageId": 717406,
+      "wikiRevisionId": 3066971346,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Telos%2C%20the%20Warden",
+      "title": "Killing Telos, the Warden (100 Enrage Claims)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Telos, the Warden:200 Killstreak",
+      "page": "Money making guide/Killing Telos, the Warden",
+      "version": "200 Killstreak",
+      "pageId": 717406,
+      "wikiRevisionId": 3066971346,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Telos%2C%20the%20Warden",
+      "title": "Killing Telos, the Warden (200 Killstreak)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Telos, the Warden:2449 Enrage Claims",
+      "page": "Money making guide/Killing Telos, the Warden",
+      "version": "2449 Enrage Claims",
+      "pageId": 717406,
+      "wikiRevisionId": 3066971346,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Telos%2C%20the%20Warden",
+      "title": "Killing Telos, the Warden (2449 Enrage Claims)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Telos, the Warden:999 Enrage Claims",
+      "page": "Money making guide/Killing Telos, the Warden",
+      "version": "999 Enrage Claims",
+      "pageId": 717406,
+      "wikiRevisionId": 3066971346,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Telos%2C%20the%20Warden",
+      "title": "Killing Telos, the Warden (999 Enrage Claims)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing The Barrows Brothers (High-Level):60b5ac01a31dd0b5",
+      "page": "Money making guide/Killing The Barrows Brothers (High-Level)",
+      "version": null,
+      "pageId": 461677,
+      "wikiRevisionId": 357872772,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20The%20Barrows%20Brothers%20(High-Level)",
+      "title": "Killing The Barrows Brothers (High-Level)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing TzekHaar-Jad:4f4e0badf00bb8af",
+      "page": "Money making guide/Killing TzekHaar-Jad",
+      "version": null,
+      "pageId": 850653,
+      "wikiRevisionId": 4113098529,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20TzekHaar-Jad",
+      "title": "Killing TzekHaar-Jad"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Vindicta:High Level",
+      "page": "Money making guide/Killing Vindicta",
+      "version": "High Level",
+      "pageId": 699449,
+      "wikiRevisionId": 61515916,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Vindicta",
+      "title": "Killing Vindicta (High Level)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Vindicta:Low Level",
+      "page": "Money making guide/Killing Vindicta",
+      "version": "Low Level",
+      "pageId": 699449,
+      "wikiRevisionId": 61515916,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Vindicta",
+      "title": "Killing Vindicta (Low Level)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Vindicta:Mid Level",
+      "page": "Money making guide/Killing Vindicta",
+      "version": "Mid Level",
+      "pageId": 699449,
+      "wikiRevisionId": 61515916,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Vindicta",
+      "title": "Killing Vindicta (Mid Level)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Vorago:Duo",
+      "page": "Money making guide/Killing Vorago",
+      "version": "Duo",
+      "pageId": 709348,
+      "wikiRevisionId": 3936786247,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Vorago",
+      "title": "Killing Vorago (Duo)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Vorago:Solo",
+      "page": "Money making guide/Killing Vorago",
+      "version": "Solo",
+      "pageId": 709348,
+      "wikiRevisionId": 3936786247,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Vorago",
+      "title": "Killing Vorago (Solo)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Vorago:Trio",
+      "page": "Money making guide/Killing Vorago",
+      "version": "Trio",
+      "pageId": 709348,
+      "wikiRevisionId": 3936786247,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Vorago",
+      "title": "Killing Vorago (Trio)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Zamorak, Lord of Chaos:100 enrage",
+      "page": "Money making guide/Killing Zamorak, Lord of Chaos",
+      "version": "100 enrage",
+      "pageId": 882050,
+      "wikiRevisionId": 3496562480,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Zamorak%2C%20Lord%20of%20Chaos",
+      "title": "Killing Zamorak, Lord of Chaos (100 enrage)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Zamorak, Lord of Chaos:1000 enrage",
+      "page": "Money making guide/Killing Zamorak, Lord of Chaos",
+      "version": "1000 enrage",
+      "pageId": 882050,
+      "wikiRevisionId": 3496562480,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Zamorak%2C%20Lord%20of%20Chaos",
+      "title": "Killing Zamorak, Lord of Chaos (1000 enrage)"
+    }
+  ]
+}

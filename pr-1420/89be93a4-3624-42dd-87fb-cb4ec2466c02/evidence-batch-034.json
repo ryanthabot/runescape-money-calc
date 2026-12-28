@@ -1,0 +1,1360 @@
+{
+  "batch": 34,
+  "originalRows": "991-1020 of 4857 (folder-less ledger copy; RS_CALC_REVIEW_LEDGER)",
+  "pages": [
+    {
+      "page": "Money making guide/Killing K'ril Tsutsaroth",
+      "liveTitle": "Money making guide/Killing K'ril Tsutsaroth",
+      "redirected": false,
+      "livePageId": 498381,
+      "pageIdMatchesStored": true,
+      "rowsInBatch": [
+        "High-Level",
+        "Low-Level"
+      ],
+      "mmgtables": 3,
+      "tableVersions": [
+        "Low-Level",
+        "AFK Necromancy",
+        "High-Level"
+      ],
+      "excludeOnAnyTable": false,
+      "inLiveObsoleteCategory": false,
+      "templateCensus": {
+        "invocations": 113,
+        "paramRefs": 0,
+        "unclosed": 0,
+        "byName": {
+          "#expr: (1/320) + (3/65536)": 18,
+          "#expr: (1/384) + (3/65536)": 6,
+          "#expr: (1/64) + (3/65536)": 3,
+          "#expr: (1/768) + (3/65536)": 9,
+          "#expr: 200/60 <!--Enable variation with kph, divide default kill rate (60kph) assuming that kph originally generated this number-->": 6,
+          "#expr: 24/60 <!--Enable variation with kph, divide default kill rate (60kph) assuming that kph originally generated this number-->": 3,
+          "#expr: 30/60 <!--Enable variation with kph, divide default kill rate (60kph) assuming that kph originally generated this number-->": 3,
+          "#expr: 4/10": 1,
+          "#expr: 70/60 <!--Enable variation with kph, divide default kill rate (60kph) assuming that kph originally generated this number-->": 3,
+          "#expr: 800000/60 <!--Enable variation with kph, divide default kill rate (60kph) assuming that kph originally generated this number-->": 3,
+          "#var:kph": 3,
+          "Action bar": 1,
+          "External": 1,
+          "mmgreq": 50,
+          "Mmgtable": 3
+        }
+      },
+      "flagWordByteScan": {
+        "obsolete": 0,
+        "outdated": 0,
+        "cleanup": 0,
+        "under construction": 0,
+        "incomplete": 0,
+        "rfd": 0,
+        "mmgwarning": 0
+      },
+      "flagTemplatesFound": [],
+      "fingerprint": {
+        "recomputedFromFreshBucket": 1881919554,
+        "storedHarvest1": [
+          1881919554
+        ],
+        "storedHarvest2": [
+          1881919554
+        ],
+        "equal": true
+      },
+      "fieldDiffsRecomputeVsStored": [],
+      "fieldDiffsHarvest1VsHarvest2": [],
+      "statedProfitMovedBetweenHarvests": false
+    },
+    {
+      "page": "Money making guide/Killing Kerapac, the bound (Solo normal mode using Necromancy)",
+      "liveTitle": "Money making guide/Killing Kerapac, the bound (Solo normal mode using Necromancy)",
+      "redirected": false,
+      "livePageId": 937146,
+      "pageIdMatchesStored": true,
+      "rowsInBatch": [
+        "method:rs3:Money making guide/Killing Kerapac, the bound (Solo normal mode using Necromancy):92389687f0a2fa79"
+      ],
+      "mmgtables": 1,
+      "tableVersions": [
+        "(none)"
+      ],
+      "excludeOnAnyTable": false,
+      "inLiveObsoleteCategory": false,
+      "templateCensus": {
+        "invocations": 52,
+        "paramRefs": 0,
+        "unclosed": 0,
+        "byName": {
+          "#expr:1*(1/6)": 1,
+          "#expr:1/768": 3,
+          "#expr:10*(1/11)": 1,
+          "#expr:100*(1/11)": 1,
+          "#expr:100*(1/12)": 1,
+          "#expr:104.5*(1/11)": 1,
+          "#expr:204137.5*(1/11)": 1,
+          "#expr:23.5*(1/11)": 1,
+          "#expr:25*(1/11)": 1,
+          "#expr:3*(1/16)": 1,
+          "#expr:30*(1/12)": 1,
+          "#expr:35*(1/11)": 1,
+          "#expr:45.5*(1/11)": 1,
+          "#expr:504.5*(1/11)": 1,
+          "#var:kph": 1,
+          "Action bar": 1,
+          "mmgreq": 33,
+          "Mmgtable": 1
+        }
+      },
+      "flagWordByteScan": {
+        "obsolete": 0,
+        "outdated": 0,
+        "cleanup": 0,
+        "under construction": 0,
+        "incomplete": 0,
+        "rfd": 0,
+        "mmgwarning": 0
+      },
+      "flagTemplatesFound": [],
+      "fingerprint": {
+        "recomputedFromFreshBucket": 757663109,
+        "storedHarvest1": [
+          757663109
+        ],
+        "storedHarvest2": [
+          757663109
+        ],
+        "equal": true
+      },
+      "fieldDiffsRecomputeVsStored": [],
+      "fieldDiffsHarvest1VsHarvest2": [],
+      "statedProfitMovedBetweenHarvests": false
+    },
+    {
+      "page": "Money making guide/Killing Kree'arra",
+      "liveTitle": "Money making guide/Killing Kree'arra",
+      "redirected": false,
+      "livePageId": 620540,
+      "pageIdMatchesStored": true,
+      "rowsInBatch": [
+        "method:rs3:Money making guide/Killing Kree'arra:6e66bf29bb75a4f2"
+      ],
+      "mmgtables": 1,
+      "tableVersions": [
+        "(none)"
+      ],
+      "excludeOnAnyTable": false,
+      "inLiveObsoleteCategory": false,
+      "templateCensus": {
+        "invocations": 20,
+        "paramRefs": 0,
+        "unclosed": 0,
+        "byName": {
+          "#var:kph": 1,
+          "mmgreq": 18,
+          "Mmgtable": 1
+        }
+      },
+      "flagWordByteScan": {
+        "obsolete": 0,
+        "outdated": 0,
+        "cleanup": 0,
+        "under construction": 0,
+        "incomplete": 0,
+        "rfd": 0,
+        "mmgwarning": 0
+      },
+      "flagTemplatesFound": [],
+      "fingerprint": {
+        "recomputedFromFreshBucket": 1045850996,
+        "storedHarvest1": [
+          1045850996
+        ],
+        "storedHarvest2": [
+          1045850996
+        ],
+        "equal": true
+      },
+      "fieldDiffsRecomputeVsStored": [],
+      "fieldDiffsHarvest1VsHarvest2": [],
+      "statedProfitMovedBetweenHarvests": false
+    },
+    {
+      "page": "Money making guide/Killing Nex",
+      "liveTitle": "Money making guide/Killing Nex",
+      "redirected": false,
+      "livePageId": 714400,
+      "pageIdMatchesStored": true,
+      "rowsInBatch": [
+        "method:rs3:Money making guide/Killing Nex:0cc96bf14a26e3bf"
+      ],
+      "mmgtables": 1,
+      "tableVersions": [
+        "(none)"
+      ],
+      "excludeOnAnyTable": false,
+      "inLiveObsoleteCategory": false,
+      "templateCensus": {
+        "invocations": 56,
+        "paramRefs": 0,
+        "unclosed": 0,
+        "byName": {
+          "#expr:1*(1/384)": 18,
+          "#expr:10*(8/128) + 30*(29/128)": 1,
+          "#expr:20*(16/128)": 1,
+          "#expr:20*(7/128+29/128)*2": 1,
+          "#expr:20*(8/128)": 2,
+          "#expr:30*(8/128) + 10*(29/128)": 1,
+          "#expr:375*(10/128)": 1,
+          "#expr:375*(8/128)": 1,
+          "#expr:400*(8/128)": 1,
+          "#expr:5*(8/128)": 1,
+          "#expr:5*(8/128) + 12*(6/128)": 1,
+          "#expr:8*(11/128)": 2,
+          "#var:kph": 1,
+          "mmgreq": 23,
+          "Mmgtable": 1
+        }
+      },
+      "flagWordByteScan": {
+        "obsolete": 0,
+        "outdated": 0,
+        "cleanup": 0,
+        "under construction": 0,
+        "incomplete": 0,
+        "rfd": 0,
+        "mmgwarning": 0
+      },
+      "flagTemplatesFound": [],
+      "fingerprint": {
+        "recomputedFromFreshBucket": 1124792920,
+        "storedHarvest1": [
+          1124792920
+        ],
+        "storedHarvest2": [
+          1124792920
+        ],
+        "equal": true
+      },
+      "fieldDiffsRecomputeVsStored": [],
+      "fieldDiffsHarvest1VsHarvest2": [],
+      "statedProfitMovedBetweenHarvests": false
+    },
+    {
+      "page": "Money making guide/Killing Nex, Angel of Death",
+      "liveTitle": "Money making guide/Killing Nex, Angel of Death",
+      "redirected": false,
+      "livePageId": 714475,
+      "pageIdMatchesStored": true,
+      "rowsInBatch": [
+        "4-player",
+        "7-player",
+        "Duo",
+        "Solo"
+      ],
+      "mmgtables": 4,
+      "tableVersions": [
+        "7-player",
+        "4-player",
+        "Duo",
+        "Solo"
+      ],
+      "excludeOnAnyTable": false,
+      "inLiveObsoleteCategory": false,
+      "templateCensus": {
+        "invocations": 561,
+        "paramRefs": 0,
+        "unclosed": 0,
+        "byName": {
+          "#expr:\n   {{#ifexpr: {{#var:players}}>7": 4,
+          "#expr:(1-2*{{#var:weapchance}})*(1-1/(36*{{min": 4,
+          "#expr:{{#var:Output10num}} * {{#var:nounique}}": 4,
+          "#expr:{{#var:Output11num}} * {{#var:nounique}}": 4,
+          "#expr:{{#var:Output12num}} * {{#var:nounique}}": 4,
+          "#expr:{{#var:Output13num}} * {{#var:nounique}}": 4,
+          "#expr:{{#var:Output14num}} * {{#var:nounique}}": 4,
+          "#expr:{{#var:Output15num}} * {{#var:nounique}}": 4,
+          "#expr:{{#var:Output16num}} * {{#var:nounique}}": 4,
+          "#expr:{{#var:Output17num}} * {{#var:nounique}}": 4,
+          "#expr:{{#var:Output18num}} * {{#var:nounique}}": 4,
+          "#expr:{{#var:Output19num}} * {{#var:nounique}}": 4,
+          "#expr:{{#var:Output20num}} * {{#var:nounique}}": 4,
+          "#expr:{{#var:Output21num}} * {{#var:nounique}}": 4,
+          "#expr:{{#var:Output22num}} * {{#var:nounique}}": 4,
+          "#expr:{{#var:Output23num}} * {{#var:nounique}}": 4,
+          "#expr:{{#var:Output24num}} * {{#var:nounique}}": 4,
+          "#expr:{{#var:Output8num}} * {{#var:nounique}}": 4,
+          "#expr:{{#var:Output9num}} * {{#var:nounique}}": 4,
+          "#ifexpr: {{#var:players}}>7": 4,
+          "#var:kph": 4,
+          "#var:nounique": 68,
+          "#var:Output1": 4,
+          "#var:Output10": 4,
+          "#var:Output10num": 4,
+          "#var:Output11": 4,
+          "#var:Output11num": 4,
+          "#var:Output12": 4,
+          "#var:Output12num": 4,
+          "#var:Output13": 4,
+          "#var:Output13num": 4,
+          "#var:Output14": 4,
+          "#var:Output14num": 4,
+          "#var:Output15": 4,
+          "#var:Output15num": 4,
+          "#var:Output16": 4,
+          "#var:Output16num": 4,
+          "#var:Output17": 4,
+          "#var:Output17num": 4,
+          "#var:Output18": 4,
+          "#var:Output18num": 4,
+          "#var:Output19": 4,
+          "#var:Output19num": 4,
+          "#var:Output1num": 4,
+          "#var:Output2": 4,
+          "#var:Output20": 4,
+          "#var:Output20num": 4,
+          "#var:Output21": 4,
+          "#var:Output21num": 4,
+          "#var:Output22": 4,
+          "#var:Output22num": 4,
+          "#var:Output23": 4,
+          "#var:Output23num": 4,
+          "#var:Output24": 4,
+          "#var:Output24num": 4,
+          "#var:Output24value": 4,
+          "#var:Output2num": 4,
+          "#var:Output3": 4,
+          "#var:Output3num": 4,
+          "#var:Output4": 4,
+          "#var:Output4num": 4,
+          "#var:Output5": 4,
+          "#var:Output5num": 4,
+          "#var:Output6": 4,
+          "#var:Output6num": 4,
+          "#var:Output7": 4,
+          "#var:Output7num": 4,
+          "#var:Output8": 4,
+          "#var:Output8num": 4,
+          "#var:Output9": 4,
+          "#var:Output9num": 4,
+          "#var:players": 32,
+          "#var:weapchance": 16,
+          "#vardefine:players": 4,
+          "#vardefine:weapchance": 4,
+          "Average drop value": 1,
+          "min": 8,
+          "mmgreq": 73,
+          "Mmgtable": 4,
+          "var": 71
+        }
+      },
+      "flagWordByteScan": {
+        "obsolete": 0,
+        "outdated": 0,
+        "cleanup": 0,
+        "under construction": 0,
+        "incomplete": 0,
+        "rfd": 0,
+        "mmgwarning": 0
+      },
+      "flagTemplatesFound": [],
+      "fingerprint": {
+        "recomputedFromFreshBucket": 3622800760,
+        "storedHarvest1": [
+          3622800760
+        ],
+        "storedHarvest2": [
+          3622800760
+        ],
+        "equal": true
+      },
+      "fieldDiffsRecomputeVsStored": [],
+      "fieldDiffsHarvest1VsHarvest2": [],
+      "statedProfitMovedBetweenHarvests": false
+    },
+    {
+      "page": "Money making guide/Killing Osseous",
+      "liveTitle": "Money making guide/Killing Osseous",
+      "redirected": false,
+      "livePageId": 1016369,
+      "pageIdMatchesStored": true,
+      "rowsInBatch": [
+        "method:rs3:Money making guide/Killing Osseous:3520ffff348730a5"
+      ],
+      "mmgtables": 1,
+      "tableVersions": [
+        "(none)"
+      ],
+      "excludeOnAnyTable": false,
+      "inLiveObsoleteCategory": false,
+      "templateCensus": {
+        "invocations": 20,
+        "paramRefs": 0,
+        "unclosed": 0,
+        "byName": {
+          "#var:kph": 1,
+          "Action bar": 1,
+          "mmgreq": 16,
+          "Mmgtable": 1,
+          "SpellCost": 1
+        }
+      },
+      "flagWordByteScan": {
+        "obsolete": 0,
+        "outdated": 0,
+        "cleanup": 0,
+        "under construction": 0,
+        "incomplete": 0,
+        "rfd": 0,
+        "mmgwarning": 0
+      },
+      "flagTemplatesFound": [],
+      "fingerprint": {
+        "recomputedFromFreshBucket": 2075093420,
+        "storedHarvest1": [
+          2075093420
+        ],
+        "storedHarvest2": [
+          2075093420
+        ],
+        "equal": true
+      },
+      "fieldDiffsRecomputeVsStored": [],
+      "fieldDiffsHarvest1VsHarvest2": [],
+      "statedProfitMovedBetweenHarvests": false
+    },
+    {
+      "page": "Money making guide/Killing Raksha",
+      "liveTitle": "Money making guide/Killing Raksha",
+      "redirected": false,
+      "livePageId": 814942,
+      "pageIdMatchesStored": true,
+      "rowsInBatch": [
+        "method:rs3:Money making guide/Killing Raksha:5220be72c482406e"
+      ],
+      "mmgtables": 1,
+      "tableVersions": [
+        "(none)"
+      ],
+      "excludeOnAnyTable": false,
+      "inLiveObsoleteCategory": false,
+      "templateCensus": {
+        "invocations": 66,
+        "paramRefs": 0,
+        "unclosed": 0,
+        "byName": {
+          "#expr:1*(1/50)*(2/13)": 4,
+          "#expr:1*(1/50)*(5/13)": 1,
+          "#expr:12*(10/100)": 1,
+          "#expr:150*(6/100)": 1,
+          "#expr:18.5*(10/100)": 1,
+          "#expr:18.5*(6/100)": 1,
+          "#expr:2.5*(4/100)": 1,
+          "#expr:250*(10/100)": 1,
+          "#expr:28.5*(4/100)": 1,
+          "#expr:3*(6/100)": 1,
+          "#expr:5*(8/100)": 1,
+          "#expr:50*(12/100)": 1,
+          "#expr:65*(8/100)": 2,
+          "#expr:7*(6/100)": 1,
+          "#expr:80*(10/100)": 1,
+          "#var:kph": 1,
+          "Coins": 6,
+          "GEP": 4,
+          "GEPrice": 2,
+          "mmgreq": 27,
+          "Mmgtable": 1,
+          "plink": 6
+        }
+      },
+      "flagWordByteScan": {
+        "obsolete": 0,
+        "outdated": 0,
+        "cleanup": 0,
+        "under construction": 0,
+        "incomplete": 0,
+        "rfd": 0,
+        "mmgwarning": 0
+      },
+      "flagTemplatesFound": [],
+      "fingerprint": {
+        "recomputedFromFreshBucket": 3228578429,
+        "storedHarvest1": [
+          3228578429
+        ],
+        "storedHarvest2": [
+          3228578429
+        ],
+        "equal": true
+      },
+      "fieldDiffsRecomputeVsStored": [],
+      "fieldDiffsHarvest1VsHarvest2": [],
+      "statedProfitMovedBetweenHarvests": false
+    },
+    {
+      "page": "Money making guide/Killing Rasial, the First Necromancer",
+      "liveTitle": "Money making guide/Killing Rasial, the First Necromancer",
+      "redirected": false,
+      "livePageId": 920900,
+      "pageIdMatchesStored": true,
+      "rowsInBatch": [
+        "method:rs3:Money making guide/Killing Rasial, the First Necromancer:8b24b2f85f9f1968"
+      ],
+      "mmgtables": 1,
+      "tableVersions": [
+        "(none)"
+      ],
+      "excludeOnAnyTable": false,
+      "inLiveObsoleteCategory": false,
+      "templateCensus": {
+        "invocations": 55,
+        "paramRefs": 0,
+        "unclosed": 0,
+        "byName": {
+          "#expr:(4+7)/2*5/256": 1,
+          "#expr:(4+7)/2*5/384": 1,
+          "#expr:(5+8)/2*5/256": 1,
+          "#expr:(5+8)/2*5/384": 2,
+          "#expr:1*6/128": 1,
+          "#expr:1/640": 7,
+          "#expr:10*6/128": 1,
+          "#expr:120*8/128": 1,
+          "#expr:19*6/128": 1,
+          "#expr:2*8/128": 1,
+          "#expr:20*6/128": 2,
+          "#expr:3*10/128": 1,
+          "#expr:45*10/128": 1,
+          "#expr:6*8/128": 1,
+          "#expr:60*10/128": 1,
+          "#expr:60*8/128": 1,
+          "#expr:65*10/128": 1,
+          "#expr:80*8/128": 2,
+          "#var:kph": 2,
+          "GEP": 7,
+          "MmgCoins": 1,
+          "mmgreq": 17,
+          "Mmgtable": 1
+        }
+      },
+      "flagWordByteScan": {
+        "obsolete": 0,
+        "outdated": 0,
+        "cleanup": 0,
+        "under construction": 0,
+        "incomplete": 0,
+        "rfd": 0,
+        "mmgwarning": 0
+      },
+      "flagTemplatesFound": [],
+      "fingerprint": {
+        "recomputedFromFreshBucket": 3655044581,
+        "storedHarvest1": [
+          3655044581
+        ],
+        "storedHarvest2": [
+          3655044581
+        ],
+        "equal": true
+      },
+      "fieldDiffsRecomputeVsStored": [],
+      "fieldDiffsHarvest1VsHarvest2": [],
+      "statedProfitMovedBetweenHarvests": false
+    },
+    {
+      "page": "Money making guide/Killing Rex Matriarchs",
+      "liveTitle": "Money making guide/Killing Rex Matriarchs",
+      "redirected": false,
+      "livePageId": 877920,
+      "pageIdMatchesStored": true,
+      "rowsInBatch": [
+        "Orikalka",
+        "Pthentraken",
+        "Rathis"
+      ],
+      "mmgtables": 3,
+      "tableVersions": [
+        "Orikalka",
+        "Rathis",
+        "Pthentraken"
+      ],
+      "excludeOnAnyTable": false,
+      "inLiveObsoleteCategory": false,
+      "templateCensus": {
+        "invocations": 42,
+        "paramRefs": 0,
+        "unclosed": 0,
+        "byName": {
+          "#var:kph": 3,
+          "mmgreq": 36,
+          "Mmgtable": 3
+        }
+      },
+      "flagWordByteScan": {
+        "obsolete": 0,
+        "outdated": 0,
+        "cleanup": 0,
+        "under construction": 0,
+        "incomplete": 0,
+        "rfd": 0,
+        "mmgwarning": 0
+      },
+      "flagTemplatesFound": [],
+      "fingerprint": {
+        "recomputedFromFreshBucket": 976755072,
+        "storedHarvest1": [
+          976755072
+        ],
+        "storedHarvest2": [
+          976755072
+        ],
+        "equal": true
+      },
+      "fieldDiffsRecomputeVsStored": [],
+      "fieldDiffsHarvest1VsHarvest2": [],
+      "statedProfitMovedBetweenHarvests": false
+    },
+    {
+      "page": "Money making guide/Killing Solak",
+      "liveTitle": "Money making guide/Killing Solak",
+      "redirected": false,
+      "livePageId": 770394,
+      "pageIdMatchesStored": true,
+      "rowsInBatch": [
+        "method:rs3:Money making guide/Killing Solak:58dd20388ab0b492"
+      ],
+      "mmgtables": 1,
+      "tableVersions": [
+        "(none)"
+      ],
+      "excludeOnAnyTable": false,
+      "inLiveObsoleteCategory": false,
+      "templateCensus": {
+        "invocations": 18,
+        "paramRefs": 0,
+        "unclosed": 0,
+        "byName": {
+          "#var:kph": 1,
+          "mmgreq": 16,
+          "Mmgtable": 1
+        }
+      },
+      "flagWordByteScan": {
+        "obsolete": 0,
+        "outdated": 0,
+        "cleanup": 0,
+        "under construction": 0,
+        "incomplete": 0,
+        "rfd": 0,
+        "mmgwarning": 0
+      },
+      "flagTemplatesFound": [],
+      "fingerprint": {
+        "recomputedFromFreshBucket": 3514032162,
+        "storedHarvest1": [
+          3514032162
+        ],
+        "storedHarvest2": [
+          3514032162
+        ],
+        "equal": true
+      },
+      "fieldDiffsRecomputeVsStored": [],
+      "fieldDiffsHarvest1VsHarvest2": [],
+      "statedProfitMovedBetweenHarvests": false
+    },
+    {
+      "page": "Money making guide/Killing Telos, the Warden",
+      "liveTitle": "Money making guide/Killing Telos, the Warden",
+      "redirected": false,
+      "livePageId": 717406,
+      "pageIdMatchesStored": true,
+      "rowsInBatch": [
+        "100 Enrage Claims",
+        "200 Killstreak",
+        "2449 Enrage Claims",
+        "999 Enrage Claims"
+      ],
+      "mmgtables": 4,
+      "tableVersions": [
+        "100 Enrage Claims",
+        "999 Enrage Claims",
+        "2449 Enrage Claims",
+        "200 Killstreak"
+      ],
+      "excludeOnAnyTable": false,
+      "inLiveObsoleteCategory": false,
+      "templateCensus": {
+        "invocations": 201,
+        "paramRefs": 0,
+        "unclosed": 0,
+        "byName": {
+          "#expr:(118+20)/2*(0.026)": 3,
+          "#expr:(118+20)/2*(0.026)*15": 1,
+          "#expr:(13+1)/2*(0.004)": 3,
+          "#expr:(13+1)/2*(0.004)*15": 1,
+          "#expr:(1443+107)/2*(0.013)": 3,
+          "#expr:(1443+107)/2*(0.013)*15": 1,
+          "#expr:(150+13)/2*(0.019)": 3,
+          "#expr:(150+13)/2*(0.019)*15": 1,
+          "#expr:(1518+138)/2*(0.011)": 3,
+          "#expr:(1518+138)/2*(0.011)*15": 1,
+          "#expr:(379+45)/2*(0.007)": 3,
+          "#expr:(379+45)/2*(0.007)*15": 1,
+          "#expr:(390+48)/2*(0.006)": 3,
+          "#expr:(390+48)/2*(0.006)*15": 1,
+          "#expr:(402+65)/2*(0.02)": 3,
+          "#expr:(402+65)/2*(0.02)*15": 1,
+          "#expr:(4284+500)/2*(0.008)": 3,
+          "#expr:(4284+500)/2*(0.008)*15": 1,
+          "#expr:(46.9+6.9)/2*(0.025)": 3,
+          "#expr:(46.9+6.9)/2*(0.025)*15": 1,
+          "#expr:(48.0+6.8)/2*(0.016)": 3,
+          "#expr:(48.0+6.8)/2*(0.016)*15": 1,
+          "#expr:(50.4+6.8)/2*(0.023)": 3,
+          "#expr:(50.4+6.8)/2*(0.023)*15": 1,
+          "#expr:(512+46)/2*(0.019)": 3,
+          "#expr:(512+46)/2*(0.019)*15": 1,
+          "#expr:(54.7+6.7)/2*(0.021)": 3,
+          "#expr:(54.7+6.7)/2*(0.021)*15": 1,
+          "#expr:(601+30)/2*(0.017)": 3,
+          "#expr:(601+30)/2*(0.017)*15": 1,
+          "#expr:(680+53)/2*(0.023)": 3,
+          "#expr:(680+53)/2*(0.023)*15": 1,
+          "#expr:(684+68)/2*(0.021)": 3,
+          "#expr:(684+68)/2*(0.021)*15": 1,
+          "#expr:(6911000+225000)/2*(0.015)": 3,
+          "#expr:(6911000+225000)/2*(0.015)*15": 1,
+          "#expr:(693+99)/2*(0.023)": 3,
+          "#expr:(693+99)/2*(0.023)*15": 1,
+          "#expr:(7038+900)/2*(0.022)": 3,
+          "#expr:(7038+900)/2*(0.022)*15": 1,
+          "#expr:(731+92)/2*(0.021)": 3,
+          "#expr:(731+92)/2*(0.021)*15": 1,
+          "#expr:(7312+1137)/2*(0.0178)": 3,
+          "#expr:(7312+1137)/2*(0.0178)*15": 1,
+          "#expr:(9870+1150)/2*(0.02)": 3,
+          "#expr:(9870+1150)/2*(0.02)*15": 1,
+          "#expr:(99+13)/2*(0.014)": 3,
+          "#expr:(99+13)/2*(0.014)*15": 1,
+          "#expr:1/1035": 3,
+          "#expr:1/170.1": 3,
+          "#expr:1/172.5": 4,
+          "#expr:1/20.83*10/115": 4,
+          "#expr:1/20.83*25/115": 3,
+          "#expr:1/2587.6": 4,
+          "#expr:1/425.5": 4,
+          "#expr:1/69": 3,
+          "#var:kph": 4,
+          "mmgreq": 61,
+          "Mmgtable": 4,
+          "MMGWarning": 1,
+          "x": 7
+        }
+      },
+      "flagWordByteScan": {
+        "obsolete": 0,
+        "outdated": 0,
+        "cleanup": 0,
+        "under construction": 0,
+        "incomplete": 0,
+        "rfd": 0,
+        "mmgwarning": 1
+      },
+      "flagTemplatesFound": [
+        "MMGWarning"
+      ],
+      "fingerprint": {
+        "recomputedFromFreshBucket": 3066971346,
+        "storedHarvest1": [
+          3066971346
+        ],
+        "storedHarvest2": [
+          3066971346
+        ],
+        "equal": true
+      },
+      "fieldDiffsRecomputeVsStored": [],
+      "fieldDiffsHarvest1VsHarvest2": [],
+      "statedProfitMovedBetweenHarvests": false
+    },
+    {
+      "page": "Money making guide/Killing The Barrows Brothers (High-Level)",
+      "liveTitle": "Money making guide/Killing The Barrows Brothers (High-Level)",
+      "redirected": false,
+      "livePageId": 461677,
+      "pageIdMatchesStored": true,
+      "rowsInBatch": [
+        "method:rs3:Money making guide/Killing The Barrows Brothers (High-Level):60b5ac01a31dd0b5"
+      ],
+      "mmgtables": 1,
+      "tableVersions": [
+        "(none)"
+      ],
+      "excludeOnAnyTable": false,
+      "inLiveObsoleteCategory": false,
+      "templateCensus": {
+        "invocations": 58,
+        "paramRefs": 1,
+        "unclosed": 0,
+        "byName": {
+          "#expr:1*(0.002283105)": 12,
+          "#expr:1*(0.003424658)": 20,
+          "#expr:1*(7/512)": 1,
+          "#var:kph": 1,
+          "CiteTwitter": 1,
+          "Coins": 1,
+          "GEP": 5,
+          "mmgreq": 15,
+          "Mmgtable": 1,
+          "plink": 1
+        }
+      },
+      "flagWordByteScan": {
+        "obsolete": 0,
+        "outdated": 0,
+        "cleanup": 0,
+        "under construction": 0,
+        "incomplete": 0,
+        "rfd": 0,
+        "mmgwarning": 0
+      },
+      "flagTemplatesFound": [],
+      "fingerprint": {
+        "recomputedFromFreshBucket": 357872772,
+        "storedHarvest1": [
+          357872772
+        ],
+        "storedHarvest2": [
+          357872772
+        ],
+        "equal": true
+      },
+      "fieldDiffsRecomputeVsStored": [],
+      "fieldDiffsHarvest1VsHarvest2": [],
+      "statedProfitMovedBetweenHarvests": false
+    },
+    {
+      "page": "Money making guide/Killing TzekHaar-Jad",
+      "liveTitle": "Money making guide/Killing TzekHaar-Jad",
+      "redirected": false,
+      "livePageId": 850653,
+      "pageIdMatchesStored": true,
+      "rowsInBatch": [
+        "method:rs3:Money making guide/Killing TzekHaar-Jad:4f4e0badf00bb8af"
+      ],
+      "mmgtables": 1,
+      "tableVersions": [
+        "(none)"
+      ],
+      "excludeOnAnyTable": false,
+      "inLiveObsoleteCategory": false,
+      "templateCensus": {
+        "invocations": 29,
+        "paramRefs": 0,
+        "unclosed": 0,
+        "byName": {
+          "Average drop value": 1,
+          "Cleanup": 1,
+          "coins": 1,
+          "Elder Trove T3 value": 1,
+          "GEP": 2,
+          "mmgreq": 22,
+          "Mmgtable": 1
+        }
+      },
+      "flagWordByteScan": {
+        "obsolete": 1,
+        "outdated": 0,
+        "cleanup": 1,
+        "under construction": 0,
+        "incomplete": 0,
+        "rfd": 0,
+        "mmgwarning": 0
+      },
+      "flagTemplatesFound": [
+        "Cleanup"
+      ],
+      "fingerprint": {
+        "recomputedFromFreshBucket": 4113098529,
+        "storedHarvest1": [
+          4113098529
+        ],
+        "storedHarvest2": [
+          4113098529
+        ],
+        "equal": true
+      },
+      "fieldDiffsRecomputeVsStored": [],
+      "fieldDiffsHarvest1VsHarvest2": [],
+      "statedProfitMovedBetweenHarvests": false
+    },
+    {
+      "page": "Money making guide/Killing Vindicta",
+      "liveTitle": "Money making guide/Killing Vindicta",
+      "redirected": false,
+      "livePageId": 699449,
+      "pageIdMatchesStored": true,
+      "rowsInBatch": [
+        "High Level",
+        "Low Level",
+        "Mid Level"
+      ],
+      "mmgtables": 3,
+      "tableVersions": [
+        "Low Level",
+        "Mid Level",
+        "High Level"
+      ],
+      "excludeOnAnyTable": false,
+      "inLiveObsoleteCategory": false,
+      "templateCensus": {
+        "invocations": 47,
+        "paramRefs": 0,
+        "unclosed": 0,
+        "byName": {
+          ":Vindicta/Strategies": 1,
+          "#var:kph": 3,
+          "mmgreq": 40,
+          "Mmgtable": 3
+        }
+      },
+      "flagWordByteScan": {
+        "obsolete": 0,
+        "outdated": 0,
+        "cleanup": 0,
+        "under construction": 0,
+        "incomplete": 0,
+        "rfd": 0,
+        "mmgwarning": 0
+      },
+      "flagTemplatesFound": [],
+      "fingerprint": {
+        "recomputedFromFreshBucket": 61515916,
+        "storedHarvest1": [
+          61515916
+        ],
+        "storedHarvest2": [
+          61515916
+        ],
+        "equal": true
+      },
+      "fieldDiffsRecomputeVsStored": [],
+      "fieldDiffsHarvest1VsHarvest2": [],
+      "statedProfitMovedBetweenHarvests": false
+    },
+    {
+      "page": "Money making guide/Killing Vorago",
+      "liveTitle": "Money making guide/Killing Vorago",
+      "redirected": false,
+      "livePageId": 709348,
+      "pageIdMatchesStored": true,
+      "rowsInBatch": [
+        "Duo",
+        "Solo",
+        "Trio"
+      ],
+      "mmgtables": 3,
+      "tableVersions": [
+        "Trio",
+        "Duo",
+        "Solo"
+      ],
+      "excludeOnAnyTable": false,
+      "inLiveObsoleteCategory": false,
+      "templateCensus": {
+        "invocations": 49,
+        "paramRefs": 0,
+        "unclosed": 0,
+        "byName": {
+          "#var:kph": 3,
+          "mmgreq": 42,
+          "Mmgtable": 3,
+          "Vorago rotations": 1
+        }
+      },
+      "flagWordByteScan": {
+        "obsolete": 0,
+        "outdated": 0,
+        "cleanup": 0,
+        "under construction": 0,
+        "incomplete": 0,
+        "rfd": 0,
+        "mmgwarning": 0
+      },
+      "flagTemplatesFound": [],
+      "fingerprint": {
+        "recomputedFromFreshBucket": 3936786247,
+        "storedHarvest1": [
+          3936786247
+        ],
+        "storedHarvest2": [
+          3936786247
+        ],
+        "equal": true
+      },
+      "fieldDiffsRecomputeVsStored": [],
+      "fieldDiffsHarvest1VsHarvest2": [],
+      "statedProfitMovedBetweenHarvests": false
+    },
+    {
+      "page": "Money making guide/Killing Zamorak, Lord of Chaos",
+      "liveTitle": "Money making guide/Killing Zamorak, Lord of Chaos",
+      "redirected": false,
+      "livePageId": 882050,
+      "pageIdMatchesStored": true,
+      "rowsInBatch": [
+        "100 enrage",
+        "1000 enrage"
+      ],
+      "mmgtables": 6,
+      "tableVersions": [
+        "50 enrage",
+        "100 enrage",
+        "300 enrage",
+        "500 enrage",
+        "1000 enrage",
+        "2000 enrage"
+      ],
+      "excludeOnAnyTable": false,
+      "inLiveObsoleteCategory": false,
+      "templateCensus": {
+        "invocations": 336,
+        "paramRefs": 0,
+        "unclosed": 0,
+        "byName": {
+          "#expr:{{#var:loot points}}*2/39": 6,
+          "#expr:{{#var:loot points}}/13": 60,
+          "#expr:{{#var:loot points}}/39": 6,
+          "#expr:1/12.92*0.09": 4,
+          "#expr:1/12.92*0.165": 1,
+          "#expr:1/12.92*0.225": 1,
+          "#expr:1/12.92*0.25": 1,
+          "#expr:1/18.68*0.09": 4,
+          "#expr:1/18.68*0.165": 1,
+          "#expr:1/18.68*0.2": 1,
+          "#expr:1/18.68*0.275": 1,
+          "#expr:1/30.1 * 0.30": 1,
+          "#expr:1/30.1*0.09": 4,
+          "#expr:1/30.1*0.165": 1,
+          "#expr:1/30.1*0.175": 1,
+          "#expr:1/40.65*0.09": 4,
+          "#expr:1/40.65*0.15": 1,
+          "#expr:1/40.65*0.165": 1,
+          "#expr:1/40.65*0.325": 1,
+          "#expr:1/46.85*0.09": 4,
+          "#expr:1/46.85*0.15": 1,
+          "#expr:1/46.85*0.165": 1,
+          "#expr:1/46.85*0.325": 1,
+          "#expr:1/97*0.09": 4,
+          "#expr:1/97*0.125": 1,
+          "#expr:1/97*0.165": 1,
+          "#expr:1/97*0.35": 1,
+          "#expr:6.5*{{#var:loot points}}/13": 12,
+          "#var:kph": 6,
+          "#var:loot points": 84,
+          "#vardefine:loot points": 6,
+          "mmgreq": 108,
+          "Mmgtable": 6
+        }
+      },
+      "flagWordByteScan": {
+        "obsolete": 0,
+        "outdated": 0,
+        "cleanup": 0,
+        "under construction": 0,
+        "incomplete": 0,
+        "rfd": 0,
+        "mmgwarning": 0
+      },
+      "flagTemplatesFound": [],
+      "fingerprint": {
+        "recomputedFromFreshBucket": 3496562480,
+        "storedHarvest1": [
+          3496562480
+        ],
+        "storedHarvest2": [
+          3496562480
+        ],
+        "equal": true
+      },
+      "fieldDiffsRecomputeVsStored": [],
+      "fieldDiffsHarvest1VsHarvest2": [],
+      "statedProfitMovedBetweenHarvests": false
+    }
+  ],
+  "censusTotal": {
+    "invocations": 1723,
+    "distinctNames": 254,
+    "names": {
+      ":Vindicta/Strategies": 1,
+      "#expr:\n   {{#ifexpr: {{#var:players}}>7": 4,
+      "#expr: (1/320) + (3/65536)": 18,
+      "#expr: (1/384) + (3/65536)": 6,
+      "#expr: (1/64) + (3/65536)": 3,
+      "#expr: (1/768) + (3/65536)": 9,
+      "#expr: 200/60 <!--Enable variation with kph, divide default kill rate (60kph) assuming that kph originally generated this number-->": 6,
+      "#expr: 24/60 <!--Enable variation with kph, divide default kill rate (60kph) assuming that kph originally generated this number-->": 3,
+      "#expr: 30/60 <!--Enable variation with kph, divide default kill rate (60kph) assuming that kph originally generated this number-->": 3,
+      "#expr: 4/10": 1,
+      "#expr: 70/60 <!--Enable variation with kph, divide default kill rate (60kph) assuming that kph originally generated this number-->": 3,
+      "#expr: 800000/60 <!--Enable variation with kph, divide default kill rate (60kph) assuming that kph originally generated this number-->": 3,
+      "#expr:(1-2*{{#var:weapchance}})*(1-1/(36*{{min": 4,
+      "#expr:(118+20)/2*(0.026)": 3,
+      "#expr:(118+20)/2*(0.026)*15": 1,
+      "#expr:(13+1)/2*(0.004)": 3,
+      "#expr:(13+1)/2*(0.004)*15": 1,
+      "#expr:(1443+107)/2*(0.013)": 3,
+      "#expr:(1443+107)/2*(0.013)*15": 1,
+      "#expr:(150+13)/2*(0.019)": 3,
+      "#expr:(150+13)/2*(0.019)*15": 1,
+      "#expr:(1518+138)/2*(0.011)": 3,
+      "#expr:(1518+138)/2*(0.011)*15": 1,
+      "#expr:(379+45)/2*(0.007)": 3,
+      "#expr:(379+45)/2*(0.007)*15": 1,
+      "#expr:(390+48)/2*(0.006)": 3,
+      "#expr:(390+48)/2*(0.006)*15": 1,
+      "#expr:(4+7)/2*5/256": 1,
+      "#expr:(4+7)/2*5/384": 1,
+      "#expr:(402+65)/2*(0.02)": 3,
+      "#expr:(402+65)/2*(0.02)*15": 1,
+      "#expr:(4284+500)/2*(0.008)": 3,
+      "#expr:(4284+500)/2*(0.008)*15": 1,
+      "#expr:(46.9+6.9)/2*(0.025)": 3,
+      "#expr:(46.9+6.9)/2*(0.025)*15": 1,
+      "#expr:(48.0+6.8)/2*(0.016)": 3,
+      "#expr:(48.0+6.8)/2*(0.016)*15": 1,
+      "#expr:(5+8)/2*5/256": 1,
+      "#expr:(5+8)/2*5/384": 2,
+      "#expr:(50.4+6.8)/2*(0.023)": 3,
+      "#expr:(50.4+6.8)/2*(0.023)*15": 1,
+      "#expr:(512+46)/2*(0.019)": 3,
+      "#expr:(512+46)/2*(0.019)*15": 1,
+      "#expr:(54.7+6.7)/2*(0.021)": 3,
+      "#expr:(54.7+6.7)/2*(0.021)*15": 1,
+      "#expr:(601+30)/2*(0.017)": 3,
+      "#expr:(601+30)/2*(0.017)*15": 1,
+      "#expr:(680+53)/2*(0.023)": 3,
+      "#expr:(680+53)/2*(0.023)*15": 1,
+      "#expr:(684+68)/2*(0.021)": 3,
+      "#expr:(684+68)/2*(0.021)*15": 1,
+      "#expr:(6911000+225000)/2*(0.015)": 3,
+      "#expr:(6911000+225000)/2*(0.015)*15": 1,
+      "#expr:(693+99)/2*(0.023)": 3,
+      "#expr:(693+99)/2*(0.023)*15": 1,
+      "#expr:(7038+900)/2*(0.022)": 3,
+      "#expr:(7038+900)/2*(0.022)*15": 1,
+      "#expr:(731+92)/2*(0.021)": 3,
+      "#expr:(731+92)/2*(0.021)*15": 1,
+      "#expr:(7312+1137)/2*(0.0178)": 3,
+      "#expr:(7312+1137)/2*(0.0178)*15": 1,
+      "#expr:(9870+1150)/2*(0.02)": 3,
+      "#expr:(9870+1150)/2*(0.02)*15": 1,
+      "#expr:(99+13)/2*(0.014)": 3,
+      "#expr:(99+13)/2*(0.014)*15": 1,
+      "#expr:{{#var:loot points}}*2/39": 6,
+      "#expr:{{#var:loot points}}/13": 60,
+      "#expr:{{#var:loot points}}/39": 6,
+      "#expr:{{#var:Output10num}} * {{#var:nounique}}": 4,
+      "#expr:{{#var:Output11num}} * {{#var:nounique}}": 4,
+      "#expr:{{#var:Output12num}} * {{#var:nounique}}": 4,
+      "#expr:{{#var:Output13num}} * {{#var:nounique}}": 4,
+      "#expr:{{#var:Output14num}} * {{#var:nounique}}": 4,
+      "#expr:{{#var:Output15num}} * {{#var:nounique}}": 4,
+      "#expr:{{#var:Output16num}} * {{#var:nounique}}": 4,
+      "#expr:{{#var:Output17num}} * {{#var:nounique}}": 4,
+      "#expr:{{#var:Output18num}} * {{#var:nounique}}": 4,
+      "#expr:{{#var:Output19num}} * {{#var:nounique}}": 4,
+      "#expr:{{#var:Output20num}} * {{#var:nounique}}": 4,
+      "#expr:{{#var:Output21num}} * {{#var:nounique}}": 4,
+      "#expr:{{#var:Output22num}} * {{#var:nounique}}": 4,
+      "#expr:{{#var:Output23num}} * {{#var:nounique}}": 4,
+      "#expr:{{#var:Output24num}} * {{#var:nounique}}": 4,
+      "#expr:{{#var:Output8num}} * {{#var:nounique}}": 4,
+      "#expr:{{#var:Output9num}} * {{#var:nounique}}": 4,
+      "#expr:1*(0.002283105)": 12,
+      "#expr:1*(0.003424658)": 20,
+      "#expr:1*(1/384)": 18,
+      "#expr:1*(1/50)*(2/13)": 4,
+      "#expr:1*(1/50)*(5/13)": 1,
+      "#expr:1*(1/6)": 1,
+      "#expr:1*(7/512)": 1,
+      "#expr:1*6/128": 1,
+      "#expr:1/1035": 3,
+      "#expr:1/12.92*0.09": 4,
+      "#expr:1/12.92*0.165": 1,
+      "#expr:1/12.92*0.225": 1,
+      "#expr:1/12.92*0.25": 1,
+      "#expr:1/170.1": 3,
+      "#expr:1/172.5": 4,
+      "#expr:1/18.68*0.09": 4,
+      "#expr:1/18.68*0.165": 1,
+      "#expr:1/18.68*0.2": 1,
+      "#expr:1/18.68*0.275": 1,
+      "#expr:1/20.83*10/115": 4,
+      "#expr:1/20.83*25/115": 3,
+      "#expr:1/2587.6": 4,
+      "#expr:1/30.1 * 0.30": 1,
+      "#expr:1/30.1*0.09": 4,
+      "#expr:1/30.1*0.165": 1,
+      "#expr:1/30.1*0.175": 1,
+      "#expr:1/40.65*0.09": 4,
+      "#expr:1/40.65*0.15": 1,
+      "#expr:1/40.65*0.165": 1,
+      "#expr:1/40.65*0.325": 1,
+      "#expr:1/425.5": 4,
+      "#expr:1/46.85*0.09": 4,
+      "#expr:1/46.85*0.15": 1,
+      "#expr:1/46.85*0.165": 1,
+      "#expr:1/46.85*0.325": 1,
+      "#expr:1/640": 7,
+      "#expr:1/69": 3,
+      "#expr:1/768": 3,
+      "#expr:1/97*0.09": 4,
+      "#expr:1/97*0.125": 1,
+      "#expr:1/97*0.165": 1,
+      "#expr:1/97*0.35": 1,
+      "#expr:10*(1/11)": 1,
+      "#expr:10*(8/128) + 30*(29/128)": 1,
+      "#expr:10*6/128": 1,
+      "#expr:100*(1/11)": 1,
+      "#expr:100*(1/12)": 1,
+      "#expr:104.5*(1/11)": 1,
+      "#expr:12*(10/100)": 1,
+      "#expr:120*8/128": 1,
+      "#expr:150*(6/100)": 1,
+      "#expr:18.5*(10/100)": 1,
+      "#expr:18.5*(6/100)": 1,
+      "#expr:19*6/128": 1,
+      "#expr:2.5*(4/100)": 1,
+      "#expr:2*8/128": 1,
+      "#expr:20*(16/128)": 1,
+      "#expr:20*(7/128+29/128)*2": 1,
+      "#expr:20*(8/128)": 2,
+      "#expr:20*6/128": 2,
+      "#expr:204137.5*(1/11)": 1,
+      "#expr:23.5*(1/11)": 1,
+      "#expr:25*(1/11)": 1,
+      "#expr:250*(10/100)": 1,
+      "#expr:28.5*(4/100)": 1,
+      "#expr:3*(1/16)": 1,
+      "#expr:3*(6/100)": 1,
+      "#expr:3*10/128": 1,
+      "#expr:30*(1/12)": 1,
+      "#expr:30*(8/128) + 10*(29/128)": 1,
+      "#expr:35*(1/11)": 1,
+      "#expr:375*(10/128)": 1,
+      "#expr:375*(8/128)": 1,
+      "#expr:400*(8/128)": 1,
+      "#expr:45.5*(1/11)": 1,
+      "#expr:45*10/128": 1,
+      "#expr:5*(8/100)": 1,
+      "#expr:5*(8/128)": 1,
+      "#expr:5*(8/128) + 12*(6/128)": 1,
+      "#expr:50*(12/100)": 1,
+      "#expr:504.5*(1/11)": 1,
+      "#expr:6.5*{{#var:loot points}}/13": 12,
+      "#expr:6*8/128": 1,
+      "#expr:60*10/128": 1,
+      "#expr:60*8/128": 1,
+      "#expr:65*(8/100)": 2,
+      "#expr:65*10/128": 1,
+      "#expr:7*(6/100)": 1,
+      "#expr:8*(11/128)": 2,
+      "#expr:80*(10/100)": 1,
+      "#expr:80*8/128": 2,
+      "#ifexpr: {{#var:players}}>7": 4,
+      "#var:kph": 35,
+      "#var:loot points": 84,
+      "#var:nounique": 68,
+      "#var:Output1": 4,
+      "#var:Output10": 4,
+      "#var:Output10num": 4,
+      "#var:Output11": 4,
+      "#var:Output11num": 4,
+      "#var:Output12": 4,
+      "#var:Output12num": 4,
+      "#var:Output13": 4,
+      "#var:Output13num": 4,
+      "#var:Output14": 4,
+      "#var:Output14num": 4,
+      "#var:Output15": 4,
+      "#var:Output15num": 4,
+      "#var:Output16": 4,
+      "#var:Output16num": 4,
+      "#var:Output17": 4,
+      "#var:Output17num": 4,
+      "#var:Output18": 4,
+      "#var:Output18num": 4,
+      "#var:Output19": 4,
+      "#var:Output19num": 4,
+      "#var:Output1num": 4,
+      "#var:Output2": 4,
+      "#var:Output20": 4,
+      "#var:Output20num": 4,
+      "#var:Output21": 4,
+      "#var:Output21num": 4,
+      "#var:Output22": 4,
+      "#var:Output22num": 4,
+      "#var:Output23": 4,
+      "#var:Output23num": 4,
+      "#var:Output24": 4,
+      "#var:Output24num": 4,
+      "#var:Output24value": 4,
+      "#var:Output2num": 4,
+      "#var:Output3": 4,
+      "#var:Output3num": 4,
+      "#var:Output4": 4,
+      "#var:Output4num": 4,
+      "#var:Output5": 4,
+      "#var:Output5num": 4,
+      "#var:Output6": 4,
+      "#var:Output6num": 4,
+      "#var:Output7": 4,
+      "#var:Output7num": 4,
+      "#var:Output8": 4,
+      "#var:Output8num": 4,
+      "#var:Output9": 4,
+      "#var:Output9num": 4,
+      "#var:players": 32,
+      "#var:weapchance": 16,
+      "#vardefine:loot points": 6,
+      "#vardefine:players": 4,
+      "#vardefine:weapchance": 4,
+      "Action bar": 3,
+      "Average drop value": 2,
+      "CiteTwitter": 1,
+      "Cleanup": 1,
+      "coins": 1,
+      "Coins": 7,
+      "Elder Trove T3 value": 1,
+      "External": 1,
+      "GEP": 18,
+      "GEPrice": 2,
+      "min": 8,
+      "MmgCoins": 1,
+      "mmgreq": 597,
+      "Mmgtable": 35,
+      "MMGWarning": 1,
+      "plink": 7,
+      "SpellCost": 1,
+      "var": 71,
+      "Vorago rotations": 1,
+      "x": 7
+    }
+  },
+  "wikitextVsBucketVsStored": {
+    "problems": [
+      "Money making guide/Killing Nex, Angel of Death [7-player]: input sequence differs — wikitext-only: [\"Coins\"]\n    wikitext: [\"Elder overload salve (6)\",\"Super restore flask (6)\",\"Torn grimoire page\",\"Summoning flask (6)\",\"Binding contract (ripper demon)\",\"Ripper Demon scroll (Death From Above)\",\"Blue blubber jellyfish\",\"Guthix rest flask (6)\",\"Adrenaline renewal potion (4)\",\"Coins\"]\n    bucket:   [\"Elder overload salve (6)\",\"Super restore flask (6)\",\"Torn grimoire page\",\"Summoning flask (6)\",\"Binding contract (ripper demon)\",\"Ripper Demon scroll (Death From Above)\",\"Blue blubber jellyfish\",\"Guthix rest flask (6)\",\"Adrenaline renewal potion (4)\"]",
+      "Money making guide/Killing Nex, Angel of Death [4-player]: input sequence differs — wikitext-only: [\"Coins\"]\n    wikitext: [\"Elder overload salve (6)\",\"Super restore flask (6)\",\"Torn grimoire page\",\"Summoning flask (6)\",\"Binding contract (ripper demon)\",\"Ripper Demon scroll (Death From Above)\",\"Blue blubber jellyfish\",\"Guthix rest flask (6)\",\"Adrenaline renewal potion (4)\",\"Coins\"]\n    bucket:   [\"Elder overload salve (6)\",\"Super restore flask (6)\",\"Torn grimoire page\",\"Summoning flask (6)\",\"Binding contract (ripper demon)\",\"Ripper Demon scroll (Death From Above)\",\"Blue blubber jellyfish\",\"Guthix rest flask (6)\",\"Adrenaline renewal potion (4)\"]",
+      "Money making guide/Killing Nex, Angel of Death [Duo]: input sequence differs — wikitext-only: [\"Coins\"]\n    wikitext: [\"Elder overload salve (6)\",\"Super restore flask (6)\",\"Torn grimoire page\",\"Summoning flask (6)\",\"Binding contract (ripper demon)\",\"Ripper Demon scroll (Death From Above)\",\"Blue blubber jellyfish\",\"Guthix rest flask (6)\",\"Adrenaline renewal potion (4)\",\"Coins\"]\n    bucket:   [\"Elder overload salve (6)\",\"Super restore flask (6)\",\"Torn grimoire page\",\"Summoning flask (6)\",\"Binding contract (ripper demon)\",\"Ripper Demon scroll (Death From Above)\",\"Blue blubber jellyfish\",\"Guthix rest flask (6)\",\"Adrenaline renewal potion (4)\"]",
+      "Money making guide/Killing Nex, Angel of Death [Solo]: input sequence differs — wikitext-only: [\"Coins\"]\n    wikitext: [\"Elder overload salve (6)\",\"Super restore flask (6)\",\"Torn grimoire page\",\"Summoning flask (6)\",\"Binding contract (ripper demon)\",\"Ripper Demon scroll (Death From Above)\",\"Blue blubber jellyfish\",\"Guthix rest flask (6)\",\"Adrenaline renewal potion (4)\",\"Coins\"]\n    bucket:   [\"Elder overload salve (6)\",\"Super restore flask (6)\",\"Torn grimoire page\",\"Summoning flask (6)\",\"Binding contract (ripper demon)\",\"Ripper Demon scroll (Death From Above)\",\"Blue blubber jellyfish\",\"Guthix rest flask (6)\",\"Adrenaline renewal potion (4)\"]"
+    ],
+    "verifiedExtras": [
+      "Money making guide/Killing Kree'arra [(no version)]: \"Soul Split\" — on the page, rendered as a cross-typed attr (data-mmg-item), not collected from this field by the app's rules",
+      "Money making guide/Killing Kree'arra [6e66bf29bb75a4f2]: wikitext-only label \"Soul Split\" (module types it into another field)",
+      "Money making guide/Killing The Barrows Brothers (High-Level) [(no version)]: \"War's Retreat\" — on the page, rendered as a cross-typed attr (data-mmg-item), not collected from this field by the app's rules",
+      "Money making guide/Killing The Barrows Brothers (High-Level) [60b5ac01a31dd0b5]: wikitext-only label \"War's Retreat\" (module types it into another field)"
+    ],
+    "moduleEvaluatedQuantities": 146
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "ledger": "C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\89be93a4\\backend\\src\\data\\method-reviews.json + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\89be93a4\\backend\\src\\data\\method-reviews (the named batch file is already in the folder)",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs-b034\\data1",
+  "batch": 34,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "unreviewedRows": [],
+  "resolvedWithStatus": [
+    {
+      "identityKey": "method:rs3:Money making guide/Killing TzekHaar-Jad:4f4e0badf00bb8af",
+      "title": "Killing TzekHaar-Jad",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page {{Cleanup|This guide has been made obsolete as of the 14 July 2025 update \"Minions that respawn when failing Igneous waves will no longer drop loot after the first time.\" And should be made historical}}: the wiki says the guide is obsolete as of the 14 July 2025 loot change and should be made historical, so it no longer offers the method as playable."
+    }
+  ],
+  "unmatchedEntries": [],
+  "changedSources": [],
+  "duplicateCount": 0,
+  "ok": true
+}
