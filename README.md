@@ -784,11 +784,14 @@ under Methods above and in DOCUMENTATION.md Part A. One pass:
    applies the shipped ledger — the main file plus every batch file in the
    folder, the file under review included once whether or not it already sits
    in the folder — to a copy of the data directory (never the live one) and
-   reports batch rows still not `verified`, entries that matched no row,
-   entries whose source changed since the review, and the duplicate count.
-   Exit code 1 means the batch is not complete or the ledger does not hold
-   together (a duplicate identity across files, a batch file that does not
-   parse); 0 clears it for the pull request. `validate <ledger-file>
+   reports batch rows still `unreviewed`, the batch's `outdated` and
+   `duplicate` rows, entries that matched no row, entries whose source
+   changed since the review, and the duplicate count. A batch is complete
+   when every row is reviewed; `outdated` and `duplicate` are review results,
+   not failures. Exit code 1 means a row is still `unreviewed`, an entry
+   matched nothing, or the ledger does not hold together (a duplicate
+   identity across files, a batch file that does not parse); 0 clears it for
+   the pull request. `validate <ledger-file>
    --batch <n>` without `--shipped` still validates one whole-ledger file on
    its own.
 

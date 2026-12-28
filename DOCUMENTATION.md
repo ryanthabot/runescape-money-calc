@@ -278,12 +278,15 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   [--size 30] [--shipped]` copies the data directory into a fresh temp folder, applies a
   ledger to the copy only (its own `better-sqlite3` handle, so the cached opener — and the
   live database — are never touched), and reports as one JSON document the batch rows
-  still not `verified`, the entries that matched no row, the entries whose
-  `wikiRevisionId` no longer equals the row's recorded fingerprint (the rows left
+  still `unreviewed`, the batch's `outdated` and `duplicate` rows (honest review results,
+  reported separately and never a failure), the entries that matched no row, the entries
+  whose `wikiRevisionId` no longer equals the row's recorded fingerprint (the rows left
   'source changed since review', each with the fingerprint to copy), and the duplicate
-  count among the rows the app serves (seeds included). It exits 1 when a batch row is
-  unverified, an entry matched nothing, or the ledger itself does not hold together, 0 on a
-  complete batch, 2 on a usage error. Without `--shipped`, `<file>` is the whole ledger to
+  count among the rows the app serves (seeds included). A batch is complete when every
+  row is reviewed; `outdated` and `duplicate` are review results, not failures. It exits
+  1 when a batch row is still unreviewed, an entry matched nothing, or the ledger itself
+  does not hold together, 0 on a complete batch, 2 on a usage error. Without `--shipped`,
+  `<file>` is the whole ledger to
   apply. With `--shipped`, the ledger is the shipped one the app loads — the main file
   (`RS_CALC_REVIEW_LEDGER` overrides it) plus every `*.json` in the batch folder beside
   it, in file-name order — and `<file>` is the batch file under review, appended after the
