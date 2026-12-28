@@ -1,0 +1,15 @@
+Pre-fix probe (node against PR #1322's code, per-case child processes)
+=======================================================================
+
+$ node probe-one.js decode-double-ihdr
+decode-double-ihdr: body 91 B, RSS 563.2 -> 2261.9 MB (delta +1698.7 MB), answered: decoded width 12000
+
+$ node probe-one.js decode-interlaced
+decode-interlaced: body 0.5 MB, RSS 563.1 -> 1089.7 MB (delta +526.5 MB), threw: unrecognised content at end of stream
+
+$ node probe-one.js read-double-ihdr
+read-double-ihdr: body 91 B, RSS 1484.5 -> 2866.6 MB (delta +1382.1 MB), answered: {"ok":false,"reason":"the offer could not be scanned (Error: Error attempting to read image.)"}
+(stderr during the read: libpng error: IHDR: out of place - tesseract's own decoder also saw the duplicate header)
+
+Bodies: double-IHDR = signature + IHDR(100x100) + IHDR(12000x12000) + IEND (91 bytes; the old gate read the first header and passed it).
+Interlaced = signature + IHDR(64x64, interlace=1) + IDAT(deflate of 512 MB of zeros, ~0.5 MB compressed) + IEND (pngjs inflates interlaced data with zlib.inflateSync - no maxLength).

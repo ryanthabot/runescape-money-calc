@@ -1,0 +1,15 @@
+Post-fix probe (node against this branch, per-case child processes)
+====================================================================
+
+$ node probe-one.js read-double-ihdr
+read-double-ihdr: body 91 B, RSS 550.2 -> 565.6 MB (delta +15.3 MB), answered: {"ok":false,"reason":"the image carries a second IHDR header chunk (declaring 12000 x 12000 pixels) - a PNG carries exactly one"}
+
+$ node probe-one.js read-interlaced
+read-interlaced: body 0.5 MB, RSS 550.0 -> 565.5 MB (delta +15.5 MB), answered: {"ok":false,"reason":"the image is interlaced - the offer reader reads plain, non-interlaced screenshots"}
+
+For contrast, the raw decode of the double-IHDR body (what the gate now prevents readOffer and the route from ever spending):
+
+$ node probe-one.js decode-double-ihdr
+decode-double-ihdr: body 91 B, RSS 550.0 -> 2256.9 MB (delta +1706.9 MB), answered: decoded width 12000
+
+The route-level answers are pinned by backend/test/offerReaderRoute.test.js: 413 for the second IHDR, 415 for interlaced, each with the decodePng spy asserting no decode ran.

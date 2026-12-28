@@ -1,0 +1,53 @@
+The model-bundling pin proven to bite (issue #1332, point B)
+============================================================
+
+Scratch worktree at the fix commit, with backend/node_modules junctioned in, and the
+engine mutated in place: the createWorker call drops ...workerOptions() -
+
+    const worker = await createWorker('eng', 1, {
+      errorHandler: handleWorkerError
+    });
+
+$ node node_modules\jest\bin\jest.js offerReaderEngine -t "a rejected job answers"
+FAIL test/offerReaderEngine.test.js
+  a rejected or failed OCR job is an answer, not a crash
+    × a rejected job answers { ok: false, reason } and the next read works (13 ms)
+    ○ skipped a failed engine start answers { ok: false, reason } and the next read tries again
+  the engine bundles its language model (the offline guard cannot see the worker thread)
+    ○ skipped the worker options resolve the model inside this install, never a URL
+
+  ● a rejected or failed OCR job is an answer, not a crash › a rejected job answers { ok: false, reason } and the next read works
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    - Expected
+    + Received
+
+      "eng",
+      1,
+      Object {
+    -   "cacheMethod": "none",
+    -   "errorHandler": Any<Function>,
+    -   "gzip": true,
+    -   "langPath": "C:\\...\\backend\\node_modules\\@tesseract.js-data\\eng\\4.0.0_best_int",
+    +   "errorHandler": [Function handleWorkerError],
+      },
+
+    Number of calls: 1
+
+      132 |     // offline guard included) can see inside the worker thread where that
+      133 |     // happens.
+    > 134 |     expect(failing).toHaveBeenCalledWith('eng', 1, {
+          |                     ^
+      135 |       ...engine.workerOptions(),
+      136 |       errorHandler: expect.any(Function)
+      137 |     });
+
+    at Object.toHaveBeenCalledWith (test/offerReaderEngine.test.js:134:21)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 2 skipped, 3 total
+
+Without the mutation, the same test passes and the whole suite is green (82 offer-reader tests).
+The failing test's name: "a rejected job answers { ok: false, reason } and the next read works"
+(backend/test/offerReaderEngine.test.js), at the whole-options createWorker assertion, line 134.
