@@ -1,0 +1,539 @@
+[
+  {
+    "page": "Money making guide/Big Game Hunter",
+    "inObsoleteCategoryLive": false,
+    "liveCategories": [
+      "Category:Members money making guides",
+      "Category:Money making guides",
+      "Category:Profitable money making guides"
+    ],
+    "literalCategoryLinks": [
+      "MMG/Skilling"
+    ],
+    "bucketRows": [
+      {
+        "obsolete": null,
+        "default_value": null,
+        "default_kph": null,
+        "has_prices": true,
+        "category": "Gathering",
+        "version": "Tier 1 dinosaurs"
+      },
+      {
+        "obsolete": null,
+        "default_value": null,
+        "default_kph": null,
+        "has_prices": true,
+        "category": "Gathering",
+        "version": "Tier 2 dinosaurs"
+      },
+      {
+        "obsolete": null,
+        "default_value": null,
+        "default_kph": null,
+        "has_prices": true,
+        "category": "Gathering",
+        "version": "Tier 3 dinosaurs"
+      }
+    ]
+  },
+  {
+    "page": "Money making guide/Blessing extra fine sand",
+    "inObsoleteCategoryLive": false,
+    "liveCategories": [
+      "Category:Members money making guides",
+      "Category:Money making guides",
+      "Category:Profitable money making guides"
+    ],
+    "literalCategoryLinks": [
+      "MMG/Skilling"
+    ],
+    "bucketRows": [
+      {
+        "obsolete": null,
+        "default_value": 2634800,
+        "default_kph": 2800,
+        "has_prices": true,
+        "category": "Processing",
+        "version": null
+      }
+    ]
+  },
+  {
+    "page": "Money making guide/Buying bagged plants",
+    "inObsoleteCategoryLive": true,
+    "liveCategories": [
+      "Category:Money making guides",
+      "Category:Obsolete money making guides",
+      "Category:Profitable money making guides"
+    ],
+    "literalCategoryLinks": [
+      "MMG/Recurring"
+    ],
+    "bucketRows": [
+      {
+        "obsolete": null,
+        "default_value": null,
+        "default_kph": null,
+        "has_prices": true,
+        "category": "Collecting",
+        "version": null
+      }
+    ]
+  },
+  {
+    "page": "Money making guide/Buying balls of wool",
+    "inObsoleteCategoryLive": false,
+    "liveCategories": [
+      "Category:Money making guides",
+      "Category:Profitable money making guides"
+    ],
+    "literalCategoryLinks": [
+      "MMG/Recurring"
+    ],
+    "bucketRows": [
+      {
+        "obsolete": null,
+        "default_value": null,
+        "default_kph": null,
+        "has_prices": true,
+        "category": "Collecting",
+        "version": null
+      }
+    ]
+  },
+  {
+    "page": "Money making guide/Buying bear fur",
+    "inObsoleteCategoryLive": false,
+    "liveCategories": [
+      "Category:Free-to-play money making guides",
+      "Category:Money making guides",
+      "Category:Profitable money making guides"
+    ],
+    "literalCategoryLinks": [
+      "MMG/Collecting"
+    ],
+    "bucketRows": [
+      {
+        "obsolete": null,
+        "default_value": null,
+        "default_kph": null,
+        "has_prices": true,
+        "category": "Collecting",
+        "version": null
+      }
+    ]
+  },
+  {
+    "page": "Money making guide/Buying beer from Surula",
+    "inObsoleteCategoryLive": true,
+    "liveCategories": [
+      "Category:Members money making guides",
+      "Category:Money making guides",
+      "Category:Obsolete money making guides",
+      "Category:Profitable money making guides"
+    ],
+    "literalCategoryLinks": [
+      "MMG/Collecting"
+    ],
+    "bucketRows": [
+      {
+        "obsolete": null,
+        "default_value": null,
+        "default_kph": null,
+        "has_prices": true,
+        "category": "Collecting",
+        "version": "notepaper"
+      },
+      {
+        "obsolete": null,
+        "default_value": null,
+        "default_kph": null,
+        "has_prices": true,
+        "category": "Collecting",
+        "version": "banking"
+      }
+    ]
+  },
+  {
+    "page": "Money making guide/Buying beer in Varrock",
+    "inObsoleteCategoryLive": true,
+    "liveCategories": [
+      "Category:Free-to-play money making guides",
+      "Category:Money making guides",
+      "Category:Obsolete money making guides",
+      "Category:Profitable money making guides"
+    ],
+    "literalCategoryLinks": [
+      "MMG/Collecting"
+    ],
+    "bucketRows": [
+      {
+        "obsolete": null,
+        "default_value": 1648662.8571428566,
+        "default_kph": 960,
+        "has_prices": true,
+        "category": "Collecting",
+        "version": "Banking"
+      },
+      {
+        "obsolete": null,
+        "default_value": 1445760,
+        "default_kph": 1440,
+        "has_prices": true,
+        "category": "Collecting",
+        "version": "Magic notepaper"
+      }
+    ]
+  },
+  {
+    "page": "Money making guide/Buying bomb vials",
+    "inObsoleteCategoryLive": false,
+    "liveCategories": [
+      "Category:Money making guides",
+      "Category:Profitable money making guides"
+    ],
+    "literalCategoryLinks": [
+      "MMG/Recurring"
+    ],
+    "bucketRows": [
+      {
+        "obsolete": null,
+        "default_value": null,
+        "default_kph": null,
+        "has_prices": true,
+        "category": "Collecting",
+        "version": null
+      }
+    ]
+  },
+  {
+    "page": "Money making guide/Buying broad arrowheads",
+    "inObsoleteCategoryLive": true,
+    "liveCategories": [
+      "Category:Money making guides",
+      "Category:Obsolete money making guides"
+    ],
+    "literalCategoryLinks": [
+      "MMG/Recurring"
+    ],
+    "bucketRows": [
+      {
+        "obsolete": null,
+        "default_value": null,
+        "default_kph": null,
+        "has_prices": true,
+        "category": "Collecting",
+        "version": null
+      }
+    ]
+  },
+  {
+    "page": "Money making guide/Buying buckets of milk",
+    "inObsoleteCategoryLive": false,
+    "liveCategories": [
+      "Category:Free-to-play money making guides",
+      "Category:Money making guides",
+      "Category:Profitable money making guides"
+    ],
+    "literalCategoryLinks": [],
+    "bucketRows": [
+      {
+        "obsolete": null,
+        "default_value": null,
+        "default_kph": null,
+        "has_prices": true,
+        "category": "Collecting",
+        "version": null
+      }
+    ]
+  },
+  {
+    "page": "Money making guide/Buying construction materials from Bandit Duty Free",
+    "inObsoleteCategoryLive": false,
+    "liveCategories": [
+      "Category:Money making guides",
+      "Category:Profitable money making guides"
+    ],
+    "literalCategoryLinks": [],
+    "bucketRows": [
+      {
+        "obsolete": null,
+        "default_value": null,
+        "default_kph": null,
+        "has_prices": true,
+        "category": "Collecting",
+        "version": null
+      }
+    ]
+  },
+  {
+    "page": "Money making guide/Buying crossbows from shops",
+    "inObsoleteCategoryLive": false,
+    "liveCategories": [
+      "Category:Money making guides",
+      "Category:Profitable money making guides"
+    ],
+    "literalCategoryLinks": [],
+    "bucketRows": [
+      {
+        "obsolete": null,
+        "default_value": null,
+        "default_kph": null,
+        "has_prices": true,
+        "category": "Collecting",
+        "version": null
+      }
+    ]
+  },
+  {
+    "page": "Money making guide/Buying feathers",
+    "inObsoleteCategoryLive": false,
+    "liveCategories": [
+      "Category:Money making guides",
+      "Category:Profitable money making guides"
+    ],
+    "literalCategoryLinks": [
+      "MMG/Recurring"
+    ],
+    "bucketRows": [
+      {
+        "obsolete": null,
+        "default_value": null,
+        "default_kph": null,
+        "has_prices": true,
+        "category": "Collecting",
+        "version": null
+      }
+    ]
+  },
+  {
+    "page": "Money making guide/Buying feathers of Ma'at",
+    "inObsoleteCategoryLive": true,
+    "liveCategories": [
+      "Category:Money making guides",
+      "Category:Obsolete money making guides"
+    ],
+    "literalCategoryLinks": [
+      "MMG/Recurring"
+    ],
+    "bucketRows": [
+      {
+        "obsolete": null,
+        "default_value": null,
+        "default_kph": null,
+        "has_prices": true,
+        "category": "Collecting",
+        "version": null
+      }
+    ]
+  },
+  {
+    "page": "Money making guide/Buying from the Culinaromancer's Chest",
+    "inObsoleteCategoryLive": false,
+    "liveCategories": [
+      "Category:Money making guides",
+      "Category:Profitable money making guides"
+    ],
+    "literalCategoryLinks": [
+      "MMG/Recurring"
+    ],
+    "bucketRows": [
+      {
+        "obsolete": null,
+        "default_value": null,
+        "default_kph": null,
+        "has_prices": true,
+        "category": "Collecting",
+        "version": "Food"
+      },
+      {
+        "obsolete": null,
+        "default_value": null,
+        "default_kph": null,
+        "has_prices": true,
+        "category": "Collecting",
+        "version": "Culinary"
+      }
+    ]
+  },
+  {
+    "page": "Money making guide/Buying harpoons from Gerrant",
+    "inObsoleteCategoryLive": true,
+    "liveCategories": [
+      "Category:Money making guides",
+      "Category:Obsolete money making guides",
+      "Category:Profitable money making guides"
+    ],
+    "literalCategoryLinks": [
+      "MMG/Recurring"
+    ],
+    "bucketRows": [
+      {
+        "obsolete": null,
+        "default_value": null,
+        "default_kph": null,
+        "has_prices": true,
+        "category": "Collecting",
+        "version": null
+      }
+    ]
+  },
+  {
+    "page": "Money making guide/Buying items from Martin Thwait",
+    "inObsoleteCategoryLive": false,
+    "liveCategories": [
+      "Category:Money making guides",
+      "Category:Profitable money making guides"
+    ],
+    "literalCategoryLinks": [
+      "MMG/Recurring"
+    ],
+    "bucketRows": [
+      {
+        "obsolete": null,
+        "default_value": null,
+        "default_kph": null,
+        "has_prices": true,
+        "category": "Collecting",
+        "version": null
+      }
+    ]
+  },
+  {
+    "page": "Money making guide/Buying items from axe shops",
+    "inObsoleteCategoryLive": false,
+    "liveCategories": [
+      "Category:Money making guides",
+      "Category:Profitable money making guides"
+    ],
+    "literalCategoryLinks": [],
+    "bucketRows": [
+      {
+        "obsolete": null,
+        "default_value": null,
+        "default_kph": null,
+        "has_prices": true,
+        "category": "Collecting",
+        "version": null
+      }
+    ]
+  },
+  {
+    "page": "Money making guide/Buying items from farm shops",
+    "inObsoleteCategoryLive": false,
+    "liveCategories": [
+      "Category:Money making guides",
+      "Category:Profitable money making guides"
+    ],
+    "literalCategoryLinks": [
+      "MMG/Recurring"
+    ],
+    "bucketRows": [
+      {
+        "obsolete": null,
+        "default_value": null,
+        "default_kph": null,
+        "has_prices": true,
+        "category": "Collecting",
+        "version": null
+      }
+    ]
+  },
+  {
+    "page": "Money making guide/Buying items from pet shop",
+    "inObsoleteCategoryLive": false,
+    "liveCategories": [
+      "Category:Money making guides",
+      "Category:Profitable money making guides"
+    ],
+    "literalCategoryLinks": [],
+    "bucketRows": [
+      {
+        "obsolete": null,
+        "default_value": null,
+        "default_kph": null,
+        "has_prices": true,
+        "category": "Collecting",
+        "version": null
+      }
+    ]
+  },
+  {
+    "page": "Money making guide/Buying kebabs from Karim",
+    "inObsoleteCategoryLive": true,
+    "liveCategories": [
+      "Category:Free-to-play money making guides",
+      "Category:Money making guides",
+      "Category:Obsolete money making guides",
+      "Category:Profitable money making guides"
+    ],
+    "literalCategoryLinks": [],
+    "bucketRows": [
+      {
+        "obsolete": null,
+        "default_value": 808416,
+        "default_kph": 36,
+        "has_prices": true,
+        "category": "Collecting",
+        "version": "Bank running"
+      },
+      {
+        "obsolete": null,
+        "default_value": 28856.25,
+        "default_kph": 56.25,
+        "has_prices": true,
+        "category": "Collecting",
+        "version": "Using notepaper"
+      }
+    ]
+  },
+  {
+    "page": "Money making guide/Buying limestone & limestone bricks",
+    "inObsoleteCategoryLive": false,
+    "liveCategories": [
+      "Category:Money making guides",
+      "Category:Profitable money making guides"
+    ],
+    "literalCategoryLinks": [
+      "MMG/Recurring"
+    ],
+    "bucketRows": [
+      {
+        "obsolete": null,
+        "default_value": null,
+        "default_kph": null,
+        "has_prices": true,
+        "category": "Collecting",
+        "version": "Full run"
+      },
+      {
+        "obsolete": null,
+        "default_value": null,
+        "default_kph": null,
+        "has_prices": true,
+        "category": "Collecting",
+        "version": "Fort Forinthry"
+      }
+    ]
+  },
+  {
+    "page": "Money making guide/Buying maces from Flynn",
+    "inObsoleteCategoryLive": false,
+    "liveCategories": [
+      "Category:Money making guides",
+      "Category:Profitable money making guides"
+    ],
+    "literalCategoryLinks": [],
+    "bucketRows": [
+      {
+        "obsolete": null,
+        "default_value": null,
+        "default_kph": null,
+        "has_prices": true,
+        "category": "Collecting",
+        "version": null
+      }
+    ]
+  }
+]

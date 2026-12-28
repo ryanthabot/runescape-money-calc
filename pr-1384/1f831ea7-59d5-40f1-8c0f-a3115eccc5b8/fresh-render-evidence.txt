@@ -1,0 +1,22 @@
+== raw bucket rows (7 pages) ==
+{"page":"Money making guide/Buying broad arrowheads","value":"-135000","obsolete":"","recurring":"","prices":{"input":450000,"value":-135000,"output":315000}}
+{"page":"Money making guide/Buying bagged plants","value":"1470000","obsolete":"","recurring":"","prices":{"input":1000000,"value":1470000,"output":2470000}}
+{"page":"Money making guide/Buying harpoons from Gerrant","value":"1545000","obsolete":"","recurring":"","prices":{"input":45000,"value":1545000,"output":1590000}}
+{"page":"Money making guide/Buying feathers of Ma'at","value":"-697655","obsolete":"","recurring":"","prices":{"input":1511655,"value":-697655,"output":814000}}
+{"page":"Money making guide/Buying beer in Varrock","value":"1648662.8571429","obsolete":"","prices":{"default_kph":960,"input_perkill":71.6428571428577,"output_perkill":1789,"output_perhour":0,"input_perhour":0,"default_value":1648662.8571428566}}
+{"page":"Money making guide/Buying beer in Varrock","value":"1445760","obsolete":"","prices":{"default_kph":1440,"input_perkill":785,"output_perkill":1789,"output_perhour":0,"input_perhour":0,"default_value":1445760}}
+{"page":"Money making guide/Buying kebabs from Karim","value":"808416","obsolete":"","prices":{"default_kph":36,"input_perkill":28,"output_perkill":22484,"output_perhour":0,"input_perhour":0,"default_value":808416}}
+{"page":"Money making guide/Buying kebabs from Karim","value":"28856.25","obsolete":"","prices":{"default_kph":56.25,"input_perkill":21168,"output_perkill":21681,"output_perhour":0,"input_perhour":0,"default_value":28856.25}}
+{"page":"Money making guide/Buying beer from Surula","value":"5818950","obsolete":"","prices":{"input":4539360,"value":5818950,"output":10358310}}
+{"page":"Money making guide/Buying beer from Surula","value":"6611534","obsolete":"","prices":{"input":7766,"value":6611534,"output":6619300}}
+
+== Money making guide/Buying broad arrowheads ==
+fresh parse: obsolete-category occurrences in rendered HTML: 0
+fresh parse: "failed GE lookup" occurrences: 0
+fresh parse: "Could not find exchange price" occurrences: 0
+Error: Wiki API error: invalidparammix
+    at Object.apiGet (C:\Users\ourde\.codeden\wt\runescape-calc\1f831ea7\backend\src\services\wiki.js:94:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async C:\Users\ourde\AppData\Local\Temp\opencode\batch021\why-in-category.js:60:17 {
+  status: 502
+}

@@ -1,0 +1,53 @@
+== module-computed profit per page (bucket value column and prices field) ==
+Money making guide/Big Game Hunter :: [{"bucketValue":"19425579.121577","computed":19425579.121577285},{"bucketValue":"25395319.970856","computed":25395319.970855635},{"bucketValue":"14367419.283997","computed":14367419.283997288}]
+Money making guide/Blessing extra fine sand :: [{"bucketValue":"2634800","computed":2634800}]
+Money making guide/Buying bagged plants :: [{"bucketValue":"1470000","computed":1470000}]
+Money making guide/Buying balls of wool :: [{"bucketValue":"189200","computed":189200}]
+Money making guide/Buying bear fur :: [{"bucketValue":"689700","computed":689700}]
+Money making guide/Buying beer from Surula :: [{"bucketValue":"5818950","computed":5818950},{"bucketValue":"6611534","computed":6611534}]
+Money making guide/Buying beer in Varrock :: [{"bucketValue":"1648662.8571429","computed":1648662.8571428566},{"bucketValue":"1445760","computed":1445760}]
+Money making guide/Buying bomb vials :: [{"bucketValue":"519600","computed":519600}]
+Money making guide/Buying broad arrowheads :: [{"bucketValue":"-135000","computed":-135000}]
+Money making guide/Buying buckets of milk :: [{"bucketValue":"608384","computed":608384}]
+Money making guide/Buying construction materials from Bandit Duty Free :: [{"bucketValue":"3195060","computed":3195060}]
+Money making guide/Buying crossbows from shops :: [{"bucketValue":"267566","computed":267566}]
+Money making guide/Buying feathers :: [{"bucketValue":"1576500","computed":1576500}]
+Money making guide/Buying feathers of Ma'at :: [{"bucketValue":"-697655","computed":-697655}]
+Money making guide/Buying from the Culinaromancer's Chest :: [{"bucketValue":"2286400","computed":2286400},{"bucketValue":"136930","computed":136930}]
+Money making guide/Buying harpoons from Gerrant :: [{"bucketValue":"1545000","computed":1545000}]
+Money making guide/Buying items from Martin Thwait :: [{"bucketValue":"229660","computed":229660}]
+Money making guide/Buying items from axe shops :: [{"bucketValue":"70244","computed":70244}]
+Money making guide/Buying items from farm shops :: [{"bucketValue":"310000","computed":310000}]
+Money making guide/Buying items from pet shop :: [{"bucketValue":"212120","computed":212120}]
+Money making guide/Buying kebabs from Karim :: [{"bucketValue":"808416","computed":808416},{"bucketValue":"28856.25","computed":28856.25}]
+Money making guide/Buying limestone & limestone bricks :: [{"bucketValue":"9056750","computed":9056750},{"bucketValue":"330250","computed":330250}]
+Money making guide/Buying maces from Flynn :: [{"bucketValue":"36380","computed":36380}]
+
+Ma'at fresh parse: obsolete-category occurrences: 0
+Ma'at fresh parse: "failed GE lookup": 0
+rev: Money making guide/Buying feathers of Ma'at | touched: undefined | last rev: 2025-08-17T09:19:35Z
+rev: Money making guide/Buying broad arrowheads | touched: undefined | last rev: 2026-07-23T00:26:23Z
+rev: Module:Mmgtable | touched: undefined | last rev: 2026-08-31T00:36:24Z
+
+Ma'at Mmgtable invocation raw text:
+{{Mmgtable recurring
+|Activity = Buying [[Feather of Ma'at]]
+|Image = [[File:Buying feathers of Ma'at.png|500px]]
+|Activity Time = 1
+|Recurrence Time = 24 hours
+|Skill = None
+|Quest = {{mmgreq|Icthlarin's Little Helper}}
+|Input1 = Coins
+|Input1value = 1
+|Input1num = 1500000
+|Input2 = Sophanem Slayer Dungeon teleport
+|Input2num = 1
+|Output1 = Feather of Ma'at
+|Output1num = 1000
+|Location = [[Sophanem Slayer Dungeon]]
+|Category = Collecting
+|Intensity = Low
+|Details = [[Feather of Ma'at|Feathers of Ma'at]] are required to kill [[Slayer]] monsters in the [[Sophanem Slayer Dungeon]]. Every day, 1000 feathers can be bought for 1500 coins each from the [[Menaphite guard (Sophanem Slayer Dungeon)|Menaphite guard]] outside the dungeon. 
+
+The fastest way to reach the guard is by using a [[Sophanem Slayer Dungeon teleport]] which teleports the player outside the dungeon and immediately next to the guard. If the player wishes to not use a teleportation tablet, the guard can be reached by teleporting to the [[Lodestone Network|lodestone]] in [[Menaphos]] and crossing the bridge to [[Sophanem]]. This requires completion of [[Jack of Spades]] and [[Contact!]] Players who own a [[mask of dust]] o
+Ma'at wikitext: obsolete-ish occurrences: 0 | exclude occurrences: 0
