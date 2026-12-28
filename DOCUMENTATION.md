@@ -1769,9 +1769,82 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
     an offer slot (a chat box) and not the game at all (a gradient). Nothing personal
     is in any file. The capture half's own recorded fixtures are that pull request's
     business.
-  - **Status.** No page calls this route yet: the capture half and the Portfolio/Trades
-    wiring are their own pull requests. The parse half, its route, its guarantees and
-    its fixtures are what this change ships.
+  - **Status.** The parse half, its route, its guarantees and its fixtures are
+    shipped, and the page now calls it (below). The desktop capture half — the Electron
+    bridge `window.rsDesktop.captureOfferScreens()` the dialog feature-detects — is its
+    own pull request; until it lands, and in the browser dev server, the file path is
+    the flow.
+- **Offer reader, the page** (`frontend/src/components/OfferReader.js`, composed by
+  `frontend/src/pages/Trades.js`; issue #1355): one press on the Trades page turns an
+  open Grand Exchange offer into one logged trade, over the two routes above. The
+  dialog (`Modal size="lg"`) walks three steps on the shared parts only — the form
+  controls, the shared `MoneyInput` (the player's corrections are money text; no page
+  parses money itself), `Money`, `Badge`, `Note`, `ErrorState`, `PendingFigure`, `Chip`,
+  `ItemIcon`:
+  - **The entry action.** **Read an offer** sits in the page header beside Export CSV
+    and Add trade, and alone on an empty log (the empty state keeps Add trade as the
+    page's one primary), so the flow is reachable from the first minute. It renders in
+    all three layouts through the shared header.
+  - **Capture, opt-in.** Nothing is captured before the player presses. With the
+    bridge, **Start capture** runs a three-second countdown (`role="status"`,
+    cancellable — **Cancel capture** captures nothing) so the player can bring the game
+    forward, then calls `window.rsDesktop.captureOfferScreens()` exactly once and shows
+    one preview per display (a row of `Chip`s switches displays). Without the bridge,
+    or when it answers `{ ok: false }` (its reason stands as a `Note`) or throws, the
+    screenshot **file** path is the flow: a PNG file input, always offered as the
+    fallback.
+  - **The crop.** The preview hugs the screenshot; the player draws the box around ONE
+    offer slot three ways — pointer drag, two clicks (the first click anchors, the box
+    follows the pointer, the second completes; Escape cancels), or the keyboard alone
+    (the stage is focusable; the arrow keys move the box and Shift with an arrow
+    resizes it, 8 native pixels a press; the first press places a default box a third
+    across and a quarter down). The box is positioned in percentages of the capture, so
+    the mapping holds at any preview size, and the crop is cut at the capture's own
+    pixels — never the preview's — through the one browser-image seam
+    (`frontend/src/offerCapture.js`: Blob/`ImageBitmap`/canvas, mocked in component
+    tests, real in Playwright). The crop's state is text: the rect line names its size
+    and position in native pixels (`aria-live`), so nothing is pointer-only.
+  - **The read and the confirm.** **Read this offer** encodes the crop to a PNG Blob
+    and posts it to `/api/trades/offer-reader` (`Content-Type: image/png` — the only
+    bytes the flow ever sends) while a `PendingFigure`-shaped skeleton holds the form.
+    `{ ok: true }` opens the confirm form holding exactly the fields the reader
+    answered — item (read-only, its sprite), side, quantity, price each, each badged
+    **read**, the opening note saying nothing the reader did not read is filled in —
+    plus the panel's total as a matching cross-check line. **Placed on** and **Time**
+    are the player's one input (`offer_placed_at`, badged **your entry**): they default
+    to the instant the screenshot was taken or chosen, frozen for the dialog session —
+    not re-ticking, so re-reading the same open offer lands on the same ingest dedupe
+    key — and are the player's to correct. Confirming posts exactly the fields plus
+    `offer_placed_at` to `/api/trades/ingest`.
+  - **The answers.** `duplicate: false` closes the dialog with the page's status line
+    naming the trade ("Recorded the sell of 5 × Abyssal whip … from your screen.");
+    `duplicate: true` closes it saying the offer was already logged and adds nothing.
+    A `{ ok: false }` read — or a 413/415 from the route's caps — shows **Could not
+    read this offer** with the backend's reason, records nothing, and keeps the crop
+    step standing with the box intact, so the player adjusts it and reads again. A
+    refused log is an `ErrorState` inside the dialog with a Retry, the edit kept.
+  - **Memory only (the nothing-saved-or-sent guarantee).** The captures, the decoded
+    bitmaps and the crop live in the component's state and refs only: every object URL
+    is created by the component so its unmount cleanup can revoke each one, every
+    bitmap is closed, and an alive guard checked after every await releases a capture
+    or a decode that lands after the dialog closed (the bitmap closed on arrival, the
+    URL never created, nothing set). Nothing is written to storage or a file — pinned
+    by component tests that stub `URL.createObjectURL`/`revokeObjectURL` and the
+    storage APIs, spy the console and anchor clicks across the whole flow, and hold a
+    source-level guard over the component and the seam (no `console.`, no storage, no
+    anchor or download, no `toDataURL`). The screenshot never reaches the backend; the
+    crop does, once per read.
+  - **Tests.** `frontend/src/__tests__/OfferReader.test.js` (countdown then one
+    capture; the file path and the bridge's failure reason; the crop posted as
+    `image/png`; the confirm pre-filled and posted with `offer_placed_at`;
+    `duplicate: true` adding nothing; a `{ ok: false }` read recording nothing;
+    keyboard-only cropping; the buffers released on close) and
+    `e2e/offer-reader.spec.js` over the real backend: the fixture `offer-sell-100.png`
+    (5 × Abyssal whip at 137,000,000 — the one fixture whose item the e2e catalogue
+    resolves) through file → two-click crop → fields → confirm → one trade; repeating
+    it with the same placed-at instant → still one; `not-an-offer.png` → the reason,
+    verbatim, and no trade; the dialog axe clean at the crop and confirm steps; the
+    entry action under all three layouts.
 - **Player profile** (`backend/src/routes/profile.js`, `backend/src/services/hiscores.js`,
   `backend/src/schema/009_player_profile.sql`): `POST /api/profile` imports a character
   by name through Jagex's documented hiscores API (`services.runescape.com/m=hiscore`,

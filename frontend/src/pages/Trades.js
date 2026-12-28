@@ -21,6 +21,7 @@ import Modal from '../components/Modal';
 import Money from '../components/Money';
 import MoneyInput from '../components/MoneyInput';
 import Note from '../components/Note';
+import OfferReader from '../components/OfferReader';
 import PageHeader from '../components/PageHeader';
 import Section from '../components/Section';
 import SkeletonStats from '../components/SkeletonStats';
@@ -30,6 +31,7 @@ import {
   AlertIcon,
   DownloadIcon,
   PlusIcon,
+  ScanIcon,
   SearchIcon,
   SearchXIcon,
   SwapIcon,
@@ -581,6 +583,7 @@ function Trades() {
   const [exporting, setExporting] = useState(false);
   // null = closed, otherwise { mode: 'new' } or { mode: 'edit', trade }.
   const [editor, setEditor] = useState(null);
+  const [readerOpen, setReaderOpen] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -665,6 +668,24 @@ function Trades() {
   const startEdit = (trade) => {
     setNotice(null);
     setEditor({ mode: 'edit', trade });
+  };
+  // The offer reader (issue #1355): one press to one logged trade. The dialog
+  // closes itself on either answer; the page words the outcome — recorded
+  // once, or the dedupe's `duplicate: true` saying it was already logged and
+  // nothing was added — and reads the list again so the trade is there.
+  const startRead = () => {
+    setNotice(null);
+    setReaderOpen(true);
+  };
+  const handleLogged = ({ trade, duplicate }) => {
+    setReaderOpen(false);
+    setNotice({
+      type: 'success',
+      text: duplicate
+        ? 'That offer was already logged — nothing added.'
+        : `Recorded ${describeTrade(trade)} from your screen.`
+    });
+    refresh();
   };
   const handleSaved = (trade, mode) => {
     setEditor(null);
@@ -934,7 +955,15 @@ function Trades() {
           </span>
         )}
         actions={
-          nothingYet ? null : (
+          nothingYet ? (
+            // The empty log: the empty state carries the page's one primary
+            // (Add trade), the header only the reader's entry — the offer
+            // flow is reachable from the first trade on.
+            <button type="button" className="ds-btn" onClick={startRead}>
+              <ScanIcon size={16} />
+              Read an offer
+            </button>
+          ) : (
             <>
               <button type="button" className="ds-btn" onClick={handleExport} disabled={exporting}>
                 {exporting ? (
@@ -943,6 +972,10 @@ function Trades() {
                   <DownloadIcon size={16} />
                 )}
                 {exporting ? 'Exporting…' : 'Export CSV'}
+              </button>
+              <button type="button" className="ds-btn" onClick={startRead}>
+                <ScanIcon size={16} />
+                Read an offer
               </button>
               <button type="button" className="ds-btn ds-btn--primary" onClick={startCreate}>
                 <PlusIcon size={16} />
@@ -1074,6 +1107,8 @@ function Trades() {
           onSaved={handleSaved}
         />
       )}
+
+      {readerOpen && <OfferReader onClose={() => setReaderOpen(false)} onLogged={handleLogged} />}
 
       {tradeToDelete && (
         <ConfirmModal

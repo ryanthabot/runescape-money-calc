@@ -435,34 +435,41 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   exact total cannot be shown (a stored quantity or price is not a whole number)
   shows a dash with a **Too large to show** flag, explained in a note: the portfolio
   uses the rounded total. Deleting asks first and names the trade.
-- **Offer reader (parse half)** - the opt-in reader that turns an open Grand Exchange
-  offer on screen into a trade-log entry. The desktop capture half (a later pull
-  request) reads the pixels of the offer the player chose to show the app and posts
-  them to `POST /api/trades/offer-reader`; the parse half runs entirely on the machine
-  and answers either the trade fields for the page to show for confirmation - item
-  resolved against the catalogue, side, quantity, price each, plus the panel's total as
-  a cross-check - or an honest reason: below the confidence floor (80 of 100, the
-  weakest OCR word behind the recorded fields), a number that fails the grouped-digits
-  grammar, a total that disagrees with `quantity x price`, an item the catalogue does
-  not know. The total itself is never recorded - it is verified against
-  `quantity x price`, which also carries a total the OCR read weakly or read as
-  several fragments of one long figure - and a read the OCR engine could not run
-  answers a reason too, never a crash. The reader never guesses a number, and the
-  route records nothing itself. The screenshot is never saved and never sent anywhere:
-  the bytes live in memory for the one parse and are dropped, the data directory gains
-  no file (pinned by a test that hashes every file before and after), and the OCR
-  engine's language model ships inside the app (about 3 MB of bundled English trained
-  data plus the wasm runtime it loads from the app's own files - about 58 MB unpacked
-  across the packaged app's `node_modules` as installed, wasm core 43.2 MB and 13.2 MB
-  of trained data, of which the reader uses the 2.8 MB model, no runtime download).
-  Requests must be `image/png` no larger than 8 MB: anything else - or a body that is
-  not a PNG - answers 415, an oversized body 413, and the header is validated by a
-  walk over the whole chunk list before anything is decoded: a body whose PNG header
-  declares more than 4096 x 4096 pixels, or carries a second IHDR header chunk, is
-  refused 413 before it is decoded, an interlaced body 415, and a cross-site request
-  is refused by the local API guard like every write. Posting the confirmed fields to
-  `POST /api/trades/ingest` keys the entry on item, side, quantity, price and the
-  capture instant, so re-reading the same open offer cannot count it twice.
+- **Offer reader** - the opt-in reader that turns an open Grand Exchange offer on screen into a
+  trade-log entry, from one press on the Trades page. Press **Read an offer** and a dialog walks
+  you through it. Nothing is captured until you press, and nothing is ever re-read on a timer: the
+  app looks at the pixels you chose to show it, once per press. Today every install reads a
+  **screenshot file**: a PNG of one offer slot chosen in the dialog. The desktop capture - a short
+  countdown, so you can bring the game forward, and then one capture of your screens shown as
+  previews - arrives with the desktop bridge (a later pull request); when a bridge capture fails,
+  its reason is said and the file path is right there. You draw a box around ONE offer slot on
+  the preview - by dragging, by clicking two corners, or with the keyboard alone (the arrow keys
+  move the box, Shift with an arrow resizes it) - and the crop is cut at the capture's own pixels,
+  so the OCR reads clean text. The read runs entirely on the machine and answers either the trade
+  fields for you to confirm - item resolved against the catalogue, side, quantity, price each,
+  every one of them labelled as read from your screenshot, with nothing filled in that the reader
+  did not read - or an honest reason: below the confidence floor (80 of 100, the weakest OCR word
+  behind the recorded fields), a number that fails the grouped-digits grammar, a total that
+  disagrees with `quantity x price`, an item the catalogue does not know. Nothing is recorded on a
+  refused read: the reason shows and the box stays on screen, so you can adjust it and read again.
+  The one field you supply is **when the offer was placed** - the offer screen does not carry it;
+  it defaults to the moment the screenshot was taken and is yours to change. Confirming posts the
+  fields to `POST /api/trades/ingest`, which keys the entry on item, side, quantity, price and that
+  instant, so re-reading the same open offer cannot count it twice: the answer says it was already
+  logged and adds nothing. The screenshot is never saved and never sent anywhere: the captures and
+  the crop live in the dialog's memory only - no file, no storage, no download - and are released
+  when the dialog closes; the only bytes that ever leave the window are the crop you confirm, sent
+  to the app's own backend. The route stores nothing itself: the data directory gains no file
+  (pinned by a test that hashes every file before and after), and the OCR engine's language model
+  ships inside the app (about 3 MB of bundled English trained data plus the wasm runtime it loads
+  from the app's own files - about 58 MB unpacked across the packaged app's `node_modules` as
+  installed, wasm core 43.2 MB and 13.2 MB of trained data, of which the reader uses the 2.8 MB
+  model, no runtime download). Requests must be `image/png` no larger than 8 MB: anything else -
+  or a body that is not a PNG - answers 415, an oversized body 413, and the header is validated by
+  a walk over the whole chunk list before anything is decoded: a body whose PNG header declares
+  more than 4096 x 4096 pixels, or carries a second IHDR header chunk, is refused 413 before it is
+  decoded, an interlaced body 415, and a cross-site request is refused by the local API guard like
+  every write.
 - **Settings** - the look of the app and what it knows about its data. Choose the light or dark
   theme and switch between the Cards (default), Ledger and Panels layouts - each shown as a
   small preview of a page - applied at once everywhere and saved on this machine; the

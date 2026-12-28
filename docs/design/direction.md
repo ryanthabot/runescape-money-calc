@@ -101,6 +101,10 @@ it lints, with `backend/test/lint-gate.test.js` pinning the rule, the budget, th
 Lint step and that no disable comment silences the rule. No component changed. Nothing of
 section 3 is left.
 
+**Done in the offer reader slice**: the Trades page's offer reader (issue #1355) — one press
+from the header to one logged trade, on the shared parts, with the browser-image seam the
+component tests mock and the e2e drives for real. Its decisions are in section 6.25.
+
 **Left for the owner or for later** (section 5): bundled fonts, the desktop icon, the two
 remaining non-text-contrast gaps, and anything a slice discovers.
 
@@ -404,7 +408,7 @@ the shell's own components clean under the lint rule: `GlobalSearch.js` (3 sites
 | `/watchlist` | 8 | New (issue #459): the player's tracked items in their order over `GET /api/watchlist` — Add item through the shared `ItemPicker` in the shared dialog, Move up / Move down on each row, the note edited in place, Remove behind `ConfirmModal`, every price with its kind and age — the name opening the item's page and the glyph beside it the wiki page. **Done** (section 6.18). |
 | `/alerts` | 14 — done | New (issue #1314): the price alerts the player has armed over `GET /api/price_alerts` — one row each, the rule in words with its threshold, the state as a badge, the base price, and for a fired alert the price it crossed at and when; a state filter as press-chips, Re-arm and Delete on each row, and the shared Set-an-alert dialog that arms one from the page or prefilled from the item page's own header action. **Done** (section 6.23). |
 | `/collections`, `/collections/:id` | 9 | The list of collections as cards (name, item count, total value in the gold sheen); the detail page as a ledger with the total in a hero card and reorder handles that are keyboard-operable. `Collections.js` (1), `CollectionDetail.js` (2). **Done** (section 6.20). |
-| `/trades` | 13 — done | The trade log: the page header with the count, **Export CSV** and **Add trade**; a strip of two `Stat`s (Bought, Sold — unsigned, uncoloured: cash moved is not profit); the filters the API has (an item through the shared picker, a From/To of days) as the shared toolbar in a `Section`; the shared `DataTable` in the log's own order (newest first, `sortable={false}`), in chunks of 200, a row with an unreadable date flagged; the add and edit dialog on `FormControls` with the `ItemPicker` and a live total; delete behind `ConfirmModal`. `Trades.js` (0 sites). **Done** (section 6.17). |
+| `/trades` | 13 — done | The trade log: the page header with the count, **Export CSV** and **Add trade**; a strip of two `Stat`s (Bought, Sold — unsigned, uncoloured: cash moved is not profit); the filters the API has (an item through the shared picker, a From/To of days) as the shared toolbar in a `Section`; the shared `DataTable` in the log's own order (newest first, `sortable={false}`), in chunks of 200, a row with an unreadable date flagged; the add and edit dialog on `FormControls` with the `ItemPicker` and a live total; delete behind `ConfirmModal`. `Trades.js` (0 sites). **Done** (section 6.17). **Offer reader — done**: the header's **Read an offer** opens the dialog that turns a screenshot of one offer slot into one confirmed trade (section 6.25). |
 
 ### Family: calculators
 
@@ -629,7 +633,9 @@ decisions of slices 7 and 10, and the parts they added; 6.14 is the second round
 and 4); 6.15 is slice 5's, the item page and the market home; 6.16 is slice 6's, Methods
 and Guides; 6.17 is slice 13's, the Trades page; 6.18 is slice 6b's, the Screener's
 movers, anomalies and signals; 6.19 is slice 8's, Saved's, Frequent's and the Watchlist's;
-6.20 is slice 9's, the Collections pages; 6.21 is slice 11's, the Settings page.
+6.20 is slice 9's, the Collections pages; 6.21 is slice 11's, the Settings page; 6.22
+onwards are the later slices' (the replay mode, the Alerts page, the Screener's most
+traded, the offer reader).
 
 ### 6.1 Tokens: the three open risks, and the scale
 
@@ -2818,3 +2824,91 @@ only.
   frame's height and the frame's reach into the panel padding (so a row's hover wash is never
   clipped) — layout only, tokens only; the shared list itself is untouched, and the panel
   spans the full page row in all three layouts by the page grid's own rule.
+
+### 6.25 The offer reader
+
+Goal 9's offer reader as a page (issue #1355): one press on the Trades page turns an open
+Grand Exchange offer into one logged trade, over the two routes the parse half's slices
+shipped (`POST /api/trades/offer-reader`, then the page posts the confirm to
+`/api/trades/ingest` itself). The dialog is composed of the shared parts only — `Modal`
+`size="lg"`, `FormControls`, `MoneyInput`, `Money`, `Badge`, `Note`, `ErrorState`,
+`PendingFigure`, `Chip`, `ItemIcon` — and what follows records what this slice decided
+where the direction left a choice. The vision's hard constraints are the design's: opt-in,
+the image in memory only, honest figures, no automation of the game.
+
+- **The entry action.** **Read an offer** is the page's third header action, an outline
+  button with the set's new `ScanIcon` (a crop frame over a line), between **Export CSV**
+  and the primary **Add trade**. On an empty log the header offers it alone — the empty
+  state keeps Add trade as the page's one primary — so the flow is reachable from the
+  first minute, and a view keeps one primary button either way. All three layouts take it
+  through the shared header.
+- **The dialog's three steps** are one `Modal` whose title names the step ("Read an
+  offer", then "Confirm the offer") and whose footer carries the step's one primary
+  action (Start capture / Cancel capture, Read this offer, Log offer) beside Cancel. The
+  capture and the read hold the dialog busy, so Escape and the backdrop never close it
+  mid-request.
+- **Capture is one press.** The first step explains what will happen in one `Note`
+  ("…nothing is captured before or after; the screenshot stays in this window; only the
+  crop you confirm is sent, to the app's own backend") — the privacy statement is the
+  step's opening line, not fine print. The bridge path runs a three-second countdown as a
+  `role="status"` line ("Capturing in 3…"), and the footer's primary becomes **Cancel
+  capture** for its length: cancelling captures nothing. One capture per press, one
+  preview per display; with several displays a row of press-chips switches between them.
+  A bridge that is absent, answers `{ ok: false }` or throws hands the flow to the
+  screenshot **file** input, with the bridge's reason standing as a `Note` — the file
+  path is always offered under the capture action, so a player who prefers a file never
+  needs the bridge.
+- **The crop stage.** The preview hugs the screenshot at its own pixels (capped at the
+  dialog's height) inside a one-border frame; the crop box is the accent's soft wash with
+  a hard edge — the one colour on the step, and it means selection. Three ways to draw
+  it, of equal standing: a pointer drag; two clicks (the first click anchors — the box
+  follows the pointer — the second completes, Escape cancels the anchor); and the
+  keyboard alone, the stage a focusable group whose arrow keys move the box and Shift
+  with an arrow resizes it, 8 native pixels a press, the first press placing a default
+  box a third across and a quarter down near the centre. The crop's state is always
+  text: a mono line names the box's size and position in native pixels (`aria-live`,
+  so a keyboard move is announced), and while the two-click anchor is armed the line says
+  so instead. The box overlay is `aria-hidden` — it is the pointer's shadow of the text
+  line, never the state itself. The crop is cut at the capture's own pixels through the
+  one browser-image seam (`frontend/src/offerCapture.js`), never at the preview's size,
+  so the OCR reads clean text.
+- **The read is a skeleton, the read's failure keeps the crop.** **Read this offer**
+  posts the crop and holds the form area as `PendingFigure` lines with a `Note`
+  ("Reading the offer…"). `{ ok: false }` — the confidence floor, a failed digit
+  grammar, a total that disagrees, an unknown item — draws **Could not read this offer**
+  with the backend's reason verbatim and leaves the crop step standing, box intact, the
+  read again the footer's primary: the player adjusts the box rather than starting over.
+  A route refusal (413/415) reads the same way.
+- **The confirm form is the read, nothing more.** The opening `Note` states the whole
+  rule ("Every figure below was read from your screenshot…nothing the reader did not
+  read is filled in"); each read field wears a neutral **read** badge in its label row,
+  the item read-only with its sprite (a wrong read is a reason, not an item to re-pick),
+  the side a `Select`, the quantity the shared numeric control, the price the shared
+  `MoneyInput` (`500k`, `2.5m`, `1b` — the player's corrections are money text). The
+  panel's own total, when the answer carries it, stands as a quiet second `Note` — a
+  cross-check said in words ("matches quantity × price"), never a computed figure of the
+  page's own. **Placed on** and **Time** — the player's one input, `offer_placed_at` —
+  wear the gold **your entry** badge and a hint saying what it is for; they default to
+  the instant the screenshot was taken or chosen, frozen for the dialog session so a
+  re-read of the same open offer lands on the same dedupe key, and the player's to
+  correct. There is no total line of the app's own: the form computes nothing.
+- **The outcomes are the page's status line.** A logged offer closes the dialog and the
+  page says so in its own notice ("Recorded the sell of 5 × Abyssal whip … from your
+  screen."), the list read again beneath it; a `duplicate: true` closes it with "That
+  offer was already logged — nothing added." The dialog never shows its own success
+  screen: one press, one trade, one line.
+- **Memory only, and it says so.** The captures, the decoded bitmaps and the crop live
+  in the dialog's state and refs; the unmount cleanup revokes every object URL and
+  closes every bitmap, and an alive guard checked after every await closes the deal: a
+  capture or a decode that lands after the dialog closed is released on arrival — the
+  bitmap closed where it lands, the URL never created — and nothing is set. The capture
+  and the read hold the dialog busy, so Escape and the backdrop never close it
+  mid-request. Nothing writes storage, nothing saves a file, no log line carries
+  bytes — pinned by tests, not by comment.
+
+**Evidence**, in section 6.7's shape: the capture script drove headless Chromium at
+1280×1000 against the e2e backend with reduced motion and the wiki's sprites refused —
+light and dark, Cards, Ledger and Panels: the Trades header with the entry action, the
+capture step, the crop step with its box, the reading skeleton, the confirm form, the
+could-not-read state — axe over the whole document, zero serious or critical violations
+on every one (the spec's own scans cover the crop and confirm dialogs).
