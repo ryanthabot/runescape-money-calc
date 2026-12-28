@@ -369,8 +369,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   is logged without ever stopping the snapshot. Thresholds are parsed by the new
   `parsePositiveNumber` (`backend/src/middleware/validate.js`), which accepts fractions and
   goes past `parsePositiveInteger`'s 1,000,000,000 cap — item prices reach 2,147,483,647.
-  No screen yet: the Alerts page and the desktop and tray notifications are separate pull
-  requests.
+  No screen yet: the Alerts page is a separate pull request. A fired alert reaches the
+  desktop shell (`desktop/main.js`): one notification per fired alert per run with the rule
+  in words and the figures, a Windows tray balloon with the same text, and a `(1 alert)`
+  tray-tooltip count until the window is next shown — clicking either shows the window.
 - **Frequent items** — the items you looked at most recently, pinned ones first, each at its
   guide price. Pin, remove, or clear everything that is not pinned.
 - **Collections** — items grouped into a named collection (a gear set, a quest kit) and

@@ -367,6 +367,27 @@ release built with the wiring should be tried by hand: **Download update**
 and **Restart to update** from the tray of the previous portable build, then
 confirm the new version runs and the `.old` file is gone at the next start.
 
+## Price alerts
+
+When an alert the player armed fires, the backend hands it to the shell
+through `priceAlerts.onFired`, and the wiring in `desktop/main.js` (a
+protected area) subscribes once the backend is up, through the
+`createAlertNotifier` factory there — an injected-collaborator module in the
+shape `updater.js` uses, unit-tested with fakes from the backend's Jest setup
+(`backend/test/desktop-alerts.test.js`). A fired alert becomes one desktop
+notification per run — `Price alert: <item>`, the rule in words with its
+figures (`Above 150,000 gp — now 151,020 gp`) — and, where the platform has
+one (`tray.displayBalloon`, Windows), one tray balloon with the same text;
+the tray tooltip carries a `(1 alert)`-style count until the window is next
+shown. Clicking the notification or the balloon shows and focuses the window,
+as the tray click does; navigating to the item is the Alerts page's job. The
+notified ids are kept for the run, so a listener re-registration cannot
+repeat one, and nothing is written to disk. The notifications setting is a
+collaborator of the factory (`notificationsEnabled`): the app's settings live
+in the renderer's localStorage and no backend settings route exists, so the
+wiring answers on until a settings read the main process can reach exists —
+the alerts still fire and are listed either way.
+
 ## Icon
 
 `desktop/assets/icon.ico` is committed — builds do not regenerate it. To
