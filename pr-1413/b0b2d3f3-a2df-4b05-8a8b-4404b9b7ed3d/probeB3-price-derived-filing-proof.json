@@ -1,0 +1,14 @@
+{
+  "page": "Money making guide/Humidifying vials",
+  "subsetParseCategories": [
+    "Obsolete_money_making_guides",
+    "Money_making_guides",
+    "Members_money_making_guides",
+    "MMG/Skilling"
+  ],
+  "htmlHasObsoleteMmgCategory": false,
+  "literalCategoriesInWikitext": [
+    "MMG/Skilling"
+  ],
+  "mmgtableRuleExcerpt": "Obsolete money making guides|{{SUBPAGENAME}}]]}}[[Category:Money making guides|{{SUBPAGENAME}}]]{{#ifeq:{{lc:{{{Members|yes}}}}}|no|[[Category:Free-to-play money making guides|{{SUBPAGENAME}}]]|[[Category:Members money making guides|{{SUBPAGENAME}}]]}}}}</includeonly><noinclude>{{/doc}}</noinclude>"
+}

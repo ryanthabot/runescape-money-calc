@@ -1,0 +1,1619 @@
+{
+  "pages": 28,
+  "worksheetRows": 30,
+  "obsoleteCategorySize": 135,
+  "categoryBatchMembers": [
+    "Money making guide/Generating compost with a compost mound familiar",
+    "Money making guide/Gnome Restaurant",
+    "Money making guide/Grinding chocolate bars",
+    "Money making guide/Hiring Adam Antite the tracker",
+    "Money making guide/Humidifying clay",
+    "Money making guide/Humidifying vials",
+    "Money making guide/Hunting graahks",
+    "Money making guide/Hunting kyatt",
+    "Money making guide/Hunting larupia"
+  ],
+  "totalTemplateInvocations": 358,
+  "distinctTemplates": [
+    "#expr:\u0000",
+    "#expr:0.15/30",
+    "#expr:0.75/30",
+    "#expr:1*(3/100)",
+    "#expr:1*(6/100)",
+    "#expr:1/30",
+    "#expr:168348/309 round 0",
+    "#expr:2/30",
+    "#expr:224*517",
+    "#expr:30/30",
+    "#expr:300000/410 round 0",
+    "#expr:39520/76 round 0",
+    "#expr:4/30",
+    "#expr:45000/121 round 0",
+    "#expr:6/30",
+    "#expr:60/180",
+    "#expr:7 * 28",
+    "#expr:75/30",
+    "#expr:89000/199 round 0",
+    "#var:kph",
+    "#var:pertrap",
+    "#vardefine:pertrap",
+    "AnchorText",
+    "Boostable",
+    "Coins",
+    "Fairycode",
+    "Fe",
+    "FloorNumber",
+    "GEP",
+    "GEPrice",
+    "MMGWarning",
+    "Main",
+    "Map",
+    "Mmgreq",
+    "Mmgtable",
+    "Mmgtable recurring",
+    "NPC map",
+    "NoCoins",
+    "Obsolete",
+    "Plink",
+    "SCP",
+    "Scm",
+    "Skill clickpic",
+    "Tilemarkers map"
+  ],
+  "perPageCensus": [
+    {
+      "page": "Money making guide/Gathering golden roses with Rapid Growth",
+      "invocations": 18,
+      "distinct": 5
+    },
+    {
+      "page": "Money making guide/Generating compost with a compost mound familiar",
+      "invocations": 6,
+      "distinct": 2
+    },
+    {
+      "page": "Money making guide/Gnome Restaurant",
+      "invocations": 35,
+      "distinct": 16
+    },
+    {
+      "page": "Money making guide/Grinding chocolate bars",
+      "invocations": 7,
+      "distinct": 6
+    },
+    {
+      "page": "Money making guide/Grinding sandstone into extra fine sand",
+      "invocations": 4,
+      "distinct": 4
+    },
+    {
+      "page": "Money making guide/Harvesting elder energy",
+      "invocations": 12,
+      "distinct": 5
+    },
+    {
+      "page": "Money making guide/Harvesting incandescent energy",
+      "invocations": 51,
+      "distinct": 9
+    },
+    {
+      "page": "Money making guide/Harvesting luminous energy",
+      "invocations": 17,
+      "distinct": 6
+    },
+    {
+      "page": "Money making guide/Harvesting pale energy",
+      "invocations": 4,
+      "distinct": 3
+    },
+    {
+      "page": "Money making guide/Harvesting radiant energy",
+      "invocations": 9,
+      "distinct": 6
+    },
+    {
+      "page": "Money making guide/Harvesting vibrant energy",
+      "invocations": 12,
+      "distinct": 3
+    },
+    {
+      "page": "Money making guide/Havenhythe Big Game Hunter",
+      "invocations": 7,
+      "distinct": 3
+    },
+    {
+      "page": "Money making guide/High level player-owned farm run",
+      "invocations": 3,
+      "distinct": 2
+    },
+    {
+      "page": "Money making guide/Hiring Adam Antite the tracker",
+      "invocations": 5,
+      "distinct": 5
+    },
+    {
+      "page": "Money making guide/Humidifying clay",
+      "invocations": 9,
+      "distinct": 5
+    },
+    {
+      "page": "Money making guide/Humidifying vials",
+      "invocations": 8,
+      "distinct": 4
+    },
+    {
+      "page": "Money making guide/Hunting azure skillchompas",
+      "invocations": 10,
+      "distinct": 7
+    },
+    {
+      "page": "Money making guide/Hunting black salamanders",
+      "invocations": 10,
+      "distinct": 4
+    },
+    {
+      "page": "Money making guide/Hunting cobalt skillchompas",
+      "invocations": 11,
+      "distinct": 8
+    },
+    {
+      "page": "Money making guide/Hunting crimson skillchompas",
+      "invocations": 16,
+      "distinct": 8
+    },
+    {
+      "page": "Money making guide/Hunting crystal skillchompas",
+      "invocations": 18,
+      "distinct": 7
+    },
+    {
+      "page": "Money making guide/Hunting graahks",
+      "invocations": 12,
+      "distinct": 6
+    },
+    {
+      "page": "Money making guide/Hunting green salamanders",
+      "invocations": 5,
+      "distinct": 3
+    },
+    {
+      "page": "Money making guide/Hunting grenwalls",
+      "invocations": 22,
+      "distinct": 6
+    },
+    {
+      "page": "Money making guide/Hunting igneous jadinkos",
+      "invocations": 15,
+      "distinct": 2
+    },
+    {
+      "page": "Money making guide/Hunting implings",
+      "invocations": 13,
+      "distinct": 2
+    },
+    {
+      "page": "Money making guide/Hunting kyatt",
+      "invocations": 9,
+      "distinct": 4
+    },
+    {
+      "page": "Money making guide/Hunting larupia",
+      "invocations": 10,
+      "distinct": 5
+    }
+  ],
+  "duplicates": [],
+  "pageReports": [
+    {
+      "page": "Money making guide/Gathering golden roses with Rapid Growth",
+      "resolution": {
+        "title": "Money making guide/Gathering golden roses with Rapid Growth",
+        "pageId": 863336,
+        "missing": false
+      },
+      "livePageId": 863336,
+      "storedPageIds": [
+        863336
+      ],
+      "pageIdEqual": true,
+      "redirect": false,
+      "storedStatedProfits": [
+        null
+      ],
+      "liveRenderedProfit": 3275626,
+      "liveParsed": {
+        "name": "Farming Golden roses with Rapid Growth & turning them into Powder of Penance",
+        "category": "Gathering",
+        "members": true
+      },
+      "htmlComments": [],
+      "census": {
+        "invocationCount": 18,
+        "counts": {
+          "Coins": 3,
+          "GEP": 3,
+          "Mmgreq": 8,
+          "Mmgtable recurring": 1,
+          "Plink": 3
+        },
+        "unclosed": 0
+      },
+      "censusFlagNames": [],
+      "flags": [],
+      "mmgtables": 1,
+      "tables": [
+        {
+          "kind": "Mmgtable recurring",
+          "exclude": null
+        }
+      ],
+      "excludeYes": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Generating compost with a compost mound familiar",
+      "resolution": {
+        "title": "Money making guide/Generating compost with a compost mound familiar",
+        "pageId": 899155,
+        "missing": false
+      },
+      "livePageId": 899155,
+      "storedPageIds": [
+        899155
+      ],
+      "pageIdEqual": true,
+      "redirect": false,
+      "storedStatedProfits": [
+        null
+      ],
+      "liveRenderedProfit": 1140552,
+      "liveParsed": {
+        "name": "Generating compost with a compost mound familiar",
+        "category": "Processing",
+        "members": true
+      },
+      "htmlComments": [],
+      "census": {
+        "invocationCount": 6,
+        "counts": {
+          "Mmgreq": 4,
+          "Mmgtable": 2
+        },
+        "unclosed": 0
+      },
+      "censusFlagNames": [],
+      "flags": [],
+      "mmgtables": 2,
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "exclude": null
+        },
+        {
+          "kind": "Mmgtable",
+          "exclude": "Yes"
+        }
+      ],
+      "excludeYes": true,
+      "inObsoleteCategory": true
+    },
+    {
+      "page": "Money making guide/Gnome Restaurant",
+      "resolution": {
+        "title": "Money making guide/Gnome Restaurant",
+        "pageId": 468685,
+        "missing": false
+      },
+      "livePageId": 468685,
+      "storedPageIds": [
+        468685
+      ],
+      "pageIdEqual": true,
+      "redirect": false,
+      "storedStatedProfits": [
+        34931541
+      ],
+      "liveRenderedProfit": 34931541,
+      "liveParsed": {
+        "name": "Gnome Restaurant",
+        "category": "Processing",
+        "members": null
+      },
+      "htmlComments": [],
+      "census": {
+        "invocationCount": 35,
+        "counts": {
+          "#expr:0.15/30": 2,
+          "#expr:0.75/30": 2,
+          "#expr:1/30": 1,
+          "#expr:2/30": 1,
+          "#expr:30/30": 1,
+          "#expr:4/30": 3,
+          "#expr:6/30": 1,
+          "#expr:75/30": 2,
+          "#var:kph": 1,
+          "Coins": 2,
+          "FloorNumber": 1,
+          "GEP": 2,
+          "MMGWarning": 1,
+          "Main": 1,
+          "Mmgreq": 13,
+          "Mmgtable": 1
+        },
+        "unclosed": 0
+      },
+      "censusFlagNames": [
+        "MMGWarning x1"
+      ],
+      "flags": [
+        {
+          "name": "mmgwarning",
+          "quoted": "MMGWarning|Gnome foods have low supply and may cost more than their grand exchange price."
+        }
+      ],
+      "mmgtables": 1,
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "exclude": "Yes"
+        }
+      ],
+      "excludeYes": true,
+      "inObsoleteCategory": true
+    },
+    {
+      "page": "Money making guide/Grinding chocolate bars",
+      "resolution": {
+        "title": "Money making guide/Grinding chocolate bars",
+        "pageId": 478630,
+        "missing": false
+      },
+      "livePageId": 478630,
+      "storedPageIds": [
+        478630
+      ],
+      "pageIdEqual": true,
+      "redirect": false,
+      "storedStatedProfits": [
+        null
+      ],
+      "liveRenderedProfit": 4085000,
+      "liveParsed": {
+        "name": "Grinding chocolate bars",
+        "category": "Processing",
+        "members": false
+      },
+      "htmlComments": [],
+      "census": {
+        "invocationCount": 7,
+        "counts": {
+          "Coins": 1,
+          "GEP": 1,
+          "GEPrice": 2,
+          "MMGWarning": 1,
+          "Mmgreq": 1,
+          "Mmgtable": 1
+        },
+        "unclosed": 0
+      },
+      "censusFlagNames": [
+        "MMGWarning x1"
+      ],
+      "flags": [
+        {
+          "name": "mmgwarning",
+          "quoted": "MMGWarning|Very low trading volumes"
+        }
+      ],
+      "mmgtables": 1,
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "exclude": "Yes"
+        }
+      ],
+      "excludeYes": true,
+      "inObsoleteCategory": true
+    },
+    {
+      "page": "Money making guide/Grinding sandstone into extra fine sand",
+      "resolution": {
+        "title": "Money making guide/Grinding sandstone into extra fine sand",
+        "pageId": 761934,
+        "missing": false
+      },
+      "livePageId": 761934,
+      "storedPageIds": [
+        761934
+      ],
+      "pageIdEqual": true,
+      "redirect": false,
+      "storedStatedProfits": [
+        1282400
+      ],
+      "liveRenderedProfit": 1282400,
+      "liveParsed": {
+        "name": "Grinding sandstone (10kg)",
+        "category": "Processing",
+        "members": true
+      },
+      "htmlComments": [],
+      "census": {
+        "invocationCount": 4,
+        "counts": {
+          "#expr:7 * 28": 1,
+          "MMGWarning": 1,
+          "Mmgreq": 1,
+          "Mmgtable": 1
+        },
+        "unclosed": 0
+      },
+      "censusFlagNames": [
+        "MMGWarning x1"
+      ],
+      "flags": [
+        {
+          "name": "mmgwarning",
+          "quoted": "MMGWarning|This method may not work all the time."
+        }
+      ],
+      "mmgtables": 1,
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "exclude": null
+        }
+      ],
+      "excludeYes": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Harvesting elder energy",
+      "resolution": {
+        "title": "Money making guide/Harvesting elder energy",
+        "pageId": 595411,
+        "missing": false
+      },
+      "livePageId": 595411,
+      "storedPageIds": [
+        595411
+      ],
+      "pageIdEqual": true,
+      "redirect": false,
+      "storedStatedProfits": [
+        null
+      ],
+      "liveRenderedProfit": 1077882,
+      "liveParsed": {
+        "name": "Harvesting Elder energy",
+        "category": "Gathering",
+        "members": null
+      },
+      "htmlComments": [],
+      "census": {
+        "invocationCount": 12,
+        "counts": {
+          "Coins": 1,
+          "GEP": 1,
+          "Mmgreq": 8,
+          "Mmgtable": 1,
+          "Scm": 1
+        },
+        "unclosed": 0
+      },
+      "censusFlagNames": [],
+      "flags": [],
+      "mmgtables": 1,
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "exclude": null
+        }
+      ],
+      "excludeYes": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Harvesting incandescent energy",
+      "resolution": {
+        "title": "Money making guide/Harvesting incandescent energy",
+        "pageId": 490459,
+        "missing": false
+      },
+      "livePageId": 490459,
+      "storedPageIds": [
+        490459
+      ],
+      "pageIdEqual": true,
+      "redirect": false,
+      "storedStatedProfits": [
+        null,
+        null
+      ],
+      "liveRenderedProfit": 5603361,
+      "liveParsed": {
+        "name": "Harvesting incandescent energy",
+        "category": "Gathering",
+        "members": null
+      },
+      "htmlComments": [],
+      "census": {
+        "invocationCount": 51,
+        "counts": {
+          "#expr:60/180": 1,
+          "Boostable": 3,
+          "Fairycode": 2,
+          "Mmgreq": 33,
+          "Mmgtable": 2,
+          "Plink": 4,
+          "SCP": 3,
+          "Skill clickpic": 2,
+          "Tilemarkers map": 1
+        },
+        "unclosed": 0
+      },
+      "censusFlagNames": [],
+      "flags": [],
+      "mmgtables": 2,
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "exclude": null
+        },
+        {
+          "kind": "Mmgtable",
+          "exclude": null
+        }
+      ],
+      "excludeYes": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Harvesting luminous energy",
+      "resolution": {
+        "title": "Money making guide/Harvesting luminous energy",
+        "pageId": 563896,
+        "missing": false
+      },
+      "livePageId": 563896,
+      "storedPageIds": [
+        563896
+      ],
+      "pageIdEqual": true,
+      "redirect": false,
+      "storedStatedProfits": [
+        null
+      ],
+      "liveRenderedProfit": 2988000,
+      "liveParsed": {
+        "name": "Harvesting luminous energy",
+        "category": "Gathering",
+        "members": null
+      },
+      "htmlComments": [],
+      "census": {
+        "invocationCount": 17,
+        "counts": {
+          "Coins": 1,
+          "GEP": 1,
+          "Mmgreq": 12,
+          "Mmgtable": 1,
+          "Obsolete": 1,
+          "Scm": 1
+        },
+        "unclosed": 0
+      },
+      "censusFlagNames": [
+        "Obsolete x1"
+      ],
+      "flags": [
+        {
+          "name": "obsolete",
+          "quoted": "Obsolete|There are a number of changes from 4 May 2021 that aren't in the article yet (e.g. Critical chance, enriched wisps spawning based on crit chance (not every 20min), increased gathering rate, etc)"
+        }
+      ],
+      "mmgtables": 1,
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "exclude": null
+        }
+      ],
+      "excludeYes": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Harvesting pale energy",
+      "resolution": {
+        "title": "Money making guide/Harvesting pale energy",
+        "pageId": 601865,
+        "missing": false
+      },
+      "livePageId": 601865,
+      "storedPageIds": [
+        601865
+      ],
+      "pageIdEqual": true,
+      "redirect": false,
+      "storedStatedProfits": [
+        null
+      ],
+      "liveRenderedProfit": 647805,
+      "liveParsed": {
+        "name": "Harvesting pale energy",
+        "category": "Gathering",
+        "members": false
+      },
+      "htmlComments": [],
+      "census": {
+        "invocationCount": 4,
+        "counts": {
+          "Mmgreq": 2,
+          "Mmgtable": 1,
+          "Scm": 1
+        },
+        "unclosed": 0
+      },
+      "censusFlagNames": [],
+      "flags": [],
+      "mmgtables": 1,
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "exclude": null
+        }
+      ],
+      "excludeYes": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Harvesting radiant energy",
+      "resolution": {
+        "title": "Money making guide/Harvesting radiant energy",
+        "pageId": 490460,
+        "missing": false
+      },
+      "livePageId": 490460,
+      "storedPageIds": [
+        490460
+      ],
+      "pageIdEqual": true,
+      "redirect": false,
+      "storedStatedProfits": [
+        null
+      ],
+      "liveRenderedProfit": 1460600,
+      "liveParsed": {
+        "name": "Harvesting radiant energy",
+        "category": "Gathering",
+        "members": null
+      },
+      "htmlComments": [],
+      "census": {
+        "invocationCount": 9,
+        "counts": {
+          "Coins": 2,
+          "GEP": 2,
+          "Mmgreq": 2,
+          "Mmgtable": 1,
+          "Obsolete": 1,
+          "Scm": 1
+        },
+        "unclosed": 0
+      },
+      "censusFlagNames": [
+        "Obsolete x1"
+      ],
+      "flags": [
+        {
+          "name": "obsolete",
+          "quoted": "Obsolete|There are a number of changes from 4 May 2021 that aren't in the article yet (e.g. Critical chance, enriched wisps spawning based on crit chance (not every 20min), increased gathering rate, etc)."
+        }
+      ],
+      "mmgtables": 1,
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "exclude": null
+        }
+      ],
+      "excludeYes": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Harvesting vibrant energy",
+      "resolution": {
+        "title": "Money making guide/Harvesting vibrant energy",
+        "pageId": 490461,
+        "missing": false
+      },
+      "livePageId": 490461,
+      "storedPageIds": [
+        490461
+      ],
+      "pageIdEqual": true,
+      "redirect": false,
+      "storedStatedProfits": [
+        null
+      ],
+      "liveRenderedProfit": 3274643,
+      "liveParsed": {
+        "name": "Harvesting Vibrant energy",
+        "category": "Gathering",
+        "members": null
+      },
+      "htmlComments": [],
+      "census": {
+        "invocationCount": 12,
+        "counts": {
+          "Mmgreq": 10,
+          "Mmgtable": 1,
+          "Obsolete": 1
+        },
+        "unclosed": 0
+      },
+      "censusFlagNames": [
+        "Obsolete x1"
+      ],
+      "flags": [
+        {
+          "name": "obsolete",
+          "quoted": "Obsolete|There are a number of changes from 4 May 2021 that aren't in the article yet (e.g. Critical chance, enriched wisps spawning based on crit chance (not every 20min), increased gathering rate, etc)."
+        }
+      ],
+      "mmgtables": 1,
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "exclude": null
+        }
+      ],
+      "excludeYes": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Havenhythe Big Game Hunter",
+      "resolution": {
+        "title": "Money making guide/Havenhythe Big Game Hunter",
+        "pageId": 1109923,
+        "missing": false
+      },
+      "livePageId": 1109923,
+      "storedPageIds": [
+        1109923
+      ],
+      "pageIdEqual": true,
+      "redirect": false,
+      "storedStatedProfits": [
+        36462926,
+        52970536
+      ],
+      "liveRenderedProfit": 36462926,
+      "liveParsed": {
+        "name": "Havenhythe Big Game Hunter",
+        "category": "Gathering",
+        "members": true
+      },
+      "htmlComments": [],
+      "census": {
+        "invocationCount": 7,
+        "counts": {
+          "MMGWarning": 1,
+          "Mmgreq": 4,
+          "Mmgtable": 2
+        },
+        "unclosed": 0
+      },
+      "censusFlagNames": [
+        "MMGWarning x1"
+      ],
+      "flags": [
+        {
+          "name": "mmgwarning",
+          "quoted": "MMGWarning|GE Prices of meat and apex hides may be inaccurate"
+        }
+      ],
+      "mmgtables": 2,
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "exclude": null
+        },
+        {
+          "kind": "Mmgtable",
+          "exclude": null
+        }
+      ],
+      "excludeYes": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/High level player-owned farm run",
+      "resolution": {
+        "title": "Money making guide/High level player-owned farm run",
+        "pageId": 807637,
+        "missing": false
+      },
+      "livePageId": 807637,
+      "storedPageIds": [
+        807637
+      ],
+      "pageIdEqual": true,
+      "redirect": false,
+      "storedStatedProfits": [
+        null
+      ],
+      "liveRenderedProfit": 4860542,
+      "liveParsed": {
+        "name": "High level player-owned farm run",
+        "category": "Gathering",
+        "members": null
+      },
+      "htmlComments": [],
+      "census": {
+        "invocationCount": 3,
+        "counts": {
+          "Mmgreq": 2,
+          "Mmgtable recurring": 1
+        },
+        "unclosed": 0
+      },
+      "censusFlagNames": [],
+      "flags": [],
+      "mmgtables": 1,
+      "tables": [
+        {
+          "kind": "Mmgtable recurring",
+          "exclude": null
+        }
+      ],
+      "excludeYes": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Hiring Adam Antite the tracker",
+      "resolution": {
+        "title": "Money making guide/Hiring Adam Antite the tracker",
+        "pageId": 904934,
+        "missing": false
+      },
+      "livePageId": 904934,
+      "storedPageIds": [
+        904934
+      ],
+      "pageIdEqual": true,
+      "redirect": false,
+      "storedStatedProfits": [
+        null
+      ],
+      "liveRenderedProfit": 326,
+      "liveParsed": {
+        "name": "Hiring Adam Antite the tracker",
+        "category": "Collecting",
+        "members": true
+      },
+      "htmlComments": [
+        "Not sure how to do chicken egg unchecked price, converted into bean price as per \"beans#if buying animals from the farmers market\" table * 100 beans. Same applies to royal drag price converted from 2k beans to gp"
+      ],
+      "census": {
+        "invocationCount": 5,
+        "counts": {
+          "Coins": 1,
+          "Fe": 1,
+          "GEP": 1,
+          "Mmgtable recurring": 1,
+          "NPC map": 1
+        },
+        "unclosed": 0
+      },
+      "censusFlagNames": [],
+      "flags": [],
+      "mmgtables": 1,
+      "tables": [
+        {
+          "kind": "Mmgtable recurring",
+          "exclude": "Yes"
+        }
+      ],
+      "excludeYes": true,
+      "inObsoleteCategory": true
+    },
+    {
+      "page": "Money making guide/Humidifying clay",
+      "resolution": {
+        "title": "Money making guide/Humidifying clay",
+        "pageId": 384090,
+        "missing": false
+      },
+      "livePageId": 384090,
+      "storedPageIds": [
+        384090
+      ],
+      "pageIdEqual": true,
+      "redirect": false,
+      "storedStatedProfits": [
+        null
+      ],
+      "liveRenderedProfit": -24000,
+      "liveParsed": {
+        "name": "Humidifying clay",
+        "category": "Processing",
+        "members": null
+      },
+      "htmlComments": [],
+      "census": {
+        "invocationCount": 9,
+        "counts": {
+          "GEP": 3,
+          "MMGWarning": 1,
+          "Mmgreq": 3,
+          "Mmgtable": 1,
+          "NoCoins": 1
+        },
+        "unclosed": 0
+      },
+      "censusFlagNames": [
+        "MMGWarning x1"
+      ],
+      "flags": [
+        {
+          "name": "mmgwarning",
+          "quoted": "MMGWarning|Very low trading volumes"
+        }
+      ],
+      "mmgtables": 1,
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "exclude": "Yes"
+        }
+      ],
+      "excludeYes": true,
+      "inObsoleteCategory": true
+    },
+    {
+      "page": "Money making guide/Humidifying vials",
+      "resolution": {
+        "title": "Money making guide/Humidifying vials",
+        "pageId": 509212,
+        "missing": false
+      },
+      "livePageId": 509212,
+      "storedPageIds": [
+        509212
+      ],
+      "pageIdEqual": true,
+      "redirect": false,
+      "storedStatedProfits": [
+        null
+      ],
+      "liveRenderedProfit": -34800,
+      "liveParsed": {
+        "name": "Humidifying Empty vials",
+        "category": "Processing",
+        "members": null
+      },
+      "htmlComments": [],
+      "census": {
+        "invocationCount": 8,
+        "counts": {
+          "GEP": 3,
+          "Mmgreq": 3,
+          "Mmgtable": 1,
+          "NoCoins": 1
+        },
+        "unclosed": 0
+      },
+      "censusFlagNames": [],
+      "flags": [],
+      "mmgtables": 1,
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "exclude": null
+        }
+      ],
+      "excludeYes": false,
+      "inObsoleteCategory": true
+    },
+    {
+      "page": "Money making guide/Hunting azure skillchompas",
+      "resolution": {
+        "title": "Money making guide/Hunting azure skillchompas",
+        "pageId": 536883,
+        "missing": false
+      },
+      "livePageId": 536883,
+      "storedPageIds": [
+        536883
+      ],
+      "pageIdEqual": true,
+      "redirect": false,
+      "storedStatedProfits": [
+        485451
+      ],
+      "liveRenderedProfit": 485451,
+      "liveParsed": {
+        "name": "Hunting azure skillchompas",
+        "category": "Gathering",
+        "members": null
+      },
+      "htmlComments": [
+        "pre-dynamic-kph output showed a yield of 500 items from the 89k xp worth of npcs",
+        "pre-dynamic-kph output showed 89k hunter experience",
+        "pre-dynamic-kph output showed a yield of 500 items from the 89k xp worth of npcs"
+      ],
+      "census": {
+        "invocationCount": 10,
+        "counts": {
+          "#expr:\u0000": 1,
+          "#expr:89000/199 round 0": 1,
+          "#var:kph": 1,
+          "#var:pertrap": 2,
+          "#vardefine:pertrap": 1,
+          "Mmgreq": 3,
+          "Mmgtable": 1
+        },
+        "unclosed": 0
+      },
+      "censusFlagNames": [],
+      "flags": [],
+      "mmgtables": 1,
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "exclude": null
+        }
+      ],
+      "excludeYes": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Hunting black salamanders",
+      "resolution": {
+        "title": "Money making guide/Hunting black salamanders",
+        "pageId": 620860,
+        "missing": false
+      },
+      "livePageId": 620860,
+      "storedPageIds": [
+        620860
+      ],
+      "pageIdEqual": true,
+      "redirect": false,
+      "storedStatedProfits": [
+        null
+      ],
+      "liveRenderedProfit": 467350,
+      "liveParsed": {
+        "name": "Hunting black salamanders",
+        "category": "Gathering",
+        "members": true
+      },
+      "htmlComments": [],
+      "census": {
+        "invocationCount": 10,
+        "counts": {
+          "#expr:224*517": 1,
+          "Map": 1,
+          "Mmgreq": 7,
+          "Mmgtable": 1
+        },
+        "unclosed": 0
+      },
+      "censusFlagNames": [],
+      "flags": [],
+      "mmgtables": 1,
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "exclude": null
+        }
+      ],
+      "excludeYes": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Hunting cobalt skillchompas",
+      "resolution": {
+        "title": "Money making guide/Hunting cobalt skillchompas",
+        "pageId": 536878,
+        "missing": false
+      },
+      "livePageId": 536878,
+      "storedPageIds": [
+        536878
+      ],
+      "pageIdEqual": true,
+      "redirect": false,
+      "storedStatedProfits": [
+        299646
+      ],
+      "liveRenderedProfit": 299646,
+      "liveParsed": {
+        "name": "Hunting cobalt skillchompas",
+        "category": "Gathering",
+        "members": null
+      },
+      "htmlComments": [
+        "pre-dynamic-kph output showed a yield of 557 items from the 45k xp worth of npcs",
+        "pre-dynamic-kph output showed 45k hunter experience",
+        "pre-dynamic-kph output showed a yield of 557 items from the 45k xp worth of npcs"
+      ],
+      "census": {
+        "invocationCount": 11,
+        "counts": {
+          "#expr:\u0000": 1,
+          "#expr:45000/121 round 0": 1,
+          "#var:kph": 1,
+          "#var:pertrap": 2,
+          "#vardefine:pertrap": 1,
+          "Map": 1,
+          "Mmgreq": 3,
+          "Mmgtable": 1
+        },
+        "unclosed": 0
+      },
+      "censusFlagNames": [],
+      "flags": [],
+      "mmgtables": 1,
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "exclude": null
+        }
+      ],
+      "excludeYes": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Hunting crimson skillchompas",
+      "resolution": {
+        "title": "Money making guide/Hunting crimson skillchompas",
+        "pageId": 536885,
+        "missing": false
+      },
+      "livePageId": 536885,
+      "storedPageIds": [
+        536885
+      ],
+      "pageIdEqual": true,
+      "redirect": false,
+      "storedStatedProfits": [
+        1180267
+      ],
+      "liveRenderedProfit": 1180267,
+      "liveParsed": {
+        "name": "Hunting crimson skillchompas",
+        "category": "Gathering",
+        "members": null
+      },
+      "htmlComments": [
+        "pre-dynamic-kph output showed a yield of 374 items from the 168k xp worth of npcs",
+        "pre-dynamic-kph output showed 89k hunter experience"
+      ],
+      "census": {
+        "invocationCount": 16,
+        "counts": {
+          "#expr:\u0000": 1,
+          "#expr:168348/309 round 0": 1,
+          "#var:kph": 1,
+          "#var:pertrap": 1,
+          "#vardefine:pertrap": 1,
+          "Mmgreq": 9,
+          "Mmgtable": 1,
+          "Obsolete": 1
+        },
+        "unclosed": 0
+      },
+      "censusFlagNames": [
+        "Obsolete x1"
+      ],
+      "flags": [
+        {
+          "name": "obsolete",
+          "quoted": "Obsolete|Numbers may need adjusting for Agility's new impact on hourly rate."
+        }
+      ],
+      "mmgtables": 1,
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "exclude": null
+        }
+      ],
+      "excludeYes": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Hunting crystal skillchompas",
+      "resolution": {
+        "title": "Money making guide/Hunting crystal skillchompas",
+        "pageId": 751366,
+        "missing": false
+      },
+      "livePageId": 751366,
+      "storedPageIds": [
+        751366
+      ],
+      "pageIdEqual": true,
+      "redirect": false,
+      "storedStatedProfits": [
+        6877241
+      ],
+      "liveRenderedProfit": 6877241,
+      "liveParsed": {
+        "name": "Hunting crystal skillchompas",
+        "category": "Gathering",
+        "members": true
+      },
+      "htmlComments": [
+        "pre-dynamic-kph output showed a yield of 500 items from the 89k xp worth of npcs",
+        "pre-dynamic-kph output showed 89k hunter experience",
+        "pre-dynamic-kph output showed a yield of 500 items from the 89k xp worth of npcs"
+      ],
+      "census": {
+        "invocationCount": 18,
+        "counts": {
+          "#expr:\u0000": 1,
+          "#expr:300000/410 round 0": 1,
+          "#var:kph": 1,
+          "#var:pertrap": 2,
+          "#vardefine:pertrap": 1,
+          "Mmgreq": 11,
+          "Mmgtable": 1
+        },
+        "unclosed": 0
+      },
+      "censusFlagNames": [],
+      "flags": [],
+      "mmgtables": 1,
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "exclude": null
+        }
+      ],
+      "excludeYes": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Hunting graahks",
+      "resolution": {
+        "title": "Money making guide/Hunting graahks",
+        "pageId": 365386,
+        "missing": false
+      },
+      "livePageId": 365386,
+      "storedPageIds": [
+        365386
+      ],
+      "pageIdEqual": true,
+      "redirect": false,
+      "storedStatedProfits": [
+        null
+      ],
+      "liveRenderedProfit": 2702504,
+      "liveParsed": {
+        "name": "Hunting graahks",
+        "category": "Gathering",
+        "members": null
+      },
+      "htmlComments": [],
+      "census": {
+        "invocationCount": 12,
+        "counts": {
+          "AnchorText": 1,
+          "Fairycode": 1,
+          "GEPrice": 2,
+          "MMGWarning": 1,
+          "Mmgreq": 6,
+          "Mmgtable": 1
+        },
+        "unclosed": 0
+      },
+      "censusFlagNames": [
+        "MMGWarning x1"
+      ],
+      "flags": [
+        {
+          "name": "mmgwarning",
+          "quoted": "MMGWarning|Very low trading volumes"
+        }
+      ],
+      "mmgtables": 1,
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "exclude": "Yes"
+        }
+      ],
+      "excludeYes": true,
+      "inObsoleteCategory": true
+    },
+    {
+      "page": "Money making guide/Hunting green salamanders",
+      "resolution": {
+        "title": "Money making guide/Hunting green salamanders",
+        "pageId": 457705,
+        "missing": false
+      },
+      "livePageId": 457705,
+      "storedPageIds": [
+        457705
+      ],
+      "pageIdEqual": true,
+      "redirect": false,
+      "storedStatedProfits": [
+        775320
+      ],
+      "liveRenderedProfit": 775320,
+      "liveParsed": {
+        "name": "Hunting green salamanders",
+        "category": "Gathering",
+        "members": null
+      },
+      "htmlComments": [
+        "pre-dynamic-kph output showed 39520 hunter experience"
+      ],
+      "census": {
+        "invocationCount": 5,
+        "counts": {
+          "#expr:39520/76 round 0": 1,
+          "Mmgreq": 3,
+          "Mmgtable": 1
+        },
+        "unclosed": 0
+      },
+      "censusFlagNames": [],
+      "flags": [],
+      "mmgtables": 1,
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "exclude": null
+        }
+      ],
+      "excludeYes": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Hunting grenwalls",
+      "resolution": {
+        "title": "Money making guide/Hunting grenwalls",
+        "pageId": 771851,
+        "missing": false
+      },
+      "livePageId": 771851,
+      "storedPageIds": [
+        771851
+      ],
+      "pageIdEqual": true,
+      "redirect": false,
+      "storedStatedProfits": [
+        186468
+      ],
+      "liveRenderedProfit": 186468,
+      "liveParsed": {
+        "name": "Hunting grenwalls",
+        "category": "Gathering",
+        "members": true
+      },
+      "htmlComments": [],
+      "census": {
+        "invocationCount": 22,
+        "counts": {
+          "#expr:1*(3/100)": 5,
+          "#expr:1*(6/100)": 3,
+          "#var:kph": 1,
+          "Mmgreq": 11,
+          "Mmgtable": 1,
+          "NPC map": 1
+        },
+        "unclosed": 0
+      },
+      "censusFlagNames": [],
+      "flags": [],
+      "mmgtables": 1,
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "exclude": null
+        }
+      ],
+      "excludeYes": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Hunting igneous jadinkos",
+      "resolution": {
+        "title": "Money making guide/Hunting igneous jadinkos",
+        "pageId": 827074,
+        "missing": false
+      },
+      "livePageId": 827074,
+      "storedPageIds": [
+        827074
+      ],
+      "pageIdEqual": true,
+      "redirect": false,
+      "storedStatedProfits": [
+        5508998
+      ],
+      "liveRenderedProfit": 5508998,
+      "liveParsed": {
+        "name": "Hunting igneous jadinkos",
+        "category": "Gathering",
+        "members": true
+      },
+      "htmlComments": [],
+      "census": {
+        "invocationCount": 15,
+        "counts": {
+          "Mmgreq": 14,
+          "Mmgtable": 1
+        },
+        "unclosed": 0
+      },
+      "censusFlagNames": [],
+      "flags": [],
+      "mmgtables": 1,
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "exclude": null
+        }
+      ],
+      "excludeYes": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Hunting implings",
+      "resolution": {
+        "title": "Money making guide/Hunting implings",
+        "pageId": 414228,
+        "missing": false
+      },
+      "livePageId": 414228,
+      "storedPageIds": [
+        414228
+      ],
+      "pageIdEqual": true,
+      "redirect": false,
+      "storedStatedProfits": [
+        null
+      ],
+      "liveRenderedProfit": 1799874,
+      "liveParsed": {
+        "name": "Catching implings",
+        "category": "Gathering",
+        "members": null
+      },
+      "htmlComments": [],
+      "census": {
+        "invocationCount": 13,
+        "counts": {
+          "Mmgreq": 12,
+          "Mmgtable": 1
+        },
+        "unclosed": 0
+      },
+      "censusFlagNames": [],
+      "flags": [],
+      "mmgtables": 1,
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "exclude": null
+        }
+      ],
+      "excludeYes": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Hunting kyatt",
+      "resolution": {
+        "title": "Money making guide/Hunting kyatt",
+        "pageId": 457766,
+        "missing": false
+      },
+      "livePageId": 457766,
+      "storedPageIds": [
+        457766
+      ],
+      "pageIdEqual": true,
+      "redirect": false,
+      "storedStatedProfits": [
+        null
+      ],
+      "liveRenderedProfit": 2918272,
+      "liveParsed": {
+        "name": "Hunting kyatt",
+        "category": "Gathering",
+        "members": null
+      },
+      "htmlComments": [],
+      "census": {
+        "invocationCount": 9,
+        "counts": {
+          "Fairycode": 1,
+          "MMGWarning": 1,
+          "Mmgreq": 6,
+          "Mmgtable": 1
+        },
+        "unclosed": 0
+      },
+      "censusFlagNames": [
+        "MMGWarning x1"
+      ],
+      "flags": [
+        {
+          "name": "mmgwarning",
+          "quoted": "MMGWarning|Very low trading volumes"
+        }
+      ],
+      "mmgtables": 1,
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "exclude": "Yes"
+        }
+      ],
+      "excludeYes": true,
+      "inObsoleteCategory": true
+    },
+    {
+      "page": "Money making guide/Hunting larupia",
+      "resolution": {
+        "title": "Money making guide/Hunting larupia",
+        "pageId": 457767,
+        "missing": false
+      },
+      "livePageId": 457767,
+      "storedPageIds": [
+        457767
+      ],
+      "pageIdEqual": true,
+      "redirect": false,
+      "storedStatedProfits": [
+        null
+      ],
+      "liveRenderedProfit": 7379240,
+      "liveParsed": {
+        "name": "Hunting larupia",
+        "category": "Gathering",
+        "members": null
+      },
+      "htmlComments": [],
+      "census": {
+        "invocationCount": 10,
+        "counts": {
+          "Fairycode": 1,
+          "MMGWarning": 1,
+          "Mmgreq": 6,
+          "Mmgtable": 1,
+          "NPC map": 1
+        },
+        "unclosed": 0
+      },
+      "censusFlagNames": [
+        "MMGWarning x1"
+      ],
+      "flags": [
+        {
+          "name": "mmgwarning",
+          "quoted": "MMGWarning|Very low trading volumes"
+        }
+      ],
+      "mmgtables": 1,
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "exclude": "Yes"
+        }
+      ],
+      "excludeYes": true,
+      "inObsoleteCategory": true
+    }
+  ]
+}

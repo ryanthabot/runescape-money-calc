@@ -1,0 +1,319 @@
+{
+  "batch": 32,
+  "issue": 1399,
+  "method": "brace-aware innermost-first census over the whole live wikitext of each of the batch's 28 distinct pages (HTML comments stripped before the scan and inspected separately; nested invocations included), cross-checked by a byte-level case-insensitive scan of the same wikitexts for the flag and caution names - both scans agree on all 28 pages",
+  "totals": {
+    "pages": 28,
+    "worksheetRows": 30,
+    "templateInvocations": 358,
+    "distinctTemplateNames": 44,
+    "htmlComments": 13,
+    "pagesWithHtmlComments": 6
+  },
+  "perNameCounts": {
+    "Coins": 11,
+    "GEP": 17,
+    "Mmgreq": 197,
+    "Mmgtable recurring": 3,
+    "Plink": 7,
+    "Mmgtable": 28,
+    "#expr:0.15/30": 2,
+    "#expr:0.75/30": 2,
+    "#expr:1/30": 1,
+    "#expr:2/30": 1,
+    "#expr:30/30": 1,
+    "#expr:4/30": 3,
+    "#expr:6/30": 1,
+    "#expr:75/30": 2,
+    "#var:kph": 6,
+    "FloorNumber": 1,
+    "MMGWarning": 8,
+    "Main": 1,
+    "GEPrice": 4,
+    "#expr:7 * 28": 1,
+    "Scm": 4,
+    "#expr:60/180": 1,
+    "Boostable": 3,
+    "Fairycode": 5,
+    "SCP": 3,
+    "Skill clickpic": 2,
+    "Tilemarkers map": 1,
+    "Obsolete": 4,
+    "Fe": 1,
+    "NPC map": 3,
+    "NoCoins": 2,
+    "#expr:\u0000": 4,
+    "#expr:89000/199 round 0": 1,
+    "#var:pertrap": 7,
+    "#vardefine:pertrap": 4,
+    "#expr:224*517": 1,
+    "Map": 2,
+    "#expr:45000/121 round 0": 1,
+    "#expr:168348/309 round 0": 1,
+    "#expr:300000/410 round 0": 1,
+    "AnchorText": 1,
+    "#expr:39520/76 round 0": 1,
+    "#expr:1*(3/100)": 5,
+    "#expr:1*(6/100)": 3
+  },
+  "distinctTemplateNames": [
+    "#expr:\u0000",
+    "#expr:0.15/30",
+    "#expr:0.75/30",
+    "#expr:1*(3/100)",
+    "#expr:1*(6/100)",
+    "#expr:1/30",
+    "#expr:168348/309 round 0",
+    "#expr:2/30",
+    "#expr:224*517",
+    "#expr:30/30",
+    "#expr:300000/410 round 0",
+    "#expr:39520/76 round 0",
+    "#expr:4/30",
+    "#expr:45000/121 round 0",
+    "#expr:6/30",
+    "#expr:60/180",
+    "#expr:7 * 28",
+    "#expr:75/30",
+    "#expr:89000/199 round 0",
+    "#var:kph",
+    "#var:pertrap",
+    "#vardefine:pertrap",
+    "AnchorText",
+    "Boostable",
+    "Coins",
+    "Fairycode",
+    "Fe",
+    "FloorNumber",
+    "GEP",
+    "GEPrice",
+    "MMGWarning",
+    "Main",
+    "Map",
+    "Mmgreq",
+    "Mmgtable",
+    "Mmgtable recurring",
+    "NPC map",
+    "NoCoins",
+    "Obsolete",
+    "Plink",
+    "SCP",
+    "Scm",
+    "Skill clickpic",
+    "Tilemarkers map"
+  ],
+  "exprParserFunctionForms": [
+    "#expr:\u0000",
+    "#expr:0.15/30",
+    "#expr:0.75/30",
+    "#expr:1*(3/100)",
+    "#expr:1*(6/100)",
+    "#expr:1/30",
+    "#expr:168348/309 round 0",
+    "#expr:2/30",
+    "#expr:224*517",
+    "#expr:30/30",
+    "#expr:300000/410 round 0",
+    "#expr:39520/76 round 0",
+    "#expr:4/30",
+    "#expr:45000/121 round 0",
+    "#expr:6/30",
+    "#expr:60/180",
+    "#expr:7 * 28",
+    "#expr:75/30",
+    "#expr:89000/199 round 0"
+  ],
+  "flagFindings": {
+    "Obsolete": [
+      "Money making guide/Harvesting luminous energy",
+      "Money making guide/Harvesting radiant energy",
+      "Money making guide/Harvesting vibrant energy",
+      "Money making guide/Hunting crimson skillchompas"
+    ],
+    "Outdated": [],
+    "Cleanup": [],
+    "Under construction": [],
+    "Incomplete": [],
+    "Rfd": [],
+    "MMGWarning": [
+      "Money making guide/Gnome Restaurant",
+      "Money making guide/Grinding chocolate bars",
+      "Money making guide/Grinding sandstone into extra fine sand",
+      "Money making guide/Havenhythe Big Game Hunter",
+      "Money making guide/Humidifying clay",
+      "Money making guide/Hunting graahks",
+      "Money making guide/Hunting kyatt",
+      "Money making guide/Hunting larupia"
+    ]
+  },
+  "mmgtableExclude": {
+    "tablesScanned": 31,
+    "excludeYesPages": [
+      "Money making guide/Generating compost with a compost mound familiar ({{Mmgtable}} |Exclude = Yes)",
+      "Money making guide/Gnome Restaurant ({{Mmgtable}} |Exclude = Yes)",
+      "Money making guide/Grinding chocolate bars ({{Mmgtable}} |Exclude = Yes)",
+      "Money making guide/Hiring Adam Antite the tracker ({{Mmgtable recurring}} |Exclude = Yes)",
+      "Money making guide/Humidifying clay ({{Mmgtable}} |Exclude = Yes)",
+      "Money making guide/Hunting graahks ({{Mmgtable}} |Exclude = Yes)",
+      "Money making guide/Hunting kyatt ({{Mmgtable}} |Exclude = Yes)",
+      "Money making guide/Hunting larupia ({{Mmgtable}} |Exclude = Yes)"
+    ]
+  },
+  "liveCategoryObsoleteMoneyMakingGuides": {
+    "members": 135,
+    "checked": "2026-12-28 (list=categorymembers)",
+    "batchPagesListed": [
+      "Money making guide/Generating compost with a compost mound familiar",
+      "Money making guide/Gnome Restaurant",
+      "Money making guide/Grinding chocolate bars",
+      "Money making guide/Hiring Adam Antite the tracker",
+      "Money making guide/Humidifying clay",
+      "Money making guide/Humidifying vials",
+      "Money making guide/Hunting graahks",
+      "Money making guide/Hunting kyatt",
+      "Money making guide/Hunting larupia"
+    ]
+  },
+  "perPage": [
+    {
+      "page": "Money making guide/Gathering golden roses with Rapid Growth",
+      "invocations": 18,
+      "distinct": 5
+    },
+    {
+      "page": "Money making guide/Generating compost with a compost mound familiar",
+      "invocations": 6,
+      "distinct": 2
+    },
+    {
+      "page": "Money making guide/Gnome Restaurant",
+      "invocations": 35,
+      "distinct": 16
+    },
+    {
+      "page": "Money making guide/Grinding chocolate bars",
+      "invocations": 7,
+      "distinct": 6
+    },
+    {
+      "page": "Money making guide/Grinding sandstone into extra fine sand",
+      "invocations": 4,
+      "distinct": 4
+    },
+    {
+      "page": "Money making guide/Harvesting elder energy",
+      "invocations": 12,
+      "distinct": 5
+    },
+    {
+      "page": "Money making guide/Harvesting incandescent energy",
+      "invocations": 51,
+      "distinct": 9
+    },
+    {
+      "page": "Money making guide/Harvesting luminous energy",
+      "invocations": 17,
+      "distinct": 6
+    },
+    {
+      "page": "Money making guide/Harvesting pale energy",
+      "invocations": 4,
+      "distinct": 3
+    },
+    {
+      "page": "Money making guide/Harvesting radiant energy",
+      "invocations": 9,
+      "distinct": 6
+    },
+    {
+      "page": "Money making guide/Harvesting vibrant energy",
+      "invocations": 12,
+      "distinct": 3
+    },
+    {
+      "page": "Money making guide/Havenhythe Big Game Hunter",
+      "invocations": 7,
+      "distinct": 3
+    },
+    {
+      "page": "Money making guide/High level player-owned farm run",
+      "invocations": 3,
+      "distinct": 2
+    },
+    {
+      "page": "Money making guide/Hiring Adam Antite the tracker",
+      "invocations": 5,
+      "distinct": 5
+    },
+    {
+      "page": "Money making guide/Humidifying clay",
+      "invocations": 9,
+      "distinct": 5
+    },
+    {
+      "page": "Money making guide/Humidifying vials",
+      "invocations": 8,
+      "distinct": 4
+    },
+    {
+      "page": "Money making guide/Hunting azure skillchompas",
+      "invocations": 10,
+      "distinct": 7
+    },
+    {
+      "page": "Money making guide/Hunting black salamanders",
+      "invocations": 10,
+      "distinct": 4
+    },
+    {
+      "page": "Money making guide/Hunting cobalt skillchompas",
+      "invocations": 11,
+      "distinct": 8
+    },
+    {
+      "page": "Money making guide/Hunting crimson skillchompas",
+      "invocations": 16,
+      "distinct": 8
+    },
+    {
+      "page": "Money making guide/Hunting crystal skillchompas",
+      "invocations": 18,
+      "distinct": 7
+    },
+    {
+      "page": "Money making guide/Hunting graahks",
+      "invocations": 12,
+      "distinct": 6
+    },
+    {
+      "page": "Money making guide/Hunting green salamanders",
+      "invocations": 5,
+      "distinct": 3
+    },
+    {
+      "page": "Money making guide/Hunting grenwalls",
+      "invocations": 22,
+      "distinct": 6
+    },
+    {
+      "page": "Money making guide/Hunting igneous jadinkos",
+      "invocations": 15,
+      "distinct": 2
+    },
+    {
+      "page": "Money making guide/Hunting implings",
+      "invocations": 13,
+      "distinct": 2
+    },
+    {
+      "page": "Money making guide/Hunting kyatt",
+      "invocations": 9,
+      "distinct": 4
+    },
+    {
+      "page": "Money making guide/Hunting larupia",
+      "invocations": 10,
+      "distinct": 5
+    }
+  ]
+}

@@ -1,0 +1,710 @@
+{
+  "pages": [
+    {
+      "page": "Money making guide/Gathering golden roses with Rapid Growth",
+      "literalCategories": [],
+      "tables": [
+        {
+          "kind": "Mmgtable recurring",
+          "activity": "Farming [[Golden roses]] with [[Rapid Growth]] & turning them into [[Powder of Penance]]",
+          "version": null,
+          "exclude": null
+        }
+      ],
+      "storedRows": [
+        {
+          "name": "Gathering golden roses with Rapid Growth",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "6858d8a2e8b6dc37",
+          "wiki_revision_id": 4177786993
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Generating compost with a compost mound familiar",
+      "literalCategories": [],
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Generating [[compost]] with a [[compost mound]] familiar",
+          "version": "Normal account",
+          "exclude": null
+        },
+        {
+          "kind": "Mmgtable",
+          "activity": "Generating [[compost]] with a [[compost mound]] familiar",
+          "version": "Ironman",
+          "exclude": "Yes"
+        }
+      ],
+      "storedRows": [
+        {
+          "name": "Generating compost with a compost mound familiar",
+          "version": "Normal account",
+          "version_label": "Normal account",
+          "variant_label": "Normal account",
+          "variant_key": "Normal account",
+          "wiki_revision_id": 1603634140
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Gnome Restaurant",
+      "literalCategories": [
+        "MMG/Processing"
+      ],
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "[[Gnome Restaurant]]",
+          "version": null,
+          "exclude": "Yes"
+        }
+      ],
+      "storedRows": [
+        {
+          "name": "Gnome Restaurant",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "24b9b855b12a2cfa",
+          "wiki_revision_id": 1795806491
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Grinding chocolate bars",
+      "literalCategories": [
+        "MMG/Processing"
+      ],
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Grinding [[chocolate bar]]s",
+          "version": null,
+          "exclude": "Yes"
+        }
+      ],
+      "storedRows": [
+        {
+          "name": "Grinding chocolate bars",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "a770f84f76c053a4",
+          "wiki_revision_id": 2227009000
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Grinding sandstone into extra fine sand",
+      "literalCategories": [
+        "MMG/Skilling"
+      ],
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Grinding [[sandstone (10kg)]]",
+          "version": null,
+          "exclude": null
+        }
+      ],
+      "storedRows": [
+        {
+          "name": "Grinding sandstone into extra fine sand",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "6135c21b90cad0c5",
+          "wiki_revision_id": 1911339696
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Harvesting elder energy",
+      "literalCategories": [
+        "MMG/Skilling"
+      ],
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Harvesting [[Elder energy]]",
+          "version": null,
+          "exclude": null
+        }
+      ],
+      "storedRows": [
+        {
+          "name": "Harvesting elder energy",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "dcefd80ba9afd0c8",
+          "wiki_revision_id": 2613259941
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Harvesting incandescent energy",
+      "literalCategories": [
+        "MMG/Skilling"
+      ],
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Harvesting [[incandescent energy]]",
+          "version": "Without Divine-o-matic vacuum",
+          "exclude": null
+        },
+        {
+          "kind": "Mmgtable",
+          "activity": "Charging [[divine charge (empty)|empty divine charges]] at [[incandescent wisp]]s",
+          "version": "With Divine-o-matic vacuum",
+          "exclude": null
+        }
+      ],
+      "storedRows": [
+        {
+          "name": "Harvesting incandescent energy (Without Divine-o-matic vacuum)",
+          "version": "Without Divine-o-matic vacuum",
+          "version_label": "Without Divine-o-matic vacuum",
+          "variant_label": null,
+          "variant_key": "Without Divine-o-matic vacuum",
+          "wiki_revision_id": 3272652649
+        },
+        {
+          "name": "Harvesting incandescent energy (With Divine-o-matic vacuum)",
+          "version": "With Divine-o-matic vacuum",
+          "version_label": "With Divine-o-matic vacuum",
+          "variant_label": null,
+          "variant_key": "With Divine-o-matic vacuum",
+          "wiki_revision_id": 3272652649
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Harvesting luminous energy",
+      "literalCategories": [
+        "MMG/Skilling"
+      ],
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Harvesting [[luminous energy]]",
+          "version": null,
+          "exclude": null
+        }
+      ],
+      "storedRows": [
+        {
+          "name": "Harvesting luminous energy",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "98e9851315594fd0",
+          "wiki_revision_id": 1901316305
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Harvesting pale energy",
+      "literalCategories": [
+        "MMG/Skilling"
+      ],
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Harvesting [[pale energy]]",
+          "version": null,
+          "exclude": null
+        }
+      ],
+      "storedRows": [
+        {
+          "name": "Harvesting pale energy",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "3ff840f6a52afb19",
+          "wiki_revision_id": 4167657116
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Harvesting radiant energy",
+      "literalCategories": [
+        "MMG/Skilling"
+      ],
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Harvesting [[radiant energy]]",
+          "version": null,
+          "exclude": null
+        }
+      ],
+      "storedRows": [
+        {
+          "name": "Harvesting radiant energy",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "5b7d7ac4ea96c588",
+          "wiki_revision_id": 2613464606
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Harvesting vibrant energy",
+      "literalCategories": [
+        "MMG/Skilling"
+      ],
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Harvesting [[Vibrant energy]]",
+          "version": null,
+          "exclude": null
+        }
+      ],
+      "storedRows": [
+        {
+          "name": "Harvesting vibrant energy",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "c52bea1faf9099d2",
+          "wiki_revision_id": 585150969
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Havenhythe Big Game Hunter",
+      "literalCategories": [],
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Havenhythe Big Game Hunter",
+          "version": "Chinchompas",
+          "exclude": null
+        },
+        {
+          "kind": "Mmgtable",
+          "activity": "Havenhythe Big Game Hunter",
+          "version": "Kebbits",
+          "exclude": null
+        }
+      ],
+      "storedRows": [
+        {
+          "name": "Havenhythe Big Game Hunter (Chinchompas)",
+          "version": "Chinchompas",
+          "version_label": "Chinchompas",
+          "variant_label": null,
+          "variant_key": "Chinchompas",
+          "wiki_revision_id": 3063963915
+        },
+        {
+          "name": "Havenhythe Big Game Hunter (Kebbits)",
+          "version": "Kebbits",
+          "version_label": "Kebbits",
+          "variant_label": null,
+          "variant_key": "Kebbits",
+          "wiki_revision_id": 3063963915
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/High level player-owned farm run",
+      "literalCategories": [
+        "MMG/Recurring"
+      ],
+      "tables": [
+        {
+          "kind": "Mmgtable recurring",
+          "activity": "High level player-owned farm run",
+          "version": null,
+          "exclude": null
+        }
+      ],
+      "storedRows": [
+        {
+          "name": "High level player-owned farm run",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "5ba85e59bf82e08e",
+          "wiki_revision_id": 3647667323
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Hiring Adam Antite the tracker",
+      "literalCategories": [
+        "MMG/Recurring",
+        "MMG/Combat"
+      ],
+      "tables": [
+        {
+          "kind": "Mmgtable recurring",
+          "activity": "Hiring [[Adam Antite]] the tracker",
+          "version": null,
+          "exclude": "Yes"
+        }
+      ],
+      "storedRows": [
+        {
+          "name": "Hiring Adam Antite the tracker",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "70cf8eca61f1ad2d",
+          "wiki_revision_id": 3857699053
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Humidifying clay",
+      "literalCategories": [
+        "MMG/Skilling"
+      ],
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "[[Humidify]]ing clay",
+          "version": null,
+          "exclude": "Yes"
+        }
+      ],
+      "storedRows": [
+        {
+          "name": "Humidifying clay",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "239fd556a7688a48",
+          "wiki_revision_id": 639526102
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Humidifying vials",
+      "literalCategories": [
+        "MMG/Skilling"
+      ],
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "[[Humidify]]ing Empty [[vial]]s",
+          "version": null,
+          "exclude": null
+        }
+      ],
+      "storedRows": [
+        {
+          "name": "Humidifying vials",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "6c157d1ce04a41ed",
+          "wiki_revision_id": 386268114
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Hunting azure skillchompas",
+      "literalCategories": [
+        "MMG/Skilling"
+      ],
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Hunting [[azure skillchompa (Hunter)|azure skillchompas]]",
+          "version": null,
+          "exclude": null
+        }
+      ],
+      "storedRows": [
+        {
+          "name": "Hunting azure skillchompas",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "9e4ecceadeb51402",
+          "wiki_revision_id": 362837599
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Hunting black salamanders",
+      "literalCategories": [
+        "MMG/Skilling"
+      ],
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Hunting [[black salamander (Hunter)|black salamanders]]",
+          "version": null,
+          "exclude": null
+        }
+      ],
+      "storedRows": [
+        {
+          "name": "Hunting black salamanders",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "987ad213ff0de6df",
+          "wiki_revision_id": 1931664382
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Hunting cobalt skillchompas",
+      "literalCategories": [
+        "MMG/Skilling"
+      ],
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Hunting [[Cobalt skillchompa (Hunter)|cobalt skillchompas]]",
+          "version": null,
+          "exclude": null
+        }
+      ],
+      "storedRows": [
+        {
+          "name": "Hunting cobalt skillchompas",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "9acc705d18df91eb",
+          "wiki_revision_id": 890543484
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Hunting crimson skillchompas",
+      "literalCategories": [
+        "MMG/Skilling"
+      ],
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Hunting [[crimson skillchompa (Hunter)|crimson skillchompas]]",
+          "version": null,
+          "exclude": null
+        }
+      ],
+      "storedRows": [
+        {
+          "name": "Hunting crimson skillchompas",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "002717025bb680e2",
+          "wiki_revision_id": 3995000691
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Hunting crystal skillchompas",
+      "literalCategories": [
+        "MMG/Skilling"
+      ],
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Hunting [[Crystal skillchompa (Hunter)|crystal skillchompas]]",
+          "version": null,
+          "exclude": null
+        }
+      ],
+      "storedRows": [
+        {
+          "name": "Hunting crystal skillchompas",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "42d3982162941732",
+          "wiki_revision_id": 819335052
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Hunting graahks",
+      "literalCategories": [
+        "MMG/Skilling"
+      ],
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "[[Hunter|Hunting]] [[Horned graahk|graahks]]",
+          "version": null,
+          "exclude": "Yes"
+        }
+      ],
+      "storedRows": [
+        {
+          "name": "Hunting graahks",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "57a7d58953b09812",
+          "wiki_revision_id": 1655940133
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Hunting green salamanders",
+      "literalCategories": [
+        "MMG/Skilling"
+      ],
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Hunting [[green salamander (Hunter)|green salamanders]]",
+          "version": null,
+          "exclude": null
+        }
+      ],
+      "storedRows": [
+        {
+          "name": "Hunting green salamanders",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "2a786b57878e8e4f",
+          "wiki_revision_id": 2562143089
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Hunting grenwalls",
+      "literalCategories": [
+        "MMG/Skilling"
+      ],
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Hunting [[grenwall]]s",
+          "version": null,
+          "exclude": null
+        }
+      ],
+      "storedRows": [
+        {
+          "name": "Hunting grenwalls",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "3a80f813f69cd985",
+          "wiki_revision_id": 631446362
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Hunting igneous jadinkos",
+      "literalCategories": [
+        "MMG/Skilling"
+      ],
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Hunting [[igneous jadinko]]s",
+          "version": null,
+          "exclude": null
+        }
+      ],
+      "storedRows": [
+        {
+          "name": "Hunting igneous jadinkos",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "c3eb3f73f0e437a8",
+          "wiki_revision_id": 1164305421
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Hunting implings",
+      "literalCategories": [
+        "MMG/Skilling"
+      ],
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Catching [[impling]]s",
+          "version": null,
+          "exclude": null
+        }
+      ],
+      "storedRows": [
+        {
+          "name": "Hunting implings",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "d4be416a82f21443",
+          "wiki_revision_id": 3778537500
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Hunting kyatt",
+      "literalCategories": [
+        "MMG/Skilling"
+      ],
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "[[Hunter|Hunting]] [[kyatt]]",
+          "version": null,
+          "exclude": "Yes"
+        }
+      ],
+      "storedRows": [
+        {
+          "name": "Hunting kyatt",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "90be281600dcc222",
+          "wiki_revision_id": 1689098010
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Hunting larupia",
+      "literalCategories": [
+        "MMG/Skilling"
+      ],
+      "tables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "[[Hunter|Hunting]] [[larupia]]",
+          "version": null,
+          "exclude": "Yes"
+        }
+      ],
+      "storedRows": [
+        {
+          "name": "Hunting larupia",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "d3cb653c8df435a3",
+          "wiki_revision_id": 770188914
+        }
+      ]
+    }
+  ],
+  "vialsSubset": {
+    "fragmentMmgtableOnly": "{{Mmgtable\n|Activity = [[Humidify]]ing Empty [[vial]]s\n|Image = [[File:Humidify.gif]]\n|Skill = {{mmgreq|Magic|68}}\n|Item...",
+    "htmlContainsObsoleteMmgCategory": false,
+    "htmlContainsProfitFigures": true
+  }
+}

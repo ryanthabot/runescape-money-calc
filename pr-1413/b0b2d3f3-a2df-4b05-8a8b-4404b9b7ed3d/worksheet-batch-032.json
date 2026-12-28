@@ -1,0 +1,308 @@
+{
+  "batch": 32,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "rows": [
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Gathering golden roses with Rapid Growth:6858d8a2e8b6dc37",
+      "page": "Money making guide/Gathering golden roses with Rapid Growth",
+      "version": null,
+      "pageId": 863336,
+      "wikiRevisionId": 4177786993,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Gathering%20golden%20roses%20with%20Rapid%20Growth",
+      "title": "Gathering golden roses with Rapid Growth"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Generating compost with a compost mound familiar:Normal account",
+      "page": "Money making guide/Generating compost with a compost mound familiar",
+      "version": "Normal account",
+      "pageId": 899155,
+      "wikiRevisionId": 1603634140,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Generating%20compost%20with%20a%20compost%20mound%20familiar",
+      "title": "Generating compost with a compost mound familiar"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Gnome Restaurant:24b9b855b12a2cfa",
+      "page": "Money making guide/Gnome Restaurant",
+      "version": null,
+      "pageId": 468685,
+      "wikiRevisionId": 1795806491,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Gnome%20Restaurant",
+      "title": "Gnome Restaurant"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Grinding chocolate bars:a770f84f76c053a4",
+      "page": "Money making guide/Grinding chocolate bars",
+      "version": null,
+      "pageId": 478630,
+      "wikiRevisionId": 2227009000,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Grinding%20chocolate%20bars",
+      "title": "Grinding chocolate bars"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Grinding sandstone into extra fine sand:6135c21b90cad0c5",
+      "page": "Money making guide/Grinding sandstone into extra fine sand",
+      "version": null,
+      "pageId": 761934,
+      "wikiRevisionId": 1911339696,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Grinding%20sandstone%20into%20extra%20fine%20sand",
+      "title": "Grinding sandstone into extra fine sand"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Harvesting elder energy:dcefd80ba9afd0c8",
+      "page": "Money making guide/Harvesting elder energy",
+      "version": null,
+      "pageId": 595411,
+      "wikiRevisionId": 2613259941,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Harvesting%20elder%20energy",
+      "title": "Harvesting elder energy"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Harvesting incandescent energy:With Divine-o-matic vacuum",
+      "page": "Money making guide/Harvesting incandescent energy",
+      "version": "With Divine-o-matic vacuum",
+      "pageId": 490459,
+      "wikiRevisionId": 3272652649,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Harvesting%20incandescent%20energy",
+      "title": "Harvesting incandescent energy (With Divine-o-matic vacuum)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Harvesting incandescent energy:Without Divine-o-matic vacuum",
+      "page": "Money making guide/Harvesting incandescent energy",
+      "version": "Without Divine-o-matic vacuum",
+      "pageId": 490459,
+      "wikiRevisionId": 3272652649,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Harvesting%20incandescent%20energy",
+      "title": "Harvesting incandescent energy (Without Divine-o-matic vacuum)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Harvesting luminous energy:98e9851315594fd0",
+      "page": "Money making guide/Harvesting luminous energy",
+      "version": null,
+      "pageId": 563896,
+      "wikiRevisionId": 1901316305,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Harvesting%20luminous%20energy",
+      "title": "Harvesting luminous energy"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Harvesting pale energy:3ff840f6a52afb19",
+      "page": "Money making guide/Harvesting pale energy",
+      "version": null,
+      "pageId": 601865,
+      "wikiRevisionId": 4167657116,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Harvesting%20pale%20energy",
+      "title": "Harvesting pale energy"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Harvesting radiant energy:5b7d7ac4ea96c588",
+      "page": "Money making guide/Harvesting radiant energy",
+      "version": null,
+      "pageId": 490460,
+      "wikiRevisionId": 2613464606,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Harvesting%20radiant%20energy",
+      "title": "Harvesting radiant energy"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Harvesting vibrant energy:c52bea1faf9099d2",
+      "page": "Money making guide/Harvesting vibrant energy",
+      "version": null,
+      "pageId": 490461,
+      "wikiRevisionId": 585150969,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Harvesting%20vibrant%20energy",
+      "title": "Harvesting vibrant energy"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Havenhythe Big Game Hunter:Chinchompas",
+      "page": "Money making guide/Havenhythe Big Game Hunter",
+      "version": "Chinchompas",
+      "pageId": 1109923,
+      "wikiRevisionId": 3063963915,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Havenhythe%20Big%20Game%20Hunter",
+      "title": "Havenhythe Big Game Hunter (Chinchompas)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Havenhythe Big Game Hunter:Kebbits",
+      "page": "Money making guide/Havenhythe Big Game Hunter",
+      "version": "Kebbits",
+      "pageId": 1109923,
+      "wikiRevisionId": 3063963915,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Havenhythe%20Big%20Game%20Hunter",
+      "title": "Havenhythe Big Game Hunter (Kebbits)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/High level player-owned farm run:5ba85e59bf82e08e",
+      "page": "Money making guide/High level player-owned farm run",
+      "version": null,
+      "pageId": 807637,
+      "wikiRevisionId": 3647667323,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/High%20level%20player-owned%20farm%20run",
+      "title": "High level player-owned farm run"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Hiring Adam Antite the tracker:70cf8eca61f1ad2d",
+      "page": "Money making guide/Hiring Adam Antite the tracker",
+      "version": null,
+      "pageId": 904934,
+      "wikiRevisionId": 3857699053,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Hiring%20Adam%20Antite%20the%20tracker",
+      "title": "Hiring Adam Antite the tracker"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Humidifying clay:239fd556a7688a48",
+      "page": "Money making guide/Humidifying clay",
+      "version": null,
+      "pageId": 384090,
+      "wikiRevisionId": 639526102,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Humidifying%20clay",
+      "title": "Humidifying clay"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Humidifying vials:6c157d1ce04a41ed",
+      "page": "Money making guide/Humidifying vials",
+      "version": null,
+      "pageId": 509212,
+      "wikiRevisionId": 386268114,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Humidifying%20vials",
+      "title": "Humidifying vials"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Hunting azure skillchompas:9e4ecceadeb51402",
+      "page": "Money making guide/Hunting azure skillchompas",
+      "version": null,
+      "pageId": 536883,
+      "wikiRevisionId": 362837599,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Hunting%20azure%20skillchompas",
+      "title": "Hunting azure skillchompas"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Hunting black salamanders:987ad213ff0de6df",
+      "page": "Money making guide/Hunting black salamanders",
+      "version": null,
+      "pageId": 620860,
+      "wikiRevisionId": 1931664382,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Hunting%20black%20salamanders",
+      "title": "Hunting black salamanders"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Hunting cobalt skillchompas:9acc705d18df91eb",
+      "page": "Money making guide/Hunting cobalt skillchompas",
+      "version": null,
+      "pageId": 536878,
+      "wikiRevisionId": 890543484,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Hunting%20cobalt%20skillchompas",
+      "title": "Hunting cobalt skillchompas"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Hunting crimson skillchompas:002717025bb680e2",
+      "page": "Money making guide/Hunting crimson skillchompas",
+      "version": null,
+      "pageId": 536885,
+      "wikiRevisionId": 3995000691,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Hunting%20crimson%20skillchompas",
+      "title": "Hunting crimson skillchompas"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Hunting crystal skillchompas:42d3982162941732",
+      "page": "Money making guide/Hunting crystal skillchompas",
+      "version": null,
+      "pageId": 751366,
+      "wikiRevisionId": 819335052,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Hunting%20crystal%20skillchompas",
+      "title": "Hunting crystal skillchompas"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Hunting graahks:57a7d58953b09812",
+      "page": "Money making guide/Hunting graahks",
+      "version": null,
+      "pageId": 365386,
+      "wikiRevisionId": 1655940133,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Hunting%20graahks",
+      "title": "Hunting graahks"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Hunting green salamanders:2a786b57878e8e4f",
+      "page": "Money making guide/Hunting green salamanders",
+      "version": null,
+      "pageId": 457705,
+      "wikiRevisionId": 2562143089,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Hunting%20green%20salamanders",
+      "title": "Hunting green salamanders"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Hunting grenwalls:3a80f813f69cd985",
+      "page": "Money making guide/Hunting grenwalls",
+      "version": null,
+      "pageId": 771851,
+      "wikiRevisionId": 631446362,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Hunting%20grenwalls",
+      "title": "Hunting grenwalls"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Hunting igneous jadinkos:c3eb3f73f0e437a8",
+      "page": "Money making guide/Hunting igneous jadinkos",
+      "version": null,
+      "pageId": 827074,
+      "wikiRevisionId": 1164305421,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Hunting%20igneous%20jadinkos",
+      "title": "Hunting igneous jadinkos"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Hunting implings:d4be416a82f21443",
+      "page": "Money making guide/Hunting implings",
+      "version": null,
+      "pageId": 414228,
+      "wikiRevisionId": 3778537500,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Hunting%20implings",
+      "title": "Hunting implings"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Hunting kyatt:90be281600dcc222",
+      "page": "Money making guide/Hunting kyatt",
+      "version": null,
+      "pageId": 457766,
+      "wikiRevisionId": 1689098010,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Hunting%20kyatt",
+      "title": "Hunting kyatt"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Hunting larupia:d3cb653c8df435a3",
+      "page": "Money making guide/Hunting larupia",
+      "version": null,
+      "pageId": 457767,
+      "wikiRevisionId": 770188914,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Hunting%20larupia",
+      "title": "Hunting larupia"
+    }
+  ]
+}

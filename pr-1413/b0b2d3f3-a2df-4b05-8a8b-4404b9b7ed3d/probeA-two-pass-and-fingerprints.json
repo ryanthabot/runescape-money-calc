@@ -1,0 +1,581 @@
+{
+  "rows": 30,
+  "pages": 28,
+  "problems": [],
+  "fingerprints": {
+    "Money making guide/Gathering golden roses with Rapid Growth": {
+      "recomputedPass1": 4177786993,
+      "recomputedPass2": 4177786993,
+      "recordedPass1": [
+        4177786993
+      ],
+      "recordedPass2": [
+        4177786993
+      ],
+      "worksheet": [
+        4177786993
+      ],
+      "allEqual": true
+    },
+    "Money making guide/Generating compost with a compost mound familiar": {
+      "recomputedPass1": 1603634140,
+      "recomputedPass2": 1603634140,
+      "recordedPass1": [
+        1603634140
+      ],
+      "recordedPass2": [
+        1603634140
+      ],
+      "worksheet": [
+        1603634140
+      ],
+      "allEqual": true
+    },
+    "Money making guide/Gnome Restaurant": {
+      "recomputedPass1": 1795806491,
+      "recomputedPass2": 1795806491,
+      "recordedPass1": [
+        1795806491
+      ],
+      "recordedPass2": [
+        1795806491
+      ],
+      "worksheet": [
+        1795806491
+      ],
+      "allEqual": true
+    },
+    "Money making guide/Grinding chocolate bars": {
+      "recomputedPass1": 2227009000,
+      "recomputedPass2": 2227009000,
+      "recordedPass1": [
+        2227009000
+      ],
+      "recordedPass2": [
+        2227009000
+      ],
+      "worksheet": [
+        2227009000
+      ],
+      "allEqual": true
+    },
+    "Money making guide/Grinding sandstone into extra fine sand": {
+      "recomputedPass1": 1911339696,
+      "recomputedPass2": 1911339696,
+      "recordedPass1": [
+        1911339696
+      ],
+      "recordedPass2": [
+        1911339696
+      ],
+      "worksheet": [
+        1911339696
+      ],
+      "allEqual": true
+    },
+    "Money making guide/Harvesting elder energy": {
+      "recomputedPass1": 2613259941,
+      "recomputedPass2": 2613259941,
+      "recordedPass1": [
+        2613259941
+      ],
+      "recordedPass2": [
+        2613259941
+      ],
+      "worksheet": [
+        2613259941
+      ],
+      "allEqual": true
+    },
+    "Money making guide/Harvesting incandescent energy": {
+      "recomputedPass1": 3272652649,
+      "recomputedPass2": 3272652649,
+      "recordedPass1": [
+        3272652649
+      ],
+      "recordedPass2": [
+        3272652649
+      ],
+      "worksheet": [
+        3272652649
+      ],
+      "allEqual": true
+    },
+    "Money making guide/Harvesting luminous energy": {
+      "recomputedPass1": 1901316305,
+      "recomputedPass2": 1901316305,
+      "recordedPass1": [
+        1901316305
+      ],
+      "recordedPass2": [
+        1901316305
+      ],
+      "worksheet": [
+        1901316305
+      ],
+      "allEqual": true
+    },
+    "Money making guide/Harvesting pale energy": {
+      "recomputedPass1": 4167657116,
+      "recomputedPass2": 4167657116,
+      "recordedPass1": [
+        4167657116
+      ],
+      "recordedPass2": [
+        4167657116
+      ],
+      "worksheet": [
+        4167657116
+      ],
+      "allEqual": true
+    },
+    "Money making guide/Harvesting radiant energy": {
+      "recomputedPass1": 2613464606,
+      "recomputedPass2": 2613464606,
+      "recordedPass1": [
+        2613464606
+      ],
+      "recordedPass2": [
+        2613464606
+      ],
+      "worksheet": [
+        2613464606
+      ],
+      "allEqual": true
+    },
+    "Money making guide/Harvesting vibrant energy": {
+      "recomputedPass1": 585150969,
+      "recomputedPass2": 585150969,
+      "recordedPass1": [
+        585150969
+      ],
+      "recordedPass2": [
+        585150969
+      ],
+      "worksheet": [
+        585150969
+      ],
+      "allEqual": true
+    },
+    "Money making guide/Havenhythe Big Game Hunter": {
+      "recomputedPass1": 3063963915,
+      "recomputedPass2": 3063963915,
+      "recordedPass1": [
+        3063963915
+      ],
+      "recordedPass2": [
+        3063963915
+      ],
+      "worksheet": [
+        3063963915
+      ],
+      "allEqual": true
+    },
+    "Money making guide/High level player-owned farm run": {
+      "recomputedPass1": 3647667323,
+      "recomputedPass2": 3647667323,
+      "recordedPass1": [
+        3647667323
+      ],
+      "recordedPass2": [
+        3647667323
+      ],
+      "worksheet": [
+        3647667323
+      ],
+      "allEqual": true
+    },
+    "Money making guide/Hiring Adam Antite the tracker": {
+      "recomputedPass1": 3857699053,
+      "recomputedPass2": 3857699053,
+      "recordedPass1": [
+        3857699053
+      ],
+      "recordedPass2": [
+        3857699053
+      ],
+      "worksheet": [
+        3857699053
+      ],
+      "allEqual": true
+    },
+    "Money making guide/Humidifying clay": {
+      "recomputedPass1": 639526102,
+      "recomputedPass2": 639526102,
+      "recordedPass1": [
+        639526102
+      ],
+      "recordedPass2": [
+        639526102
+      ],
+      "worksheet": [
+        639526102
+      ],
+      "allEqual": true
+    },
+    "Money making guide/Humidifying vials": {
+      "recomputedPass1": 386268114,
+      "recomputedPass2": 386268114,
+      "recordedPass1": [
+        386268114
+      ],
+      "recordedPass2": [
+        386268114
+      ],
+      "worksheet": [
+        386268114
+      ],
+      "allEqual": true
+    },
+    "Money making guide/Hunting azure skillchompas": {
+      "recomputedPass1": 362837599,
+      "recomputedPass2": 362837599,
+      "recordedPass1": [
+        362837599
+      ],
+      "recordedPass2": [
+        362837599
+      ],
+      "worksheet": [
+        362837599
+      ],
+      "allEqual": true
+    },
+    "Money making guide/Hunting black salamanders": {
+      "recomputedPass1": 1931664382,
+      "recomputedPass2": 1931664382,
+      "recordedPass1": [
+        1931664382
+      ],
+      "recordedPass2": [
+        1931664382
+      ],
+      "worksheet": [
+        1931664382
+      ],
+      "allEqual": true
+    },
+    "Money making guide/Hunting cobalt skillchompas": {
+      "recomputedPass1": 890543484,
+      "recomputedPass2": 890543484,
+      "recordedPass1": [
+        890543484
+      ],
+      "recordedPass2": [
+        890543484
+      ],
+      "worksheet": [
+        890543484
+      ],
+      "allEqual": true
+    },
+    "Money making guide/Hunting crimson skillchompas": {
+      "recomputedPass1": 3995000691,
+      "recomputedPass2": 3995000691,
+      "recordedPass1": [
+        3995000691
+      ],
+      "recordedPass2": [
+        3995000691
+      ],
+      "worksheet": [
+        3995000691
+      ],
+      "allEqual": true
+    },
+    "Money making guide/Hunting crystal skillchompas": {
+      "recomputedPass1": 819335052,
+      "recomputedPass2": 819335052,
+      "recordedPass1": [
+        819335052
+      ],
+      "recordedPass2": [
+        819335052
+      ],
+      "worksheet": [
+        819335052
+      ],
+      "allEqual": true
+    },
+    "Money making guide/Hunting graahks": {
+      "recomputedPass1": 1655940133,
+      "recomputedPass2": 1655940133,
+      "recordedPass1": [
+        1655940133
+      ],
+      "recordedPass2": [
+        1655940133
+      ],
+      "worksheet": [
+        1655940133
+      ],
+      "allEqual": true
+    },
+    "Money making guide/Hunting green salamanders": {
+      "recomputedPass1": 2562143089,
+      "recomputedPass2": 2562143089,
+      "recordedPass1": [
+        2562143089
+      ],
+      "recordedPass2": [
+        2562143089
+      ],
+      "worksheet": [
+        2562143089
+      ],
+      "allEqual": true
+    },
+    "Money making guide/Hunting grenwalls": {
+      "recomputedPass1": 631446362,
+      "recomputedPass2": 631446362,
+      "recordedPass1": [
+        631446362
+      ],
+      "recordedPass2": [
+        631446362
+      ],
+      "worksheet": [
+        631446362
+      ],
+      "allEqual": true
+    },
+    "Money making guide/Hunting igneous jadinkos": {
+      "recomputedPass1": 1164305421,
+      "recomputedPass2": 1164305421,
+      "recordedPass1": [
+        1164305421
+      ],
+      "recordedPass2": [
+        1164305421
+      ],
+      "worksheet": [
+        1164305421
+      ],
+      "allEqual": true
+    },
+    "Money making guide/Hunting implings": {
+      "recomputedPass1": 3778537500,
+      "recomputedPass2": 3778537500,
+      "recordedPass1": [
+        3778537500
+      ],
+      "recordedPass2": [
+        3778537500
+      ],
+      "worksheet": [
+        3778537500
+      ],
+      "allEqual": true
+    },
+    "Money making guide/Hunting kyatt": {
+      "recomputedPass1": 1689098010,
+      "recomputedPass2": 1689098010,
+      "recordedPass1": [
+        1689098010
+      ],
+      "recordedPass2": [
+        1689098010
+      ],
+      "worksheet": [
+        1689098010
+      ],
+      "allEqual": true
+    },
+    "Money making guide/Hunting larupia": {
+      "recomputedPass1": 770188914,
+      "recomputedPass2": 770188914,
+      "recordedPass1": [
+        770188914
+      ],
+      "recordedPass2": [
+        770188914
+      ],
+      "worksheet": [
+        770188914
+      ],
+      "allEqual": true
+    }
+  },
+  "rowDetails": [
+    {
+      "identityKey": "method:rs3:Money making guide/Gathering golden roses with Rapid Growth:6858d8a2e8b6dc37",
+      "worksheetFingerprint": 4177786993,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Generating compost with a compost mound familiar:Normal account",
+      "worksheetFingerprint": 1603634140,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Gnome Restaurant:24b9b855b12a2cfa",
+      "worksheetFingerprint": 1795806491,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Grinding chocolate bars:a770f84f76c053a4",
+      "worksheetFingerprint": 2227009000,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Grinding sandstone into extra fine sand:6135c21b90cad0c5",
+      "worksheetFingerprint": 1911339696,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Harvesting elder energy:dcefd80ba9afd0c8",
+      "worksheetFingerprint": 2613259941,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Harvesting incandescent energy:With Divine-o-matic vacuum",
+      "worksheetFingerprint": 3272652649,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Harvesting incandescent energy:Without Divine-o-matic vacuum",
+      "worksheetFingerprint": 3272652649,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Harvesting luminous energy:98e9851315594fd0",
+      "worksheetFingerprint": 1901316305,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Harvesting pale energy:3ff840f6a52afb19",
+      "worksheetFingerprint": 4167657116,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Harvesting radiant energy:5b7d7ac4ea96c588",
+      "worksheetFingerprint": 2613464606,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Harvesting vibrant energy:c52bea1faf9099d2",
+      "worksheetFingerprint": 585150969,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Havenhythe Big Game Hunter:Chinchompas",
+      "worksheetFingerprint": 3063963915,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Havenhythe Big Game Hunter:Kebbits",
+      "worksheetFingerprint": 3063963915,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/High level player-owned farm run:5ba85e59bf82e08e",
+      "worksheetFingerprint": 3647667323,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Hiring Adam Antite the tracker:70cf8eca61f1ad2d",
+      "worksheetFingerprint": 3857699053,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Humidifying clay:239fd556a7688a48",
+      "worksheetFingerprint": 639526102,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Humidifying vials:6c157d1ce04a41ed",
+      "worksheetFingerprint": 386268114,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Hunting azure skillchompas:9e4ecceadeb51402",
+      "worksheetFingerprint": 362837599,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Hunting black salamanders:987ad213ff0de6df",
+      "worksheetFingerprint": 1931664382,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Hunting cobalt skillchompas:9acc705d18df91eb",
+      "worksheetFingerprint": 890543484,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Hunting crimson skillchompas:002717025bb680e2",
+      "worksheetFingerprint": 3995000691,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Hunting crystal skillchompas:42d3982162941732",
+      "worksheetFingerprint": 819335052,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Hunting graahks:57a7d58953b09812",
+      "worksheetFingerprint": 1655940133,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Hunting green salamanders:2a786b57878e8e4f",
+      "worksheetFingerprint": 2562143089,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Hunting grenwalls:3a80f813f69cd985",
+      "worksheetFingerprint": 631446362,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Hunting igneous jadinkos:c3eb3f73f0e437a8",
+      "worksheetFingerprint": 1164305421,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Hunting implings:d4be416a82f21443",
+      "worksheetFingerprint": 3778537500,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Hunting kyatt:90be281600dcc222",
+      "worksheetFingerprint": 1689098010,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Hunting larupia:d3cb653c8df435a3",
+      "worksheetFingerprint": 770188914,
+      "matched": true,
+      "fieldsEqualAcrossPasses": true
+    }
+  ]
+}
