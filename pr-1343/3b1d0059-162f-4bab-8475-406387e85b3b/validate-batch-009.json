@@ -1,0 +1,63 @@
+{
+  "ledger": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\batch009\\ledger\\method-reviews.json + C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\batch009\\ledger\\method-reviews + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\3b1d0059\\backend\\src\\data\\method-reviews\\batch-009.json",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\batch009\\data",
+  "batch": 9,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "unreviewedRows": [],
+  "resolvedWithStatus": [
+    {
+      "identityKey": "guide:rs3:Money making guide/Hunting crimson skillchompas:",
+      "title": "Hunting crimson skillchompas",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page obsolete ({{Obsolete|Numbers may need adjusting for Agility's new impact on hourly rate.}}): the wiki itself says the page's numbers may need adjusting for Agility's new impact on the hourly rate, so the stored stated profit/hour is not trustworthy."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Hunting graahks:",
+      "title": "Hunting graahks",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Hunting kyatt:",
+      "title": "Hunting kyatt",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Hunting larupia:",
+      "title": "Hunting larupia",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Hunting orange salamanders:",
+      "title": "Hunting orange salamanders",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Hunting red salamanders:",
+      "title": "Hunting red salamanders",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Hunting sabre-toothed kebbits:",
+      "title": "Hunting Sabre-toothed kebbit",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Hunting white rabbits:",
+      "title": "Hunting White rabbit",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    }
+  ],
+  "unmatchedEntries": [],
+  "changedSources": [],
+  "duplicateCount": 0,
+  "ok": true
+}
