@@ -322,7 +322,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   unrealized and realized P/L (after the Grand Exchange sale tax) in a strip that lives
   only for the session, nothing stored, every figure labelled as a replay figure and never
   a live price (the decisions in `docs/design/direction.md`, section 6.22; the mode lands
-  with issue #1315's build), the facts (guide price, High Alch, Low Alch, buy limit,
+  with issue #1315's build), a **Set an alert** action that arms one of the five price
+  alerts from the page itself — the shared dialog prefills the item, and after saving a
+  quiet note says the alert is active and links to the Alerts page — the facts (guide
+  price, High Alch, Low Alch, buy limit,
   members), a quantity or
   budget calculator, and **Where it comes from**: the shops that sell the item (cheapest
   first, from the harvested wiki storeline stock) and the methods that make it (shipped
@@ -351,10 +354,24 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 - **Watchlist** — the items you track, in the order you choose: add them through the item
   search, move a row up or down, keep a note on each, and read every price with its kind and
   its age. The item's name opens its item page; the link beside it opens the wiki page.
-- **Price alerts (backend)** — the rules behind the alerts feature, stored in the
-  `price_alerts` table (schema 029) and armed through `GET/POST /api/price_alerts`,
-  `DELETE /api/price_alerts/:id` (404 when missing) and `POST /api/price_alerts/:id/rearm`,
-  which returns a fired alert to `active` with today's guide price as the new base price.
+- **Alerts** — the price rules you have armed, under **Yours**: one row per alert, newest
+  first, the rule in words with its threshold (`Above 150k gp`, `Moves 5% up`, `Stops
+  falling 10%`, `On 2027-01-15`), its state as a badge, the guide price the rule was armed
+  from (its age is the header's guide-prices chip), and for a fired alert the price it
+  crossed at and when. Filter by state (all / active / triggered), re-arm a row — it
+  returns to active with today's guide price as the new base — and delete behind the
+  confirm. **Add alert** opens the shared dialog: search the item, pick the kind (the
+  five), and the dialog asks only for the fields that kind needs — a gp threshold
+  (`500k`, `2.5m` work), a percent and a direction for a move, a percent for stops
+  falling, a day for on a date — validating inline with the route's own messages and
+  retrying a failed save. The item page's **Set an alert** opens the same dialog with the
+  item prefilled. The rules behind the feature live in the `price_alerts` table (schema
+  029) and are served by `GET/POST /api/price_alerts` (each alert answering its item's
+  catalogue name and wiki page), `DELETE /api/price_alerts/:id` (404 when missing),
+  `POST /api/price_alerts/:id/rearm`, which returns a fired alert to `active` with
+  today's guide price as the new base price, and `POST /api/price_alerts/evaluate`,
+  which runs the evaluation the poller runs, now (the app's own on-demand-work pattern;
+  no screen calls it — the end-to-end suite does).
   Five kinds: `above`/`below` a gp threshold, `percent_move` (a move of at least the percent
   from the armed price, `direction: up|down`), `stops_falling` (at least the percent below
   the armed price AND up on the last stored close) and `on_date` (fires on its `YYYY-MM-DD`,
@@ -369,10 +386,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   is logged without ever stopping the snapshot. Thresholds are parsed by the new
   `parsePositiveNumber` (`backend/src/middleware/validate.js`), which accepts fractions and
   goes past `parsePositiveInteger`'s 1,000,000,000 cap — item prices reach 2,147,483,647.
-  No screen yet: the Alerts page is a separate pull request. A fired alert reaches the
-  desktop shell (`desktop/main.js`): one notification per fired alert per run with the rule
-  in words and the figures, a Windows tray balloon with the same text, and a `(1 alert)`
-  tray-tooltip count until the window is next shown — clicking either shows the window.
+  A fired alert reaches the desktop shell (`desktop/main.js`): one notification per fired
+  alert per run with the rule in words and the figures, a Windows tray balloon with the
+  same text, and a `(1 alert)` tray-tooltip count until the window is next shown —
+  clicking either shows the window.
 - **Frequent items** — the items you looked at most recently, pinned ones first, each at its
   guide price. Pin, remove, or clear everything that is not pinned.
 - **Collections** — items grouped into a named collection (a gear set, a quest kit) and
@@ -405,7 +422,7 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   is kept in (read from `GET /api/storage`) with a Copy button and how to back it up, and
   **Sources** names where the numbers come from. There is no refresh button and no interval
   to set: the app refreshes on its own schedule. A data page (Shop deals, High Alch, Saved,
-  Frequent, the Watchlist, Trades, Collections) opens on its layout's own arrangement - the
+  Frequent, the Watchlist, Alerts, Trades, Collections) opens on its layout's own arrangement - the
   dense table in Ledger and Panels, the card grid in Cards - and a Table | Cards switch beside
   its sort controls flips it. The Screener opens the same way.
 
@@ -837,7 +854,7 @@ detail GET.
 │       ├── money.js    # the one money formatter: gp, compact k/m/b, parseGp
 │       ├── dateTime.js  # the one date/time formatter: en-US pinned, chart days in UTC
 │       ├── components/ # shared shell and controls (MoneyInput, EmptyState, …)
-│       └── pages/      # Search, Saved, Watchlist, Frequent, Collections, Methods, Guides,
+│       └── pages/      # Search, Saved, Watchlist, Alerts, Frequent, Collections, Methods, Guides,
 │                       # Screener, HighAlch, Calculators, MyMethods, ShareImport, Trades
 └── shared/         # isomorphic method share codec (used by frontend + tests)
 ```

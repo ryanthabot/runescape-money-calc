@@ -402,6 +402,7 @@ the shell's own components clean under the lint rule: `GlobalSearch.js` (3 sites
 | `/saved` | 8 | Saved Items on the shared parts: the page header, a strip of three `Stat`s (the items the filter shows, how many are priced, the guide price total), the group filter as press-chips with their counts, and the shared `DataTable` with a cards arrangement on the default layout — the guide price with its kind and the line total as `Money` (in full, the unit in the header), an unknown price as the em dash — with Edit (quantity and group, in place), Delete and Export items. **Done** (section 6.18). |
 | `/frequent` | 8 | The same shape: pinned items first with the gold `Pinned` badge, "last viewed" in the shared clock, the searches count, the guide price with its kind; Pin / Unpin and Remove on each row, Clear unpinned behind `ConfirmModal`. **Done** (section 6.18). |
 | `/watchlist` | 8 | New (issue #459): the player's tracked items in their order over `GET /api/watchlist` — Add item through the shared `ItemPicker` in the shared dialog, Move up / Move down on each row, the note edited in place, Remove behind `ConfirmModal`, every price with its kind and age — the name opening the item's page and the glyph beside it the wiki page. **Done** (section 6.18). |
+| `/alerts` | 14 — done | New (issue #1314): the price alerts the player has armed over `GET /api/price_alerts` — one row each, the rule in words with its threshold, the state as a badge, the base price, and for a fired alert the price it crossed at and when; a state filter as press-chips, Re-arm and Delete on each row, and the shared Set-an-alert dialog that arms one from the page or prefilled from the item page's own header action. **Done** (section 6.23). |
 | `/collections`, `/collections/:id` | 9 | The list of collections as cards (name, item count, total value in the gold sheen); the detail page as a ledger with the total in a hero card and reorder handles that are keyboard-operable. `Collections.js` (1), `CollectionDetail.js` (2). **Done** (section 6.20). |
 | `/trades` | 13 — done | The trade log: the page header with the count, **Export CSV** and **Add trade**; a strip of two `Stat`s (Bought, Sold — unsigned, uncoloured: cash moved is not profit); the filters the API has (an item through the shared picker, a From/To of days) as the shared toolbar in a `Section`; the shared `DataTable` in the log's own order (newest first, `sortable={false}`), in chunks of 200, a row with an unreadable date flagged; the add and edit dialog on `FormControls` with the `ItemPicker` and a live total; delete behind `ConfirmModal`. `Trades.js` (0 sites). **Done** (section 6.17). |
 
@@ -2621,3 +2622,128 @@ and whether a progress readout rides beside it; the positions strip's exact shap
 Replay chip does while the mode is on (pressing it again may re-ask the start day — Today, or
 an address without the parameter, is the decided way out). The wording, the figures, the
 kinds, the address and the honesty rules are decided above and are not the pass's to change.
+
+### 6.23 The Alerts page
+
+The player-facing half of Goal 6's price alerts (issue #1314), on the backend half #1297
+merged (`/api/price_alerts`, the poller's evaluation): the rules the player has armed,
+listed, re-armed and deleted; and the one dialog that arms one, from the page and from the
+item page. The page joins the Yours family (6.19's shape) and the backend gained exactly
+two additive things the page and its end-to-end test need, recorded below. One test per
+kind covers the whole flow (set, fires, listed, re-armed) on the real backend.
+
+**The page**
+
+- **The shape is the Watchlist's**: the shared `PageHeader` (title, one-line subtitle
+  naming what checks the rules — "Each is checked against the guide price after every
+  market snapshot", which is the honest answer to "when will it fire?"), the wiki
+  attribution line, the guide-prices chip in `meta` (the base price is a guide price, so
+  the shell's market status ages it), **Add alert** as the one primary action — offered
+  once on a screen: with nothing armed the empty state carries it and the header offers no
+  second — then one `DataTable`, the route's own order (newest first, `sortable={false}`,
+  the list scrolls with the page as 6.19's do). No summary strip: the list's count is the
+  table's own summary, and no alert figure is a total the player owns.
+- **The rule reads in words with its threshold**, in the issue's own wording: `Above 150k
+  gp`, `Below 2 gp`, `Moves 5% up`, `Stops falling 10%`, `On 2027-01-15`. A gp threshold is
+  a `Money` figure (`compact`, unit in the words); a percent is plain text with no sign —
+  the direction the words already carry; a day is the stored `YYYY-MM-DD`, the same
+  locale-free form the dialog asks for and the evaluation compares. **Set aside**: dates
+  in words in the rule (the Fired column says when in words already; two spellings of one
+  day on a row read as two days).
+- **A fired alert shows the price it crossed at beside the threshold** — `Above 150k gp ·
+  fired at 160k gp` — the thing the player actually wants to know. The trigger price is a
+  quiet `Money` figure after the rule, not a column: it exists only for a fired alert, and
+  a column would spend its width on an em dash most days. **The state is a badge**:
+  neutral `Active` (a fact: the rule is armed and waiting) and success `Triggered` (a
+  meaning: it fired, which is what the player wanted). **Set aside**: gold for fired —
+  gold is the selection's colour (6.10's rule), and nothing is selected.
+- **The base price is the bare figure under `Base price (gp)`** (the unit in the header,
+  6.19's rule), the guide price when the alert was armed — the route's own `base_price` —
+  an alert armed on an item nothing prices the em dash. Its age is the page chip's, from
+  the shell's market status: the route answers no per-row price meta, and the base price
+  is exactly as old as the guide prices are, so a per-row age would claim a freshness the
+  answer does not carry. **The Fired column** says when in the shared clock
+  (`formatTimestamp`, the stored instant read as the UTC it is); a waiting alert reads
+  `Not yet` in the muted ink — a known empty, not an unknown.
+- **The row's controls are the small shared buttons at the trailing edge**, as the Yours
+  pages share them: **Re-arm** (the refresh glyph, named for the row) and **Delete** (the
+  trash glyph) behind `ConfirmModal`, which names the item. Re-arm is offered on every
+  row, not only fired ones: it re-bases a rule on today's guide price, which is exactly
+  what a percent rule armed weeks ago needs, and the route takes it the same way. Re-arm
+  asks nothing — it loses nothing (the fired row's when and what-price return to null,
+  which is the route's contract) — and the status line says what it did, since a row that
+  changes shape is silent to a screen reader.
+- **The state filter is three press-chips** on the shared `Fieldset inline` ("Filter by
+  state"): All, Active, Triggered, driving the route's own `?state=`. **Set aside**: chips
+  with counts (the counts would need a second read to stay right under a filter, and
+  three fixed states need no discovery — the table's summary says how many the filter
+  shows); a select (the states hidden behind a click, for three buttons' worth of room).
+  The chips hide while nothing is armed at all — filtering an empty list is noise — and a
+  filtered-empty state says what it means ("Nothing has fired yet", "No active alerts")
+  while the header keeps Add alert, so the way in is never lost.
+- **The states are the shared ones**: the table's skeleton; the empty state "No alerts
+  yet" teaching the next action ("Set one from any item"); a failed read the red plate
+  with Retry, never "No alerts yet"; each outcome (armed, re-armed, deleted, failed
+  delete) said once in the shared status line. A failed re-arm is the red plate with
+  Retry above the list, because the list itself did not fail.
+
+**The dialog**
+
+- **One dialog, two ways in.** The Alerts page's **Add alert** opens it with no item: the
+  shared `ItemPicker` first, the picked row staying marked so another pick changes the
+  alert's item. The item page's **Set an alert** header action opens it with the item
+  prefilled: a read-only item line instead of a picker — the player is already on the
+  item's page, and a second search would ask what the address already answered. The wide
+  frame (`size="lg"`) is for the picker's table; the prefilled dialog carries no table and
+  takes the plain form frame, per the Modal's own rule.
+- **The kind is one select of the five** (the route's own), and **only the fields that
+  kind needs follow**: a gp threshold through the shared `MoneyInput` (short forms:
+  `500k`, `2.5m`, `1b`) for above/below; a percent and a direction for `percent_move` (the
+  direction as a Rises/Falls select over the route's `up|down`); a percent for
+  `stops_falling`; a date input for `on_date` (the browser's own, whose value is already
+  the `YYYY-MM-DD` the route parses). **A percent is not money**: it takes a plain
+  `TextInput`, by the same rule that set Saved's quantity aside from `MoneyInput` (6.19) —
+  that control's messages and short forms speak of gp.
+- **Validation mirrors the route's 422s inline**: the form asks the route's rules before
+  the round trip (a cleared threshold, a percent at or under 0, a cleared day) and says
+  each in its own field; a 422 that arrives anyway lands on the field its message names
+  (`threshold` → the kind's own field, `direction`, `target_date`, `kind`, `item_id`),
+  with the route's words verbatim; a message the form cannot place, and every non-422
+  failure, is the `ErrorState` with Retry inside the dialog — and the dialog keeps what
+  was typed. The save button waits for an item, so the item's 422 never happens here.
+- **After a save from the item page, a quiet `Note` (`role="status"`) says the alert is
+  active and links to the Alerts page** — said until the player leaves the item, fresh
+  again on the next save. **Set aside**: navigating to the Alerts page after arming (the
+  player asked for an alert, not for a change of screen) and a toast (it would outlive
+  the page it belongs to).
+
+**The backend's two additions**
+
+- **`GET /api/price_alerts` answers `wiki_url` beside `item_name`** — by the one rule
+  every route uses: the official mapping carries no page-title field, so the catalogue's
+  current item name is the title and `pageUrl()` encodes it, resolved from the cached
+  catalogue (a GET starts no fetch; both name null before it warms). The row needs the
+  wiki glyph, and item links are never guessed client-side.
+- **`POST /api/price_alerts/evaluate` runs the poller's evaluation now** — the same
+  `runAlerts(getDatabase())`, with the same once-only guard, answering `{ message, fired
+  }`. The end-to-end test per kind has to "run the evaluation" against the real backend,
+  and the poller's next tick is an hour away; the app's own pattern for on-demand
+  background work is the area's POST route (`POST /api/methods/harvest` and friends), so
+  the evaluation has one. No screen calls it, and no GET reaches it — reads stay
+  read-only. **Set aside**: a UI "Check now" button (the issue fixes the page's actions;
+  the route is there when a screen wants it) and a snapshot-trigger route (the Settings
+  page records the backend exposes no refresh — 6.21 — and that decision stands).
+
+**The three layouts**
+
+- Cards (the default) is the base composition — the page's regions in a column, the list
+  a card grid: the item's line with its wiki glyph, the rule with the fired price beside
+  it, then the receipt — State, Base price (gp), Fired — and the row's buttons at the
+  foot. Ledger and Panels need nothing beyond the gaps the Yours arrangements already
+  give: the page has no summary of its own and no strip to band, so no arrangement file of
+  its own. The wording and the behaviour never change.
+
+The page's files are clean under `react-hooks/set-state-in-effect`: each list answer
+belongs to one attempt and one filter and is shown only under them, a change's outcome is
+set in the handler that made it, and the failed re-arm's Retry re-runs the handler that
+failed.

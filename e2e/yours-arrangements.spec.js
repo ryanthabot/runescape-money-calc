@@ -35,6 +35,13 @@ async function seed(request) {
   await request.post(`${API}/api/frequent_items/4151/view`);
   // 201, or 409 when an earlier spec left it watched.
   await request.post(`${API}/api/watchlist`, { data: { api_item_id: 4151 } });
+  // The Alerts page's list renders once anything is armed.
+  const alerts = await (await request.get(`${API}/api/price_alerts`)).json();
+  if (!alerts.alerts || alerts.alerts.length === 0) {
+    await request.post(`${API}/api/price_alerts`, {
+      data: { item_id: 4151, kind: 'above', threshold: 2000000 }
+    });
+  }
 
   const listed = await (await request.get(`${API}/api/collections`)).json();
   const mine = (listed.collections || []).find((c) => c.collection_name === COLLECTION_NAME);
@@ -62,6 +69,7 @@ function pages(collectionId) {
     { route: '/saved', root: '.saved-page', ready: '.saved-page .saved-summary', summary: '.saved-summary' },
     { route: '/frequent', root: '.frequent-page', ready: '.frequent-page .data-table-row, .frequent-page .data-table-card' },
     { route: '/watchlist', root: '.watchlist-page', ready: '.watchlist-page .data-table-row, .watchlist-page .data-table-card' },
+    { route: '/alerts', root: '.alerts-page', ready: '.alerts-page .data-table-row, .alerts-page .data-table-card' },
     { route: '/collections', root: '.collections-page', ready: '.collections-page .collections-summary', summary: '.collections-summary' },
     { route: `/collections/${collectionId}`, root: '.collection-detail-page', ready: '.collection-detail-page .collection-total-figure .rs-money' }
   ];

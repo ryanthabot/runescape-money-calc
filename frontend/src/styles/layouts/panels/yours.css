@@ -18,6 +18,7 @@
 html[data-layout='panels'] .saved-page,
 html[data-layout='panels'] .frequent-page,
 html[data-layout='panels'] .watchlist-page,
+html[data-layout='panels'] .alerts-page,
 html[data-layout='panels'] .collections-page,
 html[data-layout='panels'] .collection-detail-page {
   gap: var(--space-5);

@@ -1101,9 +1101,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   each (`item_id`, `kind`, `threshold`, `direction`, `target_date`, `state`
   active|triggered, `base_price`, `created_at`, `triggered_at`, `trigger_price`).
   `GET /api/price_alerts` answers `{ count, alerts }` newest first, each alert the stored
-  columns plus the item's catalogue `item_name` — resolved from the cached catalogue, so a
-  GET starts no fetch and a row served before the first successful fetch of this process
-  names null — narrowed by `?state=active|triggered` (anything else 400). `POST
+  columns plus the item's catalogue `item_name` and `wiki_url` — resolved from the cached
+  catalogue, so a GET starts no fetch and a row served before the first successful fetch of
+  this process names both null — narrowed by `?state=active|triggered` (anything else 400).
+  `POST
   /api/price_alerts` arms `{ item_id, kind, threshold?, direction?, target_date? }`: a
   malformed `item_id` is 422, an id the catalogue does not know 404, and the answer 201 with
   the alert, `base_price` recording the item's guide price at the moment of arming (null
@@ -1119,7 +1120,12 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   /api/price_alerts/:id` removes an alert (404 for a missing or malformed id, the shared
   `parseIdParam`); `POST /api/price_alerts/:id/rearm` returns a fired alert to `active` with
   today's guide price as the new `base_price` and `triggered_at`/`trigger_price` cleared, so
-  the same rule can fire again from the new reference point. Writes go through the local API
+  the same rule can fire again from the new reference point. `POST
+  /api/price_alerts/evaluate` runs the evaluation the poller runs — the same
+  `runAlerts(getDatabase())`, with the same once-only guard, against what is stored now —
+  and answers `{ message, fired }`; it is the area's on-demand-work route (as
+  `POST /api/methods/harvest` and friends are for theirs), called by nothing on a screen
+  and reached by no GET. Writes go through the local API
   guard like every other write.
   The poller evaluates the alerts on the same hourly tick as the snapshot
   (`runSnapshot` calls `runAlerts(getDatabase())` in its own guard, and only when the
@@ -1139,14 +1145,49 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   row's `active`) plus `item_name`, `triggered_at`, `trigger_price` — only
   after that update has committed; a listener that throws or whose promise rejects is logged
   and neither the poller nor the other listeners hear of it (this is the hook the desktop
-  and tray notification pull request registers with, so it needs no backend change). A
+  shell registers with - `desktop/main.js`, the notifications half - so it needed no
+  backend change). A
   triggered alert is never evaluated again until its re-arm; an alert whose item nothing
   prices is skipped; a corrupt row is skipped with a log line and the others still fire; a
   failure of the shared catalogue read rejects into the poller's guard (one log line, the
   tick continues); with nothing armed, no catalogue read happens at all. A stored alert
   survives closing and reopening the database in its data directory
-  (`backend/test/priceAlerts.test.js` proves it on a reopened file). No screen yet: the
-  Alerts page and the desktop/tray notifications are separate pull requests.
+  (`backend/test/priceAlerts.test.js` proves it on a reopened file).
+- **The Alerts page** (`frontend/src/pages/Alerts.js`, route `/alerts`, in the Yours group
+  beside the Watchlist; the shared dialog
+  `frontend/src/components/PriceAlertDialog.js`): one row per alert over
+  `GET /api/price_alerts` in the route's own order (newest first, `sortable={false}`,
+  `--data-table-max-height: none` like the Watchlist), each row the item (sprite, name
+  linking the item page, wiki glyph through the shared guard), the rule in words with its
+  threshold — `Above 150k gp` / `Below 2 gp` / `Moves 5% up` / `Stops falling 10%` /
+  `On 2027-01-15`, a triggered alert's trigger price riding beside the threshold it
+  crossed — the state as a badge (neutral `Active`, success `Triggered`), the base price
+  as the bare figure under `Base price (gp)` (an alert armed on an unpriced item the em
+  dash, its age the header's guide-prices chip from the shell's market status), and the
+  Fired column (the shared clock for a fired alert, `Not yet` in the muted ink for a
+  waiting one). Row actions: **Re-arm** (the re-arm route; the status line says the rule
+  watches from today's guide price again) and **Delete** behind `ConfirmModal`. A state
+  filter (All / Active / Triggered as press-chips) drives the route's `?state=`; each
+  outcome is said once in the shared status line; the states are the shared ones — the
+  table's skeleton, the empty state teaching "Set one from any item" and carrying the one
+  Add alert, a filtered-empty state saying which filter is empty while the header keeps
+  Add alert, a failed read the red plate with Retry.
+  The **Add alert** dialog is shared with the item page's **Set an alert** header action:
+  without an item it opens on the shared `ItemPicker` (the picked row stays marked, so
+  another pick changes the alert's item); with one prefilled it shows a read-only item
+  line and no picker. The kind is one select of the five, and only the fields that kind
+  needs follow: a gp threshold through `MoneyInput` (short forms accepted) for
+  above/below, a percent (`TextInput`, a percent is not money so no `MoneyInput`) and a
+  Rises/Falls select for `percent_move`, a percent for `stops_falling`, a date input
+  (`YYYY-MM-DD`) for `on_date`. The form mirrors the route's 422s inline before the round
+  trip — a cleared or out-of-bound field says so where it is — and a 422 that arrives
+  anyway lands on the field its message names; any other failure is the `ErrorState` with
+  Retry inside the dialog, and the dialog keeps what was typed. After a save from the
+  item page, a quiet `Note` (`role="status"`) says the alert is active and links to the
+  Alerts page. A fired alert also reaches the desktop shell (`desktop/main.js`): one
+  notification per fired alert per run with the rule in words and the figures, a Windows
+  tray balloon with the same text, and a `(1 alert)` tray-tooltip count until the window
+  is next shown - clicking either shows the window.
 - **Calculators: Invention machines** (`backend/src/routes/calculators.js`,
   constants in `backend/src/data/invention-machines.json` through
   `services/inventionMachines.js`, page `frontend/src/pages/Calculators.js`):
