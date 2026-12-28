@@ -1,0 +1,13 @@
+{
+  "ledger": "C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\2b953668\\backend\\src\\data\\method-reviews.json + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\2b953668\\backend\\src\\data\\method-reviews (the named batch file is already in the folder)",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs-audit-batch001\\data",
+  "batch": 1,
+  "size": 30,
+  "total": 4856,
+  "count": 30,
+  "unverifiedRows": [],
+  "unmatchedEntries": [],
+  "changedSources": [],
+  "duplicateCount": 0,
+  "ok": true
+}

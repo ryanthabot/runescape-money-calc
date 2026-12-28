@@ -1,0 +1,308 @@
+{
+  "batch": 1,
+  "size": 30,
+  "total": 4856,
+  "count": 30,
+  "rows": [
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Adding herbs to incense sticks:",
+      "page": "Money making guide/Adding herbs to incense sticks",
+      "version": null,
+      "pageId": 805543,
+      "wikiRevisionId": 2472855850,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Adding%20herbs%20to%20incense%20sticks",
+      "title": "Adding Clean spirit weed to incense sticks"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Big Game Hunter:",
+      "page": "Money making guide/Big Game Hunter",
+      "version": null,
+      "pageId": 767025,
+      "wikiRevisionId": 3531172427,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Big%20Game%20Hunter",
+      "title": "Low Level Big Game Hunter"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Blessing extra fine sand:",
+      "page": "Money making guide/Blessing extra fine sand",
+      "version": null,
+      "pageId": 853192,
+      "wikiRevisionId": 563451451,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Blessing%20extra%20fine%20sand",
+      "title": "Turning extra fine sand into blessed sand"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Brewing greenman's ale:",
+      "page": "Money making guide/Brewing greenman's ale",
+      "version": null,
+      "pageId": 468766,
+      "wikiRevisionId": 346847250,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Brewing%20greenman's%20ale",
+      "title": "Brewing Greenman's ale"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying bagged plants:",
+      "page": "Money making guide/Buying bagged plants",
+      "version": null,
+      "pageId": 457512,
+      "wikiRevisionId": 482367797,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20bagged%20plants",
+      "title": "Buying bagged plants"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying balls of wool:",
+      "page": "Money making guide/Buying balls of wool",
+      "version": null,
+      "pageId": 564997,
+      "wikiRevisionId": 3217894630,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20balls%20of%20wool",
+      "title": "Buying balls of wool"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying bear fur:",
+      "page": "Money making guide/Buying bear fur",
+      "version": null,
+      "pageId": 714652,
+      "wikiRevisionId": 2079969843,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20bear%20fur",
+      "title": "Buying bear fur"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying beer from Surula:",
+      "page": "Money making guide/Buying beer from Surula",
+      "version": null,
+      "pageId": 900859,
+      "wikiRevisionId": 4124279485,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20beer%20from%20Surula",
+      "title": "Buying beers from Surula"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying beer in Varrock:",
+      "page": "Money making guide/Buying beer in Varrock",
+      "version": null,
+      "pageId": 858525,
+      "wikiRevisionId": 73785175,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20beer%20in%20Varrock",
+      "title": "Buying beer at Blue Moon Inn"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying bomb vials:",
+      "page": "Money making guide/Buying bomb vials",
+      "version": null,
+      "pageId": 868383,
+      "wikiRevisionId": 2582105425,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20bomb%20vials",
+      "title": "Buying Bomb vials"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying broad arrowheads:",
+      "page": "Money making guide/Buying broad arrowheads",
+      "version": null,
+      "pageId": 457455,
+      "wikiRevisionId": 4087716047,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20broad%20arrowheads",
+      "title": "Buying Broad arrowheads"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying buckets of milk:",
+      "page": "Money making guide/Buying buckets of milk",
+      "version": null,
+      "pageId": 914885,
+      "wikiRevisionId": 2832830972,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20buckets%20of%20milk",
+      "title": "Buying buckets of milk"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying construction materials from Bandit Duty Free:",
+      "page": "Money making guide/Buying construction materials from Bandit Duty Free",
+      "version": null,
+      "pageId": 779507,
+      "wikiRevisionId": 2850495737,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20construction%20materials%20from%20Bandit%20Duty%20Free",
+      "title": "Buying supplies materials from Bandit Duty Free"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying crossbows from shops:",
+      "page": "Money making guide/Buying crossbows from shops",
+      "version": null,
+      "pageId": 900559,
+      "wikiRevisionId": 611039708,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20crossbows%20from%20shops",
+      "title": "Buying items from crossbow shops"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying feathers:",
+      "page": "Money making guide/Buying feathers",
+      "version": null,
+      "pageId": 479053,
+      "wikiRevisionId": 941134276,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20feathers",
+      "title": "Buying feathers"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying feathers of Ma'at:",
+      "page": "Money making guide/Buying feathers of Ma'at",
+      "version": null,
+      "pageId": 630203,
+      "wikiRevisionId": 2222322328,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20feathers%20of%20Ma'at",
+      "title": "Buying Feather of Ma'at"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying from the Culinaromancer's Chest:",
+      "page": "Money making guide/Buying from the Culinaromancer's Chest",
+      "version": null,
+      "pageId": 457513,
+      "wikiRevisionId": 593382654,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20from%20the%20Culinaromancer's%20Chest",
+      "title": "Buying from the Culinaromancer's Chest"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying harpoons from Gerrant:",
+      "page": "Money making guide/Buying harpoons from Gerrant",
+      "version": null,
+      "pageId": 467045,
+      "wikiRevisionId": 954238617,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20harpoons%20from%20Gerrant",
+      "title": "Buying harpoons from Gerrant"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying items from Martin Thwait:",
+      "page": "Money making guide/Buying items from Martin Thwait",
+      "version": null,
+      "pageId": 619819,
+      "wikiRevisionId": 2754553877,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20items%20from%20Martin%20Thwait",
+      "title": "Buying supplies from Martin Thwait's Lost and Found"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying items from axe shops:",
+      "page": "Money making guide/Buying items from axe shops",
+      "version": null,
+      "pageId": 900362,
+      "wikiRevisionId": 1260922648,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20items%20from%20axe%20shops",
+      "title": "Buying items from both axe shops"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying items from farm shops:",
+      "page": "Money making guide/Buying items from farm shops",
+      "version": null,
+      "pageId": 900542,
+      "wikiRevisionId": 2845391867,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20items%20from%20farm%20shops",
+      "title": "Buying items from farm shops"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying items from pet shop:",
+      "page": "Money making guide/Buying items from pet shop",
+      "version": null,
+      "pageId": 900418,
+      "wikiRevisionId": 1026274674,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20items%20from%20pet%20shop",
+      "title": "Buying items from pet shops"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying kebabs from Karim:",
+      "page": "Money making guide/Buying kebabs from Karim",
+      "version": null,
+      "pageId": 900437,
+      "wikiRevisionId": 1465192501,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20kebabs%20from%20Karim",
+      "title": "Buying kebabs from Karim in Al Kharid"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying limestone & limestone bricks:",
+      "page": "Money making guide/Buying limestone & limestone bricks",
+      "version": null,
+      "pageId": 897889,
+      "wikiRevisionId": 563887012,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20limestone%20%26%20limestone%20bricks",
+      "title": "Buying limestone and limestone bricks from shops"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying maces from Flynn:",
+      "page": "Money making guide/Buying maces from Flynn",
+      "version": null,
+      "pageId": 900415,
+      "wikiRevisionId": 3036752588,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20maces%20from%20Flynn",
+      "title": "Buying maces from Flynn's Mace Market"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying meat from Chargurr:",
+      "page": "Money making guide/Buying meat from Chargurr",
+      "version": null,
+      "pageId": 746489,
+      "wikiRevisionId": 468044639,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20meat%20from%20Chargurr",
+      "title": "Buying Meat from Oo'glog"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying mithril seeds:",
+      "page": "Money making guide/Buying mithril seeds",
+      "version": null,
+      "pageId": 767503,
+      "wikiRevisionId": 1659138009,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20mithril%20seeds",
+      "title": "Buying mithril seeds"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying pickaxes from Nurmof:",
+      "page": "Money making guide/Buying pickaxes from Nurmof",
+      "version": null,
+      "pageId": 900406,
+      "wikiRevisionId": 1279575214,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20pickaxes%20from%20Nurmof",
+      "title": "Buying pickaxes from Nurmof"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying plant cures:",
+      "page": "Money making guide/Buying plant cures",
+      "version": null,
+      "pageId": 813581,
+      "wikiRevisionId": 2512158288,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20plant%20cures",
+      "title": "Buying plant cures"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Buying runes:",
+      "page": "Money making guide/Buying runes",
+      "version": null,
+      "pageId": 616156,
+      "wikiRevisionId": 2358720722,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20runes",
+      "title": "Buying runes from shops"
+    }
+  ]
+}
