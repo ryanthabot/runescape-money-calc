@@ -1,0 +1,4165 @@
+{
+  "checkedAt": "2026-12-28T04:51:26.795Z",
+  "rows": [
+    {
+      "page": "Money making guide/Collecting white berries",
+      "title": "Collecting white berries",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 457644,
+        "storedPageId": 457644,
+        "freshPageId": 457644,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Collecting white berries",
+        "freshName": "Collecting white berries",
+        "categoryMatch": true,
+        "storedCategory": "Collecting",
+        "freshCategory": "Collecting",
+        "membersMatch": true,
+        "storedMembers": null,
+        "freshMembers": null,
+        "profitMatch": true,
+        "storedProfit": 1216934,
+        "freshProfit": 1216934,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "item",
+            "label": "TokKul-Zo"
+          },
+          {
+            "type": "quest",
+            "label": "Regicide"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "item",
+            "label": "TokKul-Zo"
+          },
+          {
+            "type": "quest",
+            "label": "Regicide"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": "left|150px\nright|link:Map:Isafadr|350px\nWhite berries spawn in an isolated area in Isafdar, north of the Tirannwn lodestone and just west of some light animica rocks. They respawn very quickly (about 4-5 seconds) after being picked up.\n\nTo get to the white berries area, use the Tirannwn lodestone, and click the red dot to the north on the minimap (your character will need to walk northwest then east to get around the trees). Consult the map above if you're unsure how to get there. It should take about 15 seconds to get to the berries from the lodestone. It's possible you'll take damage from the tripwires on the way, but the damage is generally insignificant and you'll be fully healed by the bank.\n\nOnce there, just stand over the white berry spawn, clicking it whenever they spawn. After you've collected 28 of them, use the TokKul-Zo to bank, and repeat. Each trip takes about three minutes for a profit of . Once you've got enough berries, sell them on the Grand Exchange.\n\nIt's also possible to use a Beast of Burden to increase the berries per trip. Using a pack yak, you could collect up to 600 berries per hour, for an hourly profit of .\n\nAs all you need to do is click once every few seconds, you can do other activities like High Level Alchemy or Disassemble on noted items while you wait.",
+        "freshDescription": "left|150px\nright|link:Map:Isafadr|350px\nWhite berries spawn in an isolated area in Isafdar, north of the Tirannwn lodestone and just west of some light animica rocks. They respawn very quickly (about 4-5 seconds) after being picked up.\n\nTo get to the white berries area, use the Tirannwn lodestone, and click the red dot to the north on the minimap (your character will need to walk northwest then east to get around the trees). Consult the map above if you're unsure how to get there. It should take about 15 seconds to get to the berries from the lodestone. It's possible you'll take damage from the tripwires on the way, but the damage is generally insignificant and you'll be fully healed by the bank.\n\nOnce there, just stand over the white berry spawn, clicking it whenever they spawn. After you've collected 28 of them, use the TokKul-Zo to bank, and repeat. Each trip takes about three minutes for a profit of . Once you've got enough berries, sell them on the Grand Exchange.\n\nIt's also possible to use a Beast of Burden to increase the berries per trip. Using a pack yak, you could collect up to 600 berries per hour, for an hourly profit of .\n\nAs all you need to do is click once every few seconds, you can do other activities like High Level Alchemy or Disassemble on noted items while you wait.",
+        "fingerprintMatch": true,
+        "storedFingerprint": 3152306737,
+        "freshFingerprint": 3152306737,
+        "worksheetFingerprint": 3152306737,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Completing Barrows: Rise of the Six",
+      "title": "Barrows: Rise of the Six",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 607054,
+        "storedPageId": 607054,
+        "freshPageId": 607054,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Barrows: Rise of the Six",
+        "freshName": "Barrows: Rise of the Six",
+        "categoryMatch": true,
+        "storedCategory": "Combat/High",
+        "freshCategory": "Combat/High",
+        "membersMatch": true,
+        "storedMembers": null,
+        "freshMembers": null,
+        "profitMatch": true,
+        "storedProfit": 59952092,
+        "freshProfit": 59952092,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Attack 90"
+          },
+          {
+            "type": "skill",
+            "label": "Ranged 90"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Necromancy 90"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 87"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 96"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95"
+          },
+          {
+            "type": "item",
+            "label": "Tier 80 equipment"
+          },
+          {
+            "type": "item",
+            "label": "Elder overload potion"
+          },
+          {
+            "type": "item",
+            "label": "Super restore flask"
+          },
+          {
+            "type": "item",
+            "label": "Saradomin brew"
+          },
+          {
+            "type": "item",
+            "label": "Sailfish"
+          },
+          {
+            "type": "item",
+            "label": "Scrimshaw"
+          },
+          {
+            "type": "item",
+            "label": "Adrenaline potion"
+          },
+          {
+            "type": "item",
+            "label": "Enhanced Excalibur"
+          },
+          {
+            "type": "quest",
+            "label": "The Temple at Senntisten"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Attack 90"
+          },
+          {
+            "type": "skill",
+            "label": "Ranged 90"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Necromancy 90"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 87"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 96"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95"
+          },
+          {
+            "type": "item",
+            "label": "Tier 80 equipment"
+          },
+          {
+            "type": "item",
+            "label": "Elder overload potion"
+          },
+          {
+            "type": "item",
+            "label": "Super restore flask"
+          },
+          {
+            "type": "item",
+            "label": "Saradomin brew"
+          },
+          {
+            "type": "item",
+            "label": "Sailfish"
+          },
+          {
+            "type": "item",
+            "label": "Scrimshaw"
+          },
+          {
+            "type": "item",
+            "label": "Adrenaline potion"
+          },
+          {
+            "type": "item",
+            "label": "Enhanced Excalibur"
+          },
+          {
+            "type": "quest",
+            "label": "The Temple at Senntisten"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": "The profit rate assumes chest loots per hour. Your actual profit may be higher or lower depending on your speed.\n\nBarrows: Rise of the Six is the \"hard mode\" version of the original Barrows. To access their dungeon, a Barrows totem must be acquired; players can either buy from the Grand Exchange, or loot the original Barrows chest. The totems are fairly cheap, costing coins each; however, each totem lasts for one kill, and is not refunded upon death. Only one player needs to have totems on hand to create an instance.\n\nTo defeat the brothers, all six must be simultaneously defeated at once. Each brother has 50,000 life points. Then, upon looting the chest, the player must escape to stabilise the unstable energy; dying or lobbying will cause this energy to disappear. The majority of the profits will come from the energies themselves, although other notable drops include onyx bolts (e), inert adrenaline crystals, huge plated rune salvages and raw rocktails.\n\nWith experienced teams, it's possible to loot in excess of 35 chests an hour, as kills can be achieved within 20 seconds or less when prioritising AoE damage with damage boosts and mechanised chinchompas. The best rotation for more kills per hour is Karil on west and Ahrim on east each with any two melee brothers. Players on the east will utilise what people call the door method which will stack Ahrim and the two melee brothers so you can utilise mechanised chinchompas. Players on the west will use mechanised chinchompas whilst sometimes using a melee incite on the Karil side to kill Karil with high burst before he uses a special attack which would prolong kills. \n\nMagic and Melee should only be used by experienced players. Melee should not be used on a side with Ahrim there. Though the kills are incredibly fast compared to other bosses, the most time-consuming part is navigating the tunnels, as it takes 25 seconds on average for a team of four to successfully escape the tunnel, or longer if all four randomised middle segments are bridges with a poor layout. When you need to rebank, inform your team; if possible, try to arrange specific banking times, so everyone returns with full supplies.\n\nIf soloing the boss, up to 24-25 chests can be looted in an hour.\n\nBeing undead, they are affected by the salve amulet, as well as both the Undead Slayer perk and ability allows players to deal 22% additional damage for 15 seconds, or 7% when the ability is on cooldown.\n\nThe formation of the brothers change each day; refer to the table on the right for the formations.\n\nRefer to the strategy page for more information.",
+        "freshDescription": "The profit rate assumes chest loots per hour. Your actual profit may be higher or lower depending on your speed.\n\nBarrows: Rise of the Six is the \"hard mode\" version of the original Barrows. To access their dungeon, a Barrows totem must be acquired; players can either buy from the Grand Exchange, or loot the original Barrows chest. The totems are fairly cheap, costing coins each; however, each totem lasts for one kill, and is not refunded upon death. Only one player needs to have totems on hand to create an instance.\n\nTo defeat the brothers, all six must be simultaneously defeated at once. Each brother has 50,000 life points. Then, upon looting the chest, the player must escape to stabilise the unstable energy; dying or lobbying will cause this energy to disappear. The majority of the profits will come from the energies themselves, although other notable drops include onyx bolts (e), inert adrenaline crystals, huge plated rune salvages and raw rocktails.\n\nWith experienced teams, it's possible to loot in excess of 35 chests an hour, as kills can be achieved within 20 seconds or less when prioritising AoE damage with damage boosts and mechanised chinchompas. The best rotation for more kills per hour is Karil on west and Ahrim on east each with any two melee brothers. Players on the east will utilise what people call the door method which will stack Ahrim and the two melee brothers so you can utilise mechanised chinchompas. Players on the west will use mechanised chinchompas whilst sometimes using a melee incite on the Karil side to kill Karil with high burst before he uses a special attack which would prolong kills. \n\nMagic and Melee should only be used by experienced players. Melee should not be used on a side with Ahrim there. Though the kills are incredibly fast compared to other bosses, the most time-consuming part is navigating the tunnels, as it takes 25 seconds on average for a team of four to successfully escape the tunnel, or longer if all four randomised middle segments are bridges with a poor layout. When you need to rebank, inform your team; if possible, try to arrange specific banking times, so everyone returns with full supplies.\n\nIf soloing the boss, up to 24-25 chests can be looted in an hour.\n\nBeing undead, they are affected by the salve amulet, as well as both the Undead Slayer perk and ability allows players to deal 22% additional damage for 15 seconds, or 7% when the ability is on cooldown.\n\nThe formation of the brothers change each day; refer to the table on the right for the formations.\n\nRefer to the strategy page for more information.",
+        "fingerprintMatch": true,
+        "storedFingerprint": 1518086264,
+        "freshFingerprint": 1518086264,
+        "worksheetFingerprint": 1518086264,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Completing ED1 - Temple of Aminishi (Solo)",
+      "title": "Completing Temple of Aminishi",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 899939,
+        "storedPageId": 899939,
+        "freshPageId": 899939,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Completing Temple of Aminishi",
+        "freshName": "Completing Temple of Aminishi",
+        "categoryMatch": true,
+        "storedCategory": "Combat/High",
+        "freshCategory": "Combat/High",
+        "membersMatch": true,
+        "storedMembers": null,
+        "freshMembers": null,
+        "profitMatch": true,
+        "storedProfit": 35499065,
+        "freshProfit": 35499065,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Attack 90"
+          },
+          {
+            "type": "skill",
+            "label": "Ranged 90"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Necromancy 90"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 96"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 96"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 89"
+          },
+          {
+            "type": "item",
+            "label": "Comparison of high-level magic weapons"
+          },
+          {
+            "type": "item",
+            "label": "Comparison of high-level melee weapons"
+          },
+          {
+            "type": "item",
+            "label": "Comparison of high-level ranged weapons"
+          },
+          {
+            "type": "item",
+            "label": "Comparison of high-level necromancy weapons"
+          },
+          {
+            "type": "item",
+            "label": "Magic armour#High level equipment (61+)"
+          },
+          {
+            "type": "item",
+            "label": "Melee armour#High level equipment (61+)"
+          },
+          {
+            "type": "item",
+            "label": "Ranged armour#High level equipment (61+)"
+          },
+          {
+            "type": "item",
+            "label": "Necromancy armour#High level equipment (61+)"
+          },
+          {
+            "type": "quest",
+            "label": "Curse of the Black Stone"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Attack 90"
+          },
+          {
+            "type": "skill",
+            "label": "Ranged 90"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Necromancy 90"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 96"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 96"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 89"
+          },
+          {
+            "type": "item",
+            "label": "Comparison of high-level magic weapons"
+          },
+          {
+            "type": "item",
+            "label": "Comparison of high-level melee weapons"
+          },
+          {
+            "type": "item",
+            "label": "Comparison of high-level ranged weapons"
+          },
+          {
+            "type": "item",
+            "label": "Comparison of high-level necromancy weapons"
+          },
+          {
+            "type": "item",
+            "label": "Magic armour#High level equipment (61+)"
+          },
+          {
+            "type": "item",
+            "label": "Melee armour#High level equipment (61+)"
+          },
+          {
+            "type": "item",
+            "label": "Ranged armour#High level equipment (61+)"
+          },
+          {
+            "type": "item",
+            "label": "Necromancy armour#High level equipment (61+)"
+          },
+          {
+            "type": "quest",
+            "label": "Curse of the Black Stone"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": "This guide assumes an average of 3 kills per hour, the drop rates here are an average based on 336 solo runs.",
+        "freshDescription": "This guide assumes an average of 3 kills per hour, the drop rates here are an average based on 336 solo runs.",
+        "fingerprintMatch": true,
+        "storedFingerprint": 1201398263,
+        "freshFingerprint": 1201398263,
+        "worksheetFingerprint": 1201398263,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Completing ED2 - Dragonkin Laboratory",
+      "title": "Completing Dragonkin Laboratory",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 859547,
+        "storedPageId": 859547,
+        "freshPageId": 859547,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Completing Dragonkin Laboratory",
+        "freshName": "Completing Dragonkin Laboratory",
+        "categoryMatch": true,
+        "storedCategory": "Combat/High",
+        "freshCategory": "Combat/High",
+        "membersMatch": true,
+        "storedMembers": null,
+        "freshMembers": null,
+        "profitMatch": true,
+        "storedProfit": 31076430,
+        "freshProfit": 31076430,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Attack 90"
+          },
+          {
+            "type": "skill",
+            "label": "Ranged 90"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Necromancy 90"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 96"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 96"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 89"
+          },
+          {
+            "type": "item",
+            "label": "Comparison of high-level magic weapons"
+          },
+          {
+            "type": "item",
+            "label": "Comparison of high-level melee weapons"
+          },
+          {
+            "type": "item",
+            "label": "Comparison of high-level ranged weapons"
+          },
+          {
+            "type": "item",
+            "label": "Comparison of high-level necromancy weapons"
+          },
+          {
+            "type": "item",
+            "label": "Magic armour#High level equipment (61+)"
+          },
+          {
+            "type": "item",
+            "label": "Melee armour#High level equipment (61+)"
+          },
+          {
+            "type": "item",
+            "label": "Ranged armour#High level equipment (61+)"
+          },
+          {
+            "type": "item",
+            "label": "Necromancy armour#High level equipment (61+)"
+          },
+          {
+            "type": "quest",
+            "label": "Curse of the Black Stone"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Attack 90"
+          },
+          {
+            "type": "skill",
+            "label": "Ranged 90"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Necromancy 90"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 96"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 96"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 89"
+          },
+          {
+            "type": "item",
+            "label": "Comparison of high-level magic weapons"
+          },
+          {
+            "type": "item",
+            "label": "Comparison of high-level melee weapons"
+          },
+          {
+            "type": "item",
+            "label": "Comparison of high-level ranged weapons"
+          },
+          {
+            "type": "item",
+            "label": "Comparison of high-level necromancy weapons"
+          },
+          {
+            "type": "item",
+            "label": "Magic armour#High level equipment (61+)"
+          },
+          {
+            "type": "item",
+            "label": "Melee armour#High level equipment (61+)"
+          },
+          {
+            "type": "item",
+            "label": "Ranged armour#High level equipment (61+)"
+          },
+          {
+            "type": "item",
+            "label": "Necromancy armour#High level equipment (61+)"
+          },
+          {
+            "type": "quest",
+            "label": "Curse of the Black Stone"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": "The profit rate assumes kills per hour. Your actual profit may be higher or lower depending on your kill speed, drop rates, and deaths. With the elite dungeon chest upgrade there is a chance to get any drop doubled (20% chance). Without the chest upgrade, loot collection can be manually disabled at any chest prior to a boss fight to receive the same doubling chance. The usage of Dominion mines can speed up runs, damaging various monsters up to 10k such as dragons or the black hands from black stone dragon, 20% drop chance of all 3 Codex drops has been included into the calculations.",
+        "freshDescription": "The profit rate assumes kills per hour. Your actual profit may be higher or lower depending on your kill speed, drop rates, and deaths. With the elite dungeon chest upgrade there is a chance to get any drop doubled (20% chance). Without the chest upgrade, loot collection can be manually disabled at any chest prior to a boss fight to receive the same doubling chance. The usage of Dominion mines can speed up runs, damaging various monsters up to 10k such as dragons or the black hands from black stone dragon, 20% drop chance of all 3 Codex drops has been included into the calculations.",
+        "fingerprintMatch": true,
+        "storedFingerprint": 2422513986,
+        "freshFingerprint": 2422513986,
+        "worksheetFingerprint": 2422513986,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Completing ED3 - Shadow Reef",
+      "title": "Completing the Shadow Reef",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 859549,
+        "storedPageId": 859549,
+        "freshPageId": 859549,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Completing the Shadow Reef",
+        "freshName": "Completing the Shadow Reef",
+        "categoryMatch": true,
+        "storedCategory": "Combat/High",
+        "freshCategory": "Combat/High",
+        "membersMatch": true,
+        "storedMembers": null,
+        "freshMembers": null,
+        "profitMatch": true,
+        "storedProfit": 23501629,
+        "freshProfit": 23501629,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Attack 90"
+          },
+          {
+            "type": "skill",
+            "label": "Ranged 90"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Necromancy 90"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 96"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 96"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 89"
+          },
+          {
+            "type": "item",
+            "label": "Comparison of high-level ranged weapons"
+          },
+          {
+            "type": "item",
+            "label": "Ranged armour#High level equipment (61+)"
+          },
+          {
+            "type": "item",
+            "label": "Overload"
+          },
+          {
+            "type": "item",
+            "label": "Adrenaline potion"
+          },
+          {
+            "type": "item",
+            "label": "Weapon poison+++"
+          },
+          {
+            "type": "item",
+            "label": "Super restore"
+          },
+          {
+            "type": "item",
+            "label": "Saradomin brew"
+          },
+          {
+            "type": "item",
+            "label": "Sailfish"
+          },
+          {
+            "type": "quest",
+            "label": "Curse of the Black Stone"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Attack 90"
+          },
+          {
+            "type": "skill",
+            "label": "Ranged 90"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Necromancy 90"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 96"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 96"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 89"
+          },
+          {
+            "type": "item",
+            "label": "Comparison of high-level ranged weapons"
+          },
+          {
+            "type": "item",
+            "label": "Ranged armour#High level equipment (61+)"
+          },
+          {
+            "type": "item",
+            "label": "Overload"
+          },
+          {
+            "type": "item",
+            "label": "Adrenaline potion"
+          },
+          {
+            "type": "item",
+            "label": "Weapon poison+++"
+          },
+          {
+            "type": "item",
+            "label": "Super restore"
+          },
+          {
+            "type": "item",
+            "label": "Saradomin brew"
+          },
+          {
+            "type": "item",
+            "label": "Sailfish"
+          },
+          {
+            "type": "quest",
+            "label": "Curse of the Black Stone"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": "The profit rate assumes kills per hour Your actual profit may be higher or lower depending on your kill speed, drop rates, and deaths. The usage of Salve amulet (e) is recommended on undead and Taraket the Necromancer for increased damage output which can be combined with the Undead slayer ability and Undead slayer perk. This guide includes a 20 % chance of getting any of the 3 unique drops being doubled",
+        "freshDescription": "The profit rate assumes kills per hour Your actual profit may be higher or lower depending on your kill speed, drop rates, and deaths. The usage of Salve amulet (e) is recommended on undead and Taraket the Necromancer for increased damage output which can be combined with the Undead slayer ability and Undead slayer perk. This guide includes a 20 % chance of getting any of the 3 unique drops being doubled",
+        "fingerprintMatch": true,
+        "storedFingerprint": 1898995814,
+        "freshFingerprint": 1898995814,
+        "worksheetFingerprint": 1898995814,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Completing Sanctum of Rebirth",
+      "title": "Sanctum of Rebirth (Normal Mode)",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 1017320,
+        "storedPageId": 1017320,
+        "freshPageId": 1017320,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Sanctum of Rebirth (Normal Mode)",
+        "freshName": "Sanctum of Rebirth (Normal Mode)",
+        "categoryMatch": true,
+        "storedCategory": "Combat/High",
+        "freshCategory": "Combat/High",
+        "membersMatch": true,
+        "storedMembers": 1,
+        "freshMembers": true,
+        "profitMatch": true,
+        "storedProfit": 15174521,
+        "freshProfit": 15174521,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Necromancy 90"
+          },
+          {
+            "type": "skill",
+            "label": "Defence 90"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 96"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 96"
+          },
+          {
+            "type": "item",
+            "label": "Armoury"
+          },
+          {
+            "type": "item",
+            "label": "Armoury"
+          },
+          {
+            "type": "item",
+            "label": "Enhanced Excalibur"
+          },
+          {
+            "type": "item",
+            "label": "Ring of vigour"
+          },
+          {
+            "type": "item",
+            "label": "Grasping rune pouch"
+          },
+          {
+            "type": "item",
+            "label": "Deathwarden nexus"
+          },
+          {
+            "type": "item",
+            "label": "Zemouregal's nexus"
+          },
+          {
+            "type": "quest",
+            "label": "Soul Searching"
+          },
+          {
+            "type": "quest",
+            "label": "The Temple at Senntisten"
+          },
+          {
+            "type": "quest",
+            "label": "Ancient curses"
+          },
+          {
+            "type": "quest",
+            "label": "Tomes of the Warlock"
+          },
+          {
+            "type": "quest",
+            "label": "Darkness"
+          },
+          {
+            "type": "quest",
+            "label": "Battle of Forinthry"
+          },
+          {
+            "type": "quest",
+            "label": "Zemouregal's nexus"
+          },
+          {
+            "type": "other",
+            "label": "Well of Souls"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Necromancy 90"
+          },
+          {
+            "type": "skill",
+            "label": "Defence 90"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 96"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 96"
+          },
+          {
+            "type": "item",
+            "label": "Armoury"
+          },
+          {
+            "type": "item",
+            "label": "Armoury"
+          },
+          {
+            "type": "item",
+            "label": "Enhanced Excalibur"
+          },
+          {
+            "type": "item",
+            "label": "Ring of vigour"
+          },
+          {
+            "type": "item",
+            "label": "Grasping rune pouch"
+          },
+          {
+            "type": "item",
+            "label": "Deathwarden nexus"
+          },
+          {
+            "type": "item",
+            "label": "Zemouregal's nexus"
+          },
+          {
+            "type": "quest",
+            "label": "Soul Searching"
+          },
+          {
+            "type": "quest",
+            "label": "The Temple at Senntisten"
+          },
+          {
+            "type": "quest",
+            "label": "Ancient curses"
+          },
+          {
+            "type": "quest",
+            "label": "Tomes of the Warlock"
+          },
+          {
+            "type": "quest",
+            "label": "Darkness"
+          },
+          {
+            "type": "quest",
+            "label": "Battle of Forinthry"
+          },
+          {
+            "type": "quest",
+            "label": "Zemouregal's nexus"
+          },
+          {
+            "type": "other",
+            "label": "Well of Souls"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": "The profit rate assumes kills per hour. Your actual profit may be higher or lower depending on your kill speed and efficiency.",
+        "freshDescription": "The profit rate assumes kills per hour. Your actual profit may be higher or lower depending on your kill speed and efficiency.",
+        "fingerprintMatch": true,
+        "storedFingerprint": 1601336209,
+        "freshFingerprint": 1601336209,
+        "worksheetFingerprint": 1601336209,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Completing Soul Reaper tasks",
+      "title": "Completing Soul Reaper tasks",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 903654,
+        "storedPageId": 903654,
+        "freshPageId": 903654,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Completing Soul Reaper tasks",
+        "freshName": "Completing Soul Reaper tasks",
+        "categoryMatch": true,
+        "storedCategory": "Combat/Mid",
+        "freshCategory": "Combat/Mid",
+        "membersMatch": true,
+        "storedMembers": 1,
+        "freshMembers": true,
+        "profitMatch": true,
+        "storedProfit": 28833038,
+        "freshProfit": 28833038,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Attack 90"
+          },
+          {
+            "type": "skill",
+            "label": "Ranged 90"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Necromancy 90"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 99"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 96"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95"
+          },
+          {
+            "type": "item",
+            "label": "Chaotic staff"
+          },
+          {
+            "type": "item",
+            "label": "Royal crossbow"
+          },
+          {
+            "type": "item",
+            "label": "Sunshine"
+          },
+          {
+            "type": "item",
+            "label": "Enhanced Excalibur"
+          },
+          {
+            "type": "other",
+            "label": "Reaper's choice"
+          },
+          {
+            "type": "other",
+            "label": "War's Blessing 2"
+          },
+          {
+            "type": "other",
+            "label": "War's Blessing 3"
+          },
+          {
+            "type": "other",
+            "label": "War's Blessing 4"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Attack 90"
+          },
+          {
+            "type": "skill",
+            "label": "Ranged 90"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Necromancy 90"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 99"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 96"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95"
+          },
+          {
+            "type": "item",
+            "label": "Chaotic staff"
+          },
+          {
+            "type": "item",
+            "label": "Royal crossbow"
+          },
+          {
+            "type": "item",
+            "label": "Sunshine"
+          },
+          {
+            "type": "item",
+            "label": "Enhanced Excalibur"
+          },
+          {
+            "type": "other",
+            "label": "Reaper's choice"
+          },
+          {
+            "type": "other",
+            "label": "War's Blessing 2"
+          },
+          {
+            "type": "other",
+            "label": "War's Blessing 3"
+          },
+          {
+            "type": "other",
+            "label": "War's Blessing 4"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": "The inputs above are an example and may vary significantly with the boss chosen and/or your levels and prowess.\n\nCompleting Soul Reaper tasks from Death is a very profitable weekly, as each completed task rewards reaper points which are valued at . The profit listed above is purely from purchasing an incomplete hydrix once you have 300 reaper points. The drops from the bosses will increase the profit further.\n\nEach task awards between 7 and 39 reaper points, with the higher values obtained from completing the highest tier pvm content in the game. However since there is no limit to the number of reaper tasks that players can complete, maximising points gained does not require completing the hardest pvm content. There is a limit of 300 reaper points that can be earned per week, so it does not strictly matter which bosses you kill. To minimise the amount of time required to obtain 300 reaper points:\n- Enable group tasks for soul reaper, as this gives 25% increased points for all tasks\n- Disable extended tasks, as this makes each task take twice as long for only 25% increased points\n- Bring a Grim gem while completing the task, to obtain a following task without having to return to Death's office\n- If given Reaper's choice, it is often faster overall to choose a mid level boss (relative to the player's skill level) with a task that can be completed in a few minutes, rather than a higher level boss that might take significantly longer for a relatively small increase in points.\n\nReaching higher tiers of Combat Mastery gives you an increasing chance of 'Reaper's Choice', where you get to choose the boss for your task, maxing out at 100%. This allows you player to focus on only the bosses you want to kill; otherwise, you can spend 30 slayer points to reroll a task.\n\nWith 100% chance of reapers choice, the fastest method to reach 300 reaper points is to complete the Dagannoth Kings soul reaper task 17 times, which requires an average of 170 kills. This is due to the fact that dagannoth kings have low health, so can be killed quickly, and one can be killed while the other 2 are respawning. As an alternative, the Chaos Elemental soul reaper task can be completed 38 times, for an average of 171 kills, but more time will be spent waiting for it to respawn.",
+        "freshDescription": "The inputs above are an example and may vary significantly with the boss chosen and/or your levels and prowess.\n\nCompleting Soul Reaper tasks from Death is a very profitable weekly, as each completed task rewards reaper points which are valued at . The profit listed above is purely from purchasing an incomplete hydrix once you have 300 reaper points. The drops from the bosses will increase the profit further.\n\nEach task awards between 7 and 39 reaper points, with the higher values obtained from completing the highest tier pvm content in the game. However since there is no limit to the number of reaper tasks that players can complete, maximising points gained does not require completing the hardest pvm content. There is a limit of 300 reaper points that can be earned per week, so it does not strictly matter which bosses you kill. To minimise the amount of time required to obtain 300 reaper points:\n- Enable group tasks for soul reaper, as this gives 25% increased points for all tasks\n- Disable extended tasks, as this makes each task take twice as long for only 25% increased points\n- Bring a Grim gem while completing the task, to obtain a following task without having to return to Death's office\n- If given Reaper's choice, it is often faster overall to choose a mid level boss (relative to the player's skill level) with a task that can be completed in a few minutes, rather than a higher level boss that might take significantly longer for a relatively small increase in points.\n\nReaching higher tiers of Combat Mastery gives you an increasing chance of 'Reaper's Choice', where you get to choose the boss for your task, maxing out at 100%. This allows you player to focus on only the bosses you want to kill; otherwise, you can spend 30 slayer points to reroll a task.\n\nWith 100% chance of reapers choice, the fastest method to reach 300 reaper points is to complete the Dagannoth Kings soul reaper task 17 times, which requires an average of 170 kills. This is due to the fact that dagannoth kings have low health, so can be killed quickly, and one can be killed while the other 2 are respawning. As an alternative, the Chaos Elemental soul reaper task can be completed 38 times, for an average of 171 kills, but more time will be spent waiting for it to respawn.",
+        "fingerprintMatch": true,
+        "storedFingerprint": 4100658086,
+        "freshFingerprint": 4100658086,
+        "worksheetFingerprint": 4100658086,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Completing the Asuran Arsenal",
+      "title": "Completing the Asuran Arsenal",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 1094631,
+        "storedPageId": 1094631,
+        "freshPageId": 1094631,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Completing the Asuran Arsenal",
+        "freshName": "Completing the Asuran Arsenal",
+        "categoryMatch": true,
+        "storedCategory": "Gathering",
+        "freshCategory": "Gathering",
+        "membersMatch": true,
+        "storedMembers": 1,
+        "freshMembers": true,
+        "profitMatch": true,
+        "storedProfit": 70029754,
+        "freshProfit": 70029754,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 108"
+          },
+          {
+            "type": "skill",
+            "label": "Thieving 114"
+          },
+          {
+            "type": "skill",
+            "label": "Agility 99"
+          },
+          {
+            "type": "skill",
+            "label": "Constitution 99"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 74"
+          },
+          {
+            "type": "item",
+            "label": "Lockpick"
+          },
+          {
+            "type": "item",
+            "label": "Stethoscope"
+          },
+          {
+            "type": "item",
+            "label": "Enhanced Excalibur"
+          },
+          {
+            "type": "item",
+            "label": "Agility cape"
+          },
+          {
+            "type": "item",
+            "label": "Support cape"
+          },
+          {
+            "type": "item",
+            "label": "Thieving 120"
+          },
+          {
+            "type": "item",
+            "label": "Agility 99"
+          },
+          {
+            "type": "item",
+            "label": "Five finger discount"
+          },
+          {
+            "type": "quest",
+            "label": "Eye of Het II"
+          },
+          {
+            "type": "other",
+            "label": "Shadow's Grace"
+          },
+          {
+            "type": "other",
+            "label": "Mobile"
+          },
+          {
+            "type": "other",
+            "label": "Blessing of Het"
+          },
+          {
+            "type": "other",
+            "label": "Seers' Village achievements"
+          },
+          {
+            "type": "other",
+            "label": "Tier 4 luck"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 108"
+          },
+          {
+            "type": "skill",
+            "label": "Thieving 114"
+          },
+          {
+            "type": "skill",
+            "label": "Agility 99"
+          },
+          {
+            "type": "skill",
+            "label": "Constitution 99"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 74"
+          },
+          {
+            "type": "item",
+            "label": "Lockpick"
+          },
+          {
+            "type": "item",
+            "label": "Stethoscope"
+          },
+          {
+            "type": "item",
+            "label": "Enhanced Excalibur"
+          },
+          {
+            "type": "item",
+            "label": "Agility cape"
+          },
+          {
+            "type": "item",
+            "label": "Support cape"
+          },
+          {
+            "type": "item",
+            "label": "Thieving 120"
+          },
+          {
+            "type": "item",
+            "label": "Agility 99"
+          },
+          {
+            "type": "item",
+            "label": "Five finger discount"
+          },
+          {
+            "type": "quest",
+            "label": "Eye of Het II"
+          },
+          {
+            "type": "other",
+            "label": "Shadow's Grace"
+          },
+          {
+            "type": "other",
+            "label": "Mobile"
+          },
+          {
+            "type": "other",
+            "label": "Blessing of Het"
+          },
+          {
+            "type": "other",
+            "label": "Seers' Village achievements"
+          },
+          {
+            "type": "other",
+            "label": "Tier 4 luck"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": "Complete the Asuran Arsenal while obtaining 500 loot giving 20 common loot and a 1/43.6 chance at a rare item each run. This assumes that tier 4 luck is used to maximise chances of obtaining the Nodon spike harness and Varanus's Mercy. This chance is boosted by a further 1% during Osseous roar.\n\nWith level 114 thieving, you can unlock all of the safes within the arsenal and achieve 500 loot by only unlocking the chests and safes downstairs, granted that you do not receive any damage from traps or get caught by The Keeper.",
+        "freshDescription": "Complete the Asuran Arsenal while obtaining 500 loot giving 20 common loot and a 1/43.6 chance at a rare item each run. This assumes that tier 4 luck is used to maximise chances of obtaining the Nodon spike harness and Varanus's Mercy. This chance is boosted by a further 1% during Osseous roar.\n\nWith level 114 thieving, you can unlock all of the safes within the arsenal and achieve 500 loot by only unlocking the chests and safes downstairs, granted that you do not receive any damage from traps or get caught by The Keeper.",
+        "fingerprintMatch": true,
+        "storedFingerprint": 138871181,
+        "freshFingerprint": 138871181,
+        "worksheetFingerprint": 138871181,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Completing the Fight Kiln",
+      "title": "Completing the Fight Kiln",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 490117,
+        "storedPageId": 490117,
+        "freshPageId": 490117,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Completing the Fight Kiln",
+        "freshName": "Completing the Fight Kiln",
+        "categoryMatch": true,
+        "storedCategory": "Combat/High",
+        "freshCategory": "Combat/High",
+        "membersMatch": true,
+        "storedMembers": null,
+        "freshMembers": null,
+        "profitMatch": true,
+        "storedProfit": 1682288,
+        "freshProfit": 1682288,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Attack 90"
+          },
+          {
+            "type": "skill",
+            "label": "Strength 90"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Ranged 90"
+          },
+          {
+            "type": "skill",
+            "label": "Defence 90"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 92"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 96"
+          },
+          {
+            "type": "item",
+            "label": "Elder rune pickaxe + 5"
+          },
+          {
+            "type": "item",
+            "label": "TokKul-Zo"
+          },
+          {
+            "type": "quest",
+            "label": "The Elder Kiln"
+          },
+          {
+            "type": "quest",
+            "label": "The Brink of Extinction"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Attack 90"
+          },
+          {
+            "type": "skill",
+            "label": "Strength 90"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Ranged 90"
+          },
+          {
+            "type": "skill",
+            "label": "Defence 90"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 92"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 96"
+          },
+          {
+            "type": "item",
+            "label": "Elder rune pickaxe + 5"
+          },
+          {
+            "type": "item",
+            "label": "TokKul-Zo"
+          },
+          {
+            "type": "quest",
+            "label": "The Elder Kiln"
+          },
+          {
+            "type": "quest",
+            "label": "The Brink of Extinction"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": "This guide assumes Kiln completions per hour on fast spawns with cutscenes disabled; your actual profit per hour will vary with different completion speeds.\n\nCompleting the Fight Kiln gives the player a choice of one of two rewards: the TokHaar-Kal or an uncut onyx. Completing this minigame is the fastest way to earn an uncut onyx and the only guaranteed method.\n\nMost of the monsters pose no threat with high level gear and stats. This makes most of the waves straightforward combat against multiple enemies. For the most part, having Soul Split active the entire time will heal back any damage taken. Attack enemies (with a specific weakness) with the side of the combat triangle they are weak to, or else you will deal half damage to those enemies.\n\nAt the beginning of every even numbered wave, a crystal will spawn in the centre of the arena. There are 6 crystals, and each crystal appears 3 times. Magic, Ranged, and Strength crystals raise their respective stat to 150% (148 at level 99), but lower defence, the other offensive stats (excluding attack) to 48. Using stat restoration of any kind will not remedy this decrease, as the stats are lowered again every few seconds. These crystals are not useful and should not be picked up.\n\nThe other 3 crystals are restoration, invulnerability, and constitution. These crystals can prove very useful in a pinch. The invulnerability crystals prove to be especially useful on wave 36.\n\nOnly 2 monsters pose any real threat in the Fight Kiln: TokHaar-Ket-Dill and TokHaar-Jad. The latter, however, can have its damage completely nullified if the correct deflection curse is put on in time. When TokHaar-Jad swiftly slams the ground with his front two feet, turn on Deflect Ranged. When he pulls his head inwards and then stands on his hind legs, turn on Deflect Magic. All other monsters during that wave can be ignored as you fight TokHaar-Jad, as they should not deal a significant amount of damage. Wave 36 is comprised of 2 TokHaar-Jad. This can be handled either by luring one around the rock in the centre of the field and taking down the other without interruption, or by using an invulnerability crystal to temporarily avoid all damage. It is worth saving a crystal for this, as it has limited uses when you can rely on Soul Split to heal. TokHaar-Jad appears on waves 10, 20, 30, 34, 35, and twice on wave 36.\n\nTokHaar-Ket-Dill are the only monsters that will deal a dangerous amount of damage. They must first have their armour chipped off by attacking them with a Elder rune pickaxe + 5 Your accuracy affects your ability to damage their armour. Alternatively, using a melee weapon while having the pickaxe on the tool belt will also chip off its armour. If you have a steel titan or other familiar, it can deal damage even when the armour is not yet broken. After a few hits from the pickaxe, their armour breaks and damage can be dealt to them normally. Switch from your pickaxe to your staff to deal with them effectively. Every so often, TokHaar-Ket-Dill use their special attack (which is prompted in the chatbox as \"The TokHaar-Ket-Dill slams the ground.\"), dealing around 1,500 life points. This damage cannot be avoided or protected against, even with an invulnerability crystal. Using prayers or curses provokes them to use this attack more often, so these should be avoided when in combat with them. TokHaar-ket-Dill appear on waves 5, 19, and six times on wave 28.\n\nAfter completing waves 10, 20, 30, 33, and 36, there will be a short intermission and the size of the arena will shrink. This cutscene can be skipped by clicking anywhere outside of the chat box or alternatively toggled off by right-clicking the Kiln's entrance and selecting Toggle cutscenes before starting. After wave 36 is completed, Har-Aken, the final monster to defeat, will appear.\n\nHar-Aken has 150,000 life points and will only surface from the lava every 72 seconds. Attacking the tentacles will not affect his head appearing; however, it is recommended to attack them with Soul Split active to mitigate any damage they may deal. When Har-Aken's head resurfaces, refocus your attacks on it. Build up adrenaline before it appears, activate a magic crystal, and use Onslaught until you must cancel it. Build back to 100% adrenaline on the tentacles and use Sunshine and a Replenishment potion when the head resurfaces.\nAfter Har-Aken is defeated, you will be offered your reward. If you click anywhere during this cutscene, you will exit the cave back to TzHaar City, but you may re-enter the cave to the Fight Kiln and speak with TokHaar-Hok to claim your prize. There is a bank immediately outside the entrance to the Fight Kiln, so it is quick to restock for subsequent playthroughs.",
+        "freshDescription": "This guide assumes Kiln completions per hour on fast spawns with cutscenes disabled; your actual profit per hour will vary with different completion speeds.\n\nCompleting the Fight Kiln gives the player a choice of one of two rewards: the TokHaar-Kal or an uncut onyx. Completing this minigame is the fastest way to earn an uncut onyx and the only guaranteed method.\n\nMost of the monsters pose no threat with high level gear and stats. This makes most of the waves straightforward combat against multiple enemies. For the most part, having Soul Split active the entire time will heal back any damage taken. Attack enemies (with a specific weakness) with the side of the combat triangle they are weak to, or else you will deal half damage to those enemies.\n\nAt the beginning of every even numbered wave, a crystal will spawn in the centre of the arena. There are 6 crystals, and each crystal appears 3 times. Magic, Ranged, and Strength crystals raise their respective stat to 150% (148 at level 99), but lower defence, the other offensive stats (excluding attack) to 48. Using stat restoration of any kind will not remedy this decrease, as the stats are lowered again every few seconds. These crystals are not useful and should not be picked up.\n\nThe other 3 crystals are restoration, invulnerability, and constitution. These crystals can prove very useful in a pinch. The invulnerability crystals prove to be especially useful on wave 36.\n\nOnly 2 monsters pose any real threat in the Fight Kiln: TokHaar-Ket-Dill and TokHaar-Jad. The latter, however, can have its damage completely nullified if the correct deflection curse is put on in time. When TokHaar-Jad swiftly slams the ground with his front two feet, turn on Deflect Ranged. When he pulls his head inwards and then stands on his hind legs, turn on Deflect Magic. All other monsters during that wave can be ignored as you fight TokHaar-Jad, as they should not deal a significant amount of damage. Wave 36 is comprised of 2 TokHaar-Jad. This can be handled either by luring one around the rock in the centre of the field and taking down the other without interruption, or by using an invulnerability crystal to temporarily avoid all damage. It is worth saving a crystal for this, as it has limited uses when you can rely on Soul Split to heal. TokHaar-Jad appears on waves 10, 20, 30, 34, 35, and twice on wave 36.\n\nTokHaar-Ket-Dill are the only monsters that will deal a dangerous amount of damage. They must first have their armour chipped off by attacking them with a Elder rune pickaxe + 5 Your accuracy affects your ability to damage their armour. Alternatively, using a melee weapon while having the pickaxe on the tool belt will also chip off its armour. If you have a steel titan or other familiar, it can deal damage even when the armour is not yet broken. After a few hits from the pickaxe, their armour breaks and damage can be dealt to them normally. Switch from your pickaxe to your staff to deal with them effectively. Every so often, TokHaar-Ket-Dill use their special attack (which is prompted in the chatbox as \"The TokHaar-Ket-Dill slams the ground.\"), dealing around 1,500 life points. This damage cannot be avoided or protected against, even with an invulnerability crystal. Using prayers or curses provokes them to use this attack more often, so these should be avoided when in combat with them. TokHaar-ket-Dill appear on waves 5, 19, and six times on wave 28.\n\nAfter completing waves 10, 20, 30, 33, and 36, there will be a short intermission and the size of the arena will shrink. This cutscene can be skipped by clicking anywhere outside of the chat box or alternatively toggled off by right-clicking the Kiln's entrance and selecting Toggle cutscenes before starting. After wave 36 is completed, Har-Aken, the final monster to defeat, will appear.\n\nHar-Aken has 150,000 life points and will only surface from the lava every 72 seconds. Attacking the tentacles will not affect his head appearing; however, it is recommended to attack them with Soul Split active to mitigate any damage they may deal. When Har-Aken's head resurfaces, refocus your attacks on it. Build up adrenaline before it appears, activate a magic crystal, and use Onslaught until you must cancel it. Build back to 100% adrenaline on the tentacles and use Sunshine and a Replenishment potion when the head resurfaces.\nAfter Har-Aken is defeated, you will be offered your reward. If you click anywhere during this cutscene, you will exit the cave back to TzHaar City, but you may re-enter the cave to the Fight Kiln and speak with TokHaar-Hok to claim your prize. There is a bank immediately outside the entrance to the Fight Kiln, so it is quick to restock for subsequent playthroughs.",
+        "fingerprintMatch": true,
+        "storedFingerprint": 2518364759,
+        "freshFingerprint": 2518364759,
+        "worksheetFingerprint": 2518364759,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Completing the Vault of Hereditas",
+      "title": "Completing the Vault of Hereditas",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 1094642,
+        "storedPageId": 1094642,
+        "freshPageId": 1094642,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Completing the Vault of Hereditas",
+        "freshName": "Completing the Vault of Hereditas",
+        "categoryMatch": true,
+        "storedCategory": "Gathering",
+        "freshCategory": "Gathering",
+        "membersMatch": true,
+        "storedMembers": 1,
+        "freshMembers": true,
+        "profitMatch": true,
+        "storedProfit": 39084165,
+        "freshProfit": 39084165,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 95"
+          },
+          {
+            "type": "skill",
+            "label": "Thieving 102"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 81"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80"
+          },
+          {
+            "type": "skill",
+            "label": "Agility 72"
+          },
+          {
+            "type": "item",
+            "label": "Lockpick"
+          },
+          {
+            "type": "item",
+            "label": "Stethoscope"
+          },
+          {
+            "type": "item",
+            "label": "Tier 4 luck"
+          },
+          {
+            "type": "item",
+            "label": "Five finger discount"
+          },
+          {
+            "type": "item",
+            "label": "Mobile"
+          },
+          {
+            "type": "item",
+            "label": "Shadow's Grace"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within"
+          },
+          {
+            "type": "other",
+            "label": "Crystal Mask"
+          },
+          {
+            "type": "other",
+            "label": "Light Form"
+          },
+          {
+            "type": "other",
+            "label": "Sticky Fingers"
+          },
+          {
+            "type": "other",
+            "label": "Mushroomy pickpocketing bag"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 95"
+          },
+          {
+            "type": "skill",
+            "label": "Thieving 102"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 81"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80"
+          },
+          {
+            "type": "skill",
+            "label": "Agility 72"
+          },
+          {
+            "type": "item",
+            "label": "Lockpick"
+          },
+          {
+            "type": "item",
+            "label": "Stethoscope"
+          },
+          {
+            "type": "item",
+            "label": "Tier 4 luck"
+          },
+          {
+            "type": "item",
+            "label": "Five finger discount"
+          },
+          {
+            "type": "item",
+            "label": "Mobile"
+          },
+          {
+            "type": "item",
+            "label": "Shadow's Grace"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within"
+          },
+          {
+            "type": "other",
+            "label": "Crystal Mask"
+          },
+          {
+            "type": "other",
+            "label": "Light Form"
+          },
+          {
+            "type": "other",
+            "label": "Sticky Fingers"
+          },
+          {
+            "type": "other",
+            "label": "Mushroomy pickpocketing bag"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": "Complete the Vault of Hereditas while obtaining 500 loot giving 20 common loot and a 1/34.92 chance at a rare item each run. This assumes that tier 4 luck is used to maximise chances of obtaining the Gloomfire bow, Legatus's emberstaff, and Misalionar's death mask\n\nYou may skip the final room, though this does not guarantee you 500 loot, usually ending anywhere from 480 to 500. 480 loot does reduce the chance of a rare to 1/37.4, though skipping the last room does save a notable amount of time, earning around 7 runs per hour if you can achieve a heist time of around 8:30.",
+        "freshDescription": "Complete the Vault of Hereditas while obtaining 500 loot giving 20 common loot and a 1/34.92 chance at a rare item each run. This assumes that tier 4 luck is used to maximise chances of obtaining the Gloomfire bow, Legatus's emberstaff, and Misalionar's death mask\n\nYou may skip the final room, though this does not guarantee you 500 loot, usually ending anywhere from 480 to 500. 480 loot does reduce the chance of a rare to 1/37.4, though skipping the last room does save a notable amount of time, earning around 7 runs per hour if you can achieve a heist time of around 8:30.",
+        "fingerprintMatch": true,
+        "storedFingerprint": 75077192,
+        "freshFingerprint": 75077192,
+        "worksheetFingerprint": 75077192,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Completing the Zamorakian collection",
+      "title": "Completing the Zamorakian I collection",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 873130,
+        "storedPageId": 873130,
+        "freshPageId": 873130,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Completing the Zamorakian I collection",
+        "freshName": "Completing the Zamorakian I collection",
+        "categoryMatch": true,
+        "storedCategory": "Gathering",
+        "freshCategory": "Gathering",
+        "membersMatch": true,
+        "storedMembers": 1,
+        "freshMembers": true,
+        "profitMatch": true,
+        "storedProfit": 1253826,
+        "freshProfit": 1253826,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 36"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 50"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 99"
+          },
+          {
+            "type": "item",
+            "label": "Archaeological soil box"
+          },
+          {
+            "type": "item",
+            "label": "Auto-screener v1.080"
+          },
+          {
+            "type": "item",
+            "label": "Flow State"
+          },
+          {
+            "type": "item",
+            "label": "Archaeology journal"
+          },
+          {
+            "type": "item",
+            "label": "Rune mattock"
+          },
+          {
+            "type": "item",
+            "label": "Master archaeologist's outfit"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 36"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 50"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 99"
+          },
+          {
+            "type": "item",
+            "label": "Archaeological soil box"
+          },
+          {
+            "type": "item",
+            "label": "Auto-screener v1.080"
+          },
+          {
+            "type": "item",
+            "label": "Flow State"
+          },
+          {
+            "type": "item",
+            "label": "Archaeology journal"
+          },
+          {
+            "type": "item",
+            "label": "Rune mattock"
+          },
+          {
+            "type": "item",
+            "label": "Master archaeologist's outfit"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": "Completing the Zamorakian I collection has a high output of chronotes. This assumes that you complete a collection in an hour (could take more or less time depending on stats/gear). Profit assumes buying the remaining materials, estimated at half of the total cost of materials (more than half for some of the more rare mats to obtain while collecting artefacts, and less than half for some of the more common). Profit will be higher or lower depending on level/gear/materials obtained per artefact.\n\nAfter turning in your first set of artefacts to Isaura, all subsequent sets should be turned in to the museum for maximum chronotes.\n\nIt is usually best to gather enough artefacts to do 2-3 collections at once. Just be sure to have at least one backpack space when you hand in the collection.",
+        "freshDescription": "Completing the Zamorakian I collection has a high output of chronotes. This assumes that you complete a collection in an hour (could take more or less time depending on stats/gear). Profit assumes buying the remaining materials, estimated at half of the total cost of materials (more than half for some of the more rare mats to obtain while collecting artefacts, and less than half for some of the more common). Profit will be higher or lower depending on level/gear/materials obtained per artefact.\n\nAfter turning in your first set of artefacts to Isaura, all subsequent sets should be turned in to the museum for maximum chronotes.\n\nIt is usually best to gather enough artefacts to do 2-3 collections at once. Just be sure to have at least one backpack space when you hand in the collection.",
+        "fingerprintMatch": true,
+        "storedFingerprint": 472135928,
+        "freshFingerprint": 472135928,
+        "worksheetFingerprint": 472135928,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Completing the Zarosian collection",
+      "title": "Completing the Zarosian I collection",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 757819,
+        "storedPageId": 757819,
+        "freshPageId": 757819,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Completing the Zarosian I collection",
+        "freshName": "Completing the Zarosian I collection",
+        "categoryMatch": true,
+        "storedCategory": "Gathering",
+        "freshCategory": "Gathering",
+        "membersMatch": true,
+        "storedMembers": 1,
+        "freshMembers": true,
+        "profitMatch": true,
+        "storedProfit": 901532,
+        "freshProfit": 901532,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 25"
+          },
+          {
+            "type": "skill",
+            "label": "archaeology 50"
+          },
+          {
+            "type": "item",
+            "label": "Archaeological soil box"
+          },
+          {
+            "type": "item",
+            "label": "Auto-screener v1.080"
+          },
+          {
+            "type": "item",
+            "label": "Archaeology journal"
+          },
+          {
+            "type": "item",
+            "label": "Rune mattock"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 25"
+          },
+          {
+            "type": "skill",
+            "label": "archaeology 50"
+          },
+          {
+            "type": "item",
+            "label": "Archaeological soil box"
+          },
+          {
+            "type": "item",
+            "label": "Auto-screener v1.080"
+          },
+          {
+            "type": "item",
+            "label": "Archaeology journal"
+          },
+          {
+            "type": "item",
+            "label": "Rune mattock"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": "Completing the Zarosian I collection has a very high output of chronotes per hour and can easily be done very early on. However, the gold becomes much more efficient per hour at 50+ Archaeology, while still remaining decent experience per hour due to faster clear times. Players should have no issues completing the Zarosian I collection in an hour (or less) at levels 50+. Profit assumes buying the remaining materials, estimated at half of the total cost of materials. Profit will be higher or lower depending on level/materials obtained per artefact.\n\nRotate excavation hotspots lowest to highest, starting at venator remains and working your way down to administratum debris.\n\nAfter turning in one set of artefacts to Soran, all subsequent sets should be turned in to the museum for maximum chronotes.",
+        "freshDescription": "Completing the Zarosian I collection has a very high output of chronotes per hour and can easily be done very early on. However, the gold becomes much more efficient per hour at 50+ Archaeology, while still remaining decent experience per hour due to faster clear times. Players should have no issues completing the Zarosian I collection in an hour (or less) at levels 50+. Profit assumes buying the remaining materials, estimated at half of the total cost of materials. Profit will be higher or lower depending on level/materials obtained per artefact.\n\nRotate excavation hotspots lowest to highest, starting at venator remains and working your way down to administratum debris.\n\nAfter turning in one set of artefacts to Soran, all subsequent sets should be turned in to the museum for maximum chronotes.",
+        "fingerprintMatch": true,
+        "storedFingerprint": 1432981211,
+        "freshFingerprint": 1432981211,
+        "worksheetFingerprint": 1432981211,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Constructing frames at Fort Forinthry",
+      "title": "Making wooden frames in Fort Forinthry",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 931719,
+        "storedPageId": 931719,
+        "freshPageId": 931719,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Making wooden frames in Fort Forinthry",
+        "freshName": "Making wooden frames in Fort Forinthry",
+        "categoryMatch": true,
+        "storedCategory": "Processing",
+        "freshCategory": "Processing",
+        "membersMatch": true,
+        "storedMembers": 1,
+        "freshMembers": true,
+        "profitMatch": true,
+        "storedProfit": 5541360,
+        "freshProfit": 5541360,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Construction 1"
+          },
+          {
+            "type": "quest",
+            "label": "New Foundations"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Construction 1"
+          },
+          {
+            "type": "quest",
+            "label": "New Foundations"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": "After partial completion of , you may utilise the sawmill next to Bill to process your Planks into Refined Planks and Frames.\n\nThe profit rate assumes frames per hour. Your actual profit may be slightly higher or lower depending on your speed.",
+        "freshDescription": "After partial completion of , you may utilise the sawmill next to Bill to process your Planks into Refined Planks and Frames.\n\nThe profit rate assumes frames per hour. Your actual profit may be slightly higher or lower depending on your speed.",
+        "fingerprintMatch": true,
+        "storedFingerprint": 1067871438,
+        "freshFingerprint": 1067871438,
+        "worksheetFingerprint": 1067871438,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Constructing frames from logs at Fort Forinthry",
+      "title": "Making wooden frames (from logs) in Fort Forinthry",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 1099233,
+        "storedPageId": 1099233,
+        "freshPageId": 1099233,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Making wooden frames (from logs) in Fort Forinthry",
+        "freshName": "Making wooden frames (from logs) in Fort Forinthry",
+        "categoryMatch": true,
+        "storedCategory": "Processing",
+        "freshCategory": "Processing",
+        "membersMatch": true,
+        "storedMembers": 1,
+        "freshMembers": true,
+        "profitMatch": true,
+        "storedProfit": 1787160,
+        "freshProfit": 1787160,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Construction 1"
+          },
+          {
+            "type": "quest",
+            "label": "New Foundations"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Construction 1"
+          },
+          {
+            "type": "quest",
+            "label": "New Foundations"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": "After completion of , you may utilise the sawmill next to Bill to process your Planks into Refined Planks and Frames.\n\nThe profit rate assumes frames per hour. Your actual profit may be slightly higher or lower depending on your speed.",
+        "freshDescription": "After completion of , you may utilise the sawmill next to Bill to process your Planks into Refined Planks and Frames.\n\nThe profit rate assumes frames per hour. Your actual profit may be slightly higher or lower depending on your speed.",
+        "fingerprintMatch": true,
+        "storedFingerprint": 3051263007,
+        "freshFingerprint": 3051263007,
+        "worksheetFingerprint": 3051263007,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Crafting air runes (free-to-play)",
+      "title": "Crafting air runes through Barbarian Village",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 857708,
+        "storedPageId": 857708,
+        "freshPageId": 857708,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Crafting air runes through Barbarian Village",
+        "freshName": "Crafting air runes through Barbarian Village",
+        "categoryMatch": true,
+        "storedCategory": "Processing",
+        "freshCategory": "Processing",
+        "membersMatch": true,
+        "storedMembers": 0,
+        "freshMembers": false,
+        "profitMatch": true,
+        "storedProfit": 320334,
+        "freshProfit": 320334,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 1"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 99"
+          },
+          {
+            "type": "item",
+            "label": "Skull sceptre"
+          },
+          {
+            "type": "item",
+            "label": "Air tiara"
+          },
+          {
+            "type": "item",
+            "label": "Explorer's ring 4"
+          },
+          {
+            "type": "other",
+            "label": "Surge"
+          },
+          {
+            "type": "other",
+            "label": "War's Retreat Teleport"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 1"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 99"
+          },
+          {
+            "type": "item",
+            "label": "Skull sceptre"
+          },
+          {
+            "type": "item",
+            "label": "Air tiara"
+          },
+          {
+            "type": "item",
+            "label": "Explorer's ring 4"
+          },
+          {
+            "type": "other",
+            "label": "Surge"
+          },
+          {
+            "type": "other",
+            "label": "War's Retreat Teleport"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": "Set up a preset with the required items equipped and an inventory filled with 28 pure essence. Create an action bar with the skull sceptre's Barbarian Village teleport option and War's Retreat Teleport keybound.\n\n- Use the keybind to teleport Barbarian Village using your skull sceptre.\n- Navigate to the air altar. If you have level 5 Agility you can use surge to speed up your run.\n- Enter the air altar and click it to create air runes.\n- After crafting your runes, use War's Retreat Teleport to bank.\n- Reload your preset and repeat the process.",
+        "freshDescription": "Set up a preset with the required items equipped and an inventory filled with 28 pure essence. Create an action bar with the skull sceptre's Barbarian Village teleport option and War's Retreat Teleport keybound.\n\n- Use the keybind to teleport Barbarian Village using your skull sceptre.\n- Navigate to the air altar. If you have level 5 Agility you can use surge to speed up your run.\n- Enter the air altar and click it to create air runes.\n- After crafting your runes, use War's Retreat Teleport to bank.\n- Reload your preset and repeat the process.",
+        "fingerprintMatch": true,
+        "storedFingerprint": 865153718,
+        "freshFingerprint": 865153718,
+        "worksheetFingerprint": 865153718,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Crafting air runes through the Abyss",
+      "title": "Crafting air runes through the Abyss",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 549760,
+        "storedPageId": 549760,
+        "freshPageId": 549760,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Crafting air runes through the Abyss",
+        "freshName": "Crafting air runes through the Abyss",
+        "categoryMatch": true,
+        "storedCategory": "Processing",
+        "freshCategory": "Processing",
+        "membersMatch": true,
+        "storedMembers": null,
+        "freshMembers": null,
+        "profitMatch": true,
+        "storedProfit": 16284850,
+        "freshProfit": 16284850,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 110"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Dungeoneering 80"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 98"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 68"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 91"
+          },
+          {
+            "type": "item",
+            "label": "Expansive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Wilderness sword 4"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting potion"
+          },
+          {
+            "type": "item",
+            "label": "Powerburst of sorcery"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "other",
+            "label": "Elite Wilderness achievements"
+          },
+          {
+            "type": "other",
+            "label": "Nexus Mod"
+          },
+          {
+            "type": "other",
+            "label": "Mobile"
+          },
+          {
+            "type": "other",
+            "label": "Shadow's Grace"
+          },
+          {
+            "type": "other",
+            "label": "Dive"
+          },
+          {
+            "type": "other",
+            "label": "Double Surge codex"
+          },
+          {
+            "type": "other",
+            "label": "Ring of imbuing"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 110"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Dungeoneering 80"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 98"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 68"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 91"
+          },
+          {
+            "type": "item",
+            "label": "Expansive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Wilderness sword 4"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting potion"
+          },
+          {
+            "type": "item",
+            "label": "Powerburst of sorcery"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "other",
+            "label": "Elite Wilderness achievements"
+          },
+          {
+            "type": "other",
+            "label": "Nexus Mod"
+          },
+          {
+            "type": "other",
+            "label": "Mobile"
+          },
+          {
+            "type": "other",
+            "label": "Shadow's Grace"
+          },
+          {
+            "type": "other",
+            "label": "Dive"
+          },
+          {
+            "type": "other",
+            "label": "Double Surge codex"
+          },
+          {
+            "type": "other",
+            "label": "Ring of imbuing"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": "The numbers listed assumes using the expansive pouch, the Infinity ethereal outfit, and the Abyssal Titan, and running trips per hour while using the powerburst of sorcery every fourth trip. It also assumes that the player has completed the Elite Wilderness tasks to increase magical thread chance.\n\nWith optimised dives and surges, one can expect around 100–120 trips an hour, while without using any mobility abilities, one can expect 81–94 trips an hour.\n\nUsing the expansive pouch, an Abyssal titan, the full Infinity ethereal outfit, and reserving one space for a Powerburst of sorcery, you can hold up to 128 essence per trip, resulting in a profit of coins per trip (assuming 110 Runecrafting).\n\nThe Mage of Zamorak is located in low-level wilderness, near the source of the River Lum. Make sure PvP is toggled off by talking to Vala in Edgeville. The suggested outfit is as follows (make sure enhanced excalibur has the Mobile perk and Wilderness sword is in the inventory):\n\nA typical trip would look like:\n- Open bank and load preset, or load last preset\n- Run to wilderness wall (surge when you can do so in a straight line to the wall)\n- Cross the wall\n- Dive immediately after crossing the wall.\n- Surge after passing the tree to go deeper into the wilderness\n- Click on Zamorak mage to teleport (you can configure teleport to be the left-click option by right-clicking him and selecting configure)\n- Angle yourself in the Abyss and activate Surge to go diagonal toward the air portal.\n- Drink a powerburst of sorcery if off cooldown, then craft the runes\n- Teleport to Edgeville bank with the wilderness sword.\n- Repeat from step 1\n\nHere is the list of possible boosts to number of runes crafted:\n- for 10% more rune output\n- perk for +2 rune multiplier\n- quest, when completed, offers a 5% boost\n\nOther helpful items and abilities:\n- Nexus Mod relic will change the Zamorak mage's teleport so that you arrive an the centre of the Abyss\n- Pouch Protector relic will prevent pouches from degrading\n- Dive and Double Surge codex allow for faster trips by speeding up movement",
+        "freshDescription": "The numbers listed assumes using the expansive pouch, the Infinity ethereal outfit, and the Abyssal Titan, and running trips per hour while using the powerburst of sorcery every fourth trip. It also assumes that the player has completed the Elite Wilderness tasks to increase magical thread chance.\n\nWith optimised dives and surges, one can expect around 100–120 trips an hour, while without using any mobility abilities, one can expect 81–94 trips an hour.\n\nUsing the expansive pouch, an Abyssal titan, the full Infinity ethereal outfit, and reserving one space for a Powerburst of sorcery, you can hold up to 128 essence per trip, resulting in a profit of coins per trip (assuming 110 Runecrafting).\n\nThe Mage of Zamorak is located in low-level wilderness, near the source of the River Lum. Make sure PvP is toggled off by talking to Vala in Edgeville. The suggested outfit is as follows (make sure enhanced excalibur has the Mobile perk and Wilderness sword is in the inventory):\n\nA typical trip would look like:\n- Open bank and load preset, or load last preset\n- Run to wilderness wall (surge when you can do so in a straight line to the wall)\n- Cross the wall\n- Dive immediately after crossing the wall.\n- Surge after passing the tree to go deeper into the wilderness\n- Click on Zamorak mage to teleport (you can configure teleport to be the left-click option by right-clicking him and selecting configure)\n- Angle yourself in the Abyss and activate Surge to go diagonal toward the air portal.\n- Drink a powerburst of sorcery if off cooldown, then craft the runes\n- Teleport to Edgeville bank with the wilderness sword.\n- Repeat from step 1\n\nHere is the list of possible boosts to number of runes crafted:\n- for 10% more rune output\n- perk for +2 rune multiplier\n- quest, when completed, offers a 5% boost\n\nOther helpful items and abilities:\n- Nexus Mod relic will change the Zamorak mage's teleport so that you arrive an the centre of the Abyss\n- Pouch Protector relic will prevent pouches from degrading\n- Dive and Double Surge codex allow for faster trips by speeding up movement",
+        "fingerprintMatch": true,
+        "storedFingerprint": 1450036527,
+        "freshFingerprint": 1450036527,
+        "worksheetFingerprint": 1450036527,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Crafting air runes with a wicked hood",
+      "title": "Crafting air runes with a wicked hood",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 771445,
+        "storedPageId": 771445,
+        "freshPageId": 771445,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Crafting air runes with a wicked hood",
+        "freshName": "Crafting air runes with a wicked hood",
+        "categoryMatch": true,
+        "storedCategory": "Processing",
+        "freshCategory": "Processing",
+        "membersMatch": true,
+        "storedMembers": null,
+        "freshMembers": null,
+        "profitMatch": true,
+        "storedProfit": 2533417,
+        "freshProfit": 2533417,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 110"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 104"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 91"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 36"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Pouch Protector"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting pouches"
+          },
+          {
+            "type": "item",
+            "label": "Large dinosaur pen"
+          },
+          {
+            "type": "item",
+            "label": "Farm totem"
+          },
+          {
+            "type": "item",
+            "label": "Arcane apoterrasaur (player-owned farm)"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "other",
+            "label": "War's Retreat Teleport"
+          },
+          {
+            "type": "other",
+            "label": "Ring of imbuing"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 110"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 104"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 91"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 36"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Pouch Protector"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting pouches"
+          },
+          {
+            "type": "item",
+            "label": "Large dinosaur pen"
+          },
+          {
+            "type": "item",
+            "label": "Farm totem"
+          },
+          {
+            "type": "item",
+            "label": "Arcane apoterrasaur (player-owned farm)"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "other",
+            "label": "War's Retreat Teleport"
+          },
+          {
+            "type": "other",
+            "label": "Ring of imbuing"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": "This method involves rapidly crafting air runes with a runes per essence multiplier of x26 through use of air altar teleports stored inside a wicked hood.\n\n===Preface===\nThis activity is highly click-intensive and requires Runespan points.\n\nEither rune or pure essence may be used in this method. \n- One rune essence is currently valued at .\n- While one pure essence is .\nAlternatively, players may use this method at the fire and water altars, and retain similar profitability.\n\nThis guide does not take into consideration the time and costs for obtaining Runespan points.\n\n===Details===\nIt is possible to achieve more than 132 successful loops per hour with this method. 120 runs per hour will be used as the base for the purposes of this guide. This assumes a 30 second loop. One dose each of extreme runecrafting (4) and powerburst of sorcery (4) will be consumed every 12 and 4 loops, respectively, for a total of 10 and 29 doses used per hour.\n\nA total of 103 pure/rune essence can be carried for the majority of these runs by adding a third banking preset. Alternatively, players can choose to skip the use of powerburst of sorcery to lower initial costs and still retain slightly lower profitability. For the purposes of this guide, 102 essence per trip will be used.\n\nWhile not considered in this guide, the explorer's ring 2, 3, or 4 will increase the hourly profit from this activity by approximately .\n\nThis guide does assume the player has the 5% runes bonus from the Hero's Welcome quest's rewards.\n\n===Preparation===\nOne elder arcane apoterrasaur must be placed in each of the large dinosaur pens with farm totems placed to activate their tier 2 perk. This increases your runes per essence multiplier by +2 for each of the four elemental runes.\n\nThe player should create the following bank presets. Note that presets 1 and 2 are necessary for efficiency. However, adding preset 3 is recommended for optimal gains beyond the guide's stated profit.\n- Preset 1 should contain all 5 rune pouches, 22 rune essence, and 1 powerburst of sorcery, with the player's BoB also set to carry 20 rune essence.\n- Preset 2 would replace the powerburst of sorcery with extreme runecrafting.\n- Preset 3 (optional) would replace the potion slot with a 23rd rune essence. This preset should be taken into consideration between cooldowns.\n\nA dedicated action bar should also be setup in advance. When using banking presets and teleporting to and from your destination. The biggest obstacle becomes the highly intensive loading of pouches in rapid succession, making your hotkey setup crucial. A properly setup action bar will include hotkeys for:\n- Loading Torso/Pouches quickly/efficiently\n- Teleporting to and from the air altar\n- Renewing potions' effects\n\nWhile not required for this method, Double Surge is an excellent investment when a lack of air altar teleports is present. Players can still achieve acceptable profits (albeit substantially reduced) with Double Surge and powerburst of sorcery. This, again, is a high-intensity method.\n\nPlayers should be equipped with a summoned abyssal titan, infinity ethereal outfit, active pouch protector, and optionally an explorer's ring 2, 3, or 4. Lastly, ensure your infinity ethereal head is charged with a minimum of 120 teleports; if the complete infinity ethereal outfit is not owned, the head slot should be occupied by a wicked hood. \n\nWhen ready to proceed, consume one dose of extreme runecrafting and move to the bank chest within War's Retreat to begin the loop.\n\n===The Loop===\n- Open the bank chest and load one of your dedicated presets.\n- Use hotkeys to fill torso, small, and medium rune pouches.\n- Repeat steps 1 & 2 to fill large and giant pouches.\n- Repeat steps 1 & 2 to fill massive pouch.\n- Open the bank chest and load Preset 1.\n- Use hotkeys to teleport to the air altar via the infinity ethereal head.\n- Enter the air altar.\n- Consume one dose of the powerburst of sorcery and quickly click on the Altar to craft runes.\n- Use hotkeys to cast War's Retreat Teleport and return to the bank chest.\n- Repeat.\n\nFor optimal gains, use Preset 3 between cooldowns. Alternating between presets at Step 5 as needed (essentially every 4 and 12 loops).\n\nA single loop on average yields 1392.3 air runes or . This is further increased to 2784.6 air runes or per loop with an active powerburst of sorcery.",
+        "freshDescription": "This method involves rapidly crafting air runes with a runes per essence multiplier of x26 through use of air altar teleports stored inside a wicked hood.\n\n===Preface===\nThis activity is highly click-intensive and requires Runespan points.\n\nEither rune or pure essence may be used in this method. \n- One rune essence is currently valued at .\n- While one pure essence is .\nAlternatively, players may use this method at the fire and water altars, and retain similar profitability.\n\nThis guide does not take into consideration the time and costs for obtaining Runespan points.\n\n===Details===\nIt is possible to achieve more than 132 successful loops per hour with this method. 120 runs per hour will be used as the base for the purposes of this guide. This assumes a 30 second loop. One dose each of extreme runecrafting (4) and powerburst of sorcery (4) will be consumed every 12 and 4 loops, respectively, for a total of 10 and 29 doses used per hour.\n\nA total of 103 pure/rune essence can be carried for the majority of these runs by adding a third banking preset. Alternatively, players can choose to skip the use of powerburst of sorcery to lower initial costs and still retain slightly lower profitability. For the purposes of this guide, 102 essence per trip will be used.\n\nWhile not considered in this guide, the explorer's ring 2, 3, or 4 will increase the hourly profit from this activity by approximately .\n\nThis guide does assume the player has the 5% runes bonus from the Hero's Welcome quest's rewards.\n\n===Preparation===\nOne elder arcane apoterrasaur must be placed in each of the large dinosaur pens with farm totems placed to activate their tier 2 perk. This increases your runes per essence multiplier by +2 for each of the four elemental runes.\n\nThe player should create the following bank presets. Note that presets 1 and 2 are necessary for efficiency. However, adding preset 3 is recommended for optimal gains beyond the guide's stated profit.\n- Preset 1 should contain all 5 rune pouches, 22 rune essence, and 1 powerburst of sorcery, with the player's BoB also set to carry 20 rune essence.\n- Preset 2 would replace the powerburst of sorcery with extreme runecrafting.\n- Preset 3 (optional) would replace the potion slot with a 23rd rune essence. This preset should be taken into consideration between cooldowns.\n\nA dedicated action bar should also be setup in advance. When using banking presets and teleporting to and from your destination. The biggest obstacle becomes the highly intensive loading of pouches in rapid succession, making your hotkey setup crucial. A properly setup action bar will include hotkeys for:\n- Loading Torso/Pouches quickly/efficiently\n- Teleporting to and from the air altar\n- Renewing potions' effects\n\nWhile not required for this method, Double Surge is an excellent investment when a lack of air altar teleports is present. Players can still achieve acceptable profits (albeit substantially reduced) with Double Surge and powerburst of sorcery. This, again, is a high-intensity method.\n\nPlayers should be equipped with a summoned abyssal titan, infinity ethereal outfit, active pouch protector, and optionally an explorer's ring 2, 3, or 4. Lastly, ensure your infinity ethereal head is charged with a minimum of 120 teleports; if the complete infinity ethereal outfit is not owned, the head slot should be occupied by a wicked hood. \n\nWhen ready to proceed, consume one dose of extreme runecrafting and move to the bank chest within War's Retreat to begin the loop.\n\n===The Loop===\n- Open the bank chest and load one of your dedicated presets.\n- Use hotkeys to fill torso, small, and medium rune pouches.\n- Repeat steps 1 & 2 to fill large and giant pouches.\n- Repeat steps 1 & 2 to fill massive pouch.\n- Open the bank chest and load Preset 1.\n- Use hotkeys to teleport to the air altar via the infinity ethereal head.\n- Enter the air altar.\n- Consume one dose of the powerburst of sorcery and quickly click on the Altar to craft runes.\n- Use hotkeys to cast War's Retreat Teleport and return to the bank chest.\n- Repeat.\n\nFor optimal gains, use Preset 3 between cooldowns. Alternating between presets at Step 5 as needed (essentially every 4 and 12 loops).\n\nA single loop on average yields 1392.3 air runes or . This is further increased to 2784.6 air runes or per loop with an active powerburst of sorcery.",
+        "fingerprintMatch": true,
+        "storedFingerprint": 2902773439,
+        "freshFingerprint": 2902773439,
+        "worksheetFingerprint": 2902773439,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Crafting astral runes",
+      "title": "Crafting astral runes",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 461081,
+        "storedPageId": 461081,
+        "freshPageId": 461081,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Crafting astral runes",
+        "freshName": "Crafting astral runes",
+        "categoryMatch": true,
+        "storedCategory": "Processing",
+        "freshCategory": "Processing",
+        "membersMatch": true,
+        "storedMembers": null,
+        "freshMembers": null,
+        "profitMatch": true,
+        "storedProfit": 11402560,
+        "freshProfit": 11402560,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 40"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 82"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 75"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 36"
+          },
+          {
+            "type": "item",
+            "label": "Expansive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "War's Retreat Teleport"
+          },
+          {
+            "type": "quest",
+            "label": "Lunar Diplomacy"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "other",
+            "label": "Bladed Dive"
+          },
+          {
+            "type": "other",
+            "label": "Dive"
+          },
+          {
+            "type": "other",
+            "label": "Mobile"
+          },
+          {
+            "type": "other",
+            "label": "Double surge"
+          },
+          {
+            "type": "other",
+            "label": "Pouch Protector"
+          },
+          {
+            "type": "other",
+            "label": "Repair Rune Pouch"
+          },
+          {
+            "type": "other",
+            "label": "Ring of imbuing"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 40"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 82"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 75"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 36"
+          },
+          {
+            "type": "item",
+            "label": "Expansive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "War's Retreat Teleport"
+          },
+          {
+            "type": "quest",
+            "label": "Lunar Diplomacy"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "other",
+            "label": "Bladed Dive"
+          },
+          {
+            "type": "other",
+            "label": "Dive"
+          },
+          {
+            "type": "other",
+            "label": "Mobile"
+          },
+          {
+            "type": "other",
+            "label": "Double surge"
+          },
+          {
+            "type": "other",
+            "label": "Pouch Protector"
+          },
+          {
+            "type": "other",
+            "label": "Repair Rune Pouch"
+          },
+          {
+            "type": "other",
+            "label": "Ring of imbuing"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": "The profit rate assumes trips per hour. Your actual profit may be higher or lower depending on your speed.\n\nUsing the War's Retreat Teleport to bank, then teleporting to Lunar Island with Moonclan Teleport is the optimal way to craft astral runes. Players can do approximately 100 runs per hour via this method by using surge and dive during runs. Without teleporting, the number of runs per hour drops significantly, to approximately 60.\n\nWith the infinity ethereal outfit, an abyssal titan summoned, small through massive pouches and a powerburst of sorcery, players can hold up to 102 essence per trip. Players should put the runes needed for Moonclan Teleport in a large rune pouch to save inventory space. \n\nCreate a preset with all the required items for your trips. Pouches can be filled by loading the preset. After filling your pouches and ethereal set, run outside the Lunar Isle wall, south then east past the suqahs. Once at the astral altar, craft your runes and then teleport to War's Retreat. Fill your pouches again, then cast Moonclan Teleport and begin anew.\n\nIf you do not have an War's Retreat Teleport, you could cast Moonclan Teleport and use the Lunar Isle bank; however this is slightly slower. The lodestone teleport is also an option, however this is not recommended due to the large delay when casting it.\n\nIf the player does not have the expansive pouch, then it is recommended to have the Pouch Protector relic active, as it prevents pouches from degrading. Alternatively, players can cast the Repair Rune Pouch spell unlocked from Livid Farm—or NPC Contact spell to contact the dark mage—to repair pouches as they degrade if the relic is not unlocked or if all three monolith slots are filled.\n\nIf you have a second preset with the runes to cast the NPC contact spell and use a hotkey to activate the spell, you can cut down on the amount of time spent repairing pouches if the relic or pouch protect spells are not options for you. A free method of repairing pouches would be to traverse into the abyss and speak with the dark mage in person. As the abyss is in the wilderness, players should proceed on this route with caution.\n\nYou can use a bank preset with a combined Catalyst fragment plus Infinity ethereal outfit to prevent medium, large and giant pouches from degrading if you do not have the Pouch Protector relic unlocked.\n\nCompleting Hero's Welcome will allow players to craft 5% more runes.",
+        "freshDescription": "The profit rate assumes trips per hour. Your actual profit may be higher or lower depending on your speed.\n\nUsing the War's Retreat Teleport to bank, then teleporting to Lunar Island with Moonclan Teleport is the optimal way to craft astral runes. Players can do approximately 100 runs per hour via this method by using surge and dive during runs. Without teleporting, the number of runs per hour drops significantly, to approximately 60.\n\nWith the infinity ethereal outfit, an abyssal titan summoned, small through massive pouches and a powerburst of sorcery, players can hold up to 102 essence per trip. Players should put the runes needed for Moonclan Teleport in a large rune pouch to save inventory space. \n\nCreate a preset with all the required items for your trips. Pouches can be filled by loading the preset. After filling your pouches and ethereal set, run outside the Lunar Isle wall, south then east past the suqahs. Once at the astral altar, craft your runes and then teleport to War's Retreat. Fill your pouches again, then cast Moonclan Teleport and begin anew.\n\nIf you do not have an War's Retreat Teleport, you could cast Moonclan Teleport and use the Lunar Isle bank; however this is slightly slower. The lodestone teleport is also an option, however this is not recommended due to the large delay when casting it.\n\nIf the player does not have the expansive pouch, then it is recommended to have the Pouch Protector relic active, as it prevents pouches from degrading. Alternatively, players can cast the Repair Rune Pouch spell unlocked from Livid Farm—or NPC Contact spell to contact the dark mage—to repair pouches as they degrade if the relic is not unlocked or if all three monolith slots are filled.\n\nIf you have a second preset with the runes to cast the NPC contact spell and use a hotkey to activate the spell, you can cut down on the amount of time spent repairing pouches if the relic or pouch protect spells are not options for you. A free method of repairing pouches would be to traverse into the abyss and speak with the dark mage in person. As the abyss is in the wilderness, players should proceed on this route with caution.\n\nYou can use a bank preset with a combined Catalyst fragment plus Infinity ethereal outfit to prevent medium, large and giant pouches from degrading if you do not have the Pouch Protector relic unlocked.\n\nCompleting Hero's Welcome will allow players to craft 5% more runes.",
+        "fingerprintMatch": true,
+        "storedFingerprint": 2082011479,
+        "freshFingerprint": 2082011479,
+        "worksheetFingerprint": 2082011479,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Crafting astral runes through the Abyss",
+      "title": "Crafting Astral runes through the Abyss",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 1053217,
+        "storedPageId": 1053217,
+        "freshPageId": 1053217,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Crafting Astral runes through the Abyss",
+        "freshName": "Crafting Astral runes through the Abyss",
+        "categoryMatch": true,
+        "storedCategory": "Processing",
+        "freshCategory": "Processing",
+        "membersMatch": true,
+        "storedMembers": null,
+        "freshMembers": null,
+        "profitMatch": true,
+        "storedProfit": 29401836,
+        "freshProfit": 29401836,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 40"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 105"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 91"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 82"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 68"
+          },
+          {
+            "type": "item",
+            "label": "Wilderness sword 1"
+          },
+          {
+            "type": "item",
+            "label": "Expansive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting pouches"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Crystal binding rod"
+          },
+          {
+            "type": "item",
+            "label": "Ring of imbuing"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting cape"
+          },
+          {
+            "type": "item",
+            "label": "Powerburst of sorcery"
+          },
+          {
+            "type": "quest",
+            "label": "Lunar Diplomacy"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "other",
+            "label": "Elite Wilderness achievements"
+          },
+          {
+            "type": "other",
+            "label": "Pouch Protector"
+          },
+          {
+            "type": "other",
+            "label": "Repair Rune Pouch"
+          },
+          {
+            "type": "other",
+            "label": "Nexus Mod"
+          },
+          {
+            "type": "other",
+            "label": "Dive"
+          },
+          {
+            "type": "other",
+            "label": "Bladed Dive"
+          },
+          {
+            "type": "other",
+            "label": "Mobile"
+          },
+          {
+            "type": "other",
+            "label": "Shadow's Grace"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 40"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 105"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 91"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 82"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 68"
+          },
+          {
+            "type": "item",
+            "label": "Wilderness sword 1"
+          },
+          {
+            "type": "item",
+            "label": "Expansive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting pouches"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Crystal binding rod"
+          },
+          {
+            "type": "item",
+            "label": "Ring of imbuing"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting cape"
+          },
+          {
+            "type": "item",
+            "label": "Powerburst of sorcery"
+          },
+          {
+            "type": "quest",
+            "label": "Lunar Diplomacy"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "other",
+            "label": "Elite Wilderness achievements"
+          },
+          {
+            "type": "other",
+            "label": "Pouch Protector"
+          },
+          {
+            "type": "other",
+            "label": "Repair Rune Pouch"
+          },
+          {
+            "type": "other",
+            "label": "Nexus Mod"
+          },
+          {
+            "type": "other",
+            "label": "Dive"
+          },
+          {
+            "type": "other",
+            "label": "Bladed Dive"
+          },
+          {
+            "type": "other",
+            "label": "Mobile"
+          },
+          {
+            "type": "other",
+            "label": "Shadow's Grace"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": "The numbers listed above assume the following factors are in use:\n- 300% experience boost from Savvy runecrafting\n- Wilderness sword\n- Expansive pouch\n- Infinity ethereal outfit\n- Crystal binding rod\n- Ring of imbuing\n- Using 30 doses of powerburst of sorcery per hour\n- Hero's Welcome\n- Elite Wilderness achievements\n- An off-hand weapon or shield with the mobile perk\n- Abyssal titan\n\nWith optimised dives and surges, one can expect around 120–150 trips an hour, while without using any mobility abilities, one can expect 94–112 trips an hour.\n\nThe Mage of Zamorak is located in low-level wilderness, near the source of the River Lum. Make sure PvP is toggled off by talking to Vala in Edgeville. The suggested outfit is as follows (make sure enhanced excalibur has the Mobile perk and that the Wilderness sword is in the inventory):\n\nA typical trip would look like:\n- Open bank and load preset (or right-click bank and load last preset)\n- All pouches and outfit should have their inventory filled with pure essence already\n- Run to wilderness wall (surge when you can do so in a straight line to the wall)\n- Cross the wall\n- Dive or Bladed Dive immediately after crossing the wall\n- Surge after passing the tree to go deeper into the wilderness\n- Click on Zamorak mage to teleport (you can configure teleport to be the left-click option by right-clicking him and selecting configure)\n- Run towards the astral portal and click on it.\n- Drink a powerburst of sorcery if off cooldown, then craft the runes\n- Teleport to Edgeville bank with the wilderness sword.\n- Repeat from step 1.",
+        "freshDescription": "The numbers listed above assume the following factors are in use:\n- 300% experience boost from Savvy runecrafting\n- Wilderness sword\n- Expansive pouch\n- Infinity ethereal outfit\n- Crystal binding rod\n- Ring of imbuing\n- Using 30 doses of powerburst of sorcery per hour\n- Hero's Welcome\n- Elite Wilderness achievements\n- An off-hand weapon or shield with the mobile perk\n- Abyssal titan\n\nWith optimised dives and surges, one can expect around 120–150 trips an hour, while without using any mobility abilities, one can expect 94–112 trips an hour.\n\nThe Mage of Zamorak is located in low-level wilderness, near the source of the River Lum. Make sure PvP is toggled off by talking to Vala in Edgeville. The suggested outfit is as follows (make sure enhanced excalibur has the Mobile perk and that the Wilderness sword is in the inventory):\n\nA typical trip would look like:\n- Open bank and load preset (or right-click bank and load last preset)\n- All pouches and outfit should have their inventory filled with pure essence already\n- Run to wilderness wall (surge when you can do so in a straight line to the wall)\n- Cross the wall\n- Dive or Bladed Dive immediately after crossing the wall\n- Surge after passing the tree to go deeper into the wilderness\n- Click on Zamorak mage to teleport (you can configure teleport to be the left-click option by right-clicking him and selecting configure)\n- Run towards the astral portal and click on it.\n- Drink a powerburst of sorcery if off cooldown, then craft the runes\n- Teleport to Edgeville bank with the wilderness sword.\n- Repeat from step 1.",
+        "fingerprintMatch": true,
+        "storedFingerprint": 2520699342,
+        "freshFingerprint": 2520699342,
+        "worksheetFingerprint": 2520699342,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Crafting battlestaves",
+      "title": "Crafting water battlestaves",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 861335,
+        "storedPageId": 861335,
+        "freshPageId": 861335,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Crafting water battlestaves",
+        "freshName": "Crafting water battlestaves",
+        "categoryMatch": true,
+        "storedCategory": "Processing",
+        "freshCategory": "Processing",
+        "membersMatch": true,
+        "storedMembers": 1,
+        "freshMembers": true,
+        "profitMatch": true,
+        "storedProfit": 1137500,
+        "freshProfit": 1137500,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 54"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 54"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": null,
+        "freshDescription": null,
+        "fingerprintMatch": true,
+        "storedFingerprint": 1624864133,
+        "freshFingerprint": 1624864133,
+        "worksheetFingerprint": 1624864133,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Crafting blood runes through the Abyss",
+      "title": "Crafting blood runes through the Abyss",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 380214,
+        "storedPageId": 380214,
+        "freshPageId": 380214,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Crafting blood runes through the Abyss",
+        "freshName": "Crafting blood runes through the Abyss",
+        "categoryMatch": true,
+        "storedCategory": "Processing",
+        "freshCategory": "Processing",
+        "membersMatch": true,
+        "storedMembers": null,
+        "freshMembers": null,
+        "profitMatch": true,
+        "storedProfit": 22364285,
+        "freshProfit": 22364285,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 77"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 105"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 91"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 85"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 68"
+          },
+          {
+            "type": "item",
+            "label": "Expansive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting pouches"
+          },
+          {
+            "type": "item",
+            "label": "Wilderness sword 4"
+          },
+          {
+            "type": "item",
+            "label": "Morytania legs 2"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Crystal binding rod"
+          },
+          {
+            "type": "item",
+            "label": "Polishing"
+          },
+          {
+            "type": "item",
+            "label": "Ring of imbuing"
+          },
+          {
+            "type": "quest",
+            "label": "Legacy of Seergaze"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "other",
+            "label": "Medium Morytania achievements"
+          },
+          {
+            "type": "other",
+            "label": "Elite Wilderness achievements"
+          },
+          {
+            "type": "other",
+            "label": "Dive"
+          },
+          {
+            "type": "other",
+            "label": "Bladed Dive"
+          },
+          {
+            "type": "other",
+            "label": "Double Surge codex"
+          },
+          {
+            "type": "other",
+            "label": "Nexus Mod"
+          },
+          {
+            "type": "other",
+            "label": "Pouch Protector"
+          },
+          {
+            "type": "other",
+            "label": "Mobile"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 77"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 105"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 91"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 85"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 68"
+          },
+          {
+            "type": "item",
+            "label": "Expansive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting pouches"
+          },
+          {
+            "type": "item",
+            "label": "Wilderness sword 4"
+          },
+          {
+            "type": "item",
+            "label": "Morytania legs 2"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Crystal binding rod"
+          },
+          {
+            "type": "item",
+            "label": "Polishing"
+          },
+          {
+            "type": "item",
+            "label": "Ring of imbuing"
+          },
+          {
+            "type": "quest",
+            "label": "Legacy of Seergaze"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "other",
+            "label": "Medium Morytania achievements"
+          },
+          {
+            "type": "other",
+            "label": "Elite Wilderness achievements"
+          },
+          {
+            "type": "other",
+            "label": "Dive"
+          },
+          {
+            "type": "other",
+            "label": "Bladed Dive"
+          },
+          {
+            "type": "other",
+            "label": "Double Surge codex"
+          },
+          {
+            "type": "other",
+            "label": "Nexus Mod"
+          },
+          {
+            "type": "other",
+            "label": "Pouch Protector"
+          },
+          {
+            "type": "other",
+            "label": "Mobile"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": null,
+        "freshDescription": null,
+        "fingerprintMatch": true,
+        "storedFingerprint": 63220813,
+        "freshFingerprint": 63220813,
+        "worksheetFingerprint": 63220813,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Crafting carapace boots",
+      "title": "Crafting carapace boots",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 715944,
+        "storedPageId": 715944,
+        "freshPageId": 715944,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Crafting carapace boots",
+        "freshName": "Crafting carapace boots",
+        "categoryMatch": true,
+        "storedCategory": "Processing",
+        "freshCategory": "Processing",
+        "membersMatch": true,
+        "storedMembers": 0,
+        "freshMembers": false,
+        "profitMatch": true,
+        "storedProfit": 579390,
+        "freshProfit": 579390,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 31"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 31"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": "The player should make a preset of 27 threads and 27 carapace. It should take you 52 seconds to craft 27 carapace boots (with banking). You should be able to craft 1.869 carapace boots an hour. All of the 1,869 threads won't be needed because 1 thread may be used to craft multiple items. It should be noted that carapace may be hard to buy at the Grand Exchange. It's recommended to do this 1 hour at a time since the carapace boots may be hard to sell but they should be able to sell slow overtime. The player may do other money making methods in the meantime while waiting for the item to buy/sell. It's possible to craft other carapace items if carapace boots are currently selling slow.",
+        "freshDescription": "The player should make a preset of 27 threads and 27 carapace. It should take you 52 seconds to craft 27 carapace boots (with banking). You should be able to craft 1.869 carapace boots an hour. All of the 1,869 threads won't be needed because 1 thread may be used to craft multiple items. It should be noted that carapace may be hard to buy at the Grand Exchange. It's recommended to do this 1 hour at a time since the carapace boots may be hard to sell but they should be able to sell slow overtime. The player may do other money making methods in the meantime while waiting for the item to buy/sell. It's possible to craft other carapace items if carapace boots are currently selling slow.",
+        "fingerprintMatch": true,
+        "storedFingerprint": 3142276102,
+        "freshFingerprint": 3142276102,
+        "worksheetFingerprint": 3142276102,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Crafting carapace gloves",
+      "title": "Crafting carapace gloves",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 715943,
+        "storedPageId": 715943,
+        "freshPageId": 715943,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Crafting carapace gloves",
+        "freshName": "Crafting carapace gloves",
+        "categoryMatch": true,
+        "storedCategory": "Processing",
+        "freshCategory": "Processing",
+        "membersMatch": true,
+        "storedMembers": 0,
+        "freshMembers": false,
+        "profitMatch": true,
+        "storedProfit": 493416,
+        "freshProfit": 493416,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 30"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 30"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": "The player should make a preset of 27 threads and 27 carapaces. It should take you 52 seconds to craft 27 carapce gloves (with banking). You should be able to craft 1,869 carapace gloves an hour. All of the 1,869 threads won't be needed because 1 thread may be used to craft multiple items. It should be notet that carapace may be hard to buy at the Grand Exchange. It's recommended to do this 1 hour at a time since the carapace gloves may be hard to sell but they should be able to sell slow overtime. The player may do other money making methods in the meantime while waiting for the item to buy/sell. It's possible to craft other carapace items if carapace gloves are currently selling slow.",
+        "freshDescription": "The player should make a preset of 27 threads and 27 carapaces. It should take you 52 seconds to craft 27 carapce gloves (with banking). You should be able to craft 1,869 carapace gloves an hour. All of the 1,869 threads won't be needed because 1 thread may be used to craft multiple items. It should be notet that carapace may be hard to buy at the Grand Exchange. It's recommended to do this 1 hour at a time since the carapace gloves may be hard to sell but they should be able to sell slow overtime. The player may do other money making methods in the meantime while waiting for the item to buy/sell. It's possible to craft other carapace items if carapace gloves are currently selling slow.",
+        "fingerprintMatch": true,
+        "storedFingerprint": 1489136625,
+        "freshFingerprint": 1489136625,
+        "worksheetFingerprint": 1489136625,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Crafting carapace legs",
+      "title": "Crafting carapace legs",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 715946,
+        "storedPageId": 715946,
+        "freshPageId": 715946,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Crafting carapace legs",
+        "freshName": "Crafting carapace legs",
+        "categoryMatch": true,
+        "storedCategory": "Processing",
+        "freshCategory": "Processing",
+        "membersMatch": true,
+        "storedMembers": 0,
+        "freshMembers": false,
+        "profitMatch": true,
+        "storedProfit": 1044000,
+        "freshProfit": 1044000,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 34"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 34"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": "The player should make a preset of 13 threads and 26 carapace. It should take you 26 seconds to craft 13 carapace legs (with banking). You should be able to craft 1,800 carapace legs an hour. Not all of the thread will be needed, because one thread may be used to craft multiple items. It should be noted that carapace may be hard to buy at the Grand Exchange. It is recommended to do this one hour at a time, because the carapace legs may be hard to sell. The player may do other money making methods in the meantime while waiting for the item to buy and sell. It is possible to craft other carapace items if carapace legs are currently selling slow.",
+        "freshDescription": "The player should make a preset of 13 threads and 26 carapace. It should take you 26 seconds to craft 13 carapace legs (with banking). You should be able to craft 1,800 carapace legs an hour. Not all of the thread will be needed, because one thread may be used to craft multiple items. It should be noted that carapace may be hard to buy at the Grand Exchange. It is recommended to do this one hour at a time, because the carapace legs may be hard to sell. The player may do other money making methods in the meantime while waiting for the item to buy and sell. It is possible to craft other carapace items if carapace legs are currently selling slow.",
+        "fingerprintMatch": true,
+        "storedFingerprint": 3894677073,
+        "freshFingerprint": 3894677073,
+        "worksheetFingerprint": 3894677073,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Crafting clockwork",
+      "title": "Crafting clockwork",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 724126,
+        "storedPageId": 724126,
+        "freshPageId": 724126,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Crafting clockwork",
+        "freshName": "Crafting clockwork",
+        "categoryMatch": true,
+        "storedCategory": "Processing",
+        "freshCategory": "Processing",
+        "membersMatch": true,
+        "storedMembers": 1,
+        "freshMembers": true,
+        "profitMatch": true,
+        "storedProfit": 1334760,
+        "freshProfit": 1334760,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 8"
+          },
+          {
+            "type": "skill",
+            "label": "Construction 25"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 8"
+          },
+          {
+            "type": "skill",
+            "label": "Construction 25"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": "This article assumes the Lodestone Network is used to teleport to the Taverley lodestone and enter the player-owned house there (House Teleport can be used with 40 Magic, it is faster but consume runes), and a Beast of Burden is not used. Banking can be done via various teleportation methods (e.g. ring of duelling, or a mounted amulet of glory in the Quest Hall requiring 47 Construction). Each trip can be done within 2 minutes (30 trips an hour assumed).\n\nAlternatively, if you have access to the Ithell district and an attuned crystal teleport seed, you can teleport to the Ithell district bank chest directly and then move east to the nearby POH portal.",
+        "freshDescription": "This article assumes the Lodestone Network is used to teleport to the Taverley lodestone and enter the player-owned house there (House Teleport can be used with 40 Magic, it is faster but consume runes), and a Beast of Burden is not used. Banking can be done via various teleportation methods (e.g. ring of duelling, or a mounted amulet of glory in the Quest Hall requiring 47 Construction). Each trip can be done within 2 minutes (30 trips an hour assumed).\n\nAlternatively, if you have access to the Ithell district and an attuned crystal teleport seed, you can teleport to the Ithell district bank chest directly and then move east to the nearby POH portal.",
+        "fingerprintMatch": true,
+        "storedFingerprint": 1559084806,
+        "freshFingerprint": 1559084806,
+        "worksheetFingerprint": 1559084806,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Crafting cosmic runes",
+      "title": "Crafting cosmic runes",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 457884,
+        "storedPageId": 457884,
+        "freshPageId": 457884,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Crafting cosmic runes",
+        "freshName": "Crafting cosmic runes",
+        "categoryMatch": true,
+        "storedCategory": "Processing",
+        "freshCategory": "Processing",
+        "membersMatch": true,
+        "storedMembers": null,
+        "freshMembers": null,
+        "profitMatch": true,
+        "storedProfit": 1061100,
+        "freshProfit": 1061100,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 59"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 75"
+          },
+          {
+            "type": "skill",
+            "label": "Agility 66"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting pouches"
+          },
+          {
+            "type": "item",
+            "label": "TokKul-Zo"
+          },
+          {
+            "type": "item",
+            "label": "Cosmic talisman"
+          },
+          {
+            "type": "item",
+            "label": "Cosmic tiara"
+          },
+          {
+            "type": "item",
+            "label": "Wicked hood"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Ring of imbuing"
+          },
+          {
+            "type": "quest",
+            "label": "Lost City"
+          },
+          {
+            "type": "quest",
+            "label": "A Fairy Tale II - Cure a Queen"
+          },
+          {
+            "type": "quest",
+            "label": "The Elder Kiln"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 59"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 75"
+          },
+          {
+            "type": "skill",
+            "label": "Agility 66"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting pouches"
+          },
+          {
+            "type": "item",
+            "label": "TokKul-Zo"
+          },
+          {
+            "type": "item",
+            "label": "Cosmic talisman"
+          },
+          {
+            "type": "item",
+            "label": "Cosmic tiara"
+          },
+          {
+            "type": "item",
+            "label": "Wicked hood"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Ring of imbuing"
+          },
+          {
+            "type": "quest",
+            "label": "Lost City"
+          },
+          {
+            "type": "quest",
+            "label": "A Fairy Tale II - Cure a Queen"
+          },
+          {
+            "type": "quest",
+            "label": "The Elder Kiln"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": "Using the TokKul-Zo and fairy rings, you can make about 50 trips to the cosmic altar per hour. With 59 Runecrafting (giving double cosmic runes) and especially 75 Runecrafting (giving access to the giant pouch), this can be highly profitable.\n\nStart out at the TzHaar Fight Cave bank in TzHaar City. Unload pure essence and store it in your pouches, then take out essence for your inventory. Run north and use the fairy ring to teleport to Zanaris. From there, run south to the agility shortcut -- if you have 66 Agility, go through both of them, although you may get stuck and take a small amount of damage before passing through. Run further south and enter the mysterious ruins, and then go directly to the altar. Craft your essence in your inventory and pouches, and then teleport back to the Fight Cave with your TokKul-Zo. If you are unwilling or unable to complete The Elder Kiln to gain the TokKul-Zo, it is possible to use the Wilderness Sword, starting at the Edgeville Bank and running across the river to the fairy ring there. This method is likely to be a little less efficient.\n\nWith this method you can craft about 2700 essence per hour, but without the giant pouch that will drop to about 2150. A massive pouch allows even more runes, although it requires 1,000 Runespan points and degrades into dust. In addition, the Infinity ethereal outfit can store 12 essence.\n\nCompleting Hero's Welcome will allow the player to make 5% more runes.",
+        "freshDescription": "Using the TokKul-Zo and fairy rings, you can make about 50 trips to the cosmic altar per hour. With 59 Runecrafting (giving double cosmic runes) and especially 75 Runecrafting (giving access to the giant pouch), this can be highly profitable.\n\nStart out at the TzHaar Fight Cave bank in TzHaar City. Unload pure essence and store it in your pouches, then take out essence for your inventory. Run north and use the fairy ring to teleport to Zanaris. From there, run south to the agility shortcut -- if you have 66 Agility, go through both of them, although you may get stuck and take a small amount of damage before passing through. Run further south and enter the mysterious ruins, and then go directly to the altar. Craft your essence in your inventory and pouches, and then teleport back to the Fight Cave with your TokKul-Zo. If you are unwilling or unable to complete The Elder Kiln to gain the TokKul-Zo, it is possible to use the Wilderness Sword, starting at the Edgeville Bank and running across the river to the fairy ring there. This method is likely to be a little less efficient.\n\nWith this method you can craft about 2700 essence per hour, but without the giant pouch that will drop to about 2150. A massive pouch allows even more runes, although it requires 1,000 Runespan points and degrades into dust. In addition, the Infinity ethereal outfit can store 12 essence.\n\nCompleting Hero's Welcome will allow the player to make 5% more runes.",
+        "fingerprintMatch": true,
+        "storedFingerprint": 2659480261,
+        "freshFingerprint": 2659480261,
+        "worksheetFingerprint": 2659480261,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Crafting cosmic runes through the Abyss",
+      "title": "Crafting cosmic runes through the Abyss",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 461390,
+        "storedPageId": 461390,
+        "freshPageId": 461390,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Crafting cosmic runes through the Abyss",
+        "freshName": "Crafting cosmic runes through the Abyss",
+        "categoryMatch": true,
+        "storedCategory": "Processing",
+        "freshCategory": "Processing",
+        "membersMatch": true,
+        "storedMembers": null,
+        "freshMembers": null,
+        "profitMatch": true,
+        "storedProfit": 24625370,
+        "freshProfit": 24625370,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 23"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 110"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Dungeoneering 80"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 98"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 68"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 91"
+          },
+          {
+            "type": "item",
+            "label": "Expansive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Wilderness sword 4"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting potion"
+          },
+          {
+            "type": "item",
+            "label": "Powerburst of sorcery"
+          },
+          {
+            "type": "item",
+            "label": "Ring of imbuing"
+          },
+          {
+            "type": "quest",
+            "label": "Lost City"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "other",
+            "label": "Elite Wilderness achievements"
+          },
+          {
+            "type": "other",
+            "label": "Nexus Mod"
+          },
+          {
+            "type": "other",
+            "label": "Mobile"
+          },
+          {
+            "type": "other",
+            "label": "Shadow's Grace"
+          },
+          {
+            "type": "other",
+            "label": "Dive"
+          },
+          {
+            "type": "other",
+            "label": "Bladed Dive"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 23"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 110"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Dungeoneering 80"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 98"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 68"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 91"
+          },
+          {
+            "type": "item",
+            "label": "Expansive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Wilderness sword 4"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting potion"
+          },
+          {
+            "type": "item",
+            "label": "Powerburst of sorcery"
+          },
+          {
+            "type": "item",
+            "label": "Ring of imbuing"
+          },
+          {
+            "type": "quest",
+            "label": "Lost City"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "other",
+            "label": "Elite Wilderness achievements"
+          },
+          {
+            "type": "other",
+            "label": "Nexus Mod"
+          },
+          {
+            "type": "other",
+            "label": "Mobile"
+          },
+          {
+            "type": "other",
+            "label": "Shadow's Grace"
+          },
+          {
+            "type": "other",
+            "label": "Dive"
+          },
+          {
+            "type": "other",
+            "label": "Bladed Dive"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": "At realistic speed, you can do trips to the Cosmic Altar via the Abyss per hour, using the Wilderness sword to teleport back to Edgeville while using the powerburst of sorcery every fourth trip. It also assumes that the player has Wilderness Elite tasks completed for increased magical thread chance.\n\nWith optimised dives and surges, one can expect around 112–138 trips an hour, while without using any mobility abilities, one can expect 90–105 trips an hour.\n\nUsing the expansive pouch, an Abyssal titan, the full Infinity ethereal outfit, and reserving one space for a Powerburst of sorcery, you can hold up to 128 essence per trip, resulting in a profit of coins per trip.\n\nThe Mage of Zamorak is located in low-level wilderness, near the source of the River Lum. Make sure PvP is toggled off at Vala in Edgeville. The suggested outfit is as follows (make sure enhanced excalibur has the Mobile perk and the Wilderness sword is in the inventory):\n\nA typical trip would look like:\n- Open bank and load preset, or load last preset\n- Run to wilderness wall (surge when you can do so in a straight line to the wall)\n- Cross the wall\n- Dive immediately after crossing the wall.\n- Surge after passing the tree to go deeper into the wilderness\n- Click on Zamorak mage to teleport (you can configure teleport to be the left-click option by right-clicking him and selecting configure)\n- Angle yourself in the Abyss and activate Surge to go diagonal toward the cosmic portal. Click the portal just after you press the Surge keybind.\n- Drink a powerburst of sorcery if off cooldown, then craft the runes\n- Teleport to Edgeville bank with the wilderness sword.\n\nRunecrafting potions are also useful at lower levels. Boosts can allow double cosmics runes to be crafted before reaching level 59.\n\nOther helpful items and abilities:\n- Nexus Mod relic will change the Zamorak mage's teleport so that you arrive an the centre of the Abyss\n- Pouch Protector relic will prevent pouches from degrading\n- Dive and Double Surge codex allow for faster trips by speeding up movement",
+        "freshDescription": "At realistic speed, you can do trips to the Cosmic Altar via the Abyss per hour, using the Wilderness sword to teleport back to Edgeville while using the powerburst of sorcery every fourth trip. It also assumes that the player has Wilderness Elite tasks completed for increased magical thread chance.\n\nWith optimised dives and surges, one can expect around 112–138 trips an hour, while without using any mobility abilities, one can expect 90–105 trips an hour.\n\nUsing the expansive pouch, an Abyssal titan, the full Infinity ethereal outfit, and reserving one space for a Powerburst of sorcery, you can hold up to 128 essence per trip, resulting in a profit of coins per trip.\n\nThe Mage of Zamorak is located in low-level wilderness, near the source of the River Lum. Make sure PvP is toggled off at Vala in Edgeville. The suggested outfit is as follows (make sure enhanced excalibur has the Mobile perk and the Wilderness sword is in the inventory):\n\nA typical trip would look like:\n- Open bank and load preset, or load last preset\n- Run to wilderness wall (surge when you can do so in a straight line to the wall)\n- Cross the wall\n- Dive immediately after crossing the wall.\n- Surge after passing the tree to go deeper into the wilderness\n- Click on Zamorak mage to teleport (you can configure teleport to be the left-click option by right-clicking him and selecting configure)\n- Angle yourself in the Abyss and activate Surge to go diagonal toward the cosmic portal. Click the portal just after you press the Surge keybind.\n- Drink a powerburst of sorcery if off cooldown, then craft the runes\n- Teleport to Edgeville bank with the wilderness sword.\n\nRunecrafting potions are also useful at lower levels. Boosts can allow double cosmics runes to be crafted before reaching level 59.\n\nOther helpful items and abilities:\n- Nexus Mod relic will change the Zamorak mage's teleport so that you arrive an the centre of the Abyss\n- Pouch Protector relic will prevent pouches from degrading\n- Dive and Double Surge codex allow for faster trips by speeding up movement",
+        "fingerprintMatch": true,
+        "storedFingerprint": 3943565331,
+        "freshFingerprint": 3943565331,
+        "worksheetFingerprint": 3943565331,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Crafting death runes through the Abyss",
+      "title": "Crafting death runes through the Abyss",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 365478,
+        "storedPageId": 365478,
+        "freshPageId": 365478,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Crafting death runes through the Abyss",
+        "freshName": "Crafting death runes through the Abyss",
+        "categoryMatch": true,
+        "storedCategory": "Processing",
+        "freshCategory": "Processing",
+        "membersMatch": true,
+        "storedMembers": null,
+        "freshMembers": null,
+        "profitMatch": true,
+        "storedProfit": 18811420,
+        "freshProfit": 18811420,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 65"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 105"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "item",
+            "label": "Expansive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Wilderness sword 4"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Powerburst of sorcery (4)"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Ring of imbuing"
+          },
+          {
+            "type": "quest",
+            "label": "Mourning's End Part II"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "other",
+            "label": "Elite Wilderness achievements"
+          },
+          {
+            "type": "other",
+            "label": "Nexus Mod"
+          },
+          {
+            "type": "other",
+            "label": "Mobile"
+          },
+          {
+            "type": "other",
+            "label": "Shadow's Grace"
+          },
+          {
+            "type": "other",
+            "label": "Dive"
+          },
+          {
+            "type": "other",
+            "label": "Bladed Dive"
+          },
+          {
+            "type": "other",
+            "label": "Ring of imbuing"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 65"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 105"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "item",
+            "label": "Expansive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Wilderness sword 4"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Powerburst of sorcery (4)"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting potion (4)"
+          },
+          {
+            "type": "item",
+            "label": "Ring of imbuing"
+          },
+          {
+            "type": "quest",
+            "label": "Mourning's End Part II"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "other",
+            "label": "Elite Wilderness achievements"
+          },
+          {
+            "type": "other",
+            "label": "Nexus Mod"
+          },
+          {
+            "type": "other",
+            "label": "Mobile"
+          },
+          {
+            "type": "other",
+            "label": "Shadow's Grace"
+          },
+          {
+            "type": "other",
+            "label": "Dive"
+          },
+          {
+            "type": "other",
+            "label": "Bladed Dive"
+          },
+          {
+            "type": "other",
+            "label": "Ring of imbuing"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": "The numbers listed assumes using expansive pouch, the Infinity ethereal outfit, and the Abyssal Titan, and running trips per hour while using the powerburst of sorcery every fourth trip. It also assumes that the player has completed the Elite Wilderness tasks to increase the magical thread chance.\n\nWith optimised dives and surges, one can expect around 112–138 trips an hour, while without using any mobility abilities, one can expect 90–105 trips an hour.\n\nUsing the expansive pouch, the Infinity ethereal outfit, and an Abyssal titan, you can hold up to 128 essence per trip, resulting in a profit of coins per trip.\n\nThe Mage of Zamorak is located low-level wilderness, near the source of the River Lum. Make sure PvP is toggled off by talking to Vala in Edgeville. See Abyss#Strategy for more information on how to navigate the abyss.\n\nThe suggested outfit is as follows (make sure enhanced excalibur has the Mobile perk and Wilderness sword is in the inventory):\n\nA typical trip would look like:\n- Open bank and load preset, or load last preset\n- Run to wilderness wall (surge when you can do so in a straight line to the wall)\n- Cross the wall\n- Dive immediately after crossing the wall.\n- Surge after passing the tree to go deeper into the wilderness\n- Click on Zamorak mage to teleport (you can configure teleport to be the left-click option by right-clicking him and selecting configure)\n- Go to the death portal.\n- Drink a powerburst of sorcery if off cooldown, then craft the runes\n- Teleport to Edgeville bank with the wilderness sword.\n- Repeat from step 1.\n\nThe amount of death runes crafted increases at higher levels, up to about 30% at 99, due to the greater likelihood of crafting two runes per essence. Players can use Runecrafting potions to craft death runes without the level 65 requirement.\n\nCompleting Hero's Welcome allows the player to make 5% more runes. Players also have a chance of receiving magical thread (currently worth coins each) while crafting runes via the Abyss.",
+        "freshDescription": "The numbers listed assumes using expansive pouch, the Infinity ethereal outfit, and the Abyssal Titan, and running trips per hour while using the powerburst of sorcery every fourth trip. It also assumes that the player has completed the Elite Wilderness tasks to increase the magical thread chance.\n\nWith optimised dives and surges, one can expect around 112–138 trips an hour, while without using any mobility abilities, one can expect 90–105 trips an hour.\n\nUsing the expansive pouch, the Infinity ethereal outfit, and an Abyssal titan, you can hold up to 128 essence per trip, resulting in a profit of coins per trip.\n\nThe Mage of Zamorak is located low-level wilderness, near the source of the River Lum. Make sure PvP is toggled off by talking to Vala in Edgeville. See Abyss#Strategy for more information on how to navigate the abyss.\n\nThe suggested outfit is as follows (make sure enhanced excalibur has the Mobile perk and Wilderness sword is in the inventory):\n\nA typical trip would look like:\n- Open bank and load preset, or load last preset\n- Run to wilderness wall (surge when you can do so in a straight line to the wall)\n- Cross the wall\n- Dive immediately after crossing the wall.\n- Surge after passing the tree to go deeper into the wilderness\n- Click on Zamorak mage to teleport (you can configure teleport to be the left-click option by right-clicking him and selecting configure)\n- Go to the death portal.\n- Drink a powerburst of sorcery if off cooldown, then craft the runes\n- Teleport to Edgeville bank with the wilderness sword.\n- Repeat from step 1.\n\nThe amount of death runes crafted increases at higher levels, up to about 30% at 99, due to the greater likelihood of crafting two runes per essence. Players can use Runecrafting potions to craft death runes without the level 65 requirement.\n\nCompleting Hero's Welcome allows the player to make 5% more runes. Players also have a chance of receiving magical thread (currently worth coins each) while crafting runes via the Abyss.",
+        "fingerprintMatch": true,
+        "storedFingerprint": 1740150416,
+        "freshFingerprint": 1740150416,
+        "worksheetFingerprint": 1740150416,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Crafting death runes with Tirannwn quiver 3",
+      "title": "Crafting death runes with Tirannwn quiver 3",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 896429,
+        "storedPageId": 896429,
+        "freshPageId": 896429,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Crafting death runes with Tirannwn quiver 3",
+        "freshName": "Crafting death runes with Tirannwn quiver 3",
+        "categoryMatch": true,
+        "storedCategory": "Processing",
+        "freshCategory": "Processing",
+        "membersMatch": true,
+        "storedMembers": 1,
+        "freshMembers": true,
+        "profitMatch": true,
+        "storedProfit": 22397,
+        "freshProfit": 22397,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 65"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 90"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 20"
+          },
+          {
+            "type": "item",
+            "label": "Tirannwn quiver 3"
+          },
+          {
+            "type": "item",
+            "label": "Massive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "quest",
+            "label": "Mourning's End Part II"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "other",
+            "label": "Hard Tirannwn achievements"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 65"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 90"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 20"
+          },
+          {
+            "type": "item",
+            "label": "Tirannwn quiver 3"
+          },
+          {
+            "type": "item",
+            "label": "Massive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "quest",
+            "label": "Mourning's End Part II"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "other",
+            "label": "Hard Tirannwn achievements"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": "The Tirannwn quiver 3 gives 5 free teleports to the Death altar each day. Start at a bank and fill your essence pouches, as well as ethereal body and familiar if you have them. Activate your Tirannwn quiver 3 and use keybind 5 to teleport to the death altar, enter and craft your runes. Teleport back to a bank and repeat another 4 times. This method can be combined with the use of the free teleports from the Wicked hood to get extended use out of your summoning familiar, however, it is generally more profitable to craft other runes with those teleports, see Wicked hood#Profits.",
+        "freshDescription": "The Tirannwn quiver 3 gives 5 free teleports to the Death altar each day. Start at a bank and fill your essence pouches, as well as ethereal body and familiar if you have them. Activate your Tirannwn quiver 3 and use keybind 5 to teleport to the death altar, enter and craft your runes. Teleport back to a bank and repeat another 4 times. This method can be combined with the use of the free teleports from the Wicked hood to get extended use out of your summoning familiar, however, it is generally more profitable to craft other runes with those teleports, see Wicked hood#Profits.",
+        "fingerprintMatch": true,
+        "storedFingerprint": 56696397,
+        "freshFingerprint": 56696397,
+        "worksheetFingerprint": 56696397,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    },
+    {
+      "page": "Money making guide/Crafting decorated urns (no rune)",
+      "title": "Crafting ds (no rune)",
+      "checks": {
+        "pageExists": true,
+        "noRedirect": true,
+        "resolvedPageId": 817542,
+        "storedPageId": 817542,
+        "freshPageId": 817542,
+        "pageIdMatch": true,
+        "nameMatch": true,
+        "storedName": "Crafting ds (no rune)",
+        "freshName": "Crafting ds (no rune)",
+        "categoryMatch": true,
+        "storedCategory": "Processing",
+        "freshCategory": "Processing",
+        "membersMatch": true,
+        "storedMembers": 1,
+        "freshMembers": true,
+        "profitMatch": true,
+        "storedProfit": 9798012,
+        "freshProfit": 9798012,
+        "requirementsMatch": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 76"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 82"
+          },
+          {
+            "type": "item",
+            "label": "Elemental battlestaff"
+          },
+          {
+            "type": "quest",
+            "label": "Lunar Diplomacy"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          }
+        ],
+        "freshRequirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 76"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 82"
+          },
+          {
+            "type": "item",
+            "label": "Elemental battlestaff"
+          },
+          {
+            "type": "quest",
+            "label": "Lunar Diplomacy"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          }
+        ],
+        "descriptionMatch": true,
+        "storedDescription": "Note: This guide updates itself to always be for the most profitable type of decorated urn.\n\nThis guide assumes producing per hour next to a bank (for example at Fort Forinthry). Then fire them using Fire Urn from the lunar spells with an elemental battlestaff equipped to save all elemental runes. This is currently the most profitable urn to make, however, players without the crafting level to make or who wish to make different urns can refer to the table below to see the profits from other options.\n\nAfter purchasing the required soft clay, you can craft any type of unfired decorated urns according to your own preferences. As two clay are required per urn, a Beast of Burden such as a pack yak can be used to carry additional clay. You can try this method using a pottery wheel in the Ithell district of Prifddinas or the Crafting Guild.\n\nAfter all the unfired urns are created, you can now begin firing them using the Fire urn spell. An elemental battlestaff can cover the cost of the elemental runes, which only leaves the astral runes that need to be procured. For both steps (crafting and firing), bank presets are highly recommended. \n\nIf you don't have access to the Fire Urn spell (either because you don't have the Lunar spellbook unlocked or you lack the Magic requirement), you can still fire the urns normally using a pottery oven. However, this is strongly discouraged since firing pottery this way is 5x slower than using the spell, and heavily cuts into the profit per hour.",
+        "freshDescription": "Note: This guide updates itself to always be for the most profitable type of decorated urn.\n\nThis guide assumes producing per hour next to a bank (for example at Fort Forinthry). Then fire them using Fire Urn from the lunar spells with an elemental battlestaff equipped to save all elemental runes. This is currently the most profitable urn to make, however, players without the crafting level to make or who wish to make different urns can refer to the table below to see the profits from other options.\n\nAfter purchasing the required soft clay, you can craft any type of unfired decorated urns according to your own preferences. As two clay are required per urn, a Beast of Burden such as a pack yak can be used to carry additional clay. You can try this method using a pottery wheel in the Ithell district of Prifddinas or the Crafting Guild.\n\nAfter all the unfired urns are created, you can now begin firing them using the Fire urn spell. An elemental battlestaff can cover the cost of the elemental runes, which only leaves the astral runes that need to be procured. For both steps (crafting and firing), bank presets are highly recommended. \n\nIf you don't have access to the Fire Urn spell (either because you don't have the Lunar spellbook unlocked or you lack the Magic requirement), you can still fire the urns normally using a pottery oven. However, this is strongly discouraged since firing pottery this way is 5x slower than using the spell, and heavily cuts into the profit per hour.",
+        "fingerprintMatch": true,
+        "storedFingerprint": 929031482,
+        "freshFingerprint": 929031482,
+        "worksheetFingerprint": 929031482,
+        "worksheetFingerprintMatch": true,
+        "banners": []
+      }
+    }
+  ],
+  "duplicatesByName": [
+    [
+      "collecting white berries",
+      [
+        "Money making guide/Collecting white berries",
+        "Money making guide/Collecting white berries"
+      ]
+    ],
+    [
+      "barrows: rise of the six",
+      [
+        "Money making guide/Completing Barrows: Rise of the Six",
+        "Money making guide/Completing Barrows: Rise of the Six"
+      ]
+    ],
+    [
+      "completing temple of aminishi",
+      [
+        "Money making guide/Completing ED1 - Temple of Aminishi (Solo)",
+        "Money making guide/Completing ED1 - Temple of Aminishi (Solo)"
+      ]
+    ],
+    [
+      "completing dragonkin laboratory",
+      [
+        "Money making guide/Completing ED2 - Dragonkin Laboratory",
+        "Money making guide/Completing ED2 - Dragonkin Laboratory"
+      ]
+    ],
+    [
+      "completing the shadow reef",
+      [
+        "Money making guide/Completing ED3 - Shadow Reef",
+        "Money making guide/Completing ED3 - Shadow Reef"
+      ]
+    ],
+    [
+      "sanctum of rebirth (normal mode)",
+      [
+        "Money making guide/Completing Sanctum of Rebirth",
+        "Money making guide/Completing Sanctum of Rebirth"
+      ]
+    ],
+    [
+      "completing soul reaper tasks",
+      [
+        "Money making guide/Completing Soul Reaper tasks",
+        "Money making guide/Completing Soul Reaper tasks"
+      ]
+    ],
+    [
+      "completing the asuran arsenal",
+      [
+        "Money making guide/Completing the Asuran Arsenal",
+        "Money making guide/Completing the Asuran Arsenal"
+      ]
+    ],
+    [
+      "completing the fight kiln",
+      [
+        "Money making guide/Completing the Fight Kiln",
+        "Money making guide/Completing the Fight Kiln"
+      ]
+    ],
+    [
+      "completing the vault of hereditas",
+      [
+        "Money making guide/Completing the Vault of Hereditas",
+        "Money making guide/Completing the Vault of Hereditas"
+      ]
+    ],
+    [
+      "completing the zamorakian i collection",
+      [
+        "Money making guide/Completing the Zamorakian collection",
+        "Money making guide/Completing the Zamorakian collection"
+      ]
+    ],
+    [
+      "completing the zarosian i collection",
+      [
+        "Money making guide/Completing the Zarosian collection",
+        "Money making guide/Completing the Zarosian collection"
+      ]
+    ],
+    [
+      "making wooden frames in fort forinthry",
+      [
+        "Money making guide/Constructing frames at Fort Forinthry",
+        "Money making guide/Constructing frames at Fort Forinthry"
+      ]
+    ],
+    [
+      "making wooden frames (from logs) in fort forinthry",
+      [
+        "Money making guide/Constructing frames from logs at Fort Forinthry",
+        "Money making guide/Constructing frames from logs at Fort Forinthry"
+      ]
+    ],
+    [
+      "crafting air runes through barbarian village",
+      [
+        "Money making guide/Crafting air runes (free-to-play)",
+        "Money making guide/Crafting air runes (free-to-play)"
+      ]
+    ],
+    [
+      "crafting air runes through the abyss",
+      [
+        "Money making guide/Crafting air runes through the Abyss",
+        "Money making guide/Crafting air runes through the Abyss"
+      ]
+    ],
+    [
+      "crafting air runes with a wicked hood",
+      [
+        "Money making guide/Crafting air runes with a wicked hood",
+        "Money making guide/Crafting air runes with a wicked hood"
+      ]
+    ],
+    [
+      "crafting astral runes",
+      [
+        "Money making guide/Crafting astral runes",
+        "Money making guide/Crafting astral runes"
+      ]
+    ],
+    [
+      "crafting astral runes through the abyss",
+      [
+        "Money making guide/Crafting astral runes through the Abyss",
+        "Money making guide/Crafting astral runes through the Abyss"
+      ]
+    ],
+    [
+      "crafting water battlestaves",
+      [
+        "Money making guide/Crafting battlestaves",
+        "Money making guide/Crafting battlestaves"
+      ]
+    ],
+    [
+      "crafting blood runes through the abyss",
+      [
+        "Money making guide/Crafting blood runes through the Abyss",
+        "Money making guide/Crafting blood runes through the Abyss"
+      ]
+    ],
+    [
+      "crafting carapace boots",
+      [
+        "Money making guide/Crafting carapace boots",
+        "Money making guide/Crafting carapace boots"
+      ]
+    ],
+    [
+      "crafting carapace gloves",
+      [
+        "Money making guide/Crafting carapace gloves",
+        "Money making guide/Crafting carapace gloves"
+      ]
+    ],
+    [
+      "crafting carapace legs",
+      [
+        "Money making guide/Crafting carapace legs",
+        "Money making guide/Crafting carapace legs"
+      ]
+    ],
+    [
+      "crafting clockwork",
+      [
+        "Money making guide/Crafting clockwork",
+        "Money making guide/Crafting clockwork"
+      ]
+    ],
+    [
+      "crafting cosmic runes",
+      [
+        "Money making guide/Crafting cosmic runes",
+        "Money making guide/Crafting cosmic runes"
+      ]
+    ],
+    [
+      "crafting cosmic runes through the abyss",
+      [
+        "Money making guide/Crafting cosmic runes through the Abyss",
+        "Money making guide/Crafting cosmic runes through the Abyss"
+      ]
+    ],
+    [
+      "crafting death runes through the abyss",
+      [
+        "Money making guide/Crafting death runes through the Abyss",
+        "Money making guide/Crafting death runes through the Abyss"
+      ]
+    ],
+    [
+      "crafting death runes with tirannwn quiver 3",
+      [
+        "Money making guide/Crafting death runes with Tirannwn quiver 3",
+        "Money making guide/Crafting death runes with Tirannwn quiver 3"
+      ]
+    ],
+    [
+      "crafting ds (no rune)",
+      [
+        "Money making guide/Crafting decorated urns (no rune)",
+        "Money making guide/Crafting decorated urns (no rune)"
+      ]
+    ]
+  ]
+}

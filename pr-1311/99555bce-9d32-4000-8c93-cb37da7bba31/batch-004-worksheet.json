@@ -1,0 +1,308 @@
+{
+  "batch": 4,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "rows": [
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Collecting white berries:",
+      "page": "Money making guide/Collecting white berries",
+      "version": null,
+      "pageId": 457644,
+      "wikiRevisionId": 3152306737,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Collecting%20white%20berries",
+      "title": "Collecting white berries"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Completing Barrows: Rise of the Six:",
+      "page": "Money making guide/Completing Barrows: Rise of the Six",
+      "version": null,
+      "pageId": 607054,
+      "wikiRevisionId": 1518086264,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Completing%20Barrows:%20Rise%20of%20the%20Six",
+      "title": "Barrows: Rise of the Six"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Completing ED1 - Temple of Aminishi (Solo):",
+      "page": "Money making guide/Completing ED1 - Temple of Aminishi (Solo)",
+      "version": null,
+      "pageId": 899939,
+      "wikiRevisionId": 1201398263,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Completing%20ED1%20-%20Temple%20of%20Aminishi%20(Solo)",
+      "title": "Completing Temple of Aminishi"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Completing ED2 - Dragonkin Laboratory:",
+      "page": "Money making guide/Completing ED2 - Dragonkin Laboratory",
+      "version": null,
+      "pageId": 859547,
+      "wikiRevisionId": 2422513986,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Completing%20ED2%20-%20Dragonkin%20Laboratory",
+      "title": "Completing Dragonkin Laboratory"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Completing ED3 - Shadow Reef:",
+      "page": "Money making guide/Completing ED3 - Shadow Reef",
+      "version": null,
+      "pageId": 859549,
+      "wikiRevisionId": 1898995814,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Completing%20ED3%20-%20Shadow%20Reef",
+      "title": "Completing the Shadow Reef"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Completing Sanctum of Rebirth:",
+      "page": "Money making guide/Completing Sanctum of Rebirth",
+      "version": null,
+      "pageId": 1017320,
+      "wikiRevisionId": 1601336209,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Completing%20Sanctum%20of%20Rebirth",
+      "title": "Sanctum of Rebirth (Normal Mode)"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Completing Soul Reaper tasks:",
+      "page": "Money making guide/Completing Soul Reaper tasks",
+      "version": null,
+      "pageId": 903654,
+      "wikiRevisionId": 4100658086,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Completing%20Soul%20Reaper%20tasks",
+      "title": "Completing Soul Reaper tasks"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Completing the Asuran Arsenal:",
+      "page": "Money making guide/Completing the Asuran Arsenal",
+      "version": null,
+      "pageId": 1094631,
+      "wikiRevisionId": 138871181,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Completing%20the%20Asuran%20Arsenal",
+      "title": "Completing the Asuran Arsenal"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Completing the Fight Kiln:",
+      "page": "Money making guide/Completing the Fight Kiln",
+      "version": null,
+      "pageId": 490117,
+      "wikiRevisionId": 2518364759,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Completing%20the%20Fight%20Kiln",
+      "title": "Completing the Fight Kiln"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Completing the Vault of Hereditas:",
+      "page": "Money making guide/Completing the Vault of Hereditas",
+      "version": null,
+      "pageId": 1094642,
+      "wikiRevisionId": 75077192,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Completing%20the%20Vault%20of%20Hereditas",
+      "title": "Completing the Vault of Hereditas"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Completing the Zamorakian collection:",
+      "page": "Money making guide/Completing the Zamorakian collection",
+      "version": null,
+      "pageId": 873130,
+      "wikiRevisionId": 472135928,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Completing%20the%20Zamorakian%20collection",
+      "title": "Completing the Zamorakian I collection"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Completing the Zarosian collection:",
+      "page": "Money making guide/Completing the Zarosian collection",
+      "version": null,
+      "pageId": 757819,
+      "wikiRevisionId": 1432981211,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Completing%20the%20Zarosian%20collection",
+      "title": "Completing the Zarosian I collection"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Constructing frames at Fort Forinthry:",
+      "page": "Money making guide/Constructing frames at Fort Forinthry",
+      "version": null,
+      "pageId": 931719,
+      "wikiRevisionId": 1067871438,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Constructing%20frames%20at%20Fort%20Forinthry",
+      "title": "Making wooden frames in Fort Forinthry"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Constructing frames from logs at Fort Forinthry:",
+      "page": "Money making guide/Constructing frames from logs at Fort Forinthry",
+      "version": null,
+      "pageId": 1099233,
+      "wikiRevisionId": 3051263007,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Constructing%20frames%20from%20logs%20at%20Fort%20Forinthry",
+      "title": "Making wooden frames (from logs) in Fort Forinthry"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting air runes (free-to-play):",
+      "page": "Money making guide/Crafting air runes (free-to-play)",
+      "version": null,
+      "pageId": 857708,
+      "wikiRevisionId": 865153718,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20air%20runes%20(free-to-play)",
+      "title": "Crafting air runes through Barbarian Village"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting air runes through the Abyss:",
+      "page": "Money making guide/Crafting air runes through the Abyss",
+      "version": null,
+      "pageId": 549760,
+      "wikiRevisionId": 1450036527,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20air%20runes%20through%20the%20Abyss",
+      "title": "Crafting air runes through the Abyss"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting air runes with a wicked hood:",
+      "page": "Money making guide/Crafting air runes with a wicked hood",
+      "version": null,
+      "pageId": 771445,
+      "wikiRevisionId": 2902773439,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20air%20runes%20with%20a%20wicked%20hood",
+      "title": "Crafting air runes with a wicked hood"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting astral runes:",
+      "page": "Money making guide/Crafting astral runes",
+      "version": null,
+      "pageId": 461081,
+      "wikiRevisionId": 2082011479,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20astral%20runes",
+      "title": "Crafting astral runes"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting astral runes through the Abyss:",
+      "page": "Money making guide/Crafting astral runes through the Abyss",
+      "version": null,
+      "pageId": 1053217,
+      "wikiRevisionId": 2520699342,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20astral%20runes%20through%20the%20Abyss",
+      "title": "Crafting Astral runes through the Abyss"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting battlestaves:",
+      "page": "Money making guide/Crafting battlestaves",
+      "version": null,
+      "pageId": 861335,
+      "wikiRevisionId": 1624864133,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20battlestaves",
+      "title": "Crafting water battlestaves"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting blood runes through the Abyss:",
+      "page": "Money making guide/Crafting blood runes through the Abyss",
+      "version": null,
+      "pageId": 380214,
+      "wikiRevisionId": 63220813,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20blood%20runes%20through%20the%20Abyss",
+      "title": "Crafting blood runes through the Abyss"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting carapace boots:",
+      "page": "Money making guide/Crafting carapace boots",
+      "version": null,
+      "pageId": 715944,
+      "wikiRevisionId": 3142276102,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20carapace%20boots",
+      "title": "Crafting carapace boots"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting carapace gloves:",
+      "page": "Money making guide/Crafting carapace gloves",
+      "version": null,
+      "pageId": 715943,
+      "wikiRevisionId": 1489136625,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20carapace%20gloves",
+      "title": "Crafting carapace gloves"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting carapace legs:",
+      "page": "Money making guide/Crafting carapace legs",
+      "version": null,
+      "pageId": 715946,
+      "wikiRevisionId": 3894677073,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20carapace%20legs",
+      "title": "Crafting carapace legs"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting clockwork:",
+      "page": "Money making guide/Crafting clockwork",
+      "version": null,
+      "pageId": 724126,
+      "wikiRevisionId": 1559084806,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20clockwork",
+      "title": "Crafting clockwork"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting cosmic runes:",
+      "page": "Money making guide/Crafting cosmic runes",
+      "version": null,
+      "pageId": 457884,
+      "wikiRevisionId": 2659480261,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20cosmic%20runes",
+      "title": "Crafting cosmic runes"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting cosmic runes through the Abyss:",
+      "page": "Money making guide/Crafting cosmic runes through the Abyss",
+      "version": null,
+      "pageId": 461390,
+      "wikiRevisionId": 3943565331,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20cosmic%20runes%20through%20the%20Abyss",
+      "title": "Crafting cosmic runes through the Abyss"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting death runes through the Abyss:",
+      "page": "Money making guide/Crafting death runes through the Abyss",
+      "version": null,
+      "pageId": 365478,
+      "wikiRevisionId": 1740150416,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20death%20runes%20through%20the%20Abyss",
+      "title": "Crafting death runes through the Abyss"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting death runes with Tirannwn quiver 3:",
+      "page": "Money making guide/Crafting death runes with Tirannwn quiver 3",
+      "version": null,
+      "pageId": 896429,
+      "wikiRevisionId": 56696397,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20death%20runes%20with%20Tirannwn%20quiver%203",
+      "title": "Crafting death runes with Tirannwn quiver 3"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting decorated urns (no rune):",
+      "page": "Money making guide/Crafting decorated urns (no rune)",
+      "version": null,
+      "pageId": 817542,
+      "wikiRevisionId": 929031482,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20decorated%20urns%20(no%20rune)",
+      "title": "Crafting ds (no rune)"
+    }
+  ]
+}
