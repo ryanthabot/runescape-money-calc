@@ -1,0 +1,63 @@
+{
+  "ledger": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs-audit-020\\ledger\\method-reviews.json + C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs-audit-020\\ledger\\method-reviews + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\e95986a4\\backend\\src\\data\\method-reviews\\batch-020.json",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs-audit-020\\data",
+  "batch": 20,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "unreviewedRows": [],
+  "resolvedWithStatus": [
+    {
+      "identityKey": "guide:rs3:Money making guide/Stringing longbows:",
+      "title": "Stringing longbows",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki itself no longer offers the method as playable: its Mmgtable carries |Exclude = Yes (the wiki files exactly those pages under Category:Obsolete money making guides, and the live category lists the page)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Stringing oak shortbows:",
+      "title": "Stringing oak shortbows",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki itself no longer offers the method as playable: its Mmgtable carries |Exclude = Yes (the live Category:Obsolete money making guides lists the page)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Stringing shortbows:",
+      "title": "Stringing shortbows",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki itself no longer offers the method as playable: its Mmgtable carries |Exclude = Yes (the live Category:Obsolete money making guides lists the page)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Stringing yew shortbows:",
+      "title": "Stringing yew shortbows",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki itself no longer offers the method as playable: its Mmgtable carries |Exclude = Yes (the live Category:Obsolete money making guides lists the page)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Taking onions from larder:",
+      "title": "Taking onions from larder",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki itself no longer offers the method as playable: both of its Mmgtable invocations carry |Exclude = Yes (the live Category:Obsolete money making guides lists the page)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Taking vials of water from the botanist's workbench:",
+      "title": "Taking vials of water from the botanist's workbench",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page for deletion: it carries {{Rfd}} with no parameter — 'This page is being considered for deletion' at RuneScape:Requests for deletion — so its content is not settled reference data while the nomination stands."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Tanning cowhides into leather:",
+      "title": "Tanning cowhide into leather",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki itself no longer offers the method as playable: its Mmgtable carries |Exclude = Yes (the live Category:Obsolete money making guides lists the page)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Tipping bakriminel bolts:",
+      "title": "Fletching Opal bakriminel bolts",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki itself no longer offers the method as playable: 10 of its 11 tabbed Mmgtable invocations (every bolt tier but Dragonstone's) carry |Exclude = Yes, and the live Category:Obsolete money making guides lists the page."
+    }
+  ],
+  "unmatchedEntries": [],
+  "changedSources": [],
+  "duplicateCount": 0,
+  "ok": true
+}

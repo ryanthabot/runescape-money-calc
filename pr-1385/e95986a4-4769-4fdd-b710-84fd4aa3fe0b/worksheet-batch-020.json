@@ -1,0 +1,308 @@
+{
+  "batch": 20,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "rows": [
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Spinning starbloom flowers into cloth:",
+      "page": "Money making guide/Spinning starbloom flowers into cloth",
+      "version": null,
+      "pageId": 1081556,
+      "wikiRevisionId": 3879317326,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Spinning%20starbloom%20flowers%20into%20cloth",
+      "title": "Spinning starbloom cloth from starbloom flowers"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Spinning wool:",
+      "page": "Money making guide/Spinning wool",
+      "version": null,
+      "pageId": 293801,
+      "wikiRevisionId": 3207855737,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Spinning%20wool",
+      "title": "Spinning wool"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Stealing cave goblin wire:",
+      "page": "Money making guide/Stealing cave goblin wire",
+      "version": null,
+      "pageId": 622476,
+      "wikiRevisionId": 1817273362,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Stealing%20cave%20goblin%20wire",
+      "title": "Stealing cave goblin wire"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Stealing from vegetable stalls:",
+      "page": "Money making guide/Stealing from vegetable stalls",
+      "version": null,
+      "pageId": 751739,
+      "wikiRevisionId": 3785334032,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Stealing%20from%20vegetable%20stalls",
+      "title": "Stealing from Vegetable Stalls"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Stringing longbows:",
+      "page": "Money making guide/Stringing longbows",
+      "version": null,
+      "pageId": 715894,
+      "wikiRevisionId": 1406467941,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Stringing%20longbows",
+      "title": "Stringing longbows"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Stringing magic longbows:",
+      "page": "Money making guide/Stringing magic longbows",
+      "version": null,
+      "pageId": 715908,
+      "wikiRevisionId": 363027240,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Stringing%20magic%20longbows",
+      "title": "Stringing magic longbows"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Stringing magic shortbows:",
+      "page": "Money making guide/Stringing magic shortbows",
+      "version": null,
+      "pageId": 715904,
+      "wikiRevisionId": 3926599132,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Stringing%20magic%20shortbows",
+      "title": "Stringing magic shortbows"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Stringing maple longbows:",
+      "page": "Money making guide/Stringing maple longbows",
+      "version": null,
+      "pageId": 715901,
+      "wikiRevisionId": 858068793,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Stringing%20maple%20longbows",
+      "title": "Stringing maple longbows"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Stringing maple shortbows:",
+      "page": "Money making guide/Stringing maple shortbows",
+      "version": null,
+      "pageId": 715900,
+      "wikiRevisionId": 3750257470,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Stringing%20maple%20shortbows",
+      "title": "Stringing maple shortbows"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Stringing oak longbows:",
+      "page": "Money making guide/Stringing oak longbows",
+      "version": null,
+      "pageId": 715896,
+      "wikiRevisionId": 2991634944,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Stringing%20oak%20longbows",
+      "title": "Stringing oak longbows"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Stringing oak shortbows:",
+      "page": "Money making guide/Stringing oak shortbows",
+      "version": null,
+      "pageId": 715895,
+      "wikiRevisionId": 1080060530,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Stringing%20oak%20shortbows",
+      "title": "Stringing oak shortbows"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Stringing shortbows:",
+      "page": "Money making guide/Stringing shortbows",
+      "version": null,
+      "pageId": 715893,
+      "wikiRevisionId": 1220363052,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Stringing%20shortbows",
+      "title": "Stringing shortbows"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Stringing willow longbows:",
+      "page": "Money making guide/Stringing willow longbows",
+      "version": null,
+      "pageId": 715899,
+      "wikiRevisionId": 3975192277,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Stringing%20willow%20longbows",
+      "title": "Stringing willow longbows"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Stringing yew longbows:",
+      "page": "Money making guide/Stringing yew longbows",
+      "version": null,
+      "pageId": 715903,
+      "wikiRevisionId": 4247804919,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Stringing%20yew%20longbows",
+      "title": "Stringing yew longbows"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Stringing yew shortbows:",
+      "page": "Money making guide/Stringing yew shortbows",
+      "version": null,
+      "pageId": 715902,
+      "wikiRevisionId": 3507442882,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Stringing%20yew%20shortbows",
+      "title": "Stringing yew shortbows"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Superheating runite ore:",
+      "page": "Money making guide/Superheating runite ore",
+      "version": null,
+      "pageId": 460350,
+      "wikiRevisionId": 857761521,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Superheating%20runite%20ore",
+      "title": "Superheating runite ore"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Swarm fishing:",
+      "page": "Money making guide/Swarm fishing",
+      "version": null,
+      "pageId": 998458,
+      "wikiRevisionId": 2624099751,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Swarm%20fishing",
+      "title": "Swarm fishing"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Taking eggs from larder:",
+      "page": "Money making guide/Taking eggs from larder",
+      "version": null,
+      "pageId": 808228,
+      "wikiRevisionId": 3368172614,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Taking%20eggs%20from%20larder",
+      "title": "Taking eggs from a larder"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Taking onions from larder:",
+      "page": "Money making guide/Taking onions from larder",
+      "version": null,
+      "pageId": 904894,
+      "wikiRevisionId": 958708309,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Taking%20onions%20from%20larder",
+      "title": "Taking onions from larder"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Taking vials of water from the botanist's workbench:",
+      "page": "Money making guide/Taking vials of water from the botanist's workbench",
+      "version": null,
+      "pageId": 861608,
+      "wikiRevisionId": 2767781714,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Taking%20vials%20of%20water%20from%20the%20botanist's%20workbench",
+      "title": "Taking vials of water from the botanist's workbench"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Tanning cowhides into leather:",
+      "page": "Money making guide/Tanning cowhides into leather",
+      "version": null,
+      "pageId": 714767,
+      "wikiRevisionId": 1985109784,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Tanning%20cowhides%20into%20leather",
+      "title": "Tanning cowhide into leather"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Tanning hides:",
+      "page": "Money making guide/Tanning hides",
+      "version": null,
+      "pageId": 715114,
+      "wikiRevisionId": 1867608757,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Tanning%20hides",
+      "title": "Tanning Green dragonhides"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Tanning royal dragonhide with Make Leather:",
+      "page": "Money making guide/Tanning royal dragonhide with Make Leather",
+      "version": null,
+      "pageId": 460905,
+      "wikiRevisionId": 2021724735,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Tanning%20royal%20dragonhide%20with%20Make%20Leather",
+      "title": "Tanning Royal dragonhide with Make Leather"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Tipping bakriminel bolts:",
+      "page": "Money making guide/Tipping bakriminel bolts",
+      "version": null,
+      "pageId": 1029088,
+      "wikiRevisionId": 2536923082,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Tipping%20bakriminel%20bolts",
+      "title": "Fletching Opal bakriminel bolts"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Transmuting onyx dust:",
+      "page": "Money making guide/Transmuting onyx dust",
+      "version": null,
+      "pageId": 636955,
+      "wikiRevisionId": 712414921,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Transmuting%20onyx%20dust",
+      "title": "Transmuting onyx dust"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Using the auto disassembler mk. II to make empty divine charge:",
+      "page": "Money making guide/Using the auto disassembler mk. II to make empty divine charge",
+      "version": null,
+      "pageId": 835121,
+      "wikiRevisionId": 175207668,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Using%20the%20auto%20disassembler%20mk.%20II%20to%20make%20empty%20divine%20charge",
+      "title": "Using the auto disassembler mk. II to make divine charge (empty)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Adding herbs to incense sticks:Kwuarm",
+      "page": "Money making guide/Adding herbs to incense sticks",
+      "version": "Kwuarm",
+      "pageId": 805543,
+      "wikiRevisionId": 2455675920,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Adding%20herbs%20to%20incense%20sticks",
+      "title": "Adding herbs to incense sticks (Kwuarm)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Adding herbs to incense sticks:Lantadyme",
+      "page": "Money making guide/Adding herbs to incense sticks",
+      "version": "Lantadyme",
+      "pageId": 805543,
+      "wikiRevisionId": 2455675920,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Adding%20herbs%20to%20incense%20sticks",
+      "title": "Adding herbs to incense sticks (Lantadyme)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Adding herbs to incense sticks:Spirit weed",
+      "page": "Money making guide/Adding herbs to incense sticks",
+      "version": "Spirit weed",
+      "pageId": 805543,
+      "wikiRevisionId": 2455675920,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Adding%20herbs%20to%20incense%20sticks",
+      "title": "Adding herbs to incense sticks (Spirit weed)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Adding herbs to incense sticks:Torstol",
+      "page": "Money making guide/Adding herbs to incense sticks",
+      "version": "Torstol",
+      "pageId": 805543,
+      "wikiRevisionId": 2455675920,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Adding%20herbs%20to%20incense%20sticks",
+      "title": "Adding herbs to incense sticks (Torstol)"
+    }
+  ]
+}
