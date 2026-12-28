@@ -1,0 +1,25 @@
+Reproduction probe: %TEMP%\opencode\batch043\probes\probe-batch43-state.js
+It asserts (1) backend/src/data/method-reviews/batch-043.json does not exist,
+(2) every worksheet identity carries review_status 'unreviewed' in the fresh
+scratch harvest, and (3) the batch's validation cannot pass without the file.
+
+--- BEFORE the fix (the audit's starting state, run after the first harvest) ---
+
+[probe] OK backend/src/data/method-reviews/batch-043.json does not exist yet
+[probe] corpus review_status histogram: [{"review_status":"unreviewed","n":4263}]
+[probe] OK 30/30 worksheet rows carry review_status 'unreviewed'
+[probe] validate without the batch file -> exit 2: could not read the batch file C:\Users\ourde\.codeden\wt\runescape-calc\0a71b302\backend\src\data\method-reviews\batch-043.json: ENOENT: no such file or directory, open 'C:\Users\ourde\.codeden\wt\runescape-calc\0a71b302\backend\src\data\method-reviews\batch-043.json'
+[probe] reproduction confirmed: the batch file is missing and its 30 rows are unreviewed
+
+--- AFTER the fix (the same probe re-run once batch-043.json is written) ---
+
+[probe] corpus review_status histogram: [{"review_status":"unreviewed","n":4263}]
+[probe] OK 30/30 worksheet rows carry review_status 'unreviewed'
+[probe] validate without the batch file -> exit 0: undefined
+[probe] PROBLEMS: [
+  'batch file already exists: C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\0a71b302\\backend\\src\\data\\method-reviews\\batch-043.json'
+]
+
+The batch file existing is now the only failing assertion — the reported state
+(30 unreviewed rows, missing batch file, failing validation) is resolved, and
+the same validation run by the script itself exits 0 (see validation-ledger-copy.txt).

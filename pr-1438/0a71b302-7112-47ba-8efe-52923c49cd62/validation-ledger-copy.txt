@@ -1,0 +1,24 @@
+Command: node backend/scripts/review-batch.js validate backend/src/data/method-reviews/batch-043.json --batch 43 --shipped
+with RS_CALC_DATA_DIR at the scratch audit directory and RS_CALC_REVIEW_LEDGER at the folder-less copy of the main ledger.
+Exit code: 0
+{
+  "ledger": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\batch043\\ledger\\method-reviews.json + C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\batch043\\ledger\\method-reviews + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\0a71b302\\backend\\src\\data\\method-reviews\\batch-043.json",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\batch043\\data",
+  "batch": 43,
+  "size": 30,
+  "total": 4859,
+  "count": 30,
+  "unreviewedRows": [],
+  "resolvedWithStatus": [
+    {
+      "identityKey": "method:rs3:Money making guide/Mucking dragon manure:a327c5de60011faf",
+      "title": "Mucking dragon manure",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page {{Obsolete|Composting mechanic changes.}}: the method's hourly rate rests on the composting mechanic the wiki says has changed, so the stored method is no longer current as described."
+    }
+  ],
+  "unmatchedEntries": [],
+  "changedSources": [],
+  "duplicateCount": 0,
+  "ok": true
+}

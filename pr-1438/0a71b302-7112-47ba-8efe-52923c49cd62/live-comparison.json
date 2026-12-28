@@ -1,0 +1,1531 @@
+{
+ "Money making guide/Mining mithril ore": {
+  "storedRows": 1,
+  "bucketRows": 1,
+  "bucketObsoleteFlags": [
+   null
+  ],
+  "comparisons": [
+   {
+    "version": null,
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Mining mithril ore",
+     "live": "Mining mithril ore",
+     "equal": true
+    },
+    "members": {
+     "stored": 0,
+     "live": false,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": "High",
+     "live": "High",
+     "equal": true
+    },
+    "category": {
+     "stored": "gathering",
+     "live": "Gathering"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    }
+   }
+  ],
+  "bucketSkillColumns": [
+   "mining"
+  ],
+  "pageIdMatchesStored": true,
+  "redirect": false,
+  "inLiveObsoleteCategory": false
+ },
+ "Money making guide/Mining necrite ore": {
+  "storedRows": 1,
+  "bucketRows": 1,
+  "bucketObsoleteFlags": [
+   null
+  ],
+  "comparisons": [
+   {
+    "version": null,
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Mining necrite ore",
+     "live": "Mining necrite ore",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": "Low",
+     "live": "Low",
+     "equal": true
+    },
+    "category": {
+     "stored": "gathering",
+     "live": "Gathering"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    }
+   }
+  ],
+  "bucketSkillColumns": [
+   "mining"
+  ],
+  "pageIdMatchesStored": true,
+  "redirect": false,
+  "inLiveObsoleteCategory": false
+ },
+ "Money making guide/Mining phasmatite ore": {
+  "storedRows": 1,
+  "bucketRows": 1,
+  "bucketObsoleteFlags": [
+   null
+  ],
+  "comparisons": [
+   {
+    "version": null,
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Mining phasmatite ore",
+     "live": "Mining phasmatite ore",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": "Low",
+     "live": "Low",
+     "equal": true
+    },
+    "category": {
+     "stored": "gathering",
+     "live": "Gathering"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    }
+   }
+  ],
+  "bucketSkillColumns": [
+   "mining"
+  ],
+  "pageIdMatchesStored": true,
+  "redirect": false,
+  "inLiveObsoleteCategory": false
+ },
+ "Money making guide/Mining primal ores": {
+  "storedRows": 1,
+  "bucketRows": 1,
+  "bucketObsoleteFlags": [
+   null
+  ],
+  "comparisons": [
+   {
+    "version": null,
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Mining primal ores",
+     "live": "Mining primal ores",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": "Low",
+     "live": "Low",
+     "equal": true
+    },
+    "category": {
+     "stored": "gathering",
+     "live": "Gathering"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    }
+   }
+  ],
+  "bucketSkillColumns": [
+   "mining"
+  ],
+  "pageIdMatchesStored": true,
+  "redirect": false,
+  "inLiveObsoleteCategory": false
+ },
+ "Money making guide/Mining red and crystal sandstone": {
+  "storedRows": 2,
+  "bucketRows": 2,
+  "bucketObsoleteFlags": [
+   null,
+   null
+  ],
+  "comparisons": [
+   {
+    "version": "Red sandstone",
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Mining red sandstone and turning it into flasks",
+     "live": "Mining red sandstone and turning it into flasks",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": "Moderate",
+     "live": "Moderate",
+     "equal": true
+    },
+    "category": {
+     "stored": "gathering",
+     "live": "Gathering"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": "Red sandstone",
+     "live": "Red sandstone",
+     "equal": true
+    }
+   },
+   {
+    "version": "Crystal-flecked sandstone",
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Mining crystal-flecked sandstone and turning it into flasks",
+     "live": "Mining crystal-flecked sandstone and turning it into flasks",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": "Moderate",
+     "live": "Moderate",
+     "equal": true
+    },
+    "category": {
+     "stored": "gathering",
+     "live": "Gathering"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": "Crystal-flecked sandstone",
+     "live": "Crystal-flecked sandstone",
+     "equal": true
+    }
+   }
+  ],
+  "bucketSkillColumns": [
+   "mining",
+   "mining"
+  ],
+  "pageIdMatchesStored": true,
+  "redirect": false,
+  "inLiveObsoleteCategory": false
+ },
+ "Money making guide/Mining runite ore": {
+  "storedRows": 2,
+  "bucketRows": 3,
+  "bucketObsoleteFlags": [
+   null,
+   null,
+   null
+  ],
+  "comparisons": [
+   {
+    "version": "Members high intensity",
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Mining runite ore",
+     "live": "Mining runite ore",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": "High",
+     "live": "High",
+     "equal": true
+    },
+    "category": {
+     "stored": "gathering",
+     "live": "Gathering"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": "Members high intensity",
+     "live": "Members high intensity",
+     "equal": true
+    }
+   },
+   {
+    "version": "Free to play",
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Mining runite ore",
+     "live": "Mining runite ore",
+     "equal": true
+    },
+    "members": {
+     "stored": 0,
+     "live": false,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": "High",
+     "live": "High",
+     "equal": true
+    },
+    "category": {
+     "stored": "gathering",
+     "live": "Gathering"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": "Free to play",
+     "live": "Free to play",
+     "equal": true
+    }
+   }
+  ],
+  "bucketSkillColumns": [
+   "mining",
+   "mining",
+   "mining"
+  ],
+  "pageIdMatchesStored": true,
+  "redirect": false,
+  "inLiveObsoleteCategory": false
+ },
+ "Money making guide/Mining soft clay": {
+  "storedRows": 1,
+  "bucketRows": 1,
+  "bucketObsoleteFlags": [
+   null
+  ],
+  "comparisons": [
+   {
+    "version": null,
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Mining soft clay",
+     "live": "Mining soft clay",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": "Moderate",
+     "live": "Moderate",
+     "equal": true
+    },
+    "category": {
+     "stored": "gathering",
+     "live": "Gathering"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    }
+   }
+  ],
+  "bucketSkillColumns": [
+   "agility"
+  ],
+  "pageIdMatchesStored": true,
+  "redirect": false,
+  "inLiveObsoleteCategory": false
+ },
+ "Money making guide/Mining soft porcelain clay": {
+  "storedRows": 1,
+  "bucketRows": 1,
+  "bucketObsoleteFlags": [
+   null
+  ],
+  "comparisons": [
+   {
+    "version": null,
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Mining soft porcelain clay",
+     "live": "Mining soft porcelain clay",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": "Low",
+     "live": "Low",
+     "equal": true
+    },
+    "category": {
+     "stored": "gathering",
+     "live": "Gathering"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    }
+   }
+  ],
+  "bucketSkillColumns": [
+   "mining"
+  ],
+  "pageIdMatchesStored": true,
+  "redirect": false,
+  "inLiveObsoleteCategory": false
+ },
+ "Money making guide/Mining tin ore": {
+  "storedRows": 1,
+  "bucketRows": 1,
+  "bucketObsoleteFlags": [
+   null
+  ],
+  "comparisons": [
+   {
+    "version": null,
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Mining tin ore",
+     "live": "Mining tin ore",
+     "equal": true
+    },
+    "members": {
+     "stored": 0,
+     "live": false,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": "High",
+     "live": "High",
+     "equal": true
+    },
+    "category": {
+     "stored": "gathering",
+     "live": "Gathering"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    }
+   }
+  ],
+  "bucketSkillColumns": [
+   "mining"
+  ],
+  "pageIdMatchesStored": true,
+  "redirect": false,
+  "inLiveObsoleteCategory": false
+ },
+ "Money making guide/Mucking dragon manure": {
+  "storedRows": 1,
+  "bucketRows": 1,
+  "bucketObsoleteFlags": [
+   null
+  ],
+  "comparisons": [
+   {
+    "version": null,
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Mucking Dragon Manure",
+     "live": "Mucking Dragon Manure",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "category": {
+     "stored": "gathering",
+     "live": "Gathering"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    }
+   }
+  ],
+  "bucketSkillColumns": [
+   "farming"
+  ],
+  "pageIdMatchesStored": true,
+  "redirect": false,
+  "inLiveObsoleteCategory": false
+ },
+ "Money making guide/Opening alchemist's chests": {
+  "storedRows": 1,
+  "bucketRows": 1,
+  "bucketObsoleteFlags": [
+   null
+  ],
+  "comparisons": [
+   {
+    "version": null,
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Opening the Alchemist's chest (per kill)",
+     "live": "Opening the Alchemist's chest (per kill)",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": 21892880,
+     "live": 21892880,
+     "equal": true
+    },
+    "intensity": {
+     "stored": "High",
+     "live": "High",
+     "equal": true
+    },
+    "category": {
+     "stored": "processing",
+     "live": "Processing"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    }
+   }
+  ],
+  "bucketSkillColumns": [
+   "summoning"
+  ],
+  "pageIdMatchesStored": true,
+  "redirect": false,
+  "inLiveObsoleteCategory": false
+ },
+ "Money making guide/Opening closed chests": {
+  "storedRows": 1,
+  "bucketRows": 1,
+  "bucketObsoleteFlags": [
+   null
+  ],
+  "comparisons": [
+   {
+    "version": null,
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Opening closed chests",
+     "live": "Opening closed chests",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": "High",
+     "live": "High",
+     "equal": true
+    },
+    "category": {
+     "stored": "processing",
+     "live": "Processing"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    }
+   }
+  ],
+  "bucketSkillColumns": [
+   "agility"
+  ],
+  "pageIdMatchesStored": true,
+  "redirect": false,
+  "inLiveObsoleteCategory": false
+ },
+ "Money making guide/Opening muddy chests": {
+  "storedRows": 3,
+  "bucketRows": 3,
+  "bucketObsoleteFlags": [
+   null,
+   null,
+   null
+  ],
+  "comparisons": [
+   {
+    "version": "Pack yak",
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Opening muddy chests (per kill)",
+     "live": "Opening muddy chests (per kill)",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": 9884845,
+     "live": 9884845,
+     "equal": true
+    },
+    "intensity": {
+     "stored": "High",
+     "live": "High",
+     "equal": true
+    },
+    "category": {
+     "stored": "processing",
+     "live": "Processing"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": "Pack yak",
+     "live": "Pack yak",
+     "equal": true
+    }
+   },
+   {
+    "version": "No Beast of Burden",
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Opening muddy chests without a Beast of Burden (per kill)",
+     "live": "Opening muddy chests without a Beast of Burden (per kill)",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": 3034476,
+     "live": 3034476,
+     "equal": true
+    },
+    "intensity": {
+     "stored": "High",
+     "live": "High",
+     "equal": true
+    },
+    "category": {
+     "stored": "processing",
+     "live": "Processing"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": "No Beast of Burden",
+     "live": "No Beast of Burden",
+     "equal": true
+    }
+   },
+   {
+    "version": "Free-to-play",
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Opening muddy chests in free-to-play worlds (per kill)",
+     "live": "Opening muddy chests in free-to-play worlds (per kill)",
+     "equal": true
+    },
+    "members": {
+     "stored": 0,
+     "live": false,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": 2722720,
+     "live": 2722720,
+     "equal": true
+    },
+    "intensity": {
+     "stored": "High",
+     "live": "High",
+     "equal": true
+    },
+    "category": {
+     "stored": "processing",
+     "live": "Processing"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": "Free-to-play",
+     "live": "Free-to-play",
+     "equal": true
+    }
+   }
+  ],
+  "bucketSkillColumns": [
+   "summoning",
+   "combat",
+   "combat"
+  ],
+  "pageIdMatchesStored": true,
+  "redirect": false,
+  "inLiveObsoleteCategory": false
+ },
+ "Money making guide/Operating high capacity plank maker": {
+  "storedRows": 11,
+  "bucketRows": 11,
+  "bucketObsoleteFlags": [
+   "",
+   "",
+   null,
+   "",
+   "",
+   null,
+   null,
+   "",
+   "",
+   "",
+   null
+  ],
+  "comparisons": [
+   {
+    "version": "Planks",
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Using the high capacity plank maker to make planks",
+     "live": "Using the high capacity plank maker to make planks",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "category": {
+     "stored": "processing",
+     "live": "Processing"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": "Planks",
+     "live": "Planks",
+     "equal": true
+    }
+   },
+   {
+    "version": "Oak planks",
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Using the high capacity plank maker to make oak planks",
+     "live": "Using the high capacity plank maker to make oak planks",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "category": {
+     "stored": "processing",
+     "live": "Processing"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": "Oak planks",
+     "live": "Oak planks",
+     "equal": true
+    }
+   },
+   {
+    "version": "Willow planks",
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Using the high capacity plank maker to make willow planks",
+     "live": "Using the high capacity plank maker to make willow planks",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "category": {
+     "stored": "processing",
+     "live": "Processing"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": "Willow planks",
+     "live": "Willow planks",
+     "equal": true
+    }
+   },
+   {
+    "version": "Teak planks",
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Using the high capacity plank maker to make teak planks",
+     "live": "Using the high capacity plank maker to make teak planks",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "category": {
+     "stored": "processing",
+     "live": "Processing"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": "Teak planks",
+     "live": "Teak planks",
+     "equal": true
+    }
+   },
+   {
+    "version": "Maple planks",
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Using the high capacity plank maker to make maple planks",
+     "live": "Using the high capacity plank maker to make maple planks",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "category": {
+     "stored": "processing",
+     "live": "Processing"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": "Maple planks",
+     "live": "Maple planks",
+     "equal": true
+    }
+   },
+   {
+    "version": "Acadia planks",
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Using the high capacity plank maker to make acadia planks",
+     "live": "Using the high capacity plank maker to make acadia planks",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "category": {
+     "stored": "processing",
+     "live": "Processing"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": "Acadia planks",
+     "live": "Acadia planks",
+     "equal": true
+    }
+   },
+   {
+    "version": "Mahogany planks",
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Using the high capacity plank maker to make mahogany planks",
+     "live": "Using the high capacity plank maker to make mahogany planks",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "category": {
+     "stored": "processing",
+     "live": "Processing"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": "Mahogany planks",
+     "live": "Mahogany planks",
+     "equal": true
+    }
+   },
+   {
+    "version": "Yew planks",
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Using the high capacity plank maker to make yew planks",
+     "live": "Using the high capacity plank maker to make yew planks",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "category": {
+     "stored": "processing",
+     "live": "Processing"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": "Yew planks",
+     "live": "Yew planks",
+     "equal": true
+    }
+   },
+   {
+    "version": "Magic planks",
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Using the high capacity plank maker to make magic planks",
+     "live": "Using the high capacity plank maker to make magic planks",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "category": {
+     "stored": "processing",
+     "live": "Processing"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": "Magic planks",
+     "live": "Magic planks",
+     "equal": true
+    }
+   },
+   {
+    "version": "Elder planks",
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Using the high capacity plank maker to make elder planks",
+     "live": "Using the high capacity plank maker to make elder planks",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "category": {
+     "stored": "processing",
+     "live": "Processing"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": "Elder planks",
+     "live": "Elder planks",
+     "equal": true
+    }
+   },
+   {
+    "version": "Eternal planks",
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Using the high capacity plank maker to make eternal planks",
+     "live": "Using the high capacity plank maker to make eternal planks",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "category": {
+     "stored": "processing",
+     "live": "Processing"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": "Eternal planks",
+     "live": "Eternal planks",
+     "equal": true
+    }
+   }
+  ],
+  "bucketSkillColumns": [
+   "invention",
+   "invention",
+   "invention",
+   "invention",
+   "invention",
+   "invention",
+   "invention",
+   "invention",
+   "invention",
+   "invention",
+   "invention"
+  ],
+  "pageIdMatchesStored": true,
+  "redirect": false,
+  "inLiveObsoleteCategory": true
+ },
+ "Money making guide/Operating optimised hide tanner": {
+  "storedRows": 9,
+  "bucketRows": 9,
+  "bucketObsoleteFlags": [
+   "",
+   null,
+   null,
+   null,
+   null,
+   "",
+   null,
+   "",
+   null
+  ],
+  "comparisons": [
+   {
+    "version": "Snake hide",
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Using the Optimised hide tanner to tan hides into craftable hides",
+     "live": "Using the Optimised hide tanner to tan hides into craftable hides",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": "Low",
+     "live": "Low",
+     "equal": true
+    },
+    "category": {
+     "stored": "processing",
+     "live": "Processing"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": "Snake hide",
+     "live": "Snake hide",
+     "equal": true
+    }
+   },
+   {
+    "version": "Snake hide (swamp)",
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Using the Optimised hide tanner to tan hides into craftable hides",
+     "live": "Using the Optimised hide tanner to tan hides into craftable hides",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": "Low",
+     "live": "Low",
+     "equal": true
+    },
+    "category": {
+     "stored": "processing",
+     "live": "Processing"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": "Snake hide (swamp)",
+     "live": "Snake hide (swamp)",
+     "equal": true
+    }
+   },
+   {
+    "version": "Green dragonhide",
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Using the Optimised hide tanner to tan hides into craftable hides",
+     "live": "Using the Optimised hide tanner to tan hides into craftable hides",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": "Low",
+     "live": "Low",
+     "equal": true
+    },
+    "category": {
+     "stored": "processing",
+     "live": "Processing"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": "Green dragonhide",
+     "live": "Green dragonhide",
+     "equal": true
+    }
+   },
+   {
+    "version": "Blue dragonhide",
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Using the Optimised hide tanner to tan hides into craftable hides",
+     "live": "Using the Optimised hide tanner to tan hides into craftable hides",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": "Low",
+     "live": "Low",
+     "equal": true
+    },
+    "category": {
+     "stored": "processing",
+     "live": "Processing"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": "Blue dragonhide",
+     "live": "Blue dragonhide",
+     "equal": true
+    }
+   },
+   {
+    "version": "Red dragonhide",
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Using the Optimised hide tanner to tan hides into craftable hides",
+     "live": "Using the Optimised hide tanner to tan hides into craftable hides",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": "Low",
+     "live": "Low",
+     "equal": true
+    },
+    "category": {
+     "stored": "processing",
+     "live": "Processing"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": "Red dragonhide",
+     "live": "Red dragonhide",
+     "equal": true
+    }
+   },
+   {
+    "version": "Black dragonhide",
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Using the Optimised hide tanner to tan hides into craftable hides",
+     "live": "Using the Optimised hide tanner to tan hides into craftable hides",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": "Low",
+     "live": "Low",
+     "equal": true
+    },
+    "category": {
+     "stored": "processing",
+     "live": "Processing"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": "Black dragonhide",
+     "live": "Black dragonhide",
+     "equal": true
+    }
+   },
+   {
+    "version": "Royal dragonhide",
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Using the Optimised hide tanner to tan hides into craftable hides",
+     "live": "Using the Optimised hide tanner to tan hides into craftable hides",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": "Low",
+     "live": "Low",
+     "equal": true
+    },
+    "category": {
+     "stored": "processing",
+     "live": "Processing"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": "Royal dragonhide",
+     "live": "Royal dragonhide",
+     "equal": true
+    }
+   },
+   {
+    "version": "Undead dragonhide",
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Using the Optimised hide tanner to tan hides into craftable hides",
+     "live": "Using the Optimised hide tanner to tan hides into craftable hides",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": "Low",
+     "live": "Low",
+     "equal": true
+    },
+    "category": {
+     "stored": "processing",
+     "live": "Processing"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": "Undead dragonhide",
+     "live": "Undead dragonhide",
+     "equal": true
+    }
+   },
+   {
+    "version": "Dinosaur hide",
+    "bucketRowFound": true,
+    "description": {
+     "stored": "Using the Optimised hide tanner to tan hides into craftable hides",
+     "live": "Using the Optimised hide tanner to tan hides into craftable hides",
+     "equal": true
+    },
+    "members": {
+     "stored": 1,
+     "live": true,
+     "equal": false
+    },
+    "stated_profit": {
+     "stored": null,
+     "live": null,
+     "equal": true
+    },
+    "intensity": {
+     "stored": "Low",
+     "live": "Low",
+     "equal": true
+    },
+    "category": {
+     "stored": "processing",
+     "live": "Processing"
+    },
+    "bucketSkillColumn": null,
+    "versionLabel": {
+     "stored": "Dinosaur hide",
+     "live": "Dinosaur hide",
+     "equal": true
+    }
+   }
+  ],
+  "bucketSkillColumns": [
+   "invention",
+   "invention",
+   "invention",
+   "invention",
+   "invention",
+   "invention",
+   "invention",
+   "invention",
+   "invention"
+  ],
+  "pageIdMatchesStored": true,
+  "redirect": false,
+  "inLiveObsoleteCategory": true
+ }
+}

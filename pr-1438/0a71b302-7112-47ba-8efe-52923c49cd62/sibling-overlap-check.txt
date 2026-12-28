@@ -1,0 +1,6 @@
+unshrunk list rows: 4859
+batch batch-040.json: rows 1171-1200 of my list match their entries exactly: true; overlap with batch 043: 0
+batch batch-041.json: rows 1201-1230 of my list match their entries exactly: true; overlap with batch 043: 0
+batch batch-042.json: rows 1231-1260 of my list match their entries exactly: true; overlap with batch 043: 0
+rows 1261-1290 of my list equal the batch-043 worksheet exactly: true
+no overlap between batch 043 and any in-flight sibling batch

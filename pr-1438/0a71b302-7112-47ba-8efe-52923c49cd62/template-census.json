@@ -1,0 +1,1305 @@
+{
+ "generatedAt": "2026-12-28T21:52:43.236Z",
+ "categoryMembershipCount": 135,
+ "pages": {
+  "Money making guide/Mining mithril ore": {
+   "wikitextChars": 6507,
+   "invocations": 41,
+   "invocationNames": [
+    [
+     "Coins",
+     8
+    ],
+    [
+     "#expr: 109.38 Round 0",
+     1
+    ],
+    [
+     "#expr: 117.6 Round 0",
+     1
+    ],
+    [
+     "#expr: 125 Round 0",
+     1
+    ],
+    [
+     "#expr: 46.65 Round 0",
+     1
+    ],
+    [
+     "#expr: 56.56 Round 0",
+     1
+    ],
+    [
+     "#expr: 65.34 Round 0",
+     1
+    ],
+    [
+     "#expr: 78.31 Round 0",
+     1
+    ],
+    [
+     "#expr: 92.93 Round 0",
+     1
+    ],
+    [
+     "#expr:(240*0.72*0.4)*466.5 Round -2",
+     1
+    ],
+    [
+     "#expr:(240*0.72*0.4)*653.47 Round -2",
+     1
+    ],
+    [
+     "#expr:(240*0.72*0.4)*783.11 Round -2",
+     1
+    ],
+    [
+     "#expr:(240*0.74*0.4)*1093.85 Round -2",
+     1
+    ],
+    [
+     "#expr:(240*0.74*0.4)*1176.04 Round -2",
+     1
+    ],
+    [
+     "#expr:(240*0.74*0.4)*1250 Round -2",
+     1
+    ],
+    [
+     "#expr:(240*0.74*0.4)*564.65 Round -2",
+     1
+    ],
+    [
+     "#expr:(240*0.74*0.4)*929.34 Round -2",
+     1
+    ],
+    [
+     "#expr:(240/100)*(27-1.35)*2.4+1 Round 0",
+     1
+    ],
+    [
+     "#expr:(240/120)*(27-1.35)*2.4+1 Round 0",
+     1
+    ],
+    [
+     "#expr:(240/141.25)*(27-1.35)*2.4+1 Round 0",
+     1
+    ],
+    [
+     "#expr:(240/153.75)*(27-1.35)*2.4+1 Round 0",
+     1
+    ],
+    [
+     "#expr:(240/166.25)*(27-1.35)*2.4+1 Round 0",
+     1
+    ],
+    [
+     "#expr:(240/178.75)*(27-1.35)*2.4+1 Round 0",
+     1
+    ],
+    [
+     "#expr:(240/190)*(27-1.35)*2.4+1 Round 0",
+     1
+    ],
+    [
+     "#expr:(240/75)*27*2.4+1 Round 0",
+     1
+    ],
+    [
+     "#expr:3600/104.59*27 Round 0",
+     1
+    ],
+    [
+     "#expr:3600/124.12*27 Round 0",
+     1
+    ],
+    [
+     "#expr:3600/148.744*27 Round 0",
+     1
+    ],
+    [
+     "#expr:3600/172.14*27 Round 0",
+     1
+    ],
+    [
+     "#expr:3600/208.36*27 Round 0",
+     1
+    ],
+    [
+     "#expr:3600/77.76*27 Round 0",
+     1
+    ],
+    [
+     "#expr:3600/82.65*27 Round 0",
+     1
+    ],
+    [
+     "#expr:3600/88.86*27 Round 0",
+     1
+    ],
+    [
+     "Mmgtable",
+     1
+    ]
+   ],
+   "mmgBlocks": [
+    {
+     "index": 1,
+     "isRecurring": false,
+     "version": null,
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    }
+   ],
+   "flagInvocations": [],
+   "flagWordByteScan": {
+    "obsolete": [],
+    "outdated": [],
+    "cleanup": [],
+    "under construction": [],
+    "incomplete": [],
+    "rfd": [],
+    "mmgwarning": []
+   },
+   "liveCategories": [
+    "Category:Free-to-play money making guides",
+    "Category:MMG/Skilling",
+    "Category:Money making guides",
+    "Category:Profitable money making guides"
+   ],
+   "inLiveObsoleteCategory": false,
+   "resolved": {
+    "title": "Money making guide/Mining mithril ore",
+    "page_id": 715888,
+    "pageId": 715888,
+    "missing": false,
+    "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20mithril%20ore"
+   },
+   "redirect": false
+  },
+  "Money making guide/Mining necrite ore": {
+   "wikitextChars": 3570,
+   "invocations": 1,
+   "invocationNames": [
+    [
+     "Mmgtable",
+     1
+    ]
+   ],
+   "mmgBlocks": [
+    {
+     "index": 1,
+     "isRecurring": false,
+     "version": null,
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    }
+   ],
+   "flagInvocations": [],
+   "flagWordByteScan": {
+    "obsolete": [],
+    "outdated": [],
+    "cleanup": [],
+    "under construction": [],
+    "incomplete": [],
+    "rfd": [],
+    "mmgwarning": []
+   },
+   "liveCategories": [
+    "Category:Members money making guides",
+    "Category:Money making guides",
+    "Category:Profitable money making guides"
+   ],
+   "inLiveObsoleteCategory": false,
+   "resolved": {
+    "title": "Money making guide/Mining necrite ore",
+    "page_id": 810464,
+    "pageId": 810464,
+    "missing": false,
+    "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20necrite%20ore"
+   },
+   "redirect": false
+  },
+  "Money making guide/Mining phasmatite ore": {
+   "wikitextChars": 2212,
+   "invocations": 1,
+   "invocationNames": [
+    [
+     "Mmgtable",
+     1
+    ]
+   ],
+   "mmgBlocks": [
+    {
+     "index": 1,
+     "isRecurring": false,
+     "version": null,
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    }
+   ],
+   "flagInvocations": [],
+   "flagWordByteScan": {
+    "obsolete": [],
+    "outdated": [],
+    "cleanup": [],
+    "under construction": [],
+    "incomplete": [],
+    "rfd": [],
+    "mmgwarning": []
+   },
+   "liveCategories": [
+    "Category:MMG/Skilling",
+    "Category:Members money making guides",
+    "Category:Money making guides",
+    "Category:Profitable money making guides"
+   ],
+   "inLiveObsoleteCategory": false,
+   "resolved": {
+    "title": "Money making guide/Mining phasmatite ore",
+    "page_id": 762461,
+    "pageId": 762461,
+    "missing": false,
+    "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20phasmatite%20ore"
+   },
+   "redirect": false
+  },
+  "Money making guide/Mining primal ores": {
+   "wikitextChars": 7201,
+   "invocations": 52,
+   "invocationNames": [
+    [
+     "Coins",
+     30
+    ],
+    [
+     "GEVolume",
+     10
+    ],
+    [
+     "plinkt",
+     10
+    ],
+    [
+     "Mmgtable",
+     1
+    ],
+    [
+     "lc:{{#var:best_ore}}",
+     1
+    ]
+   ],
+   "mmgBlocks": [
+    {
+     "index": 1,
+     "isRecurring": false,
+     "version": null,
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    }
+   ],
+   "flagInvocations": [],
+   "flagWordByteScan": {
+    "obsolete": [],
+    "outdated": [],
+    "cleanup": [],
+    "under construction": [],
+    "incomplete": [],
+    "rfd": [],
+    "mmgwarning": []
+   },
+   "liveCategories": [
+    "Category:MMG/Skilling",
+    "Category:Members money making guides",
+    "Category:Money making guides",
+    "Category:Profitable money making guides"
+   ],
+   "inLiveObsoleteCategory": false,
+   "resolved": {
+    "title": "Money making guide/Mining primal ores",
+    "page_id": 1016621,
+    "pageId": 1016621,
+    "missing": false,
+    "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20primal%20ores"
+   },
+   "redirect": false
+  },
+  "Money making guide/Mining red and crystal sandstone": {
+   "wikitextChars": 6330,
+   "invocations": 4,
+   "invocationNames": [
+    [
+     "Map",
+     2
+    ],
+    [
+     "Mmgtable",
+     2
+    ]
+   ],
+   "mmgBlocks": [
+    {
+     "index": 1,
+     "isRecurring": false,
+     "version": "Red sandstone",
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    },
+    {
+     "index": 2,
+     "isRecurring": false,
+     "version": "Crystal-flecked sandstone",
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    }
+   ],
+   "flagInvocations": [],
+   "flagWordByteScan": {
+    "obsolete": [],
+    "outdated": [],
+    "cleanup": [],
+    "under construction": [],
+    "incomplete": [],
+    "rfd": [],
+    "mmgwarning": []
+   },
+   "liveCategories": [
+    "Category:Members money making guides",
+    "Category:Money making guides",
+    "Category:Pages with a checklist",
+    "Category:Pages with maps",
+    "Category:Profitable money making guides"
+   ],
+   "inLiveObsoleteCategory": false,
+   "resolved": {
+    "title": "Money making guide/Mining red and crystal sandstone",
+    "page_id": 768691,
+    "pageId": 768691,
+    "missing": false,
+    "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20red%20and%20crystal%20sandstone"
+   },
+   "redirect": false
+  },
+  "Money making guide/Mining runite ore": {
+   "wikitextChars": 10279,
+   "invocations": 40,
+   "invocationNames": [
+    [
+     "Coins",
+     7
+    ],
+    [
+     "Mmgtable",
+     3
+    ],
+    [
+     "scm",
+     2
+    ],
+    [
+     "#expr: 15.65 Round 0",
+     1
+    ],
+    [
+     "#expr: 36.55 Round 0",
+     1
+    ],
+    [
+     "#expr: 39.25 Round 0",
+     1
+    ],
+    [
+     "#expr: 42.34 Round 0",
+     1
+    ],
+    [
+     "#expr: 45.42 Round 0",
+     1
+    ],
+    [
+     "#expr: 46.48 Round 0",
+     1
+    ],
+    [
+     "#expr: 48.17 Round 0",
+     1
+    ],
+    [
+     "#expr:((600/190)*(147-(147*0.05))*2.4/2)+40 Round 0",
+     1
+    ],
+    [
+     "#expr:(380*0.76*0.4)*313.06 Round -2",
+     1
+    ],
+    [
+     "#expr:(600*0.76*0.4)*361.55 Round -2",
+     1
+    ],
+    [
+     "#expr:(600*0.76*0.4)*392.59 Round -2",
+     1
+    ],
+    [
+     "#expr:(600*0.76*0.4)*423.49 Round -2",
+     1
+    ],
+    [
+     "#expr:(600*0.76*0.4)*454.24 Round -2",
+     1
+    ],
+    [
+     "#expr:(600*0.76*0.4)*464.86 Round -2",
+     1
+    ],
+    [
+     "#expr:(600*0.76*0.4)*481.79 Round -2",
+     1
+    ],
+    [
+     "#expr:(600/128.75)*2.4*127+40 Round 0",
+     1
+    ],
+    [
+     "#expr:(600/141.25)*(147-(147*0.05))*2.4+40 Round 0",
+     1
+    ],
+    [
+     "#expr:(600/153.75)*(147-(147*0.05))*2.4+40 Round 0",
+     1
+    ],
+    [
+     "#expr:(600/166.25)*(147-(147*0.05))*2.4+40 Round 0",
+     1
+    ],
+    [
+     "#expr:(600/178.75)*(147-(147*0.05))*2.4+40 Round 0",
+     1
+    ],
+    [
+     "#expr:(600/190)*(147-(147*0.05))*2.4+40 Round 0",
+     1
+    ],
+    [
+     "#expr:3600/1098.4*147 Round 0",
+     1
+    ],
+    [
+     "#expr:3600/1165.01*147 Round 0",
+     1
+    ],
+    [
+     "#expr:3600/1249.6*147 Round 0",
+     1
+    ],
+    [
+     "#expr:3600/1347.94*147 Round 0",
+     1
+    ],
+    [
+     "#expr:3600/1460.42*127 Round 0",
+     1
+    ],
+    [
+     "#expr:3600/1463.68*147 Round 0",
+     1
+    ],
+    [
+     "#expr:3600/569.2*147 Round 0",
+     1
+    ]
+   ],
+   "mmgBlocks": [
+    {
+     "index": 1,
+     "isRecurring": false,
+     "version": "Members high intensity",
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    },
+    {
+     "index": 2,
+     "isRecurring": false,
+     "version": "Members low intensity",
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    },
+    {
+     "index": 3,
+     "isRecurring": false,
+     "version": "Free to play",
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    }
+   ],
+   "flagInvocations": [],
+   "flagWordByteScan": {
+    "obsolete": [],
+    "outdated": [],
+    "cleanup": [],
+    "under construction": [],
+    "incomplete": [],
+    "rfd": [],
+    "mmgwarning": []
+   },
+   "liveCategories": [
+    "Category:Free-to-play money making guides",
+    "Category:MMG/Skilling",
+    "Category:Members money making guides",
+    "Category:Money making guides",
+    "Category:Profitable money making guides"
+   ],
+   "inLiveObsoleteCategory": false,
+   "resolved": {
+    "title": "Money making guide/Mining runite ore",
+    "page_id": 461404,
+    "pageId": 461404,
+    "missing": false,
+    "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20runite%20ore"
+   },
+   "redirect": false
+  },
+  "Money making guide/Mining soft clay": {
+   "wikitextChars": 1754,
+   "invocations": 1,
+   "invocationNames": [
+    [
+     "Mmgtable",
+     1
+    ]
+   ],
+   "mmgBlocks": [
+    {
+     "index": 1,
+     "isRecurring": false,
+     "version": null,
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    }
+   ],
+   "flagInvocations": [],
+   "flagWordByteScan": {
+    "obsolete": [],
+    "outdated": [],
+    "cleanup": [],
+    "under construction": [],
+    "incomplete": [],
+    "rfd": [],
+    "mmgwarning": []
+   },
+   "liveCategories": [
+    "Category:MMG/Skilling",
+    "Category:Members money making guides",
+    "Category:Money making guides",
+    "Category:Profitable money making guides"
+   ],
+   "inLiveObsoleteCategory": false,
+   "resolved": {
+    "title": "Money making guide/Mining soft clay",
+    "page_id": 528141,
+    "pageId": 528141,
+    "missing": false,
+    "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20soft%20clay"
+   },
+   "redirect": false
+  },
+  "Money making guide/Mining soft porcelain clay": {
+   "wikitextChars": 1016,
+   "invocations": 1,
+   "invocationNames": [
+    [
+     "Mmgtable",
+     1
+    ]
+   ],
+   "mmgBlocks": [
+    {
+     "index": 1,
+     "isRecurring": false,
+     "version": null,
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    }
+   ],
+   "flagInvocations": [],
+   "flagWordByteScan": {
+    "obsolete": [],
+    "outdated": [],
+    "cleanup": [],
+    "under construction": [],
+    "incomplete": [],
+    "rfd": [],
+    "mmgwarning": []
+   },
+   "liveCategories": [
+    "Category:Members money making guides",
+    "Category:Money making guides",
+    "Category:Profitable money making guides"
+   ],
+   "inLiveObsoleteCategory": false,
+   "resolved": {
+    "title": "Money making guide/Mining soft porcelain clay",
+    "page_id": 1127533,
+    "pageId": 1127533,
+    "missing": false,
+    "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20soft%20porcelain%20clay"
+   },
+   "redirect": false
+  },
+  "Money making guide/Mining tin ore": {
+   "wikitextChars": 5265,
+   "invocations": 31,
+   "invocationNames": [
+    [
+     "Coins",
+     6
+    ],
+    [
+     "#expr: 13.66 Round 0",
+     2
+    ],
+    [
+     "#expr: 47 Round 0",
+     2
+    ],
+    [
+     "#expr: 72.19 Round 0",
+     2
+    ],
+    [
+     "#expr:(40/25)*(27-2.7)*2.4+10 Round 0",
+     2
+    ],
+    [
+     "#expr:(40/40)*(27-2.7)*2.4+10 Round 0",
+     2
+    ],
+    [
+     "#expr:(40/7.5)*27*2.4+10 Round 0",
+     2
+    ],
+    [
+     "#expr:3600/103.312*27 Round 0",
+     2
+    ],
+    [
+     "#expr:3600/355.6*27 Round 0",
+     2
+    ],
+    [
+     "#expr:3600/67.32*27 Round 0",
+     2
+    ],
+    [
+     "#expr:(40*0.68*0.4)*1443.85",
+     1
+    ],
+    [
+     "#expr:(40*0.68*0.4)*1443.85 Round -2",
+     1
+    ],
+    [
+     "#expr:(40*0.68*0.4)*273.28",
+     1
+    ],
+    [
+     "#expr:(40*0.68*0.4)*273.28 Round -2",
+     1
+    ],
+    [
+     "#expr:(40*0.68*0.4)*940.83",
+     1
+    ],
+    [
+     "#expr:(40*0.68*0.4)*940.83 Round -2",
+     1
+    ],
+    [
+     "Mmgtable",
+     1
+    ]
+   ],
+   "mmgBlocks": [
+    {
+     "index": 1,
+     "isRecurring": false,
+     "version": null,
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    }
+   ],
+   "flagInvocations": [],
+   "flagWordByteScan": {
+    "obsolete": [],
+    "outdated": [],
+    "cleanup": [],
+    "under construction": [],
+    "incomplete": [],
+    "rfd": [],
+    "mmgwarning": []
+   },
+   "liveCategories": [
+    "Category:Free-to-play money making guides",
+    "Category:MMG/Skilling",
+    "Category:Money making guides",
+    "Category:Profitable money making guides"
+   ],
+   "inLiveObsoleteCategory": false,
+   "resolved": {
+    "title": "Money making guide/Mining tin ore",
+    "page_id": 715892,
+    "pageId": 715892,
+    "missing": false,
+    "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20tin%20ore"
+   },
+   "redirect": false
+  },
+  "Money making guide/Mucking dragon manure": {
+   "wikitextChars": 2171,
+   "invocations": 3,
+   "invocationNames": [
+    [
+     "Coins",
+     1
+    ],
+    [
+     "Mmgtable recurring",
+     1
+    ],
+    [
+     "Obsolete",
+     1
+    ]
+   ],
+   "mmgBlocks": [
+    {
+     "index": 1,
+     "isRecurring": true,
+     "version": null,
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    }
+   ],
+   "flagInvocations": [
+    {
+     "name": "Obsolete",
+     "arg": "Composting mechanic changes.",
+     "start": 1,
+     "inMmgBlock": false
+    }
+   ],
+   "flagWordByteScan": {
+    "obsolete": [
+     {
+      "at": 3,
+      "inside": "invocation #0 (Obsolete)"
+     }
+    ],
+    "outdated": [],
+    "cleanup": [],
+    "under construction": [],
+    "incomplete": [],
+    "rfd": [],
+    "mmgwarning": []
+   },
+   "liveCategories": [
+    "Category:MMG/Recurring",
+    "Category:Money making guides",
+    "Category:Obsolete",
+    "Category:Profitable money making guides"
+   ],
+   "inLiveObsoleteCategory": false,
+   "resolved": {
+    "title": "Money making guide/Mucking dragon manure",
+    "page_id": 744949,
+    "pageId": 744949,
+    "missing": false,
+    "url": "https://runescape.wiki/w/Money%20making%20guide/Mucking%20dragon%20manure"
+   },
+   "redirect": false
+  },
+  "Money making guide/Opening alchemist's chests": {
+   "wikitextChars": 3184,
+   "invocations": 1,
+   "invocationNames": [
+    [
+     "Mmgtable",
+     1
+    ]
+   ],
+   "mmgBlocks": [
+    {
+     "index": 1,
+     "isRecurring": false,
+     "version": null,
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    }
+   ],
+   "flagInvocations": [],
+   "flagWordByteScan": {
+    "obsolete": [],
+    "outdated": [],
+    "cleanup": [],
+    "under construction": [],
+    "incomplete": [],
+    "rfd": [],
+    "mmgwarning": []
+   },
+   "liveCategories": [
+    "Category:MMG/Processing",
+    "Category:Members money making guides",
+    "Category:Money making guides",
+    "Category:Pages with maps",
+    "Category:Profitable money making guides"
+   ],
+   "inLiveObsoleteCategory": false,
+   "resolved": {
+    "title": "Money making guide/Opening alchemist's chests",
+    "page_id": 872707,
+    "pageId": 872707,
+    "missing": false,
+    "url": "https://runescape.wiki/w/Money%20making%20guide/Opening%20alchemist's%20chests"
+   },
+   "redirect": false
+  },
+  "Money making guide/Opening closed chests": {
+   "wikitextChars": 2555,
+   "invocations": 1,
+   "invocationNames": [
+    [
+     "Mmgtable",
+     1
+    ]
+   ],
+   "mmgBlocks": [
+    {
+     "index": 1,
+     "isRecurring": false,
+     "version": null,
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    }
+   ],
+   "flagInvocations": [],
+   "flagWordByteScan": {
+    "obsolete": [],
+    "outdated": [],
+    "cleanup": [],
+    "under construction": [],
+    "incomplete": [],
+    "rfd": [],
+    "mmgwarning": []
+   },
+   "liveCategories": [
+    "Category:MMG/Processing",
+    "Category:Members money making guides",
+    "Category:Money making guides",
+    "Category:Profitable money making guides"
+   ],
+   "inLiveObsoleteCategory": false,
+   "resolved": {
+    "title": "Money making guide/Opening closed chests",
+    "page_id": 467631,
+    "pageId": 467631,
+    "missing": false,
+    "url": "https://runescape.wiki/w/Money%20making%20guide/Opening%20closed%20chests"
+   },
+   "redirect": false
+  },
+  "Money making guide/Opening muddy chests": {
+   "wikitextChars": 7494,
+   "invocations": 3,
+   "invocationNames": [
+    [
+     "Mmgtable",
+     3
+    ]
+   ],
+   "mmgBlocks": [
+    {
+     "index": 1,
+     "isRecurring": false,
+     "version": "Pack yak",
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    },
+    {
+     "index": 2,
+     "isRecurring": false,
+     "version": "No Beast of Burden",
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    },
+    {
+     "index": 3,
+     "isRecurring": false,
+     "version": "Free-to-play",
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    }
+   ],
+   "flagInvocations": [],
+   "flagWordByteScan": {
+    "obsolete": [],
+    "outdated": [],
+    "cleanup": [],
+    "under construction": [],
+    "incomplete": [],
+    "rfd": [],
+    "mmgwarning": []
+   },
+   "liveCategories": [
+    "Category:Free-to-play money making guides",
+    "Category:MMG/Processing",
+    "Category:Members money making guides",
+    "Category:Money making guides",
+    "Category:Profitable money making guides"
+   ],
+   "inLiveObsoleteCategory": false,
+   "resolved": {
+    "title": "Money making guide/Opening muddy chests",
+    "page_id": 461363,
+    "pageId": 461363,
+    "missing": false,
+    "url": "https://runescape.wiki/w/Money%20making%20guide/Opening%20muddy%20chests"
+   },
+   "redirect": false
+  },
+  "Money making guide/Operating high capacity plank maker": {
+   "wikitextChars": 12218,
+   "invocations": 62,
+   "invocationNames": [
+    [
+     "GEVolume",
+     23
+    ],
+    [
+     "plinkt",
+     22
+    ],
+    [
+     "Mmgtable recurring",
+     11
+    ],
+    [
+     "NoCoins",
+     5
+    ],
+    [
+     "MMGWarning",
+     1
+    ]
+   ],
+   "mmgBlocks": [
+    {
+     "index": 1,
+     "isRecurring": true,
+     "version": "Planks",
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    },
+    {
+     "index": 2,
+     "isRecurring": true,
+     "version": "Oak planks",
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    },
+    {
+     "index": 3,
+     "isRecurring": true,
+     "version": "Willow planks",
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    },
+    {
+     "index": 4,
+     "isRecurring": true,
+     "version": "Teak planks",
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    },
+    {
+     "index": 5,
+     "isRecurring": true,
+     "version": "Maple planks",
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    },
+    {
+     "index": 6,
+     "isRecurring": true,
+     "version": "Acadia planks",
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    },
+    {
+     "index": 7,
+     "isRecurring": true,
+     "version": "Mahogany planks",
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    },
+    {
+     "index": 8,
+     "isRecurring": true,
+     "version": "Yew planks",
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    },
+    {
+     "index": 9,
+     "isRecurring": true,
+     "version": "Magic planks",
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    },
+    {
+     "index": 10,
+     "isRecurring": true,
+     "version": "Elder planks",
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    },
+    {
+     "index": 11,
+     "isRecurring": true,
+     "version": "Eternal planks",
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    }
+   ],
+   "flagInvocations": [
+    {
+     "name": "MMGWarning",
+     "arg": "'''Be wary, prices can change on this method heavily affecting profitability.''' These prices can be unstable and may be subject to heavy market fluctuations. Confirm that the market price is accurate before investing heavily into this method",
+     "start": 0,
+     "inMmgBlock": false
+    }
+   ],
+   "flagWordByteScan": {
+    "obsolete": [],
+    "outdated": [],
+    "cleanup": [],
+    "under construction": [],
+    "incomplete": [],
+    "rfd": [],
+    "mmgwarning": [
+     {
+      "at": 2,
+      "inside": "invocation #0 (MMGWarning)"
+     }
+    ]
+   },
+   "liveCategories": [
+    "Category:MMG/Recurring",
+    "Category:Money making guides",
+    "Category:Obsolete money making guides",
+    "Category:Profitable money making guides"
+   ],
+   "inLiveObsoleteCategory": true,
+   "resolved": {
+    "title": "Money making guide/Operating high capacity plank maker",
+    "page_id": 606351,
+    "pageId": 606351,
+    "missing": false,
+    "url": "https://runescape.wiki/w/Money%20making%20guide/Operating%20high%20capacity%20plank%20maker"
+   },
+   "redirect": false
+  },
+  "Money making guide/Operating optimised hide tanner": {
+   "wikitextChars": 10107,
+   "invocations": 52,
+   "invocationNames": [
+    [
+     "GEVolume",
+     18
+    ],
+    [
+     "plinkt",
+     17
+    ],
+    [
+     "Mmgtable recurring",
+     9
+    ],
+    [
+     "fe",
+     2
+    ],
+    [
+     "#expr: 24 * 140",
+     1
+    ],
+    [
+     "#expr: 840 * (24 * 8 + 23) / 3000 round 1",
+     1
+    ],
+    [
+     "#expr: 840 * 24 / 3000 round 1",
+     1
+    ],
+    [
+     "#expr: 840 / 140 round 1",
+     1
+    ],
+    [
+     "MMGWarning",
+     1
+    ],
+    [
+     "NoCoins",
+     1
+    ]
+   ],
+   "mmgBlocks": [
+    {
+     "index": 1,
+     "isRecurring": true,
+     "version": "Snake hide",
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    },
+    {
+     "index": 2,
+     "isRecurring": true,
+     "version": "Snake hide (swamp)",
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    },
+    {
+     "index": 3,
+     "isRecurring": true,
+     "version": "Green dragonhide",
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    },
+    {
+     "index": 4,
+     "isRecurring": true,
+     "version": "Blue dragonhide",
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    },
+    {
+     "index": 5,
+     "isRecurring": true,
+     "version": "Red dragonhide",
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    },
+    {
+     "index": 6,
+     "isRecurring": true,
+     "version": "Black dragonhide",
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    },
+    {
+     "index": 7,
+     "isRecurring": true,
+     "version": "Royal dragonhide",
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    },
+    {
+     "index": 8,
+     "isRecurring": true,
+     "version": "Undead dragonhide",
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    },
+    {
+     "index": 9,
+     "isRecurring": true,
+     "version": "Dinosaur hide",
+     "excludeMentioned": false,
+     "excludeYes": false,
+     "excludeSnippet": null
+    }
+   ],
+   "flagInvocations": [
+    {
+     "name": "MMGWarning",
+     "arg": "Be wary, prices can change on this method heavily affecting profitability. These prices can be unstable and may be subject to heavy market fluctuations. Confirm that the market price is accurate before investing heavily into this method",
+     "start": 0,
+     "inMmgBlock": false
+    }
+   ],
+   "flagWordByteScan": {
+    "obsolete": [],
+    "outdated": [],
+    "cleanup": [],
+    "under construction": [],
+    "incomplete": [],
+    "rfd": [],
+    "mmgwarning": [
+     {
+      "at": 2,
+      "inside": "invocation #0 (MMGWarning)"
+     }
+    ]
+   },
+   "liveCategories": [
+    "Category:MMG/Recurring",
+    "Category:Money making guides",
+    "Category:Obsolete money making guides",
+    "Category:Profitable money making guides"
+   ],
+   "inLiveObsoleteCategory": true,
+   "resolved": {
+    "title": "Money making guide/Operating optimised hide tanner",
+    "page_id": 1065405,
+    "pageId": 1065405,
+    "missing": false,
+    "url": "https://runescape.wiki/w/Money%20making%20guide/Operating%20optimised%20hide%20tanner"
+   },
+   "redirect": false
+  }
+ },
+ "totals": {
+  "invocations": 294,
+  "mmgFamilyBlocks": 38,
+  "recurringBlocks": 21,
+  "plainMmgtableBlocks": 17
+ }
+}
