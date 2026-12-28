@@ -1,3 +1,4 @@
+import { availableParallelism } from 'node:os';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -81,5 +82,14 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/test/setup.js',
+    // Vitest's default of one forked worker per core minus one (15 on the
+    // factory's 16-core host) puts this suite at ~3.2-3.8 GB peak, every
+    // worker holding a jsdom environment, and several agent sessions share
+    // that machine, each admitted only when ~4 GB is free. Six workers hold
+    // the peak at ~1.9 GB with no time cost (~66 s vs ~64-72 s uncapped);
+    // four measured 111-134 s, doubling the run for ~0.5 GB more. The
+    // Math.min leaves smaller machines - CI's 4-vCPU runners, a developer
+    // laptop - at their own default of cores - 1, so CI is unaffected.
+    maxWorkers: Math.min(6, Math.max(1, availableParallelism() - 1)),
   },
 });
