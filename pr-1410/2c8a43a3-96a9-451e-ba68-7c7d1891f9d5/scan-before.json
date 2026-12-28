@@ -1,0 +1,321 @@
+{
+  "scannedAt": "2026-12-28T18:21:05.906Z",
+  "scanMethod": "raw wikitext via backend/src/services/wiki.js fetchRawPage; the balanced {{Mmgtable}}...}} block; matching |Exclude = Yes (strict) and /\\|\\s*Exclude\\s*=\\s*Yes/i (tolerant)",
+  "verifiedEntries": 652,
+  "uniquePages": 493,
+  "fetchErrors": [],
+  "hitCount": 31,
+  "hits": [
+    {
+      "file": "batch-001.json",
+      "batch": 1,
+      "kind": "guide",
+      "page": "Money making guide/Brewing greenman's ale",
+      "pageId": 468766,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 2821530474
+    },
+    {
+      "file": "batch-001.json",
+      "batch": 1,
+      "kind": "guide",
+      "page": "Money making guide/Buying bagged plants",
+      "pageId": 457512,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 1897305224
+    },
+    {
+      "file": "batch-001.json",
+      "batch": 1,
+      "kind": "guide",
+      "page": "Money making guide/Buying beer from Surula",
+      "pageId": 900859,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 4059439391
+    },
+    {
+      "file": "batch-001.json",
+      "batch": 1,
+      "kind": "guide",
+      "page": "Money making guide/Buying beer in Varrock",
+      "pageId": 858525,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 3107574528
+    },
+    {
+      "file": "batch-001.json",
+      "batch": 1,
+      "kind": "guide",
+      "page": "Money making guide/Buying harpoons from Gerrant",
+      "pageId": 467045,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 1909075346
+    },
+    {
+      "file": "batch-001.json",
+      "batch": 1,
+      "kind": "guide",
+      "page": "Money making guide/Buying kebabs from Karim",
+      "pageId": 900437,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 4290687480
+    },
+    {
+      "file": "batch-002.json",
+      "batch": 2,
+      "kind": "guide",
+      "page": "Money making guide/Buying seaweed and pineapples from Arhein",
+      "pageId": 457510,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 1292034853
+    },
+    {
+      "file": "batch-002.json",
+      "batch": 2,
+      "kind": "guide",
+      "page": "Money making guide/Buying summoning pouches",
+      "pageId": 903492,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 3494830471
+    },
+    {
+      "file": "batch-002.json",
+      "batch": 2,
+      "kind": "guide",
+      "page": "Money making guide/Buying supplies from the Hunter shop",
+      "pageId": 457611,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 1629033788
+    },
+    {
+      "file": "batch-002.json",
+      "batch": 2,
+      "kind": "guide",
+      "page": "Money making guide/Casting string jewellery",
+      "pageId": 615646,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 1288525120
+    },
+    {
+      "file": "batch-002.json",
+      "batch": 2,
+      "kind": "guide",
+      "page": "Money making guide/Claiming buckets of sand from Bert",
+      "pageId": 903345,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 24565084
+    },
+    {
+      "file": "batch-002.json",
+      "batch": 2,
+      "kind": "guide",
+      "page": "Money making guide/Claiming flax from Geoffrey",
+      "pageId": 903342,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 1203854132
+    },
+    {
+      "file": "batch-002.json",
+      "batch": 2,
+      "kind": "guide",
+      "page": "Money making guide/Claiming fruit from Dell Monti",
+      "pageId": 457635,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 3096406656
+    },
+    {
+      "file": "batch-002.json",
+      "batch": 2,
+      "kind": "guide",
+      "page": "Money making guide/Claiming planks from Razmire",
+      "pageId": 903346,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 2141944693
+    },
+    {
+      "file": "batch-002.json",
+      "batch": 2,
+      "kind": "guide",
+      "page": "Money making guide/Claiming pure essence from Wizard Cromperty",
+      "pageId": 457636,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 3000683898
+    },
+    {
+      "file": "batch-003.json",
+      "batch": 3,
+      "kind": "guide",
+      "page": "Money making guide/Collecting Wine of Zamorak",
+      "pageId": 365712,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 1894639158
+    },
+    {
+      "file": "batch-003.json",
+      "batch": 3,
+      "kind": "guide",
+      "page": "Money making guide/Collecting logs from Coeden",
+      "pageId": 833612,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 3342724872
+    },
+    {
+      "file": "batch-004.json",
+      "batch": 4,
+      "kind": "guide",
+      "page": "Money making guide/Crafting carapace legs",
+      "pageId": 715946,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 456932034
+    },
+    {
+      "file": "batch-005.json",
+      "batch": 5,
+      "kind": "guide",
+      "page": "Money making guide/Crafting dust runes",
+      "pageId": 594878,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 2592982138
+    },
+    {
+      "file": "batch-005.json",
+      "batch": 5,
+      "kind": "guide",
+      "page": "Money making guide/Crafting mist runes",
+      "pageId": 594793,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 569948619
+    },
+    {
+      "file": "batch-005.json",
+      "batch": 5,
+      "kind": "guide",
+      "page": "Money making guide/Crafting mud runes",
+      "pageId": 507804,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 465649545
+    },
+    {
+      "file": "batch-005.json",
+      "batch": 5,
+      "kind": "guide",
+      "page": "Money making guide/Crafting mystic robe tops",
+      "pageId": 715948,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 3630206140
+    },
+    {
+      "file": "batch-005.json",
+      "batch": 5,
+      "kind": "guide",
+      "page": "Money making guide/Crafting ruby jewellery (Stringing amulets)",
+      "pageId": 733376,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 2573997327
+    },
+    {
+      "file": "batch-005.json",
+      "batch": 5,
+      "kind": "guide",
+      "page": "Money making guide/Crafting spider silk boots",
+      "pageId": 715915,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 4022697647
+    },
+    {
+      "file": "batch-005.json",
+      "batch": 5,
+      "kind": "guide",
+      "page": "Money making guide/Crafting spider silk gloves",
+      "pageId": 715914,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 3449304919
+    },
+    {
+      "file": "batch-005.json",
+      "batch": 5,
+      "kind": "guide",
+      "page": "Money making guide/Crafting spider silk robe bottoms",
+      "pageId": 715918,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 412890074
+    },
+    {
+      "file": "batch-005.json",
+      "batch": 5,
+      "kind": "guide",
+      "page": "Money making guide/Crafting spider silk robe top",
+      "pageId": 744535,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 3313910677
+    },
+    {
+      "file": "batch-005.json",
+      "batch": 5,
+      "kind": "guide",
+      "page": "Money making guide/Crafting steam runes",
+      "pageId": 594794,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 2188695575
+    },
+    {
+      "file": "batch-005.json",
+      "batch": 5,
+      "kind": "guide",
+      "page": "Money making guide/Crafting wooden cats",
+      "pageId": 711662,
+      "version": null,
+      "variantKey": null,
+      "wikiRevisionId": 2525467579
+    },
+    {
+      "file": "batch-026.json",
+      "batch": 26,
+      "kind": "method",
+      "page": "Money making guide/Crafting dust runes",
+      "pageId": 594878,
+      "version": "Air altar",
+      "variantKey": null,
+      "wikiRevisionId": 2233810945
+    },
+    {
+      "file": "batch-026.json",
+      "batch": 26,
+      "kind": "method",
+      "page": "Money making guide/Crafting dust runes",
+      "pageId": 594878,
+      "version": "Earth altar with hot air balloon",
+      "variantKey": null,
+      "wikiRevisionId": 2233810945
+    }
+  ],
+  "tolerantOnlyHits": []
+}

@@ -1,0 +1,31 @@
+{
+  "scannedAt": "2026-12-28T18:26:19.624Z",
+  "scanMethod": "raw wikitext via backend/src/services/wiki.js fetchRawPage; the balanced {{Mmgtable}}...}} block; matching |Exclude = Yes (strict) and /\\|\\s*Exclude\\s*=\\s*Yes/i (tolerant)",
+  "verifiedEntries": 623,
+  "uniquePages": 465,
+  "fetchErrors": [],
+  "hitCount": 2,
+  "hits": [
+    {
+      "file": "batch-026.json",
+      "batch": 26,
+      "kind": "method",
+      "page": "Money making guide/Crafting dust runes",
+      "pageId": 594878,
+      "version": "Air altar",
+      "variantKey": null,
+      "wikiRevisionId": 2233810945
+    },
+    {
+      "file": "batch-026.json",
+      "batch": 26,
+      "kind": "method",
+      "page": "Money making guide/Crafting dust runes",
+      "pageId": 594878,
+      "version": "Earth altar with hot air balloon",
+      "variantKey": null,
+      "wikiRevisionId": 2233810945
+    }
+  ],
+  "tolerantOnlyHits": []
+}
